@@ -1,246 +1,317 @@
-      SUBROUTINE CLASSZ(ISTEP,  CTVSTP, CTSSTP, CT1STP, CT2STP, CT3STP, 
-     1                  WTVSTP, WTSSTP, WTGSTP,
-     2                  FSGV,   FLGV,   HFSC,   HEVC,   HMFC,   HTCC,
-     3                  FSGS,   FLGS,   HFSS,   HEVS,   HMFN,   HTCS,
-     4                  FSGG,   FLGG,   HFSG,   HEVG,   HMFG,   HTC,
-     5                  PCFC,   PCLC,   QFCF,   QFCL,   ROFC,   WTRC,
-     6                  PCPN,   QFN,    ROFN,   WTRS,   PCPG,   QFG,
-     7                  QFC,    ROF,    WTRG,   CMAI,   RCAN,   SCAN,   
-     8                  TCAN,   SNO,    WSNOW,  TSNOW,  THLIQ,  THICE,  
-     9                  HCPS,   THPOR,  DELZW,  TBAR,   ZPOND,  TPOND,  
-     A                  DELZ,   FCS,    FGS,    FC,     FG,
-     B                  IL1,    IL2,    ILG,    IG,     N    )
-C
-C     * JAN 06/09 - D.VERSEGHY. MORE VARIABLES IN PRINT STATEMENTS;
-C     *                         SLIGHTLY INCREASED ACCURACY LIMITS.
-C     * NOV 10/06 - D.VERSEGHY. CHECK THAT SUMS OF ENERGY AND WATER
-C     *                         FLUXES FOR CANOPY, SNOW AND SOIL MATCH
-C     *                         CHANGES IN HEAT AND WATER STORAGE OVER
-C     *                         CURRENT TIMESTEP.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER  ISTEP,IL1,IL2,ILG,IG,N,I,J
-C
-C     * DIAGNOSTIC ARRAYS USED FOR CHECKING ENERGY AND WATER 
-C     * BALANCES.
-C
-      REAL CTVSTP(ILG),   CTSSTP(ILG),   CT1STP(ILG),   CT2STP(ILG),
-     1     CT3STP(ILG),   WTVSTP(ILG),   WTSSTP(ILG),   WTGSTP(ILG)
-C
-      REAL QSUMV,QSUMS,QSUM1,QSUM2,QSUM3,WSUMV,WSUMS,WSUMG
-C
-C     * INPUT ARRAYS.
-C
-      REAL FSGV  (ILG),   FLGV  (ILG),   HFSC  (ILG),   HEVC  (ILG),
-     1     HMFC  (ILG),   HTCC  (ILG),   FSGS  (ILG),   FLGS  (ILG),
-     2     HFSS  (ILG),   HEVS  (ILG),   HMFN  (ILG),   HTCS  (ILG),
-     3     FSGG  (ILG),   FLGG  (ILG),   HFSG  (ILG),   HEVG  (ILG),
-     4     HMFG  (ILG,IG),HTC   (ILG,IG),
-     5     PCFC  (ILG),   PCLC  (ILG),   QFCF  (ILG),   QFCL  (ILG),
-     6     ROFC  (ILG),   WTRC  (ILG),   PCPN  (ILG),   QFN   (ILG),
-     7     ROFN  (ILG),   WTRS  (ILG),   PCPG  (ILG),   QFG   (ILG),
-     8     QFC   (ILG,IG),
-     9     ROF   (ILG),   WTRG  (ILG),   CMAI  (ILG),  
-     A     RCAN  (ILG),   SCAN  (ILG),   TCAN  (ILG),   SNO   (ILG),
-     B     WSNOW (ILG),   TSNOW (ILG),   
-     C     THLIQ (ILG,IG),THICE (ILG,IG),HCPS  (ILG,IG),
-     D     THPOR (ILG,IG),DELZW (ILG,IG),TBAR  (ILG,IG),
-     E     ZPOND (ILG),   TPOND (ILG),   DELZ  (IG),
-     F     FCS   (ILG),   FGS   (ILG),   FC    (ILG),   FG    (ILG)
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ
-      REAL HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,
-     1     SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C
-C =================================================================
-C
-      IF(ISTEP.EQ.0) THEN
-C
-C     * SET BALANCE CHECK VARIABLES FOR START OF CURRENT TIME STEP.
-C
-      DO 100 I=IL1,IL2
-          WTGSTP(I)=0.0
-          CTVSTP(I)=-(CMAI(I)*SPHVEG+RCAN(I)*SPHW+
-     1             SCAN(I)*SPHICE)*TCAN(I)
-          CTSSTP(I)=-TSNOW(I)*(HCPICE*SNO(I)/RHOICE+
-     1             HCPW*WSNOW(I)/RHOW)
-          CT1STP(I)=-((HCPW*THLIQ(I,1)+HCPICE*THICE(I,1)
-     1             +HCPS(I,1)*(1.0-THPOR(I,1)))*DELZW(I,1)+
-     2             HCPSND*(DELZ(1)-DELZW(I,1)))*TBAR(I,1)-
-     3             HCPW*ZPOND(I)*TPOND(I)
-          CT2STP(I)=-((HCPW*THLIQ(I,2)+HCPICE*THICE(I,2)
-     1             +HCPS(I,2)*(1.0-THPOR(I,2)))*DELZW(I,2)+
-     2             HCPSND*(DELZ(2)-DELZW(I,2)))*TBAR(I,2)
-          CT3STP(I)=-((HCPW*THLIQ(I,3)+HCPICE*THICE(I,3)
-     1             +HCPS(I,3)*(1.0-THPOR(I,3)))*DELZW(I,3)+
-     2             HCPSND*(DELZ(3)-DELZW(I,3)))*TBAR(I,3)
-          WTVSTP(I)=-(RCAN(I)+SCAN(I))
-          WTSSTP(I)=-SNO(I)-WSNOW(I)
-          DO 50 J=1,IG
-              WTGSTP(I)=WTGSTP(I)-
-     1             (THLIQ(I,J)*RHOW+THICE(I,J)*RHOICE)*
-     2             DELZW(I,J)
- 50       CONTINUE
-          WTGSTP(I)=WTGSTP(I)-ZPOND(I)*RHOW
-100   CONTINUE
-C
-      ENDIF
-C
-      IF(ISTEP.EQ.1) THEN
-C
-C     * CHECK ENERGY AND WATER BALANCES OVER THE CURRENT TIME STEP.
-C
-      DO 200 I=IL1,IL2
-          CTVSTP(I)=CTVSTP(I)+(CMAI(I)*SPHVEG+RCAN(I)*SPHW+
-     1             SCAN(I)*SPHICE)*TCAN(I)
-          CTSSTP(I)=CTSSTP(I)+TSNOW(I)*(HCPICE*SNO(I)/RHOICE+
-     1             HCPW*WSNOW(I)/RHOW)
-          CT1STP(I)=CT1STP(I)+((HCPW*THLIQ(I,1)+HCPICE*THICE(I,1)
-     1             +HCPS(I,1)*(1.0-THPOR(I,1)))*DELZW(I,1)+
-     2             HCPSND*(DELZ(1)-DELZW(I,1)))*TBAR(I,1)+
-     3             HCPW*ZPOND(I)*TPOND(I)
-          CT2STP(I)=CT2STP(I)+((HCPW*THLIQ(I,2)+HCPICE*THICE(I,2)
-     1             +HCPS(I,2)*(1.0-THPOR(I,2)))*DELZW(I,2)+
-     2             HCPSND*(DELZ(2)-DELZW(I,2)))*TBAR(I,2)
-          CT3STP(I)=CT3STP(I)+((HCPW*THLIQ(I,3)+HCPICE*THICE(I,3)
-     1             +HCPS(I,3)*(1.0-THPOR(I,3)))*DELZW(I,3)+
-     2             HCPSND*(DELZ(3)-DELZW(I,3)))*TBAR(I,3)
-          CTVSTP(I)=CTVSTP(I)/DELT
-          CTSSTP(I)=CTSSTP(I)/DELT
-          CT1STP(I)=CT1STP(I)/DELT
-          CT2STP(I)=CT2STP(I)/DELT
-          CT3STP(I)=CT3STP(I)/DELT
-          WTVSTP(I)=WTVSTP(I)+RCAN(I)+SCAN(I)
-          WTSSTP(I)=WTSSTP(I)+SNO(I)+WSNOW(I)
-          DO 150 J=1,IG
-              WTGSTP(I)=WTGSTP(I)+
-     1             (THLIQ(I,J)*RHOW+THICE(I,J)*RHOICE)*
-     1             DELZW(I,J)
-150       CONTINUE
-          WTGSTP(I)=WTGSTP(I)+ZPOND(I)*RHOW
-200   CONTINUE
-C
-      DO 400 I=IL1,IL2
-          QSUMV=FSGV(I)+FLGV(I)-HFSC(I)-HEVC(I)-
-     1          HMFC(I)+HTCC(I)
-          QSUMS=FSGS(I)+FLGS(I)-HFSS(I)-HEVS(I)-
-     1          HMFN(I)+HTCS(I)
-          QSUM1=FSGG(I)+FLGG(I)-HFSG(I)-HEVG(I)-
-     1          HMFG(I,1)+HTC(I,1)
-          QSUM2=-HMFG(I,2)+HTC(I,2)
-          QSUM3=-HMFG(I,3)+HTC(I,3)
-          WSUMV=(PCFC(I)+PCLC(I)-
-     1          QFCF(I)-QFCL(I)-ROFC(I)+
-     2              WTRC(I))*DELT
-          WSUMS=(PCPN(I)-QFN(I)-
-     1              ROFN(I)+WTRS(I))*DELT
-          WSUMG=(PCPG(I)-QFG(I)-
-     1              ROF(I)+WTRG(I))*DELT
-          DO 250 J=1,IG
-              WSUMG=WSUMG-QFC(I,J)*DELT
-250       CONTINUE
-          IF(ABS(CTVSTP(I)-QSUMV).GT.1.0) THEN
-              WRITE(6,6441) N,CTVSTP(I),QSUMV
-6441          FORMAT(2X,'CANOPY ENERGY BALANCE  ',I8,2F20.8)
-              WRITE(6,6450) FSGV(I),FLGV(I),HFSC(I),
-     1             HEVC(I),HMFC(I),HTCC(I)
-              WRITE(6,6450) RCAN(I),SCAN(I),TCAN(I)
-              STOP
-          ENDIF
-          IF(ABS(CTSSTP(I)-QSUMS).GT.7.0) THEN
-              WRITE(6,6442) N,I,CTSSTP(I),QSUMS
-6442          FORMAT(2X,'SNOW ENERGY BALANCE  ',2I8,2F20.8)
-              WRITE(6,6450) FSGS(I),FLGS(I),HFSS(I),
-     1            HEVS(I),HMFN(I),HTCS(I)
-              WRITE(6,6450) TSNOW(I),SNO(I),WSNOW(I)
-              WRITE(6,6451) FCS(I),FGS(I),FC(I),FG(I)
-              STOP
-          ENDIF
-          IF(ABS(CT1STP(I)-QSUM1).GT.5.0) THEN
-              WRITE(6,6443) N,I,CT1STP(I),QSUM1
-              WRITE(6,6450) FSGG(I),FLGG(I),HFSG(I),
-     1            HEVG(I),HMFG(I,1),HTC(I,1)
-              WRITE(6,6450) FSGS(I),FLGS(I),HFSS(I),
-     1            HEVS(I),HMFN(I),HTCS(I)
-              WRITE(6,6450) THLIQ(I,1)*RHOW*DELZW(I,1),
-     *            THLIQ(I,2)*RHOW*DELZW(I,2),
-     *            THLIQ(I,3)*RHOW*DELZW(I,3),
-     *            THICE(I,1)*RHOICE*DELZW(I,1),
-     *            THICE(I,2)*RHOICE*DELZW(I,2),
-     *            THICE(I,3)*RHOICE*DELZW(I,3),
-     *            ZPOND(I)*RHOW
-              WRITE(6,6451) FCS(I),FGS(I),FC(I),FG(I),
-     1            DELZW(I,1),DELZW(I,2),DELZW(I,3)
-6443          FORMAT(2X,'LAYER 1 ENERGY BALANCE  ',2I8,2F20.8)
-              STOP
-          ENDIF
-          IF(ABS(CT2STP(I)-QSUM2).GT.5.0) THEN
-              WRITE(6,6444) N,I,CT2STP(I),QSUM2
-6444          FORMAT(2X,'LAYER 2 ENERGY BALANCE  ',2I8,2F20.8)
-              WRITE(6,6450) HMFG(I,2),HTC(I,2),
-     1            THLIQ(I,2),THICE(I,2),THPOR(I,2),TBAR(I,2)-TFREZ
-              WRITE(6,6450) HMFG(I,3),HTC(I,3),
-     1            THLIQ(I,3),THICE(I,3),THPOR(I,3),TBAR(I,3)-TFREZ
-              WRITE(6,6450) HMFG(I,1),HTC(I,1),
-     1            THLIQ(I,1),THICE(I,1),THPOR(I,1),TBAR(I,1)-TFREZ
-              WRITE(6,6451) FCS(I),FGS(I),FC(I),FG(I),
-     1            DELZW(I,2),HCPS(I,2),DELZW(I,3)
-6451          FORMAT(2X,7E20.6)
-              STOP
-          ENDIF
-          IF(ABS(CT3STP(I)-QSUM3).GT.10.0) THEN
-              WRITE(6,6445) N,I,CT3STP(I),QSUM3
-6445          FORMAT(2X,'LAYER 3 ENERGY BALANCE  ',2I8,2F20.8)
-              WRITE(6,6450) HMFG(I,3),HTC(I,3),
-     1            TBAR(I,3)
-              WRITE(6,6450) THLIQ(I,3),THICE(I,3),HCPS(I,3),
-     1                      THPOR(I,3),DELZW(I,3)
-              STOP
-          ENDIF
-          IF(ABS(WTVSTP(I)-WSUMV).GT.1.0E-3) THEN
-              WRITE(6,6446) N,WTVSTP(I),WSUMV
-6446          FORMAT(2X,'CANOPY WATER BALANCE  ',I8,2F20.8)
-              STOP
-          ENDIF
-          IF(ABS(WTSSTP(I)-WSUMS).GT.1.0E-2) THEN
-              WRITE(6,6447) N,I,WTSSTP(I),WSUMS
-6447          FORMAT(2X,'SNOW WATER BALANCE  ',2I8,2F20.8)
-              WRITE(6,6450) PCPN(I)*DELT,QFN(I)*DELT,
-     1            ROFN(I)*DELT,WTRS(I)*DELT
-              WRITE(6,6450) SNO(I),WSNOW(I),TSNOW(I)-TFREZ
-              WRITE(6,6451) FCS(I),FGS(I),FC(I),FG(I)
-              STOP
-          ENDIF
-          IF(ABS(WTGSTP(I)-WSUMG).GT.1.0E-1) THEN
-              WRITE(6,6448) N,I,WTGSTP(I),WSUMG
-6448          FORMAT(2X,'GROUND WATER BALANCE  ',2I8,2F20.8)
-              WRITE(6,6450) PCPG(I)*DELT,QFG(I)*DELT,
-     1            QFC(I,1)*DELT,QFC(I,2)*DELT,
-     2            QFC(I,3)*DELT,ROF(I)*DELT,
-     3            WTRG(I)*DELT
-              DO 390 J=1,IG
-                  WRITE(6,6450) THLIQ(I,J)*RHOW*DELZW(I,J),
-     *                THICE(I,J)*RHOICE*DELZW(I,J),
-     *                DELZW(I,J)
-390           CONTINUE
-              WRITE(6,6450) ZPOND(I)*RHOW
-6450          FORMAT(2X,7F15.6)
-              WRITE(6,6451) FCS(I),FGS(I),FC(I),FG(I)
-              STOP
-          ENDIF
-400   CONTINUE
-C
-      ENDIF
-C
-      RETURN
-      END
+subroutine classz(istep,  ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
+                        wtvstp, wtsstp, wtgstp, &
+                        fsgv,   flgv,   hfsc,   hevc,   hmfc,   htcc, &
+                        fsgs,   flgs,   hfss,   hevs,   hmfn,   htcs, &
+                        fsgg,   flgg,   hfsg,   hevg,   hmfg,   htc, &
+                        pcfc,   pclc,   qfcf,   qfcl,   rofc,   wtrc, &
+                        pcpn,   qfn,    rofn,   wtrs,   pcpg,   qfg, &
+                        qfc,    rof,    wtrg,   cmai,   rcan,   scan, &
+                        tcan,   sno,    wsnow,  tsnow,  thliq,  thice, &
+                        hcps,   thpor,  delzw,  tbar,   zpond,  tpond, &
+                        delz,   fcs,    fgs,    fc,     fg, &
+                        il1,    il2,    ilg,    ig,     n)
+  !
+  !     * jan 06/09 - d.verseghy. more variables in print statements
+  !     *                         slightly increased accuracy limits.
+  !     * nov 10/06 - d.verseghy. check that sums of energy and water
+  !     *                         fluxes for canopy, snow and soil match
+  !     *                         changes in heat and water storage over
+  !     *                         current timestep.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer  :: istep !<
+  integer  :: il1 !<
+  integer  :: il2 !<
+  integer  :: ilg !<
+  integer  :: ig !<
+  integer  :: n !<
+  integer  :: i !<
+  integer  :: j !<
+  !
+  !     * diagnostic arrays used for checking energy and water
+  !     * balances.
+  !
+  real :: ctvstp(ilg) !<
+  real :: ctsstp(ilg) !<
+  real :: ct1stp(ilg) !<
+  real :: ct2stp(ilg) !<
+  real :: ct3stp(ilg) !<
+  real :: wtvstp(ilg) !<
+  real :: wtsstp(ilg) !<
+  real :: wtgstp(ilg) !<
+  !
+  real :: qsumv !<
+  real :: qsums !<
+  real :: qsum1 !<
+  real :: qsum2 !<
+  real :: qsum3 !<
+  real :: wsumv !<
+  real :: wsums !<
+  real :: wsumg !<
+  !
+  !     * input arrays.
+  !
+  real :: fsgv  (ilg) !<
+  real :: flgv  (ilg) !<
+  real :: hfsc  (ilg) !<
+  real :: hevc  (ilg) !<
+  real :: hmfc  (ilg) !<
+  real :: htcc  (ilg) !<
+  real :: fsgs  (ilg) !<
+  real :: flgs  (ilg) !<
+  real :: hfss  (ilg) !<
+  real :: hevs  (ilg) !<
+  real :: hmfn  (ilg) !<
+  real :: htcs  (ilg) !<
+  real :: fsgg  (ilg) !<
+  real :: flgg  (ilg) !<
+  real :: hfsg  (ilg) !<
+  real :: hevg  (ilg) !<
+  real :: hmfg  (ilg,ig) !<
+  real :: htc   (ilg,ig) !<
+  real :: pcfc  (ilg) !<
+  real :: pclc  (ilg) !<
+  real :: qfcf  (ilg) !<
+  real :: qfcl  (ilg) !<
+  real :: rofc  (ilg) !<
+  real :: wtrc  (ilg) !<
+  real :: pcpn  (ilg) !<
+  real :: qfn   (ilg) !<
+  real :: rofn  (ilg) !<
+  real :: wtrs  (ilg) !<
+  real :: pcpg  (ilg) !<
+  real :: qfg   (ilg) !<
+  real :: qfc   (ilg,ig) !<
+  real :: rof   (ilg) !<
+  real :: wtrg  (ilg) !<
+  real :: cmai  (ilg) !<
+  real :: rcan  (ilg) !<
+  real :: scan  (ilg) !<
+  real :: tcan  (ilg) !<
+  real :: sno   (ilg) !<
+  real :: wsnow (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: hcps  (ilg,ig) !<
+  real :: thpor (ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  real :: tbar  (ilg,ig) !<
+  real :: zpond (ilg) !<
+  real :: tpond (ilg) !<
+  real :: delz  (ig) !<
+  real :: fcs   (ilg) !<
+  real :: fgs   (ilg) !<
+  real :: fc    (ilg) !<
+  real :: fg    (ilg) !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !
+  ! =================================================================
+  !
+  if (istep==0) then
+    !
+    !     * set balance check variables for start of current time step.
+    !
+    do i=il1,il2
+      wtgstp(i)=0.0
+      ctvstp(i)=-(cmai(i)*sphveg+rcan(i)*sphw+ &
+              scan(i)*sphice)*tcan(i)
+      ctsstp(i)=-tsnow(i)*(hcpice*sno(i)/rhoice+ &
+              hcpw*wsnow(i)/rhow)
+      ct1stp(i)=-((hcpw*thliq(i,1)+hcpice*thice(i,1) &
+              +hcps(i,1)*(1.0-thpor(i,1)))*delzw(i,1)+ &
+              hcpsnd*(delz(1)-delzw(i,1)))*tbar(i,1)- &
+              hcpw*zpond(i)*tpond(i)
+      ct2stp(i)=-((hcpw*thliq(i,2)+hcpice*thice(i,2) &
+              +hcps(i,2)*(1.0-thpor(i,2)))*delzw(i,2)+ &
+              hcpsnd*(delz(2)-delzw(i,2)))*tbar(i,2)
+      ct3stp(i)=-((hcpw*thliq(i,3)+hcpice*thice(i,3) &
+              +hcps(i,3)*(1.0-thpor(i,3)))*delzw(i,3)+ &
+              hcpsnd*(delz(3)-delzw(i,3)))*tbar(i,3)
+      wtvstp(i)=-(rcan(i)+scan(i))
+      wtsstp(i)=-sno(i)-wsnow(i)
+      do j=1,ig
+        wtgstp(i)=wtgstp(i)- &
+              (thliq(i,j)*rhow+thice(i,j)*rhoice)* &
+              delzw(i,j)
+      end do ! loop 50
+      wtgstp(i)=wtgstp(i)-zpond(i)*rhow
+    end do ! loop 100
+    !
+  end if
+  !
+  if (istep==1) then
+    !
+    !     * check energy and water balances over the current time step.
+    !
+    do i=il1,il2
+      ctvstp(i)=ctvstp(i)+(cmai(i)*sphveg+rcan(i)*sphw+ &
+              scan(i)*sphice)*tcan(i)
+      ctsstp(i)=ctsstp(i)+tsnow(i)*(hcpice*sno(i)/rhoice+ &
+              hcpw*wsnow(i)/rhow)
+      ct1stp(i)=ct1stp(i)+((hcpw*thliq(i,1)+hcpice*thice(i,1) &
+              +hcps(i,1)*(1.0-thpor(i,1)))*delzw(i,1)+ &
+              hcpsnd*(delz(1)-delzw(i,1)))*tbar(i,1)+ &
+              hcpw*zpond(i)*tpond(i)
+      ct2stp(i)=ct2stp(i)+((hcpw*thliq(i,2)+hcpice*thice(i,2) &
+              +hcps(i,2)*(1.0-thpor(i,2)))*delzw(i,2)+ &
+              hcpsnd*(delz(2)-delzw(i,2)))*tbar(i,2)
+      ct3stp(i)=ct3stp(i)+((hcpw*thliq(i,3)+hcpice*thice(i,3) &
+              +hcps(i,3)*(1.0-thpor(i,3)))*delzw(i,3)+ &
+              hcpsnd*(delz(3)-delzw(i,3)))*tbar(i,3)
+      ctvstp(i)=ctvstp(i)/delt
+      ctsstp(i)=ctsstp(i)/delt
+      ct1stp(i)=ct1stp(i)/delt
+      ct2stp(i)=ct2stp(i)/delt
+      ct3stp(i)=ct3stp(i)/delt
+      wtvstp(i)=wtvstp(i)+rcan(i)+scan(i)
+      wtsstp(i)=wtsstp(i)+sno(i)+wsnow(i)
+      do j=1,ig
+        wtgstp(i)=wtgstp(i)+ &
+              (thliq(i,j)*rhow+thice(i,j)*rhoice)* &
+              delzw(i,j)
+      end do ! loop 150
+      wtgstp(i)=wtgstp(i)+zpond(i)*rhow
+    end do ! loop 200
+    !
+    do i=il1,il2
+      qsumv=fsgv(i)+flgv(i)-hfsc(i)-hevc(i)- &
+           hmfc(i)+htcc(i)
+      qsums=fsgs(i)+flgs(i)-hfss(i)-hevs(i)- &
+           hmfn(i)+htcs(i)
+      qsum1=fsgg(i)+flgg(i)-hfsg(i)-hevg(i)- &
+           hmfg(i,1)+htc(i,1)
+      qsum2=-hmfg(i,2)+htc(i,2)
+      qsum3=-hmfg(i,3)+htc(i,3)
+      wsumv=(pcfc(i)+pclc(i)- &
+           qfcf(i)-qfcl(i)-rofc(i)+ &
+               wtrc(i))*delt
+      wsums=(pcpn(i)-qfn(i)- &
+               rofn(i)+wtrs(i))*delt
+      wsumg=(pcpg(i)-qfg(i)- &
+               rof(i)+wtrg(i))*delt
+      do j=1,ig
+        wsumg=wsumg-qfc(i,j)*delt
+      end do ! loop 250
+      if (abs(ctvstp(i)-qsumv)>1.0) then
+        write(6,6441) n,ctvstp(i),qsumv
+6441    format(2x,'CANOPY ENERGY BALANCE  ',i8,2f20.8)
+        write(6,6450) fsgv(i),flgv(i),hfsc(i), &
+              hevc(i),hmfc(i),htcc(i)
+        write(6,6450) rcan(i),scan(i),tcan(i)
+        stop
+      end if
+      if (abs(ctsstp(i)-qsums)>7.0) then
+        write(6,6442) n,i,ctsstp(i),qsums
+6442    format(2x,'SNOW ENERGY BALANCE  ',2i8,2f20.8)
+        write(6,6450) fsgs(i),flgs(i),hfss(i), &
+             hevs(i),hmfn(i),htcs(i)
+        write(6,6450) tsnow(i),sno(i),wsnow(i)
+        write(6,6451) fcs(i),fgs(i),fc(i),fg(i)
+        stop
+      end if
+      if (abs(ct1stp(i)-qsum1)>5.0) then
+        write(6,6443) n,i,ct1stp(i),qsum1
+        write(6,6450) fsgg(i),flgg(i),hfsg(i), &
+             hevg(i),hmfg(i,1),htc(i,1)
+        write(6,6450) fsgs(i),flgs(i),hfss(i), &
+             hevs(i),hmfn(i),htcs(i)
+        write(6,6450) thliq(i,1)*rhow*delzw(i,1), &
+             thliq(i,2)*rhow*delzw(i,2), &
+             thliq(i,3)*rhow*delzw(i,3), &
+             thice(i,1)*rhoice*delzw(i,1), &
+             thice(i,2)*rhoice*delzw(i,2), &
+             thice(i,3)*rhoice*delzw(i,3), &
+             zpond(i)*rhow
+        write(6,6451) fcs(i),fgs(i),fc(i),fg(i), &
+             delzw(i,1),delzw(i,2),delzw(i,3)
+6443    format(2x,'LAYER 1 ENERGY BALANCE  ',2i8,2f20.8)
+        stop
+      end if
+      if (abs(ct2stp(i)-qsum2)>5.0) then
+        write(6,6444) n,i,ct2stp(i),qsum2
+6444    format(2x,'LAYER 2 ENERGY BALANCE  ',2i8,2f20.8)
+        write(6,6450) hmfg(i,2),htc(i,2), &
+             thliq(i,2),thice(i,2),thpor(i,2),tbar(i,2)-tfrez
+        write(6,6450) hmfg(i,3),htc(i,3), &
+             thliq(i,3),thice(i,3),thpor(i,3),tbar(i,3)-tfrez
+        write(6,6450) hmfg(i,1),htc(i,1), &
+             thliq(i,1),thice(i,1),thpor(i,1),tbar(i,1)-tfrez
+        write(6,6451) fcs(i),fgs(i),fc(i),fg(i), &
+             delzw(i,2),hcps(i,2),delzw(i,3)
+6451    format(2x,7e20.6)
+        stop
+      end if
+      if (abs(ct3stp(i)-qsum3)>10.0) then
+        write(6,6445) n,i,ct3stp(i),qsum3
+6445    format(2x,'LAYER 3 ENERGY BALANCE  ',2i8,2f20.8)
+        write(6,6450) hmfg(i,3),htc(i,3), &
+             tbar(i,3)
+        write(6,6450) thliq(i,3),thice(i,3),hcps(i,3), &
+                       thpor(i,3),delzw(i,3)
+        stop
+      end if
+      if (abs(wtvstp(i)-wsumv)>1.0e-3) then
+        write(6,6446) n,wtvstp(i),wsumv
+6446    format(2x,'CANOPY WATER BALANCE  ',i8,2f20.8)
+        stop
+      end if
+      if (abs(wtsstp(i)-wsums)>1.0e-2) then
+        write(6,6447) n,i,wtsstp(i),wsums
+6447    format(2x,'SNOW WATER BALANCE  ',2i8,2f20.8)
+        write(6,6450) pcpn(i)*delt,qfn(i)*delt, &
+             rofn(i)*delt,wtrs(i)*delt
+        write(6,6450) sno(i),wsnow(i),tsnow(i)-tfrez
+        write(6,6451) fcs(i),fgs(i),fc(i),fg(i)
+        stop
+      end if
+      if (abs(wtgstp(i)-wsumg)>1.0e-1) then
+        write(6,6448) n,i,wtgstp(i),wsumg
+6448    format(2x,'GROUND WATER BALANCE  ',2i8,2f20.8)
+        write(6,6450) pcpg(i)*delt,qfg(i)*delt, &
+             qfc(i,1)*delt,qfc(i,2)*delt, &
+             qfc(i,3)*delt,rof(i)*delt, &
+             wtrg(i)*delt
+        do j=1,ig
+          write(6,6450) thliq(i,j)*rhow*delzw(i,j), &
+                 thice(i,j)*rhoice*delzw(i,j), &
+                 delzw(i,j)
+        end do ! loop 390
+        write(6,6450) zpond(i)*rhow
+6450    format(2x,7f15.6)
+        write(6,6451) fcs(i),fgs(i),fc(i),fg(i)
+        stop
+      end if
+    end do ! loop 400
+    !
+  end if
+  !
+  return
+end

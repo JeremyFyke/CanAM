@@ -1,205 +1,249 @@
-      SUBROUTINE CANVAP(EVAP,SUBL,RAICAN,SNOCAN,TCAN,THLIQ,TBAR,ZSNOW,
-     1                  WLOST,CHCAP,QFCF,QFCL,QFN,QFC,HTCC,HTCS,HTC,
-     2                  FI,CMASS,TSNOW,HCPSNO,RHOSNO,FROOT,THPOR,
-     3                  THLMIN,DELZW,EVLOST,RLOST,IROOT,
-     4                  IG,ILG,IL1,IL2,JL,N   )
-C                                                                                 
-C     * SEP 15/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3.
-C     * SEP 13/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUN 20/02 - D.VERSEGHY. TIDY UP SUBROUTINE CALL; SHORTENED
-C     *                         CLASS4 COMMON BLOCK.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE SOIL 
-C     *                         PERMEABLE DEPTH.
-C     * DEC 30/96 - D.VERSEGHY. CLASS - VERSION 2.6.
-C     *                         BUGFIXES IN CALCULATION OF QFN AND 
-C     *                         QFC.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * AUG 24/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         RATIONALIZE CALCULATION OF WLOST;
-C     *                         REFINE CALCULATION OF QFCL.
-C     * DEC 22/94 - D.VERSEGHY. CLASS - VERSION 2.3. 
-C     *                         ADDITIONAL DIAGNOSTIC CALCULATIONS -
-C     *                         HTCC AND HTC.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C                                        NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CALCULATE ACTUAL EVAPORATION, 
-C     *                         SUBLIMATION AND TRANSPIRATION FROM
-C     *                         VEGETATION CANOPY.
-C
-      IMPLICIT NONE
-C                                                                
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IG,ILG,IL1,IL2,JL,I,J,N
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL THLIQ (ILG,IG), TBAR  (ILG,IG), QFC   (ILG,IG),
-     1     HTC   (ILG,IG)
-C
-      REAL EVAP  (ILG),    SUBL  (ILG),    RAICAN(ILG),    SNOCAN(ILG),
-     1     TCAN  (ILG),    ZSNOW (ILG),    WLOST (ILG),    CHCAP (ILG),    
-     2     QFCF  (ILG),    QFCL  (ILG),    QFN   (ILG),    
-     3     HTCC  (ILG),    HTCS  (ILG)    
-     3     
-C
-C     * INPUT ARRAYS.
-C
-      REAL FROOT (ILG,IG), THPOR(ILG,IG),  THLMIN(ILG,IG),
-     1     DELZW (ILG,IG)
-C
-      REAL FI    (ILG),    CMASS (ILG),    TSNOW (ILG),    
-     1     HCPSNO(ILG),    RHOSNO(ILG)
-C
-C     * WORK ARRAYS.
-C
-      REAL EVLOST(ILG),    RLOST (ILG)
-C
-      INTEGER              IROOT (ILG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL SLOST,THTRAN,THLLIM
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-C     * INITIALIZE ARRAYS.
-C     * (THE WORK ARRAY "IROOT" INDICATES POINTS WHERE TRANSPIRATION
-C     * CAN OCCUR.)
-C
-      DO 50 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              RLOST (I)=0.0
-              EVLOST(I)=0.0 
-              IROOT (I)=0
-              HTCC  (I)=HTCC(I)-FI(I)*TCAN(I)*CHCAP(I)/DELT
-              HTCS(I)=HTCS(I)-FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-          ENDIF
-50    CONTINUE
-C
-      DO 100 J=1,IG
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              HTC (I,J)=HTC(I,J)-FI(I)*(TBAR(I,J)+TFREZ)*THLIQ(I,J)*
-     1            HCPW*DELZW(I,J)/DELT
-              IF(FROOT(I,J).GT.1.0E-5) IROOT(I)=1
-          ENDIF
-  100 CONTINUE
-C
-C     * SUBLIMATION CASE.  IF SNOW ON CANOPY IS INSUFFICIENT TO SUPPLY
-C     * DEMAND, RESIDUAL IS TAKEN FIRST FROM SNOW UNDERLYING CANOPY AND
-C     * THEN FROM LIQUID WATER ON CANOPY.
-C
-      DO 200 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. SUBL(I).GT.0.)                      THEN 
-              SLOST=SUBL(I)*DELT*RHOW                                                    
-              IF(SLOST.LE.SNOCAN(I))                          THEN  
-                  SNOCAN(I)=SNOCAN(I)-SLOST                                                 
-                  SUBL(I)=0.0                                                            
-              ELSE                                                                    
-                  SLOST=SLOST-SNOCAN(I)                                                  
-                  QFCF(I)=QFCF(I)-FI(I)*SLOST/DELT
-                  SNOCAN(I)=0.0                                                          
-                  IF(SLOST.LE.ZSNOW(I)*RHOSNO(I))           THEN                                      
-                      ZSNOW(I)=ZSNOW(I)-SLOST/RHOSNO(I)                                        
-                      SUBL(I)=0.0                                                        
-                      QFN(I)=QFN(I)+FI(I)*SLOST/DELT
-                  ELSE                                                                
-                      SLOST=SLOST-ZSNOW(I)*RHOSNO(I)                                        
-                      QFN(I)=QFN(I)+FI(I)*ZSNOW(I)*RHOSNO(I)/DELT
-                      ZSNOW(I)=0.0                                                       
-                      WLOST(I)=WLOST(I)-SLOST*CLHMLT/CLHVAP                                     
-                      EVAP(I)=EVAP(I)+SLOST*(CLHMLT+CLHVAP)/
-     1                        (CLHVAP*DELT*RHOW)              
-                      QFCL(I)=QFCL(I)+FI(I)*SLOST*(CLHMLT+CLHVAP)/
-     1                        (CLHVAP*DELT)
-                  ENDIF                                                               
-              ENDIF                                                                   
-          ENDIF
-  200 CONTINUE
-C
-C     * EVAPORATION.  IF WATER ON CANOPY IS INSUFFICIENT TO SUPPLY
-C     * DEMAND, ASSIGN RESIDUAL TO TRANSPIRATION.
-C
-      DO 300 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. EVAP(I).GT.0.)                      THEN
-              RLOST(I)=EVAP(I)*RHOW*DELT
-              IF(RLOST(I).LE.RAICAN(I))                         THEN 
-                  RAICAN(I)=RAICAN(I)-RLOST(I)
-                  EVAP  (I)=0.
-                  RLOST (I)=0.
-              ELSE                                                                    
-                  RLOST(I)=RLOST(I)-RAICAN(I)                                                  
-                  QFCL(I)=QFCL(I)-FI(I)*RLOST(I)/DELT
-                  IF(IROOT(I).EQ.0) EVLOST(I)=RLOST(I)
-                  EVAP  (I)=0. 
-                  RAICAN(I)=0.
-              ENDIF
-          ENDIF
-  300 CONTINUE
-C
-C     * TRANSPIRATION.
-C
-      DO 400 J=1,IG
-      DO 400 I=IL1,IL2 
-          IF(FI(I).GT.0. .AND. IROOT(I).GT.0)                     THEN
-              IF(DELZW(I,J).GT.0.0) THEN
-                  THTRAN=RLOST(I)*FROOT(I,J)/(RHOW*DELZW(I,J))                      
-              ELSE
-                  THTRAN=0.0
-              ENDIF
-              IF(THPOR(I,J).LT.THLMIN(I,J))           THEN
-                  THLLIM=THPOR(I,J)
-              ELSE
-                  THLLIM=THLMIN(I,J)
-              ENDIF
-              IF(THTRAN.LE.(THLIQ(I,J)-THLLIM))                 THEN                        
-                  QFC  (I,J)=QFC(I,J)+FI(I)*RLOST(I)*FROOT(I,J)/DELT
-                  THLIQ(I,J)=THLIQ(I,J)-THTRAN                                
-              ELSE                                                        
-                  QFC  (I,J)=QFC(I,J)+FI(I)*(THLIQ(I,J)-THLLIM)*RHOW*
-     1                       DELZW(I,J)/DELT
-                  EVLOST (I)=EVLOST(I)+(THTRAN+THLLIM-THLIQ(I,J))*RHOW*            
-     1                       DELZW(I,J)                                             
-                  THLIQ(I,J)=THLLIM
-              ENDIF                                                       
-          ENDIF
-  400 CONTINUE                                                        
-C
-C     * CLEANUP.
-C
-      DO 500 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              CHCAP(I)=RAICAN(I)*SPHW+SNOCAN(I)*SPHICE+CMASS(I)*SPHVEG
-              WLOST(I)=WLOST(I)+EVLOST(I)  
-              HTCC  (I)=HTCC(I)+FI(I)*TCAN(I)*CHCAP(I)/DELT
-              HTCS(I)=HTCS(I)+FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-          ENDIF
-  500 CONTINUE
-C
-      DO 550 J=1,IG
-      DO 550 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              HTC (I,J)=HTC(I,J)+FI(I)*(TBAR(I,J)+TFREZ)*THLIQ(I,J)*
-     1            HCPW*DELZW(I,J)/DELT
-          ENDIF
-  550 CONTINUE
-C                                                                        
-      RETURN                                                                      
-      END                                                                                 
+subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
+                        wlost,chcap,qfcf,qfcl,qfn,qfc,htcc,htcs,htc, &
+                        fi,cmass,tsnow,hcpsno,rhosno,froot,thpor, &
+                        thlmin,delzw,evlost,rlost,iroot, &
+                        ig,ilg,il1,il2,jl,n)
+  !
+  !     * sep 15/05 - d.verseghy. remove hard coding of ig=3.
+  !     * sep 13/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jun 20/02 - d.verseghy. tidy up subroutine call; shortened
+  !     *                         class4 common block.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable soil
+  !     *                         permeable depth.
+  !     * dec 30/96 - d.verseghy. class - version 2.6.
+  !     *                         bugfixes in calculation of qfn and
+  !     *                         qfc.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * aug 24/95 - d.verseghy. class - version 2.4.
+  !     *                         rationalize calculation of wlost
+  !     *                         refine calculation of qfcl.
+  !     * dec 22/94 - d.verseghy. class - version 2.3.
+  !     *                         additional diagnostic calculations -
+  !     *                         htcc and htc.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !                                        new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. calculate actual evaporation,
+  !     *                         sublimation and transpiration from
+  !     *                         vegetation canopy.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ig !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  integer :: n !<
+  !
+  !     * input/output arrays.
+  !
+  real :: thliq (ilg,ig) !<
+  real :: tbar  (ilg,ig) !<
+  real :: qfc   (ilg,ig) !<
+  real :: htc   (ilg,ig) !<
+  !
+  real :: evap  (ilg) !<
+  real :: subl  (ilg) !<
+  real :: raican(ilg) !<
+  real :: snocan(ilg) !<
+  real :: tcan  (ilg) !<
+  real :: zsnow (ilg) !<
+  real :: wlost (ilg) !<
+  real :: chcap (ilg) !<
+  real :: qfcf  (ilg) !<
+  real :: qfcl  (ilg) !<
+  real :: qfn   (ilg) !<
+  real :: htcc  (ilg) !<
+  real :: htcs  (ilg) !<
+
+  !
+  !     * input arrays.
+  !
+  real :: froot (ilg,ig) !<
+  real :: thpor(ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  !
+  real :: fi    (ilg) !<
+  real :: cmass (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: hcpsno(ilg) !<
+  real :: rhosno(ilg) !<
+  !
+  !     * work arrays.
+  !
+  real :: evlost(ilg) !<
+  real :: rlost (ilg) !<
+  !
+  integer, dimension(ilg) :: iroot !<
+  !
+  !     * temporary variables.
+  !
+  real :: slost !<
+  real :: thtran !<
+  real :: thllim !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  !     * initialize arrays.
+  !     * (the work array "IROOT" indicates points where transpiration
+  !     * can occur.)
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      rlost (i)=0.0
+      evlost(i)=0.0
+      iroot (i)=0
+      htcc  (i)=htcc(i)-fi(i)*tcan(i)*chcap(i)/delt
+      htcs(i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+    end if
+  end do ! loop 50
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0.) then
+        htc (i,j)=htc(i,j)-fi(i)*(tbar(i,j)+tfrez)*thliq(i,j)* &
+             hcpw*delzw(i,j)/delt
+        if (froot(i,j)>1.0e-5) iroot(i)=1
+      end if
+    end do
+  end do ! loop 100
+  !
+  !     * sublimation case.  if snow on canopy is insufficient to supply
+  !     * demand, residual is taken first from snow underlying canopy and
+  !     * then from liquid water on canopy.
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. subl(i)>0.) then
+      slost=subl(i)*delt*rhow
+      if (slost<=snocan(i)) then
+        snocan(i)=snocan(i)-slost
+        subl(i)=0.0
+      else
+        slost=slost-snocan(i)
+        qfcf(i)=qfcf(i)-fi(i)*slost/delt
+        snocan(i)=0.0
+        if (slost<=zsnow(i)*rhosno(i)) then
+          zsnow(i)=zsnow(i)-slost/rhosno(i)
+          subl(i)=0.0
+          qfn(i)=qfn(i)+fi(i)*slost/delt
+        else
+          slost=slost-zsnow(i)*rhosno(i)
+          qfn(i)=qfn(i)+fi(i)*zsnow(i)*rhosno(i)/delt
+          zsnow(i)=0.0
+          wlost(i)=wlost(i)-slost*clhmlt/clhvap
+          evap(i)=evap(i)+slost*(clhmlt+clhvap)/ &
+                         (clhvap*delt*rhow)
+          qfcl(i)=qfcl(i)+fi(i)*slost*(clhmlt+clhvap)/ &
+                         (clhvap*delt)
+        end if
+      end if
+    end if
+  end do ! loop 200
+  !
+  !     * evaporation.  if water on canopy is insufficient to supply
+  !     * demand, assign residual to transpiration.
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. evap(i)>0.) then
+      rlost(i)=evap(i)*rhow*delt
+      if (rlost(i)<=raican(i)) then
+        raican(i)=raican(i)-rlost(i)
+        evap  (i)=0.
+        rlost (i)=0.
+      else
+        rlost(i)=rlost(i)-raican(i)
+        qfcl(i)=qfcl(i)-fi(i)*rlost(i)/delt
+        if (iroot(i)==0) evlost(i)=rlost(i)
+        evap  (i)=0.
+        raican(i)=0.
+      end if
+    end if
+  end do ! loop 300
+  !
+  !     * transpiration.
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0. .and. iroot(i)>0) then
+        if (delzw(i,j)>0.0) then
+          thtran=rlost(i)*froot(i,j)/(rhow*delzw(i,j))
+        else
+          thtran=0.0
+        end if
+        if (thpor(i,j)<thlmin(i,j)) then
+          thllim=thpor(i,j)
+        else
+          thllim=thlmin(i,j)
+        end if
+        if (thtran<=(thliq(i,j)-thllim)) then
+          qfc  (i,j)=qfc(i,j)+fi(i)*rlost(i)*froot(i,j)/delt
+          thliq(i,j)=thliq(i,j)-thtran
+        else
+          qfc  (i,j)=qfc(i,j)+fi(i)*(thliq(i,j)-thllim)*rhow* &
+                        delzw(i,j)/delt
+          evlost (i)=evlost(i)+(thtran+thllim-thliq(i,j))*rhow* &
+                        delzw(i,j)
+          thliq(i,j)=thllim
+        end if
+      end if
+    end do
+  end do ! loop 400
+  !
+  !     * cleanup.
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      chcap(i)=raican(i)*sphw+snocan(i)*sphice+cmass(i)*sphveg
+      wlost(i)=wlost(i)+evlost(i)
+      htcc  (i)=htcc(i)+fi(i)*tcan(i)*chcap(i)/delt
+      htcs(i)=htcs(i)+fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+    end if
+  end do ! loop 500
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0.) then
+        htc (i,j)=htc(i,j)+fi(i)*(tbar(i,j)+tfrez)*thliq(i,j)* &
+             hcpw*delzw(i,j)/delt
+      end if
+    end do
+  end do ! loop 550
+  !
+  return
+end

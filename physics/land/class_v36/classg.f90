@@ -1,327 +1,480 @@
-      SUBROUTINE CLASSG (TBARGAT,THLQGAT,THICGAT,TPNDGAT,ZPNDGAT,
-     1                   TBASGAT,ALBSGAT,TSNOGAT,RHOSGAT,SNOGAT, 
-     2                   TCANGAT,RCANGAT,SCANGAT,GROGAT, CMAIGAT,
-     3                   FCANGAT,LNZ0GAT,ALVCGAT,ALICGAT,PAMXGAT,
-     4                   PAMNGAT,CMASGAT,ROOTGAT,RSMNGAT,QA50GAT,
-     5                   VPDAGAT,VPDBGAT,PSGAGAT,PSGBGAT,PAIDGAT,
-     6                   HGTDGAT,ACVDGAT,ACIDGAT,TSFSGAT,WSNOGAT,
-     7                   THPGAT, THRGAT, THMGAT, BIGAT,  PSISGAT,
-     8                   GRKSGAT,THRAGAT,HCPSGAT,TCSGAT, IGDRGAT,
-     9                   THFCGAT,THLWGAT,PSIWGAT,DLZWGAT,ZBTWGAT,
-     A                   VMODGAT,ZSNLGAT,ZPLGGAT,ZPLSGAT,TACGAT, 
-     B                   QACGAT, DRNGAT, XSLPGAT,GRKFGAT,WFSFGAT,
-     C                   WFCIGAT,ALGWVGAT,ALGWNGAT,ALGDVGAT,
-     D                   ALGDNGAT,ASVDGAT,ASIDGAT,AGVDGAT,
-     E                   AGIDGAT,ISNDGAT,RADJGAT,ZBLDGAT,Z0ORGAT,
-     F                   ZRFMGAT,ZRFHGAT,ZDMGAT, ZDHGAT, FSVGAT,
-     G                   FSIGAT, FSDBGAT,FSFBGAT,FSSBGAT,CSZGAT,
-     H                   FSGGAT, FLGGAT, FDLGAT, ULGAT,  VLGAT,
-     I                   TAGAT,  QAGAT,  PRESGAT,PREGAT, PADRGAT,
-     J                   VPDGAT, TADPGAT,RHOAGAT,RPCPGAT,TRPCGAT,
-     K                   SPCPGAT,TSPCGAT,RHSIGAT,FCLOGAT,DLONGAT,
-     L                   GGEOGAT,GUSTGAT,REFGAT, BCSNGAT,DEPBGAT,   
-     M                   ILMOS,JLMOS,
-     N                   NML,NL,NT,NM,ILG,IG,IC,ICP1,NBS,
-     O                   TBARROT,THLQROT,THICROT,TPNDROT,ZPNDROT,
-     P                   TBASROT,ALBSROT,TSNOROT,RHOSROT,SNOROT, 
-     Q                   TCANROT,RCANROT,SCANROT,GROROT, CMAIROT,
-     R                   FCANROT,LNZ0ROT,ALVCROT,ALICROT,PAMXROT,
-     S                   PAMNROT,CMASROT,ROOTROT,RSMNROT,QA50ROT,
-     T                   VPDAROT,VPDBROT,PSGAROT,PSGBROT,PAIDROT,
-     U                   HGTDROT,ACVDROT,ACIDROT,TSFSROT,WSNOROT,
-     V                   THPROT, THRROT, THMROT, BIROT,  PSISROT,
-     W                   GRKSROT,THRAROT,HCPSROT,TCSROT, IGDRROT,
-     X                   THFCROT,THLWROT,PSIWROT,DLZWROT,ZBTWROT,
-     Y                   VMODL,  ZSNLROT,ZPLGROT,ZPLSROT,TACROT,
-     Z                   QACROT, DRNROT, XSLPROT,GRKFROT,WFSFROT,
-     +                   WFCIROT,ALGWVROT,ALGWNROT,ALGDVROT,
-     +                   ALGDNROT,ASVDROT,ASIDROT,AGVDROT,
-     +                   AGIDROT,ISNDROT,RADJ   ,ZBLDROW,Z0ORROW,
-     +                   ZRFMROW,ZRFHROW,ZDMROW, ZDHROW, FSVROT,
-     +                   FSIROT, FSDBROT,FSFBROT,FSSBROT,CSZROW,
-     +                   FSGROT, FLGROT, FDLROT, ULROW,  VLROW,
-     +                   TAROW,  QAROW,  PRESROW,PREROW, PADRROW,
-     +                   VPDROW, TADPROW,RHOAROW,RPCPROW,TRPCROW,
-     +                   SPCPROW,TSPCROW,RHSIROW,FCLOROW,DLONROW,
-     +                   GGEOROW,GUSTROL,REFROT, BCSNROT,DEPBROW )  
-C
-C     * Jan 16, 2015 - M.Lazare. New version called by "sfcproc3":
-C     *                          - Add THLW.
-C     *                          - {ALGWV,ALGWN,ALGDV,ALGDN} replace
-C     *                            {ALGW,ALGD}.
-C     *                          - FSG,FLG,GUST added.
-C     *                          - FDLROW changed to FDLROL (cosmetic).
-C     *                          - Adds GTGAT/GTROT.
-C     *                          - Adds NT (NTLD in sfcproc2
-C     *                            call) to dimension land-only
-C     *                            ROT fields, consistent with
-C     *                            new comrow12.
-C     *                          - Unused IWMOS,JWMOS removed.
-C     * Jun 13, 2013 - M.Lazare. CLASS gather routine called by 
-C     *                          "sfcproc" in new version gcm17.
-C     * NOTE: This contains the following changes compared to the
-C     *       working temporary version used in conjunction with
-C     *       updates to gcm16 (ie not official):
-C     *         1) {DEPB,REF,BCSN} added for Maryam's new code.
-C     *         2) {FSDB,FSFB,FSSB} added for Jason's new code.
-C     * OCT 18/11 - M.LAZARE.  ADD IGDR.
-C     * OCT 07/11 - M.LAZARE.  ADD VMODL->VMODGAT.
-C     * OCT 05/11 - M.LAZARE.  PUT BACK IN PRESGROW->PRESGAT
-C     *                        REQUIRED FOR ADDED SURFACE RH 
-C     *                        CALCULATION.
-C     * OCT 03/11 - M.LAZARE.  REMOVE ALL INITIALIZATION TO
-C     *                        ZERO OF GAT ARRAYS (NOW DONE
-C     *                        IN CLASS DRIVER).
-C     * SEP 16/11 - M.LAZARE.  - ROW->ROT AND GRD->ROW.
-C     *                        - REMOVE INITIALIZATION OF
-C     *                          {ALVS,ALIR} TO ZERO.
-C     *                        - REMOVE PRESGROW->PRESGAT 
-C     *                          (OCEAN-ONLY NOW).
-C     *                        - RADJROW (64-BIT) NOW RADJ
-C     *                          (32-BIT).
-C     * MAR 23/06 - D.VERSEGHY. ADD WSNO,FSNO,GGEO.
-C     * MAR 18/05 - D.VERSEGHY. ADDITIONAL VARIABLES.
-C     * FEB 18/05 - D.VERSEGHY. ADD "TSFS" VARIABLES.
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * AUG 15/02 - D.VERSEGHY. GATHER OPERATION ON CLASS 
-C     *                         VARIABLES.
-C 
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER  NML,NL,NM,NT,ILG,IG,IC,ICP1,K,L,M,NBS
-C
-C     * LAND SURFACE PROGNOSTIC VARIABLES.
-C
-      REAL    TBARROT(NL,NT,IG), THLQROT(NL,NT,IG), THICROT(NL,NT,IG), 
-     1        TPNDROT(NL,NT),    ZPNDROT(NL,NT),    TBASROT(NL,NT),   
-     2        ALBSROT(NL,NM),    TSNOROT(NL,NM),    RHOSROT(NL,NM),   
-     3        SNOROT (NL,NM),    TCANROT(NL,NT),    RCANROT(NL,NT),   
-     4        SCANROT(NL,NT),    GROROT (NL,NT),    CMAIROT(NL,NT),
-     5        TSFSROT(NL,NT,4),  TACROT (NL,NT),    QACROT (NL,NT),
-     6        WSNOROT(NL,NM),    REFROT (NL,NM),    BCSNROT(NL,NM)
-C
-      REAL    TBARGAT(ILG,IG),   THLQGAT(ILG,IG),   THICGAT(ILG,IG), 
-     1        TPNDGAT(ILG),      ZPNDGAT(ILG),      TBASGAT(ILG),   
-     2        ALBSGAT(ILG),      TSNOGAT(ILG),      RHOSGAT(ILG),   
-     3        SNOGAT (ILG),      TCANGAT(ILG),      RCANGAT(ILG),   
-     4        SCANGAT(ILG),      GROGAT (ILG),      CMAIGAT(ILG),
-     5        TSFSGAT(ILG,4),    TACGAT (ILG),      QACGAT (ILG),
-     6        WSNOGAT(ILG),      REFGAT (ILG),      BCSNGAT(ILG)
-C
-C     * GATHER-SCATTER INDEX ARRAYS.
-C
-      INTEGER  ILMOS (ILG),  JLMOS  (ILG)
-C
-C     * CANOPY AND SOIL INFORMATION ARRAYS.
-C     * (THE LENGTH OF THESE ARRAYS IS DETERMINED BY THE NUMBER
-C     * OF SOIL LAYERS (3) AND THE NUMBER OF BROAD VEGETATION
-C     * CATEGORIES (4, OR 5 INCLUDING URBAN AREAS).)
-C
-      REAL          FCANROT(NL,NT,ICP1), LNZ0ROT(NL,NT,ICP1),
-     1              ALVCROT(NL,NT,ICP1), ALICROT(NL,NT,ICP1),
-     2              PAMXROT(NL,NT,IC),   PAMNROT(NL,NT,IC),
-     3              CMASROT(NL,NT,IC),   ROOTROT(NL,NT,IC),
-     4              RSMNROT(NL,NT,IC),   QA50ROT(NL,NT,IC),
-     5              VPDAROT(NL,NT,IC),   VPDBROT(NL,NT,IC),
-     6              PSGAROT(NL,NT,IC),   PSGBROT(NL,NT,IC),
-     7              PAIDROT(NL,NT,IC),   HGTDROT(NL,NT,IC),
-     8              ACVDROT(NL,NT,IC),   ACIDROT(NL,NT,IC)
-C
-      REAL          FCANGAT(ILG,ICP1),   LNZ0GAT(ILG,ICP1),
-     1              ALVCGAT(ILG,ICP1),   ALICGAT(ILG,ICP1),
-     2              PAMXGAT(ILG,IC),     PAMNGAT(ILG,IC),
-     3              CMASGAT(ILG,IC),     ROOTGAT(ILG,IC),
-     4              RSMNGAT(ILG,IC),     QA50GAT(ILG,IC),
-     5              VPDAGAT(ILG,IC),     VPDBGAT(ILG,IC),
-     6              PSGAGAT(ILG,IC),     PSGBGAT(ILG,IC),
-     7              PAIDGAT(ILG,IC),     HGTDGAT(ILG,IC),
-     8              ACVDGAT(ILG,IC),     ACIDGAT(ILG,IC)
-C
-      REAL    THPROT (NL,NT,IG), THRROT (NL,NT,IG), THMROT (NL,NT,IG),
-     1        BIROT  (NL,NT,IG), PSISROT(NL,NT,IG), GRKSROT(NL,NT,IG),   
-     2        THRAROT(NL,NT,IG), HCPSROT(NL,NT,IG), 
-     3        TCSROT (NL,NT,IG), THFCROT(NL,NT,IG), THLWROT(NL,NT,IG),
-     4        PSIWROT(NL,NT,IG), DLZWROT(NL,NT,IG), ZBTWROT(NL,NT,IG), 
-     5        DRNROT (NL,NT),    XSLPROT(NL,NT),    GRKFROT(NL,NT),
-     6        WFSFROT(NL,NT),    WFCIROT(NL,NT),    ALGWVROT(NL,NT),   
-     7        ALGWNROT(NL,NT),   ALGDVROT(NL,NT),   ALGDNROT(NL,NT),
-     8        ASVDROT(NL,NM),    ASIDROT(NL,NM),   
-     9        AGVDROT(NL,NT),    AGIDROT(NL,NT),    ZSNLROT(NL,NT),
-     A        ZPLGROT(NL,NT),    ZPLSROT(NL,NT)
-C
+subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
+                         tbasgat,albsgat,tsnogat,rhosgat,snogat, &
+                         tcangat,rcangat,scangat,grogat, cmaigat, &
+                         fcangat,lnz0gat,alvcgat,alicgat,pamxgat, &
+                         pamngat,cmasgat,rootgat,rsmngat,qa50gat, &
+                         vpdagat,vpdbgat,psgagat,psgbgat,paidgat, &
+                         hgtdgat,acvdgat,acidgat,tsfsgat,wsnogat, &
+                         thpgat, thrgat, thmgat, bigat,  psisgat, &
+                         grksgat,thragat,hcpsgat,tcsgat, igdrgat, &
+                         thfcgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
+                         vmodgat,zsnlgat,zplggat,zplsgat,tacgat, &
+                         qacgat, drngat, xslpgat,grkfgat,wfsfgat, &
+                         wfcigat,algwvgat,algwngat,algdvgat, &
+                         algdngat,asvdgat,asidgat,agvdgat, &
+                         agidgat,isndgat,radjgat,zbldgat,z0orgat, &
+                         zrfmgat,zrfhgat,zdmgat, zdhgat, fsvgat, &
+                         fsigat, fsdbgat,fsfbgat,fssbgat,cszgat, &
+                         fsggat, flggat, fdlgat, ulgat,  vlgat, &
+                         tagat,  qagat,  presgat,pregat, padrgat, &
+                         vpdgat, tadpgat,rhoagat,rpcpgat,trpcgat, &
+                         spcpgat,tspcgat,rhsigat,fclogat,dlongat, &
+                         ggeogat,gustgat,refgat, bcsngat,depbgat, &
+                         ilmos,jlmos, &
+                         nml,nl,nt,nm,ilg,ig,ic,icp1,nbs, &
+                         tbarrot,thlqrot,thicrot,tpndrot,zpndrot, &
+                         tbasrot,albsrot,tsnorot,rhosrot,snorot, &
+                         tcanrot,rcanrot,scanrot,grorot, cmairot, &
+                         fcanrot,lnz0rot,alvcrot,alicrot,pamxrot, &
+                         pamnrot,cmasrot,rootrot,rsmnrot,qa50rot, &
+                         vpdarot,vpdbrot,psgarot,psgbrot,paidrot, &
+                         hgtdrot,acvdrot,acidrot,tsfsrot,wsnorot, &
+                         thprot, thrrot, thmrot, birot,  psisrot, &
+                         grksrot,thrarot,hcpsrot,tcsrot, igdrrot, &
+                         thfcrot,thlwrot,psiwrot,dlzwrot,zbtwrot, &
+                         vmodl,  zsnlrot,zplgrot,zplsrot,tacrot, &
+                         qacrot, drnrot, xslprot,grkfrot,wfsfrot, &
+                         wfcirot,algwvrot,algwnrot,algdvrot, &
+                         algdnrot,asvdrot,asidrot,agvdrot, &
+                         agidrot,isndrot,radj   ,zbldrow,z0orrow, &
+                         zrfmrow,zrfhrow,zdmrow, zdhrow, fsvrot, &
+                         fsirot, fsdbrot,fsfbrot,fssbrot,cszrow, &
+                         fsgrot, flgrot, fdlrot, ulrow,  vlrow, &
+                         tarow,  qarow,  presrow,prerow, padrrow, &
+                         vpdrow, tadprow,rhoarow,rpcprow,trpcrow, &
+                         spcprow,tspcrow,rhsirow,fclorow,dlonrow, &
+                         ggeorow,gustrol,refrot, bcsnrot,depbrow)
+  !
+  !     * jan 16, 2015 - m.lazare. new version called by "sfcproc3":
+  !     *                          - add thlw.
+  !     *                          - {algwv,algwn,algdv,algdn} replace
+  !     *                            {algw,algd}.
+  !     *                          - fsg,flg,gust added.
+  !     *                          - fdlrow changed to fdlrol (cosmetic).
+  !     *                          - adds gtgat/gtrot.
+  !     *                          - adds nt (ntld in sfcproc2
+  !     *                            call) to dimension land-only
+  !     *                            rot fields, consistent with
+  !     *                            new comrow12.
+  !     *                          - unused iwmos,jwmos removed.
+  !     * jun 13, 2013 - m.lazare. class gather routine called by
+  !     *                          "sfcproc" in new version gcm17.
+  !     * note: this contains the following changes compared to the
+  !     *       working temporary version used in conjunction with
+  !     *       updates to gcm16 (ie not official):
+  !     *         1) {DEPB,REF,BCSN} added for Maryam's new code.
+  !     *         2) {FSDB,FSFB,FSSB} added for Jason's new code.
+  !     * oct 18/11 - m.lazare.  add igdr.
+  !     * oct 07/11 - m.lazare.  add vmodl->vmodgat.
+  !     * oct 05/11 - m.lazare.  put back in presgrow->presgat
+  !     *                        required for added surface rh
+  !     *                        calculation.
+  !     * oct 03/11 - m.lazare.  remove all initialization to
+  !     *                        zero of gat arrays (now done
+  !     *                        in class driver).
+  !     * sep 16/11 - m.lazare.  - row->rot and grd->row.
+  !     *                        - remove initialization of
+  !     *                          {alvs,alir} to zero.
+  !     *                        - remove presgrow->presgat
+  !     *                          (ocean-only now).
+  !     *                        - radjrow (64-bit) now radj
+  !     *                          (32-bit).
+  !     * mar 23/06 - d.verseghy. add wsno,fsno,ggeo.
+  !     * mar 18/05 - d.verseghy. additional variables.
+  !     * feb 18/05 - d.verseghy. add "TSFS" variables.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 15/02 - d.verseghy. gather operation on class
+  !     *                         variables.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer  :: nml !<
+  integer  :: nl !<
+  integer  :: nm !<
+  integer  :: nt !<
+  integer  :: ilg !<
+  integer  :: ig !<
+  integer  :: ic !<
+  integer  :: icp1 !<
+  integer  :: k !<
+  integer  :: l !<
+  integer  :: m !<
+  integer  :: nbs !<
+  !
+  !     * land surface prognostic variables.
+  !
+  real    :: tbarrot(nl,nt,ig) !<
+  real    :: thlqrot(nl,nt,ig) !<
+  real    :: thicrot(nl,nt,ig) !<
+  real    :: tpndrot(nl,nt) !<
+  real    :: zpndrot(nl,nt) !<
+  real    :: tbasrot(nl,nt) !<
+  real    :: albsrot(nl,nm) !<
+  real    :: tsnorot(nl,nm) !<
+  real    :: rhosrot(nl,nm) !<
+  real    :: snorot (nl,nm) !<
+  real    :: tcanrot(nl,nt) !<
+  real    :: rcanrot(nl,nt) !<
+  real    :: scanrot(nl,nt) !<
+  real    :: grorot (nl,nt) !<
+  real    :: cmairot(nl,nt) !<
+  real    :: tsfsrot(nl,nt,4) !<
+  real    :: tacrot (nl,nt) !<
+  real    :: qacrot (nl,nt) !<
+  real    :: wsnorot(nl,nm) !<
+  real    :: refrot (nl,nm) !<
+  real    :: bcsnrot(nl,nm) !<
+  !
+  real    :: tbargat(ilg,ig) !<
+  real    :: thlqgat(ilg,ig) !<
+  real    :: thicgat(ilg,ig) !<
+  real    :: tpndgat(ilg) !<
+  real    :: zpndgat(ilg) !<
+  real    :: tbasgat(ilg) !<
+  real    :: albsgat(ilg) !<
+  real    :: tsnogat(ilg) !<
+  real    :: rhosgat(ilg) !<
+  real    :: snogat (ilg) !<
+  real    :: tcangat(ilg) !<
+  real    :: rcangat(ilg) !<
+  real    :: scangat(ilg) !<
+  real    :: grogat (ilg) !<
+  real    :: cmaigat(ilg) !<
+  real    :: tsfsgat(ilg,4) !<
+  real    :: tacgat (ilg) !<
+  real    :: qacgat (ilg) !<
+  real    :: wsnogat(ilg) !<
+  real    :: refgat (ilg) !<
+  real    :: bcsngat(ilg) !<
+  !
+  !     * gather-scatter index arrays.
+  !
+  integer  :: ilmos (ilg) !<
+  integer  :: jlmos  (ilg) !<
+  !
+  !     * canopy and soil information arrays.
+  !     * (the length of these arrays is determined by the number
+  !     * of soil layers (3) and the number of broad vegetation
+  !     * categories (4, or 5 including urban areas).)
+  !
+  real          :: fcanrot(nl,nt,icp1) !<
+  real          :: lnz0rot(nl,nt,icp1) !<
+  real          :: alvcrot(nl,nt,icp1) !<
+  real          :: alicrot(nl,nt,icp1) !<
+  real          :: pamxrot(nl,nt,ic) !<
+  real          :: pamnrot(nl,nt,ic) !<
+  real          :: cmasrot(nl,nt,ic) !<
+  real          :: rootrot(nl,nt,ic) !<
+  real          :: rsmnrot(nl,nt,ic) !<
+  real          :: qa50rot(nl,nt,ic) !<
+  real          :: vpdarot(nl,nt,ic) !<
+  real          :: vpdbrot(nl,nt,ic) !<
+  real          :: psgarot(nl,nt,ic) !<
+  real          :: psgbrot(nl,nt,ic) !<
+  real          :: paidrot(nl,nt,ic) !<
+  real          :: hgtdrot(nl,nt,ic) !<
+  real          :: acvdrot(nl,nt,ic) !<
+  real          :: acidrot(nl,nt,ic) !<
+  !
+  real          :: fcangat(ilg,icp1) !<
+  real          :: lnz0gat(ilg,icp1) !<
+  real          :: alvcgat(ilg,icp1) !<
+  real          :: alicgat(ilg,icp1) !<
+  real          :: pamxgat(ilg,ic) !<
+  real          :: pamngat(ilg,ic) !<
+  real          :: cmasgat(ilg,ic) !<
+  real          :: rootgat(ilg,ic) !<
+  real          :: rsmngat(ilg,ic) !<
+  real          :: qa50gat(ilg,ic) !<
+  real          :: vpdagat(ilg,ic) !<
+  real          :: vpdbgat(ilg,ic) !<
+  real          :: psgagat(ilg,ic) !<
+  real          :: psgbgat(ilg,ic) !<
+  real          :: paidgat(ilg,ic) !<
+  real          :: hgtdgat(ilg,ic) !<
+  real          :: acvdgat(ilg,ic) !<
+  real          :: acidgat(ilg,ic) !<
+  !
+  real    :: thprot (nl,nt,ig) !<
+  real    :: thrrot (nl,nt,ig) !<
+  real    :: thmrot (nl,nt,ig) !<
+  real    :: birot  (nl,nt,ig) !<
+  real    :: psisrot(nl,nt,ig) !<
+  real    :: grksrot(nl,nt,ig) !<
+  real    :: thrarot(nl,nt,ig) !<
+  real    :: hcpsrot(nl,nt,ig) !<
+  real    :: tcsrot (nl,nt,ig) !<
+  real    :: thfcrot(nl,nt,ig) !<
+  real    :: thlwrot(nl,nt,ig) !<
+  real    :: psiwrot(nl,nt,ig) !<
+  real    :: dlzwrot(nl,nt,ig) !<
+  real    :: zbtwrot(nl,nt,ig) !<
+  real    :: drnrot (nl,nt) !<
+  real    :: xslprot(nl,nt) !<
+  real    :: grkfrot(nl,nt) !<
+  real    :: wfsfrot(nl,nt) !<
+  real    :: wfcirot(nl,nt) !<
+  real    :: algwvrot(nl,nt) !<
+  real    :: algwnrot(nl,nt) !<
+  real    :: algdvrot(nl,nt) !<
+  real    :: algdnrot(nl,nt) !<
+  real    :: asvdrot(nl,nm) !<
+  real    :: asidrot(nl,nm) !<
+  real    :: agvdrot(nl,nt) !<
+  real    :: agidrot(nl,nt) !<
+  real    :: zsnlrot(nl,nt) !<
+  real    :: zplgrot(nl,nt) !<
+  real    :: zplsrot(nl,nt) !<
+  !
 
-      REAL    THPGAT (ILG,IG),   THRGAT (ILG,IG),   THMGAT (ILG,IG),
-     1        BIGAT  (ILG,IG),   PSISGAT(ILG,IG),   GRKSGAT(ILG,IG),   
-     2        THRAGAT(ILG,IG),   HCPSGAT(ILG,IG), 
-     3        TCSGAT (ILG,IG),   THFCGAT(ILG,IG),   THLWGAT(ILG,IG),
-     4        PSIWGAT(ILG,IG),   DLZWGAT(ILG,IG),   ZBTWGAT(ILG,IG),   
-     5        DRNGAT (ILG),      XSLPGAT(ILG),      GRKFGAT(ILG),
-     6        WFSFGAT(ILG),      WFCIGAT(ILG),      ALGWVGAT(ILG),     
-     7        ALGWNGAT(ILG),     ALGDVGAT(ILG),     ALGDNGAT(ILG),
-     8        ASVDGAT(ILG),      ASIDGAT(ILG),     
-     9        AGVDGAT(ILG),      AGIDGAT(ILG),      ZSNLGAT(ILG),
-     A        ZPLGGAT(ILG),      ZPLSGAT(ILG)
-C
-      INTEGER ISNDROT(NL,NT,IG), ISNDGAT(ILG,IG)
-      INTEGER IGDRROT(NL,NT),    IGDRGAT(ILG)
+  real    :: thpgat (ilg,ig) !<
+  real    :: thrgat (ilg,ig) !<
+  real    :: thmgat (ilg,ig) !<
+  real    :: bigat  (ilg,ig) !<
+  real    :: psisgat(ilg,ig) !<
+  real    :: grksgat(ilg,ig) !<
+  real    :: thragat(ilg,ig) !<
+  real    :: hcpsgat(ilg,ig) !<
+  real    :: tcsgat (ilg,ig) !<
+  real    :: thfcgat(ilg,ig) !<
+  real    :: thlwgat(ilg,ig) !<
+  real    :: psiwgat(ilg,ig) !<
+  real    :: dlzwgat(ilg,ig) !<
+  real    :: zbtwgat(ilg,ig) !<
+  real    :: drngat (ilg) !<
+  real    :: xslpgat(ilg) !<
+  real    :: grkfgat(ilg) !<
+  real    :: wfsfgat(ilg) !<
+  real    :: wfcigat(ilg) !<
+  real    :: algwvgat(ilg) !<
+  real    :: algwngat(ilg) !<
+  real    :: algdvgat(ilg) !<
+  real    :: algdngat(ilg) !<
+  real    :: asvdgat(ilg) !<
+  real    :: asidgat(ilg) !<
+  real    :: agvdgat(ilg) !<
+  real    :: agidgat(ilg) !<
+  real    :: zsnlgat(ilg) !<
+  real    :: zplggat(ilg) !<
+  real    :: zplsgat(ilg) !<
+  !
+  integer :: isndrot(nl,nt,ig) !<
+  integer :: isndgat(ilg,ig) !<
+  integer :: igdrrot(nl,nt) !<
+  integer :: igdrgat(ilg) !<
 
-C     * ATMOSPHERIC AND GRID-CONSTANT INPUT VARIABLES.
-C
-      REAL  ZRFMROW( NL), ZRFHROW( NL), ZDMROW ( NL), ZDHROW ( NL),
-     1      CSZROW ( NL),
-     3      ULROW  ( NL), VLROW  ( NL), TAROW  ( NL), QAROW  ( NL), 
-     4      PRESROW( NL), PREROW ( NL), PADRROW( NL), VPDROW ( NL), 
-     5      TADPROW( NL), RHOAROW( NL), ZBLDROW( NL), Z0ORROW( NL),
-     6      RPCPROW( NL), TRPCROW( NL), SPCPROW( NL), TSPCROW( NL),
-     7      RHSIROW( NL), FCLOROW( NL), DLONROW( NL), GGEOROW( NL),
-     8      GUSTROL (NL), RADJ   ( NL), VMODL  ( NL), DEPBROW( NL)
+  !     * atmospheric and grid-constant input variables.
+  !
+  real  :: zrfmrow(nl) !<
+  real  :: zrfhrow(nl) !<
+  real  :: zdmrow (nl) !<
+  real  :: zdhrow (nl) !<
+  real  :: cszrow (nl) !<
+  real  :: ulrow  (nl) !<
+  real  :: vlrow  (nl) !<
+  real  :: tarow  (nl) !<
+  real  :: qarow  (nl) !<
+  real  :: presrow(nl) !<
+  real  :: prerow (nl) !<
+  real  :: padrrow(nl) !<
+  real  :: vpdrow (nl) !<
+  real  :: tadprow(nl) !<
+  real  :: rhoarow(nl) !<
+  real  :: zbldrow(nl) !<
+  real  :: z0orrow(nl) !<
+  real  :: rpcprow(nl) !<
+  real  :: trpcrow(nl) !<
+  real  :: spcprow(nl) !<
+  real  :: tspcrow(nl) !<
+  real  :: rhsirow(nl) !<
+  real  :: fclorow(nl) !<
+  real  :: dlonrow(nl) !<
+  real  :: ggeorow(nl) !<
+  real  :: gustrol (nl) !<
+  real  :: radj   (nl) !<
+  real  :: vmodl  (nl) !<
+  real  :: depbrow(nl) !<
 
-      REAL, DIMENSION(NL,NM,NBS) ::  FSDBROT, FSFBROT, FSSBROT
-      REAL, DIMENSION(NL,NM)     ::  FSVROT,  FSIROT,  FSGROT,  FLGROT,
-     1                               FDLROT
-C
-      REAL  ZRFMGAT(ILG), ZRFHGAT(ILG), ZDMGAT (ILG), ZDHGAT (ILG),
-     1      FSVGAT (ILG), FSIGAT (ILG), CSZGAT (ILG),
-     2      FSGGAT (ILG), FLGGAT (ILG), FDLGAT (ILG), 
-     3      ULGAT  (ILG), VLGAT  (ILG), TAGAT  (ILG), QAGAT  (ILG), 
-     4      PRESGAT(ILG), PREGAT (ILG), PADRGAT(ILG), VPDGAT (ILG), 
-     5      TADPGAT(ILG), RHOAGAT(ILG), ZBLDGAT(ILG), Z0ORGAT(ILG),
-     6      RPCPGAT(ILG), TRPCGAT(ILG), SPCPGAT(ILG), TSPCGAT(ILG),
-     7      RHSIGAT(ILG), FCLOGAT(ILG), DLONGAT(ILG), GGEOGAT(ILG),
-     8      GUSTGAT(ILG), RADJGAT(ILG), VMODGAT(ILG), DEPBGAT(ILG)
+  real, dimension(nl,nm,nbs) :: fsdbrot !<
+  real, dimension(nl,nm,nbs) :: fsfbrot !<
+  real, dimension(nl,nm,nbs) :: fssbrot !<
+  real, dimension(nl,nm)     :: fsvrot !<
+  real, dimension(nl,nm)     :: fsirot !<
+  real, dimension(nl,nm)     :: fsgrot !<
+  real, dimension(nl,nm)     :: flgrot !<
+  real, dimension(nl,nm)     :: fdlrot !<
+  !
+  real  :: zrfmgat(ilg) !<
+  real  :: zrfhgat(ilg) !<
+  real  :: zdmgat (ilg) !<
+  real  :: zdhgat (ilg) !<
+  real  :: fsvgat (ilg) !<
+  real  :: fsigat (ilg) !<
+  real  :: cszgat (ilg) !<
+  real  :: fsggat (ilg) !<
+  real  :: flggat (ilg) !<
+  real  :: fdlgat (ilg) !<
+  real  :: ulgat  (ilg) !<
+  real  :: vlgat  (ilg) !<
+  real  :: tagat  (ilg) !<
+  real  :: qagat  (ilg) !<
+  real  :: presgat(ilg) !<
+  real  :: pregat (ilg) !<
+  real  :: padrgat(ilg) !<
+  real  :: vpdgat (ilg) !<
+  real  :: tadpgat(ilg) !<
+  real  :: rhoagat(ilg) !<
+  real  :: zbldgat(ilg) !<
+  real  :: z0orgat(ilg) !<
+  real  :: rpcpgat(ilg) !<
+  real  :: trpcgat(ilg) !<
+  real  :: spcpgat(ilg) !<
+  real  :: tspcgat(ilg) !<
+  real  :: rhsigat(ilg) !<
+  real  :: fclogat(ilg) !<
+  real  :: dlongat(ilg) !<
+  real  :: ggeogat(ilg) !<
+  real  :: gustgat(ilg) !<
+  real  :: radjgat(ilg) !<
+  real  :: vmodgat(ilg) !<
+  real  :: depbgat(ilg) !<
 
-      REAL, DIMENSION(ILG,NBS) :: FSDBGAT, FSFBGAT, FSSBGAT
-C----------------------------------------------------------------------
-      DO 100 K=1,NML
-          TPNDGAT(K)=TPNDROT(ILMOS(K),JLMOS(K))  
-          ZPNDGAT(K)=ZPNDROT(ILMOS(K),JLMOS(K))  
-          TBASGAT(K)=TBASROT(ILMOS(K),JLMOS(K))  
-          ALBSGAT(K)=ALBSROT(ILMOS(K),JLMOS(K))  
-          TSNOGAT(K)=TSNOROT(ILMOS(K),JLMOS(K))  
-          RHOSGAT(K)=RHOSROT(ILMOS(K),JLMOS(K))  
-          SNOGAT (K)=SNOROT (ILMOS(K),JLMOS(K))  
-          REFGAT (K)=REFROT (ILMOS(K),JLMOS(K)) 
-          BCSNGAT(K)=BCSNROT(ILMOS(K),JLMOS(K)) 
-          WSNOGAT(K)=WSNOROT(ILMOS(K),JLMOS(K))  
-          TCANGAT(K)=TCANROT(ILMOS(K),JLMOS(K))  
-          RCANGAT(K)=RCANROT(ILMOS(K),JLMOS(K))  
-          SCANGAT(K)=SCANROT(ILMOS(K),JLMOS(K))  
-          GROGAT (K)=GROROT (ILMOS(K),JLMOS(K))  
-          CMAIGAT(K)=CMAIROT(ILMOS(K),JLMOS(K))  
-          DRNGAT (K)=DRNROT (ILMOS(K),JLMOS(K))  
-          XSLPGAT(K)=XSLPROT(ILMOS(K),JLMOS(K))  
-          GRKFGAT(K)=GRKFROT(ILMOS(K),JLMOS(K))  
-          WFSFGAT(K)=WFSFROT(ILMOS(K),JLMOS(K))  
-          WFCIGAT(K)=WFCIROT(ILMOS(K),JLMOS(K))  
-          ALGWVGAT(K)=ALGWVROT(ILMOS(K),JLMOS(K))  
-          ALGWNGAT(K)=ALGWNROT(ILMOS(K),JLMOS(K))  
-          ALGDVGAT(K)=ALGDVROT(ILMOS(K),JLMOS(K))  
-          ALGDNGAT(K)=ALGDNROT(ILMOS(K),JLMOS(K))  
-          ASVDGAT(K)=ASVDROT(ILMOS(K),JLMOS(K))  
-          ASIDGAT(K)=ASIDROT(ILMOS(K),JLMOS(K))  
-          AGVDGAT(K)=AGVDROT(ILMOS(K),JLMOS(K))  
-          AGIDGAT(K)=AGIDROT(ILMOS(K),JLMOS(K))  
-          ZSNLGAT(K)=ZSNLROT(ILMOS(K),JLMOS(K))  
-          ZPLGGAT(K)=ZPLGROT(ILMOS(K),JLMOS(K))  
-          ZPLSGAT(K)=ZPLSROT(ILMOS(K),JLMOS(K))  
-          TACGAT (K)=TACROT (ILMOS(K),JLMOS(K))  
-          QACGAT (K)=QACROT (ILMOS(K),JLMOS(K))  
-          IGDRGAT(K)=IGDRROT(ILMOS(K),JLMOS(K))
-          ZBLDGAT(K)=ZBLDROW(ILMOS(K))
-          Z0ORGAT(K)=Z0ORROW(ILMOS(K))
-          ZRFMGAT(K)=ZRFMROW(ILMOS(K))
-          ZRFHGAT(K)=ZRFHROW(ILMOS(K))
-          ZDMGAT (K)=ZDMROW(ILMOS(K))
-          ZDHGAT (K)=ZDHROW(ILMOS(K))
-          FSVGAT (K)=FSVROT (ILMOS(K),JLMOS(K))
-          FSIGAT (K)=FSIROT (ILMOS(K),JLMOS(K))
-          CSZGAT (K)=CSZROW (ILMOS(K))
-          FSGGAT (K)=FSGROT (ILMOS(K),JLMOS(K))
-          FLGGAT (K)=FLGROT (ILMOS(K),JLMOS(K))
-          FDLGAT (K)=FDLROT (ILMOS(K),JLMOS(K))
-          ULGAT  (K)=ULROW  (ILMOS(K))
-          VLGAT  (K)=VLROW  (ILMOS(K))
-          TAGAT  (K)=TAROW  (ILMOS(K))
-          QAGAT  (K)=QAROW  (ILMOS(K))
-          PRESGAT(K)=PRESROW(ILMOS(K))
-          PREGAT (K)=PREROW (ILMOS(K))
-          PADRGAT(K)=PADRROW(ILMOS(K))
-          VPDGAT (K)=VPDROW (ILMOS(K))
-          TADPGAT(K)=TADPROW(ILMOS(K))
-          RHOAGAT(K)=RHOAROW(ILMOS(K))
-          RPCPGAT(K)=RPCPROW(ILMOS(K))
-          TRPCGAT(K)=TRPCROW(ILMOS(K))
-          SPCPGAT(K)=SPCPROW(ILMOS(K))
-          TSPCGAT(K)=TSPCROW(ILMOS(K))
-          RHSIGAT(K)=RHSIROW(ILMOS(K))
-          FCLOGAT(K)=FCLOROW(ILMOS(K))
-          DLONGAT(K)=DLONROW(ILMOS(K))
-          GGEOGAT(K)=GGEOROW(ILMOS(K))
-          GUSTGAT(K)=GUSTROL(ILMOS(K))
-          RADJGAT(K)=RADJ   (ILMOS(K))
-          VMODGAT(K)=VMODL  (ILMOS(K))
-          DEPBGAT(K)=DEPBROW(ILMOS(K))
-  100 CONTINUE
-C
-      DO 250 L=1,IG
-      DO 200 K=1,NML
-          TBARGAT(K,L)=TBARROT(ILMOS(K),JLMOS(K),L)
-          THLQGAT(K,L)=THLQROT(ILMOS(K),JLMOS(K),L)
-          THICGAT(K,L)=THICROT(ILMOS(K),JLMOS(K),L)
-          THPGAT (K,L)=THPROT (ILMOS(K),JLMOS(K),L)
-          THRGAT (K,L)=THRROT (ILMOS(K),JLMOS(K),L)
-          THMGAT (K,L)=THMROT (ILMOS(K),JLMOS(K),L)
-          BIGAT  (K,L)=BIROT  (ILMOS(K),JLMOS(K),L)
-          PSISGAT(K,L)=PSISROT(ILMOS(K),JLMOS(K),L)
-          GRKSGAT(K,L)=GRKSROT(ILMOS(K),JLMOS(K),L)
-          THRAGAT(K,L)=THRAROT(ILMOS(K),JLMOS(K),L)
-          HCPSGAT(K,L)=HCPSROT(ILMOS(K),JLMOS(K),L)
-          TCSGAT (K,L)=TCSROT (ILMOS(K),JLMOS(K),L)
-          THFCGAT(K,L)=THFCROT(ILMOS(K),JLMOS(K),L)
-          THLWGAT(K,L)=THLWROT(ILMOS(K),JLMOS(K),L)
-          PSIWGAT(K,L)=PSIWROT(ILMOS(K),JLMOS(K),L)
-          DLZWGAT(K,L)=DLZWROT(ILMOS(K),JLMOS(K),L)
-          ZBTWGAT(K,L)=ZBTWROT(ILMOS(K),JLMOS(K),L)
-          ISNDGAT(K,L)=ISNDROT(ILMOS(K),JLMOS(K),L)
-  200 CONTINUE
-  250 CONTINUE
-C
-      DO 300 L=1,ICP1
-      DO 300 K=1,NML
-          FCANGAT(K,L)=FCANROT(ILMOS(K),JLMOS(K),L)
-          LNZ0GAT(K,L)=LNZ0ROT(ILMOS(K),JLMOS(K),L)
-          ALVCGAT(K,L)=ALVCROT(ILMOS(K),JLMOS(K),L)
-          ALICGAT(K,L)=ALICROT(ILMOS(K),JLMOS(K),L)
-  300 CONTINUE
-C
-      DO 400 L=1,IC
-      DO 400 K=1,NML
-          PAMXGAT(K,L)=PAMXROT(ILMOS(K),JLMOS(K),L)
-          PAMNGAT(K,L)=PAMNROT(ILMOS(K),JLMOS(K),L)
-          CMASGAT(K,L)=CMASROT(ILMOS(K),JLMOS(K),L)
-          ROOTGAT(K,L)=ROOTROT(ILMOS(K),JLMOS(K),L)
-          RSMNGAT(K,L)=RSMNROT(ILMOS(K),JLMOS(K),L)
-          QA50GAT(K,L)=QA50ROT(ILMOS(K),JLMOS(K),L)
-          VPDAGAT(K,L)=VPDAROT(ILMOS(K),JLMOS(K),L)
-          VPDBGAT(K,L)=VPDBROT(ILMOS(K),JLMOS(K),L)
-          PSGAGAT(K,L)=PSGAROT(ILMOS(K),JLMOS(K),L)
-          PSGBGAT(K,L)=PSGBROT(ILMOS(K),JLMOS(K),L)
-          PAIDGAT(K,L)=PAIDROT(ILMOS(K),JLMOS(K),L)
-          HGTDGAT(K,L)=HGTDROT(ILMOS(K),JLMOS(K),L)
-          ACVDGAT(K,L)=ACVDROT(ILMOS(K),JLMOS(K),L)
-          ACIDGAT(K,L)=ACIDROT(ILMOS(K),JLMOS(K),L)
-          TSFSGAT(K,L)=TSFSROT(ILMOS(K),JLMOS(K),L)
-400   CONTINUE
-C
-      DO L = 1, NBS
-         DO K = 1, NML
-            FSDBGAT(K,L) = FSDBROT(ILMOS(K),JLMOS(K),L)
-            FSFBGAT(K,L) = FSFBROT(ILMOS(K),JLMOS(K),L)
-            FSSBGAT(K,L) = FSSBROT(ILMOS(K),JLMOS(K),L)
-         END DO ! K
-      END DO ! L
+  real, dimension(ilg,nbs) :: fsdbgat !<
+  real, dimension(ilg,nbs) :: fsfbgat !<
+  real, dimension(ilg,nbs) :: fssbgat !<
+  !----------------------------------------------------------------------
+  do k=1,nml
+    tpndgat(k)=tpndrot(ilmos(k),jlmos(k))
+    zpndgat(k)=zpndrot(ilmos(k),jlmos(k))
+    tbasgat(k)=tbasrot(ilmos(k),jlmos(k))
+    albsgat(k)=albsrot(ilmos(k),jlmos(k))
+    tsnogat(k)=tsnorot(ilmos(k),jlmos(k))
+    rhosgat(k)=rhosrot(ilmos(k),jlmos(k))
+    snogat (k)=snorot (ilmos(k),jlmos(k))
+    refgat (k)=refrot (ilmos(k),jlmos(k))
+    bcsngat(k)=bcsnrot(ilmos(k),jlmos(k))
+    wsnogat(k)=wsnorot(ilmos(k),jlmos(k))
+    tcangat(k)=tcanrot(ilmos(k),jlmos(k))
+    rcangat(k)=rcanrot(ilmos(k),jlmos(k))
+    scangat(k)=scanrot(ilmos(k),jlmos(k))
+    grogat (k)=grorot (ilmos(k),jlmos(k))
+    cmaigat(k)=cmairot(ilmos(k),jlmos(k))
+    drngat (k)=drnrot (ilmos(k),jlmos(k))
+    xslpgat(k)=xslprot(ilmos(k),jlmos(k))
+    grkfgat(k)=grkfrot(ilmos(k),jlmos(k))
+    wfsfgat(k)=wfsfrot(ilmos(k),jlmos(k))
+    wfcigat(k)=wfcirot(ilmos(k),jlmos(k))
+    algwvgat(k)=algwvrot(ilmos(k),jlmos(k))
+    algwngat(k)=algwnrot(ilmos(k),jlmos(k))
+    algdvgat(k)=algdvrot(ilmos(k),jlmos(k))
+    algdngat(k)=algdnrot(ilmos(k),jlmos(k))
+    asvdgat(k)=asvdrot(ilmos(k),jlmos(k))
+    asidgat(k)=asidrot(ilmos(k),jlmos(k))
+    agvdgat(k)=agvdrot(ilmos(k),jlmos(k))
+    agidgat(k)=agidrot(ilmos(k),jlmos(k))
+    zsnlgat(k)=zsnlrot(ilmos(k),jlmos(k))
+    zplggat(k)=zplgrot(ilmos(k),jlmos(k))
+    zplsgat(k)=zplsrot(ilmos(k),jlmos(k))
+    tacgat (k)=tacrot (ilmos(k),jlmos(k))
+    qacgat (k)=qacrot (ilmos(k),jlmos(k))
+    igdrgat(k)=igdrrot(ilmos(k),jlmos(k))
+    zbldgat(k)=zbldrow(ilmos(k))
+    z0orgat(k)=z0orrow(ilmos(k))
+    zrfmgat(k)=zrfmrow(ilmos(k))
+    zrfhgat(k)=zrfhrow(ilmos(k))
+    zdmgat (k)=zdmrow(ilmos(k))
+    zdhgat (k)=zdhrow(ilmos(k))
+    fsvgat (k)=fsvrot (ilmos(k),jlmos(k))
+    fsigat (k)=fsirot (ilmos(k),jlmos(k))
+    cszgat (k)=cszrow (ilmos(k))
+    fsggat (k)=fsgrot (ilmos(k),jlmos(k))
+    flggat (k)=flgrot (ilmos(k),jlmos(k))
+    fdlgat (k)=fdlrot (ilmos(k),jlmos(k))
+    ulgat  (k)=ulrow  (ilmos(k))
+    vlgat  (k)=vlrow  (ilmos(k))
+    tagat  (k)=tarow  (ilmos(k))
+    qagat  (k)=qarow  (ilmos(k))
+    presgat(k)=presrow(ilmos(k))
+    pregat (k)=prerow (ilmos(k))
+    padrgat(k)=padrrow(ilmos(k))
+    vpdgat (k)=vpdrow (ilmos(k))
+    tadpgat(k)=tadprow(ilmos(k))
+    rhoagat(k)=rhoarow(ilmos(k))
+    rpcpgat(k)=rpcprow(ilmos(k))
+    trpcgat(k)=trpcrow(ilmos(k))
+    spcpgat(k)=spcprow(ilmos(k))
+    tspcgat(k)=tspcrow(ilmos(k))
+    rhsigat(k)=rhsirow(ilmos(k))
+    fclogat(k)=fclorow(ilmos(k))
+    dlongat(k)=dlonrow(ilmos(k))
+    ggeogat(k)=ggeorow(ilmos(k))
+    gustgat(k)=gustrol(ilmos(k))
+    radjgat(k)=radj   (ilmos(k))
+    vmodgat(k)=vmodl  (ilmos(k))
+    depbgat(k)=depbrow(ilmos(k))
+  end do ! loop 100
+  !
+  do l=1,ig
+    do k=1,nml
+      tbargat(k,l)=tbarrot(ilmos(k),jlmos(k),l)
+      thlqgat(k,l)=thlqrot(ilmos(k),jlmos(k),l)
+      thicgat(k,l)=thicrot(ilmos(k),jlmos(k),l)
+      thpgat (k,l)=thprot (ilmos(k),jlmos(k),l)
+      thrgat (k,l)=thrrot (ilmos(k),jlmos(k),l)
+      thmgat (k,l)=thmrot (ilmos(k),jlmos(k),l)
+      bigat  (k,l)=birot  (ilmos(k),jlmos(k),l)
+      psisgat(k,l)=psisrot(ilmos(k),jlmos(k),l)
+      grksgat(k,l)=grksrot(ilmos(k),jlmos(k),l)
+      thragat(k,l)=thrarot(ilmos(k),jlmos(k),l)
+      hcpsgat(k,l)=hcpsrot(ilmos(k),jlmos(k),l)
+      tcsgat (k,l)=tcsrot (ilmos(k),jlmos(k),l)
+      thfcgat(k,l)=thfcrot(ilmos(k),jlmos(k),l)
+      thlwgat(k,l)=thlwrot(ilmos(k),jlmos(k),l)
+      psiwgat(k,l)=psiwrot(ilmos(k),jlmos(k),l)
+      dlzwgat(k,l)=dlzwrot(ilmos(k),jlmos(k),l)
+      zbtwgat(k,l)=zbtwrot(ilmos(k),jlmos(k),l)
+      isndgat(k,l)=isndrot(ilmos(k),jlmos(k),l)
+    end do ! loop 200
+  end do ! loop 250
+  !
+  do l=1,icp1
+    do k=1,nml
+      fcangat(k,l)=fcanrot(ilmos(k),jlmos(k),l)
+      lnz0gat(k,l)=lnz0rot(ilmos(k),jlmos(k),l)
+      alvcgat(k,l)=alvcrot(ilmos(k),jlmos(k),l)
+      alicgat(k,l)=alicrot(ilmos(k),jlmos(k),l)
+    end do
+  end do ! loop 300
+  !
+  do l=1,ic
+    do k=1,nml
+      pamxgat(k,l)=pamxrot(ilmos(k),jlmos(k),l)
+      pamngat(k,l)=pamnrot(ilmos(k),jlmos(k),l)
+      cmasgat(k,l)=cmasrot(ilmos(k),jlmos(k),l)
+      rootgat(k,l)=rootrot(ilmos(k),jlmos(k),l)
+      rsmngat(k,l)=rsmnrot(ilmos(k),jlmos(k),l)
+      qa50gat(k,l)=qa50rot(ilmos(k),jlmos(k),l)
+      vpdagat(k,l)=vpdarot(ilmos(k),jlmos(k),l)
+      vpdbgat(k,l)=vpdbrot(ilmos(k),jlmos(k),l)
+      psgagat(k,l)=psgarot(ilmos(k),jlmos(k),l)
+      psgbgat(k,l)=psgbrot(ilmos(k),jlmos(k),l)
+      paidgat(k,l)=paidrot(ilmos(k),jlmos(k),l)
+      hgtdgat(k,l)=hgtdrot(ilmos(k),jlmos(k),l)
+      acvdgat(k,l)=acvdrot(ilmos(k),jlmos(k),l)
+      acidgat(k,l)=acidrot(ilmos(k),jlmos(k),l)
+      tsfsgat(k,l)=tsfsrot(ilmos(k),jlmos(k),l)
+    end do
+  end do ! loop 400
+  !
+  do l = 1, nbs
+    do k = 1, nml
+      fsdbgat(k,l) = fsdbrot(ilmos(k),jlmos(k),l)
+      fsfbgat(k,l) = fsfbrot(ilmos(k),jlmos(k),l)
+      fssbgat(k,l) = fssbrot(ilmos(k),jlmos(k),l)
+    end do ! k
+  end do ! l
 
-      RETURN
-      END
+  return
+end

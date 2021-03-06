@@ -1,198 +1,251 @@
-      SUBROUTINE DIASURFZ(UZ,VZ,TZ,QZ,NI,U,V,TG,QG,Z0,Z0T,ILMO,ZA,
-     1                  H,UE,FTEMP,FVAP,ZU,ZT,LAT,F,IL1,IL2,JL)
+subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
+                          h,ue,ftemp,fvap,zu,zt,lat,f,il1,il2,jl)
 
-      IMPLICIT NONE
-      INTEGER NI,JL
-      REAL ZT(NI),ZU(NI)
-      REAL UZ(NI),VZ(NI),TZ(NI),QZ(NI),ZA(NI),U(NI),V(NI)
-      REAL TG(NI),QG(NI),UE(NI),FTEMP(NI),FVAP(NI)
-      REAL ILMO(NI),Z0T(NI),Z0(NI),H(NI),F(NI)
-      REAL LAT(NI)
-*Author
-*          Yves Delage  (Aug1990)
-*
-*Revision
-* 001      G. Pellerin(JUN94)
-*          Adaptation to new surface formulation
-* 002      B. Bilodeau (Nov 95) - Replace VK by KARMAN
-* 003      R. Sarrazin (Jan 96) - Prevent problems if zu < za
-* 004      G. Pellerin (Feb 96) - Rewrite stable formulation
-* 005      Y. Delage and B. Bilodeau (Jul 97) - Cleanup
-* 006      Y. Delage (Feb 98) - Addition of HMIN
-* 007      Y. Delage (Sept 00) - Change UE2 by UE
-*                              - Introduce log-linear profile for near-
-*                                 neutral cases
-* 008      D. Verseghy (Nov 02) - Remove unused constant CLM 
-*                                 from common block CLASSD2
-* 009      M. Mackay (Nov 04) - Change all occurrences of ALOG
-*                               to LOG for greater portability.
-* 010      F. SeglenieKs (Mar 05) - Declare LAT as REAL*8 for
-*                                   consistency
-* 011      P.Bartlett (Mar 06) - Set HI to zero for unstable case
-* 012      E.Chan (Nov 06) - Bracket entire subroutine loop with 
-*                            IF(F(J).GT.0.)
-* 013      D.Verseghy (Nov 06) - Convert LAT to regular precision
-* 014      B.Dugas (Jan 09) - "Synchronization" with diasurf2
-*
-*Object
-*          to calculate the diagnostic values of U, V, T, Q
-*          near the surface (ZU and ZT)
-*
-*Arguments
-*
-*          - Output -
-* UZ       U component of the wind at Z=ZU
-* VZ       V component of the wind at Z=ZU
-* TZ       temperature in kelvins at Z=ZT
-* QZ       specific humidity at Z=ZT
-*
-*          - Input -
-* NI       number of points to process
-* U        U component of wind at Z=ZA
-* V        V component of wind at Z=ZA
-* TG       temperature at the surface (Z=0) in Kelvins
-* QG       specific humidity
-* PS       surface pressure at the surface
-* ILMO     inverse of MONIN-OBUKHOV lenth
-* H        height of boundary layer
-* UE       friction velocity
-* Z0       roughness lenth for winds
-* Z0T      roughness lenth for temperature and moisture
-* FTEMP    temperature flux at surface
-* FVAP     vapor flux at surface
-* ZA       heights of first model level above ground
-* ZU       heights for computation of wind components
-* ZT       heights for computation of temperature and moisture
-* LAT      LATITUDE
-* F        Fraction of surface type being studied 
+  implicit none
+  integer :: ni !<
+  integer :: jl !<
+  real :: zt(ni) !<
+  real :: zu(ni) !<
+  real :: uz(ni) !<
+  real :: vz(ni) !<
+  real :: tz(ni) !<
+  real :: qz(ni) !<
+  real :: za(ni) !<
+  real :: u(ni) !<
+  real :: v(ni) !<
+  real :: tg(ni) !<
+  real :: qg(ni) !<
+  real :: ue(ni) !<
+  real :: ftemp(ni) !<
+  real :: fvap(ni) !<
+  real :: ilmo(ni) !<
+  real :: z0t(ni) !<
+  real :: z0(ni) !<
+  real :: h(ni) !<
+  real :: f(ni) !<
+  real, dimension(ni) :: lat !<
+  ! author
+  !          yves delage  (aug1990)
+  !
+  ! revision
+  ! 001      g. pellerin(jun94)
+  !          adaptation to new surface formulation
+  ! 002      b. bilodeau (nov 95) - replace vk by karman
+  ! 003      r. sarrazin (jan 96) - prevent problems if zu < za
+  ! 004      g. pellerin (feb 96) - rewrite stable formulation
+  ! 005      y. delage and b. bilodeau (jul 97) - cleanup
+  ! 006      y. delage (feb 98) - addition of hmin
+  ! 007      y. delage (sept 00) - change ue2 by ue
+  !                              - introduce log-linear profile for near-
+  !                                 neutral cases
+  ! 008      d. verseghy (nov 02) - remove unused constant clm
+  !                                 from common block classd2
+  ! 009      m. mackay (nov 04) - change all occurrences of alog
+  !                               to log for greater portability.
+  ! 010      f. seglenieks (mar 05) - declare lat as real*8 :: for
+  !                                   consistency
+  ! 011      p.bartlett (mar 06) - set hi to zero for unstable case
+  ! 012      e.chan (nov 06) - bracket entire subroutine loop with
+  !                            if (f(j)>0.)
+  ! 013      d.verseghy (nov 06) - convert lat to regular precision
+  ! 014      b.dugas (jan 09) - "Synchronization" with diasurf2
+  !
+  ! object
+  !          to calculate the diagnostic values of u, v, t, q
+  !          near the surface (zu and zt)
+  !
+  ! arguments
+  !
+  !          - output -
+  ! uz       u component of the wind at z=zu
+  ! vz       v component of the wind at z=zu
+  ! tz       temperature in kelvins at z=zt
+  ! qz       specific humidity at z=zt
+  !
+  !          - input -
+  ! ni       number of points to process
+  ! u        u component of wind at z=za
+  ! v        v component of wind at z=za
+  ! tg       temperature at the surface (z=0) in kelvins
+  ! qg       specific humidity
+  ! ps       surface pressure at the surface
+  ! ilmo     inverse of monin-obukhov lenth
+  ! h        height of boundary layer
+  ! ue       friction velocity
+  ! z0       roughness lenth for winds
+  ! z0t      roughness lenth for temperature and moisture
+  ! ftemp    temperature flux at surface
+  ! fvap     vapor flux at surface
+  ! za       heights of first model level above ground
+  ! zu       heights for computation of wind components
+  ! zt       heights for computation of temperature and moisture
+  ! lat      latitude
+  ! f        fraction of surface type being studied
 
-      REAL ANG,ANGI,VITS,LZZ0,LZZ0T
-      REAL CT,DANG,CM
-      REAL XX,XX0,YY,YY0,fh,fm,hi
-      REAL RAC3
-      INTEGER J,IL1,IL2
-*
-      REAL AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX
-      COMMON / CLASSD2 / AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX
-      REAL DELTA,GRAV,KARMAN,CPD
-      COMMON / PHYCON / DELTA,GRAV,KARMAN,CPD
+  real :: ang !<
+  real :: angi !<
+  real :: vits !<
+  real :: lzz0 !<
+  real :: lzz0t !<
+  real :: ct !<
+  real :: dang !<
+  real :: cm !<
+  real :: xx !<
+  real :: xx0 !<
+  real :: yy !<
+  real :: yy0 !<
+  real :: fh !<
+  real :: fm !<
+  real :: hi !<
+  real :: rac3 !<
+  integer :: j !<
+  integer :: il1 !<
+  integer :: il2 !<
+  !
+  real :: as !<
+  real :: asx !<
+  real :: ci !<
+  real :: bs !<
+  real :: beta !<
+  real :: factn !<
+  real :: hmin !<
+  real :: angmax !<
+  common / classd2 / as,asx,ci,bs,beta,factn,hmin,angmax
+  real :: delta !<
+  real :: grav !<
+  real :: karman !<
+  real :: cpd !<
+  common / phycon / delta,grav,karman,cpd
 
-      RAC3=SQRT(3.)
+  rac3=sqrt(3.)
 
-      DO J=IL1,IL2
-      IF(F(J).GT.0.0)                           THEN
+  do j=il1,il2
+    if (f(j)>0.0) then
 
-      LZZ0T=LOG((ZT(J)+Z0(J))/Z0T(J))
-      LZZ0=LOG(ZU(J)/Z0(J)+1)
-      IF(ILMO(J).LE.0.) THEN
-*---------------------------------------------------------------------
-*                      UNSTABLE CASE
-*
-           hi=0.
-*CDIR IEXPAND
-           fh=fhi(ZT(J)+Z0(J),Z0T(j),LZZ0T,ILMO(J),YY,YY0)
-*CDIR IEXPAND
-           fm=fmi(ZU(J)+Z0(J),Z0 (J),LZZ0 ,ILMO(J),XX,XX0)
-      ELSE
-*---------------------------------------------------------------------
-*                        STABLE CASE
-         hi=1/MAX(HMIN,H(J),(ZA(J)+10*Z0(J))*factn,factn/
-     1        (4*AS*BETA*ilmo(j)))
-*CDIR IEXPAND
-         fh=BETA*(LZZ0T+min( psi(ZT(J)+Z0(J),HI,ILMO(J))
-     1                      -psi(Z0T(J),HI,ILMO(J)),
-     1                       ASX*ILMO(J)*(ZT(J)+Z0(J)-Z0T(J))
-     1                     )
-     1           )
-*CDIR IEXPAND
-         fm=LZZ0+min( psi(zu(J)+Z0(J),HI,ILMO(J))
-     1               -psi(Z0(J),HI,ILMO(J)),
-     1                ASX*ILMO(J)*ZU(J)
-     1              )
-      ENDIF
-*---------------------------------------------------------------------
-      CT=KARMAN/FH
-      CM=KARMAN/FM
-      TZ(J)=TZ(J)+F(J)*(TG(J)-FTEMP(J)/(CT*UE(J))-GRAV/CPD*ZT(J))
-      QZ(J)=QZ(J)+F(J)*(QG(J)-FVAP(J)/(CT*UE(J)))
-      VITS=UE(J)/CM
+      lzz0t=log((zt(j)+z0(j))/z0t(j))
+      lzz0=log(zu(j)/z0(j)+1)
+      if (ilmo(j)<=0.) then
+        !---------------------------------------------------------------------
+        !                      unstable case
+        !
+        hi=0.
+        ! cdir iexpand
+        fh=fhi(zt(j)+z0(j),z0t(j),lzz0t,ilmo(j),yy,yy0)
+        ! cdir iexpand
+        fm=fmi(zu(j)+z0(j),z0 (j),lzz0 ,ilmo(j),xx,xx0)
+      else
+        !---------------------------------------------------------------------
+        !                        stable case
+        hi=1/max(hmin,h(j),(za(j)+10*z0(j))*factn,factn/ &
+         (4*as*beta*ilmo(j)))
+        ! cdir iexpand
+        fh=beta*(lzz0t+min( psi(zt(j)+z0(j),hi,ilmo(j)) &
+                       -psi(z0t(j),hi,ilmo(j)), &
+                        asx*ilmo(j)*(zt(j)+z0(j)-z0t(j)) &
+                      ) &
+            )
+        ! cdir iexpand
+        fm=lzz0+min( psi(zu(j)+z0(j),hi,ilmo(j)) &
+                -psi(z0(j),hi,ilmo(j)), &
+                 asx*ilmo(j)*zu(j) &
+               )
+      end if
+      !---------------------------------------------------------------------
+      ct=karman/fh
+      cm=karman/fm
+      tz(j)=tz(j)+f(j)*(tg(j)-ftemp(j)/(ct*ue(j))-grav/cpd*zt(j))
+      qz(j)=qz(j)+f(j)*(qg(j)-fvap(j)/(ct*ue(j)))
+      vits=ue(j)/cm
 
-* CALCULATE WIND DIRECTION CHANGE FROM TOP OF SURFACE LAYER
-      DANG= (ZA(J)-ZU(J))*HI*ANGMAX*SIN(LAT(J))
-      ANGI=ATAN2(V(J),SIGN(ABS(U(J))+1.e-05,U(J)))
-      IF(ILMO(J).GT.0.)    THEN
-         ANG=ANGI+DANG
-      ELSE
-         ANG=ANGI
-      ENDIF
+      ! calculate wind direction change from top of surface layer
+      dang= (za(j)-zu(j))*hi*angmax*sin(lat(j))
+      angi=atan2(v(j),sign(abs(u(j))+1.e-05,u(j)))
+      if (ilmo(j)>0.) then
+        ang=angi+dang
+      else
+        ang=angi
+      end if
 
-      UZ(J)=UZ(J)+F(J)*VITS*COS(ANG)
-      VZ(J)=VZ(J)+F(J)*VITS*SIN(ANG)
+      uz(j)=uz(j)+f(j)*vits*cos(ang)
+      vz(j)=vz(j)+f(j)*vits*sin(ang)
 
-      ENDIF 
-      ENDDO
+    end if
+  end do
 
-      RETURN
-      CONTAINS
+  return
+contains
 
-C   The following code is taken from the RPN/CMC physics library file
-C   /usr/local/env/armnlib/modeles/PHY_shared/ops/v_4.5/RCS/stabfunc2.cdk,v
+  !   the following code is taken from the rpn/cmc physics library file
+  !   /usr/local/env/armnlib/modeles/phy_shared/ops/v_4.5/rcs/stabfunc2.cdk,v
 
-C   Internal function FMI
-C   Stability function for momentum in the unstable regime (ilmo<0)
-c   Reference: Delage Y. and Girard C. BLM 58 (19-31) Eq. 19
-c
-      REAL FUNCTION FMI(Z2,Z02,LZZ02,ILMO2,X,X0)
-      implicit none
-C
-      REAL, INTENT(IN ) :: Z2,Z02,LZZ02,ILMO2
-      REAL, INTENT(OUT) :: X,X0
-c
-      X =(1-CI*Z2 *BETA*ILMO2)**(0.16666666)
-      X0=(1-CI*Z02*BETA*ILMO2)**(0.16666666)
-      FMI=LZZ02+LOG((X0+1)**2*SQRT(X0**2-X0+1)*(X0**2+X0+1)**1.5
-     %               /((X+1)**2*SQRT(X**2-X+1)*(X**2+X+1)**1.5))
-     %              +RAC3*ATAN(RAC3*((X**2-1)*X0-(X0**2-1)*X)/
-     %              ((X0**2-1)*(X**2-1)+3*X*X0))
-c
-      RETURN
-      END FUNCTION FMI
-c
-C   Internal function FHI
-C   Stability function for heat and moisture in the unstable regime (ilmo<0)
-c   Reference: Delage Y. and Girard C. BLM 58 (19-31) Eq. 17
-c
-      REAL FUNCTION FHI(Z2,Z0T2,LZZ0T2,ILMO2,Y,Y0)
-      implicit none
-C
-      REAL, INTENT(IN ) :: Z2,Z0T2,LZZ0T2,ILMO2
-      REAL, INTENT(OUT) :: Y,Y0
-c
-      Y =(1-CI*Z2  *BETA*ILMO2)**(0.33333333)
-      Y0=(1-CI*Z0T2*BETA*ILMO2)**(0.33333333)
-      FHI=BETA*(LZZ0T2+1.5*LOG((Y0**2+Y0+1)/(Y**2+Y+1))+RAC3*
-     %        ATAN(RAC3*2*(Y-Y0)/((2*Y0+1)*(2*Y+1)+3)))
-c
-      RETURN
-      END FUNCTION FHI
-C
-C   Internal function psi
-C   Stability function for momentum in the stable regime (unsl>0)
-c   Reference :  Y. Delage, BLM, 82 (p23-48) (Eqs.33-37)
-c
-      REAL FUNCTION PSI(Z2,HI2,ILMO2)
-      implicit none
-C
-      REAL a,b,c,d
-      REAL, INTENT(IN ) :: ILMO2,Z2,HI2
-c
-      d = 4*AS*BETA*ILMO2
-      c = d*hi2 - hi2**2
-      b = d - 2*hi2
-      a = sqrt(1 + b*z2 - c*z2**2)
-      psi = 0.5 * (a-z2*hi2-log(1+b*z2*0.5+a)-
-     +            b/(2*sqrt(c))*asin((b-2*c*z2)/d))
-c
-      RETURN
-      END FUNCTION PSI
-      END
+  !   internal function fmi
+  !   stability function for momentum in the unstable regime (ilmo<0)
+  !   reference: delage y. and girard c. blm 58 (19-31) eq. 19
+  !
+  real function fmi(z2,z02,lzz02,ilmo2,x,x0)
+    implicit none
+    !
+    real, intent(in) :: z2 !<
+    real, intent(in) :: z02 !<
+    real, intent(in) :: lzz02 !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(out) :: x !<
+    real, intent(out) :: x0 !<
+    !
+    x =(1-ci*z2 *beta*ilmo2)**(0.16666666)
+    x0=(1-ci*z02*beta*ilmo2)**(0.16666666)
+    fmi=lzz02+log((x0+1)**2*sqrt(x0**2-x0+1)*(x0**2+x0+1)**1.5 &
+                /((x+1)**2*sqrt(x**2-x+1)*(x**2+x+1)**1.5)) &
+               +rac3*atan(rac3*((x**2-1)*x0-(x0**2-1)*x)/ &
+               ((x0**2-1)*(x**2-1)+3*x*x0))
+    !
+    return
+  end function fmi
+  !
+  !   internal function fhi
+  !   stability function for heat and moisture in the unstable regime (ilmo<0)
+  !   reference: delage y. and girard c. blm 58 (19-31) eq. 17
+  !
+  real function fhi(z2,z0t2,lzz0t2,ilmo2,y,y0)
+    implicit none
+    !
+    real, intent(in) :: z2 !<
+    real, intent(in) :: z0t2 !<
+    real, intent(in) :: lzz0t2 !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(out) :: y !<
+    real, intent(out) :: y0 !<
+    !
+    y =(1-ci*z2  *beta*ilmo2)**(0.33333333)
+    y0=(1-ci*z0t2*beta*ilmo2)**(0.33333333)
+    fhi=beta*(lzz0t2+1.5*log((y0**2+y0+1)/(y**2+y+1))+rac3* &
+         atan(rac3*2*(y-y0)/((2*y0+1)*(2*y+1)+3)))
+    !
+    return
+  end function fhi
+  !
+  !   internal function psi
+  !   stability function for momentum in the stable regime (unsl>0)
+  !   reference :  y. delage, blm, 82 (p23-48) (eqs.33-37)
+  !
+  real function psi(z2,hi2,ilmo2)
+    implicit none
+    !
+    real :: a !<
+    real :: b !<
+    real :: c !<
+    real :: d !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(in) :: z2 !<
+    real, intent(in) :: hi2 !<
+    !
+    d = 4*as*beta*ilmo2
+    c = d*hi2 - hi2**2
+    b = d - 2*hi2
+    a = sqrt(1 + b*z2 - c*z2**2)
+    psi = 0.5 * (a-z2*hi2-log(1+b*z2*0.5+a)- &
+            b/(2*sqrt(c))*asin((b-2*c*z2)/d))
+    !
+    return
+  end function psi
+end

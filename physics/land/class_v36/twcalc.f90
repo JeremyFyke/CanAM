@@ -1,157 +1,190 @@
-      SUBROUTINE TWCALC(TBAR,THLIQ,THICE,HCP,TBARW,HMFG,HTC,
-     1                  FI,EVAP,THPOR,THLMIN,HCPS,DELZW,
-     2                  DELZZ,ISAND,IG,ILG,IL1,IL2,JL)
-C
-C     * SEP 23/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * MAY 16/03 - Y.DELAGE/D.VERSEGHY. BUGFIX IN FREEZING/
-C     *                                  THAWING CALCULATIONS
-C     *                                  (PRESENT SINCE V.2.7)
-C     * JUL 26/02 - D.VERSEGHY. SHORTENED CLASS4 COMMON BLOCK.
-C     * JUN 20/97 - D.VERSEGHY. COSMETIC REARRANGEMENT OF 
-C     *                         SUBROUTINE CALL.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE
-C     *                         SOIL PERMEABLE DEPTH.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * AUG 18/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         REVISIONS TO ALLOW FOR INHOMOGENEITY
-C     *                         BETWEEN SOIL LAYERS AND FRACTIONAL
-C     *                         ORGANIC MATTER CONTENT. 
-C     * DEC 22/94 - D.VERSEGHY. CLASS - VERSION 2.3.
-C     *                         REVISE CALCULATION OF HTC.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C     *                                  NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U - 
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. ADJUST SOIL LAYER TEMPERATURES
-C     *                         AND LIQUID/FROZEN MOISTURE CONTENTS
-C     *                         FOR FREEZING/THAWING.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IG,ILG,IL1,IL2,JL,I,J
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL TBAR  (ILG,IG), THLIQ (ILG,IG), THICE (ILG,IG), 
-     1     HCP   (ILG,IG), TBARW (ILG,IG), HMFG  (ILG,IG),
-     2     HTC   (ILG,IG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG),    EVAP  (ILG)
-C
-      REAL THPOR (ILG,IG), THLMIN(ILG,IG), HCPS  (ILG,IG), 
-     1     DELZW (ILG,IG), DELZZ (ILG,IG)
-C
-      INTEGER              ISAND (ILG,IG)   
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL THFREZ,THEVAP,HADD,THMELT
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-      DO 100 J=1,IG                                                               
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. DELZW(I,J).GT.0. .AND. ISAND(I,1).GT.-4)
-     1                                                              THEN
-              HCP  (I,J)=HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+
-     1                   HCPS(I,J)*(1.-THPOR(I,J))                                                   
-              HTC  (I,J)=HTC(I,J)-FI(I)*(HCP(I,J)*DELZW(I,J)+
-     1                   HCPSND*(DELZZ(I,J)-DELZW(I,J)))*
-     2                   (TBAR(I,J)+TFREZ)/DELT
-              IF(TBAR(I,J).LT.0. .AND. THLIQ(I,J).GT.THLMIN(I,J)) THEN                        
-                  THFREZ=-(HCP(I,J)*DELZW(I,J)+HCPSND*(DELZZ(I,J)-
-     1                    DELZW(I,J)))*TBAR(I,J)/(CLHMLT*RHOW*
-     2                    DELZW(I,J))                              
-                  IF(J.EQ.1)                               THEN 
-                      THEVAP=EVAP(I)*DELT/DELZW(I,J)                                          
-                  ELSE                                                                
-                      THEVAP=0.0                                                      
-                  ENDIF                                                               
-                  IF((THLIQ(I,J)-THLMIN(I,J)-THEVAP).GT.0.0)      THEN 
-                    IF(THFREZ.LE.(THLIQ(I,J)-THLMIN(I,J)-THEVAP)) THEN                         
-                      HMFG(I,J)=HMFG(I,J)-FI(I)*THFREZ*CLHMLT*
-     1                          RHOW*DELZW(I,J)/DELT
-                      HTC(I,J)=HTC(I,J)-FI(I)*THFREZ*CLHMLT*
-     1                          RHOW*DELZW(I,J)/DELT
-                      THLIQ(I,J)=THLIQ(I,J)-THFREZ                                        
-                      THICE(I,J)=THICE(I,J)+THFREZ*RHOW/RHOICE                            
-                      HCP  (I,J)=HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+
-     1                           HCPS(I,J)*(1.-THPOR(I,J))
-                      TBAR (I,J)=0.0                                                   
-                    ELSE                                                                
-                      HMFG(I,J)=HMFG(I,J)-FI(I)*(THLIQ(I,J)-
-     1                    THLMIN(I,J)-THEVAP)*CLHMLT*RHOW*DELZW(I,J)/
-     2                    DELT
-                      HTC(I,J)=HTC(I,J)-FI(I)*(THLIQ(I,J)-THLMIN(I,J)-
-     1                          THEVAP)*CLHMLT*RHOW*DELZW(I,J)/DELT
-                      HADD=(THFREZ-(THLIQ(I,J)-THLMIN(I,J)-THEVAP))*
-     1                     CLHMLT*RHOW*DELZW(I,J)
-                      THICE(I,J)=THICE(I,J)+(THLIQ(I,J)-THLMIN(I,J)-
-     1                           THEVAP)*RHOW/RHOICE          
-                      THLIQ(I,J)=THLMIN(I,J)+THEVAP                                          
-                      HCP  (I,J)=HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+
-     1                           HCPS(I,J)*(1.-THPOR(I,J)) 
-                      TBAR (I,J)=-HADD/(HCP(I,J)*DELZW(I,J)+HCPSND*
-     1                           (DELZZ(I,J)-DELZW(I,J)))
-                    ENDIF                                                               
-                  ENDIF                                                               
-              ENDIF
-C                                                                   
-              IF(TBAR(I,J).GT.0. .AND. THICE(I,J).GT.0.)        THEN                           
-                  THMELT=(HCP(I,J)*DELZW(I,J)+HCPSND*(DELZZ(I,J)-
-     1                   DELZW(I,J)))*TBAR(I,J)/(CLHMLT*RHOICE*
-     2                   DELZW(I,J))                             
-                  IF(THMELT.LE.THICE(I,J))                 THEN 
-                      HMFG(I,J)=HMFG(I,J)+FI(I)*THMELT*CLHMLT*
-     1                          RHOICE*DELZW(I,J)/DELT
-                      HTC(I,J)=HTC(I,J)+FI(I)*THMELT*CLHMLT*
-     1                          RHOICE*DELZW(I,J)/DELT
-                      THICE(I,J)=THICE(I,J)-THMELT                                        
-                      THLIQ(I,J)=THLIQ(I,J)+THMELT*RHOICE/RHOW                            
-                      HCP  (I,J)=HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+
-     1                           HCPS(I,J)*(1.-THPOR(I,J)) 
-                      TBAR (I,J)=0.0                                                   
-                  ELSE                                                                
-                      HMFG(I,J)=HMFG(I,J)+FI(I)*THICE(I,J)*CLHMLT*
-     1                          RHOICE*DELZW(I,J)/DELT
-                      HTC(I,J)=HTC(I,J)+FI(I)*THICE(I,J)*CLHMLT*
-     1                          RHOICE*DELZW(I,J)/DELT
-                      HADD=(THMELT-THICE(I,J))*CLHMLT*RHOICE*
-     1                     DELZW(I,J)
-                      THLIQ(I,J)=THLIQ(I,J)+THICE(I,J)*RHOICE/RHOW                          
-                      THICE(I,J)=0.0                                                    
-                      HCP  (I,J)=HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+
-     1                           HCPS(I,J)*(1.-THPOR(I,J))
-                      TBAR (I,J)=HADD/(HCP(I,J)*DELZW(I,J)+HCPSND*
-     1                           (DELZZ(I,J)-DELZW(I,J)))
-                  ENDIF                                                               
-              ENDIF
-              HTC  (I,J)=HTC(I,J)+FI(I)*(HCP(I,J)*DELZW(I,J)+
-     1                   HCPSND*(DELZZ(I,J)-DELZW(I,J)))*
-     2                   (TBAR(I,J)+TFREZ)/DELT
-              HTC(I,J)=HTC(I,J)-FI(I)*(TBAR(I,J)+TFREZ)*
-     1                 (HCPW*THLIQ(I,J)+HCPICE*THICE(I,J))*
-     2                 DELZW(I,J)/DELT
-          ENDIF                                                      
-          TBARW(I,J)=TBAR(I,J)
-  100 CONTINUE                                                                    
-C                                                                                  
-      RETURN                                                                      
-      END 
+subroutine twcalc(tbar,thliq,thice,hcp,tbarw,hmfg,htc, &
+                        fi,evap,thpor,thlmin,hcps,delzw, &
+                        delzz,isand,ig,ilg,il1,il2,jl)
+  !
+  !     * sep 23/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * may 16/03 - y.delage/d.verseghy. bugfix in freezing/
+  !     *                                  thawing calculations
+  !     *                                  (present since v.2.7)
+  !     * jul 26/02 - d.verseghy. shortened class4 common block.
+  !     * jun 20/97 - d.verseghy. cosmetic rearrangement of
+  !     *                         subroutine call.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable
+  !     *                         soil permeable depth.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * aug 18/95 - d.verseghy. class - version 2.4.
+  !     *                         revisions to allow for inhomogeneity
+  !     *                         between soil layers and fractional
+  !     *                         organic matter content.
+  !     * dec 22/94 - d.verseghy. class - version 2.3.
+  !     *                         revise calculation of htc.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !     *                                  new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. adjust soil layer temperatures
+  !     *                         and liquid/frozen moisture contents
+  !     *                         for freezing/thawing.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ig !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  !
+  !     * input/output arrays.
+  !
+  real :: tbar  (ilg,ig) !<
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: hcp   (ilg,ig) !<
+  real :: tbarw (ilg,ig) !<
+  real :: hmfg  (ilg,ig) !<
+  real :: htc   (ilg,ig) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: evap  (ilg) !<
+  !
+  real :: thpor (ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: hcps  (ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  real :: delzz (ilg,ig) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * temporary variables.
+  !
+  real :: thfrez !<
+  real :: thevap !<
+  real :: hadd !<
+  real :: thmelt !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0. .and. delzw(i,j)>0. .and. isand(i,1)>-4) &
+          then
+        hcp  (i,j)=hcpw*thliq(i,j)+hcpice*thice(i,j)+ &
+                    hcps(i,j)*(1.-thpor(i,j))
+        htc  (i,j)=htc(i,j)-fi(i)*(hcp(i,j)*delzw(i,j)+ &
+                    hcpsnd*(delzz(i,j)-delzw(i,j)))* &
+                    (tbar(i,j)+tfrez)/delt
+        if (tbar(i,j)<0. .and. thliq(i,j)>thlmin(i,j)) then
+          thfrez=-(hcp(i,j)*delzw(i,j)+hcpsnd*(delzz(i,j)- &
+                     delzw(i,j)))*tbar(i,j)/(clhmlt*rhow* &
+                     delzw(i,j))
+          if (j==1) then
+            thevap=evap(i)*delt/delzw(i,j)
+          else
+            thevap=0.0
+          end if
+          if ((thliq(i,j)-thlmin(i,j)-thevap)>0.0) then
+            if (thfrez<=(thliq(i,j)-thlmin(i,j)-thevap)) then
+              hmfg(i,j)=hmfg(i,j)-fi(i)*thfrez*clhmlt* &
+                           rhow*delzw(i,j)/delt
+              htc(i,j)=htc(i,j)-fi(i)*thfrez*clhmlt* &
+                           rhow*delzw(i,j)/delt
+              thliq(i,j)=thliq(i,j)-thfrez
+              thice(i,j)=thice(i,j)+thfrez*rhow/rhoice
+              hcp  (i,j)=hcpw*thliq(i,j)+hcpice*thice(i,j)+ &
+                            hcps(i,j)*(1.-thpor(i,j))
+              tbar (i,j)=0.0
+            else
+              hmfg(i,j)=hmfg(i,j)-fi(i)*(thliq(i,j)- &
+                     thlmin(i,j)-thevap)*clhmlt*rhow*delzw(i,j)/ &
+                     delt
+              htc(i,j)=htc(i,j)-fi(i)*(thliq(i,j)-thlmin(i,j)- &
+                           thevap)*clhmlt*rhow*delzw(i,j)/delt
+              hadd=(thfrez-(thliq(i,j)-thlmin(i,j)-thevap))* &
+                      clhmlt*rhow*delzw(i,j)
+              thice(i,j)=thice(i,j)+(thliq(i,j)-thlmin(i,j)- &
+                            thevap)*rhow/rhoice
+              thliq(i,j)=thlmin(i,j)+thevap
+              hcp  (i,j)=hcpw*thliq(i,j)+hcpice*thice(i,j)+ &
+                            hcps(i,j)*(1.-thpor(i,j))
+              tbar (i,j)=-hadd/(hcp(i,j)*delzw(i,j)+hcpsnd* &
+                            (delzz(i,j)-delzw(i,j)))
+            end if
+          end if
+        end if
+        !
+        if (tbar(i,j)>0. .and. thice(i,j)>0.) then
+          thmelt=(hcp(i,j)*delzw(i,j)+hcpsnd*(delzz(i,j)- &
+                    delzw(i,j)))*tbar(i,j)/(clhmlt*rhoice* &
+                    delzw(i,j))
+          if (thmelt<=thice(i,j)) then
+            hmfg(i,j)=hmfg(i,j)+fi(i)*thmelt*clhmlt* &
+                           rhoice*delzw(i,j)/delt
+            htc(i,j)=htc(i,j)+fi(i)*thmelt*clhmlt* &
+                           rhoice*delzw(i,j)/delt
+            thice(i,j)=thice(i,j)-thmelt
+            thliq(i,j)=thliq(i,j)+thmelt*rhoice/rhow
+            hcp  (i,j)=hcpw*thliq(i,j)+hcpice*thice(i,j)+ &
+                            hcps(i,j)*(1.-thpor(i,j))
+            tbar (i,j)=0.0
+          else
+            hmfg(i,j)=hmfg(i,j)+fi(i)*thice(i,j)*clhmlt* &
+                           rhoice*delzw(i,j)/delt
+            htc(i,j)=htc(i,j)+fi(i)*thice(i,j)*clhmlt* &
+                           rhoice*delzw(i,j)/delt
+            hadd=(thmelt-thice(i,j))*clhmlt*rhoice* &
+                      delzw(i,j)
+            thliq(i,j)=thliq(i,j)+thice(i,j)*rhoice/rhow
+            thice(i,j)=0.0
+            hcp  (i,j)=hcpw*thliq(i,j)+hcpice*thice(i,j)+ &
+                            hcps(i,j)*(1.-thpor(i,j))
+            tbar (i,j)=hadd/(hcp(i,j)*delzw(i,j)+hcpsnd* &
+                            (delzz(i,j)-delzw(i,j)))
+          end if
+        end if
+        htc  (i,j)=htc(i,j)+fi(i)*(hcp(i,j)*delzw(i,j)+ &
+                    hcpsnd*(delzz(i,j)-delzw(i,j)))* &
+                    (tbar(i,j)+tfrez)/delt
+        htc(i,j)=htc(i,j)-fi(i)*(tbar(i,j)+tfrez)* &
+                  (hcpw*thliq(i,j)+hcpice*thice(i,j))* &
+                  delzw(i,j)/delt
+      end if
+      tbarw(i,j)=tbar(i,j)
+    end do
+  end do ! loop 100
+  !
+  return
+end

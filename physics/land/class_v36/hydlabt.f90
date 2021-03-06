@@ -1,103 +1,120 @@
-      SUBROUTINE HYDLABT(LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
-     1                   ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
+subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
+                         ican,icanp1,ignd,ictem,ictemp1,ntld)
 
-C     * Feb 15/16 - M.Lazare. New version for gcm19:
-C     *                       - ICTEMP1 passed in and used to dimension LCTEM
-C     *                         to handle extra "level" for SOILCMAS and LITRCMAS
-C     *                         for CTEM now in CLASS.
-C     *                       - ICAN also passed in to help define new "LCTG"
-C     *                         array, along with IGND and NTLD..
-C     *                       - ICTEM,NTLD,IGND used to define new "LCTEMG" array
-C     *                       - Also, LCTEM is defined the usual non-tiled
-C     *                         way if only one land tile.
-C     * Jan 26/14 - M.Lazare. Previous version for gcm18:
-C     *                       - ICTEM passed in and used to dimension LCTEM.
-C     *                       - IM->NTLD for land-only tiles. 
-C     *                       - Now IMPLICT NONE. 
-C     * NOV 08/11 - M.LAZARE. PREVIOUS VERSION HYDLABT FOR GCM15J+ USING
-C     *                       CLASS_V3.5 AND TILES.  
-C     * AUG 13/91 - M.LAZARE. PREVIOUS VERSION HYDLAB FOR GCM7 IHYD=2 (ICAN=4). 
-C 
-C     * DEFINES LEVEL INDEX VALUES FOR CANOPY AND SUB-SURFACE LAND- 
-C     * SURFACE SCHEME (IHYD=2) ARRAYS. 
-C     * CANOPY ARRAY IS EXTENDED TO INCLUDE "URBAN" CLASS.
-C 
-      IMPLICIT NONE
+  !     * feb 15/16 - m.lazare. new version for gcm19:
+  !     *                       - ictemp1 passed in and used to dimension lctem
+  !     *                         to handle extra "level" for soilcmas and litrcmas
+  !     *                         for ctem now in class.
+  !     *                       - ican also passed in to help define new "LCTG"
+  !     *                         array, along with ignd and ntld..
+  !     *                       - ictem,ntld,ignd used to define new "LCTEMG" array
+  !     *                       - also, lctem is defined the usual non-tiled
+  !     *                         way if only one land tile.
+  !     * jan 26/14 - m.lazare. previous version for gcm18:
+  !     *                       - ictem passed in and used to dimension lctem.
+  !     *                       - im->ntld for land-only tiles.
+  !     *                       - now implict none.
+  !     * nov 08/11 - m.lazare. previous version hydlabt for gcm15j+ using
+  !     *                       class_v3.5 and tiles.
+  !     * aug 13/91 - m.lazare. previous version hydlab for gcm7 ihyd=2 (ican=4).
+  !
+  !     * defines level index values for canopy and sub-surface land-
+  !     * surface scheme (ihyd=2) arrays.
+  !     * canopy array is extended to include "URBAN" class.
+  !
+  implicit none
 
-      INTEGER ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD,K,L,M,
-     1        MLC,MLG,MLCT,MLCG
+  integer :: ican !<
+  integer :: icanp1 !<
+  integer :: ignd !<
+  integer :: ictem !<
+  integer :: ictemp1 !<
+  integer :: ntld !<
+  integer :: k !<
+  integer :: l !<
+  integer :: m !<
+  integer :: mlc !<
+  integer :: mlg !<
+  integer :: mlct !<
+  integer :: mlcg !<
 
-      INTEGER LC(ICANP1),LG(IGND)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1)
-      INTEGER LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
-C-----------------------------------------------------------------------
-C     * NON-TILED USUAL INPUT/OUTPUT.
-C
-      DO 10 L=1,ICANP1 
-        LC(L)=L 
-  10  CONTINUE
-  
-      DO 20 L=1,IGND 
-        LG(L)=L 
-  20  CONTINUE
-C
-C     * TILED INPUT/OUTPUT.
-C
-      MLC=0
-      DO 100 L=1,ICANP1 
-      DO 100 M=1,NTLD
-        MLC      = MLC+1
-        LCT(MLC) = 1000*L + M 
-  100 CONTINUE
-C
-      MLG=0   
-      DO 200 L=1,IGND 
-      DO 200 M=1,NTLD
-        MLG      = MLG+1
-        LGT(MLG) = 1000*L + M 
-  200 CONTINUE
-C
-      MLCG=0   
-      DO L=1,ICAN
-      DO K=1,IGND
-      DO M=1,NTLD
-        MLCG     = MLCG+1
-        LCTG(MLCG) = 1000*L + K*M
-      ENDDO
-      ENDDO
-      ENDDO
-C
-      IF(NTLD.EQ.1) THEN
-        DO L=1,ICTEMP1 
-          LCTEM(L)=L 
-        ENDDO
-C
-        MLCG=0   
-        DO L=1,ICAN
-        DO K=1,IGND
-          MLCG         = MLCG+1
-          LCTEMG(MLCG) = 1000*L + K
-        ENDDO
-        ENDDO
-      ELSE
-        MLCT=0   
-        DO L=1,ICTEMP1
-        DO M=1,NTLD
-          MLCT        = MLCT+1
-          LCTEM(MLCT) = 1000*L + M 
-        ENDDO
-        ENDDO
-C
-        MLCG=0   
-        DO L=1,ICTEM
-        DO K=1,IGND
-        DO M=1,NTLD
-          MLCG         = MLCG+1
-          LCTEMG(MLCG) = 1000*L + K*M
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-  
-      RETURN
-      END
+  integer :: lc(icanp1) !<
+  integer :: lg(ignd) !<
+  integer :: lct(ntld*icanp1) !<
+  integer :: lgt(ntld*ignd) !<
+  integer :: lctem(ntld*ictemp1) !<
+  integer :: lctg(ntld*ignd*ican) !<
+  integer :: lctemg(ntld*ignd*ictem) !<
+  !-----------------------------------------------------------------------
+  !     * non-tiled usual input/output.
+  !
+  do l=1,icanp1
+    lc(l)=l
+  end do ! loop 10
+
+  do l=1,ignd
+    lg(l)=l
+  end do ! loop 20
+  !
+  !     * tiled input/output.
+  !
+  mlc=0
+  do l=1,icanp1
+    do m=1,ntld
+      mlc      = mlc+1
+      lct(mlc) = 1000*l + m
+    end do
+  end do ! loop 100
+  !
+  mlg=0
+  do l=1,ignd
+    do m=1,ntld
+      mlg      = mlg+1
+      lgt(mlg) = 1000*l + m
+    end do
+  end do ! loop 200
+  !
+  mlcg=0
+  do l=1,ican
+    do k=1,ignd
+      do m=1,ntld
+        mlcg     = mlcg+1
+        lctg(mlcg) = 1000*l + k*m
+      end do
+    end do
+  end do
+  !
+  if (ntld==1) then
+    do l=1,ictemp1
+      lctem(l)=l
+    end do
+    !
+    mlcg=0
+    do l=1,ican
+      do k=1,ignd
+        mlcg         = mlcg+1
+        lctemg(mlcg) = 1000*l + k
+      end do
+    end do
+  else
+    mlct=0
+    do l=1,ictemp1
+      do m=1,ntld
+        mlct        = mlct+1
+        lctem(mlct) = 1000*l + m
+      end do
+    end do
+    !
+    mlcg=0
+    do l=1,ictem
+      do k=1,ignd
+        do m=1,ntld
+          mlcg         = mlcg+1
+          lctemg(mlcg) = 1000*l + k*m
+        end do
+      end do
+    end do
+  end if
+
+  return
+end

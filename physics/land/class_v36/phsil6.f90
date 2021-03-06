@@ -1,165 +1,172 @@
-      SUBROUTINE PHSIL6 (  GTROW,  GTROL,  GTROM,
-     1                    SICROW, SICROL, SICROM,
-     2                   SICNROW,SICNROL,SICNROM,
-     3                   MASKROW,  GCROW,DSICROW,
-     4                   ILG,IL1,IL2,DELT,GMT,IDAY,MDAY,SICN_CRT)
-C
-C     * APR 23/10 - M.LAZARE. NEW VERSION FOR GCM15I:
-C     *                       - SET GTROW=GTROL WHEN END INTERPOLATION
-C     *                         TARGET DATE IS REACHED, FOR TRANSITION
-C     *                         FROM SEAICE TO WATER, TO AVOID ROUNDOFF
-C     *                         ERROR.
-C     * APR 02/08 - M.LAZARE. REVISED (COSMETIC) VERSION PHSIL5 
-C     *                       FOR GCM15F/G/H:
-C     *                       - INITIALIZE DSICROW TO ZERO!
-C     * JUN 15/06 - M.LAZARE. PREVIOUS VERSION PHSIL5 FOR GCM15F:
-C     *                       - "ZERO","ONE" DATA CONSTANTS ADDED AND
-C     *                         USED IN CALLS TO INTRINSICS.
-C     * NOV 01/04 - M.LAZARE. PEVIOUS VERSION PHSIL4 UP TO AND INCL GCM15E.
-C     *                       -  COSMETIC CHANGE: FORCE SICN=0. OVER LAND.
-C     * JUN 10/03 - MLAZARE.  CHANGE 1,LON TO IL1,IL2 (PASSED IN).  
-C     * MAR 17/99 - M.LAZARE. PREVIOUS VERSION PHSIL3.
-C
-C     * GTROW  = GROUND TEMPERATURE    FOR PREVIOUS TIMESTEP. 
-C     * GTROL  = GROUND TEMPERATURE    AT NEXT PHYSICS TIME.
-C     * GTROM  = GROUND TEMPERATURE    AT PREVIOUS PHYSICS TIME.
-C     * SICROW = SEA-ICE MASS          FOR PREVIOUS TIMESTEP.
-C     * SICROL = SEA-ICE MASS          AT NEXT PHYSICS TIME.
-C     * SICROM = SEA-ICE MASS          AT PREVIOUS PHYSICS TIME.
-C     * SICNROW= SEA-ICE CONCENTRATION FOR PREVIOUS TIMESTEP.
-C     * SICNROL= SEA-ICE CONCENTRATION AT NEXT PHYSICS TIME.
-C     * SICNROM= SEA-ICE CONCENTRATION AT PREVIOUS PHYSICS TIME.
-C     * MASKROW= LAND MASK (INVARIANT; -1=LAND, 0 OTHERWISE). 
-C     * GCROW  = GROUND COVER (-1.,0,+1.).
-C     * DSICROW= CHANGE IN SEA-ICE MASS OVER TIMESTEP, TO BE
-C     *          USED IN CALCULATION OF ENERGY BALANCE AT
-C     *          BOTTOM OF SEA-ICE IN ROUTINE OIFPST3.
-C
-C     * ILG    = SIZE OF LONGITUDE SLICE.
-C     * IL1    = START OF LONGITUDE SLICE.
-C     * IL2    = END OF LONGITUDE SLICE.
-C     * DELT   = MODEL TIMESTEP IN SECONDS. 
-C     * GMT    = NUMBER OF SECONDS IN CURRENT DAY.
-C     * IDAY   = CURRENT JULIAN DAY.  
-C     * DAY    = CURRENT TIME (IDAY PLUS TIME OF DAY).  
-C     * MDAY   = DATE OF NEXT      MID-MONTH PHYSICS. 
-C     * MDAYM  = DATE OF PREVIOUS  MID-MONTH PHYSICS. 
-C     * SICN_CRT=THRESHOLD OF SEA-ICE FRACTION ABOVE WHICH POINT IS 
-C     *          CONSIDERED TO BE ICE-COVERED. 
-C 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine phsil6 (gtrow,  gtrol,  gtrom, &
+                         sicrow, sicrol, sicrom, &
+                         sicnrow,sicnrol,sicnrom, &
+                         maskrow,  gcrow,dsicrow, &
+                         ilg,il1,il2,delt,gmt,iday,mday,sicn_crt)
+  !
+  !     * apr 23/10 - m.lazare. new version for gcm15i:
+  !     *                       - set gtrow=gtrol when end interpolation
+  !     *                         target date is reached, for transition
+  !     *                         from seaice to water, to avoid roundoff
+  !     *                         error.
+  !     * apr 02/08 - m.lazare. revised (cosmetic) version phsil5
+  !     *                       for gcm15f/g/h:
+  !     *                       - initialize dsicrow to zero !
+  !     * jun 15/06 - m.lazare. previous version phsil5 for gcm15f:
+  !     *                       - "ZERO","ONE" data constants added and
+  !     *                         used in calls to intrinsics.
+  !     * nov 01/04 - m.lazare. pevious version phsil4 up to and incl gcm15e.
+  !     *                       -  cosmetic change: force sicn=0. over land.
+  !     * jun 10/03 - mlazare.  change 1,lon to il1,il2 (passed in).
+  !     * mar 17/99 - m.lazare. previous version phsil3.
+  !
+  !     * gtrow  = ground temperature    for previous timestep.
+  !     * gtrol  = ground temperature    at next physics time.
+  !     * gtrom  = ground temperature    at previous physics time.
+  !     * sicrow = sea-ice mass          for previous timestep.
+  !     * sicrol = sea-ice mass          at next physics time.
+  !     * sicrom = sea-ice mass          at previous physics time.
+  !     * sicnrow= sea-ice concentration for previous timestep.
+  !     * sicnrol= sea-ice concentration at next physics time.
+  !     * sicnrom= sea-ice concentration at previous physics time.
+  !     * maskrow= land mask (invariant; -1=land, 0 otherwise).
+  !     * gcrow  = ground cover (-1.,0,+1.).
+  !     * dsicrow= change in sea-ice mass over timestep, to be
+  !     *          used in calculation of energy balance at
+  !     *          bottom of sea-ice in routine oifpst3.
+  !
+  !     * ilg    = size of longitude slice.
+  !     * il1    = start of longitude slice.
+  !     * il2    = end of longitude slice.
+  !     * delt   = model timestep in seconds.
+  !     * gmt    = number of seconds in current day.
+  !     * iday   = current julian day.
+  !     * day    = current time (iday plus time of day).
+  !     * mday   = date of next      mid-month physics.
+  !     * mdaym  = date of previous  mid-month physics.
+  !     * sicn_crt=threshold of sea-ice fraction above which point is
+  !     *          considered to be ice-covered.
+  !
+  implicit real   (a-h,o-z),  integer (i-n)
 
-      REAL     GTROW(ILG),  GTROL(ILG),  GTROM(ILG)
-      REAL    SICROW(ILG), SICROL(ILG), SICROM(ILG)
-      REAL   SICNROW(ILG),SICNROL(ILG),SICNROM(ILG)
-      REAL   MASKROW(ILG),  GCROW(ILG),DSICROW(ILG)
-C
-      INTEGER MMD(12) 
-C
-      COMMON /PARAM3/ CSNO,   CPACK, GTFSW,  RKHI, SBC,  SNOMAX
-      COMMON /PARAM5/ CONI,   DENI,  SIC_MIN,DFSIC,CONF
-C
-      DATA  MMD/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
-      DATA ZERO,ONE / 0., 1. /
-C-------------------------------------------------------------------- 
-      M=0
-      DO 150 N=1,12
-       IF(MDAY.EQ.MMD(N))M=N
-  150 CONTINUE
-      IF(M.EQ.0)CALL XIT('PHSIL6',-1)
-      MM1=M-1
-      IF(MM1.EQ.0)MM1=12
-      MDAYM=MMD(MM1)
-C
-C     * COMPUTE THE TIME DIFFERENCES.
-C
-      DAY=REAL(IDAY)+(GMT+DELT)/86400.0
-      DT1=DAY-REAL(MDAYM)
-      DT2=REAL(MDAY)-DAY
-      DT3=REAL(MDAY-MDAYM)
-      IF(DT1.LT.0.0)DT1=DT1+365.0
-      IF(DT2.LT.0.0)DT2=DT2+365.0
-      IF(DT3.LT.0.0)DT3=DT3+365.0
-C
-      DO 210 I=IL1,IL2
-C                         
-C     * CASE 1: OVER LAND (NOTE: FORCE SEA-ICE CONCENTRATIONS TO ZERO)
-C                         
-       IF(MASKROW(I).LT.-0.5)THEN
-        GCROW(I)=-1.0 
-        SICNROW(I)=0.          
-        DSICROW(I)=0.
-       ELSE      
-C
-C     * CASE 2: OVER OCEAN/ICE.
-C
-C     * INTERPOLATE SICN TO PRESENT TIME AND INSURE A SMOOTH TRANSITION
-C
-        DSICROW(I)=0.
-        SICNROW(I)=SICNROM(I)+(SICNROL(I)-SICNROM(I))*DT1/DT3
-        SICNROW(I)=MAX (ZERO , MIN(SICNROW(I),ONE) ) 
-C
-C     * DETERMINE GC ACCORDING TO SICN > = < SICN_CRT, AND THEN
-C     * INTERPOLATE GT AND SIC
-C
-C     * CASE 2.A: SICN > SICN_CRT
-C
-        IF(SICNROW(I).GT.SICN_CRT)THEN
-         GCROW(I)=1.0
-         SICOLD=SICROW(I)
-C
-C     * CASE 2.A.1: CONTINUOUS ICE
-C
-         IF(SICNROM(I).GT.SICN_CRT.AND.SICNROL(I).GT.SICN_CRT)THEN
-          SICROW(I)=SICROM(I)+(SICROL(I)-SICROM(I))*DT1/DT3
-C
-C     * CASE 2.A.2: TRANSITION FROM WATER TO ICE
-C
-         ELSEIF(SICNROM(I).LE.SICN_CRT.AND.SICNROL(I).GT.SICN_CRT)THEN
-          DAYS=DT3*(SICNROL(I)-SICN_CRT)/(SICNROL(I)-SICNROM(I))
-          SICROW(I)=SICROL(I)+DT2*(SIC_MIN-SICROL(I))/DAYS
-C
-C     * CASE 2.A.3: TRANSITION FROM ICE TO WATER
-C
-         ELSEIF(SICNROM(I).GT.SICN_CRT.AND.SICNROL(I).LE.SICN_CRT)THEN
-          DAYS=DT3*(SICNROM(I)-SICN_CRT)/(SICNROM(I)-SICNROL(I))
-          SICROW(I)=SICROM(I)+DT1*(SIC_MIN-SICROM(I))/DAYS
-         ENDIF
-         SICROW(I)=MAX(SICROW(I),SIC_MIN)
-         DSICROW(I)=SICROW(I)-SICOLD
+  real     :: gtrow(ilg) !<
+  real     :: gtrol(ilg) !<
+  real     :: gtrom(ilg) !<
+  real    :: sicrow(ilg) !<
+  real    :: sicrol(ilg) !<
+  real    :: sicrom(ilg) !<
+  real   :: sicnrow(ilg) !<
+  real   :: sicnrol(ilg) !<
+  real   :: sicnrom(ilg) !<
+  real   :: maskrow(ilg) !<
+  real   :: gcrow(ilg) !<
+  real   :: dsicrow(ilg) !<
+  !
+  integer, dimension(12) :: mmd !<
+  !
+  common /param3/ csno,   cpack, gtfsw,  rkhi, sbc,  snomax
+  common /param5/ coni,   deni,  sic_min,dfsic,conf
+  !
+  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
+  data zero,one / 0., 1. /
+  !--------------------------------------------------------------------
+  m=0
+  do n=1,12
+    if (mday==mmd(n))m=n
+  end do ! loop 150
+  if (m==0)call xit('PHSIL6',-1)
+  mm1=m-1
+  if (mm1==0)mm1=12
+  mdaym=mmd(mm1)
+  !
+  !     * compute the time differences.
+  !
+  day=real(iday)+(gmt+delt)/86400.0
+  dt1=day-real(mdaym)
+  dt2=real(mday)-day
+  dt3=real(mday-mdaym)
+  if (dt1<0.0)dt1=dt1+365.0
+  if (dt2<0.0)dt2=dt2+365.0
+  if (dt3<0.0)dt3=dt3+365.0
+  !
+  do i=il1,il2
+    !
+    !     * case 1: over land (note: force sea-ice concentrations to zero)
+    !
+    if (maskrow(i)<-0.5) then
+      gcrow(i)=-1.0
+      sicnrow(i)=0.
+      dsicrow(i)=0.
+    else
+      !
+      !     * case 2: over ocean/ice.
+      !
+      !     * interpolate sicn to present time and insure a smooth transition
+      !
+      dsicrow(i)=0.
+      sicnrow(i)=sicnrom(i)+(sicnrol(i)-sicnrom(i))*dt1/dt3
+      sicnrow(i)=max (zero , min(sicnrow(i),one) )
+      !
+      !     * determine gc according to sicn > = < sicn_crt, and then
+      !     * interpolate gt and sic
+      !
+      !     * case 2.a: sicn > sicn_crt
+      !
+      if (sicnrow(i)>sicn_crt) then
+        gcrow(i)=1.0
+        sicold=sicrow(i)
+        !
+        !     * case 2.a.1: continuous ice
+        !
+        if (sicnrom(i)>sicn_crt.and.sicnrol(i)>sicn_crt) then
+          sicrow(i)=sicrom(i)+(sicrol(i)-sicrom(i))*dt1/dt3
+          !
+          !     * case 2.a.2: transition from water to ice
+          !
+        else if (sicnrom(i)<=sicn_crt.and.sicnrol(i)>sicn_crt) then
+          days=dt3*(sicnrol(i)-sicn_crt)/(sicnrol(i)-sicnrom(i))
+          sicrow(i)=sicrol(i)+dt2*(sic_min-sicrol(i))/days
+          !
+          !     * case 2.a.3: transition from ice to water
+          !
+        else if (sicnrom(i)>sicn_crt.and.sicnrol(i)<=sicn_crt) then
+          days=dt3*(sicnrom(i)-sicn_crt)/(sicnrom(i)-sicnrol(i))
+          sicrow(i)=sicrom(i)+dt1*(sic_min-sicrom(i))/days
+        end if
+        sicrow(i)=max(sicrow(i),sic_min)
+        dsicrow(i)=sicrow(i)-sicold
 
-        ELSE
-C 
-C     * CASE 2.B: SICN = < SICN_CRT
-C
-         GCROW(I)=0.0
-C
-C     * CASE 2.B.1: CONTINUOUS WATER
-C
-         IF(SICNROM(I).LE.SICN_CRT.AND.SICNROL(I).LE.SICN_CRT)THEN
-          GTROW(I)=GTROM(I)+(GTROL(I)-GTROM(I))*DT1/DT3
-C
-C     * CASE 2.B.2: TRANSITION FROM ICE TO WATER
-C
-         ELSEIF(SICNROM(I).GT.SICN_CRT.AND.SICNROL(I).LE.SICN_CRT)THEN
-          DAYS=DT3-DT3*(SICNROM(I)-SICN_CRT)/(SICNROM(I)-SICNROL(I))
-           IF(DT2.EQ.0.) THEN
-             GTROW(I)=GTROL(I)
-           ELSE
-             GTROW(I)=GTROL(I)+DT2*(GTFSW-GTROL(I))/DAYS
-           ENDIF 
-C
-C     * CASE 2.B.3: TRANSITION FROM WATER TO ICE
-C
-         ELSEIF(SICNROM(I).LE.SICN_CRT.AND.SICNROL(I).GT.SICN_CRT)THEN
-          DAYS=DT3-DT3*(SICNROL(I)-SICN_CRT)/(SICNROL(I)-SICNROM(I))
-          GTROW(I)=GTROM(I)+DT1*(GTFSW-GTROM(I))/DAYS
-         ENDIF  
-         GTROW(I)=MAX(GTROW(I),GTFSW)
-        ENDIF
-       ENDIF
-  210 CONTINUE
-C
-      RETURN
-      END 
+      else
+        !
+        !     * case 2.b: sicn = < sicn_crt
+        !
+        gcrow(i)=0.0
+        !
+        !     * case 2.b.1: continuous water
+        !
+        if (sicnrom(i)<=sicn_crt.and.sicnrol(i)<=sicn_crt) then
+          gtrow(i)=gtrom(i)+(gtrol(i)-gtrom(i))*dt1/dt3
+          !
+          !     * case 2.b.2: transition from ice to water
+          !
+        else if (sicnrom(i)>sicn_crt.and.sicnrol(i)<=sicn_crt) then
+          days=dt3-dt3*(sicnrom(i)-sicn_crt)/(sicnrom(i)-sicnrol(i))
+          if (dt2==0.) then
+            gtrow(i)=gtrol(i)
+          else
+            gtrow(i)=gtrol(i)+dt2*(gtfsw-gtrol(i))/days
+          end if
+          !
+          !     * case 2.b.3: transition from water to ice
+          !
+        else if (sicnrom(i)<=sicn_crt.and.sicnrol(i)>sicn_crt) then
+          days=dt3-dt3*(sicnrol(i)-sicn_crt)/(sicnrol(i)-sicnrom(i))
+          gtrow(i)=gtrom(i)+dt1*(gtfsw-gtrom(i))/days
+        end if
+        gtrow(i)=max(gtrow(i),gtfsw)
+      end if
+    end if
+  end do ! loop 210
+  !
+  return
+end

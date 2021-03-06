@@ -1,466 +1,535 @@
-      SUBROUTINE GRDRAN(IVEG,THLIQ,THICE,TBARW,FDT,TFDT,BASFLW,TBASFL,
-     1                  RUNOFF,TRUNOF,QFG,WLOST,FI,EVAP,R,ZPOND,DT,
-     2                  WEXCES,THLMAX,THTEST,THPOR,THLRET,THLMIN,
-     3                  BI,PSISAT,GRKSAT,THFC,DELZW,XDRAIN,ISAND,LZF,
-     4                  IGRN,IGRD,IGDR,IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)
-C
-C     * OCT 18/11 - M.LAZARE.   PASS IN "IGDR" AS AN INPUT FIELD 
-C     *                         (ORIGINATING IN CLASSB) RATHER
-C     *                         THAN REPEATING THE CALCULATION HERE
-C     *                         AS AN INTERNAL WORK FIELD.
-C     * SEP 11/11 - D.VERSEGHY. CHANGE IF CONDITION ON "J.LT.IG"
-C     *                         TO "J.LT.IGDR(I)" IN LOOPS 400
-C     *                         AND 500, TO BE CONSISTENT WITH
-C     *                         OTHERS.
-C     * DEC 10/10 - D.VERSEGHY. ALLOW DRAINAGE AT BEDROCK SURFACE
-C     *                         ANYWHERE IN SOIL PROFILE.
-C     * DEC 23/09 - V.FORTIN.   NEW CALCULATION OF BASEFLOW.
-C     * MAR 31/09 - D.VERSEGHY. PASS IN LZF, AND ZERO OUT FLOWS AT
-C     *                         TOP AND BOTTOM OF SOIL LAYERS DOWN
-C     *                         TO LAYER CONTAINING WETTING FRONT 
-C     *                         IN CASES WHERE INFILTRATION IS
-C     *                         OCCURRING.
-C     * JAN 06/09 - D.VERSEGHY. MODIFIED CALCULATION OF GRKSATF;
-C     *                         ADJUSTMENTS TO WATER FLUX 
-C     *                         CORRECTIONS IN 500 LOOP.
-C     * MAR 27/08 - D.VERSEGHY. MOVE VISCOSITY ADJUSTMENT TO WPREP.
-C     * OCT 31/06 - R.SOULIS.   ADJUST GRKSAT FOR VISCOSITY OF
-C     *                         WATER AND PRESENCE OF ICE; ADJUST
-C     *                         THPOR FOR PRESENCE OF ICE.
-C     * JUN 06/06 - F.SEGLENIEKS. CHANGE CALCULATION OF GRSBND
-C     *                           TO USE HARMONIC MEAN INSTEAD OF
-C     *                           GEOMETRIC MEAN.
-C     * MAY 17/06 - D.VERSEGHY. MODIFY CALCULATION OF THLMAX TO
-C     *                         ALLOW FOR OVERSATURATED CONDITIONS.
-C     * MAR 21/06 - D.VERSEGHY. PROTECT CALCULATIONS OF TBASFL AND
-C     *                         TRUNOF AGAINST DIVISION BY ZERO.
-C     * MAR 23/05 - R.SOULIS/D.VERSEGHY. CALCULATE GRKSAT AND
-C     *                         PSISAT AT LAYER BOUNDARIES USING 
-C     *                         GEOMETRIC MEAN; SET BASEFLOW TO
-C     *                         GRKSAT IF THLIQ > THFC; ADD
-C     *                         CALCULATION OF RUNOFF TEMPERATURE.
-C     * MAR 16/05 - D.VERSEGHY. TREAT FROZEN SOIL WATER AS ICE
-C     *                         VOLUME RATHER THAN AS EQUIVALENT
-C     *                         LIQUID WATER VOLUME.
-C     * SEP 24/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 27/04 - D.VERSEGHY,Y.DELAGE. PROTECT SENSITIVE 
-C     *                         CALCULATIONS AGAINST ROUNDOFF ERRORS.
-C     * DEC 03/03 - D.VERSEGHY. IMPROVE HANDLING OF CAPILLARY RISE
-C     *                         VS. GRAVITY DRAINAGE (ESPECIALLY
-C     *                         FOR ORGANIC SOILS).
-C     * JUL 31/03 - D.VERSEGHY. ALWAYS CALCULATE THLMAX IN 100 LOOP.
-C     * OCT 23/02 - D.VERSEGHY. REFINEMENT OF TEST IN 400 LOOP.
-C     * JUN 21/02 - D.VERSEGHY. BUGFIX IN CALCULATION OF FDT'S IN
-C     *                         400 LOOP; UPDATE SUBROUTINE CALL;
-C     *                         SHORTENED CLASS4 COMMON BLOCK.
-C     * MAY 21/02 - D.VERSEGHY. STREAMLINE CALCULATIONS FOR ORGANIC
-C     *                         SOILS AND MODIFY CHECK ON EVAPORATION
-C     *                         RATE.
-C     * DEC 12/01 - D.VERSEGHY. ADD SEPARATE CALCULATION OF BASEFLOW
-C     *                         AT BOTTOM OF SOIL COLUMN.
-C     * SEP 28/00 - P.BARTLETT/D.VERSEGHY. BUG FIX IN CALCULATION
-C     *                                    OF PSI IN LOOP 200.
-C     * FEB 08/00 - D.VERSEGHY/L.SPACEK. MINOR BUG FIX IN LOOP 600
-C     *                                  RE. ADDRESSING OF THLIQ.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE
-C     *                         SOIL PERMEABLE DEPTH.
-C     * DEC 30/96 - D.VERSEGHY. CLASS - VERSION 2.6.
-C     *                         BUGFIX IN CALCULATION OF QFG.
-C     * AUG 30/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         ADDITIONAL DIAGNOSTIC CALCULATIONS.
-C     * AUG 18/95 - D.VERSEGHY. REVISIONS TO ALLOW FOR INHOMOGENEITY
-C     *                         BETWEEN SOIL LAYERS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. UPDATE SOIL LAYER TEMPERATURES AND
-C     *                         LIQUID MOISTURE CONTENTS FOR
-C     *                         NON-INFILTRATING CONDITIONS (I.E.
-C     *                         NO PONDED WATER AND NO RAINFALL 
-C     *                         OCCURRING WITHIN CURRENT TIMESTEP).
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IVEG,IG,IGP1,IGP2,ILG,IL1,IL2,JL,I,J,K,IPTBAD,N 
-C
-C     * INPUT/OUTPUT FIELDS.
-C
-      REAL THLIQ (ILG,IG),  THICE (ILG,IG),  TBARW (ILG,IG),  
-     1     FDT  (ILG,IGP1), TFDT  (ILG,IGP1)
-C                        
-      REAL BASFLW(ILG),    TBASFL (ILG),     RUNOFF(ILG),    
-     1     TRUNOF (ILG),   QFG    (ILG),     WLOST (ILG)
-C
-C     * INPUT FIELDS.
-C
-      REAL FI    (ILG),    EVAP  (ILG),    R     (ILG),    
-     1     ZPOND (ILG),    DT    (ILG)
-C
-      INTEGER              IGRN  (ILG),    LZF   (ILG),
-     1                     IGRD  (ILG),    IGDR  (ILG)
-C
-C     * WORK FIELDS.
-C
-      REAL WEXCES(ILG),    THLMAX(ILG,IG), THTEST(ILG,IG),
-     1     GRKSATF(ILG,IG),THPORF(ILG,IG) 
-C
-C     * SOIL INFORMATION ARRAYS.
-C
-      REAL THPOR (ILG,IG), THLRET(ILG,IG), THLMIN(ILG,IG), 
-     1     BI    (ILG,IG), PSISAT(ILG,IG), GRKSAT(ILG,IG), 
-     2     THFC  (ILG,IG), DELZW (ILG,IG), XDRAIN(ILG)    
-C  
-      INTEGER              ISAND (ILG,IG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL THPBND,THLBND,DTHLDZ,DTHPDZ,BBND,GRSBND,PSSBND,GRK,PSI,
-     1     WLIMIT,THSUBL,THLTHR,CCH,ASAT,ASATC,SATB
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-C     * DETERMINE POINTS WHICH SATISFY CONDITIONS FOR THESE CALCULATIONS
-C     * AND STORE THEM AS HAVING NON-ZERO VALUES FOR WORK ARRAY "IGRD".
-C     * NOTE THAT POINTS WHICH GO THROUGH THE ROUTINE "GRINFL" SHOULD
-C     * NOT GO THROUGH THIS ROUTINE WHEN IT IS CALLED FROM CLASSW.
-C     * THE INPUT ARRAY "IGRN" HANDLES THIS CONDITION (PASSED AS
-C     * "IZERO" ARRAY WHEN CALLED FROM "WEND" OR THE END OF "GRINFL"). 
-C
-      DO 50 I=IL1,IL2
-          IF(FI (I).GT.0. .AND. 
-     1       ISAND(I,1).GT.-4 .AND.DT(I).GT.0. .AND.IGRN(I).EQ.0 .AND.
-     2       (R(I).LT.1.0E-12 .AND. ZPOND(I).LT.1.0E-12))     THEN
-              IGRD(I)=1
-          ELSE
-              IGRD(I)=0
-          ENDIF
-   50 CONTINUE
-C
-C     * CALCULATE MAXIMUM LIQUID WATER CONTENT OF EACH SOIL LAYER;
-C     * ADJUST GRKSAT FOR VISCOSITY OF WATER AND PRESENCE OF ICE;
-C     * ADJUST THPOR FOR PRESENCE OF ICE.
-C
-      DO 100 J=1,IG
-      DO 100 I=IL1,IL2
-        IF(IGRD(I).GT.0.)                             THEN
-          IF(ISAND(I,J).GT.-3)             THEN
-              THLMAX(I,J)=MAX((THPOR(I,J)-THICE(I,J)-0.00001),
-     1            THLIQ(I,J),THLMIN(I,J))                
-              GRKSATF(I,J)=GRKSAT(I,J)*(1.0-MAX(0.0,MIN((THPOR(I,J)-
-     1            THLMIN(I,J))/THPOR(I,J),THICE(I,J)/THPOR(I,J))))**2
-              THPORF(I,J)=THLMAX(I,J)
-          ELSE
-              THLMAX(I,J)=0.0
-              GRKSATF(I,J)=0.0
-              THPORF(I,J)=0.0
-          ENDIF
-        ENDIF
-  100 CONTINUE
-C
-C     * CALCULATE THEORETICAL FLOW RATES AT BOTTOM OF PERMEABLE SOIL
-C     * DEPTH AND BETWEEN SOIL LAYERS.
-C
-      DO 150 I=IL1,IL2
-          IF(IGRD(I).GT.0)                                          THEN
-             FDT(I,1)=-EVAP(I)*DT(I)                                                           
-             IF(DELZW(I,IGDR(I)).GT.0.0001)                      THEN
-                 IF(THLIQ(I,IGDR(I)).GT.THFC(I,IGDR(I)))      THEN
-                     CCH=2.0*BI(I,IGDR(I))+3.0
-                     ASATC=1.0-(1.0/CCH)
-                     ASAT=THLIQ(I,IGDR(I))/THPORF(I,IGDR(I))
-                     SATB=MIN(1.0,ASAT/ASATC)
-                     FDT(I,IGDR(I)+1)=GRKSATF(I,IGDR(I))*DT(I)*
-     1                   XDRAIN(I)*SATB**CCH
-                 ELSE                                                                        
-                     FDT(I,IGDR(I)+1)=0.0                                                           
-                 ENDIF
-             ELSE
-                 FDT(I,IGDR(I)+1)=0.0                                                           
-             ENDIF
-          ENDIF
-  150 CONTINUE
-C
-      DO 200 J=1,IG-1                                                             
-      DO 200 I=IL1,IL2
-          IF(IGRD(I).GT.0.)                                     THEN
-            IF(J.LT.IGDR(I))                    THEN
-              IF(THPOR(I,J).GT.0.0.AND.THPOR(I,J+1).GT.0.0.AND.
-     1                  ISAND(I,J+1).GT.-3)            THEN
-                  IF(DELZW(I,J+1).GT.DELZW(I,J)) THEN
-                      THPBND=(THPORF(I,J)+THPORF(I,J+1))/2.0
-                      THLBND=(THLIQ(I,J)+THLIQ(I,J+1))/2.0                                        
-                      DTHLDZ=(THLIQ(I,J+1)-THLBND)/DELZW(I,J+1)+
-     1                       (THLBND-THLIQ(I,J))/DELZW(I,J)
-                  ELSE
-                      DTHLDZ=2.0*(THLIQ(I,J+1)-THLIQ(I,J))/
-     1                       (DELZW(I,J+1)+DELZW(I,J))
-                      THLBND=THLIQ(I,J)+0.5*DTHLDZ*DELZW(I,J)
-                      DTHPDZ=2.0*(THPORF(I,J+1)-THPORF(I,J))/
-     1                       (DELZW(I,J+1)+DELZW(I,J))
-                      THPBND=THPORF(I,J)+0.5*DTHPDZ*DELZW(I,J)
-                  ENDIF
-                  BBND=(BI(I,J)+BI(I,J+1))/2.0
-C                  GRSBND=GRKSAT(I,J)**(DELZW(I,J)/(DELZW(I,J)+
-C     1                DELZW(I,J+1)))*GRKSAT(I,J+1)**(DELZW(I,J+1)/
-C     2                (DELZW(I,J)+DELZW(I,J+1)))
-                  GRSBND=GRKSATF(I,J)*GRKSATF(I,J+1)*(DELZW(I,J)+
-     1                DELZW(I,J+1))/(GRKSATF(I,J)*DELZW(I,J+1)+
-     2                GRKSATF(I,J+1)*DELZW(I,J))
-                  PSSBND=PSISAT(I,J)**(DELZW(I,J)/(DELZW(I,J)+
-     1                DELZW(I,J+1)))*PSISAT(I,J+1)**(DELZW(I,J+1)/
-     2                (DELZW(I,J)+DELZW(I,J+1)))
-                  GRK=MIN(GRSBND*(THLBND/THPBND)**(2.*BBND+3.),
-     1                   GRSBND)                     
-                  PSI=MAX(PSSBND*(THLBND/THPBND)**(-BBND),PSSBND)                          
-                  FDT(I,J+1)=GRK*DT(I)*((-BBND*PSI*DTHLDZ/THLBND)+1.)
-              ELSE
-                  FDT(I,J+1)=0.0
-              ENDIF
-              IF(ABS(THLIQ(I,J)-THLIQ(I,J+1)).LT.0.05 .AND. 
-     1            FDT(I,J).LT.0.0) FDT(I,J+1)=0.0
-              IF(LZF(I).GT.0. .AND. J.LT.LZF(I)) FDT(I,J+1)=0.0
-              IF(LZF(I).GT.0. .AND. J.EQ.LZF(I) .AND. FDT(I,J+1)
-     1                 .LT.0.0) FDT(I,J+1)=0.0
-            ENDIF
-          ENDIF
-  200 CONTINUE 
-C                               
-C     * CHECK FOR SUSTAINABLE EVAPORATION RATE FROM TOP SOIL LAYER; IF
-C     * LIQUID WATER SUPPLY IS INSUFFICIENT, TRY TO REMOVE WATER FROM 
-C     * FROZEN SOIL MOISTURE.
-C
-      IPTBAD=0                                        
-      DO 250 J=1,IG                                                               
-      DO 250 I=IL1,IL2
-          IF(IGRD(I).GT.0 .AND. J.EQ.1 .AND. FDT(I,J).LT.0. .AND.
-     1                          DELZW(I,J).GT.0.0)             THEN 
-              THTEST(I,J)=THLIQ(I,J)+FDT(I,J)/DELZW(I,J)
-              IF(THTEST(I,J).LT.THLMIN(I,J))             THEN
-                  FDT(I,J)=FDT(I,J)+(THLIQ(I,J)-THLMIN(I,J))*
-     1                DELZW(I,J)
-                  THLIQ(I,J)=THLMIN(I,J)
-                  WEXCES(I)=-FDT(I,J)                                                  
-                  FDT(I,J)=0.0                                                      
-                  THSUBL=WEXCES(I)*RHOW/(RHOICE*DELZW(I,J))
-                  IF(THLIQ(I,J).GT.0.0)                 THEN
-                      TBARW(I,J)=TBARW(I,J)-(CLHMLT*RHOICE*THSUBL)/ 
-     1                           (HCPW*THLIQ(I,J)) 
-                  ENDIF
-                  IF(THSUBL.LE.THICE(I,J))              THEN
-                      THICE(I,J)=THICE(I,J)-THSUBL
-                  ELSE
-                      THSUBL=THSUBL-THICE(I,J)
-                      THICE(I,J)=0.0
-                      QFG(I)=QFG(I)-FI(I)*THSUBL*RHOICE*DELZW(I,J)/
-     1                       DELT
-                      WLOST(I)=WLOST(I)+THSUBL*RHOICE*DELZW(I,J)
-                  ENDIF
-              ENDIF
-              IF(THICE(I,J).LT.0.) IPTBAD=I
-          ENDIF
-C                                                    
-C     * ENSURE THAT CALCULATED WATER FLOWS BETWEEN SOIL LAYERS DO NOT
-C     * CAUSE LIQUID MOISTURE CONTENT OF ANY LAYER TO FALL BELOW THE
-C     * RESIDUAL VALUE OR TO EXCEED THE CALCULATED MAXIMUM.
-C
-          IF(IGRD(I).GT.0)                                        THEN
-              IF(THLIQ(I,J).LE.(THLMIN(I,J)+0.001)
-     1            .AND. J.LE.IGDR(I))                            THEN  
-                IF(FDT(I,J).LE.0. .AND. FDT(I,J+1).GE.0.)      THEN                          
-                    FDT(I,J)=0.0    
-                    FDT(I,J+1)=0.0   
-                ELSE IF(FDT(I,J).GE.0. .AND. FDT(I,J+1).GT.0.) THEN                      
-                    FDT(I,J+1)=0.0 
-                ELSE IF(FDT(I,J).LT.0. .AND. FDT(I,J+1).LE.0.) THEN                      
-                    FDT(I,J)=0.0    
-                ENDIF
-              ENDIF
-          ENDIF   
-          IF(IGRD(I).GT.0. .AND. ISAND(I,J).EQ.-2 .AND. 
-     1                           THLIQ(I,J).LE.THLRET(I,J))    THEN
-              IF(FDT(I,J+1).GT.0.0) FDT(I,J+1)=0.0
-          ENDIF
-  250 CONTINUE    
-C
-      IF(IPTBAD.NE.0)                                           THEN
-          WRITE(6,6500) IPTBAD,JL,IVEG,THICE(IPTBAD,1)
- 6500     FORMAT('0AT (I,J)=(',I3,',',I3,'), IVEG=',I2,' THICE(1)= ',
-     1            E13.5)
-          CALL XIT('GRDRAN',-1)
-      ENDIF
-C
-      DO 300 J=IG,1,-1                                                            
-      DO 300 I=IL1,IL2
-          IF(IGRD(I).GT.0)                                          THEN
-            IF(THLIQ(I,J).GE.(THLMAX(I,J)-0.001) 
-     1                    .AND. J.LE.IGDR(I))                     THEN  
-              IF(FDT(I,J).GE.0. .AND. FDT(I,J+1).LE.0.)      THEN                          
-                  FDT(I,J)=0.0                                                      
-                  FDT(I,J+1)=0.0                                                    
-              ELSE IF(FDT(I,J).GT.0. .AND. FDT(I,J+1).GE.0.) THEN                      
-                  IF(FDT(I,J).GT.FDT(I,J+1)) FDT(I,J)=FDT(I,J+1)                          
-              ELSE IF(FDT(I,J).LE.0. .AND. FDT(I,J+1).LT.0.) THEN                      
-                  IF(FDT(I,J+1).LT.FDT(I,J)) FDT(I,J+1)=FDT(I,J)                          
-              ENDIF                                                               
-            ENDIF                                                               
-          ENDIF                                                                   
-  300 CONTINUE
-C
-      DO 400 J=1,IG                                                               
-      DO 400 I=IL1,IL2
-        IF(IGRD(I).GT.0.)                                           THEN
-          IF(J.LE.IGDR(I) .AND. ISAND(I,J).NE.-3)              THEN
-              THTEST(I,J)=THLIQ(I,J)+(FDT(I,J)-FDT(I,J+1))/DELZW(I,J) 
-              IF(ISAND(I,J) .EQ. -2 .AND. J .NE. 1)      THEN
-                  THLTHR=MIN(THLRET(I,J),THLIQ(I,J))
-              ELSE
-                  THLTHR=THLMIN(I,J)
-              ENDIF
-              IF(THTEST(I,J).LT.THLTHR)                  THEN
-                  IF(FDT(I,J+1).GT.0.) THEN                      
-                      FDT(I,J+1)=FDT(I,J)+(THLIQ(I,J)-THLTHR)*
-     1                    DELZW(I,J)  
-                  ELSE 
-                      FDT(I,J)=FDT(I,J+1)-(THLIQ(I,J)-THLTHR)*
-     1                    DELZW(I,J)  
-                  ENDIF
-                  THTEST(I,J)=THLTHR
-                  IF(J.LT.IGDR(I)) THEN
-                      IF(DELZW(I,J+1).GT.0.0) THTEST(I,J+1)=THLIQ(I,J+1)
-     1                    +(FDT(I,J+1)-FDT(I,J+2))/DELZW(I,J+1)
-                  ENDIF
-                  IF(J.GT.1) THEN
-                      IF(DELZW(I,J-1).GT.0.0) THTEST(I,J-1)=THLIQ(I,J-1)
-     1                    +(FDT(I,J-1)-FDT(I,J))/DELZW(I,J-1)
-                  ENDIF
-              ENDIF                                                                   
-          ELSE
-              THTEST(I,J)=0.0
-          ENDIF
-        ENDIF
-  400 CONTINUE               
-C
-      DO 500 J=IG,1,-1
-      DO 500 I=IL1,IL2
-          IF(IGRD(I).GT.0)  THEN
-            IF(THTEST(I,J).GT.THLMAX(I,J) .AND. J.LE.IGDR(I))    THEN
-              WLIMIT=MAX((THLMAX(I,J)-THLIQ(I,J)),0.0)*DELZW(I,J)                      
-              WEXCES(I)=(THTEST(I,J)-THLMAX(I,J))*DELZW(I,J)                                
-              IF(FDT(I,J).GT.0. .AND. FDT(I,J+1).LE.0.)        THEN                          
-                IF(-FDT(I,J+1).GT.WLIMIT)          THEN
-                    FDT(I,J+1)=-WLIMIT
-                    FDT(I,J)=0.0
-                ELSE
-                    FDT(I,J)=FDT(I,J)-WEXCES(I)
-                ENDIF
-C                IF(FDT(I,J).GE.WLIMIT)             THEN                                       
-C                   FDT(I,J)=WLIMIT                                               
-C                   FDT(I,J+1)=0.0                                                
-C                ELSE                                                            
-C                   FDT(I,J+1)=FDT(I,J)-WLIMIT                                      
-C                ENDIF                                                           
-              ELSE IF(FDT(I,J).GT.0. .AND. FDT(I,J+1).GE.0.)   THEN                      
-                FDT(I,J)=FDT(I,J)-WEXCES(I)                                            
-              ELSE IF(FDT(I,J).LE.0. .AND. FDT(I,J+1).LT.0.)   THEN                      
-                FDT(I,J+1)=FDT(I,J+1)+WEXCES(I)                                        
-                IF(J.LT.IGDR(I))                       THEN
-                    IF(FDT(I,J+2).LT.0.) FDT(I,J+2)=0.0
-                ENDIF
-              ENDIF                                                               
-              DO 450 K=1,IG
-                  IF(DELZW(I,K).GT.0.0)                            THEN
-                      THTEST(I,K)=THLIQ(I,K)+(FDT(I,K)-FDT(I,K+1))/
-     1                            DELZW(I,K)                    
-                  ENDIF
-  450         CONTINUE
-            ENDIF                                                                   
-          ENDIF                                                                   
-  500 CONTINUE
-C
-      IPTBAD=0
-      DO 600 I=IL1,IL2
-          IF(IGRD(I).GT.0)                                        THEN
-              IF(FDT(I,IGDR(I)+1).LT.0.)                     THEN
-                  WEXCES(I)=-FDT(I,IGDR(I)+1)
-                  DO 550 J=1,IGDR(I)+1
-                      FDT(I,J)=FDT(I,J)+WEXCES(I)
-  550             CONTINUE
-                  THSUBL=WEXCES(I)*RHOW/(RHOICE*DELZW(I,1))                                     
-                  IF(THLIQ(I,1).GT.0.0)               THEN
-                      TBARW(I,1)=TBARW(I,1)-(CLHMLT*RHOICE*THSUBL)/
-     1                           (HCPW*THLIQ(I,1))                
-                  ENDIF
-                  IF(THSUBL.LE.THICE(I,1))            THEN
-                      THICE(I,1)=THICE(I,1)-THSUBL                                        
-                  ELSE
-                      THSUBL=THSUBL-THICE(I,1)
-                      THICE(I,1)=0.0
-                      QFG(I)=QFG(I)-FI(I)*THSUBL*RHOICE*DELZW(I,1)/
-     1                       DELT
-                      WLOST(I)=WLOST(I)+THSUBL*RHOICE*DELZW(I,1)
-                  ENDIF
-                  IF(THICE(I,1).LT.0.0) IPTBAD=I
-              ENDIF                                                                       
-C
-C     * CALCULATE DRAINAGE FROM BOTTOM OF SOIL COLUMN AND RE-EVALUATE
-C     * SOIL LAYER TEMPERATURES AND LIQUID MOISTURE CONTENTS AFTER
-C     * WATER MOVEMENT.
-C
-              TFDT(I,1)=TBARW(I,1) 
-              TFDT(I,IGDR(I)+1)=TBARW(I,IGDR(I))
-              IF(FDT(I,IGDR(I)+1).GT.0.0) THEN
-                  IF((BASFLW(I)+FI(I)*FDT(I,IGDR(I)+1)).GT.0.0) 
-     1              TBASFL(I)=(TBASFL(I)*BASFLW(I)+(TFDT(I,IGDR(I)+1)+
-     2                TFREZ)*FI(I)*FDT(I,IGDR(I)+1))/(BASFLW(I)+FI(I)*
-     3                FDT(I,IGDR(I)+1))
-                  BASFLW(I)=BASFLW(I)+FI(I)*FDT(I,IGDR(I)+1)
-                  IF((RUNOFF(I)+FDT(I,IGDR(I)+1)).GT.0.0) 
-     1              TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+(TFDT(I,IGDR(I)+1)+
-     2                TFREZ)*FDT(I,IGDR(I)+1))/(RUNOFF(I)+
-     3                FDT(I,IGDR(I)+1))
-                  RUNOFF(I)=RUNOFF(I)+FDT(I,IGDR(I)+1)
-              ENDIF
-          ENDIF
-  600 CONTINUE
-C
-      IF(IPTBAD.NE.0)                                           THEN
-          WRITE(6,6500) IPTBAD,JL,IVEG,THICE(IPTBAD,1)
-          CALL XIT('GRDRAN',-3)
-      ENDIF
-C                                                      
-      DO 700 J=1,IG
-      DO 700 I=IL1,IL2
-          IF(IGRD(I).GT.0)                                      THEN
-            IF(J.LE.IGDR(I))                               THEN
-              IF(J.LT.IGDR(I))                       THEN
-                IF(FDT(I,J+1).GT.0.)          THEN                                                
-                   TFDT(I,J+1)=TBARW(I,J)                                                  
-                ELSE                                                                    
-                   TFDT(I,J+1)=TBARW(I,J+1)                                                
-                ENDIF                                                                   
-              ENDIF
-              IF(THTEST(I,J).GT.0.0 .AND. DELZW(I,J).GT.0.0)    THEN
-                 TBARW(I,J)=(THLIQ(I,J)*TBARW(I,J)+(FDT(I,J)*TFDT(I,J)-
-     1                      FDT(I,J+1)*TFDT(I,J+1))/DELZW(I,J))/
-     2                      THTEST(I,J)                                       
-              ENDIF
-              THLIQ(I,J)=THTEST(I,J)
-            ENDIF                                                      
-          ENDIF                                                      
-  700 CONTINUE                                                                    
-C                                                                                  
-      RETURN                                                                      
-      END        
+subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
+                        runoff,trunof,qfg,wlost,fi,evap,r,zpond,dt, &
+                        wexces,thlmax,thtest,thpor,thlret,thlmin, &
+                        bi,psisat,grksat,thfc,delzw,xdrain,isand,lzf, &
+                        igrn,igrd,igdr,ig,igp1,igp2,ilg,il1,il2,jl,n)
+  !
+  !     * oct 18/11 - m.lazare.   pass in "IGDR" as an input field
+  !     *                         (originating in classb) rather
+  !     *                         than repeating the calculation here
+  !     *                         as an internal work field.
+  !     * sep 11/11 - d.verseghy. change if condition on "J<IG"
+  !     *                         to "J<IGDR(I)" in loops 400
+  !     *                         and 500, to be consistent with
+  !     *                         others.
+  !     * dec 10/10 - d.verseghy. allow drainage at bedrock surface
+  !     *                         anywhere in soil profile.
+  !     * dec 23/09 - v.fortin.   new calculation of baseflow.
+  !     * mar 31/09 - d.verseghy. pass in lzf, and zero out flows at
+  !     *                         top and bottom of soil layers down
+  !     *                         to layer containing wetting front
+  !     *                         in cases where infiltration is
+  !     *                         occurring.
+  !     * jan 06/09 - d.verseghy. modified calculation of grksatf
+  !     *                         adjustments to water flux
+  !     *                         corrections in 500 loop.
+  !     * mar 27/08 - d.verseghy. move viscosity adjustment to wprep.
+  !     * oct 31/06 - r.soulis.   adjust grksat for viscosity of
+  !     *                         water and presence of ice; adjust
+  !     *                         thpor for presence of ice.
+  !     * jun 06/06 - f.seglenieks. change calculation of grsbnd
+  !     *                           to use harmonic mean instead of
+  !     *                           geometric mean.
+  !     * may 17/06 - d.verseghy. modify calculation of thlmax to
+  !     *                         allow for oversaturated conditions.
+  !     * mar 21/06 - d.verseghy. protect calculations of tbasfl and
+  !     *                         trunof against division by zero.
+  !     * mar 23/05 - r.soulis/d.verseghy. calculate grksat and
+  !     *                         psisat at layer boundaries using
+  !     *                         geometric mean; set baseflow to
+  !     *                         grksat if thliq > thfc; add
+  !     *                         calculation of runoff temperature.
+  !     * mar 16/05 - d.verseghy. treat frozen soil water as ice
+  !     *                         volume rather than as equivalent
+  !     *                         liquid water volume.
+  !     * sep 24/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 27/04 - d.verseghy,y.delage. protect sensitive
+  !     *                         calculations against roundoff errors.
+  !     * dec 03/03 - d.verseghy. improve handling of capillary rise
+  !     *                         vs. gravity drainage (especially
+  !     *                         for organic soils).
+  !     * jul 31/03 - d.verseghy. always calculate thlmax in 100 loop.
+  !     * oct 23/02 - d.verseghy. refinement of test in 400 loop.
+  !     * JUN 21/02 - D.VERSEGHY. BUGFIX IN CALCULATION OF FDT'S IN
+  !     *                         400 loop; update subroutine call
+  !     *                         shortened class4 common block.
+  !     * may 21/02 - d.verseghy. streamline calculations for organic
+  !     *                         soils and modify check on evaporation
+  !     *                         rate.
+  !     * dec 12/01 - d.verseghy. add separate calculation of baseflow
+  !     *                         at bottom of soil column.
+  !     * sep 28/00 - p.bartlett/d.verseghy. bug fix in calculation
+  !     *                                    of psi in loop 200.
+  !     * feb 08/00 - d.verseghy/l.spacek. minor bug fix in loop 600
+  !     *                                  re. addressing of thliq.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable
+  !     *                         soil permeable depth.
+  !     * dec 30/96 - d.verseghy. class - version 2.6.
+  !     *                         bugfix in calculation of qfg.
+  !     * aug 30/95 - d.verseghy. class - version 2.4.
+  !     *                         additional diagnostic calculations.
+  !     * aug 18/95 - d.verseghy. revisions to allow for inhomogeneity
+  !     *                         between soil layers.
+  !     * apr 24/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. update soil layer temperatures and
+  !     *                         liquid moisture contents for
+  !     *                         non-infiltrating conditions (i.e.
+  !     *                         no ponded water and no rainfall
+  !     *                         occurring within current timestep).
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: iveg !<
+  integer :: ig !<
+  integer :: igp1 !<
+  integer :: igp2 !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: iptbad !<
+  integer :: n !<
+  !
+  !     * input/output fields.
+  !
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: tbarw (ilg,ig) !<
+  real :: fdt  (ilg,igp1) !<
+  real :: tfdt  (ilg,igp1) !<
+  !
+  real :: basflw(ilg) !<
+  real :: tbasfl (ilg) !<
+  real :: runoff(ilg) !<
+  real :: trunof (ilg) !<
+  real :: qfg    (ilg) !<
+  real :: wlost (ilg) !<
+  !
+  !     * input fields.
+  !
+  real :: fi    (ilg) !<
+  real :: evap  (ilg) !<
+  real :: r     (ilg) !<
+  real :: zpond (ilg) !<
+  real :: dt    (ilg) !<
+  !
+  integer              :: igrn  (ilg) !<
+  integer              :: lzf   (ilg) !<
+  integer              :: igrd  (ilg) !<
+  integer              :: igdr  (ilg) !<
+  !
+  !     * work fields.
+  !
+  real :: wexces(ilg) !<
+  real :: thlmax(ilg,ig) !<
+  real :: thtest(ilg,ig) !<
+  real :: grksatf(ilg,ig) !<
+  real :: thporf(ilg,ig) !<
+  !
+  !     * soil information arrays.
+  !
+  real :: thpor (ilg,ig) !<
+  real :: thlret(ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: bi    (ilg,ig) !<
+  real :: psisat(ilg,ig) !<
+  real :: grksat(ilg,ig) !<
+  real :: thfc  (ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  real :: xdrain(ilg) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * temporary variables.
+  !
+  real :: thpbnd !<
+  real :: thlbnd !<
+  real :: dthldz !<
+  real :: dthpdz !<
+  real :: bbnd !<
+  real :: grsbnd !<
+  real :: pssbnd !<
+  real :: grk !<
+  real :: psi !<
+  real :: wlimit !<
+  real :: thsubl !<
+  real :: thlthr !<
+  real :: cch !<
+  real :: asat !<
+  real :: asatc !<
+  real :: satb !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  !     * determine points which satisfy conditions for these calculations
+  !     * and store them as having non-zero values for work array "IGRD".
+  !     * note that points which go through the routine "GRINFL" should
+  !     * not go through this routine when it is called from classw.
+  !     * the input array "IGRN" handles this condition (passed as
+  !     * "IZERO" array when called from "WEND" or the end of "GRINFL").
+  !
+  do i=il1,il2
+    if (fi (i)>0. .and. &
+        isand(i,1)>-4 .and.dt(i)>0. .and.igrn(i)==0 .and. &
+        (r(i)<1.0e-12 .and. zpond(i)<1.0e-12)) then
+      igrd(i)=1
+    else
+      igrd(i)=0
+    end if
+  end do ! loop 50
+  !
+  !     * calculate maximum liquid water content of each soil layer
+  !     * adjust grksat for viscosity of water and presence of ice
+  !     * adjust thpor for presence of ice.
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (igrd(i)>0.) then
+        if (isand(i,j)>-3) then
+          thlmax(i,j)=max((thpor(i,j)-thice(i,j)-0.00001), &
+             thliq(i,j),thlmin(i,j))
+          grksatf(i,j)=grksat(i,j)*(1.0-max(0.0,min((thpor(i,j)- &
+             thlmin(i,j))/thpor(i,j),thice(i,j)/thpor(i,j))))**2
+          thporf(i,j)=thlmax(i,j)
+        else
+          thlmax(i,j)=0.0
+          grksatf(i,j)=0.0
+          thporf(i,j)=0.0
+        end if
+      end if
+    end do
+  end do ! loop 100
+  !
+  !     * calculate theoretical flow rates at bottom of permeable soil
+  !     * depth and between soil layers.
+  !
+  do i=il1,il2
+    if (igrd(i)>0) then
+      fdt(i,1)=-evap(i)*dt(i)
+      if (delzw(i,igdr(i))>0.0001) then
+        if (thliq(i,igdr(i))>thfc(i,igdr(i))) then
+          cch=2.0*bi(i,igdr(i))+3.0
+          asatc=1.0-(1.0/cch)
+          asat=thliq(i,igdr(i))/thporf(i,igdr(i))
+          satb=min(1.0,asat/asatc)
+          fdt(i,igdr(i)+1)=grksatf(i,igdr(i))*dt(i)* &
+                    xdrain(i)*satb**cch
+        else
+          fdt(i,igdr(i)+1)=0.0
+        end if
+      else
+        fdt(i,igdr(i)+1)=0.0
+      end if
+    end if
+  end do ! loop 150
+  !
+  do j=1,ig-1
+    do i=il1,il2
+      if (igrd(i)>0.) then
+        if (j<igdr(i)) then
+          if (thpor(i,j)>0.0.and.thpor(i,j+1)>0.0.and. &
+              isand(i,j+1)>-3) then
+            if (delzw(i,j+1)>delzw(i,j)) then
+              thpbnd=(thporf(i,j)+thporf(i,j+1))/2.0
+              thlbnd=(thliq(i,j)+thliq(i,j+1))/2.0
+              dthldz=(thliq(i,j+1)-thlbnd)/delzw(i,j+1)+ &
+                        (thlbnd-thliq(i,j))/delzw(i,j)
+            else
+              dthldz=2.0*(thliq(i,j+1)-thliq(i,j))/ &
+                        (delzw(i,j+1)+delzw(i,j))
+              thlbnd=thliq(i,j)+0.5*dthldz*delzw(i,j)
+              dthpdz=2.0*(thporf(i,j+1)-thporf(i,j))/ &
+                        (delzw(i,j+1)+delzw(i,j))
+              thpbnd=thporf(i,j)+0.5*dthpdz*delzw(i,j)
+            end if
+            bbnd=(bi(i,j)+bi(i,j+1))/2.0
+            !                  grsbnd=grksat(i,j)**(delzw(i,j)/(delzw(i,j)+
+            !     1                delzw(i,j+1)))*grksat(i,j+1)**(delzw(i,j+1)/
+            !     2                (delzw(i,j)+delzw(i,j+1)))
+            grsbnd=grksatf(i,j)*grksatf(i,j+1)*(delzw(i,j)+ &
+                 delzw(i,j+1))/(grksatf(i,j)*delzw(i,j+1)+ &
+                 grksatf(i,j+1)*delzw(i,j))
+            pssbnd=psisat(i,j)**(delzw(i,j)/(delzw(i,j)+ &
+                 delzw(i,j+1)))*psisat(i,j+1)**(delzw(i,j+1)/ &
+                 (delzw(i,j)+delzw(i,j+1)))
+            grk=min(grsbnd*(thlbnd/thpbnd)**(2.*bbnd+3.), &
+                    grsbnd)
+            psi=max(pssbnd*(thlbnd/thpbnd)**(-bbnd),pssbnd)
+            fdt(i,j+1)=grk*dt(i)*((-bbnd*psi*dthldz/thlbnd)+1.)
+          else
+            fdt(i,j+1)=0.0
+          end if
+          if (abs(thliq(i,j)-thliq(i,j+1))<0.05 .and. &
+              fdt(i,j)<0.0) fdt(i,j+1)=0.0
+          if (lzf(i)>0. .and. j<lzf(i)) fdt(i,j+1)=0.0
+          if (lzf(i)>0. .and. j==lzf(i) .and. fdt(i,j+1) &
+              <0.0) fdt(i,j+1)=0.0
+        end if
+      end if
+    end do
+  end do ! loop 200
+  !
+  !     * check for sustainable evaporation rate from top soil layer; if
+  !     * liquid water supply is insufficient, try to remove water from
+  !     * frozen soil moisture.
+  !
+  iptbad=0
+  do j=1,ig
+    do i=il1,il2
+      if (igrd(i)>0 .and. j==1 .and. fdt(i,j)<0. .and. &
+          delzw(i,j)>0.0) then
+        thtest(i,j)=thliq(i,j)+fdt(i,j)/delzw(i,j)
+        if (thtest(i,j)<thlmin(i,j)) then
+          fdt(i,j)=fdt(i,j)+(thliq(i,j)-thlmin(i,j))* &
+                 delzw(i,j)
+          thliq(i,j)=thlmin(i,j)
+          wexces(i)=-fdt(i,j)
+          fdt(i,j)=0.0
+          thsubl=wexces(i)*rhow/(rhoice*delzw(i,j))
+          if (thliq(i,j)>0.0) then
+            tbarw(i,j)=tbarw(i,j)-(clhmlt*rhoice*thsubl)/ &
+                            (hcpw*thliq(i,j))
+          end if
+          if (thsubl<=thice(i,j)) then
+            thice(i,j)=thice(i,j)-thsubl
+          else
+            thsubl=thsubl-thice(i,j)
+            thice(i,j)=0.0
+            qfg(i)=qfg(i)-fi(i)*thsubl*rhoice*delzw(i,j)/ &
+                        delt
+            wlost(i)=wlost(i)+thsubl*rhoice*delzw(i,j)
+          end if
+        end if
+        if (thice(i,j)<0.) iptbad=i
+      end if
+      !
+      !     * ensure that calculated water flows between soil layers do not
+      !     * cause liquid moisture content of any layer to fall below the
+      !     * residual value or to exceed the calculated maximum.
+      !
+      if (igrd(i)>0) then
+        if (thliq(i,j)<=(thlmin(i,j)+0.001) &
+            .and. j<=igdr(i)) then
+          if (fdt(i,j)<=0. .and. fdt(i,j+1)>=0.) then
+            fdt(i,j)=0.0
+            fdt(i,j+1)=0.0
+          else if (fdt(i,j)>=0. .and. fdt(i,j+1)>0.) then
+            fdt(i,j+1)=0.0
+          else if (fdt(i,j)<0. .and. fdt(i,j+1)<=0.) then
+            fdt(i,j)=0.0
+          end if
+        end if
+      end if
+      if (igrd(i)>0. .and. isand(i,j)==-2 .and. &
+          thliq(i,j)<=thlret(i,j)) then
+        if (fdt(i,j+1)>0.0) fdt(i,j+1)=0.0
+      end if
+    end do
+  end do ! loop 250
+  !
+  if (iptbad/=0) then
+    write(6,6500) iptbad,jl,iveg,thice(iptbad,1)
+    6500     format('0AT (I,J)=(',i3,',',i3,'), IVEG=',i2,' THICE(1)= ', &
+             e13.5)
+    call xit('GRDRAN',-1)
+  end if
+  !
+  do j=ig,1,-1
+    do i=il1,il2
+      if (igrd(i)>0) then
+        if (thliq(i,j)>=(thlmax(i,j)-0.001) &
+            .and. j<=igdr(i)) then
+          if (fdt(i,j)>=0. .and. fdt(i,j+1)<=0.) then
+            fdt(i,j)=0.0
+            fdt(i,j+1)=0.0
+          else if (fdt(i,j)>0. .and. fdt(i,j+1)>=0.) then
+            if (fdt(i,j)>fdt(i,j+1)) fdt(i,j)=fdt(i,j+1)
+          else if (fdt(i,j)<=0. .and. fdt(i,j+1)<0.) then
+            if (fdt(i,j+1)<fdt(i,j)) fdt(i,j+1)=fdt(i,j)
+          end if
+        end if
+      end if
+    end do
+  end do ! loop 300
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (igrd(i)>0.) then
+        if (j<=igdr(i) .and. isand(i,j)/=-3) then
+          thtest(i,j)=thliq(i,j)+(fdt(i,j)-fdt(i,j+1))/delzw(i,j)
+          if (isand(i,j) == -2 .and. j /= 1) then
+            thlthr=min(thlret(i,j),thliq(i,j))
+          else
+            thlthr=thlmin(i,j)
+          end if
+          if (thtest(i,j)<thlthr) then
+            if (fdt(i,j+1)>0.) then
+              fdt(i,j+1)=fdt(i,j)+(thliq(i,j)-thlthr)* &
+                     delzw(i,j)
+            else
+              fdt(i,j)=fdt(i,j+1)-(thliq(i,j)-thlthr)* &
+                     delzw(i,j)
+            end if
+            thtest(i,j)=thlthr
+            if (j<igdr(i)) then
+              if (delzw(i,j+1)>0.0) thtest(i,j+1)=thliq(i,j+1) &
+                  +(fdt(i,j+1)-fdt(i,j+2))/delzw(i,j+1)
+            end if
+            if (j>1) then
+              if (delzw(i,j-1)>0.0) thtest(i,j-1)=thliq(i,j-1) &
+                  +(fdt(i,j-1)-fdt(i,j))/delzw(i,j-1)
+            end if
+          end if
+        else
+          thtest(i,j)=0.0
+        end if
+      end if
+    end do
+  end do ! loop 400
+  !
+  do j=ig,1,-1
+    do i=il1,il2
+      if (igrd(i)>0) then
+        if (thtest(i,j)>thlmax(i,j) .and. j<=igdr(i)) then
+          wlimit=max((thlmax(i,j)-thliq(i,j)),0.0)*delzw(i,j)
+          wexces(i)=(thtest(i,j)-thlmax(i,j))*delzw(i,j)
+          if (fdt(i,j)>0. .and. fdt(i,j+1)<=0.) then
+            if (-fdt(i,j+1)>wlimit) then
+              fdt(i,j+1)=-wlimit
+              fdt(i,j)=0.0
+            else
+              fdt(i,j)=fdt(i,j)-wexces(i)
+            end if
+            !                if (fdt(i,j)>=wlimit)             then
+            !                   fdt(i,j)=wlimit
+            !                   fdt(i,j+1)=0.0
+            !                else
+            !                   fdt(i,j+1)=fdt(i,j)-wlimit
+            !                end if
+          else if (fdt(i,j)>0. .and. fdt(i,j+1)>=0.) then
+            fdt(i,j)=fdt(i,j)-wexces(i)
+          else if (fdt(i,j)<=0. .and. fdt(i,j+1)<0.) then
+            fdt(i,j+1)=fdt(i,j+1)+wexces(i)
+            if (j<igdr(i)) then
+              if (fdt(i,j+2)<0.) fdt(i,j+2)=0.0
+            end if
+          end if
+          do k=1,ig
+            if (delzw(i,k)>0.0) then
+              thtest(i,k)=thliq(i,k)+(fdt(i,k)-fdt(i,k+1))/ &
+                             delzw(i,k)
+            end if
+          end do ! loop 450
+        end if
+      end if
+    end do
+  end do ! loop 500
+  !
+  iptbad=0
+  do i=il1,il2
+    if (igrd(i)>0) then
+      if (fdt(i,igdr(i)+1)<0.) then
+        wexces(i)=-fdt(i,igdr(i)+1)
+        do j=1,igdr(i)+1
+          fdt(i,j)=fdt(i,j)+wexces(i)
+        end do ! loop 550
+        thsubl=wexces(i)*rhow/(rhoice*delzw(i,1))
+        if (thliq(i,1)>0.0) then
+          tbarw(i,1)=tbarw(i,1)-(clhmlt*rhoice*thsubl)/ &
+                            (hcpw*thliq(i,1))
+        end if
+        if (thsubl<=thice(i,1)) then
+          thice(i,1)=thice(i,1)-thsubl
+        else
+          thsubl=thsubl-thice(i,1)
+          thice(i,1)=0.0
+          qfg(i)=qfg(i)-fi(i)*thsubl*rhoice*delzw(i,1)/ &
+                        delt
+          wlost(i)=wlost(i)+thsubl*rhoice*delzw(i,1)
+        end if
+        if (thice(i,1)<0.0) iptbad=i
+      end if
+      !
+      !     * calculate drainage from bottom of soil column and re-evaluate
+      !     * soil layer temperatures and liquid moisture contents after
+      !     * water movement.
+      !
+      tfdt(i,1)=tbarw(i,1)
+      tfdt(i,igdr(i)+1)=tbarw(i,igdr(i))
+      if (fdt(i,igdr(i)+1)>0.0) then
+        if ((basflw(i)+fi(i)*fdt(i,igdr(i)+1))>0.0) &
+            tbasfl(i)=(tbasfl(i)*basflw(i)+(tfdt(i,igdr(i)+1)+ &
+            tfrez)*fi(i)*fdt(i,igdr(i)+1))/(basflw(i)+fi(i)* &
+            fdt(i,igdr(i)+1))
+        basflw(i)=basflw(i)+fi(i)*fdt(i,igdr(i)+1)
+        if ((runoff(i)+fdt(i,igdr(i)+1))>0.0) &
+            trunof(i)=(trunof(i)*runoff(i)+(tfdt(i,igdr(i)+1)+ &
+            tfrez)*fdt(i,igdr(i)+1))/(runoff(i)+ &
+            fdt(i,igdr(i)+1))
+        runoff(i)=runoff(i)+fdt(i,igdr(i)+1)
+      end if
+    end if
+  end do ! loop 600
+  !
+  if (iptbad/=0) then
+    write(6,6500) iptbad,jl,iveg,thice(iptbad,1)
+    call xit('GRDRAN',-3)
+  end if
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (igrd(i)>0) then
+        if (j<=igdr(i)) then
+          if (j<igdr(i)) then
+            if (fdt(i,j+1)>0.) then
+              tfdt(i,j+1)=tbarw(i,j)
+            else
+              tfdt(i,j+1)=tbarw(i,j+1)
+            end if
+          end if
+          if (thtest(i,j)>0.0 .and. delzw(i,j)>0.0) then
+            tbarw(i,j)=(thliq(i,j)*tbarw(i,j)+(fdt(i,j)*tfdt(i,j)- &
+                       fdt(i,j+1)*tfdt(i,j+1))/delzw(i,j))/ &
+                       thtest(i,j)
+          end if
+          thliq(i,j)=thtest(i,j)
+        end if
+      end if
+    end do
+  end do ! loop 700
+  !
+  return
+end

@@ -1,112 +1,145 @@
-      SUBROUTINE SNOVAP(RHOSNO,ZSNOW,HCPSNO,TSNOW,EVAP,QFN,QFG,HTCS,
-     1                  WLOST,TRUNOF,RUNOFF,TOVRFL,OVRFLW,
-     2                  FI,R,S,RHOSNI,WSNOW,ILG,IL1,IL2,JL)
-C
-C     * AUG 25/11 - D.VERSEGHY. CORRECT CALCULATION OF TRUNOF
-C     *                         AND TOVRFL.
-C     * FEB 22/07 - D.VERSEGHY. NEW ACCURACY LIMITS FOR R AND S.
-C     * MAR 24/06 - D.VERSEGHY. ALLOW FOR PRESENCE OF WATER IN SNOW.
-C     * SEP 23/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 26/02 - D.VERSEGHY. CHANGE RHOSNI FROM CONSTANT TO
-C     *                         VARIABLE.
-C     * APR 11/01 - M.LAZARE.   CHECK FOR EXISTENCE OF SNOW BEFORE
-C     *                         PERFORMING CALCULATIONS.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         PASS IN NEW "CLASS4" COMMON BLOCK.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * AUG 16/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         INCORPORATE DIAGNOSTIC ARRAY "WLOST". 
-C     * DEC 22/94 - D.VERSEGHY. CLASS - VERSION 2.3.
-C     *                         ADDITIONAL DIAGNOSTIC CALCULATION -
-C     *                         UPDATE HTCS.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C     *                                  NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. SUBLIMATION FROM SNOWPACK.
-C                                          
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IL1,IL2,JL,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL RHOSNO(ILG),   ZSNOW (ILG),   HCPSNO(ILG),   TSNOW (ILG), 
-     1     EVAP  (ILG),   QFN   (ILG),   QFG   (ILG),   HTCS  (ILG),
-     2     WLOST (ILG),   TRUNOF(ILG),   RUNOFF(ILG),   TOVRFL(ILG),
-     3     OVRFLW(ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG),   R     (ILG),   S     (ILG),   RHOSNI(ILG),
-     1     WSNOW (ILG)   
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL ZADD,ZLOST,ZREM
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C                                       
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. (S(I).LT.1.0E-11 .OR. R(I).LT.1.0E-11)
-     1                .AND. ZSNOW(I).GT.0.)                       THEN
-              HTCS(I)=HTCS(I)-FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-              IF(EVAP(I).LT.0.)                             THEN 
-                  ZADD=-EVAP(I)*DELT*RHOW/RHOSNI(I)
-                  RHOSNO(I)=(ZSNOW(I)*RHOSNO(I)+ZADD*RHOSNI(I))/
-     1                      (ZSNOW(I)+ZADD)                          
-                  ZSNOW (I)=ZSNOW(I)+ZADD                                                        
-                  HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                (RHOW*ZSNOW(I))
-                  EVAP  (I)=0.0                                                                
-              ELSE                                                                        
-                  ZLOST=EVAP(I)*DELT*RHOW/RHOSNO(I)
-                  IF(ZLOST.LE.ZSNOW(I))                     THEN 
-                      ZSNOW(I)=ZSNOW(I)-ZLOST                                                   
-                      EVAP (I)=0.0                                                            
-                      HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                    (RHOW*ZSNOW(I))
-                  ELSE                                                                    
-                      ZREM=(ZLOST-ZSNOW(I))*RHOSNO(I)/RHOW
-                      ZSNOW(I)=0.0                                                           
-                      HCPSNO(I)=0.0
-                      EVAP(I)=ZREM*(CLHMLT+CLHVAP)/(CLHVAP*DELT)
-                      WLOST(I)=WLOST(I)-ZREM*RHOW*CLHMLT/CLHVAP
-                      IF(RUNOFF(I).GT.0. .OR. WSNOW(I).GT.0.)
-     1                 TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+(TSNOW(I)+TFREZ)*
-     1                      WSNOW(I)/RHOW)/(RUNOFF(I)+WSNOW(I)/RHOW)
-                      RUNOFF(I)=RUNOFF(I)+WSNOW(I)/RHOW
-                      IF(OVRFLW(I).GT.0. .OR. WSNOW(I).GT.0.)
-     1                 TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+(TSNOW(I)+TFREZ)*
-     1                      FI(I)*WSNOW(I)/RHOW)/(OVRFLW(I)+FI(I)*
-     2                      WSNOW(I)/RHOW)
-                      OVRFLW(I)=OVRFLW(I)+FI(I)*WSNOW(I)/RHOW
-                      TSNOW(I)=0.0 
-                      WSNOW(I)=0.0
-                      QFN(I)=QFN(I)-FI(I)*ZREM*RHOW/DELT
-                      QFG(I)=QFG(I)+FI(I)*EVAP(I)*RHOW
-                  ENDIF                                                                   
-              ENDIF 
-              HTCS(I)=HTCS(I)+FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-          ENDIF                                                                      
-  100 CONTINUE
-C                                                                                  
-      RETURN                                                                      
-      END        
+subroutine snovap(rhosno,zsnow,hcpsno,tsnow,evap,qfn,qfg,htcs, &
+                        wlost,trunof,runoff,tovrfl,ovrflw, &
+                        fi,r,s,rhosni,wsnow,ilg,il1,il2,jl)
+  !
+  !     * aug 25/11 - d.verseghy. correct calculation of trunof
+  !     *                         and tovrfl.
+  !     * feb 22/07 - d.verseghy. new accuracy limits for r and s.
+  !     * mar 24/06 - d.verseghy. allow for presence of water in snow.
+  !     * sep 23/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 26/02 - d.verseghy. change rhosni from constant to
+  !     *                         variable.
+  !     * apr 11/01 - m.lazare.   check for existence of snow before
+  !     *                         performing calculations.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         pass in new "CLASS4" common block.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * aug 16/95 - d.verseghy. class - version 2.4.
+  !     *                         incorporate diagnostic array "WLOST".
+  !     * dec 22/94 - d.verseghy. class - version 2.3.
+  !     *                         additional diagnostic calculation -
+  !     *                         update htcs.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !     *                                  new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. sublimation from snowpack.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  !     * input/output arrays.
+  !
+  real :: rhosno(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: hcpsno(ilg) !<
+  real :: tsnow (ilg) !<
+  real :: evap  (ilg) !<
+  real :: qfn   (ilg) !<
+  real :: qfg   (ilg) !<
+  real :: htcs  (ilg) !<
+  real :: wlost (ilg) !<
+  real :: trunof(ilg) !<
+  real :: runoff(ilg) !<
+  real :: tovrfl(ilg) !<
+  real :: ovrflw(ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: r     (ilg) !<
+  real :: s     (ilg) !<
+  real :: rhosni(ilg) !<
+  real :: wsnow (ilg) !<
+  !
+  !     * temporary variables.
+  !
+  real :: zadd !<
+  real :: zlost !<
+  real :: zrem !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    if (fi(i)>0. .and. (s(i)<1.0e-11 .or. r(i)<1.0e-11) &
+        .and. zsnow(i)>0.) then
+      htcs(i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+      if (evap(i)<0.) then
+        zadd=-evap(i)*delt*rhow/rhosni(i)
+        rhosno(i)=(zsnow(i)*rhosno(i)+zadd*rhosni(i))/ &
+                       (zsnow(i)+zadd)
+        zsnow (i)=zsnow(i)+zadd
+        hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                 (rhow*zsnow(i))
+        evap  (i)=0.0
+      else
+        zlost=evap(i)*delt*rhow/rhosno(i)
+        if (zlost<=zsnow(i)) then
+          zsnow(i)=zsnow(i)-zlost
+          evap (i)=0.0
+          hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                     (rhow*zsnow(i))
+        else
+          zrem=(zlost-zsnow(i))*rhosno(i)/rhow
+          zsnow(i)=0.0
+          hcpsno(i)=0.0
+          evap(i)=zrem*(clhmlt+clhvap)/(clhvap*delt)
+          wlost(i)=wlost(i)-zrem*rhow*clhmlt/clhvap
+          if (runoff(i)>0. .or. wsnow(i)>0.) &
+              trunof(i)=(trunof(i)*runoff(i)+(tsnow(i)+tfrez)* &
+              wsnow(i)/rhow)/(runoff(i)+wsnow(i)/rhow)
+          runoff(i)=runoff(i)+wsnow(i)/rhow
+          if (ovrflw(i)>0. .or. wsnow(i)>0.) &
+              tovrfl(i)=(tovrfl(i)*ovrflw(i)+(tsnow(i)+tfrez)* &
+              fi(i)*wsnow(i)/rhow)/(ovrflw(i)+fi(i)* &
+              wsnow(i)/rhow)
+          ovrflw(i)=ovrflw(i)+fi(i)*wsnow(i)/rhow
+          tsnow(i)=0.0
+          wsnow(i)=0.0
+          qfn(i)=qfn(i)-fi(i)*zrem*rhow/delt
+          qfg(i)=qfg(i)+fi(i)*evap(i)*rhow
+        end if
+      end if
+      htcs(i)=htcs(i)+fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+    end if
+  end do ! loop 100
+  !
+  return
+end

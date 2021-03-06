@@ -1,1038 +1,1185 @@
-      SUBROUTINE APREP(FC,FG,FCS,FGS,PAICAN,PAICNS,FSVF,FSVFS, 
-     1            FRAINC,FSNOWC,FRAICS,FSNOCS,RAICAN,RAICNS,SNOCAN,
-     2            SNOCNS,DISP,DISPS,ZOMLNC,ZOMLCS,ZOELNC,ZOELCS,
-     3            ZOMLNG,ZOMLNS,ZOELNG,ZOELNS,CHCAP,CHCAPS,CMASSC,
-     4            CMASCS,CWLCAP,CWFCAP,CWLCPS,CWFCPS,RBCOEF,
-     5            ZPLIMC,ZPLIMG,ZPLMCS,ZPLMGS,HTCC,HTCS,HTC,
-     +            FROOT,FROOTS,
-     6            WTRC,WTRS,WTRG,CMAI,PAI,PAIS,AIL,FCAN,FCANS,PSIGND,
-     7            FCANMX,ZOLN,PAIMAX,PAIMIN,CWGTMX,ZRTMAX,
-     8            PAIDAT,HGTDAT,THLIQ,THICE,TBAR,RCAN,SNCAN,
-     9            TCAN,GROWTH,ZSNOW,TSNOW,FSNOW,RHOSNO,SNO,Z0ORO,
-     A            ZBLEND,ZPLMG0,ZPLMS0,
-     B            TA,RHOAIR,RADJ,DLON,RHOSNI,DELZ,DELZW,ZBOTW,
-     C            THPOR,THLMIN,PSISAT,BI,PSIWLT,HCPS,ISAND,
-     D            ILG,IL1,IL2,JL,IC,ICP1,IG,IDAY,IDISP,IZREF,IWF,
-     E            IPAI,IHGT,RMAT,H,HS,CWCPAV,GROWA,GROWN,GROWB,
-     F            RRESID,SRESID,FRTOT,FRTOTS,
-     G            FCANCMX,ICTEM,ICTEMMOD,RMATC,
-     H            AILC,PAIC,AILCG,L2MAX,NOL2PFTS,
-     I            AILCGS,FCANCS,FCANC,SLAIC )
+subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
+                       frainc,fsnowc,fraics,fsnocs,raican,raicns,snocan, &
+                       snocns,disp,disps,zomlnc,zomlcs,zoelnc,zoelcs, &
+                       zomlng,zomlns,zoelng,zoelns,chcap,chcaps,cmassc, &
+                       cmascs,cwlcap,cwfcap,cwlcps,cwfcps,rbcoef, &
+                       zplimc,zplimg,zplmcs,zplmgs,htcc,htcs,htc, &
+                       froot,froots, &
+                       wtrc,wtrs,wtrg,cmai,pai,pais,ail,fcan,fcans,psignd, &
+                       fcanmx,zoln,paimax,paimin,cwgtmx,zrtmax, &
+                       paidat,hgtdat,thliq,thice,tbar,rcan,sncan, &
+                       tcan,growth,zsnow,tsnow,fsnow,rhosno,sno,z0oro, &
+                       zblend,zplmg0,zplms0, &
+                       ta,rhoair,radj,dlon,rhosni,delz,delzw,zbotw, &
+                       thpor,thlmin,psisat,bi,psiwlt,hcps,isand, &
+                       ilg,il1,il2,jl,ic,icp1,ig,iday,idisp,izref,iwf, &
+                       ipai,ihgt,rmat,h,hs,cwcpav,growa,grown,growb, &
+                       rresid,sresid,frtot,frtots, &
+                       fcancmx,ictem,ictemmod,rmatc, &
+                       ailc,paic,ailcg,l2max,nol2pfts, &
+                       ailcgs,fcancs,fcanc,slaic)
 
-C     * AUG 04/15 - D.VERSEGHY. SPLIT FROOT INTO TWO ARRAYS, FOR CANOPY
-C     *                         AREAS WITH AND WITHOUT SNOW.
-C     * SEP 05/12 - J.MELTON.   CHANGED IDAY
-C                               CONVERSION FROM FLOAT TO REAL, REINTEGRATED
-C                               CTEM 
-C     * NOV 15/11 - M.LAZARE.   CTEM ADDED. CALCULATIONS ARE DIFFERENT
-C     *                         IN SEVERAL AREAS, UNDER CONTROL OF
-C     *                         "ICTEMMOD" SWITCH (ICTEMMOD=0 REVERTS
-C     *                         BACK TO APREP4 FORMULATION). THIS 
-C     *                         INCLUDES NEW INPUT "PAIC".
-C     * OCT 07/11 - V.FORTIN/D.VERSEGHY. MAKE THE LIMITING PONDING DEPTH 
-C     *                         CALCULATION OVER ORGANIC SOILS THE SAME 
-C     *                         AS OVER MINERAL SOILS (LOOP 175).
-C     * DEC 23/09 - D.VERSEGHY. IN LIMITING PONDING DEPTH CALCULATIONS,
-C     *                         IDENTIFY PEATLANDS WHERE ISAND(I,2)=-2
-C     * JAN 06/09 - D.VERSEGHY. REINTRODUCE CHECKS ON FRACTIONAL AREAS.
-C     * MAR 25/08 - D.VERSEGHY. DISTINGUISH BETWEEN LEAF AREA INDEX
-C     *                         AND PLANT AREA INDEX.
-C     * JAN 17/08 - D.VERSEGHY. STREAMLINE SOME CALCULATIONS; REMOVE
-C     *                         SUPERFLUOUS CHECKS ON FRACTIONAL AREAS.
-C     * NOV 30/06 - E.CHAN/M.LAZARE/D.VERSEGHY. CHANGE RADJ TO REAL;
-C     *                         ENSURE CONSISTENCY IN CALCULATION
-C     *                         OF FRACTIONAL CANOPY AREAS.
-C     * SEP 13/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3 IN 100,
-C     *                         450 LOOPS.
-C     * MAR 14/05 - D.VERSEGHY. RENAME SCAN TO SNCAN (RESERVED NAME
-C     *                         IN F90); TREAT SOIL FROZEN WATER AS ICE
-C     *                         VOLUME RATHER THAN AS EQUIVALENT WATER.
-C     * MAR 03/05 - Y.DELAGE.   ADD CONTRIBUTION OF SUBGRID-SCALE
-C     *                         OROGRAPHY TO ROUGHNESS LENGTH.
-C     * JAN 12/05 - P.BARTLETT/D.VERSEGHY. DETERMINE SEPARATE CANOPY
-C     *                         WATER INTERCEPTION CAPACITIES FOR
-C     *                         RAIN AND SNOW, AND NEW FRACTIONAL
-C     *                         CANOPY COVERAGE OF INTERCEPTED RAIN
-C     *                         AND SNOW; DEFINE NEW PARAMETER RBCOEF
-C     *                         FOR RBINV CALCULATION IN TSOLVC.
-C     * NOV 03/04 - D.VERSEGHY. CHANGE RADJ AND DLON TO GATHERED 
-C     *                         VARIABLES AND REMOVE ILAND ARRAY;
-C     *                         ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 05/04 - Y.DELAGE/D.VERSEGHY. PROTECT SENSITIVE CALCULATIONS
-C     *                         AGAINST ROUNDOFF ERRORS.
-C     * JUL 02/03 - D.VERSEGHY. RATIONALIZE ASSIGNMENT OF RESIDUAL
-C     *                         CANOPY MOISTURE TO SOIL LAYERS.
-C     * DEC 05/02 - Y.DELAGE/D.VERSEGHY. ADD PARTS OF CANOPY AIR MASS TO 
-C     *                         CANOPY MASS ONLY IF IDISP=0 OR IZREF=2.
-C     *                         ALSO, REPLACE LOGARITHMIC AVERAGING OF
-C     *                         ROUGHNESS HEIGHTS WITH BLENDING HEIGHT
-C     *                         AVERAGING.
-C     * JUL 31/02 - D.VERSEGHY. MOVE CALCULATION OF PSIGND AND FULL 
-C     *                         CALCULATION OF FROOT INTO THIS ROUTINE
-C     *                         FROM TPREP; REMOVE CALCULATION OF RCMIN.
-C     *                         SHORTENED CLASS3 COMMON BLOCK.
-C     * JUL 23/02 - D.VERSEGHY. MOVE ADDITION OF AIR TO CANOPY MASS
-C     *                         INTO THIS ROUTINE; SHORTENED CLASS4
-C     *                         COMMON BLOCK.
-C     * MAR 18/02 - D.VERSEGHY. MOVE CALCULATION OF SOIL PROPERTIES INTO
-C     *                         ROUTINE "CLASSB"; ALLOW FOR ASSIGNMENT 
-C     *                         OF SPECIFIED TIME-VARYING VEGETATION
-C     *                         HEIGHT AND LEAF AREA INDEX.
-C     * SEP 19/00 - D.VERSEGHY. ADD CALCULATION OF VEGETATION-DEPENDENT
-C     *                         COEFFICIENTS FOR DETERMINATION OF STOMATAL 
-C     *                         RESISTANCE.
-C     * APR 12/00 - D.VERSEGHY. RCMIN NOW VARIES WITH VEGETATION TYPE:
-C     *                         PASS IN BACKGROUND ARRAY "RCMINX".
-C     * DEC 16/99 - A.WU/D.VERSEGHY. ADD CALCULATION OF NEW LEAF DIMENSION 
-C     *                              PARAMETER FOR REVISED CANOPY TURBULENT
-C     *                              TRANSFER FORMULATION.
-C     * NOV 16/98 - M.LAZARE.   "DLON" NOW PASSED IN AND USED DIRECTLY
-C     *                         (INSTEAD OF INFERRING FROM "LONSL" AND 
-C     *                         "ILSL" WHICH USED TO BE PASSED) TO CALCULATE
-C     *                         GROWTH INDEX. THIS IS DONE TO MAKE THE PHYSICS
-C     *                         PLUG COMPATIBLE FOR USE WITH THE RCM WHICH 
-C     *                         DOES NOT HAVE EQUALLY-SPACED LONGITUDES.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE
-C     *                         SOIL PERMEABLE DEPTH.
-C     * OCT 11/96 - D.VERSEGHY. CLASS - VERSION 2.6.
-C     *                         BUG FIX: TO AVOID ROUND-OFF ERRORS,
-C     *                         SET CANOPY COVER EQUAL TO 1 IF THE
-C     *                         CALCULATED SUM OF FC AND FCS IS
-C     *                         VERY CLOSE TO 1.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE 
-C     *                         DIAGNOSTICS.
-C     *                         ALSO CORRECT BUG IN CALCULATION OF
-C     *                         DEGLON, AND USE IDISP TO DETERMINE
-C     *                         METHOD OF CALCULATING DISP AND DISPS.
-C     * AUG 30/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         VARIABLE SURFACE DETENTION CAPACITY
-C     *                         IMPLEMENTED.
-C     * AUG 16/95 - D.VERSEGHY. THREE NEW ARRAYS TO COMPLETE WATER
-C     *                         BALANCE DIAGNOSTICS.
-C     * NOV 22/94 - D.VERSEGHY. CLASS - VERSION 2.3.
-C     *                         RATIONALIZE CALCULATION OF RCMIN. 
-C     * NOV 12/94 - D.VERSEGHY. FIX BUGS IN SENESCING LIMB OF CROP
-C     *                         GROWTH INDEX AND IN CANOPY MASS
-C     *                         CALCULATION.
-C     * MAY 06/93 - M.LAZARE/D.VERSEGHY. CLASS - VERSION 2.1.
-C     *                                  USE NEW "CANEXT" CANOPY 
-C     *                                  EXTINCTION ARRAY TO DEFINE
-C     *                                  SKY-VIEW FACTORS. ALSO, CORRECT
-C     *                                  MINOR BUG WHERE HAD "IF(IN.LE.9)..."
-C     *                                  INSTEAD OF "IF(IN.GT.9)...".  
-C     * DEC 12/92 - M.LAZARE.   MODIFIED FOR MULTIPLE LATITUDES.
-C     * OCT 24/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE 
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CALCULATION OF LAND SURFACE CANOPY 
-C     *                         PARAMETERS.
-C
-      IMPLICIT NONE
-C                                                                                 
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IL1,IL2,JL,IC,ICP1,IG,IDAY,IDISP,IZREF,IWF,
-     1        IPAI,IHGT,I,J,K,IN,NL
-C                                                                                 
-C     * OUTPUT ARRAYS USED ELSEWHERE IN CLASS.                                    
-C                                                                                 
-      REAL FC    (ILG),   FG    (ILG),   FCS   (ILG),   FGS   (ILG),          
-     1     PAICAN(ILG),   PAICNS(ILG),   FSVF  (ILG),   FSVFS (ILG),   
-     2     FRAINC(ILG),   FSNOWC(ILG),   FRAICS(ILG),   FSNOCS(ILG),
-     3     RAICAN(ILG),   RAICNS(ILG),   SNOCAN(ILG),   SNOCNS(ILG),   
-     4     DISP  (ILG),   DISPS (ILG),  
-     5     ZOMLNC(ILG),   ZOMLCS(ILG),   ZOELNC(ILG),   ZOELCS(ILG),          
-     6     ZOMLNG(ILG),   ZOMLNS(ILG),   ZOELNG(ILG),   ZOELNS(ILG),          
-     7     RBCOEF(ILG),   CHCAP (ILG),   CHCAPS(ILG),   
-     8     CMASSC(ILG),   CMASCS(ILG),   CWLCAP(ILG),   CWFCAP(ILG),   
-     9     CWLCPS(ILG),   CWFCPS(ILG),   ZPLIMC(ILG),   ZPLIMG(ILG),   
-     A     ZPLMCS(ILG),   ZPLMGS(ILG),   HTCC  (ILG),   HTCS  (ILG),   
-     B     WTRC  (ILG),   WTRS  (ILG),   WTRG  (ILG),   CMAI  (ILG)  
-C                                                                                 
-      REAL FROOT (ILG,IG),  FROOTS(ILG,IG),  HTC   (ILG,IG)
-C                                                                                 
-C     * OUTPUT ARRAYS ONLY USED ELSEWHERE IN CLASSA.                              
-C                                                                                 
-      REAL PAI   (ILG,IC),  PAIS  (ILG,IC),  AIL   (ILG,IC),
-     1     FCAN  (ILG,IC),  FCANS (ILG,IC),  PSIGND(ILG)
-C                                                                                 
-C     * INPUT ARRAYS.                                      
-C                                                                                 
-      REAL FCANMX(ILG,ICP1),                 ZOLN  (ILG,ICP1),                    
-     1     PAIMAX(ILG,IC),  PAIMIN(ILG,IC),  CWGTMX(ILG,IC),                      
-     2     ZRTMAX(ILG,IC),  PAIDAT(ILG,IC),  HGTDAT(ILG,IC),
-     3     THLIQ (ILG,IG),  THICE (ILG,IG),  TBAR  (ILG,IG) 
-C                                                                                 
-      REAL RCAN  (ILG),     SNCAN (ILG),     TCAN  (ILG),     
-     1     GROWTH(ILG),     ZSNOW (ILG),     TSNOW (ILG),          
-     2     FSNOW (ILG),     RHOSNO(ILG),     SNO   (ILG),     
-     3     TA    (ILG),     RHOAIR(ILG),     DLON  (ILG),
-     4     Z0ORO (ILG),     ZBLEND(ILG),     RHOSNI(ILG),
-     5     ZPLMG0(ILG),     ZPLMS0(ILG),     RADJ  (ILG)
-C
-C     * SOIL PROPERTY ARRAYS.                                     
-C                                                                                 
-      REAL DELZW(ILG,IG),   ZBOTW(ILG,IG),   THPOR(ILG,IG),   
-     1     THLMIN(ILG,IG),  PSISAT(ILG,IG),  BI   (ILG,IG),
-     2     PSIWLT(ILG,IG),  HCPS (ILG,IG)
-C                                                                                 
-      INTEGER               ISAND (ILG,IG)
-C                                               
-C     * OTHER DATA ARRAYS WITH NON-VARYING VALUES.
-C                                                                                 
-      REAL GROWYR(18,4,2),  DELZ  (IG),      ZORAT (4),
-     1     CANEXT(4),       XLEAF (4)
-C                                                                                 
-C     * WORK ARRAYS NOT USED ELSEWHERE IN CLASSA.                          
-C                                                                                 
-      REAL RMAT (ILG,IC,IG),H     (ILG,IC),  HS    (ILG,IC),                      
-     1     CWCPAV(ILG),     GROWA (ILG),     GROWN (ILG),     
-     2     GROWB (ILG),     RRESID(ILG),     SRESID(ILG),
-     3     FRTOT (ILG),     FRTOTS(ILG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL DAY,GROWG,FSUM,SNOI,ZSNADD,THSUM,THICEI,THLIQI,ZROOT,
-     1     ZROOTG,FCOEFF,PSII,LZ0ORO,THR_LAI,PSIRAT
-C
-C     * CTEM-RELATED FIELDS.
-C
-      REAL  AILC (ILG,IC),       PAIC   (ILG,IC),
-     1      AILCG(ILG,ICTEM),    AILCGS (ILG,ICTEM),
-     2      RMATC(ILG,IC,IG),    FCANCMX(ILG,ICTEM),  
-     3      FCANC(ILG,ICTEM),    FCANCS (ILG,ICTEM),
-     4      SLAIC(ILG,IC)
-C
-C     * AILCG  - GREEN LAI FOR USE WITH PHTSYN SUBROUTINE
-C     * AILCGS - GREEN LAI FOR CANOPY OVER SNOW SUB-AREA
-C     * NOL2PFTS - NUMBER OF LEVEL 2 CTEM PFTs
-C     * FCANC  - FRACTION OF CANOPY OVER GROUND FOR CTEM's 9 PFTs
-C     * FCANCS - FRACTION OF CANOPY OVER SNOW FOR CTEM's 9 PFTs
-C     * SEE BIO2STR SUBROUTINE FOR EXPLANATION OF OTHER CTEM VARIABLES
+  !     * aug 04/15 - d.verseghy. split froot into two arrays, for canopy
+  !     *                         areas with and without snow.
+  !     * sep 05/12 - j.melton.   changed iday
+  !                               conversion from float to real, reintegrated
+  !                               ctem
+  !     * nov 15/11 - m.lazare.   ctem added. calculations are different
+  !     *                         in several areas, under control of
+  !     *                         "ICTEMMOD" switch (ictemmod=0 reverts
+  !     *                         back to aprep4 formulation). this
+  !     *                         includes new input "PAIC".
+  !     * oct 07/11 - v.fortin/d.verseghy. make the limiting ponding depth
+  !     *                         calculation over organic soils the same
+  !     *                         as over mineral soils (loop 175).
+  !     * dec 23/09 - d.verseghy. in limiting ponding depth calculations,
+  !     *                         identify peatlands where isand(i,2)=-2
+  !     * jan 06/09 - d.verseghy. reintroduce checks on fractional areas.
+  !     * mar 25/08 - d.verseghy. distinguish between leaf area index
+  !     *                         and plant area index.
+  !     * jan 17/08 - d.verseghy. streamline some calculations; remove
+  !     *                         superfluous checks on fractional areas.
+  !     * nov 30/06 - e.chan/m.lazare/d.verseghy. change radj to real
+  !     *                         ensure consistency in calculation
+  !     *                         of fractional canopy areas.
+  !     * sep 13/05 - d.verseghy. remove hard coding of ig=3 in 100,
+  !     *                         450 loops.
+  !     * mar 14/05 - d.verseghy. rename scan to sncan (reserved name
+  !     *                         in f90); treat soil frozen water as ice
+  !     *                         volume rather than as equivalent water.
+  !     * mar 03/05 - y.delage.   add contribution of subgrid-scale
+  !     *                         orography to roughness length.
+  !     * jan 12/05 - p.bartlett/d.verseghy. determine separate canopy
+  !     *                         water interception capacities for
+  !     *                         rain and snow, and new fractional
+  !     *                         canopy coverage of intercepted rain
+  !     *                         and snow; define new parameter rbcoef
+  !     *                         for rbinv calculation in tsolvc.
+  !     * nov 03/04 - d.verseghy. change radj and dlon to gathered
+  !     *                         variables and remove iland array
+  !     *                         add "IMPLICIT NONE" command.
+  !     * jul 05/04 - y.delage/d.verseghy. protect sensitive calculations
+  !     *                         against roundoff errors.
+  !     * jul 02/03 - d.verseghy. rationalize assignment of residual
+  !     *                         canopy moisture to soil layers.
+  !     * dec 05/02 - y.delage/d.verseghy. add parts of canopy air mass to
+  !     *                         canopy mass only if idisp=0 or izref=2.
+  !     *                         also, replace logarithmic averaging of
+  !     *                         roughness heights with blending height
+  !     *                         averaging.
+  !     * jul 31/02 - d.verseghy. move calculation of psignd and full
+  !     *                         calculation of froot into this routine
+  !     *                         from tprep; remove calculation of rcmin.
+  !     *                         shortened class3 common block.
+  !     * jul 23/02 - d.verseghy. move addition of air to canopy mass
+  !     *                         into this routine; shortened class4
+  !     *                         common block.
+  !     * mar 18/02 - d.verseghy. move calculation of soil properties into
+  !     *                         routine "CLASSB"; allow for assignment
+  !     *                         of specified time-varying vegetation
+  !     *                         height and leaf area index.
+  !     * sep 19/00 - d.verseghy. add calculation of vegetation-dependent
+  !     *                         coefficients for determination of stomatal
+  !     *                         resistance.
+  !     * apr 12/00 - d.verseghy. rcmin now varies with vegetation type:
+  !     *                         pass in background array "RCMINX".
+  !     * dec 16/99 - a.wu/d.verseghy. add calculation of new leaf dimension
+  !     *                              parameter for revised canopy turbulent
+  !     *                              transfer formulation.
+  !     * nov 16/98 - m.lazare.   "DLON" now passed in and used directly
+  !     *                         (instead of inferring from "LONSL" and
+  !     *                         "ILSL" which used to be passed) to calculate
+  !     *                         growth index. this is done to make the physics
+  !     *                         plug compatible for use with the rcm which
+  !     *                         does not have equally-spaced longitudes.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable
+  !     *                         soil permeable depth.
+  !     * oct 11/96 - d.verseghy. class - version 2.6.
+  !     *                         bug fix: to avoid round-off errors,
+  !     *                         set canopy cover equal to 1 if the
+  !     *                         calculated sum of fc and fcs is
+  !     *                         very close to 1.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     *                         also correct bug in calculation of
+  !     *                         deglon, and use idisp to determine
+  !     *                         method of calculating disp and disps.
+  !     * aug 30/95 - d.verseghy. class - version 2.4.
+  !     *                         variable surface detention capacity
+  !     *                         implemented.
+  !     * aug 16/95 - d.verseghy. three new arrays to complete water
+  !     *                         balance diagnostics.
+  !     * nov 22/94 - d.verseghy. class - version 2.3.
+  !     *                         rationalize calculation of rcmin.
+  !     * nov 12/94 - d.verseghy. fix bugs in senescing limb of crop
+  !     *                         growth index and in canopy mass
+  !     *                         calculation.
+  !     * may 06/93 - m.lazare/d.verseghy. class - version 2.1.
+  !     *                                  use new "CANEXT" canopy
+  !     *                                  extinction array to define
+  !     *                                  sky-view factors. also, correct
+  !     *                                  minor bug where had "IF (IN<=9)..."
+  !     *                                  instead of "IF (IN>9)...".
+  !     * dec 12/92 - m.lazare.   modified for multiple latitudes.
+  !     * oct 24/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. calculation of land surface canopy
+  !     *                         parameters.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: ic !<
+  integer :: icp1 !<
+  integer :: ig !<
+  integer :: iday !<
+  integer :: idisp !<
+  integer :: izref !<
+  integer :: iwf !<
+  integer :: ipai !<
+  integer :: ihgt !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: in !<
+  integer :: nl !<
+  !
+  !     * output arrays used else where in class.
+  !
+  real :: fc    (ilg) !<
+  real :: fg    (ilg) !<
+  real :: fcs   (ilg) !<
+  real :: fgs   (ilg) !<
+  real :: paican(ilg) !<
+  real :: paicns(ilg) !<
+  real :: fsvf  (ilg) !<
+  real :: fsvfs (ilg) !<
+  real :: frainc(ilg) !<
+  real :: fsnowc(ilg) !<
+  real :: fraics(ilg) !<
+  real :: fsnocs(ilg) !<
+  real :: raican(ilg) !<
+  real :: raicns(ilg) !<
+  real :: snocan(ilg) !<
+  real :: snocns(ilg) !<
+  real :: disp  (ilg) !<
+  real :: disps (ilg) !<
+  real :: zomlnc(ilg) !<
+  real :: zomlcs(ilg) !<
+  real :: zoelnc(ilg) !<
+  real :: zoelcs(ilg) !<
+  real :: zomlng(ilg) !<
+  real :: zomlns(ilg) !<
+  real :: zoelng(ilg) !<
+  real :: zoelns(ilg) !<
+  real :: rbcoef(ilg) !<
+  real :: chcap (ilg) !<
+  real :: chcaps(ilg) !<
+  real :: cmassc(ilg) !<
+  real :: cmascs(ilg) !<
+  real :: cwlcap(ilg) !<
+  real :: cwfcap(ilg) !<
+  real :: cwlcps(ilg) !<
+  real :: cwfcps(ilg) !<
+  real :: zplimc(ilg) !<
+  real :: zplimg(ilg) !<
+  real :: zplmcs(ilg) !<
+  real :: zplmgs(ilg) !<
+  real :: htcc  (ilg) !<
+  real :: htcs  (ilg) !<
+  real :: wtrc  (ilg) !<
+  real :: wtrs  (ilg) !<
+  real :: wtrg  (ilg) !<
+  real :: cmai  (ilg) !<
+  !
+  real :: froot (ilg,ig) !<
+  real :: froots(ilg,ig) !<
+  real :: htc   (ilg,ig) !<
+  !
+  !     * output arrays only used else where in classa.
+  !
+  real :: pai   (ilg,ic) !<
+  real :: pais  (ilg,ic) !<
+  real :: ail   (ilg,ic) !<
+  real :: fcan  (ilg,ic) !<
+  real :: fcans (ilg,ic) !<
+  real :: psignd(ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fcanmx(ilg,icp1) !<
+  real :: zoln  (ilg,icp1) !<
+  real :: paimax(ilg,ic) !<
+  real :: paimin(ilg,ic) !<
+  real :: cwgtmx(ilg,ic) !<
+  real :: zrtmax(ilg,ic) !<
+  real :: paidat(ilg,ic) !<
+  real :: hgtdat(ilg,ic) !<
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: tbar  (ilg,ig) !<
+  !
+  real :: rcan  (ilg) !<
+  real :: sncan (ilg) !<
+  real :: tcan  (ilg) !<
+  real :: growth(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: fsnow (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: sno   (ilg) !<
+  real :: ta    (ilg) !<
+  real :: rhoair(ilg) !<
+  real :: dlon  (ilg) !<
+  real :: z0oro (ilg) !<
+  real :: zblend(ilg) !<
+  real :: rhosni(ilg) !<
+  real :: zplmg0(ilg) !<
+  real :: zplms0(ilg) !<
+  real :: radj  (ilg) !<
+  !
+  !     * soil property arrays.
+  !
+  real :: delzw(ilg,ig) !<
+  real :: zbotw(ilg,ig) !<
+  real :: thpor(ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: psisat(ilg,ig) !<
+  real :: bi   (ilg,ig) !<
+  real :: psiwlt(ilg,ig) !<
+  real :: hcps (ilg,ig) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * other data arrays with non-varying values.
+  !
+  real :: growyr(18,4,2) !<
+  real :: delz  (ig) !<
+  real :: zorat (4) !<
+  real :: canext(4) !<
+  real :: xleaf (4) !<
+  !
+  !     * work arrays not used else where in classa.
+  !
+  real :: rmat (ilg,ic,ig) !<
+  real :: h     (ilg,ic) !<
+  real :: hs    (ilg,ic) !<
+  real :: cwcpav(ilg) !<
+  real :: growa (ilg) !<
+  real :: grown (ilg) !<
+  real :: growb (ilg) !<
+  real :: rresid(ilg) !<
+  real :: sresid(ilg) !<
+  real :: frtot (ilg) !<
+  real :: frtots(ilg) !<
+  !
+  !     * temporary variables.
+  !
+  real :: day !<
+  real :: growg !<
+  real :: fsum !<
+  real :: snoi !<
+  real :: zsnadd !<
+  real :: thsum !<
+  real :: thicei !<
+  real :: thliqi !<
+  real :: zroot !<
+  real :: zrootg !<
+  real :: fcoeff !<
+  real :: psii !<
+  real :: lz0oro !<
+  real :: thr_lai !<
+  real :: psirat !<
+  !
+  !     * ctem-related fields.
+  !
+  real  :: ailc (ilg,ic) !<
+  real  :: paic   (ilg,ic) !<
+  real  :: ailcg(ilg,ictem) !<
+  real  :: ailcgs (ilg,ictem) !<
+  real  :: rmatc(ilg,ic,ig) !<
+  real  :: fcancmx(ilg,ictem) !<
+  real  :: fcanc(ilg,ictem) !<
+  real  :: fcancs (ilg,ictem) !<
+  real  :: slaic(ilg,ic) !<
+  !
+  !     * ailcg  - green lai for use with phtsyn subroutine
+  !     * ailcgs - green lai for canopy over snow sub-area
+  !     * nol2pfts - number of level 2 ctem pfts
+  !     * FCANC  - FRACTION OF CANOPY OVER GROUND FOR CTEM's 9 PFTs
+  !     * FCANCS - FRACTION OF CANOPY OVER SNOW FOR CTEM's 9 PFTs
+  !     * see bio2str subroutine for explanation of other ctem variables
 
-C     * INTERNAL WORK FIELD.
-C
-      REAL  SFCANCMX(ILG,IC)
-C
-      INTEGER ICTEM, M, N, K1, K2, L2MAX, NOL2PFTS(IC), ICTEMMOD
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,RHOSOL,RHOOM,
-     1     HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,
-     2     SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP,PI,ZOLNG,ZOLNS,ZOLNI,
-     3     ZORATG     
-C
-      COMMON /CLASS1/ DELT,TFREZ                                                  
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1                RHOSOL,RHOOM
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-      COMMON /CLASS6/ PI,GROWYR,ZOLNG,ZOLNS,ZOLNI,ZORAT,ZORATG     
-      COMMON /CLASS7/ CANEXT,XLEAF
-C-----------------------------------------------------------------------          
-      IF(IC.NE.4)                               CALL XIT('APREP',-2)
-C
-C     * INITIALIZE DIAGNOSTIC AND OTHER ARRAYS.
-C
-      DO 100 I=IL1,IL2
-          HTCC(I) =0.0
-          HTCS(I) =0.0
-          DO 50 J=1,IG
-              HTC(I,J)=0.0
-   50     CONTINUE
-          WTRC(I) =0.0
-          WTRS(I) =0.0
-          WTRG(I) =0.0
-          FRTOT(I)=0.0
-          FRTOTS(I)=0.0
-          DISP  (I)=0.                                                            
-          ZOMLNC(I)=0.                                                            
-          ZOELNC(I)=1.                                                            
-          DISPS (I)=0.                                                            
-          ZOMLCS(I)=0.                                                            
-          ZOELCS(I)=1.                                                            
-          ZOMLNG(I)=0.                                                            
-          ZOELNG(I)=0.                                                            
-          ZOMLNS(I)=0.                                                            
-          ZOELNS(I)=0.                                                            
-          CMASSC(I)=0.                                                            
-          CMASCS(I)=0.                                                            
-          PSIGND(I)=1.0E+5
-  100 CONTINUE
-C 
-C     * DETERMINE GROWTH INDEX FOR CROPS (VEGETATION TYPE 3).
-C     * MUST USE UN-GATHERED LONGITUDES TO COMPUTE ACTUAL LONGITUDE/
-C     * LATITUDE VALUES.  
-C                                                                                 
-      DAY=REAL(IDAY)                                                             
-C
-C     * FOR CTEM, CROP GROWTH IS BUILT IN, SO GROWA=1.
-C
-      IF (ICTEMMOD.EQ.0) THEN
-        DO 120 I=IL1,IL2
-          IN = INT( (RADJ(I)+PI/2.0)*18.0/PI ) + 1
-          IF(DLON(I).GT.190. .AND. DLON(I).LT.330.)            THEN           
-              NL=2                                                            
-          ELSE                                                                
-              NL=1                                                            
-          ENDIF                                                               
-          IF(GROWYR(IN,1,NL).LT.0.1)                           THEN           
-              GROWA(I)=1.0                                                    
-          ELSE                                                                
-              IF(IN.GT.9)                                 THEN
-                IF(DAY.GE.GROWYR(IN,2,NL).AND.DAY.LT.GROWYR(IN,3,NL))           
-     1              GROWA(I)=1.0                                                
-                IF(DAY.GE.GROWYR(IN,4,NL).OR.DAY.LT.GROWYR(IN,1,NL))            
-     1              GROWA(I)=0.0                                
-              ELSE
-                IF(DAY.GE.GROWYR(IN,2,NL).OR.DAY.LT.GROWYR(IN,3,NL))           
-     1              GROWA(I)=1.0                                                
-                IF(DAY.GE.GROWYR(IN,4,NL).AND.DAY.LT.GROWYR(IN,1,NL))            
-     1              GROWA(I)=0.0                                
-              ENDIF                
-              IF(DAY.GE.GROWYR(IN,1,NL).AND.DAY.LT.GROWYR(IN,2,NL))           
-     1            GROWA(I)=(DAY-GROWYR(IN,1,NL))/(GROWYR(IN,2,NL)-            
-     2                     GROWYR(IN,1,NL))                                   
-              IF(DAY.GE.GROWYR(IN,3,NL).AND.DAY.LT.GROWYR(IN,4,NL))           
-     1            GROWA(I)=(GROWYR(IN,4,NL)-DAY)/(GROWYR(IN,4,NL)-            
-     2                     GROWYR(IN,3,NL))                                   
-              GROWA(I)=MAX(0.0,MIN(GROWA(I),1.0))
-              IF(GROWA(I).LT.1.0E-5) GROWA(I)=0.0
-          ENDIF                                                               
-  120   CONTINUE                                                                
-      ELSE
-        DO I=IL1,IL2
-          GROWA(I)=1.
-        ENDDO
-      ENDIF
-C                                                                                 
-C     * DETERMINE GROWTH INDICES FOR NEEDLELEAF TREES, BROADLEAF
-C     * TREES AND GRASS (VEGETATION TYPES 1, 2 AND 4); CALCULATE
-C     * VEGETATION HEIGHT, CORRECTED FOR GROWTH STAGE FOR CROPS
-C     * AND FOR SNOW COVER FOR CROPS AND GRASS; CALCULATE CURRENT
-C     * LEAF AREA INDEX FOR FOUR VEGETATION TYPES.
-C
-      DO 150 I=IL1,IL2                                                            
-          GROWN(I)=ABS(GROWTH(I))                                                 
-          IF(GROWTH(I).GT.0.0)                      THEN                          
-              GROWB(I)=MIN(1.0,GROWTH(I)*2.0)                                   
-          ELSE                                                                    
-              GROWB(I)=MAX(0.0,(ABS(GROWTH(I))*2.0-1.0))                        
-          ENDIF                                                                   
-          GROWG=1.0                                                               
-C
-          IF(IHGT.EQ.0) THEN
-              H(I,1)=10.0*EXP(ZOLN(I,1))                                              
-              H(I,2)=10.0*EXP(ZOLN(I,2))                                              
-              H(I,3)=10.0*EXP(ZOLN(I,3))*GROWA(I)                                     
-              H(I,4)=10.0*EXP(ZOLN(I,4))                                              
-          ELSE
-              H(I,1)=HGTDAT(I,1)
-              H(I,2)=HGTDAT(I,2)
-              H(I,3)=HGTDAT(I,3)
-              H(I,4)=HGTDAT(I,4)
-          ENDIF
-          HS(I,1)=H(I,1)                                                          
-          HS(I,2)=H(I,2)                                                          
-          HS(I,3)=MAX(H(I,3)-ZSNOW(I),1.0E-3)                                       
-          HS(I,4)=MAX(H(I,4)-ZSNOW(I),1.0E-3)                                       
+  !     * internal work field.
+  !
+  real, dimension(ilg,ic) :: sfcancmx !<
+  !
+  integer :: ictem !<
+  integer :: m !<
+  integer :: n !<
+  integer :: k1 !<
+  integer :: k2 !<
+  integer :: l2max !<
+  integer :: nol2pfts(ic) !<
+  integer :: ictemmod !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: tcw !<
+  real :: tcice !<
+  real :: tcsand !<
+  real :: tcclay !<
+  real :: tcom !<
+  real :: tcdrys !<
+  real :: rhosol !<
+  real :: rhoom !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  real :: pi !<
+  real :: zolng !<
+  real :: zolns !<
+  real :: zolni !<
+  real :: zoratg !<
+  !
+  common /class1/ delt,tfrez
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
+  common /class7/ canext,xleaf
+  !-----------------------------------------------------------------------
+  if (ic/=4)                               call xit('APREP',-2)
+  !
+  !     * initialize diagnostic and other arrays.
+  !
+  do i=il1,il2
+    htcc(i) =0.0
+    htcs(i) =0.0
+    do j=1,ig
+      htc(i,j)=0.0
+    end do ! loop 50
+    wtrc(i) =0.0
+    wtrs(i) =0.0
+    wtrg(i) =0.0
+    frtot(i)=0.0
+    frtots(i)=0.0
+    disp  (i)=0.
+    zomlnc(i)=0.
+    zoelnc(i)=1.
+    disps (i)=0.
+    zomlcs(i)=0.
+    zoelcs(i)=1.
+    zomlng(i)=0.
+    zoelng(i)=0.
+    zomlns(i)=0.
+    zoelns(i)=0.
+    cmassc(i)=0.
+    cmascs(i)=0.
+    psignd(i)=1.0e+5
+  end do ! loop 100
+  !
+  !     * determine growth index for crops (vegetation type 3).
+  !     * must use un-gathered longitudes to compute actual longitude/
+  !     * latitude values.
+  !
+  day=real(iday)
+  !
+  !     * for ctem, crop growth is built in, so growa=1.
+  !
+  if (ictemmod==0) then
+    do i=il1,il2
+      in = int( (radj(i)+pi/2.0)*18.0/pi) + 1
+      if (dlon(i)>190. .and. dlon(i)<330.) then
+        nl=2
+      else
+        nl=1
+      end if
+      if (growyr(in,1,nl)<0.1) then
+        growa(i)=1.0
+      else
+        if (in>9) then
+          if (day>=growyr(in,2,nl).and.day<growyr(in,3,nl)) &
+              growa(i)=1.0
+          if (day>=growyr(in,4,nl).or.day<growyr(in,1,nl)) &
+              growa(i)=0.0
+        else
+          if (day>=growyr(in,2,nl).or.day<growyr(in,3,nl)) &
+              growa(i)=1.0
+          if (day>=growyr(in,4,nl).and.day<growyr(in,1,nl)) &
+              growa(i)=0.0
+        end if
+        if (day>=growyr(in,1,nl).and.day<growyr(in,2,nl)) &
+            growa(i)=(day-growyr(in,1,nl))/(growyr(in,2,nl)- &
+            growyr(in,1,nl))
+        if (day>=growyr(in,3,nl).and.day<growyr(in,4,nl)) &
+            growa(i)=(growyr(in,4,nl)-day)/(growyr(in,4,nl)- &
+            growyr(in,3,nl))
+        growa(i)=max(0.0,min(growa(i),1.0))
+        if (growa(i)<1.0e-5) growa(i)=0.0
+      end if
+    end do ! loop 120
+  else
+    do i=il1,il2
+      growa(i)=1.
+    end do
+  end if
+  !
+  !     * determine growth indices for needleleaf trees, broadleaf
+  !     * trees and grass (vegetation types 1, 2 and 4); calculate
+  !     * vegetation height, corrected for growth stage for crops
+  !     * and for snow cover for crops and grass; calculate current
+  !     * leaf area index for four vegetation types.
+  !
+  do i=il1,il2
+    grown(i)=abs(growth(i))
+    if (growth(i)>0.0) then
+      growb(i)=min(1.0,growth(i)*2.0)
+    else
+      growb(i)=max(0.0,(abs(growth(i))*2.0-1.0))
+    end if
+    growg=1.0
+    !
+    if (ihgt==0) then
+      h(i,1)=10.0*exp(zoln(i,1))
+      h(i,2)=10.0*exp(zoln(i,2))
+      h(i,3)=10.0*exp(zoln(i,3))*growa(i)
+      h(i,4)=10.0*exp(zoln(i,4))
+    else
+      h(i,1)=hgtdat(i,1)
+      h(i,2)=hgtdat(i,2)
+      h(i,3)=hgtdat(i,3)
+      h(i,4)=hgtdat(i,4)
+    end if
+    hs(i,1)=h(i,1)
+    hs(i,2)=h(i,2)
+    hs(i,3)=max(h(i,3)-zsnow(i),1.0e-3)
+    hs(i,4)=max(h(i,4)-zsnow(i),1.0e-3)
 
-          IF(IPAI.EQ.0) THEN
-C    ----------------- CTEM MODIFICATIONS -----------------------------\
-C             USE CTEM GENERATED PAI OR CLASS' OWN SPECIFIED PAI
-              IF (ICTEMMOD .EQ. 1) THEN
-                PAI(I,1)=PAIC(I,1)
-                PAI(I,2)=PAIC(I,2)
-                PAI(I,3)=PAIC(I,3)
-                PAI(I,4)=PAIC(I,4)
-              ELSE
-                PAI(I,1)=PAIMIN(I,1)+GROWN(I)*(PAIMAX(I,1)-PAIMIN(I,1))                 
-                PAI(I,2)=PAIMIN(I,2)+GROWB(I)*(PAIMAX(I,2)-PAIMIN(I,2))                 
-                PAI(I,3)=PAIMIN(I,3)+GROWA(I)*(PAIMAX(I,3)-PAIMIN(I,3))                 
-                PAI(I,4)=PAIMIN(I,4)+GROWG   *(PAIMAX(I,4)-PAIMIN(I,4))                 
-              ENDIF
-C    ----------------- CTEM MODIFICATIONS -----------------------------/
-C
-          ELSE
-              PAI(I,1)=PAIDAT(I,1)
-              PAI(I,2)=PAIDAT(I,2)
-              PAI(I,3)=PAIDAT(I,3)
-              PAI(I,4)=PAIDAT(I,4)
-          ENDIF
-          PAIS(I,1)=PAI(I,1)                                                      
-          PAIS(I,2)=PAI(I,2)                                                      
-          IF(H(I,3).GT.0.0) THEN                                                  
-              PAIS(I,3)=PAI(I,3)*HS(I,3)/H(I,3)                                   
-          ELSE                                                                    
-              PAIS(I,3)=0.0                                                       
-          ENDIF                                                                   
-          IF(H(I,4).GT.0.0) THEN                                                  
-              PAIS(I,4)=PAI(I,4)*HS(I,4)/H(I,4)                                   
-          ELSE                                                                    
-              PAIS(I,4)=0.0                                                       
-          ENDIF                                                                   
-C
-C    ----------------- CTEM MODIFICATIONS -----------------------------\
-C
-          IF (ICTEMMOD .EQ. 1) THEN
-             AIL(I,1)=MAX(AILC(I,1), SLAIC(I,1))
-             AIL(I,2)=MAX(AILC(I,2), SLAIC(I,2))
-             AIL(I,3)=MAX(AILC(I,3), SLAIC(I,3))
-             AIL(I,4)=MAX(AILC(I,4), SLAIC(I,4))
-          ELSE
-C    ----------------- CTEM MODIFICATIONS -----------------------------/
-C
-            AIL(I,1)=PAI(I,1)*0.90
-            AIL(I,2)=MAX((PAI(I,2)-PAIMIN(I,2)),0.0)
-            AIL(I,3)=PAI(I,3)
-            AIL(I,4)=PAI(I,4)
-          ENDIF
-    
-C    ----------------- CTEM MODIFICATIONS -----------------------------\
-C
-C         ESTIMATE GREEN LAI FOR CANOPY OVER SNOW FRACTION FOR CTEM's
-C         9 PFTs, JUST LIKE CLASS DOES.
-C
-          IF (ICTEMMOD.EQ.1) THEN
-            AILCGS(I,1)=AILCG(I,1)    !NDL EVG
-            AILCGS(I,2)=AILCG(I,2)    !NDL DCD
-            AILCGS(I,3)=AILCG(I,3)    !BDL EVG
-            AILCGS(I,4)=AILCG(I,4)    !BDL DCD CLD
-            AILCGS(I,5)=AILCG(I,5)    !BDL DCD DRY
-            IF(H(I,3).GT.0.0) THEN
-              AILCGS(I,6)=AILCG(I,6)*HS(I,3)/H(I,3)  !C3 CROP
-              AILCGS(I,7)=AILCG(I,7)*HS(I,3)/H(I,3)  !C4 CROP
-            ELSE
-              AILCGS(I,6)=0.0
-              AILCGS(I,7)=0.0
-            ENDIF
-            IF(H(I,4).GT.0.0) THEN
-              AILCGS(I,8)=AILCG(I,8)*HS(I,4)/H(I,4)  !C3 GRASS
-              AILCGS(I,9)=AILCG(I,9)*HS(I,4)/H(I,4)  !C4 GRASS
-            ELSE
-              AILCGS(I,8)=0.0
-              AILCGS(I,9)=0.0
-            ENDIF
-          ENDIF
-C    ----------------- CTEM MODIFICATIONS -----------------------------/
-C
-  150 CONTINUE         
-C
-C     * ADJUST FRACTIONAL COVERAGE OF GRID CELL FOR CROPS AND
-C     * GRASS IF LAI FALLS BELOW A SET THRESHOLD VALUE DUE TO 
-C     * GROWTH STAGE OR SNOW COVER; RESET LAI TO THE THRESHOLD
-C     * VALUE; CALCULATE RESULTANT GRID CELL COVERAGE BY CANOPY, 
-C     * BARE GROUND, CANOPY OVER SNOW AND SNOW OVER BARE GROUND.
-C     * 
-C     * ALSO CALCULATE SURFACE DETENTION CAPACITY FOR FOUR
-C     * GRID CELL SUBAREAS BASED ON VALUES SUPPLIED BY 
-C     * U. OF WATERLOO:
-C     *        IMPERMEABLE SURFACES: 0.001 M.
-C     *        BARE SOIL:            0.002 M.
-C     *        LOW VEGETATION:       0.003 M.
-C     *        FOREST:               0.01  M.
-C                                                                                 
-      THR_LAI=1.0
-C
-      DO 175 I=IL1,IL2                                                            
-          FCAN(I,1)=FCANMX(I,1)*(1.0-FSNOW(I))                                    
-          FCAN(I,2)=FCANMX(I,2)*(1.0-FSNOW(I))                                    
-          IF(FCAN(I,1).LT.1.0E-5) FCAN(I,1)=0.0
-          IF(FCAN(I,2).LT.1.0E-5) FCAN(I,2)=0.0
-          IF(PAI(I,3).LT.THR_LAI) THEN                                                
-              FCAN(I,3)=FCANMX(I,3)*(1.0-FSNOW(I))*PAI(I,3)                       
-              PAI (I,3)=THR_LAI
-          ELSE                                                                    
-              FCAN(I,3)=FCANMX(I,3)*(1.0-FSNOW(I))                                
-          ENDIF                                                                   
-          IF(PAI(I,4).LT.THR_LAI) THEN                                                
-              FCAN(I,4)=FCANMX(I,4)*(1.0-FSNOW(I))*PAI(I,4)                       
-              PAI (I,4)=THR_LAI                                                       
-          ELSE                                                                    
-              FCAN(I,4)=FCANMX(I,4)*(1.0-FSNOW(I))                                
-          ENDIF                                                                   
-          IF(FCAN(I,3).LT.1.0E-5) FCAN(I,3)=0.0
-          IF(FCAN(I,4).LT.1.0E-5) FCAN(I,4)=0.0
-C                                                                                 
-          FCANS(I,1)=FCANMX(I,1)*FSNOW(I)                                         
-          FCANS(I,2)=FCANMX(I,2)*FSNOW(I)                                         
-          IF(FCANS(I,1).LT.1.0E-5) FCANS(I,1)=0.0
-          IF(FCANS(I,2).LT.1.0E-5) FCANS(I,2)=0.0
-          IF(PAIS(I,3).LT.THR_LAI) THEN                                               
-              FCANS(I,3)=FCANMX(I,3)*FSNOW(I)*PAIS(I,3)                           
-              PAIS (I,3)=THR_LAI                                                      
-          ELSE                                                                    
-              FCANS(I,3)=FCANMX(I,3)*FSNOW(I)                                     
-          ENDIF                                                                   
-          IF(PAIS(I,4).LT.THR_LAI) THEN                                               
-              FCANS(I,4)=FCANMX(I,4)*FSNOW(I)*PAIS(I,4)                           
-              PAIS (I,4)=THR_LAI                                                      
-          ELSE                                                                    
-              FCANS(I,4)=FCANMX(I,4)*FSNOW(I)                                     
-          ENDIF                                                                   
-          IF(FCANS(I,3).LT.1.0E-5) FCANS(I,3)=0.0
-          IF(FCANS(I,4).LT.1.0E-5) FCANS(I,4)=0.0
-C                                                                                 
-          FC (I)=FCAN(I,1)+FCAN(I,2)+FCAN(I,3)+FCAN(I,4)                
-          FG (I)=1.0-FSNOW(I)-FC(I)                                     
-          FCS(I)=FCANS(I,1)+FCANS(I,2)+FCANS(I,3)+FCANS(I,4)            
-          FGS(I)=FSNOW(I)-FCS(I)                                        
-          IF(ABS(1.0-FCS(I)-FC(I)).LT.8.0E-5) THEN
-              IF(FCS(I).LT.1.0E-5) THEN
-                FSNOW (I)=0.0 
-              ELSE IF (FC(I).LT.1.0E-5) THEN
-                FSNOW(I)= 1.0  
-              ENDIF
-              IF(FCS(I).GT.0.) THEN
-                FCANS(I,1)=FCANS(I,1)*FSNOW(I)/FCS(I)
-                FCANS(I,2)=FCANS(I,2)*FSNOW(I)/FCS(I)
-                FCANS(I,3)=FCANS(I,3)*FSNOW(I)/FCS(I)
-                FCANS(I,4)=FCANS(I,4)*FSNOW(I)/FCS(I)
-              ENDIF
-              IF(FC(I).GT.0.) THEN
-                FCAN(I,1)=FCAN(I,1)*(1.0-FSNOW(I))/FC(I)
-                FCAN(I,2)=FCAN(I,2)*(1.0-FSNOW(I))/FC(I)
-                FCAN(I,3)=FCAN(I,3)*(1.0-FSNOW(I))/FC(I)
-                FCAN(I,4)=FCAN(I,4)*(1.0-FSNOW(I))/FC(I)
-              ENDIF
-              FCS(I)=MIN(FSNOW(I),1.0)
-              FC(I)=1.0-FCS(I)
-              FGS(I)=0.0
-              FG(I)=0.0
-          ENDIF
-          FC (I)=MAX(FC (I),0.0)
-          FG (I)=MAX(FG (I),0.0)
-          FCS(I)=MAX(FCS(I),0.0)
-          FGS(I)=MAX(FGS(I),0.0)
-          FSUM=(FCS(I)+FGS(I)+FC(I)+FG(I))
-          FC (I)=FC (I)/FSUM
-          FG (I)=FG (I)/FSUM
-          FCS(I)=FCS(I)/FSUM
-          FGS(I)=FGS(I)/FSUM
-          IF(ABS(1.0-FCS(I)-FGS(I)-FC(I)-FG(I)).GT.1.0E-5) 
-     1                                   CALL XIT('APREP',-1)
-C
-          IF(IWF.EQ.0) THEN
-              IF(ISAND(I,1).EQ.-4) THEN
-                  ZPLIMG(I)=0.001
-              ELSEIF(ISAND(I,1).EQ.-3) THEN
-                  ZPLIMG(I)=0.001
-              ELSE
-                  ZPLIMG(I)=0.002
-              ENDIF
-              IF(FGS(I).GT.0.0) THEN
-                  ZPLMGS(I)=(ZPLIMG(I)*FSNOW(I)*(1.0-FCANMX(I,1)-
-     1                      FCANMX(I,2)-FCANMX(I,3)-FCANMX(I,4))+
-     2                      ZPLIMG(I)*(FSNOW(I)*FCANMX(I,3)-
-     3                      FCANS(I,3))+0.003*(FSNOW(I)*FCANMX(I,4)-
-     4                      FCANS(I,4)))/FGS(I)
-              ELSE
-                  ZPLMGS(I)=0.0
-              ENDIF
-              IF(FC(I).GT.0.0) THEN
-                  ZPLIMC(I)=(0.01*(FCAN(I,1)+FCAN(I,2))+0.003*
-     1                      (FCAN(I,3)+FCAN(I,4)))/FC(I)
-              ELSE
-                  ZPLIMC(I)=0.0
-              ENDIF
-              IF(FCS(I).GT.0.0) THEN
-                  ZPLMCS(I)=(0.01*(FCANS(I,1)+FCANS(I,2))+0.003*
-     1                      (FCANS(I,3)+FCANS(I,4)))/FCS(I)
-              ELSE
-                  ZPLMCS(I)=0.0
-              ENDIF
-          ELSE
-              ZPLMCS(I)=ZPLMS0(I)
-              ZPLMGS(I)=ZPLMS0(I)
-              ZPLIMC(I)=ZPLMG0(I)
-              ZPLIMG(I)=ZPLMG0(I)
-          ENDIF
-  175 CONTINUE                                                                    
-C                                                                                 
-C     * PARTITION INTERCEPTED LIQUID AND FROZEN MOISTURE BETWEEN
-C     * CANOPY OVERLYING BARE GROUND AND CANOPY OVERLYING SNOW,
-C     * USING DIFFERENT EFFECTIVE LEAF AREAS FOR EACH.  ADD
-C     * RESIDUAL TO SOIL MOISTURE OR SNOW (IF PRESENT); CALCULATE
-C     * RELATIVE FRACTIONS OF LIQUID AND FROZEN INTERCEPTED 
-C     * MOISTURE ON CANOPY.
-C                                                                                 
-      DO 200 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                                     THEN                
-              PAICAN(I)=(FCAN(I,1)*PAI(I,1)+FCAN(I,2)*PAI(I,2)+                   
-     1                   FCAN(I,3)*PAI(I,3)+FCAN(I,4)*PAI(I,4))/FC(I)             
-          ELSE                                                                    
-              PAICAN(I)=0.0                                                       
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                                    THEN                
-              PAICNS(I)=(FCANS(I,1)*PAIS(I,1)+FCANS(I,2)*PAIS(I,2)+               
-     1                   FCANS(I,3)*PAIS(I,3)+FCANS(I,4)*PAIS(I,4))/              
-     2                   FCS(I)                                                   
-          ELSE                                                                    
-              PAICNS(I)=0.0                                                       
-          ENDIF                                                                   
-C                                                                                 
-          CWLCAP(I)=0.20*PAICAN(I)                                                
-          CWLCPS(I)=0.20*PAICNS(I)                                                
-C
-          RRESID(I)=0.0
-          IF(RCAN(I).LT.1.0E-5 .OR. (FC(I)+FCS(I)).LT.1.0E-5) THEN
-              RRESID(I)=RRESID(I)+RCAN(I)
-              RCAN(I)=0.0
-          ENDIF
-C
-          IF(RCAN(I).GT.0. .AND. (FC(I)+FCS(I)).GT.0.)        THEN                
-              RCAN(I)=RCAN(I)/(FC(I)+FCS(I))                                      
-              IF(PAICAN(I).GT.0.0)                 THEN                           
-                  RAICAN(I)=RCAN(I)*(FC(I)+FCS(I))/(FC(I)+FCS(I)*                 
-     1                      PAICNS(I)/PAICAN(I))                                  
-              ELSE                                                                
-                  RAICAN(I)=0.0                                                   
-              ENDIF                                                               
-              IF(PAICNS(I).GT.0.0)                 THEN                           
-                  RAICNS(I)=RCAN(I)*(FC(I)+FCS(I))/(FCS(I)+FC(I)*                 
-     1                      PAICAN(I)/PAICNS(I))                                  
-              ELSE                                                               
-                  RAICNS(I)=0.0                                                   
-              ENDIF                                                               
-          ELSE                                                                    
-              RAICAN(I)=0.0                                                       
-              RAICNS(I)=0.0                                                       
-          ENDIF                                                                   
-C                                                                                 
-          IF(FC(I).GT.0.)                                     THEN                
-              PAICAN(I)=(0.7*FCAN(I,1)*PAI(I,1)+FCAN(I,2)*PAI(I,2)+                   
-     1                   FCAN(I,3)*PAI(I,3)+FCAN(I,4)*PAI(I,4))/FC(I)             
-          ELSE                                                                    
-              PAICAN(I)=0.0                                                       
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                                    THEN                
-              PAICNS(I)=(0.7*FCANS(I,1)*PAIS(I,1)+FCANS(I,2)*PAIS(I,2)+               
-     1                   FCANS(I,3)*PAIS(I,3)+FCANS(I,4)*PAIS(I,4))/              
-     2                   FCS(I)                                                   
-          ELSE                                                                    
-              PAICNS(I)=0.0                                                       
-          ENDIF                                                                   
-C
-          CWFCAP(I)=6.0*PAICAN(I)*(0.27+46.0/RHOSNI(I))
-          CWFCPS(I)=6.0*PAICNS(I)*(0.27+46.0/RHOSNI(I))
-C
-          SRESID(I)=0.0
-          IF(SNCAN(I).LT.1.0E-5 .OR. (FC(I)+FCS(I)).LT.1.0E-5) THEN
-              SRESID(I)=SRESID(I)+SNCAN(I)
-              SNCAN(I)=0.0
-          ENDIF
-C
-          IF(SNCAN(I).GT.0. .AND. (FC(I)+FCS(I)).GT.0.)        THEN                
-              SNCAN(I)=SNCAN(I)/(FC(I)+FCS(I))                                      
-              IF(PAICAN(I).GT.0.0)                 THEN                           
-                  SNOCAN(I)=SNCAN(I)*(FC(I)+FCS(I))/(FC(I)+FCS(I)*                 
-     1                      PAICNS(I)/PAICAN(I))                                  
-              ELSE                                                                
-                  SNOCAN(I)=0.0                                                   
-              ENDIF                                                               
-              IF(PAICNS(I).GT.0.0)                 THEN                           
-                  SNOCNS(I)=SNCAN(I)*(FC(I)+FCS(I))/(FCS(I)+FC(I)*                 
-     1                      PAICAN(I)/PAICNS(I))                                  
-              ELSE                                                                
-                  SNOCNS(I)=0.0                                                   
-              ENDIF                                                               
-          ELSE                                                                    
-              SNOCAN(I)=0.0                                                       
-              SNOCNS(I)=0.0                                                       
-          ENDIF                                                                   
-C                                                                                 
-          IF(CWFCAP(I).GT.0.0)                                  THEN
-              FSNOWC(I)=MIN(SNOCAN(I)/CWFCAP(I),1.0)
-          ELSE
-              FSNOWC(I)=0.0
-          ENDIF
-          IF(CWFCPS(I).GT.0.0)                                  THEN
-              FSNOCS(I)=MIN(SNOCNS(I)/CWFCPS(I),1.0)
-          ELSE
-              FSNOCS(I)=0.0
-          ENDIF
-C
-          IF(CWLCAP(I).GT.0.0)                                  THEN
-              FRAINC(I)=MIN(RAICAN(I)/CWLCAP(I),1.0)
-          ELSE
-              FRAINC(I)=0.0
-          ENDIF
-          IF(CWLCPS(I).GT.0.0)                                  THEN
-              FRAICS(I)=MIN(RAICNS(I)/CWLCPS(I),1.0)
-          ELSE                                                                    
-              FRAICS(I)=0.0                                                       
-          ENDIF                                                                   
-          FRAINC(I)=MAX(0.0,MIN(FRAINC(I)-FSNOWC(I),1.0))
-          FRAICS(I)=MAX(0.0,MIN(FRAICS(I)-FSNOCS(I),1.0))
-C                                                                                 
-          IF(RAICAN(I).GT.CWLCAP(I))                            THEN
-              RRESID(I)=RRESID(I)+FC(I)*(RAICAN(I)-CWLCAP(I))
-              RAICAN(I)=CWLCAP(I)
-          ENDIF
-          IF(SNOCAN(I).GT.CWFCAP(I))                            THEN
-              SRESID(I)=SRESID(I)+FC(I)*(SNOCAN(I)-CWFCAP(I))
-              SNOCAN(I)=CWFCAP(I)
-          ENDIF
-C
-          IF(RAICNS(I).GT.CWLCPS(I))                            THEN
-              RRESID(I)=RRESID(I)+FCS(I)*(RAICNS(I)-CWLCPS(I))
-              RAICNS(I)=CWLCPS(I)
-          ENDIF
-          IF(SNOCNS(I).GT.CWFCPS(I))                            THEN
-              SRESID(I)=SRESID(I)+FCS(I)*(SNOCNS(I)-CWFCPS(I))
-              SNOCNS(I)=CWFCPS(I)
-          ENDIF
-C
-          WTRC (I)=WTRC(I)-(RRESID(I)+SRESID(I))/DELT
-          HTCC (I)=HTCC(I)-TCAN(I)*(SPHW*RRESID(I)+SPHICE*SRESID(I))/
-     1             DELT
-          IF(FSNOW(I).GT.0.0)                      THEN                           
-              SNOI=SNO(I)
-              ZSNADD=SRESID(I)/(RHOSNO(I)*FSNOW(I))                               
-              ZSNOW(I)=ZSNOW(I)+ZSNADD
-              SNO(I)=ZSNOW(I)*FSNOW(I)*RHOSNO(I)                                  
-              TSNOW(I)=(TCAN(I)*SPHICE*SRESID(I)+TSNOW(I)*HCPICE*
-     1                 SNOI/RHOICE)/(HCPICE*SNO(I)/RHOICE)
-              HTCS (I)=HTCS(I)+TCAN(I)*SPHICE*SRESID(I)/DELT
-              WTRS (I)=WTRS(I)+SRESID(I)/DELT
-              SRESID(I)=0.0
-          ENDIF                                                                   
-C
-          DO 190 J=1,IG
-              IF(DELZW(I,J).GT.0.0 .AND. (RRESID(I).GT.0.0
-     1                  .OR. SRESID(I).GT.0.0))                THEN
-                  THSUM=THLIQ(I,J)+THICE(I,J)+
-     1                (RRESID(I)+SRESID(I))/(RHOW*DELZW(I,J))
-                  IF(THSUM.LT.THPOR(I,J)) THEN
-                      THICEI=THICE(I,J) 
-                      THLIQI=THLIQ(I,J)
-                      THICE(I,J)=THICE(I,J)+SRESID(I)/
-     1                    (RHOICE*DELZW(I,J))                        
-                      THLIQ(I,J)=THLIQ(I,J)+RRESID(I)/
-     1                    (RHOW*DELZW(I,J))                             
-                      TBAR(I,J)=(TBAR(I,J)*((DELZ(J)-DELZW(I,J))*
-     1                    HCPSND+DELZW(I,J)*(THLIQI*HCPW+THICEI*
-     2                    HCPICE+(1.0-THPOR(I,J))*HCPS(I,J)))+TCAN(I)*
-     3                    (RRESID(I)*HCPW/RHOW+SRESID(I)*HCPICE/RHOICE))
-     4                    /((DELZ(J)-DELZW(I,J))*HCPSND+DELZW(I,J)*
-     5                    (HCPW*THLIQ(I,J)+HCPICE*THICE(I,J)+HCPS(I,J)*
-     6                    (1.0-THPOR(I,J))))
-                      HTC(I,J)=HTC(I,J)+TCAN(I)*(RRESID(I)*HCPW/RHOW+
-     1                    SRESID(I)*HCPICE/RHOICE)/DELT
-                      WTRG (I)=WTRG(I)+(RRESID(I)+SRESID(I))/DELT
-                      RRESID(I)=0.0
-                      SRESID(I)=0.0
-                  ENDIF
-              ENDIF
-  190     CONTINUE
-C
-  200 CONTINUE                                                                    
-C                                                                                 
-C     * CALCULATION OF ROUGHNESS LENGTHS FOR HEAT AND MOMENTUM AND
-C     * ZERO-PLANE DISPLACEMENT FOR CANOPY OVERLYING BARE SOIL AND
-C     * CANOPY OVERLYING SNOW.
-C                                                                                 
-      DO 250 J=1,IC                                                               
-      DO 250 I=IL1,IL2                                                            
-          IF(FC(I).GT.0. .AND. H(I,J).GT.0.)                     THEN             
-              IF(IDISP.EQ.1)   DISP(I)=DISP(I)+FCAN (I,J)*
-     1                                 LOG(0.7*H(I,J))                     
-              ZOMLNC(I)=ZOMLNC(I)+FCAN (I,J)/
-     1                  ((LOG(ZBLEND(I)/(0.1*H(I,J))))**2)
-              ZOELNC(I)=ZOELNC(I)*
-     1                  (0.01*H(I,J)*H(I,J)/ZORAT(IC))**FCAN(I,J)
-          ENDIF                                                                   
-          IF(FCS(I).GT.0. .AND. HS(I,J).GT.0.)                   THEN             
-              IF(IDISP.EQ.1)   DISPS(I)=DISPS (I)+FCANS(I,J)*
-     1                         LOG(0.7*HS(I,J))                    
-              ZOMLCS(I)=ZOMLCS(I)+FCANS(I,J)/
-     1                  ((LOG(ZBLEND(I)/(0.1*HS(I,J))))**2)
-              ZOELCS(I)=ZOELCS(I)*
-     1                  (0.01*HS(I,J)*HS(I,J)/ZORAT(IC))**FCANS(I,J)
-          ENDIF                                                                   
-  250 CONTINUE                                                                    
-C                                                                                 
-      DO 275 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                                        THEN             
-              IF(IDISP.EQ.1)   DISP(I)=EXP(DISP(I)/FC(I))                                        
-              ZOMLNC(I)=ZBLEND(I)/EXP(SQRT(1.0/(ZOMLNC(I)/FC(I)))) 
-              ZOELNC(I)=LOG(ZOELNC(I)**(1.0/FC(I))/ZOMLNC(I))
-              ZOMLNC(I)=LOG(ZOMLNC(I))
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                                       THEN             
-              IF(IDISP.EQ.1)   DISPS(I)=EXP(DISPS(I)/FCS(I))                                      
-              ZOMLCS(I)=ZBLEND(I)/EXP(SQRT(1.0/(ZOMLCS(I)/FCS(I)))) 
-              ZOELCS(I)=LOG(ZOELCS(I)**(1.0/FCS(I))/ZOMLCS(I))
-              ZOMLCS(I)=LOG(ZOMLCS(I))
-          ENDIF                                                                   
-  275 CONTINUE                                                                    
-C                                                                                 
-C     * ADJUST ROUGHNESS LENGTHS OF BARE SOIL AND SNOW-COVERED BARE
-C     * SOIL FOR URBAN ROUGHNESS IF PRESENT.
-C                                                                                 
-      DO 300 I=IL1,IL2                                                            
-          IF(FG(I).GT.0.)                                        THEN             
-              IF(ISAND(I,1).NE.-4)                   THEN                         
-                  ZOMLNG(I)=((FG(I)-FCANMX(I,5)*(1.0-FSNOW(I)))*ZOLNG+            
-     1                      FCANMX(I,5)*(1.0-FSNOW(I))*ZOLN(I,5))/FG(I)           
-              ELSE                                                                
-                  ZOMLNG(I)=ZOLNI                                                 
-              ENDIF                                                               
-              ZOELNG(I)=ZOMLNG(I)-LOG(ZORATG)                                    
-          ENDIF                                                                   
-          IF(FGS(I).GT.0.)                                       THEN             
-              ZOMLNS(I)=((FGS(I)-FCANMX(I,5)*FSNOW(I))*ZOLNS+                     
-     1                  FCANMX(I,5)*FSNOW(I)*ZOLN(I,5))/FGS(I)                    
-              ZOELNS(I)=ZOMLNS(I)-LOG(ZORATG)                                    
-          ENDIF                                                                   
-  300 CONTINUE                                                                    
-C                                                                                 
-C     * ADD CONTRIBUTION OF OROGRAPHY TO MOMENTUM ROUGHNESS LENGTH
-C
-      DO 325 I=IL1,IL2
-          IF(Z0ORO(I).GT.1.0E-4) THEN
-              LZ0ORO=LOG(Z0ORO(I))
-          ELSE
-              LZ0ORO=-10.0
-          ENDIF
-          ZOMLNC(I)=MAX(ZOMLNC(I),LZ0ORO)
-          ZOMLCS(I)=MAX(ZOMLCS(I),LZ0ORO)
-          ZOMLNG(I)=MAX(ZOMLNG(I),LZ0ORO)
-          ZOMLNS(I)=MAX(ZOMLNS(I),LZ0ORO)
-  325  CONTINUE
-C     
-C     * CALCULATE HEAT CAPACITY FOR CANOPY OVERLYING BARE SOIL AND
-C     * CANOPY OVERLYING SNOW.
-C     * ALSO CALCULATE INSTANTANEOUS GRID-CELL AVERAGED CANOPY MASS.
-C                                                                                 
-      DO 350 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                                       THEN                     
-              CMASSC(I)=(FCAN(I,1)*CWGTMX(I,1)+FCAN (I,2)*CWGTMX(I,2)+                   
-     1                   FCAN(I,3)*CWGTMX(I,3)*GROWA(I)+
-     2                   FCAN(I,4)*CWGTMX(I,4))/FC (I)           
-C
-              IF(IDISP.EQ.0) THEN
-                  CMASSC(I)=CMASSC(I)+RHOAIR(I)*(SPHAIR/SPHVEG)*0.7*
-     1                     (FCAN(I,1)*H(I,1)+FCAN(I,2)*H(I,2)+
-     2                      FCAN(I,3)*H(I,3)+FCAN(I,4)*H(I,4))/FC(I)
-              ENDIF
-              IF(IZREF.EQ.2) THEN
-                  CMASSC(I)=CMASSC(I)+RHOAIR(I)*(SPHAIR/SPHVEG)*0.1*
-     1                     (FCAN(I,1)*H(I,1)+FCAN(I,2)*H(I,2)+
-     2                      FCAN(I,3)*H(I,3)+FCAN(I,4)*H(I,4))/FC(I)
-              ENDIF
-          ENDIF                                                                          
-          IF(FCS(I).GT.0.)                                      THEN                     
-              CMASCS(I)=(FCANS(I,1)*CWGTMX(I,1)+FCANS(I,2)*CWGTMX(I,2)+                  
-     1                   FCANS(I,3)*CWGTMX(I,3)*GROWA(I)
-     2                  *HS(I,3)/MAX(H(I,3),HS(I,3))+                            
-     3                   FCANS(I,4)*CWGTMX(I,4)                         
-     4                  *HS(I,4)/MAX(H(I,4),HS(I,4)))/FCS(I)                     
-C
-              IF(IDISP.EQ.0) THEN
-                  CMASCS(I)=CMASCS(I)+RHOAIR(I)*(SPHAIR/SPHVEG)*0.7*
-     1                      (FCANS(I,1)*HS(I,1)+FCANS(I,2)*HS(I,2)+
-     2                       FCANS(I,3)*HS(I,3)+FCANS(I,4)*HS(I,4))/
-     3                       FCS(I)
-              ENDIF
-              IF(IZREF.EQ.2) THEN
-                  CMASCS(I)=CMASCS(I)+RHOAIR(I)*(SPHAIR/SPHVEG)*0.1*
-     1                      (FCANS(I,1)*HS(I,1)+FCANS(I,2)*HS(I,2)+
-     2                       FCANS(I,3)*HS(I,3)+FCANS(I,4)*HS(I,4))/
-     3                       FCS(I)
-              ENDIF
-          ENDIF             
-                                                      
-          CHCAP (I)=SPHVEG*CMASSC(I)+SPHW*RAICAN(I)+SPHICE*SNOCAN(I)              
-          CHCAPS(I)=SPHVEG*CMASCS(I)+SPHW*RAICNS(I)+SPHICE*SNOCNS(I)              
-          HTCC  (I)=HTCC(I)-SPHVEG*CMAI(I)*TCAN(I)/DELT
-          IF(CMAI(I).LT.1.0E-5 .AND. (CMASSC(I).GT.0.0 .OR.
-     1              CMASCS(I).GT.0.0)) TCAN(I)=TA(I)
-          CMAI  (I)=FC(I)*CMASSC(I)+FCS(I)*CMASCS(I)
-          HTCC  (I)=HTCC(I)+SPHVEG*CMAI(I)*TCAN(I)/DELT
-          RBCOEF(I)=0.0
-  350 CONTINUE                                                                    
-C                                                                                 
-C     * CALCULATE VEGETATION ROOTING DEPTH AND FRACTION OF ROOTS 
-C     * IN EACH SOIL LAYER (SAME FOR SNOW/BARE SOIL CASES).
-C     * ALSO CALCULATE LEAF BOUNDARY RESISTANCE PARAMETER RBCOEF.
-C                                                                                 
-      DO 450 J=1,IC                                                               
-      DO 450 I=IL1,IL2                                                            
-        IF (ICTEMMOD.EQ.1) THEN
-          RMAT(I,J,1)=RMATC(I,J,1)
-          RMAT(I,J,2)=RMATC(I,J,2)
-          RMAT(I,J,3)=RMATC(I,J,3)
-        ELSE
-          ZROOT=ZRTMAX(I,J)
-          IF(J.EQ.3) ZROOT=ZRTMAX(I,J)*GROWA(I)                                   
-          ZROOTG=0.0
-          DO 375 K=1,IG
-              ZROOTG=ZROOTG+DELZW(I,K)
-375       CONTINUE
-          ZROOT=MIN(ZROOT,ZROOTG)
-          DO 400 K=1,IG
-              IF(ZROOT.LE.(ZBOTW(I,K)-DELZW(I,K)+0.0001))          THEN
-                  RMAT(I,J,K)=0.0
-              ELSEIF(ZROOT.LE.ZBOTW(I,K))                          THEN             
-                  RMAT(I,J,K)=(EXP(-3.0*(ZBOTW(I,K)-DELZW(I,K)))-
-     1                EXP(-3.0*ZROOT))/(1.0-EXP(-3.0*ZROOT))
-              ELSE                                                                    
-                  RMAT(I,J,K)=(EXP(-3.0*(ZBOTW(I,K)-DELZW(I,K)))-
-     1                EXP(-3.0*ZBOTW(I,K)))/(1.0-EXP(-3.0*ZROOT))
-              ENDIF
-400       CONTINUE
-        ENDIF
-C
-        IF((FC(I)+FCS(I)).GT.0.)                               THEN             
-            RBCOEF(I)=RBCOEF(I)+
-     1                (FCAN(I,J)*XLEAF(J)*(SQRT(PAI(I,J))/0.75)*
-     2                (1.0-EXP(-0.75*SQRT(PAI(I,J))))+
-     3                FCANS(I,J)*XLEAF(J)*(SQRT(PAIS(I,J))/0.75)*
-     4                (1.0-EXP(-0.75*SQRT(PAIS(I,J)))))/
-     5                (FC(I)+FCS(I))                                          
-        ENDIF                                                                   
-  450 CONTINUE                                                                    
-C                                                                                 
-      DO 500 J=1,IG                                                               
-      DO 500 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                               THEN             
-              FROOT(I,J)=(FCAN(I,1)*RMAT(I,1,J) +                    
-     1                    FCAN(I,2)*RMAT(I,2,J) +                    
-     2                    FCAN(I,3)*RMAT(I,3,J) +                    
-     3                    FCAN(I,4)*RMAT(I,4,J))/FC(I)                    
-          ELSE                                                                    
-              FROOT(I,J)=0.0                                                      
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                              THEN             
-              FROOTS(I,J)=(FCANS(I,1)*RMAT(I,1,J) +                    
-     1                     FCANS(I,2)*RMAT(I,2,J) +                    
-     2                     FCANS(I,3)*RMAT(I,3,J) +                    
-     3                     FCANS(I,4)*RMAT(I,4,J))/FCS(I)    
-          ELSE                                                                    
-              FROOTS(I,J)=0.0                                                      
-          ENDIF                                                                   
-  500 CONTINUE                                                                    
-C                                                                                 
-C     * CALCULATE SKY-VIEW FACTORS FOR BARE GROUND AND SNOW 
-C     * UNDERLYING CANOPY.                                                         
-C                                                                                 
-      DO 600 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                                        THEN             
-              FSVF (I)=(FCAN (I,1)*EXP(CANEXT(1)*PAI (I,1)) +                          
-     1                  FCAN (I,2)*EXP(CANEXT(2)*PAI (I,2)) +                          
-     2                  FCAN (I,3)*EXP(CANEXT(3)*PAI (I,3)) +                          
-     3                  FCAN (I,4)*EXP(CANEXT(4)*PAI (I,4)))/FC (I)                    
-          ELSE                                                                    
-              FSVF (I)=0.                                                         
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                                       THEN             
-              FSVFS(I)=(FCANS(I,1)*EXP(CANEXT(1)*PAIS(I,1)) +                          
-     1                  FCANS(I,2)*EXP(CANEXT(2)*PAIS(I,2)) +                          
-     2                  FCANS(I,3)*EXP(CANEXT(3)*PAIS(I,3)) +                          
-     3                  FCANS(I,4)*EXP(CANEXT(4)*PAIS(I,4)))/FCS(I)                    
-          ELSE                                                                    
-              FSVFS(I)=0.                                                         
-          ENDIF                                                                   
-  600 CONTINUE                                       
-C                                                                                  
-C     * CALCULATE BULK SOIL MOISTURE SUCTION FOR STOMATAL RESISTANCE.
-C     * CALCULATE FRACTIONAL TRANSPIRATION EXTRACTED FROM SOIL LAYERS.
-C
-      DO 650 J=1,IG                                                               
-      DO 650 I=IL1,IL2                                                            
-          IF(FCS(I).GT.0.0 .OR. FC(I).GT.0.0)                      THEN          
-              IF(THLIQ(I,J).GT.(THLMIN(I,J)+0.01))          THEN
-                  PSII=PSISAT(I,J)*(THLIQ(I,J)/THPOR(I,J))**(-BI(I,J))
-                  PSII=MIN(PSII,PSIWLT(I,J))
-                  IF(FROOT(I,J).GT.0.0) PSIGND(I)=MIN(PSIGND(I),PSII)
-                  PSIRAT=(PSIWLT(I,J)-PSII)/(PSIWLT(I,J)-PSISAT(I,J))          
-                  FROOT(I,J)=FROOT(I,J)*PSIRAT
-                  FROOTS(I,J)=FROOTS(I,J)*PSIRAT
-                  FRTOT(I)=FRTOT(I)+FROOT(I,J)                                    
-                  FRTOTS(I)=FRTOTS(I)+FROOTS(I,J)                                    
-              ELSE
-                  FROOT(I,J)=0.0
-                  FROOTS(I,J)=0.0
-              ENDIF                                                               
-          ENDIF                                                                   
-  650 CONTINUE                                                                    
-C                                                                                 
-      DO 700 J=1,IG                                                               
-      DO 700 I=IL1,IL2                                                            
-          IF(FRTOT(I).GT.0.)                                       THEN           
-              FROOT(I,J)=FROOT(I,J)/FRTOT(I)                                      
-          ENDIF                                                                   
-          IF(FRTOTS(I).GT.0.)                                      THEN           
-              FROOTS(I,J)=FROOTS(I,J)/FRTOTS(I)                                      
-          ENDIF                                                                   
-  700 CONTINUE                                                                    
-C 
-C     * CALCULATE EFFECTIVE LEAF AREA INDICES FOR TRANSPIRATION.
-C
-      DO 800 I=IL1,IL2                                                            
-          IF(FC(I).GT.0.)                                     THEN                
-              PAICAN(I)=(FCAN(I,1)*PAI(I,1)+FCAN(I,2)*PAI(I,2)+                   
-     1                   FCAN(I,3)*PAI(I,3)+FCAN(I,4)*PAI(I,4))/FC(I)             
-          ELSE                                                                    
-              PAICAN(I)=0.0                                                       
-          ENDIF                                                                   
-          IF(FCS(I).GT.0.)                                    THEN                
-              PAICNS(I)=(FCANS(I,1)*PAIS(I,1)+FCANS(I,2)*PAIS(I,2)+               
-     1                   FCANS(I,3)*PAIS(I,3)+FCANS(I,4)*PAIS(I,4))/              
-     2                   FCS(I)                                                   
-          ELSE                                                                    
-              PAICNS(I)=0.0                                                       
-          ENDIF                                                                   
-  800 CONTINUE
-C
-      IF (ICTEMMOD.EQ.1) THEN
-C
-C       * ESTIMATE FCANC AND FCANCS FOR USE BY PHTSYN SUBROUTINE BASED ON
-C       * FCAN AND FCANS FOR CTEM PFTS.
-C
-        DO 810 J = 1, IC
-        DO 810 I = IL1, IL2
-          SFCANCMX(I,J)=0.0  ! SUM OF FCANCMXS
-  810   CONTINUE
-C
-        K1=0
-        DO 830 J = 1, IC
-          IF(J.EQ.1) THEN
-            K1 = K1 + 1
-          ELSE
-            K1 = K1 + NOL2PFTS(J-1)
-          ENDIF
-          K2 = K1 + NOL2PFTS(J) - 1
-          DO 820 M = K1, K2
-          DO 820 I = IL1, IL2
-              SFCANCMX(I,J)=SFCANCMX(I,J)+FCANCMX(I,M)
-  820     CONTINUE
-  830   CONTINUE
-C
-        K1=0
-        DO 860 J = 1, IC
-          IF(J.EQ.1) THEN
-            K1 = K1 + 1
-          ELSE
-            K1 = K1 + NOL2PFTS(J-1)
-          ENDIF
-          K2 = K1 + NOL2PFTS(J) - 1
-          DO 850 M = K1, K2
-          DO 850 I = IL1, IL2
-             IF(SFCANCMX(I,J).GT.1.E-20) THEN
-               FCANC(I,M)  = FCAN(I,J) * (FCANCMX(I,M)/SFCANCMX(I,J))
-               FCANCS(I,M) = FCANS(I,J)* (FCANCMX(I,M)/SFCANCMX(I,J))
-             ELSE
-               FCANC(I,M)  = 0.0
-               FCANCS(I,M) = 0.0
-             ENDIF
-  850     CONTINUE
-  860   CONTINUE
-      ENDIF
-C                                                                                 
-      RETURN                                                                      
-      END
+    if (ipai==0) then
+      !    ----------------- ctem modifications -----------------------------\
+      !             USE CTEM GENERATED PAI OR CLASS' OWN SPECIFIED PAI
+      if (ictemmod == 1) then
+        pai(i,1)=paic(i,1)
+        pai(i,2)=paic(i,2)
+        pai(i,3)=paic(i,3)
+        pai(i,4)=paic(i,4)
+      else
+        pai(i,1)=paimin(i,1)+grown(i)*(paimax(i,1)-paimin(i,1))
+        pai(i,2)=paimin(i,2)+growb(i)*(paimax(i,2)-paimin(i,2))
+        pai(i,3)=paimin(i,3)+growa(i)*(paimax(i,3)-paimin(i,3))
+        pai(i,4)=paimin(i,4)+growg   *(paimax(i,4)-paimin(i,4))
+      end if
+      !    ----------------- ctem modifications -----------------------------/
+      !
+    else
+      pai(i,1)=paidat(i,1)
+      pai(i,2)=paidat(i,2)
+      pai(i,3)=paidat(i,3)
+      pai(i,4)=paidat(i,4)
+    end if
+    pais(i,1)=pai(i,1)
+    pais(i,2)=pai(i,2)
+    if (h(i,3)>0.0) then
+      pais(i,3)=pai(i,3)*hs(i,3)/h(i,3)
+    else
+      pais(i,3)=0.0
+    end if
+    if (h(i,4)>0.0) then
+      pais(i,4)=pai(i,4)*hs(i,4)/h(i,4)
+    else
+      pais(i,4)=0.0
+    end if
+    !
+    !    ----------------- ctem modifications -----------------------------\
+    !
+    if (ictemmod == 1) then
+      ail(i,1)=max(ailc(i,1), slaic(i,1))
+      ail(i,2)=max(ailc(i,2), slaic(i,2))
+      ail(i,3)=max(ailc(i,3), slaic(i,3))
+      ail(i,4)=max(ailc(i,4), slaic(i,4))
+    else
+      !    ----------------- ctem modifications -----------------------------/
+      !
+      ail(i,1)=pai(i,1)*0.90
+      ail(i,2)=max((pai(i,2)-paimin(i,2)),0.0)
+      ail(i,3)=pai(i,3)
+      ail(i,4)=pai(i,4)
+    end if
+
+    !    ----------------- ctem modifications -----------------------------\
+    !
+    !         ESTIMATE GREEN LAI FOR CANOPY OVER SNOW FRACTION FOR CTEM's
+    !         9 pfts, just like class does.
+    !
+    if (ictemmod==1) then
+      ailcgs(i,1)=ailcg(i,1)    ! ndl evg
+      ailcgs(i,2)=ailcg(i,2)    ! ndl dcd
+      ailcgs(i,3)=ailcg(i,3)    ! bdl evg
+      ailcgs(i,4)=ailcg(i,4)    ! bdl dcd cld
+      ailcgs(i,5)=ailcg(i,5)    ! bdl dcd dry
+      if (h(i,3)>0.0) then
+        ailcgs(i,6)=ailcg(i,6)*hs(i,3)/h(i,3)  ! c3 crop
+        ailcgs(i,7)=ailcg(i,7)*hs(i,3)/h(i,3)  ! c4 crop
+      else
+        ailcgs(i,6)=0.0
+        ailcgs(i,7)=0.0
+      end if
+      if (h(i,4)>0.0) then
+        ailcgs(i,8)=ailcg(i,8)*hs(i,4)/h(i,4)  ! c3 grass
+        ailcgs(i,9)=ailcg(i,9)*hs(i,4)/h(i,4)  ! c4 grass
+      else
+        ailcgs(i,8)=0.0
+        ailcgs(i,9)=0.0
+      end if
+    end if
+    !    ----------------- ctem modifications -----------------------------/
+    !
+  end do ! loop 150
+  !
+  !     * adjust fractional coverage of grid cell for crops and
+  !     * grass if lai falls below a set threshold value due to
+  !     * growth stage or snow cover; reset lai to the threshold
+  !     * value; calculate resultant grid cell coverage by canopy,
+  !     * bare ground, canopy over snow and snow over bare ground.
+  !     *
+  !     * also calculate surface detention capacity for four
+  !     * grid cell subareas based on values supplied by
+  !     * u. of waterloo:
+  !     *        impermeable surfaces: 0.001 m.
+  !     *        bare soil:            0.002 m.
+  !     *        low vegetation:       0.003 m.
+  !     *        forest:               0.01  m.
+  !
+  thr_lai=1.0
+  !
+  do i=il1,il2
+    fcan(i,1)=fcanmx(i,1)*(1.0-fsnow(i))
+    fcan(i,2)=fcanmx(i,2)*(1.0-fsnow(i))
+    if (fcan(i,1)<1.0e-5) fcan(i,1)=0.0
+    if (fcan(i,2)<1.0e-5) fcan(i,2)=0.0
+    if (pai(i,3)<thr_lai) then
+      fcan(i,3)=fcanmx(i,3)*(1.0-fsnow(i))*pai(i,3)
+      pai (i,3)=thr_lai
+    else
+      fcan(i,3)=fcanmx(i,3)*(1.0-fsnow(i))
+    end if
+    if (pai(i,4)<thr_lai) then
+      fcan(i,4)=fcanmx(i,4)*(1.0-fsnow(i))*pai(i,4)
+      pai (i,4)=thr_lai
+    else
+      fcan(i,4)=fcanmx(i,4)*(1.0-fsnow(i))
+    end if
+    if (fcan(i,3)<1.0e-5) fcan(i,3)=0.0
+    if (fcan(i,4)<1.0e-5) fcan(i,4)=0.0
+    !
+    fcans(i,1)=fcanmx(i,1)*fsnow(i)
+    fcans(i,2)=fcanmx(i,2)*fsnow(i)
+    if (fcans(i,1)<1.0e-5) fcans(i,1)=0.0
+    if (fcans(i,2)<1.0e-5) fcans(i,2)=0.0
+    if (pais(i,3)<thr_lai) then
+      fcans(i,3)=fcanmx(i,3)*fsnow(i)*pais(i,3)
+      pais (i,3)=thr_lai
+    else
+      fcans(i,3)=fcanmx(i,3)*fsnow(i)
+    end if
+    if (pais(i,4)<thr_lai) then
+      fcans(i,4)=fcanmx(i,4)*fsnow(i)*pais(i,4)
+      pais (i,4)=thr_lai
+    else
+      fcans(i,4)=fcanmx(i,4)*fsnow(i)
+    end if
+    if (fcans(i,3)<1.0e-5) fcans(i,3)=0.0
+    if (fcans(i,4)<1.0e-5) fcans(i,4)=0.0
+    !
+    fc (i)=fcan(i,1)+fcan(i,2)+fcan(i,3)+fcan(i,4)
+    fg (i)=1.0-fsnow(i)-fc(i)
+    fcs(i)=fcans(i,1)+fcans(i,2)+fcans(i,3)+fcans(i,4)
+    fgs(i)=fsnow(i)-fcs(i)
+    if (abs(1.0-fcs(i)-fc(i))<8.0e-5) then
+      if (fcs(i)<1.0e-5) then
+        fsnow (i)=0.0
+      else if (fc(i)<1.0e-5) then
+        fsnow(i)= 1.0
+      end if
+      if (fcs(i)>0.) then
+        fcans(i,1)=fcans(i,1)*fsnow(i)/fcs(i)
+        fcans(i,2)=fcans(i,2)*fsnow(i)/fcs(i)
+        fcans(i,3)=fcans(i,3)*fsnow(i)/fcs(i)
+        fcans(i,4)=fcans(i,4)*fsnow(i)/fcs(i)
+      end if
+      if (fc(i)>0.) then
+        fcan(i,1)=fcan(i,1)*(1.0-fsnow(i))/fc(i)
+        fcan(i,2)=fcan(i,2)*(1.0-fsnow(i))/fc(i)
+        fcan(i,3)=fcan(i,3)*(1.0-fsnow(i))/fc(i)
+        fcan(i,4)=fcan(i,4)*(1.0-fsnow(i))/fc(i)
+      end if
+      fcs(i)=min(fsnow(i),1.0)
+      fc(i)=1.0-fcs(i)
+      fgs(i)=0.0
+      fg(i)=0.0
+    end if
+    fc (i)=max(fc (i),0.0)
+    fg (i)=max(fg (i),0.0)
+    fcs(i)=max(fcs(i),0.0)
+    fgs(i)=max(fgs(i),0.0)
+    fsum=(fcs(i)+fgs(i)+fc(i)+fg(i))
+    fc (i)=fc (i)/fsum
+    fg (i)=fg (i)/fsum
+    fcs(i)=fcs(i)/fsum
+    fgs(i)=fgs(i)/fsum
+    if (abs(1.0-fcs(i)-fgs(i)-fc(i)-fg(i))>1.0e-5) &
+        call xit('APREP',-1)
+    !
+    if (iwf==0) then
+      if (isand(i,1)==-4) then
+        zplimg(i)=0.001
+      else if (isand(i,1)==-3) then
+        zplimg(i)=0.001
+      else
+        zplimg(i)=0.002
+      end if
+      if (fgs(i)>0.0) then
+        zplmgs(i)=(zplimg(i)*fsnow(i)*(1.0-fcanmx(i,1)- &
+                       fcanmx(i,2)-fcanmx(i,3)-fcanmx(i,4))+ &
+                       zplimg(i)*(fsnow(i)*fcanmx(i,3)- &
+                       fcans(i,3))+0.003*(fsnow(i)*fcanmx(i,4)- &
+                       fcans(i,4)))/fgs(i)
+      else
+        zplmgs(i)=0.0
+      end if
+      if (fc(i)>0.0) then
+        zplimc(i)=(0.01*(fcan(i,1)+fcan(i,2))+0.003* &
+                       (fcan(i,3)+fcan(i,4)))/fc(i)
+      else
+        zplimc(i)=0.0
+      end if
+      if (fcs(i)>0.0) then
+        zplmcs(i)=(0.01*(fcans(i,1)+fcans(i,2))+0.003* &
+                       (fcans(i,3)+fcans(i,4)))/fcs(i)
+      else
+        zplmcs(i)=0.0
+      end if
+    else
+      zplmcs(i)=zplms0(i)
+      zplmgs(i)=zplms0(i)
+      zplimc(i)=zplmg0(i)
+      zplimg(i)=zplmg0(i)
+    end if
+  end do ! loop 175
+  !
+  !     * partition intercepted liquid and frozen moisture between
+  !     * canopy overlying bare ground and canopy overlying snow,
+  !     * using different effective leaf areas for each.  add
+  !     * residual to soil moisture or snow (if present); calculate
+  !     * relative fractions of liquid and frozen intercepted
+  !     * moisture on canopy.
+  !
+  do i=il1,il2
+    if (fc(i)>0.) then
+      paican(i)=(fcan(i,1)*pai(i,1)+fcan(i,2)*pai(i,2)+ &
+                    fcan(i,3)*pai(i,3)+fcan(i,4)*pai(i,4))/fc(i)
+    else
+      paican(i)=0.0
+    end if
+    if (fcs(i)>0.) then
+      paicns(i)=(fcans(i,1)*pais(i,1)+fcans(i,2)*pais(i,2)+ &
+                    fcans(i,3)*pais(i,3)+fcans(i,4)*pais(i,4))/ &
+                    fcs(i)
+    else
+      paicns(i)=0.0
+    end if
+    !
+    cwlcap(i)=0.20*paican(i)
+    cwlcps(i)=0.20*paicns(i)
+    !
+    rresid(i)=0.0
+    if (rcan(i)<1.0e-5 .or. (fc(i)+fcs(i))<1.0e-5) then
+      rresid(i)=rresid(i)+rcan(i)
+      rcan(i)=0.0
+    end if
+    !
+    if (rcan(i)>0. .and. (fc(i)+fcs(i))>0.) then
+      rcan(i)=rcan(i)/(fc(i)+fcs(i))
+      if (paican(i)>0.0) then
+        raican(i)=rcan(i)*(fc(i)+fcs(i))/(fc(i)+fcs(i)* &
+                       paicns(i)/paican(i))
+      else
+        raican(i)=0.0
+      end if
+      if (paicns(i)>0.0) then
+        raicns(i)=rcan(i)*(fc(i)+fcs(i))/(fcs(i)+fc(i)* &
+                       paican(i)/paicns(i))
+      else
+        raicns(i)=0.0
+      end if
+    else
+      raican(i)=0.0
+      raicns(i)=0.0
+    end if
+    !
+    if (fc(i)>0.) then
+      paican(i)=(0.7*fcan(i,1)*pai(i,1)+fcan(i,2)*pai(i,2)+ &
+                    fcan(i,3)*pai(i,3)+fcan(i,4)*pai(i,4))/fc(i)
+    else
+      paican(i)=0.0
+    end if
+    if (fcs(i)>0.) then
+      paicns(i)=(0.7*fcans(i,1)*pais(i,1)+fcans(i,2)*pais(i,2)+ &
+                    fcans(i,3)*pais(i,3)+fcans(i,4)*pais(i,4))/ &
+                    fcs(i)
+    else
+      paicns(i)=0.0
+    end if
+    !
+    cwfcap(i)=6.0*paican(i)*(0.27+46.0/rhosni(i))
+    cwfcps(i)=6.0*paicns(i)*(0.27+46.0/rhosni(i))
+    !
+    sresid(i)=0.0
+    if (sncan(i)<1.0e-5 .or. (fc(i)+fcs(i))<1.0e-5) then
+      sresid(i)=sresid(i)+sncan(i)
+      sncan(i)=0.0
+    end if
+    !
+    if (sncan(i)>0. .and. (fc(i)+fcs(i))>0.) then
+      sncan(i)=sncan(i)/(fc(i)+fcs(i))
+      if (paican(i)>0.0) then
+        snocan(i)=sncan(i)*(fc(i)+fcs(i))/(fc(i)+fcs(i)* &
+                       paicns(i)/paican(i))
+      else
+        snocan(i)=0.0
+      end if
+      if (paicns(i)>0.0) then
+        snocns(i)=sncan(i)*(fc(i)+fcs(i))/(fcs(i)+fc(i)* &
+                       paican(i)/paicns(i))
+      else
+        snocns(i)=0.0
+      end if
+    else
+      snocan(i)=0.0
+      snocns(i)=0.0
+    end if
+    !
+    if (cwfcap(i)>0.0) then
+      fsnowc(i)=min(snocan(i)/cwfcap(i),1.0)
+    else
+      fsnowc(i)=0.0
+    end if
+    if (cwfcps(i)>0.0) then
+      fsnocs(i)=min(snocns(i)/cwfcps(i),1.0)
+    else
+      fsnocs(i)=0.0
+    end if
+    !
+    if (cwlcap(i)>0.0) then
+      frainc(i)=min(raican(i)/cwlcap(i),1.0)
+    else
+      frainc(i)=0.0
+    end if
+    if (cwlcps(i)>0.0) then
+      fraics(i)=min(raicns(i)/cwlcps(i),1.0)
+    else
+      fraics(i)=0.0
+    end if
+    frainc(i)=max(0.0,min(frainc(i)-fsnowc(i),1.0))
+    fraics(i)=max(0.0,min(fraics(i)-fsnocs(i),1.0))
+    !
+    if (raican(i)>cwlcap(i)) then
+      rresid(i)=rresid(i)+fc(i)*(raican(i)-cwlcap(i))
+      raican(i)=cwlcap(i)
+    end if
+    if (snocan(i)>cwfcap(i)) then
+      sresid(i)=sresid(i)+fc(i)*(snocan(i)-cwfcap(i))
+      snocan(i)=cwfcap(i)
+    end if
+    !
+    if (raicns(i)>cwlcps(i)) then
+      rresid(i)=rresid(i)+fcs(i)*(raicns(i)-cwlcps(i))
+      raicns(i)=cwlcps(i)
+    end if
+    if (snocns(i)>cwfcps(i)) then
+      sresid(i)=sresid(i)+fcs(i)*(snocns(i)-cwfcps(i))
+      snocns(i)=cwfcps(i)
+    end if
+    !
+    wtrc (i)=wtrc(i)-(rresid(i)+sresid(i))/delt
+    htcc (i)=htcc(i)-tcan(i)*(sphw*rresid(i)+sphice*sresid(i))/ &
+              delt
+    if (fsnow(i)>0.0) then
+      snoi=sno(i)
+      zsnadd=sresid(i)/(rhosno(i)*fsnow(i))
+      zsnow(i)=zsnow(i)+zsnadd
+      sno(i)=zsnow(i)*fsnow(i)*rhosno(i)
+      tsnow(i)=(tcan(i)*sphice*sresid(i)+tsnow(i)*hcpice* &
+                  snoi/rhoice)/(hcpice*sno(i)/rhoice)
+      htcs (i)=htcs(i)+tcan(i)*sphice*sresid(i)/delt
+      wtrs (i)=wtrs(i)+sresid(i)/delt
+      sresid(i)=0.0
+    end if
+    !
+    do j=1,ig
+      if (delzw(i,j)>0.0 .and. (rresid(i)>0.0 &
+          .or. sresid(i)>0.0)) then
+        thsum=thliq(i,j)+thice(i,j)+ &
+                 (rresid(i)+sresid(i))/(rhow*delzw(i,j))
+        if (thsum<thpor(i,j)) then
+          thicei=thice(i,j)
+          thliqi=thliq(i,j)
+          thice(i,j)=thice(i,j)+sresid(i)/ &
+                     (rhoice*delzw(i,j))
+          thliq(i,j)=thliq(i,j)+rresid(i)/ &
+                     (rhow*delzw(i,j))
+          tbar(i,j)=(tbar(i,j)*((delz(j)-delzw(i,j))* &
+                     hcpsnd+delzw(i,j)*(thliqi*hcpw+thicei* &
+                     hcpice+(1.0-thpor(i,j))*hcps(i,j)))+tcan(i)* &
+                     (rresid(i)*hcpw/rhow+sresid(i)*hcpice/rhoice)) &
+                     /((delz(j)-delzw(i,j))*hcpsnd+delzw(i,j)* &
+                     (hcpw*thliq(i,j)+hcpice*thice(i,j)+hcps(i,j)* &
+                     (1.0-thpor(i,j))))
+          htc(i,j)=htc(i,j)+tcan(i)*(rresid(i)*hcpw/rhow+ &
+                     sresid(i)*hcpice/rhoice)/delt
+          wtrg (i)=wtrg(i)+(rresid(i)+sresid(i))/delt
+          rresid(i)=0.0
+          sresid(i)=0.0
+        end if
+      end if
+    end do ! loop 190
+    !
+  end do ! loop 200
+  !
+  !     * calculation of roughness lengths for heat and momentum and
+  !     * zero-plane displacement for canopy overlying bare soil and
+  !     * canopy overlying snow.
+  !
+  do j=1,ic
+    do i=il1,il2
+      if (fc(i)>0. .and. h(i,j)>0.) then
+        if (idisp==1)   disp(i)=disp(i)+fcan (i,j)* &
+            log(0.7*h(i,j))
+        zomlnc(i)=zomlnc(i)+fcan (i,j)/ &
+                   ((log(zblend(i)/(0.1*h(i,j))))**2)
+        zoelnc(i)=zoelnc(i)* &
+                   (0.01*h(i,j)*h(i,j)/zorat(ic))**fcan(i,j)
+      end if
+      if (fcs(i)>0. .and. hs(i,j)>0.) then
+        if (idisp==1)   disps(i)=disps (i)+fcans(i,j)* &
+            log(0.7*hs(i,j))
+        zomlcs(i)=zomlcs(i)+fcans(i,j)/ &
+                   ((log(zblend(i)/(0.1*hs(i,j))))**2)
+        zoelcs(i)=zoelcs(i)* &
+                   (0.01*hs(i,j)*hs(i,j)/zorat(ic))**fcans(i,j)
+      end if
+    end do
+  end do ! loop 250
+  !
+  do i=il1,il2
+    if (fc(i)>0.) then
+      if (idisp==1)   disp(i)=exp(disp(i)/fc(i))
+      zomlnc(i)=zblend(i)/exp(sqrt(1.0/(zomlnc(i)/fc(i))))
+      zoelnc(i)=log(zoelnc(i)**(1.0/fc(i))/zomlnc(i))
+      zomlnc(i)=log(zomlnc(i))
+    end if
+    if (fcs(i)>0.) then
+      if (idisp==1)   disps(i)=exp(disps(i)/fcs(i))
+      zomlcs(i)=zblend(i)/exp(sqrt(1.0/(zomlcs(i)/fcs(i))))
+      zoelcs(i)=log(zoelcs(i)**(1.0/fcs(i))/zomlcs(i))
+      zomlcs(i)=log(zomlcs(i))
+    end if
+  end do ! loop 275
+  !
+  !     * adjust roughness lengths of bare soil and snow-covered bare
+  !     * soil for urban roughness if present.
+  !
+  do i=il1,il2
+    if (fg(i)>0.) then
+      if (isand(i,1)/=-4) then
+        zomlng(i)=((fg(i)-fcanmx(i,5)*(1.0-fsnow(i)))*zolng+ &
+                       fcanmx(i,5)*(1.0-fsnow(i))*zoln(i,5))/fg(i)
+      else
+        zomlng(i)=zolni
+      end if
+      zoelng(i)=zomlng(i)-log(zoratg)
+    end if
+    if (fgs(i)>0.) then
+      zomlns(i)=((fgs(i)-fcanmx(i,5)*fsnow(i))*zolns+ &
+                   fcanmx(i,5)*fsnow(i)*zoln(i,5))/fgs(i)
+      zoelns(i)=zomlns(i)-log(zoratg)
+    end if
+  end do ! loop 300
+  !
+  !     * add contribution of orography to momentum roughness length
+  !
+  do i=il1,il2
+    if (z0oro(i)>1.0e-4) then
+      lz0oro=log(z0oro(i))
+    else
+      lz0oro=-10.0
+    end if
+    zomlnc(i)=max(zomlnc(i),lz0oro)
+    zomlcs(i)=max(zomlcs(i),lz0oro)
+    zomlng(i)=max(zomlng(i),lz0oro)
+    zomlns(i)=max(zomlns(i),lz0oro)
+  end do ! loop 325
+  !
+  !     * calculate heat capacity for canopy overlying bare soil and
+  !     * canopy overlying snow.
+  !     * also calculate instantaneous grid-cell averaged canopy mass.
+  !
+  do i=il1,il2
+    if (fc(i)>0.) then
+      cmassc(i)=(fcan(i,1)*cwgtmx(i,1)+fcan (i,2)*cwgtmx(i,2)+ &
+                    fcan(i,3)*cwgtmx(i,3)*growa(i)+ &
+                    fcan(i,4)*cwgtmx(i,4))/fc (i)
+      !
+      if (idisp==0) then
+        cmassc(i)=cmassc(i)+rhoair(i)*(sphair/sphveg)*0.7* &
+                      (fcan(i,1)*h(i,1)+fcan(i,2)*h(i,2)+ &
+                       fcan(i,3)*h(i,3)+fcan(i,4)*h(i,4))/fc(i)
+      end if
+      if (izref==2) then
+        cmassc(i)=cmassc(i)+rhoair(i)*(sphair/sphveg)*0.1* &
+                      (fcan(i,1)*h(i,1)+fcan(i,2)*h(i,2)+ &
+                       fcan(i,3)*h(i,3)+fcan(i,4)*h(i,4))/fc(i)
+      end if
+    end if
+    if (fcs(i)>0.) then
+      cmascs(i)=(fcans(i,1)*cwgtmx(i,1)+fcans(i,2)*cwgtmx(i,2)+ &
+                    fcans(i,3)*cwgtmx(i,3)*growa(i) &
+                   *hs(i,3)/max(h(i,3),hs(i,3))+ &
+                    fcans(i,4)*cwgtmx(i,4) &
+                   *hs(i,4)/max(h(i,4),hs(i,4)))/fcs(i)
+      !
+      if (idisp==0) then
+        cmascs(i)=cmascs(i)+rhoair(i)*(sphair/sphveg)*0.7* &
+                       (fcans(i,1)*hs(i,1)+fcans(i,2)*hs(i,2)+ &
+                        fcans(i,3)*hs(i,3)+fcans(i,4)*hs(i,4))/ &
+                        fcs(i)
+      end if
+      if (izref==2) then
+        cmascs(i)=cmascs(i)+rhoair(i)*(sphair/sphveg)*0.1* &
+                       (fcans(i,1)*hs(i,1)+fcans(i,2)*hs(i,2)+ &
+                        fcans(i,3)*hs(i,3)+fcans(i,4)*hs(i,4))/ &
+                        fcs(i)
+      end if
+    end if
+
+    chcap (i)=sphveg*cmassc(i)+sphw*raican(i)+sphice*snocan(i)
+    chcaps(i)=sphveg*cmascs(i)+sphw*raicns(i)+sphice*snocns(i)
+    htcc  (i)=htcc(i)-sphveg*cmai(i)*tcan(i)/delt
+    if (cmai(i)<1.0e-5 .and. (cmassc(i)>0.0 .or. &
+        cmascs(i)>0.0)) tcan(i)=ta(i)
+    cmai  (i)=fc(i)*cmassc(i)+fcs(i)*cmascs(i)
+    htcc  (i)=htcc(i)+sphveg*cmai(i)*tcan(i)/delt
+    rbcoef(i)=0.0
+  end do ! loop 350
+  !
+  !     * calculate vegetation rooting depth and fraction of roots
+  !     * in each soil layer (same for snow/bare soil cases).
+  !     * also calculate leaf boundary resistance parameter rbcoef.
+  !
+  do j=1,ic
+    do i=il1,il2
+      if (ictemmod==1) then
+        rmat(i,j,1)=rmatc(i,j,1)
+        rmat(i,j,2)=rmatc(i,j,2)
+        rmat(i,j,3)=rmatc(i,j,3)
+      else
+        zroot=zrtmax(i,j)
+        if (j==3) zroot=zrtmax(i,j)*growa(i)
+        zrootg=0.0
+        do k=1,ig
+          zrootg=zrootg+delzw(i,k)
+        end do ! loop 375
+        zroot=min(zroot,zrootg)
+        do k=1,ig
+          if (zroot<=(zbotw(i,k)-delzw(i,k)+0.0001)) then
+            rmat(i,j,k)=0.0
+          else if (zroot<=zbotw(i,k)) then
+            rmat(i,j,k)=(exp(-3.0*(zbotw(i,k)-delzw(i,k)))- &
+                 exp(-3.0*zroot))/(1.0-exp(-3.0*zroot))
+          else
+            rmat(i,j,k)=(exp(-3.0*(zbotw(i,k)-delzw(i,k)))- &
+                 exp(-3.0*zbotw(i,k)))/(1.0-exp(-3.0*zroot))
+          end if
+        end do ! loop 400
+      end if
+      !
+      if ((fc(i)+fcs(i))>0.) then
+        rbcoef(i)=rbcoef(i)+ &
+                 (fcan(i,j)*xleaf(j)*(sqrt(pai(i,j))/0.75)* &
+                 (1.0-exp(-0.75*sqrt(pai(i,j))))+ &
+                 fcans(i,j)*xleaf(j)*(sqrt(pais(i,j))/0.75)* &
+                 (1.0-exp(-0.75*sqrt(pais(i,j)))))/ &
+                 (fc(i)+fcs(i))
+      end if
+    end do
+  end do ! loop 450
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fc(i)>0.) then
+        froot(i,j)=(fcan(i,1)*rmat(i,1,j) + &
+                     fcan(i,2)*rmat(i,2,j) + &
+                     fcan(i,3)*rmat(i,3,j) + &
+                     fcan(i,4)*rmat(i,4,j))/fc(i)
+      else
+        froot(i,j)=0.0
+      end if
+      if (fcs(i)>0.) then
+        froots(i,j)=(fcans(i,1)*rmat(i,1,j) + &
+                      fcans(i,2)*rmat(i,2,j) + &
+                      fcans(i,3)*rmat(i,3,j) + &
+                      fcans(i,4)*rmat(i,4,j))/fcs(i)
+      else
+        froots(i,j)=0.0
+      end if
+    end do
+  end do ! loop 500
+  !
+  !     * calculate sky-view factors for bare ground and snow
+  !     * underlying canopy.
+  !
+  do i=il1,il2
+    if (fc(i)>0.) then
+      fsvf (i)=(fcan (i,1)*exp(canext(1)*pai (i,1)) + &
+                   fcan (i,2)*exp(canext(2)*pai (i,2)) + &
+                   fcan (i,3)*exp(canext(3)*pai (i,3)) + &
+                   fcan (i,4)*exp(canext(4)*pai (i,4)))/fc (i)
+    else
+      fsvf (i)=0.
+    end if
+    if (fcs(i)>0.) then
+      fsvfs(i)=(fcans(i,1)*exp(canext(1)*pais(i,1)) + &
+                   fcans(i,2)*exp(canext(2)*pais(i,2)) + &
+                   fcans(i,3)*exp(canext(3)*pais(i,3)) + &
+                   fcans(i,4)*exp(canext(4)*pais(i,4)))/fcs(i)
+    else
+      fsvfs(i)=0.
+    end if
+  end do ! loop 600
+  !
+  !     * calculate bulk soil moisture suction for stomatal resistance.
+  !     * calculate fractional transpiration extracted from soil layers.
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fcs(i)>0.0 .or. fc(i)>0.0) then
+        if (thliq(i,j)>(thlmin(i,j)+0.01)) then
+          psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
+          psii=min(psii,psiwlt(i,j))
+          if (froot(i,j)>0.0) psignd(i)=min(psignd(i),psii)
+          psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
+          froot(i,j)=froot(i,j)*psirat
+          froots(i,j)=froots(i,j)*psirat
+          frtot(i)=frtot(i)+froot(i,j)
+          frtots(i)=frtots(i)+froots(i,j)
+        else
+          froot(i,j)=0.0
+          froots(i,j)=0.0
+        end if
+      end if
+    end do
+  end do ! loop 650
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (frtot(i)>0.) then
+        froot(i,j)=froot(i,j)/frtot(i)
+      end if
+      if (frtots(i)>0.) then
+        froots(i,j)=froots(i,j)/frtots(i)
+      end if
+    end do
+  end do ! loop 700
+  !
+  !     * calculate effective leaf area indices for transpiration.
+  !
+  do i=il1,il2
+    if (fc(i)>0.) then
+      paican(i)=(fcan(i,1)*pai(i,1)+fcan(i,2)*pai(i,2)+ &
+                    fcan(i,3)*pai(i,3)+fcan(i,4)*pai(i,4))/fc(i)
+    else
+      paican(i)=0.0
+    end if
+    if (fcs(i)>0.) then
+      paicns(i)=(fcans(i,1)*pais(i,1)+fcans(i,2)*pais(i,2)+ &
+                    fcans(i,3)*pais(i,3)+fcans(i,4)*pais(i,4))/ &
+                    fcs(i)
+    else
+      paicns(i)=0.0
+    end if
+  end do ! loop 800
+  !
+  if (ictemmod==1) then
+    !
+    !       * estimate fcanc and fcancs for use by phtsyn subroutine based on
+    !       * fcan and fcans for ctem pfts.
+    !
+    do j = 1, ic
+      do i = il1, il2
+        sfcancmx(i,j)=0.0  ! sum of fcancmxs
+      end do
+    end do ! loop 810
+    !
+    k1=0
+    do j = 1, ic
+      if (j==1) then
+        k1 = k1 + 1
+      else
+        k1 = k1 + nol2pfts(j-1)
+      end if
+      k2 = k1 + nol2pfts(j) - 1
+      do m = k1, k2
+        do i = il1, il2
+          sfcancmx(i,j)=sfcancmx(i,j)+fcancmx(i,m)
+        end do
+      end do ! loop 820
+    end do ! loop 830
+    !
+    k1=0
+    do j = 1, ic
+      if (j==1) then
+        k1 = k1 + 1
+      else
+        k1 = k1 + nol2pfts(j-1)
+      end if
+      k2 = k1 + nol2pfts(j) - 1
+      do m = k1, k2
+        do i = il1, il2
+          if (sfcancmx(i,j)>1.e-20) then
+            fcanc(i,m)  = fcan(i,j) * (fcancmx(i,m)/sfcancmx(i,j))
+            fcancs(i,m) = fcans(i,j)* (fcancmx(i,m)/sfcancmx(i,j))
+          else
+            fcanc(i,m)  = 0.0
+            fcancs(i,m) = 0.0
+          end if
+        end do
+      end do ! loop 850
+    end do ! loop 860
+  end if
+  !
+  return
+end

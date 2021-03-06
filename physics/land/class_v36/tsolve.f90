@@ -1,573 +1,677 @@
-      SUBROUTINE TSOLVE(ISNOW,FI,                                       
-     1                  QSWNET,QLWOUT,QTRANS,QSENS,QEVAP,EVAP,          
-     2                  TZERO,QZERO,GZERO,QMELT,CDH,CDM,RIB,CFLUX,      
-     3                  FTEMP,FVAP,ILMO,UE,H,                           
-     4                  QLWIN,TPOTA,QA,VA,PADRY,RHOAIR,                 
-     5                  ALVISG,ALNIRG,CRIB,CPHCH,CEVAP,TVIRTA,          
-     6                  ZOSCLH,ZOSCLM,ZRSLFH,ZRSLFM,ZOH,ZOM,FCOR,       
-     7                  GCONST,GCOEFF,TSTART,PCPR,TRSNOWG,FSSB,ALSNO,   
-     8                  THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,ZPOND,
-     +                  IWATER,IEVAP,ITERCT,ISAND, 
-     9                  ISLFD,ITG,ILG,IG,IL1,IL2,JL,NBS,ISNOALB,        
-     A                  TSTEP,TVIRTS,EVBETA,Q0SAT,RESID,                
-     B                  DCFLXM,CFLUXM,WZERO,TRTOP,A,B,                  
-     C                  LZZ0,LZZ0T,FM,FH,ITER,NITER,JEVAP,KF)           
-C
-C     * FEB 08/18 - M.LAZARE.   BUGFIX TO "EVPMAX" CALCULATION IN LOOP 50.                                                                       
-C     * OCT 26/16 - D.VERSEGHY. ADD ZPOND TO CALCULATION OF EVPMAX.
-C     * JUL 22/15 - D.VERSEGHY. LIMIT CALCULATED EVAPORATION RATE
-C     *                         ACCORDING TO WATER AVAILABILITY.
-C     * JAN 09/15 - D.VERSEGHY. FIX TO SUPPRESS EVAPORATION FROM ROCK.
-C     * JUN 27/14 - D.VERSEGHY. CHANGE ITERATION LIMIT BACK TO 50 FOR
-C     *                         BISECTION SCHEME.
-C     * NOV 16/13 - J.COLE/     FINAL VERSION FOR GCM17:                
-C     *             M.LAZARE.   - FIX COMPUTATION OF QSWNI OVER SNOW FREE 
-C     *                           BARE SOIL for ISNOW=0 and ISNOALB=1 (NEED 
-C     *                           TO SUM OVER THE 3 NEAR-IR BANDS).     
-C     * JUN 22/13 - J.COLE/     - ADD "ISNOALB" OPTION (4-BAND SOLAR).  
-C     *             M.LAZARE.   - MODIFY ABORT CONDITION FOR TOO COLD   
-C     *                           TEMPS FROM 173 TO 123, SO WON'T       
-C     *                           BLOW UP OVER ANTARCTICA.              
-C     * OCT 14/11 - D.VERSEGHY. FOR POST-ITERATION CLEANUP WITH N-R SCHEME,
-C     *                         REMOVE CONDITION INVOLVING LAST ITERATION 
-C     *                         TEMPERATURE.                             
-C     * DEC 07/09 - D.VERSEGHY. RESTORE EVAPORATION WHEN PRECIPITATION   
-C     *                         IS OCCURRING.                            
-C     * MAR 13/09 - D.VERSEGHY. REPLACE SURFCON COMMON BLOCK WITH CLASSD2;
-C     *                         REVISED CALL TO FLXSURFZ.               
-C     * JAN 06/09 - D.VERSEGHY/M.LAZARE. SPLIT IF CONDITIONS FRAMING    
-C     *                         300 LOOP.                               
-C     * FEB 25/08 - D.VERSEGHY. STREAMLINE SOME CALCULATIONS; REMOVE    
-C     *                         "ILW" SWITCH; SUPPRESS WATER VAPOUR FLUX  
-C     *                         IF PRECIPITATION IS OCCURRING.            
-C     * MAY 17/06 - D.VERSEGHY. SUPPRESS EVAPORATION WHEN PONDED WATER    
-C     *                         IS FREEZING; ADD IL1 AND IL2 TO CALL TO   
-C     *                         FLXSURFZ; REMOVE JL FROM CALL TO DRCOEF.  
-C     * APR 13/05 - R.BROWN. ADD WINDLESS TRANFER COEFFICIENT TO QSENS    
-C     *                         CALCULATION FOR SNOW PACKS.               
-C     * DEC 17/04 - Y.DELAGE/D.VERSEGHY. ADD SWITCH TO USE EITHER SECANT/ 
-C     *                         BISECTION OR NEWTON-RAPHSON ITERATION     
-C     *                         SCHEME (WITH NUMBER OF ITERATIONS LIMITED 
-C     *                         TO FIVE AND CORRECTION FOR REMAINING      
-C     *                         RESIDUAL).                              
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.            
-C     * AUG 06/04 - Y.DELAGE/D.VERSEGHY. PROTECT SENSITIVE CALCULATIONS 
-C     *                         FROM ROUNDOFF ERRORS.                   
-C     * NOV 07/02 - Y.DELAGE/D.VERSEGHY. NEW CALL TO FLXSURFZ.          
-C     * JUL 26/02 - D.VERSEGHY. SHORTENED CLASS4 COMMON BLOCK.          
-C     * MAR 28/02 - D.VERSEGHY. STREAMLINED SUBROUTINE CALL.            
-C     *                         BYPASS EVAPORATION EFFICIENCY PARAMETER 
-C     *                         IN CASES OF CONDENSATION.               
-C     * JAN 18/02 - P.BARTLETT/D.VERSEGHY. NEW "BETA" FORMULATION FOR   
-C     *                         BARE SOIL EVAPORATION BASED ON LEE AND  
-C     *                         PIELKE.                                 
-C     * APR 11/01 - M.LAZARE.   SHORTENED "CLASS2" COMMON BLOCK.        
-C     * OCT 06/00 - D.VERSEGHY. CONDITIONAL "IF" IN ITERATION SEQUENCE  
-C     *                         TO AVOID DIVIDE BY ZERO.                
-C     * DEC 07/99 - A.WU/D.VERSEGHY. NEW SOIL EVAPORATION FORMULATION.  
-C     * JUL 24/97 - D.VERSEGHY. CLASS - VERSION 2.7.                    
-C     *                         REPLACE BISECTION METHOD IN SURFACE     
-C     *                         TEMPERATURE ITERATION SCHEME WITH       
-C     *                         SECANT METHOD FOR FIRST TEN ITERATIONS.   
-C     *                         PASS QZERO,QA,ZOMS,ZOHS TO REVISED        
-C     *                         DRCOEF (ZOMS AND ZOHS ALSO NEW WORK ARRAYS
-C     *                         PASSED TO THIS ROUTINE).                 
-C     * JUN 20/97 - D.VERSEGHY. PASS IN NEW "CLASS4" COMMON BLOCK.      
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.                    
-C     *                         COMPLETION OF ENERGY BALANCE            
-C     *                         DIAGNOSTICS.  ALSO, PASS SWITCH "ILW"   
-C     *                         THROUGH SUBROUTINE CALL, SPECIFYING     
-C     *                         WHETHER QLWIN REPRESENTS INCOMING       
-C     *                         (ILW=1) OR NET (ILW=2) LONGWAVE         
-C     *                         RADIATION ABOVE THE GROUND.             
-C     * NOV 30/94 - M.LAZARE.   CLASS - VERSION 2.3.                    
-C     *                         NEW DRAG COEFFICIENT AND RELATED FIELDS,
-C     *                         NOW DETERMINED IN ROUTINE "DRCOEF"      
-C     *                         "CFLUX" NOW WORK FIELD INSTEAD OF "CLIMIT". 
-C     * OCT 04/94 - D.VERSEGHY. CHANGE "CALL ABORT" TO "CALL XIT" TO       
-C     *                         ENABLE RUNNING ON PCS.                    
-C     * JAN 24/94 - M.LAZARE.   UNFORMATTED I/O COMMENTED OUT IN LOOP 200.
-C     * JUL 29/93 - D.VERSEGHY. CLASS - VERSION 2.2.                     
-C     *                         REMOVE RE-DEFINITION OF QMELT NEAR END   
-C     *                         (SINCE DONE ELSEWHERE ALREADY) AND      
-C     *                         REDEFINE QSWNET FOR DIAGNOSTIC PURPOSES 
-C     *                         TO INCLUDE TRANSMISSION THROUGH         
-C     *                         SNOWPACK.                               
-C     * OCT 15/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.           
-C     *                                  REVISED AND VECTORIZED CODE    
-C     *                                  FOR MODEL VERSION GCM7.        
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -          
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).        
-C     * APR 11/89 - D.VERSEGHY. ITERATIVE SURFACE TEMPERATURE           
-C     *                         CALCULATIONS FOR SNOW/SOIL.             
-C                                                                       
-      IMPLICIT NONE                                                     
-                                                                        
-C     * INTEGER CONSTANTS.                                              
-C                                                                       
-      INTEGER ISNOW,ISLFD,ITG,ILG,IG,IL1,IL2,JL,I,IB,NBS,ISNOALB        
-C                                                                       
-      INTEGER NUMIT,NIT,IBAD,ITERMX                                     
-C                                                                       
-C     * OUTPUT ARRAYS.                                                  
-C                                                                       
-      REAL QSWNET(ILG),    QLWOUT(ILG),    QTRANS(ILG),    QSENS (ILG), 
-     1     QEVAP (ILG),    EVAP  (ILG),    TZERO (ILG),    QZERO (ILG), 
-     2     GZERO (ILG),    QMELT (ILG),    CDH   (ILG),    CDM   (ILG), 
-     3     RIB   (ILG),    CFLUX (ILG),    FTEMP (ILG),    FVAP  (ILG), 
-     4     ILMO  (ILG),    UE    (ILG),    H     (ILG)                  
-C                                                                       
-C     * INPUT ARRAYS.                                                   
-C                                                                       
-      REAL FI    (ILG),    QLWIN (ILG),                                 
-     1     TPOTA (ILG),    QA    (ILG),    VA    (ILG),    PADRY (ILG), 
-     2     RHOAIR(ILG),    ALVISG(ILG),    ALNIRG(ILG),    CRIB  (ILG), 
-     3     CPHCH (ILG),    CEVAP (ILG),    TVIRTA(ILG),                 
-     4     ZOSCLH(ILG),    ZOSCLM(ILG),    ZRSLFH(ILG),    ZRSLFM(ILG), 
-     5     ZOH   (ILG),    ZOM   (ILG),    GCONST(ILG),    GCOEFF(ILG), 
-     6     TSTART(ILG),    FCOR  (ILG),    PCPR  (ILG),
-     7     RHOSNO(ILG),    ZSNOW (ILG),    ZPOND (ILG)
-C
-      REAL THLIQ (ILG,IG), THLMIN(ILG,IG), DELZW (ILG,IG)
-C                                                                       
-      INTEGER          IWATER(ILG),        IEVAP (ILG)                  
-      INTEGER          ITERCT(ILG,6,50),   ISAND(ILG,IG)                
-C                                                                       
-C     * BAND-DEPENDANT ARRAYS.                                          
-C                                                                       
-      REAL TRSNOWG(ILG,NBS), ALSNO(ILG,NBS), FSSB(ILG,NBS),             
-     1     TRTOP  (ILG,NBS)                                             
-C                                                                       
-C     * INTERNAL WORK ARRAYS.                                           
-C                                                                       
-      REAL TSTEP (ILG),    TVIRTS(ILG),    EVBETA(ILG),    Q0SAT (ILG), 
-     1     RESID (ILG),    DCFLXM(ILG),    CFLUXM(ILG),                 
-     2     A     (ILG),    B     (ILG),                                 
-     3     LZZ0  (ILG),    LZZ0T (ILG),    FM    (ILG),    FH    (ILG), 
-     4     WZERO (ILG),    EVPMAX(ILG)
-C                                                                       
-      INTEGER              ITER  (ILG),    NITER (ILG),    JEVAP (ILG), 
-     1                     KF    (ILG)                                  
-C                                                                       
-C     * TEMPORARY VARIABLES.                                            
-C                                                                       
-      REAL QSWNV,QSWNI,DCFLUX,DRDT0,TZEROT,QEVAPT,BOWEN,EZERO           
-C                                                                       
-C     * COMMON BLOCK PARAMETERS.                                        
-C                                                                       
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,HCPW,HCPICE,      
-     1     HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,        
-     2     RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP,DELTA,CGRAV,CKARM,CPD,      
-     3     AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX                          
-C                                                                       
-      COMMON /CLASS1/ DELT,TFREZ                                        
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN                   
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,           
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,            
-     2                TCGLAC,CLHMLT,CLHVAP                              
-      COMMON /PHYCON/ DELTA,CGRAV,CKARM,CPD                             
-      COMMON /CLASSD2/ AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX              
-C-----------------------------------------------------------------------
-C     * INITIALIZATION AND PRE-ITERATION SEQUENCE.                      
-C                                                                       
-      IF(ITG.LT.2) THEN                                                 
-          ITERMX=50                                                     
-      ELSE                                                              
-          ITERMX=5                                                      
-      ENDIF                                                             
-C                                                                       
-C      IF(ISNOW.EQ.0) THEN                                              
-C          EZERO=0.0                                                    
-C      ELSE                                                             
-C          EZERO=2.0                                                    
-C      ENDIF                                                            
-       EZERO=0.0                                                        
-C                                                                       
-      DO I=IL1,IL2                                                      
-         QSWNET(I)=0.0                                                  
-         QTRANS(I)=0.0                                                  
-      END DO                                                            
-C                                                                       
-      IF(ISNOW. EQ. 0)    THEN ! Use usual snow-free bare soil formulation
-         DO I=IL1,IL2                                                   
-            IF(FI(I).GT.0.) THEN                                        
-               TRTOP(I,1)=0.                                            
-               QSWNV=FSSB(I,1)*(1.0-ALVISG(I))                          
-               IF (ISNOALB .EQ. 0) THEN                                 
-                  QSWNI=FSSB(I,2)*(1.0-ALNIRG(I))                       
-               ELSE IF (ISNOALB .EQ. 1) THEN                            
-                  QSWNI=0.0                                             
-                  DO IB = 2, NBS                                        
-                     QSWNI=QSWNI+FSSB(I,IB)*(1.0-ALNIRG(I))             
-                  END DO ! IB                                           
-               ENDIF                                                    
-               QSWNET(I)=QSWNV+QSWNI                                    
-               QTRANS(I)=QSWNET(I)*TRTOP(I,1)                           
-               QSWNET(I)=QSWNET(I)-QTRANS(I)                            
-            END IF                                                      
-         END DO ! I                                                     
-      ELSE                                                              
-         IF (ISNOALB .EQ. 0) THEN ! Use the existing snow albedo and transmission 
-            DO I=IL1,IL2                                                
-               IF(FI(I).GT.0.) THEN                                     
-                  TRTOP(I,1)=TRSNOWG(I,1)                               
-                  QSWNV=FSSB(I,1)*(1.0-ALSNO(I,1))                      
-                  QSWNI=FSSB(I,2)*(1.0-ALSNO(I,2))                      
-                  QSWNET(I)=QSWNV+QSWNI                                 
-                  QTRANS(I)=QSWNET(I)*TRTOP(I,1)                        
-                  QSWNET(I)=QSWNET(I)-QTRANS(I)                         
-               END IF                                                   
-            END DO ! I                                                  
-         ELSE IF(ISNOALB .EQ. 1) THEN ! Use the band-by-band snow albedo and transmission
-            DO I=IL1,IL2                                                
-               QTRANS(I) = 0.0                                          
-               QSWNET(I) = 0.0                                          
-            END DO ! I                                                  
-            DO IB = 1, NBS                                              
-               DO I=IL1,IL2                                             
-                  IF(FI(I).GT.0.) THEN                                  
-                     TRTOP(I,IB)=TRSNOWG(I,IB)                          
-                     QSWNV=FSSB(I,IB)*(1.0-ALSNO(I,IB))                 
-                     QSWNET(I)=QSWNET(I)+FSSB(I,IB)*(1.0-ALSNO(I,IB))   
-                     QTRANS(I)=QTRANS(I)+QSWNV*TRTOP(I,IB)              
-                  END IF                                                
-               END DO ! I                                               
-            END DO ! IB                                                 
-            DO I=IL1,IL2                                                
-               IF(FI(I).GT.0.) THEN                                     
-                  QSWNET(I)=QSWNET(I)-QTRANS(I)                         
-               END IF                                                   
-            END DO ! I                                                  
-         END IF ! ISNOALB                                               
-      END IF ! ISNOW                                                    
-C                                                                       
-      DO 50 I=IL1,IL2                                                   
-          IF(FI(I).GT.0.)                                          THEN 
-              TZERO(I)=TSTART(I)                                        
-              TSTEP(I)=1.0                                              
-              ITER(I)=1                                                 
-              NITER(I)=1                                                
-C                                                                       
-              QMELT(I)=0.0                                              
-              RESID(I)=999999.                                          
-              DCFLXM(I)=0.0                                             
-              CFLUX(I)=0.0                                              
-              IF(ISNOW.EQ.1)                      THEN                  
-                  KF(I)=3                                               
-                  EVPMAX(I)=RHOSNO(I)*ZSNOW(I)/DELT
-              ELSE                                                      
-                  KF(I)=6                                               
-                  EVPMAX(I)=RHOW*(ZPOND(I)+(THLIQ(I,1)-THLMIN(I,1))*
-     1                      DELZW(I,1))/DELT
-              ENDIF                                                     
-          ENDIF                                                         
-   50 CONTINUE                                                          
-C                                                                       
-C     * ITERATION SECTION.                                              
-C     * LOOP IS REPEATED UNTIL SOLUTIONS HAVE BEEN FOUND FOR ALL POINTS 
-C     * ON THE CURRENT LATITUDE CIRCLE(S).                              
-C                                                                       
-  100 CONTINUE                                                          
-C                                                                       
-      NUMIT=0                                                           
-      NIT=0                                                             
-      DO 150 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              NIT=NIT+1                                                 
-              CFLUXM(I)=CFLUX(I)                                        
-              IF(TZERO(I).GE.TFREZ)                        THEN         
-                  A(I)=17.269                                           
-                  B(I)=35.86                                            
-              ELSE                                                      
-                  A(I)=21.874                                           
-                  B(I)=7.66                                             
-              ENDIF                                                     
-              WZERO(I)=0.622*611.0*EXP(A(I)*(TZERO(I)-TFREZ)/           
-     1              (TZERO(I)-B(I)))/PADRY(I)                           
-              Q0SAT(I)=WZERO(I)/(1.0+WZERO(I))                          
-              IF(IWATER(I).GT.0)                              THEN      
-                  EVBETA(I)=1.0                                         
-                  QZERO(I)=Q0SAT(I)                                     
-              ELSE                                                      
-                  EVBETA(I)=CEVAP(I)                                    
-                  QZERO(I)=EVBETA(I)*Q0SAT(I)+(1.0-EVBETA(I))*QA(I)     
-                  IF(QZERO(I).GT.QA(I) .AND. IEVAP(I).EQ.0) THEN        
-                      EVBETA(I)=0.0                                     
-                      QZERO(I)=QA(I)                                    
-                  ENDIF                                                 
-              ENDIF                                                     
-              TVIRTS(I)=TZERO(I)*(1.0+0.61*QZERO(I))                    
-          ENDIF                                                         
-  150 CONTINUE                                                          
-C                                                                       
-      IF(NIT.GT.0)                                                  THEN
-C                                                                       
-C     * CALCULATE SURFACE DRAG COEFFICIENTS (STABILITY-DEPENDENT) AND   
-C     * OTHER RELATED QUANTITIES.                                       
-C                                                                       
-        IF(ISLFD.LT.2) THEN                                             
-            CALL DRCOEF (CDM,CDH,RIB,CFLUX,QZERO,QA,ZOSCLM,ZOSCLH,      
-     1                   CRIB,TVIRTS,TVIRTA,VA,FI,ITER,                 
-     2                   ILG,IL1,IL2)                                   
-        ELSE                                                            
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TZERO,QZERO,H,ZOM,ZOH,                        
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,ITER,JL )     
-        ENDIF                                                           
-C                                                                       
-C     * REMAINING CALCULATIONS.                                         
-C                                                                       
-        DO 175 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              QLWOUT(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)         
-              IF(TZERO(I).LT.TPOTA(I))                        THEN      
-                  QSENS(I)=(RHOAIR(I)*SPHAIR*CFLUX(I)+EZERO)*(TZERO(I)- 
-     1                TPOTA(I))                                         
-              ELSE                                                      
-                  QSENS(I)=RHOAIR(I)*SPHAIR*CFLUX(I)*(TZERO(I)-         
-     1                TPOTA(I))                                         
-              ENDIF                                                     
-              EVAP(I)=RHOAIR(I)*CFLUX(I)*(QZERO(I)-QA(I))               
-              IF(EVAP(I).GT.EVPMAX(I)) EVAP(I)=EVPMAX(I)
-              QEVAP(I)=CPHCH(I)*EVAP(I)                                 
-              GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                     
-              RESID(I)=QSWNET(I)+QLWIN(I)-QLWOUT(I)-QSENS(I)-QEVAP(I)-  
-     1                 GZERO(I)                                         
-              IF(ABS(RESID(I)).LT.5.0)                       ITER(I)=0  
-              IF(ABS(TSTEP(I)).LT. 1.0E-2)                   ITER(I)=0  
-              IF(NITER(I).EQ.ITERMX .AND. ITER(I).EQ.1)      ITER(I)=-1 
-          ENDIF                                                         
-175     CONTINUE                                                        
-      ENDIF                                                             
-C                                                                       
-      IF(ITG.LT.2) THEN                                                 
-C                                                                       
-C     * OPTION #1: BISECTION ITERATION METHOD.                          
-C                                                                       
-      IF(NIT.GT.0)                                                  THEN
-        DO 180 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(NITER(I).EQ.1) THEN                                    
-                  IF(RESID(I).GT.0.0) THEN                              
-                      TZERO(I)=TZERO(I)+1.0                             
-                  ELSE                                                  
-                      TZERO(I)=TZERO(I)-1.0                             
-                  ENDIF                                                 
-              ELSE                                                      
-                  IF((RESID(I).GT.0. .AND. TSTEP(I).LT.0.) .OR.         
-     1                (RESID(I).LT.0. .AND. TSTEP(I).GT.0.))    THEN    
-                      TSTEP(I)=-TSTEP(I)/2.0                            
-                  ENDIF                                                 
-                  TZERO(I)=TZERO(I)+TSTEP(I)                            
-              ENDIF                                                     
-          ENDIF                                                         
-C                                                                       
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-          ENDIF                                                         
-  180   CONTINUE                                                        
-      ENDIF                                                             
-C                                                                       
-c     DO 185 I=IL1,IL2                                                  
-C         IF(FI(I).GT.0. .AND. ITER(I).EQ.-1)                      THEN 
-C             WRITE(6,6250) I,JL,RESID(I),TZERO(I),RIB(I)               
-C6250         FORMAT('0GROUND ITERATION LIMIT',3X,2I3,3(F8.2,E12.4))    
-C         ENDIF                                                         
-c 185 CONTINUE                                                          
-C                                                                       
-      IF(NUMIT.GT.0)                                    GO TO 100       
-C                                                                       
-      ELSE                                                              
-C                                                                       
-C     * OPTION #2: NEWTON-RAPHSON ITERATION METHOD.                     
-C                                                                       
-      IF(NIT.GT.0)                                                  THEN
-        DO 190 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                      THEN  
-              IF(NITER(I).GT.1)                                 THEN    
-                  DCFLUX=(CFLUX(I)-CFLUXM(I))/                          
-     1                SIGN(MAX(.001,ABS(TSTEP(I))),TSTEP(I))            
-                  IF(ABS(TVIRTA(I)-TVIRTS(I)).LT.0.4)                   
-     1                DCFLUX=MAX(DCFLUX,0.8*DCFLXM(I))                  
-                  DCFLXM(I)=DCFLUX                                      
-              ELSE                                                      
-                  DCFLUX=0.                                             
-              ENDIF                                                     
-              DRDT0= -4.0*SBC*TZERO(I)**3                               
-     1           -RHOAIR(I)*SPHAIR*(CFLUX(I)+MAX(0.,TZERO(I)-TPOTA(I))  
-     2           *DCFLUX) -GCOEFF(I)                                    
-     3           +CPHCH(I)*RHOAIR(I)*(CFLUX(I)*WZERO(I)*A(I)            
-     4           *EVBETA(I)*(B(I)-TFREZ)/((TZERO(I)-B(I))*              
-     5           (1.0+WZERO(I)))**2-(QZERO(I)-QA(I))*DCFLUX)            
-              TSTEP(I)=-RESID(I)/DRDT0                                  
-              TSTEP(I)=MAX(-10.,MIN(5.,TSTEP(I)))                       
-              TZERO(I)=TZERO(I)+TSTEP(I)                                
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-          ENDIF                                                         
-  190   CONTINUE                                                        
-      ENDIF                                                             
-C                                                                       
-      IF(NUMIT.GT.0)                                    GO TO 100       
-C                                                                       
-C     * IF CONVERGENCE HAS NOT BEEN REACHED, CALCULATE TEMPERATURE AND  
-C     * FLUXES ASSUMING NEUTRAL STABILITY.                              
-C                                                                       
-      DO 195 I=IL1,IL2                                                  
-          NUMIT=0                                                       
-          JEVAP(I)=0                                                    
-          IF(FI(I).GT.0. .AND.ITER(I).EQ.-1)                       THEN 
-              TZEROT=TVIRTA(I)/(1.0+0.61*QZERO(I))                      
-              IF(ABS(RESID(I)).GT.50.) THEN                             
-                  TZERO(I)=TZEROT                                       
-                  IF(TZERO(I).GE.TFREZ)                        THEN     
-                      A(I)=17.269                                       
-                      B(I)=35.86                                        
-                  ELSE                                                  
-                      A(I)=21.874                                       
-                      B(I)=7.66                                         
-                  ENDIF                                                 
-                  WZERO(I)=0.622*611.0*EXP(A(I)*(TZERO(I)-TFREZ)/       
-     1                (TZERO(I)-B(I)))/PADRY(I)                         
-                  Q0SAT(I)=WZERO(I)/(1.0+WZERO(I))                      
-                  QZERO(I)=EVBETA(I)*Q0SAT(I)+(1.0-EVBETA(I))*QA(I)     
-                  QLWOUT(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)     
-                  GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                 
-                  RESID(I)=QSWNET(I)+QLWIN(I)-QLWOUT(I)-GZERO(I)        
-                  IF(RESID(I).GT.0.)                 THEN               
-                      QEVAP(I)=RESID(I)                                 
-                  ELSE                                                  
-                      QEVAP(I)=RESID(I)*0.5                             
-                  ENDIF                                                 
-                  IF(IEVAP(I).EQ.0) QEVAP(I)=0.0
-                  QSENS(I)=RESID(I)-QEVAP(I)                            
-                  RESID(I)=0.                                           
-                  EVAP(I)=QEVAP(I)/CPHCH(I)                             
-                  TVIRTS(I)=TZERO(I)*(1.0+0.61*QZERO(I))                
-                  JEVAP(I)=1                                            
-                  NUMIT=NUMIT+1                                         
-              ENDIF                                                     
-          ENDIF                                                         
-  195 CONTINUE                                                          
-C                                                                       
-      IF(NUMIT.GT.0)                   THEN                             
-        IF(ISLFD.LT.2) THEN                                             
-            CALL DRCOEF (CDM,CDH,RIB,CFLUX,QZERO,QA,ZOSCLM,ZOSCLH,      
-     1                   CRIB,TVIRTS,TVIRTA,VA,FI,JEVAP,                
-     2                   ILG,IL1,IL2)                                   
-        ELSE                                                            
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TZERO,QZERO,H,ZOM,ZOH,                        
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,JEVAP,JL )    
-        ENDIF                                                           
-      ENDIF                                                             
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-C     * CHECK FOR BAD ITERATION TEMPERATURES.                           
-C                                                                       
-      IBAD=0                                                            
-      DO 200 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. (TZERO(I).LT.123.16 .OR.                 
-     1                           TZERO(I).GT.373.16))               THEN
-              IBAD=I                                                    
-          ENDIF                                                         
- 200  CONTINUE                                                          
-C                                                                       
-      IF(IBAD.NE.0)                                                 THEN
-          WRITE(6,6275) IBAD,JL,TZERO(IBAD),NITER(IBAD),ISNOW           
- 6275     FORMAT('0BAD ITERATION TEMPERATURE',3X,2I3,F16.2,2I4)         
-          WRITE(6,6280) QSWNET(IBAD),QLWIN(IBAD),QSENS(IBAD),           
-     1        QEVAP(IBAD),GZERO(IBAD),CFLUX(IBAD),RIB(IBAD)             
- 6280     FORMAT(2X,7F12.4)                                             
-          CALL XIT('TSOLVE',-1)                                         
-      ENDIF                                                             
-C                                                                       
-C     * POST-ITERATION CLEAN-UP.                                        
-C                                                                       
-      NIT=0                                                             
-      DO 300 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.)                                          THEN 
-              IF(((IWATER(I).EQ.1 .AND. TZERO(I).LT.TFREZ) .OR.         
-     1            (IWATER(I).EQ.2 .AND. TZERO(I).GT.TFREZ)) .OR.        
-     2            (ISAND(I,1).EQ.-4 .AND. TZERO(I).GT.TFREZ))   THEN    
-                  TZERO(I)=TFREZ                                        
-                  WZERO(I)=0.622*611.0/PADRY(I)                         
-                  QZERO(I)=WZERO(I)/(1.0+WZERO(I))                      
-                  TVIRTS(I)=TZERO(I)*(1.0+0.61*QZERO(I))                
-                  ITER(I)=1                                             
-                  NIT=NIT+1                                             
-              ELSE                                                      
-                  ITER(I)=0                                             
-              ENDIF                                                     
-          ENDIF                                                         
-  300 CONTINUE                                                          
-C                                                                       
-      IF(NIT.GT.0)                                                  THEN
-C                                                                       
-C       * CALCULATE SURFACE DRAG COEFFICIENTS (STABILITY-DEPENDENT) AND 
-C       * OTHER RELATED QUANTITIES.                                     
-C                                                                       
-        IF(ISLFD.LT.2) THEN                                             
-            CALL DRCOEF (CDM,CDH,RIB,CFLUX,QZERO,QA,ZOSCLM,ZOSCLH,      
-     1                   CRIB,TVIRTS,TVIRTA,VA,FI,ITER,                 
-     2                   ILG,IL1,IL2)                                   
-        ELSE                                                            
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TZERO,QZERO,H,ZOM,ZOH,                        
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,ITER,JL )     
-        ENDIF                                                           
-      ENDIF                                                             
-C                                                                       
-C     * REMAINING CALCULATIONS.                                         
-C                                                                       
-      DO 350 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              QLWOUT(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)         
-              IF(TZERO(I).LT.TPOTA(I))                        THEN      
-                  QSENS(I)=(RHOAIR(I)*SPHAIR*CFLUX(I)+EZERO)*(TZERO(I)- 
-     1                TPOTA(I))                                         
-              ELSE                                                      
-                  QSENS(I)=RHOAIR(I)*SPHAIR*CFLUX(I)*(TZERO(I)-         
-     1                TPOTA(I))                                         
-              ENDIF                                                     
-              EVAP(I)=RHOAIR(I)*CFLUX(I)*(QZERO(I)-QA(I))               
-              IF(EVAP(I).GT.EVPMAX(I)) EVAP(I)=EVPMAX(I)
-              QEVAP(I)=CPHCH(I)*EVAP(I)                                 
-              GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                     
-              QMELT(I)=QSWNET(I)+QLWIN(I)-QLWOUT(I)-QSENS(I)-QEVAP(I)-  
-     1                 GZERO(I)                                         
-              RESID(I)=0.0                                              
-              IF(QMELT(I).LT.0.0) THEN                                  
-                  QMELT(I)=QMELT(I)+QEVAP(I)                            
-                  QEVAP(I)=0.0                                          
-                  EVAP(I) =0.0                                          
-              ENDIF                                                     
-          ENDIF                                                         
-C                                                                       
-          IF(FI(I).GT.0.)                                 THEN          
-              IF(ABS(EVAP(I)).LT.1.0E-8) THEN                           
-                  RESID(I)=RESID(I)+QEVAP(I)                            
-                  EVAP(I)=0.0                                           
-                  QEVAP(I)=0.0                                          
-              ENDIF                                                     
-              IF((ISNOW.EQ.1 .AND. QMELT(I).LT.0.0) .OR.                
-     1            (ISNOW.EQ.0 .AND. QMELT(I).GT.0.0))     THEN          
-                  GZERO(I)=GZERO(I)+QMELT(I)                            
-                  QMELT(I)=0.0                                          
-              ENDIF                                                     
-C              QSENS(I)=QSENS(I)+0.5*RESID(I)                           
-C              GZERO(I)=GZERO(I)+0.5*RESID(I)                           
-              QSENS(I)=QSENS(I)+RESID(I)                                
-              QSWNET(I)=QSWNET(I)+QTRANS(I)                             
-              EVAP(I)=EVAP(I)/RHOW                                      
-              ITERCT(I,KF(I),NITER(I))=ITERCT(I,KF(I),NITER(I))+1       
-          ENDIF                                                         
-  350 CONTINUE                                                          
-C                                                                       
-      RETURN                                                            
-      END                                                               
+subroutine tsolve(isnow,fi, &
+                        qswnet,qlwout,qtrans,qsens,qevap,evap, &
+                        tzero,qzero,gzero,qmelt,cdh,cdm,rib,cflux, &
+                        ftemp,fvap,ilmo,ue,h, &
+                        qlwin,tpota,qa,va,padry,rhoair, &
+                        alvisg,alnirg,crib,cphch,cevap,tvirta, &
+                        zosclh,zosclm,zrslfh,zrslfm,zoh,zom,fcor, &
+                        gconst,gcoeff,tstart,pcpr,trsnowg,fssb,alsno, &
+                        thliq,thlmin,delzw,rhosno,zsnow,zpond, &
+                        iwater,ievap,iterct,isand, &
+                        islfd,itg,ilg,ig,il1,il2,jl,nbs,isnoalb, &
+                        tstep,tvirts,evbeta,q0sat,resid, &
+                        dcflxm,cfluxm,wzero,trtop,a,b, &
+                        lzz0,lzz0t,fm,fh,iter,niter,jevap,kf)
+  !
+  !     * feb 08/18 - m.lazare.   bugfix to "EVPMAX" calculation in loop 50.
+  !     * oct 26/16 - d.verseghy. add zpond to calculation of evpmax.
+  !     * jul 22/15 - d.verseghy. limit calculated evaporation rate
+  !     *                         according to water availability.
+  !     * jan 09/15 - d.verseghy. fix to suppress evaporation from rock.
+  !     * jun 27/14 - d.verseghy. change iteration limit back to 50 for
+  !     *                         bisection scheme.
+  !     * nov 16/13 - j.cole/     final version for gcm17:
+  !     *             m.lazare.   - fix computation of qswni over snow free
+  !     *                           bare soil for isnow=0 and isnoalb=1 (need
+  !     *                           to sum over the 3 near-ir bands).
+  !     * jun 22/13 - j.cole/     - add "ISNOALB" option (4-band solar).
+  !     *             m.lazare.   - modify abort condition for too cold
+  !     *                           TEMPS FROM 173 TO 123, SO WON'T
+  !     *                           blow up over antarctica.
+  !     * oct 14/11 - d.verseghy. for post-iteration cleanup with n-r scheme,
+  !     *                         remove condition involving last iteration
+  !     *                         temperature.
+  !     * dec 07/09 - d.verseghy. restore evaporation when precipitation
+  !     *                         is occurring.
+  !     * mar 13/09 - d.verseghy. replace surfcon common block with classd2
+  !     *                         revised call to flxsurfz.
+  !     * jan 06/09 - d.verseghy/m.lazare. split if conditions framing
+  !     *                         300 loop.
+  !     * feb 25/08 - d.verseghy. streamline some calculations; remove
+  !     *                         "ILW" switch; suppress water vapour flux
+  !     *                         if precipitation is occurring.
+  !     * may 17/06 - d.verseghy. suppress evaporation when ponded water
+  !     *                         is freezing; add il1 and il2 to call to
+  !     *                         flxsurfz; remove jl from call to drcoef.
+  !     * apr 13/05 - r.brown. add windless tranfer coefficient to qsens
+  !     *                         calculation for snow packs.
+  !     * dec 17/04 - y.delage/d.verseghy. add switch to use either secant/
+  !     *                         bisection or newton-raphson iteration
+  !     *                         scheme (with number of iterations limited
+  !     *                         to five and correction for remaining
+  !     *                         residual).
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 06/04 - y.delage/d.verseghy. protect sensitive calculations
+  !     *                         from roundoff errors.
+  !     * nov 07/02 - y.delage/d.verseghy. new call to flxsurfz.
+  !     * jul 26/02 - d.verseghy. shortened class4 common block.
+  !     * mar 28/02 - d.verseghy. streamlined subroutine call.
+  !     *                         bypass evaporation efficiency parameter
+  !     *                         in cases of condensation.
+  !     * jan 18/02 - p.bartlett/d.verseghy. new "BETA" formulation for
+  !     *                         bare soil evaporation based on lee and
+  !     *                         pielke.
+  !     * apr 11/01 - m.lazare.   shortened "CLASS2" common block.
+  !     * oct 06/00 - d.verseghy. conditional "IF" in iteration sequence
+  !     *                         to avoid divide by zero.
+  !     * dec 07/99 - a.wu/d.verseghy. new soil evaporation formulation.
+  !     * jul 24/97 - d.verseghy. class - version 2.7.
+  !     *                         replace bisection method in surface
+  !     *                         temperature iteration scheme with
+  !     *                         secant method for first ten iterations.
+  !     *                         pass qzero,qa,zoms,zohs to revised
+  !     *                         drcoef (zoms and zohs also new work arrays
+  !     *                         passed to this routine).
+  !     * jun 20/97 - d.verseghy. pass in new "CLASS4" common block.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.  also, pass switch "ILW"
+  !     *                         through subroutine call, specifying
+  !     *                         whether qlwin represents incoming
+  !     *                         (ilw=1) or net (ilw=2) longwave
+  !     *                         radiation above the ground.
+  !     * nov 30/94 - m.lazare.   class - version 2.3.
+  !     *                         new drag coefficient and related fields,
+  !     *                         now determined in routine "DRCOEF"
+  !     *                         "CFLUX" now work field instead of "CLIMIT".
+  !     * oct 04/94 - d.verseghy. change "CALL ABORT" to "CALL XIT" to
+  !     *                         enable running on pcs.
+  !     * jan 24/94 - m.lazare.   unformatted i/o commented out in loop 200.
+  !     * jul 29/93 - d.verseghy. class - version 2.2.
+  !     *                         remove re-definition of qmelt near end
+  !     *                         (since done else where already) and
+  !     *                         redefine qswnet for diagnostic purposes
+  !     *                         to include transmission through
+  !     *                         snowpack.
+  !     * oct 15/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. iterative surface temperature
+  !     *                         calculations for snow/soil.
+  !
+  implicit none
+
+  !     * integer :: constants.
+  !
+  integer :: isnow !<
+  integer :: islfd !<
+  integer :: itg !<
+  integer :: ilg !<
+  integer :: ig !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: ib !<
+  integer :: nbs !<
+  integer :: isnoalb !<
+  !
+  integer :: numit !<
+  integer :: nit !<
+  integer :: ibad !<
+  integer :: itermx !<
+  !
+  !     * output arrays.
+  !
+  real :: qswnet(ilg) !<
+  real :: qlwout(ilg) !<
+  real :: qtrans(ilg) !<
+  real :: qsens (ilg) !<
+  real :: qevap (ilg) !<
+  real :: evap  (ilg) !<
+  real :: tzero (ilg) !<
+  real :: qzero (ilg) !<
+  real :: gzero (ilg) !<
+  real :: qmelt (ilg) !<
+  real :: cdh   (ilg) !<
+  real :: cdm   (ilg) !<
+  real :: rib   (ilg) !<
+  real :: cflux (ilg) !<
+  real :: ftemp (ilg) !<
+  real :: fvap  (ilg) !<
+  real :: ilmo  (ilg) !<
+  real :: ue    (ilg) !<
+  real :: h     (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: qlwin (ilg) !<
+  real :: tpota (ilg) !<
+  real :: qa    (ilg) !<
+  real :: va    (ilg) !<
+  real :: padry (ilg) !<
+  real :: rhoair(ilg) !<
+  real :: alvisg(ilg) !<
+  real :: alnirg(ilg) !<
+  real :: crib  (ilg) !<
+  real :: cphch (ilg) !<
+  real :: cevap (ilg) !<
+  real :: tvirta(ilg) !<
+  real :: zosclh(ilg) !<
+  real :: zosclm(ilg) !<
+  real :: zrslfh(ilg) !<
+  real :: zrslfm(ilg) !<
+  real :: zoh   (ilg) !<
+  real :: zom   (ilg) !<
+  real :: gconst(ilg) !<
+  real :: gcoeff(ilg) !<
+  real :: tstart(ilg) !<
+  real :: fcor  (ilg) !<
+  real :: pcpr  (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: zpond (ilg) !<
+  !
+  real :: thliq (ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  !
+  integer          :: iwater(ilg) !<
+  integer          :: ievap (ilg) !<
+  integer          :: iterct(ilg,6,50) !<
+  integer          :: isand(ilg,ig) !<
+  !
+  !     * band-dependant arrays.
+  !
+  real :: trsnowg(ilg,nbs) !<
+  real :: alsno(ilg,nbs) !<
+  real :: fssb(ilg,nbs) !<
+  real :: trtop  (ilg,nbs) !<
+  !
+  !     * internal work arrays.
+  !
+  real :: tstep (ilg) !<
+  real :: tvirts(ilg) !<
+  real :: evbeta(ilg) !<
+  real :: q0sat (ilg) !<
+  real :: resid (ilg) !<
+  real :: dcflxm(ilg) !<
+  real :: cfluxm(ilg) !<
+  real :: a     (ilg) !<
+  real :: b     (ilg) !<
+  real :: lzz0  (ilg) !<
+  real :: lzz0t (ilg) !<
+  real :: fm    (ilg) !<
+  real :: fh    (ilg) !<
+  real :: wzero (ilg) !<
+  real :: evpmax(ilg) !<
+  !
+  integer              :: iter  (ilg) !<
+  integer              :: niter (ilg) !<
+  integer              :: jevap (ilg) !<
+  integer              :: kf    (ilg) !<
+  !
+  !     * temporary variables.
+  !
+  real :: qswnv !<
+  real :: qswni !<
+  real :: dcflux !<
+  real :: drdt0 !<
+  real :: tzerot !<
+  real :: qevapt !<
+  real :: bowen !<
+  real :: ezero !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: rgas !<
+  real :: rgasv !<
+  real :: grav !<
+  real :: sbc !<
+  real :: vkc !<
+  real :: ct !<
+  real :: vmin !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  real :: delta !<
+  real :: cgrav !<
+  real :: ckarm !<
+  real :: cpd !<
+  real :: as !<
+  real :: asx !<
+  real :: ci !<
+  real :: bs !<
+  real :: beta !<
+  real :: factn !<
+  real :: hmin !<
+  real :: angmax !<
+  !
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /phycon/ delta,cgrav,ckarm,cpd
+  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
+  !-----------------------------------------------------------------------
+  !     * initialization and pre-iteration sequence.
+  !
+  if (itg<2) then
+    itermx=50
+  else
+    itermx=5
+  end if
+  !
+  !      if (isnow==0) then
+  !          ezero=0.0
+  !      else
+  !          ezero=2.0
+  !      end if
+  ezero=0.0
+  !
+  do i=il1,il2
+    qswnet(i)=0.0
+    qtrans(i)=0.0
+  end do
+  !
+  if (isnow .eq. 0) then ! use usual snow-free bare soil formulation
+    do i=il1,il2
+      if (fi(i)>0.) then
+        trtop(i,1)=0.
+        qswnv=fssb(i,1)*(1.0-alvisg(i))
+        if (isnoalb == 0) then
+          qswni=fssb(i,2)*(1.0-alnirg(i))
+        else if (isnoalb == 1) then
+          qswni=0.0
+          do ib = 2, nbs
+            qswni=qswni+fssb(i,ib)*(1.0-alnirg(i))
+          end do ! ib
+        end if
+        qswnet(i)=qswnv+qswni
+        qtrans(i)=qswnet(i)*trtop(i,1)
+        qswnet(i)=qswnet(i)-qtrans(i)
+      end if
+    end do ! i
+  else
+    if (isnoalb == 0) then ! use the existing snow albedo and transmission
+      do i=il1,il2
+        if (fi(i)>0.) then
+          trtop(i,1)=trsnowg(i,1)
+          qswnv=fssb(i,1)*(1.0-alsno(i,1))
+          qswni=fssb(i,2)*(1.0-alsno(i,2))
+          qswnet(i)=qswnv+qswni
+          qtrans(i)=qswnet(i)*trtop(i,1)
+          qswnet(i)=qswnet(i)-qtrans(i)
+        end if
+      end do ! i
+    else if (isnoalb == 1) then ! use the band-by-band snow albedo and transmission
+      do i=il1,il2
+        qtrans(i) = 0.0
+        qswnet(i) = 0.0
+      end do ! i
+      do ib = 1, nbs
+        do i=il1,il2
+          if (fi(i)>0.) then
+            trtop(i,ib)=trsnowg(i,ib)
+            qswnv=fssb(i,ib)*(1.0-alsno(i,ib))
+            qswnet(i)=qswnet(i)+fssb(i,ib)*(1.0-alsno(i,ib))
+            qtrans(i)=qtrans(i)+qswnv*trtop(i,ib)
+          end if
+        end do ! i
+      end do ! ib
+      do i=il1,il2
+        if (fi(i)>0.) then
+          qswnet(i)=qswnet(i)-qtrans(i)
+        end if
+      end do ! i
+    end if ! isnoalb
+  end if ! isnow
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      tzero(i)=tstart(i)
+      tstep(i)=1.0
+      iter(i)=1
+      niter(i)=1
+      !
+      qmelt(i)=0.0
+      resid(i)=999999.
+      dcflxm(i)=0.0
+      cflux(i)=0.0
+      if (isnow==1) then
+        kf(i)=3
+        evpmax(i)=rhosno(i)*zsnow(i)/delt
+      else
+        kf(i)=6
+        evpmax(i)=rhow*(zpond(i)+(thliq(i,1)-thlmin(i,1))* &
+                       delzw(i,1))/delt
+      end if
+    end if
+  end do ! loop 50
+  !
+  !     * iteration section.
+  !     * loop is repeated until solutions have been found for all points
+  !     * on the current latitude circle(s).
+  !
+100 continue
+  !
+  numit=0
+  nit=0
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      nit=nit+1
+      cfluxm(i)=cflux(i)
+      if (tzero(i)>=tfrez) then
+        a(i)=17.269
+        b(i)=35.86
+      else
+        a(i)=21.874
+        b(i)=7.66
+      end if
+      wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+               (tzero(i)-b(i)))/padry(i)
+      q0sat(i)=wzero(i)/(1.0+wzero(i))
+      if (iwater(i)>0) then
+        evbeta(i)=1.0
+        qzero(i)=q0sat(i)
+      else
+        evbeta(i)=cevap(i)
+        qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
+        if (qzero(i)>qa(i) .and. ievap(i)==0) then
+          evbeta(i)=0.0
+          qzero(i)=qa(i)
+        end if
+      end if
+      tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
+    end if
+  end do ! loop 150
+  !
+  if (nit>0) then
+    !
+    !     * calculate surface drag coefficients (stability-dependent) and
+    !     * other related quantities.
+    !
+    if (islfd<2) then
+      call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+                         crib,tvirts,tvirta,va,fi,iter, &
+                         ilg,il1,il2)
+    else
+      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tzero,qzero,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+    end if
+    !
+    !     * remaining calculations.
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+        if (tzero(i)<tpota(i)) then
+          qsens(i)=(rhoair(i)*sphair*cflux(i)+ezero)*(tzero(i)- &
+                 tpota(i))
+        else
+          qsens(i)=rhoair(i)*sphair*cflux(i)*(tzero(i)- &
+                 tpota(i))
+        end if
+        evap(i)=rhoair(i)*cflux(i)*(qzero(i)-qa(i))
+        if (evap(i)>evpmax(i)) evap(i)=evpmax(i)
+        qevap(i)=cphch(i)*evap(i)
+        gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+        resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-qsens(i)-qevap(i)- &
+                  gzero(i)
+        if (abs(resid(i))<5.0)                       iter(i)=0
+        if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
+        if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
+      end if
+    end do ! loop 175
+  end if
+  !
+  if (itg<2) then
+    !
+    !     * option #1: bisection iteration method.
+    !
+    if (nit>0) then
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          if (niter(i)==1) then
+            if (resid(i)>0.0) then
+              tzero(i)=tzero(i)+1.0
+            else
+              tzero(i)=tzero(i)-1.0
+            end if
+          else
+            if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+                (resid(i)<0. .and. tstep(i)>0.)) then
+              tstep(i)=-tstep(i)/2.0
+            end if
+            tzero(i)=tzero(i)+tstep(i)
+          end if
+        end if
+        !
+        if (fi(i)>0. .and. iter(i)==1) then
+          niter(i)=niter(i)+1
+          numit=numit+1
+        end if
+      end do ! loop 180
+    end if
+    !
+    !     do 185 i=il1,il2
+    !         if (fi(i)>0. .and. iter(i)==-1)                      then
+    !             write(6,6250) i,jl,resid(i),tzero(i),rib(i)
+    ! 6250         FORMAT('0GROUND ITERATION LIMIT',3X,2I3,3(F8.2,E12.4))
+    !         end if
+    ! 185 continue
+    !
+    if (numit>0)                                    go to 100
+    !
+  else
+    !
+    !     * option #2: newton-raphson iteration method.
+    !
+    if (nit>0) then
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          if (niter(i)>1) then
+            dcflux=(cflux(i)-cfluxm(i))/ &
+                 sign(max(.001,abs(tstep(i))),tstep(i))
+            if (abs(tvirta(i)-tvirts(i))<0.4) &
+                dcflux=max(dcflux,0.8*dcflxm(i))
+            dcflxm(i)=dcflux
+          else
+            dcflux=0.
+          end if
+          drdt0= -4.0*sbc*tzero(i)**3 &
+                     -rhoair(i)*sphair*(cflux(i)+max(0.,tzero(i)-tpota(i)) &
+                     *dcflux) -gcoeff(i) &
+                     +cphch(i)*rhoair(i)*(cflux(i)*wzero(i)*a(i) &
+                     *evbeta(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
+                     (1.0+wzero(i)))**2-(qzero(i)-qa(i))*dcflux)
+          tstep(i)=-resid(i)/drdt0
+          tstep(i)=max(-10.,min(5.,tstep(i)))
+          tzero(i)=tzero(i)+tstep(i)
+          niter(i)=niter(i)+1
+          numit=numit+1
+        end if
+      end do ! loop 190
+    end if
+    !
+    if (numit>0)                                    go to 100
+    !
+    !     * if convergence has not been reached, calculate temperature and
+    !     * fluxes assuming neutral stability.
+    !
+    do i=il1,il2
+      numit=0
+      jevap(i)=0
+      if (fi(i)>0. .and.iter(i)==-1) then
+        tzerot=tvirta(i)/(1.0+0.61*qzero(i))
+        if (abs(resid(i))>50.) then
+          tzero(i)=tzerot
+          if (tzero(i)>=tfrez) then
+            a(i)=17.269
+            b(i)=35.86
+          else
+            a(i)=21.874
+            b(i)=7.66
+          end if
+          wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+                 (tzero(i)-b(i)))/padry(i)
+          q0sat(i)=wzero(i)/(1.0+wzero(i))
+          qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
+          qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+          gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+          resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-gzero(i)
+          if (resid(i)>0.) then
+            qevap(i)=resid(i)
+          else
+            qevap(i)=resid(i)*0.5
+          end if
+          if (ievap(i)==0) qevap(i)=0.0
+          qsens(i)=resid(i)-qevap(i)
+          resid(i)=0.
+          evap(i)=qevap(i)/cphch(i)
+          tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
+          jevap(i)=1
+          numit=numit+1
+        end if
+      end if
+    end do ! loop 195
+    !
+    if (numit>0) then
+      if (islfd<2) then
+        call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+                         crib,tvirts,tvirta,va,fi,jevap, &
+                         ilg,il1,il2)
+      else
+        call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tzero,qzero,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,jevap,jl)
+      end if
+    end if
+    !
+  end if
+  !
+  !     * check for bad iteration temperatures.
+  !
+  ibad=0
+  do i=il1,il2
+    if (fi(i)>0. .and. (tzero(i)<123.16 .or. &
+        tzero(i)>373.16)) then
+      ibad=i
+    end if
+  end do ! loop 200
+  !
+  if (ibad/=0) then
+    write(6,6275) ibad,jl,tzero(ibad),niter(ibad),isnow
+    6275     format('0BAD ITERATION TEMPERATURE',3x,2i3,f16.2,2i4)
+    write(6,6280) qswnet(ibad),qlwin(ibad),qsens(ibad), &
+         qevap(ibad),gzero(ibad),cflux(ibad),rib(ibad)
+    6280     format(2x,7f12.4)
+    call xit('TSOLVE',-1)
+  end if
+  !
+  !     * post-iteration clean-up.
+  !
+  nit=0
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (((iwater(i)==1 .and. tzero(i)<tfrez) .or. &
+          (iwater(i)==2 .and. tzero(i)>tfrez)) .or. &
+          (isand(i,1)==-4 .and. tzero(i)>tfrez)) then
+        tzero(i)=tfrez
+        wzero(i)=0.622*611.0/padry(i)
+        qzero(i)=wzero(i)/(1.0+wzero(i))
+        tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
+        iter(i)=1
+        nit=nit+1
+      else
+        iter(i)=0
+      end if
+    end if
+  end do ! loop 300
+  !
+  if (nit>0) then
+    !
+    !       * calculate surface drag coefficients (stability-dependent) and
+    !       * other related quantities.
+    !
+    if (islfd<2) then
+      call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+                         crib,tvirts,tvirta,va,fi,iter, &
+                         ilg,il1,il2)
+    else
+      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tzero,qzero,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+    end if
+  end if
+  !
+  !     * remaining calculations.
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+      if (tzero(i)<tpota(i)) then
+        qsens(i)=(rhoair(i)*sphair*cflux(i)+ezero)*(tzero(i)- &
+                 tpota(i))
+      else
+        qsens(i)=rhoair(i)*sphair*cflux(i)*(tzero(i)- &
+                 tpota(i))
+      end if
+      evap(i)=rhoair(i)*cflux(i)*(qzero(i)-qa(i))
+      if (evap(i)>evpmax(i)) evap(i)=evpmax(i)
+      qevap(i)=cphch(i)*evap(i)
+      gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+      qmelt(i)=qswnet(i)+qlwin(i)-qlwout(i)-qsens(i)-qevap(i)- &
+                  gzero(i)
+      resid(i)=0.0
+      if (qmelt(i)<0.0) then
+        qmelt(i)=qmelt(i)+qevap(i)
+        qevap(i)=0.0
+        evap(i) =0.0
+      end if
+    end if
+    !
+    if (fi(i)>0.) then
+      if (abs(evap(i))<1.0e-8) then
+        resid(i)=resid(i)+qevap(i)
+        evap(i)=0.0
+        qevap(i)=0.0
+      end if
+      if ((isnow==1 .and. qmelt(i)<0.0) .or. &
+          (isnow==0 .and. qmelt(i)>0.0)) then
+        gzero(i)=gzero(i)+qmelt(i)
+        qmelt(i)=0.0
+      end if
+      !              qsens(i)=qsens(i)+0.5*resid(i)
+      !              gzero(i)=gzero(i)+0.5*resid(i)
+      qsens(i)=qsens(i)+resid(i)
+      qswnet(i)=qswnet(i)+qtrans(i)
+      evap(i)=evap(i)/rhow
+      iterct(i,kf(i),niter(i))=iterct(i,kf(i),niter(i))+1
+    end if
+  end do ! loop 350
+  !
+  return
+end

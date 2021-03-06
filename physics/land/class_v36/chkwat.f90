@@ -1,269 +1,324 @@
-      SUBROUTINE CHKWAT(ISFC,PCPR,EVAP,RUNOFF,WLOST,RAICAN,SNOCAN,
-     1                  RAICNI,SNOCNI,ZPOND,ZPONDI,THLIQ,THICE,
-     2                  THLIQI,THICEI,ZSNOW,RHOSNO,XSNOW,SNOWI,
-     3                  WSNOW,WSNOWI,FCS,FGS,FI,BAL,THPOR,THLMIN,
-     4                  DELZW,ISAND,IG,ILG,IL1,IL2,JL,N   )
-C
-C     * APR 28/10 - B.DUGAS.    INTRODUCE SEPARATE ACCURACY LIMITS
-C     *                         FOR BAL AND FOR THE OTHER CHECKS.
-C     * JUN 06/06 - D.VERSEGHY. MODIFY CHECK ON RUNOFF.
-C     * APR 03/06 - D.VERSEGHY. ALLOW FOR PRESENCE OF WATER IN SNOW.
-C     * SEP 26/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3 IN 300 LOOP.
-C     * SEP 23/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * AUG 04/04 - D.VERSEGHY. RELAX ACCURACY LIMIT FOR WATER
-C     *                         BALANCE CHECK, CONSISTENT WITH
-C     *                         ROUNDOFF ERROR CONSTRAINTS.
-C     * JUN 25/02 - D.VERSEGHY. RENAME VARIABLES FOR CLARITY; UPDATES
-C     *                         CAUSED BY CONVERSION OF PONDING DEPTH
-C     *                         TO A PROGNOSTIC VARIABLE; SHORTENED
-C     *                         CLASS4 COMMON BLOCK.
-C     * MAY 23/02 - D.VERSEGHY. MOVE CALCULATION OF "XSNOW" INTO
-C     *                         THIS ROUTINE.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE
-C     *                         SOIL PERMEABLE DEPTH.
-C     * AUG 24/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         RATIONALIZE USE OF WLOST.
-C     *                         ALSO INTRODUCE NEW VALUE OF ACCLMT
-C     *                         CORRESPONDING TO 3 MM/YR AS USED
-C     *                         BY THE PILPS COMMUNITY.
-C     * AUG 18/95 - D.VERSEGHY. REVISIONS TO ALLOW FOR INHOMOGENEITY
-C     *                         BETWEEN SOIL LAYERS.
-C     * JAN 31/94 - D.VERSEGHY. LOCAL VERSION FOR CLIMATE RESEARCH
-C     *                         NETWORK: CHECK RAICAN AND SNOCAN
-C     *                         AGAINST -ACCLMT INSTEAD OF AGAINST 0.
-C     * AUG 16/93 - D.VERSEGHY. CLASS - VERSION 2.2.
-C     *                         RETURN WATER BALANCE CHECK TO ROUTINE
-C     *                         USE (COMMENTED OUT IN PREVIOUS VERSION)
-C     *                         AND RENAME SUBROUTINE FROM "CHKVAL"
-C     *                         TO "CHKWAT".
-C     * MAY 15/92 - M.LAZARE.   CLASS - VERSION 2.1.
-C     *                         MOISTURE BALANCE CHECKS EXTRACTED FROM
-C     *                         "CLASSW" AND VECTORIZED.
-C     * APR 11/89 - D.VERSEGHY. THE FOLLOWING MOISTURE BALANCE CHECKS 
-C     *                         ARE CARRIED OUT: INTERCEPTED MOISTURE
-C     *                         STORES AND LOCAL RUNOFF MUST BE .GE.0;
-C     *                         LIQUID SOIL LAYER MOISTURE STORES MUST
-C     *                         BE LESS THAN THE PORE VOLUME AND GREATER
-C     *                         THAN THE LIMITING VALUE "THLMIN"; FROZEN
-C     *                         SOIL LAYER MOISTURE STORES MUST BE LESS
-C     *                         THAN THE MAXIMUM AVAILABLE VOLUME (THE
-C     *                         PORE VOLUME - THLMIN) AND GE.0; AND THE
-C     *                         MOISTURE BALANCE OF THE TOTAL CANOPY/
-C     *                         SNOW/SOIL COLUMN MUST BE WITHIN A 
-C     *                         SPECIFIED TOLERANCE.  THE TOLERANCE
-C     *                         LEVEL ADOPTED IS DESIGNATED BY "ACCLMT".
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ISFC,IG,ILG,IL1,IL2,JL,I,J,K
-C
-      INTEGER IPTBAD,JPTBAD,KPTBAD,IPTBDI,JPTBDI,KPTBDI,LPTBDI,
-     1        IPTBDJ,JPTBDJ,KPTBDJ,LPTBDJ,N
-C
-C     * INPUT FIELDS.
+subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
+                        raicni,snocni,zpond,zpondi,thliq,thice, &
+                        thliqi,thicei,zsnow,rhosno,xsnow,snowi, &
+                        wsnow,wsnowi,fcs,fgs,fi,bal,thpor,thlmin, &
+                        delzw,isand,ig,ilg,il1,il2,jl,n)
+  !
+  !     * apr 28/10 - b.dugas.    introduce separate accuracy limits
+  !     *                         for bal and for the other checks.
+  !     * jun 06/06 - d.verseghy. modify check on runoff.
+  !     * apr 03/06 - d.verseghy. allow for presence of water in snow.
+  !     * sep 26/05 - d.verseghy. remove hard coding of ig=3 in 300 loop.
+  !     * sep 23/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 04/04 - d.verseghy. relax accuracy limit for water
+  !     *                         balance check, consistent with
+  !     *                         roundoff error constraints.
+  !     * jun 25/02 - d.verseghy. rename variables for clarity; updates
+  !     *                         caused by conversion of ponding depth
+  !     *                         to a prognostic variable; shortened
+  !     *                         class4 common block.
+  !     * may 23/02 - d.verseghy. move calculation of "XSNOW" into
+  !     *                         this routine.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable
+  !     *                         soil permeable depth.
+  !     * aug 24/95 - d.verseghy. class - version 2.4.
+  !     *                         rationalize use of wlost.
+  !     *                         also introduce new value of acclmt
+  !     *                         corresponding to 3 mm/yr as used
+  !     *                         by the pilps community.
+  !     * aug 18/95 - d.verseghy. revisions to allow for inhomogeneity
+  !     *                         between soil layers.
+  !     * jan 31/94 - d.verseghy. local version for climate research
+  !     *                         network: check raican and snocan
+  !     *                         against -acclmt instead of against 0.
+  !     * aug 16/93 - d.verseghy. class - version 2.2.
+  !     *                         return water balance check to routine
+  !     *                         use (commented out in previous version)
+  !     *                         and rename subroutine from "CHKVAL"
+  !     *                         to "CHKWAT".
+  !     * may 15/92 - m.lazare.   class - version 2.1.
+  !     *                         moisture balance checks extracted from
+  !     *                         "CLASSW" and vectorized.
+  !     * apr 11/89 - d.verseghy. the following moisture balance checks
+  !     *                         are carried out: intercepted moisture
+  !     *                         stores and local runoff must be >=0
+  !     *                         liquid soil layer moisture stores must
+  !     *                         be less than the pore volume and greater
+  !     *                         than the limiting value "THLMIN"; frozen
+  !     *                         soil layer moisture stores must be less
+  !     *                         than the maximum available volume (the
+  !     *                         pore volume - thlmin) and ge.0; and the
+  !     *                         moisture balance of the total canopy/
+  !     *                         snow/soil column must be within a
+  !     *                         specified tolerance.  the tolerance
+  !     *                         level adopted is designated by "ACCLMT".
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: isfc !<
+  integer :: ig !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  !
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: kptbad !<
+  integer :: iptbdi !<
+  integer :: jptbdi !<
+  integer :: kptbdi !<
+  integer :: lptbdi !<
+  integer :: iptbdj !<
+  integer :: jptbdj !<
+  integer :: kptbdj !<
+  integer :: lptbdj !<
+  integer :: n !<
+  !
+  !     * input fields.
 
-      REAL PCPR  (ILG),    EVAP  (ILG),    RUNOFF(ILG),    WLOST (ILG),    
-     1     RAICAN(ILG),    SNOCAN(ILG),    RAICNI(ILG),    SNOCNI(ILG),    
-     2     ZPOND (ILG),    ZPONDI(ILG),    ZSNOW (ILG),    RHOSNO(ILG),    
-     3     XSNOW (ILG),    SNOWI (ILG),    WSNOW (ILG),    WSNOWI(ILG),
-     4     FCS   (ILG),    FGS   (ILG),    FI    (ILG)
-C
-      REAL THLIQ (ILG,IG), THICE (ILG,IG), 
-     1     THLIQI(ILG,IG), THICEI(ILG,IG) 
-C
-C     * WORK ARRAYS.
-C
-      REAL BAL   (ILG)  
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL ACCLMT,BALLMT,CANFAC,SNOFAC
-C
-C     * SOIL INFORMATION ARRAYS.
-C
-      REAL THPOR (ILG,IG), THLMIN(ILG,IG), DELZW (ILG,IG)
-C
-      INTEGER              ISAND (ILG,IG)   
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C
-C      ACCLMT=3.0*DELT/3.1536E7
-      ACCLMT=1.0E-3
-      BALLMT=1.0E-1
-C-----------------------------------------------------------------------
-      IF(ISFC.EQ.1 .OR. ISFC.EQ.3)                                  THEN      
-          IPTBAD=0
-          JPTBAD=0
-      ENDIF
-      KPTBAD=0
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. ISAND(I,1).GT.-4)                   THEN
-              IF(ISFC.EQ.1 .OR. ISFC.EQ.3)                   THEN      
-                  IF(RAICAN(I).LT.(-1.0*ACCLMT)) IPTBAD=I
-                  IF(SNOCAN(I).LT.(-1.0*ACCLMT)) JPTBAD=I
-              ENDIF
-              IF(RUNOFF(I).LT.(-1.0*ACCLMT)) KPTBAD=I
-          ENDIF
-  100 CONTINUE
-C
-      IF(ISFC.EQ.1 .OR. ISFC.EQ.3)                                  THEN      
-          IF(IPTBAD.NE.0)                                    THEN
-             WRITE(6,6100) IPTBAD,JL,ISFC,RAICAN(IPTBAD)
- 6100        FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' RAICAN = ',
-     1               E13.5)
-             CALL XIT('CHKWAT',-1)
-          ENDIF
-          IF(JPTBAD.NE.0)                                           THEN
-             WRITE(6,6150) JPTBAD,JL,ISFC,SNOCAN(JPTBAD)
- 6150        FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' SNOCAN = ',
-     1               E13.5)
-             CALL XIT('CHKWAT',-2)
-          ENDIF
-      ENDIF
-      IF(KPTBAD.NE.0)                                           THEN
-         WRITE(6,6200) KPTBAD,JL,ISFC,RUNOFF(KPTBAD)
- 6200    FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' RUNOFF = ',
-     1           E13.5)
-         CALL XIT('CHKWAT',-3)
-      ENDIF
-C
-      IPTBDI=0
-      JPTBDI=0
-      KPTBDI=0
-      LPTBDI=0
-      DO 150 J=1,IG
-      DO 150 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. ISAND(I,1).GT.-4)                   THEN
-              IF((THLIQ(I,J)-THPOR(I,J)).GT.ACCLMT)           THEN
-              WRITE(6,6009) I,J,N,THLIQ(I,J),THPOR(I,J),DELZW(I,J),
-     1                      THICE(I,J),THLIQI(I,J),THICEI(I,J),
-     1                      ZPOND(I),ZPONDI(I),ISAND(I,J)
-6009          FORMAT(2X,3I6,8F16.8,I6)
-              DO 145 K=1,IG
-              WRITE(6,6008) K,THLIQ(I,K),THLIQI(I,K),THICE(I,K),
-     1                      THICEI(I,K),DELZW(I,K),THPOR(I,K),ISAND(I,K)
-6008          FORMAT(2X,I6,6F14.8,I6)
-145           CONTINUE
-                  IPTBDI=I
-                  IPTBDJ=J
-              ENDIF
-              IF(THLIQ(I,J).LT.(THLMIN(I,J)-ACCLMT) .AND. 
-     1                          ISAND(I,J).NE.-3)             THEN
-                  JPTBDI=I
-                  JPTBDJ=J
-              ENDIF
-              IF((THICE(I,J)*RHOICE/RHOW-THPOR(I,J)+THLMIN(I,J))
-     1                      .GT.ACCLMT.AND.ISAND(I,J).NE.-3)  THEN 
-                  KPTBDI=I
-                  KPTBDJ=J
-              ENDIF
-              IF(THICE(I,J).LT.-1.*ACCLMT)                    THEN
-                  LPTBDI=I
-                  LPTBDJ=J
-              ENDIF
-          ENDIF
-  150 CONTINUE
-C
-      IF(IPTBDI.NE.0)                                               THEN
-          WRITE(6,6250) IPTBDI,JL,ISFC,N,THLIQ(IPTBDI,IPTBDJ),
-     1                  THPOR(IPTBDI,IPTBDJ),IPTBDJ
- 6250     FORMAT('0AT (I,JL)=(',I6,',',I6,'), ISFC=',I2,' STEP =',I8,
-     1            ' THLIQ = ',E13.5,' THPOR = ',E13.5,' FOR J=',I2)
-          CALL XIT('CHKWAT',-4)
-      ENDIF
-      IF(JPTBDI.NE.0)                                               THEN
-          WRITE(6,6300) JPTBDI,JL,ISFC,THLIQ(JPTBDI,JPTBDJ),JPTBDJ
- 6300     FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' THLIQ = ',
-     1            E13.5,' FOR J=',I2)
-          CALL XIT('CHKWAT',-5)
-      ENDIF
-      IF(KPTBDI.NE.0)                                               THEN
-          WRITE(6,6350) KPTBDI,JL,ISFC,THICE(KPTBDI,KPTBDJ),
-     1                  THPOR(KPTBDI,KPTBDJ),KPTBDJ
- 6350     FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' THICE = ',
-     1            E13.5,' THPOR = ',E13.5,' FOR J=',I2)
-          CALL XIT('CHKWAT',-6)
-      ENDIF
-      IF(LPTBDI.NE.0)                                               THEN
-          WRITE(6,6400) LPTBDI,JL,ISFC,THICE(LPTBDI,LPTBDJ),LPTBDJ
- 6400     FORMAT('0AT (I,JL)=(',I3,',',I3,'), ISFC=',I2,' THICE = ',
-     1            E13.5,' FOR J=',I2)
-          CALL XIT('CHKWAT',-7)
-      ENDIF
-C
-      IPTBAD=0
-      IF(ISFC.EQ.1 .OR. ISFC.EQ.3)                                  THEN
-          CANFAC=1.0
-      ELSE
-          CANFAC=0.0
-      ENDIF
- 
-      DO 300 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. ZSNOW(I).GT.0.) XSNOW(I)=1.0
-          IF(FI(I).GT.0. .AND. ISAND(I,1).GT.-4)                   THEN
-             IF(ISFC.EQ.1 .OR. ISFC.EQ.2)                 THEN
-                SNOFAC=1.0/(FCS(I)+FGS(I))
-             ELSE
-                SNOFAC=0.0
-             ENDIF
-             BAL(I)=PCPR(I)*DELT-                                               
-     1                 EVAP(I)*RHOW*DELT-RUNOFF(I)*RHOW+WLOST(I)-
-     2                 CANFAC*(RAICAN(I)-RAICNI(I)+SNOCAN(I)-
-     3                 SNOCNI(I))-(ZPOND(I)-ZPONDI(I))*RHOW-                   
-     4                 ZSNOW(I)*RHOSNO(I)+SNOFAC*SNOWI(I)-
-     5                 WSNOW(I)+WSNOWI(I)
-             DO 275 J=1,IG
-                 BAL(I)=BAL(I)-
-     1                 (THLIQ(I,J)-THLIQI(I,J))*RHOW*DELZW(I,J)-                       
-     2                 (THICE(I,J)-THICEI(I,J))*RHOICE*DELZW(I,J)                     
-  275        CONTINUE
-             IF(ABS(BAL(I)).GT.BALLMT)                           THEN
-                 IPTBAD=I
-             ENDIF  
-          ENDIF
-  300 CONTINUE
+  real :: pcpr  (ilg) !<
+  real :: evap  (ilg) !<
+  real :: runoff(ilg) !<
+  real :: wlost (ilg) !<
+  real :: raican(ilg) !<
+  real :: snocan(ilg) !<
+  real :: raicni(ilg) !<
+  real :: snocni(ilg) !<
+  real :: zpond (ilg) !<
+  real :: zpondi(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: xsnow (ilg) !<
+  real :: snowi (ilg) !<
+  real :: wsnow (ilg) !<
+  real :: wsnowi(ilg) !<
+  real :: fcs   (ilg) !<
+  real :: fgs   (ilg) !<
+  real :: fi    (ilg) !<
+  !
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: thliqi(ilg,ig) !<
+  real :: thicei(ilg,ig) !<
+  !
+  !     * work arrays.
+  !
+  real, dimension(ilg) :: bal !<
+  !
+  !     * temporary variables.
+  !
+  real :: acclmt !<
+  real :: ballmt !<
+  real :: canfac !<
+  real :: snofac !<
+  !
+  !     * soil information arrays.
+  !
+  real :: thpor (ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !
+  !      acclmt=3.0*delt/3.1536e7
+  acclmt=1.0e-3
+  ballmt=1.0e-1
+  !-----------------------------------------------------------------------
+  if (isfc==1 .or. isfc==3) then
+    iptbad=0
+    jptbad=0
+  end if
+  kptbad=0
+  do i=il1,il2
+    if (fi(i)>0. .and. isand(i,1)>-4) then
+      if (isfc==1 .or. isfc==3) then
+        if (raican(i)<(-1.0*acclmt)) iptbad=i
+        if (snocan(i)<(-1.0*acclmt)) jptbad=i
+      end if
+      if (runoff(i)<(-1.0*acclmt)) kptbad=i
+    end if
+  end do ! loop 100
+  !
+  if (isfc==1 .or. isfc==3) then
+    if (iptbad/=0) then
+      write(6,6100) iptbad,jl,isfc,raican(iptbad)
+      6100        format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' RAICAN = ', &
+                e13.5)
+      call xit('CHKWAT',-1)
+    end if
+    if (jptbad/=0) then
+      write(6,6150) jptbad,jl,isfc,snocan(jptbad)
+      6150        format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' SNOCAN = ', &
+                e13.5)
+      call xit('CHKWAT',-2)
+    end if
+  end if
+  if (kptbad/=0) then
+    write(6,6200) kptbad,jl,isfc,runoff(kptbad)
+    6200    format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' RUNOFF = ', &
+            e13.5)
+    call xit('CHKWAT',-3)
+  end if
+  !
+  iptbdi=0
+  jptbdi=0
+  kptbdi=0
+  lptbdi=0
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0. .and. isand(i,1)>-4) then
+        if ((thliq(i,j)-thpor(i,j))>acclmt) then
+          write(6,6009) i,j,n,thliq(i,j),thpor(i,j),delzw(i,j), &
+                       thice(i,j),thliqi(i,j),thicei(i,j), &
+                       zpond(i),zpondi(i),isand(i,j)
+6009      format(2x,3i6,8f16.8,i6)
+          do k=1,ig
+            write(6,6008) k,thliq(i,k),thliqi(i,k),thice(i,k), &
+                       thicei(i,k),delzw(i,k),thpor(i,k),isand(i,k)
+6008        format(2x,i6,6f14.8,i6)
+          end do ! loop 145
+          iptbdi=i
+          iptbdj=j
+        end if
+        if (thliq(i,j)<(thlmin(i,j)-acclmt) .and. &
+            isand(i,j)/=-3) then
+          jptbdi=i
+          jptbdj=j
+        end if
+        if ((thice(i,j)*rhoice/rhow-thpor(i,j)+thlmin(i,j)) &
+            >acclmt.and.isand(i,j)/=-3) then
+          kptbdi=i
+          kptbdj=j
+        end if
+        if (thice(i,j)<-1.*acclmt) then
+          lptbdi=i
+          lptbdj=j
+        end if
+      end if
+    end do
+  end do ! loop 150
+  !
+  if (iptbdi/=0) then
+    write(6,6250) iptbdi,jl,isfc,n,thliq(iptbdi,iptbdj), &
+                   thpor(iptbdi,iptbdj),iptbdj
+    6250     format('0AT (I,JL)=(',i6,',',i6,'), ISFC=',i2,' STEP =',i8, &
+             ' THLIQ = ',e13.5,' THPOR = ',e13.5,' FOR J=',i2)
+    call xit('CHKWAT',-4)
+  end if
+  if (jptbdi/=0) then
+    write(6,6300) jptbdi,jl,isfc,thliq(jptbdi,jptbdj),jptbdj
+    6300     format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' THLIQ = ', &
+             e13.5,' FOR J=',i2)
+    call xit('CHKWAT',-5)
+  end if
+  if (kptbdi/=0) then
+    write(6,6350) kptbdi,jl,isfc,thice(kptbdi,kptbdj), &
+                   thpor(kptbdi,kptbdj),kptbdj
+    6350     format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' THICE = ', &
+             e13.5,' THPOR = ',e13.5,' FOR J=',i2)
+    call xit('CHKWAT',-6)
+  end if
+  if (lptbdi/=0) then
+    write(6,6400) lptbdi,jl,isfc,thice(lptbdi,lptbdj),lptbdj
+    6400     format('0AT (I,JL)=(',i3,',',i3,'), ISFC=',i2,' THICE = ', &
+             e13.5,' FOR J=',i2)
+    call xit('CHKWAT',-7)
+  end if
+  !
+  iptbad=0
+  if (isfc==1 .or. isfc==3) then
+    canfac=1.0
+  else
+    canfac=0.0
+  end if
 
-      IF(IPTBAD.NE.0)                                            THEN
-          WRITE(6,6450) IPTBAD,JL,N,ISFC,BAL(IPTBAD)
-          WRITE(6,6460) PCPR(IPTBAD)*DELT,EVAP(IPTBAD)*RHOW*DELT,
-     1        RUNOFF(IPTBAD)*RHOW,WLOST(IPTBAD),
-     2        RAICNI(IPTBAD)-RAICAN(IPTBAD),SNOCNI(IPTBAD)-
-     3        SNOCAN(IPTBAD),(ZPOND(IPTBAD)-ZPONDI(IPTBAD))*RHOW
-          WRITE(6,6460) RAICAN(IPTBAD),RAICNI(IPTBAD),
-     1         SNOCAN(IPTBAD),SNOCNI(IPTBAD),ZPOND(IPTBAD),
-     2         ZPONDI(IPTBAD)
-          WRITE(6,6460) ZSNOW(IPTBAD)*RHOSNO(IPTBAD),
-     1        SNOFAC*SNOWI(IPTBAD),WSNOW(IPTBAD),WSNOWI(IPTBAD),
-     2        SNOFAC*SNOWI(IPTBAD)-ZSNOW(IPTBAD)*RHOSNO(IPTBAD),
-     3        WSNOWI(IPTBAD)-WSNOW(IPTBAD)
-          WRITE(6,6460) ZSNOW(IPTBAD),RHOSNO(IPTBAD),SNOFAC,
-     1        SNOWI(IPTBAD)
-          DO 350 J=1,IG
-              WRITE(6,6460) 
-     1        THLIQ(IPTBAD,J),THLIQI(IPTBAD,J),
-     2        THICE(IPTBAD,J),THICEI(IPTBAD,J),
-     3        DELZW(IPTBAD,J),THPOR(IPTBAD,J),
-     4        (THLIQ(IPTBAD,J)-THLIQI(IPTBAD,J))*RHOW*DELZW(IPTBAD,J),
-     5        (THICE(IPTBAD,J)-THICEI(IPTBAD,J))*RHOICE*DELZW(IPTBAD,J)
-  350     CONTINUE
-          WRITE(6,6470) FCS(IPTBAD),FGS(IPTBAD)
-6450      FORMAT('0AT (I,JL)=(',I8,',',I8,'),  TIME=',I8,' ISFC=',I2,
-     1        ' BAL = ',E13.5)
-6460      FORMAT(2X,8F15.8)
-6470      FORMAT(2X,4E20.6)
-          CALL XIT('CHKWAT',-8)
-      ENDIF
+  do i=il1,il2
+    if (fi(i)>0. .and. zsnow(i)>0.) xsnow(i)=1.0
+    if (fi(i)>0. .and. isand(i,1)>-4) then
+      if (isfc==1 .or. isfc==2) then
+        snofac=1.0/(fcs(i)+fgs(i))
+      else
+        snofac=0.0
+      end if
+      bal(i)=pcpr(i)*delt- &
+                  evap(i)*rhow*delt-runoff(i)*rhow+wlost(i)- &
+                  canfac*(raican(i)-raicni(i)+snocan(i)- &
+                  snocni(i))-(zpond(i)-zpondi(i))*rhow- &
+                  zsnow(i)*rhosno(i)+snofac*snowi(i)- &
+                  wsnow(i)+wsnowi(i)
+      do j=1,ig
+        bal(i)=bal(i)- &
+                  (thliq(i,j)-thliqi(i,j))*rhow*delzw(i,j)- &
+                  (thice(i,j)-thicei(i,j))*rhoice*delzw(i,j)
+      end do ! loop 275
+      if (abs(bal(i))>ballmt) then
+        iptbad=i
+      end if
+    end if
+  end do ! loop 300
 
-      RETURN
-      END  
+  if (iptbad/=0) then
+    write(6,6450) iptbad,jl,n,isfc,bal(iptbad)
+    write(6,6460) pcpr(iptbad)*delt,evap(iptbad)*rhow*delt, &
+         runoff(iptbad)*rhow,wlost(iptbad), &
+         raicni(iptbad)-raican(iptbad),snocni(iptbad)- &
+         snocan(iptbad),(zpond(iptbad)-zpondi(iptbad))*rhow
+    write(6,6460) raican(iptbad),raicni(iptbad), &
+          snocan(iptbad),snocni(iptbad),zpond(iptbad), &
+          zpondi(iptbad)
+    write(6,6460) zsnow(iptbad)*rhosno(iptbad), &
+         snofac*snowi(iptbad),wsnow(iptbad),wsnowi(iptbad), &
+         snofac*snowi(iptbad)-zsnow(iptbad)*rhosno(iptbad), &
+         wsnowi(iptbad)-wsnow(iptbad)
+    write(6,6460) zsnow(iptbad),rhosno(iptbad),snofac, &
+         snowi(iptbad)
+    do j=1,ig
+      write(6,6460) &
+         thliq(iptbad,j),thliqi(iptbad,j), &
+         thice(iptbad,j),thicei(iptbad,j), &
+         delzw(iptbad,j),thpor(iptbad,j), &
+         (thliq(iptbad,j)-thliqi(iptbad,j))*rhow*delzw(iptbad,j), &
+         (thice(iptbad,j)-thicei(iptbad,j))*rhoice*delzw(iptbad,j)
+    end do ! loop 350
+    write(6,6470) fcs(iptbad),fgs(iptbad)
+6450 format('0AT (I,JL)=(',i8,',',i8,'),  TIME=',i8,' ISFC=',i2, &
+         ' BAL = ',e13.5)
+6460 format(2x,8f15.8)
+6470 format(2x,4e20.6)
+    call xit('CHKWAT',-8)
+  end if
+
+  return
+end

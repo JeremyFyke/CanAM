@@ -1,147 +1,186 @@
-      SUBROUTINE CLASSI(VPD,TADP,PADRY,RHOAIR,RHOSNI,
-     1                  RPCP,TRPCP,SPCP,TSPCP,
-     2                  TA,QA,PCPR,RRATE,SRATE,PRESSG,
-     3                  IPCP,NL,IL1,IL2)
-C
-C     * NOV 17/11 - M.LAZARE.   REMOVE CALCULATION OF PCPR
-C     *                         FOR IPCP=4 (REDUNDANT SINCE
-C     *                         PCPR MUST BE PASSED IN FOR
-C     *                         IF CONDITION ON LINE 100).
-C     * NOV 22/06 - P.BARTLETT. CALCULATE PCPR IF IPCP=4.
-C     * JUN 06/06 - V.FORTIN.   ADD OPTION FOR PASSING IN
-C     *                         RAINFALL AND SNOWFALL RATES
-C     *                         CALCULATED BY ATMOSPHERIC MODEL.
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND;
-C     *                         MOVE CLOUD FRACTION CALCULATION
-C     *                         BACK INTO DRIVER.
-C     * SEP 04/03 - D.VERSEGHY. NEW LOWER LIMIT ON PRECIPITATION
-C     *                         RATE.
-C     * AUG 09/02 - D.VERSEGHY. MOVE CALCULATION OF SOME
-C     *                         ATMOSPHERIC VARIABLES HERE
-C     *                         PRIOR TO GATHERING.
-C     * JUL 26/02 - R.BROWN/S.FASSNACHT/D.VERSEGHY. PROVIDE 
-C     *                         ALTERNATE METHODS OF ESTIMATING 
-C     *                         RAINFALL/SNOWFALL PARTITIONING.
-C     * JUN 27/02 - D.VERSEGHY. ESTIMATE FRACTIONAL CLOUD COVER
-C     *                         AND RAINFALL/SNOWFALL RATES
-C     *                         IF NECESSARY.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IPCP,NL,IL1,IL2,I
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL VPD   (NL),  TADP  (NL),  PADRY (NL),  RHOAIR(NL),
-     1     RHOSNI(NL),  RPCP  (NL),  TRPCP (NL),  
-     2     SPCP  (NL),  TSPCP (NL)  
-C
-C     * INPUT ARRAYS.
-C
-      REAL TA    (NL),  QA    (NL),  PRESSG(NL), 
-     1     PCPR  (NL),  RRATE (NL),  SRATE (NL)
-C
-C     * WORK ARRAYS.
-C
-      REAL PHASE (NL)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL EA,CA,CB,EASAT,CONST
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,HCPW,HCPICE,
-     1     HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,
-     2     RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
- 
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C----------------------------------------------------------------
-C
-C     * CALCULATION OF ATMOSPHERIC INPUT VARIABLES.
-C
-      DO 100 I=IL1,IL2
-          EA=QA(I)*PRESSG(I)/(0.622+0.378*QA(I))                              
-          IF(TA(I).GE.TFREZ) THEN                                             
-              CA=17.269                                                       
-              CB=35.86                                                        
-          ELSE                                                                
-              CA=21.874                                                       
-              CB=7.66                                                         
-          ENDIF                                                               
-          EASAT=611.0*EXP(CA*(TA(I)-TFREZ)/(TA(I)-CB))                        
-          VPD(I)=MAX(0.0,(EASAT-EA)/100.0)                                     
-          PADRY(I)=PRESSG(I)-EA                                                  
-          RHOAIR(I)=PADRY(I)/(RGAS*TA(I))+EA/(RGASV*TA(I))                          
-          CONST=LOG(EA/611.0)                                          
-          TADP(I)=(CB*CONST-CA*TFREZ)/(CONST-CA)
-C
-C     * DENSITY OF FRESH SNOW.
-C
-          IF(TA(I).LE.TFREZ) THEN
-              RHOSNI(I)=67.92+51.25*EXP((TA(I)-TFREZ)/2.59)
-          ELSE
-              RHOSNI(I)=MIN((119.17+20.0*(TA(I)-TFREZ)),200.0)
-          ENDIF
-C
-C     * PRECIPITATION PARTITIONING BETWEEN RAIN AND SNOW.
-C
-          RPCP (I)=0.0  
-          TRPCP(I)=0.0 
-          SPCP (I)=0.0
-          TSPCP(I)=0.0   
-          IF(PCPR(I).GT.1.0E-8)                              THEN 
-              IF(IPCP.EQ.1)                           THEN
-                  IF(TA(I).GT.TFREZ) THEN
-                      RPCP (I)=PCPR(I)/RHOW                   
-                      TRPCP(I)=MAX((TA(I)-TFREZ),0.0)                   
-                  ELSE
-                      SPCP (I)=PCPR(I)/RHOSNI(I)
-                      TSPCP(I)=MIN((TA(I)-TFREZ),0.0)               
-                  ENDIF
-              ELSEIF(IPCP.EQ.2)                       THEN
-                  IF(TA(I).LE.TFREZ) THEN
-                      PHASE(I)=1.0
-                  ELSEIF(TA(I).GE.(TFREZ+2.0)) THEN
-                      PHASE(I)=0.0 
-                  ELSE
-                      PHASE(I)=1.0-0.5*(TA(I)-TFREZ)
-                  ENDIF
-                  RPCP(I)=(1.0-PHASE(I))*PCPR(I)/RHOW
-                  IF(RPCP(I).GT.0.0) TRPCP(I)=MAX((TA(I)-TFREZ),0.0) 
-                  SPCP(I)=PHASE(I)*PCPR(I)/RHOSNI(I)
-                  IF(SPCP(I).GT.0.0) TSPCP(I)=MIN((TA(I)-TFREZ),0.0)
-              ELSEIF(IPCP.EQ.3)                       THEN
-                  IF(TA(I).LE.TFREZ) THEN
-                      PHASE(I)=1.0
-                  ELSEIF(TA(I).GE.(TFREZ+6.0)) THEN
-                      PHASE(I)=0.0
-                  ELSE
-                      PHASE(I)=(0.0202*(TA(I)-TFREZ)**6-0.3660*
-     1                    (TA(I)-TFREZ)**5+2.0399*(TA(I)-TFREZ)**4-
-     2                    1.5089*(TA(I)-TFREZ)**3-15.038*
-     3                    (TA(I)-TFREZ)**2+4.6664*(TA(I)-TFREZ)+100.0)/
-     4                    100.0
-                      PHASE(I)=MAX(0.0,MIN(1.0,PHASE(I)))
-                  ENDIF
-                  RPCP(I)=(1.0-PHASE(I))*PCPR(I)/RHOW
-                  IF(RPCP(I).GT.0.0) TRPCP(I)=MAX((TA(I)-TFREZ),0.0) 
-                  SPCP(I)=PHASE(I)*PCPR(I)/RHOSNI(I)
-                  IF(SPCP(I).GT.0.0) TSPCP(I)=MIN((TA(I)-TFREZ),0.0)
-              ELSEIF(IPCP.EQ.4)                       THEN
-                  RPCP(I)=RRATE(I)/RHOW
-                  IF(RPCP(I).GT.0.0) TRPCP(I)=MAX((TA(I)-TFREZ),0.0) 
-                  SPCP(I)=SRATE(I)/RHOSNI(I)
-                  IF(SPCP(I).GT.0.0) TSPCP(I)=MIN((TA(I)-TFREZ),0.0)
-              ENDIF
-          ENDIF
-100   CONTINUE
-C
-      RETURN
-      END
+subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
+                        rpcp,trpcp,spcp,tspcp, &
+                        ta,qa,pcpr,rrate,srate,pressg, &
+                        ipcp,nl,il1,il2)
+  !
+  !     * nov 17/11 - m.lazare.   remove calculation of pcpr
+  !     *                         for ipcp=4 (redundant since
+  !     *                         pcpr must be passed in for
+  !     *                         if condition on line 100).
+  !     * nov 22/06 - p.bartlett. calculate pcpr if ipcp=4.
+  !     * jun 06/06 - v.fortin.   add option for passing in
+  !     *                         rainfall and snowfall rates
+  !     *                         calculated by atmospheric model.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command
+  !     *                         move cloud fraction calculation
+  !     *                         back into driver.
+  !     * sep 04/03 - d.verseghy. new lower limit on precipitation
+  !     *                         rate.
+  !     * aug 09/02 - d.verseghy. move calculation of some
+  !     *                         atmospheric variables here
+  !     *                         prior to gathering.
+  !     * jul 26/02 - r.brown/s.fassnacht/d.verseghy. provide
+  !     *                         alternate methods of estimating
+  !     *                         rainfall/snowfall partitioning.
+  !     * jun 27/02 - d.verseghy. estimate fractional cloud cover
+  !     *                         and rainfall/snowfall rates
+  !     *                         if necessary.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ipcp !<
+  integer :: nl !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: i !<
+  !
+  !     * output arrays.
+  !
+  real :: vpd   (nl) !<
+  real :: tadp  (nl) !<
+  real :: padry (nl) !<
+  real :: rhoair(nl) !<
+  real :: rhosni(nl) !<
+  real :: rpcp  (nl) !<
+  real :: trpcp (nl) !<
+  real :: spcp  (nl) !<
+  real :: tspcp (nl) !<
+  !
+  !     * input arrays.
+  !
+  real :: ta    (nl) !<
+  real :: qa    (nl) !<
+  real :: pressg(nl) !<
+  real :: pcpr  (nl) !<
+  real :: rrate (nl) !<
+  real :: srate (nl) !<
+  !
+  !     * work arrays.
+  !
+  real, dimension(nl) :: phase !<
+  !
+  !     * temporary variables.
+  !
+  real :: ea !<
+  real :: ca !<
+  real :: cb !<
+  real :: easat !<
+  real :: const !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: rgas !<
+  real :: rgasv !<
+  real :: grav !<
+  real :: sbc !<
+  real :: vkc !<
+  real :: ct !<
+  real :: vmin !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !----------------------------------------------------------------
+  !
+  !     * calculation of atmospheric input variables.
+  !
+  do i=il1,il2
+    ea=qa(i)*pressg(i)/(0.622+0.378*qa(i))
+    if (ta(i)>=tfrez) then
+      ca=17.269
+      cb=35.86
+    else
+      ca=21.874
+      cb=7.66
+    end if
+    easat=611.0*exp(ca*(ta(i)-tfrez)/(ta(i)-cb))
+    vpd(i)=max(0.0,(easat-ea)/100.0)
+    padry(i)=pressg(i)-ea
+    rhoair(i)=padry(i)/(rgas*ta(i))+ea/(rgasv*ta(i))
+    const=log(ea/611.0)
+    tadp(i)=(cb*const-ca*tfrez)/(const-ca)
+    !
+    !     * density of fresh snow.
+    !
+    if (ta(i)<=tfrez) then
+      rhosni(i)=67.92+51.25*exp((ta(i)-tfrez)/2.59)
+    else
+      rhosni(i)=min((119.17+20.0*(ta(i)-tfrez)),200.0)
+    end if
+    !
+    !     * precipitation partitioning between rain and snow.
+    !
+    rpcp (i)=0.0
+    trpcp(i)=0.0
+    spcp (i)=0.0
+    tspcp(i)=0.0
+    if (pcpr(i)>1.0e-8) then
+      if (ipcp==1) then
+        if (ta(i)>tfrez) then
+          rpcp (i)=pcpr(i)/rhow
+          trpcp(i)=max((ta(i)-tfrez),0.0)
+        else
+          spcp (i)=pcpr(i)/rhosni(i)
+          tspcp(i)=min((ta(i)-tfrez),0.0)
+        end if
+      else if (ipcp==2) then
+        if (ta(i)<=tfrez) then
+          phase(i)=1.0
+        else if (ta(i)>=(tfrez+2.0)) then
+          phase(i)=0.0
+        else
+          phase(i)=1.0-0.5*(ta(i)-tfrez)
+        end if
+        rpcp(i)=(1.0-phase(i))*pcpr(i)/rhow
+        if (rpcp(i)>0.0) trpcp(i)=max((ta(i)-tfrez),0.0)
+        spcp(i)=phase(i)*pcpr(i)/rhosni(i)
+        if (spcp(i)>0.0) tspcp(i)=min((ta(i)-tfrez),0.0)
+      else if (ipcp==3) then
+        if (ta(i)<=tfrez) then
+          phase(i)=1.0
+        else if (ta(i)>=(tfrez+6.0)) then
+          phase(i)=0.0
+        else
+          phase(i)=(0.0202*(ta(i)-tfrez)**6-0.3660* &
+                     (ta(i)-tfrez)**5+2.0399*(ta(i)-tfrez)**4- &
+                     1.5089*(ta(i)-tfrez)**3-15.038* &
+                     (ta(i)-tfrez)**2+4.6664*(ta(i)-tfrez)+100.0)/ &
+                     100.0
+          phase(i)=max(0.0,min(1.0,phase(i)))
+        end if
+        rpcp(i)=(1.0-phase(i))*pcpr(i)/rhow
+        if (rpcp(i)>0.0) trpcp(i)=max((ta(i)-tfrez),0.0)
+        spcp(i)=phase(i)*pcpr(i)/rhosni(i)
+        if (spcp(i)>0.0) tspcp(i)=min((ta(i)-tfrez),0.0)
+      else if (ipcp==4) then
+        rpcp(i)=rrate(i)/rhow
+        if (rpcp(i)>0.0) trpcp(i)=max((ta(i)-tfrez),0.0)
+        spcp(i)=srate(i)/rhosni(i)
+        if (spcp(i)>0.0) tspcp(i)=min((ta(i)-tfrez),0.0)
+      end if
+    end if
+  end do ! loop 100
+  !
+  return
+end

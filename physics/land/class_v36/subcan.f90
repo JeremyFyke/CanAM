@@ -1,134 +1,162 @@
-      SUBROUTINE SUBCAN(IWATER,R,TR,S,TS,RHOSNI,EVAPG,QFN,QFG,
-     1                  PCPN,PCPG,FI,ILG,IL1,IL2,JL)
-C
-C     * SEP 23/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 21/04 - D.VERSEGHY. NEW LOWER LIMITS ON RADD AND SADD,
-C     *                         CONSISTENT WITH WPREP.
-C     * SEP 26/02 - D.VERSEGHY. BUGFIX IN CALCULATIONS OF QFN/QFG.
-C     * JUL 24/02 - D.VERSEGHY. MODIFICAITONS TO ALLOW FOR 
-C     *                         SIMULTANEOUS RAINFALL AND SNOWFALL;
-C     *                         CHANGE RHOSNI FROM CONSTANT TO
-C     *                         VARIABLE.
-C     * JUN 20/02 - D.VERSEGHY. UPDATE SUBROUTINE CALL.
-C     * NOV 09/00 - D.VERSEGHY. MOVE DIAGNOSTIC CALCULATIONS INTO
-C     *                         WPREP.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         PASS IN NEW "CLASS4" COMMON BLOCK.
-C     * AUG 24/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         INCORPORATE DIAGNOSTICS.
-C     * APR 21/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. PERFORM "WPREP" CALCULATIONS UNDER 
-C     *                         CANOPY: LUMP DOWNWARD WATER VAPOUR 
-C     *                         FLUXES TOGETHER WITH PRECIPITATION 
-C     *                         REACHING GROUND.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IWATER,ILG,IL1,IL2,JL,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL R     (ILG),    TR    (ILG),    S     (ILG),    TS    (ILG),
-     1     RHOSNI(ILG),    EVAPG (ILG),    QFN   (ILG),    QFG   (ILG),
-     2     PCPN  (ILG),    PCPG  (ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL SADD,RADD
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C                                                                                 
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. IWATER.EQ.2)                        THEN
-              IF(S(I).GT.0. .OR. EVAPG(I).LT.0.)             THEN  
-                  SADD=S(I)-EVAPG(I)*RHOW/RHOSNI(I)
-                  IF(ABS(SADD).LT.1.0E-12) SADD=0.0
-                  IF(SADD.GT.0.)                        THEN
-                      S(I)=SADD                                                              
-                      EVAPG(I)=0.0                                                           
-                  ELSE                                                                    
-                      EVAPG(I)=-SADD*RHOSNI(I)/RHOW                                             
-                      S(I)=0.0                                                               
-                      TS(I)=0.0                                                              
-                  ENDIF                                                                   
-              ELSE                                                                        
-                  S(I)=0.0                                                                   
-                  TS(I)=0.0                                                                  
-              ENDIF
-C
-              IF(R(I).GT.0. .OR. EVAPG(I).LT.0.)            THEN  
-                  RADD=R(I)-EVAPG(I)                                                            
-                  IF(ABS(RADD).LT.1.0E-12) RADD=0.0
-                  IF(RADD.GT.0.)                     THEN 
-                      R(I)=RADD                                                              
-                      EVAPG(I)=0.0                                                           
-                  ELSE                                                                    
-                      EVAPG(I)=-RADD                                                         
-                      R(I)=0.0                                                               
-                      TR(I)=0.0                                                              
-                  ENDIF                                                                   
-              ELSE                                                                        
-                  R(I)=0.0                                                                   
-                  TR(I)=0.0   
-              ENDIF                                                               
-          ENDIF                                                                       
-  100 CONTINUE
-C                                                                                  
-      DO 200 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. IWATER.EQ.1)                        THEN
-              IF(R(I).GT.0. .OR. EVAPG(I).LT.0.)            THEN  
-                  RADD=R(I)-EVAPG(I)                                                            
-                  IF(ABS(RADD).LT.1.0E-12) RADD=0.0
-                  IF(RADD.GT.0.)                     THEN 
-                      R(I)=RADD                                                              
-                      EVAPG(I)=0.0                                                           
-                  ELSE                                                                    
-                      EVAPG(I)=-RADD                                                         
-                      R(I)=0.0                                                               
-                      TR(I)=0.0                                                              
-                  ENDIF                                                                   
-              ELSE                                                                        
-                  R(I)=0.0                                                                   
-                  TR(I)=0.0   
-              ENDIF                                                               
-C
-              IF(S(I).GT.0. .OR. EVAPG(I).LT.0.)             THEN  
-                  SADD=S(I)-EVAPG(I)*RHOW/RHOSNI(I)
-                  IF(ABS(SADD).LT.1.0E-12) SADD=0.0
-                  IF(SADD.GT.0.)                        THEN
-                      S(I)=SADD                                                              
-                      QFN(I)=QFN(I)+FI(I)*EVAPG(I)*RHOW
-                      QFG(I)=QFG(I)-FI(I)*EVAPG(I)*RHOW
-                      EVAPG(I)=0.0                                                           
-                  ELSE                                                                    
-                      EVAPG(I)=-SADD*RHOSNI(I)/RHOW                                             
-                      PCPN(I)=PCPN(I)-FI(I)*S(I)*RHOSNI(I)
-                      PCPG(I)=PCPG(I)+FI(I)*S(I)*RHOSNI(I)
-                      S(I)=0.0                                                               
-                      TS(I)=0.0                                                              
-                  ENDIF                                                                   
-              ELSE                                                                        
-                  S(I)=0.0                                                                   
-                  TS(I)=0.0                                                                  
-              ENDIF
-          ENDIF                                                                       
-  200 CONTINUE
-C                                                                                  
-      RETURN                                                                      
-      END       
+subroutine subcan(iwater,r,tr,s,ts,rhosni,evapg,qfn,qfg, &
+                        pcpn,pcpg,fi,ilg,il1,il2,jl)
+  !
+  !     * sep 23/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 21/04 - d.verseghy. new lower limits on radd and sadd,
+  !     *                         consistent with wprep.
+  !     * sep 26/02 - d.verseghy. bugfix in calculations of qfn/qfg.
+  !     * jul 24/02 - d.verseghy. modificaitons to allow for
+  !     *                         simultaneous rainfall and snowfall
+  !     *                         change rhosni from constant to
+  !     *                         variable.
+  !     * jun 20/02 - d.verseghy. update subroutine call.
+  !     * nov 09/00 - d.verseghy. move diagnostic calculations into
+  !     *                         wprep.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         pass in new "CLASS4" common block.
+  !     * aug 24/95 - d.verseghy. class - version 2.4.
+  !     *                         incorporate diagnostics.
+  !     * apr 21/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. perform "WPREP" calculations under
+  !     *                         canopy: lump downward water vapour
+  !     *                         fluxes together with precipitation
+  !     *                         reaching ground.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: iwater !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  !     * input/output arrays.
+  !
+  real :: r     (ilg) !<
+  real :: tr    (ilg) !<
+  real :: s     (ilg) !<
+  real :: ts    (ilg) !<
+  real :: rhosni(ilg) !<
+  real :: evapg (ilg) !<
+  real :: qfn   (ilg) !<
+  real :: qfg   (ilg) !<
+  real :: pcpn  (ilg) !<
+  real :: pcpg  (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg) :: fi !<
+  !
+  !     * temporary variables.
+  !
+  real :: sadd !<
+  real :: radd !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    if (fi(i)>0. .and. iwater==2) then
+      if (s(i)>0. .or. evapg(i)<0.) then
+        sadd=s(i)-evapg(i)*rhow/rhosni(i)
+        if (abs(sadd)<1.0e-12) sadd=0.0
+        if (sadd>0.) then
+          s(i)=sadd
+          evapg(i)=0.0
+        else
+          evapg(i)=-sadd*rhosni(i)/rhow
+          s(i)=0.0
+          ts(i)=0.0
+        end if
+      else
+        s(i)=0.0
+        ts(i)=0.0
+      end if
+      !
+      if (r(i)>0. .or. evapg(i)<0.) then
+        radd=r(i)-evapg(i)
+        if (abs(radd)<1.0e-12) radd=0.0
+        if (radd>0.) then
+          r(i)=radd
+          evapg(i)=0.0
+        else
+          evapg(i)=-radd
+          r(i)=0.0
+          tr(i)=0.0
+        end if
+      else
+        r(i)=0.0
+        tr(i)=0.0
+      end if
+    end if
+  end do ! loop 100
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. iwater==1) then
+      if (r(i)>0. .or. evapg(i)<0.) then
+        radd=r(i)-evapg(i)
+        if (abs(radd)<1.0e-12) radd=0.0
+        if (radd>0.) then
+          r(i)=radd
+          evapg(i)=0.0
+        else
+          evapg(i)=-radd
+          r(i)=0.0
+          tr(i)=0.0
+        end if
+      else
+        r(i)=0.0
+        tr(i)=0.0
+      end if
+      !
+      if (s(i)>0. .or. evapg(i)<0.) then
+        sadd=s(i)-evapg(i)*rhow/rhosni(i)
+        if (abs(sadd)<1.0e-12) sadd=0.0
+        if (sadd>0.) then
+          s(i)=sadd
+          qfn(i)=qfn(i)+fi(i)*evapg(i)*rhow
+          qfg(i)=qfg(i)-fi(i)*evapg(i)*rhow
+          evapg(i)=0.0
+        else
+          evapg(i)=-sadd*rhosni(i)/rhow
+          pcpn(i)=pcpn(i)-fi(i)*s(i)*rhosni(i)
+          pcpg(i)=pcpg(i)+fi(i)*s(i)*rhosni(i)
+          s(i)=0.0
+          ts(i)=0.0
+        end if
+      else
+        s(i)=0.0
+        ts(i)=0.0
+      end if
+    end if
+  end do ! loop 200
+  !
+  return
+end

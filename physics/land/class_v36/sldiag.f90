@@ -1,138 +1,179 @@
-      SUBROUTINE SLDIAG(SUT,SVT,STT,SQT,CDM,CDH,UA,VA,TA,QA,T0,Q0,
-     1                  Z0M,Z0E,F,ZA,ZU,ZT,ILG,IL1,IL2,JL)
+subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
+                        z0m,z0e,f,za,zu,zt,ilg,il1,il2,jl)
 
-C     * JUN 23/14 - M.LAZARE.   New version for gcm18+:
-C     *                         - Bugfix to calculation of
-C     *                           screen temperature and
-C     *                           screen specific humidity.
-C     *                         - Accumulation removed (now
-C     *                           done in classt/oiflux11) so
-C     *                           that a screen relative humidity
-C     *                           can be calculation. Therefore,
-C     *                           "instantaneous" fields are
-C     *                           calculated and passed out
-C     *                           instead.
-C     * OCT 17/11 - D.VERSEGHY. ADD CODE TO CIRCUMVENT SPECIAL
-C     *                         CASE WHERE TA~T0 OR QA~QO, THUS
-C     *                         AVOIDING A DIVIDE BY ZERO.
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 19/96 - Y. DELAGE.  
+  !     * jun 23/14 - m.lazare.   new version for gcm18+:
+  !     *                         - bugfix to calculation of
+  !     *                           screen temperature and
+  !     *                           screen specific humidity.
+  !     *                         - accumulation removed (now
+  !     *                           done in classt/oiflux11) so
+  !     *                           that a screen relative humidity
+  !     *                           can be calculation. therefore,
+  !     *                           "instantaneous" fields are
+  !     *                           calculated and passed out
+  !     *                           instead.
+  !     * oct 17/11 - d.verseghy. add code to circumvent special
+  !     *                         case where ta~t0 or qa~qo, thus
+  !     *                         avoiding a divide by zero.
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 19/96 - y. delage.
 
-C     * CALCULATES NEAR SURFACE OUTPUT VARIABLES
+  !     * calculates near surface output variables
 
-c     * OUTPUT FIELDS ARE:
-C     *   SUT  : U COMPONENT OF THE WIND AT ZU
-C     *   SVT  : V COMPONENT OF THE WIND AT ZU
-C     *   STT  : TEMPERATURE AT ZT
-C     *   SQT  : SPECIFIC HUMIDITY AT ZT
+  !     * output fields are:
+  !     *   sut  : u component of the wind at zu
+  !     *   svt  : v component of the wind at zu
+  !     *   stt  : temperature at zt
+  !     *   sqt  : specific humidity at zt
 
-C     * INPUT FIELDS ARE:
-C     *   CDM : DRAG COEFFICIENT
-C     *   CDH : TRASFER COEFFICIENT FOR HEAT AND MOISTURE
-C     *   UA  : U COMPONENT OF THE WIND AT ZA
-C     *   VA  : V COMPONENT OF THE WIND AT ZA
-C     *   TA  : POTENTIAL TEMPERATURE AT ZA
-c     *   T0  : TEMPERATURE AT BOTTOM OF SURFACE LAYER
-C     *   Q0  : SPECIFIC HUMIDITY AT BOTTOM OF SURFACE LAYER
-C     *   Z0M : ROUGHNESS LENGTH FOR MOMENTUM
-C     *   Z0E : ROUGHNESS LENGTH FOR HEAT AND MOISTURE
-C     *   F   : FRACTION OF GRID POINT AFFECTED BY PROCESS       
-C     *   ZA  : TOP OF SURFACE LAYER
-C     *   ZU  : HEIGHT OF OUTPUT WIND
-C     *   ZT  : HEIGHT OF OUTPUT TEMPERATURE AND HUMIDITY
-C     *   ILG : NUMBER OF POINTS TO BE TREATED
-C
-      IMPLICIT NONE
-c
-      INTEGER ILG,IL1,IL2,JL,I
-c
-      REAL  SUT(ILG), SVT(ILG), STT(ILG), SQT(ILG), CDM(ILG), CDH(ILG),
-     1       UA(ILG),  VA(ILG),  TA(ILG),  QA(ILG), Z0M(ILG), Z0E(ILG),
-     2        F(ILG),  T0(ILG),  Q0(ILG),  ZA(ILG),  ZU(ILG),  ZT(ILG)
-c 
-      REAL PR,WSPD,CM,US,TS,QS,L,UVA,RATIO,UVU,TTA,CE
-c
-      REAL RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-c
-      REAL PSM,PSE,Y,PIM,PIE,X
-c
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-      
-c     * STABILITY FUNCTIONS FOR THE STABLE CASE
+  !     * input fields are:
+  !     *   cdm : drag coefficient
+  !     *   cdh : trasfer coefficient for heat and moisture
+  !     *   ua  : u component of the wind at za
+  !     *   va  : v component of the wind at za
+  !     *   ta  : potential temperature at za
+  !     *   t0  : temperature at bottom of surface layer
+  !     *   q0  : specific humidity at bottom of surface layer
+  !     *   z0m : roughness length for momentum
+  !     *   z0e : roughness length for heat and moisture
+  !     *   f   : fraction of grid point affected by process
+  !     *   za  : top of surface layer
+  !     *   zu  : height of output wind
+  !     *   zt  : height of output temperature and humidity
+  !     *   ilg : number of points to be treated
+  !
+  implicit none
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  real  :: sut(ilg) !<
+  real  :: svt(ilg) !<
+  real  :: stt(ilg) !<
+  real  :: sqt(ilg) !<
+  real  :: cdm(ilg) !<
+  real  :: cdh(ilg) !<
+  real  :: ua(ilg) !<
+  real  :: va(ilg) !<
+  real  :: ta(ilg) !<
+  real  :: qa(ilg) !<
+  real  :: z0m(ilg) !<
+  real  :: z0e(ilg) !<
+  real  :: f(ilg) !<
+  real  :: t0(ilg) !<
+  real  :: q0(ilg) !<
+  real  :: za(ilg) !<
+  real  :: zu(ilg) !<
+  real  :: zt(ilg) !<
+  !
+  real :: pr !<
+  real :: wspd !<
+  real :: cm !<
+  real :: us !<
+  real :: ts !<
+  real :: qs !<
+  real :: l !<
+  real :: uva !<
+  real :: ratio !<
+  real :: uvu !<
+  real :: tta !<
+  real :: ce !<
+  !
+  real :: rgas !<
+  real :: rgasv !<
+  real :: grav !<
+  real :: sbc !<
+  real :: vkc !<
+  real :: ct !<
+  real :: vmin !<
+  !
+  real :: psm !<
+  real :: pse !<
+  real :: y !<
+  real :: pim !<
+  real :: pie !<
+  real :: x !<
+  !
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
 
-      PSM(X)= -X -.667*(X-5/.35)*EXP(-.35*X)
-      PSE(X)= -(1+.667*X)**1.5 -.667*(X-5/.35)*EXP(-.35*X)
+  !     * stability functions for the stable case
 
-c     * STABILITY FUNCTIONS FOR THE UNSTABLE CASE
+  psm(x)= -x -.667*(x-5/.35)*exp(-.35*x)
+  pse(x)= -(1+.667*x)**1.5 -.667*(x-5/.35)*exp(-.35*x)
 
-      Y(X)=(1-16*X)**.25
-      PIM(X)= LOG((1+X)**2*(1+X**2)) -2*ATAN(X)
-      PIE(X)= 2*LOG(1+X**2)
+  !     * stability functions for the unstable case
 
-      PR=1.0
-      DO 100 I=IL1,IL2
-      IF(F(I).GT.0.)                                                THEN
+  y(x)=(1-16*x)**.25
+  pim(x)= log((1+x)**2*(1+x**2)) -2*atan(x)
+  pie(x)= 2*log(1+x**2)
+
+  pr=1.0
+  do i=il1,il2
+    if (f(i)>0.) then
 
 
-C     * CALCULATION OF SURFACE FLUXES AND MONIN-OBUKHOV LENGTH
+      !     * calculation of surface fluxes and monin-obukhov length
 
-        WSPD=MAX(VMIN,SQRT(UA(I)**2+VA(I)**2))
-        CM=SQRT(CDM(I))
-        US=CM*WSPD
+      wspd=max(vmin,sqrt(ua(i)**2+va(i)**2))
+      cm=sqrt(cdm(i))
+      us=cm*wspd
 
-        IF(ABS(TA(I)-T0(I)).LT.0.01) THEN
-            TS=-0.01*CDH(I)/CM
-        ELSE
-            TS=CDH(I)*(TA(I)-T0(I))/CM
-        ENDIF
-        IF(ABS(QA(I)-Q0(I)).LT.1.0E-7) THEN
-            QS=-1.0E-7*CDH(I)/CM
-        ELSE
-            QS=CDH(I)*(QA(I)-Q0(I))/CM
-        ENDIF
+      if (abs(ta(i)-t0(i))<0.01) then
+        ts=-0.01*cdh(i)/cm
+      else
+        ts=cdh(i)*(ta(i)-t0(i))/cm
+      end if
+      if (abs(qa(i)-q0(i))<1.0e-7) then
+        qs=-1.0e-7*cdh(i)/cm
+      else
+        qs=cdh(i)*(qa(i)-q0(i))/cm
+      end if
 
-        L=TA(I)*US**2/(VKC*GRAV*(TS*(1+.61*QA(I))+.61*TA(I)*QS))
-      
-C     * CALCULATE CORRECTION FACTORS TO TAKE INTO ACCOUNT THE APPROXIMATIONS
-C     * IN DRCOEF
+      l=ta(i)*us**2/(vkc*grav*(ts*(1+.61*qa(i))+.61*ta(i)*qs))
 
-        IF(L.GT.0.)                                                 THEN
+      !     * calculate correction factors to take into account the approximations
+      !     * in drcoef
 
-C     * STABLE CASE
+      if (l>0.) then
 
-         UVA=US/VKC*(LOG(ZA(I)/Z0M(I))-PSM(ZA(I)/L)+PSM(Z0M(I)/L))
-         RATIO=WSPD/UVA
-         UVU=US/VKC*(LOG((ZU(I)+Z0M(I))/Z0M(I))-PSM((ZU(I)+Z0M(I))/L)
-     1       +PSM(Z0M(I)/L))*RATIO
+        !     * stable case
 
-         TTA=T0(I)+TS/VKC*PR*(LOG(ZA(I)/Z0E(I))-PSE(ZA(I)/L)+
-     1          PSE(Z0E(I)/L))
-         RATIO=(TA(I)-T0(I))/SIGN(MAX(ABS(TTA-T0(I)),1.E-4),TTA-T0(I))
-         CE=(LOG((ZT(I)+Z0M(I))/Z0E(I))-PSE((ZT(I)+Z0M(I))/L)
-     1      +PSE(Z0E(I)/L))*RATIO*PR/VKC
-        ELSE
+        uva=us/vkc*(log(za(i)/z0m(i))-psm(za(i)/l)+psm(z0m(i)/l))
+        ratio=wspd/uva
+        uvu=us/vkc*(log((zu(i)+z0m(i))/z0m(i))-psm((zu(i)+z0m(i))/l) &
+        +psm(z0m(i)/l))*ratio
 
-C     * UNSTABLE CASE
+        tta=t0(i)+ts/vkc*pr*(log(za(i)/z0e(i))-pse(za(i)/l)+ &
+           pse(z0e(i)/l))
+        ratio=(ta(i)-t0(i))/sign(max(abs(tta-t0(i)),1.e-4),tta-t0(i))
+        ce=(log((zt(i)+z0m(i))/z0e(i))-pse((zt(i)+z0m(i))/l) &
+       +pse(z0e(i)/l))*ratio*pr/vkc
+      else
 
-         UVA=US/VKC*(LOG(ZA(I)/Z0M(I))-PIM(Y(ZA(I)/L))+PIM(Y(Z0M(I)/L)))
-         RATIO=WSPD/UVA
-         UVU=US/VKC*(LOG((ZU(I)+Z0M(I))/Z0M(I))-PIM(Y((ZU(I)+Z0M(I))/L))
-     1        +PIM(Y(Z0M(I)/L)))*RATIO
+        !     * unstable case
 
-         TTA=T0(I)+TS/VKC*PR*(LOG(ZA(I)/Z0E(I))-PIE(Y(ZA(I)/L))+
-     1          PIE(Y(Z0E(I)/L)))
-         RATIO=(TA(I)-T0(I))/SIGN(MAX(ABS(TTA-T0(I)),1.E-4),TTA-T0(I))
-         CE=(LOG((ZT(I)+Z0M(I))/Z0E(I))-PIE(Y((ZT(I)+Z0M(I))/L))
-     1      +PIE(Y(Z0E(I)/L)))*RATIO*PR/VKC
-        ENDIF
-C
-        SUT(I)=UVU*UA(I)/WSPD
-        SVT(I)=UVU*VA(I)/WSPD
-        STT(I)=T0(I)+TS*CE 
-        SQT(I)=Q0(I)+QS*CE 
+        uva=us/vkc*(log(za(i)/z0m(i))-pim(y(za(i)/l))+pim(y(z0m(i)/l)))
+        ratio=wspd/uva
+        uvu=us/vkc*(log((zu(i)+z0m(i))/z0m(i))-pim(y((zu(i)+z0m(i))/l)) &
+         +pim(y(z0m(i)/l)))*ratio
 
-      ENDIF
-  100 CONTINUE
+        tta=t0(i)+ts/vkc*pr*(log(za(i)/z0e(i))-pie(y(za(i)/l))+ &
+           pie(y(z0e(i)/l)))
+        ratio=(ta(i)-t0(i))/sign(max(abs(tta-t0(i)),1.e-4),tta-t0(i))
+        ce=(log((zt(i)+z0m(i))/z0e(i))-pie(y((zt(i)+z0m(i))/l)) &
+       +pie(y(z0e(i)/l)))*ratio*pr/vkc
+      end if
+      !
+      sut(i)=uvu*ua(i)/wspd
+      svt(i)=uvu*va(i)/wspd
+      stt(i)=t0(i)+ts*ce
+      sqt(i)=q0(i)+qs*ce
 
-      RETURN
-      END
+    end if
+  end do ! loop 100
+
+  return
+end

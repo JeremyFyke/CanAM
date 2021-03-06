@@ -1,839 +1,1099 @@
-      SUBROUTINE CLASSW(THLIQ,  THICE,  TBAR,   TCAN,   RCAN,   SNCAN,  
-     1                  RUNOFF, TRUNOF, SNO,    TSNOW,  RHOSNO, ALBSNO, 
-     2                  WSNOW,  ZPOND,  TPOND,  GROWTH, TBASE,  GFLUX,  
-     3                  PCFC,   PCLC,   PCPN,   PCPG,   QFCF,   QFCL,   
-     4                  QFN,    QFG,    QFC,    HMFC,   HMFG,   HMFN,   
-     5                  HTCC,   HTCS,   HTC,    ROFC,   ROFN,   ROVG,   
-     6                  WTRS,   WTRG,   OVRFLW, SUBFLW, BASFLW,         
-     7                  TOVRFL, TSUBFL, TBASFL, EVAP,   QFLUX,  RHOAIR, 
-     8                  TBARC,  TBARG,  TBARCS, TBARGS, THLIQC, THLIQG, 
-     9                  THICEC, THICEG, HCPC,   HCPG,   RPCP,   TRPCP,  
-     A                  SPCP,   TSPCP,  PCPR,   TA,     RHOSNI, GGEO,   
-     B                  FC,     FG,     FCS,    FGS,    TPONDC, TPONDG, 
-     C                  TPNDCS, TPNDGS, EVAPC,  EVAPCG, EVAPG,  EVAPCS, 
-     D                  EVPCSG, EVAPGS, QFREZC, QFREZG, QMELTC, QMELTG, 
-     E                  RAICAN, SNOCAN, RAICNS, SNOCNS, FSVF,   FSVFS,  
-     F                  CWLCAP, CWFCAP, CWLCPS, CWFCPS, TCANO,  
-     G                  TCANS,  CHCAP,  CHCAPS, CMASSC, CMASCS, ZSNOW,  
-     H                  GZEROC, GZEROG, GZROCS, GZROGS, G12C,   G12G,   
-     I                  G12CS,  G12GS,  G23C,   G23G,   G23CS,  G23GS,  
-     J                  TSNOCS, TSNOGS, WSNOCS, WSNOGS, RHOSCS, RHOSGS, 
-     K                  ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, TSFSAV,         
-     L                  TCTOPC, TCBOTC, TCTOPG, TCBOTG, FROOT,  FROOTS,
-     M                  THPOR,  THLRET, THLMIN, BI,     PSISAT, GRKSAT, 
-     N                  THLRAT, THFC,   XDRAIN, HCPS,   DELZ,           
-     O                  DELZW,  ZBOTW,  XSLOPE, GRKFAC, WFSURF, WFCINT, 
-     P                  ISAND,  IGDR,
-     Q                  IWF,    ILG,    IL1,    IL2,    N,              
-     R                  JL,     IC,     IG,     IGP1,   IGP2,           
-     S                  NLANDCS,NLANDGS,NLANDC, NLANDG, NLANDI )        
-C                                                                       
-C     * AUG 04/15 - M.LAZARE.   SPLIT FROOT INTO TWO ARRAYS, FOR CANOPY
-C     *                         AREAS WITH AND WITHOUT SNOW.
-C     * OCT 03/14 - D.VERSEGHY. CHANGE LIMITING VALUE OF SNOW PACK
-C     *                         FROM 100 KG/M2 TO 10 M.
-C     * AUG 19/13 - M.LAZARE.   ADD CALCULATION OF "QFLUX" (NOW PASSED  
-C     *                         IN ALONG WITH "RHOAIR") PREVIOUSLY DONE 
-C     *                         IN CLASST.                              
-C     * JUN 21/13 - M.LAZARE.   SET ZSNOW=0. IF THERE IS NO             
-C     *                         SNOW IN ANY OF THE 4 SUBCLASSES,        
-C     *                         SIMILAR TO WHAT IS DONE FOR THE         
-C     *                         OTHER SNOW-RELATED FIELDS.              
-C     * OCT 18/11 - M.LAZARE.   PASS IN IGDR THROUGH CALLS TO           
-C     *                         GRDRAN/GRINFL (ORIGINATES NOW           
-C     *                         IN CLASSB - ONE CONSISTENT              
-C     *                         CALCULATION).                           
-C     * APR 04/11 - D.VERSEGHY. ADD DELZ TO GRINFL CALL.                
-C     * DEC 07/09 - D.VERSEGHY. ADD RADD AND SADD TO WPREP CALL.        
-C     * JAN 06/09 - D.VERSEGHY. INCREASE LIMITING SNOW AMOUNT.          
-C     * FEB 25/08 - D.VERSEGHY. MODIFICATIONS REFLECTING CHANGES        
-C     *                         ELSEWHERE IN CODE.                      
-C     * MAR 23/06 - D.VERSEGHY. CHANGES TO ADD MODELLING OF WSNOW;      
-C     *                         PASS IN GEOTHERMAL HEAT FLUX.           
-C     * MAR 21/06 - P.BARTLETT. PASS ADDITIONAL VARIABLES TO WPREP.     
-C     * DEC 07/05 - D.VERSEGHY. REVISIONS TO CALCULATION OF TBASE.      
-C     * OCT 05/05 - D.VERSEGHY. MODIFICATIONS TO ALLOW OPTION OF SUB-   
-C     *                         DIVIDING THIRD SOIL LAYER.              
-C     * MAR 23/05 - D.VERSEGHY. ADD VARIABLES TO SUBROUTINE CALLS.      
-C     * MAR 14/05 - D.VERSEGHY. RENAME SCAN TO SNCAN (RESERVED NAME     
-C     *                         IN F90).                                
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.            
-C     * JUL 08/04 - D.VERSEGHY. NEW LOWER LIMITS FOR RCAN, SCAN, ZPOND  
-C     *                         AND SNOW.                               
-C     * DEC 09/02 - D.VERSEGHY. SWITCH CALLING ORDER OF TFREEZ AND      
-C     *                         SNOVAP FOR CONSISTENCY WITH DIAGNOSTICS.
-C     * SEP 26.02 - D.VERSEGHY. CHANGED CALL TO SUBCAN.                 
-C     * AUG 01/02 - D.VERSEGHY. ADD CALL TO WATROF, NEW SUBROUTINE      
-C     *                         CONTAINING WATERLOO OVERLAND FLOW       
-C     *                         AND INTERFLOW CALCULATIONS.             
-C     *                         SHORTENED CLASS3 COMMON BLOCK.          
-C     * JUL 03/02 - D.VERSEGHY. STREAMLINE SUBROUTINE CALLS; MOVE       
-C     *                         CALCULATION OF BACKGROUND SOIL          
-C     *                         PROPERTIES INTO "CLASSB"; CHANGE        
-C     *                         RHOSNI FROM CONSTANT TO VARIABLE.       
-C     * OCT 04/01 - M.LAZARE.   REMOVE SEVERAL OLD DIAGNOSTIC FIELDS    
-C     *                         AND ADD NEW FIELD "ROVG".               
-C     * MAY 14/01 - M.LAZARE.   ADD CALLS TO SUBROUTINE "SNOVAP" FOR    
-C     *                         FC AND FG SUBAREAS OF GRID CELL.        
-C     * OCT 20/00 - D.VERSEGHY. ADD WORK ARRAY "RHOMAX" FOR SNOALBW.    
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.                    
-C     *                         CHANGES RELATED TO VARIABLE SOIL DEPTH  
-C     *                         (MOISTURE HOLDING CAPACITY) AND DEPTH-  
-C     *                         VARYING SOIL PROPERTIES.                
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.                    
-C     *                         COMPLETION OF ENERGY BALANCE            
-C     *                         DIAGNOSTICS; INTRODUCE CALCULATION OF   
-C     *                         OVERLAND FLOW.                          
-C     * AUG 30/95 - D.VERSEGHY. CLASS - VERSION 2.4.                    
-C     *                         VARIABLE SURFACE DETENTION CAPACITY     
-C     *                         IMPLEMENTED.                            
-C     * AUG 24/95 - D.VERSEGHY. UPDATE ARRAY "EVAP" TO TAKE INTO        
-C     *                         ACCOUNT "WLOST"; RATIONALIZE            
-C     *                         CALCULATION OF THE LATTER.              
-C     *                         COMPLETION OF WATER BUDGET DIAGNOSTICS. 
-C     * AUG 18/95 - D.VERSEGHY. REVISIONS TO ALLOW FOR INHOMOGENEITY    
-C     *                         BETWEEN SOIL LAYERS AND FRACTIONAL      
-C     *                         ORGANIC MATTER CONTENT.                 
-C     * DEC 22/94 - D.VERSEGHY. CLASS - VERSION 2.3.                    
-C     *                         CHANGES TO SUBROUTINE CALLS ASSOCIATED  
-C     *                         WITH REVISIONS TO DIAGNOSTICS.          
-C     *                         ALLOW SPECIFICATION OF LIMITING POND    
-C     *                         DEPTH "PNDLIM" (PARALLEL CHANGES MADE   
-C     *                         SIMULTANEOUSLY IN TMCALC).              
-C     * DEC 16/94 - D.VERSEGHY. TWO NEW DIAGNOSTIC FIELDS.              
-C     * NOV 18/93 - D.VERSEGHY. LOCAL VERSION WITH INTERNAL WORK ARRAYS 
-C     *                         HARD-CODED FOR USE ON PCS.              
-C     * NOV 01/93 - D.VERSEGHY. CLASS - VERSION 2.2.                    
-C     *                         REVISIONS ASSOCIATED WITH NEW VERSION   
-C     *                         OF TMCALC.                              
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. NUMEROUS NEW DIAGNOSTIC FIELDS.
-C     * MAY 06/93 - D.VERSEGHY/M.LAZARE. CORRECT BUG IN CALL TO TMCALC  
-C     *                                  FOR CANOPY-SNOW CASE, WHERE    
-C     *                                  SHOULD BE PASSING "HCPCS"      
-C     *                                  INSTEAD OF "HCPGS".            
-C     * MAY 15/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE    
-C     *                                  FOR MODEL VERSION GCM7.        
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -          
-C                               CLASS VERSION 2.0 (WITH CANOPY).        
-C     * APR 11/89 - D.VERSEGHY. LAND SURFACE WATER BUDGET CALCULATIONS. 
-C                                                                       
-      IMPLICIT NONE                                                     
-                                                                        
-C     * INTEGER CONSTANTS.                                              
-C                                                                       
-      INTEGER IWF,ILG,IL1,IL2,JL,IC,IG,IGP1,IGP2,I,J,NLANDCS,NLANDGS,   
-     1        NLANDC,NLANDG,NLANDI,IPTBAD,JPTBAD,KPTBAD,LPTBAD,N        
-C                                                                       
-C     * MAIN OUTPUT FIELDS.                                             
-C                                                                       
-      REAL THLIQ (ILG,IG), THICE (ILG,IG), TBAR  (ILG,IG),              
-     1     GFLUX (ILG,IG)                                               
-C                                                                       
-      REAL TCAN  (ILG),    RCAN  (ILG),    SNCAN (ILG),    RUNOFF(ILG), 
-     1     SNO   (ILG),    TSNOW (ILG),    RHOSNO(ILG),    ALBSNO(ILG), 
-     2     ZPOND (ILG),    TPOND (ILG),    GROWTH(ILG),    TBASE (ILG), 
-     3     TRUNOF(ILG),    WSNOW (ILG)                                  
-C                                                                       
-C     * DIAGNOSTIC ARRAYS.                                              
-C                                                                       
-      REAL PCFC  (ILG),    PCLC  (ILG),    PCPN  (ILG),    PCPG  (ILG), 
-     1     QFCF  (ILG),    QFCL  (ILG),    QFN   (ILG),    QFG   (ILG), 
-     2     HMFC  (ILG),    HMFN  (ILG),    HTCC  (ILG),    HTCS  (ILG), 
-     3     ROFC  (ILG),    ROFN  (ILG),    ROVG  (ILG),    WTRS  (ILG), 
-     4     WTRG  (ILG),    OVRFLW(ILG),    SUBFLW(ILG),    BASFLW(ILG), 
-     5     TOVRFL(ILG),    TSUBFL(ILG),    TBASFL(ILG),    EVAP  (ILG), 
-     6     QFLUX (ILG),    RHOAIR(ILG)                                  
-C                                                                       
-      REAL QFC   (ILG,IG), HMFG  (ILG,IG), HTC   (ILG,IG)               
-C                                                                       
-C     * I/O FIELDS PASSED THROUGH CLASS.                                
-C                                                                       
-      REAL RPCP  (ILG),   TRPCP (ILG),   SPCP  (ILG),   TSPCP (ILG),    
-     1     PCPR  (ILG),   TA    (ILG)                                   
-C                                                                       
-      REAL TBARC(ILG,IG), TBARG(ILG,IG), TBARCS(ILG,IG),TBARGS(ILG,IG), 
-     1     THLIQC(ILG,IG),THLIQG(ILG,IG),THICEC(ILG,IG),THICEG(ILG,IG), 
-     2     HCPC  (ILG,IG),HCPG  (ILG,IG),TCTOPC(ILG,IG),TCBOTC(ILG,IG), 
-     3     TCTOPG(ILG,IG),TCBOTG(ILG,IG),FROOT (ILG,IG),FROOTS(ILG,IG),
-     4     TSFSAV(ILG,4)   
-C                                                                       
-      REAL FC    (ILG),   FG    (ILG),   FCS   (ILG),   FGS   (ILG),    
-     1     TPONDC(ILG),   TPONDG(ILG),   TPNDCS(ILG),   TPNDGS(ILG),    
-     2     EVAPC (ILG),   EVAPCG(ILG),   EVAPG (ILG),   EVAPCS(ILG),    
-     3     EVPCSG(ILG),   EVAPGS(ILG),   QFREZC(ILG),   QFREZG(ILG),    
-     4     QMELTC(ILG),   QMELTG(ILG),   RAICAN(ILG),   SNOCAN(ILG),    
-     5     RAICNS(ILG),   SNOCNS(ILG),   FSVF  (ILG),   FSVFS (ILG),    
-     6     CWLCAP(ILG),   CWFCAP(ILG),   CWLCPS(ILG),   CWFCPS(ILG),    
-     7     TCANO (ILG),   TCANS (ILG),   CHCAP (ILG),   CHCAPS(ILG),    
-     8     CMASSC(ILG),   CMASCS(ILG),   ZSNOW (ILG),   RHOSNI(ILG),    
-     9     GZEROC(ILG),   GZEROG(ILG),   GZROCS(ILG),   GZROGS(ILG),    
-     A     G12C  (ILG),   G12G  (ILG),   G12CS (ILG),   G12GS (ILG),    
-     B     G23C  (ILG),   G23G  (ILG),   G23CS (ILG),   G23GS (ILG),    
-     C     TSNOCS(ILG),   TSNOGS(ILG),   WSNOCS(ILG),   WSNOGS(ILG),    
-     D     RHOSCS(ILG),   RHOSGS(ILG),   ZPLIMC(ILG),   ZPLIMG(ILG),    
-     E     ZPLMCS(ILG),   ZPLMGS(ILG),   GGEO  (ILG)                    
-C                                                                       
-C     * SOIL PROPERTY ARRAYS.                                           
-C                                                                       
-      REAL THPOR (ILG,IG),THLRET(ILG,IG),THLMIN(ILG,IG),BI    (ILG,IG), 
-     1     GRKSAT(ILG,IG),PSISAT(ILG,IG),THLRAT(ILG,IG),                
-     2     THFC  (ILG,IG),HCPS  (ILG,IG),DELZW (ILG,IG),DELZZ (ILG,IG), 
-     3     ZBOTW (ILG,IG),XDRAIN(ILG),   XSLOPE(ILG),   GRKFAC(ILG),    
-     4     WFSURF(ILG),   WFCINT(ILG),   DELZ  (IG)                     
-C                                                                       
-      INTEGER             ISAND(ILG,IG), IGDR  (ILG)                    
-C                                                                       
-C     * INTERNAL WORK ARRAYS USED THROUGHOUT CLASSW.                    
-C                                                                       
-      REAL TBARWC(ILG,IG),TBARWG(ILG,IG),TBRWCS(ILG,IG),TBRWGS(ILG,IG), 
-     1     THLQCO(ILG,IG),THLQGO(ILG,IG),THLQCS(ILG,IG),THLQGS(ILG,IG), 
-     2     THICCO(ILG,IG),THICGO(ILG,IG),THICCS(ILG,IG),THICGS(ILG,IG), 
-     3     HCPCO (ILG,IG),HCPGO (ILG,IG),HCPCS (ILG,IG),HCPGS (ILG,IG), 
-     4     GRKSC (ILG,IG),GRKSG (ILG,IG),GRKSCS(ILG,IG),GRKSGS(ILG,IG), 
-     5     GFLXC (ILG,IG),GFLXG (ILG,IG),GFLXCS(ILG,IG),GFLXGS(ILG,IG)  
-C                                                                       
-      REAL SPCC  (ILG),   SPCG  (ILG),   SPCCS (ILG),   SPCGS (ILG),    
-     1     TSPCC (ILG),   TSPCG (ILG),   TSPCCS(ILG),   TSPCGS(ILG),    
-     2     RPCC  (ILG),   RPCG  (ILG),   RPCCS (ILG),   RPCGS (ILG),    
-     3     TRPCC (ILG),   TRPCG (ILG),   TRPCCS(ILG),   TRPCGS(ILG),    
-     4     EVPIC (ILG),   EVPIG (ILG),   EVPICS(ILG),   EVPIGS(ILG),    
-     5     ZPONDC(ILG),   ZPONDG(ILG),   ZPNDCS(ILG),   ZPNDGS(ILG),    
-     6     XSNOWC(ILG),   XSNOWG(ILG),   XSNOCS(ILG),   XSNOGS(ILG),    
-     7     ZSNOWC(ILG),   ZSNOWG(ILG),   ZSNOCS(ILG),   ZSNOGS(ILG),    
-     8     ALBSC (ILG),   ALBSG (ILG),   ALBSCS(ILG),   ALBSGS(ILG),    
-     9     RHOSC (ILG),   RHOSG (ILG),                                  
-     A     HCPSC (ILG),   HCPSG (ILG),   HCPSCS(ILG),   HCPSGS(ILG),    
-     B     RUNFC (ILG),   RUNFG (ILG),   RUNFCS(ILG),   RUNFGS(ILG),    
-     C     TRUNFC(ILG),   TRUNFG(ILG),   TRNFCS(ILG),   TRNFGS(ILG),    
-     D     TBASC (ILG),   TBASG (ILG),   TBASCS(ILG),   TBASGS(ILG)     
-C                                                                       
-      REAL SUBLC (ILG),   SUBLCS(ILG),   WLOSTC(ILG),   WLOSTG(ILG),    
-     1     WLSTCS(ILG),   WLSTGS(ILG),   RAC   (ILG),   RACS  (ILG),    
-     2     SNC   (ILG),   SNCS  (ILG),   TSNOWC(ILG),   TSNOWG(ILG),    
-     3     DT    (ILG),   ZERO  (ILG),   RALB  (ILG),   ZFAV  (ILG),    
-     4     THLINV(ILG)                                                  
-C                                                                       
-      INTEGER             LZFAV (ILG)                                   
-C                                                                       
-C     * INTERNAL WORK ARRAYS FOR WPREP AND CANADD.                      
-C                                                                       
-      REAL RADD  (ILG),    SADD  (ILG)                                  
-C                                                                       
-C     * INTERNAL WORK FIELDS FOR GRINFL/GRDRAN (AND THEIR CALLED        
-C     * ROUTINES (I.E. WFILL,WFLOW,WEND) AND ICEBAL.                    
-C                                                                       
-      REAL ZMAT  (ILG,IGP2,IGP1)                                        
-C                                                                       
-      REAL WMOVE (ILG,IGP2),   TMOVE (ILG,IGP2)                         
-C                                                                       
-      REAL THLIQX(ILG,IGP1),   THICEX(ILG,IGP1),   TBARWX(ILG,IGP1),    
-     1     DELZX (ILG,IGP1),   ZBOTX (ILG,IGP1),   FDT   (ILG,IGP1),    
-     2     TFDT  (ILG,IGP1),   PSIF  (ILG,IGP1),   THLINF(ILG,IGP1),    
-     3     GRKINF(ILG,IGP1),   FDUMMY(ILG,IGP1),   TDUMMY(ILG,IGP1),    
-     4     ZRMDR (ILG,IGP1)                                             
-C                                                                       
-      REAL THLMAX(ILG,IG),     THTEST(ILG,IG),     THLDUM(ILG,IG),      
-     1     THIDUM(ILG,IG),     TDUMW (ILG,IG)                           
-C                                                                       
-      REAL TRMDR (ILG),    ZF    (ILG),    FMAX  (ILG),    TUSED (ILG), 
-     1     RDUMMY(ILG),    WEXCES(ILG),    FDTBND(ILG),    WADD  (ILG), 
-     2     TADD  (ILG),    WADJ  (ILG),    TIMPND(ILG),    DZF   (ILG), 
-     3     DTFLOW(ILG),    THLNLZ(ILG),    THLQLZ(ILG),    DZDISP(ILG), 
-     4     WDISP (ILG),    WABS  (ILG),    ZMOVE (ILG),    TBOT  (ILG)  
-C                                                                       
-      INTEGER              IGRN  (ILG),    IGRD  (ILG),    IZERO (ILG), 
-     1                     IFILL (ILG),    LZF   (ILG),    NINF  (ILG), 
-     2                     IFIND (ILG),    ITER  (ILG),    NEND  (ILG), 
-     3                     ISIMP (ILG),    ICONT (ILG)                  
-C                                                                       
-C     * INTERNAL WORK ARRAYS FOR CANVAP AND SNOALBW.                    
-C                                                                       
-      REAL EVLOST(ILG),    RLOST (ILG),    RHOMAX(ILG)                  
-C                                                                       
-      INTEGER              IROOT (ILG)                                  
-C                                                                       
-C     * INTERNAL WORK ARRAYS FOR WATROF.                                
-C                                                                       
-      REAL THCRIT(ILG,IG), DODRN (ILG),     DOVER (ILG),                
-     1     DIDRN (ILG,IG), DIDRNMX(ILG,IG)                              
-C                                                                       
-C     * INTERNAL WORK ARRAYS FOR CHKWAT.                                
-C                                                                       
-      REAL BAL   (ILG)                                                  
-C                                                                       
-C     * INTERNAL SCALARS.                                               
-C                                                                       
-      REAL SNOROF,WSNROF                                                
-C                                                                       
-C     * COMMON BLOCK PARAMETERS.                                        
-C                                                                       
-      REAL DELT,TFREZ,TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,RHOSOL,RHOOM, 
-     1     HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,   
-     2     SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP                      
-C                                                                       
-      COMMON /CLASS1/ DELT,TFREZ                                        
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,              
-     1                RHOSOL,RHOOM                                      
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,           
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,            
-     2                TCGLAC,CLHMLT,CLHVAP                              
-C                                                                       
-C-----------------------------------------------------------------------
-C     * PREPARATION.                                                    
-C                                                                       
-      CALL WPREP(THLQCO, THLQGO, THLQCS, THLQGS, THICCO, THICGO,        
-     1           THICCS, THICGS, HCPCO,  HCPGO,  HCPCS,  HCPGS,         
-     2           GRKSC,  GRKSG,  GRKSCS, GRKSGS,                        
-     3           SPCC,   SPCG,   SPCCS,  SPCGS,  TSPCC,  TSPCG,         
-     4           TSPCCS, TSPCGS, RPCC,   RPCG,   RPCCS,  RPCGS,         
-     5           TRPCC,  TRPCG,  TRPCCS, TRPCGS, EVPIC,  EVPIG,         
-     6           EVPICS, EVPIGS, ZPONDC, ZPONDG, ZPNDCS, ZPNDGS,        
-     7           XSNOWC, XSNOWG, XSNOCS, XSNOGS, ZSNOWC, ZSNOWG,        
-     8           ZSNOCS, ZSNOGS, ALBSC,  ALBSG,  ALBSCS, ALBSGS,        
-     9           RHOSC,  RHOSG,  HCPSC,  HCPSG,  HCPSCS, HCPSGS,        
-     A           RUNFC,  RUNFG,  RUNFCS, RUNFGS,                        
-     B           TRUNFC, TRUNFG, TRNFCS, TRNFGS, TBASC,  TBASG,         
-     C           TBASCS, TBASGS, GFLXC,  GFLXG,  GFLXCS, GFLXGS,        
-     D           SUBLC,  SUBLCS, WLOSTC, WLOSTG, WLSTCS, WLSTGS,        
-     E           RAC,    RACS,   SNC,    SNCS,   TSNOWC, TSNOWG,        
-     F           OVRFLW, SUBFLW, BASFLW, TOVRFL, TSUBFL, TBASFL,        
-     G           PCFC,   PCLC,   PCPN,   PCPG,   QFCF,   QFCL,          
-     H           QFN,    QFG,    QFC,    HMFG,                          
-     I           ROVG,   ROFC,   ROFN,   TRUNOF,                        
-     J           THLIQX, THICEX, THLDUM, THIDUM,                        
-     K           DT,     RDUMMY, ZERO,   IZERO,  DELZZ,                 
-     L           FC,     FG,     FCS,    FGS,                           
-     M           THLIQC, THLIQG, THICEC, THICEG, HCPC,   HCPG,          
-     N           TBARC,  TBARG,  TBARCS, TBARGS, TBASE,  TSFSAV,        
-     O           FSVF,   FSVFS,  RAICAN, SNOCAN, RAICNS, SNOCNS,        
-     P           EVAPC,  EVAPCG, EVAPG,  EVAPCS, EVPCSG, EVAPGS,        
-     Q           RPCP,   TRPCP,  SPCP,   TSPCP,  RHOSNI, ZPOND,         
-     R           ZSNOW,  ALBSNO, WSNOCS, WSNOGS, RHOSCS, RHOSGS,        
-     S           THPOR,  HCPS,   GRKSAT, ISAND,  DELZW,  DELZ,          
-     T           ILG,    IL1,    IL2,    JL,     IG,     IGP1,          
-     U           NLANDCS,NLANDGS,NLANDC, NLANDG, RADD,   SADD  )        
-C                                                                       
-C                                                                       
-C     * CALCULATIONS FOR CANOPY OVER SNOW.                              
-C                                                                       
-      IF(NLANDCS.GT.0)                                              THEN
-          CALL CANVAP(EVAPCS,SUBLCS,RAICNS,SNOCNS,TCANS,THLQCS,         
-     1                TBARCS,ZSNOCS,WLSTCS,CHCAPS,QFCF,QFCL,QFN,QFC,    
-     2                HTCC,HTCS,HTC,FCS,CMASCS,TSNOCS,HCPSCS,RHOSCS,    
-     3                FROOTS,THPOR,THLMIN,DELZW,EVLOST,RLOST,IROOT, 
-     4                IG,ILG,IL1,IL2,JL,N  )                            
-          CALL CANADD(2,RPCCS,TRPCCS,SPCCS,TSPCCS,RAICNS,SNOCNS,        
-     1                TCANS,CHCAPS,HTCC,ROFC,ROVG,PCPN,PCPG,            
-     2                FCS,FSVFS,CWLCPS,CWFCPS,CMASCS,RHOSNI,            
-     3                TSFSAV(1,1),RADD,SADD,ILG,IL1,IL2,JL)             
-          CALL CWCALC(TCANS,RAICNS,SNOCNS,RDUMMY,RDUMMY,CHCAPS,         
-     1                HMFC,HTCC,FCS,CMASCS,ILG,IL1,IL2,JL)              
-          CALL SUBCAN(2,RPCCS,TRPCCS,SPCCS,TSPCCS,RHOSNI,EVPCSG,        
-     1                QFN,QFG,PCPN,PCPG,FCS,ILG,IL1,IL2,JL)             
-          CALL TWCALC(TBARCS,THLQCS,THICCS,HCPCS,TBRWCS,HMFG,HTC,       
-     1                FCS,ZERO,THPOR,THLMIN,HCPS,DELZW,DELZZ,ISAND,     
-     2                IG,ILG,IL1,IL2,JL)                                
-          CALL SNOVAP(RHOSCS,ZSNOCS,HCPSCS,TSNOCS,EVPCSG,QFN,QFG,       
-     1                HTCS,WLSTCS,TRNFCS,RUNFCS,TOVRFL,OVRFLW,          
-     2                FCS,RPCCS,SPCCS,RHOSNI,WSNOCS,ILG,IL1,IL2,JL)     
-          CALL TFREEZ(ZPNDCS,TPNDCS,ZSNOCS,TSNOCS,ALBSCS,               
-     1                RHOSCS,HCPSCS,GZROCS,HMFG,HTCS,HTC,               
-     2                WTRS,WTRG,FCS,ZERO,WSNOCS,TA,TBARCS,              
-     3                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL TMELT(ZSNOCS,TSNOCS,QMELTC,RPCCS,TRPCCS,                 
-     1               GZROCS,RALB,HMFN,HTCS,HTC,FCS,HCPSCS,              
-     2               RHOSCS,WSNOCS,ISAND,IG,ILG,IL1,IL2,JL)             
-          CALL SNOADD(ALBSCS,TSNOCS,RHOSCS,ZSNOCS,                      
-     1                HCPSCS,HTCS,FCS,SPCCS,TSPCCS,RHOSNI,WSNOCS,       
-     2                ILG,IL1,IL2,JL)                                   
-          CALL SNINFL(RPCCS,TRPCCS,ZSNOCS,TSNOCS,RHOSCS,HCPSCS,         
-     1                WSNOCS,HTCS,HMFN,PCPG,ROFN,FCS,ILG,IL1,IL2,JL)    
-          CALL GRINFL(1,THLQCS,THICCS,TBRWCS,BASFLW,TBASFL,RUNFCS,      
-     1                TRNFCS,ZFAV,LZFAV,THLINV,QFG,WLSTCS,              
-     2                FCS,EVPCSG,RPCCS,TRPCCS,TPNDCS,ZPNDCS,            
-     3                DT,ZMAT,WMOVE,TMOVE,THLIQX,THICEX,TBARWX,         
-     4                DELZX,ZBOTX,FDT,TFDT,PSIF,THLINF,GRKINF,          
-     5                THLMAX,THTEST,ZRMDR,FDUMMY,TDUMMY,THLDUM,         
-     6                THIDUM,TDUMW,TRMDR,ZF,FMAX,TUSED,RDUMMY,          
-     7                ZERO,WEXCES,FDTBND,WADD,TADD,WADJ,TIMPND,         
-     8                DZF,DTFLOW,THLNLZ,THLQLZ,DZDISP,WDISP,WABS,       
-     9                THPOR,THLRET,THLMIN,BI,PSISAT,GRKSCS,             
-     A                THLRAT,THFC,DELZW,ZBOTW,XDRAIN,DELZ,ISAND,        
-     B                IGRN,IGRD,IFILL,IZERO,LZF,NINF,IFIND,ITER,        
-     C                NEND,ISIMP,IGDR,                                  
-     D                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL GRDRAN(1,THLQCS,THICCS,TBRWCS,FDUMMY,TDUMMY,             
-     1                BASFLW,TBASFL,RUNFCS,TRNFCS,                      
-     2                QFG,WLSTCS,FCS,EVPCSG,RPCCS,ZPNDCS,               
-     3                DT,WEXCES,THLMAX,THTEST,THPOR,THLRET,THLMIN,      
-     4                BI,PSISAT,GRKSCS,THFC,DELZW,XDRAIN,ISAND,         
-     5                IZERO,IGRN,IGRD,IGDR,                             
-     6                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL TMCALC(TBARCS,THLQCS,THICCS,HCPCS,TPNDCS,ZPNDCS,         
-     1                TSNOCS,ZSNOCS,ALBSCS,RHOSCS,HCPSCS,TBASCS,        
-     2                OVRFLW,TOVRFL,RUNFCS,TRNFCS,HMFG,HTC,HTCS,        
-     3                WTRS,WTRG,FCS,TBRWCS,GZROCS,G12CS,                
-     4                G23CS,GGEO,TA,WSNOCS,TCTOPC,TCBOTC,GFLXCS,        
-     5                ZPLMCS,THPOR,THLMIN,HCPS,DELZW,DELZZ,DELZ,        
-     6                ISAND,IWF,IG,ILG,IL1,IL2,JL,N)                    
-          CALL CHKWAT(1,PCPR,EVPICS,RUNFCS,WLSTCS,RAICNS,SNOCNS,        
-     1                RACS,SNCS,ZPNDCS,ZPOND,THLQCS,THICCS,             
-     2                THLIQC,THICEC,ZSNOCS,RHOSCS,XSNOCS,SNO,           
-     3                WSNOCS,WSNOW,FCS,FGS,FCS,BAL,THPOR,THLMIN,        
-     4                DELZW,ISAND,IG,ILG,IL1,IL2,JL,N   )               
-          CALL SNOALBW(ALBSCS,RHOSCS,ZSNOCS,HCPSCS,                     
-     1                 TSNOCS,FCS,SPCCS,RALB,WSNOCS,RHOMAX,             
-     2                 ISAND,ILG,IG,IL1,IL2,JL)                         
-      ENDIF                                                             
-C                                                                       
-C     * CALCULATIONS FOR SNOW-COVERED GROUND.                           
-C                                                                       
-      IF(NLANDGS.GT.0)                                              THEN
-          CALL TWCALC(TBARGS,THLQGS,THICGS,HCPGS,TBRWGS,HMFG,HTC,       
-     1                FGS,ZERO,THPOR,THLMIN,HCPS,DELZW,DELZZ,ISAND,    
-     2                IG,ILG,IL1,IL2,JL)
-          CALL SNOVAP(RHOSGS,ZSNOGS,HCPSGS,TSNOGS,EVAPGS,QFN,QFG,       
-     1                HTCS,WLSTGS,TRNFGS,RUNFGS,TOVRFL,OVRFLW,          
-     2                FGS,RPCGS,SPCGS,RHOSNI,WSNOGS,ILG,IL1,IL2,JL)     
-          CALL TFREEZ(ZPNDGS,TPNDGS,ZSNOGS,TSNOGS,ALBSGS,               
-     1                RHOSGS,HCPSGS,GZROGS,HMFG,HTCS,HTC,               
-     2                WTRS,WTRG,FGS,ZERO,WSNOGS,TA,TBARGS,              
-     3                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL TMELT(ZSNOGS,TSNOGS,QMELTG,RPCGS,TRPCGS,                 
-     1               GZROGS,RALB,HMFN,HTCS,HTC,FGS,HCPSGS,              
-     2               RHOSGS,WSNOGS,ISAND,IG,ILG,IL1,IL2,JL)             
-          CALL SNOADD(ALBSGS,TSNOGS,RHOSGS,ZSNOGS,                      
-     1                HCPSGS,HTCS,FGS,SPCGS,TSPCGS,RHOSNI,WSNOGS,       
-     2                ILG,IL1,IL2,JL)                                   
-          CALL SNINFL(RPCGS,TRPCGS,ZSNOGS,TSNOGS,RHOSGS,HCPSGS,         
-     1                WSNOGS,HTCS,HMFN,PCPG,ROFN,FGS,ILG,IL1,IL2,JL)    
-          IF(NLANDI.NE.0)                                       THEN    
-              CALL ICEBAL(TBARGS,TPNDGS,ZPNDGS,TSNOGS,RHOSGS,ZSNOGS,    
-     1                    HCPSGS,ALBSGS,HMFG,HTCS,HTC,WTRS,WTRG,GFLXGS, 
-     2                    RUNFGS,TRNFGS,OVRFLW,TOVRFL,ZPLMGS,GGEO,      
-     3                    FGS,EVAPGS,RPCGS,TRPCGS,GZROGS,G12GS,G23GS,   
-     4                    HCPGS,QMELTG,WSNOGS,ZMAT,TMOVE,WMOVE,ZRMDR,   
-     5                    TADD,ZMOVE,TBOT,DELZ,ISAND,ICONT,             
-     6                    IWF,IG,IGP1,IGP2,ILG,IL1,IL2,JL,N )           
-          ENDIF                                                         
-          CALL GRINFL(2,THLQGS,THICGS,TBRWGS,BASFLW,TBASFL,RUNFGS,      
-     1                TRNFGS,ZFAV,LZFAV,THLINV,QFG,WLSTGS,              
-     2                FGS,EVAPGS,RPCGS,TRPCGS,TPNDGS,ZPNDGS,            
-     3                DT,ZMAT,WMOVE,TMOVE,THLIQX,THICEX,TBARWX,         
-     4                DELZX,ZBOTX,FDT,TFDT,PSIF,THLINF,GRKINF,          
-     5                THLMAX,THTEST,ZRMDR,FDUMMY,TDUMMY,THLDUM,         
-     6                THIDUM,TDUMW,TRMDR,ZF,FMAX,TUSED,RDUMMY,          
-     7                ZERO,WEXCES,FDTBND,WADD,TADD,WADJ,TIMPND,         
-     8                DZF,DTFLOW,THLNLZ,THLQLZ,DZDISP,WDISP,WABS,       
-     9                THPOR,THLRET,THLMIN,BI,PSISAT,GRKSGS,             
-     A                THLRAT,THFC,DELZW,ZBOTW,XDRAIN,DELZ,ISAND,        
-     B                IGRN,IGRD,IFILL,IZERO,LZF,NINF,IFIND,ITER,        
-     C                NEND,ISIMP,IGDR,                                  
-     D                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL GRDRAN(2,THLQGS,THICGS,TBRWGS,FDUMMY,TDUMMY,             
-     1                BASFLW,TBASFL,RUNFGS,TRNFGS,                      
-     2                QFG,WLSTGS,FGS,EVAPGS,RPCGS,ZPNDGS,               
-     3                DT,WEXCES,THLMAX,THTEST,THPOR,THLRET,THLMIN,      
-     4                BI,PSISAT,GRKSGS,THFC,DELZW,XDRAIN,ISAND,         
-     5                IZERO,IGRN,IGRD,IGDR,                             
-     6                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL TMCALC(TBARGS,THLQGS,THICGS,HCPGS,TPNDGS,ZPNDGS,         
-     1                TSNOGS,ZSNOGS,ALBSGS,RHOSGS,HCPSGS,TBASGS,        
-     2                OVRFLW,TOVRFL,RUNFGS,TRNFGS,HMFG,HTC,HTCS,        
-     3                WTRS,WTRG,FGS,TBRWGS,GZROGS,G12GS,                
-     4                G23GS,GGEO,TA,WSNOGS,TCTOPG,TCBOTG,GFLXGS,        
-     5                ZPLMGS,THPOR,THLMIN,HCPS,DELZW,DELZZ,DELZ,        
-     6                ISAND,IWF,IG,ILG,IL1,IL2,JL,N)                    
-          CALL CHKWAT(2,PCPR,EVPIGS,RUNFGS,WLSTGS,RAICNS,SNOCNS,        
-     1                RACS,SNCS,ZPNDGS,ZPOND,THLQGS,THICGS,             
-     2                THLIQG,THICEG,ZSNOGS,RHOSGS,XSNOGS,SNO,           
-     3                WSNOGS,WSNOW,FCS,FGS,FGS,BAL,THPOR,THLMIN,        
-     4                DELZW,ISAND,IG,ILG,IL1,IL2,JL,N   )               
-          CALL SNOALBW(ALBSGS,RHOSGS,ZSNOGS,HCPSGS,                     
-     1                 TSNOGS,FGS,SPCGS,RALB,WSNOGS,RHOMAX,             
-     2                 ISAND,ILG,IG,IL1,IL2,JL)                         
-      ENDIF                                                             
-C                                                                       
-C     * CALCULATIONS FOR CANOPY OVER BARE GROUND.                       
-C                                                                       
-      IF(NLANDC.GT.0)                                               THEN
-          CALL CANVAP(EVAPC,SUBLC,RAICAN,SNOCAN,TCANO,THLQCO,           
-     1                TBARC,ZSNOWC,WLOSTC,CHCAP,QFCF,QFCL,QFN,QFC,      
-     2                HTCC,HTCS,HTC,FC,CMASSC,TSNOWC,HCPSC,RHOSC,       
-     3                FROOT,THPOR,THLMIN,DELZW,EVLOST,RLOST,IROOT,      
-     4                IG,ILG,IL1,IL2,JL,N  )                            
-          CALL CANADD(1,RPCC,TRPCC,SPCC,TSPCC,RAICAN,SNOCAN,            
-     1                TCANO,CHCAP,HTCC,ROFC,ROVG,PCPN,PCPG,             
-     2                FC,FSVF,CWLCAP,CWFCAP,CMASSC,RHOSNI,              
-     3                TSFSAV(1,3),RADD,SADD,ILG,IL1,IL2,JL)             
-          CALL CWCALC(TCANO,RAICAN,SNOCAN,RDUMMY,RDUMMY,CHCAP,          
-     1                HMFC,HTCC,FC,CMASSC,ILG,IL1,IL2,JL)               
-          CALL SUBCAN(1,RPCC,TRPCC,SPCC,TSPCC,RHOSNI,EVAPCG,            
-     1                QFN,QFG,PCPN,PCPG,FC,ILG,IL1,IL2,JL)              
-          CALL TWCALC(TBARC,THLQCO,THICCO,HCPCO,TBARWC,HMFG,HTC,        
-     1                FC,EVAPCG,THPOR,THLMIN,HCPS,DELZW,DELZZ,          
-     2                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL SNOVAP(RHOSC,ZSNOWC,HCPSC,TSNOWC,EVAPCG,QFN,QFG,         
-     1                HTCS,WLOSTC,TRUNFC,RUNFC,TOVRFL,OVRFLW,           
-     2                FC,RPCC,SPCC,RHOSNI,ZERO,ILG,IL1,IL2,JL)          
-          CALL TFREEZ(ZPONDC,TPONDC,ZSNOWC,TSNOWC,ALBSC,                
-     1                RHOSC,HCPSC,GZEROC,HMFG,HTCS,HTC,                 
-     2                WTRS,WTRG,FC,QFREZC,ZERO,TA,TBARC,                
-     3                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL SNOADD(ALBSC,TSNOWC,RHOSC,ZSNOWC,                        
-     1                HCPSC,HTCS,FC,SPCC,TSPCC,RHOSNI,ZERO,             
-     2                ILG,IL1,IL2,JL)                                   
-          CALL GRINFL(3,THLQCO,THICCO,TBARWC,BASFLW,TBASFL,RUNFC,       
-     1                TRUNFC,ZFAV,LZFAV,THLINV,QFG,WLOSTC,              
-     2                FC,EVAPCG,RPCC,TRPCC,TPONDC,ZPONDC,               
-     3                DT,ZMAT,WMOVE,TMOVE,THLIQX,THICEX,TBARWX,         
-     4                DELZX,ZBOTX,FDT,TFDT,PSIF,THLINF,GRKINF,          
-     5                THLMAX,THTEST,ZRMDR,FDUMMY,TDUMMY,THLDUM,         
-     6                THIDUM,TDUMW,TRMDR,ZF,FMAX,TUSED,RDUMMY,          
-     7                ZERO,WEXCES,FDTBND,WADD,TADD,WADJ,TIMPND,         
-     8                DZF,DTFLOW,THLNLZ,THLQLZ,DZDISP,WDISP,WABS,       
-     9                THPOR,THLRET,THLMIN,BI,PSISAT,GRKSC,              
-     A                THLRAT,THFC,DELZW,ZBOTW,XDRAIN,DELZ,ISAND,        
-     B                IGRN,IGRD,IFILL,IZERO,LZF,NINF,IFIND,ITER,        
-     C                NEND,ISIMP,IGDR,                                  
-     D                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL GRDRAN(3,THLQCO,THICCO,TBARWC,FDUMMY,TDUMMY,             
-     1                BASFLW,TBASFL,RUNFC,TRUNFC,                       
-     2                QFG,WLOSTC,FC,EVAPCG,RPCC,ZPONDC,                 
-     3                DT,WEXCES,THLMAX,THTEST,THPOR,THLRET,THLMIN,      
-     4                BI,PSISAT,GRKSC,THFC,DELZW,XDRAIN,ISAND,          
-     5                IZERO,IGRN,IGRD,IGDR,                             
-     6                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL TMCALC(TBARC,THLQCO,THICCO,HCPCO,TPONDC,ZPONDC,          
-     1                TSNOWC,ZSNOWC,ALBSC,RHOSC,HCPSC,TBASC,            
-     2                OVRFLW,TOVRFL,RUNFC,TRUNFC,HMFG,HTC,HTCS,         
-     3                WTRS,WTRG,FC,TBARWC,GZEROC,G12C,                  
-     4                G23C,GGEO,TA,ZERO,TCTOPC,TCBOTC,GFLXC,            
-     5                ZPLIMC,THPOR,THLMIN,HCPS,DELZW,DELZZ,DELZ,        
-     6                ISAND,IWF,IG,ILG,IL1,IL2,JL,N)                    
-          CALL CHKWAT(3,PCPR,EVPIC,RUNFC,WLOSTC,RAICAN,SNOCAN,          
-     1                RAC,SNC,ZPONDC,ZPOND,THLQCO,THICCO,               
-     2                THLIQC,THICEC,ZSNOWC,RHOSC,XSNOWC,SNO,            
-     3                ZERO,ZERO,FCS,FGS,FC,BAL,THPOR,THLMIN,            
-     4                DELZW,ISAND,IG,ILG,IL1,IL2,JL,N    )              
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-C     * CALCULATIONS FOR BARE GROUND.                                   
-C                                                                       
-      IF(NLANDG.GT.0)                                               THEN
-          CALL TWCALC(TBARG,THLQGO,THICGO,HCPGO,TBARWG,HMFG,HTC,        
-     1                FG,EVAPG,THPOR,THLMIN,HCPS,DELZW,DELZZ,           
-     2                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL SNOVAP(RHOSG,ZSNOWG,HCPSG,TSNOWG,EVAPG,QFN,QFG,          
-     1                HTCS,WLOSTG,TRUNFG,RUNFG,TOVRFL,OVRFLW,           
-     2                FG,RPCG,SPCG,RHOSNI,ZERO,ILG,IL1,IL2,JL)          
-          CALL TFREEZ(ZPONDG,TPONDG,ZSNOWG,TSNOWG,ALBSG,                
-     1                RHOSG,HCPSG,GZEROG,HMFG,HTCS,HTC,                 
-     2                WTRS,WTRG,FG,QFREZG,ZERO,TA,TBARG,                
-     3                ISAND,IG,ILG,IL1,IL2,JL)                          
-          CALL SNOADD(ALBSG,TSNOWG,RHOSG,ZSNOWG,                        
-     1                HCPSG,HTCS,FG,SPCG,TSPCG,RHOSNI,ZERO,             
-     2                ILG,IL1,IL2,JL)                                   
-          IF(NLANDI.NE.0)                                       THEN    
-              CALL ICEBAL(TBARG,TPONDG,ZPONDG,TSNOWG,RHOSG,ZSNOWG,      
-     1                    HCPSG,ALBSG,HMFG,HTCS,HTC,WTRS,WTRG,GFLXG,    
-     2                    RUNFG,TRUNFG,OVRFLW,TOVRFL,ZPLIMG,GGEO,       
-     3                    FG,EVAPG,RPCG,TRPCG,GZEROG,G12G,G23G,         
-     4                    HCPGO,QFREZG,ZERO,ZMAT,TMOVE,WMOVE,ZRMDR,     
-     5                    TADD,ZMOVE,TBOT,DELZ,ISAND,ICONT,             
-     6                    IWF,IG,IGP1,IGP2,ILG,IL1,IL2,JL,N )           
-          ENDIF                                                         
-          CALL GRINFL(4,THLQGO,THICGO,TBARWG,BASFLW,TBASFL,RUNFG,       
-     1                TRUNFG,ZFAV,LZFAV,THLINV,QFG,WLOSTG,              
-     2                FG,EVAPG,RPCG,TRPCG,TPONDG,ZPONDG,                
-     3                DT,ZMAT,WMOVE,TMOVE,THLIQX,THICEX,TBARWX,         
-     4                DELZX,ZBOTX,FDT,TFDT,PSIF,THLINF,GRKINF,          
-     5                THLMAX,THTEST,ZRMDR,FDUMMY,TDUMMY,THLDUM,         
-     6                THIDUM,TDUMW,TRMDR,ZF,FMAX,TUSED,RDUMMY,          
-     7                ZERO,WEXCES,FDTBND,WADD,TADD,WADJ,TIMPND,         
-     8                DZF,DTFLOW,THLNLZ,THLQLZ,DZDISP,WDISP,WABS,       
-     9                THPOR,THLRET,THLMIN,BI,PSISAT,GRKSG,              
-     A                THLRAT,THFC,DELZW,ZBOTW,XDRAIN,DELZ,ISAND,        
-     B                IGRN,IGRD,IFILL,IZERO,LZF,NINF,IFIND,ITER,        
-     C                NEND,ISIMP,IGDR,                                  
-     D                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL GRDRAN(4,THLQGO,THICGO,TBARWG,FDUMMY,TDUMMY,             
-     1                BASFLW,TBASFL,RUNFG,TRUNFG,                       
-     2                QFG,WLOSTG,FG,EVAPG,RPCG,ZPONDG,                  
-     3                DT,WEXCES,THLMAX,THTEST,THPOR,THLRET,THLMIN,      
-     4                BI,PSISAT,GRKSG,THFC,DELZW,XDRAIN,ISAND,          
-     5                IZERO,IGRN,IGRD,IGDR,                             
-     6                IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)                    
-          CALL TMCALC(TBARG,THLQGO,THICGO,HCPGO,TPONDG,ZPONDG,          
-     1                TSNOWG,ZSNOWG,ALBSG,RHOSG,HCPSG,TBASG,            
-     2                OVRFLW,TOVRFL,RUNFG,TRUNFG,HMFG,HTC,HTCS,         
-     3                WTRS,WTRG,FG,TBARWG,GZEROG,G12G,                  
-     4                G23G,GGEO,TA,ZERO,TCTOPG,TCBOTG,GFLXG,            
-     5                ZPLIMG,THPOR,THLMIN,HCPS,DELZW,DELZZ,DELZ,        
-     6                ISAND,IWF,IG,ILG,IL1,IL2,JL,N)                    
-          CALL CHKWAT(4,PCPR,EVPIG,RUNFG,WLOSTG,RAICAN,SNOCAN,          
-     1                RAC,SNC,ZPONDG,ZPOND,THLQGO,THICGO,               
-     2                THLIQG,THICEG,ZSNOWG,RHOSG,XSNOWG,SNO,            
-     3                ZERO,ZERO,FCS,FGS,FG,BAL,THPOR,THLMIN,            
-     4                DELZW,ISAND,IG,ILG,IL1,IL2,JL,N   )               
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-C     * AVERAGE RUNOFF AND PROGNOSTIC VARIABLES OVER FOUR GRID CELL     
-C     * SUBAREAS.                                                       
-C                                                                       
-      JPTBAD=0                                                          
-      KPTBAD=0                                                          
-      LPTBAD=0                                                          
-      DO 600 I=IL1,IL2                                                  
-          TBASE (I)=FCS(I)*(TBASCS(I)+TFREZ) +                          
-     1              FGS(I)*(TBASGS(I)+TFREZ) +                          
-     2              FC (I)*(TBASC (I)+TFREZ) +                          
-     3              FG (I)*(TBASG (I)+TFREZ)                            
-          RUNOFF(I)=FCS(I)*RUNFCS(I) + FGS(I)*RUNFGS(I) +               
-     1              FC (I)*RUNFC (I) + FG (I)*RUNFG (I)                 
-          IF(RUNOFF(I).GT.0.0)                                          
-     1        TRUNOF(I)=(FCS(I)*RUNFCS(I)*TRNFCS(I) +                   
-     2                   FGS(I)*RUNFGS(I)*TRNFGS(I) +                   
-     3                   FC (I)*RUNFC (I)*TRUNFC(I) +                   
-     4                   FG (I)*RUNFG (I)*TRUNFG(I))/RUNOFF(I)          
-          RUNOFF(I)=RUNOFF(I)*RHOW/DELT                                 
-          OVRFLW(I)=OVRFLW(I)*RHOW/DELT                                 
-          SUBFLW(I)=SUBFLW(I)*RHOW/DELT                                 
-          BASFLW(I)=BASFLW(I)*RHOW/DELT                                 
-          EVAP  (I)=EVAP(I)-(FCS(I)*WLSTCS(I)+FGS(I)*WLSTGS(I)+         
-     1              FC(I)*WLOSTC(I)+FG(I)*WLOSTG(I))/DELT               
-          QFLUX(I)=-EVAP(I)/RHOAIR(I)                                   
-          IF((FC(I)+FCS(I)).GT.0.)                                  THEN
-              TCAN(I)=(FCS(I)*TCANS(I)*CHCAPS(I)+FC(I)*TCANO(I)*        
-     1                CHCAP(I))/(FCS(I)*CHCAPS(I)+FC(I)*CHCAP(I))       
-              RCAN(I)= FCS(I)*RAICNS(I) + FC (I)*RAICAN(I)              
-              IF(TCAN(I).LT.173.16 .OR. TCAN(I).GT.373.16) JPTBAD=I     
-              IF(RCAN(I).LT.0.0) RCAN(I)=0.0                            
-              IF(RCAN(I).LT.1.0E-5 .AND. RCAN(I).GT.0.0) THEN           
-                  TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+TCAN(I)*RCAN(I)/       
-     1                DELT)/(OVRFLW(I)+RCAN(I)/DELT)                    
-                  OVRFLW(I)=OVRFLW(I)+RCAN(I)/DELT                      
-                  TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+TCAN(I)*RCAN(I)/       
-     1                DELT)/(RUNOFF(I)+RCAN(I)/DELT)                    
-                  RUNOFF(I)=RUNOFF(I)+RCAN(I)/DELT                      
-                  ROFC(I)=ROFC(I)+RCAN(I)/DELT                          
-                  ROVG(I)=ROVG(I)+RCAN(I)/DELT                          
-                  PCPG(I)=PCPG(I)+RCAN(I)/DELT                          
-                  HTCC(I)=HTCC(I)-TCAN(I)*SPHW*RCAN(I)/DELT             
-                  RCAN(I)=0.0                                           
-              ENDIF                                                     
-              SNCAN  (I)=FCS(I)*SNOCNS(I) + FC (I)*SNOCAN(I)            
-              IF(SNCAN(I).LT.0.0) SNCAN(I)=0.0                          
-              IF(SNCAN(I).LT.1.0E-5 .AND. SNCAN(I).GT.0.0) THEN         
-                  TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+TCAN(I)*SNCAN(I)/      
-     1                DELT)/(OVRFLW(I)+SNCAN(I)/DELT)                   
-                  OVRFLW(I)=OVRFLW(I)+SNCAN(I)/DELT                     
-                  TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+TCAN(I)*SNCAN(I)/      
-     1                DELT)/(RUNOFF(I)+SNCAN(I)/DELT)                   
-                  RUNOFF(I)=RUNOFF(I)+SNCAN(I)/DELT                     
-                  ROFC(I)=ROFC(I)+SNCAN(I)/DELT                         
-                  ROVG(I)=ROVG(I)+SNCAN(I)/DELT                         
-                  PCPG(I)=PCPG(I)+SNCAN(I)/DELT                         
-                  HTCC(I)=HTCC(I)-TCAN(I)*SPHICE*SNCAN(I)/DELT          
-                  SNCAN(I)=0.0                                          
-              ENDIF                                                     
-          ELSE                                                          
-              TCAN(I)=0.0                                               
-          ENDIF                                                         
-          IF(ZPNDCS(I).GT.0. .OR. ZPNDGS(I).GT.0. .OR.                  
-     1                ZPONDC(I).GT.0. .OR. ZPONDG(I).GT.0.)    THEN     
-              ZPOND(I)=(FCS(I)*ZPNDCS(I)+FGS(I)*ZPNDGS(I)+              
-     1                  FC (I)*ZPONDC(I)+FG (I)*ZPONDG(I))              
-              TPOND(I)=(FCS(I)*(TPNDCS(I)+TFREZ)*ZPNDCS(I)+             
-     1                  FGS(I)*(TPNDGS(I)+TFREZ)*ZPNDGS(I)+             
-     2                  FC (I)*(TPONDC(I)+TFREZ)*ZPONDC(I)+             
-     3                  FG (I)*(TPONDG(I)+TFREZ)*ZPONDG(I))/            
-     4                  ZPOND(I)                                        
-              IF(ZPOND(I).LT.0.0) ZPOND(I)=0.0                          
-              IF(ZPOND(I).LT.1.0E-8 .AND. ZPOND(I).GT.0.0) THEN         
-                  TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+TPOND(I)*RHOW*         
-     1                ZPOND(I)/DELT)/(OVRFLW(I)+RHOW*ZPOND(I)/DELT)     
-                  OVRFLW(I)=OVRFLW(I)+RHOW*ZPOND(I)/DELT                
-                  TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+TPOND(I)*RHOW*         
-     1                ZPOND(I)/DELT)/(RUNOFF(I)+RHOW*ZPOND(I)/DELT)     
-                  RUNOFF(I)=RUNOFF(I)+RHOW*ZPOND(I)/DELT                
-                  HTC(I,1)=HTC(I,1)-TPOND(I)*HCPW*ZPOND(I)/DELT         
-                  TPOND(I)=TFREZ
-                  ZPOND(I)=0.0                                          
-              ENDIF                                                     
-         ELSE                                                           
-              ZPOND(I)=0.0                                              
-              TPOND(I)=TFREZ
-         ENDIF                                                          
-  600 CONTINUE                                                          
-C                                                                       
-      DO 650 I=IL1,IL2                                                  
-          IF(ZSNOCS(I).GT.0. .OR. ZSNOGS(I).GT.0. .OR.                  
-     1       ZSNOWC(I).GT.0. .OR. ZSNOWG(I).GT.0.)              THEN    
-              IF(ZSNOCS(I).GT.0. .OR. ZSNOGS(I).GT.0.)    THEN          
-                  ALBSNO(I)=(FCS(I)*ALBSCS(I)*XSNOCS(I)+                
-     1                       FGS(I)*ALBSGS(I)*XSNOGS(I))/               
-     2                      (FCS(I)*XSNOCS(I)+FGS(I)*XSNOGS(I))         
-              ELSE                                                      
-                  ALBSNO(I)=(FC (I)*ALBSC(I)*XSNOWC(I) +                
-     1                       FG (I)*ALBSG(I)*XSNOWG(I))/                
-     2                      (FC (I)*XSNOWC(I)+FG (I)*XSNOWG(I))         
-              ENDIF                                                     
-              TSNOW(I)=(FCS(I)*(TSNOCS(I)+TFREZ)*HCPSCS(I)*             
-     1                  ZSNOCS(I)*XSNOCS(I) +                           
-     2                  FGS(I)*(TSNOGS(I)+TFREZ)*HCPSGS(I)*             
-     3                  ZSNOGS(I)*XSNOGS(I) +                           
-     4                  FC (I)*(TSNOWC(I)+TFREZ)*HCPSC(I)*              
-     5                  ZSNOWC(I)*XSNOWC(I) +                           
-     6                  FG (I)*(TSNOWG(I)+TFREZ)*HCPSG(I)*              
-     7                  ZSNOWG(I)*XSNOWG(I))/                           
-     8                 (FCS(I)*HCPSCS(I)*ZSNOCS(I)*XSNOCS(I) +          
-     9                  FGS(I)*HCPSGS(I)*ZSNOGS(I)*XSNOGS(I) +          
-     A                  FC (I)*HCPSC(I)*ZSNOWC(I)*XSNOWC(I) +           
-     B                  FG (I)*HCPSG(I)*ZSNOWG(I)*XSNOWG(I))            
-              RHOSNO(I)=(FCS(I)*RHOSCS(I)*ZSNOCS(I)*XSNOCS(I) +         
-     1                   FGS(I)*RHOSGS(I)*ZSNOGS(I)*XSNOGS(I) +         
-     2                   FC (I)*RHOSC(I)*ZSNOWC(I)*XSNOWC(I) +          
-     3                   FG (I)*RHOSG(I)*ZSNOWG(I)*XSNOWG(I))/          
-     4                  (FCS(I)*ZSNOCS(I)*XSNOCS(I) +                   
-     5                   FGS(I)*ZSNOGS(I)*XSNOGS(I) +                   
-     6                   FC (I)*ZSNOWC(I)*XSNOWC(I) +                   
-     7                   FG (I)*ZSNOWG(I)*XSNOWG(I))                    
-              ZSNOW(I)=FCS(I)*ZSNOCS(I) + FGS(I)*ZSNOGS(I) +            
-     1                 FC (I)*ZSNOWC(I) + FG (I)*ZSNOWG(I)              
-              WSNOW(I)=FCS(I)*WSNOCS(I) + FGS(I)*WSNOGS(I)              
-              SNO(I)=ZSNOW(I)*RHOSNO(I)                                 
-              IF(SNO(I).LT.0.0) SNO(I)=0.0                              
-C                                                                       
-C           * LIMIT SNOW MASS TO A MAXIMUM OF 10 METRES TO AVOID        
-C           * SNOW PILING UP AT EDGES OF GLACIERS AT HIGH ELEVATIONS.   
-C           * THIS IS TARGETTED AS OVERLAND RUNOFF.                     
-C                                                                       
-              IF(ZSNOW(I).GT.10.0) THEN                                 
-                  SNOROF=(ZSNOW(I)-10.0)*RHOSNO(I)                      
-                  WSNROF=WSNOW(I)*SNOROF/SNO(I)                         
-                  TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+TSNOW(I)*(SNOROF+      
-     1                      WSNROF)/DELT)/(OVRFLW(I)+(SNOROF+WSNROF)/   
-     2                      DELT)                                       
-                  OVRFLW(I)=OVRFLW(I)+(SNOROF+WSNROF)/DELT              
-                  TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+TSNOW(I)*(SNOROF+      
-     1                      WSNROF)/DELT)/(RUNOFF(I)+(SNOROF+WSNROF)/   
-     2                      DELT)                                       
-                  RUNOFF(I)=RUNOFF(I)+(SNOROF+WSNROF)/DELT              
-                  ROFN(I)=ROFN(I)+(SNOROF+WSNROF)/DELT                  
-                  PCPG(I)=PCPG(I)+(SNOROF+WSNROF)/DELT                  
-                  HTCS(I)=HTCS(I)-TSNOW(I)*(SPHICE*SNOROF+SPHW*         
-     1                    WSNROF)/DELT                                  
-                  SNO(I)=SNO(I)-SNOROF                                  
-                  WSNOW(I)=WSNOW(I)-WSNROF                              
-                  ZSNOW(I)=10.0                                         
-              ENDIF                                                     
-              IF(SNO(I).LT.1.0E-2 .AND. SNO(I).GT.0.0) THEN             
-                  TOVRFL(I)=(TOVRFL(I)*OVRFLW(I)+TSNOW(I)*(SNO(I)+      
-     1                WSNOW(I))/DELT)/(OVRFLW(I)+(SNO(I)+WSNOW(I))/     
-     2                DELT)                                             
-                  OVRFLW(I)=OVRFLW(I)+(SNO(I)+WSNOW(I))/DELT            
-                  TRUNOF(I)=(TRUNOF(I)*RUNOFF(I)+TSNOW(I)*(SNO(I)+      
-     1                WSNOW(I))/DELT)/(RUNOFF(I)+(SNO(I)+WSNOW(I))/     
-     2                DELT)                                             
-                  RUNOFF(I)=RUNOFF(I)+(SNO(I)+WSNOW(I))/DELT            
-                  ROFN(I)=ROFN(I)+(SNO(I)+WSNOW(I))/DELT                
-                  PCPG(I)=PCPG(I)+(SNO(I)+WSNOW(I))/DELT                
-                  HTCS(I)=HTCS(I)-TSNOW(I)*(SPHICE*SNO(I)+SPHW*         
-     1                WSNOW(I))/DELT                                    
-                  TSNOW(I)=0.0                                          
-                  RHOSNO(I)=0.0                                         
-                  SNO(I)=0.0                                            
-                  WSNOW(I)=0.0                                          
-              ENDIF                                                     
-          ELSE                                                          
-              TSNOW(I)=0.0                                              
-              RHOSNO(I)=0.0                                             
-              SNO(I)=0.0                                                
-              WSNOW(I)=0.0                                              
-              ZSNOW(I)=0.0                                              
-          ENDIF                                                         
-C                                                                       
-          IF(TSNOW(I).LT.0.0) KPTBAD=I                                  
-          IF((TSNOW(I)-TFREZ).GT.1.0E-3) LPTBAD=I                       
-  650 CONTINUE                                                          
-C                                                                       
-      IF(JPTBAD.NE.0)                                               THEN
-          WRITE(6,6625) JPTBAD,JL,TCAN(JPTBAD)                          
- 6625     FORMAT('0AT (I,J)= (',I3,',',I3,'), TCAN = ',F10.5)           
-          CALL XIT('CLASSW2',-2)                                        
-      ENDIF                                                             
-C                                                                       
-      IF(KPTBAD.NE.0)                                               THEN
-          WRITE(6,6626) KPTBAD,JL,TSNOW(KPTBAD)                         
- 6626     FORMAT('0AT (I,J)= (',I3,',',I3,'), TSNOW = ',F10.5)          
-          CALL XIT('CLASSW2',-3)                                        
-      ENDIF                                                             
-C                                                                        
-      IF(LPTBAD.NE.0)                                               THEN
-          WRITE(6,6626) LPTBAD,JL,TSNOW(LPTBAD)                         
-          CALL XIT('CLASSW2',-4)                                        
-      ENDIF                                                             
-C                                                                       
-      IPTBAD=0                                                          
-      DO 700 J=1,IG                                                     
-      DO 700 I=IL1,IL2                                                  
-          IF(IG.EQ.3. .AND. J.EQ.IG .AND. ISAND(I,1).GT.-4)    THEN     
-              TBAR(I,J)=((FCS(I)*(TBARCS(I,J)+TFREZ)*HCPCS(I,J) +       
-     1                   FGS(I)*(TBARGS(I,J)+TFREZ)*HCPGS(I,J) +        
-     2                   FC (I)*(TBARC (I,J)+TFREZ)*HCPCO(I,J) +        
-     3                   FG (I)*(TBARG (I,J)+TFREZ)*HCPGO(I,J))*        
-     4                   DELZW(I,J)+TBASE(I)*HCPSND*                    
-     5                   (DELZ(J)-DELZW(I,J)))/                         
-     4                  ((FCS(I)*HCPCS(I,J) + FGS(I)*HCPGS(I,J) +       
-     5                   FC (I)*HCPCO(I,J) + FG (I)*HCPGO(I,J))*        
-     8                   DELZW(I,J)+HCPSND*(DELZ(J)-DELZW(I,J)))        
-          ELSE                                                          
-              TBAR(I,J)=(FCS(I)*(TBARCS(I,J)+TFREZ)*(DELZW(I,J)*        
-     1                   HCPCS(I,J)+(DELZ(J)-DELZW(I,J))*HCPSND)+       
-     2                   FGS(I)*(TBARGS(I,J)+TFREZ)*(DELZW(I,J)*        
-     3                   HCPGS(I,J)+(DELZ(J)-DELZW(I,J))*HCPSND)+       
-     4                   FC (I)*(TBARC (I,J)+TFREZ)*(DELZW(I,J)*        
-     5                   HCPCO(I,J)+(DELZ(J)-DELZW(I,J))*HCPSND)+       
-     6                   FG (I)*(TBARG (I,J)+TFREZ)*(DELZW(I,J)*        
-     7                   HCPGO(I,J)+(DELZ(J)-DELZW(I,J))*HCPSND))/      
-     8                  (FCS(I)*(DELZW(I,J)*HCPCS(I,J)+                 
-     9                   (DELZ(J)-DELZW(I,J))*HCPSND) +                 
-     A                   FGS(I)*(DELZW(I,J)*HCPGS(I,J)+                 
-     B                   (DELZ(J)-DELZW(I,J))*HCPSND) +                 
-     C                   FC (I)*(DELZW(I,J)*HCPCO(I,J)+                 
-     D                   (DELZ(J)-DELZW(I,J))*HCPSND) +                 
-     E                   FG (I)*(DELZW(I,J)*HCPGO(I,J)+                 
-     F                   (DELZ(J)-DELZW(I,J))*HCPSND))                  
-          ENDIF                                                         
-          THLIQ(I,J)=FCS(I)*THLQCS(I,J)+FGS(I)*THLQGS(I,J)+             
-     1               FC (I)*THLQCO(I,J)+FG (I)*THLQGO(I,J)              
-          THICE(I,J)=FCS(I)*THICCS(I,J)+FGS(I)*THICGS(I,J)+             
-     1               FC (I)*THICCO(I,J)+FG (I)*THICGO(I,J)              
-          GFLUX(I,J)=FCS(I)*GFLXCS(I,J)+FGS(I)*GFLXGS(I,J)+             
-     1               FC (I)*GFLXC (I,J)+FG (I)*GFLXG (I,J)              
-C     ipy test                                                          
-C          IF(THLIQ(I,J).GT.THFC(I,J))                               THEN
-C              BASFLW(I)=BASFLW(I)+(THLIQ(I,J)-THFC(I,J))*DELZW(I,J)*   
-C     1            RHOW/DELT                                            
-C              RUNOFF(I)=RUNOFF(I)+(THLIQ(I,J)-THFC(I,J))*DELZW(I,J)*   
-C     1            RHOW/DELT                                            
-C              HTC(I,J)=HTC(I,J)-TBAR(I,J)*(THLIQ(I,J)-THFC(I,J))*      
-C     1            HCPW*DELZW(I,J)/DELT                                 
-C              THLIQ(I,J)=THFC(I,J)                                     
-C          ENDIF                                                        
-          IF(TBAR(I,1).LT.173.16 .OR. TBAR(I,1).GT.373.16) IPTBAD=I     
-  700 CONTINUE                                                          
-C                                                                       
-      IF(IPTBAD.NE.0)                                               THEN
-          WRITE(6,6600) IPTBAD,JL,TBAR(IPTBAD,1)                        
- 6600     FORMAT('0AT (I,J)= (',I3,',',I3,'), TBAR(1) = ',F10.5)        
-          CALL XIT('CLASSW2',-1)                                        
-      ENDIF                                                             
-C                                                                       
-      CALL CGROW(GROWTH,TBAR,TA,FC,FCS,ILG,IG,IL1,IL2,JL)               
-C                                                                       
-      RETURN                                                            
-      END
+subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
+                        runoff, trunof, sno,    tsnow,  rhosno, albsno, &
+                        wsnow,  zpond,  tpond,  growth, tbase,  gflux, &
+                        pcfc,   pclc,   pcpn,   pcpg,   qfcf,   qfcl, &
+                        qfn,    qfg,    qfc,    hmfc,   hmfg,   hmfn, &
+                        htcc,   htcs,   htc,    rofc,   rofn,   rovg, &
+                        wtrs,   wtrg,   ovrflw, subflw, basflw, &
+                        tovrfl, tsubfl, tbasfl, evap,   qflux,  rhoair, &
+                        tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
+                        thicec, thiceg, hcpc,   hcpg,   rpcp,   trpcp, &
+                        spcp,   tspcp,  pcpr,   ta,     rhosni, ggeo, &
+                        fc,     fg,     fcs,    fgs,    tpondc, tpondg, &
+                        tpndcs, tpndgs, evapc,  evapcg, evapg,  evapcs, &
+                        evpcsg, evapgs, qfrezc, qfrezg, qmeltc, qmeltg, &
+                        raican, snocan, raicns, snocns, fsvf,   fsvfs, &
+                        cwlcap, cwfcap, cwlcps, cwfcps, tcano, &
+                        tcans,  chcap,  chcaps, cmassc, cmascs, zsnow, &
+                        gzeroc, gzerog, gzrocs, gzrogs, g12c,   g12g, &
+                        g12cs,  g12gs,  g23c,   g23g,   g23cs,  g23gs, &
+                        tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
+                        zplimc, zplimg, zplmcs, zplmgs, tsfsav, &
+                        tctopc, tcbotc, tctopg, tcbotg, froot,  froots, &
+                        thpor,  thlret, thlmin, bi,     psisat, grksat, &
+                        thlrat, thfc,   xdrain, hcps,   delz, &
+                        delzw,  zbotw,  xslope, grkfac, wfsurf, wfcint, &
+                        isand,  igdr, &
+                        iwf,    ilg,    il1,    il2,    n, &
+                        jl,     ic,     ig,     igp1,   igp2, &
+                        nlandcs,nlandgs,nlandc, nlandg, nlandi)
+  !
+  !     * aug 04/15 - m.lazare.   split froot into two arrays, for canopy
+  !     *                         areas with and without snow.
+  !     * oct 03/14 - d.verseghy. change limiting value of snow pack
+  !     *                         from 100 kg/m2 to 10 m.
+  !     * aug 19/13 - m.lazare.   add calculation of "QFLUX" (now passed
+  !     *                         in along with "RHOAIR") previously done
+  !     *                         in classt.
+  !     * jun 21/13 - m.lazare.   set zsnow=0. if there is no
+  !     *                         snow in any of the 4 subclasses,
+  !     *                         similar to what is done for the
+  !     *                         other snow-related fields.
+  !     * oct 18/11 - m.lazare.   pass in igdr through calls to
+  !     *                         grdran/grinfl (originates now
+  !     *                         in classb - one consistent
+  !     *                         calculation).
+  !     * apr 04/11 - d.verseghy. add delz to grinfl call.
+  !     * dec 07/09 - d.verseghy. add radd and sadd to wprep call.
+  !     * jan 06/09 - d.verseghy. increase limiting snow amount.
+  !     * feb 25/08 - d.verseghy. modifications reflecting changes
+  !     *                         else where in code.
+  !     * mar 23/06 - d.verseghy. changes to add modelling of wsnow
+  !     *                         pass in geothermal heat flux.
+  !     * mar 21/06 - p.bartlett. pass additional variables to wprep.
+  !     * dec 07/05 - d.verseghy. revisions to calculation of tbase.
+  !     * oct 05/05 - d.verseghy. modifications to allow option of sub-
+  !     *                         dividing third soil layer.
+  !     * mar 23/05 - d.verseghy. add variables to subroutine calls.
+  !     * mar 14/05 - d.verseghy. rename scan to sncan (reserved name
+  !     *                         in f90).
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 08/04 - d.verseghy. new lower limits for rcan, scan, zpond
+  !     *                         and snow.
+  !     * dec 09/02 - d.verseghy. switch calling order of tfreez and
+  !     *                         snovap for consistency with diagnostics.
+  !     * sep 26.02 - d.verseghy. changed call to subcan.
+  !     * aug 01/02 - d.verseghy. add call to watrof, new subroutine
+  !     *                         containing waterloo overland flow
+  !     *                         and interflow calculations.
+  !     *                         shortened class3 common block.
+  !     * jul 03/02 - d.verseghy. streamline subroutine calls; move
+  !     *                         calculation of background soil
+  !     *                         properties into "CLASSB"; change
+  !     *                         rhosni from constant to variable.
+  !     * oct 04/01 - m.lazare.   remove several old diagnostic fields
+  !     *                         and add new field "ROVG".
+  !     * may 14/01 - m.lazare.   add calls to subroutine "SNOVAP" for
+  !     *                         fc and fg subareas of grid cell.
+  !     * oct 20/00 - d.verseghy. add work array "RHOMAX" for snoalbw.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         changes related to variable soil depth
+  !     *                         (moisture holding capacity) and depth-
+  !     *                         varying soil properties.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics; introduce calculation of
+  !     *                         overland flow.
+  !     * aug 30/95 - d.verseghy. class - version 2.4.
+  !     *                         variable surface detention capacity
+  !     *                         implemented.
+  !     * aug 24/95 - d.verseghy. update array "EVAP" to take into
+  !     *                         account "WLOST"; rationalize
+  !     *                         calculation of the latter.
+  !     *                         completion of water budget diagnostics.
+  !     * aug 18/95 - d.verseghy. revisions to allow for inhomogeneity
+  !     *                         between soil layers and fractional
+  !     *                         organic matter content.
+  !     * dec 22/94 - d.verseghy. class - version 2.3.
+  !     *                         changes to subroutine calls associated
+  !     *                         with revisions to diagnostics.
+  !     *                         allow specification of limiting pond
+  !     *                         depth "PNDLIM" (parallel changes made
+  !     *                         simultaneously in tmcalc).
+  !     * dec 16/94 - d.verseghy. two new diagnostic fields.
+  !     * nov 18/93 - d.verseghy. local version with internal work arrays
+  !     *                         hard-coded for use on pcs.
+  !     * nov 01/93 - d.verseghy. class - version 2.2.
+  !     *                         revisions associated with new version
+  !     *                         of tmcalc.
+  !     * jul 30/93 - d.verseghy/m.lazare. numerous new diagnostic fields.
+  !     * may 06/93 - d.verseghy/m.lazare. correct bug in call to tmcalc
+  !     *                                  for canopy-snow case, where
+  !     *                                  should be passing "HCPCS"
+  !     *                                  instead of "HCPGS".
+  !     * may 15/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !                               class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. land surface water budget calculations.
+  !
+  implicit none
+
+  !     * integer :: constants.
+  !
+  integer :: iwf !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: ic !<
+  integer :: ig !<
+  integer :: igp1 !<
+  integer :: igp2 !<
+  integer :: i !<
+  integer :: j !<
+  integer :: nlandcs !<
+  integer :: nlandgs !<
+  integer :: nlandc !<
+  integer :: nlandg !<
+  integer :: nlandi !<
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: kptbad !<
+  integer :: lptbad !<
+  integer :: n !<
+  !
+  !     * main output fields.
+  !
+  real :: thliq (ilg,ig) !<
+  real :: thice (ilg,ig) !<
+  real :: tbar  (ilg,ig) !<
+  real :: gflux (ilg,ig) !<
+  !
+  real :: tcan  (ilg) !<
+  real :: rcan  (ilg) !<
+  real :: sncan (ilg) !<
+  real :: runoff(ilg) !<
+  real :: sno   (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: albsno(ilg) !<
+  real :: zpond (ilg) !<
+  real :: tpond (ilg) !<
+  real :: growth(ilg) !<
+  real :: tbase (ilg) !<
+  real :: trunof(ilg) !<
+  real :: wsnow (ilg) !<
+  !
+  !     * diagnostic arrays.
+  !
+  real :: pcfc  (ilg) !<
+  real :: pclc  (ilg) !<
+  real :: pcpn  (ilg) !<
+  real :: pcpg  (ilg) !<
+  real :: qfcf  (ilg) !<
+  real :: qfcl  (ilg) !<
+  real :: qfn   (ilg) !<
+  real :: qfg   (ilg) !<
+  real :: hmfc  (ilg) !<
+  real :: hmfn  (ilg) !<
+  real :: htcc  (ilg) !<
+  real :: htcs  (ilg) !<
+  real :: rofc  (ilg) !<
+  real :: rofn  (ilg) !<
+  real :: rovg  (ilg) !<
+  real :: wtrs  (ilg) !<
+  real :: wtrg  (ilg) !<
+  real :: ovrflw(ilg) !<
+  real :: subflw(ilg) !<
+  real :: basflw(ilg) !<
+  real :: tovrfl(ilg) !<
+  real :: tsubfl(ilg) !<
+  real :: tbasfl(ilg) !<
+  real :: evap  (ilg) !<
+  real :: qflux (ilg) !<
+  real :: rhoair(ilg) !<
+  !
+  real :: qfc   (ilg,ig) !<
+  real :: hmfg  (ilg,ig) !<
+  real :: htc   (ilg,ig) !<
+  !
+  !     * i/o fields passed through class.
+  !
+  real :: rpcp  (ilg) !<
+  real :: trpcp (ilg) !<
+  real :: spcp  (ilg) !<
+  real :: tspcp (ilg) !<
+  real :: pcpr  (ilg) !<
+  real :: ta    (ilg) !<
+  !
+  real :: tbarc(ilg,ig) !<
+  real :: tbarg(ilg,ig) !<
+  real :: tbarcs(ilg,ig) !<
+  real :: tbargs(ilg,ig) !<
+  real :: thliqc(ilg,ig) !<
+  real :: thliqg(ilg,ig) !<
+  real :: thicec(ilg,ig) !<
+  real :: thiceg(ilg,ig) !<
+  real :: hcpc  (ilg,ig) !<
+  real :: hcpg  (ilg,ig) !<
+  real :: tctopc(ilg,ig) !<
+  real :: tcbotc(ilg,ig) !<
+  real :: tctopg(ilg,ig) !<
+  real :: tcbotg(ilg,ig) !<
+  real :: froot (ilg,ig) !<
+  real :: froots(ilg,ig) !<
+  real :: tsfsav(ilg,4) !<
+  !
+  real :: fc    (ilg) !<
+  real :: fg    (ilg) !<
+  real :: fcs   (ilg) !<
+  real :: fgs   (ilg) !<
+  real :: tpondc(ilg) !<
+  real :: tpondg(ilg) !<
+  real :: tpndcs(ilg) !<
+  real :: tpndgs(ilg) !<
+  real :: evapc (ilg) !<
+  real :: evapcg(ilg) !<
+  real :: evapg (ilg) !<
+  real :: evapcs(ilg) !<
+  real :: evpcsg(ilg) !<
+  real :: evapgs(ilg) !<
+  real :: qfrezc(ilg) !<
+  real :: qfrezg(ilg) !<
+  real :: qmeltc(ilg) !<
+  real :: qmeltg(ilg) !<
+  real :: raican(ilg) !<
+  real :: snocan(ilg) !<
+  real :: raicns(ilg) !<
+  real :: snocns(ilg) !<
+  real :: fsvf  (ilg) !<
+  real :: fsvfs (ilg) !<
+  real :: cwlcap(ilg) !<
+  real :: cwfcap(ilg) !<
+  real :: cwlcps(ilg) !<
+  real :: cwfcps(ilg) !<
+  real :: tcano (ilg) !<
+  real :: tcans (ilg) !<
+  real :: chcap (ilg) !<
+  real :: chcaps(ilg) !<
+  real :: cmassc(ilg) !<
+  real :: cmascs(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: rhosni(ilg) !<
+  real :: gzeroc(ilg) !<
+  real :: gzerog(ilg) !<
+  real :: gzrocs(ilg) !<
+  real :: gzrogs(ilg) !<
+  real :: g12c  (ilg) !<
+  real :: g12g  (ilg) !<
+  real :: g12cs (ilg) !<
+  real :: g12gs (ilg) !<
+  real :: g23c  (ilg) !<
+  real :: g23g  (ilg) !<
+  real :: g23cs (ilg) !<
+  real :: g23gs (ilg) !<
+  real :: tsnocs(ilg) !<
+  real :: tsnogs(ilg) !<
+  real :: wsnocs(ilg) !<
+  real :: wsnogs(ilg) !<
+  real :: rhoscs(ilg) !<
+  real :: rhosgs(ilg) !<
+  real :: zplimc(ilg) !<
+  real :: zplimg(ilg) !<
+  real :: zplmcs(ilg) !<
+  real :: zplmgs(ilg) !<
+  real :: ggeo  (ilg) !<
+  !
+  !     * soil property arrays.
+  !
+  real :: thpor (ilg,ig) !<
+  real :: thlret(ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: bi    (ilg,ig) !<
+  real :: grksat(ilg,ig) !<
+  real :: psisat(ilg,ig) !<
+  real :: thlrat(ilg,ig) !<
+  real :: thfc  (ilg,ig) !<
+  real :: hcps  (ilg,ig) !<
+  real :: delzw (ilg,ig) !<
+  real :: delzz (ilg,ig) !<
+  real :: zbotw (ilg,ig) !<
+  real :: xdrain(ilg) !<
+  real :: xslope(ilg) !<
+  real :: grkfac(ilg) !<
+  real :: wfsurf(ilg) !<
+  real :: wfcint(ilg) !<
+  real :: delz  (ig) !<
+  !
+  integer             :: isand(ilg,ig) !<
+  integer             :: igdr  (ilg) !<
+  !
+  !     * internal work arrays used throughout classw.
+  !
+  real :: tbarwc(ilg,ig) !<
+  real :: tbarwg(ilg,ig) !<
+  real :: tbrwcs(ilg,ig) !<
+  real :: tbrwgs(ilg,ig) !<
+  real :: thlqco(ilg,ig) !<
+  real :: thlqgo(ilg,ig) !<
+  real :: thlqcs(ilg,ig) !<
+  real :: thlqgs(ilg,ig) !<
+  real :: thicco(ilg,ig) !<
+  real :: thicgo(ilg,ig) !<
+  real :: thiccs(ilg,ig) !<
+  real :: thicgs(ilg,ig) !<
+  real :: hcpco (ilg,ig) !<
+  real :: hcpgo (ilg,ig) !<
+  real :: hcpcs (ilg,ig) !<
+  real :: hcpgs (ilg,ig) !<
+  real :: grksc (ilg,ig) !<
+  real :: grksg (ilg,ig) !<
+  real :: grkscs(ilg,ig) !<
+  real :: grksgs(ilg,ig) !<
+  real :: gflxc (ilg,ig) !<
+  real :: gflxg (ilg,ig) !<
+  real :: gflxcs(ilg,ig) !<
+  real :: gflxgs(ilg,ig) !<
+  !
+  real :: spcc  (ilg) !<
+  real :: spcg  (ilg) !<
+  real :: spccs (ilg) !<
+  real :: spcgs (ilg) !<
+  real :: tspcc (ilg) !<
+  real :: tspcg (ilg) !<
+  real :: tspccs(ilg) !<
+  real :: tspcgs(ilg) !<
+  real :: rpcc  (ilg) !<
+  real :: rpcg  (ilg) !<
+  real :: rpccs (ilg) !<
+  real :: rpcgs (ilg) !<
+  real :: trpcc (ilg) !<
+  real :: trpcg (ilg) !<
+  real :: trpccs(ilg) !<
+  real :: trpcgs(ilg) !<
+  real :: evpic (ilg) !<
+  real :: evpig (ilg) !<
+  real :: evpics(ilg) !<
+  real :: evpigs(ilg) !<
+  real :: zpondc(ilg) !<
+  real :: zpondg(ilg) !<
+  real :: zpndcs(ilg) !<
+  real :: zpndgs(ilg) !<
+  real :: xsnowc(ilg) !<
+  real :: xsnowg(ilg) !<
+  real :: xsnocs(ilg) !<
+  real :: xsnogs(ilg) !<
+  real :: zsnowc(ilg) !<
+  real :: zsnowg(ilg) !<
+  real :: zsnocs(ilg) !<
+  real :: zsnogs(ilg) !<
+  real :: albsc (ilg) !<
+  real :: albsg (ilg) !<
+  real :: albscs(ilg) !<
+  real :: albsgs(ilg) !<
+  real :: rhosc (ilg) !<
+  real :: rhosg (ilg) !<
+  real :: hcpsc (ilg) !<
+  real :: hcpsg (ilg) !<
+  real :: hcpscs(ilg) !<
+  real :: hcpsgs(ilg) !<
+  real :: runfc (ilg) !<
+  real :: runfg (ilg) !<
+  real :: runfcs(ilg) !<
+  real :: runfgs(ilg) !<
+  real :: trunfc(ilg) !<
+  real :: trunfg(ilg) !<
+  real :: trnfcs(ilg) !<
+  real :: trnfgs(ilg) !<
+  real :: tbasc (ilg) !<
+  real :: tbasg (ilg) !<
+  real :: tbascs(ilg) !<
+  real :: tbasgs(ilg) !<
+  !
+  real :: sublc (ilg) !<
+  real :: sublcs(ilg) !<
+  real :: wlostc(ilg) !<
+  real :: wlostg(ilg) !<
+  real :: wlstcs(ilg) !<
+  real :: wlstgs(ilg) !<
+  real :: rac   (ilg) !<
+  real :: racs  (ilg) !<
+  real :: snc   (ilg) !<
+  real :: sncs  (ilg) !<
+  real :: tsnowc(ilg) !<
+  real :: tsnowg(ilg) !<
+  real :: dt    (ilg) !<
+  real :: zero  (ilg) !<
+  real :: ralb  (ilg) !<
+  real :: zfav  (ilg) !<
+  real :: thlinv(ilg) !<
+  !
+  integer, dimension(ilg) :: lzfav !<
+  !
+  !     * internal work arrays for wprep and canadd.
+  !
+  real :: radd  (ilg) !<
+  real :: sadd  (ilg) !<
+  !
+  !     * internal work fields for grinfl/grdran (and their called
+  !     * routines (i.e. wfill,wflow,wend) and icebal.
+  !
+  real, dimension(ilg,igp2,igp1) :: zmat !<
+  !
+  real :: wmove (ilg,igp2) !<
+  real :: tmove (ilg,igp2) !<
+  !
+  real :: thliqx(ilg,igp1) !<
+  real :: thicex(ilg,igp1) !<
+  real :: tbarwx(ilg,igp1) !<
+  real :: delzx (ilg,igp1) !<
+  real :: zbotx (ilg,igp1) !<
+  real :: fdt   (ilg,igp1) !<
+  real :: tfdt  (ilg,igp1) !<
+  real :: psif  (ilg,igp1) !<
+  real :: thlinf(ilg,igp1) !<
+  real :: grkinf(ilg,igp1) !<
+  real :: fdummy(ilg,igp1) !<
+  real :: tdummy(ilg,igp1) !<
+  real :: zrmdr (ilg,igp1) !<
+  !
+  real :: thlmax(ilg,ig) !<
+  real :: thtest(ilg,ig) !<
+  real :: thldum(ilg,ig) !<
+  real :: thidum(ilg,ig) !<
+  real :: tdumw (ilg,ig) !<
+  !
+  real :: trmdr (ilg) !<
+  real :: zf    (ilg) !<
+  real :: fmax  (ilg) !<
+  real :: tused (ilg) !<
+  real :: rdummy(ilg) !<
+  real :: wexces(ilg) !<
+  real :: fdtbnd(ilg) !<
+  real :: wadd  (ilg) !<
+  real :: tadd  (ilg) !<
+  real :: wadj  (ilg) !<
+  real :: timpnd(ilg) !<
+  real :: dzf   (ilg) !<
+  real :: dtflow(ilg) !<
+  real :: thlnlz(ilg) !<
+  real :: thlqlz(ilg) !<
+  real :: dzdisp(ilg) !<
+  real :: wdisp (ilg) !<
+  real :: wabs  (ilg) !<
+  real :: zmove (ilg) !<
+  real :: tbot  (ilg) !<
+  !
+  integer              :: igrn  (ilg) !<
+  integer              :: igrd  (ilg) !<
+  integer              :: izero (ilg) !<
+  integer              :: ifill (ilg) !<
+  integer              :: lzf   (ilg) !<
+  integer              :: ninf  (ilg) !<
+  integer              :: ifind (ilg) !<
+  integer              :: iter  (ilg) !<
+  integer              :: nend  (ilg) !<
+  integer              :: isimp (ilg) !<
+  integer              :: icont (ilg) !<
+  !
+  !     * internal work arrays for canvap and snoalbw.
+  !
+  real :: evlost(ilg) !<
+  real :: rlost (ilg) !<
+  real :: rhomax(ilg) !<
+  !
+  integer, dimension(ilg) :: iroot !<
+  !
+  !     * internal work arrays for watrof.
+  !
+  real :: thcrit(ilg,ig) !<
+  real :: dodrn (ilg) !<
+  real :: dover (ilg) !<
+  real :: didrn (ilg,ig) !<
+  real :: didrnmx(ilg,ig) !<
+  !
+  !     * internal work arrays for chkwat.
+  !
+  real, dimension(ilg) :: bal !<
+  !
+  !     * internal scalars.
+  !
+  real :: snorof !<
+  real :: wsnrof !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: tcw !<
+  real :: tcice !<
+  real :: tcsand !<
+  real :: tcclay !<
+  real :: tcom !<
+  real :: tcdrys !<
+  real :: rhosol !<
+  real :: rhoom !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !
+  !-----------------------------------------------------------------------
+  !     * preparation.
+  !
+  call wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
+                 thiccs, thicgs, hcpco,  hcpgo,  hcpcs,  hcpgs, &
+                 grksc,  grksg,  grkscs, grksgs, &
+                 spcc,   spcg,   spccs,  spcgs,  tspcc,  tspcg, &
+                 tspccs, tspcgs, rpcc,   rpcg,   rpccs,  rpcgs, &
+                 trpcc,  trpcg,  trpccs, trpcgs, evpic,  evpig, &
+                 evpics, evpigs, zpondc, zpondg, zpndcs, zpndgs, &
+                 xsnowc, xsnowg, xsnocs, xsnogs, zsnowc, zsnowg, &
+                 zsnocs, zsnogs, albsc,  albsg,  albscs, albsgs, &
+                 rhosc,  rhosg,  hcpsc,  hcpsg,  hcpscs, hcpsgs, &
+                 runfc,  runfg,  runfcs, runfgs, &
+                 trunfc, trunfg, trnfcs, trnfgs, tbasc,  tbasg, &
+                 tbascs, tbasgs, gflxc,  gflxg,  gflxcs, gflxgs, &
+                 sublc,  sublcs, wlostc, wlostg, wlstcs, wlstgs, &
+                 rac,    racs,   snc,    sncs,   tsnowc, tsnowg, &
+                 ovrflw, subflw, basflw, tovrfl, tsubfl, tbasfl, &
+                 pcfc,   pclc,   pcpn,   pcpg,   qfcf,   qfcl, &
+                 qfn,    qfg,    qfc,    hmfg, &
+                 rovg,   rofc,   rofn,   trunof, &
+                 thliqx, thicex, thldum, thidum, &
+                 dt,     rdummy, zero,   izero,  delzz, &
+                 fc,     fg,     fcs,    fgs, &
+                 thliqc, thliqg, thicec, thiceg, hcpc,   hcpg, &
+                 tbarc,  tbarg,  tbarcs, tbargs, tbase,  tsfsav, &
+                 fsvf,   fsvfs,  raican, snocan, raicns, snocns, &
+                 evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, &
+                 rpcp,   trpcp,  spcp,   tspcp,  rhosni, zpond, &
+                 zsnow,  albsno, wsnocs, wsnogs, rhoscs, rhosgs, &
+                 thpor,  hcps,   grksat, isand,  delzw,  delz, &
+                 ilg,    il1,    il2,    jl,     ig,     igp1, &
+                 nlandcs,nlandgs,nlandc, nlandg, radd,   sadd)
+  !
+  !
+  !     * calculations for canopy over snow.
+  !
+  if (nlandcs>0) then
+    call canvap(evapcs,sublcs,raicns,snocns,tcans,thlqcs, &
+                      tbarcs,zsnocs,wlstcs,chcaps,qfcf,qfcl,qfn,qfc, &
+                      htcc,htcs,htc,fcs,cmascs,tsnocs,hcpscs,rhoscs, &
+                      froots,thpor,thlmin,delzw,evlost,rlost,iroot, &
+                      ig,ilg,il1,il2,jl,n)
+    call canadd(2,rpccs,trpccs,spccs,tspccs,raicns,snocns, &
+                      tcans,chcaps,htcc,rofc,rovg,pcpn,pcpg, &
+                      fcs,fsvfs,cwlcps,cwfcps,cmascs,rhosni, &
+                      tsfsav(1,1),radd,sadd,ilg,il1,il2,jl)
+    call cwcalc(tcans,raicns,snocns,rdummy,rdummy,chcaps, &
+                      hmfc,htcc,fcs,cmascs,ilg,il1,il2,jl)
+    call subcan(2,rpccs,trpccs,spccs,tspccs,rhosni,evpcsg, &
+                      qfn,qfg,pcpn,pcpg,fcs,ilg,il1,il2,jl)
+    call twcalc(tbarcs,thlqcs,thiccs,hcpcs,tbrwcs,hmfg,htc, &
+                      fcs,zero,thpor,thlmin,hcps,delzw,delzz,isand, &
+                      ig,ilg,il1,il2,jl)
+    call snovap(rhoscs,zsnocs,hcpscs,tsnocs,evpcsg,qfn,qfg, &
+                      htcs,wlstcs,trnfcs,runfcs,tovrfl,ovrflw, &
+                      fcs,rpccs,spccs,rhosni,wsnocs,ilg,il1,il2,jl)
+    call tfreez(zpndcs,tpndcs,zsnocs,tsnocs,albscs, &
+                      rhoscs,hcpscs,gzrocs,hmfg,htcs,htc, &
+                      wtrs,wtrg,fcs,zero,wsnocs,ta,tbarcs, &
+                      isand,ig,ilg,il1,il2,jl)
+    call tmelt(zsnocs,tsnocs,qmeltc,rpccs,trpccs, &
+                     gzrocs,ralb,hmfn,htcs,htc,fcs,hcpscs, &
+                     rhoscs,wsnocs,isand,ig,ilg,il1,il2,jl)
+    call snoadd(albscs,tsnocs,rhoscs,zsnocs, &
+                      hcpscs,htcs,fcs,spccs,tspccs,rhosni,wsnocs, &
+                      ilg,il1,il2,jl)
+    call sninfl(rpccs,trpccs,zsnocs,tsnocs,rhoscs,hcpscs, &
+                      wsnocs,htcs,hmfn,pcpg,rofn,fcs,ilg,il1,il2,jl)
+    call grinfl(1,thlqcs,thiccs,tbrwcs,basflw,tbasfl,runfcs, &
+                      trnfcs,zfav,lzfav,thlinv,qfg,wlstcs, &
+                      fcs,evpcsg,rpccs,trpccs,tpndcs,zpndcs, &
+                      dt,zmat,wmove,tmove,thliqx,thicex,tbarwx, &
+                      delzx,zbotx,fdt,tfdt,psif,thlinf,grkinf, &
+                      thlmax,thtest,zrmdr,fdummy,tdummy,thldum, &
+                      thidum,tdumw,trmdr,zf,fmax,tused,rdummy, &
+                      zero,wexces,fdtbnd,wadd,tadd,wadj,timpnd, &
+                      dzf,dtflow,thlnlz,thlqlz,dzdisp,wdisp,wabs, &
+                      thpor,thlret,thlmin,bi,psisat,grkscs, &
+                      thlrat,thfc,delzw,zbotw,xdrain,delz,isand, &
+                      igrn,igrd,ifill,izero,lzf,ninf,ifind,iter, &
+                      nend,isimp,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call grdran(1,thlqcs,thiccs,tbrwcs,fdummy,tdummy, &
+                      basflw,tbasfl,runfcs,trnfcs, &
+                      qfg,wlstcs,fcs,evpcsg,rpccs,zpndcs, &
+                      dt,wexces,thlmax,thtest,thpor,thlret,thlmin, &
+                      bi,psisat,grkscs,thfc,delzw,xdrain,isand, &
+                      izero,igrn,igrd,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call tmcalc(tbarcs,thlqcs,thiccs,hcpcs,tpndcs,zpndcs, &
+                      tsnocs,zsnocs,albscs,rhoscs,hcpscs,tbascs, &
+                      ovrflw,tovrfl,runfcs,trnfcs,hmfg,htc,htcs, &
+                      wtrs,wtrg,fcs,tbrwcs,gzrocs,g12cs, &
+                      g23cs,ggeo,ta,wsnocs,tctopc,tcbotc,gflxcs, &
+                      zplmcs,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      isand,iwf,ig,ilg,il1,il2,jl,n)
+    call chkwat(1,pcpr,evpics,runfcs,wlstcs,raicns,snocns, &
+                      racs,sncs,zpndcs,zpond,thlqcs,thiccs, &
+                      thliqc,thicec,zsnocs,rhoscs,xsnocs,sno, &
+                      wsnocs,wsnow,fcs,fgs,fcs,bal,thpor,thlmin, &
+                      delzw,isand,ig,ilg,il1,il2,jl,n)
+    call snoalbw(albscs,rhoscs,zsnocs,hcpscs, &
+                       tsnocs,fcs,spccs,ralb,wsnocs,rhomax, &
+                       isand,ilg,ig,il1,il2,jl)
+  end if
+  !
+  !     * calculations for snow-covered ground.
+  !
+  if (nlandgs>0) then
+    call twcalc(tbargs,thlqgs,thicgs,hcpgs,tbrwgs,hmfg,htc, &
+                      fgs,zero,thpor,thlmin,hcps,delzw,delzz,isand, &
+                      ig,ilg,il1,il2,jl)
+    call snovap(rhosgs,zsnogs,hcpsgs,tsnogs,evapgs,qfn,qfg, &
+                      htcs,wlstgs,trnfgs,runfgs,tovrfl,ovrflw, &
+                      fgs,rpcgs,spcgs,rhosni,wsnogs,ilg,il1,il2,jl)
+    call tfreez(zpndgs,tpndgs,zsnogs,tsnogs,albsgs, &
+                      rhosgs,hcpsgs,gzrogs,hmfg,htcs,htc, &
+                      wtrs,wtrg,fgs,zero,wsnogs,ta,tbargs, &
+                      isand,ig,ilg,il1,il2,jl)
+    call tmelt(zsnogs,tsnogs,qmeltg,rpcgs,trpcgs, &
+                     gzrogs,ralb,hmfn,htcs,htc,fgs,hcpsgs, &
+                     rhosgs,wsnogs,isand,ig,ilg,il1,il2,jl)
+    call snoadd(albsgs,tsnogs,rhosgs,zsnogs, &
+                      hcpsgs,htcs,fgs,spcgs,tspcgs,rhosni,wsnogs, &
+                      ilg,il1,il2,jl)
+    call sninfl(rpcgs,trpcgs,zsnogs,tsnogs,rhosgs,hcpsgs, &
+                      wsnogs,htcs,hmfn,pcpg,rofn,fgs,ilg,il1,il2,jl)
+    if (nlandi/=0) then
+      call icebal(tbargs,tpndgs,zpndgs,tsnogs,rhosgs,zsnogs, &
+                          hcpsgs,albsgs,hmfg,htcs,htc,wtrs,wtrg,gflxgs, &
+                          runfgs,trnfgs,ovrflw,tovrfl,zplmgs,ggeo, &
+                          fgs,evapgs,rpcgs,trpcgs,gzrogs,g12gs,g23gs, &
+                          hcpgs,qmeltg,wsnogs,zmat,tmove,wmove,zrmdr, &
+                          tadd,zmove,tbot,delz,isand,icont, &
+                          iwf,ig,igp1,igp2,ilg,il1,il2,jl,n)
+    end if
+    call grinfl(2,thlqgs,thicgs,tbrwgs,basflw,tbasfl,runfgs, &
+                      trnfgs,zfav,lzfav,thlinv,qfg,wlstgs, &
+                      fgs,evapgs,rpcgs,trpcgs,tpndgs,zpndgs, &
+                      dt,zmat,wmove,tmove,thliqx,thicex,tbarwx, &
+                      delzx,zbotx,fdt,tfdt,psif,thlinf,grkinf, &
+                      thlmax,thtest,zrmdr,fdummy,tdummy,thldum, &
+                      thidum,tdumw,trmdr,zf,fmax,tused,rdummy, &
+                      zero,wexces,fdtbnd,wadd,tadd,wadj,timpnd, &
+                      dzf,dtflow,thlnlz,thlqlz,dzdisp,wdisp,wabs, &
+                      thpor,thlret,thlmin,bi,psisat,grksgs, &
+                      thlrat,thfc,delzw,zbotw,xdrain,delz,isand, &
+                      igrn,igrd,ifill,izero,lzf,ninf,ifind,iter, &
+                      nend,isimp,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call grdran(2,thlqgs,thicgs,tbrwgs,fdummy,tdummy, &
+                      basflw,tbasfl,runfgs,trnfgs, &
+                      qfg,wlstgs,fgs,evapgs,rpcgs,zpndgs, &
+                      dt,wexces,thlmax,thtest,thpor,thlret,thlmin, &
+                      bi,psisat,grksgs,thfc,delzw,xdrain,isand, &
+                      izero,igrn,igrd,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call tmcalc(tbargs,thlqgs,thicgs,hcpgs,tpndgs,zpndgs, &
+                      tsnogs,zsnogs,albsgs,rhosgs,hcpsgs,tbasgs, &
+                      ovrflw,tovrfl,runfgs,trnfgs,hmfg,htc,htcs, &
+                      wtrs,wtrg,fgs,tbrwgs,gzrogs,g12gs, &
+                      g23gs,ggeo,ta,wsnogs,tctopg,tcbotg,gflxgs, &
+                      zplmgs,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      isand,iwf,ig,ilg,il1,il2,jl,n)
+    call chkwat(2,pcpr,evpigs,runfgs,wlstgs,raicns,snocns, &
+                      racs,sncs,zpndgs,zpond,thlqgs,thicgs, &
+                      thliqg,thiceg,zsnogs,rhosgs,xsnogs,sno, &
+                      wsnogs,wsnow,fcs,fgs,fgs,bal,thpor,thlmin, &
+                      delzw,isand,ig,ilg,il1,il2,jl,n)
+    call snoalbw(albsgs,rhosgs,zsnogs,hcpsgs, &
+                       tsnogs,fgs,spcgs,ralb,wsnogs,rhomax, &
+                       isand,ilg,ig,il1,il2,jl)
+  end if
+  !
+  !     * calculations for canopy over bare ground.
+  !
+  if (nlandc>0) then
+    call canvap(evapc,sublc,raican,snocan,tcano,thlqco, &
+                      tbarc,zsnowc,wlostc,chcap,qfcf,qfcl,qfn,qfc, &
+                      htcc,htcs,htc,fc,cmassc,tsnowc,hcpsc,rhosc, &
+                      froot,thpor,thlmin,delzw,evlost,rlost,iroot, &
+                      ig,ilg,il1,il2,jl,n)
+    call canadd(1,rpcc,trpcc,spcc,tspcc,raican,snocan, &
+                      tcano,chcap,htcc,rofc,rovg,pcpn,pcpg, &
+                      fc,fsvf,cwlcap,cwfcap,cmassc,rhosni, &
+                      tsfsav(1,3),radd,sadd,ilg,il1,il2,jl)
+    call cwcalc(tcano,raican,snocan,rdummy,rdummy,chcap, &
+                      hmfc,htcc,fc,cmassc,ilg,il1,il2,jl)
+    call subcan(1,rpcc,trpcc,spcc,tspcc,rhosni,evapcg, &
+                      qfn,qfg,pcpn,pcpg,fc,ilg,il1,il2,jl)
+    call twcalc(tbarc,thlqco,thicco,hcpco,tbarwc,hmfg,htc, &
+                      fc,evapcg,thpor,thlmin,hcps,delzw,delzz, &
+                      isand,ig,ilg,il1,il2,jl)
+    call snovap(rhosc,zsnowc,hcpsc,tsnowc,evapcg,qfn,qfg, &
+                      htcs,wlostc,trunfc,runfc,tovrfl,ovrflw, &
+                      fc,rpcc,spcc,rhosni,zero,ilg,il1,il2,jl)
+    call tfreez(zpondc,tpondc,zsnowc,tsnowc,albsc, &
+                      rhosc,hcpsc,gzeroc,hmfg,htcs,htc, &
+                      wtrs,wtrg,fc,qfrezc,zero,ta,tbarc, &
+                      isand,ig,ilg,il1,il2,jl)
+    call snoadd(albsc,tsnowc,rhosc,zsnowc, &
+                      hcpsc,htcs,fc,spcc,tspcc,rhosni,zero, &
+                      ilg,il1,il2,jl)
+    call grinfl(3,thlqco,thicco,tbarwc,basflw,tbasfl,runfc, &
+                      trunfc,zfav,lzfav,thlinv,qfg,wlostc, &
+                      fc,evapcg,rpcc,trpcc,tpondc,zpondc, &
+                      dt,zmat,wmove,tmove,thliqx,thicex,tbarwx, &
+                      delzx,zbotx,fdt,tfdt,psif,thlinf,grkinf, &
+                      thlmax,thtest,zrmdr,fdummy,tdummy,thldum, &
+                      thidum,tdumw,trmdr,zf,fmax,tused,rdummy, &
+                      zero,wexces,fdtbnd,wadd,tadd,wadj,timpnd, &
+                      dzf,dtflow,thlnlz,thlqlz,dzdisp,wdisp,wabs, &
+                      thpor,thlret,thlmin,bi,psisat,grksc, &
+                      thlrat,thfc,delzw,zbotw,xdrain,delz,isand, &
+                      igrn,igrd,ifill,izero,lzf,ninf,ifind,iter, &
+                      nend,isimp,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call grdran(3,thlqco,thicco,tbarwc,fdummy,tdummy, &
+                      basflw,tbasfl,runfc,trunfc, &
+                      qfg,wlostc,fc,evapcg,rpcc,zpondc, &
+                      dt,wexces,thlmax,thtest,thpor,thlret,thlmin, &
+                      bi,psisat,grksc,thfc,delzw,xdrain,isand, &
+                      izero,igrn,igrd,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call tmcalc(tbarc,thlqco,thicco,hcpco,tpondc,zpondc, &
+                      tsnowc,zsnowc,albsc,rhosc,hcpsc,tbasc, &
+                      ovrflw,tovrfl,runfc,trunfc,hmfg,htc,htcs, &
+                      wtrs,wtrg,fc,tbarwc,gzeroc,g12c, &
+                      g23c,ggeo,ta,zero,tctopc,tcbotc,gflxc, &
+                      zplimc,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      isand,iwf,ig,ilg,il1,il2,jl,n)
+    call chkwat(3,pcpr,evpic,runfc,wlostc,raican,snocan, &
+                      rac,snc,zpondc,zpond,thlqco,thicco, &
+                      thliqc,thicec,zsnowc,rhosc,xsnowc,sno, &
+                      zero,zero,fcs,fgs,fc,bal,thpor,thlmin, &
+                      delzw,isand,ig,ilg,il1,il2,jl,n)
+    !
+  end if
+  !
+  !     * calculations for bare ground.
+  !
+  if (nlandg>0) then
+    call twcalc(tbarg,thlqgo,thicgo,hcpgo,tbarwg,hmfg,htc, &
+                      fg,evapg,thpor,thlmin,hcps,delzw,delzz, &
+                      isand,ig,ilg,il1,il2,jl)
+    call snovap(rhosg,zsnowg,hcpsg,tsnowg,evapg,qfn,qfg, &
+                      htcs,wlostg,trunfg,runfg,tovrfl,ovrflw, &
+                      fg,rpcg,spcg,rhosni,zero,ilg,il1,il2,jl)
+    call tfreez(zpondg,tpondg,zsnowg,tsnowg,albsg, &
+                      rhosg,hcpsg,gzerog,hmfg,htcs,htc, &
+                      wtrs,wtrg,fg,qfrezg,zero,ta,tbarg, &
+                      isand,ig,ilg,il1,il2,jl)
+    call snoadd(albsg,tsnowg,rhosg,zsnowg, &
+                      hcpsg,htcs,fg,spcg,tspcg,rhosni,zero, &
+                      ilg,il1,il2,jl)
+    if (nlandi/=0) then
+      call icebal(tbarg,tpondg,zpondg,tsnowg,rhosg,zsnowg, &
+                          hcpsg,albsg,hmfg,htcs,htc,wtrs,wtrg,gflxg, &
+                          runfg,trunfg,ovrflw,tovrfl,zplimg,ggeo, &
+                          fg,evapg,rpcg,trpcg,gzerog,g12g,g23g, &
+                          hcpgo,qfrezg,zero,zmat,tmove,wmove,zrmdr, &
+                          tadd,zmove,tbot,delz,isand,icont, &
+                          iwf,ig,igp1,igp2,ilg,il1,il2,jl,n)
+    end if
+    call grinfl(4,thlqgo,thicgo,tbarwg,basflw,tbasfl,runfg, &
+                      trunfg,zfav,lzfav,thlinv,qfg,wlostg, &
+                      fg,evapg,rpcg,trpcg,tpondg,zpondg, &
+                      dt,zmat,wmove,tmove,thliqx,thicex,tbarwx, &
+                      delzx,zbotx,fdt,tfdt,psif,thlinf,grkinf, &
+                      thlmax,thtest,zrmdr,fdummy,tdummy,thldum, &
+                      thidum,tdumw,trmdr,zf,fmax,tused,rdummy, &
+                      zero,wexces,fdtbnd,wadd,tadd,wadj,timpnd, &
+                      dzf,dtflow,thlnlz,thlqlz,dzdisp,wdisp,wabs, &
+                      thpor,thlret,thlmin,bi,psisat,grksg, &
+                      thlrat,thfc,delzw,zbotw,xdrain,delz,isand, &
+                      igrn,igrd,ifill,izero,lzf,ninf,ifind,iter, &
+                      nend,isimp,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call grdran(4,thlqgo,thicgo,tbarwg,fdummy,tdummy, &
+                      basflw,tbasfl,runfg,trunfg, &
+                      qfg,wlostg,fg,evapg,rpcg,zpondg, &
+                      dt,wexces,thlmax,thtest,thpor,thlret,thlmin, &
+                      bi,psisat,grksg,thfc,delzw,xdrain,isand, &
+                      izero,igrn,igrd,igdr, &
+                      ig,igp1,igp2,ilg,il1,il2,jl,n)
+    call tmcalc(tbarg,thlqgo,thicgo,hcpgo,tpondg,zpondg, &
+                      tsnowg,zsnowg,albsg,rhosg,hcpsg,tbasg, &
+                      ovrflw,tovrfl,runfg,trunfg,hmfg,htc,htcs, &
+                      wtrs,wtrg,fg,tbarwg,gzerog,g12g, &
+                      g23g,ggeo,ta,zero,tctopg,tcbotg,gflxg, &
+                      zplimg,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      isand,iwf,ig,ilg,il1,il2,jl,n)
+    call chkwat(4,pcpr,evpig,runfg,wlostg,raican,snocan, &
+                      rac,snc,zpondg,zpond,thlqgo,thicgo, &
+                      thliqg,thiceg,zsnowg,rhosg,xsnowg,sno, &
+                      zero,zero,fcs,fgs,fg,bal,thpor,thlmin, &
+                      delzw,isand,ig,ilg,il1,il2,jl,n)
+    !
+  end if
+  !
+  !     * average runoff and prognostic variables over four grid cell
+  !     * subareas.
+  !
+  jptbad=0
+  kptbad=0
+  lptbad=0
+  do i=il1,il2
+    tbase (i)=fcs(i)*(tbascs(i)+tfrez) + &
+               fgs(i)*(tbasgs(i)+tfrez) + &
+               fc (i)*(tbasc (i)+tfrez) + &
+               fg (i)*(tbasg (i)+tfrez)
+    runoff(i)=fcs(i)*runfcs(i) + fgs(i)*runfgs(i) + &
+               fc (i)*runfc (i) + fg (i)*runfg (i)
+    if (runoff(i)>0.0) &
+        trunof(i)=(fcs(i)*runfcs(i)*trnfcs(i) + &
+        fgs(i)*runfgs(i)*trnfgs(i) + &
+        fc (i)*runfc (i)*trunfc(i) + &
+        fg (i)*runfg (i)*trunfg(i))/runoff(i)
+    runoff(i)=runoff(i)*rhow/delt
+    ovrflw(i)=ovrflw(i)*rhow/delt
+    subflw(i)=subflw(i)*rhow/delt
+    basflw(i)=basflw(i)*rhow/delt
+    evap  (i)=evap(i)-(fcs(i)*wlstcs(i)+fgs(i)*wlstgs(i)+ &
+               fc(i)*wlostc(i)+fg(i)*wlostg(i))/delt
+    qflux(i)=-evap(i)/rhoair(i)
+    if ((fc(i)+fcs(i))>0.) then
+      tcan(i)=(fcs(i)*tcans(i)*chcaps(i)+fc(i)*tcano(i)* &
+                 chcap(i))/(fcs(i)*chcaps(i)+fc(i)*chcap(i))
+      rcan(i)= fcs(i)*raicns(i) + fc (i)*raican(i)
+      if (tcan(i)<173.16 .or. tcan(i)>373.16) jptbad=i
+      if (rcan(i)<0.0) rcan(i)=0.0
+      if (rcan(i)<1.0e-5 .and. rcan(i)>0.0) then
+        tovrfl(i)=(tovrfl(i)*ovrflw(i)+tcan(i)*rcan(i)/ &
+                 delt)/(ovrflw(i)+rcan(i)/delt)
+        ovrflw(i)=ovrflw(i)+rcan(i)/delt
+        trunof(i)=(trunof(i)*runoff(i)+tcan(i)*rcan(i)/ &
+                 delt)/(runoff(i)+rcan(i)/delt)
+        runoff(i)=runoff(i)+rcan(i)/delt
+        rofc(i)=rofc(i)+rcan(i)/delt
+        rovg(i)=rovg(i)+rcan(i)/delt
+        pcpg(i)=pcpg(i)+rcan(i)/delt
+        htcc(i)=htcc(i)-tcan(i)*sphw*rcan(i)/delt
+        rcan(i)=0.0
+      end if
+      sncan  (i)=fcs(i)*snocns(i) + fc (i)*snocan(i)
+      if (sncan(i)<0.0) sncan(i)=0.0
+      if (sncan(i)<1.0e-5 .and. sncan(i)>0.0) then
+        tovrfl(i)=(tovrfl(i)*ovrflw(i)+tcan(i)*sncan(i)/ &
+                 delt)/(ovrflw(i)+sncan(i)/delt)
+        ovrflw(i)=ovrflw(i)+sncan(i)/delt
+        trunof(i)=(trunof(i)*runoff(i)+tcan(i)*sncan(i)/ &
+                 delt)/(runoff(i)+sncan(i)/delt)
+        runoff(i)=runoff(i)+sncan(i)/delt
+        rofc(i)=rofc(i)+sncan(i)/delt
+        rovg(i)=rovg(i)+sncan(i)/delt
+        pcpg(i)=pcpg(i)+sncan(i)/delt
+        htcc(i)=htcc(i)-tcan(i)*sphice*sncan(i)/delt
+        sncan(i)=0.0
+      end if
+    else
+      tcan(i)=0.0
+    end if
+    if (zpndcs(i)>0. .or. zpndgs(i)>0. .or. &
+        zpondc(i)>0. .or. zpondg(i)>0.) then
+      zpond(i)=(fcs(i)*zpndcs(i)+fgs(i)*zpndgs(i)+ &
+                   fc (i)*zpondc(i)+fg (i)*zpondg(i))
+      tpond(i)=(fcs(i)*(tpndcs(i)+tfrez)*zpndcs(i)+ &
+                   fgs(i)*(tpndgs(i)+tfrez)*zpndgs(i)+ &
+                   fc (i)*(tpondc(i)+tfrez)*zpondc(i)+ &
+                   fg (i)*(tpondg(i)+tfrez)*zpondg(i))/ &
+                   zpond(i)
+      if (zpond(i)<0.0) zpond(i)=0.0
+      if (zpond(i)<1.0e-8 .and. zpond(i)>0.0) then
+        tovrfl(i)=(tovrfl(i)*ovrflw(i)+tpond(i)*rhow* &
+                 zpond(i)/delt)/(ovrflw(i)+rhow*zpond(i)/delt)
+        ovrflw(i)=ovrflw(i)+rhow*zpond(i)/delt
+        trunof(i)=(trunof(i)*runoff(i)+tpond(i)*rhow* &
+                 zpond(i)/delt)/(runoff(i)+rhow*zpond(i)/delt)
+        runoff(i)=runoff(i)+rhow*zpond(i)/delt
+        htc(i,1)=htc(i,1)-tpond(i)*hcpw*zpond(i)/delt
+        tpond(i)=tfrez
+        zpond(i)=0.0
+      end if
+    else
+      zpond(i)=0.0
+      tpond(i)=tfrez
+    end if
+  end do ! loop 600
+  !
+  do i=il1,il2
+    if (zsnocs(i)>0. .or. zsnogs(i)>0. .or. &
+        zsnowc(i)>0. .or. zsnowg(i)>0.) then
+      if (zsnocs(i)>0. .or. zsnogs(i)>0.) then
+        albsno(i)=(fcs(i)*albscs(i)*xsnocs(i)+ &
+                        fgs(i)*albsgs(i)*xsnogs(i))/ &
+                       (fcs(i)*xsnocs(i)+fgs(i)*xsnogs(i))
+      else
+        albsno(i)=(fc (i)*albsc(i)*xsnowc(i) + &
+                        fg (i)*albsg(i)*xsnowg(i))/ &
+                       (fc (i)*xsnowc(i)+fg (i)*xsnowg(i))
+      end if
+      tsnow(i)=(fcs(i)*(tsnocs(i)+tfrez)*hcpscs(i)* &
+                   zsnocs(i)*xsnocs(i) + &
+                   fgs(i)*(tsnogs(i)+tfrez)*hcpsgs(i)* &
+                   zsnogs(i)*xsnogs(i) + &
+                   fc (i)*(tsnowc(i)+tfrez)*hcpsc(i)* &
+                   zsnowc(i)*xsnowc(i) + &
+                   fg (i)*(tsnowg(i)+tfrez)*hcpsg(i)* &
+                   zsnowg(i)*xsnowg(i))/ &
+                  (fcs(i)*hcpscs(i)*zsnocs(i)*xsnocs(i) + &
+                   fgs(i)*hcpsgs(i)*zsnogs(i)*xsnogs(i) + &
+                   fc (i)*hcpsc(i)*zsnowc(i)*xsnowc(i) + &
+                   fg (i)*hcpsg(i)*zsnowg(i)*xsnowg(i))
+      rhosno(i)=(fcs(i)*rhoscs(i)*zsnocs(i)*xsnocs(i) + &
+                    fgs(i)*rhosgs(i)*zsnogs(i)*xsnogs(i) + &
+                    fc (i)*rhosc(i)*zsnowc(i)*xsnowc(i) + &
+                    fg (i)*rhosg(i)*zsnowg(i)*xsnowg(i))/ &
+                   (fcs(i)*zsnocs(i)*xsnocs(i) + &
+                    fgs(i)*zsnogs(i)*xsnogs(i) + &
+                    fc (i)*zsnowc(i)*xsnowc(i) + &
+                    fg (i)*zsnowg(i)*xsnowg(i))
+      zsnow(i)=fcs(i)*zsnocs(i) + fgs(i)*zsnogs(i) + &
+                  fc (i)*zsnowc(i) + fg (i)*zsnowg(i)
+      wsnow(i)=fcs(i)*wsnocs(i) + fgs(i)*wsnogs(i)
+      sno(i)=zsnow(i)*rhosno(i)
+      if (sno(i)<0.0) sno(i)=0.0
+      !
+      !           * limit snow mass to a maximum of 10 metres to avoid
+      !           * snow piling up at edges of glaciers at high elevations.
+      !           * this is targetted as overland runoff.
+      !
+      if (zsnow(i)>10.0) then
+        snorof=(zsnow(i)-10.0)*rhosno(i)
+        wsnrof=wsnow(i)*snorof/sno(i)
+        tovrfl(i)=(tovrfl(i)*ovrflw(i)+tsnow(i)*(snorof+ &
+                       wsnrof)/delt)/(ovrflw(i)+(snorof+wsnrof)/ &
+                       delt)
+        ovrflw(i)=ovrflw(i)+(snorof+wsnrof)/delt
+        trunof(i)=(trunof(i)*runoff(i)+tsnow(i)*(snorof+ &
+                       wsnrof)/delt)/(runoff(i)+(snorof+wsnrof)/ &
+                       delt)
+        runoff(i)=runoff(i)+(snorof+wsnrof)/delt
+        rofn(i)=rofn(i)+(snorof+wsnrof)/delt
+        pcpg(i)=pcpg(i)+(snorof+wsnrof)/delt
+        htcs(i)=htcs(i)-tsnow(i)*(sphice*snorof+sphw* &
+                     wsnrof)/delt
+        sno(i)=sno(i)-snorof
+        wsnow(i)=wsnow(i)-wsnrof
+        zsnow(i)=10.0
+      end if
+      if (sno(i)<1.0e-2 .and. sno(i)>0.0) then
+        tovrfl(i)=(tovrfl(i)*ovrflw(i)+tsnow(i)*(sno(i)+ &
+                 wsnow(i))/delt)/(ovrflw(i)+(sno(i)+wsnow(i))/ &
+                 delt)
+        ovrflw(i)=ovrflw(i)+(sno(i)+wsnow(i))/delt
+        trunof(i)=(trunof(i)*runoff(i)+tsnow(i)*(sno(i)+ &
+                 wsnow(i))/delt)/(runoff(i)+(sno(i)+wsnow(i))/ &
+                 delt)
+        runoff(i)=runoff(i)+(sno(i)+wsnow(i))/delt
+        rofn(i)=rofn(i)+(sno(i)+wsnow(i))/delt
+        pcpg(i)=pcpg(i)+(sno(i)+wsnow(i))/delt
+        htcs(i)=htcs(i)-tsnow(i)*(sphice*sno(i)+sphw* &
+                 wsnow(i))/delt
+        tsnow(i)=0.0
+        rhosno(i)=0.0
+        sno(i)=0.0
+        wsnow(i)=0.0
+      end if
+    else
+      tsnow(i)=0.0
+      rhosno(i)=0.0
+      sno(i)=0.0
+      wsnow(i)=0.0
+      zsnow(i)=0.0
+    end if
+    !
+    if (tsnow(i)<0.0) kptbad=i
+    if ((tsnow(i)-tfrez)>1.0e-3) lptbad=i
+  end do ! loop 650
+  !
+  if (jptbad/=0) then
+    write(6,6625) jptbad,jl,tcan(jptbad)
+    6625     format('0AT (I,J)= (',i3,',',i3,'), TCAN = ',f10.5)
+    call xit('CLASSW2',-2)
+  end if
+  !
+  if (kptbad/=0) then
+    write(6,6626) kptbad,jl,tsnow(kptbad)
+    6626     format('0AT (I,J)= (',i3,',',i3,'), TSNOW = ',f10.5)
+    call xit('CLASSW2',-3)
+  end if
+  !
+  if (lptbad/=0) then
+    write(6,6626) lptbad,jl,tsnow(lptbad)
+    call xit('CLASSW2',-4)
+  end if
+  !
+  iptbad=0
+  do j=1,ig
+    do i=il1,il2
+      if (ig==3. .and. j==ig .and. isand(i,1)>-4) then
+        tbar(i,j)=((fcs(i)*(tbarcs(i,j)+tfrez)*hcpcs(i,j) + &
+                    fgs(i)*(tbargs(i,j)+tfrez)*hcpgs(i,j) + &
+                    fc (i)*(tbarc (i,j)+tfrez)*hcpco(i,j) + &
+                    fg (i)*(tbarg (i,j)+tfrez)*hcpgo(i,j))* &
+                    delzw(i,j)+tbase(i)*hcpsnd* &
+                    (delz(j)-delzw(i,j)))/ &
+                   ((fcs(i)*hcpcs(i,j) + fgs(i)*hcpgs(i,j) + &
+                    fc (i)*hcpco(i,j) + fg (i)*hcpgo(i,j))* &
+                    delzw(i,j)+hcpsnd*(delz(j)-delzw(i,j)))
+      else
+        tbar(i,j)=(fcs(i)*(tbarcs(i,j)+tfrez)*(delzw(i,j)* &
+                    hcpcs(i,j)+(delz(j)-delzw(i,j))*hcpsnd)+ &
+                    fgs(i)*(tbargs(i,j)+tfrez)*(delzw(i,j)* &
+                    hcpgs(i,j)+(delz(j)-delzw(i,j))*hcpsnd)+ &
+                    fc (i)*(tbarc (i,j)+tfrez)*(delzw(i,j)* &
+                    hcpco(i,j)+(delz(j)-delzw(i,j))*hcpsnd)+ &
+                    fg (i)*(tbarg (i,j)+tfrez)*(delzw(i,j)* &
+                    hcpgo(i,j)+(delz(j)-delzw(i,j))*hcpsnd))/ &
+                   (fcs(i)*(delzw(i,j)*hcpcs(i,j)+ &
+                    (delz(j)-delzw(i,j))*hcpsnd) + &
+                    fgs(i)*(delzw(i,j)*hcpgs(i,j)+ &
+                    (delz(j)-delzw(i,j))*hcpsnd) + &
+                    fc (i)*(delzw(i,j)*hcpco(i,j)+ &
+                    (delz(j)-delzw(i,j))*hcpsnd) + &
+                    fg (i)*(delzw(i,j)*hcpgo(i,j)+ &
+                    (delz(j)-delzw(i,j))*hcpsnd))
+      end if
+      thliq(i,j)=fcs(i)*thlqcs(i,j)+fgs(i)*thlqgs(i,j)+ &
+                fc (i)*thlqco(i,j)+fg (i)*thlqgo(i,j)
+      thice(i,j)=fcs(i)*thiccs(i,j)+fgs(i)*thicgs(i,j)+ &
+                fc (i)*thicco(i,j)+fg (i)*thicgo(i,j)
+      gflux(i,j)=fcs(i)*gflxcs(i,j)+fgs(i)*gflxgs(i,j)+ &
+                fc (i)*gflxc (i,j)+fg (i)*gflxg (i,j)
+      !     ipy test
+      !          if (thliq(i,j)>thfc(i,j))                               then
+      !              basflw(i)=basflw(i)+(thliq(i,j)-thfc(i,j))*delzw(i,j)*
+      !     1            rhow/delt
+      !              runoff(i)=runoff(i)+(thliq(i,j)-thfc(i,j))*delzw(i,j)*
+      !     1            rhow/delt
+      !              htc(i,j)=htc(i,j)-tbar(i,j)*(thliq(i,j)-thfc(i,j))*
+      !     1            hcpw*delzw(i,j)/delt
+      !              thliq(i,j)=thfc(i,j)
+      !          end if
+      if (tbar(i,1)<173.16 .or. tbar(i,1)>373.16) iptbad=i
+    end do
+  end do ! loop 700
+  !
+  if (iptbad/=0) then
+    write(6,6600) iptbad,jl,tbar(iptbad,1)
+    6600     format('0AT (I,J)= (',i3,',',i3,'), TBAR(1) = ',f10.5)
+    call xit('CLASSW2',-1)
+  end if
+  !
+  call cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
+  !
+  return
+end

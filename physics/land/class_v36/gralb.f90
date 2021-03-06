@@ -1,128 +1,151 @@
-      SUBROUTINE GRALB(ALVSG,ALIRG,ALVSGC,ALIRGC,
-     1                 ALGWV,ALGWN,ALGDV,ALGDN,
-     2                 THLIQ,FSNOW,ALVSU,ALIRU,FCMXU,
-     3                 AGVDAT,AGIDAT,FG,ISAND,
-     4                 ILG,IG,IL1,IL2,JL,IALG)
-C
-C     * FEB 09/15 - D.VERSEGHY. New version for gcm18 and class 3.6:
-C     *                         - Wet and dry albedoes for EACH of
-C     *                           visible and near-ir are passed in
-C     *                           instead of ALGWET and ALGDRY. These
-C     *                           are used to calculate ALISG and ALIRG.
-C     * NOV 16/13 - M.LAZARE.   FINAL VERSION FOR GCM17:
-C     *                         - REMOVE UNNECESSARY LOWER BOUND
-C     *                           OF 1.E-5 ON "FURB".
-C     * APR 13/06 - D.VERSEGHY. SEPARATE ALBEDOS FOR OPEN AND
-C     *                         CANOPY-COVERED GROUND.
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * SEP 04/03 - D.VERSEGHY. RATIONALIZE CALCULATION OF URBAN
-C     *                         ALBEDO.
-C     * MAR 18/02 - D.VERSEGHY. UPDATES TO ALLOW ASSIGNMENT OF USER-
-C     *                         SPECIFIED VALUES TO GROUND ALBEDO.
-C     *                         PASS IN ICE AND ORGANIC ALBEDOS
-C     *                         VIA NEW COMMON BLOCK "CLASS8".
-C     * FEB 07/02 - D.VERSEGHY. REVISIONS TO BARE SOIL ALBEDO
-C     *                         CALCULATIONS; REMOVAL OF SOIL
-C     *                         MOISTURE EXTRAPOLATION TO SURFACE.
-C     * JUN 05/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         CALCULATE SOIL ALBEDO FROM PERCENT
-C     *                         SAND CONTENT RATHER THAN FROM COLOUR 
-C     *                         INDEX.
-C     * SEP 27/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         FIX BUG TO CALCULATE GROUND ALBEDO
-C     *                         UNDER CANOPIES AS WELL AS OVER BARE
-C     *                         SOIL.
-C     * NOV 29/94 - M.LAZARE.   CLASS - VERSION 2.3.
-C     *                         "CALL ABORT" CHANGED TO "CALL XIT",
-C     *                         TO ENABLE RUNNING RUN ON PC'S.
-C     * FEB 12/93 - D.VERSEGHY/M.LAZARE. INCREASE DRY SOIL ALBEDO TO 
-C     *                                  0.45 FROM 0.35. 
-C     * MAR 13/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CLASS - VERSION 2.0.
-C     *                         CODE FOR MODEL VERSION GCM7U (WITH
-C     *                         CANOPY). 
-C     * APR 11/89 - D.VERSEGHY. CALCULATE VISIBLE AND NEAR-IR SOIL
-C     *                         ALBEDOS BASED ON TEXTURE AND SURFACE
-C     *                         WETNESS. (SET TO ICE ALBEDOS OVER
-C     *                         CONTINENTAL ICE SHEETS.)
-C
-      IMPLICIT NONE
-C                
-C     * INTEGER CONSTANTS.
-C
-      INTEGER  ILG,IG,IL1,IL2,JL,IALG,IPTBAD,I
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL ALVSG (ILG),   ALIRG (ILG),  ALVSGC (ILG),  ALIRGC (ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL THLIQ (ILG,IG)
-      REAL ALGWV (ILG),   ALGWN(ILG),  ALGDV(ILG),  ALGDN(ILG),
-     2     FSNOW (ILG),   ALVSU (ILG),   ALIRU (ILG),   FCMXU (ILG),
-     3     AGVDAT(ILG),   AGIDAT(ILG),   FG    (ILG)
-C
-      INTEGER    ISAND  (ILG,IG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL FURB,ALBSOL
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL ALVSI,ALIRI,ALVSO,ALIRO,ALBRCK
-C
-      COMMON /CLASS8/ ALVSI,ALIRI,ALVSO,ALIRO,ALBRCK
-C---------------------------------------------------------------------
-      IPTBAD=0
-      DO 100 I=IL1,IL2
-         IF(IALG.EQ.0)                                          THEN
-            IF(ISAND(I,1).GE.0)                          THEN
-                FURB=FCMXU(I)*(1.0-FSNOW(I))
-                IF(THLIQ(I,1).GE.0.26) THEN
-                   ALVSG(I)=ALGWV(I)
-                   ALIRG(I)=ALGWN(I)
-                ELSEIF(THLIQ(I,1).LE.0.22) THEN
-                   ALVSG(I)=ALGDV(I)
-                   ALIRG(I)=ALGDN(I)
-                ELSE
-                   ALVSG(I)=THLIQ(I,1)*(ALGWV(I)-ALGDV(I))/0.04+
-     1                    ALGDV(I)-5.50*(ALGWV(I)-ALGDV(I))
-                   ALIRG(I)=THLIQ(I,1)*(ALGWN(I)-ALGDN(I))/0.04+
-     1                    ALGDN(I)-5.50*(ALGWN(I)-ALGDN(I))
-                ENDIF
-C
-                IF(FG(I).GT.0.001)                          THEN
-                  ALVSG(I)=((FG(I)-FURB)*ALVSG(I)+FURB*ALVSU(I))/FG(I)
-                  ALIRG(I)=((FG(I)-FURB)*ALIRG(I)+FURB*ALIRU(I))/FG(I)
-                ENDIF
-                IF(ALVSG(I).GT.1.0.OR.ALVSG(I).LT.0.0) IPTBAD=I
-                IF(ALIRG(I).GT.1.0.OR.ALIRG(I).LT.0.0) IPTBAD=I
-            ELSE IF(ISAND(I,1).EQ.-4)                    THEN
-                ALVSG(I)=ALVSI
-                ALIRG(I)=ALIRI
-            ELSE IF(ISAND(I,1).EQ.-3)                    THEN
-                ALVSG(I)=ALGDV(I)
-                ALIRG(I)=ALGDN(I)
-            ELSE IF(ISAND(I,1).EQ.-2)                    THEN
-                ALVSG(I)=ALVSO
-                ALIRG(I)=ALIRO
-            ENDIF
-         ELSEIF(IALG.EQ.1)                                     THEN
-            ALVSG(I)=AGVDAT(I)
-            ALIRG(I)=AGIDAT(I)
-         ENDIF     
-         ALVSGC(I)=ALVSG(I)
-         ALIRGC(I)=ALIRG(I)
-  100 CONTINUE
-C
-      IF(IPTBAD.NE.0) THEN
-         WRITE(6,6100) IPTBAD,JL,ALVSG(IPTBAD),ALIRG(IPTBAD)
- 6100    FORMAT('0AT (I,J)= (',I3,',',I3,'), ALVSG,ALIRG = ',2F10.5)
-         CALL XIT('GRALB',-1)
-      ENDIF
+subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
+                       algwv,algwn,algdv,algdn, &
+                       thliq,fsnow,alvsu,aliru,fcmxu, &
+                       agvdat,agidat,fg,isand, &
+                       ilg,ig,il1,il2,jl,ialg)
+  !
+  !     * feb 09/15 - d.verseghy. new version for gcm18 and class 3.6:
+  !     *                         - wet and dry albedoes for each of
+  !     *                           visible and near-ir are passed in
+  !     *                           instead of algwet and algdry. these
+  !     *                           are used to calculate alisg and alirg.
+  !     * nov 16/13 - m.lazare.   final version for gcm17:
+  !     *                         - remove unnecessary lower bound
+  !     *                           of 1.e-5 on "FURB".
+  !     * apr 13/06 - d.verseghy. separate albedos for open and
+  !     *                         canopy-covered ground.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * sep 04/03 - d.verseghy. rationalize calculation of urban
+  !     *                         albedo.
+  !     * mar 18/02 - d.verseghy. updates to allow assignment of user-
+  !     *                         specified values to ground albedo.
+  !     *                         pass in ice and organic albedos
+  !     *                         via new common block "CLASS8".
+  !     * feb 07/02 - d.verseghy. revisions to bare soil albedo
+  !     *                         calculations; removal of soil
+  !     *                         moisture extrapolation to surface.
+  !     * jun 05/97 - d.verseghy. class - version 2.7.
+  !     *                         calculate soil albedo from percent
+  !     *                         sand content rather than from colour
+  !     *                         index.
+  !     * sep 27/96 - d.verseghy. class - version 2.5.
+  !     *                         fix bug to calculate ground albedo
+  !     *                         under canopies as well as over bare
+  !     *                         soil.
+  !     * nov 29/94 - m.lazare.   class - version 2.3.
+  !     *                         "CALL ABORT" changed to "CALL XIT",
+  !     *                         TO ENABLE RUNNING RUN ON PC'S.
+  !     * feb 12/93 - d.verseghy/m.lazare. increase dry soil albedo to
+  !     *                                  0.45 from 0.35.
+  !     * mar 13/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. class - version 2.0.
+  !     *                         code for model version gcm7u (with
+  !     *                         canopy).
+  !     * apr 11/89 - d.verseghy. calculate visible and near-ir soil
+  !     *                         albedos based on texture and surface
+  !     *                         wetness. (set to ice albedos over
+  !     *                         continental ice sheets.)
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer  :: ilg !<
+  integer  :: ig !<
+  integer  :: il1 !<
+  integer  :: il2 !<
+  integer  :: jl !<
+  integer  :: ialg !<
+  integer  :: iptbad !<
+  integer  :: i !<
+  !
+  !     * output arrays.
+  !
+  real :: alvsg (ilg) !<
+  real :: alirg (ilg) !<
+  real :: alvsgc (ilg) !<
+  real :: alirgc (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg,ig) :: thliq !<
+  real :: algwv (ilg) !<
+  real :: algwn(ilg) !<
+  real :: algdv(ilg) !<
+  real :: algdn(ilg) !<
+  real :: fsnow (ilg) !<
+  real :: alvsu (ilg) !<
+  real :: aliru (ilg) !<
+  real :: fcmxu (ilg) !<
+  real :: agvdat(ilg) !<
+  real :: agidat(ilg) !<
+  real :: fg    (ilg) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * temporary variables.
+  !
+  real :: furb !<
+  real :: albsol !<
+  !
+  !     * common block parameters.
+  !
+  real :: alvsi !<
+  real :: aliri !<
+  real :: alvso !<
+  real :: aliro !<
+  real :: albrck !<
+  !
+  common /class8/ alvsi,aliri,alvso,aliro,albrck
+  !---------------------------------------------------------------------
+  iptbad=0
+  do i=il1,il2
+    if (ialg==0) then
+      if (isand(i,1)>=0) then
+        furb=fcmxu(i)*(1.0-fsnow(i))
+        if (thliq(i,1)>=0.26) then
+          alvsg(i)=algwv(i)
+          alirg(i)=algwn(i)
+        else if (thliq(i,1)<=0.22) then
+          alvsg(i)=algdv(i)
+          alirg(i)=algdn(i)
+        else
+          alvsg(i)=thliq(i,1)*(algwv(i)-algdv(i))/0.04+ &
+                     algdv(i)-5.50*(algwv(i)-algdv(i))
+          alirg(i)=thliq(i,1)*(algwn(i)-algdn(i))/0.04+ &
+                     algdn(i)-5.50*(algwn(i)-algdn(i))
+        end if
+        !
+        if (fg(i)>0.001) then
+          alvsg(i)=((fg(i)-furb)*alvsg(i)+furb*alvsu(i))/fg(i)
+          alirg(i)=((fg(i)-furb)*alirg(i)+furb*aliru(i))/fg(i)
+        end if
+        if (alvsg(i)>1.0.or.alvsg(i)<0.0) iptbad=i
+        if (alirg(i)>1.0.or.alirg(i)<0.0) iptbad=i
+      else if (isand(i,1)==-4) then
+        alvsg(i)=alvsi
+        alirg(i)=aliri
+      else if (isand(i,1)==-3) then
+        alvsg(i)=algdv(i)
+        alirg(i)=algdn(i)
+      else if (isand(i,1)==-2) then
+        alvsg(i)=alvso
+        alirg(i)=aliro
+      end if
+    else if (ialg==1) then
+      alvsg(i)=agvdat(i)
+      alirg(i)=agidat(i)
+    end if
+    alvsgc(i)=alvsg(i)
+    alirgc(i)=alirg(i)
+  end do ! loop 100
+  !
+  if (iptbad/=0) then
+    write(6,6100) iptbad,jl,alvsg(iptbad),alirg(iptbad)
+    6100    format('0AT (I,J)= (',i3,',',i3,'), ALVSG,ALIRG = ',2f10.5)
+    call xit('GRALB',-1)
+  end if
 
-      RETURN                                                                      
-      END
+  return
+end

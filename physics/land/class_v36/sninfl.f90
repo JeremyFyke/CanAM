@@ -1,145 +1,180 @@
-      SUBROUTINE SNINFL(R,TR,ZSNOW,TSNOW,RHOSNO,HCPSNO,WSNOW,
-     1                  HTCS,HMFN,PCPG,ROFN,FI,ILG,IL1,IL2,JL)                      
-C
-C     * DEC 23/09 - D.VERSEGHY. RESET WSNOW TO ZERO WHEN SNOW
-C     *                         PACK DISAPPEARS.
-C     * SEP 23/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 26/02 - D.VERSEGHY. SHORTENED CLASS4 COMMON BLOCK.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         PASS IN NEW "CLASS4" COMMON BLOCK.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * DEC 16/94 - D.VERSEGHY. CLASS - VERSION 2.3.
-C     *                         NEW DIAGNOSTIC FIELD "ROFN" ADDED.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C     *                                  NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. RAIN INFILTRATION INTO SNOWPACK.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IL1,IL2,JL,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL R     (ILG),    TR    (ILG),    ZSNOW (ILG),    TSNOW (ILG),
-     1     RHOSNO(ILG),    HCPSNO(ILG),    WSNOW (ILG),    HTCS  (ILG),    
-     2     HMFN  (ILG),    PCPG  (ILG),    ROFN  (ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG)
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL RAIN,HRCOOL,HRFREZ,HSNWRM,HSNMLT,ZMELT,ZFREZ,WSNCAP,WAVAIL
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C                                                                                    
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C
-      WSNCAP=0.04
-C      WSNCAP=0.0
-C-----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. R(I).GT.0. .AND. ZSNOW(I).GT.0.)
-     1                                                              THEN    
-              HTCS(I)=HTCS(I)-FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-              RAIN=R(I)*DELT                                                                 
-              HRCOOL=TR(I)*HCPW*RAIN                                                         
-              HRFREZ=CLHMLT*RHOW*RAIN                                                     
-              HSNWRM=(0.0-TSNOW(I))*HCPSNO(I)*ZSNOW(I)                                             
-              HSNMLT=CLHMLT*RHOSNO(I)*ZSNOW(I)                                                  
-              IF(HRCOOL.GE.(HSNWRM+HSNMLT))                 THEN                                          
-                  HRCOOL=HRCOOL-(HSNWRM+HSNMLT)                                           
-                  ZMELT=ZSNOW(I)*RHOSNO(I)/RHOW                                                 
-                  HMFN(I)=HMFN(I)+FI(I)*CLHMLT*ZMELT*RHOW/DELT
-                  HTCS(I)=HTCS(I)+FI(I)*CLHMLT*ZMELT*RHOW/DELT
-                  TR(I)=HRCOOL/(HCPW*(ZMELT+RAIN+WSNOW(I)/RHOW))                                           
-                  R(I)=R(I)+(ZMELT+WSNOW(I)/RHOW)/DELT
-                  ZSNOW(I)=0.0                                                               
-                  TSNOW(I)=0.0                                                               
-                  RHOSNO(I)=0.0                                                              
-                  HCPSNO(I)=0.0                                                              
-                  WSNOW(I)=0.0
-              ELSE IF(HRCOOL.GE.HSNWRM .AND. HRCOOL.LT.(HSNWRM+HSNMLT))
-     1                                                      THEN
-                  HSNMLT=HRCOOL-HSNWRM                                                    
-                  ZMELT=HSNMLT/(CLHMLT*RHOSNO(I))                                            
-                  HMFN(I)=HMFN(I)+FI(I)*CLHMLT*ZMELT*RHOSNO(I)/DELT
-                  HTCS(I)=HTCS(I)+FI(I)*CLHMLT*ZMELT*RHOSNO(I)/DELT
-                  ZSNOW(I)=ZSNOW(I)-ZMELT                                                       
-                  WAVAIL=ZMELT*RHOSNO(I)+WSNOW(I)
-                  IF(WAVAIL.GT.(WSNCAP*ZSNOW(I)*RHOSNO(I))) THEN
-                      WSNOW(I)=WSNCAP*ZSNOW(I)*RHOSNO(I)
-                      ZMELT=(WAVAIL-WSNOW(I))/RHOW
-                  ELSE
-                      WSNOW(I)=WAVAIL
-                      ZMELT=0.0
-                  ENDIF
-                  TSNOW(I)=0.0                                                               
-                  HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                (RHOW*ZSNOW(I))
-                  TR(I)=0.0                                                                  
-                  R(I)=R(I)+ZMELT/DELT                                                          
-              ELSE IF(HSNWRM.GE.(HRCOOL+HRFREZ))            THEN                                      
-                  HSNWRM=(HRCOOL+HRFREZ)-HSNWRM                                           
-                  HMFN(I)=HMFN(I)-FI(I)*HRFREZ/DELT
-                  HTCS(I)=HTCS(I)-FI(I)*HRFREZ/DELT
-                  RHOSNO(I)=(RHOSNO(I)*ZSNOW(I)+RHOW*RAIN)/ZSNOW(I)                                   
-                  IF(RHOSNO(I).GT.RHOICE)      THEN                                               
-                      ZSNOW(I)=RHOSNO(I)*ZSNOW(I)/RHOICE                                           
-                      RHOSNO(I)=RHOICE                                                       
-                  ENDIF                                                                   
-                  HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                (RHOW*ZSNOW(I))
-                  TSNOW(I)=HSNWRM/(HCPSNO(I)*ZSNOW(I))                                             
-                  TR(I)=0.0                                                                  
-                  R(I)=0.0                                                                   
-              ELSE IF(HSNWRM.GE.HRCOOL .AND. HSNWRM.LT.(HRCOOL+HRFREZ)) 
-     1                                                      THEN
-                  HRFREZ=HSNWRM-HRCOOL                                                    
-                  ZFREZ=HRFREZ/(CLHMLT*RHOW)                                              
-                  HMFN(I)=HMFN(I)-FI(I)*CLHMLT*ZFREZ*RHOW/DELT
-                  HTCS(I)=HTCS(I)-FI(I)*CLHMLT*ZFREZ*RHOW/DELT
-                  RHOSNO(I)=(RHOSNO(I)*ZSNOW(I)+RHOW*ZFREZ)/ZSNOW(I)                                  
-                  IF(RHOSNO(I).GT.RHOICE)      THEN                                               
-                      ZSNOW(I)=RHOSNO(I)*ZSNOW(I)/RHOICE                                           
-                      RHOSNO(I)=RHOICE                                                       
-                  ENDIF                                                                   
-                  WAVAIL=(RAIN-ZFREZ)*RHOW+WSNOW(I)
-                  IF(WAVAIL.GT.(WSNCAP*ZSNOW(I)*RHOSNO(I))) THEN
-                      WSNOW(I)=WSNCAP*ZSNOW(I)*RHOSNO(I)
-                      WAVAIL=WAVAIL-WSNOW(I)
-                  ELSE
-                      WSNOW(I)=WAVAIL
-                      WAVAIL=0.0
-                  ENDIF
-                  HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                (RHOW*ZSNOW(I))
-                  R(I)=WAVAIL/(RHOW*DELT)
-                  TR(I)=0.0                                                                  
-                  TSNOW(I)=0.0                                                               
-              ENDIF                                                                       
-              HTCS(I)=HTCS(I)+FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                ZSNOW(I)/DELT
-              PCPG(I)=PCPG(I)+FI(I)*R(I)*RHOW
-              ROFN(I)=ROFN(I)+FI(I)*R(I)*RHOW
-          ENDIF
-  100 CONTINUE
-C                                                                          
-      RETURN                                                                      
-      END        
+subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
+                        htcs,hmfn,pcpg,rofn,fi,ilg,il1,il2,jl)
+  !
+  !     * dec 23/09 - d.verseghy. reset wsnow to zero when snow
+  !     *                         pack disappears.
+  !     * sep 23/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 26/02 - d.verseghy. shortened class4 common block.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         pass in new "CLASS4" common block.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * dec 16/94 - d.verseghy. class - version 2.3.
+  !     *                         new diagnostic field "ROFN" added.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !     *                                  new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. rain infiltration into snowpack.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  !     * input/output arrays.
+  !
+  real :: r     (ilg) !<
+  real :: tr    (ilg) !<
+  real :: zsnow (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: hcpsno(ilg) !<
+  real :: wsnow (ilg) !<
+  real :: htcs  (ilg) !<
+  real :: hmfn  (ilg) !<
+  real :: pcpg  (ilg) !<
+  real :: rofn  (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg) :: fi !<
+  !
+  !     * temporary variables.
+  !
+  real :: rain !<
+  real :: hrcool !<
+  real :: hrfrez !<
+  real :: hsnwrm !<
+  real :: hsnmlt !<
+  real :: zmelt !<
+  real :: zfrez !<
+  real :: wsncap !<
+  real :: wavail !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !
+  wsncap=0.04
+  !      wsncap=0.0
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    if (fi(i)>0. .and. r(i)>0. .and. zsnow(i)>0.) &
+        then
+      htcs(i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+      rain=r(i)*delt
+      hrcool=tr(i)*hcpw*rain
+      hrfrez=clhmlt*rhow*rain
+      hsnwrm=(0.0-tsnow(i))*hcpsno(i)*zsnow(i)
+      hsnmlt=clhmlt*rhosno(i)*zsnow(i)
+      if (hrcool>=(hsnwrm+hsnmlt)) then
+        hrcool=hrcool-(hsnwrm+hsnmlt)
+        zmelt=zsnow(i)*rhosno(i)/rhow
+        hmfn(i)=hmfn(i)+fi(i)*clhmlt*zmelt*rhow/delt
+        htcs(i)=htcs(i)+fi(i)*clhmlt*zmelt*rhow/delt
+        tr(i)=hrcool/(hcpw*(zmelt+rain+wsnow(i)/rhow))
+        r(i)=r(i)+(zmelt+wsnow(i)/rhow)/delt
+        zsnow(i)=0.0
+        tsnow(i)=0.0
+        rhosno(i)=0.0
+        hcpsno(i)=0.0
+        wsnow(i)=0.0
+      else if (hrcool>=hsnwrm .and. hrcool<(hsnwrm+hsnmlt)) &
+ then
+        hsnmlt=hrcool-hsnwrm
+        zmelt=hsnmlt/(clhmlt*rhosno(i))
+        hmfn(i)=hmfn(i)+fi(i)*clhmlt*zmelt*rhosno(i)/delt
+        htcs(i)=htcs(i)+fi(i)*clhmlt*zmelt*rhosno(i)/delt
+        zsnow(i)=zsnow(i)-zmelt
+        wavail=zmelt*rhosno(i)+wsnow(i)
+        if (wavail>(wsncap*zsnow(i)*rhosno(i))) then
+          wsnow(i)=wsncap*zsnow(i)*rhosno(i)
+          zmelt=(wavail-wsnow(i))/rhow
+        else
+          wsnow(i)=wavail
+          zmelt=0.0
+        end if
+        tsnow(i)=0.0
+        hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                 (rhow*zsnow(i))
+        tr(i)=0.0
+        r(i)=r(i)+zmelt/delt
+      else if (hsnwrm>=(hrcool+hrfrez)) then
+        hsnwrm=(hrcool+hrfrez)-hsnwrm
+        hmfn(i)=hmfn(i)-fi(i)*hrfrez/delt
+        htcs(i)=htcs(i)-fi(i)*hrfrez/delt
+        rhosno(i)=(rhosno(i)*zsnow(i)+rhow*rain)/zsnow(i)
+        if (rhosno(i)>rhoice) then
+          zsnow(i)=rhosno(i)*zsnow(i)/rhoice
+          rhosno(i)=rhoice
+        end if
+        hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                 (rhow*zsnow(i))
+        tsnow(i)=hsnwrm/(hcpsno(i)*zsnow(i))
+        tr(i)=0.0
+        r(i)=0.0
+      else if (hsnwrm>=hrcool .and. hsnwrm<(hrcool+hrfrez)) &
+ then
+        hrfrez=hsnwrm-hrcool
+        zfrez=hrfrez/(clhmlt*rhow)
+        hmfn(i)=hmfn(i)-fi(i)*clhmlt*zfrez*rhow/delt
+        htcs(i)=htcs(i)-fi(i)*clhmlt*zfrez*rhow/delt
+        rhosno(i)=(rhosno(i)*zsnow(i)+rhow*zfrez)/zsnow(i)
+        if (rhosno(i)>rhoice) then
+          zsnow(i)=rhosno(i)*zsnow(i)/rhoice
+          rhosno(i)=rhoice
+        end if
+        wavail=(rain-zfrez)*rhow+wsnow(i)
+        if (wavail>(wsncap*zsnow(i)*rhosno(i))) then
+          wsnow(i)=wsncap*zsnow(i)*rhosno(i)
+          wavail=wavail-wsnow(i)
+        else
+          wsnow(i)=wavail
+          wavail=0.0
+        end if
+        hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                 (rhow*zsnow(i))
+        r(i)=wavail/(rhow*delt)
+        tr(i)=0.0
+        tsnow(i)=0.0
+      end if
+      htcs(i)=htcs(i)+fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                 zsnow(i)/delt
+      pcpg(i)=pcpg(i)+fi(i)*r(i)*rhow
+      rofn(i)=rofn(i)+fi(i)*r(i)*rhow
+    end if
+  end do ! loop 100
+  !
+  return
+end

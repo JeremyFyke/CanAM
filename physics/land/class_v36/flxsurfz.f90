@@ -1,316 +1,387 @@
-      SUBROUTINE FLXSURFZ(CDM, CDH, CTU, RIB, FTEMP, FVAP, ILMO,
-     X                    UE, FCOR, TA , QA , ZU, ZT, VA,
-     Y                    TG , QG , H , Z0 , Z0T,
-     %                    LZZ0, LZZ0T, FM, FH,N,IL1,IL2,FI,ITER,JL )
-      IMPLICIT NONE
-      INTEGER N,IL1,IL2,ITER(N),JL
-      REAL CDM(N),CDH(N),CTU(N),RIB(N),FCOR(N),ILMO(N)
-      REAL FTEMP(N),FVAP(N),TA(N),QA(N),ZU(N),VA(N)
-      REAL TG(N),QG(N),H(N),Z0(N),UE(N),ZT(N)
-      REAL Z0T(N),LZZ0(N),LZZ0T(N)
-      REAL fm(N),fh(N)
-      REAL FI(N)
-c
-cAuthor
-c          Y.Delage (Jul 1990)
-cRevision
-c 001      G. Pellerin (Jun 94) New function for unstable case
-c 002      G. Pellerin (Jui 94) New formulation for stable case
-c 003      B. Bilodeau (Nov 95) Replace VK by KARMAN
-c 004      M. Desgagne (Dec 95) Add safety code in function ff
-c                               and ensures that RIB is non zero
-c 005      R. Sarrazin (Jan 96) Correction for H
-c 006      C. Girard (Nov 95) - Diffuse T instead of Tv
-c 007      G. Pellerin (Feb 96) Revised calculation for H (stable)
-c 008      G. Pellerin (Feb 96) Remove corrective terms to CTU
-c 009      Y. Delage and B. Bilodeau (Jul 97) - Cleanup
-c 010      Y. Delage (Feb 98) - Addition of HMIN
-c 011      Y. Delage (Sept 00) - Set top of surface layer at ZU +Z0
-c                              - Output UE instead of UE**2
-c                              - Initialise ILMO and H
-c                              - Change iteration scheme for stable case
-c                              - Introduce log-linear profile for near-
-c                                 neutral stable cases
-c                              - set VAMIN inside flxsurf
-c 012      Y. Delage (Oct 00) - Input of wind and temperatur/humidity
-c                                at different levels
-c 013      D. Verseghy (Nov 02) - Add calculation of CDH
-c 014      D. Verseghy (Nov 04) - Pass in JL for troubleshooting
-c 015      V. Fortin (Jun 06) - Modify calculations of LZZ0 and LZZ0T
-c                               to avoid numerical problems with log
-c 016      D. Verseghy (Jun 06) - Loop over IL1-IL2 instead of 1-N
-c 017      J.P. Paquin (Aug 08) - "Synchronization" with flxsurf3
-c                               - Insert code from stabfunc2.cdk (v4.5)
-c                               - VAMIN=2.5 m/s to be coherent with ISBA  
-c                                 (temporary measure VAMIN should be added
-c                                  to physics constants)
-c                                 (changes implemented by L.Duarte on Oct 08)
-c 018      R. Harvey   (Oct 08) - Add fractional subregion cover FI
-c                                 (in addition to ITER) to control
-c                                 calculations over relevant points.
-c 019      B. Dugas (after L. Spacek for flxsurf3 v_5.0.2) (Jan 09)
-c                               - Correction of the log-linear profile
-c                               - Double precision for rib calculations
-c                               - VAMIN is now retreived from CLASSD3
-c
-cObject
-c          to calculate surface layer transfer coefficients and fluxes
-c          FLXSURFZ is a variant of FLXSURF3 that permits to input
-c          wind and temperature (humidity) at different levels
-c
-cArguments
-c
-c          - Output -
-c CDM      transfer coefficient of momentum squared
-c CTU      transfer coefficient of temperature times UE
-c RIB      bulk Richardson number
-c FTEMP    temperature flux
-c FVAP     vapor flux
-c ILMO     (1/length of Monin-Obukov)
-c UE       friction velocity 
-c H        height of the boundary layer
-c FM       momentum stability function
-c FH       heat stability function
-c LZZ0     log ((zu+z0)/z0)
-c LZZ0T    log ((zt+z0)/z0t)
-c          - Input -
-c FCOR     Coriolis factor
-c ZU       height of wind input
-c ZT       height of temperature and humidity input
-c TA       potential temperature at first predictive level above surface
-c QA       specific humidity     "    "      "        "      "     "
-c VA       wind speed            "    "      "        "      "     "
-c TG       surface temperature
-c QG       specific humidity at the surface
-c Z0       roughness length for momentum      flux calculations
-c Z0T      roughness length for heat/moisture flux calculations
-c N        horizontal dimension
-c
-cNotes
-c          SEE DELAGE AND GIRARD BLM 58 (19-31)
-c                "       BLM 82 (23-48)
-c
-c     DIVERSES CONSTANTES PHYSIQUES 
-c
-      REAL AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX,CLM
-      REAL DELTA,GRAV,KARMAN,CPD
-      COMMON / PHYCON / DELTA,GRAV,KARMAN,CPD
-      COMMON / CLASSD2 / AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX
-      INTEGER J
-      INTEGER IT,ITMAX
-      REAL HMAX,CORMIN,EPSLN
-      REAL RAC3,CM,CT,ZP
-      REAL F,G,DG
-      REAL HI,HE,HS,unsl
-      REAL*8 DTHV,TVA,TVS
-      REAL HL,U
-      REAL CS,XX,XX0,YY,YY0
-      REAL ZB,DD,ILMOX
-      REAL DF,ZZ,betsasx
-      REAL aa,bb,cc
-      SAVE HMAX,CORMIN,EPSLN
-      SAVE ITMAX
-      REAL,SAVE::VMODMIN=-1.0
-c
-      REAL            VAMIN
-c     COMMON /CLASSD3/VAMIN
-      DATA VAMIN / 1.0 /
-c
-      DATA CORMIN, HMAX /0.7E-4 ,  1500.0/
-      DATA ITMAX / 3 /
-      DATA EPSLN / 1.0e-05 /
-c
-      DF(ZZ)=(1-ZZ*HI)*sqrt(1+(4*AS*BETA*ilmo(j))*ZZ/(1-ZZ*HI))
-c
-      RAC3=sqrt(3.0)
-      CS=AS*2.5
-      IF(VMODMIN<0.0) VMODMIN=SQRT(VAMIN)
-      betsasx=1./asx
-c
-      DO J=IL1,IL2
-      IF(FI(J).GT.0. .AND. ITER(J).EQ.1) THEN
-c
-c  CALCULATE THE RICHARDSON NUMBER
-        ZP=ZU(J)**2/(ZT(J)+Z0(J)-Z0T(J))
+subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
+                          ue, fcor, ta , qa , zu, zt, va, &
+                          tg , qg , h , z0 , z0t, &
+                          lzz0, lzz0t, fm, fh,n,il1,il2,fi,iter,jl)
+  implicit none
+  integer :: n !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: iter(n) !<
+  integer :: jl !<
+  real :: cdm(n) !<
+  real :: cdh(n) !<
+  real :: ctu(n) !<
+  real :: rib(n) !<
+  real :: fcor(n) !<
+  real :: ilmo(n) !<
+  real :: ftemp(n) !<
+  real :: fvap(n) !<
+  real :: ta(n) !<
+  real :: qa(n) !<
+  real :: zu(n) !<
+  real :: va(n) !<
+  real :: tg(n) !<
+  real :: qg(n) !<
+  real :: h(n) !<
+  real :: z0(n) !<
+  real :: ue(n) !<
+  real :: zt(n) !<
+  real :: z0t(n) !<
+  real :: lzz0(n) !<
+  real :: lzz0t(n) !<
+  real :: fm(n) !<
+  real :: fh(n) !<
+  real, dimension(n) :: fi !<
+  !
+  ! author
+  !          y.delage (jul 1990)
+  ! revision
+  ! 001      g. pellerin (jun 94) new function for unstable case
+  ! 002      g. pellerin (jui 94) new formulation for stable case
+  ! 003      b. bilodeau (nov 95) replace vk by karman
+  ! 004      m. desgagne (dec 95) add safety code in function ff
+  !                               and ensures that rib is non zero
+  ! 005      r. sarrazin (jan 96) correction for h
+  ! 006      c. girard (nov 95) - diffuse t instead of tv
+  ! 007      g. pellerin (feb 96) revised calculation for h (stable)
+  ! 008      g. pellerin (feb 96) remove corrective terms to ctu
+  ! 009      y. delage and b. bilodeau (jul 97) - cleanup
+  ! 010      y. delage (feb 98) - addition of hmin
+  ! 011      y. delage (sept 00) - set top of surface layer at zu +z0
+  !                              - output ue instead of ue**2
+  !                              - initialise ilmo and h
+  !                              - change iteration scheme for stable case
+  !                              - introduce log-linear profile for near-
+  !                                 neutral stable cases
+  !                              - set vamin inside flxsurf
+  ! 012      y. delage (oct 00) - input of wind and temperatur/humidity
+  !                                at different levels
+  ! 013      d. verseghy (nov 02) - add calculation of cdh
+  ! 014      d. verseghy (nov 04) - pass in jl for troubleshooting
+  ! 015      v. fortin (jun 06) - modify calculations of lzz0 and lzz0t
+  !                               to avoid numerical problems with log
+  ! 016      d. verseghy (jun 06) - loop over il1-il2 instead of 1-n
+  ! 017      j.p. paquin (aug 08) - "Synchronization" with flxsurf3
+  !                               - insert code from stabfunc2.cdk (v4.5)
+  !                               - vamin=2.5 m/s to be coherent with isba
+  !                                 (temporary measure vamin should be added
+  !                                  to physics constants)
+  !                                 (changes implemented by l.duarte on oct 08)
+  ! 018      r. harvey   (oct 08) - add fractional subregion cover fi
+  !                                 (in addition to iter) to control
+  !                                 calculations over relevant points.
+  ! 019      b. dugas (after l. spacek for flxsurf3 v_5.0.2) (jan 09)
+  !                               - correction of the log-linear profile
+  !                               - double precision for rib calculations
+  !                               - vamin is now retreived from classd3
+  !
+  ! object
+  !          to calculate surface layer transfer coefficients and fluxes
+  !          flxsurfz is a variant of flxsurf3 that permits to input
+  !          wind and temperature (humidity) at different levels
+  !
+  ! arguments
+  !
+  !          - output -
+  ! cdm      transfer coefficient of momentum squared
+  ! ctu      transfer coefficient of temperature times ue
+  ! rib      bulk richardson number
+  ! ftemp    temperature flux
+  ! fvap     vapor flux
+  ! ilmo     (1/length of monin-obukov)
+  ! ue       friction velocity
+  ! h        height of the boundary layer
+  ! fm       momentum stability function
+  ! fh       heat stability function
+  ! lzz0     log ((zu+z0)/z0)
+  ! lzz0t    log ((zt+z0)/z0t)
+  !          - input -
+  ! fcor     coriolis factor
+  ! zu       height of wind input
+  ! zt       height of temperature and humidity input
+  ! ta       potential temperature at first predictive level above surface
+  ! qa       specific humidity     "    "      "        "      "     "
+  ! va       wind speed            "    "      "        "      "     "
+  ! tg       surface temperature
+  ! qg       specific humidity at the surface
+  ! z0       roughness length for momentum      flux calculations
+  ! z0t      roughness length for heat/moisture flux calculations
+  ! n        horizontal dimension
+  !
+  ! notes
+  !          see delage and girard blm 58 (19-31)
+  !                "       BLM 82 (23-48)
+  !
+  !     diverses constantes physiques
+  !
+  real :: as !<
+  real :: asx !<
+  real :: ci !<
+  real :: bs !<
+  real :: beta !<
+  real :: factn !<
+  real :: hmin !<
+  real :: angmax !<
+  real :: clm !<
+  real :: delta !<
+  real :: grav !<
+  real :: karman !<
+  real :: cpd !<
+  common / phycon / delta,grav,karman,cpd
+  common / classd2 / as,asx,ci,bs,beta,factn,hmin,angmax
+  integer :: j !<
+  integer :: it !<
+  integer :: itmax !<
+  real :: hmax !<
+  real :: cormin !<
+  real :: epsln !<
+  real :: rac3 !<
+  real :: cm !<
+  real :: ct !<
+  real :: zp !<
+  real :: f !<
+  real :: g !<
+  real :: dg !<
+  real :: hi !<
+  real :: he !<
+  real :: hs !<
+  real :: unsl !<
+  real*8 :: dthv !<
+  real*8 :: tva !<
+  real*8 :: tvs !<
+  real :: hl !<
+  real :: u !<
+  real :: cs !<
+  real :: xx !<
+  real :: xx0 !<
+  real :: yy !<
+  real :: yy0 !<
+  real :: zb !<
+  real :: dd !<
+  real :: ilmox !<
+  real :: df !<
+  real :: zz !<
+  real :: betsasx !<
+  real :: aa !<
+  real :: bb !<
+  real :: cc !<
+  save hmax,cormin,epsln
+  save itmax
+  real,save :: vmodmin=-1.0 !<
+  !
+  real            :: vamin !<
+  !     common /classd3/vamin
+  data vamin / 1.0 /
+  !
+  data cormin, hmax /0.7e-4 ,  1500.0/
+  data itmax / 3 /
+  data epsln / 1.0e-05 /
+  !
+  df(zz)=(1-zz*hi)*sqrt(1+(4*as*beta*ilmo(j))*zz/(1-zz*hi))
+  !
+  rac3=sqrt(3.0)
+  cs=as*2.5
+  if (vmodmin<0.0) vmodmin=sqrt(vamin)
+  betsasx=1./asx
+  !
+  do j=il1,il2
+    if (fi(j)>0. .and. iter(j)==1) then
+      !
+      !  calculate the richardson number
+      zp=zu(j)**2/(zt(j)+z0(j)-z0t(j))
+      u=max(vmodmin,va(j))
+      tva=(1.d0+delta*qa(j))*ta(j)
+      tvs=(1.d0+delta*qg(j))*tg(j)
+      dthv=tva-tvs
+      rib(j)=grav/(tvs+0.5*dthv)*zp*dthv/(u*u)
+      if (rib(j)>=0.0) rib(j) = max(rib(j), epsln)
+      if (rib(j)<0.0) rib(j) = min(rib(j),-epsln)
+      !
+      !  first approximation to ilmo
+      lzz0(j)=log(z0(j)+zu(j))-log(z0(j))
+      lzz0t(j)=log(zt(j)+z0(j))-log(z0t(j))
+      if (rib(j)>0.) then
+        fm(j)=lzz0(j)+cs*rib(j)/max(2*z0(j),1.0)
+        fh(j)=beta*(lzz0t(j)+cs*rib(j))/ &
+            max(sqrt(z0(j)*z0t(j)),1.0)
+        ilmo(j)=rib(j)*fm(j)*fm(j)/(zp*fh(j))
+        f=max(abs(fcor(j)),cormin)
+        h(j)=bs*sqrt(karman*u/(ilmo(j)*f*fm(j)))
+      else
+        fm(j)=lzz0(j)-min(0.7+log(1-rib(j)),lzz0(j)-1)
+        fh(j)=beta*(lzz0t(j)-min(0.7+log(1-rib(j)),lzz0t(j)-1))
+      end if
+      ilmo(j)=rib(j)*fm(j)*fm(j)/(zp*fh(j))
+    end if
+  end do
+  ! - - - - - - - - -  beginning of iteration loop - - - - - - - - - - -
+  do it=1,itmax
+    do j=il1,il2
+      if (fi(j)>0. .and. iter(j)==1) then
         u=max(vmodmin,va(j))
-        tva=(1.d0+DELTA*QA(J))*TA(J)
-        tvs=(1.d0+DELTA*QG(J))*TG(J)
-        dthv=tva-tvs
-        RIB(J)=GRAV/(tvs+0.5*dthv)*ZP*dthv/(u*u)
-        if (rib(j).ge.0.0) rib(j) = max(rib(j), EPSLN)
-        if (rib(j).lt.0.0) rib(j) = min(rib(j),-EPSLN)
-c
-c  FIRST APPROXIMATION TO ILMO
-        LZZ0(J)=LOG(Z0(J)+ZU(J))-LOG(Z0(J))
-        LZZ0T(J)=LOG(ZT(J)+Z0(J))-LOG(Z0T(J))
-        IF(RIB(J).GT.0.)  THEN
-           FM(J)=LZZ0(J)+CS*RIB(J)/max(2*z0(j),1.0)
-           FH(J)=BETA*(LZZ0T(J)+CS*RIB(J))/
-     1           max(sqrt(z0(j)*z0t(j)),1.0)
-           ILMO(J)=RIB(J)*FM(J)*FM(J)/(ZP*FH(J))
-           F=MAX(ABS(FCOR(J)),CORMIN)
-           H(J)=BS*sqrt(KARMAN*u/(ILMO(J)*F*fm(j)))
-        ELSE
-           FM(J)=LZZ0(J)-min(0.7+log(1-rib(j)),LZZ0(J)-1)
-           FH(J)=BETA*(LZZ0T(J)-min(0.7+log(1-rib(j)),LZZ0T(J)-1))
-        ENDIF
-        ILMO(J)=RIB(J)*FM(J)*FM(J)/(ZP*FH(J))
-      ENDIF
-      ENDDO
-c - - - - - - - - -  BEGINNING OF ITERATION LOOP - - - - - - - - - - - 
-      DO 35 IT=1,ITMAX
-      DO 35 J=IL1,IL2
-      IF(FI(J).GT.0. .AND. ITER(J).EQ.1) THEN
-        u=max(vmodmin,va(j))
-        ZP=ZU(J)**2/(ZT(J)+Z0(J)-Z0T(J))
-        IF(RIB(J).GT.0.)  THEN
-c----------------------------------------------------------------------
-c  STABLE CASE
-       	ILMO(J)=max(EPSLN,ILMO(J))
-        hl=(ZU(J)+10*Z0(J))*FACTN
-        F=MAX(ABS(FCOR(J)),CORMIN)
-        hs=BS*sqrt(KARMAN*u/(ILMO(J)*F*fm(j)))
-        H(J)=MAX(HMIN,hs,hl,factn/(4*AS*BETA*ILMO(J)))
-        HI=1/H(J)
-        unsl=ILMO(J)
-cCDIR IEXPAND
-        fm(J)=LZZ0(J)+psi(ZU(J)+Z0(J),hi,unsl)-psi(Z0(J),hi,unsl)
-cCDIR IEXPAND
-        fh(J)=BETA*(LZZ0T(J)+psi(ZT(J)+Z0(J),hi,unsl)
-     1                      -psi(Z0T(J)     ,hi,unsl))
-        DG=-ZP*FH(J)/(FM(J)*FM(J))*(1+beta*(DF(ZT(J)+Z0(J))-DF(Z0T(J)))/
-     1          (2*FH(J))-(DF(ZU(J)+Z0(J))-DF(Z0(J)))/FM(J))
-c----------------------------------------------------------------------
-c  UNSTABLE CASE
-      ELSE
-        ILMO(J)=MIN(0.,ILMO(J))
-cCDIR IEXPAND
-         FM(J)=fmi(zu(j)+z0(j),z0 (j),lzz0 (j),ilmo(j),xx,xx0)
-cCDIR IEXPAND
-         FH(J)=fhi(zt(j)+z0(j),z0t(j),lzz0t(j),ilmo(j),yy,yy0)
-         DG=-ZP*FH(J)/(FM(J)*FM(J))*(1+beta/FH(J)*(1/YY-1/YY0)-2/FM(J)*
-     %                (1/XX-1/XX0))
-      ENDIF
-c----------------------------------------------------------------------
-      IF(IT.LT.ITMAX) THEN
-             G=RIB(J)-FH(J)/(FM(J)*FM(J))*ZP*ILMO(J)
-             ILMO(J)=ILMO(J)-G/DG
-      ENDIF
-      ENDIF
-   35 CONTINUE
-c - - - - - -  - - - END OF ITERATION LOOP - - - - - - - - - - - - - -
-      DO 80 J=IL1,IL2
-      IF(FI(J).GT.0. .AND. ITER(J).EQ.1) THEN
-        u=max(vmodmin,va(j))
-        if(asx.lt.as) then
-c----------------------------------------------------------------------
-c  CALCULATE ILMO AND STABILITY FUNCTIONS FROM LOG-LINEAR PROFILE
-c     (SOLUTION OF A QUADRATIC EQATION)
-c
-           zb=zu(j)/(zt(j)+z0(j)-z0t(j))
-c  DISCRIMINANT
-           dd=(beta*lzz0t(j)*zb)**2-4*rib(j)*asx*lzz0(j)*
-     1        (beta*lzz0t(j)*zb-lzz0(j))
-           if(rib(j).gt.0..and.rib(j).lt.betsasx.and.dd.ge.0.) then
-c  COEFFICIENTS
-              aa=asx*asx*rib(j)-asx
-              bb=-beta*lzz0t(j)*zb+2*rib(j)*asx*lzz0(j)
-              cc=rib(j)*lzz0(j)**2
-c  SOLUTION
-              if(bb>=0)then
-                 ilmox=(-bb-sqrt(dd))
-     1                 /(2*zu(j)*aa)
-              else
-                 ilmox=2*cc/(zu(j)*(-bb+sqrt(dd)))
-              endif
-              if(ilmox.lt.ilmo(j)) then
-                 ilmo(j)=ilmox
-                 fm(j)=lzz0(j)+asx*zu(j)*ilmox
-                 fh(j)=beta*lzz0t(j)+asx*(zt(j)+z0(j)-z0t(j))*ilmox
-              endif
-           endif
-        endif
-c----------------------------------------------------------------------
-        CM=KARMAN/FM(J)
-        CT=KARMAN/FH(J)
-        UE(J)=u*CM
-        CDM(J)=CM**2
-        CTU(J)=CT*UE(J)
-        CDH(J)=CM*CT
-        if (rib(j).gt.0.0) then
-c             cas stable
-              H(J)=MIN(H(J),hmax)
+        zp=zu(j)**2/(zt(j)+z0(j)-z0t(j))
+        if (rib(j)>0.) then
+          !----------------------------------------------------------------------
+          !  stable case
+          ilmo(j)=max(epsln,ilmo(j))
+          hl=(zu(j)+10*z0(j))*factn
+          f=max(abs(fcor(j)),cormin)
+          hs=bs*sqrt(karman*u/(ilmo(j)*f*fm(j)))
+          h(j)=max(hmin,hs,hl,factn/(4*as*beta*ilmo(j)))
+          hi=1/h(j)
+          unsl=ilmo(j)
+          ! cdir iexpand
+          fm(j)=lzz0(j)+psi(zu(j)+z0(j),hi,unsl)-psi(z0(j),hi,unsl)
+          ! cdir iexpand
+          fh(j)=beta*(lzz0t(j)+psi(zt(j)+z0(j),hi,unsl) &
+                       -psi(z0t(j)     ,hi,unsl))
+          dg=-zp*fh(j)/(fm(j)*fm(j))*(1+beta*(df(zt(j)+z0(j))-df(z0t(j)))/ &
+           (2*fh(j))-(df(zu(j)+z0(j))-df(z0(j)))/fm(j))
+          !----------------------------------------------------------------------
+          !  unstable case
         else
-c             cas instable
-              F=MAX(ABS(FCOR(J)),CORMIN)
-              he=max(HMIN,0.3*UE(J)/F)
-              H(J)=MIN(he,hmax)
-        endif
-        FTEMP(J)=-CTU(J)*(TA(J)-TG(J))
-        FVAP(J)=-CTU(J)*(QA(J)-QG(J))
-      ENDIF
-   80 CONTINUE
-      RETURN
-      CONTAINS
+          ilmo(j)=min(0.,ilmo(j))
+          ! cdir iexpand
+          fm(j)=fmi(zu(j)+z0(j),z0 (j),lzz0 (j),ilmo(j),xx,xx0)
+          ! cdir iexpand
+          fh(j)=fhi(zt(j)+z0(j),z0t(j),lzz0t(j),ilmo(j),yy,yy0)
+          dg=-zp*fh(j)/(fm(j)*fm(j))*(1+beta/fh(j)*(1/yy-1/yy0)-2/fm(j)* &
+                 (1/xx-1/xx0))
+        end if
+        !----------------------------------------------------------------------
+        if (it<itmax) then
+          g=rib(j)-fh(j)/(fm(j)*fm(j))*zp*ilmo(j)
+          ilmo(j)=ilmo(j)-g/dg
+        end if
+      end if
+    end do
+  end do ! loop 35
+  ! - - - - - -  - - - end of iteration loop - - - - - - - - - - - - - -
+  do j=il1,il2
+    if (fi(j)>0. .and. iter(j)==1) then
+      u=max(vmodmin,va(j))
+      if (asx<as) then
+        !----------------------------------------------------------------------
+        !  calculate ilmo and stability functions from log-linear profile
+        !     (solution of a quadratic eqation)
+        !
+        zb=zu(j)/(zt(j)+z0(j)-z0t(j))
+        !  discriminant
+        dd=(beta*lzz0t(j)*zb)**2-4*rib(j)*asx*lzz0(j)* &
+         (beta*lzz0t(j)*zb-lzz0(j))
+        if (rib(j)>0..and.rib(j)<betsasx.and.dd>=0.) then
+          !  coefficients
+          aa=asx*asx*rib(j)-asx
+          bb=-beta*lzz0t(j)*zb+2*rib(j)*asx*lzz0(j)
+          cc=rib(j)*lzz0(j)**2
+          !  solution
+          if (bb>=0) then
+            ilmox=(-bb-sqrt(dd)) &
+                  /(2*zu(j)*aa)
+          else
+            ilmox=2*cc/(zu(j)*(-bb+sqrt(dd)))
+          end if
+          if (ilmox<ilmo(j)) then
+            ilmo(j)=ilmox
+            fm(j)=lzz0(j)+asx*zu(j)*ilmox
+            fh(j)=beta*lzz0t(j)+asx*(zt(j)+z0(j)-z0t(j))*ilmox
+          end if
+        end if
+      end if
+      !----------------------------------------------------------------------
+      cm=karman/fm(j)
+      ct=karman/fh(j)
+      ue(j)=u*cm
+      cdm(j)=cm**2
+      ctu(j)=ct*ue(j)
+      cdh(j)=cm*ct
+      if (rib(j)>0.0) then
+        !             cas stable
+        h(j)=min(h(j),hmax)
+      else
+        !             cas instable
+        f=max(abs(fcor(j)),cormin)
+        he=max(hmin,0.3*ue(j)/f)
+        h(j)=min(he,hmax)
+      end if
+      ftemp(j)=-ctu(j)*(ta(j)-tg(j))
+      fvap(j)=-ctu(j)*(qa(j)-qg(j))
+    end if
+  end do ! loop 80
+  return
+contains
 
-C   The following code is taken from the RPN/CMC physics library file
-C   /usr/local/env/armnlib/modeles/PHY_shared/ops/v_4.5/RCS/stabfunc2.cdk,v
+  !   the following code is taken from the rpn/cmc physics library file
+  !   /usr/local/env/armnlib/modeles/phy_shared/ops/v_4.5/rcs/stabfunc2.cdk,v
 
-C   Internal function FMI
-C   Stability function for momentum in the unstable regime (ilmo<0)
-c   Reference: Delage Y. and Girard C. BLM 58 (19-31) Eq. 19
-c
-      REAL FUNCTION FMI(Z2,Z02,LZZ02,ILMO2,X,X0)
-      implicit none
-C
-      REAL, INTENT(IN ) :: Z2,Z02,LZZ02,ILMO2
-      REAL, INTENT(OUT) :: X,X0
-c
-      X =(1-CI*Z2 *BETA*ILMO2)**(0.16666666)
-      X0=(1-CI*Z02*BETA*ILMO2)**(0.16666666)
-      FMI=LZZ02+LOG((X0+1)**2*SQRT(X0**2-X0+1)*(X0**2+X0+1)**1.5
-     %               /((X+1)**2*SQRT(X**2-X+1)*(X**2+X+1)**1.5))
-     %              +RAC3*ATAN(RAC3*((X**2-1)*X0-(X0**2-1)*X)/
-     %              ((X0**2-1)*(X**2-1)+3*X*X0))
-c
-      RETURN
-      END FUNCTION FMI
-c
-C   Internal function FHI
-C   Stability function for heat and moisture in the unstable regime (ilmo<0)
-c   Reference: Delage Y. and Girard C. BLM 58 (19-31) Eq. 17
-c
-      REAL FUNCTION FHI(Z2,Z0T2,LZZ0T2,ILMO2,Y,Y0)
-      implicit none
-C
-      REAL, INTENT(IN ) :: Z2,Z0T2,LZZ0T2,ILMO2
-      REAL, INTENT(OUT) :: Y,Y0
-c
-      Y =(1-CI*Z2  *BETA*ILMO2)**(0.33333333)
-      Y0=(1-CI*Z0T2*BETA*ILMO2)**(0.33333333)
-      FHI=BETA*(LZZ0T2+1.5*LOG((Y0**2+Y0+1)/(Y**2+Y+1))+RAC3*
-     %        ATAN(RAC3*2*(Y-Y0)/((2*Y0+1)*(2*Y+1)+3)))
-c
-      RETURN
-      END FUNCTION FHI
-C
-C   Internal function psi
-C   Stability function for momentum in the stable regime (unsl>0)
-c   Reference :  Y. Delage, BLM, 82 (p23-48) (Eqs.33-37)
-c
-      REAL FUNCTION PSI(Z2,HI2,ILMO2)
-      implicit none
-C
-      REAL a,b,c,d
-      REAL, INTENT(IN ) :: ILMO2,Z2,HI2
-c
-      d = 4*AS*BETA*ILMO2
-      c = d*hi2 - hi2**2
-      b = d - 2*hi2
-      a = sqrt(1 + b*z2 - c*z2**2)
-      psi = 0.5 * (a-z2*hi2-log(1+b*z2*0.5+a)-
-     +            b/(2*sqrt(c))*asin((b-2*c*z2)/d))
-c
-      RETURN
-      END FUNCTION PSI
-      END
+  !   internal function fmi
+  !   stability function for momentum in the unstable regime (ilmo<0)
+  !   reference: delage y. and girard c. blm 58 (19-31) eq. 19
+  !
+  real function fmi(z2,z02,lzz02,ilmo2,x,x0)
+    implicit none
+    !
+    real, intent(in) :: z2 !<
+    real, intent(in) :: z02 !<
+    real, intent(in) :: lzz02 !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(out) :: x !<
+    real, intent(out) :: x0 !<
+    !
+    x =(1-ci*z2 *beta*ilmo2)**(0.16666666)
+    x0=(1-ci*z02*beta*ilmo2)**(0.16666666)
+    fmi=lzz02+log((x0+1)**2*sqrt(x0**2-x0+1)*(x0**2+x0+1)**1.5 &
+                /((x+1)**2*sqrt(x**2-x+1)*(x**2+x+1)**1.5)) &
+               +rac3*atan(rac3*((x**2-1)*x0-(x0**2-1)*x)/ &
+               ((x0**2-1)*(x**2-1)+3*x*x0))
+    !
+    return
+  end function fmi
+  !
+  !   internal function fhi
+  !   stability function for heat and moisture in the unstable regime (ilmo<0)
+  !   reference: delage y. and girard c. blm 58 (19-31) eq. 17
+  !
+  real function fhi(z2,z0t2,lzz0t2,ilmo2,y,y0)
+    implicit none
+    !
+    real, intent(in) :: z2 !<
+    real, intent(in) :: z0t2 !<
+    real, intent(in) :: lzz0t2 !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(out) :: y !<
+    real, intent(out) :: y0 !<
+    !
+    y =(1-ci*z2  *beta*ilmo2)**(0.33333333)
+    y0=(1-ci*z0t2*beta*ilmo2)**(0.33333333)
+    fhi=beta*(lzz0t2+1.5*log((y0**2+y0+1)/(y**2+y+1))+rac3* &
+         atan(rac3*2*(y-y0)/((2*y0+1)*(2*y+1)+3)))
+    !
+    return
+  end function fhi
+  !
+  !   internal function psi
+  !   stability function for momentum in the stable regime (unsl>0)
+  !   reference :  y. delage, blm, 82 (p23-48) (eqs.33-37)
+  !
+  real function psi(z2,hi2,ilmo2)
+    implicit none
+    !
+    real :: a !<
+    real :: b !<
+    real :: c !<
+    real :: d !<
+    real, intent(in) :: ilmo2 !<
+    real, intent(in) :: z2 !<
+    real, intent(in) :: hi2 !<
+    !
+    d = 4*as*beta*ilmo2
+    c = d*hi2 - hi2**2
+    b = d - 2*hi2
+    a = sqrt(1 + b*z2 - c*z2**2)
+    psi = 0.5 * (a-z2*hi2-log(1+b*z2*0.5+a)- &
+            b/(2*sqrt(c))*asin((b-2*c*z2)/d))
+    !
+    return
+  end function psi
+end

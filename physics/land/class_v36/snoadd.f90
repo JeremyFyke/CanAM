@@ -1,84 +1,110 @@
-      SUBROUTINE SNOADD(ALBSNO,TSNOW,RHOSNO,ZSNOW,HCPSNO,HTCS,
-     1                  FI,S,TS,RHOSNI,WSNOW,ILG,IL1,IL2,JL)
-C
-C     * NOV 17/11 - M.LAZARE.   CHANGE SNOW ALBEDO REFRESHMENT 
-C     *                         THRESHOLD (SNOWFALL IN CURRENT
-C     *                         TIMESTEP) FROM 0.005 TO 1.E-4 M. 
-C     * MAR 24/06 - D.VERSEGHY. ALLOW FOR PRESENCE OF WATER IN SNOW.
-C     * SEP 10/04 - R.HARVEY/D.VERSEGHY. INCREASE SNOW ALBEDO 
-C     *                         REFRESHMENT THRESHOLD; ADD
-C     *                         "IMPLICIT NONE" COMMAND.
-C     * JUL 26/02 - D.VERSEGHY. CHANGE RHOSNI FROM CONSTANT TO
-C     *                         VARIABLE.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         PASS IN NEW "CLASS4" COMMON BLOCK.
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C     *                                  NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. ACCUMULATION OF SNOW ON GROUND.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IL1,IL2,JL,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL ALBSNO(ILG),   TSNOW (ILG),   RHOSNO(ILG),   ZSNOW (ILG),
-     1     HCPSNO(ILG),   HTCS  (ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG),   S     (ILG),   TS    (ILG),   RHOSNI(ILG),
-     1     WSNOW (ILG)
+subroutine snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
+                        fi,s,ts,rhosni,wsnow,ilg,il1,il2,jl)
+  !
+  !     * nov 17/11 - m.lazare.   change snow albedo refreshment
+  !     *                         threshold (snowfall in current
+  !     *                         timestep) from 0.005 to 1.e-4 m.
+  !     * mar 24/06 - d.verseghy. allow for presence of water in snow.
+  !     * sep 10/04 - r.harvey/d.verseghy. increase snow albedo
+  !     *                         refreshment threshold; add
+  !     *                         "IMPLICIT NONE" command.
+  !     * jul 26/02 - d.verseghy. change rhosni from constant to
+  !     *                         variable.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         pass in new "CLASS4" common block.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !     *                                  new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. accumulation of snow on ground.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  !     * input/output arrays.
+  !
+  real :: albsno(ilg) !<
+  real :: tsnow (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: zsnow (ilg) !<
+  real :: hcpsno(ilg) !<
+  real :: htcs  (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: s     (ilg) !<
+  real :: ts    (ilg) !<
+  real :: rhosni(ilg) !<
+  real :: wsnow (ilg) !<
 
-C     * TEMPORARY VARIABLES.
-C
-      REAL SNOFAL,HCPSNP
-C                                                                                 
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1     SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,
-     2     CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0. .AND. S(I).GT.0.)                         THEN
-              HTCS  (I)=HTCS(I)-FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                  ZSNOW(I)/DELT
-              SNOFAL=S(I)*DELT                      
-              IF(SNOFAL.GE.1.E-4)                               THEN 
-                  ALBSNO(I)=0.84                                                             
-              ELSE IF(.NOT.(ZSNOW(I).GT.0.))                THEN
-                  ALBSNO(I)=0.50                                                         
-              ENDIF                                                                   
-              HCPSNP=HCPICE*RHOSNI(I)/RHOICE
-              TSNOW (I)=((TSNOW(I)+TFREZ)*ZSNOW(I)*HCPSNO(I) +
-     1                   (TS   (I)+TFREZ)*SNOFAL  *HCPSNP)/
-     2                  (ZSNOW(I)*HCPSNO(I) + SNOFAL*HCPSNP) -
-     3                   TFREZ
-              RHOSNO(I)=(ZSNOW(I)*RHOSNO(I) + SNOFAL*RHOSNI(I))/
-     1                  (ZSNOW(I)+SNOFAL)                          
-              ZSNOW (I)=ZSNOW(I)+SNOFAL                                                          
-              HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                  (RHOW*ZSNOW(I))
-              HTCS  (I)=HTCS(I)+FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                  ZSNOW(I)/DELT
-          ENDIF                                                 
-  100 CONTINUE
-C                                                                                  
-      RETURN                                                                      
-      END    
+  !     * temporary variables.
+  !
+  real :: snofal !<
+  real :: hcpsnp !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    if (fi(i)>0. .and. s(i)>0.) then
+      htcs  (i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                   zsnow(i)/delt
+      snofal=s(i)*delt
+      if (snofal>=1.e-4) then
+        albsno(i)=0.84
+      else if (.not.(zsnow(i)>0.)) then
+        albsno(i)=0.50
+      end if
+      hcpsnp=hcpice*rhosni(i)/rhoice
+      tsnow (i)=((tsnow(i)+tfrez)*zsnow(i)*hcpsno(i) + &
+                    (ts   (i)+tfrez)*snofal  *hcpsnp)/ &
+                   (zsnow(i)*hcpsno(i) + snofal*hcpsnp) - &
+                    tfrez
+      rhosno(i)=(zsnow(i)*rhosno(i) + snofal*rhosni(i))/ &
+                   (zsnow(i)+snofal)
+      zsnow (i)=zsnow(i)+snofal
+      hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                   (rhow*zsnow(i))
+      htcs  (i)=htcs(i)+fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                   zsnow(i)/delt
+    end if
+  end do ! loop 100
+  !
+  return
+end

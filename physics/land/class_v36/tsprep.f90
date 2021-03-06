@@ -1,80 +1,110 @@
-      SUBROUTINE TSPREP(GCOEFFS,GCONSTS,CPHCHG,IWATER,
-     1                  FI,ZSNOW,TSNOW,TCSNOW,
-     2                  ILG,IL1,IL2,JL      )
-C
-C     * AUG 16/06 - D.VERSEGHY. MAJOR REVISION TO IMPLEMENT THERMAL
-C     *                         SEPARATION OF SNOW AND SOIL.
-C     * MAY 24/06 - D.VERSEGHY. LIMIT DELZ3 TO <= 4.1 M.
-C     * OCT 04/05 - D.VERSEGHY. USE THREE-LAYER TBAR,TCTOP,TCBOT.
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * AUG 06/02 - D.VERSEGHY. SHORTENED CLASS3 COMMON BLOCK.
-C     * JUN 17/02 - D.VERSEGHY. USE NEW LUMPED SOIL AND PONDED WATER
-C     *                         TEMPERATURE FOR FIRST LAYER; SHORTENED
-C     *                         CLASS4 COMMON BLOCK.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         INCORPORATE EXPLICITLY CALCULATED
-C     *                         THERMAL CONDUCTIVITIES AT TOPS AND 
-C     *                         BOTTOMS OF SOIL LAYERS.
-C     * AUG 24/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         REVISIONS TO ALLOW FOR INHOMOGENEITY
-C     *                         BETWEEN SOIL LAYERS AND FRACTIONAL
-C     *                         ORGANIC MATTER CONTENT.
-C     * NOV 28/94 - M. LAZARE.  CLASS - VERSION 2.3.
-C     *                         TCSATW,TCSATI DECLARED REAL(16).
-C     * APR 10/92 - M. LAZARE.  CLASS - VERSION 2.1.
-C     *                         DIVIDE PREVIOUS SUBROUTINE "T4LAYR" 
-C     *                         INTO "TSPREP" AND "TSPOST" AND
-C     *                         VECTORIZE.
-C     * APR 11/89 - D.VERSEGHY. CALCULATE COEFFICIENTS FOR GROUND HEAT
-C     *                         FLUX, EXPRESSED AS A LINEAR FUNCTION OF
-C     *                         SURFACE TEMPERATURE. COEFFICIENTS ARE
-C     *                         CALCULATED FROM LAYER TEMPERATURES, 
-C     *                         THICKNESSES AND THERMAL CONDUCTIVITIES,
-C     *                         ASSUMING A QUADRATIC VARIATION OF
-C     *                         TEMPERATURE WITH DEPTH WITHIN EACH
-C     *                         SOIL/SNOW LAYER. SET THE SURFACE 
-C     *                         LATENT HEAT OF VAPORIZATION OF WATER
-C     *                         AND THE STARTING TEMPERATURE FOR THE
-C     *                         ITERATION IN "TSOLVC"/"TSOLVE".
-C
-      IMPLICIT NONE
-C                                                                                 
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IL1,IL2,JL,I,J
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL GCOEFFS(ILG),   GCONSTS(ILG),   CPHCHG(ILG)
-C
-      INTEGER              IWATER(ILG)     
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG),    ZSNOW (ILG),    TSNOW (ILG),    TCSNOW(ILG)
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,RHOSOL,RHOOM,
-     1     HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,
-     2     SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP 
-C
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1                RHOSOL,RHOOM
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-C     * CALCULATE COEFFICIENTS.
-C
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              GCOEFFS(I)=3.0*TCSNOW(I)/ZSNOW(I)
-              GCONSTS(I)=-3.0*TCSNOW(I)*TSNOW(I)/ZSNOW(I)
-              IWATER(I)=2                                                                    
-              CPHCHG(I)=CLHVAP+CLHMLT
-          ENDIF
-  100 CONTINUE
-C                                                                                  
-      RETURN                                                                      
-      END
+subroutine tsprep(gcoeffs,gconsts,cphchg,iwater, &
+                        fi,zsnow,tsnow,tcsnow, &
+                        ilg,il1,il2,jl)
+  !
+  !     * aug 16/06 - d.verseghy. major revision to implement thermal
+  !     *                         separation of snow and soil.
+  !     * may 24/06 - d.verseghy. limit delz3 to <= 4.1 m.
+  !     * oct 04/05 - d.verseghy. use three-layer tbar,tctop,tcbot.
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 06/02 - d.verseghy. shortened class3 common block.
+  !     * jun 17/02 - d.verseghy. use new lumped soil and ponded water
+  !     *                         temperature for first layer; shortened
+  !     *                         class4 common block.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         incorporate explicitly calculated
+  !     *                         thermal conductivities at tops and
+  !     *                         bottoms of soil layers.
+  !     * aug 24/95 - d.verseghy. class - version 2.4.
+  !     *                         revisions to allow for inhomogeneity
+  !     *                         between soil layers and fractional
+  !     *                         organic matter content.
+  !     * nov 28/94 - m. lazare.  class - version 2.3.
+  !     *                         tcsatw,tcsati declared real(16).
+  !     * apr 10/92 - m. lazare.  class - version 2.1.
+  !     *                         divide previous subroutine "T4LAYR"
+  !     *                         into "TSPREP" and "TSPOST" and
+  !     *                         vectorize.
+  !     * apr 11/89 - d.verseghy. calculate coefficients for ground heat
+  !     *                         flux, expressed as a linear function of
+  !     *                         surface temperature. coefficients are
+  !     *                         calculated from layer temperatures,
+  !     *                         thicknesses and thermal conductivities,
+  !     *                         assuming a quadratic variation of
+  !     *                         temperature with depth within each
+  !     *                         soil/snow layer. set the surface
+  !     *                         latent heat of vaporization of water
+  !     *                         and the starting temperature for the
+  !     *                         iteration in "TSOLVC"/"TSOLVE".
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  !
+  !     * output arrays.
+  !
+  real :: gcoeffs(ilg) !<
+  real :: gconsts(ilg) !<
+  real :: cphchg(ilg) !<
+  !
+  integer, dimension(ilg) :: iwater !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: zsnow (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: tcsnow(ilg) !<
+  !
+  !     * common block parameters.
+  !
+  real :: tcw !<
+  real :: tcice !<
+  real :: tcsand !<
+  real :: tcclay !<
+  real :: tcom !<
+  real :: tcdrys !<
+  real :: rhosol !<
+  real :: rhoom !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  !     * calculate coefficients.
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      gcoeffs(i)=3.0*tcsnow(i)/zsnow(i)
+      gconsts(i)=-3.0*tcsnow(i)*tsnow(i)/zsnow(i)
+      iwater(i)=2
+      cphchg(i)=clhvap+clhmlt
+    end if
+  end do ! loop 100
+  !
+  return
+end

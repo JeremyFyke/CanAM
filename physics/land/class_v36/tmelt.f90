@@ -1,118 +1,152 @@
-      SUBROUTINE TMELT(ZSNOW,TSNOW,QMELT,R,TR,GZERO,RALB,
-     1                 HMFN,HTCS,HTC,FI,HCPSNO,RHOSNO,WSNOW,
-     2                 ISAND,IG,ILG,IL1,IL2,JL)
-C
-C     * APR 09/17 - D.VERSEGHY. BUGFIX IN CALCULATION OF HTCS.
-C     * JAN 06/09 - D.VERSEGHY/M.LAZARE. SPLIT 100 LOOP INTO TWO.
-C     * MAR 24/06 - D.VERSEGHY. ALLOW FOR PRESENCE OF WATER IN SNOW.
-C     * SEP 24/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * JUL 26/02 - D.VERSEGHY. SHORTENED CLASS4 COMMON BLOCK.
-C     * JUN 20/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         MODIFICATIONS TO ALLOW FOR VARIABLE
-C     *                         SOIL PERMEABLE DEPTH.
-C     * JAN 02/95 - D.VERSEGHY. CLASS - VERSION 2.5.
-C     *                         COMPLETION OF ENERGY BALANCE
-C     *                         DIAGNOSTICS.
-C     * AUG 18/95 - D.VERSEGHY. CLASS - VERSION 2.4.
-C     *                         REVISIONS TO ALLOW FOR INHOMOGENEITY
-C     *                         BETWEEN SOIL LAYERS.
-C     * JUL 30/93 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.2.
-C     *                                  NEW DIAGNOSTIC FIELDS.
-C     * APR 24/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.
-C     *                                  REVISED AND VECTORIZED CODE
-C     *                                  FOR MODEL VERSION GCM7.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. MELTING OF SNOWPACK.
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER IG,ILG,IL1,IL2,JL,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL HTC   (ILG,IG)
+subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
+                       hmfn,htcs,htc,fi,hcpsno,rhosno,wsnow, &
+                       isand,ig,ilg,il1,il2,jl)
+  !
+  !     * apr 09/17 - d.verseghy. bugfix in calculation of htcs.
+  !     * jan 06/09 - d.verseghy/m.lazare. split 100 loop into two.
+  !     * mar 24/06 - d.verseghy. allow for presence of water in snow.
+  !     * sep 24/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 26/02 - d.verseghy. shortened class4 common block.
+  !     * jun 20/97 - d.verseghy. class - version 2.7.
+  !     *                         modifications to allow for variable
+  !     *                         soil permeable depth.
+  !     * jan 02/95 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.
+  !     * aug 18/95 - d.verseghy. class - version 2.4.
+  !     *                         revisions to allow for inhomogeneity
+  !     *                         between soil layers.
+  !     * jul 30/93 - d.verseghy/m.lazare. class - version 2.2.
+  !     *                                  new diagnostic fields.
+  !     * apr 24/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. melting of snowpack.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ig !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  !
+  !     * input/output arrays.
+  !
+  real, dimension(ilg,ig) :: htc !<
 
-      REAL ZSNOW (ILG),   TSNOW (ILG),   QMELT (ILG),   R     (ILG),
-     1     TR    (ILG),   GZERO (ILG),   RALB  (ILG),   HMFN  (ILG),
-     2     HTCS  (ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL FI    (ILG),   HCPSNO(ILG),   RHOSNO(ILG),   WSNOW (ILG)
-C
-      INTEGER             ISAND (ILG,IG)
-C                                                                                 
-C     * TEMPORARY VARIABLES.
-C
-      REAL HADD,HCONV,ZMELT,RMELT,RMELTS,TRMELT
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,
-     1     SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              IF(QMELT(I).GT.0. .AND. ZSNOW(I).GT.0.)           THEN
-                  HTCS(I)=HTCS(I)-FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                    ZSNOW(I)/DELT
-                  HADD =QMELT(I)*DELT                                                             
-                  HCONV=(0.0-TSNOW(I))*HCPSNO(I)*ZSNOW(I) + 
-     1                          CLHMLT*RHOSNO(I)*ZSNOW(I)                          
-                  IF(HADD.LE.HCONV)                     THEN
-                      ZMELT=HADD/((0.0-TSNOW(I))*HCPSNO(I)+
-     1                      CLHMLT*RHOSNO(I))                           
-                      RMELTS=ZMELT*RHOSNO(I)/(RHOW*DELT)                                          
-                      RMELT=RMELTS
-                      TRMELT=0.0                                                              
-                      ZSNOW(I)=ZSNOW(I)-ZMELT                                                       
-                      HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1                    (RHOW*ZSNOW(I))
-                      HTCS (I)=HTCS(I)-FI(I)*(QMELT(I)-CLHMLT*RMELT*
-     1                         RHOW)
-                  ELSE                                                                        
-                      RMELTS=ZSNOW(I)*RHOSNO(I)/RHOW                                                 
-                      RMELT=RMELTS+WSNOW(I)/RHOW
-                      HADD=HADD-HCONV                                                         
-                      TRMELT=HADD/(HCPW*RMELT)                                                
-                      RMELT=RMELT/DELT                                                        
-                      RMELTS=RMELTS/DELT
-                      ZSNOW (I)=0.0                                                               
-                      HCPSNO(I)=0.0
-                      TSNOW (I)=0.0                                                               
-                      WSNOW (I)=0.0
-                      HTCS (I)=HTCS(I)-FI(I)*(QMELT(I)-CLHMLT*RMELTS*
-     1                         RHOW)
-                  ENDIF                                                                       
-                  HMFN (I)=HMFN(I)+FI(I)*CLHMLT*RMELTS*RHOW
-                  TR   (I)=(R(I)*TR(I)+RMELT*TRMELT)/(R(I)+RMELT)
-                  R    (I)=R(I)+RMELT
-                  QMELT(I)=0.0
-                  HTCS(I)=HTCS(I)+FI(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*
-     1                    ZSNOW(I)/DELT
-              ENDIF
-              RALB(I)=R(I)
-          ENDIF
-  100 CONTINUE                                                                   
-C
-      DO 200 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN
-              IF(QMELT(I).GT.0. AND. ISAND(I,1).GT.-4)      THEN
-                  GZERO(I)=GZERO(I)+QMELT(I)
-                  HTCS (I)=HTCS(I)-FI(I)*QMELT(I)
-                  HTC(I,1)=HTC(I,1)+FI(I)*QMELT(I)
-              ENDIF
-              RALB(I)=R(I)
-          ENDIF
-  200 CONTINUE                                                                   
-C                                                                                  
-      RETURN                                                                      
-      END        
+  real :: zsnow (ilg) !<
+  real :: tsnow (ilg) !<
+  real :: qmelt (ilg) !<
+  real :: r     (ilg) !<
+  real :: tr    (ilg) !<
+  real :: gzero (ilg) !<
+  real :: ralb  (ilg) !<
+  real :: hmfn  (ilg) !<
+  real :: htcs  (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: hcpsno(ilg) !<
+  real :: rhosno(ilg) !<
+  real :: wsnow (ilg) !<
+  !
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  !     * temporary variables.
+  !
+  real :: hadd !<
+  real :: hconv !<
+  real :: zmelt !<
+  real :: rmelt !<
+  real :: rmelts !<
+  real :: trmelt !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  !
+  common /class1/ delt,tfrez
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (qmelt(i)>0. .and. zsnow(i)>0.) then
+        htcs(i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                     zsnow(i)/delt
+        hadd =qmelt(i)*delt
+        hconv=(0.0-tsnow(i))*hcpsno(i)*zsnow(i) + &
+                           clhmlt*rhosno(i)*zsnow(i)
+        if (hadd<=hconv) then
+          zmelt=hadd/((0.0-tsnow(i))*hcpsno(i)+ &
+                       clhmlt*rhosno(i))
+          rmelts=zmelt*rhosno(i)/(rhow*delt)
+          rmelt=rmelts
+          trmelt=0.0
+          zsnow(i)=zsnow(i)-zmelt
+          hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                     (rhow*zsnow(i))
+          htcs (i)=htcs(i)-fi(i)*(qmelt(i)-clhmlt*rmelt* &
+                          rhow)
+        else
+          rmelts=zsnow(i)*rhosno(i)/rhow
+          rmelt=rmelts+wsnow(i)/rhow
+          hadd=hadd-hconv
+          trmelt=hadd/(hcpw*rmelt)
+          rmelt=rmelt/delt
+          rmelts=rmelts/delt
+          zsnow (i)=0.0
+          hcpsno(i)=0.0
+          tsnow (i)=0.0
+          wsnow (i)=0.0
+          htcs (i)=htcs(i)-fi(i)*(qmelt(i)-clhmlt*rmelts* &
+                          rhow)
+        end if
+        hmfn (i)=hmfn(i)+fi(i)*clhmlt*rmelts*rhow
+        tr   (i)=(r(i)*tr(i)+rmelt*trmelt)/(r(i)+rmelt)
+        r    (i)=r(i)+rmelt
+        qmelt(i)=0.0
+        htcs(i)=htcs(i)+fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
+                     zsnow(i)/delt
+      end if
+      ralb(i)=r(i)
+    end if
+  end do ! loop 100
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (qmelt(i)>0 .and. isand(i,1)>-4) then
+        gzero(i)=gzero(i)+qmelt(i)
+        htcs (i)=htcs(i)-fi(i)*qmelt(i)
+        htc(i,1)=htc(i,1)+fi(i)*qmelt(i)
+      end if
+      ralb(i)=r(i)
+    end if
+  end do ! loop 200
+  !
+  return
+end

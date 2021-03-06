@@ -1,61 +1,71 @@
-      SUBROUTINE GATPREP (IMOS,JMOS,FAREA,
-     1                    NM,NTSTART,NTEND,IM,NL,ILG,IL1,IL2)
-C
-C     * JAN 25/14 - M.LAZARE.  New version for gcm18+:
-C     *             E.CHAN.    - Generalized version to be called
-C     *                          for EACH of {land,lake,water}
-C     *                          based on input number of tiles (NTILE)
-C     *                          and the fractional area of each tile
-C     *                          FAREA.
-C     *                        - Order of loops are reversed.
-C     *                        - MIDROT and GCROW are therefore no longer
-C     *                          needed and are removed.
-C     * DEC 28/11 - D.VERSEGHY. PREVIOUS VERSION GATPREP. 
-C     *                         CHANGE ILGM BACK TO ILG AND
-C     *                         ILG TO NL FOR CONSISTENCY WITH
-C     *                         BOTH STAND-ALONE AND GCM
-C     *                         CONVENTIONS.
-C     * OCT 22/11 - M.LAZARE. REMOVE OCEAN/ICE CODE (NOW DONE
-C     *                       IN COISS).
-C     * OCT 21/11 - M.LAZARE. COSMETIC: ILG->ILGM AND NLAT->ILG,
-C     *                       TO BE CONSISTENT WITH MODEL
-C     *                       CONVENTION. ALSO GCGRD->GCROW.
-C     * JUN 12/06 - E.CHAN.  DIMENSION IWAT AND IICE BY ILG.
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * AUG 09/02 - D.VERSEGHY/M.LAZARE. DETERMINE INDICES FOR
-C     *                        GATHER-SCATTER OPERATIONS ON
-C     *                        CURRENT LATITUDE LOOP.
-C     
-C     * THIS ROUTINE CALCULATES THE CHAINED TILE LENGTH INDICES
-C     * FOR EACH SET OF TILES, CALLED SEPARATELY FOR: LAND 
-C     * (WITH ARGUMENTS {ILMOS,JLMOS}), LAKES (WITH ARGUMENTS
-C     * ((ILKMOS,JLKMOS}) AND WATER/ICE (WITH ARGUMENTS
-C     * {IWMOS,JWMOS}).
-C
-      IMPLICIT NONE
-C
-C     * INTEGER CONSTANTS.
-C
-      INTEGER NM,NTSTART,NTEND,IM,NL,ILG,IL1,IL2
-      INTEGER I,J
-C
-C     * OUTPUT FIELDS.
-C
-      INTEGER  IMOS  (ILG),  JMOS  (ILG)
-C
-C     * INPUT FIELDS.
-C 
-      REAL FAREA (NL,IM)
-C---------------------------------------------------------------------
-      NM=0
-      DO 100 J=NTSTART,NTEND
-      DO 100 I=IL1,IL2
-         IF(FAREA(I,J).GT.0.0)                          THEN
-            NM=NM+1
-            IMOS(NM)=I
-            JMOS(NM)=J
-         ENDIF
-  100 CONTINUE
-C
-      RETURN
-      END
+subroutine gatprep (imos,jmos,farea, &
+                          nm,ntstart,ntend,im,nl,ilg,il1,il2)
+  !
+  !     * jan 25/14 - m.lazare.  new version for gcm18+:
+  !     *             e.chan.    - generalized version to be called
+  !     *                          for each of {land,lake,water}
+  !     *                          based on input number of tiles (ntile)
+  !     *                          and the fractional area of each tile
+  !     *                          farea.
+  !     *                        - order of loops are reversed.
+  !     *                        - midrot and gcrow are therefore no longer
+  !     *                          needed and are removed.
+  !     * dec 28/11 - d.verseghy. previous version gatprep.
+  !     *                         change ilgm back to ilg and
+  !     *                         ilg to nl for consistency with
+  !     *                         both stand-alone and gcm
+  !     *                         conventions.
+  !     * oct 22/11 - m.lazare. remove ocean/ice code (now done
+  !     *                       in coiss).
+  !     * oct 21/11 - m.lazare. cosmetic: ilg->ilgm and nlat->ilg,
+  !     *                       to be consistent with model
+  !     *                       convention. also gcgrd->gcrow.
+  !     * jun 12/06 - e.chan.  dimension iwat and iice by ilg.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 09/02 - d.verseghy/m.lazare. determine indices for
+  !     *                        gather-scatter operations on
+  !     *                        current latitude loop.
+  !
+  !     * this routine calculates the chained tile length indices
+  !     * for each set of tiles, called separately for: land
+  !     * (with arguments {ilmos,jlmos}), lakes (with arguments
+  !     * ((ilkmos,jlkmos}) and water/ice (with arguments
+  !     * {iwmos,jwmos}).
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: nm !<
+  integer :: ntstart !<
+  integer :: ntend !<
+  integer :: im !<
+  integer :: nl !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: i !<
+  integer :: j !<
+  !
+  !     * output fields.
+  !
+  integer  :: imos  (ilg) !<
+  integer  :: jmos  (ilg) !<
+  !
+  !     * input fields.
+  !
+  real, dimension(nl,im) :: farea !<
+  !---------------------------------------------------------------------
+  nm=0
+  do j=ntstart,ntend
+    do i=il1,il2
+      if (farea(i,j)>0.0) then
+        nm=nm+1
+        imos(nm)=i
+        jmos(nm)=j
+      end if
+    end do
+  end do ! loop 100
+  !
+  return
+end

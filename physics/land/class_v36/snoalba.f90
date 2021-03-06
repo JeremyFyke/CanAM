@@ -1,202 +1,231 @@
-      SUBROUTINE SNOALBA(ALVSSN,ALIRSN,ALVSSC,ALIRSC,ALBSNO,
-     1                   TRSNOWC, ALSNO, TRSNOWG, FSDB, FSFB, RHOSNO,
-     2                   REFSN,BCSN,SNO,CSZ,ZSNOW,FSNOW,ASVDAT,ASIDAT,
-     3                   ALVSG, ALIRG,
-     4                   ILG,IG,IL1,IL2,JL,IALS,NBS,ISNOALB) 
-C
-C     * FEB 09/15 - J.COLE.     New version for gcm18 and class 3.6:
-C     *                         - BCSNO calculation only done if C_FLAG
-C     *                           indicates it is relevant to do so.
-C     * NOV 16/13 - J.COLE.     Final version for gcm17:
-C     *                         - Fixes to get the proper BC mixing ratio in
-C     *                           snow, which required passing in and using
-C     *                           the snow density RHON.
-C     * JUN 22/13 - J.COLE.     ADD CODE FOR "ISNOALB" OPTION,
-C     *                         WHICH IS BASED ON 4-BAND SOLAR.
-C     * FEB 05/07 - D.VERSEGHY. STREAMLINE CALCULATIONS OF
-C     *                         ALVSSN AND ALIRSN.
-C     * APR 13/06 - D.VERSEGHY. SEPARATE ALBEDOS FOR OPEN AND 
-C     *                         CANOPY-COVERED SNOW.
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * MAR 18/02 - D.VERSEGHY. UPDATES TO ALLOW ASSIGNMENT OF
-C     *                         USER-SPECIFIED VALUES TO SNOW
-C     *                         ALBEDO.
-C     * JUN 05/97 - D.VERSEGHY. CLASS - VERSION 2.7.
-C     *                         SPECIFY LOCATION OF ICE SHEETS
-C     *                         BY SOIL TEXTURE ARRAY RATHER
-C     *                         THAN BY SOIL COLOUR INDEX.
-C     * NOV 29/94 - M.LAZARE.   CLASS - VERSION 2.3.
-C     *                         CALL ABORT CHANGED TO CALL XIT TO 
-C     *                         ENABLE RUNNING ON PC'S.
-C     * MAR 13/92 - M.LAZARE.   CODE FOR MODEL VERSION GCM7 -
-C     *                         DIVIDE PREVIOUS SUBROUTINE 
-C     *                         "SNOALB" INTO "SNOALBA" AND
-C     *                         "SNOALBW" AND VECTORIZE.
-C     * AUG 12/91 - D.VERSEGHY. CODE FOR MODEL VERSION GCM7U -
-C     *                         CLASS VERSION 2.0 (WITH CANOPY).
-C     * APR 11/89 - D.VERSEGHY. DISAGGREGATE SNOW ALBEDO INTO
-C     *                         VISIBLE AND NEAR-IR PORTIONS;
-C     *                         CALCULATE TRANSMISSIVITY TO
-C     *                         SHORTWAVE RADIATION.
-C
-      IMPLICIT NONE
-C    
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG,IG,IL1,IL2,JL,IALS,IPTBAD,I,IB,NBS,ISNOALB
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL   ALSNO(ILG,NBS), TRSNOWG(ILG,NBS)
-      REAL   ALVSSN(ILG),  ALIRSN(ILG),  ALVSSC(ILG),  ALIRSC(ILG),
-     1       ALVSG (ILG),  ALIRG (ILG),  TRSNOWC(ILG)
-C
-C     * INPUT ARRAYS.
-C
-      REAL   FSDB(ILG,NBS), FSFB(ILG,NBS)
-      REAL   ALBSNO(ILG),  ZSNOW (ILG),  FSNOW (ILG),
-     1       ASVDAT(ILG),  ASIDAT(ILG),  REFSN (ILG),  BCSN  (ILG),
-     2       CSZ   (ILG),  SNO   (ILG),  RHOSNO(ILG)
-C
-C     * LOCAL ARRAYS
-C
-      REAL SALBG(ILG,NBS), ALDIR(ILG,NBS), ALDIF(ILG,NBS), 
-     +                     TRDIR(ILG,NBS), TRDIF(ILG,NBS)
-      REAL REFSNO(ILG), BCSNO(ILG)
-      INTEGER C_FLAG(ILG)
-C
-C     * CONSTANTS.
-C
-      REAL WDIRCT, WDIFF
-      INTEGER SUM_C_FLAG
-C------------------------------------------------------------------
-      IPTBAD=0
-      DO 100 I=IL1,IL2                                           
-         IF(ALBSNO(I).LT.0.50.AND.ALBSNO(I).GT.0.499) ALBSNO(I)=0.50                      
-         IF(FSNOW(I).GT.0.0 .AND. IALS.EQ.0)              THEN  
-             IF(ALBSNO(I).GT.0.70)                    THEN
-                 ALVSSN(I)=0.7857*ALBSNO(I)+0.2900                                                                                                                       
-                 ALIRSN(I)=1.2142*ALBSNO(I)-0.2900                                                                                                                       
-             ELSE
-                 ALVSSN(I)=0.9706*ALBSNO(I)+0.1347                                                                                                                   
-                 ALIRSN(I)=1.0294*ALBSNO(I)-0.1347                                                                                                                       
-             ENDIF
-             IF(ALVSSN(I).GT.0.999.OR.ALVSSN(I).LT.0.001) IPTBAD=I
-             IF(ALIRSN(I).GT.0.999.OR.ALIRSN(I).LT.0.001) IPTBAD=I
-         ELSE IF(FSNOW(I).GT.0.0 .AND. IALS.EQ.1)         THEN  
-             ALVSSN(I)=ASVDAT(I)
-             ALIRSN(I)=ASIDAT(I)
-         ENDIF                                                                   
-         ALVSSC(I)=ALVSSN(I)
-         ALIRSC(I)=ALIRSN(I)
-         TRSNOWC(I)=EXP(-25.0*ZSNOW(I)) 
-  100 CONTINUE
-C
-      IF(IPTBAD.NE.0) THEN
-         WRITE(6,6100) IPTBAD,JL,ALVSSN(IPTBAD),ALIRSN(IPTBAD)
- 6100    FORMAT('0AT (I,J)= (',I3,',',I3,'), ALVSSN,ALIRSN = ',2F10.5)
-         CALL XIT('SNOALBA',-1)
-      ENDIF
-C
-      IF (ISNOALB .EQ. 0) THEN
-         DO I = IL1, IL2
-            ALSNO(I,1) = ALVSSN(I)
-            ALSNO(I,2) = ALIRSN(I)
-            ALSNO(I,3) = ALIRSN(I)
-            ALSNO(I,4) = ALIRSN(I)
+subroutine snoalba(alvssn,alirsn,alvssc,alirsc,albsno, &
+                         trsnowc, alsno, trsnowg, fsdb, fsfb, rhosno, &
+                         refsn,bcsn,sno,csz,zsnow,fsnow,asvdat,asidat, &
+                         alvsg, alirg, &
+                         ilg,ig,il1,il2,jl,ials,nbs,isnoalb)
+  !
+  !     * feb 09/15 - j.cole.     new version for gcm18 and class 3.6:
+  !     *                         - bcsno calculation only done if c_flag
+  !     *                           indicates it is relevant to do so.
+  !     * nov 16/13 - j.cole.     final version for gcm17:
+  !     *                         - fixes to get the proper bc mixing ratio in
+  !     *                           snow, which required passing in and using
+  !     *                           the snow density rhon.
+  !     * jun 22/13 - j.cole.     add code for "ISNOALB" option,
+  !     *                         which is based on 4-band solar.
+  !     * feb 05/07 - d.verseghy. streamline calculations of
+  !     *                         alvssn and alirsn.
+  !     * apr 13/06 - d.verseghy. separate albedos for open and
+  !     *                         canopy-covered snow.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * mar 18/02 - d.verseghy. updates to allow assignment of
+  !     *                         user-specified values to snow
+  !     *                         albedo.
+  !     * jun 05/97 - d.verseghy. class - version 2.7.
+  !     *                         specify location of ice sheets
+  !     *                         by soil texture array rather
+  !     *                         than by soil colour index.
+  !     * nov 29/94 - m.lazare.   class - version 2.3.
+  !     *                         call abort changed to call xit to
+  !     *                         ENABLE RUNNING ON PC'S.
+  !     * mar 13/92 - m.lazare.   code for model version gcm7 -
+  !     *                         divide previous subroutine
+  !     *                         "SNOALB" into "SNOALBA" and
+  !     *                         "SNOALBW" and vectorize.
+  !     * aug 12/91 - d.verseghy. code for model version gcm7u -
+  !     *                         class version 2.0 (with canopy).
+  !     * apr 11/89 - d.verseghy. disaggregate snow albedo into
+  !     *                         visible and near-ir portions
+  !     *                         calculate transmissivity to
+  !     *                         shortwave radiation.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: ig !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: ials !<
+  integer :: iptbad !<
+  integer :: i !<
+  integer :: ib !<
+  integer :: nbs !<
+  integer :: isnoalb !<
+  !
+  !     * output arrays.
+  !
+  real   :: alsno(ilg,nbs) !<
+  real   :: trsnowg(ilg,nbs) !<
+  real   :: alvssn(ilg) !<
+  real   :: alirsn(ilg) !<
+  real   :: alvssc(ilg) !<
+  real   :: alirsc(ilg) !<
+  real   :: alvsg (ilg) !<
+  real   :: alirg (ilg) !<
+  real   :: trsnowc(ilg) !<
+  !
+  !     * input arrays.
+  !
+  real   :: fsdb(ilg,nbs) !<
+  real   :: fsfb(ilg,nbs) !<
+  real   :: albsno(ilg) !<
+  real   :: zsnow (ilg) !<
+  real   :: fsnow (ilg) !<
+  real   :: asvdat(ilg) !<
+  real   :: asidat(ilg) !<
+  real   :: refsn (ilg) !<
+  real   :: bcsn  (ilg) !<
+  real   :: csz   (ilg) !<
+  real   :: sno   (ilg) !<
+  real   :: rhosno(ilg) !<
+  !
+  !     * local arrays
+  !
+  real :: salbg(ilg,nbs) !<
+  real :: aldir(ilg,nbs) !<
+  real :: aldif (ilg,nbs) !<
+  real :: trdir(ilg,nbs) !<
+  real :: trdif (ilg,nbs) !<
+  real :: refsno(ilg) !<
+  real :: bcsno(ilg) !<
+  integer, dimension(ilg) :: c_flag !<
+  !
+  !     * constants.
+  !
+  real :: wdirct !<
+  real :: wdiff !<
+  integer :: sum_c_flag !<
+  !------------------------------------------------------------------
+  iptbad=0
+  do i=il1,il2
+    if (albsno(i)<0.50.and.albsno(i)>0.499) albsno(i)=0.50
+    if (fsnow(i)>0.0 .and. ials==0) then
+      if (albsno(i)>0.70) then
+        alvssn(i)=0.7857*albsno(i)+0.2900
+        alirsn(i)=1.2142*albsno(i)-0.2900
+      else
+        alvssn(i)=0.9706*albsno(i)+0.1347
+        alirsn(i)=1.0294*albsno(i)-0.1347
+      end if
+      if (alvssn(i)>0.999.or.alvssn(i)<0.001) iptbad=i
+      if (alirsn(i)>0.999.or.alirsn(i)<0.001) iptbad=i
+    else if (fsnow(i)>0.0 .and. ials==1) then
+      alvssn(i)=asvdat(i)
+      alirsn(i)=asidat(i)
+    end if
+    alvssc(i)=alvssn(i)
+    alirsc(i)=alirsn(i)
+    trsnowc(i)=exp(-25.0*zsnow(i))
+  end do ! loop 100
+  !
+  if (iptbad/=0) then
+    write(6,6100) iptbad,jl,alvssn(iptbad),alirsn(iptbad)
+    6100    format('0AT (I,J)= (',i3,',',i3,'), ALVSSN,ALIRSN = ',2f10.5)
+    call xit('SNOALBA',-1)
+  end if
+  !
+  if (isnoalb == 0) then
+    do i = il1, il2
+      alsno(i,1) = alvssn(i)
+      alsno(i,2) = alirsn(i)
+      alsno(i,3) = alirsn(i)
+      alsno(i,4) = alirsn(i)
 
-            TRSNOWG(I,1:NBS) = TRSNOWC(I)
-         END DO ! I
-      ELSE IF (ISNOALB .EQ. 1) THEN
-         DO IB = 1, NBS
-            DO I = IL1, IL2
-               IF (IB .EQ. 1) THEN
-                  SALBG(I,IB) = ALVSG(I)
-                  ALSNO(I,IB) = ALVSSN(I)
-               ELSE
-                  SALBG(I,IB) = ALIRG(I)
-                  ALSNO(I,IB) = ALIRSN(I)
-               END IF
-            END DO ! I
-         END DO ! IB
-         SUM_C_FLAG = 0
-         DO I = IL1, IL2
-            IF (ZSNOW(I) .GT. 0.0) THEN
-               C_FLAG(I) = 1
-            ELSE
-               C_FLAG(I) = 0
-            END IF
-            SUM_C_FLAG = SUM_C_FLAG + C_FLAG(I)
-         END DO ! I
+      trsnowg(i,1:nbs) = trsnowc(i)
+    end do ! i
+  else if (isnoalb == 1) then
+    do ib = 1, nbs
+      do i = il1, il2
+        if (ib == 1) then
+          salbg(i,ib) = alvsg(i)
+          alsno(i,ib) = alvssn(i)
+        else
+          salbg(i,ib) = alirg(i)
+          alsno(i,ib) = alirsn(i)
+        end if
+      end do ! i
+    end do ! ib
+    sum_c_flag = 0
+    do i = il1, il2
+      if (zsnow(i) > 0.0) then
+        c_flag(i) = 1
+      else
+        c_flag(i) = 0
+      end if
+      sum_c_flag = sum_c_flag + c_flag(i)
+    end do ! i
 
-         IF (IALS .EQ. 0) THEN
-            IF (SUM_C_FLAG .GT. 0) THEN
-! Convert the units of the snow grain size and BC mixing ratio
-! Snow grain size from meters to microns and BC from kg BC/m^3 to ng BC/kg SNOW
-               DO I = IL1,IL2
-                 IF (C_FLAG(I) .EQ. 1) THEN
-                  REFSNO(I) = REFSN(I)*1.0E6
-                  BCSNO(I)  = (BCSN(I)/RHOSNO(I))*1.0E12
-                 END IF
-               END DO ! I 
+    if (ials == 0) then
+      if (sum_c_flag > 0) then
+        ! convert the units of the snow grain size and bc mixing ratio
+        ! snow grain size from meters to microns and bc from kg bc/m^3 to ng bc/kg snow
+        do i = il1,il2
+          if (c_flag(i) == 1) then
+            refsno(i) = refsn(i)*1.0e6
+            bcsno(i)  = (bcsn(i)/rhosno(i))*1.0e12
+          end if
+        end do ! i
 
-               CALL SNOW_ALBVAL(ALDIF, ! OUTPUT
-     +                          ALDIR,
-     +                          CSZ,   ! INPUT
-     +                          SALBG,
-     +                          BCSNO,
-     +                          REFSNO,
-     +                          SNO,
-     +                          C_FLAG,
-     +                          IL1,
-     +                          IL2,
-     +                          ILG,
-     +                          NBS)
+        call snow_albval(aldif, & ! output
+                                aldir, &
+                                csz, & ! input
+                                salbg, &
+                                bcsno, &
+                                refsno, &
+                                sno, &
+                                c_flag, &
+                                il1, &
+                                il2, &
+                                ilg, &
+                                nbs)
 
-               CALL SNOW_TRANVAL(TRDIF, ! OUTPUT
-     +                           TRDIR,
-     +                           CSZ,   ! INPUT
-     +                           SALBG,
-     +                           BCSNO,
-     +                           REFSNO,
-     +                           SNO,
-     +                           C_FLAG,
-     +                           IL1,
-     +                           IL2,
-     +                           ILG,
-     +                           NBS)
+        call snow_tranval(trdif, & ! output
+                                 trdir, &
+                                 csz, & ! input
+                                 salbg, &
+                                 bcsno, &
+                                 refsno, &
+                                 sno, &
+                                 c_flag, &
+                                 il1, &
+                                 il2, &
+                                 ilg, &
+                                 nbs)
 
-               DO IB = 1, NBS
-                  DO I = IL1, IL2
-                     IF (C_FLAG(I) .EQ. 1) THEN
-                        WDIRCT = FSDB(I,IB)
-     +                         /(FSDB(I,IB)+FSFB(I,IB)+1.E-10)
-                        WDIFF  = 1.0-WDIRCT
-                        ALSNO(I,IB) = ALDIF(I,IB)*WDIFF 
-     +                              + ALDIR(I,IB)*WDIRCT
-                        TRSNOWG(I,IB) = TRDIF(I,IB)*WDIFF 
-     +                                + TRDIR(I,IB)*WDIRCT
-                     END IF ! C_FLAG
-                  END DO ! I
-               END DO ! IB
-            ELSE ! SUM_C_FLAG .EQ. 0
-               DO I = IL1, IL2
-                  ALSNO(I,1)     = ALVSSN(I)
-                  ALSNO(I,2:NBS) = ALIRSN(I)
-                  TRSNOWG(I,1:NBS) = TRSNOWC(I)
-               END DO ! I
-            ENDIF ! SUM_C_FLAG
-         ELSE IF (IALS .EQ. 1) THEN
-            DO I = IL1, IL2
-               ALSNO(I,1) = ASVDAT(I)
-               ALSNO(I,2) = ASIDAT(I)
-               ALSNO(I,3) = ASIDAT(I)
-               ALSNO(I,4) = ASIDAT(I)
+        do ib = 1, nbs
+          do i = il1, il2
+            if (c_flag(i) == 1) then
+              wdirct = fsdb(i,ib) &
+                                 /(fsdb(i,ib)+fsfb(i,ib)+1.e-10)
+              wdiff  = 1.0-wdirct
+              alsno(i,ib) = aldif (i,ib)*wdiff &
+                                      + aldir(i,ib)*wdirct
+              trsnowg(i,ib) = trdif (i,ib)*wdiff &
+                                        + trdir(i,ib)*wdirct
+            end if ! c_flag
+          end do ! i
+        end do ! ib
+      else ! sum_c_flag == 0
+        do i = il1, il2
+          alsno(i,1)     = alvssn(i)
+          alsno(i,2:nbs) = alirsn(i)
+          trsnowg(i,1:nbs) = trsnowc(i)
+        end do ! i
+      end if ! sum_c_flag
+    else if (ials == 1) then
+      do i = il1, il2
+        alsno(i,1) = asvdat(i)
+        alsno(i,2) = asidat(i)
+        alsno(i,3) = asidat(i)
+        alsno(i,4) = asidat(i)
 
-               TRSNOWG(I,1:NBS) = TRSNOWC(I)
-            END DO ! I
-         END IF ! IALS
-      END IF ! ISNOALB
+        trsnowg(i,1:nbs) = trsnowc(i)
+      end do ! i
+    end if ! ials
+  end if ! isnoalb
 
-      RETURN
-      END
+  return
+end

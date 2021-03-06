@@ -1,558 +1,622 @@
-      SUBROUTINE CANALB(ALVSCN,ALIRCN,ALVSCS,ALIRCS,TRVSCN,TRIRCN,      
-     1                  TRVSCS,TRIRCS,RC,RCS,                           
-     2                  ALVSC,ALIRC,RSMIN,QA50,VPDA,VPDB,PSIGA,PSIGB,  
-     3                  FC,FCS,FSNOW,FSNOWC,FSNOCS,FCAN,FCANS,PAI,PAIS,
-     4                  AIL,PSIGND,FCLOUD,COSZS,QSWINV,VPD,TA,   
-     5                  ACVDAT,ACIDAT,ALVSGC,ALIRGC,ALVSSC,ALIRSC,     
-     6                  ILG,IL1,IL2,JL,IC,ICP1,IG,IALC,                
-     7                  CXTEFF,TRVS,TRIR,RCACC,RCG,RCV,RCT,GC)         
-C                                                                      
-C     * AUG 04/15 - D.VERSEGHY/M.LAZARE. REMOVE FLAG VALUE OF RC FOR 
-C     *                         VERY DRY SOILS.
-C     * SEP 05/14 - P.BARTLETT. INCREASED ALBEDO VALUES FOR SNOW-
-C     *                         COVERED CANOPY.
-C     * JUN 27/13 - D.VERSEGHY/ USE LOWER BOUND OF 0.01 INSTEAD OF     
-C     *             M.LAZARE.   0. IN LOOP 900 TO AVOID CRASH          
-C     *                         IN EXTREME CASE OF LOW VISIBLE         
-C     *                         INCIDENT SUN.                          
-C     * DEC 21/11 - M.LAZARE.   DEFINE CONSTANTS "EXPMAX1", EXPMAX2",  
-C     *                         "EXPMAX3" TO AVOID REDUNDANT EXP       
-C     *                         CALCULATIONS.                          
-C     * OCT 16/08 - R.HARVEY.   ADD LARGE LIMIT FOR EFFECTIVE          
-C     *                         EXTINCTION COEFFICIENT (CXTEFF) IN     
-C     *                         (RARE) CASES WHEN CANOPY TRANSMISSIVITY
-C     *                         IN THE VISIBLE IS ZERO EXACTLY.        
-C     * MAR 25/08 - D.VERSEGHY. DISTINGUISH BETWEEN LEAF AREA INDEX    
-C     *                         AND PLANT AREA INDEX.                  
-C     * OCT 19/07 - D.VERSEGHY. SIMPLIFY ALBEDO CALCULATIONS FOR       
-C     *                         SNOW-FREE CROPS AND GRASS; CORRECT     
-C     *                         BUG IN CALCULATION OF RC.              
-C     * APR 13/06 - P.BARTLETT/D.VERSEGHY. CORRECT OVERALL CANOPY      
-C     *                                    ALBEDO, INTRODUCE SEPARATE  
-C     *                                    GROUND AND SNOW ALBEDOS FOR 
-C     *                                    OPEN OR CANOPY-COVERED AREAS.
-C     * MAR 21/06 - P.BARTLETT. PROTECT RC CALCULATION AGAINST DIVISION 
-C     *                         BY ZERO.                                
-C     * SEP 26/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3 IN 600 LOOP. 
-C     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.            
-C     * JUL 05/04 - D.VERSEGHY. PROTECT SENSITIVE CALCULATIONS AGAINST  
-C     *                         ROUNDOFF ERRORS.                        
-C     * JAN 24/02 - P.BARTLETT/D.VERSEGHY. REFINE CALCULATION OF NEW    
-C     *                                    STOMATAL RESISTANCES.        
-C     * JUL 30/02 - P.BARTLETT/D.VERSEGHY. NEW STOMATAL RESISTANCE      
-C     *                                    FORMULATION INCORPORATED.    
-C     * MAR 18/02 - D.VERSEGHY. ALLOW FOR ASSIGNMENT OF SPECIFIED TIME- 
-C     *                         VARYING VALUES OF VEGETATION SNOW-FREE  
-C     *                         ALBEDO.                                 
-C     * NOV 29/94 - M.LAZARE. CLASS - VERSION 2.3.                      
-C     *                       CALL ABORT CHANGED TO CALL XIT TO ENABLE  
-C     *                       RUNNING ON PC'S.                          
-C     * MAY 06/93 - D.VERSEGHY. EXTENSIVE MODIFICATIONS TO CANOPY       
-C     *                         ALBEDO LOOPS.                           
-C     * MAR 03/92 - D.VERSEGHY/M.LAZARE. REVISED AND VECTORIZED CODE    
-C     *                                  FOR MODEL VERSION GCM7.        
-C     * AUG 12/91 - D.VERSEGHY. CANOPY ALBEDOS AND TRANSMISSIVITIES.    
-C                                                                       
-      IMPLICIT NONE                                                     
-C                                                                       
-C     * INTEGER CONSTANTS.                                              
-C                                                                       
-      INTEGER ILG,IL1,IL2,JL,IC,ICP1,IG,IALC,I,J,IPTBAD,JPTBAD,JPTBDI   
-C                                                                       
-C     * OUTPUT ARRAYS.                                                  
-C                                                                       
-      REAL ALVSCN(ILG),   ALIRCN(ILG),   ALVSCS(ILG),   ALIRCS(ILG),    
-     1     TRVSCN(ILG),   TRIRCN(ILG),   TRVSCS(ILG),   TRIRCS(ILG),    
-     2     RC    (ILG),   RCS   (ILG)                                  
-C                                                                      
-C     * 2-D INPUT ARRAYS.                                              
-C                                                                      
-      REAL ALVSC (ILG,ICP1),         ALIRC (ILG,ICP1),                 
-     1     RSMIN (ILG,IC),           QA50  (ILG,IC),                   
-     2     VPDA  (ILG,IC),           VPDB  (ILG,IC),                   
-     3     PSIGA (ILG,IC),           PSIGB (ILG,IC),                   
-     4     FCAN  (ILG,IC),           FCANS (ILG,IC),                   
-     5     PAI   (ILG,IC),           PAIS  (ILG,IC),                   
-     6     ACVDAT(ILG,IC),           ACIDAT(ILG,IC),                   
-     7     AIL   (ILG,IC)
-C                                                                      
-C     * 1-D INPUT ARRAYS.                                              
-C                                                                      
-      REAL FC    (ILG),   FCS   (ILG),   FSNOW (ILG),   FSNOWC(ILG),   
-     1     FSNOCS(ILG),   PSIGND(ILG),   FCLOUD(ILG),   COSZS (ILG),   
-     2     QSWINV(ILG),   VPD   (ILG),   TA    (ILG),   ALVSGC(ILG),   
-     3     ALIRGC(ILG),   ALVSSC(ILG),   ALIRSC(ILG)                   
-C                                                                      
-C     * OTHER DATA ARRAYS.                                             
-C                                                                      
-      REAL CANEXT(4),     XLEAF (4)                                    
-C                                                                      
-C     * WORK ARRAYS.                                                   
-C                                                                      
-      REAL CXTEFF(ILG,IC),           RCACC (ILG,IC),                   
-     1     RCV   (ILG,IC),           RCG   (ILG,IC),                   
-     2     RCT   (ILG),              GC    (ILG),                      
-     3     TRVS  (ILG),              TRIR  (ILG)                       
-C                                                                      
-C     * TEMPORARY VARIABLES.                                           
-C                                                                      
-      REAL SVF,ALVSCX,ALIRCX,ALVSN,ALIRN,ALVSS,ALIRS,                  
-     1     TRTOT,EXPMAX1,EXPMAX2,EXPMAX3                         
-C                                                                      
-C     * COMMON BLOCK AND OTHER PARAMETERS.                             
-C                                                                      
-      REAL DELT,TFREZ,ALVSWC,ALIRWC,                                   
-     1     TRCLRV,TRCLDV,TRCLRT,TRCLDT,CXTLRG                          
-C                                                                      
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /CLASS7/ CANEXT,XLEAF                                     
-                                                                       
-      DATA ALVSWC,ALIRWC,CXTLRG                                        
-     1    /  0.27, 0.38, 1.0E20  /                                     
-C----------------------------------------------------------------------
-C                                                                      
-C     * ASSIGN CONSTANT EXPONENTIATION TERMS: EXPMAX1=EXP(-0.4/0.9659),
-C     * EXPMAX2=EXP(-0.4/0.7071),EXPMAX3=EXP(-0.4/0.2588)              
-C                                                                      
-      EXPMAX1=0.6609                                                   
-      EXPMAX2=0.5680                                                   
-      EXPMAX3=0.2132                                                   
-C                                                                      
-C     * INITIALIZE WORK ARRAYS.                                        
-C                                                                      
-      DO 50 I=IL1,IL2                                                  
-          RCT(I)=0.0                                                   
-          GC(I)=0.0                                                    
-          RC(I)=0.0                                                    
-50    CONTINUE                                                          
-      DO 100 J=1,IC                                                     
-      DO 100 I=IL1,IL2                                                  
-          CXTEFF(I,J)=0.0                                               
-          RCACC(I,J)=0.0                                                
-          RCG(I,J)=0.0                                                  
-          RCV(I,J)=0.0                                                  
-100   CONTINUE                                                          
-C                                                                       
-C     * ALBEDO AND TRANSMISSIVITY CALCULATIONS FOR CANOPY OVER          
-C     * BARE SOIL.                                                      
-C                                                                       
-C     * NEEDLELEAF TREES.                                               
-C                                                                       
-      J=1                                                               
-      DO 150 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)                  THEN
-              TRCLRV=EXP(-0.4*PAI(I,J)/COSZS(I))                        
-              TRCLDV=0.30*EXP(-0.4*PAI(I,J)/0.9659)+0.50*EXP(-0.4*      
-     1               PAI(I,J)/0.7071)+0.20*EXP(-0.4*PAI(I,J)/0.2588)    
-              TRCLRT=EXP(-0.3*PAI(I,J)/COSZS(I))                        
-              TRCLDT=0.30*EXP(-0.3*PAI(I,J)/0.9659)+0.50*EXP(-0.3*      
-     1               PAI(I,J)/0.7071)+0.20*EXP(-0.3*PAI(I,J)/0.2588)    
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              IF(TRVS(I).GT.0.0001)                           THEN      
-                  CXTEFF(I,J)=-LOG(TRVS(I))/MAX(PAI(I,J),1.0E-5)        
-              ELSE                                                      
-                  CXTEFF(I,J)=CXTLRG                                    
-              ENDIF                                                     
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                
-              TRVSCN(I)=TRVSCN(I)+FCAN(I,J)*TRVS(I)                    
-              TRIRCN(I)=TRIRCN(I)+FCAN(I,J)*TRIR(I)                    
-          ENDIF                                                        
-  150 CONTINUE                                                         
-C                                                                      
-      DO 200 I=IL1,IL2                                                 
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)               THEN  
-              SVF=EXP(CANEXT(J)*PAI(I,J))                              
-              IF(IALC.EQ.0) THEN                                       
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ALVSC(I,J)   
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ALIRC(I,J)   
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSGC(I)         
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRGC(I)         
-              ELSE                                                     
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ACVDAT(I,J)  
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ACIDAT(I,J)  
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*ACVDAT(I,J)               
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*ACIDAT(I,J)               
-              ENDIF                                                    
-              ALVSCN(I)=ALVSCN(I)+FCAN(I,J)*ALVSN                      
-              ALIRCN(I)=ALIRCN(I)+FCAN(I,J)*ALIRN                      
-          ENDIF                                                        
-  200 CONTINUE                                                         
-C                                                                      
-C     * BROADLEAF TREES.                                               
-C                                                                      
-      J=2                                                              
-      DO 250 I=IL1,IL2                                                 
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)                  THEN
-              TRCLRV=MIN(EXP(-0.7*PAI(I,J)),EXP(-0.4/COSZS(I)))         
-              TRCLDV=0.30*MIN(EXP(-0.7*PAI(I,J)),EXPMAX1)               
-     1              +0.50*MIN(EXP(-0.7*PAI(I,J)),EXPMAX2)               
-     2              +0.20*MIN(EXP(-0.7*PAI(I,J)),EXPMAX3)               
-              TRCLRT=MIN(EXP(-0.4*PAI(I,J)),EXP(-0.4/COSZS(I)))         
-              TRCLDT=0.30*MIN(EXP(-0.4*PAI(I,J)),EXPMAX1)+              
-     1               0.50*MIN(EXP(-0.4*PAI(I,J)),EXPMAX2)+              
-     2               0.20*MIN(EXP(-0.4*PAI(I,J)),EXPMAX3)               
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              IF(TRVS(I).GT.0.0001)                           THEN      
-                  CXTEFF(I,J)=-LOG(TRVS(I))/MAX(PAI(I,J),1.0E-5)        
-              ELSE                                                      
-                  CXTEFF(I,J)=CXTLRG                                    
-              ENDIF                                                     
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                 
-              TRVSCN(I)=TRVSCN(I)+FCAN(I,J)*TRVS(I)                     
-              TRIRCN(I)=TRIRCN(I)+FCAN(I,J)*TRIR(I)                     
-          ENDIF                                                         
-  250 CONTINUE                                                          
-C                                                                       
-      DO 300 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)               THEN   
-              SVF=EXP(CANEXT(J)*PAI(I,J))                               
-              IF(IALC.EQ.0) THEN                                        
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ALVSC(I,J)    
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ALIRC(I,J)    
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSGC(I)          
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRGC(I)          
-              ELSE                                                      
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ACVDAT(I,J)   
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ACIDAT(I,J)   
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*ACVDAT(I,J)                
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*ACIDAT(I,J)                
-              ENDIF                                                     
-              ALVSCN(I)=ALVSCN(I)+FCAN(I,J)*ALVSN                       
-              ALIRCN(I)=ALIRCN(I)+FCAN(I,J)*ALIRN                       
-          ENDIF                                                         
-  300 CONTINUE                                                          
-C                                                                       
-C     * CROPS AND GRASS.                                                
-C                                                                       
-      DO 350 J=3,IC                                                     
-      DO 350 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)                  THEN
-              TRCLRV=EXP(-0.5*PAI(I,J)/COSZS(I))                        
-              TRCLDV=0.30*EXP(-0.5*PAI(I,J)/0.9659)+0.50*EXP(-0.5*      
-     1               PAI(I,J)/0.7071)+0.20*EXP(-0.5*PAI(I,J)/0.2588)    
-              TRCLRT=EXP(-0.4*PAI(I,J)/COSZS(I))                        
-              TRCLDT=0.30*EXP(-0.4*PAI(I,J)/0.9659)+0.50*EXP(-0.4*      
-     1               PAI(I,J)/0.7071)+0.20*EXP(-0.4*PAI(I,J)/0.2588)    
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              IF(TRVS(I).GT.0.0001)                           THEN      
-                  CXTEFF(I,J)=-LOG(TRVS(I))/MAX(PAI(I,J),1.0E-5)        
-              ELSE                                                      
-                  CXTEFF(I,J)=CXTLRG                                    
-              ENDIF                                                     
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                 
-              TRVSCN(I)=TRVSCN(I)+FCAN(I,J)*TRVS(I)                     
-              TRIRCN(I)=TRIRCN(I)+FCAN(I,J)*TRIR(I)                     
-          ENDIF                                                         
-  350 CONTINUE                                                          
-C                                                                       
-      DO 400 J=3,IC                                                     
-      DO 400 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCAN(I,J).GT.0.)               THEN   
-              SVF=EXP(CANEXT(J)*PAI(I,J))                               
-              IF(IALC.EQ.0) THEN                                        
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ALVSC(I,J)    
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ALIRC(I,J)    
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSGC(I)          
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRGC(I)          
-              ELSE                                                      
-                  ALVSCX=FSNOWC(I)*ALVSWC+(1.0-FSNOWC(I))*ACVDAT(I,J)   
-                  ALIRCX=FSNOWC(I)*ALIRWC+(1.0-FSNOWC(I))*ACIDAT(I,J)   
-                  ALVSN=(1.0-SVF)*ALVSCX+SVF*ACVDAT(I,J)                
-                  ALIRN=(1.0-SVF)*ALIRCX+SVF*ACIDAT(I,J)                
-              ENDIF                                                     
-              ALVSCN(I)=ALVSCN(I)+FCAN(I,J)*ALVSN                       
-              ALIRCN(I)=ALIRCN(I)+FCAN(I,J)*ALIRN                       
-          ENDIF                                                         
-  400 CONTINUE                                                          
-C                                                                       
-C     * TOTAL ALBEDOS.                                                  
-C                                                                       
-      IPTBAD=0                                                          
-      DO 450 I=IL1,IL2                                                  
-          IF(FC(I).GT.0. .AND. COSZS(I).GT.0.)                      THEN
-              ALVSCN(I)=ALVSCN(I)/FC(I)                                 
-              ALIRCN(I)=ALIRCN(I)/FC(I)                                 
-          ENDIF                                                         
-          IF(ALVSCN(I).GT.1. .OR. ALVSCN(I).LT.0.) IPTBAD=I             
-          IF(ALIRCN(I).GT.1. .OR. ALIRCN(I).LT.0.) IPTBAD=I             
-  450 CONTINUE                                                          
-C                                                                       
-      IF(IPTBAD.NE.0) THEN                                              
-          WRITE(6,6100) IPTBAD,JL,ALVSCN(IPTBAD),ALIRCN(IPTBAD)         
- 6100     FORMAT('0AT (I,J)= (',I3,',',I3,'), ALVSCN,ALIRCN = ',2F10.5) 
-          CALL XIT('CANALB',-1)                                         
-      ENDIF                                                             
-C                                                                       
-C     * TOTAL TRANSMISSIVITIES.                                         
-C                                                                       
-      IPTBAD=0                                                          
-      DO 475 I=IL1,IL2                                                  
-          IF(FC(I).GT.0. .AND. COSZS(I).GT.0.)                     THEN 
-              TRVSCN(I)=TRVSCN(I)/FC(I)                                 
-              TRIRCN(I)=TRIRCN(I)/FC(I)                                 
-              TRVSCN(I)=MIN( TRVSCN(I), 0.90*(1.0-ALVSCN(I)) )          
-              TRIRCN(I)=MIN( TRIRCN(I), 0.90*(1.0-ALIRCN(I)) )          
-          ENDIF                                                         
-          IF(TRVSCN(I).GT.1. .OR. TRVSCN(I).LT.0.) IPTBAD=I             
-          IF(TRIRCN(I).GT.1. .OR. TRIRCN(I).LT.0.) IPTBAD=I             
-  475 CONTINUE                                                          
-C                                                                       
-      IF(IPTBAD.NE.0) THEN                                              
-          WRITE(6,6300) IPTBAD,JL,TRVSCN(IPTBAD),TRIRCN(IPTBAD)         
- 6300     FORMAT('0AT (I,J)= (',I3,',',I3,'), TRVSCN,TRIRCN = ',2F10.5) 
-          CALL XIT('CANALB',-3)                                         
-      ENDIF                                                             
-C---------------------------------------------------------------------- 
-C                                                                       
-C     * ALBEDO AND TRANSMISSIVITY CALCULATIONS FOR CANOPY OVER SNOW.    
-C                                                                       
-C     * NEEDLELEAF TREES.                                               
-C                                                                       
-      J=1                                                               
-      DO 500 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)               THEN  
-              TRCLRV=EXP(-0.4*PAIS(I,J)/COSZS(I))                       
-              TRCLDV=0.30*EXP(-0.4*PAIS(I,J)/0.9659)+0.50*EXP(-0.4*     
-     1               PAIS(I,J)/0.7071)+0.20*EXP(-0.4*PAIS(I,J)/0.2588)  
-              TRCLRT=EXP(-0.3*PAIS(I,J)/COSZS(I))                       
-              TRCLDT=0.30*EXP(-0.3*PAIS(I,J)/0.9659)+0.50*EXP(-0.3*     
-     1               PAIS(I,J)/0.7071)+0.20*EXP(-0.3*PAIS(I,J)/0.2588)  
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                 
-              TRVSCS(I)=TRVSCS(I)+FCANS(I,J)*TRVS(I)                    
-              TRIRCS(I)=TRIRCS(I)+FCANS(I,J)*TRIR(I)                    
-          ENDIF                                                         
-  500 CONTINUE                                                          
-C                                                                       
-      DO 550 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)             THEN    
-              IF(IALC.EQ.0) THEN                                        
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ALVSC(I,J)    
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ALIRC(I,J)    
-              ELSE                                                      
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ACVDAT(I,J)   
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ACIDAT(I,J)   
-              ENDIF                                                     
-              SVF=EXP(CANEXT(J)*PAIS(I,J))                              
-              ALVSS=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSSC(I)              
-              ALIRS=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRSC(I)              
-              ALVSCS(I)=ALVSCS(I)+FCANS(I,J)*ALVSS                      
-              ALIRCS(I)=ALIRCS(I)+FCANS(I,J)*ALIRS                      
-          ENDIF                                                         
-  550 CONTINUE                                                          
-C                                                                       
-C     * BROADLEAF TREES.                                                
-C                                                                       
-      J=2                                                               
-      DO 600 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)               THEN  
-              TRCLRV=MIN(EXP(-0.7*PAIS(I,J)),EXP(-0.4/COSZS(I)))        
-              TRCLDV=0.30*MIN(EXP(-0.7*PAIS(I,J)),EXPMAX1)              
-     1              +0.50*MIN(EXP(-0.7*PAIS(I,J)),EXPMAX2)              
-     2              +0.20*MIN(EXP(-0.7*PAIS(I,J)),EXPMAX3)              
-              TRCLRT=MIN(EXP(-0.4*PAIS(I,J)),EXP(-0.4/COSZS(I)))        
-              TRCLDT=0.30*MIN(EXP(-0.4*PAIS(I,J)),EXPMAX1)+             
-     1               0.50*MIN(EXP(-0.4*PAIS(I,J)),EXPMAX2)+             
-     2               0.20*MIN(EXP(-0.4*PAIS(I,J)),EXPMAX3)              
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                 
-              TRVSCS(I)=TRVSCS(I)+FCANS(I,J)*TRVS(I)                    
-              TRIRCS(I)=TRIRCS(I)+FCANS(I,J)*TRIR(I)                    
-          ENDIF                                                         
-  600 CONTINUE                                                          
-C                                                                       
-      DO 650 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)             THEN    
-              IF(IALC.EQ.0) THEN                                        
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ALVSC(I,J)    
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ALIRC(I,J)    
-              ELSE                                                      
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ACVDAT(I,J)   
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ACIDAT(I,J)   
-              ENDIF                                                     
-              SVF=EXP(CANEXT(J)*PAIS(I,J))                              
-              ALVSS=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSSC(I)              
-              ALIRS=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRSC(I)              
-              ALVSCS(I)=ALVSCS(I)+FCANS(I,J)*ALVSS                      
-              ALIRCS(I)=ALIRCS(I)+FCANS(I,J)*ALIRS                      
-          ENDIF                                                         
-  650 CONTINUE                                                          
-C                                                                       
-C     * CROPS AND GRASS.                                                
-C                                                                       
-      DO 700 J=3,IC                                                     
-      DO 700 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)               THEN 
-              TRCLRV=EXP(-0.5*PAIS(I,J)/COSZS(I))                      
-              TRCLDV=0.30*EXP(-0.5*PAIS(I,J)/0.9659)+0.50*EXP(-0.5*    
-     1               PAIS(I,J)/0.7071)+0.20*EXP(-0.5*PAIS(I,J)/0.2588) 
-              TRCLRT=EXP(-0.4*PAIS(I,J)/COSZS(I))                      
-              TRCLDT=0.30*EXP(-0.4*PAIS(I,J)/0.9659)+0.50*EXP(-0.4*     
-     1               PAIS(I,J)/0.7071)+0.20*EXP(-0.4*PAIS(I,J)/0.2588)  
-              TRVS(I)=FCLOUD(I)*TRCLDV+(1.0-FCLOUD(I))*TRCLRV           
-              TRTOT =FCLOUD(I)*TRCLDT+(1.0-FCLOUD(I))*TRCLRT            
-              TRIR(I)= 2.*TRTOT-TRVS(I)                                 
-              TRVSCS(I)=TRVSCS(I)+FCANS(I,J)*TRVS(I)                    
-              TRIRCS(I)=TRIRCS(I)+FCANS(I,J)*TRIR(I)                    
-          ENDIF                                                         
-  700 CONTINUE                                                          
-C                                                                       
-      DO 750 J=3,IC                                                     
-      DO 750 I=IL1,IL2                                                  
-          IF(COSZS(I).GT.0. .AND. FCANS(I,J).GT.0.)             THEN    
-              IF(IALC.EQ.0) THEN                                        
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ALVSC(I,J)    
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ALIRC(I,J)    
-              ELSE                                                      
-                  ALVSCX=FSNOCS(I)*ALVSWC+(1.0-FSNOCS(I))*ACVDAT(I,J)   
-                  ALIRCX=FSNOCS(I)*ALIRWC+(1.0-FSNOCS(I))*ACIDAT(I,J)   
-              ENDIF                                                     
-              SVF=EXP(CANEXT(J)*PAIS(I,J))                              
-              ALVSS=(1.0-SVF)*ALVSCX+SVF*TRVS(I)*ALVSSC(I)              
-              ALIRS=(1.0-SVF)*ALIRCX+SVF*TRIR(I)*ALIRSC(I)              
-              ALVSCS(I)=ALVSCS(I)+FCANS(I,J)*ALVSS                      
-              ALIRCS(I)=ALIRCS(I)+FCANS(I,J)*ALIRS                      
-          ENDIF                                                         
-  750 CONTINUE                                                          
-C                                                                       
-C     * TOTAL ALBEDOS AND CONSISTENCY CHECKS.                           
-C                                                                       
-      IPTBAD=0                                                          
-      DO 775 I=IL1,IL2                                                  
-          IF(FCS(I).GT.0. .AND. COSZS(I).GT.0.)                 THEN    
-              ALVSCS(I)=ALVSCS(I)/FCS(I)                                
-              ALIRCS(I)=ALIRCS(I)/FCS(I)                                
-          ENDIF                                                         
-          IF(ALVSCS(I).GT.1. .OR. ALVSCS(I).LT.0.) IPTBAD=I             
-          IF(ALIRCS(I).GT.1. .OR. ALIRCS(I).LT.0.) IPTBAD=I             
-  775 CONTINUE                                                          
-C                                                                       
-C     * TOTAL TRANSMISSIVITIES AND CONSISTENCY CHECKS.                  
-C                                                                       
-      IPTBAD=0                                                          
-      JPTBAD=0                                                          
-      DO 800 I=IL1,IL2                                                  
-          IF(FCS(I).GT.0. .AND. COSZS(I).GT.0.)                   THEN  
-              TRVSCS(I)=TRVSCS(I)/FCS(I)                                
-              TRIRCS(I)=TRIRCS(I)/FCS(I)                                
-              TRVSCS(I)=MIN( TRVSCS(I), 0.90*(1.0-ALVSCS(I)) )          
-              TRIRCS(I)=MIN( TRIRCS(I), 0.90*(1.0-ALIRCS(I)) )          
-          ENDIF                                                         
-          IF(TRVSCS(I).GT.1. .OR. TRVSCS(I).LT.0.) IPTBAD=I             
-          IF(TRIRCS(I).GT.1. .OR. TRIRCS(I).LT.0.) IPTBAD=I             
-          IF((1.-ALVSCN(I)-TRVSCN(I)).LT.0.)     THEN                   
-              JPTBAD=1000+I                                             
-              JPTBDI=I                                                  
-          ENDIF                                                         
-          IF((1.-ALVSCS(I)-TRVSCS(I)).LT.0.)     THEN                   
-              JPTBAD=2000+I                                             
-              JPTBDI=I                                                  
-          ENDIF                                                         
-          IF((1.-ALIRCN(I)-TRIRCN(I)).LT.0.)     THEN                   
-              JPTBAD=3000+I                                             
-              JPTBDI=I                                                  
-          ENDIF                                                         
-          IF((1.-ALIRCS(I)-TRIRCS(I)).LT.0.)     THEN                   
-              JPTBAD=4000+I                                             
-              JPTBDI=I                                                  
-          ENDIF                                                         
-  800 CONTINUE                                                          
-C                                                                       
-      IF(IPTBAD.NE.0) THEN                                              
-          WRITE(6,6400) IPTBAD,JL,TRVSCS(IPTBAD),TRIRCS(IPTBAD)         
- 6400     FORMAT('0AT (I,J)= (',I3,',',I3,'), TRVSCS,TRIRCS = ',2F10.5) 
-          CALL XIT('CANALB',-4)                                         
-      ENDIF                                                             
-C                                                                       
-      IF(IPTBAD.NE.0) THEN                                              
-          WRITE(6,6200) IPTBAD,JL,ALVSCS(IPTBAD),ALIRCS(IPTBAD)         
- 6200     FORMAT('0AT (I,J)= (',I3,',',I3,'), ALVSCS,ALIRCS = ',2F10.5) 
-          CALL XIT('CANALB',-2)                                         
-      ENDIF                                                             
-C                                                                       
-      IF(JPTBAD.NE.0) THEN                                              
-          WRITE(6,6500) JPTBDI,JL,JPTBAD                                
- 6500     FORMAT('0AT (I,J)= (',I3,',',I3,'), JPTBAD =  ',I5)           
-          CALL XIT('CANALB',-5)                                         
-      ENDIF                                                             
-C-----------------------------------------------------------------------
-C                                                                       
-C     * BULK STOMATAL RESISTANCES FOR CANOPY OVERLYING SNOW AND CANOPY  
-C     * OVERLYING BARE SOIL.                                            
-C                                                                       
-      DO 850 I=IL1,IL2                                                  
-          IF((FCS(I)+FC(I)).GT.0.0)                               THEN  
-              IF(TA(I).LE.268.15)                          THEN         
-                  RCT(I)=250.                                           
-              ELSEIF(TA(I).LT.278.15)                      THEN         
-                  RCT(I)=1./(1.-(278.15-TA(I))*.1)                      
-              ELSEIF(TA(I).GT.313.15)                      THEN         
-                  IF(TA(I).GE.323.15)               THEN                
-                      RCT(I)=250.                                       
-                  ELSE                                                  
-                      RCT(I)=1./(1.-(TA(I)-313.15)*0.1)                 
-                  ENDIF                                                 
-              ELSE                                                      
-                  RCT(I)=1.                                             
-              ENDIF                                                     
-          ENDIF                                                         
-850   CONTINUE                                                          
-C                                                                       
-      DO 900 J=1,IC                                                     
-      DO 900 I=IL1,IL2                                                  
-          IF(FCAN(I,J).GT.0.)                                     THEN  
-              IF(VPD(I).GT.0. .AND. VPDA(I,J).GT.0.0)          THEN     
-                  IF(ABS(VPDB(I,J)).GT.1.0E-5)       THEN               
-                      RCV(I,J)=MAX(1.,((VPD(I)/10.)**VPDB(I,J))/        
-     1                         VPDA(I,J))                               
-                  ELSE                                                  
-                      RCV(I,J)=1./EXP(-VPDA(I,J)*VPD(I)/10.)            
-                  ENDIF                                                 
-              ELSE                                                      
-                  RCV(I,J)=1.0                                          
-              ENDIF                                                     
-              IF(PSIGA(I,J).GT.0.0)                            THEN     
-                  RCG(I,J)=1.+(PSIGND(I)/PSIGA(I,J))**PSIGB(I,J)        
-              ELSE                                                      
-                  RCG(I,J)=1.0                                          
-              ENDIF                                                     
-              IF(QSWINV(I).GT.0.01 .AND. COSZS(I).GT.0. .AND.           
-     1            CXTEFF(I,J).GT.1.0E-5 .AND. RCG(I,J).LT.1.0E5)  THEN  
-                RCACC(I,J)=MIN(CXTEFF(I,J)*RSMIN(I,J)/LOG((QSWINV(I)+   
-     1            QA50(I,J)/CXTEFF(I,J))/(QSWINV(I)*EXP(-CXTEFF(I,J)*   
-     2            PAI(I,J))+QA50(I,J)/CXTEFF(I,J)))*RCV(I,J)*RCG(I,J)*  
-     3            RCT(I),5000.)                                         
-                RCACC(I,J)=MAX(RCACC(I,J),10.0)                         
-              ELSE                                                      
-                RCACC(I,J)=5000.                                        
-              ENDIF                                                     
-              RC(I)=RC(I)+FCAN(I,J)/RCACC(I,J)                          
-          ENDIF                                                         
-900   CONTINUE                                                          
-C                                                                       
-      DO 950 I=IL1,IL2                                                  
-          IF((FCS(I)+FC(I)).GT.0.)                                THEN  
-              IF(QSWINV(I).LT.2.0)                        THEN      
-                  RCS(I)=5000.0                                         
-                  RC(I)=5000.0                                          
-              ELSE                                                      
-                  RCS(I)=5000.0                                         
-                  IF(RC(I).GT.0) THEN                                   
-                      RC(I)=FC(I)/RC(I)                                 
-                  ELSE                                                  
-                      RC(I)=5000.0                                      
-                  ENDIF                                                 
-              ENDIF                                                     
-          ELSE                                                          
-              RC(I)=0.0                                                 
-              RCS(I)=0.0                                                
-          ENDIF                                                         
-  950 CONTINUE                                                          
-C                                                                       
-      RETURN                                                            
-      END
+subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
+                        trvscs,trircs,rc,rcs, &
+                        alvsc,alirc,rsmin,qa50,vpda,vpdb,psiga,psigb, &
+                        fc,fcs,fsnow,fsnowc,fsnocs,fcan,fcans,pai,pais, &
+                        ail,psignd,fcloud,coszs,qswinv,vpd,ta, &
+                        acvdat,acidat,alvsgc,alirgc,alvssc,alirsc, &
+                        ilg,il1,il2,jl,ic,icp1,ig,ialc, &
+                        cxteff,trvs,trir,rcacc,rcg,rcv,rct,gc)
+  !
+  !     * aug 04/15 - d.verseghy/m.lazare. remove flag value of rc for
+  !     *                         very dry soils.
+  !     * sep 05/14 - p.bartlett. increased albedo values for snow-
+  !     *                         covered canopy.
+  !     * jun 27/13 - d.verseghy/ use lower bound of 0.01 instead of
+  !     *             m.lazare.   0. in loop 900 to avoid crash
+  !     *                         in extreme case of low visible
+  !     *                         incident sun.
+  !     * dec 21/11 - m.lazare.   define constants "EXPMAX1", expmax2",
+  !     *                         "EXPMAX3" to avoid redundant exp
+  !     *                         calculations.
+  !     * oct 16/08 - r.harvey.   add large limit for effective
+  !     *                         extinction coefficient (cxteff) in
+  !     *                         (rare) cases when canopy transmissivity
+  !     *                         in the visible is zero exactly.
+  !     * mar 25/08 - d.verseghy. distinguish between leaf area index
+  !     *                         and plant area index.
+  !     * oct 19/07 - d.verseghy. simplify albedo calculations for
+  !     *                         snow-free crops and grass; correct
+  !     *                         bug in calculation of rc.
+  !     * apr 13/06 - p.bartlett/d.verseghy. correct overall canopy
+  !     *                                    albedo, introduce separate
+  !     *                                    ground and snow albedos for
+  !     *                                    open or canopy-covered areas.
+  !     * mar 21/06 - p.bartlett. protect rc calculation against division
+  !     *                         by zero.
+  !     * sep 26/05 - d.verseghy. remove hard coding of ig=3 in 600 loop.
+  !     * nov 03/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * jul 05/04 - d.verseghy. protect sensitive calculations against
+  !     *                         roundoff errors.
+  !     * jan 24/02 - p.bartlett/d.verseghy. refine calculation of new
+  !     *                                    stomatal resistances.
+  !     * jul 30/02 - p.bartlett/d.verseghy. new stomatal resistance
+  !     *                                    formulation incorporated.
+  !     * mar 18/02 - d.verseghy. allow for assignment of specified time-
+  !     *                         varying values of vegetation snow-free
+  !     *                         albedo.
+  !     * nov 29/94 - m.lazare. class - version 2.3.
+  !     *                       call abort changed to call xit to enable
+  !     *                       RUNNING ON PC'S.
+  !     * may 06/93 - d.verseghy. extensive modifications to canopy
+  !     *                         albedo loops.
+  !     * mar 03/92 - d.verseghy/m.lazare. revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. canopy albedos and transmissivities.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: ic !<
+  integer :: icp1 !<
+  integer :: ig !<
+  integer :: ialc !<
+  integer :: i !<
+  integer :: j !<
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: jptbdi !<
+  !
+  !     * output arrays.
+  !
+  real :: alvscn(ilg) !<
+  real :: alircn(ilg) !<
+  real :: alvscs(ilg) !<
+  real :: alircs(ilg) !<
+  real :: trvscn(ilg) !<
+  real :: trircn(ilg) !<
+  real :: trvscs(ilg) !<
+  real :: trircs(ilg) !<
+  real :: rc    (ilg) !<
+  real :: rcs   (ilg) !<
+  !
+  !     * 2-d input arrays.
+  !
+  real :: alvsc (ilg,icp1) !<
+  real :: alirc (ilg,icp1) !<
+  real :: rsmin (ilg,ic) !<
+  real :: qa50  (ilg,ic) !<
+  real :: vpda  (ilg,ic) !<
+  real :: vpdb  (ilg,ic) !<
+  real :: psiga (ilg,ic) !<
+  real :: psigb (ilg,ic) !<
+  real :: fcan  (ilg,ic) !<
+  real :: fcans (ilg,ic) !<
+  real :: pai   (ilg,ic) !<
+  real :: pais  (ilg,ic) !<
+  real :: acvdat(ilg,ic) !<
+  real :: acidat(ilg,ic) !<
+  real :: ail   (ilg,ic) !<
+  !
+  !     * 1-d input arrays.
+  !
+  real :: fc    (ilg) !<
+  real :: fcs   (ilg) !<
+  real :: fsnow (ilg) !<
+  real :: fsnowc(ilg) !<
+  real :: fsnocs(ilg) !<
+  real :: psignd(ilg) !<
+  real :: fcloud(ilg) !<
+  real :: coszs (ilg) !<
+  real :: qswinv(ilg) !<
+  real :: vpd   (ilg) !<
+  real :: ta    (ilg) !<
+  real :: alvsgc(ilg) !<
+  real :: alirgc(ilg) !<
+  real :: alvssc(ilg) !<
+  real :: alirsc(ilg) !<
+  !
+  !     * other data arrays.
+  !
+  real :: canext(4) !<
+  real :: xleaf (4) !<
+  !
+  !     * work arrays.
+  !
+  real :: cxteff(ilg,ic) !<
+  real :: rcacc (ilg,ic) !<
+  real :: rcv   (ilg,ic) !<
+  real :: rcg   (ilg,ic) !<
+  real :: rct   (ilg) !<
+  real :: gc    (ilg) !<
+  real :: trvs  (ilg) !<
+  real :: trir  (ilg) !<
+  !
+  !     * temporary variables.
+  !
+  real :: svf !<
+  real :: alvscx !<
+  real :: alircx !<
+  real :: alvsn !<
+  real :: alirn !<
+  real :: alvss !<
+  real :: alirs !<
+  real :: trtot !<
+  real :: expmax1 !<
+  real :: expmax2 !<
+  real :: expmax3 !<
+  !
+  !     * common block and other parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: alvswc !<
+  real :: alirwc !<
+  real :: trclrv !<
+  real :: trcldv !<
+  real :: trclrt !<
+  real :: trcldt !<
+  real :: cxtlrg !<
+  !
+  common /class1/ delt,tfrez
+  common /class7/ canext,xleaf
+
+  data alvswc,alirwc,cxtlrg &
+     /  0.27, 0.38, 1.0e20  /
+  !----------------------------------------------------------------------
+  !
+  !     * assign constant exponentiation terms: expmax1=exp(-0.4/0.9659),
+  !     * expmax2=exp(-0.4/0.7071),expmax3=exp(-0.4/0.2588)
+  !
+  expmax1=0.6609
+  expmax2=0.5680
+  expmax3=0.2132
+  !
+  !     * initialize work arrays.
+  !
+  do i=il1,il2
+    rct(i)=0.0
+    gc(i)=0.0
+    rc(i)=0.0
+  end do ! loop 50
+  do j=1,ic
+    do i=il1,il2
+      cxteff(i,j)=0.0
+      rcacc(i,j)=0.0
+      rcg(i,j)=0.0
+      rcv(i,j)=0.0
+    end do
+  end do ! loop 100
+  !
+  !     * albedo and transmissivity calculations for canopy over
+  !     * bare soil.
+  !
+  !     * needleleaf trees.
+  !
+  j=1
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcan(i,j)>0.) then
+      trclrv=exp(-0.4*pai(i,j)/coszs(i))
+      trcldv=0.30*exp(-0.4*pai(i,j)/0.9659)+0.50*exp(-0.4* &
+                pai(i,j)/0.7071)+0.20*exp(-0.4*pai(i,j)/0.2588)
+      trclrt=exp(-0.3*pai(i,j)/coszs(i))
+      trcldt=0.30*exp(-0.3*pai(i,j)/0.9659)+0.50*exp(-0.3* &
+                pai(i,j)/0.7071)+0.20*exp(-0.3*pai(i,j)/0.2588)
+      trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+      if (trvs(i)>0.0001) then
+        cxteff(i,j)=-log(trvs(i))/max(pai(i,j),1.0e-5)
+      else
+        cxteff(i,j)=cxtlrg
+      end if
+      trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+      trir(i)= 2.*trtot-trvs(i)
+      trvscn(i)=trvscn(i)+fcan(i,j)*trvs(i)
+      trircn(i)=trircn(i)+fcan(i,j)*trir(i)
+    end if
+  end do ! loop 150
+  !
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcan(i,j)>0.) then
+      svf=exp(canext(j)*pai(i,j))
+      if (ialc==0) then
+        alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*alvsc(i,j)
+        alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*alirc(i,j)
+        alvsn=(1.0-svf)*alvscx+svf*trvs(i)*alvsgc(i)
+        alirn=(1.0-svf)*alircx+svf*trir(i)*alirgc(i)
+      else
+        alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*acvdat(i,j)
+        alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*acidat(i,j)
+        alvsn=(1.0-svf)*alvscx+svf*acvdat(i,j)
+        alirn=(1.0-svf)*alircx+svf*acidat(i,j)
+      end if
+      alvscn(i)=alvscn(i)+fcan(i,j)*alvsn
+      alircn(i)=alircn(i)+fcan(i,j)*alirn
+    end if
+  end do ! loop 200
+  !
+  !     * broadleaf trees.
+  !
+  j=2
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcan(i,j)>0.) then
+      trclrv=min(exp(-0.7*pai(i,j)),exp(-0.4/coszs(i)))
+      trcldv=0.30*min(exp(-0.7*pai(i,j)),expmax1) &
+               +0.50*min(exp(-0.7*pai(i,j)),expmax2) &
+               +0.20*min(exp(-0.7*pai(i,j)),expmax3)
+      trclrt=min(exp(-0.4*pai(i,j)),exp(-0.4/coszs(i)))
+      trcldt=0.30*min(exp(-0.4*pai(i,j)),expmax1)+ &
+                0.50*min(exp(-0.4*pai(i,j)),expmax2)+ &
+                0.20*min(exp(-0.4*pai(i,j)),expmax3)
+      trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+      if (trvs(i)>0.0001) then
+        cxteff(i,j)=-log(trvs(i))/max(pai(i,j),1.0e-5)
+      else
+        cxteff(i,j)=cxtlrg
+      end if
+      trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+      trir(i)= 2.*trtot-trvs(i)
+      trvscn(i)=trvscn(i)+fcan(i,j)*trvs(i)
+      trircn(i)=trircn(i)+fcan(i,j)*trir(i)
+    end if
+  end do ! loop 250
+  !
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcan(i,j)>0.) then
+      svf=exp(canext(j)*pai(i,j))
+      if (ialc==0) then
+        alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*alvsc(i,j)
+        alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*alirc(i,j)
+        alvsn=(1.0-svf)*alvscx+svf*trvs(i)*alvsgc(i)
+        alirn=(1.0-svf)*alircx+svf*trir(i)*alirgc(i)
+      else
+        alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*acvdat(i,j)
+        alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*acidat(i,j)
+        alvsn=(1.0-svf)*alvscx+svf*acvdat(i,j)
+        alirn=(1.0-svf)*alircx+svf*acidat(i,j)
+      end if
+      alvscn(i)=alvscn(i)+fcan(i,j)*alvsn
+      alircn(i)=alircn(i)+fcan(i,j)*alirn
+    end if
+  end do ! loop 300
+  !
+  !     * crops and grass.
+  !
+  do j=3,ic
+    do i=il1,il2
+      if (coszs(i)>0. .and. fcan(i,j)>0.) then
+        trclrv=exp(-0.5*pai(i,j)/coszs(i))
+        trcldv=0.30*exp(-0.5*pai(i,j)/0.9659)+0.50*exp(-0.5* &
+                pai(i,j)/0.7071)+0.20*exp(-0.5*pai(i,j)/0.2588)
+        trclrt=exp(-0.4*pai(i,j)/coszs(i))
+        trcldt=0.30*exp(-0.4*pai(i,j)/0.9659)+0.50*exp(-0.4* &
+                pai(i,j)/0.7071)+0.20*exp(-0.4*pai(i,j)/0.2588)
+        trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+        if (trvs(i)>0.0001) then
+          cxteff(i,j)=-log(trvs(i))/max(pai(i,j),1.0e-5)
+        else
+          cxteff(i,j)=cxtlrg
+        end if
+        trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+        trir(i)= 2.*trtot-trvs(i)
+        trvscn(i)=trvscn(i)+fcan(i,j)*trvs(i)
+        trircn(i)=trircn(i)+fcan(i,j)*trir(i)
+      end if
+    end do
+  end do ! loop 350
+  !
+  do j=3,ic
+    do i=il1,il2
+      if (coszs(i)>0. .and. fcan(i,j)>0.) then
+        svf=exp(canext(j)*pai(i,j))
+        if (ialc==0) then
+          alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*alvsc(i,j)
+          alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*alirc(i,j)
+          alvsn=(1.0-svf)*alvscx+svf*trvs(i)*alvsgc(i)
+          alirn=(1.0-svf)*alircx+svf*trir(i)*alirgc(i)
+        else
+          alvscx=fsnowc(i)*alvswc+(1.0-fsnowc(i))*acvdat(i,j)
+          alircx=fsnowc(i)*alirwc+(1.0-fsnowc(i))*acidat(i,j)
+          alvsn=(1.0-svf)*alvscx+svf*acvdat(i,j)
+          alirn=(1.0-svf)*alircx+svf*acidat(i,j)
+        end if
+        alvscn(i)=alvscn(i)+fcan(i,j)*alvsn
+        alircn(i)=alircn(i)+fcan(i,j)*alirn
+      end if
+    end do
+  end do ! loop 400
+  !
+  !     * total albedos.
+  !
+  iptbad=0
+  do i=il1,il2
+    if (fc(i)>0. .and. coszs(i)>0.) then
+      alvscn(i)=alvscn(i)/fc(i)
+      alircn(i)=alircn(i)/fc(i)
+    end if
+    if (alvscn(i)>1. .or. alvscn(i)<0.) iptbad=i
+    if (alircn(i)>1. .or. alircn(i)<0.) iptbad=i
+  end do ! loop 450
+  !
+  if (iptbad/=0) then
+    write(6,6100) iptbad,jl,alvscn(iptbad),alircn(iptbad)
+    6100     format('0AT (I,J)= (',i3,',',i3,'), ALVSCN,ALIRCN = ',2f10.5)
+    call xit('CANALB',-1)
+  end if
+  !
+  !     * total transmissivities.
+  !
+  iptbad=0
+  do i=il1,il2
+    if (fc(i)>0. .and. coszs(i)>0.) then
+      trvscn(i)=trvscn(i)/fc(i)
+      trircn(i)=trircn(i)/fc(i)
+      trvscn(i)=min( trvscn(i), 0.90*(1.0-alvscn(i)) )
+      trircn(i)=min( trircn(i), 0.90*(1.0-alircn(i)) )
+    end if
+    if (trvscn(i)>1. .or. trvscn(i)<0.) iptbad=i
+    if (trircn(i)>1. .or. trircn(i)<0.) iptbad=i
+  end do ! loop 475
+  !
+  if (iptbad/=0) then
+    write(6,6300) iptbad,jl,trvscn(iptbad),trircn(iptbad)
+    6300     format('0AT (I,J)= (',i3,',',i3,'), TRVSCN,TRIRCN = ',2f10.5)
+    call xit('CANALB',-3)
+  end if
+  !----------------------------------------------------------------------
+  !
+  !     * albedo and transmissivity calculations for canopy over snow.
+  !
+  !     * needleleaf trees.
+  !
+  j=1
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcans(i,j)>0.) then
+      trclrv=exp(-0.4*pais(i,j)/coszs(i))
+      trcldv=0.30*exp(-0.4*pais(i,j)/0.9659)+0.50*exp(-0.4* &
+                pais(i,j)/0.7071)+0.20*exp(-0.4*pais(i,j)/0.2588)
+      trclrt=exp(-0.3*pais(i,j)/coszs(i))
+      trcldt=0.30*exp(-0.3*pais(i,j)/0.9659)+0.50*exp(-0.3* &
+                pais(i,j)/0.7071)+0.20*exp(-0.3*pais(i,j)/0.2588)
+      trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+      trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+      trir(i)= 2.*trtot-trvs(i)
+      trvscs(i)=trvscs(i)+fcans(i,j)*trvs(i)
+      trircs(i)=trircs(i)+fcans(i,j)*trir(i)
+    end if
+  end do ! loop 500
+  !
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcans(i,j)>0.) then
+      if (ialc==0) then
+        alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*alvsc(i,j)
+        alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*alirc(i,j)
+      else
+        alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*acvdat(i,j)
+        alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*acidat(i,j)
+      end if
+      svf=exp(canext(j)*pais(i,j))
+      alvss=(1.0-svf)*alvscx+svf*trvs(i)*alvssc(i)
+      alirs=(1.0-svf)*alircx+svf*trir(i)*alirsc(i)
+      alvscs(i)=alvscs(i)+fcans(i,j)*alvss
+      alircs(i)=alircs(i)+fcans(i,j)*alirs
+    end if
+  end do ! loop 550
+  !
+  !     * broadleaf trees.
+  !
+  j=2
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcans(i,j)>0.) then
+      trclrv=min(exp(-0.7*pais(i,j)),exp(-0.4/coszs(i)))
+      trcldv=0.30*min(exp(-0.7*pais(i,j)),expmax1) &
+               +0.50*min(exp(-0.7*pais(i,j)),expmax2) &
+               +0.20*min(exp(-0.7*pais(i,j)),expmax3)
+      trclrt=min(exp(-0.4*pais(i,j)),exp(-0.4/coszs(i)))
+      trcldt=0.30*min(exp(-0.4*pais(i,j)),expmax1)+ &
+                0.50*min(exp(-0.4*pais(i,j)),expmax2)+ &
+                0.20*min(exp(-0.4*pais(i,j)),expmax3)
+      trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+      trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+      trir(i)= 2.*trtot-trvs(i)
+      trvscs(i)=trvscs(i)+fcans(i,j)*trvs(i)
+      trircs(i)=trircs(i)+fcans(i,j)*trir(i)
+    end if
+  end do ! loop 600
+  !
+  do i=il1,il2
+    if (coszs(i)>0. .and. fcans(i,j)>0.) then
+      if (ialc==0) then
+        alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*alvsc(i,j)
+        alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*alirc(i,j)
+      else
+        alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*acvdat(i,j)
+        alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*acidat(i,j)
+      end if
+      svf=exp(canext(j)*pais(i,j))
+      alvss=(1.0-svf)*alvscx+svf*trvs(i)*alvssc(i)
+      alirs=(1.0-svf)*alircx+svf*trir(i)*alirsc(i)
+      alvscs(i)=alvscs(i)+fcans(i,j)*alvss
+      alircs(i)=alircs(i)+fcans(i,j)*alirs
+    end if
+  end do ! loop 650
+  !
+  !     * crops and grass.
+  !
+  do j=3,ic
+    do i=il1,il2
+      if (coszs(i)>0. .and. fcans(i,j)>0.) then
+        trclrv=exp(-0.5*pais(i,j)/coszs(i))
+        trcldv=0.30*exp(-0.5*pais(i,j)/0.9659)+0.50*exp(-0.5* &
+                pais(i,j)/0.7071)+0.20*exp(-0.5*pais(i,j)/0.2588)
+        trclrt=exp(-0.4*pais(i,j)/coszs(i))
+        trcldt=0.30*exp(-0.4*pais(i,j)/0.9659)+0.50*exp(-0.4* &
+                pais(i,j)/0.7071)+0.20*exp(-0.4*pais(i,j)/0.2588)
+        trvs(i)=fcloud(i)*trcldv+(1.0-fcloud(i))*trclrv
+        trtot =fcloud(i)*trcldt+(1.0-fcloud(i))*trclrt
+        trir(i)= 2.*trtot-trvs(i)
+        trvscs(i)=trvscs(i)+fcans(i,j)*trvs(i)
+        trircs(i)=trircs(i)+fcans(i,j)*trir(i)
+      end if
+    end do
+  end do ! loop 700
+  !
+  do j=3,ic
+    do i=il1,il2
+      if (coszs(i)>0. .and. fcans(i,j)>0.) then
+        if (ialc==0) then
+          alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*alvsc(i,j)
+          alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*alirc(i,j)
+        else
+          alvscx=fsnocs(i)*alvswc+(1.0-fsnocs(i))*acvdat(i,j)
+          alircx=fsnocs(i)*alirwc+(1.0-fsnocs(i))*acidat(i,j)
+        end if
+        svf=exp(canext(j)*pais(i,j))
+        alvss=(1.0-svf)*alvscx+svf*trvs(i)*alvssc(i)
+        alirs=(1.0-svf)*alircx+svf*trir(i)*alirsc(i)
+        alvscs(i)=alvscs(i)+fcans(i,j)*alvss
+        alircs(i)=alircs(i)+fcans(i,j)*alirs
+      end if
+    end do
+  end do ! loop 750
+  !
+  !     * total albedos and consistency checks.
+  !
+  iptbad=0
+  do i=il1,il2
+    if (fcs(i)>0. .and. coszs(i)>0.) then
+      alvscs(i)=alvscs(i)/fcs(i)
+      alircs(i)=alircs(i)/fcs(i)
+    end if
+    if (alvscs(i)>1. .or. alvscs(i)<0.) iptbad=i
+    if (alircs(i)>1. .or. alircs(i)<0.) iptbad=i
+  end do ! loop 775
+  !
+  !     * total transmissivities and consistency checks.
+  !
+  iptbad=0
+  jptbad=0
+  do i=il1,il2
+    if (fcs(i)>0. .and. coszs(i)>0.) then
+      trvscs(i)=trvscs(i)/fcs(i)
+      trircs(i)=trircs(i)/fcs(i)
+      trvscs(i)=min( trvscs(i), 0.90*(1.0-alvscs(i)) )
+      trircs(i)=min( trircs(i), 0.90*(1.0-alircs(i)) )
+    end if
+    if (trvscs(i)>1. .or. trvscs(i)<0.) iptbad=i
+    if (trircs(i)>1. .or. trircs(i)<0.) iptbad=i
+    if ((1.-alvscn(i)-trvscn(i))<0.) then
+      jptbad=1000+i
+      jptbdi=i
+    end if
+    if ((1.-alvscs(i)-trvscs(i))<0.) then
+      jptbad=2000+i
+      jptbdi=i
+    end if
+    if ((1.-alircn(i)-trircn(i))<0.) then
+      jptbad=3000+i
+      jptbdi=i
+    end if
+    if ((1.-alircs(i)-trircs(i))<0.) then
+      jptbad=4000+i
+      jptbdi=i
+    end if
+  end do ! loop 800
+  !
+  if (iptbad/=0) then
+    write(6,6400) iptbad,jl,trvscs(iptbad),trircs(iptbad)
+    6400     format('0AT (I,J)= (',i3,',',i3,'), TRVSCS,TRIRCS = ',2f10.5)
+    call xit('CANALB',-4)
+  end if
+  !
+  if (iptbad/=0) then
+    write(6,6200) iptbad,jl,alvscs(iptbad),alircs(iptbad)
+    6200     format('0AT (I,J)= (',i3,',',i3,'), ALVSCS,ALIRCS = ',2f10.5)
+    call xit('CANALB',-2)
+  end if
+  !
+  if (jptbad/=0) then
+    write(6,6500) jptbdi,jl,jptbad
+    6500     format('0AT (I,J)= (',i3,',',i3,'), JPTBAD =  ',i5)
+    call xit('CANALB',-5)
+  end if
+  !-----------------------------------------------------------------------
+  !
+  !     * bulk stomatal resistances for canopy overlying snow and canopy
+  !     * overlying bare soil.
+  !
+  do i=il1,il2
+    if ((fcs(i)+fc(i))>0.0) then
+      if (ta(i)<=268.15) then
+        rct(i)=250.
+      else if (ta(i)<278.15) then
+        rct(i)=1./(1.-(278.15-ta(i))*.1)
+      else if (ta(i)>313.15) then
+        if (ta(i)>=323.15) then
+          rct(i)=250.
+        else
+          rct(i)=1./(1.-(ta(i)-313.15)*0.1)
+        end if
+      else
+        rct(i)=1.
+      end if
+    end if
+  end do ! loop 850
+  !
+  do j=1,ic
+    do i=il1,il2
+      if (fcan(i,j)>0.) then
+        if (vpd(i)>0. .and. vpda(i,j)>0.0) then
+          if (abs(vpdb(i,j))>1.0e-5) then
+            rcv(i,j)=max(1.,((vpd(i)/10.)**vpdb(i,j))/ &
+                          vpda(i,j))
+          else
+            rcv(i,j)=1./exp(-vpda(i,j)*vpd(i)/10.)
+          end if
+        else
+          rcv(i,j)=1.0
+        end if
+        if (psiga(i,j)>0.0) then
+          rcg(i,j)=1.+(psignd(i)/psiga(i,j))**psigb(i,j)
+        else
+          rcg(i,j)=1.0
+        end if
+        if (qswinv(i)>0.01 .and. coszs(i)>0. .and. &
+            cxteff(i,j)>1.0e-5 .and. rcg(i,j)<1.0e5) then
+          rcacc(i,j)=min(cxteff(i,j)*rsmin(i,j)/log((qswinv(i)+ &
+             qa50(i,j)/cxteff(i,j))/(qswinv(i)*exp(-cxteff(i,j)* &
+             pai(i,j))+qa50(i,j)/cxteff(i,j)))*rcv(i,j)*rcg(i,j)* &
+             rct(i),5000.)
+          rcacc(i,j)=max(rcacc(i,j),10.0)
+        else
+          rcacc(i,j)=5000.
+        end if
+        rc(i)=rc(i)+fcan(i,j)/rcacc(i,j)
+      end if
+    end do
+  end do ! loop 900
+  !
+  do i=il1,il2
+    if ((fcs(i)+fc(i))>0.) then
+      if (qswinv(i)<2.0) then
+        rcs(i)=5000.0
+        rc(i)=5000.0
+      else
+        rcs(i)=5000.0
+        if (rc(i)>0) then
+          rc(i)=fc(i)/rc(i)
+        else
+          rc(i)=5000.0
+        end if
+      end if
+    else
+      rc(i)=0.0
+      rcs(i)=0.0
+    end if
+  end do ! loop 950
+  !
+  return
+end

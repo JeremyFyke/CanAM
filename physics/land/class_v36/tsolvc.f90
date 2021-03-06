@@ -1,1244 +1,1425 @@
-      SUBROUTINE TSOLVC(ISNOW,FI,                                       
-     1                 QSWNET,QSWNC,QSWNG,QLWOUT,QLWOC,QLWOG,QTRANS,    
-     2                 QSENS,QSENSC,QSENSG,QEVAP,QEVAPC,QEVAPG,EVAPC,   
-     3                 EVAPG,EVAP,TCAN,QCAN,TZERO,QZERO,GZERO,QMELTC,   
-     4                 QMELTG,RAICAN,SNOCAN,CDH,CDM,RIB,TAC,QAC,        
-     5                 CFLUX,FTEMP,FVAP,ILMO,UE,H,QFCF,QFCL,HTCC,       
-     6                 QSWINV,QSWINI,QLWIN,TPOTA,TA,QA,VA,VAC,PADRY,    
-     7                 RHOAIR,ALVISC,ALNIRC,ALVISG,ALNIRG,TRVISC,TRNIRC,
-     7                 FSVF,CRIB,CPHCHC,CPHCHG,CEVAP,TADP,TVIRTA,RC,    
-     8                 RBCOEF,ZOSCLH,ZOSCLM,ZRSLFH,ZRSLFM,ZOH,ZOM,      
-     A                 FCOR,GCONST,GCOEFF,TGND,TRSNOW,FSNOWC,FRAINC,    
-     B                 CHCAP,CMASS,PCPR,FROOT,THLMIN,DELZW,RHOSNO,ZSNOW,
-     +                 IWATER,IEVAP,ITERCT,  
-     C                 ISLFD,ITC,ITCG,ILG,IL1,IL2,JL,N,  
-     D                 TSTEP,TVIRTC,TVIRTG,EVBETA,XEVAP,EVPWET,Q0SAT,   
-     E                 RA,RB,RAGINV,RBINV,RBTINV,RBCINV,TVRTAC,         
-     F                 TPOTG,RESID,                                     
-     G                 TCANO,WZERO,XEVAPM,DCFLXM,WC,DRAGIN,CFLUXM,CFLX, 
-     H                 IEVAPC,TRTOP,QSTOR,CFSENS,CFEVAP,QSGADD,A,B,     
-     I                 LZZ0,LZZ0T,FM,FH,ITER,NITER,KF1,KF2,             
-     J                 AILCG,FCANC,CO2CONC,RMATCTEM,                    
-     K                 THLIQ,FIELDSM,WILTSM,ISAND,IG,COSZS,PRESSG,      
-     L                 XDIFFUS,ICTEM,IC,CO2I1,CO2I2,                    
-     M                 ICTEMMOD,SLAI,FCANCMX,L2MAX,                     
-     N                 NOL2PFTS,CFLUXV,ANVEG,RMLVEG)                    
-C                                                                       
-C     * JUL 22/15 - D.VERSEGHY. LIMIT CALCULATED EVAPORATION RATES
-C     *                         ACCORDING TO WATER AVAILABILITY.
-C     * JUN 27/14 - D.VERSEGHY. CHANGE ITERATION LIMIT BACK TO 50 FOR
-C     *                         BISECTION SCHEME; BUGFIX IN CALCULATION 
-C     *                         OF EVPWET.
-C     * OCT 30/12 - V. ARORA  - CFLUXV WAS BEING INITIALIZED TO ZERO INAPPROPRIATELY
-C     *                         FOR MOSAIC RUNS. NOT A PROBLEM WITH COMPOSITE   
-C     *                         RUNS. CREATED A TEMPORARY STORAGE VAR TO ALLOW  
-C     *                         AN APPROPRIATE VALUE FOR THE INITIALIZATION     
-C     * SEP 05/12 - J.MELTON. - MADE AN IMPLICIT INT TO REAL CONVERSION         
-C     *                         EXPLICIT. ALSO PROBLEM WITH TAC, SEE NOTE       
-C     *                         IN THE CODE BEFORE CALL TO PHTSYN.              
-C     * NOV 11/11 - M.LAZARE. - INCORPORATES CTEM. THIS INVOLVES          
-C     *                         SEVERAL CHANGES AND NEW OUTPUT ROUTINES.  
-C     *                         QSWNVC IS PROMOTED TO A WORK ARRAY        
-C     *                         SINCE PASSED AS INPUT TO THE NEW CALLED   
-C     *                         PHOTOSYNTHESIS ROUTINE "PHTSYN3". THE     
-C     *                         CTEM CANOPY RESISTANCE COMING OUT OF      
-C     *                         THIS ROUTINE, "RCPHTSYN" IS STORED INTO   
-C     *                         THE USUAL "RC" ARRAY AS LONG AS THE       
-C     *                         BONE-DRY SOIL FLAG IS NOT SET (RC=1.E20). 
-C     *                         WE ALSO HAVE TO PASS "TA" THROUGH FROM    
-C     *                         CLASST. FINALLY, "ISAND", "FIELDSM" AND   
-C     *                         "WILTSM" ARE PASSED THROUGH TO PHTSYN3    
-C     *                         FOR CTEM.                                 
-C     * OCT 14/11 - D.VERSEGHY. FOR POST-ITERATION CLEANUP WITH N-R SCHEME,
-C     *                         REMOVE CONDITION INVOLVING LAST ITERATION 
-C     *                         TEMPERATURE.                             
-C     * DEC 07/09 - D.VERSEGHY. RESTORE EVAPOTRANSPIRATION WHEN          
-C     *                         PRECIPITATION IS OCCURRING; ADD EVAPC    
-C     *                         TO EVAP WHEN DEPOSITION OF WATER ON      
-C     *                         CANOPY IS OCCURRING.                     
-C     * MAR 13/09 - D.VERSEGHY. REPLACE COMMON BLOCK SURFCON WITH CLASSD2;
-C     *                         REVISED CALL TO FLXSURFZ.                
-C     * JAN 20/09 - D.VERSEGHY. CORRECT CALCULATION OF TPOTG.            
-C     * JAN 06/09 - E.CHAN/D.VERSEGHY. SET UPPER LIMIT FOR TSTEP IN      
-C     *                         N-R ITERATION SCHEME.                    
-C     * FEB 26/08 - D.VERSEGHY. STREAMLINE SOME CALCULATIONS; REMOVE     
-C     *                         "ILW" SWITCH; SUPPRESS WATER VAPOUR FLUX 
-C     *                         IF PRECIPITATION IS OCCURRING.           
-C     * FEB 19/07 - D.VERSEGHY. UPDATE CANOPY WATER STORES IN THIS       
-C     *                         ROUTINE INSTEAD OF CANADD FOR CASES      
-C     *                         OF WATER DEPOSITION.                           
-C     * MAY 17/06 - D.VERSEGHY. ADD IL1 AND IL2 TO CALL TO FLXSURFZ;           
-C     *                         REMOVE JL FROM CALL TO DRCOEF.                 
-C     * APR 15/05 - D.VERSEGHY. SUBLIMATION OF INTERCEPTED SNOW TAKES          
-C     *                         PLACE BEFORE EVAPORATION OF INTERCEPTED        
-C     *                         RAIN.                                          
-C     * APR 14/05 - Y.DELAGE.   REFINEMENTS TO N-R ITERATION SCHEME.           
-C     * FEB 23/05 - D.VERSEGHY. INCORPORATE A SWITCH TO USE EITHER THE         
-C     *                         BISECTION ITERATION SCHEME WITH CANOPY         
-C     *                         AIR PARAMETRIZATION, OR THE NEWTON-            
-C     *                         RAPHSON ITERATION SCHEME WITH MODIFIED         
-C     *                         ZOH.                                           
-C     * JAN 31/05 - Y.DELAGE.   USE THE CANOPY AIR RESISTANCE TO CALCULATE A   
-C     *                         ROUGHNESS LENGTH FOR TEMPERATURE AND HUMIDITY. 
-C     *                         REPLACE SECANT METHOD BY NEWTON-RAPHSON SCHEME 
-C     *                         FOR BOTH ITERATION LOOPS.                      
-C     *                         LIMIT NUMBER OF ITERATIONS (ITERMX) TO 5 AND   
-C     *                         APPLY CORRECTIONS IF RESIDUE REMAINS.         
-C     * JAN 12/05 - P.BARTLETT/D.VERSEGHY. MODIFICATION TO CALCULATION       
-C     *                         OF RBINV; ALLOW SUBLIMATION OF FROZEN       
-C     *                         WATER ONLY ONTO SNOW-COVERED PORTION       
-C     *                         OF CANOPY.                                
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.             
-C     * AUG 06/04 - Y.DELAGE/D.VERSEGHY. PROTECT SENSITIVE CALCULATIONS  
-C     *                         FROM ROUNDOFF ERRORS.                    
-C     * NOV 07/02 - Y.DELAGE/D.VERSEGHY. NEW CALL TO FLXSURFZ; VIRTUAL   
-C     *                         AND POTENTIAL TEMPERATURE CORRECTIONS.  
-C     * NOV 01/02 - P.BARTLETT. MODIFICATIONS TO CALCULATIONS OF QAC    
-C     *                         AND RB.                                 
-C     * JUL 26/02 - D.VERSEGHY. SHORTENED CLASS4 COMMON BLOCK.          
-C     * MAR 28/02 - D.VERSEGHY. STREAMLINED SUBROUTINE CALL.             
-C     * MAR 10/02 - M.LAZARE.   VECTORIZE LOOP 650 BY SPLITTING INTO TWO.
-C     * JAN 18/02 - P.BARTLETT/D.VERSEGHY. NEW "BETA" FORMULATION FOR    
-C     *                         BARE SOIL EVAPORATION BASED ON LEE AND   
-C     *                         PIELKE.                                  
-C     * APR 11/01 - M.LAZARE.   SHORTENED "CLASS2" COMMON BLOCK.         
-C     * OCT 06/00 - D.VERSEGHY. CONDITIONAL "IF" IN ITERATION SEQUENCE   
-C     *                         TO AVOID DIVIDE BY ZERO.                 
-C     * DEC 16/99 - A.WU/D.VERSEGHY. REVISED CANOPY TURBULENT FLUX       
-C     *                              FORMULATION: ADD PARAMETRIZATION    
-C     *                              OF CANOPY AIR TEMPERATURE.          
-C     * DEC 07/99 - A.WU/D.VERSEGHY. NEW SOIL EVAPORATION FORMULATION.   
-C     * JUL 24/97 - D.VERSEGHY. CLASS - VERSION 2.7.                     
-C     *                         REPLACE BISECTION METHOD IN SURFACE      
-C     *                         TEMPERATURE ITERATION SCHEME WITH        
-C     *                         SECANT METHOD FOR FIRST TEN ITERATIONS.  
-C     *                         PASS QZERO,QA,ZOMS,ZOHS TO REVISED       
-C     *                         DRCOEF (ZOMS AND ZOHS ALSO NEW WORK ARRAYS 
-C     *                         PASSED TO THIS ROUTINE).                  
-C     * JUN 20/97 - D.VERSEGHY. PASS IN NEW "CLASS4" COMMON BLOCK.       
-C     * JAN 02/96 - D.VERSEGHY. CLASS - VERSION 2.5.                    
-C     *                         COMPLETION OF ENERGY BALANCE            
-C     *                         DIAGNOSTICS.  ALSO, PASS SWITCH "ILW"   
-C     *                         THROUGH SUBROUTINE CALL, SPECIFYING     
-C     *                         WHETHER QLWIN REPRESENTS INCOMING       
-C     *                         (ILW=1) OR NET (ILW=2) LONGWAVE         
-C     *                         RADIATION ABOVE THE GROUND.             
-C     * NOV 30/94 - M.LAZARE.   CLASS - VERSION 2.3.                    
-C     *                         NEW DRAG COEFFICIENT AND RELATED FIELDS,
-C     *                         NOW DETERMINED IN ROUTINE "DRCOEF".     
-C     * OCT 04/94 - D.VERSEGHY. CHANGE "CALL ABORT" TO "CALL XIT" TO    
-C     *                         ENABLE RUNNING ON PCS.                  
-C     * JAN 24/94 - M.LAZARE.   UNFORMATTED I/O COMMENTED OUT IN LOOPS  
-C     *                         200 AND 600.                            
-C     * JUL 29/93 - D.VERSEGHY. CLASS - VERSION 2.2.                    
-C     *                         ADD TRANSMISSION THROUGH SNOWPACK TO    
-C     *                         "QSWNET" FOR DIAGNOSTIC PURPOSES.       
-C     * OCT 15/92 - D.VERSEGHY/M.LAZARE. CLASS - VERSION 2.1.           
-C     *                                  REVISED AND VECTORIZED CODE    
-C     *                                  FOR MODEL VERSION GCM7.        
-C     * AUG 12/91 - D.VERSEGHY. ITERATIVE TEMPERATURE CALCULATIONS      
-C     *                         FOR VEGETATION CANOPY AND UNDERLYING    
-C     *                         SURFACE.                                
-C                                                                       
-      IMPLICIT NONE                                                     
-C                                                                       
-C     * INTEGER CONSTANTS.                                              
-C                                                                       
-      INTEGER ISNOW,ISLFD,ITC,ITCG,ILG,IL1,IL2,JL,I,J,N,KK    
-C                                                                       
-      INTEGER NUMIT,IBAD,NIT,ITERMX                                     
-C                                                                       
-C     * OUTPUT ARRAYS.                                                  
-C                                                                       
-      REAL QSWNET(ILG),    QSWNC (ILG),    QSWNG (ILG),    QLWOUT(ILG), 
-     1     QLWOC (ILG),    QLWOG (ILG),    QTRANS(ILG),    QSENS (ILG), 
-     2     QSENSC(ILG),    QSENSG(ILG),    QEVAP (ILG),    QEVAPC(ILG), 
-     3     QEVAPG(ILG),    EVAPC (ILG),    EVAPG (ILG),    TCAN  (ILG), 
-     4     QCAN  (ILG),    TZERO (ILG),    QZERO (ILG),    GZERO (ILG), 
-     5     QMELTC(ILG),    QMELTG(ILG),    RAICAN(ILG),    SNOCAN(ILG), 
-     6     CDH   (ILG),    CDM   (ILG),    RIB   (ILG),    TAC   (ILG), 
-     7     QAC   (ILG),    CFLUX (ILG),    FTEMP (ILG),    FVAP  (ILG), 
-     8     ILMO  (ILG),    UE    (ILG),    H     (ILG),                 
-     9     QFCF  (ILG),    QFCL  (ILG),    HTCC  (ILG),    EVAP  (ILG)  
-C                                                                       
-C     * INPUT ARRAYS.                                                   
-C                                                                       
-      REAL FI    (ILG),    QSWINV(ILG),    QSWINI(ILG),    QLWIN (ILG), 
-     1     TPOTA (ILG),    TA    (ILG),    QA    (ILG),    VA    (ILG), 
-     2     VAC   (ILG),    PADRY (ILG),    RHOAIR(ILG),    ALVISC(ILG), 
-     3     ALNIRC(ILG),    ALVISG(ILG),    ALNIRG(ILG),    TRVISC(ILG), 
-     4     TRNIRC(ILG),    FSVF  (ILG),    CRIB  (ILG),    CPHCHC(ILG), 
-     5     CPHCHG(ILG),    CEVAP (ILG),    TADP  (ILG),    TVIRTA(ILG), 
-     6     RC    (ILG),    RBCOEF(ILG),    ZOSCLH(ILG),    ZOSCLM(ILG), 
-     7     ZRSLFH(ILG),    ZRSLFM(ILG),    ZOH   (ILG),    ZOM   (ILG), 
-     8     FCOR  (ILG),    GCONST(ILG),    GCOEFF(ILG),    TGND  (ILG), 
-     9     TRSNOW(ILG),    FSNOWC(ILG),    FRAINC(ILG),    CHCAP (ILG),
-     A     CMASS (ILG),    PCPR  (ILG),    RHOSNO(ILG),    ZSNOW (ILG)
-C
-      REAL FROOT (ILG,IG), THLMIN(ILG,IG), DELZW(ILG,IG)
-C                                                                       
-      INTEGER              IWATER(ILG),    IEVAP (ILG),                 
-     1                     ITERCT(ILG,6,50)                             
-C                                                                       
-C     * ARRAYS FOR CTEM.                                               
-C                                                                     
-C     * AILCG    - GREEN LAI FOR CARBON PURPOSES                     
-C     * FCANC    - FRACTIONAL COVERAGE OF 8 CARBON PFTs                        
-C     * CO2CONC  - ATMOS. CO2 CONC. IN PPM                                     
-C     * RMATCTEM - FRACTION OF ROOTS IN EACH SOIL LAYER FOR EACH OF THE 8 PFTs 
-C                  FOR CARBON RELATED PURPOSES.                                
-C     * RCPHTSYN - STOMATAL RESISTANCE ESTIMATED BY THE PHTSYN SUBROUTINE, S/M 
-C     * COSZS    - COS OF SUN'S ZENITH ANGLE                                   
-C     * XDIFFUS  - FRACTION OF DIFFUSED RADIATION                               
-C     * CO2I1    - INTERCELLULAR CO2 CONC.(PA) FOR THE SINGLE/SUNLIT LEAF       
-C     * CO2I2    - INTERCELLULAR CO2 CONC.(PA) FOR THE SHADED LEAF              
-C     * CTEM1    - LOGICAL BOOLEAN FOR USING CTEM's STOMATAL RESISTANCE         
-C                  OR NOT                                                       
-C     * CTEM2    - LOGICAL BOOLEAN FOR USING CTEM's STRUCTURAL ATTRIBUTES       
-C                  OR NOT                                                       
-C     * SLAI     - STORAGE LAI. SEE PHTSYN SUBROUTINE FOR MORE DETAILS.         
-C     * FCANCMX  - MAX. FRACTIONAL COVERAGE OF CTEM PFTs                        
-C     * L2MAX    - MAX. NUMBER OF LEVEL 2 CTEM PFTs                             
-C     * NOL2PFTS - NUMBER OF LEVEL 2 CTEM PFTs                                  
-C     * ANVEG    - NET PHTOSYNTHETIC RATE, u-MOL/M^2/S, FOR CTEM's 8 PFTs       
-C     * RMLVEG   - LEAF MAINTENANCE RESP. RATE, u-MOL/M^2/S, FOR CTEM's 8 PFTs  
-C                                                                               
-      REAL AILCG(ILG,ICTEM),     FCANC(ILG,ICTEM),        CO2CONC(ILG), 
-     1     CO2I1(ILG,ICTEM),     CO2I2(ILG,ICTEM),          COSZS(ILG), 
-     3          PRESSG(ILG),         XDIFFUS(ILG),     SLAI(ILG,ICTEM), 
-     4                     RMATCTEM(ILG,ICTEM,IG),  FCANCMX(ILG,ICTEM), 
-     5     ANVEG(ILG,ICTEM),    RMLVEG(ILG,ICTEM),       THLIQ(ILG,IG), 
-     6      FIELDSM(ILG,IG),       WILTSM(ILG,IG),      CFLUXV(ILG),    
-     7       CFLUXV_IN(ILG)                                             
-                                                                        
-      INTEGER ISAND(ILG,IG)                                             
-C                                                                       
-      INTEGER ICTEM, ICTEMMOD, L2MAX, NOL2PFTS(IC), IC, IG              
-C                                                                       
-C     * LOCAL WORK ARRAYS FOR CTEM.                                     
-C                                                                       
-      REAL RCPHTSYN(ILG), QSWNVC(ILG)                                   
-C                                                                      
-C     * GENERAL INTERNAL WORK ARRAYS.                                   
-C                                                                       
-      REAL TSTEP (ILG),    TVIRTC(ILG),    TVIRTG(ILG),    
-     1     EVBETA(ILG),    XEVAP (ILG),    EVPWET(ILG),    Q0SAT (ILG), 
-     2     RA    (ILG),    RB    (ILG),    RAGINV(ILG),    RBINV (ILG), 
-     3     RBTINV(ILG),    RBCINV(ILG),    TVRTAC(ILG),                 
-     4     TPOTG (ILG),    RESID (ILG),    TCANO (ILG),                 
-     5     TRTOP (ILG),    QSTOR (ILG),    A     (ILG),    B     (ILG), 
-     6     LZZ0  (ILG),    LZZ0T (ILG),                                 
-     7     FM    (ILG),    FH    (ILG),    WZERO (ILG),    XEVAPM(ILG), 
-     8     DCFLXM(ILG),    WC    (ILG),    DRAGIN(ILG),    CFLUXM(ILG), 
-     9     CFSENS(ILG),    CFEVAP(ILG),    QSGADD(ILG),    CFLX  (ILG),
-     A     EVPMAX(ILG),    WTRTOT(ILG)
-C                                                                       
-      REAL WAVAIL(ILG,IG), WROOT (ILG,IG)
-C
-      INTEGER              ITER  (ILG),    NITER (ILG),    IEVAPC(ILG), 
-     1                     KF1   (ILG),    KF2   (ILG)                  
-C                                                                       
-C     * TEMPORARY VARIABLES.                                            
-C                                                                       
-      REAL QSWNVG,QSWNIG,QSWNIC,HFREZ,HCONV,                            
-     1     RCONV,HCOOL,HMELT,SCONV,HWARM,WCAN,DQ0DT,                    
-     2     DRDT0,QEVAPT,BOWEN,DCFLUX,DXEVAP,TCANT,QEVAPCT,              
-     3     TZEROT,YEVAP,RAGCO,EZERO,WTRANSP,WTEST
-C                                                                       
-C     * COMMON BLOCK PARAMETERS.                                        
-C                                                                       
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,HCPW,HCPICE,      
-     1     HCPSOL,HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,        
-     2     RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP,DELTA,CGRAV,CKARM,CPD,      
-     3     AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX                          
-C                                                                       
-      COMMON /CLASS1/ DELT,TFREZ                                        
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN                   
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,           
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,            
-     2                TCGLAC,CLHMLT,CLHVAP                              
-      COMMON /PHYCON/ DELTA,CGRAV,CKARM,CPD                             
-      COMMON /CLASSD2/ AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX              
-C                                                                       
-C-----------------------------------------------------------------------
-C     * INITIALIZATION AND PRE-ITERATION SEQUENCE.                      
-C===================== CTEM =====================================\      
-C                                                                       
-      DO I = 1,ILG                                                      
-        QSWNVC(I)=0.0                                                   
-      ENDDO                                                             
-C===================== CTEM =====================================/      
-C                                                                       
-      IF(ITCG.LT.2) THEN                                                
-          ITERMX=50                                                     
-      ELSE                                                              
-          ITERMX=5                                                      
-      ENDIF                                                             
-C      IF(ISNOW.EQ.0) THEN                                              
-C          EZERO=0.0                                                    
-C      ELSE                                                             
-C          EZERO=2.0                                                    
-C      ENDIF                                                            
-      EZERO=0.0                                                         
-      RAGCO=1.9E-3                                                      
-C                                                                       
-      DO 50 I=IL1,IL2                                                   
-          IF(FI(I).GT.0.)                                          THEN 
-              IF(ISNOW.EQ.0)                      THEN                  
-                  TRTOP(I)=0.                                           
-              ELSE                                                      
-                  TRTOP(I)=TRSNOW(I)                                    
-              ENDIF                                                     
-              QSWNVG=QSWINV(I)*TRVISC(I)*(1.0-ALVISG(I))                
-              QSWNIG=QSWINI(I)*TRNIRC(I)*(1.0-ALNIRG(I))                
-              QSWNG(I)=QSWNVG+QSWNIG                                    
-              QTRANS(I)=QSWNG(I)*TRTOP(I)                               
-              QSWNG(I)=QSWNG(I)-QTRANS(I)                               
-              QSWNVC(I)=QSWINV(I)*(1.0-ALVISC(I))-QSWNVG                
-              QSWNIC=QSWINI(I)*(1.0-ALNIRC(I))-QSWNIG                   
-              QSWNC(I)=QSWNVC(I)+QSWNIC                                 
-              IF(ABS(TCAN(I)).LT.1.0E-3)        TCAN(I)=TPOTA(I)        
-              QLWOC(I)=SBC*TCAN(I)*TCAN(I)*TCAN(I)*TCAN(I)              
-C                                                                       
-              IF(TCAN(I).GE.TFREZ)                         THEN         
-                  A(I)=17.269                                           
-                  B(I)=35.86                                            
-              ELSE                                                      
-                  A(I)=21.874                                           
-                  B(I)=7.66                                             
-              ENDIF                                                     
-              WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/                
-     1             (TCAN(I)-B(I)))/PADRY(I)                             
-              QCAN(I)=WCAN/(1.0+WCAN)                                   
-              TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))                      
-              IF(ITC.EQ.2) THEN                                         
-                  TAC(I)=TCAN(I)                                        
-                  QAC(I)=QA(I)                                          
-              ENDIF                                                     
-              TVRTAC(I)=TAC(I)*(1.0+0.61*QAC(I))                        
-C                                                                       
-              IF(SNOCAN(I).GT.0.)             THEN                      
-                  CPHCHC(I)=CLHVAP+CLHMLT                               
-              ELSE                                                      
-                  CPHCHC(I)=CLHVAP                                      
-              ENDIF                                                     
-              RBINV(I)=RBCOEF(I)*SQRT(VAC(I))                           
-              RB(I)=1.0/RBINV(I)                                        
-              TZERO(I)=TGND(I)                                          
-              TCANO(I)=TCAN(I)                                          
-              TSTEP(I)=1.0                                              
-              ITER(I)=1                                                 
-              NITER(I)=1                                                
-              QMELTC(I)=0.0                                             
-              QMELTG(I)=0.0                                             
-              IF(ISNOW.EQ.1)                               THEN         
-                  KF1(I)=1                                              
-                  KF2(I)=2                                              
-                  EVPMAX(I)=RHOSNO(I)*ZSNOW(I)/DELT 
-              ELSE                                                      
-                  KF1(I)=4                                              
-                  KF2(I)=5                                              
-                  EVPMAX(I)=RHOW*(THLIQ(I,1)-THLMIN(I,1))*DELZW(I,1)/
-     1                      DELT
-                  EVPMAX(I)=MAX(EVPMAX(I),0.)
-              ENDIF                                                     
-          ENDIF                                                         
-   50 CONTINUE                                                          
-C                                                                       
-C     * CALL PHOTOSYNTHESIS SUBROUTINE HERE TO GET A NEW ESTIMATE OF    
-C     * RC BASED ON PHOTOSYNTHESIS.                                     
-C                                                                       
-      IF(ICTEMMOD.EQ.1) THEN                                            
-C                                                                        
-C       STORE CFLUXV NUMBERS IN A TEMPORARY ARRAY                       
-        DO I = IL1, IL2                                                 
-          CFLUXV_IN(I)=CFLUXV(I)                                        
-        ENDDO                                                           
-C                                                                       
-C       NOTE: FOR NOW, CTEM IS USING TA INSTEAD OF TCAN (THE SUB OCCURS 
-C             IN PHTSYN). JM 11/09/12. (THIS IS CURRENTLY UNDER REVIEW.)           
-C                                                                        
-        CALL PHTSYN3(  AILCG, FCANC,     TCAN, CO2CONC,  PRESSG,    FI, 
-     1                CFLUXV,    QA,   QSWNVC,      IC,   THLIQ, ISAND, 
-     2                    TA,        RMATCTEM,   COSZS, XDIFFUS,   ILG, 
-     3                   IL1,   IL2,       IG,   ICTEM,   ISNOW,  SLAI, 
-     4               FIELDSM,WILTSM,  FCANCMX,   L2MAX,NOL2PFTS,        
-     5              RCPHTSYN, CO2I1,    CO2I2,   ANVEG,  RMLVEG)        
-C                                                                       
-C       * KEEP CLASS RC FOR BONEDRY POINTS (DIANA'S FLAG OF 1.E20) SUCH 
-C       * THAT WE GET (BALT-BEG) CONSERVATION.                          
-C                                                                       
-        DO 70 I =IL1,IL2                                                
-C          IF(RC(I).LE.10000.) THEN !FLAG, TURNING ON CAUSES A MAJOR PROBLEM 
-C                                    WHEN THERE IS VEG WITH NO ROOTS. VA & JM OCT2012
-            RC(I)=MIN(RCPHTSYN(I),4999.999)                             
-C          ENDIF                                                        
-   70   CONTINUE                                                        
-      ENDIF                                                             
-C                                                                       
-C     * ITERATION FOR SURFACE TEMPERATURE OF GROUND UNDER CANOPY.       
-C     * LOOP IS REPEATED UNTIL SOLUTIONS HAVE BEEN FOUND FOR ALL POINTS 
-C     * ON THE CURRENT LATITUDE CIRCLE(S).                              
-C                                                                       
-  100 CONTINUE                                                          
-C                                                                       
-      NUMIT=0                                                           
-      DO 125 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(TZERO(I).GE.TFREZ)                           THEN      
-                  A(I)=17.269                                           
-                  B(I)=35.86                                            
-              ELSE                                                      
-                  A(I)=21.874                                           
-                  B(I)=7.66                                             
-              ENDIF                                                     
-              WZERO(I)=0.622*611.0*EXP(A(I)*(TZERO(I)-TFREZ)/           
-     1              (TZERO(I)-B(I)))/PADRY(I)                           
-              Q0SAT(I)=WZERO(I)/(1.0+WZERO(I))                          
-              IF(IWATER(I).GT.0)                              THEN      
-                  EVBETA(I)=1.0                                         
-                  QZERO(I)=Q0SAT(I)                                     
-              ELSE                                                      
-                  EVBETA(I)=CEVAP(I)                                    
-                  QZERO(I)=EVBETA(I)*Q0SAT(I)+(1.0-EVBETA(I))*QAC(I)    
-                  IF(QZERO(I).GT.QAC(I) .AND. IEVAP(I).EQ.0) THEN       
-                      EVBETA(I)=0.0                                     
-                      QZERO(I)=QAC(I)                                   
-                  ENDIF                                                 
-              ENDIF                                                     
-C                                                                       
-              TPOTG(I)=TZERO(I)-8.0*ZOM(I)*GRAV/CPD                     
-              TVIRTG(I)=TPOTG(I)*(1.0+0.61*QZERO(I))                    
-              IF(TVIRTG(I).GT.TVRTAC(I)+1.)                   THEN      
-                  RAGINV(I)=RAGCO*(TVIRTG(I)-TVRTAC(I))**0.333333       
-                  DRAGIN(I)=0.333*RAGCO*(TVIRTG(I)-TVRTAC(I))**(-.667)  
-              ELSEIF(TVIRTG(I).GT.(TVRTAC(I)+0.001))          THEN      
-                  RAGINV(I)=RAGCO*(TVIRTG(I)-TVRTAC(I))                 
-                  DRAGIN(I)=RAGCO                                       
-              ELSE                                                      
-                  RAGINV(I)=0.0                                         
-                  DRAGIN(I)=0.0                                         
-              ENDIF                                                     
-C                                                                       
-              QLWOG(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)          
-              QSENSG(I)=RHOAIR(I)*SPHAIR*RAGINV(I)*                     
-     1            (TPOTG(I)-TAC(I))                                     
-              EVAPG (I)=RHOAIR(I)*(QZERO(I)-QAC(I))*RAGINV(I)           
-              IF(EVAPG(I).GT.EVPMAX(I)) EVAPG(I)=EVPMAX(I)
-              QEVAPG(I)=CPHCHG(I)*EVAPG(I)                              
-              GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                     
-              RESID(I)=QSWNG(I)+FSVF(I)*QLWIN(I)+(1.0-FSVF(I))*         
-     1            QLWOC(I)-QLWOG(I)-QSENSG(I)-QEVAPG(I)-GZERO(I)        
-              IF(ABS(RESID(I)).LT.5.0)                     ITER(I)=0    
-              IF(ABS(TSTEP(I)).LT.1.0E-2)                  ITER(I)=0    
-              IF(NITER(I).EQ.ITERMX .AND. ITER(I).EQ.1)    ITER(I)=-1   
-          ENDIF                                                         
-125   CONTINUE                                                          
-C                                                                       
-      IF(ITCG.LT.2) THEN                                                
-C                                                                       
-C     * OPTION #1: BISECTION ITERATION METHOD.                          
-C                                                                       
-      DO 150 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(NITER(I).EQ.1) THEN                                    
-                  IF(RESID(I).GT.0.0) THEN                              
-                      TZERO(I)=TZERO(I)+TSTEP(I)                        
-                  ELSE                                                  
-                      TZERO(I)=TZERO(I)-TSTEP(I)                        
-                  ENDIF                                                 
-              ELSE                                                      
-                  IF((RESID(I).GT.0. .AND. TSTEP(I).LT.0.) .OR.         
-     1                (RESID(I).LT.0. .AND. TSTEP(I).GT.0.))   THEN     
-                      TSTEP(I)=-TSTEP(I)/2.0                            
-                  ENDIF                                                 
-                  TZERO(I)=TZERO(I)+TSTEP(I)                            
-              ENDIF                                                     
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-          ENDIF                                                         
-  150 CONTINUE                                                          
-C                                                                       
-      ELSE                                                              
-C                                                                       
-C     * OPTION #2: NEWTON-RAPHSON ITERATION METHOD.                     
-C                                                                       
-      DO 175 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              DQ0DT=-WZERO(I)*A(I)*(B(I)-TFREZ)/((TZERO(I)-B(I))*       
-     1               (1.0+WZERO(I)))**2*EVBETA(I)                       
-              DRDT0=-4.0*SBC*TZERO(I)**3                                
-     1               -GCOEFF(I)-RHOAIR(I)*SPHAIR*                       
-     2              (RAGINV(I)+(TPOTG(I)-TAC(I))*DRAGIN(I))-            
-     3               CPHCHG(I)*RHOAIR(I)*(DQ0DT*RAGINV(I)               
-     4              +(QZERO(I)-QAC(I))*DRAGIN(I))                       
-              TSTEP(I)=-RESID(I)/DRDT0                                  
-              IF(ABS(TSTEP(I)).GT.20.0) TSTEP(I)=SIGN(10.0,TSTEP(I))    
-              TZERO(I)=TZERO(I)+TSTEP(I)                                
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-          ENDIF                                                         
-  175 CONTINUE                                                          
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-      IF(NUMIT.GT.0)                                    GO TO 100       
-C                                                                       
-C     * IF CONVERGENCE HAS NOT BEEN REACHED FOR ITERATION METHOD #2,    
-C     * CALCULATE TEMPERATURE AND FLUXES ASSUMING NEUTRAL STABILITY     
-C     * AND USING BOWEN RATIO APPROACH.                                 
-C                                                                       
-      IF(ITCG.EQ.2)                                                 THEN
-C                                                                       
-      DO 200 I=IL1,IL2                                                  
-          IF(ITER(I).EQ.-1)                                  THEN       
-             TZEROT=TVIRTC(I)/(1.0+0.61*QZERO(I))                       
-             IF(ABS(RESID(I)).GT.15.) THEN                              
-                TZERO(I)=TZEROT                                         
-                IF(TZERO(I).GE.TFREZ)                        THEN       
-                  A(I)=17.269                                           
-                  B(I)=35.86                                            
-                ELSE                                                    
-                  A(I)=21.874                                           
-                  B(I)=7.66                                             
-                ENDIF                                                   
-                WZERO(I)=0.622*611.0*EXP(A(I)*(TZERO(I)-TFREZ)/         
-     1              (TZERO(I)-B(I)))/PADRY(I)                           
-                Q0SAT(I)=WZERO(I)/(1.0+WZERO(I))                        
-                QZERO(I)=EVBETA(I)*Q0SAT(I)+(1.0-EVBETA(I))*QAC(I)      
-                QLWOG(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)        
-                GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                   
-                RESID(I)=QSWNG(I)+FSVF(I)*QLWIN(I)+(1.0-FSVF(I))*       
-     1              QLWOC(I)-QLWOG(I)-GZERO(I)                          
-                QEVAPT=CPHCHG(I)*(QZERO(I)-QAC(I))                      
-                BOWEN=SPHAIR*(TZERO(I)-TAC(I))/                         
-     1             SIGN(MAX(ABS(QEVAPT),1.E-6),QEVAPT)                  
-                QEVAPG(I)=RESID(I)/SIGN(MAX(ABS(1.+BOWEN),0.1),1.+BOWEN)
-                QSENSG(I)=RESID(I)-QEVAPG(I)                            
-                RESID(I)=0.                                             
-                EVAPG(I)=QEVAPG(I)/CPHCHG(I)                            
-             ENDIF                                                      
-          ENDIF                                                         
-  200 CONTINUE                                                          
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-      IBAD=0                                                            
-C                                                                       
-      DO 225 I=IL1,IL2                                                  
-C          IF(FI(I).GT.0. .AND. ITER(I).EQ.-1)                     THEN 
-C              WRITE(6,6250) I,JL,NITER(I),RESID(I),TZERO(I),RIB(I)     
-C6250          FORMAT('0SUBCAN ITERATION LIMIT',3X,3I3,3(F8.2,E12.4))   
-C          ENDIF                                                        
-          IF(FI(I).GT.0.)                                           THEN
-              IF(TZERO(I).LT.173.16 .OR. TZERO(I).GT.373.16)    THEN    
-                  IBAD=I                                                
-              ENDIF                                                     
-          ENDIF                                                         
- 225  CONTINUE                                                          
-C                                                                       
-      IF(IBAD.NE.0)                                                 THEN
-          WRITE(6,6370) IBAD,N,TZERO(IBAD),NITER(IBAD),ISNOW            
- 6370     FORMAT('0BAD GROUND ITERATION TEMPERATURE',3X,2I10,F16.2,2I4)  
-          WRITE(6,6380) QSWNG(IBAD),FSVF(IBAD),QLWIN(IBAD),QLWOC(IBAD), 
-     1        QLWOG(IBAD),QSENSG(IBAD),QEVAPG(IBAD),GZERO(IBAD)         
-          WRITE(6,6380) TCAN(IBAD)                                      
-          CALL XIT('TSOLVC',-1)                                         
-      ENDIF                                                             
-C                                                                       
-C     * POST-ITERATION CLEAN-UP.                                        
-C                                                                       
-      DO 250 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.)                                        THEN   
-              IF((IWATER(I).EQ.1 .AND. TZERO(I).LT.TFREZ) .OR.          
-     1              (IWATER(I).EQ.2 .AND. TZERO(I).GT.TFREZ))  THEN     
-                  TZERO(I)=TFREZ                                        
-                  WZERO(I)=0.622*611.0/PADRY(I)                         
-                  QZERO(I)=WZERO(I)/(1.0+WZERO(I))                      
-                  TPOTG(I)=TZERO(I)-8.0*ZOM(I)*GRAV/CPD                 
-                  TVIRTG(I)=TPOTG(I)*(1.0+0.61*QZERO(I))                
-C                                                                       
-                  QLWOG(I)=SBC*TZERO(I)*TZERO(I)*TZERO(I)*TZERO(I)      
-                  GZERO(I)=GCOEFF(I)*TZERO(I)+GCONST(I)                 
-                  IF(TVIRTG(I).GT.(TVRTAC(I)+0.001))         THEN       
-                      RAGINV(I)=RAGCO*(TVIRTG(I)-TVRTAC(I))**0.333333   
-                      QSENSG(I)=RHOAIR(I)*SPHAIR*RAGINV(I)*             
-     1                          (TPOTG(I)-TAC(I))                       
-                      EVAPG (I)=RHOAIR(I)*(QZERO(I)-QAC(I))*RAGINV(I)   
-                  ELSE                                                  
-                      RAGINV(I)=0.0                                     
-                      QSENSG(I)=0.0                                     
-                      EVAPG (I)=0.0                                     
-                  ENDIF                                                 
-                  IF(EVAPG(I).GT.EVPMAX(I)) EVAPG(I)=EVPMAX(I)
-                  QEVAPG(I)=CPHCHG(I)*EVAPG(I)                          
-                  QMELTG(I)=QSWNG(I)+FSVF(I)*QLWIN(I)+(1.0-FSVF(I))*    
-     1                 QLWOC(I)-QLWOG(I)-QSENSG(I)-QEVAPG(I)-GZERO(I)   
-                  RESID(I)=0.0                                          
-              ENDIF                                                     
-C                                                                       
-              IF(ABS(EVAPG(I)).LT.1.0E-8) THEN                          
-                  RESID(I)=RESID(I)+QEVAPG(I)                           
-                  EVAPG(I)=0.0                                          
-                  QEVAPG(I)=0.0                                         
-              ENDIF                                                     
-C              IF(RESID(I).GT.15. .AND. QEVAPG(I).GT.10. .AND. PCPR(I)   
-C     1                   .LT.1.0E-8)                 THEN               
-C                  QEVAPG(I)=QEVAPG(I)+RESID(I)                          
-C              ELSE                                                      
-                  QSENSG(I)=QSENSG(I)+RESID(I)                          
-C              ENDIF                                                     
-              ITERCT(I,KF2(I),NITER(I))=ITERCT(I,KF2(I),NITER(I))+1     
-          ENDIF                                                         
-  250 CONTINUE                                                          
-C                                                                       
-C     * PRE-ITERATION SEQUENCE FOR VEGETATION CANOPY.                   
-C                                                                       
-      DO 300 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.)                                          THEN 
-              QSGADD(I)=0.0                                             
-              IF(ITC.EQ.2) THEN                                         
-                  QSGADD(I)=QSENSG(I)                                   
-                  TAC(I)=TCAN(I)                                        
-                  QAC(I)=QCAN(I)                                        
-                  TVRTAC(I)=TVIRTC(I)                                   
-              ENDIF                                                     
-              ITER(I)=1                                                 
-              NITER(I)=1                                                
-              TSTEP(I)=1.0                                              
-              CFLUXM(I)=0.0                                             
-              DCFLXM(I)=0.0                                             
-              WTRTOT(I)=0.0
-          ENDIF                                                         
-  300 CONTINUE                                                          
-C
-      DO 350 J=1,IG
-      DO 350 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN 
-              WAVAIL(I,J)=RHOW*(THLIQ(I,J)-THLMIN(I,J))*DELZW(I,J)
-              IF(J.EQ.1 .AND. EVAPG(I).GT.0.0) 
-     1            WAVAIL(I,J)=WAVAIL(I,J)-EVAPG(I)*DELT
-              WAVAIL(I,J)=MAX(WAVAIL(I,J),0.)
-              WROOT(I,J)=0.0
-          ENDIF
-  350 CONTINUE
-C
-      IF(ITC.LT.2) THEN                                                 
-          ITERMX=50                                                     
-      ELSE                                                              
-          ITERMX=5                                                      
-      ENDIF                                                             
-C                                                                       
-C     * ITERATION FOR CANOPY TEMPERATURE.                               
-C     * LOOP IS REPEATED UNTIL SOLUTIONS HAVE BEEN FOUND FOR ALL POINTS 
-C     * ON THE CURRENT LATITUDE CIRCLE(S).                              
-C                                                                       
-  400 CONTINUE
-C                                                                       
-      NUMIT=0                                                           
-      NIT=0                                                             
-      DO 450 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                     THEN   
-              NIT=NIT+1                                                 
-              IF(ITC.EQ.1) THEN                                         
-                  IF(TCAN(I).GE.TFREZ)                       THEN       
-                      A(I)=17.269                                       
-                      B(I)=35.86                                        
-                  ELSE                                                  
-                      A(I)=21.874                                       
-                      B(I)=7.66                                         
-                  ENDIF                                                 
-                  WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/            
-     1                 (TCAN(I)-B(I)))/PADRY(I)                         
-                  QCAN(I)=WCAN/(1.0+WCAN)                               
-                  TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))                  
-              ENDIF                                                     
-          ENDIF                                                         
-  450 CONTINUE                                                          
-C                                                                       
-      IF(NIT.GT.0)                                                  THEN
-C                                                                       
-C     * CALCULATE SURFACE DRAG COEFFICIENTS (STABILITY-DEPENDENT)       
-C     * AND OTHER RELATED QUANTITIES BETWEEN CANOPY AIR SPACE AND       
-C     * ATMOSPHERE.                                                     
-C                                                                       
-        IF(ISLFD.LT.2) THEN                                             
-            CALL DRCOEF(CDM,CDH,RIB,CFLUX,QAC,QA,ZOSCLM,ZOSCLH,         
-     1                  CRIB,TVRTAC,TVIRTA,VA,FI,ITER,                  
-     2                  ILG,IL1,IL2)                                    
-        ELSE                                                            
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TAC,QAC,H,ZOM,ZOH,                            
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,ITER,JL )     
-        ENDIF                                                           
-C                                                                       
-C     * CALCULATE CANOPY AIR TEMPERATURE AND SPECIFIC HUMIDITY OF       
-C     * CANOPY AIR (FIRST WITHOUT RC TO CHECK FOR CONDENSATION;         
-C     * IF NO CONDENSATION EXISTS, RECALCULATE).                        
-C                                                                       
-        IF(ITC.EQ.1) THEN                                               
-C                                                                       
-        DO 475 I=IL1,IL2                                                
-            IF (FI(I).GT.0. .AND. ITER(I).EQ.1)                THEN     
-                XEVAP(I)=RBINV(I)                                       
-                QAC(I)=(QCAN(I)*XEVAP(I)+QZERO(I)*RAGINV(I)+            
-     1              QA(I)*CFLUX(I))/(XEVAP(I)+RAGINV(I)+CFLUX(I))       
-                IF(QAC(I).LT.QCAN(I))                     THEN          
-                   IF(FSNOWC(I).GT.0.0)               THEN              
-                       XEVAP(I)=(FRAINC(I)+FSNOWC(I))/RB(I)             
-                   ELSE                                                 
-                       XEVAP(I)=FRAINC(I)/RB(I)+(1.0-FRAINC(I))/        
-     1                          (RB(I)+RC(I))                           
-                       QAC(I)=(QCAN(I)*XEVAP(I)+QZERO(I)*RAGINV(I)+     
-     1                     QA(I)*CFLUX(I))/(XEVAP(I)+RAGINV(I)+         
-     2                     CFLUX(I))                                    
-                   ENDIF                                                
-                ELSE                                                    
-                    IF(FSNOWC(I).GT.1.0E-5) THEN                        
-                        XEVAP(I)=FSNOWC(I)/RB(I)                        
-                    ELSE                                                
-                        XEVAP(I)=1.0/RB(I)                              
-                    ENDIF                                               
-                ENDIF                                                   
-                TAC(I)=(TCAN(I)*RBINV(I)+TPOTG(I)*RAGINV(I)+            
-     1              TPOTA(I)*CFLUX(I))/(RBINV(I)+RAGINV(I)+CFLUX(I))    
-                TVRTAC(I)=TAC(I)*(1.0+0.61*QAC(I))                      
-                CFSENS(I)=RBINV(I)                                      
-                CFEVAP(I)=XEVAP(I)                                      
-            ENDIF                                                       
-475     CONTINUE                                                        
-C                                                                       
-        ELSE                                                            
-C                                                                       
-        DO 500 I=IL1,IL2                                                
-            IF (FI(I).GT.0. .AND. ITER(I).EQ.1)                THEN     
-                CFLX(I)=RBINV(I)*CFLUX(I)/(RBINV(I)+CFLUX(I))           
-                CFLX(I)=CFLUX(I)+(CFLX(I)-CFLUX(I))*                    
-     1              MIN(1.0,QSWINV(I)*0.04)                             
-                RA(I)=1.0/CFLX(I)                                       
-                IF(QA(I).LT.QCAN(I))                     THEN           
-                   IF(FSNOWC(I).GT.0.0)               THEN              
-                       XEVAP(I)=(FRAINC(I)+FSNOWC(I))/RA(I)             
-                   ELSE                                                 
-                       XEVAP(I)=FRAINC(I)/RA(I)+(1.0-FRAINC(I))/        
-     1                          (RA(I)+RC(I))                           
-                   ENDIF                                                
-                ELSE                                                    
-                    IF(FSNOWC(I).GT.1.0E-5) THEN                        
-                        XEVAP(I)=FSNOWC(I)/RA(I)                        
-                    ELSE                                                
-                        XEVAP(I)=1.0/RA(I)                              
-                    ENDIF                                               
-                ENDIF                                                   
-                IF(TCAN(I).GE.TFREZ)                         THEN       
-                    A(I)=17.269                                         
-                    B(I)=35.86                                          
-                ELSE                                                    
-                    A(I)=21.874                                         
-                    B(I)=7.66                                           
-                ENDIF                                                   
-                WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/              
-     1               (TCAN(I)-B(I)))/PADRY(I)                           
-                WC(I)=WCAN                                              
-                QCAN(I)=WCAN/(1.0+WCAN)                                 
-                QCAN(I)=RA(I)*XEVAP(I)*QCAN(I)+(1.0-RA(I)*XEVAP(I))*    
-     1              QA(I)                                               
-                TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))                    
-                CFSENS(I)=CFLX(I)                                       
-                CFEVAP(I)=CFLX(I)                                       
-                TAC(I)=TPOTA(I)                                         
-                QAC(I)=QA(I)                                            
-            ENDIF                                                       
-500     CONTINUE                                                        
-C                                                                       
-        ENDIF                                                           
-C                                                                       
-C     * CALCULATE THE TERMS IN THE ENERGY BALANCE AND SOLVE.            
-C                                                                       
-        DO 525 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              QLWOC(I)=SBC*TCAN(I)*TCAN(I)*TCAN(I)*TCAN(I)              
-              QSENSC(I)=RHOAIR(I)*SPHAIR*CFSENS(I)*(TCAN(I)-TAC(I))     
-              IF(FRAINC(I).GT.0. .OR. FSNOWC(I).GT.0. .OR.              
-     1           RC(I).LE.5000. .OR. QAC(I).GT.QCAN(I))       THEN      
-                  EVAPC(I)=RHOAIR(I)*CFEVAP(I)*(QCAN(I)-QAC(I))         
-                  IEVAPC(I)=1                                           
-              ELSE                                                      
-                  EVAPC(I)=0.0                                          
-                  IEVAPC(I)=0                                           
-                  QCAN(I)=QA(I)                                         
-              ENDIF                                                     
-              IF(EVAPC(I).LT.0. .AND. TCAN(I).GT.TADP(I)) EVAPC(I)=0.0  
-              IF(SNOCAN(I).GT.0.)                            THEN       
-                  EVPWET(I)=SNOCAN(I)/DELT                              
-                  IF(EVAPC(I).GT.EVPWET(I)) EVAPC(I)=EVPWET(I)
-              ELSE                                                      
-                  EVPWET(I)=RAICAN(I)/DELT                              
-                  IF(EVAPC(I).GT.EVPWET(I)) THEN  
-                      WTRANSP=(EVAPC(I)-EVPWET(I))*DELT
-                      EVPMAX(I)=EVPWET(I)
-                      WTRTOT(I)=0.0
-                      DO J=1,IG
-                          WTEST=WTRANSP*FROOT(I,J)
-                          WROOT(I,J)=MIN(WTEST,WAVAIL(I,J))
-                          WTRTOT(I)=WTRTOT(I)+WROOT(I,J)
-                          EVPMAX(I)=EVPMAX(I)+WROOT(I,J)/DELT
-                      ENDDO
-                      IF(EVAPC(I).GT.EVPMAX(I)) EVAPC(I)=EVPMAX(I)
-                  ENDIF                                
-              ENDIF                                                     
-              QEVAPC(I)=CPHCHC(I)*EVAPC(I)                              
-              QSTOR (I)=CHCAP(I)*(TCAN(I)-TCANO(I))/DELT                
-              RESID(I)=QSWNC(I)+(QLWIN(I)+QLWOG(I)-2.0*QLWOC(I))*       
-     1             (1.0-FSVF(I))+QSGADD(I)-QSENSC(I)-QEVAPC(I)-         
-     2             QSTOR(I)-QMELTC(I)                                   
-              IF(ABS(RESID(I)).LT.5.0)                       ITER(I)=0  
-              IF(ABS(TSTEP(I)).LT. 1.0E-2)                   ITER(I)=0  
-              IF(NITER(I).EQ.ITERMX .AND. ITER(I).EQ.1)      ITER(I)=-1 
-          ENDIF                                                         
-  525   CONTINUE                                                        
-C                                                                       
-      IF(ITC.LT.2) THEN                                                 
-C                                                                       
-C     * OPTION #1: SECANT/BISECTION ITERATION METHOD.                   
-C                                                                       
-        DO 550 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(NITER(I).EQ.1) THEN                                    
-                  IF(RESID(I).GT.0.0) THEN                              
-                      TCAN(I)=TCAN(I)+TSTEP(I)                          
-                  ELSE                                                  
-                      TCAN(I)=TCAN(I)-TSTEP(I)                          
-                  ENDIF                                                 
-              ELSE                                                      
-                  IF((RESID(I).GT.0. .AND. TSTEP(I).LT.0.) .OR.         
-     1                (RESID(I).LT.0. .AND. TSTEP(I).GT.0.))    THEN    
-                      TSTEP(I)=-TSTEP(I)/2.0                            
-                  ENDIF                                                 
-                  TCAN(I)=TCAN(I)+TSTEP(I)                              
-              ENDIF                                                     
-              IF(ABS(TCAN(I)-TFREZ).LT.1.0E-6)             TCAN(I)=TFREZ
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-          ENDIF                                                         
-  550   CONTINUE                                                        
-C                                                                       
-      ELSE                                                              
-C                                                                       
-C     * OPTION #2: NEWTON-RAPHSON ITERATION METHOD.                     
-C                                                                       
-        DO 575 I=IL1,IL2                                                
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(NITER(I).GT.1)                              THEN       
-                  DCFLUX=(CFLX(I)-CFLUXM(I))/                           
-     1               SIGN(MAX(.001,ABS(TSTEP(I))),TSTEP(I))             
-                  IF(ABS(TVIRTA(I)-TVIRTC(I)).LT.0.4)                   
-     1                DCFLUX=MAX(DCFLUX,0.8*DCFLXM(I))                  
-                  DXEVAP=(XEVAP(I)-XEVAPM(I))/                          
-     1                SIGN(MAX(.001,ABS(TSTEP(I))),TSTEP(I))            
-              ELSE                                                      
-                  DCFLUX=0.                                             
-                  DXEVAP=0.                                             
-              ENDIF                                                     
-              XEVAPM(I)=XEVAP(I)                                        
-              CFLUXM(I)=CFLX(I)                                         
-              DCFLXM(I)=DCFLUX                                          
-              DRDT0=-4.0*SBC*TCAN(I)*TCAN(I)*TCAN(I)*(1.0-FSVF(I))*     
-     1              2.0-RHOAIR(I)*SPHAIR*(CFLX(I)+MAX(0.,               
-     2              TCAN(I)-TPOTA(I))*DCFLUX)+REAL(IEVAPC(I))*CPHCHC(I)*
-     3              RHOAIR(I)*(XEVAP(I)*WC(I)*A(I)*(B(I)-TFREZ)/        
-     4              ((TCAN(I)-B(I))*(1.0+WC(I)))**2-(QCAN(I)-QA(I))*    
-     5              DXEVAP)-CHCAP(I)/DELT                               
-              TSTEP(I)=-RESID(I)/DRDT0                                  
-              TSTEP(I)=MAX(-10.,MIN(5.,TSTEP(I)))                       
-              TCAN(I)=TCAN(I)+TSTEP(I)                                  
-              IF(ABS(TCAN(I)-TFREZ).LT.1.0E-3)             TCAN(I)=TFREZ
-              NITER(I)=NITER(I)+1                                       
-              NUMIT=NUMIT+1                                             
-              TAC(I)=TCAN(I)                                            
-              QAC(I)=QCAN(I)                                            
-              TVRTAC(I)=TVIRTC(I)                                       
-          ENDIF                                                         
-  575   CONTINUE                                                        
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-      ENDIF                                                             
-      IF(NUMIT.GT.0)                                    GO TO 400       
-C                                                                       
-C     * IF CONVERGENCE HAS NOT BEEN REACHED FOR ITERATION METHOD #2,    
-C     * CALCULATE TEMPERATURE AND FLUXES ASSUMING NEUTRAL STABILITY.    
-C                                                                       
-      IF(ITC.EQ.2) THEN                                                 
-C                                                                       
-        NUMIT=0                                                         
-        DO 600 I=IL1,IL2                                                
-          IEVAPC(I)=0                                                   
-          IF(ITER(I).EQ.-1)                   THEN                      
-            TCANT=TVIRTA(I)/(1.0+0.61*QCAN(I))                          
-            IF(ABS(RESID(I)).GT.100.)  THEN                             
-               TCAN(I)=TCANT                                            
-               IF(TCAN(I).GE.TFREZ)                         THEN        
-                  A(I)=17.269                                           
-                  B(I)=35.86                                            
-               ELSE                                                     
-                  A(I)=21.874                                           
-                  B(I)=7.66                                             
-               ENDIF                                                    
-               WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/               
-     1             (TCAN(I)-B(I)))/PADRY(I)                             
-               QCAN(I)=WCAN/(1.0+WCAN)                                  
-               IF(FSNOWC(I).GT.0.0)               THEN                  
-                   YEVAP=FRAINC(I)+FSNOWC(I)                            
-               ELSE                                                     
-                   YEVAP=FRAINC(I)+(1.0-FRAINC(I))*10./(10.+RC(I))      
-               ENDIF                                                    
-               QCAN(I)=YEVAP*QCAN(I)+(1.0-YEVAP)*QA(I)                  
-               QSTOR(I)=CHCAP(I)*(TCAN(I)-TCANO(I))/DELT                
-               QLWOC(I)=SBC*TCAN(I)*TCAN(I)*TCAN(I)*TCAN(I)             
-               RESID(I)=QSWNC(I)+(QLWIN(I)+QLWOG(I)-2.0*QLWOC(I))*      
-     1             (1.0-FSVF(I))+QSENSG(I)-QSTOR(I)                     
-               IF(RESID(I).GT.0.) THEN                                  
-                   QEVAPC(I)=RESID(I)                                   
-               ELSE                                                     
-                   QEVAPC(I)=RESID(I)*0.5                               
-               ENDIF                                                    
-               QSENSC(I)=RESID(I)-QEVAPC(I)                             
-               RESID(I)=0.                                              
-               EVAPC(I)=QEVAPC(I)/CPHCHC(I)                             
-               TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))                     
-               NUMIT=NUMIT+1                                            
-               IEVAPC(I)=1                                              
-            ENDIF                                                       
-          ENDIF                                                         
-  600   CONTINUE                                                        
-c                                                                       
-      IF(NUMIT.GT.0) THEN                                               
-         IF(ISLFD.LT.2) THEN                                            
-            CALL DRCOEF(CDM,CDH,RIB,CFLUX,QA,QA,ZOSCLM,ZOSCLH,          
-     1                  CRIB,TVIRTC,TVIRTA,VA,FI,IEVAPC,                
-     2                  ILG,IL1,IL2)                                    
-         ELSE                                                           
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TCAN,QCAN,H,ZOM,ZOH,                          
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,IEVAPC,JL )   
-         ENDIF                                                          
-      ENDIF                                                             
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-      IBAD=0                                                            
-C                                                                       
-      DO 625 I=IL1,IL2                                                  
-C         IF(FI(I).GT.0. .AND. ITER(I).EQ.-1)                      THEN 
-C             WRITE(6,6350) I,JL,NITER(I),RESID(I),TCAN(I),RIB(I)       
-C6350         FORMAT('0CANOPY ITERATION LIMIT',3X,3I3,3(F8.2,E12.4))    
-C         ENDIF                                                         
-          IF(FI(I).GT.0. .AND. (TCAN(I).LT.173.16 .OR.                  
-     1                           TCAN(I).GT.373.16))                THEN
-              IBAD=I                                                    
-          ENDIF                                                         
-  625 CONTINUE                                                          
-C                                                                       
-      IF(IBAD.NE.0)                                                 THEN
-          WRITE(6,6375) IBAD,JL,TCAN(IBAD),NITER(IBAD),ISNOW            
- 6375     FORMAT('0BAD CANOPY ITERATION TEMPERATURE',3X,2I3,F16.2,2I4)  
-          WRITE(6,6380) QSWNC(IBAD),QLWIN(IBAD),QLWOG(IBAD),            
-     1                  QLWOC(IBAD),QSENSG(IBAD),QSENSC(IBAD),          
-     2                  QEVAPC(IBAD),QSTOR(IBAD),QMELTC(IBAD)           
-          WRITE(6,6380) TCAN(IBAD),TPOTA(IBAD),TZERO(IBAD)              
- 6380     FORMAT(2X,9F10.2)                                             
-          CALL XIT('TSOLVC',-2)                                         
-      ENDIF                                                             
-C                                                                       
-C     * POST-ITERATION CLEAN-UP.                                        
-C                                                                       
-      NIT=0                                                             
-      DO 650 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.) THEN                                          
-              IF(RAICAN(I).GT.0. .AND. TCAN(I).LT.TFREZ)      THEN      
-                  QSTOR(I)=-CHCAP(I)*TCANO(I)/DELT                      
-                  ITER(I)=1                                             
-                  NIT=NIT+1                                             
-                  HFREZ=CHCAP(I)*(TFREZ-TCAN(I))                        
-                  HCONV=RAICAN(I)*CLHMLT                                
-                  IF(HFREZ.LE.HCONV)                       THEN         
-                     RCONV=HFREZ/CLHMLT                                 
-                     FSNOWC(I)=FSNOWC(I)+FRAINC(I)*RCONV/RAICAN(I)      
-                     FRAINC(I)=FRAINC(I)-FRAINC(I)*RCONV/RAICAN(I)      
-                     SNOCAN(I)=SNOCAN(I)+RCONV                          
-                     RAICAN(I)=RAICAN(I)-RCONV                          
-                     TCAN  (I)=TFREZ                                    
-                     QMELTC(I)=-CLHMLT*RCONV/DELT                       
-                     WCAN=0.622*611.0/PADRY(I)                          
-                     QCAN(I)=WCAN/(1.0+WCAN)                            
-                     TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))               
-                  ELSE                                                  
-                     HCOOL=HFREZ-HCONV                                  
-                     SNOCAN(I)=SNOCAN(I)+RAICAN(I)                      
-                     FSNOWC(I)=FSNOWC(I)+FRAINC(I)                      
-                     FRAINC(I)=0.0                                      
-                     TCAN  (I)=-HCOOL/(SPHVEG*CMASS(I)+SPHICE*          
-     1                         SNOCAN(I))+TFREZ                         
-                     QMELTC(I)=-CLHMLT*RAICAN(I)/DELT                   
-                     RAICAN(I)=0.0                                      
-                     A(I)=21.874                                        
-                     B(I)=7.66                                          
-                     WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/         
-     1                    (TCAN(I)-B(I)))/PADRY(I)                      
-                     QCAN(I)=WCAN/(1.0+WCAN)                            
-                     TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))               
-                  ENDIF                                                 
-                  CHCAP(I)=SPHVEG*CMASS(I)+SPHICE*SNOCAN(I)+            
-     1                     SPHW*RAICAN(I)                               
-                  QSTOR(I)=QSTOR(I)+CHCAP(I)*TCAN(I)/DELT               
-              ELSE                                                      
-                  ITER(I)=0                                             
-              ENDIF                                                     
-              IF(ITC.EQ.2) THEN                                         
-                  TAC(I)=TCAN(I)                                        
-                  QAC(I)=QCAN(I)                                        
-                  TVRTAC(I)=TVIRTC(I)                                   
-              ENDIF                                                     
-          ENDIF                                                         
-  650 CONTINUE                                                          
-C                                                                       
-      DO 675 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.) THEN                                          
-              IF(SNOCAN(I).GT.0. .AND. TCAN(I).GT.TFREZ)    THEN        
-                  QSTOR(I)=-CHCAP(I)*TCANO(I)/DELT                      
-                  ITER(I)=1                                             
-                  NIT=NIT+1                                             
-                  HMELT=CHCAP(I)*(TCAN(I)-TFREZ)                        
-                  HCONV=SNOCAN(I)*CLHMLT                                
-                  IF(HMELT.LE.HCONV)                       THEN         
-                     SCONV=HMELT/CLHMLT                                 
-                     FRAINC(I)=FRAINC(I)+FSNOWC(I)*SCONV/SNOCAN(I)      
-                     FSNOWC(I)=FSNOWC(I)-FSNOWC(I)*SCONV/SNOCAN(I)      
-                     SNOCAN(I)=SNOCAN(I)-SCONV                          
-                     RAICAN(I)=RAICAN(I)+SCONV                          
-                     TCAN  (I)=TFREZ                                    
-                     QMELTC(I)=CLHMLT*SCONV/DELT                        
-                     WCAN=0.622*611.0/PADRY(I)                          
-                     QCAN(I)=WCAN/(1.0+WCAN)                            
-                     TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))               
-                  ELSE                                                  
-                     HWARM=HMELT-HCONV                                  
-                     RAICAN(I)=RAICAN(I)+SNOCAN(I)                      
-                     FRAINC(I)=FRAINC(I)+FSNOWC(I)                      
-                     FSNOWC(I)=0.0                                      
-                     TCAN  (I)=HWARM/(SPHVEG*CMASS(I)+SPHW*             
-     1                         RAICAN(I))+TFREZ                         
-                     QMELTC(I)=CLHMLT*SNOCAN(I)/DELT                    
-                     SNOCAN(I)=0.0                                      
-                     A(I)=17.269                                        
-                     B(I)=35.86                                         
-                     WCAN=0.622*611.0*EXP(A(I)*(TCAN(I)-TFREZ)/         
-     1                    (TCAN(I)-B(I)))/PADRY(I)                      
-                     QCAN(I)=WCAN/(1.0+WCAN)                            
-                     TVIRTC(I)=TCAN(I)*(1.0+0.61*QCAN(I))               
-                  ENDIF                                                 
-                  CHCAP(I)=SPHVEG*CMASS(I)+SPHW*RAICAN(I)+              
-     1                     SPHICE*SNOCAN(I)                             
-                  QSTOR(I)=QSTOR(I)+CHCAP(I)*TCAN(I)/DELT               
-              ENDIF                                                     
-              IF(ITC.EQ.2) THEN                                         
-                  TAC(I)=TCAN(I)                                        
-                  QAC(I)=QCAN(I)                                        
-                  TVRTAC(I)=TVIRTC(I)                                   
-              ENDIF                                                     
-          ENDIF                                                         
-  675 CONTINUE                                                          
-C                                                                       
-      IF(NIT.GT.0)                                         THEN         
-C                                                                       
-C     * CALCULATE SURFACE DRAG COEFFICIENTS (STABILITY-DEPENDENT)       
-C     * AND OTHER RELATED QUANTITIES BETWEEN CANOPY AIR SPACE AND       
-C     * ATMOSPHERE.                                                     
-C                                                                       
-        IF(ISLFD.LT.2) THEN                                             
-            CALL DRCOEF(CDM,CDH,RIB,CFLUX,QAC,QA,ZOSCLM,ZOSCLH,         
-     1                  CRIB,TVRTAC,TVIRTA,VA,FI,ITER,                  
-     2                  ILG,IL1,IL2)                                    
-        ELSE                                                            
-            CALL FLXSURFZ(CDM,CDH,CFLUX,RIB,FTEMP,FVAP,ILMO,            
-     1                    UE,FCOR,TPOTA,QA,ZRSLFM,ZRSLFH,VA,            
-     2                    TAC,QAC,H,ZOM,ZOH,                            
-     3                    LZZ0,LZZ0T,FM,FH,ILG,IL1,IL2,FI,ITER,JL )     
-        ENDIF                                                           
-      ENDIF                                                             
-C                                                                       
-C     * REMAINING CALCULATIONS.                                         
-C                                                                       
-      IF(ITC.EQ.1) THEN                                                 
-C                                                                       
-      DO 700 I=IL1,IL2                                                  
-          IF (FI(I).GT.0. .AND. ITER(I).EQ.1)                THEN       
-              XEVAP(I)=RBINV(I)                                         
-              QAC(I)=(QCAN(I)*XEVAP(I)+QZERO(I)*RAGINV(I)+              
-     1            QA(I)*CFLUX(I))/(XEVAP(I)+RAGINV(I)+CFLUX(I))         
-              IF(QAC(I).LT.QCAN(I))                     THEN            
-                 IF(FSNOWC(I).GT.0.0)               THEN                
-                     XEVAP(I)=(FRAINC(I)+FSNOWC(I))/RB(I)               
-                 ELSE                                                   
-                     XEVAP(I)=FRAINC(I)/RB(I)+(1.0-FRAINC(I))/          
-     1                        (RB(I)+RC(I))                             
-                     QAC(I)=(QCAN(I)*XEVAP(I)+QZERO(I)*RAGINV(I)+       
-     1                   QA(I)*CFLUX(I))/(XEVAP(I)+RAGINV(I)+           
-     2                   CFLUX(I))                                      
-                 ENDIF                                                  
-              ELSE                                                      
-                  IF(FSNOWC(I).GT.1.0E-5) THEN                          
-                      XEVAP(I)=FSNOWC(I)/RB(I)                          
-                  ELSE                                                  
-                      XEVAP(I)=1.0/RB(I)                                
-                  ENDIF                                                 
-              ENDIF                                                     
-              TAC(I)=(TCAN(I)*RBINV(I)+TPOTG(I)*RAGINV(I)+              
-     1            TPOTA(I)*CFLUX(I))/(RBINV(I)+RAGINV(I)+CFLUX(I))      
-              TVRTAC(I)=TAC(I)*(1.0+0.61*QAC(I))                        
-              CFSENS(I)=RBINV(I)                                        
-              CFEVAP(I)=XEVAP(I)                                        
-          ENDIF                                                         
-700   CONTINUE                                                          
-C                                                                       
-      ELSE                                                              
-C                                                                       
-      DO 750 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              CFLX(I)=RBINV(I)*CFLUX(I)/(RBINV(I)+CFLUX(I))             
-              CFLX(I)=CFLUX(I)+(CFLX(I)-CFLUX(I))*                      
-     1            MIN(1.0,QSWINV(I)*0.04)                               
-              RA(I)=1.0/CFLX(I)                                         
-              IF(QA(I).LT.QCAN(I))                     THEN             
-                 IF(FSNOWC(I).GT.0.0)               THEN                
-                     XEVAP(I)=(FRAINC(I)+FSNOWC(I))/RA(I)               
-                 ELSE                                                   
-                     XEVAP(I)=FRAINC(I)/RA(I)+(1.0-FRAINC(I))/          
-     1                        (RA(I)+RC(I))                             
-                 ENDIF                                                  
-              ELSE                                                      
-                  IF(FSNOWC(I).GT.1.0E-5) THEN                          
-                      XEVAP(I)=FSNOWC(I)/RA(I)                          
-                  ELSE                                                  
-                      XEVAP(I)=1.0/RA(I)                                
-                  ENDIF                                                 
-              ENDIF                                                     
-              QCAN(I)=RA(I)*XEVAP(I)*QCAN(I)+(1.0-RA(I)*                
-     1            XEVAP(I))*QA(I)                                       
-              CFSENS(I)=CFLX(I)                                         
-              CFEVAP(I)=CFLX(I)                                         
-              TAC(I)=TPOTA(I)                                           
-              QAC(I)=QA(I)                                              
-          ENDIF                                                         
-750   CONTINUE                                                          
-C                                                                       
-      ENDIF                                                             
-C                                                                       
-      DO 800 I=IL1,IL2                                                  
-          IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                       THEN 
-              IF(SNOCAN(I).GT.0.)             THEN                      
-                  CPHCHC(I)=CLHVAP+CLHMLT                               
-              ELSE                                                      
-                  CPHCHC(I)=CLHVAP                                      
-              ENDIF                                                     
-              QLWOC(I)=SBC*TCAN(I)*TCAN(I)*TCAN(I)*TCAN(I)              
-              QSENSC(I)=RHOAIR(I)*SPHAIR*CFSENS(I)*(TCAN(I)-TAC(I))     
-              IF(FRAINC(I).GT.0. .OR. FSNOWC(I).GT.0. .OR.              
-     1           RC(I).LE.5000. .OR. QAC(I).GT.QCAN(I))       THEN      
-                  EVAPC(I)=RHOAIR(I)*CFEVAP(I)*(QCAN(I)-QAC(I))         
-              ELSE                                                      
-                  EVAPC(I)=0.0                                          
-              ENDIF                                                     
-              IF(EVAPC(I).LT.0. .AND. TCAN(I).GE.TADP(I)) EVAPC(I)=0.0  
-              IF(SNOCAN(I).GT.0.)                            THEN       
-                  EVPWET(I)=SNOCAN(I)/DELT                              
-                  IF(EVAPC(I).GT.EVPWET(I)) EVAPC(I)=EVPWET(I)
-              ELSE                                                      
-                  EVPWET(I)=RAICAN(I)/DELT                              
-                  IF(EVAPC(I).GT.EVPWET(I)) THEN  
-                      WTRANSP=(EVAPC(I)-EVPWET(I))*DELT
-                      EVPMAX(I)=EVPWET(I)
-                      WTRTOT(I)=0.0
-                      DO J=1,IG
-                          WTEST=WTRANSP*FROOT(I,J)
-                          WROOT(I,J)=MIN(WTEST,WAVAIL(I,J))
-                          WTRTOT(I)=WTRTOT(I)+WROOT(I,J)
-                          EVPMAX(I)=EVPMAX(I)+WROOT(I,J)/DELT
-                      ENDDO
-                      IF(EVAPC(I).GT.EVPMAX(I)) EVAPC(I)=EVPMAX(I)
-                  ENDIF                                
-              ENDIF                                                     
-              QEVAPC(I)=CPHCHC(I)*EVAPC(I)                              
-              RESID(I)=QSWNC(I)+(QLWIN(I)+QLWOG(I)-2.0*QLWOC(I))*       
-     1             (1.0-FSVF(I))+QSGADD(I)-QSENSC(I)-QEVAPC(I)-         
-     2             QSTOR(I)-QMELTC(I)                                   
-          ENDIF                                                         
-  800 CONTINUE                                                          
-C                                                                       
-      DO 850 I=IL1,IL2                                                  
-          IF(FI(I).GT.0.)                                          THEN 
-              IF(ABS(EVAPC(I)).LT.1.0E-8) THEN                          
-                  RESID(I)=RESID(I)+QEVAPC(I)                           
-                  EVAPC(I)=0.0                                          
-                  QEVAPC(I)=0.0                                         
-              ENDIF                                                     
-              QSENSC(I)=QSENSC(I)+RESID(I)                              
-              IF(ABS(TZERO(I)-TFREZ).LT.1.0E-3) THEN                    
-                  QMELTG(I)=QSWNG(I)+FSVF(I)*QLWIN(I)+(1.0-FSVF(I))*    
-     1                QLWOC(I)-QLWOG(I)-QSENSG(I)-QEVAPG(I)-GZERO(I)    
-              ELSE                                                      
-                  GZERO(I)=QSWNG(I)+FSVF(I)*QLWIN(I)+(1.0-FSVF(I))*     
-     1                QLWOC(I)-QLWOG(I)-QSENSG(I)-QEVAPG(I)             
-              ENDIF                                                     
-              IF(EVAPC(I).LT.0.) THEN                                   
-                  IF(SNOCAN(I).GT.0.)             THEN                  
-                      SNOCAN(I)=SNOCAN(I)-EVAPC(I)*DELT                 
-                      QFCF(I)=QFCF(I)+FI(I)*EVAPC(I)                    
-                      HTCC(I)=HTCC(I)-FI(I)*TCAN(I)*SPHICE*EVAPC(I)     
-                  ELSE                                                  
-                      RAICAN(I)=RAICAN(I)-EVAPC(I)*DELT                 
-                      QFCL(I)=QFCL(I)+FI(I)*EVAPC(I)                    
-                      HTCC(I)=HTCC(I)-FI(I)*TCAN(I)*SPHW*EVAPC(I)       
-                  ENDIF                                                 
-                  EVAP(I)=EVAP(I)+FI(I)*EVAPC(I)                        
-                  EVAPC(I)=0.0                                          
-                  CHCAP(I)=SPHVEG*CMASS(I)+SPHICE*SNOCAN(I)+            
-     1                     SPHW*RAICAN(I)                               
-              ENDIF                                                     
-              QSWNET(I)=QSWNG(I)+QSWNC(I)+QTRANS(I)                     
-              QLWOUT(I)=FSVF(I)*QLWOG(I)+(1.0-FSVF(I))*QLWOC(I)         
-              QSENS(I)=QSENSC(I)+QSENSG(I)-QSGADD(I)                    
-              QEVAP(I)=QEVAPC(I)+QEVAPG(I)                              
-              EVAPC(I)=EVAPC(I)/RHOW                                    
-              EVAPG(I)=EVAPG(I)/RHOW                                    
-              ITERCT(I,KF1(I),NITER(I))=ITERCT(I,KF1(I),NITER(I))+1     
-          ENDIF                                                         
-  850 CONTINUE                                                          
-                                                                        
-      IF (ICTEMMOD.EQ.1) THEN                                           
-C                                                                       
-C       * STORE AERODYNAMIC CONDUCTANCE FOR USE IN NEXT TIME STEP       
-C       * OVERWRITE OLDER NUMBERS ONLY WHEN FRACTION OF CANOPY          
-C       * OR FRACTION OF CANOPY OVER SNOW (AKA FI) IS > 0.              
-C                                                                       
-        DO 900 I = IL1, IL2                                             
-          IF(FI(I).GT.0.)                                          THEN 
-            CFLUXV(I) = CFLUX(I)                                        
-          ELSE                                                          
-            CFLUXV(I) = CFLUXV_IN(I)                                    
-          ENDIF                                                         
-  900   CONTINUE                                                        
-      ENDIF                                                             
-C                                                                       
-      DO 950 J=1,IG
-      DO 950 I=IL1,IL2
-          IF(FI(I).GT.0.)                                          THEN 
-              IF(WTRTOT(I).GT.0.0) FROOT(I,J)=WROOT(I,J)/WTRTOT(I)
-          ENDIF                                                         
-  950 CONTINUE
-C                                                                       
-      RETURN                                                            
-      END
+subroutine tsolvc(isnow,fi, &
+                        qswnet,qswnc,qswng,qlwout,qlwoc,qlwog,qtrans, &
+                        qsens,qsensc,qsensg,qevap,qevapc,qevapg,evapc, &
+                        evapg,evap,tcan,qcan,tzero,qzero,gzero,qmeltc, &
+                        qmeltg,raican,snocan,cdh,cdm,rib,tac,qac, &
+                        cflux,ftemp,fvap,ilmo,ue,h,qfcf,qfcl,htcc, &
+                        qswinv,qswini,qlwin,tpota,ta,qa,va,vac,padry, &
+                        rhoair,alvisc,alnirc,alvisg,alnirg,trvisc,trnirc, &
+                        fsvf,crib,cphchc,cphchg,cevap,tadp,tvirta,rc, &
+                        rbcoef,zosclh,zosclm,zrslfh,zrslfm,zoh,zom, &
+                        fcor,gconst,gcoeff,tgnd,trsnow,fsnowc,frainc, &
+                        chcap,cmass,pcpr,froot,thlmin,delzw,rhosno,zsnow, &
+                        iwater,ievap,iterct, &
+                        islfd,itc,itcg,ilg,il1,il2,jl,n, &
+                        tstep,tvirtc,tvirtg,evbeta,xevap,evpwet,q0sat, &
+                        ra,rb,raginv,rbinv,rbtinv,rbcinv,tvrtac, &
+                        tpotg,resid, &
+                        tcano,wzero,xevapm,dcflxm,wc,dragin,cfluxm,cflx, &
+                        ievapc,trtop,qstor,cfsens,cfevap,qsgadd,a,b, &
+                        lzz0,lzz0t,fm,fh,iter,niter,kf1,kf2, &
+                        ailcg,fcanc,co2conc,rmatctem, &
+                        thliq,fieldsm,wiltsm,isand,ig,coszs,pressg, &
+                        xdiffus,ictem,ic,co2i1,co2i2, &
+                        ictemmod,slai,fcancmx,l2max, &
+                        nol2pfts,cfluxv,anveg,rmlveg)
+  !
+  !     * jul 22/15 - d.verseghy. limit calculated evaporation rates
+  !     *                         according to water availability.
+  !     * jun 27/14 - d.verseghy. change iteration limit back to 50 for
+  !     *                         bisection scheme; bugfix in calculation
+  !     *                         of evpwet.
+  !     * oct 30/12 - v. arora  - cfluxv was being initialized to zero inappropriately
+  !     *                         for mosaic runs. not a problem with composite
+  !     *                         runs. created a temporary storage var to allow
+  !     *                         an appropriate value for the initialization
+  !     * sep 05/12 - j.melton. - made an implicit int to real :: conversion
+  !     *                         explicit. also problem with tac, see note
+  !     *                         in the code before call to phtsyn.
+  !     * nov 11/11 - m.lazare. - incorporates ctem. this involves
+  !     *                         several changes and new output routines.
+  !     *                         qswnvc is promoted to a work array
+  !     *                         since passed as input to the new called
+  !     *                         photosynthesis routine "PHTSYN3". the
+  !     *                         ctem canopy resistance coming out of
+  !     *                         this routine, "RCPHTSYN" is stored into
+  !     *                         the usual "RC" array as long as the
+  !     *                         bone-dry soil flag is not set (rc=1.e20).
+  !     *                         we also have to pass "TA" through from
+  !     *                         classt. finally, "ISAND", "FIELDSM" and
+  !     *                         "WILTSM" are passed through to phtsyn3
+  !     *                         for ctem.
+  !     * oct 14/11 - d.verseghy. for post-iteration cleanup with n-r scheme,
+  !     *                         remove condition involving last iteration
+  !     *                         temperature.
+  !     * dec 07/09 - d.verseghy. restore evapotranspiration when
+  !     *                         precipitation is occurring; add evapc
+  !     *                         to evap when deposition of water on
+  !     *                         canopy is occurring.
+  !     * mar 13/09 - d.verseghy. replace common block surfcon with classd2
+  !     *                         revised call to flxsurfz.
+  !     * jan 20/09 - d.verseghy. correct calculation of tpotg.
+  !     * jan 06/09 - e.chan/d.verseghy. set upper limit for tstep in
+  !     *                         n-r iteration scheme.
+  !     * feb 26/08 - d.verseghy. streamline some calculations; remove
+  !     *                         "ILW" switch; suppress water vapour flux
+  !     *                         if precipitation is occurring.
+  !     * feb 19/07 - d.verseghy. update canopy water stores in this
+  !     *                         routine instead of canadd for cases
+  !     *                         of water deposition.
+  !     * may 17/06 - d.verseghy. add il1 and il2 to call to flxsurfz
+  !     *                         remove jl from call to drcoef.
+  !     * apr 15/05 - d.verseghy. sublimation of intercepted snow takes
+  !     *                         place before evaporation of intercepted
+  !     *                         rain.
+  !     * apr 14/05 - y.delage.   refinements to n-r iteration scheme.
+  !     * feb 23/05 - d.verseghy. incorporate a switch to use either the
+  !     *                         bisection iteration scheme with canopy
+  !     *                         air parametrization, or the newton-
+  !     *                         raphson iteration scheme with modified
+  !     *                         zoh.
+  !     * jan 31/05 - y.delage.   use the canopy air resistance to calculate a
+  !     *                         roughness length for temperature and humidity.
+  !     *                         replace secant method by newton-raphson scheme
+  !     *                         for both iteration loops.
+  !     *                         limit number of iterations (itermx) to 5 and
+  !     *                         apply corrections if residue remains.
+  !     * jan 12/05 - p.bartlett/d.verseghy. modification to calculation
+  !     *                         of rbinv; allow sublimation of frozen
+  !     *                         water only onto snow-covered portion
+  !     *                         of canopy.
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * aug 06/04 - y.delage/d.verseghy. protect sensitive calculations
+  !     *                         from roundoff errors.
+  !     * nov 07/02 - y.delage/d.verseghy. new call to flxsurfz; virtual
+  !     *                         and potential temperature corrections.
+  !     * nov 01/02 - p.bartlett. modifications to calculations of qac
+  !     *                         and rb.
+  !     * jul 26/02 - d.verseghy. shortened class4 common block.
+  !     * mar 28/02 - d.verseghy. streamlined subroutine call.
+  !     * mar 10/02 - m.lazare.   vectorize loop 650 by splitting into two.
+  !     * jan 18/02 - p.bartlett/d.verseghy. new "BETA" formulation for
+  !     *                         bare soil evaporation based on lee and
+  !     *                         pielke.
+  !     * apr 11/01 - m.lazare.   shortened "CLASS2" common block.
+  !     * oct 06/00 - d.verseghy. conditional "IF" in iteration sequence
+  !     *                         to avoid divide by zero.
+  !     * dec 16/99 - a.wu/d.verseghy. revised canopy turbulent flux
+  !     *                              formulation: add parametrization
+  !     *                              of canopy air temperature.
+  !     * dec 07/99 - a.wu/d.verseghy. new soil evaporation formulation.
+  !     * jul 24/97 - d.verseghy. class - version 2.7.
+  !     *                         replace bisection method in surface
+  !     *                         temperature iteration scheme with
+  !     *                         secant method for first ten iterations.
+  !     *                         pass qzero,qa,zoms,zohs to revised
+  !     *                         drcoef (zoms and zohs also new work arrays
+  !     *                         passed to this routine).
+  !     * jun 20/97 - d.verseghy. pass in new "CLASS4" common block.
+  !     * jan 02/96 - d.verseghy. class - version 2.5.
+  !     *                         completion of energy balance
+  !     *                         diagnostics.  also, pass switch "ILW"
+  !     *                         through subroutine call, specifying
+  !     *                         whether qlwin represents incoming
+  !     *                         (ilw=1) or net (ilw=2) longwave
+  !     *                         radiation above the ground.
+  !     * nov 30/94 - m.lazare.   class - version 2.3.
+  !     *                         new drag coefficient and related fields,
+  !     *                         now determined in routine "DRCOEF".
+  !     * oct 04/94 - d.verseghy. change "CALL ABORT" to "CALL XIT" to
+  !     *                         enable running on pcs.
+  !     * jan 24/94 - m.lazare.   unformatted i/o commented out in loops
+  !     *                         200 and 600.
+  !     * jul 29/93 - d.verseghy. class - version 2.2.
+  !     *                         add transmission through snowpack to
+  !     *                         "QSWNET" for diagnostic purposes.
+  !     * oct 15/92 - d.verseghy/m.lazare. class - version 2.1.
+  !     *                                  revised and vectorized code
+  !     *                                  for model version gcm7.
+  !     * aug 12/91 - d.verseghy. iterative temperature calculations
+  !     *                         for vegetation canopy and underlying
+  !     *                         surface.
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: isnow !<
+  integer :: islfd !<
+  integer :: itc !<
+  integer :: itcg !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
+  integer :: j !<
+  integer :: n !<
+  integer :: kk !<
+  !
+  integer :: numit !<
+  integer :: ibad !<
+  integer :: nit !<
+  integer :: itermx !<
+  !
+  !     * output arrays.
+  !
+  real :: qswnet(ilg) !<
+  real :: qswnc (ilg) !<
+  real :: qswng (ilg) !<
+  real :: qlwout(ilg) !<
+  real :: qlwoc (ilg) !<
+  real :: qlwog (ilg) !<
+  real :: qtrans(ilg) !<
+  real :: qsens (ilg) !<
+  real :: qsensc(ilg) !<
+  real :: qsensg(ilg) !<
+  real :: qevap (ilg) !<
+  real :: qevapc(ilg) !<
+  real :: qevapg(ilg) !<
+  real :: evapc (ilg) !<
+  real :: evapg (ilg) !<
+  real :: tcan  (ilg) !<
+  real :: qcan  (ilg) !<
+  real :: tzero (ilg) !<
+  real :: qzero (ilg) !<
+  real :: gzero (ilg) !<
+  real :: qmeltc(ilg) !<
+  real :: qmeltg(ilg) !<
+  real :: raican(ilg) !<
+  real :: snocan(ilg) !<
+  real :: cdh   (ilg) !<
+  real :: cdm   (ilg) !<
+  real :: rib   (ilg) !<
+  real :: tac   (ilg) !<
+  real :: qac   (ilg) !<
+  real :: cflux (ilg) !<
+  real :: ftemp (ilg) !<
+  real :: fvap  (ilg) !<
+  real :: ilmo  (ilg) !<
+  real :: ue    (ilg) !<
+  real :: h     (ilg) !<
+  real :: qfcf  (ilg) !<
+  real :: qfcl  (ilg) !<
+  real :: htcc  (ilg) !<
+  real :: evap  (ilg) !<
+  !
+  !     * input arrays.
+  !
+  real :: fi    (ilg) !<
+  real :: qswinv(ilg) !<
+  real :: qswini(ilg) !<
+  real :: qlwin (ilg) !<
+  real :: tpota (ilg) !<
+  real :: ta    (ilg) !<
+  real :: qa    (ilg) !<
+  real :: va    (ilg) !<
+  real :: vac   (ilg) !<
+  real :: padry (ilg) !<
+  real :: rhoair(ilg) !<
+  real :: alvisc(ilg) !<
+  real :: alnirc(ilg) !<
+  real :: alvisg(ilg) !<
+  real :: alnirg(ilg) !<
+  real :: trvisc(ilg) !<
+  real :: trnirc(ilg) !<
+  real :: fsvf  (ilg) !<
+  real :: crib  (ilg) !<
+  real :: cphchc(ilg) !<
+  real :: cphchg(ilg) !<
+  real :: cevap (ilg) !<
+  real :: tadp  (ilg) !<
+  real :: tvirta(ilg) !<
+  real :: rc    (ilg) !<
+  real :: rbcoef(ilg) !<
+  real :: zosclh(ilg) !<
+  real :: zosclm(ilg) !<
+  real :: zrslfh(ilg) !<
+  real :: zrslfm(ilg) !<
+  real :: zoh   (ilg) !<
+  real :: zom   (ilg) !<
+  real :: fcor  (ilg) !<
+  real :: gconst(ilg) !<
+  real :: gcoeff(ilg) !<
+  real :: tgnd  (ilg) !<
+  real :: trsnow(ilg) !<
+  real :: fsnowc(ilg) !<
+  real :: frainc(ilg) !<
+  real :: chcap (ilg) !<
+  real :: cmass (ilg) !<
+  real :: pcpr  (ilg) !<
+  real :: rhosno(ilg) !<
+  real :: zsnow (ilg) !<
+  !
+  real :: froot (ilg,ig) !<
+  real :: thlmin(ilg,ig) !<
+  real :: delzw(ilg,ig) !<
+  !
+  integer              :: iwater(ilg) !<
+  integer              :: ievap (ilg) !<
+  integer              :: iterct(ilg,6,50) !<
+  !
+  !     * arrays for ctem.
+  !
+  !     * ailcg    - green lai for carbon purposes
+  !     * fcanc    - fractional coverage of 8 carbon pfts
+  !     * co2conc  - atmos. co2 conc. in ppm
+  !     * rmatctem - fraction of roots in each soil layer for each of the 8 pfts
+  !                  for carbon related purposes.
+  !     * rcphtsyn - stomatal resistance estimated by the phtsyn subroutine, s/m
+  !     * COSZS    - COS OF SUN'S ZENITH ANGLE
+  !     * xdiffus  - fraction of diffused radiation
+  !     * co2i1    - intercellular co2 conc.(pa) for the single/sunlit leaf
+  !     * co2i2    - intercellular co2 conc.(pa) for the shaded leaf
+  !     * CTEM1    - LOGICAL BOOLEAN FOR USING CTEM's STOMATAL RESISTANCE
+  !                  or not
+  !     * CTEM2    - LOGICAL BOOLEAN FOR USING CTEM's STRUCTURAL ATTRIBUTES
+  !                  or not
+  !     * slai     - storage lai. see phtsyn subroutine for more details.
+  !     * fcancmx  - max. fractional coverage of ctem pfts
+  !     * l2max    - max. number of level 2 ctem pfts
+  !     * nol2pfts - number of level 2 ctem pfts
+  !     * ANVEG    - NET PHTOSYNTHETIC RATE, u-MOL/M^2/S, FOR CTEM's 8 PFTs
+  !     * RMLVEG   - LEAF MAINTENANCE RESP. RATE, u-MOL/M^2/S, FOR CTEM's 8 PFTs
+  !
+  real :: ailcg(ilg,ictem) !<
+  real :: fcanc(ilg,ictem) !<
+  real :: co2conc(ilg) !<
+  real :: co2i1(ilg,ictem) !<
+  real :: co2i2(ilg,ictem) !<
+  real :: coszs(ilg) !<
+  real :: pressg(ilg) !<
+  real :: xdiffus(ilg) !<
+  real :: slai(ilg,ictem) !<
+  real :: rmatctem(ilg,ictem,ig) !<
+  real :: fcancmx(ilg,ictem) !<
+  real :: anveg(ilg,ictem) !<
+  real :: rmlveg(ilg,ictem) !<
+  real :: thliq(ilg,ig) !<
+  real :: fieldsm(ilg,ig) !<
+  real :: wiltsm(ilg,ig) !<
+  real :: cfluxv(ilg) !<
+  real :: cfluxv_in(ilg) !<
+
+  integer, dimension(ilg,ig) :: isand !<
+  !
+  integer :: ictem !<
+  integer :: ictemmod !<
+  integer :: l2max !<
+  integer :: nol2pfts(ic) !<
+  integer :: ic !<
+  integer :: ig !<
+  !
+  !     * local work arrays for ctem.
+  !
+  real :: rcphtsyn(ilg) !<
+  real :: qswnvc(ilg) !<
+  !
+  !     * general internal work arrays.
+  !
+  real :: tstep (ilg) !<
+  real :: tvirtc(ilg) !<
+  real :: tvirtg(ilg) !<
+  real :: evbeta(ilg) !<
+  real :: xevap (ilg) !<
+  real :: evpwet(ilg) !<
+  real :: q0sat (ilg) !<
+  real :: ra    (ilg) !<
+  real :: rb    (ilg) !<
+  real :: raginv(ilg) !<
+  real :: rbinv (ilg) !<
+  real :: rbtinv(ilg) !<
+  real :: rbcinv(ilg) !<
+  real :: tvrtac(ilg) !<
+  real :: tpotg (ilg) !<
+  real :: resid (ilg) !<
+  real :: tcano (ilg) !<
+  real :: trtop (ilg) !<
+  real :: qstor (ilg) !<
+  real :: a     (ilg) !<
+  real :: b     (ilg) !<
+  real :: lzz0  (ilg) !<
+  real :: lzz0t (ilg) !<
+  real :: fm    (ilg) !<
+  real :: fh    (ilg) !<
+  real :: wzero (ilg) !<
+  real :: xevapm(ilg) !<
+  real :: dcflxm(ilg) !<
+  real :: wc    (ilg) !<
+  real :: dragin(ilg) !<
+  real :: cfluxm(ilg) !<
+  real :: cfsens(ilg) !<
+  real :: cfevap(ilg) !<
+  real :: qsgadd(ilg) !<
+  real :: cflx  (ilg) !<
+  real :: evpmax(ilg) !<
+  real :: wtrtot(ilg) !<
+  !
+  real :: wavail(ilg,ig) !<
+  real :: wroot (ilg,ig) !<
+  !
+  integer              :: iter  (ilg) !<
+  integer              :: niter (ilg) !<
+  integer              :: ievapc(ilg) !<
+  integer              :: kf1   (ilg) !<
+  integer              :: kf2   (ilg) !<
+  !
+  !     * temporary variables.
+  !
+  real :: qswnvg !<
+  real :: qswnig !<
+  real :: qswnic !<
+  real :: hfrez !<
+  real :: hconv !<
+  real :: rconv !<
+  real :: hcool !<
+  real :: hmelt !<
+  real :: sconv !<
+  real :: hwarm !<
+  real :: wcan !<
+  real :: dq0dt !<
+  real :: drdt0 !<
+  real :: qevapt !<
+  real :: bowen !<
+  real :: dcflux !<
+  real :: dxevap !<
+  real :: tcant !<
+  real :: qevapct !<
+  real :: tzerot !<
+  real :: yevap !<
+  real :: ragco !<
+  real :: ezero !<
+  real :: wtransp !<
+  real :: wtest !<
+  !
+  !     * common block parameters.
+  !
+  real :: delt !<
+  real :: tfrez !<
+  real :: rgas !<
+  real :: rgasv !<
+  real :: grav !<
+  real :: sbc !<
+  real :: vkc !<
+  real :: ct !<
+  real :: vmin !<
+  real :: hcpw !<
+  real :: hcpice !<
+  real :: hcpsol !<
+  real :: hcpom !<
+  real :: hcpsnd !<
+  real :: hcpcly !<
+  real :: sphw !<
+  real :: sphice !<
+  real :: sphveg !<
+  real :: sphair !<
+  real :: rhow !<
+  real :: rhoice !<
+  real :: tcglac !<
+  real :: clhmlt !<
+  real :: clhvap !<
+  real :: delta !<
+  real :: cgrav !<
+  real :: ckarm !<
+  real :: cpd !<
+  real :: as !<
+  real :: asx !<
+  real :: ci !<
+  real :: bs !<
+  real :: beta !<
+  real :: factn !<
+  real :: hmin !<
+  real :: angmax !<
+  !
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /phycon/ delta,cgrav,ckarm,cpd
+  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization and pre-iteration sequence.
+  !===================== ctem =====================================\
+  !
+  do i = 1,ilg
+    qswnvc(i)=0.0
+  end do
+  !===================== ctem =====================================/
+  !
+  if (itcg<2) then
+    itermx=50
+  else
+    itermx=5
+  end if
+  !      if (isnow==0) then
+  !          ezero=0.0
+  !      else
+  !          ezero=2.0
+  !      end if
+  ezero=0.0
+  ragco=1.9e-3
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (isnow==0) then
+        trtop(i)=0.
+      else
+        trtop(i)=trsnow(i)
+      end if
+      qswnvg=qswinv(i)*trvisc(i)*(1.0-alvisg(i))
+      qswnig=qswini(i)*trnirc(i)*(1.0-alnirg(i))
+      qswng(i)=qswnvg+qswnig
+      qtrans(i)=qswng(i)*trtop(i)
+      qswng(i)=qswng(i)-qtrans(i)
+      qswnvc(i)=qswinv(i)*(1.0-alvisc(i))-qswnvg
+      qswnic=qswini(i)*(1.0-alnirc(i))-qswnig
+      qswnc(i)=qswnvc(i)+qswnic
+      if (abs(tcan(i))<1.0e-3)        tcan(i)=tpota(i)
+      qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
+      !
+      if (tcan(i)>=tfrez) then
+        a(i)=17.269
+        b(i)=35.86
+      else
+        a(i)=21.874
+        b(i)=7.66
+      end if
+      wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+              (tcan(i)-b(i)))/padry(i)
+      qcan(i)=wcan/(1.0+wcan)
+      tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+      if (itc==2) then
+        tac(i)=tcan(i)
+        qac(i)=qa(i)
+      end if
+      tvrtac(i)=tac(i)*(1.0+0.61*qac(i))
+      !
+      if (snocan(i)>0.) then
+        cphchc(i)=clhvap+clhmlt
+      else
+        cphchc(i)=clhvap
+      end if
+      rbinv(i)=rbcoef(i)*sqrt(vac(i))
+      rb(i)=1.0/rbinv(i)
+      tzero(i)=tgnd(i)
+      tcano(i)=tcan(i)
+      tstep(i)=1.0
+      iter(i)=1
+      niter(i)=1
+      qmeltc(i)=0.0
+      qmeltg(i)=0.0
+      if (isnow==1) then
+        kf1(i)=1
+        kf2(i)=2
+        evpmax(i)=rhosno(i)*zsnow(i)/delt
+      else
+        kf1(i)=4
+        kf2(i)=5
+        evpmax(i)=rhow*(thliq(i,1)-thlmin(i,1))*delzw(i,1)/ &
+                       delt
+        evpmax(i)=max(evpmax(i),0.)
+      end if
+    end if
+  end do ! loop 50
+  !
+  !     * call photosynthesis subroutine here to get a new estimate of
+  !     * rc based on photosynthesis.
+  !
+  if (ictemmod==1) then
+    !
+    !       store cfluxv numbers in a temporary array
+    do i = il1, il2
+      cfluxv_in(i)=cfluxv(i)
+    end do
+    !
+    !       note: for now, ctem is using ta instead of tcan (the sub occurs
+    !             in phtsyn). jm 11/09/12. (this is currently under review.)
+    !
+    call phtsyn3(ailcg, fcanc,     tcan, co2conc,  pressg,    fi, &
+                     cfluxv,    qa,   qswnvc,      ic,   thliq, isand, &
+                     ta,        rmatctem,   coszs, xdiffus,   ilg, &
+                     il1,   il2,       ig,   ictem,   isnow,  slai, &
+                     fieldsm,wiltsm,  fcancmx,   l2max,nol2pfts, &
+                     rcphtsyn, co2i1,    co2i2,   anveg,  rmlveg)
+    !
+    !       * KEEP CLASS RC FOR BONEDRY POINTS (DIANA'S FLAG OF 1.E20) SUCH
+    !       * that we get (balt-beg) conservation.
+    !
+    do i =il1,il2
+      !          if (rc(i)<=10000.) then ! flag, turning on causes a major problem
+      !                                    when there is veg with no roots. va & jm oct2012
+      rc(i)=min(rcphtsyn(i),4999.999)
+      !          end if
+    end do ! loop 70
+  end if
+  !
+  !     * iteration for surface temperature of ground under canopy.
+  !     * loop is repeated until solutions have been found for all points
+  !     * on the current latitude circle(s).
+  !
+100 continue
+  !
+  numit=0
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      if (tzero(i)>=tfrez) then
+        a(i)=17.269
+        b(i)=35.86
+      else
+        a(i)=21.874
+        b(i)=7.66
+      end if
+      wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+               (tzero(i)-b(i)))/padry(i)
+      q0sat(i)=wzero(i)/(1.0+wzero(i))
+      if (iwater(i)>0) then
+        evbeta(i)=1.0
+        qzero(i)=q0sat(i)
+      else
+        evbeta(i)=cevap(i)
+        qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qac(i)
+        if (qzero(i)>qac(i) .and. ievap(i)==0) then
+          evbeta(i)=0.0
+          qzero(i)=qac(i)
+        end if
+      end if
+      !
+      tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpd
+      tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
+      if (tvirtg(i)>tvrtac(i)+1.) then
+        raginv(i)=ragco*(tvirtg(i)-tvrtac(i))**0.333333
+        dragin(i)=0.333*ragco*(tvirtg(i)-tvrtac(i))**(-.667)
+      else if (tvirtg(i)>(tvrtac(i)+0.001)) then
+        raginv(i)=ragco*(tvirtg(i)-tvrtac(i))
+        dragin(i)=ragco
+      else
+        raginv(i)=0.0
+        dragin(i)=0.0
+      end if
+      !
+      qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+      qsensg(i)=rhoair(i)*sphair*raginv(i)* &
+             (tpotg(i)-tac(i))
+      evapg (i)=rhoair(i)*(qzero(i)-qac(i))*raginv(i)
+      if (evapg(i)>evpmax(i)) evapg(i)=evpmax(i)
+      qevapg(i)=cphchg(i)*evapg(i)
+      gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+      resid(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+             qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)-gzero(i)
+      if (abs(resid(i))<5.0)                     iter(i)=0
+      if (abs(tstep(i))<1.0e-2)                  iter(i)=0
+      if (niter(i)==itermx .and. iter(i)==1)    iter(i)=-1
+    end if
+  end do ! loop 125
+  !
+  if (itcg<2) then
+    !
+    !     * option #1: bisection iteration method.
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        if (niter(i)==1) then
+          if (resid(i)>0.0) then
+            tzero(i)=tzero(i)+tstep(i)
+          else
+            tzero(i)=tzero(i)-tstep(i)
+          end if
+        else
+          if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+              (resid(i)<0. .and. tstep(i)>0.)) then
+            tstep(i)=-tstep(i)/2.0
+          end if
+          tzero(i)=tzero(i)+tstep(i)
+        end if
+        niter(i)=niter(i)+1
+        numit=numit+1
+      end if
+    end do ! loop 150
+    !
+  else
+    !
+    !     * option #2: newton-raphson iteration method.
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        dq0dt=-wzero(i)*a(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
+                (1.0+wzero(i)))**2*evbeta(i)
+        drdt0=-4.0*sbc*tzero(i)**3 &
+                -gcoeff(i)-rhoair(i)*sphair* &
+               (raginv(i)+(tpotg(i)-tac(i))*dragin(i))- &
+                cphchg(i)*rhoair(i)*(dq0dt*raginv(i) &
+               +(qzero(i)-qac(i))*dragin(i))
+        tstep(i)=-resid(i)/drdt0
+        if (abs(tstep(i))>20.0) tstep(i)=sign(10.0,tstep(i))
+        tzero(i)=tzero(i)+tstep(i)
+        niter(i)=niter(i)+1
+        numit=numit+1
+      end if
+    end do ! loop 175
+    !
+  end if
+  !
+  if (numit>0)                                    go to 100
+  !
+  !     * if convergence has not been reached for iteration method #2,
+  !     * calculate temperature and fluxes assuming neutral stability
+  !     * and using bowen ratio approach.
+  !
+  if (itcg==2) then
+    !
+    do i=il1,il2
+      if (iter(i)==-1) then
+        tzerot=tvirtc(i)/(1.0+0.61*qzero(i))
+        if (abs(resid(i))>15.) then
+          tzero(i)=tzerot
+          if (tzero(i)>=tfrez) then
+            a(i)=17.269
+            b(i)=35.86
+          else
+            a(i)=21.874
+            b(i)=7.66
+          end if
+          wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+               (tzero(i)-b(i)))/padry(i)
+          q0sat(i)=wzero(i)/(1.0+wzero(i))
+          qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qac(i)
+          qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+          gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+          resid(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+               qlwoc(i)-qlwog(i)-gzero(i)
+          qevapt=cphchg(i)*(qzero(i)-qac(i))
+          bowen=sphair*(tzero(i)-tac(i))/ &
+              sign(max(abs(qevapt),1.e-6),qevapt)
+          qevapg(i)=resid(i)/sign(max(abs(1.+bowen),0.1),1.+bowen)
+          qsensg(i)=resid(i)-qevapg(i)
+          resid(i)=0.
+          evapg(i)=qevapg(i)/cphchg(i)
+        end if
+      end if
+    end do ! loop 200
+    !
+  end if
+  !
+  ibad=0
+  !
+  do i=il1,il2
+    !          if (fi(i)>0. .and. iter(i)==-1)                     then
+    !              write(6,6250) i,jl,niter(i),resid(i),tzero(i),rib(i)
+    ! 6250          FORMAT('0SUBCAN ITERATION LIMIT',3X,3I3,3(F8.2,E12.4))
+    !          end if
+    if (fi(i)>0.) then
+      if (tzero(i)<173.16 .or. tzero(i)>373.16) then
+        ibad=i
+      end if
+    end if
+  end do ! loop 225
+  !
+  if (ibad/=0) then
+    write(6,6370) ibad,n,tzero(ibad),niter(ibad),isnow
+    6370     format('0BAD GROUND ITERATION TEMPERATURE',3x,2i10,f16.2,2i4)
+    write(6,6380) qswng(ibad),fsvf(ibad),qlwin(ibad),qlwoc(ibad), &
+         qlwog(ibad),qsensg(ibad),qevapg(ibad),gzero(ibad)
+    write(6,6380) tcan(ibad)
+    call xit('TSOLVC',-1)
+  end if
+  !
+  !     * post-iteration clean-up.
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if ((iwater(i)==1 .and. tzero(i)<tfrez) .or. &
+          (iwater(i)==2 .and. tzero(i)>tfrez)) then
+        tzero(i)=tfrez
+        wzero(i)=0.622*611.0/padry(i)
+        qzero(i)=wzero(i)/(1.0+wzero(i))
+        tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpd
+        tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
+        !
+        qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+        gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+        if (tvirtg(i)>(tvrtac(i)+0.001)) then
+          raginv(i)=ragco*(tvirtg(i)-tvrtac(i))**0.333333
+          qsensg(i)=rhoair(i)*sphair*raginv(i)* &
+                           (tpotg(i)-tac(i))
+          evapg (i)=rhoair(i)*(qzero(i)-qac(i))*raginv(i)
+        else
+          raginv(i)=0.0
+          qsensg(i)=0.0
+          evapg (i)=0.0
+        end if
+        if (evapg(i)>evpmax(i)) evapg(i)=evpmax(i)
+        qevapg(i)=cphchg(i)*evapg(i)
+        qmeltg(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+                  qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)-gzero(i)
+        resid(i)=0.0
+      end if
+      !
+      if (abs(evapg(i))<1.0e-8) then
+        resid(i)=resid(i)+qevapg(i)
+        evapg(i)=0.0
+        qevapg(i)=0.0
+      end if
+      !              if (resid(i)>15. .and. qevapg(i)>10. .and. pcpr(i)
+      !     1                   <1.0e-8)                 then
+      !                  qevapg(i)=qevapg(i)+resid(i)
+      !              else
+      qsensg(i)=qsensg(i)+resid(i)
+      !              end if
+      iterct(i,kf2(i),niter(i))=iterct(i,kf2(i),niter(i))+1
+    end if
+  end do ! loop 250
+  !
+  !     * pre-iteration sequence for vegetation canopy.
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      qsgadd(i)=0.0
+      if (itc==2) then
+        qsgadd(i)=qsensg(i)
+        tac(i)=tcan(i)
+        qac(i)=qcan(i)
+        tvrtac(i)=tvirtc(i)
+      end if
+      iter(i)=1
+      niter(i)=1
+      tstep(i)=1.0
+      cfluxm(i)=0.0
+      dcflxm(i)=0.0
+      wtrtot(i)=0.0
+    end if
+  end do ! loop 300
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0.) then
+        wavail(i,j)=rhow*(thliq(i,j)-thlmin(i,j))*delzw(i,j)
+        if (j==1 .and. evapg(i)>0.0) &
+            wavail(i,j)=wavail(i,j)-evapg(i)*delt
+        wavail(i,j)=max(wavail(i,j),0.)
+        wroot(i,j)=0.0
+      end if
+    end do
+  end do ! loop 350
+  !
+  if (itc<2) then
+    itermx=50
+  else
+    itermx=5
+  end if
+  !
+  !     * iteration for canopy temperature.
+  !     * loop is repeated until solutions have been found for all points
+  !     * on the current latitude circle(s).
+  !
+400 continue
+  !
+  numit=0
+  nit=0
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      nit=nit+1
+      if (itc==1) then
+        if (tcan(i)>=tfrez) then
+          a(i)=17.269
+          b(i)=35.86
+        else
+          a(i)=21.874
+          b(i)=7.66
+        end if
+        wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                  (tcan(i)-b(i)))/padry(i)
+        qcan(i)=wcan/(1.0+wcan)
+        tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+      end if
+    end if
+  end do ! loop 450
+  !
+  if (nit>0) then
+    !
+    !     * calculate surface drag coefficients (stability-dependent)
+    !     * and other related quantities between canopy air space and
+    !     * atmosphere.
+    !
+    if (islfd<2) then
+      call drcoef(cdm,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
+                        crib,tvrtac,tvirta,va,fi,iter, &
+                        ilg,il1,il2)
+    else
+      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tac,qac,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+    end if
+    !
+    !     * calculate canopy air temperature and specific humidity of
+    !     * canopy air (first without rc to check for condensation
+    !     * if no condensation exists, recalculate).
+    !
+    if (itc==1) then
+      !
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          xevap(i)=rbinv(i)
+          qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+               qa(i)*cflux(i))/(xevap(i)+raginv(i)+cflux(i))
+          if (qac(i)<qcan(i)) then
+            if (fsnowc(i)>0.0) then
+              xevap(i)=(frainc(i)+fsnowc(i))/rb(i)
+            else
+              xevap(i)=frainc(i)/rb(i)+(1.0-frainc(i))/ &
+                           (rb(i)+rc(i))
+              qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+                      qa(i)*cflux(i))/(xevap(i)+raginv(i)+ &
+                      cflux(i))
+            end if
+          else
+            if (fsnowc(i)>1.0e-5) then
+              xevap(i)=fsnowc(i)/rb(i)
+            else
+              xevap(i)=1.0/rb(i)
+            end if
+          end if
+          tac(i)=(tcan(i)*rbinv(i)+tpotg(i)*raginv(i)+ &
+               tpota(i)*cflux(i))/(rbinv(i)+raginv(i)+cflux(i))
+          tvrtac(i)=tac(i)*(1.0+0.61*qac(i))
+          cfsens(i)=rbinv(i)
+          cfevap(i)=xevap(i)
+        end if
+      end do ! loop 475
+      !
+    else
+      !
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          cflx(i)=rbinv(i)*cflux(i)/(rbinv(i)+cflux(i))
+          cflx(i)=cflux(i)+(cflx(i)-cflux(i))* &
+               min(1.0,qswinv(i)*0.04)
+          ra(i)=1.0/cflx(i)
+          if (qa(i)<qcan(i)) then
+            if (fsnowc(i)>0.0) then
+              xevap(i)=(frainc(i)+fsnowc(i))/ra(i)
+            else
+              xevap(i)=frainc(i)/ra(i)+(1.0-frainc(i))/ &
+                           (ra(i)+rc(i))
+            end if
+          else
+            if (fsnowc(i)>1.0e-5) then
+              xevap(i)=fsnowc(i)/ra(i)
+            else
+              xevap(i)=1.0/ra(i)
+            end if
+          end if
+          if (tcan(i)>=tfrez) then
+            a(i)=17.269
+            b(i)=35.86
+          else
+            a(i)=21.874
+            b(i)=7.66
+          end if
+          wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                (tcan(i)-b(i)))/padry(i)
+          wc(i)=wcan
+          qcan(i)=wcan/(1.0+wcan)
+          qcan(i)=ra(i)*xevap(i)*qcan(i)+(1.0-ra(i)*xevap(i))* &
+               qa(i)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+          cfsens(i)=cflx(i)
+          cfevap(i)=cflx(i)
+          tac(i)=tpota(i)
+          qac(i)=qa(i)
+        end if
+      end do ! loop 500
+      !
+    end if
+    !
+    !     * calculate the terms in the energy balance and solve.
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
+        qsensc(i)=rhoair(i)*sphair*cfsens(i)*(tcan(i)-tac(i))
+        if (frainc(i)>0. .or. fsnowc(i)>0. .or. &
+            rc(i)<=5000. .or. qac(i)>qcan(i)) then
+          evapc(i)=rhoair(i)*cfevap(i)*(qcan(i)-qac(i))
+          ievapc(i)=1
+        else
+          evapc(i)=0.0
+          ievapc(i)=0
+          qcan(i)=qa(i)
+        end if
+        if (evapc(i)<0. .and. tcan(i)>tadp(i)) evapc(i)=0.0
+        if (snocan(i)>0.) then
+          evpwet(i)=snocan(i)/delt
+          if (evapc(i)>evpwet(i)) evapc(i)=evpwet(i)
+        else
+          evpwet(i)=raican(i)/delt
+          if (evapc(i)>evpwet(i)) then
+            wtransp=(evapc(i)-evpwet(i))*delt
+            evpmax(i)=evpwet(i)
+            wtrtot(i)=0.0
+            do j=1,ig
+              wtest=wtransp*froot(i,j)
+              wroot(i,j)=min(wtest,wavail(i,j))
+              wtrtot(i)=wtrtot(i)+wroot(i,j)
+              evpmax(i)=evpmax(i)+wroot(i,j)/delt
+            end do
+            if (evapc(i)>evpmax(i)) evapc(i)=evpmax(i)
+          end if
+        end if
+        qevapc(i)=cphchc(i)*evapc(i)
+        qstor (i)=chcap(i)*(tcan(i)-tcano(i))/delt
+        resid(i)=qswnc(i)+(qlwin(i)+qlwog(i)-2.0*qlwoc(i))* &
+              (1.0-fsvf(i))+qsgadd(i)-qsensc(i)-qevapc(i)- &
+              qstor(i)-qmeltc(i)
+        if (abs(resid(i))<5.0)                       iter(i)=0
+        if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
+        if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
+      end if
+    end do ! loop 525
+    !
+    if (itc<2) then
+      !
+      !     * option #1: secant/bisection iteration method.
+      !
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          if (niter(i)==1) then
+            if (resid(i)>0.0) then
+              tcan(i)=tcan(i)+tstep(i)
+            else
+              tcan(i)=tcan(i)-tstep(i)
+            end if
+          else
+            if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+                (resid(i)<0. .and. tstep(i)>0.)) then
+              tstep(i)=-tstep(i)/2.0
+            end if
+            tcan(i)=tcan(i)+tstep(i)
+          end if
+          if (abs(tcan(i)-tfrez)<1.0e-6)             tcan(i)=tfrez
+          niter(i)=niter(i)+1
+          numit=numit+1
+        end if
+      end do ! loop 550
+      !
+    else
+      !
+      !     * option #2: newton-raphson iteration method.
+      !
+      do i=il1,il2
+        if (fi(i)>0. .and. iter(i)==1) then
+          if (niter(i)>1) then
+            dcflux=(cflx(i)-cfluxm(i))/ &
+                sign(max(.001,abs(tstep(i))),tstep(i))
+            if (abs(tvirta(i)-tvirtc(i))<0.4) &
+                dcflux=max(dcflux,0.8*dcflxm(i))
+            dxevap=(xevap(i)-xevapm(i))/ &
+                 sign(max(.001,abs(tstep(i))),tstep(i))
+          else
+            dcflux=0.
+            dxevap=0.
+          end if
+          xevapm(i)=xevap(i)
+          cfluxm(i)=cflx(i)
+          dcflxm(i)=dcflux
+          drdt0=-4.0*sbc*tcan(i)*tcan(i)*tcan(i)*(1.0-fsvf(i))* &
+               2.0-rhoair(i)*sphair*(cflx(i)+max(0., &
+               tcan(i)-tpota(i))*dcflux)+real(ievapc(i))*cphchc(i)* &
+               rhoair(i)*(xevap(i)*wc(i)*a(i)*(b(i)-tfrez)/ &
+               ((tcan(i)-b(i))*(1.0+wc(i)))**2-(qcan(i)-qa(i))* &
+               dxevap)-chcap(i)/delt
+          tstep(i)=-resid(i)/drdt0
+          tstep(i)=max(-10.,min(5.,tstep(i)))
+          tcan(i)=tcan(i)+tstep(i)
+          if (abs(tcan(i)-tfrez)<1.0e-3)             tcan(i)=tfrez
+          niter(i)=niter(i)+1
+          numit=numit+1
+          tac(i)=tcan(i)
+          qac(i)=qcan(i)
+          tvrtac(i)=tvirtc(i)
+        end if
+      end do ! loop 575
+      !
+    end if
+    !
+  end if
+  if (numit>0)                                    go to 400
+  !
+  !     * if convergence has not been reached for iteration method #2,
+  !     * calculate temperature and fluxes assuming neutral stability.
+  !
+  if (itc==2) then
+    !
+    numit=0
+    do i=il1,il2
+      ievapc(i)=0
+      if (iter(i)==-1) then
+        tcant=tvirta(i)/(1.0+0.61*qcan(i))
+        if (abs(resid(i))>100.) then
+          tcan(i)=tcant
+          if (tcan(i)>=tfrez) then
+            a(i)=17.269
+            b(i)=35.86
+          else
+            a(i)=21.874
+            b(i)=7.66
+          end if
+          wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+              (tcan(i)-b(i)))/padry(i)
+          qcan(i)=wcan/(1.0+wcan)
+          if (fsnowc(i)>0.0) then
+            yevap=frainc(i)+fsnowc(i)
+          else
+            yevap=frainc(i)+(1.0-frainc(i))*10./(10.+rc(i))
+          end if
+          qcan(i)=yevap*qcan(i)+(1.0-yevap)*qa(i)
+          qstor(i)=chcap(i)*(tcan(i)-tcano(i))/delt
+          qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
+          resid(i)=qswnc(i)+(qlwin(i)+qlwog(i)-2.0*qlwoc(i))* &
+              (1.0-fsvf(i))+qsensg(i)-qstor(i)
+          if (resid(i)>0.) then
+            qevapc(i)=resid(i)
+          else
+            qevapc(i)=resid(i)*0.5
+          end if
+          qsensc(i)=resid(i)-qevapc(i)
+          resid(i)=0.
+          evapc(i)=qevapc(i)/cphchc(i)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+          numit=numit+1
+          ievapc(i)=1
+        end if
+      end if
+    end do ! loop 600
+    !
+    if (numit>0) then
+      if (islfd<2) then
+        call drcoef(cdm,cdh,rib,cflux,qa,qa,zosclm,zosclh, &
+                        crib,tvirtc,tvirta,va,fi,ievapc, &
+                        ilg,il1,il2)
+      else
+        call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tcan,qcan,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,ievapc,jl)
+      end if
+    end if
+    !
+  end if
+  !
+  ibad=0
+  !
+  do i=il1,il2
+    !         if (fi(i)>0. .and. iter(i)==-1)                      then
+    !             write(6,6350) i,jl,niter(i),resid(i),tcan(i),rib(i)
+    ! 6350         FORMAT('0CANOPY ITERATION LIMIT',3X,3I3,3(F8.2,E12.4))
+    !         end if
+    if (fi(i)>0. .and. (tcan(i)<173.16 .or. &
+        tcan(i)>373.16)) then
+      ibad=i
+    end if
+  end do ! loop 625
+  !
+  if (ibad/=0) then
+    write(6,6375) ibad,jl,tcan(ibad),niter(ibad),isnow
+    6375     format('0BAD CANOPY ITERATION TEMPERATURE',3x,2i3,f16.2,2i4)
+    write(6,6380) qswnc(ibad),qlwin(ibad),qlwog(ibad), &
+                   qlwoc(ibad),qsensg(ibad),qsensc(ibad), &
+                   qevapc(ibad),qstor(ibad),qmeltc(ibad)
+    write(6,6380) tcan(ibad),tpota(ibad),tzero(ibad)
+    6380     format(2x,9f10.2)
+    call xit('TSOLVC',-2)
+  end if
+  !
+  !     * post-iteration clean-up.
+  !
+  nit=0
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (raican(i)>0. .and. tcan(i)<tfrez) then
+        qstor(i)=-chcap(i)*tcano(i)/delt
+        iter(i)=1
+        nit=nit+1
+        hfrez=chcap(i)*(tfrez-tcan(i))
+        hconv=raican(i)*clhmlt
+        if (hfrez<=hconv) then
+          rconv=hfrez/clhmlt
+          fsnowc(i)=fsnowc(i)+frainc(i)*rconv/raican(i)
+          frainc(i)=frainc(i)-frainc(i)*rconv/raican(i)
+          snocan(i)=snocan(i)+rconv
+          raican(i)=raican(i)-rconv
+          tcan  (i)=tfrez
+          qmeltc(i)=-clhmlt*rconv/delt
+          wcan=0.622*611.0/padry(i)
+          qcan(i)=wcan/(1.0+wcan)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+        else
+          hcool=hfrez-hconv
+          snocan(i)=snocan(i)+raican(i)
+          fsnowc(i)=fsnowc(i)+frainc(i)
+          frainc(i)=0.0
+          tcan  (i)=-hcool/(sphveg*cmass(i)+sphice* &
+                          snocan(i))+tfrez
+          qmeltc(i)=-clhmlt*raican(i)/delt
+          raican(i)=0.0
+          a(i)=21.874
+          b(i)=7.66
+          wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                     (tcan(i)-b(i)))/padry(i)
+          qcan(i)=wcan/(1.0+wcan)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+        end if
+        chcap(i)=sphveg*cmass(i)+sphice*snocan(i)+ &
+                      sphw*raican(i)
+        qstor(i)=qstor(i)+chcap(i)*tcan(i)/delt
+      else
+        iter(i)=0
+      end if
+      if (itc==2) then
+        tac(i)=tcan(i)
+        qac(i)=qcan(i)
+        tvrtac(i)=tvirtc(i)
+      end if
+    end if
+  end do ! loop 650
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (snocan(i)>0. .and. tcan(i)>tfrez) then
+        qstor(i)=-chcap(i)*tcano(i)/delt
+        iter(i)=1
+        nit=nit+1
+        hmelt=chcap(i)*(tcan(i)-tfrez)
+        hconv=snocan(i)*clhmlt
+        if (hmelt<=hconv) then
+          sconv=hmelt/clhmlt
+          frainc(i)=frainc(i)+fsnowc(i)*sconv/snocan(i)
+          fsnowc(i)=fsnowc(i)-fsnowc(i)*sconv/snocan(i)
+          snocan(i)=snocan(i)-sconv
+          raican(i)=raican(i)+sconv
+          tcan  (i)=tfrez
+          qmeltc(i)=clhmlt*sconv/delt
+          wcan=0.622*611.0/padry(i)
+          qcan(i)=wcan/(1.0+wcan)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+        else
+          hwarm=hmelt-hconv
+          raican(i)=raican(i)+snocan(i)
+          frainc(i)=frainc(i)+fsnowc(i)
+          fsnowc(i)=0.0
+          tcan  (i)=hwarm/(sphveg*cmass(i)+sphw* &
+                          raican(i))+tfrez
+          qmeltc(i)=clhmlt*snocan(i)/delt
+          snocan(i)=0.0
+          a(i)=17.269
+          b(i)=35.86
+          wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                     (tcan(i)-b(i)))/padry(i)
+          qcan(i)=wcan/(1.0+wcan)
+          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+        end if
+        chcap(i)=sphveg*cmass(i)+sphw*raican(i)+ &
+                      sphice*snocan(i)
+        qstor(i)=qstor(i)+chcap(i)*tcan(i)/delt
+      end if
+      if (itc==2) then
+        tac(i)=tcan(i)
+        qac(i)=qcan(i)
+        tvrtac(i)=tvirtc(i)
+      end if
+    end if
+  end do ! loop 675
+  !
+  if (nit>0) then
+    !
+    !     * calculate surface drag coefficients (stability-dependent)
+    !     * and other related quantities between canopy air space and
+    !     * atmosphere.
+    !
+    if (islfd<2) then
+      call drcoef(cdm,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
+                        crib,tvrtac,tvirta,va,fi,iter, &
+                        ilg,il1,il2)
+    else
+      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                          tac,qac,h,zom,zoh, &
+                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+    end if
+  end if
+  !
+  !     * remaining calculations.
+  !
+  if (itc==1) then
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        xevap(i)=rbinv(i)
+        qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+             qa(i)*cflux(i))/(xevap(i)+raginv(i)+cflux(i))
+        if (qac(i)<qcan(i)) then
+          if (fsnowc(i)>0.0) then
+            xevap(i)=(frainc(i)+fsnowc(i))/rb(i)
+          else
+            xevap(i)=frainc(i)/rb(i)+(1.0-frainc(i))/ &
+                         (rb(i)+rc(i))
+            qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+                    qa(i)*cflux(i))/(xevap(i)+raginv(i)+ &
+                    cflux(i))
+          end if
+        else
+          if (fsnowc(i)>1.0e-5) then
+            xevap(i)=fsnowc(i)/rb(i)
+          else
+            xevap(i)=1.0/rb(i)
+          end if
+        end if
+        tac(i)=(tcan(i)*rbinv(i)+tpotg(i)*raginv(i)+ &
+             tpota(i)*cflux(i))/(rbinv(i)+raginv(i)+cflux(i))
+        tvrtac(i)=tac(i)*(1.0+0.61*qac(i))
+        cfsens(i)=rbinv(i)
+        cfevap(i)=xevap(i)
+      end if
+    end do ! loop 700
+    !
+  else
+    !
+    do i=il1,il2
+      if (fi(i)>0. .and. iter(i)==1) then
+        cflx(i)=rbinv(i)*cflux(i)/(rbinv(i)+cflux(i))
+        cflx(i)=cflux(i)+(cflx(i)-cflux(i))* &
+             min(1.0,qswinv(i)*0.04)
+        ra(i)=1.0/cflx(i)
+        if (qa(i)<qcan(i)) then
+          if (fsnowc(i)>0.0) then
+            xevap(i)=(frainc(i)+fsnowc(i))/ra(i)
+          else
+            xevap(i)=frainc(i)/ra(i)+(1.0-frainc(i))/ &
+                         (ra(i)+rc(i))
+          end if
+        else
+          if (fsnowc(i)>1.0e-5) then
+            xevap(i)=fsnowc(i)/ra(i)
+          else
+            xevap(i)=1.0/ra(i)
+          end if
+        end if
+        qcan(i)=ra(i)*xevap(i)*qcan(i)+(1.0-ra(i)* &
+             xevap(i))*qa(i)
+        cfsens(i)=cflx(i)
+        cfevap(i)=cflx(i)
+        tac(i)=tpota(i)
+        qac(i)=qa(i)
+      end if
+    end do ! loop 750
+    !
+  end if
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      if (snocan(i)>0.) then
+        cphchc(i)=clhvap+clhmlt
+      else
+        cphchc(i)=clhvap
+      end if
+      qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
+      qsensc(i)=rhoair(i)*sphair*cfsens(i)*(tcan(i)-tac(i))
+      if (frainc(i)>0. .or. fsnowc(i)>0. .or. &
+          rc(i)<=5000. .or. qac(i)>qcan(i)) then
+        evapc(i)=rhoair(i)*cfevap(i)*(qcan(i)-qac(i))
+      else
+        evapc(i)=0.0
+      end if
+      if (evapc(i)<0. .and. tcan(i)>=tadp(i)) evapc(i)=0.0
+      if (snocan(i)>0.) then
+        evpwet(i)=snocan(i)/delt
+        if (evapc(i)>evpwet(i)) evapc(i)=evpwet(i)
+      else
+        evpwet(i)=raican(i)/delt
+        if (evapc(i)>evpwet(i)) then
+          wtransp=(evapc(i)-evpwet(i))*delt
+          evpmax(i)=evpwet(i)
+          wtrtot(i)=0.0
+          do j=1,ig
+            wtest=wtransp*froot(i,j)
+            wroot(i,j)=min(wtest,wavail(i,j))
+            wtrtot(i)=wtrtot(i)+wroot(i,j)
+            evpmax(i)=evpmax(i)+wroot(i,j)/delt
+          end do
+          if (evapc(i)>evpmax(i)) evapc(i)=evpmax(i)
+        end if
+      end if
+      qevapc(i)=cphchc(i)*evapc(i)
+      resid(i)=qswnc(i)+(qlwin(i)+qlwog(i)-2.0*qlwoc(i))* &
+              (1.0-fsvf(i))+qsgadd(i)-qsensc(i)-qevapc(i)- &
+              qstor(i)-qmeltc(i)
+    end if
+  end do ! loop 800
+  !
+  do i=il1,il2
+    if (fi(i)>0.) then
+      if (abs(evapc(i))<1.0e-8) then
+        resid(i)=resid(i)+qevapc(i)
+        evapc(i)=0.0
+        qevapc(i)=0.0
+      end if
+      qsensc(i)=qsensc(i)+resid(i)
+      if (abs(tzero(i)-tfrez)<1.0e-3) then
+        qmeltg(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+                 qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)-gzero(i)
+      else
+        gzero(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+                 qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)
+      end if
+      if (evapc(i)<0.) then
+        if (snocan(i)>0.) then
+          snocan(i)=snocan(i)-evapc(i)*delt
+          qfcf(i)=qfcf(i)+fi(i)*evapc(i)
+          htcc(i)=htcc(i)-fi(i)*tcan(i)*sphice*evapc(i)
+        else
+          raican(i)=raican(i)-evapc(i)*delt
+          qfcl(i)=qfcl(i)+fi(i)*evapc(i)
+          htcc(i)=htcc(i)-fi(i)*tcan(i)*sphw*evapc(i)
+        end if
+        evap(i)=evap(i)+fi(i)*evapc(i)
+        evapc(i)=0.0
+        chcap(i)=sphveg*cmass(i)+sphice*snocan(i)+ &
+                      sphw*raican(i)
+      end if
+      qswnet(i)=qswng(i)+qswnc(i)+qtrans(i)
+      qlwout(i)=fsvf(i)*qlwog(i)+(1.0-fsvf(i))*qlwoc(i)
+      qsens(i)=qsensc(i)+qsensg(i)-qsgadd(i)
+      qevap(i)=qevapc(i)+qevapg(i)
+      evapc(i)=evapc(i)/rhow
+      evapg(i)=evapg(i)/rhow
+      iterct(i,kf1(i),niter(i))=iterct(i,kf1(i),niter(i))+1
+    end if
+  end do ! loop 850
+
+  if (ictemmod==1) then
+    !
+    !       * store aerodynamic conductance for use in next time step
+    !       * overwrite older numbers only when fraction of canopy
+    !       * or fraction of canopy over snow (aka fi) is > 0.
+    !
+    do i = il1, il2
+      if (fi(i)>0.) then
+        cfluxv(i) = cflux(i)
+      else
+        cfluxv(i) = cfluxv_in(i)
+      end if
+    end do ! loop 900
+  end if
+  !
+  do j=1,ig
+    do i=il1,il2
+      if (fi(i)>0.) then
+        if (wtrtot(i)>0.0) froot(i,j)=wroot(i,j)/wtrtot(i)
+      end if
+    end do
+  end do ! loop 950
+  !
+  return
+end

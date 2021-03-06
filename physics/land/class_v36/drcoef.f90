@@ -1,216 +1,271 @@
-      SUBROUTINE DRCOEF(CDM,CDH,RIB,CFLUX,QG,QA,ZOMIN,ZOHIN,
-     1                  CRIB,TVIRTG,TVIRTA,VA,FI,ITER,
-     2                  ILG,IL1,IL2)
-C
-C     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-C     * SEP 10/02 - K.ABDELLA.  BUGFIX IN CALCULATION OF "OLS" (2 PLACES).
-C     * MAY 22/02 - N.MCFARLANE.USE THE ASYMPTOTIC VALUE FOR CDH 
-C     *                         GENERALLY TO LIMIT FLUXES AND PREVENT
-C     *                         OVERSHOOT. (COMMMENTED OUT FOR
-C     *                         OFF-LINE RUNS.)
-C     * APR 11/01 - M.LAZARE.   SHORTENED "CLASS2" COMMON BLOCK.
-C     * OCT 26/99 - E. CHAN.    COMMENT OUT ARTIFICIAL DAMPING OF 
-C     *                         TURBULENT FLUXES FOR STAND-ALONE TESTING.
-C     * JUL 18/97 - M. LAZARE,  CLASS 2.7. PASS IN ADDITIONAL WORK ARRAYS
-C     *             D.VERSEGHY. ZOMIN AND ZOHIN TO USE INTERNALLY,
-C     *                         SO THAT INPUT ZOMIN AND ZOHIN DO NOT
-C     *                         CHANGE WHEN PASSED BACK TO THE
-C     *                         ITERATION (BUG FROM PREVIOUS
-C     *                         VERSIONS). PREVIOUS ZOM AND ZOH
-C     *                         BECOME WORK ARRAYS. 
-C     * MAR 10/97 - M. LAZARE.  PASS IN QG AND QA AND USE TO ONLY
-C     *                         DAMP TURBULENT FLUXES USING CDHMOD
-C     *                         UNDER STABLE CONDITIONS IF MOISTURE
-C     *                         FLUX IS UPWARDS. ALSO, BETTER 
-C     *                         DEFINITION OF SURFACE LAYER TOP
-C     *                         FROM K.ABDELLA.
-C     * MAY 21/96 - K. ABDELLA. MODIFICATION FOR FREE-CONVECTIVE
-C     *                         LIMIT ON UNSTABLE SIDE ADDED.
-C     * JAN 10/96 - K. ABDELLA. CORRECT ERROR IN AU1 (UNSTABLE
-C     *                         SIDE) AND PUT IN PRANDTL NUMBER
-C     *                         RANGE (0.74->1)/
-C     *                         "CDHMOD" USED ON BOTH STABLE AND
-C     *                         UNSTABLE SIDE, TO LIMIT FLUXES
-C     *                         OVER LONG TIMESTEP.     
-C     * M. LAZARE - FEB 14/95.  USE VARIABLES "ZOLN" AND "ZMLN"
-C     *                         ON UNSTABLE SIDE, FOR OPTIMIZATION.
-C     *                         THIS IS PREVIOUS VERSION "DRCOEFX".
-C     * K. ABDELLA/M. LAZARE. - NOV 30/94.
-C
-      IMPLICIT NONE
+subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
+                        crib,tvirtg,tvirta,va,fi,iter, &
+                        ilg,il1,il2)
+  !
+  !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
+  !     * sep 10/02 - k.abdella.  bugfix in calculation of "OLS" (2 places).
+  !     * may 22/02 - n.mcfarlane.use the asymptotic value for cdh
+  !     *                         generally to limit fluxes and prevent
+  !     *                         overshoot. (commmented out for
+  !     *                         off-line runs.)
+  !     * apr 11/01 - m.lazare.   shortened "CLASS2" common block.
+  !     * oct 26/99 - e. chan.    comment out artificial damping of
+  !     *                         turbulent fluxes for stand-alone testing.
+  !     * jul 18/97 - m. lazare,  class 2.7. pass in additional work arrays
+  !     *             d.verseghy. zomin and zohin to use internally,
+  !     *                         so that input zomin and zohin do not
+  !     *                         change when passed back to the
+  !     *                         iteration (bug from previous
+  !     *                         versions). previous zom and zoh
+  !     *                         become work arrays.
+  !     * mar 10/97 - m. lazare.  pass in qg and qa and use to only
+  !     *                         damp turbulent fluxes using cdhmod
+  !     *                         under stable conditions if moisture
+  !     *                         flux is upwards. also, better
+  !     *                         definition of surface layer top
+  !     *                         from k.abdella.
+  !     * may 21/96 - k. abdella. modification for free-convective
+  !     *                         limit on unstable side added.
+  !     * jan 10/96 - k. abdella. correct error in au1 (unstable
+  !     *                         side) and put in prandtl number
+  !     *                         range (0.74->1)/
+  !     *                         "CDHMOD" used on both stable and
+  !     *                         unstable side, to limit fluxes
+  !     *                         over long timestep.
+  !     * m. lazare - feb 14/95.  use variables "ZOLN" and "ZMLN"
+  !     *                         on unstable side, for optimization.
+  !     *                         this is previous version "DRCOEFX".
+  !     * k. abdella/m. lazare. - nov 30/94.
+  !
+  implicit none
 
-C     * CALCULATES DRAG COEFFICIENTS AND RELATED VARIABLES FOR CLASS.
+  !     * calculates drag coefficients and related variables for class.
 
-C     * OUTPUT FIELDS ARE:
-C     *    CDM    : STABILITY-DEPENDENT DRAG COEFFICIENT FOR MOMENTUM.
-C     *    CDH    : STABILITY-DEPENDENT DRAG COEFFICIENT FOR HEAT.
-C     *    RIB    : BULK RICHARDSON NUMBER.
-C     *    CFLUX  : CD * MOD(V), BOUNDED BY FREE-CONVECTIVE LIMIT.
+  !     * output fields are:
+  !     *    cdm    : stability-dependent drag coefficient for momentum.
+  !     *    cdh    : stability-dependent drag coefficient for heat.
+  !     *    rib    : bulk richardson number.
+  !     *    cflux  : cd * mod(v), bounded by free-convective limit.
 
-C     * INPUT FIELDS ARE:
-C     *    ZOMIN/: ROUGHNESS HEIGHTS FOR MOMENTUM/HEAT NORMALIZED BY
-C     *    ZOHIN   REFERENCE HEIGHT.
-C     *    CRIB   : -RGAS*SLTHKEF/(VA**2), WHERE
-C     *             SLTHKEF=-LOG(MAX(SGJ(ILEV),SHJ(ILEV)))
-C     *    TVIRTG : "SURFACE" VIRTUAL TEMPERATURE.
-C     *    TVIRTA : LOWEST LEVEL VIRTUAL TEMPERATURE.
-C     *    VA     : AMPLITUDE OF LOWEST LEVEL WIND.
-C     *    FI     : FRACTION OF SURFACE TYPE BEING STUDIED.
-C     *    QG     : SATURATION SPECIFIC HUMIDITY AT GROUND TEMPERATURE.
-C     *    QA     : LOWEST LEVEL SPECIFIC HUMIDITY.
-C     *    ITER   : INDEX ARRAY INDICATING IF POINT IS UNDERGOING
-C     *             FURTHER ITERATION OR NOT. 
+  !     * input fields are:
+  !     *    zomin/: roughness heights for momentum/heat normalized by
+  !     *    zohin   reference height.
+  !     *    crib   : -rgas*slthkef/(va**2), where
+  !     *             slthkef=-log(max(sgj(ilev),shj(ilev)))
+  !     *    tvirtg : "SURFACE" virtual temperature.
+  !     *    tvirta : lowest level virtual temperature.
+  !     *    va     : amplitude of lowest level wind.
+  !     *    fi     : fraction of surface type being studied.
+  !     *    qg     : saturation specific humidity at ground temperature.
+  !     *    qa     : lowest level specific humidity.
+  !     *    iter   : index array indicating if point is undergoing
+  !     *             further iteration or not.
 
-C     *    ZOM/  : WORK ARRAYS USED FOR SCALING ZOMIN/ZOHIN
-C     *    ZOH     ON STABLE SIDE, AS PART OF CALCULATION.
+  !     *    zom/  : work arrays used for scaling zomin/zohin
+  !     *    zoh     on stable side, as part of calculation.
 
-C     * INTEGER CONSTANTS.
+  !     * integer :: constants.
 
-      INTEGER ILG,IL1,IL2,JL,I
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: jl !<
+  integer :: i !<
 
-C     * OUTPUT ARRAYS.
+  !     * output arrays.
 
-      REAL CDM    (ILG),   CDH    (ILG),   RIB    (ILG),   CFLUX  (ILG) 
+  real :: cdm    (ilg) !<
+  real :: cdh    (ilg) !<
+  real :: rib    (ilg) !<
+  real :: cflux  (ilg) !<
 
-C     * INPUT ARRAYS.
+  !     * input arrays.
 
-      REAL ZOMIN  (ILG),   ZOHIN  (ILG),   CRIB   (ILG),   TVIRTG (ILG)
-      REAL TVIRTA (ILG),   VA     (ILG),   FI     (ILG)
-      REAL QG     (ILG),   QA     (ILG)
+  real :: zomin  (ilg) !<
+  real :: zohin  (ilg) !<
+  real :: crib   (ilg) !<
+  real :: tvirtg (ilg) !<
+  real :: tvirta (ilg) !<
+  real :: va     (ilg) !<
+  real :: fi     (ilg) !<
+  real :: qg     (ilg) !<
+  real :: qa     (ilg) !<
 
-      INTEGER ITER(ILG)
+  integer, dimension(ilg) :: iter !<
 
-C     * WORK ARRAYS.
+  !     * work arrays.
 
-      REAL ZOM    (ILG),   ZOH    (ILG)
+  real :: zom    (ilg) !<
+  real :: zoh    (ilg) !<
 
-C     * TEMPORARY VARIABLES.
+  !     * temporary variables.
 
-      REAL AA,AA1,BETA,PR,ZLEV,ZS,ZOLN,ZMLN,CPR,ZI,OLSF,OLFACT,
-     1     ZL,ZMOL,ZHOL,XM,XH,BH1,BH2,BH,WB,WSTAR,RIB0,WSPEED,
-     2     AU1,OLS,PSIM1,PSIM0,PSIH1,PSIH0,USTAR,TSTAR,WTS,AS1,
-     3     AS2,AS3,CLIMIT
+  real :: aa !<
+  real :: aa1 !<
+  real :: beta !<
+  real :: pr !<
+  real :: zlev !<
+  real :: zs !<
+  real :: zoln !<
+  real :: zmln !<
+  real :: cpr !<
+  real :: zi !<
+  real :: olsf !<
+  real :: olfact !<
+  real :: zl !<
+  real :: zmol !<
+  real :: zhol !<
+  real :: xm !<
+  real :: xh !<
+  real :: bh1 !<
+  real :: bh2 !<
+  real :: bh !<
+  real :: wb !<
+  real :: wstar !<
+  real :: rib0 !<
+  real :: wspeed !<
+  real :: au1 !<
+  real :: ols !<
+  real :: psim1 !<
+  real :: psim0 !<
+  real :: psih1 !<
+  real :: psih0 !<
+  real :: ustar !<
+  real :: tstar !<
+  real :: wts !<
+  real :: as1 !<
+  real :: as2 !<
+  real :: as3 !<
+  real :: climit !<
 
-C     * COMMON BLOCK PARAMETERS.
+  !     * common block parameters.
 
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
+  real :: delt !<
+  real :: tfrez !<
+  real :: rgas !<
+  real :: rgasv !<
+  real :: grav !<
+  real :: sbc !<
+  real :: vkc !<
+  real :: ct !<
+  real :: vmin !<
 
-      COMMON /CLASS1/ DELT,TFREZ
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-C-------------------------------------------------------------
-      AA=9.5285714
-      AA1=14.285714
-      BETA=1.2
-      PR = 1.
-C      
-      DO 100 I=IL1,IL2
-        IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                         THEN
-          RIB(I)=CRIB(I)*(TVIRTG(I)-TVIRTA(I))
-          IF(RIB(I).GE.0.0) THEN
-            ZLEV=-CRIB(I)*TVIRTA(I)*(VA(I)**2)/GRAV  
-            ZS=MAX(10.,5.*MAX(ZOMIN(I)*ZLEV, ZOHIN(I)*ZLEV))
-            ZS=ZLEV*(1.+RIB(I))/(1.+(ZLEV/ZS)*RIB(I))
-            ZOM(I)=ZOMIN(I)*ZLEV/ZS
-            ZOH(I)=ZOHIN(I)*ZLEV/ZS
-            RIB(I)=RIB(I)*ZS/ZLEV
-          ELSE
-            ZOM(I)=ZOMIN(I)
-            ZOH(I)=ZOHIN(I)
-          ENDIF
-          ZOLN=LOG(ZOH(I))
-          ZMLN=LOG(ZOM(I))
-          IF(RIB(I).LT.0.0) THEN
-            CPR=MAX(ZOLN/ZMLN,0.74)
-            CPR=MIN(CPR,1.0)
-            ZI=1000.0
-            OLSF=BETA**3*ZI*VKC**2/ZMLN**3
-            OLFACT=1.7*(LOG(1.+ZOM(I)/ZOH(I)))**0.5+0.9
-            OLSF=OLSF*OLFACT
-            ZL = -CRIB(I)*TVIRTA(I)*(VA(I)**2)/GRAV
-            ZMOL=ZOM(I)*ZL/OLSF
-            ZHOL=ZOH(I)*ZL/OLSF
-            XM=(1.00-15.0*ZMOL)**(0.250)
-            XH=(1.00-9.0*ZHOL)**0.25
-            BH1=-LOG(-2.41*ZMOL)+LOG(((1.+XM)/2.)**2*(1.+XM**2)/2.)
-            BH1=BH1-2.*ATAN(XM)+ATAN(1.)*2.
-            BH1=BH1**1.5
-            BH2=-LOG(-0.25*ZHOL)+2.*LOG(((1.00+XH**2)/2.00))
-            BH=VKC**3.*BETA**1.5/(BH1*(BH2)**1.5)
-            WB=SQRT(GRAV*(TVIRTG(I)-TVIRTA(I))*ZI/TVIRTG(I))
-            WSTAR=BH**(0.333333)*WB
-            RIB0=RIB(I)
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  !-------------------------------------------------------------
+  aa=9.5285714
+  aa1=14.285714
+  beta=1.2
+  pr = 1.
+  !
+  do i=il1,il2
+    if (fi(i)>0. .and. iter(i)==1) then
+      rib(i)=crib(i)*(tvirtg(i)-tvirta(i))
+      if (rib(i)>=0.0) then
+        zlev=-crib(i)*tvirta(i)*(va(i)**2)/grav
+        zs=max(10.,5.*max(zomin(i)*zlev, zohin(i)*zlev))
+        zs=zlev*(1.+rib(i))/(1.+(zlev/zs)*rib(i))
+        zom(i)=zomin(i)*zlev/zs
+        zoh(i)=zohin(i)*zlev/zs
+        rib(i)=rib(i)*zs/zlev
+      else
+        zom(i)=zomin(i)
+        zoh(i)=zohin(i)
+      end if
+      zoln=log(zoh(i))
+      zmln=log(zom(i))
+      if (rib(i)<0.0) then
+        cpr=max(zoln/zmln,0.74)
+        cpr=min(cpr,1.0)
+        zi=1000.0
+        olsf=beta**3*zi*vkc**2/zmln**3
+        olfact=1.7*(log(1.+zom(i)/zoh(i)))**0.5+0.9
+        olsf=olsf*olfact
+        zl = -crib(i)*tvirta(i)*(va(i)**2)/grav
+        zmol=zom(i)*zl/olsf
+        zhol=zoh(i)*zl/olsf
+        xm=(1.00-15.0*zmol)**(0.250)
+        xh=(1.00-9.0*zhol)**0.25
+        bh1=-log(-2.41*zmol)+log(((1.+xm)/2.)**2*(1.+xm**2)/2.)
+        bh1=bh1-2.*atan(xm)+atan(1.)*2.
+        bh1=bh1**1.5
+        bh2=-log(-0.25*zhol)+2.*log(((1.00+xh**2)/2.00))
+        bh=vkc**3.*beta**1.5/(bh1*(bh2)**1.5)
+        wb=sqrt(grav*(tvirtg(i)-tvirta(i))*zi/tvirtg(i))
+        wstar=bh**(0.333333)*wb
+        rib0=rib(i)
 
-            WSPEED=SQRT(VA(I)**2+(BETA*WSTAR)**2)
-            RIB(I)=RIB0*VA(I)**2/WSPEED**2
-            AU1=1.+5.0*(ZOLN-ZMLN)*RIB(I)*(ZOH(I)/ZOM(I))**0.25
-            OLS=-RIB(I)*ZMLN**2/(CPR*ZOLN)*(1.0+AU1/ 
-     1           (1.0-RIB(I)/(ZOM(I)*ZOH(I))**0.25))
-            PSIM1=LOG(((1.00+(1.00-15.0*OLS)**0.250)/2.00)**2*
-     1            (1.0+(1.00-15.0*OLS)**0.5)/2.0)-2.0*ATAN(
-     2            (1.00-15.0*OLS)**0.250)+ATAN(1.00)*2.00
-            PSIM0=LOG(((1.00+(1.00-15.0*OLS*ZOM(I))**0.250)/2.00)**2
-     1            *(1.0+(1.00-15.0*OLS*ZOM(I))**0.5)/2.0)-2.0*
-     2            ATAN((1.00-15.0*OLS*ZOM(I))**0.250)+ATAN(1.00)*2.0
-            PSIH1=LOG(((1.00+(1.00-9.0*OLS)**0.50)/2.00)**2)
-            PSIH0=LOG(((1.00+(1.00-9.0*OLS*ZOH(I))**0.50)/2.00)**2)
+        wspeed=sqrt(va(i)**2+(beta*wstar)**2)
+        rib(i)=rib0*va(i)**2/wspeed**2
+        au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
+        ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/ &
+            (1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+        psim1=log(((1.00+(1.00-15.0*ols)**0.250)/2.00)**2* &
+             (1.0+(1.00-15.0*ols)**0.5)/2.0)-2.0*atan( &
+             (1.00-15.0*ols)**0.250)+atan(1.00)*2.00
+        psim0=log(((1.00+(1.00-15.0*ols*zom(i))**0.250)/2.00)**2 &
+             *(1.0+(1.00-15.0*ols*zom(i))**0.5)/2.0)-2.0* &
+             atan((1.00-15.0*ols*zom(i))**0.250)+atan(1.00)*2.0
+        psih1=log(((1.00+(1.00-9.0*ols)**0.50)/2.00)**2)
+        psih0=log(((1.00+(1.00-9.0*ols*zoh(i))**0.50)/2.00)**2)
 
-            USTAR=VKC/(-ZMLN-PSIM1+PSIM0)
-            TSTAR=VKC/(-ZOLN-PSIH1+PSIH0)
-            CDH(I)=USTAR*TSTAR/PR
-            WTS=CDH(I)*WSPEED*(TVIRTG(I)-TVIRTA(I))
-            WSTAR=(GRAV*ZI/TVIRTG(I)*WTS)**(0.333333)
+        ustar=vkc/(-zmln-psim1+psim0)
+        tstar=vkc/(-zoln-psih1+psih0)
+        cdh(i)=ustar*tstar/pr
+        wts=cdh(i)*wspeed*(tvirtg(i)-tvirta(i))
+        wstar=(grav*zi/tvirtg(i)*wts)**(0.333333)
 
-            WSPEED=SQRT(VA(I)**2+(BETA*WSTAR)**2)
-            RIB(I)=RIB0*VA(I)**2/WSPEED**2
-            AU1=1.+5.0*(ZOLN-ZMLN)*RIB(I)*(ZOH(I)/ZOM(I))**0.25
-            OLS=-RIB(I)*ZMLN**2/(CPR*ZOLN)*(1.0+AU1/ 
-     1           (1.0-RIB(I)/(ZOM(I)*ZOH(I))**0.25))
-            PSIM1=LOG(((1.00+(1.00-15.0*OLS)**0.250)/2.00)**2*
-     1            (1.0+(1.00-15.0*OLS)**0.5)/2.0)-2.0*ATAN(
-     2            (1.00-15.0*OLS)**0.250)+ATAN(1.00)*2.00
-            PSIM0=LOG(((1.00+(1.00-15.0*OLS*ZOM(I))**0.250)/2.00)**2
-     1            *(1.0+(1.00-15.0*OLS*ZOM(I))**0.5)/2.0)-2.0*
-     2            ATAN((1.00-15.0*OLS*ZOM(I))**0.250)+ATAN(1.00)*2.0
-            PSIH1=LOG(((1.00+(1.00-9.0*OLS)**0.50)/2.00)**2)
-            PSIH0=LOG(((1.00+(1.00-9.0*OLS*ZOH(I))**0.50)/2.00)**2)
- 
-          ELSE
+        wspeed=sqrt(va(i)**2+(beta*wstar)**2)
+        rib(i)=rib0*va(i)**2/wspeed**2
+        au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
+        ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/ &
+            (1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+        psim1=log(((1.00+(1.00-15.0*ols)**0.250)/2.00)**2* &
+             (1.0+(1.00-15.0*ols)**0.5)/2.0)-2.0*atan( &
+             (1.00-15.0*ols)**0.250)+atan(1.00)*2.00
+        psim0=log(((1.00+(1.00-15.0*ols*zom(i))**0.250)/2.00)**2 &
+             *(1.0+(1.00-15.0*ols*zom(i))**0.5)/2.0)-2.0* &
+             atan((1.00-15.0*ols*zom(i))**0.250)+atan(1.00)*2.0
+        psih1=log(((1.00+(1.00-9.0*ols)**0.50)/2.00)**2)
+        psih0=log(((1.00+(1.00-9.0*ols*zoh(i))**0.50)/2.00)**2)
 
-            WSPEED=VA(I)
-            AS1=10.0*ZMLN*(ZOM(I)-1.0)
-            AS2=5.00/(2.0-8.53*RIB(I)*EXP(-3.35*RIB(I))+0.05*RIB(I)**2)
-C<<<
-            AS2=AS2*PR*SQRT(-ZMLN)/2.
-            AS3=27./(8.*PR*PR)
-C>>>
-            OLS=RIB(I)*(ZMLN**2+AS3*AS1*(RIB(I)**2+AS2*RIB(I)))
-     1          /(AS1*RIB(I)-PR*ZOLN)
-            PSIM1=-0.667*(OLS-AA1)*EXP(-0.35*OLS)-AA-OLS
-            PSIM0=-0.667*(OLS*ZOM(I)-AA1)*EXP(-0.35*OLS*ZOM(I))
-     1            -AA-OLS*ZOM(I)
-            PSIH1=-(1.0+2.0*OLS/3.0)**1.5-0.667*(OLS-AA1)
-     1            *EXP(-0.35*OLS)-AA+1.0
-            PSIH0=-(1.0+2.0*OLS*ZOH(I)/3.0)**1.5-0.667*(OLS*ZOH(I)-AA1)
-     1            *EXP(-0.35*OLS*ZOH(I))-AA+1.0
+      else
 
-          ENDIF  
-      
-          USTAR=VKC/(-ZMLN-PSIM1+PSIM0)
-          TSTAR=VKC/(-ZOLN-PSIH1+PSIH0)
+        wspeed=va(i)
+        as1=10.0*zmln*(zom(i)-1.0)
+        as2=5.00/(2.0-8.53*rib(i)*exp(-3.35*rib(i))+0.05*rib(i)**2)
+        !< <<
+        as2=as2*pr*sqrt(-zmln)/2.
+        as3=27./(8.*pr*pr)
+        !> >>
+        ols=rib(i)*(zmln**2+as3*as1*(rib(i)**2+as2*rib(i))) &
+           /(as1*rib(i)-pr*zoln)
+        psim1=-0.667*(ols-aa1)*exp(-0.35*ols)-aa-ols
+        psim0=-0.667*(ols*zom(i)-aa1)*exp(-0.35*ols*zom(i)) &
+             -aa-ols*zom(i)
+        psih1=-(1.0+2.0*ols/3.0)**1.5-0.667*(ols-aa1) &
+             *exp(-0.35*ols)-aa+1.0
+        psih0=-(1.0+2.0*ols*zoh(i)/3.0)**1.5-0.667*(ols*zoh(i)-aa1) &
+             *exp(-0.35*ols*zoh(i))-aa+1.0
 
-          CDM(I)=USTAR**2.0
-          CDH(I)=USTAR*TSTAR/PR    
-C
-C         * CALCULATE CD*MOD(V) UNDER FREE-CONVECTIVE LIMIT.
-C
-          IF(TVIRTG(I).GT.TVIRTA(I))    THEN
-            CLIMIT=1.9E-3*(TVIRTG(I)-TVIRTA(I))**0.333333 
-          ELSE
-            CLIMIT=0.          
-          ENDIF             
-          CFLUX(I)=MAX(CDH(I)*WSPEED,CLIMIT)
-        ENDIF
- 100  CONTINUE  
-C-------------------------------------------------------------
-      RETURN
-      END                                                        
+      end if
+
+      ustar=vkc/(-zmln-psim1+psim0)
+      tstar=vkc/(-zoln-psih1+psih0)
+
+      cdm(i)=ustar**2.0
+      cdh(i)=ustar*tstar/pr
+      !
+      !         * calculate cd*mod(v) under free-convective limit.
+      !
+      if (tvirtg(i)>tvirta(i)) then
+        climit=1.9e-3*(tvirtg(i)-tvirta(i))**0.333333
+      else
+        climit=0.
+      end if
+      cflux(i)=max(cdh(i)*wspeed,climit)
+    end if
+  end do ! loop 100
+  !-------------------------------------------------------------
+  return
+end

@@ -44,15 +44,14 @@ integer function mvidx(v,n,x)
   end if
   jl = 1
   ju = n
-10 if (ju - jl > 1) then
+  do while (ju - jl > 1)
     jm = (ju + jl)/2
     if ((v(n) > v(1)).eqv.(x > v(jm))) then
       jl = jm
     else
       ju = jm
     end if
-    goto 10
-  end if
+  end do
   mvidx = jl
   return
 end

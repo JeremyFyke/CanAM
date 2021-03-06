@@ -12,14 +12,14 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   !
   !     * output field:
   !
-  real,   dimension(ilg)              :: srh !<
+  real, intent(inout),   dimension(ilg)              :: srh !<
   !
   !     * input fields.
   !
-  real,   dimension(ilg)              :: st !<
-  real,   dimension(ilg)              :: sq !<
-  real,   dimension(ilg)              :: pressg !<
-  real,   dimension(ilg)              :: fmask !<
+  real, intent(in),   dimension(ilg)              :: st !<
+  real, intent(in),   dimension(ilg)              :: sq !<
+  real, intent(in),   dimension(ilg)              :: pressg !<
+  real, intent(in),   dimension(ilg)              :: fmask !<
   !
   real :: facte !<
   real :: epslim !<
@@ -51,10 +51,10 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   real :: ttt !<
   real :: uuu !<
   !
-  integer :: ilg !<
+  integer, intent(in) :: ilg !<
   integer :: il !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   !
   !     * common blocks for thermodynamic constants.
   !

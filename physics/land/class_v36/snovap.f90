@@ -34,35 +34,35 @@ subroutine snovap(rhosno,zsnow,hcpsno,tsnow,evap,qfn,qfg,htcs, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: rhosno(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: tsnow (ilg) !<
-  real :: evap  (ilg) !<
-  real :: qfn   (ilg) !<
-  real :: qfg   (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: wlost (ilg) !<
-  real :: trunof(ilg) !<
-  real :: runoff(ilg) !<
-  real :: tovrfl(ilg) !<
-  real :: ovrflw(ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: evap  (ilg) !<
+  real, intent(inout) :: qfn   (ilg) !<
+  real, intent(inout) :: qfg   (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: wlost (ilg) !<
+  real, intent(inout) :: trunof(ilg) !<
+  real, intent(inout) :: runoff(ilg) !<
+  real, intent(inout) :: tovrfl(ilg) !<
+  real, intent(inout) :: ovrflw(ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: r     (ilg) !<
-  real :: s     (ilg) !<
-  real :: rhosni(ilg) !<
-  real :: wsnow (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: r     (ilg) !<
+  real, intent(in) :: s     (ilg) !<
+  real, intent(in) :: rhosni(ilg) !<
+  real, intent(inout) :: wsnow (ilg) !<
   !
   !     * temporary variables.
   !

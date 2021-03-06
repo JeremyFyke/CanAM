@@ -29,35 +29,35 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real, dimension(ilg,ig) :: htc !<
+  real, intent(inout), dimension(ilg,ig) :: htc !<
 
-  real :: zsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: qmelt (ilg) !<
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: gzero (ilg) !<
-  real :: ralb  (ilg) !<
-  real :: hmfn  (ilg) !<
-  real :: htcs  (ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: qmelt (ilg) !<
+  real, intent(inout) :: r     (ilg) !<
+  real, intent(inout) :: tr    (ilg) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(inout) :: ralb  (ilg) !<
+  real, intent(inout) :: hmfn  (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: rhosno(ilg) !<
-  real :: wsnow (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: wsnow (ilg) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !

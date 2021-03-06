@@ -65,69 +65,69 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   !
   !     * integer :: constants.
   !
-  integer :: iwf !<
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: iwf !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input/output arrays.
   !
-  real :: tbar  (ilg,ig) !<
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: hcp   (ilg,ig) !<
-  real :: hmfg  (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
+  real, intent(inout) :: tbar  (ilg,ig) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(inout) :: thice (ilg,ig) !<
+  real, intent(inout) :: hcp   (ilg,ig) !<
+  real, intent(inout) :: hmfg  (ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
   !
-  real :: tpond (ilg) !<
-  real :: zpond (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: albsno(ilg) !<
-  real :: rhosno(ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: tbase (ilg) !<
-  real :: ovrflw(ilg) !<
-  real :: tovrfl(ilg) !<
-  real :: runoff(ilg) !<
-  real :: trunof(ilg) !<
-  real :: htcs  (ilg) !<
-  real :: wtrs  (ilg) !<
-  real :: wtrg  (ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: tbase (ilg) !<
+  real, intent(inout) :: ovrflw(ilg) !<
+  real, intent(inout) :: tovrfl(ilg) !<
+  real, intent(inout) :: runoff(ilg) !<
+  real, intent(inout) :: trunof(ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: wtrs  (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: tbarw (ilg,ig) !<
-  real :: gzero (ilg) !<
-  real :: g12   (ilg) !<
-  real :: g23   (ilg) !<
-  real :: ggeo  (ilg) !<
-  real :: ta    (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: tctop (ilg,ig) !<
-  real :: tcbot (ilg,ig) !<
-  real :: zplim (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(inout) :: tbarw (ilg,ig) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(in) :: g12   (ilg) !<
+  real, intent(in) :: g23   (ilg) !<
+  real, intent(in) :: ggeo  (ilg) !<
+  real, intent(in) :: ta    (ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
+  real, intent(in) :: tctop (ilg,ig) !<
+  real, intent(in) :: tcbot (ilg,ig) !<
+  real, intent(in) :: zplim (ilg) !<
   !
   !     * soil information arrays.
   !
-  real :: thpor (ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: hcps  (ilg,ig) !<
-  real :: delzw (ilg,ig) !<
-  real :: delzz (ilg,ig) !<
-  real :: delz  (ig) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(inout) :: hcps  (ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
+  real, intent(in) :: delzz (ilg,ig) !<
+  real, intent(in) :: delz  (ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !
-  real, dimension(ilg,ig) :: gflux !<
+  real, intent(inout), dimension(ilg,ig) :: gflux !<
   !
   real :: gp1 !<
   real :: zfrez !<

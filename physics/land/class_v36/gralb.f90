@@ -51,38 +51,38 @@ subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
   !
   !     * integer :: constants.
   !
-  integer  :: ilg !<
-  integer  :: ig !<
-  integer  :: il1 !<
-  integer  :: il2 !<
-  integer  :: jl !<
-  integer  :: ialg !<
+  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ig !<
+  integer, intent(in)  :: il1 !<
+  integer, intent(in)  :: il2 !<
+  integer, intent(in)  :: jl !<
+  integer, intent(in)  :: ialg !<
   integer  :: iptbad !<
   integer  :: i !<
   !
   !     * output arrays.
   !
-  real :: alvsg (ilg) !<
-  real :: alirg (ilg) !<
-  real :: alvsgc (ilg) !<
-  real :: alirgc (ilg) !<
+  real, intent(inout) :: alvsg (ilg) !<
+  real, intent(inout) :: alirg (ilg) !<
+  real, intent(inout) :: alvsgc (ilg) !<
+  real, intent(inout) :: alirgc (ilg) !<
   !
   !     * input arrays.
   !
-  real, dimension(ilg,ig) :: thliq !<
-  real :: algwv (ilg) !<
-  real :: algwn(ilg) !<
-  real :: algdv(ilg) !<
-  real :: algdn(ilg) !<
-  real :: fsnow (ilg) !<
-  real :: alvsu (ilg) !<
-  real :: aliru (ilg) !<
-  real :: fcmxu (ilg) !<
-  real :: agvdat(ilg) !<
-  real :: agidat(ilg) !<
-  real :: fg    (ilg) !<
+  real, intent(in), dimension(ilg,ig) :: thliq !<
+  real, intent(in) :: algwv (ilg) !<
+  real, intent(in) :: algwn(ilg) !<
+  real, intent(in) :: algdv(ilg) !<
+  real, intent(in) :: algdn(ilg) !<
+  real, intent(in) :: fsnow (ilg) !<
+  real, intent(in) :: alvsu (ilg) !<
+  real, intent(in) :: aliru (ilg) !<
+  real, intent(in) :: fcmxu (ilg) !<
+  real, intent(in) :: agvdat(ilg) !<
+  real, intent(in) :: agidat(ilg) !<
+  real, intent(in) :: fg    (ilg) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !

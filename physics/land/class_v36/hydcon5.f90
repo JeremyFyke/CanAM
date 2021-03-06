@@ -109,7 +109,7 @@ subroutine hydcon5(delt)
   !
   !     * input is native real.
   !
-  real :: delt !<
+  real, intent(in) :: delt !<
 
   !     * original common blocks (native real).
 

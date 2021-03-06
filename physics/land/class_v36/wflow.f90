@@ -31,61 +31,61 @@ subroutine wflow(wmove,tmove,lzf,ninf,trmdr,tpond,zpond, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: igp1 !<
-  integer :: igp2 !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: igp1 !<
+  integer, intent(in) :: igp2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   integer :: npnts !<
   integer :: nit !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input/output fields.
   !
-  real :: wmove (ilg,igp2) !<
-  real :: tmove (ilg,igp2) !<
+  real, intent(inout) :: wmove (ilg,igp2) !<
+  real, intent(inout) :: tmove (ilg,igp2) !<
   !
-  integer                  :: lzf   (ilg) !<
-  integer                  :: ninf  (ilg) !<
+  integer, intent(inout)                  :: lzf   (ilg) !<
+  integer, intent(inout)                  :: ninf  (ilg) !<
   !
-  real :: trmdr (ilg) !<
-  real :: tpond (ilg) !<
-  real :: zpond (ilg) !<
+  real, intent(inout) :: trmdr (ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
   !
   !     * input fields.
   !
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: evap  (ilg) !<
-  real :: psif  (ilg,igp1) !<
-  real :: grkinf(ilg,igp1) !<
-  real :: thlinf(ilg,igp1) !<
-  real :: thliqx(ilg,igp1) !<
-  real :: tbarwx(ilg,igp1) !<
-  real :: delzx (ilg,igp1) !<
-  real :: zbotx (ilg,igp1) !<
-  real :: fmax  (ilg) !<
-  real :: zf    (ilg) !<
+  real, intent(in) :: r     (ilg) !<
+  real, intent(in) :: tr    (ilg) !<
+  real, intent(in) :: evap  (ilg) !<
+  real, intent(in) :: psif  (ilg,igp1) !<
+  real, intent(in) :: grkinf(ilg,igp1) !<
+  real, intent(in) :: thlinf(ilg,igp1) !<
+  real, intent(in) :: thliqx(ilg,igp1) !<
+  real, intent(in) :: tbarwx(ilg,igp1) !<
+  real, intent(in) :: delzx (ilg,igp1) !<
+  real, intent(in) :: zbotx (ilg,igp1) !<
+  real, intent(inout) :: fmax  (ilg) !<
+  real, intent(inout) :: zf    (ilg) !<
   !
-  integer, dimension(ilg) :: igrn !<
+  integer, intent(in), dimension(ilg) :: igrn !<
   !
   !     * internal work fields.
   !
-  real :: dzf   (ilg) !<
-  real :: dtflow(ilg) !<
-  real :: thlnlz(ilg) !<
-  real :: thlqlz(ilg) !<
-  real :: dzdisp(ilg) !<
-  real :: wdisp (ilg) !<
-  real :: wabs  (ilg) !<
+  real, intent(inout) :: dzf   (ilg) !<
+  real, intent(inout) :: dtflow(ilg) !<
+  real, intent(inout) :: thlnlz(ilg) !<
+  real, intent(inout) :: thlqlz(ilg) !<
+  real, intent(inout) :: dzdisp(ilg) !<
+  real, intent(inout) :: wdisp (ilg) !<
+  real, intent(inout) :: wabs  (ilg) !<
   !
-  integer                  :: iter  (ilg) !<
-  integer                  :: nend  (ilg) !<
-  integer                  :: isimp (ilg) !<
+  integer, intent(inout)                  :: iter  (ilg) !<
+  integer, intent(inout)                  :: nend  (ilg) !<
+  integer, intent(inout)                  :: isimp (ilg) !<
   !
   !     * temporary variables.
   !

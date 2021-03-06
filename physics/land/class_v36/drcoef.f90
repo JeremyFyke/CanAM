@@ -66,32 +66,32 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !     * integer :: constants.
 
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: jl !<
   integer :: i !<
 
   !     * output arrays.
 
-  real :: cdm    (ilg) !<
-  real :: cdh    (ilg) !<
-  real :: rib    (ilg) !<
-  real :: cflux  (ilg) !<
+  real, intent(inout) :: cdm    (ilg) !<
+  real, intent(inout) :: cdh    (ilg) !<
+  real, intent(inout) :: rib    (ilg) !<
+  real, intent(inout) :: cflux  (ilg) !<
 
   !     * input arrays.
 
-  real :: zomin  (ilg) !<
-  real :: zohin  (ilg) !<
-  real :: crib   (ilg) !<
-  real :: tvirtg (ilg) !<
-  real :: tvirta (ilg) !<
-  real :: va     (ilg) !<
-  real :: fi     (ilg) !<
-  real :: qg     (ilg) !<
-  real :: qa     (ilg) !<
+  real, intent(in) :: zomin  (ilg) !<
+  real, intent(in) :: zohin  (ilg) !<
+  real, intent(in) :: crib   (ilg) !<
+  real, intent(in) :: tvirtg (ilg) !<
+  real, intent(in) :: tvirta (ilg) !<
+  real, intent(in) :: va     (ilg) !<
+  real, intent(in) :: fi     (ilg) !<
+  real, intent(in) :: qg     (ilg) !<
+  real, intent(in) :: qa     (ilg) !<
 
-  integer, dimension(ilg) :: iter !<
+  integer, intent(in), dimension(ilg) :: iter !<
 
   !     * work arrays.
 

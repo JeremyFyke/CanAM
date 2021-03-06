@@ -25,27 +25,27 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * i/o arrays.
   !
-  real :: tcan  (ilg) !<
-  real :: raican(ilg) !<
-  real :: snocan(ilg) !<
-  real :: frainc(ilg) !<
-  real :: fsnowc(ilg) !<
-  real :: chcap (ilg) !<
-  real :: hmfc  (ilg) !<
-  real :: htcc  (ilg) !<
+  real, intent(inout) :: tcan  (ilg) !<
+  real, intent(inout) :: raican(ilg) !<
+  real, intent(inout) :: snocan(ilg) !<
+  real, intent(inout) :: frainc(ilg) !<
+  real, intent(inout) :: fsnowc(ilg) !<
+  real, intent(inout) :: chcap (ilg) !<
+  real, intent(inout) :: hmfc  (ilg) !<
+  real, intent(inout) :: htcc  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: cmass (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: cmass (ilg) !<
   !
   !     * temporary variables.
   !

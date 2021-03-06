@@ -28,29 +28,29 @@ subroutine subcan(iwater,r,tr,s,ts,rhosni,evapg,qfn,qfg, &
   !
   !     * integer :: constants.
   !
-  integer :: iwater !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: iwater !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: s     (ilg) !<
-  real :: ts    (ilg) !<
-  real :: rhosni(ilg) !<
-  real :: evapg (ilg) !<
-  real :: qfn   (ilg) !<
-  real :: qfg   (ilg) !<
-  real :: pcpn  (ilg) !<
-  real :: pcpg  (ilg) !<
+  real, intent(inout) :: r     (ilg) !<
+  real, intent(inout) :: tr    (ilg) !<
+  real, intent(inout) :: s     (ilg) !<
+  real, intent(inout) :: ts    (ilg) !<
+  real, intent(inout) :: rhosni(ilg) !<
+  real, intent(inout) :: evapg (ilg) !<
+  real, intent(inout) :: qfn   (ilg) !<
+  real, intent(inout) :: qfg   (ilg) !<
+  real, intent(inout) :: pcpn  (ilg) !<
+  real, intent(inout) :: pcpg  (ilg) !<
   !
   !     * input arrays.
   !
-  real, dimension(ilg) :: fi !<
+  real, intent(in), dimension(ilg) :: fi !<
   !
   !     * temporary variables.
   !

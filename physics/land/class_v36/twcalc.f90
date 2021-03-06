@@ -35,36 +35,36 @@ subroutine twcalc(tbar,thliq,thice,hcp,tbarw,hmfg,htc, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   !
   !     * input/output arrays.
   !
-  real :: tbar  (ilg,ig) !<
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: hcp   (ilg,ig) !<
-  real :: tbarw (ilg,ig) !<
-  real :: hmfg  (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
+  real, intent(inout) :: tbar  (ilg,ig) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(inout) :: thice (ilg,ig) !<
+  real, intent(inout) :: hcp   (ilg,ig) !<
+  real, intent(inout) :: tbarw (ilg,ig) !<
+  real, intent(inout) :: hmfg  (ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: evap  (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: evap  (ilg) !<
   !
-  real :: thpor (ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: hcps  (ilg,ig) !<
-  real :: delzw (ilg,ig) !<
-  real :: delzz (ilg,ig) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(inout) :: hcps  (ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
+  real, intent(in) :: delzz (ilg,ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !

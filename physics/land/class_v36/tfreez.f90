@@ -36,39 +36,39 @@ subroutine tfreez(zpond,tpond,zsnow,tsnow,albsno,rhosno,hcpsno, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: zpond (ilg) !<
-  real :: tpond (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: albsno(ilg) !<
-  real :: rhosno(ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: gzero (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: wtrs  (ilg) !<
-  real :: wtrg  (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: wtrs  (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
   !
-  real :: hmfg  (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
+  real, intent(inout) :: hmfg  (ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: qfrez (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: ta    (ilg) !<
-  real :: tbar  (ilg,ig) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(inout) :: qfrez (ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
+  real, intent(in) :: ta    (ilg) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !

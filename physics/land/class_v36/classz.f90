@@ -22,26 +22,26 @@ subroutine classz(istep,  ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
   !
   !     * integer :: constants.
   !
-  integer  :: istep !<
-  integer  :: il1 !<
-  integer  :: il2 !<
-  integer  :: ilg !<
-  integer  :: ig !<
-  integer  :: n !<
+  integer, intent(in)  :: istep !<
+  integer, intent(in)  :: il1 !<
+  integer, intent(in)  :: il2 !<
+  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ig !<
+  integer, intent(in)  :: n !<
   integer  :: i !<
   integer  :: j !<
   !
   !     * diagnostic arrays used for checking energy and water
   !     * balances.
   !
-  real :: ctvstp(ilg) !<
-  real :: ctsstp(ilg) !<
-  real :: ct1stp(ilg) !<
-  real :: ct2stp(ilg) !<
-  real :: ct3stp(ilg) !<
-  real :: wtvstp(ilg) !<
-  real :: wtsstp(ilg) !<
-  real :: wtgstp(ilg) !<
+  real, intent(inout) :: ctvstp(ilg) !<
+  real, intent(inout) :: ctsstp(ilg) !<
+  real, intent(inout) :: ct1stp(ilg) !<
+  real, intent(inout) :: ct2stp(ilg) !<
+  real, intent(inout) :: ct3stp(ilg) !<
+  real, intent(inout) :: wtvstp(ilg) !<
+  real, intent(inout) :: wtsstp(ilg) !<
+  real, intent(inout) :: wtgstp(ilg) !<
   !
   real :: qsumv !<
   real :: qsums !<
@@ -54,59 +54,59 @@ subroutine classz(istep,  ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
   !
   !     * input arrays.
   !
-  real :: fsgv  (ilg) !<
-  real :: flgv  (ilg) !<
-  real :: hfsc  (ilg) !<
-  real :: hevc  (ilg) !<
-  real :: hmfc  (ilg) !<
-  real :: htcc  (ilg) !<
-  real :: fsgs  (ilg) !<
-  real :: flgs  (ilg) !<
-  real :: hfss  (ilg) !<
-  real :: hevs  (ilg) !<
-  real :: hmfn  (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: fsgg  (ilg) !<
-  real :: flgg  (ilg) !<
-  real :: hfsg  (ilg) !<
-  real :: hevg  (ilg) !<
-  real :: hmfg  (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
-  real :: pcfc  (ilg) !<
-  real :: pclc  (ilg) !<
-  real :: qfcf  (ilg) !<
-  real :: qfcl  (ilg) !<
-  real :: rofc  (ilg) !<
-  real :: wtrc  (ilg) !<
-  real :: pcpn  (ilg) !<
-  real :: qfn   (ilg) !<
-  real :: rofn  (ilg) !<
-  real :: wtrs  (ilg) !<
-  real :: pcpg  (ilg) !<
-  real :: qfg   (ilg) !<
-  real :: qfc   (ilg,ig) !<
-  real :: rof   (ilg) !<
-  real :: wtrg  (ilg) !<
-  real :: cmai  (ilg) !<
-  real :: rcan  (ilg) !<
-  real :: scan  (ilg) !<
-  real :: tcan  (ilg) !<
-  real :: sno   (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: hcps  (ilg,ig) !<
-  real :: thpor (ilg,ig) !<
-  real :: delzw (ilg,ig) !<
-  real :: tbar  (ilg,ig) !<
-  real :: zpond (ilg) !<
-  real :: tpond (ilg) !<
-  real :: delz  (ig) !<
-  real :: fcs   (ilg) !<
-  real :: fgs   (ilg) !<
-  real :: fc    (ilg) !<
-  real :: fg    (ilg) !<
+  real, intent(in) :: fsgv  (ilg) !<
+  real, intent(in) :: flgv  (ilg) !<
+  real, intent(in) :: hfsc  (ilg) !<
+  real, intent(in) :: hevc  (ilg) !<
+  real, intent(in) :: hmfc  (ilg) !<
+  real, intent(in) :: htcc  (ilg) !<
+  real, intent(in) :: fsgs  (ilg) !<
+  real, intent(in) :: flgs  (ilg) !<
+  real, intent(in) :: hfss  (ilg) !<
+  real, intent(in) :: hevs  (ilg) !<
+  real, intent(in) :: hmfn  (ilg) !<
+  real, intent(in) :: htcs  (ilg) !<
+  real, intent(in) :: fsgg  (ilg) !<
+  real, intent(in) :: flgg  (ilg) !<
+  real, intent(in) :: hfsg  (ilg) !<
+  real, intent(in) :: hevg  (ilg) !<
+  real, intent(in) :: hmfg  (ilg,ig) !<
+  real, intent(in) :: htc   (ilg,ig) !<
+  real, intent(in) :: pcfc  (ilg) !<
+  real, intent(in) :: pclc  (ilg) !<
+  real, intent(in) :: qfcf  (ilg) !<
+  real, intent(in) :: qfcl  (ilg) !<
+  real, intent(in) :: rofc  (ilg) !<
+  real, intent(in) :: wtrc  (ilg) !<
+  real, intent(in) :: pcpn  (ilg) !<
+  real, intent(in) :: qfn   (ilg) !<
+  real, intent(in) :: rofn  (ilg) !<
+  real, intent(in) :: wtrs  (ilg) !<
+  real, intent(in) :: pcpg  (ilg) !<
+  real, intent(in) :: qfg   (ilg) !<
+  real, intent(in) :: qfc   (ilg,ig) !<
+  real, intent(in) :: rof   (ilg) !<
+  real, intent(in) :: wtrg  (ilg) !<
+  real, intent(in) :: cmai  (ilg) !<
+  real, intent(in) :: rcan  (ilg) !<
+  real, intent(in) :: scan  (ilg) !<
+  real, intent(in) :: tcan  (ilg) !<
+  real, intent(in) :: sno   (ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
+  real, intent(in) :: tsnow (ilg) !<
+  real, intent(in) :: thliq (ilg,ig) !<
+  real, intent(in) :: thice (ilg,ig) !<
+  real, intent(in) :: hcps  (ilg,ig) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
+  real, intent(in) :: zpond (ilg) !<
+  real, intent(in) :: tpond (ilg) !<
+  real, intent(in) :: delz  (ig) !<
+  real, intent(in) :: fcs   (ilg) !<
+  real, intent(in) :: fgs   (ilg) !<
+  real, intent(in) :: fc    (ilg) !<
+  real, intent(in) :: fg    (ilg) !<
   !
   !     * common block parameters.
   !

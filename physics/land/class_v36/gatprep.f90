@@ -36,25 +36,25 @@ subroutine gatprep (imos,jmos,farea, &
   !
   !     * integer :: constants.
   !
-  integer :: nm !<
-  integer :: ntstart !<
-  integer :: ntend !<
-  integer :: im !<
-  integer :: nl !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(inout) :: nm !<
+  integer, intent(in) :: ntstart !<
+  integer, intent(in) :: ntend !<
+  integer, intent(in) :: im !<
+  integer, intent(in) :: nl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   !
   !     * output fields.
   !
-  integer  :: imos  (ilg) !<
-  integer  :: jmos  (ilg) !<
+  integer, intent(inout)  :: imos  (ilg) !<
+  integer, intent(inout)  :: jmos  (ilg) !<
   !
   !     * input fields.
   !
-  real, dimension(nl,im) :: farea !<
+  real, intent(in), dimension(nl,im) :: farea !<
   !---------------------------------------------------------------------
   nm=0
   do j=ntstart,ntend

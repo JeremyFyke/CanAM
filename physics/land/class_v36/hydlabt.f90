@@ -24,12 +24,12 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
   !
   implicit none
 
-  integer :: ican !<
-  integer :: icanp1 !<
-  integer :: ignd !<
-  integer :: ictem !<
-  integer :: ictemp1 !<
-  integer :: ntld !<
+  integer, intent(in) :: ican !<
+  integer, intent(in) :: icanp1 !<
+  integer, intent(in) :: ignd !<
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: ictemp1 !<
+  integer, intent(in) :: ntld !<
   integer :: k !<
   integer :: l !<
   integer :: m !<
@@ -38,13 +38,13 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
   integer :: mlct !<
   integer :: mlcg !<
 
-  integer :: lc(icanp1) !<
-  integer :: lg(ignd) !<
-  integer :: lct(ntld*icanp1) !<
-  integer :: lgt(ntld*ignd) !<
-  integer :: lctem(ntld*ictemp1) !<
-  integer :: lctg(ntld*ignd*ican) !<
-  integer :: lctemg(ntld*ignd*ictem) !<
+  integer, intent(inout) :: lc(icanp1) !<
+  integer, intent(inout) :: lg(ignd) !<
+  integer, intent(inout) :: lct(ntld*icanp1) !<
+  integer, intent(inout) :: lgt(ntld*ignd) !<
+  integer, intent(inout) :: lctem(ntld*ictemp1) !<
+  integer, intent(inout) :: lctg(ntld*ignd*ican) !<
+  integer, intent(inout) :: lctemg(ntld*ignd*ictem) !<
   !-----------------------------------------------------------------------
   !     * non-tiled usual input/output.
   !

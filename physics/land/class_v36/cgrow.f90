@@ -18,24 +18,24 @@ subroutine cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * output array.
   !
-  real, dimension(ilg) :: growth !<
+  real, intent(inout), dimension(ilg) :: growth !<
   !
   !     * input arrays.
   !
-  real, dimension(ilg,ig) :: tbar !<
+  real, intent(in), dimension(ilg,ig) :: tbar !<
   !
-  real :: ta(ilg) !<
-  real :: fc(ilg) !<
-  real :: fcs(ilg) !<
+  real, intent(in) :: ta(ilg) !<
+  real, intent(in) :: fc(ilg) !<
+  real, intent(in) :: fcs(ilg) !<
   !
   !     * common block parameters.
   !

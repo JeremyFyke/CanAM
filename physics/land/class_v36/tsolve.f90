@@ -105,18 +105,18 @@ subroutine tsolve(isnow,fi, &
 
   !     * integer :: constants.
   !
-  integer :: isnow !<
-  integer :: islfd !<
-  integer :: itg !<
-  integer :: ilg !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: isnow !<
+  integer, intent(in) :: islfd !<
+  integer, intent(in) :: itg !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: ib !<
-  integer :: nbs !<
-  integer :: isnoalb !<
+  integer, intent(in) :: nbs !<
+  integer, intent(in) :: isnoalb !<
   !
   integer :: numit !<
   integer :: nit !<
@@ -125,94 +125,94 @@ subroutine tsolve(isnow,fi, &
   !
   !     * output arrays.
   !
-  real :: qswnet(ilg) !<
-  real :: qlwout(ilg) !<
-  real :: qtrans(ilg) !<
-  real :: qsens (ilg) !<
-  real :: qevap (ilg) !<
-  real :: evap  (ilg) !<
-  real :: tzero (ilg) !<
-  real :: qzero (ilg) !<
-  real :: gzero (ilg) !<
-  real :: qmelt (ilg) !<
-  real :: cdh   (ilg) !<
-  real :: cdm   (ilg) !<
-  real :: rib   (ilg) !<
-  real :: cflux (ilg) !<
-  real :: ftemp (ilg) !<
-  real :: fvap  (ilg) !<
-  real :: ilmo  (ilg) !<
-  real :: ue    (ilg) !<
-  real :: h     (ilg) !<
+  real, intent(inout) :: qswnet(ilg) !<
+  real, intent(inout) :: qlwout(ilg) !<
+  real, intent(inout) :: qtrans(ilg) !<
+  real, intent(inout) :: qsens (ilg) !<
+  real, intent(inout) :: qevap (ilg) !<
+  real, intent(inout) :: evap  (ilg) !<
+  real, intent(inout) :: tzero (ilg) !<
+  real, intent(inout) :: qzero (ilg) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(inout) :: qmelt (ilg) !<
+  real, intent(in) :: cdh   (ilg) !<
+  real, intent(in) :: cdm   (ilg) !<
+  real, intent(in) :: rib   (ilg) !<
+  real, intent(inout) :: cflux (ilg) !<
+  real, intent(in) :: ftemp (ilg) !<
+  real, intent(in) :: fvap  (ilg) !<
+  real, intent(in) :: ilmo  (ilg) !<
+  real, intent(in) :: ue    (ilg) !<
+  real, intent(in) :: h     (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: qlwin (ilg) !<
-  real :: tpota (ilg) !<
-  real :: qa    (ilg) !<
-  real :: va    (ilg) !<
-  real :: padry (ilg) !<
-  real :: rhoair(ilg) !<
-  real :: alvisg(ilg) !<
-  real :: alnirg(ilg) !<
-  real :: crib  (ilg) !<
-  real :: cphch (ilg) !<
-  real :: cevap (ilg) !<
-  real :: tvirta(ilg) !<
-  real :: zosclh(ilg) !<
-  real :: zosclm(ilg) !<
-  real :: zrslfh(ilg) !<
-  real :: zrslfm(ilg) !<
-  real :: zoh   (ilg) !<
-  real :: zom   (ilg) !<
-  real :: gconst(ilg) !<
-  real :: gcoeff(ilg) !<
-  real :: tstart(ilg) !<
-  real :: fcor  (ilg) !<
-  real :: pcpr  (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: zpond (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: qlwin (ilg) !<
+  real, intent(in) :: tpota (ilg) !<
+  real, intent(in) :: qa    (ilg) !<
+  real, intent(in) :: va    (ilg) !<
+  real, intent(in) :: padry (ilg) !<
+  real, intent(in) :: rhoair(ilg) !<
+  real, intent(inout) :: alvisg(ilg) !<
+  real, intent(inout) :: alnirg(ilg) !<
+  real, intent(in) :: crib  (ilg) !<
+  real, intent(in) :: cphch (ilg) !<
+  real, intent(in) :: cevap (ilg) !<
+  real, intent(in) :: tvirta(ilg) !<
+  real, intent(in) :: zosclh(ilg) !<
+  real, intent(in) :: zosclm(ilg) !<
+  real, intent(in) :: zrslfh(ilg) !<
+  real, intent(in) :: zrslfm(ilg) !<
+  real, intent(in) :: zoh   (ilg) !<
+  real, intent(in) :: zom   (ilg) !<
+  real, intent(in) :: gconst(ilg) !<
+  real, intent(in) :: gcoeff(ilg) !<
+  real, intent(in) :: tstart(ilg) !<
+  real, intent(in) :: fcor  (ilg) !<
+  real, intent(in) :: pcpr  (ilg) !<
+  real, intent(in) :: rhosno(ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
+  real, intent(in) :: zpond (ilg) !<
   !
-  real :: thliq (ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: delzw (ilg,ig) !<
+  real, intent(in) :: thliq (ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
   !
-  integer          :: iwater(ilg) !<
-  integer          :: ievap (ilg) !<
-  integer          :: iterct(ilg,6,50) !<
-  integer          :: isand(ilg,ig) !<
+  integer, intent(in)          :: iwater(ilg) !<
+  integer, intent(in)          :: ievap (ilg) !<
+  integer, intent(inout)          :: iterct(ilg,6,50) !<
+  integer, intent(in)          :: isand(ilg,ig) !<
   !
   !     * band-dependant arrays.
   !
-  real :: trsnowg(ilg,nbs) !<
-  real :: alsno(ilg,nbs) !<
-  real :: fssb(ilg,nbs) !<
-  real :: trtop  (ilg,nbs) !<
+  real, intent(in) :: trsnowg(ilg,nbs) !<
+  real, intent(inout) :: alsno(ilg,nbs) !<
+  real, intent(in) :: fssb(ilg,nbs) !<
+  real, intent(inout) :: trtop  (ilg,nbs) !<
   !
   !     * internal work arrays.
   !
-  real :: tstep (ilg) !<
-  real :: tvirts(ilg) !<
-  real :: evbeta(ilg) !<
-  real :: q0sat (ilg) !<
-  real :: resid (ilg) !<
-  real :: dcflxm(ilg) !<
-  real :: cfluxm(ilg) !<
-  real :: a     (ilg) !<
-  real :: b     (ilg) !<
-  real :: lzz0  (ilg) !<
-  real :: lzz0t (ilg) !<
-  real :: fm    (ilg) !<
-  real :: fh    (ilg) !<
-  real :: wzero (ilg) !<
+  real, intent(inout) :: tstep (ilg) !<
+  real, intent(inout) :: tvirts(ilg) !<
+  real, intent(inout) :: evbeta(ilg) !<
+  real, intent(inout) :: q0sat (ilg) !<
+  real, intent(inout) :: resid (ilg) !<
+  real, intent(inout) :: dcflxm(ilg) !<
+  real, intent(inout) :: cfluxm(ilg) !<
+  real, intent(inout) :: a     (ilg) !<
+  real, intent(inout) :: b     (ilg) !<
+  real, intent(in) :: lzz0  (ilg) !<
+  real, intent(in) :: lzz0t (ilg) !<
+  real, intent(in) :: fm    (ilg) !<
+  real, intent(in) :: fh    (ilg) !<
+  real, intent(inout) :: wzero (ilg) !<
   real :: evpmax(ilg) !<
   !
-  integer              :: iter  (ilg) !<
-  integer              :: niter (ilg) !<
-  integer              :: jevap (ilg) !<
-  integer              :: kf    (ilg) !<
+  integer, intent(inout)              :: iter  (ilg) !<
+  integer, intent(inout)              :: niter (ilg) !<
+  integer, intent(inout)              :: jevap (ilg) !<
+  integer, intent(inout)              :: kf    (ilg) !<
   !
   !     * temporary variables.
   !

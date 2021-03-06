@@ -28,28 +28,28 @@ subroutine snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: albsno(ilg) !<
-  real :: tsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: htcs  (ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: s     (ilg) !<
-  real :: ts    (ilg) !<
-  real :: rhosni(ilg) !<
-  real :: wsnow (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: s     (ilg) !<
+  real, intent(in) :: ts    (ilg) !<
+  real, intent(in) :: rhosni(ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
 
   !     * temporary variables.
   !

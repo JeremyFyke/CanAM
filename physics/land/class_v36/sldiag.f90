@@ -44,30 +44,30 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
-  real  :: sut(ilg) !<
-  real  :: svt(ilg) !<
-  real  :: stt(ilg) !<
-  real  :: sqt(ilg) !<
-  real  :: cdm(ilg) !<
-  real  :: cdh(ilg) !<
-  real  :: ua(ilg) !<
-  real  :: va(ilg) !<
-  real  :: ta(ilg) !<
-  real  :: qa(ilg) !<
-  real  :: z0m(ilg) !<
-  real  :: z0e(ilg) !<
-  real  :: f(ilg) !<
-  real  :: t0(ilg) !<
-  real  :: q0(ilg) !<
-  real  :: za(ilg) !<
-  real  :: zu(ilg) !<
-  real  :: zt(ilg) !<
+  real, intent(inout)  :: sut(ilg) !<
+  real, intent(inout)  :: svt(ilg) !<
+  real, intent(inout)  :: stt(ilg) !<
+  real, intent(inout)  :: sqt(ilg) !<
+  real, intent(in)  :: cdm(ilg) !<
+  real, intent(in)  :: cdh(ilg) !<
+  real, intent(in)  :: ua(ilg) !<
+  real, intent(in)  :: va(ilg) !<
+  real, intent(in)  :: ta(ilg) !<
+  real, intent(in)  :: qa(ilg) !<
+  real, intent(in)  :: z0m(ilg) !<
+  real, intent(in)  :: z0e(ilg) !<
+  real, intent(in)  :: f(ilg) !<
+  real, intent(in)  :: t0(ilg) !<
+  real, intent(in)  :: q0(ilg) !<
+  real, intent(in)  :: za(ilg) !<
+  real, intent(in)  :: zu(ilg) !<
+  real, intent(in)  :: zt(ilg) !<
   !
   real :: pr !<
   real :: wspd !<

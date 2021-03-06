@@ -28,51 +28,51 @@ subroutine wfill(wmove,tmove,lzf,ninf,zf,trmdr,r,tr, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: igp1 !<
-  integer :: igp2 !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: igp1 !<
+  integer, intent(in) :: igp2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * output fields.
   !
-  real :: wmove (ilg,igp2) !<
-  real :: tmove (ilg,igp2) !<
+  real, intent(inout) :: wmove (ilg,igp2) !<
+  real, intent(inout) :: tmove (ilg,igp2) !<
   !
-  integer                  :: lzf   (ilg) !<
-  integer                  :: ninf  (ilg) !<
+  integer, intent(inout)                  :: lzf   (ilg) !<
+  integer, intent(inout)                  :: ninf  (ilg) !<
   !
-  real :: zf    (ilg) !<
-  real :: trmdr (ilg) !<
+  real, intent(inout) :: zf    (ilg) !<
+  real, intent(inout) :: trmdr (ilg) !<
   !
   !     * input fields.
   !
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: psif  (ilg,igp1) !<
-  real :: grkinf(ilg,igp1) !<
-  real :: thlinf(ilg,igp1) !<
-  real :: thliqx(ilg,igp1) !<
-  real :: tbarwx(ilg,igp1) !<
-  real :: delzx (ilg,igp1) !<
-  real :: zbotx (ilg,igp1) !<
+  real, intent(in) :: r     (ilg) !<
+  real, intent(in) :: tr    (ilg) !<
+  real, intent(in) :: psif  (ilg,igp1) !<
+  real, intent(in) :: grkinf(ilg,igp1) !<
+  real, intent(in) :: thlinf(ilg,igp1) !<
+  real, intent(in) :: thliqx(ilg,igp1) !<
+  real, intent(in) :: tbarwx(ilg,igp1) !<
+  real, intent(in) :: delzx (ilg,igp1) !<
+  real, intent(in) :: zbotx (ilg,igp1) !<
 
   !
-  integer, dimension(ilg) :: ifill !<
+  integer, intent(in), dimension(ilg) :: ifill !<
   !
   !     * internal work fields.
   !
-  real :: dzf   (ilg) !<
-  real :: timpnd (ilg) !<
-  real :: wadj  (ilg) !<
-  real :: wadd  (ilg) !<
+  real, intent(inout) :: dzf   (ilg) !<
+  real, intent(inout) :: timpnd (ilg) !<
+  real, intent(inout) :: wadj  (ilg) !<
+  real, intent(inout) :: wadd  (ilg) !<
   !
-  integer, dimension(ilg) :: ifind !<
+  integer, intent(inout), dimension(ilg) :: ifind !<
   !
   !     * temporary variable.
   !

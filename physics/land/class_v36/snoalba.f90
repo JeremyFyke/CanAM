@@ -43,44 +43,44 @@ subroutine snoalba(alvssn,alirsn,alvssc,alirsc,albsno, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ials !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ials !<
   integer :: iptbad !<
   integer :: i !<
   integer :: ib !<
-  integer :: nbs !<
-  integer :: isnoalb !<
+  integer, intent(in) :: nbs !<
+  integer, intent(in) :: isnoalb !<
   !
   !     * output arrays.
   !
-  real   :: alsno(ilg,nbs) !<
-  real   :: trsnowg(ilg,nbs) !<
-  real   :: alvssn(ilg) !<
-  real   :: alirsn(ilg) !<
-  real   :: alvssc(ilg) !<
-  real   :: alirsc(ilg) !<
-  real   :: alvsg (ilg) !<
-  real   :: alirg (ilg) !<
-  real   :: trsnowc(ilg) !<
+  real, intent(inout)   :: alsno(ilg,nbs) !<
+  real, intent(inout)   :: trsnowg(ilg,nbs) !<
+  real, intent(inout)   :: alvssn(ilg) !<
+  real, intent(inout)   :: alirsn(ilg) !<
+  real, intent(inout)   :: alvssc(ilg) !<
+  real, intent(inout)   :: alirsc(ilg) !<
+  real, intent(in)   :: alvsg (ilg) !<
+  real, intent(in)   :: alirg (ilg) !<
+  real, intent(inout)   :: trsnowc(ilg) !<
   !
   !     * input arrays.
   !
-  real   :: fsdb(ilg,nbs) !<
-  real   :: fsfb(ilg,nbs) !<
-  real   :: albsno(ilg) !<
-  real   :: zsnow (ilg) !<
-  real   :: fsnow (ilg) !<
-  real   :: asvdat(ilg) !<
-  real   :: asidat(ilg) !<
-  real   :: refsn (ilg) !<
-  real   :: bcsn  (ilg) !<
-  real   :: csz   (ilg) !<
-  real   :: sno   (ilg) !<
-  real   :: rhosno(ilg) !<
+  real, intent(in)   :: fsdb(ilg,nbs) !<
+  real, intent(in)   :: fsfb(ilg,nbs) !<
+  real, intent(inout)   :: albsno(ilg) !<
+  real, intent(in)   :: zsnow (ilg) !<
+  real, intent(in)   :: fsnow (ilg) !<
+  real, intent(in)   :: asvdat(ilg) !<
+  real, intent(in)   :: asidat(ilg) !<
+  real, intent(in)   :: refsn (ilg) !<
+  real, intent(in)   :: bcsn  (ilg) !<
+  real, intent(in)   :: csz   (ilg) !<
+  real, intent(in)   :: sno   (ilg) !<
+  real, intent(in)   :: rhosno(ilg) !<
   !
   !     * local arrays
   !

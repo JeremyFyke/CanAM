@@ -57,14 +57,14 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ic !<
-  integer :: icp1 !<
-  integer :: ig !<
-  integer :: ialc !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: icp1 !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ialc !<
   integer :: i !<
   integer :: j !<
   integer :: iptbad !<
@@ -73,52 +73,52 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   !
   !     * output arrays.
   !
-  real :: alvscn(ilg) !<
-  real :: alircn(ilg) !<
-  real :: alvscs(ilg) !<
-  real :: alircs(ilg) !<
-  real :: trvscn(ilg) !<
-  real :: trircn(ilg) !<
-  real :: trvscs(ilg) !<
-  real :: trircs(ilg) !<
-  real :: rc    (ilg) !<
-  real :: rcs   (ilg) !<
+  real, intent(inout) :: alvscn(ilg) !<
+  real, intent(inout) :: alircn(ilg) !<
+  real, intent(inout) :: alvscs(ilg) !<
+  real, intent(inout) :: alircs(ilg) !<
+  real, intent(inout) :: trvscn(ilg) !<
+  real, intent(inout) :: trircn(ilg) !<
+  real, intent(inout) :: trvscs(ilg) !<
+  real, intent(inout) :: trircs(ilg) !<
+  real, intent(inout) :: rc    (ilg) !<
+  real, intent(inout) :: rcs   (ilg) !<
   !
   !     * 2-d input arrays.
   !
-  real :: alvsc (ilg,icp1) !<
-  real :: alirc (ilg,icp1) !<
-  real :: rsmin (ilg,ic) !<
-  real :: qa50  (ilg,ic) !<
-  real :: vpda  (ilg,ic) !<
-  real :: vpdb  (ilg,ic) !<
-  real :: psiga (ilg,ic) !<
-  real :: psigb (ilg,ic) !<
-  real :: fcan  (ilg,ic) !<
-  real :: fcans (ilg,ic) !<
-  real :: pai   (ilg,ic) !<
-  real :: pais  (ilg,ic) !<
-  real :: acvdat(ilg,ic) !<
-  real :: acidat(ilg,ic) !<
-  real :: ail   (ilg,ic) !<
+  real, intent(in) :: alvsc (ilg,icp1) !<
+  real, intent(in) :: alirc (ilg,icp1) !<
+  real, intent(in) :: rsmin (ilg,ic) !<
+  real, intent(in) :: qa50  (ilg,ic) !<
+  real, intent(in) :: vpda  (ilg,ic) !<
+  real, intent(in) :: vpdb  (ilg,ic) !<
+  real, intent(in) :: psiga (ilg,ic) !<
+  real, intent(in) :: psigb (ilg,ic) !<
+  real, intent(in) :: fcan  (ilg,ic) !<
+  real, intent(in) :: fcans (ilg,ic) !<
+  real, intent(in) :: pai   (ilg,ic) !<
+  real, intent(in) :: pais  (ilg,ic) !<
+  real, intent(in) :: acvdat(ilg,ic) !<
+  real, intent(in) :: acidat(ilg,ic) !<
+  real, intent(in) :: ail   (ilg,ic) !<
   !
   !     * 1-d input arrays.
   !
-  real :: fc    (ilg) !<
-  real :: fcs   (ilg) !<
-  real :: fsnow (ilg) !<
-  real :: fsnowc(ilg) !<
-  real :: fsnocs(ilg) !<
-  real :: psignd(ilg) !<
-  real :: fcloud(ilg) !<
-  real :: coszs (ilg) !<
-  real :: qswinv(ilg) !<
-  real :: vpd   (ilg) !<
-  real :: ta    (ilg) !<
-  real :: alvsgc(ilg) !<
-  real :: alirgc(ilg) !<
-  real :: alvssc(ilg) !<
-  real :: alirsc(ilg) !<
+  real, intent(in) :: fc    (ilg) !<
+  real, intent(in) :: fcs   (ilg) !<
+  real, intent(in) :: fsnow (ilg) !<
+  real, intent(in) :: fsnowc(ilg) !<
+  real, intent(in) :: fsnocs(ilg) !<
+  real, intent(in) :: psignd(ilg) !<
+  real, intent(in) :: fcloud(ilg) !<
+  real, intent(in) :: coszs (ilg) !<
+  real, intent(in) :: qswinv(ilg) !<
+  real, intent(in) :: vpd   (ilg) !<
+  real, intent(in) :: ta    (ilg) !<
+  real, intent(in) :: alvsgc(ilg) !<
+  real, intent(in) :: alirgc(ilg) !<
+  real, intent(in) :: alvssc(ilg) !<
+  real, intent(in) :: alirsc(ilg) !<
   !
   !     * other data arrays.
   !
@@ -127,14 +127,14 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   !
   !     * work arrays.
   !
-  real :: cxteff(ilg,ic) !<
-  real :: rcacc (ilg,ic) !<
-  real :: rcv   (ilg,ic) !<
-  real :: rcg   (ilg,ic) !<
-  real :: rct   (ilg) !<
-  real :: gc    (ilg) !<
-  real :: trvs  (ilg) !<
-  real :: trir  (ilg) !<
+  real, intent(inout) :: cxteff(ilg,ic) !<
+  real, intent(inout) :: rcacc (ilg,ic) !<
+  real, intent(inout) :: rcv   (ilg,ic) !<
+  real, intent(inout) :: rcg   (ilg,ic) !<
+  real, intent(inout) :: rct   (ilg) !<
+  real, intent(inout) :: gc    (ilg) !<
+  real, intent(inout) :: trvs  (ilg) !<
+  real, intent(inout) :: trir  (ilg) !<
   !
   !     * temporary variables.
   !

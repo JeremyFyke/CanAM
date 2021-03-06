@@ -36,56 +36,56 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   !
   !     * integer :: constants.
   !
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input/output arrays.
   !
-  real :: thliq (ilg,ig) !<
-  real :: tbar  (ilg,ig) !<
-  real :: qfc   (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
+  real, intent(inout) :: qfc   (ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
   !
-  real :: evap  (ilg) !<
-  real :: subl  (ilg) !<
-  real :: raican(ilg) !<
-  real :: snocan(ilg) !<
-  real :: tcan  (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: wlost (ilg) !<
-  real :: chcap (ilg) !<
-  real :: qfcf  (ilg) !<
-  real :: qfcl  (ilg) !<
-  real :: qfn   (ilg) !<
-  real :: htcc  (ilg) !<
-  real :: htcs  (ilg) !<
+  real, intent(inout) :: evap  (ilg) !<
+  real, intent(inout) :: subl  (ilg) !<
+  real, intent(inout) :: raican(ilg) !<
+  real, intent(inout) :: snocan(ilg) !<
+  real, intent(in) :: tcan  (ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: wlost (ilg) !<
+  real, intent(inout) :: chcap (ilg) !<
+  real, intent(inout) :: qfcf  (ilg) !<
+  real, intent(inout) :: qfcl  (ilg) !<
+  real, intent(inout) :: qfn   (ilg) !<
+  real, intent(inout) :: htcc  (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
 
   !
   !     * input arrays.
   !
-  real :: froot (ilg,ig) !<
-  real :: thpor(ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: delzw (ilg,ig) !<
+  real, intent(in) :: froot (ilg,ig) !<
+  real, intent(in) :: thpor(ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
   !
-  real :: fi    (ilg) !<
-  real :: cmass (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: rhosno(ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: cmass (ilg) !<
+  real, intent(in) :: tsnow (ilg) !<
+  real, intent(in) :: hcpsno(ilg) !<
+  real, intent(in) :: rhosno(ilg) !<
   !
   !     * work arrays.
   !
-  real :: evlost(ilg) !<
-  real :: rlost (ilg) !<
+  real, intent(inout) :: evlost(ilg) !<
+  real, intent(inout) :: rlost (ilg) !<
   !
-  integer, dimension(ilg) :: iroot !<
+  integer, intent(inout), dimension(ilg) :: iroot !<
   !
   !     * temporary variables.
   !

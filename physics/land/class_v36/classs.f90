@@ -53,93 +53,93 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   !
   !     * integer :: constants.
   !
-  integer :: nml !<
-  integer :: nl !<
-  integer :: nt !<
-  integer :: nm !<
-  integer :: ilg !<
-  integer :: ig !<
-  integer :: ic !<
-  integer :: icp1 !<
-  integer :: nbs !<
+  integer, intent(in) :: nml !<
+  integer, intent(in) :: nl !<
+  integer, intent(in) :: nt !<
+  integer, intent(in) :: nm !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: icp1 !<
+  integer, intent(in) :: nbs !<
   integer :: k !<
   integer :: l !<
   integer :: m !<
   !
   !     * land surface prognostic variables.
   !
-  real    :: salbrot(nl,nm,nbs) !<
-  real    :: csalrot(nl,nm,nbs) !<
+  real, intent(inout)    :: salbrot(nl,nm,nbs) !<
+  real, intent(inout)    :: csalrot(nl,nm,nbs) !<
 
-  real    :: tbarrot(nl,nt,ig) !<
-  real    :: thlqrot(nl,nt,ig) !<
-  real    :: thicrot(nl,nt,ig) !<
+  real, intent(inout)    :: tbarrot(nl,nt,ig) !<
+  real, intent(inout)    :: thlqrot(nl,nt,ig) !<
+  real, intent(inout)    :: thicrot(nl,nt,ig) !<
 
-  real, dimension(nl,nt,4) :: tsfsrot !<
+  real, intent(inout), dimension(nl,nt,4) :: tsfsrot !<
 
-  real    :: tpndrot(nl,nt) !<
-  real    :: zpndrot(nl,nt) !<
-  real    :: tbasrot(nl,nt) !<
-  real    :: albsrot(nl,nm) !<
-  real    :: tsnorot(nl,nm) !<
-  real    :: rhosrot(nl,nm) !<
-  real    :: snorot (nl,nm) !<
-  real    :: gtrot  (nl,nm) !<
-  real    :: tcanrot(nl,nt) !<
-  real    :: rcanrot(nl,nt) !<
-  real    :: scanrot(nl,nt) !<
-  real    :: grorot (nl,nt) !<
-  real    :: tacrot (nl,nt) !<
-  real    :: qacrot (nl,nt) !<
-  real    :: wsnorot(nl,nm) !<
-  real    :: cmairot(nl,nt) !<
-  real    :: refrot (nl,nm) !<
-  real    :: bcsnrot(nl,nm) !<
-  real    :: emisrot(nl,nm) !<
-  real    :: cdmrot (nl,nm) !<
-  real    :: qgrot  (nl,nm) !<
-  real    :: hfsrot (nl,nm) !<
-  real    :: qfsrot (nl,nm) !<
-  real    :: fnrot  (nl,nm) !<
+  real, intent(inout)    :: tpndrot(nl,nt) !<
+  real, intent(inout)    :: zpndrot(nl,nt) !<
+  real, intent(inout)    :: tbasrot(nl,nt) !<
+  real, intent(inout)    :: albsrot(nl,nm) !<
+  real, intent(inout)    :: tsnorot(nl,nm) !<
+  real, intent(inout)    :: rhosrot(nl,nm) !<
+  real, intent(inout)    :: snorot (nl,nm) !<
+  real, intent(inout)    :: gtrot  (nl,nm) !<
+  real, intent(inout)    :: tcanrot(nl,nt) !<
+  real, intent(inout)    :: rcanrot(nl,nt) !<
+  real, intent(inout)    :: scanrot(nl,nt) !<
+  real, intent(inout)    :: grorot (nl,nt) !<
+  real, intent(inout)    :: tacrot (nl,nt) !<
+  real, intent(inout)    :: qacrot (nl,nt) !<
+  real, intent(inout)    :: wsnorot(nl,nm) !<
+  real, intent(inout)    :: cmairot(nl,nt) !<
+  real, intent(inout)    :: refrot (nl,nm) !<
+  real, intent(inout)    :: bcsnrot(nl,nm) !<
+  real, intent(inout)    :: emisrot(nl,nm) !<
+  real, intent(inout)    :: cdmrot (nl,nm) !<
+  real, intent(inout)    :: qgrot  (nl,nm) !<
+  real, intent(inout)    :: hfsrot (nl,nm) !<
+  real, intent(inout)    :: qfsrot (nl,nm) !<
+  real, intent(inout)    :: fnrot  (nl,nm) !<
   !
-  real    :: salbgat(ilg,nbs) !<
-  real    :: csalgat(ilg,nbs) !<
+  real, intent(in)    :: salbgat(ilg,nbs) !<
+  real, intent(in)    :: csalgat(ilg,nbs) !<
 
-  real    :: tbargat(ilg,ig) !<
-  real    :: thlqgat(ilg,ig) !<
-  real    :: thicgat(ilg,ig) !<
+  real, intent(in)    :: tbargat(ilg,ig) !<
+  real, intent(in)    :: thlqgat(ilg,ig) !<
+  real, intent(in)    :: thicgat(ilg,ig) !<
 
-  real, dimension(ilg,4) :: tsfsgat !<
+  real, intent(in), dimension(ilg,4) :: tsfsgat !<
 
-  real    :: tpndgat(ilg) !<
-  real    :: zpndgat(ilg) !<
-  real    :: tbasgat(ilg) !<
-  real    :: albsgat(ilg) !<
-  real    :: tsnogat(ilg) !<
-  real    :: rhosgat(ilg) !<
-  real    :: snogat (ilg) !<
-  real    :: gtgat  (ilg) !<
-  real    :: tcangat(ilg) !<
-  real    :: rcangat(ilg) !<
-  real    :: scangat(ilg) !<
-  real    :: grogat (ilg) !<
-  real    :: tacgat (ilg) !<
-  real    :: qacgat (ilg) !<
-  real    :: wsnogat(ilg) !<
-  real    :: cmaigat(ilg) !<
-  real    :: refgat (ilg) !<
-  real    :: bcsngat(ilg) !<
-  real    :: emisgat(ilg) !<
-  real    :: cdmgat (ilg) !<
-  real    :: qggat  (ilg) !<
-  real    :: hfsgat (ilg) !<
-  real    :: qfsgat (ilg) !<
-  real    :: fngat  (ilg) !<
+  real, intent(in)    :: tpndgat(ilg) !<
+  real, intent(in)    :: zpndgat(ilg) !<
+  real, intent(in)    :: tbasgat(ilg) !<
+  real, intent(in)    :: albsgat(ilg) !<
+  real, intent(in)    :: tsnogat(ilg) !<
+  real, intent(in)    :: rhosgat(ilg) !<
+  real, intent(in)    :: snogat (ilg) !<
+  real, intent(in)    :: gtgat  (ilg) !<
+  real, intent(in)    :: tcangat(ilg) !<
+  real, intent(in)    :: rcangat(ilg) !<
+  real, intent(in)    :: scangat(ilg) !<
+  real, intent(in)    :: grogat (ilg) !<
+  real, intent(in)    :: tacgat (ilg) !<
+  real, intent(in)    :: qacgat (ilg) !<
+  real, intent(in)    :: wsnogat(ilg) !<
+  real, intent(in)    :: cmaigat(ilg) !<
+  real, intent(in)    :: refgat (ilg) !<
+  real, intent(in)    :: bcsngat(ilg) !<
+  real, intent(in)    :: emisgat(ilg) !<
+  real, intent(in)    :: cdmgat (ilg) !<
+  real, intent(in)    :: qggat  (ilg) !<
+  real, intent(in)    :: hfsgat (ilg) !<
+  real, intent(in)    :: qfsgat (ilg) !<
+  real, intent(in)    :: fngat  (ilg) !<
   !
   !     * gather-scatter index arrays.
   !
-  integer  :: ilmos (ilg) !<
-  integer  :: jlmos  (ilg) !<
+  integer, intent(in)  :: ilmos (ilg) !<
+  integer, intent(in)  :: jlmos  (ilg) !<
   !----------------------------------------------------------------------
   do k=1,nml
     tpndrot(ilmos(k),jlmos(k))=tpndgat(k)

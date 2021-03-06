@@ -58,12 +58,12 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !
   !     * integer :: constants.
   !
-  integer :: isfc !<
-  integer :: ig !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: isfc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -79,38 +79,38 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   integer :: jptbdj !<
   integer :: kptbdj !<
   integer :: lptbdj !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input fields.
 
-  real :: pcpr  (ilg) !<
-  real :: evap  (ilg) !<
-  real :: runoff(ilg) !<
-  real :: wlost (ilg) !<
-  real :: raican(ilg) !<
-  real :: snocan(ilg) !<
-  real :: raicni(ilg) !<
-  real :: snocni(ilg) !<
-  real :: zpond (ilg) !<
-  real :: zpondi(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: xsnow (ilg) !<
-  real :: snowi (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: wsnowi(ilg) !<
-  real :: fcs   (ilg) !<
-  real :: fgs   (ilg) !<
-  real :: fi    (ilg) !<
+  real, intent(in) :: pcpr  (ilg) !<
+  real, intent(in) :: evap  (ilg) !<
+  real, intent(in) :: runoff(ilg) !<
+  real, intent(in) :: wlost (ilg) !<
+  real, intent(in) :: raican(ilg) !<
+  real, intent(in) :: snocan(ilg) !<
+  real, intent(in) :: raicni(ilg) !<
+  real, intent(in) :: snocni(ilg) !<
+  real, intent(in) :: zpond (ilg) !<
+  real, intent(in) :: zpondi(ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
+  real, intent(in) :: rhosno(ilg) !<
+  real, intent(inout) :: xsnow (ilg) !<
+  real, intent(in) :: snowi (ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
+  real, intent(in) :: wsnowi(ilg) !<
+  real, intent(in) :: fcs   (ilg) !<
+  real, intent(in) :: fgs   (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
   !
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: thliqi(ilg,ig) !<
-  real :: thicei(ilg,ig) !<
+  real, intent(in) :: thliq (ilg,ig) !<
+  real, intent(in) :: thice (ilg,ig) !<
+  real, intent(in) :: thliqi(ilg,ig) !<
+  real, intent(in) :: thicei(ilg,ig) !<
   !
   !     * work arrays.
   !
-  real, dimension(ilg) :: bal !<
+  real, intent(inout), dimension(ilg) :: bal !<
   !
   !     * temporary variables.
   !
@@ -121,11 +121,11 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !
   !     * soil information arrays.
   !
-  real :: thpor (ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: delzw (ilg,ig) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * common block parameters.
   !

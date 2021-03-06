@@ -65,50 +65,50 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   !
   !     * integer :: constants.
   !
-  integer :: nl !<
-  integer :: nm !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: im !<
-  integer :: ig !<
+  integer, intent(in) :: nl !<
+  integer, intent(in) :: nm !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: im !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   integer :: m !<
   !
   !     * output arrays.
   !
-  real :: thpor (nl,nm,ig) !<
-  real :: thlret(nl,nm,ig) !<
-  real :: thlmin(nl,nm,ig) !<
-  real :: bi    (nl,nm,ig) !<
-  real :: psisat(nl,nm,ig) !<
-  real :: grksat(nl,nm,ig) !<
-  real :: thlrat(nl,nm,ig) !<
-  real :: hcps  (nl,nm,ig) !<
-  real :: tcs   (nl,nm,ig) !<
-  real :: thfc  (nl,nm,ig) !<
-  real :: thlw  (nl,nm,ig) !<
-  real :: psiwlt(nl,nm,ig) !<
-  real :: delzw (nl,nm,ig) !<
-  real :: zbotw (nl,nm,ig) !<
-  real :: algwv (nl,nm) !<
-  real :: algwn (nl,nm) !<
-  real :: algdv (nl,nm) !<
-  real :: algdn (nl,nm) !<
+  real, intent(inout) :: thpor (nl,nm,ig) !<
+  real, intent(inout) :: thlret(nl,nm,ig) !<
+  real, intent(inout) :: thlmin(nl,nm,ig) !<
+  real, intent(inout) :: bi    (nl,nm,ig) !<
+  real, intent(inout) :: psisat(nl,nm,ig) !<
+  real, intent(inout) :: grksat(nl,nm,ig) !<
+  real, intent(inout) :: thlrat(nl,nm,ig) !<
+  real, intent(inout) :: hcps  (nl,nm,ig) !<
+  real, intent(inout) :: tcs   (nl,nm,ig) !<
+  real, intent(inout) :: thfc  (nl,nm,ig) !<
+  real, intent(inout) :: thlw  (nl,nm,ig) !<
+  real, intent(inout) :: psiwlt(nl,nm,ig) !<
+  real, intent(inout) :: delzw (nl,nm,ig) !<
+  real, intent(inout) :: zbotw (nl,nm,ig) !<
+  real, intent(inout) :: algwv (nl,nm) !<
+  real, intent(inout) :: algwn (nl,nm) !<
+  real, intent(inout) :: algdv (nl,nm) !<
+  real, intent(inout) :: algdn (nl,nm) !<
   !
-  integer                 :: isand (nl,nm,ig) !<
-  integer                 :: igdr  (nl,nm) !<
+  integer, intent(inout)                 :: isand (nl,nm,ig) !<
+  integer, intent(inout)                 :: igdr  (nl,nm) !<
   !
   !     * input arrays.
   !
-  real :: sand  (nl,nm,ig) !<
-  real :: clay  (nl,nm,ig) !<
-  real :: orgm  (nl,nm,ig) !<
-  real :: delz  (ig) !<
-  real :: zbot  (ig) !<
-  real :: sdepth(nl,nm) !<
+  real, intent(in) :: sand  (nl,nm,ig) !<
+  real, intent(in) :: clay  (nl,nm,ig) !<
+  real, intent(in) :: orgm  (nl,nm,ig) !<
+  real, intent(in) :: delz  (ig) !<
+  real, intent(in) :: zbot  (ig) !<
+  real, intent(in) :: sdepth(nl,nm) !<
   !
-  real, dimension(nl,nm) :: soci !<
+  real, intent(in), dimension(nl,nm) :: soci !<
   !
   real :: thporg (3) !<
   real :: throrg (3) !<

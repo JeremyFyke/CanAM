@@ -30,32 +30,32 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !
   !     * integer :: constants.
   !
-  integer :: ipcp !<
-  integer :: nl !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ipcp !<
+  integer, intent(in) :: nl !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   !
   !     * output arrays.
   !
-  real :: vpd   (nl) !<
-  real :: tadp  (nl) !<
-  real :: padry (nl) !<
-  real :: rhoair(nl) !<
-  real :: rhosni(nl) !<
-  real :: rpcp  (nl) !<
-  real :: trpcp (nl) !<
-  real :: spcp  (nl) !<
-  real :: tspcp (nl) !<
+  real, intent(inout) :: vpd   (nl) !<
+  real, intent(inout) :: tadp  (nl) !<
+  real, intent(inout) :: padry (nl) !<
+  real, intent(inout) :: rhoair(nl) !<
+  real, intent(inout) :: rhosni(nl) !<
+  real, intent(inout) :: rpcp  (nl) !<
+  real, intent(inout) :: trpcp (nl) !<
+  real, intent(inout) :: spcp  (nl) !<
+  real, intent(inout) :: tspcp (nl) !<
   !
   !     * input arrays.
   !
-  real :: ta    (nl) !<
-  real :: qa    (nl) !<
-  real :: pressg(nl) !<
-  real :: pcpr  (nl) !<
-  real :: rrate (nl) !<
-  real :: srate (nl) !<
+  real, intent(in) :: ta    (nl) !<
+  real, intent(in) :: qa    (nl) !<
+  real, intent(in) :: pressg(nl) !<
+  real, intent(in) :: pcpr  (nl) !<
+  real, intent(in) :: rrate (nl) !<
+  real, intent(in) :: srate (nl) !<
   !
   !     * work arrays.
   !

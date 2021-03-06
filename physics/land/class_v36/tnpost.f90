@@ -36,52 +36,52 @@ subroutine tnpost(tbarpr,g12,g23,tpond,gzero,qfrezg,gconst, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   !
   !     * output arrays.
   !
-  real, dimension(ilg,ig) :: tbarpr !<
+  real, intent(inout), dimension(ilg,ig) :: tbarpr !<
   !
-  real :: g12   (ilg) !<
-  real :: g23   (ilg) !<
-  real :: tpond (ilg) !<
+  real, intent(inout) :: g12   (ilg) !<
+  real, intent(inout) :: g23   (ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
   !
   !     * input/output arrays.
   !
-  real :: gzero (ilg) !<
-  real :: qfrezg(ilg) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(inout) :: qfrezg(ilg) !<
   !
   !     * input arrays.
   !
-  real :: tbar  (ilg,ig) !<
-  real :: tctop (ilg,ig) !<
-  real :: tcbot (ilg,ig) !<
-  real :: hcp   (ilg,ig) !<
-  real :: delzw (ilg,ig) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
+  real, intent(in) :: tctop (ilg,ig) !<
+  real, intent(in) :: tcbot (ilg,ig) !<
+  real, intent(in) :: hcp   (ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
   !
-  real :: zpond (ilg) !<
-  real :: tsurf (ilg) !<
-  real :: tbase (ilg) !<
-  real :: tbar1p(ilg) !<
-  real :: a1    (ilg) !<
-  real :: a2    (ilg) !<
-  real :: b1    (ilg) !<
-  real :: b2    (ilg) !<
-  real :: c2    (ilg) !<
-  real :: fi    (ilg) !<
-  real :: gconst(ilg) !<
-  real :: gcoeff(ilg) !<
+  real, intent(in) :: zpond (ilg) !<
+  real, intent(in) :: tsurf (ilg) !<
+  real, intent(in) :: tbase (ilg) !<
+  real, intent(in) :: tbar1p(ilg) !<
+  real, intent(in) :: a1    (ilg) !<
+  real, intent(in) :: a2    (ilg) !<
+  real, intent(in) :: b1    (ilg) !<
+  real, intent(in) :: b2    (ilg) !<
+  real, intent(in) :: c2    (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: gconst(ilg) !<
+  real, intent(in) :: gcoeff(ilg) !<
   !
-  integer              :: iwater(ilg) !<
-  integer              :: isand (ilg,ig) !<
+  integer, intent(in)              :: iwater(ilg) !<
+  integer, intent(in)              :: isand (ilg,ig) !<
   !
-  real, dimension(ig) :: delz !<
+  real, intent(in), dimension(ig) :: delz !<
   !
   !     * temporary variables.
   !

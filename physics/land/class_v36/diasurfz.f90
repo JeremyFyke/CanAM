@@ -2,28 +2,28 @@ subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
                           h,ue,ftemp,fvap,zu,zt,lat,f,il1,il2,jl)
 
   implicit none
-  integer :: ni !<
-  integer :: jl !<
-  real :: zt(ni) !<
-  real :: zu(ni) !<
-  real :: uz(ni) !<
-  real :: vz(ni) !<
-  real :: tz(ni) !<
-  real :: qz(ni) !<
-  real :: za(ni) !<
-  real :: u(ni) !<
-  real :: v(ni) !<
-  real :: tg(ni) !<
-  real :: qg(ni) !<
-  real :: ue(ni) !<
-  real :: ftemp(ni) !<
-  real :: fvap(ni) !<
-  real :: ilmo(ni) !<
-  real :: z0t(ni) !<
-  real :: z0(ni) !<
-  real :: h(ni) !<
-  real :: f(ni) !<
-  real, dimension(ni) :: lat !<
+  integer, intent(in) :: ni !<
+  integer, intent(in) :: jl !<
+  real, intent(in) :: zt(ni) !<
+  real, intent(in) :: zu(ni) !<
+  real, intent(inout) :: uz(ni) !<
+  real, intent(inout) :: vz(ni) !<
+  real, intent(inout) :: tz(ni) !<
+  real, intent(inout) :: qz(ni) !<
+  real, intent(in) :: za(ni) !<
+  real, intent(in) :: u(ni) !<
+  real, intent(in) :: v(ni) !<
+  real, intent(in) :: tg(ni) !<
+  real, intent(in) :: qg(ni) !<
+  real, intent(in) :: ue(ni) !<
+  real, intent(in) :: ftemp(ni) !<
+  real, intent(in) :: fvap(ni) !<
+  real, intent(in) :: ilmo(ni) !<
+  real, intent(in) :: z0t(ni) !<
+  real, intent(in) :: z0(ni) !<
+  real, intent(in) :: h(ni) !<
+  real, intent(in) :: f(ni) !<
+  real, intent(in), dimension(ni) :: lat !<
   ! author
   !          yves delage  (aug1990)
   !
@@ -99,8 +99,8 @@ subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
   real :: hi !<
   real :: rac3 !<
   integer :: j !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   !
   real :: as !<
   real :: asx !<

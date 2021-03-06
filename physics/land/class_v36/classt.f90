@@ -173,267 +173,267 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   !
   !     * integer :: constants.
   !
-  integer :: nlandcs !<
-  integer :: nlandgs !<
-  integer :: nlandc !<
-  integer :: nlandg !<
-  integer :: nlandi !<
+  integer, intent(inout) :: nlandcs !<
+  integer, intent(inout) :: nlandgs !<
+  integer, intent(inout) :: nlandc !<
+  integer, intent(inout) :: nlandg !<
+  integer, intent(inout) :: nlandi !<
   integer :: isnow !<
-  integer :: n !<
-  integer :: nbs !<
-  integer :: isnoalb !<
+  integer, intent(in) :: n !<
+  integer, intent(in) :: nbs !<
+  integer, intent(in) :: isnoalb !<
   !
-  integer :: itc !<
-  integer :: itcg !<
-  integer :: itg !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ic !<
-  integer :: ig !<
-  integer :: izref !<
-  integer :: islfd !<
+  integer, intent(in) :: itc !<
+  integer, intent(in) :: itcg !<
+  integer, intent(in) :: itg !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: izref !<
+  integer, intent(in) :: islfd !<
   integer :: i !<
   integer :: j !<
   !
   !     * output fields.
   !
-  real :: tbarc (ilg,ig) !<
-  real :: tbarg (ilg,ig) !<
-  real :: tbarcs(ilg,ig) !<
-  real :: tbargs(ilg,ig) !<
-  real :: thliqc(ilg,ig) !<
-  real :: thliqg(ilg,ig) !<
-  real :: thicec(ilg,ig) !<
-  real :: thiceg(ilg,ig) !<
-  real :: hcpc  (ilg,ig) !<
-  real :: hcpg  (ilg,ig) !<
-  real :: tctopc(ilg,ig) !<
-  real :: tcbotc(ilg,ig) !<
-  real :: tctopg(ilg,ig) !<
-  real :: tcbotg(ilg,ig) !<
-  real :: htc   (ilg,ig) !<
-  real :: tsfsav(ilg,4) !<
+  real, intent(in) :: tbarc (ilg,ig) !<
+  real, intent(in) :: tbarg (ilg,ig) !<
+  real, intent(in) :: tbarcs(ilg,ig) !<
+  real, intent(in) :: tbargs(ilg,ig) !<
+  real, intent(inout) :: thliqc(ilg,ig) !<
+  real, intent(inout) :: thliqg(ilg,ig) !<
+  real, intent(inout) :: thicec(ilg,ig) !<
+  real, intent(inout) :: thiceg(ilg,ig) !<
+  real, intent(in) :: hcpc  (ilg,ig) !<
+  real, intent(in) :: hcpg  (ilg,ig) !<
+  real, intent(in) :: tctopc(ilg,ig) !<
+  real, intent(in) :: tcbotc(ilg,ig) !<
+  real, intent(in) :: tctopg(ilg,ig) !<
+  real, intent(in) :: tcbotg(ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
+  real, intent(inout) :: tsfsav(ilg,4) !<
   !
-  real :: gzeroc(ilg) !<
-  real :: gzerog(ilg) !<
-  real :: gzrocs(ilg) !<
-  real :: gzrogs(ilg) !<
-  real :: g12c  (ilg) !<
-  real :: g12g  (ilg) !<
-  real :: g12cs (ilg) !<
-  real :: g12gs (ilg) !<
-  real :: g23c  (ilg) !<
-  real :: g23g  (ilg) !<
-  real :: g23cs (ilg) !<
-  real :: g23gs (ilg) !<
-  real :: qfrezc(ilg) !<
-  real :: qfrezg(ilg) !<
-  real :: qmeltc(ilg) !<
-  real :: qmeltg(ilg) !<
-  real :: evapc (ilg) !<
-  real :: evapcg(ilg) !<
-  real :: evapg (ilg) !<
-  real :: evapcs(ilg) !<
-  real :: evpcsg(ilg) !<
-  real :: evapgs(ilg) !<
-  real :: tcano (ilg) !<
-  real :: tcans (ilg) !<
-  real :: raican(ilg) !<
-  real :: snocan(ilg) !<
-  real :: raicns(ilg) !<
-  real :: snocns(ilg) !<
-  real :: chcap (ilg) !<
-  real :: chcaps(ilg) !<
-  real :: tpondc(ilg) !<
-  real :: tpondg(ilg) !<
-  real :: tpndcs(ilg) !<
-  real :: tpndgs(ilg) !<
-  real :: tsnocs(ilg) !<
-  real :: tsnogs(ilg) !<
-  real :: wsnocs(ilg) !<
-  real :: wsnogs(ilg) !<
-  real :: rhoscs(ilg) !<
-  real :: rhosgs(ilg) !<
+  real, intent(in) :: gzeroc(ilg) !<
+  real, intent(in) :: gzerog(ilg) !<
+  real, intent(in) :: gzrocs(ilg) !<
+  real, intent(in) :: gzrogs(ilg) !<
+  real, intent(in) :: g12c  (ilg) !<
+  real, intent(in) :: g12g  (ilg) !<
+  real, intent(in) :: g12cs (ilg) !<
+  real, intent(in) :: g12gs (ilg) !<
+  real, intent(in) :: g23c  (ilg) !<
+  real, intent(in) :: g23g  (ilg) !<
+  real, intent(in) :: g23cs (ilg) !<
+  real, intent(in) :: g23gs (ilg) !<
+  real, intent(in) :: qfrezc(ilg) !<
+  real, intent(in) :: qfrezg(ilg) !<
+  real, intent(in) :: qmeltc(ilg) !<
+  real, intent(in) :: qmeltg(ilg) !<
+  real, intent(inout) :: evapc (ilg) !<
+  real, intent(inout) :: evapcg(ilg) !<
+  real, intent(inout) :: evapg (ilg) !<
+  real, intent(inout) :: evapcs(ilg) !<
+  real, intent(in) :: evpcsg(ilg) !<
+  real, intent(inout) :: evapgs(ilg) !<
+  real, intent(in) :: tcano (ilg) !<
+  real, intent(in) :: tcans (ilg) !<
+  real, intent(in) :: raican(ilg) !<
+  real, intent(in) :: snocan(ilg) !<
+  real, intent(in) :: raicns(ilg) !<
+  real, intent(in) :: snocns(ilg) !<
+  real, intent(in) :: chcap (ilg) !<
+  real, intent(in) :: chcaps(ilg) !<
+  real, intent(in) :: tpondc(ilg) !<
+  real, intent(in) :: tpondg(ilg) !<
+  real, intent(in) :: tpndcs(ilg) !<
+  real, intent(in) :: tpndgs(ilg) !<
+  real, intent(in) :: tsnocs(ilg) !<
+  real, intent(in) :: tsnogs(ilg) !<
+  real, intent(in) :: wsnocs(ilg) !<
+  real, intent(in) :: wsnogs(ilg) !<
+  real, intent(in) :: rhoscs(ilg) !<
+  real, intent(in) :: rhosgs(ilg) !<
   !
-  real :: cdh   (ilg) !<
-  real :: cdm   (ilg) !<
-  real :: qsens (ilg) !<
-  real :: tflux (ilg) !<
-  real :: qevap (ilg) !<
-  real :: evap  (ilg) !<
-  real :: evppot(ilg) !<
-  real :: acond (ilg) !<
-  real :: evapb (ilg) !<
-  real :: wtrg  (ilg) !<
-  real :: qlwavg(ilg) !<
-  real :: gt    (ilg) !<
-  real :: qg    (ilg) !<
-  real :: wtable(ilg) !<
-  real :: st    (ilg) !<
-  real :: su    (ilg) !<
-  real :: sv    (ilg) !<
-  real :: sq    (ilg) !<
-  real :: srh   (ilg) !<
-  real :: gtbs  (ilg) !<
-  real :: sfcubs(ilg) !<
-  real :: sfcvbs(ilg) !<
-  real :: ustarbs(ilg) !<
-  real :: fsgv  (ilg) !<
-  real :: fsgs  (ilg) !<
-  real :: fsgg  (ilg) !<
-  real :: flgv  (ilg) !<
-  real :: flgs  (ilg) !<
-  real :: flgg  (ilg) !<
-  real :: hfsc  (ilg) !<
-  real :: hfss  (ilg) !<
-  real :: hfsg  (ilg) !<
-  real :: hevc  (ilg) !<
-  real :: hevs  (ilg) !<
-  real :: hevg  (ilg) !<
-  real :: hmfc  (ilg) !<
-  real :: hmfn  (ilg) !<
-  real :: htcc  (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: drag  (ilg) !<
-  real :: ilmo  (ilg) !<
-  real :: ue    (ilg) !<
-  real :: hbl   (ilg) !<
-  real :: tac   (ilg) !<
-  real :: qac   (ilg) !<
-  real :: qfcf  (ilg) !<
-  real :: qfcl  (ilg) !<
-  real :: ftemp (ilg) !<
-  real :: fvap  (ilg) !<
-  real :: rib   (ilg) !<
+  real, intent(inout) :: cdh   (ilg) !<
+  real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: qsens (ilg) !<
+  real, intent(inout) :: tflux (ilg) !<
+  real, intent(inout) :: qevap (ilg) !<
+  real, intent(inout) :: evap  (ilg) !<
+  real, intent(inout) :: evppot(ilg) !<
+  real, intent(inout) :: acond (ilg) !<
+  real, intent(inout) :: evapb (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
+  real, intent(inout) :: qlwavg(ilg) !<
+  real, intent(inout) :: gt    (ilg) !<
+  real, intent(inout) :: qg    (ilg) !<
+  real, intent(in) :: wtable(ilg) !<
+  real, intent(inout) :: st    (ilg) !<
+  real, intent(inout) :: su    (ilg) !<
+  real, intent(inout) :: sv    (ilg) !<
+  real, intent(inout) :: sq    (ilg) !<
+  real, intent(inout) :: srh   (ilg) !<
+  real, intent(inout) :: gtbs  (ilg) !<
+  real, intent(inout) :: sfcubs(ilg) !<
+  real, intent(inout) :: sfcvbs(ilg) !<
+  real, intent(inout) :: ustarbs(ilg) !<
+  real, intent(inout) :: fsgv  (ilg) !<
+  real, intent(inout) :: fsgs  (ilg) !<
+  real, intent(inout) :: fsgg  (ilg) !<
+  real, intent(inout) :: flgv  (ilg) !<
+  real, intent(inout) :: flgs  (ilg) !<
+  real, intent(inout) :: flgg  (ilg) !<
+  real, intent(inout) :: hfsc  (ilg) !<
+  real, intent(inout) :: hfss  (ilg) !<
+  real, intent(inout) :: hfsg  (ilg) !<
+  real, intent(inout) :: hevc  (ilg) !<
+  real, intent(inout) :: hevs  (ilg) !<
+  real, intent(inout) :: hevg  (ilg) !<
+  real, intent(inout) :: hmfc  (ilg) !<
+  real, intent(in) :: hmfn  (ilg) !<
+  real, intent(inout) :: htcc  (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: drag  (ilg) !<
+  real, intent(inout) :: ilmo  (ilg) !<
+  real, intent(inout) :: ue    (ilg) !<
+  real, intent(inout) :: hbl   (ilg) !<
+  real, intent(inout) :: tac   (ilg) !<
+  real, intent(inout) :: qac   (ilg) !<
+  real, intent(in) :: qfcf  (ilg) !<
+  real, intent(in) :: qfcl  (ilg) !<
+  real, intent(inout) :: ftemp (ilg) !<
+  real, intent(inout) :: fvap  (ilg) !<
+  real, intent(inout) :: rib   (ilg) !<
   !
-  integer, dimension(ilg,6,50) :: iterct !<
+  integer, intent(in), dimension(ilg,6,50) :: iterct !<
   !
   !     * input fields.
   !
-  real :: zrefm (ilg) !<
-  real :: zrefh (ilg) !<
-  real :: zdiagm(ilg) !<
-  real :: zdiagh(ilg) !<
-  real :: vpd   (ilg) !<
-  real :: tadp  (ilg) !<
-  real :: rhoair(ilg) !<
-  real :: qswinv(ilg) !<
-  real :: qswini(ilg) !<
-  real :: qlwin (ilg) !<
-  real :: uwind (ilg) !<
-  real :: vwind (ilg) !<
-  real :: ta    (ilg) !<
-  real :: qa    (ilg) !<
-  real :: padry (ilg) !<
-  real :: fc    (ilg) !<
-  real :: fg    (ilg) !<
-  real :: fcs   (ilg) !<
-  real :: fgs   (ilg) !<
-  real :: rbcoef(ilg) !<
-  real :: fsvf  (ilg) !<
-  real :: fsvfs (ilg) !<
-  real :: pressg(ilg) !<
-  real :: vmod  (ilg) !<
-  real :: alvscn(ilg) !<
-  real :: alircn(ilg) !<
-  real :: alvsg (ilg) !<
-  real :: alirg (ilg) !<
-  real :: alvscs(ilg) !<
-  real :: alircs(ilg) !<
-  real :: alvssn(ilg) !<
-  real :: alirsn(ilg) !<
-  real :: alvsgc(ilg) !<
-  real :: alirgc(ilg) !<
-  real :: alvssc(ilg) !<
-  real :: alirsc(ilg) !<
-  real :: trvscn(ilg) !<
-  real :: trircn(ilg) !<
-  real :: trvscs(ilg) !<
-  real :: trircs(ilg) !<
-  real :: rc    (ilg) !<
-  real :: rcs   (ilg) !<
-  real :: frainc(ilg) !<
-  real :: fsnowc(ilg) !<
-  real :: fraics(ilg) !<
-  real :: fsnocs(ilg) !<
-  real :: cmassc(ilg) !<
-  real :: cmascs(ilg) !<
-  real :: disp  (ilg) !<
-  real :: disps (ilg) !<
-  real :: zomlnc(ilg) !<
-  real :: zoelnc(ilg) !<
-  real :: zomlng(ilg) !<
-  real :: zoelng(ilg) !<
-  real :: zomlcs(ilg) !<
-  real :: zoelcs(ilg) !<
-  real :: zomlns(ilg) !<
-  real :: zoelns(ilg) !<
-  real :: tpond (ilg) !<
-  real :: zpond (ilg) !<
-  real :: tbase (ilg) !<
-  real :: tcan  (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: trsnowc(ilg) !<
-  real :: rhosno(ilg) !<
-  real :: wsnow (ilg) !<
-  real :: radj  (ilg) !<
-  real :: pcpr  (ilg) !<
+  real, intent(in) :: zrefm (ilg) !<
+  real, intent(in) :: zrefh (ilg) !<
+  real, intent(in) :: zdiagm(ilg) !<
+  real, intent(in) :: zdiagh(ilg) !<
+  real, intent(in) :: vpd   (ilg) !<
+  real, intent(in) :: tadp  (ilg) !<
+  real, intent(in) :: rhoair(ilg) !<
+  real, intent(in) :: qswinv(ilg) !<
+  real, intent(in) :: qswini(ilg) !<
+  real, intent(in) :: qlwin (ilg) !<
+  real, intent(in) :: uwind (ilg) !<
+  real, intent(in) :: vwind (ilg) !<
+  real, intent(in) :: ta    (ilg) !<
+  real, intent(in) :: qa    (ilg) !<
+  real, intent(in) :: padry (ilg) !<
+  real, intent(in) :: fc    (ilg) !<
+  real, intent(in) :: fg    (ilg) !<
+  real, intent(in) :: fcs   (ilg) !<
+  real, intent(in) :: fgs   (ilg) !<
+  real, intent(in) :: rbcoef(ilg) !<
+  real, intent(in) :: fsvf  (ilg) !<
+  real, intent(in) :: fsvfs (ilg) !<
+  real, intent(in) :: pressg(ilg) !<
+  real, intent(in) :: vmod  (ilg) !<
+  real, intent(in) :: alvscn(ilg) !<
+  real, intent(in) :: alircn(ilg) !<
+  real, intent(in) :: alvsg (ilg) !<
+  real, intent(in) :: alirg (ilg) !<
+  real, intent(in) :: alvscs(ilg) !<
+  real, intent(in) :: alircs(ilg) !<
+  real, intent(in) :: alvssn(ilg) !<
+  real, intent(in) :: alirsn(ilg) !<
+  real, intent(in) :: alvsgc(ilg) !<
+  real, intent(in) :: alirgc(ilg) !<
+  real, intent(in) :: alvssc(ilg) !<
+  real, intent(in) :: alirsc(ilg) !<
+  real, intent(in) :: trvscn(ilg) !<
+  real, intent(in) :: trircn(ilg) !<
+  real, intent(in) :: trvscs(ilg) !<
+  real, intent(in) :: trircs(ilg) !<
+  real, intent(in) :: rc    (ilg) !<
+  real, intent(in) :: rcs   (ilg) !<
+  real, intent(in) :: frainc(ilg) !<
+  real, intent(in) :: fsnowc(ilg) !<
+  real, intent(in) :: fraics(ilg) !<
+  real, intent(in) :: fsnocs(ilg) !<
+  real, intent(in) :: cmassc(ilg) !<
+  real, intent(in) :: cmascs(ilg) !<
+  real, intent(in) :: disp  (ilg) !<
+  real, intent(in) :: disps (ilg) !<
+  real, intent(in) :: zomlnc(ilg) !<
+  real, intent(in) :: zoelnc(ilg) !<
+  real, intent(in) :: zomlng(ilg) !<
+  real, intent(in) :: zoelng(ilg) !<
+  real, intent(in) :: zomlcs(ilg) !<
+  real, intent(in) :: zoelcs(ilg) !<
+  real, intent(in) :: zomlns(ilg) !<
+  real, intent(in) :: zoelns(ilg) !<
+  real, intent(in) :: tpond (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
+  real, intent(in) :: tbase (ilg) !<
+  real, intent(in) :: tcan  (ilg) !<
+  real, intent(in) :: tsnow (ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
+  real, intent(in) :: trsnowc(ilg) !<
+  real, intent(in) :: rhosno(ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
+  real, intent(in) :: radj  (ilg) !<
+  real, intent(in) :: pcpr  (ilg) !<
   !
-  real :: trsnowg(ilg,nbs) !<
-  real :: alsno(ilg,nbs) !<
-  real :: fssb(ilg,nbs) !<
+  real, intent(in) :: trsnowg(ilg,nbs) !<
+  real, intent(in) :: alsno(ilg,nbs) !<
+  real, intent(in) :: fssb(ilg,nbs) !<
   !
-  real :: tbar  (ilg,ig) !<
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(inout) :: thice (ilg,ig) !<
   !
   !     * soil property arrays.
   !
-  real :: thpor (ilg,ig) !<
-  real :: thlret(ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: thfc  (ilg,ig) !<
-  real :: thlw  (ilg,ig) !<
-  real :: hcps  (ilg,ig) !<
-  real :: tcs   (ilg,ig) !<
-  real :: delz  (ig) !<
-  real :: delzw (ilg,ig) !<
-  real :: zbotw (ilg,ig) !<
-  real :: froot (ilg,ig) !<
-  real :: froots(ilg,ig) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: thlret(ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: thfc  (ilg,ig) !<
+  real, intent(in) :: thlw  (ilg,ig) !<
+  real, intent(in) :: hcps  (ilg,ig) !<
+  real, intent(in) :: tcs   (ilg,ig) !<
+  real, intent(in) :: delz  (ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
+  real, intent(in) :: zbotw (ilg,ig) !<
+  real, intent(in) :: froot (ilg,ig) !<
+  real, intent(in) :: froots(ilg,ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * ctem-related i/o fields.
   !
-  real :: ailcg(ilg,ictem) !<
-  real :: ailcgs(ilg,ictem) !<
-  real :: fcanc(ilg,ictem) !<
-  real :: fcancs(ilg,ictem) !<
-  real :: co2conc(ilg) !<
-  real :: co2i1cg(ilg,ictem) !<
-  real :: co2i1cs(ilg,ictem) !<
-  real :: co2i2cg(ilg,ictem) !<
-  real :: co2i2cs(ilg,ictem) !<
-  real :: coszs(ilg) !<
-  real :: xdiffus(ilg) !<
-  real :: slai(ilg,ictem) !<
-  real :: rmatctem(ilg,ictem,ig) !<
-  real :: fcancmx(ilg,ictem) !<
-  real :: ancsveg(ilg,ictem) !<
-  real :: ancgveg(ilg,ictem) !<
-  real :: rmlcsveg(ilg,ictem) !<
-  real :: rmlcgveg(ilg,ictem) !<
-  real :: cfluxcg(ilg) !<
-  real :: cfluxcs(ilg) !<
+  real, intent(in) :: ailcg(ilg,ictem) !<
+  real, intent(in) :: ailcgs(ilg,ictem) !<
+  real, intent(in) :: fcanc(ilg,ictem) !<
+  real, intent(in) :: fcancs(ilg,ictem) !<
+  real, intent(in) :: co2conc(ilg) !<
+  real, intent(in) :: co2i1cg(ilg,ictem) !<
+  real, intent(in) :: co2i1cs(ilg,ictem) !<
+  real, intent(in) :: co2i2cg(ilg,ictem) !<
+  real, intent(in) :: co2i2cs(ilg,ictem) !<
+  real, intent(in) :: coszs(ilg) !<
+  real, intent(in) :: xdiffus(ilg) !<
+  real, intent(in) :: slai(ilg,ictem) !<
+  real, intent(in) :: rmatctem(ilg,ictem,ig) !<
+  real, intent(in) :: fcancmx(ilg,ictem) !<
+  real, intent(inout) :: ancsveg(ilg,ictem) !<
+  real, intent(inout) :: ancgveg(ilg,ictem) !<
+  real, intent(inout) :: rmlcsveg(ilg,ictem) !<
+  real, intent(inout) :: rmlcgveg(ilg,ictem) !<
+  real, intent(in) :: cfluxcg(ilg) !<
+  real, intent(in) :: cfluxcs(ilg) !<
   !
-  integer :: ictem !<
-  integer :: ictemmod !<
-  integer :: l2max !<
-  integer :: nol2pfts(ic) !<
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: ictemmod !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
   !
   !     * internal work arrays for this routine.
   !
@@ -451,12 +451,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: cphchg(ilg) !<
   real :: hcpscs(ilg) !<
   real :: hcpsgs(ilg) !<
-  real :: tcsnow(ilg) !<
+  real, intent(in) :: tcsnow(ilg) !<
   real :: cevap (ilg) !<
   real :: tbar1p(ilg) !<
   real :: gsnowc(ilg) !<
   real :: gsnowg(ilg) !<
-  real :: gsnow(ilg) !<
+  real, intent(inout) :: gsnow(ilg) !<
   real :: gdenom(ilg) !<
   real :: gcoeff(ilg) !<
   real :: gconst(ilg) !<

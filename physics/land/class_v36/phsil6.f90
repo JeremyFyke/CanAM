@@ -54,21 +54,21 @@ subroutine phsil6 (gtrow,  gtrol,  gtrom, &
   real :: csno
   real :: day
   real :: days
-  real :: delt
+  real, intent(in) :: delt
   real :: deni
   real :: dfsic
   real :: dt1
   real :: dt2
   real :: dt3
-  real :: gmt
+  real, intent(in) :: gmt
   real :: gtfsw
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: m
-  integer :: mday
+  integer, intent(in) :: mday
   integer :: mdaym
   integer :: mm1
   integer :: n
@@ -76,23 +76,23 @@ subroutine phsil6 (gtrow,  gtrol,  gtrom, &
   real :: rkhi
   real :: sbc
   real :: sic_min
-  real :: sicn_crt
+  real, intent(in) :: sicn_crt
   real :: sicold
   real :: snomax
   real :: zero
 
-  real     :: gtrow(ilg) !<
-  real     :: gtrol(ilg) !<
-  real     :: gtrom(ilg) !<
-  real    :: sicrow(ilg) !<
-  real    :: sicrol(ilg) !<
-  real    :: sicrom(ilg) !<
-  real   :: sicnrow(ilg) !<
-  real   :: sicnrol(ilg) !<
-  real   :: sicnrom(ilg) !<
-  real   :: maskrow(ilg) !<
-  real   :: gcrow(ilg) !<
-  real   :: dsicrow(ilg) !<
+  real, intent(inout)     :: gtrow(ilg) !<
+  real, intent(in)     :: gtrol(ilg) !<
+  real, intent(in)     :: gtrom(ilg) !<
+  real, intent(inout)    :: sicrow(ilg) !<
+  real, intent(in)    :: sicrol(ilg) !<
+  real, intent(in)    :: sicrom(ilg) !<
+  real, intent(inout)   :: sicnrow(ilg) !<
+  real, intent(in)   :: sicnrol(ilg) !<
+  real, intent(in)   :: sicnrom(ilg) !<
+  real, intent(in)   :: maskrow(ilg) !<
+  real, intent(inout)   :: gcrow(ilg) !<
+  real, intent(inout)   :: dsicrow(ilg) !<
   !
   integer, dimension(12) :: mmd !<
   !

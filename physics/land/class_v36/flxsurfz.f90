@@ -3,35 +3,35 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
                           tg , qg , h , z0 , z0t, &
                           lzz0, lzz0t, fm, fh,n,il1,il2,fi,iter,jl)
   implicit none
-  integer :: n !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: iter(n) !<
-  integer :: jl !<
-  real :: cdm(n) !<
-  real :: cdh(n) !<
-  real :: ctu(n) !<
-  real :: rib(n) !<
-  real :: fcor(n) !<
-  real :: ilmo(n) !<
-  real :: ftemp(n) !<
-  real :: fvap(n) !<
-  real :: ta(n) !<
-  real :: qa(n) !<
-  real :: zu(n) !<
-  real :: va(n) !<
-  real :: tg(n) !<
-  real :: qg(n) !<
-  real :: h(n) !<
-  real :: z0(n) !<
-  real :: ue(n) !<
-  real :: zt(n) !<
-  real :: z0t(n) !<
-  real :: lzz0(n) !<
-  real :: lzz0t(n) !<
-  real :: fm(n) !<
-  real :: fh(n) !<
-  real, dimension(n) :: fi !<
+  integer, intent(in) :: n !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: iter(n) !<
+  integer, intent(in) :: jl !<
+  real, intent(inout) :: cdm(n) !<
+  real, intent(inout) :: cdh(n) !<
+  real, intent(inout) :: ctu(n) !<
+  real, intent(inout) :: rib(n) !<
+  real, intent(in) :: fcor(n) !<
+  real, intent(inout) :: ilmo(n) !<
+  real, intent(inout) :: ftemp(n) !<
+  real, intent(inout) :: fvap(n) !<
+  real, intent(in) :: ta(n) !<
+  real, intent(in) :: qa(n) !<
+  real, intent(in) :: zu(n) !<
+  real, intent(in) :: va(n) !<
+  real, intent(in) :: tg(n) !<
+  real, intent(in) :: qg(n) !<
+  real, intent(inout) :: h(n) !<
+  real, intent(in) :: z0(n) !<
+  real, intent(inout) :: ue(n) !<
+  real, intent(in) :: zt(n) !<
+  real, intent(in) :: z0t(n) !<
+  real, intent(inout) :: lzz0(n) !<
+  real, intent(inout) :: lzz0t(n) !<
+  real, intent(inout) :: fm(n) !<
+  real, intent(inout) :: fh(n) !<
+  real, intent(in), dimension(n) :: fi !<
   !
   ! author
   !          y.delage (jul 1990)
@@ -323,8 +323,8 @@ contains
     !
     real, intent(in) :: z2 !<
     real, intent(in) :: z02 !<
-    real, intent(in) :: lzz02 !<
-    real, intent(in) :: ilmo2 !<
+    real, intent(inout) :: lzz02 !<
+    real, intent(inout) :: ilmo2 !<
     real, intent(out) :: x !<
     real, intent(out) :: x0 !<
     !
@@ -347,8 +347,8 @@ contains
     !
     real, intent(in) :: z2 !<
     real, intent(in) :: z0t2 !<
-    real, intent(in) :: lzz0t2 !<
-    real, intent(in) :: ilmo2 !<
+    real, intent(inout) :: lzz0t2 !<
+    real, intent(inout) :: ilmo2 !<
     real, intent(out) :: y !<
     real, intent(out) :: y0 !<
     !
@@ -371,9 +371,9 @@ contains
     real :: b !<
     real :: c !<
     real :: d !<
-    real, intent(in) :: ilmo2 !<
+    real, intent(inout) :: ilmo2 !<
     real, intent(in) :: z2 !<
-    real, intent(in) :: hi2 !<
+    real, intent(inout) :: hi2 !<
     !
     d = 4*as*beta*ilmo2
     c = d*hi2 - hi2**2

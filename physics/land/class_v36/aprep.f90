@@ -132,19 +132,19 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ic !<
-  integer :: icp1 !<
-  integer :: ig !<
-  integer :: iday !<
-  integer :: idisp !<
-  integer :: izref !<
-  integer :: iwf !<
-  integer :: ipai !<
-  integer :: ihgt !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: icp1 !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: iday !<
+  integer, intent(in) :: idisp !<
+  integer, intent(in) :: izref !<
+  integer, intent(in) :: iwf !<
+  integer, intent(in) :: ipai !<
+  integer, intent(in) :: ihgt !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -153,132 +153,132 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   !     * output arrays used else where in class.
   !
-  real :: fc    (ilg) !<
-  real :: fg    (ilg) !<
-  real :: fcs   (ilg) !<
-  real :: fgs   (ilg) !<
-  real :: paican(ilg) !<
-  real :: paicns(ilg) !<
-  real :: fsvf  (ilg) !<
-  real :: fsvfs (ilg) !<
-  real :: frainc(ilg) !<
-  real :: fsnowc(ilg) !<
-  real :: fraics(ilg) !<
-  real :: fsnocs(ilg) !<
-  real :: raican(ilg) !<
-  real :: raicns(ilg) !<
-  real :: snocan(ilg) !<
-  real :: snocns(ilg) !<
-  real :: disp  (ilg) !<
-  real :: disps (ilg) !<
-  real :: zomlnc(ilg) !<
-  real :: zomlcs(ilg) !<
-  real :: zoelnc(ilg) !<
-  real :: zoelcs(ilg) !<
-  real :: zomlng(ilg) !<
-  real :: zomlns(ilg) !<
-  real :: zoelng(ilg) !<
-  real :: zoelns(ilg) !<
-  real :: rbcoef(ilg) !<
-  real :: chcap (ilg) !<
-  real :: chcaps(ilg) !<
-  real :: cmassc(ilg) !<
-  real :: cmascs(ilg) !<
-  real :: cwlcap(ilg) !<
-  real :: cwfcap(ilg) !<
-  real :: cwlcps(ilg) !<
-  real :: cwfcps(ilg) !<
-  real :: zplimc(ilg) !<
-  real :: zplimg(ilg) !<
-  real :: zplmcs(ilg) !<
-  real :: zplmgs(ilg) !<
-  real :: htcc  (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: wtrc  (ilg) !<
-  real :: wtrs  (ilg) !<
-  real :: wtrg  (ilg) !<
-  real :: cmai  (ilg) !<
+  real, intent(inout) :: fc    (ilg) !<
+  real, intent(inout) :: fg    (ilg) !<
+  real, intent(inout) :: fcs   (ilg) !<
+  real, intent(inout) :: fgs   (ilg) !<
+  real, intent(inout) :: paican(ilg) !<
+  real, intent(inout) :: paicns(ilg) !<
+  real, intent(inout) :: fsvf  (ilg) !<
+  real, intent(inout) :: fsvfs (ilg) !<
+  real, intent(inout) :: frainc(ilg) !<
+  real, intent(inout) :: fsnowc(ilg) !<
+  real, intent(inout) :: fraics(ilg) !<
+  real, intent(inout) :: fsnocs(ilg) !<
+  real, intent(inout) :: raican(ilg) !<
+  real, intent(inout) :: raicns(ilg) !<
+  real, intent(inout) :: snocan(ilg) !<
+  real, intent(inout) :: snocns(ilg) !<
+  real, intent(inout) :: disp  (ilg) !<
+  real, intent(inout) :: disps (ilg) !<
+  real, intent(inout) :: zomlnc(ilg) !<
+  real, intent(inout) :: zomlcs(ilg) !<
+  real, intent(inout) :: zoelnc(ilg) !<
+  real, intent(inout) :: zoelcs(ilg) !<
+  real, intent(inout) :: zomlng(ilg) !<
+  real, intent(inout) :: zomlns(ilg) !<
+  real, intent(inout) :: zoelng(ilg) !<
+  real, intent(inout) :: zoelns(ilg) !<
+  real, intent(inout) :: rbcoef(ilg) !<
+  real, intent(inout) :: chcap (ilg) !<
+  real, intent(inout) :: chcaps(ilg) !<
+  real, intent(inout) :: cmassc(ilg) !<
+  real, intent(inout) :: cmascs(ilg) !<
+  real, intent(inout) :: cwlcap(ilg) !<
+  real, intent(inout) :: cwfcap(ilg) !<
+  real, intent(inout) :: cwlcps(ilg) !<
+  real, intent(inout) :: cwfcps(ilg) !<
+  real, intent(inout) :: zplimc(ilg) !<
+  real, intent(inout) :: zplimg(ilg) !<
+  real, intent(inout) :: zplmcs(ilg) !<
+  real, intent(inout) :: zplmgs(ilg) !<
+  real, intent(inout) :: htcc  (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: wtrc  (ilg) !<
+  real, intent(inout) :: wtrs  (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
+  real, intent(inout) :: cmai  (ilg) !<
   !
-  real :: froot (ilg,ig) !<
-  real :: froots(ilg,ig) !<
-  real :: htc   (ilg,ig) !<
+  real, intent(inout) :: froot (ilg,ig) !<
+  real, intent(inout) :: froots(ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
   !
   !     * output arrays only used else where in classa.
   !
-  real :: pai   (ilg,ic) !<
-  real :: pais  (ilg,ic) !<
-  real :: ail   (ilg,ic) !<
-  real :: fcan  (ilg,ic) !<
-  real :: fcans (ilg,ic) !<
-  real :: psignd(ilg) !<
+  real, intent(inout) :: pai   (ilg,ic) !<
+  real, intent(inout) :: pais  (ilg,ic) !<
+  real, intent(inout) :: ail   (ilg,ic) !<
+  real, intent(inout) :: fcan  (ilg,ic) !<
+  real, intent(inout) :: fcans (ilg,ic) !<
+  real, intent(inout) :: psignd(ilg) !<
   !
   !     * input arrays.
   !
-  real :: fcanmx(ilg,icp1) !<
-  real :: zoln  (ilg,icp1) !<
-  real :: paimax(ilg,ic) !<
-  real :: paimin(ilg,ic) !<
-  real :: cwgtmx(ilg,ic) !<
-  real :: zrtmax(ilg,ic) !<
-  real :: paidat(ilg,ic) !<
-  real :: hgtdat(ilg,ic) !<
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: tbar  (ilg,ig) !<
+  real, intent(inout) :: fcanmx(ilg,icp1) !<
+  real, intent(in) :: zoln  (ilg,icp1) !<
+  real, intent(inout) :: paimax(ilg,ic) !<
+  real, intent(inout) :: paimin(ilg,ic) !<
+  real, intent(in) :: cwgtmx(ilg,ic) !<
+  real, intent(in) :: zrtmax(ilg,ic) !<
+  real, intent(inout) :: paidat(ilg,ic) !<
+  real, intent(inout) :: hgtdat(ilg,ic) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(inout) :: thice (ilg,ig) !<
+  real, intent(inout) :: tbar  (ilg,ig) !<
   !
-  real :: rcan  (ilg) !<
-  real :: sncan (ilg) !<
-  real :: tcan  (ilg) !<
-  real :: growth(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: fsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: sno   (ilg) !<
-  real :: ta    (ilg) !<
-  real :: rhoair(ilg) !<
-  real :: dlon  (ilg) !<
-  real :: z0oro (ilg) !<
-  real :: zblend(ilg) !<
-  real :: rhosni(ilg) !<
-  real :: zplmg0(ilg) !<
-  real :: zplms0(ilg) !<
-  real :: radj  (ilg) !<
+  real, intent(inout) :: rcan  (ilg) !<
+  real, intent(inout) :: sncan (ilg) !<
+  real, intent(inout) :: tcan  (ilg) !<
+  real, intent(in) :: growth(ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: fsnow (ilg) !<
+  real, intent(in) :: rhosno(ilg) !<
+  real, intent(inout) :: sno   (ilg) !<
+  real, intent(in) :: ta    (ilg) !<
+  real, intent(in) :: rhoair(ilg) !<
+  real, intent(in) :: dlon  (ilg) !<
+  real, intent(in) :: z0oro (ilg) !<
+  real, intent(in) :: zblend(ilg) !<
+  real, intent(in) :: rhosni(ilg) !<
+  real, intent(in) :: zplmg0(ilg) !<
+  real, intent(in) :: zplms0(ilg) !<
+  real, intent(in) :: radj  (ilg) !<
   !
   !     * soil property arrays.
   !
-  real :: delzw(ilg,ig) !<
-  real :: zbotw(ilg,ig) !<
-  real :: thpor(ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: psisat(ilg,ig) !<
-  real :: bi   (ilg,ig) !<
-  real :: psiwlt(ilg,ig) !<
-  real :: hcps (ilg,ig) !<
+  real, intent(in) :: delzw(ilg,ig) !<
+  real, intent(in) :: zbotw(ilg,ig) !<
+  real, intent(in) :: thpor(ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: psisat(ilg,ig) !<
+  real, intent(in) :: bi   (ilg,ig) !<
+  real, intent(in) :: psiwlt(ilg,ig) !<
+  real, intent(inout) :: hcps (ilg,ig) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * other data arrays with non-varying values.
   !
   real :: growyr(18,4,2) !<
-  real :: delz  (ig) !<
+  real, intent(in) :: delz  (ig) !<
   real :: zorat (4) !<
   real :: canext(4) !<
   real :: xleaf (4) !<
   !
   !     * work arrays not used else where in classa.
   !
-  real :: rmat (ilg,ic,ig) !<
-  real :: h     (ilg,ic) !<
-  real :: hs    (ilg,ic) !<
-  real :: cwcpav(ilg) !<
-  real :: growa (ilg) !<
-  real :: grown (ilg) !<
-  real :: growb (ilg) !<
-  real :: rresid(ilg) !<
-  real :: sresid(ilg) !<
-  real :: frtot (ilg) !<
-  real :: frtots(ilg) !<
+  real, intent(inout) :: rmat (ilg,ic,ig) !<
+  real, intent(inout) :: h     (ilg,ic) !<
+  real, intent(inout) :: hs    (ilg,ic) !<
+  real, intent(in) :: cwcpav(ilg) !<
+  real, intent(inout) :: growa (ilg) !<
+  real, intent(inout) :: grown (ilg) !<
+  real, intent(inout) :: growb (ilg) !<
+  real, intent(inout) :: rresid(ilg) !<
+  real, intent(inout) :: sresid(ilg) !<
+  real, intent(inout) :: frtot (ilg) !<
+  real, intent(inout) :: frtots(ilg) !<
   !
   !     * temporary variables.
   !
@@ -300,15 +300,15 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   !     * ctem-related fields.
   !
-  real  :: ailc (ilg,ic) !<
-  real  :: paic   (ilg,ic) !<
-  real  :: ailcg(ilg,ictem) !<
-  real  :: ailcgs (ilg,ictem) !<
-  real  :: rmatc(ilg,ic,ig) !<
-  real  :: fcancmx(ilg,ictem) !<
-  real  :: fcanc(ilg,ictem) !<
-  real  :: fcancs (ilg,ictem) !<
-  real  :: slaic(ilg,ic) !<
+  real, intent(inout)  :: ailc (ilg,ic) !<
+  real, intent(inout)  :: paic   (ilg,ic) !<
+  real, intent(inout)  :: ailcg(ilg,ictem) !<
+  real, intent(inout)  :: ailcgs (ilg,ictem) !<
+  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
+  real, intent(inout)  :: fcancmx(ilg,ictem) !<
+  real, intent(inout)  :: fcanc(ilg,ictem) !<
+  real, intent(inout)  :: fcancs (ilg,ictem) !<
+  real, intent(in)  :: slaic(ilg,ic) !<
   !
   !     * ailcg  - green lai for use with phtsyn subroutine
   !     * ailcgs - green lai for canopy over snow sub-area
@@ -321,14 +321,14 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   real, dimension(ilg,ic) :: sfcancmx !<
   !
-  integer :: ictem !<
+  integer, intent(in) :: ictem !<
   integer :: m !<
   integer :: n !<
   integer :: k1 !<
   integer :: k2 !<
-  integer :: l2max !<
-  integer :: nol2pfts(ic) !<
-  integer :: ictemmod !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: ictemmod !<
   !
   !     * common block parameters.
   !

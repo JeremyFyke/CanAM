@@ -46,73 +46,73 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   !
   !     * integer :: constants.
   !
-  integer :: iwf !<
-  integer :: ig !<
-  integer :: igp1 !<
-  integer :: igp2 !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: iwf !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: igp1 !<
+  integer, intent(in) :: igp2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input/output fields.
   !
-  real :: tbar  (ilg,ig) !<
-  real :: hmfg  (ilg,ig) !<
-  real :: htc   (ilg,ig) !<
-  real :: gflux (ilg,ig) !<
+  real, intent(inout) :: tbar  (ilg,ig) !<
+  real, intent(inout) :: hmfg  (ilg,ig) !<
+  real, intent(inout) :: htc   (ilg,ig) !<
+  real, intent(inout) :: gflux (ilg,ig) !<
   !
-  real :: tpond (ilg) !<
-  real :: zpond (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: albsno(ilg) !<
-  real :: htcs  (ilg) !<
-  real :: wtrs  (ilg) !<
-  real :: wtrg  (ilg) !<
-  real :: runoff(ilg) !<
-  real :: trunof(ilg) !<
-  real :: ovrflw(ilg) !<
-  real :: tovrfl(ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: wtrs  (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
+  real, intent(inout) :: runoff(ilg) !<
+  real, intent(inout) :: trunof(ilg) !<
+  real, intent(inout) :: ovrflw(ilg) !<
+  real, intent(inout) :: tovrfl(ilg) !<
   !
   !     * input fields.
   !
-  real :: fi    (ilg) !<
-  real :: evap  (ilg) !<
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: gzero (ilg) !<
-  real :: g12   (ilg) !<
-  real :: g23   (ilg) !<
-  real :: qmelt (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: zplim (ilg) !<
-  real :: ggeo  (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: evap  (ilg) !<
+  real, intent(in) :: r     (ilg) !<
+  real, intent(in) :: tr    (ilg) !<
+  real, intent(in) :: gzero (ilg) !<
+  real, intent(in) :: g12   (ilg) !<
+  real, intent(in) :: g23   (ilg) !<
+  real, intent(inout) :: qmelt (ilg) !<
+  real, intent(inout) :: wsnow (ilg) !<
+  real, intent(in) :: zplim (ilg) !<
+  real, intent(in) :: ggeo  (ilg) !<
   !
-  real, dimension(ilg,ig) :: hcp !<
+  real, intent(in), dimension(ilg,ig) :: hcp !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  real, dimension(ig) :: delz !<
+  real, intent(in), dimension(ig) :: delz !<
   !
   !     * work fields.
   !
-  real :: zmat  (ilg,igp2,igp1) !<
-  real :: tmove (ilg,igp2) !<
-  real :: wmove (ilg,igp2) !<
-  real :: zrmdr (ilg,igp1) !<
+  real, intent(inout) :: zmat  (ilg,igp2,igp1) !<
+  real, intent(inout) :: tmove (ilg,igp2) !<
+  real, intent(inout) :: wmove (ilg,igp2) !<
+  real, intent(inout) :: zrmdr (ilg,igp1) !<
   !
-  real :: tadd  (ilg) !<
-  real :: zmove (ilg) !<
-  real :: tbot  (ilg) !<
+  real, intent(inout) :: tadd  (ilg) !<
+  real, intent(inout) :: zmove (ilg) !<
+  real, intent(inout) :: tbot  (ilg) !<
   !
-  integer, dimension(ilg) :: icont !<
+  integer, intent(inout), dimension(ilg) :: icont !<
   !
   !     * temporary variables.
   !

@@ -24,29 +24,29 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: wsnow (ilg) !<
-  real :: htcs  (ilg) !<
-  real :: hmfn  (ilg) !<
-  real :: pcpg  (ilg) !<
-  real :: rofn  (ilg) !<
+  real, intent(inout) :: r     (ilg) !<
+  real, intent(inout) :: tr    (ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(inout) :: wsnow (ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: hmfn  (ilg) !<
+  real, intent(inout) :: pcpg  (ilg) !<
+  real, intent(inout) :: rofn  (ilg) !<
   !
   !     * input arrays.
   !
-  real, dimension(ilg) :: fi !<
+  real, intent(in), dimension(ilg) :: fi !<
   !
   !     * temporary variables.
   !

@@ -86,69 +86,69 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   !
   !     * integer :: constants.
   !
-  integer :: iveg !<
-  integer :: ig !<
-  integer :: igp1 !<
-  integer :: igp2 !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: iveg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: igp1 !<
+  integer, intent(in) :: igp2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
   integer :: iptbad !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   !
   !     * input/output fields.
   !
-  real :: thliq (ilg,ig) !<
-  real :: thice (ilg,ig) !<
-  real :: tbarw (ilg,ig) !<
-  real :: fdt  (ilg,igp1) !<
-  real :: tfdt  (ilg,igp1) !<
+  real, intent(inout) :: thliq (ilg,ig) !<
+  real, intent(inout) :: thice (ilg,ig) !<
+  real, intent(inout) :: tbarw (ilg,ig) !<
+  real, intent(inout) :: fdt  (ilg,igp1) !<
+  real, intent(inout) :: tfdt  (ilg,igp1) !<
   !
-  real :: basflw(ilg) !<
-  real :: tbasfl (ilg) !<
-  real :: runoff(ilg) !<
-  real :: trunof (ilg) !<
-  real :: qfg    (ilg) !<
-  real :: wlost (ilg) !<
+  real, intent(inout) :: basflw(ilg) !<
+  real, intent(inout) :: tbasfl (ilg) !<
+  real, intent(inout) :: runoff(ilg) !<
+  real, intent(inout) :: trunof (ilg) !<
+  real, intent(inout) :: qfg    (ilg) !<
+  real, intent(inout) :: wlost (ilg) !<
   !
   !     * input fields.
   !
-  real :: fi    (ilg) !<
-  real :: evap  (ilg) !<
-  real :: r     (ilg) !<
-  real :: zpond (ilg) !<
-  real :: dt    (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: evap  (ilg) !<
+  real, intent(in) :: r     (ilg) !<
+  real, intent(in) :: zpond (ilg) !<
+  real, intent(in) :: dt    (ilg) !<
   !
-  integer              :: igrn  (ilg) !<
-  integer              :: lzf   (ilg) !<
-  integer              :: igrd  (ilg) !<
-  integer              :: igdr  (ilg) !<
+  integer, intent(in)              :: igrn  (ilg) !<
+  integer, intent(in)              :: lzf   (ilg) !<
+  integer, intent(inout)              :: igrd  (ilg) !<
+  integer, intent(in)              :: igdr  (ilg) !<
   !
   !     * work fields.
   !
-  real :: wexces(ilg) !<
-  real :: thlmax(ilg,ig) !<
-  real :: thtest(ilg,ig) !<
+  real, intent(inout) :: wexces(ilg) !<
+  real, intent(inout) :: thlmax(ilg,ig) !<
+  real, intent(inout) :: thtest(ilg,ig) !<
   real :: grksatf(ilg,ig) !<
   real :: thporf(ilg,ig) !<
   !
   !     * soil information arrays.
   !
-  real :: thpor (ilg,ig) !<
-  real :: thlret(ilg,ig) !<
-  real :: thlmin(ilg,ig) !<
-  real :: bi    (ilg,ig) !<
-  real :: psisat(ilg,ig) !<
-  real :: grksat(ilg,ig) !<
-  real :: thfc  (ilg,ig) !<
-  real :: delzw (ilg,ig) !<
-  real :: xdrain(ilg) !<
+  real, intent(in) :: thpor (ilg,ig) !<
+  real, intent(in) :: thlret(ilg,ig) !<
+  real, intent(in) :: thlmin(ilg,ig) !<
+  real, intent(in) :: bi    (ilg,ig) !<
+  real, intent(in) :: psisat(ilg,ig) !<
+  real, intent(in) :: grksat(ilg,ig) !<
+  real, intent(in) :: thfc  (ilg,ig) !<
+  real, intent(in) :: delzw (ilg,ig) !<
+  real, intent(in) :: xdrain(ilg) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * temporary variables.
   !

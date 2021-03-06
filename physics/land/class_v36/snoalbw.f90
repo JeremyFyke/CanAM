@@ -47,34 +47,34 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: iptbad !<
   !
   !     * output arrays.
   !
-  real :: albsno(ilg) !<
-  real :: rhosno(ilg) !<
-  real :: zsnow (ilg) !<
-  real :: hcpsno(ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: zsnow (ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
   !
   !     * input arrays.
   !
-  real :: tsnow (ilg) !<
-  real :: fi    (ilg) !<
-  real :: s     (ilg) !<
-  real :: rmelt (ilg) !<
-  real :: wsnow (ilg) !<
+  real, intent(in) :: tsnow (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: s     (ilg) !<
+  real, intent(in) :: rmelt (ilg) !<
+  real, intent(in) :: wsnow (ilg) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     * work array.
   !
-  real, dimension(ilg) :: rhomax !<
+  real, intent(inout), dimension(ilg) :: rhomax !<
   !
   !     * temporary variables.
   !

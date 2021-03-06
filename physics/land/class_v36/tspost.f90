@@ -48,43 +48,43 @@ subroutine tspost(gsnow,tsnow,wsnow,rhosno,qmeltg, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   !
   !     * output arrays.
   !
-  real :: gzero (ilg) !<
-  real :: tsnbot(ilg) !<
+  real, intent(inout) :: gzero (ilg) !<
+  real, intent(inout) :: tsnbot(ilg) !<
   !
   !     * input/output arrays.
   !
-  real :: gsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: wsnow (ilg) !<
-  real :: rhosno(ilg) !<
-  real :: qmeltg(ilg) !<
-  real :: htcs  (ilg) !<
-  real :: hmfn  (ilg) !<
+  real, intent(inout) :: gsnow (ilg) !<
+  real, intent(inout) :: tsnow (ilg) !<
+  real, intent(inout) :: wsnow (ilg) !<
+  real, intent(inout) :: rhosno(ilg) !<
+  real, intent(inout) :: qmeltg(ilg) !<
+  real, intent(inout) :: htcs  (ilg) !<
+  real, intent(inout) :: hmfn  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: tsurf (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: tcsnow(ilg) !<
-  real :: hcpsno(ilg) !<
-  real :: qtrans(ilg) !<
-  real :: gconst(ilg) !<
-  real :: gcoeff(ilg) !<
-  real :: fi    (ilg) !<
-  real :: gconsts(ilg) !<
-  real :: gcoeffs(ilg) !<
-  real :: tbar(ilg,ig) !<
-  real :: delz  (ig) !<
+  real, intent(in) :: tsurf (ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
+  real, intent(in) :: tcsnow(ilg) !<
+  real, intent(inout) :: hcpsno(ilg) !<
+  real, intent(in) :: qtrans(ilg) !<
+  real, intent(in) :: gconst(ilg) !<
+  real, intent(in) :: gcoeff(ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: gconsts(ilg) !<
+  real, intent(in) :: gcoeffs(ilg) !<
+  real, intent(in) :: tbar(ilg,ig) !<
+  real, intent(in) :: delz  (ig) !<
   !
   !     * temporary variables.
   !

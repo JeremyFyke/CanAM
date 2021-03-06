@@ -30,43 +30,43 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   !
   !     * integer :: constants.
   !
-  integer :: iwater !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: iwater !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   !
   !     * input/output arrays.
   !
-  real :: r     (ilg) !<
-  real :: tr    (ilg) !<
-  real :: s     (ilg) !<
-  real :: ts    (ilg) !<
-  real :: raican(ilg) !<
-  real :: snocan(ilg) !<
-  real :: tcan  (ilg) !<
-  real :: chcap (ilg) !<
-  real :: htcc  (ilg) !<
-  real :: rofc  (ilg) !<
-  real :: rovg  (ilg) !<
-  real :: pcpn  (ilg) !<
-  real :: pcpg  (ilg) !<
+  real, intent(inout) :: r     (ilg) !<
+  real, intent(inout) :: tr    (ilg) !<
+  real, intent(inout) :: s     (ilg) !<
+  real, intent(inout) :: ts    (ilg) !<
+  real, intent(inout) :: raican(ilg) !<
+  real, intent(inout) :: snocan(ilg) !<
+  real, intent(inout) :: tcan  (ilg) !<
+  real, intent(inout) :: chcap (ilg) !<
+  real, intent(inout) :: htcc  (ilg) !<
+  real, intent(inout) :: rofc  (ilg) !<
+  real, intent(inout) :: rovg  (ilg) !<
+  real, intent(inout) :: pcpn  (ilg) !<
+  real, intent(inout) :: pcpg  (ilg) !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: fsvf  (ilg) !<
-  real :: cwlcap(ilg) !<
-  real :: cwfcap(ilg) !<
-  real :: cmass (ilg) !<
-  real :: rhosni(ilg) !<
-  real :: tsurx (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: fsvf  (ilg) !<
+  real, intent(in) :: cwlcap(ilg) !<
+  real, intent(in) :: cwfcap(ilg) !<
+  real, intent(in) :: cmass (ilg) !<
+  real, intent(inout) :: rhosni(ilg) !<
+  real, intent(inout) :: tsurx (ilg) !<
   !
   !     * internal work arrays.
   !
-  real :: rdrip (ilg) !<
-  real :: sdrip (ilg) !<
+  real, intent(inout) :: rdrip (ilg) !<
+  real, intent(inout) :: sdrip (ilg) !<
   !
   !     * temporary variables.
   !

@@ -41,27 +41,27 @@ subroutine tsprep(gcoeffs,gconsts,cphchg,iwater, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
   !
   !     * output arrays.
   !
-  real :: gcoeffs(ilg) !<
-  real :: gconsts(ilg) !<
-  real :: cphchg(ilg) !<
+  real, intent(inout) :: gcoeffs(ilg) !<
+  real, intent(inout) :: gconsts(ilg) !<
+  real, intent(inout) :: cphchg(ilg) !<
   !
-  integer, dimension(ilg) :: iwater !<
+  integer, intent(inout), dimension(ilg) :: iwater !<
   !
   !     * input arrays.
   !
-  real :: fi    (ilg) !<
-  real :: zsnow (ilg) !<
-  real :: tsnow (ilg) !<
-  real :: tcsnow(ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
+  real, intent(in) :: tsnow (ilg) !<
+  real, intent(in) :: tcsnow(ilg) !<
   !
   !     * common block parameters.
   !

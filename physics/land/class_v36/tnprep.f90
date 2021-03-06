@@ -52,43 +52,43 @@ subroutine tnprep(a1,a2,b1,b2,c2,gdenom,gcoeff, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: jl !<
-  integer :: ig !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: jl !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   !
   !     * output arrays.
   !
-  real :: a1    (ilg) !<
-  real :: a2    (ilg) !<
-  real :: b1    (ilg) !<
-  real :: b2    (ilg) !<
-  real :: c2    (ilg) !<
-  real :: gdenom(ilg) !<
-  real :: gcoeff(ilg) !<
-  real :: gconst(ilg) !<
-  real :: cphchg(ilg) !<
+  real, intent(inout) :: a1    (ilg) !<
+  real, intent(inout) :: a2    (ilg) !<
+  real, intent(inout) :: b1    (ilg) !<
+  real, intent(inout) :: b2    (ilg) !<
+  real, intent(inout) :: c2    (ilg) !<
+  real, intent(inout) :: gdenom(ilg) !<
+  real, intent(inout) :: gcoeff(ilg) !<
+  real, intent(inout) :: gconst(ilg) !<
+  real, intent(inout) :: cphchg(ilg) !<
   !
-  integer, dimension(ilg) :: iwater !<
+  integer, intent(inout), dimension(ilg) :: iwater !<
   !
   !     * input arrays.
   !
-  real :: tbar  (ilg,ig) !<
-  real :: tctop (ilg,ig) !<
-  real :: tcbot (ilg,ig) !<
+  real, intent(in) :: tbar  (ilg,ig) !<
+  real, intent(in) :: tctop (ilg,ig) !<
+  real, intent(in) :: tcbot (ilg,ig) !<
   !
-  real :: fi    (ilg) !<
-  real :: zpond (ilg) !<
-  real :: tbar1p(ilg) !<
-  real :: tcsnow(ilg) !<
-  real :: zsnow (ilg) !<
+  real, intent(in) :: fi    (ilg) !<
+  real, intent(in) :: zpond (ilg) !<
+  real, intent(in) :: tbar1p(ilg) !<
+  real, intent(in) :: tcsnow(ilg) !<
+  real, intent(in) :: zsnow (ilg) !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  real, dimension(ig) :: delz !<
+  real, intent(in), dimension(ig) :: delz !<
   !
   !     * temporary variables.
   !

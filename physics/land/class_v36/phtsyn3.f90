@@ -232,38 +232,38 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
 
 
 
-  integer       :: ilg !<
-  integer       :: ic !<
+  integer, intent(in)       :: ilg !<
+  integer, intent(in)       :: ic !<
   integer       :: i !<
   integer       :: j !<
-  integer       :: il1 !<
-  integer       :: il2 !<
+  integer, intent(in)       :: il1 !<
+  integer, intent(in)       :: il2 !<
   integer       :: it_count !<
   integer       :: reqiter !<
-  integer       :: ig !<
-  integer       :: icc !<
+  integer, intent(in)       :: ig !<
+  integer, intent(in)       :: icc !<
   integer       :: leafopt !<
   integer       :: ps_coup !<
   integer       :: isc4(kk) !<
-  integer       :: isnow !<
+  integer, intent(in)       :: isnow !<
   integer       :: k1 !<
   integer       :: k2 !<
   integer       :: icount !<
-  integer       :: nol2pfts(ic) !<
+  integer, intent(in)       :: nol2pfts(ic) !<
   integer       :: m !<
-  integer       :: l2max !<
+  integer, intent(in)       :: l2max !<
   integer       :: n !<
   !
-  real :: fcanc(ilg,icc) !<
-  real :: ailcg(ilg,icc) !<
-  real :: tcan(ilg) !<
-  real :: fc(ilg) !<
-  real :: cflux(ilg) !<
-  real :: slai(ilg,icc) !<
-  real :: qa(ilg) !<
+  real, intent(in) :: fcanc(ilg,icc) !<
+  real, intent(in) :: ailcg(ilg,icc) !<
+  real, intent(inout) :: tcan(ilg) !<
+  real, intent(in) :: fc(ilg) !<
+  real, intent(in) :: cflux(ilg) !<
+  real, intent(in) :: slai(ilg,icc) !<
+  real, intent(in) :: qa(ilg) !<
   real :: inico2i(kk) !<
   !
-  real   :: co2conc(ilg) !<
+  real, intent(in)   :: co2conc(ilg) !<
   real   :: alpha(kk) !<
   real   :: omega(kk) !<
   real   :: smscale(kk) !<
@@ -276,31 +276,31 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real       :: q10_funcn !<
   real       :: tlow(kk) !<
   real       :: q10_func !<
-  real       :: pressg(ilg) !<
-  real       :: rml_veg(ilg,icc) !<
-  real       :: an_veg(ilg,icc) !<
-  real       :: qswv(ilg) !<
-  real       :: ta(ilg) !<
-  real       :: rmat(ilg,icc,ig) !<
-  real       :: co2i1(ilg,icc) !<
-  real       :: co2i2(ilg,icc) !<
+  real, intent(in)       :: pressg(ilg) !<
+  real, intent(inout)       :: rml_veg(ilg,icc) !<
+  real, intent(inout)       :: an_veg(ilg,icc) !<
+  real, intent(in)       :: qswv(ilg) !<
+  real, intent(in)       :: ta(ilg) !<
+  real, intent(in)       :: rmat(ilg,icc,ig) !<
+  real, intent(inout)       :: co2i1(ilg,icc) !<
+  real, intent(inout)       :: co2i2(ilg,icc) !<
   real       :: ca !<
   real       :: cb !<
-  real       :: thliq(ilg,ig) !<
-  real       :: fieldsm(ilg,ig) !<
-  real       :: wiltsm(ilg,ig) !<
-  real       :: fcancmx(ilg,icc) !<
+  real, intent(in)       :: thliq(ilg,ig) !<
+  real, intent(in)       :: fieldsm(ilg,ig) !<
+  real, intent(in)       :: wiltsm(ilg,ig) !<
+  real, intent(in)       :: fcancmx(ilg,icc) !<
   real       :: q10_funcd !<
   !
   real         :: mm(kk) !<
   real         :: bb(kk) !<
   real         :: vpd0(kk) !<
   real         :: q10 !<
-  real         :: rc(ilg) !<
+  real, intent(inout)         :: rc(ilg) !<
   real         :: sn(kk) !<
   real         :: co2imax !<
-  real         :: coszs(ilg) !<
-  real         :: xdiffus(ilg) !<
+  real, intent(in)         :: coszs(ilg) !<
+  real, intent(in)         :: xdiffus(ilg) !<
   real         :: zero !<
   real         :: rmlcoeff(kk) !<
   !
@@ -314,7 +314,7 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real         :: beta2 !<
   real         :: temp_an !<
   !
-  integer, dimension(ilg,ig) :: isand !<
+  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     n_effect(ilg), gamma_w, gamma_m for limiting co2 uptake
   !

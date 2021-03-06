@@ -1,60 +1,68 @@
-      subroutine ctm2etm(cyear,cday,csec,
-     1                   eyear,emon,eday,ehour,emin,esec)
+subroutine ctm2etm(cyear,cday,csec, &
+                         eyear,emon,eday,ehour,emin,esec)
 
-c     * August 19, 2002  - W.G. Lee
-c
-c     * ctm2etm converts compressed time (year,day,sec) to
-c     * expanded time (year,month,day,hour,minute,second)
-c
-c     * If input values are non-integer, subroutine aborts.
-c
-c     * Input data are re-arrange so that:
-c     *
-c     * day is in the range:  1,2,3 ...   365
-c     * sec is in the range:  1,2,3 ... 86400
-c     * NOTE: This means that the inputs are modified for 
-c     *       the routine that calls ctm2etm!
+  !     * august 19, 2002  - w.g. lee
+  !
+  !     * ctm2etm converts compressed time (year,day,sec) to
+  !     * expanded time (year,month,day,hour,minute,second)
+  !
+  !     * if input values are non-integer, subroutine aborts.
+  !
+  !     * input data are re-arrange so that:
+  !     *
+  !     * day is in the range:  1,2,3...   365
+  !     * sec is in the range:  1,2,3... 86400
+  !     * note: this means that the inputs are modified for
+  !     *       the routine that calls ctm2etm !
 
-c     ------------------------------------------------------------------
+  !     ------------------------------------------------------------------
 
-      implicit none 
-  
-      integer  m
+  implicit none
 
-      real     cyear,  cday,  csec
-      real     eyear,  emon,  eday, ehour, emin, esec
-      real     resid,  day(12)
-     
-      data     day  /31.,28.,31.,30.,31.,30.,31.,31.,30.,31.,30.,31./
+  integer  :: m !<
 
-c     ------------------------------------------------------------------
+  real     :: cyear !<
+  real     :: cday !<
+  real     :: csec !<
+  real     :: eyear !<
+  real     :: emon !<
+  real     :: eday !<
+  real     :: ehour !<
+  real     :: emin !<
+  real     :: esec !<
+  real     :: resid !<
+  real     :: day(12) !<
 
-c     First clean up input data.
+  data     day  /31.,28.,31.,30.,31.,30.,31.,31.,30.,31.,30.,31./
 
-      call timeck (cyear, cday, csec, 0) 
+  !     ------------------------------------------------------------------
 
-c     From input seconds, determine output hours/minutes/seconds.
+  !     first clean up input data.
 
-      ehour = int (csec/3600.0)
-      resid = csec - ehour * 3600.0
-      emin  = int (resid/60.0)
-      esec  = resid - emin * 60.0
+  call timeck (cyear, cday, csec, 0)
 
-c     From input days, determine output month, day
+  !     from input seconds, determine output hours/minutes/seconds.
 
-      emon = 1.0
-      eday = cday
+  ehour = int (csec/3600.0)
+  resid = csec - ehour * 3600.0
+  emin  = int (resid/60.0)
+  esec  = resid - emin * 60.0
 
-      do 20 m = 1,11
-         if (eday.gt.day(m)) then
-            eday = eday - day(m)
-            emon = emon + 1.0
-         else
-            goto 90
-         endif
-  20  continue
+  !     from input days, determine output month, day
+
+  emon = 1.0
+  eday = cday
+
+  do m = 1,11
+    if (eday>day(m)) then
+      eday = eday - day(m)
+      emon = emon + 1.0
+    else
+      goto 90
+    end if
+  end do ! loop 20
 
   90  eyear = cyear
 
-      return
-      end  
+  return
+end

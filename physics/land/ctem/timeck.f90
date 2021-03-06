@@ -1,77 +1,80 @@
-      subroutine timeck(year,day,sec,itest)
+subroutine timeck(year,day,sec,itest)
 
-c     * August 19, 2002  - W.G. Lee
-c
-c     * timeck checks to see if the input year, day and
-c     * seconds are integers. If not, it aborts.
-c
-c     * If itest = 1, then the subroutine aborts  
-c     * if day is outside of:   1,2,3 ...   365
-c     * or sec is outside of:   0,1,2 ... 86399
-c
-c     * If itest = 0, then the year/day/sec
-c     * values will be adjusted so that day and 
-c     * sec will fit the range:
-c     *
-c     * day is in range:  1,2,3 ...   365
-c     * sec is in range:  0,1,2 ... 86399
+  !     * august 19, 2002  - w.g. lee
+  !
+  !     * timeck checks to see if the input year, day and
+  !     * seconds are integers. if not, it aborts.
+  !
+  !     * if itest = 1, then the subroutine aborts
+  !     * if day is outside of:   1,2,3...   365
+  !     * or sec is outside of:   0,1,2... 86399
+  !
+  !     * if itest = 0, then the year/day/sec
+  !     * values will be adjusted so that day and
+  !     * sec will fit the range:
+  !     *
+  !     * day is in range:  1,2,3...   365
+  !     * sec is in range:  0,1,2... 86399
 
-c     -------------------------------------------------------------
-      implicit none 
+  !     -------------------------------------------------------------
+  implicit none
 
-      integer  itest
-      real     year,  day,  sec,  test
+  integer  :: itest !<
+  real     :: year !<
+  real     :: day !<
+  real     :: sec !<
+  real     :: test !<
 
-c     -------------------------------------------------------------
+  !     -------------------------------------------------------------
 
-c     Test and abort if non-integers are found:
+  !     test and abort if non-integers are found:
 
-      test = sec - int(sec)
-      if (test.ne.0)   call                        XIT('TIMECK',-1)
-      test = day  - int(day)
-      if (test.ne.0)   call                        XIT('TIMECK',-2)
-      test = year - int(year)
-      if (test.ne.0)   call                        XIT('TIMECK',-3)
+  test = sec - int(sec)
+  if (test/=0)   call                        xit('TIMECK',-1)
+  test = day  - int(day)
+  if (test/=0)   call                        xit('TIMECK',-2)
+  test = year - int(year)
+  if (test/=0)   call                        xit('TIMECK',-3)
 
-c
-      if (itest.eq.1) then
+  !
+  if (itest==1) then
 
-         if (sec.lt.0)      call                   XIT('TIMECK',-11)
-         if (sec.gt.86399)  call                   XIT('TIMECK',-12)
-         if (day.lt.1)      call                   XIT('TIMECK',-13)
-         if (day.gt.365)    call                   XIT('TIMECK',-14)
- 
-      elseif (itest.eq.0) then
+    if (sec<0)      call                   xit('TIMECK',-11)
+    if (sec>86399)  call                   xit('TIMECK',-12)
+    if (day<1)      call                   xit('TIMECK',-13)
+    if (day>365)    call                   xit('TIMECK',-14)
 
-   10    if (sec.lt.0) then
-            sec = sec + 86400
-            day = day - 1
-            goto 10
-         endif
+  else if (itest==0) then
 
-   20    if (sec.gt.86399) then
-            sec = sec - 86400
-            day = day + 1
-            goto 20
-         endif
+    10    if (sec<0) then
+      sec = sec + 86400
+      day = day - 1
+      goto 10
+    end if
 
-   30    if (day.lt.1) then
-            day  = day  + 365  
-            year = year - 1
-            goto 10
-         endif
+    20    if (sec>86399) then
+      sec = sec - 86400
+      day = day + 1
+      goto 20
+    end if
 
-   40    if (day.gt.365) then
-            day  = day  - 365
-            year = year + 1
-            goto 40
-         endif
+    30    if (day<1) then
+      day  = day  + 365
+      year = year - 1
+      goto 10
+    end if
 
-      else
+    40    if (day>365) then
+      day  = day  - 365
+      year = year + 1
+      goto 40
+    end if
 
-         call                                      XIT('TIMECK',-22)
-                                     
-      endif
+  else
 
-      return 
-      end
+    call                                      xit('TIMECK',-22)
+
+  end if
+
+  return
+end

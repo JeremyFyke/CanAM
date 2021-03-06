@@ -1,215 +1,236 @@
-      SUBROUTINE MORTALTY (STEMMASS, ROOTMASS,    AILCG, GLEAFMAS,
-     1                     BLEAFMAS,      ICC,      ILG,      IL1, 
-     2                          IL2,     IDAY,   DO_AGE_MORT, SORT,
-     3                      FCANCMX,
-C    + ------------------ INPUTS ABOVE THIS LINE ----------------------   
-     4                     LYSTMMAS, LYROTMAS, TYMAXLAI, GRWTHEFF,
-C    + -------------- INPUTS UPDATED ABOVE THIS LINE ------------------
-     5                     STEMLTRM, ROOTLTRM, GLEALTRM, GEREMORT,
-     6                     INTRMORT)
-C    + ------------------OUTPUTS ABOVE THIS LINE ----------------------
-C
-C               CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) V1.1
-C                             MORTALITY SUBROUTINE
-C
-C     24  SEP 2012  - ADD IN CHECKS TO PREVENT CALCULATION OF NON-PRESENT
-C     J. MELTON       PFTS
-C
-C     07  MAY 2003  - THIS SUBROUTINE CALCULATES THE LITTER GENERATED
-C     V. ARORA        FROM LEAVES, STEM, AND ROOT COMPONENTS AFTER
-C                     VEGETATION DIES DUE TO REDUCED GROWTH EFFICIENCY
-C                     OR DUE TO AGING (THE INTRINSIC MORTALITY)  
+subroutine mortalty (stemmass, rootmass,    ailcg, gleafmas, &
+                           bleafmas,      icc,      ilg,      il1, &
+                           il2,     iday,   do_age_mort, sort, &
+                           fcancmx, &
+  !    + ------------------ inputs above this line ----------------------
+                           lystmmas, lyrotmas, tymaxlai, grwtheff, &
+  !    + -------------- inputs updated above this line ------------------
+                           stemltrm, rootltrm, glealtrm, geremort, &
+                           intrmort)
+  !    + ------------------outputs above this line ----------------------
+  !
+  !               canadian terrestrial ecosystem model (ctem) v1.1
+  !                             mortality subroutine
+  !
+  !     24  sep 2012  - add in checks to prevent calculation of non-present
+  !     j. melton       pfts
+  !
+  !     07  may 2003  - this subroutine calculates the litter generated
+  !     v. arora        from leaves, stem, and root components after
+  !                     vegetation dies due to reduced growth efficiency
+  !                     or due to aging (the intrinsic mortality)
 
-C     INPUTS 
-C
-C     STEMMASS  - STEM MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     ROOTMASS  - ROOT MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     AILCG     - GREEN OR LIVE LAI
-C     GLEAFMAS  - GREEN LEAF MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     BLEAFMAS  - BROWN LEAF MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     LYSTMMAS  - STEM MASS AT THE END OF LAST YEAR
-C     LYROTMAS  - ROOT MASS AT THE END OF LAST YEAR
-C     TYMAXLAI  - THIS YEAR's MAXIMUM LAI
-C     GRWTHEFF  - GROWTH EFFICIENCY. CHANGE IN BIOMASS PER YEAR PER
-C                 UNIT MAX. LAI (g C/M2)/(M2/M2)
-C     ICC       - NO. OF CTEM PLANT FUNCTION TYPES, CURRENTLY 8
-C     ILG       - NO. OF GRID CELLS IN LATITUDE CIRCLE
-C     IL1,IL2   - IL1=1, IL2=ILG
-C     IDAY      - DAY OF THE YEAR
-C     DO_AGE_MORT - SWITCH TO CONTROL CALC OF AGE MORTALITY (FALSE=NOT DONE)
-C     SORT      - INDEX FOR CORRESPONDENCE BETWEEN CTEM 9 PFTs AND SIZE
-C                 12 OF PARAMETERS VECTORS
-C
-C     OUTPUTS
-C
-C     STEMLTRM  - STEM LITTER GENERATED DUE TO MORTALITY (Kg C/M2)
-C     ROOTLTRM  - ROOT LITTER GENERATED DUE TO MORTALITY (Kg C/M2)
-C     GLEALTRM  - GREEN LEAF LITTER GENERATED DUE TO MORTALITY (Kg C/M2)
-C     GEREMORT  - GROWTH EFFICIENCY RELATED MORTALITY (1/DAY)
-C     INTRMORT  - INTRINSIC MORTALITY (1/DAY)
-C
-      IMPLICIT NONE
-C
-      INTEGER ILG, ICC, IL1, IL2, I, J, K, IDAY, KK, N
-C
-      PARAMETER (KK=12)  ! PRODUCT OF CLASS PFTs AND L2MAX
-C
-      INTEGER       SORT(ICC)
-C
-      LOGICAL      DO_AGE_MORT
-C
-      REAL  STEMMASS(ILG,ICC), ROOTMASS(ILG,ICC), GLEAFMAS(ILG,ICC),
-     1         AILCG(ILG,ICC), GRWTHEFF(ILG,ICC), LYSTMMAS(ILG,ICC),
-     2      LYROTMAS(ILG,ICC), TYMAXLAI(ILG,ICC), BLEAFMAS(ILG,ICC)
-C
-      REAL  STEMLTRM(ILG,ICC), ROOTLTRM(ILG,ICC), GLEALTRM(ILG,ICC),
-     1      GEREMORT(ILG,ICC), INTRMORT(ILG,ICC), FCANCMX(ILG,ICC)
-C
-      REAL       MXMORTGE(KK),            KMORT1,             ZERO,
-     1             MAXAGE(KK)
-C
-C     ------------------------------------------------------------------
-C                     PARAMETER USED IN THE MODEL
-C
-C     ALSO NOTE THE STRUCTURE OF PARAMETER VECTORS WHICH CLEARLY SHOWS
-C     THE CLASS PFTs (ALONG ROWS) AND CTEM SUB-PFTs (ALONG COLUMNS)
-C
-C     NEEDLE LEAF |  EVG       DCD       ---
-C     BROAD LEAF  |  EVG   DCD-CLD   DCD-DRY
-C     CROPS       |   C3        C4       ---
-C     GRASSES     |   C3        C4       ---
-C
-C     KMORT1, PARAMETER USED IN GROWTH EFFICIENCY MORTALITY FORMULATION
-      DATA  KMORT1/0.3/
-C
-C     MAXIMUM PLANT AGE. USED TO CALCULATE INTRINSIC MORTALITY RATE.
-C     MAXIMUM AGE FOR CROPS IS SET TO ZERO SINCE THEY WILL BE HARVESTED
-C     ANYWAY. GRASSES ARE TREATED THE SAME WAY SINCE THE TURNOVER TIME
-C     FOR GRASS LEAVES IS ~1 YEAR AND FOR ROOTS IS ~2 YEAR. 
-      DATA MAXAGE/250.0, 250.0,   0.0,
-     &            250.0, 250.0, 250.0,
-     &              0.0,   0.0,   0.0,
-     &              0.0,   0.0,   0.0/
-C
-C     MAXIMUM MORTALITY WHEN GROWTH EFFICIENCY IS ZERO (1/YEAR)
-      DATA  MXMORTGE/0.01, 0.01, 0.00,
-     &               0.01, 0.01, 0.01,
-     &               0.00, 0.00, 0.00,
-     &               0.00, 0.00, 0.00/
-C
-C     ZERO
-      DATA ZERO/1E-20/
-C
-C     ---------------------------------------------------------------
-C
-      IF(ICC.NE.9)                            CALL XIT('MORTALTY',-1)
-C
-C     INITIALIZE REQUIRED ARRAYS TO ZERO
-C
-      DO 140 J = 1,ICC
-        DO 150 I = IL1, IL2
-          STEMLTRM(I,J)=0.0     !STEM LITTER DUE TO MORTALITY
-          ROOTLTRM(I,J)=0.0     !ROOT LITTER DUE TO MORTALITY
-          GLEALTRM(I,J)=0.0     !GREEN LEAF LITTER DUE TO MORTALITY
-          GEREMORT(I,J)=0.0     !GROWTH EFFICIENCY RELATED MORTALITY RATE 
-          INTRMORT(I,J)=0.0     !INTRINSIC MORTALITY RATE 
-150     CONTINUE                  
-140   CONTINUE
-C
-C     INITIALIZATION ENDS    
-C
-C     ------------------------------------------------------------------
-C
-C     AT THE END OF EVERY YEAR, I.E. WHEN IDAY EQUALS 365, WE CALCULATE
-C     GROWTH RELATED MORTALITY. RATHER THAN USING THIS NUMBER TO KILL
-C     PLANTS AT THE END OF EVERY YEAR, THIS MORTALITY RATE IS APPLIED
-C     GRADUALLY OVER THE NEXT YEAR.
-C
-      DO 200 J = 1, ICC
-        N = SORT(J)
-        DO 210 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          IF(IDAY.EQ.1)THEN
-            TYMAXLAI(I,J) =0.0
-          ENDIF
-C
-          IF(AILCG(I,J).GT.TYMAXLAI(I,J))THEN
-            TYMAXLAI(I,J)=AILCG(I,J)
-          ENDIF
-C
-          IF(IDAY.EQ.365)THEN
-            IF(TYMAXLAI(I,J).GT.ZERO)THEN
-              GRWTHEFF(I,J)= ( (STEMMASS(I,J)+ROOTMASS(I,J))-
-     &         (LYSTMMAS(I,J)+LYROTMAS(I,J)) )/TYMAXLAI(I,J) 
-            ELSE
-              GRWTHEFF(I,J)= 0.0
-            ENDIF
-            GRWTHEFF(I,J)=MAX(0.0,GRWTHEFF(I,J))*1000.0
-            LYSTMMAS(I,J)=STEMMASS(I,J)
-            LYROTMAS(I,J)=ROOTMASS(I,J)
-          ENDIF
-C
-C         CALCULATE GROWTH RELATED MORTALITY USING LAST YEAR'S GROWTH
-C         EFFICIENCY OR THE NEW GROWTH EFFICIENCY IF DAY IS 365 AND
-C         GROWTH EFFICIENCY ESTIMATE HAS BEEN UPDATED ABOVE.
-C
-          GEREMORT(I,J)=MXMORTGE(N)/(1.0+KMORT1*GRWTHEFF(I,J))
-C
-C         CONVERT (1/YEAR) RATE INTO (1/DAY) RATE   
-          GEREMORT(I,J)=GEREMORT(I,J)/365.0
-         ENDIF
-210     CONTINUE
-200   CONTINUE
-C
-C     CALCULATE INTRINSIC MORTALITY RATE DUE TO AGING WHICH IMPLICITY
-C     INCLUDES EFFECTS OF FROST, HAIL, WIND THROW ETC. IT IS ASSUMED 
-C     THAT ONLY 1% OF THE PLANTS EXCEED MAXIMUM AGE (WHICH IS A PFT-
-C     DEPENDENT PARAMETER). TO ACHIEVE THIS SOME FRACTION OF THE PLANTS
-C     NEED TO BE KILLED EVERY YEAR. 
-C
-      DO 250 J = 1, ICC
-        N = SORT(J)
-        DO 260 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          IF(MAXAGE(N).GT.ZERO)THEN
-            INTRMORT(I,J)=1.0-EXP(-4.605/MAXAGE(N))
-          ELSE
-            INTRMORT(I,J)=0.0
-          ENDIF
-C         CONVERT (1/YEAR) RATE INTO (1/DAY) RATE   
-          INTRMORT(I,J)=INTRMORT(I,J)/365.0
-         ENDIF
-260     CONTINUE
-250   CONTINUE 
-C
-      DO 270 J = 1,ICC
-        DO 280 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          IF(.NOT. DO_AGE_MORT)THEN
-            GEREMORT(I,J)=0.0
-            INTRMORT(I,J)=0.0
-          ENDIF
-         ENDIF
-280     CONTINUE
-270   CONTINUE
-C
-C     NOW THAT WE HAVE BOTH GROWTH RELATED AND INTRINSIC MORTALITY RATES,
-C     LETS COMBINE THESE RATES FOR EVERY PFT AND ESTIMATE LITTER GENERATED
-C
-      DO 300 J = 1, ICC
-        DO 310 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          STEMLTRM(I,J)=STEMMASS(I,J)*
-     &    ( 1.0-EXP(-1.0*(GEREMORT(I,J)+INTRMORT(I,J))) )
-          ROOTLTRM(I,J)=ROOTMASS(I,J)*
-     &    ( 1.0-EXP(-1.0*(GEREMORT(I,J)+INTRMORT(I,J))) )
-          GLEALTRM(I,J)=GLEAFMAS(I,J)*
-     &    ( 1.0-EXP(-1.0*(GEREMORT(I,J)+INTRMORT(I,J))) )
-         ENDIF
-310     CONTINUE
-300   CONTINUE
-C
-      RETURN
-      END
+  !     inputs
+  !
+  !     stemmass  - stem mass for each of the 9 ctem pfts, kg c/m2
+  !     rootmass  - root mass for each of the 9 ctem pfts, kg c/m2
+  !     ailcg     - green or live lai
+  !     gleafmas  - green leaf mass for each of the 9 ctem pfts, kg c/m2
+  !     bleafmas  - brown leaf mass for each of the 9 ctem pfts, kg c/m2
+  !     lystmmas  - stem mass at the end of last year
+  !     lyrotmas  - root mass at the end of last year
+  !     TYMAXLAI  - THIS YEAR's MAXIMUM LAI
+  !     grwtheff  - growth efficiency. change in biomass per year per
+  !                 unit max. lai (g c/m2)/(m2/m2)
+  !     icc       - no. of ctem plant function types, currently 8
+  !     ilg       - no. of grid cells in latitude circle
+  !     il1,il2   - il1=1, il2=ilg
+  !     iday      - day of the year
+  !     do_age_mort - switch to control calc of age mortality (false=not done)
+  !     sort      - index for correspondence between ctem 9 pfts and size
+  !                 12 of parameters vectors
+  !
+  !     outputs
+  !
+  !     stemltrm  - stem litter generated due to mortality (kg c/m2)
+  !     rootltrm  - root litter generated due to mortality (kg c/m2)
+  !     glealtrm  - green leaf litter generated due to mortality (kg c/m2)
+  !     geremort  - growth efficiency related mortality (1/day)
+  !     intrmort  - intrinsic mortality (1/day)
+  !
+  implicit none
+  !
+  integer :: ilg !<
+  integer :: icc !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: iday !<
+  integer :: kk !<
+  integer :: n !<
+  !
+  parameter (kk=12)  ! product of class pfts and l2max
+  !
+  integer, dimension(icc) :: sort !<
+  !
+  logical      :: do_age_mort !<
+  !
+  real  :: stemmass(ilg,icc) !<
+  real  :: rootmass(ilg,icc) !<
+  real  :: gleafmas(ilg,icc) !<
+  real  :: ailcg(ilg,icc) !<
+  real  :: grwtheff(ilg,icc) !<
+  real  :: lystmmas(ilg,icc) !<
+  real  :: lyrotmas(ilg,icc) !<
+  real  :: tymaxlai(ilg,icc) !<
+  real  :: bleafmas(ilg,icc) !<
+  !
+  real  :: stemltrm(ilg,icc) !<
+  real  :: rootltrm(ilg,icc) !<
+  real  :: glealtrm(ilg,icc) !<
+  real  :: geremort(ilg,icc) !<
+  real  :: intrmort(ilg,icc) !<
+  real  :: fcancmx(ilg,icc) !<
+  !
+  real       :: mxmortge(kk) !<
+  real       :: kmort1 !<
+  real       :: zero !<
+  real       :: maxage(kk) !<
+  !
+  !     ------------------------------------------------------------------
+  !                     parameter used in the model
+  !
+  !     also note the structure of parameter vectors which clearly shows
+  !     the class pfts (along rows) and ctem sub-pfts (along columns)
+  !
+  !     needle leaf |  evg       dcd       ---
+  !     broad leaf  |  evg   dcd-cld   dcd-dry
+  !     crops       |   c3        c4       ---
+  !     grasses     |   c3        c4       ---
+  !
+  !     kmort1, parameter used in growth efficiency mortality formulation
+  data  kmort1/0.3/
+  !
+  !     maximum plant age. used to calculate intrinsic mortality rate.
+  !     maximum age for crops is set to zero since they will be harvested
+  !     anyway. grasses are treated the same way since the turnover time
+  !     for grass leaves is ~1 year and for roots is ~2 year.
+  data maxage/250.0, 250.0,   0.0, &
+             250.0, 250.0, 250.0, &
+               0.0,   0.0,   0.0, &
+               0.0,   0.0,   0.0/
+  !
+  !     maximum mortality when growth efficiency is zero (1/year)
+  data  mxmortge/0.01, 0.01, 0.00, &
+                0.01, 0.01, 0.01, &
+                0.00, 0.00, 0.00, &
+                0.00, 0.00, 0.00/
+  !
+  !     zero
+  data zero/1e-20/
+  !
+  !     ---------------------------------------------------------------
+  !
+  if (icc/=9)                            call xit('MORTALTY',-1)
+  !
+  !     initialize required arrays to zero
+  !
+  do j = 1,icc
+    do i = il1, il2
+      stemltrm(i,j)=0.0     ! stem litter due to mortality
+      rootltrm(i,j)=0.0     ! root litter due to mortality
+      glealtrm(i,j)=0.0     ! green leaf litter due to mortality
+      geremort(i,j)=0.0     ! growth efficiency related mortality rate
+      intrmort(i,j)=0.0     ! intrinsic mortality rate
+    end do ! loop 150
+  end do ! loop 140
+  !
+  !     initialization ends
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     at the end of every year, i.e. when iday equals 365, we calculate
+  !     growth related mortality. rather than using this number to kill
+  !     plants at the end of every year, this mortality rate is applied
+  !     gradually over the next year.
+  !
+  do j = 1, icc
+    n = sort(j)
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        if (iday==1) then
+          tymaxlai(i,j) =0.0
+        end if
+        !
+        if (ailcg(i,j)>tymaxlai(i,j)) then
+          tymaxlai(i,j)=ailcg(i,j)
+        end if
+        !
+        if (iday==365) then
+          if (tymaxlai(i,j)>zero) then
+            grwtheff(i,j)= ( (stemmass(i,j)+rootmass(i,j))- &
+                             (lystmmas(i,j)+lyrotmas(i,j)) )/tymaxlai(i,j)
+          else
+            grwtheff(i,j)= 0.0
+          end if
+          grwtheff(i,j)=max(0.0,grwtheff(i,j))*1000.0
+          lystmmas(i,j)=stemmass(i,j)
+          lyrotmas(i,j)=rootmass(i,j)
+        end if
+        !
+        !         CALCULATE GROWTH RELATED MORTALITY USING LAST YEAR'S GROWTH
+        !         efficiency or the new growth efficiency if day is 365 and
+        !         growth efficiency estimate has been updated above.
+        !
+        geremort(i,j)=mxmortge(n)/(1.0+kmort1*grwtheff(i,j))
+        !
+        !         convert (1/year) rate into (1/day) rate
+        geremort(i,j)=geremort(i,j)/365.0
+      end if
+    end do ! loop 210
+  end do ! loop 200
+  !
+  !     calculate intrinsic mortality rate due to aging which implicity
+  !     includes effects of frost, hail, wind throw etc. it is assumed
+  !     that only 1% of the plants exceed maximum age (which is a pft-
+  !     dependent parameter). to achieve this some fraction of the plants
+  !     need to be killed every year.
+  !
+  do j = 1, icc
+    n = sort(j)
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        if (maxage(n)>zero) then
+          intrmort(i,j)=1.0-exp(-4.605/maxage(n))
+        else
+          intrmort(i,j)=0.0
+        end if
+        !         convert (1/year) rate into (1/day) rate
+        intrmort(i,j)=intrmort(i,j)/365.0
+      end if
+    end do ! loop 260
+  end do ! loop 250
+  !
+  do j = 1,icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        if (.not. do_age_mort) then
+          geremort(i,j)=0.0
+          intrmort(i,j)=0.0
+        end if
+      end if
+    end do ! loop 280
+  end do ! loop 270
+  !
+  !     now that we have both growth related and intrinsic mortality rates,
+  !     lets combine these rates for every pft and estimate litter generated
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        stemltrm(i,j)=stemmass(i,j)* &
+     (1.0-exp(-1.0*(geremort(i,j)+intrmort(i,j))) )
+        rootltrm(i,j)=rootmass(i,j)* &
+     (1.0-exp(-1.0*(geremort(i,j)+intrmort(i,j))) )
+        glealtrm(i,j)=gleafmas(i,j)* &
+     (1.0-exp(-1.0*(geremort(i,j)+intrmort(i,j))) )
+      end if
+    end do ! loop 310
+  end do ! loop 300
+  !
+  return
+end
 
 

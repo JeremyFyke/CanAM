@@ -1,894 +1,978 @@
-      SUBROUTINE DISTURB (STEMMASS, ROOTMASS, GLEAFMAS, BLEAFMAS,
-     1                       THLIQ,   WILTSM,  FIELDSM,     VMOD,
-     2                     LIGHTNG,  FCANCMX, LITRMASS,     
-     3                    RMATCTEM, PFTAREAB,
-     4                         IL1,      IL2,       IG,      ICC,      
-     5                         ILG,     SORT, NOL2PFTS,       IC,
-     6                    GRCLAREA,    THICE,   POPDIN, LUCEMCOM,
-     7                      DOFIRE,
-C    8 ------------------ INPUTS ABOVE THIS LINE ----------------------   
-     9                    STEMLTDT, ROOTLTDT, GLFLTRDT, BLFLTRDT,
-     A                    PFTAREAA, GLCAEMLS, RTCAEMLS, STCAEMLS,
-     B                    BLCAEMLS, LTRCEMLS, BURNFRAC, PROBFIRE,
-     C                    EMIT_CO2, EMIT_CO,  EMIT_CH4, EMIT_NMHC,
-     D                    EMIT_H2,  EMIT_NOX, EMIT_N2O, EMIT_PM25,
-     E                    EMIT_TPM, EMIT_TC,  EMIT_OC,  EMIT_BC)
+subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
+                          thliq,   wiltsm,  fieldsm,     vmod, &
+                          lightng,  fcancmx, litrmass, &
+                          rmatctem, pftareab, &
+                          il1,      il2,       ig,      icc, &
+                          ilg,     sort, nol2pfts,       ic, &
+                          grclarea,    thice,   popdin, lucemcom, &
+                          dofire, &
+  !    8 ------------------ inputs above this line ----------------------
+                          stemltdt, rootltdt, glfltrdt, blfltrdt, &
+                          pftareaa, glcaemls, rtcaemls, stcaemls, &
+                          blcaemls, ltrcemls, burnfrac, probfire, &
+                          emit_co2, emit_co,  emit_ch4, emit_nmhc, &
+                          emit_h2,  emit_nox, emit_n2o, emit_pm25, &
+                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
 
-C    B ------------------OUTPUTS ABOVE THIS LINE ----------------------
-C
-C               CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) V1.1
-C                           DISTURBANCE SUBROUTINE
-C
-C     31  OCT 2015  - INPUT {UWIND,VWIND} REPLACED BY VMOD IN CONJUNCTION
-C                     WITH OTHER CHANGES TO USE PROPER WIND MAGNITUDE
-C                     AND NOT STRESSES. SEE ALSO ROUTINE "CTEM".
-C     24  SEP 2012  - ADD IN CHECKS TO PREVENT CALCULATION OF NON-PRESENT
-C     J. MELTON       PFTS
-C
-C     09  MAY 2012  - ADDITION OF EMISSION FACTORS AND REVISING OF THE
-C     J. MELTON       FIRE SCHEME
-C
-C     15  MAY 2003  - THIS SUBROUTINE CALCULATES THE LITTER GENERATED
-C     V. ARORA        AND C EMISSIONS FROM LEAVES, STEM, AND ROOT 
-C                     COMPONENTS DUE TO FIRE. C EMISSIONS FROM BURNED
-C                     LITTER ARE ALSO ESTIMATED. AT PRESENT NO OTHER 
-C                     FORM OF DISTURBANCE IS MODELLED.
-C     INPUTS 
-C
-C     STEMMASS  - STEM MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     ROOTMASS  - ROOT MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     GLEAFMAS  - GREEN LEAF MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     BLEAFMAS  - BROWN LEAF MASS 
-C     THLIQ     - LIQUID SOIL MOISTURE CONTENT
-C     WILTSM    - WILTING POINT SOIL MOISTURE CONTENT
-C     FIELDSM   - FIELD CAPACITY SOIL MOISTURE CONTENT
-C     VMOD      - WIND SPEED, M/S
-C     LIGHTNG   - TOTAL LIGHTNING, FLASHES/(KM^2.YEAR)
-C                 IT IS ASSUMED THAT CLOUD TO GROUND LIGHTNING IS
-C                 SOME FIXED FRACTION OF TOTAL LIGHTNING.
-C     FCANCMX   - FRACTIONAL COVERAGES OF CTEM's 9 PFTs
-C     LITRMASS  - LITTER MASS FOR EACH OF THE 9 PFTs
-C     PRBFRHUC  - PROBABILITY OF FIRE DUE TO HUMAN CAUSES
-C     RMATCTEM  - FRACTION OF ROOTS IN EACH SOIL LAYER FOR EACH PFT
-C     EXTNPROB  - FIRE EXTINGUISHING PROBABILITY
-C     PFTAREAB  - AREAS OF DIFFERENT PFTs IN A GRID CELL, BEFORE FIRE, KM^2
-C     ICC       - NO. OF CTEM PLANT FUNCTION TYPES, CURRENTLY 9
-C     IG        - NO. OF SOIL LAYERS (CURRENTLY 3)
-C     ILG       - NO. OF GRID CELLS IN LATITUDE CIRCLE
-C     IL1,IL2   - IL1=1, IL2=ILG
-C     SORT      - INDEX FOR CORRESPONDENCE BETWEEN 9 PFTs AND SIZE 12 OF
-C                 PARAMETERS VECTORS
-C     NOL2PFTS  - NUMBER OF LEVEL 2 CTEM PFTs
-C     IC        - NUMBER OF CLASS PFTs
-C     GRCLAREA  - GCM GRID CELL AREA, KM^2
-C     THICE     - FROZEN SOIL MOISTURE CONTENT OVER CANOPY FRACTION
-C     POPDIN    - POPULATION DENSITY (PEOPLE / KM^2)
-C     LUCEMCOM  - LAND USE CHANGE (LUC) RELATED COMBUSTION EMISSION LOSSES,
-C                 u-MOL CO2/M2.SEC 
-C     DOFIRE    - BOOLEAN, IF TRUE ALLOW FIRE, IF FALSE NO FIRE.
-C
-C     OUTPUTS
-C
-C     STEMLTDT  - STEM LITTER GENERATED DUE TO DISTURBANCE (Kg C/M2)
-C     ROOTLTDT  - ROOT LITTER GENERATED DUE TO DISTURBANCE (Kg C/M2)
-C     GLFLTRDT  - GREEN LEAF LITTER GENERATED DUE TO DISTURBANCE (Kg C/M2)
-C     BLFLTRDT  - BROWN LEAF LITTER GENERATED DUE TO DISTURBANCE (Kg C/M2)
-C     BURNAREA  - TOTAL AREA BURNED, KM^2
-C     BURNFRAC  - TOTAL AREAL FRACTION BURNED, (%)
-C     PROBFIRE  - PROBABILITY OF FIRE
-C     PFTAREAA  - AREAS OF DIFFERENT PFTs IN A GRID CELL, AFTER FIRE, KM^2
-C
-C     NOTE THE FOLLOWING C BURNED WILL BE CONVERTED TO A TRACE GAS 
-C     EMISSION OR AEROSOL ON THE BASIS OF EMISSION FACTORS.
-C
-C     GLCAEMLS  - GREEN LEAF CARBON EMISSION LOSSES, Kg C/M2
-C     BLCAEMLS  - BROWN LEAF CARBON EMISSION LOSSES, Kg C/M2
-C     RTCAEMLS  - ROOT CARBON EMISSION LOSSES, Kg C/M2
-C     STCAEMLS  - STEM CARBON EMISSION LOSSES, Kg C/M2
-C     LTRCEMLS  - LITTER CARBON EMISSION LOSSES, Kg C/M2
+  !    b ------------------outputs above this line ----------------------
+  !
+  !               canadian terrestrial ecosystem model (ctem) v1.1
+  !                           disturbance subroutine
+  !
+  !     31  oct 2015  - input {uwind,vwind} replaced by vmod in conjunction
+  !                     with other changes to use proper wind magnitude
+  !                     and not stresses. see also routine "CTEM".
+  !     24  sep 2012  - add in checks to prevent calculation of non-present
+  !     j. melton       pfts
+  !
+  !     09  may 2012  - addition of emission factors and revising of the
+  !     j. melton       fire scheme
+  !
+  !     15  may 2003  - this subroutine calculates the litter generated
+  !     v. arora        and c emissions from leaves, stem, and root
+  !                     components due to fire. c emissions from burned
+  !                     litter are also estimated. at present no other
+  !                     form of disturbance is modelled.
+  !     inputs
+  !
+  !     stemmass  - stem mass for each of the 9 ctem pfts, kg c/m2
+  !     rootmass  - root mass for each of the 9 ctem pfts, kg c/m2
+  !     gleafmas  - green leaf mass for each of the 9 ctem pfts, kg c/m2
+  !     bleafmas  - brown leaf mass
+  !     thliq     - liquid soil moisture content
+  !     wiltsm    - wilting point soil moisture content
+  !     fieldsm   - field capacity soil moisture content
+  !     vmod      - wind speed, m/s
+  !     lightng   - total lightning, flashes/(km^2.year)
+  !                 it is assumed that cloud to ground lightning is
+  !                 some fixed fraction of total lightning.
+  !     FCANCMX   - FRACTIONAL COVERAGES OF CTEM's 9 PFTs
+  !     litrmass  - litter mass for each of the 9 pfts
+  !     prbfrhuc  - probability of fire due to human causes
+  !     rmatctem  - fraction of roots in each soil layer for each pft
+  !     extnprob  - fire extinguishing probability
+  !     pftareab  - areas of different pfts in a grid cell, before fire, km^2
+  !     icc       - no. of ctem plant function types, currently 9
+  !     ig        - no. of soil layers (currently 3)
+  !     ilg       - no. of grid cells in latitude circle
+  !     il1,il2   - il1=1, il2=ilg
+  !     sort      - index for correspondence between 9 pfts and size 12 of
+  !                 parameters vectors
+  !     nol2pfts  - number of level 2 ctem pfts
+  !     ic        - number of class pfts
+  !     grclarea  - gcm grid cell area, km^2
+  !     thice     - frozen soil moisture content over canopy fraction
+  !     popdin    - population density (people / km^2)
+  !     lucemcom  - land use change (luc) related combustion emission losses,
+  !                 u-mol co2/m2.sec
+  !     dofire    - boolean, if true allow fire, if false no fire.
+  !
+  !     outputs
+  !
+  !     stemltdt  - stem litter generated due to disturbance (kg c/m2)
+  !     rootltdt  - root litter generated due to disturbance (kg c/m2)
+  !     glfltrdt  - green leaf litter generated due to disturbance (kg c/m2)
+  !     blfltrdt  - brown leaf litter generated due to disturbance (kg c/m2)
+  !     burnarea  - total area burned, km^2
+  !     burnfrac  - total areal :: fraction burned, (%)
+  !     probfire  - probability of fire
+  !     pftareaa  - areas of different pfts in a grid cell, after fire, km^2
+  !
+  !     note the following c burned will be converted to a trace gas
+  !     emission or aerosol on the basis of emission factors.
+  !
+  !     glcaemls  - green leaf carbon emission losses, kg c/m2
+  !     blcaemls  - brown leaf carbon emission losses, kg c/m2
+  !     rtcaemls  - root carbon emission losses, kg c/m2
+  !     stcaemls  - stem carbon emission losses, kg c/m2
+  !     ltrcemls  - litter carbon emission losses, kg c/m2
 
-C     EMISSION FACTORS FOR TRACE GASES AND AEROSOLS. UNITS ARE
-C     g OF COMPOUND EMITTED PER Kg OF DRY ORGANIC MATTER.
-C     VALUES ARE TAKEN FROM LI ET AL. 2012 BIOGEOSCI 
-C     EMIF_CO2  - CARBON DIOXIDE
-C     EMIF_CO   - CARBON MONOXIDE
-C     EMIF_CH4  - METHANE
-C     EMIF_NMHC - NON-METHANE HYDROCARBONS
-C     EMIF_H2   - HYDROGEN GAS
-C     EMIF_NOX  - NITROGEN OXIDES
-C     EMIF_N2O  - NITROUS OXIDE
-C     EMIF_PM25 - PARTICULATE MATTER LESS THAN 2.5 uM IN DIAMETER
-C     EMIF_TPM  - TOTAL PARTICULATE MATTER
-C     EMIF_TC   - TOTAL CARBON
-C     EMIF_OC   - ORGANIC CARBON
-C     EMIF_BC   - BLACK CARBON
+  !     emission factors for trace gases and aerosols. units are
+  !     g of compound emitted per kg of dry organic matter.
+  !     values are taken from li et al. 2012 biogeosci
+  !     emif_co2  - carbon dioxide
+  !     emif_co   - carbon monoxide
+  !     emif_ch4  - methane
+  !     emif_nmhc - non-methane hydrocarbons
+  !     emif_h2   - hydrogen gas
+  !     emif_nox  - nitrogen oxides
+  !     emif_n2o  - nitrous oxide
+  !     emif_pm25 - particulate matter less than 2.5 um in diameter
+  !     emif_tpm  - total particulate matter
+  !     emif_tc   - total carbon
+  !     emif_oc   - organic carbon
+  !     emif_bc   - black carbon
 
-C     EMITTED COMPOUNDS FROM BIOMASS BURNING IN g OF COMPOUND
-C     EMIT_CO2  - CARBON DIOXIDE
-C     EMIT_CO   - CARBON MONOXIDE
-C     EMIT_CH4  - METHANE
-C     EMIT_NMHC - NON-METHANE HYDROCARBONS
-C     EMIT_H2   - HYDROGEN GAS
-C     EMIT_NOX  - NITROGEN OXIDES
-C     EMIT_N2O  - NITROUS OXIDE
-C     EMIT_PM25 - PARTICULATE MATTER LESS THAN 2.5 uM IN DIAMETER
-C     EMIT_TPM  - TOTAL PARTICULATE MATTER
-C     EMIT_TC   - TOTAL CARBON
-C     EMIT_OC   - ORGANIC CARBON
-C     EMIT_BC   - BLACK CARBON
+  !     emitted compounds from biomass burning in g of compound
+  !     emit_co2  - carbon dioxide
+  !     emit_co   - carbon monoxide
+  !     emit_ch4  - methane
+  !     emit_nmhc - non-methane hydrocarbons
+  !     emit_h2   - hydrogen gas
+  !     emit_nox  - nitrogen oxides
+  !     emit_n2o  - nitrous oxide
+  !     emit_pm25 - particulate matter less than 2.5 um in diameter
+  !     emit_tpm  - total particulate matter
+  !     emit_tc   - total carbon
+  !     emit_oc   - organic carbon
+  !     emit_bc   - black carbon
 
-C     TOT_EMIT  - SUM OF ALL POOLS TO BE CONVERTED TO EMISSIONS/AEROSOLS (g C/M2)
-C     TOT_EMIT_DOM - TOT_EMIT CONVERTED TO Kg DOM / M2
+  !     tot_emit  - sum of all pools to be converted to emissions/aerosols (g c/m2)
+  !     tot_emit_dom - tot_emit converted to kg dom / m2
 
-C     HB_INTERM - INTERM CALCULATION
-C     HBRATIO   - HEAD TO BACK RATIO OF ELLIPSE
+  !     hb_interm - interm calculation
+  !     hbratio   - head to back ratio of ellipse
 
 
-C
-      IMPLICIT NONE
-C
-      INTEGER    ILG,     ICC,      IL1,        IL2,      I,      J,    
-     1             K,      IG,    ISEED,  FIRE(ILG),     KK,      M,
-     2            K1,      K2,        N,         IC
-C
-      PARAMETER (KK=12)  ! PRODUCT OF CLASS PFTs AND L2MAX
-C
-      INTEGER       SORT(ICC),      NOL2PFTS(IC)
+  !
+  implicit none
+  !
+  integer    :: ilg !<
+  integer    :: icc !<
+  integer    :: il1 !<
+  integer    :: il2 !<
+  integer    :: i !<
+  integer    :: j !<
+  integer    :: k !<
+  integer    :: ig !<
+  integer    :: iseed !<
+  integer    :: fire(ilg) !<
+  integer    :: kk !<
+  integer    :: m !<
+  integer    :: k1 !<
+  integer    :: k2 !<
+  integer    :: n !<
+  integer    :: ic !<
+  !
+  parameter (kk=12)  ! product of class pfts and l2max
+  !
+  integer       :: sort(icc) !<
+  integer       :: nol2pfts(ic) !<
 
-      LOGICAL DOFIRE
-C
-      REAL  STEMMASS(ILG,ICC), ROOTMASS(ILG,ICC), GLEAFMAS(ILG,ICC),
-     1      BLEAFMAS(ILG,ICC),     THLIQ(ILG,IG),    WILTSM(ILG,IG),
-     2        FIELDSM(ILG,IG),         VMOD(ILG), 
-     3       FCANCMX(ILG,ICC),      LIGHTNG(ILG),LITRMASS(ILG,ICC+1),
-     4          PRBFRHUC(ILG),     EXTNPROB(ILG), PFTAREAB(ILG,ICC),
-     5   RMATCTEM(ILG,ICC,IG),     THICE(ILG,IG),       POPDIN(ILG),
-     6          LUCEMCOM(ILG)
-C
-      REAL  STEMLTDT(ILG,ICC), ROOTLTDT(ILG,ICC), GLFLTRDT(ILG,ICC),
-     1          BURNAREA(ILG), PFTAREAA(ILG,ICC), GLCAEMLS(ILG,ICC),
-     2      RTCAEMLS(ILG,ICC), STCAEMLS(ILG,ICC), LTRCEMLS(ILG,ICC),
-     3      BLFLTRDT(ILG,ICC), BLCAEMLS(ILG,ICC),     BURNFRAC(ILG),
-     4          EMIT_CO2(ILG),      EMIT_CO(ILG),     EMIT_CH4(ILG),
-     5         EMIT_NMHC(ILG),      EMIT_H2(ILG),     EMIT_NOX(ILG),
-     6          EMIT_N2O(ILG),    EMIT_PM25(ILG),     EMIT_TPM(ILG),
-     7           EMIT_TC(ILG),      EMIT_OC(ILG),      EMIT_BC(ILG)
-C
-      REAL        BMASTHRS(2),                                ZERO,
-     1               EXTNMOIS,          LWRLTHRS,         HGRLTHRS,
-     2               PARMLGHT,          PARBLGHT,            ALPHA,
-     3                     F0,       MAXSPRD(KK),      FRCO2LF(KK),
-     4            FRLTRLF(KK),      FRCO2STM(KK),     FRLTRSTM(KK),
-     5            FRCO2RT(KK),       FRLTRRT(KK),     FRLTRBRN(KK),
-     6                  C2DOM,
-     7           EMIF_CO2(KK),       EMIF_CO(KK),     EMIF_CH4(KK),
-     8          EMIF_NMHC(KK),       EMIF_H2(KK),     EMIF_NOX(KK),
-     9           EMIF_N2O(KK),     EMIF_PM25(KK),     EMIF_TPM(KK),
-     A            EMIF_TC(KK),       EMIF_OC(KK),      EMIF_BC(KK)
-C
-      REAL   BIOMASS(ILG,ICC),        BTERM(ILG), DRGTSTRS(ILG,ICC),
-     1       BETADRGT(ILG,IG),     AVGDRYNS(ILG),        FCSUM(ILG),
-     2          AVGBMASS(ILG),        MTERM(ILG),     C2GLGTNG(ILG),
-     3          BETALGHT(ILG),            Y(ILG),              YMIN,
-     4                   YMAX,             SLOPE,        LTERM(ILG),
-     5          PROBFIRE(ILG),             CTIME,            RANDOM,
-     6                   TEMP,     BETMSPRD(ILG),       SMFUNC(ILG),
-     7              WIND(ILG),      WNDFUNC(ILG),     SPRDRATE(ILG),
-     8           LBRATIO(ILG),     ARBN1DAY(ILG),     AREAMULT(ILG),
-     9       BURNVEG(ILG,ICC),      VEGAREA(ILG),     GRCLAREA(ILG),
-     A                REPAREA,          TOT_EMIT,      TOT_EMIT_DOM
+  logical :: dofire !<
+  !
+  real  :: stemmass(ilg,icc) !<
+  real  :: rootmass(ilg,icc) !<
+  real  :: gleafmas(ilg,icc) !<
+  real  :: bleafmas(ilg,icc) !<
+  real  :: thliq(ilg,ig) !<
+  real  :: wiltsm(ilg,ig) !<
+  real  :: fieldsm(ilg,ig) !<
+  real  :: vmod(ilg) !<
+  real  :: fcancmx(ilg,icc) !<
+  real  :: lightng(ilg) !<
+  real  :: litrmass(ilg,icc+1) !<
+  real  :: prbfrhuc(ilg) !<
+  real  :: extnprob(ilg) !<
+  real  :: pftareab(ilg,icc) !<
+  real  :: rmatctem(ilg,icc,ig) !<
+  real  :: thice(ilg,ig) !<
+  real  :: popdin(ilg) !<
+  real  :: lucemcom(ilg) !<
+  !
+  real  :: stemltdt(ilg,icc) !<
+  real  :: rootltdt(ilg,icc) !<
+  real  :: glfltrdt(ilg,icc) !<
+  real  :: burnarea(ilg) !<
+  real  :: pftareaa(ilg,icc) !<
+  real  :: glcaemls(ilg,icc) !<
+  real  :: rtcaemls(ilg,icc) !<
+  real  :: stcaemls(ilg,icc) !<
+  real  :: ltrcemls(ilg,icc) !<
+  real  :: blfltrdt(ilg,icc) !<
+  real  :: blcaemls(ilg,icc) !<
+  real  :: burnfrac(ilg) !<
+  real  :: emit_co2(ilg) !<
+  real  :: emit_co(ilg) !<
+  real  :: emit_ch4(ilg) !<
+  real  :: emit_nmhc(ilg) !<
+  real  :: emit_h2(ilg) !<
+  real  :: emit_nox(ilg) !<
+  real  :: emit_n2o(ilg) !<
+  real  :: emit_pm25(ilg) !<
+  real  :: emit_tpm(ilg) !<
+  real  :: emit_tc(ilg) !<
+  real  :: emit_oc(ilg) !<
+  real  :: emit_bc(ilg) !<
+  !
+  real        :: bmasthrs(2) !<
+  real        :: zero !<
+  real        :: extnmois !<
+  real        :: lwrlthrs !<
+  real        :: hgrlthrs !<
+  real        :: parmlght !<
+  real        :: parblght !<
+  real        :: alpha !<
+  real        :: f0 !<
+  real        :: maxsprd(kk) !<
+  real        :: frco2lf(kk) !<
+  real        :: frltrlf(kk) !<
+  real        :: frco2stm(kk) !<
+  real        :: frltrstm(kk) !<
+  real        :: frco2rt(kk) !<
+  real        :: frltrrt(kk) !<
+  real        :: frltrbrn(kk) !<
+  real        :: c2dom !<
+  real        :: emif_co2(kk) !<
+  real        :: emif_co(kk) !<
+  real        :: emif_ch4(kk) !<
+  real        :: emif_nmhc(kk) !<
+  real        :: emif_h2(kk) !<
+  real        :: emif_nox(kk) !<
+  real        :: emif_n2o(kk) !<
+  real        :: emif_pm25(kk) !<
+  real        :: emif_tpm(kk) !<
+  real        :: emif_tc(kk) !<
+  real        :: emif_oc(kk) !<
+  real        :: emif_bc(kk) !<
+  !
+  real   :: biomass(ilg,icc) !<
+  real   :: bterm(ilg) !<
+  real   :: drgtstrs(ilg,icc) !<
+  real   :: betadrgt(ilg,ig) !<
+  real   :: avgdryns(ilg) !<
+  real   :: fcsum(ilg) !<
+  real   :: avgbmass(ilg) !<
+  real   :: mterm(ilg) !<
+  real   :: c2glgtng(ilg) !<
+  real   :: betalght(ilg) !<
+  real   :: y(ilg) !<
+  real   :: ymin !<
+  real   :: ymax !<
+  real   :: slope !<
+  real   :: lterm(ilg) !<
+  real   :: probfire(ilg) !<
+  real   :: ctime !<
+  real   :: random !<
+  real   :: temp !<
+  real   :: betmsprd(ilg) !<
+  real   :: smfunc(ilg) !<
+  real   :: wind(ilg) !<
+  real   :: wndfunc(ilg) !<
+  real   :: sprdrate(ilg) !<
+  real   :: lbratio(ilg) !<
+  real   :: arbn1day(ilg) !<
+  real   :: areamult(ilg) !<
+  real   :: burnveg(ilg,icc) !<
+  real   :: vegarea(ilg) !<
+  real   :: grclarea(ilg) !<
+  real   :: reparea !<
+  real   :: tot_emit !<
+  real   :: tot_emit_dom !<
 
-      REAL          HB_INTERM,      HBRATIO(ILG),       POPDTHRSHLD,
-     1                 FDEN_M
-C
-C     ------------------------------------------------------------------
-C                     CONSTANTS USED IN THE MODEL
-C     NOTE THE STRUCTURE OF VECTORS WHICH CLEARLY SHOWS THE CLASS
-C     PFTs (ALONG ROWS) AND CTEM SUB-PFTs (ALONG COLUMNS)
-C
-C     NEEDLE LEAF |  EVG       DCD       ---
-C     BROAD LEAF  |  EVG   DCD-CLD   DCD-DRY
-C     CROPS       |   C3        C4       ---
-C     GRASSES     |   C3        C4       ---
-C
-C     MIN. AND MAX. VEGETATION BIOMASS THRESHOLDS TO INITIATE FIRE, KG C/M^2
-C     DATA BMASTHRS/0.2, 1.0/
-      DATA BMASTHRS/0.25, 1.0/
-C
-      REAL, PARAMETER :: PI=3.1415926535898
-C
-C     EXTINCTION MOISTURE CONTENT FOR ESTIMATING FIRE LIKELINESS DUE
-C     TO SOIL MOISTURE
-C     DATA EXTNMOIS/0.35/
-C     FLAG TESTING:
-      DATA EXTNMOIS/0.21/
-C
-C     LOWER CLOUD-TO-GROUND LIGHTNING THRESHOLD FOR FIRE LIKELIHOOD
-C     FLASHES/KM^2.YEAR
-      DATA LWRLTHRS/0.25/
-C
-C     HIGHER CLOUD-TO-GROUND LIGHTNING THRESHOLD FOR FIRE LIKELIHOOD
-C     FLASHES/KM^2.YEAR
-      DATA HGRLTHRS/10.0/
-C
-C     PARAMETER M (MEAN) AND B OF LOGISTIC DISTRIBUTION USED FOR 
-C     ESTIMATING FIRE LIKELIHOOD DUE TO LIGHTNING
-      DATA PARMLGHT/0.4/
-      DATA PARBLGHT/0.1/
-C
-C     PARAMETER ALPHA AND F0 USED FOR ESTIMATING WIND FUNCTION FOR
-C     FIRE SPREAD RATE
-      DATA ALPHA/8.16326E-04/
+  real          :: hb_interm !<
+  real          :: hbratio(ilg) !<
+  real          :: popdthrshld !<
+  real          :: fden_m !<
+  !
+  !     ------------------------------------------------------------------
+  !                     constants used in the model
+  !     note the structure of vectors which clearly shows the class
+  !     pfts (along rows) and ctem sub-pfts (along columns)
+  !
+  !     needle leaf |  evg       dcd       ---
+  !     broad leaf  |  evg   dcd-cld   dcd-dry
+  !     crops       |   c3        c4       ---
+  !     grasses     |   c3        c4       ---
+  !
+  !     min. and max. vegetation biomass thresholds to initiate fire, kg c/m^2
+  !     data bmasthrs/0.2, 1.0/
+  data bmasthrs/0.25, 1.0/
+  !
+  real, parameter :: pi=3.1415926535898 !<
+  !
+  !     extinction moisture content for estimating fire likeliness due
+  !     to soil moisture
+  !     data extnmois/0.35/
+  !     flag testing:
+  data extnmois/0.21/
+  !
+  !     lower cloud-to-ground lightning threshold for fire likelihood
+  !     flashes/km^2.year
+  data lwrlthrs/0.25/
+  !
+  !     higher cloud-to-ground lightning threshold for fire likelihood
+  !     flashes/km^2.year
+  data hgrlthrs/10.0/
+  !
+  !     parameter m (mean) and b of logistic distribution used for
+  !     estimating fire likelihood due to lightning
+  data parmlght/0.4/
+  data parblght/0.1/
+  !
+  !     parameter alpha and f0 used for estimating wind function for
+  !     fire spread rate
+  data alpha/8.16326e-04/
 
-C     FLAG TESTING: 
-C     THE FIRE SPREAD RATE IN THE ABSENCE OF WIND, NOW A DERIVED 
-C     QUANTITY FROM THE FORMULATION OF THE WIND SPEED FIRE SPREAD
-C     RATE SCALAR
-C     OLD:
-C     DATA F0/0.1/
-C     NEW:
-      DATA F0/0.05/
+  !     flag testing:
+  !     the fire spread rate in the absence of wind, now a derived
+  !     quantity from the formulation of the wind speed fire spread
+  !     rate scalar
+  !     old:
+  !     data f0/0.1/
+  !     new:
+  data f0/0.05/
 
-C
-C     MAX. FIRE SPREAD RATE, KM/HR
-C     FLAG TRY HAVING A PFT-DEPENDENT MAX SPREAD RATE
-C     OLD:
-c     DATA MAXSPRD/0.45/
-C     LI ET AL. VALUES:
-C     DATA MAXSPRD/0.54, 0.54, 0.00,
-C     &             0.40, 0.40, 0.40,
-C     &             0.00, 0.00, 0.00,
-C     &             0.72, 0.72, 0.00/
-C     FLAG TESTING:
-      DATA MAXSPRD/0.32, 0.32, 0.00,
-     &             0.22, 0.22, 0.22,
-     &             0.00, 0.00, 0.00,
-     &             0.40, 0.40, 0.00/
+  !
+  !     max. fire spread rate, km/hr
+  !     flag try having a pft-dependent max spread rate
+  !     old:
+  !     data maxsprd/0.45/
+  !     li et al. values:
+  !     data maxsprd/0.54, 0.54, 0.00,
+  !     &             0.40, 0.40, 0.40,
+  !     &             0.00, 0.00, 0.00,
+  !     &             0.72, 0.72, 0.00/
+  !     flag testing:
+  data maxsprd/0.32, 0.32, 0.00, &
+              0.22, 0.22, 0.22, &
+              0.00, 0.00, 0.00, &
+              0.40, 0.40, 0.00/
 
-C     FRACTION OF LEAF BIOMASS CONVERTED TO GASES DUE TO COMBUSTION
-      DATA FRCO2LF/0.70, 0.70, 0.00,
-     &             0.70, 0.70, 0.70,
-     &             0.00, 0.00, 0.00,
-     &             0.80, 0.80, 0.00/
-C
-C     FRACTION OF LEAF BIOMASS BECOMING LITTER AFTER COMBUSTION
-      DATA FRLTRLF/0.20, 0.20, 0.00,
-     &             0.20, 0.20, 0.20,
-     &             0.00, 0.00, 0.00,
-     &             0.10, 0.10, 0.00/
-C
-C     FRACTION OF STEM BIOMASS CONVERTED TO CO2 DUE TO COMBUSTION
-      DATA FRCO2STM/0.20, 0.20, 0.00,
-     &              0.20, 0.10, 0.10,
-     &              0.00, 0.00, 0.00,
-     &              0.00, 0.00, 0.00/
-C
-C     FRACTION OF STEM BIOMASS BECOMING LITTER AFTER COMBUSTION
-      DATA FRLTRSTM/0.60, 0.60, 0.00,
-     &              0.60, 0.40, 0.40,
-     &              0.00, 0.00, 0.00,
-     &              0.00, 0.00, 0.00/
-C
-C     FRACTION OF ROOT BIOMASS CONVERTED TO CO2 DUE TO COMBUSTION
-      DATA FRCO2RT/0.0, 0.0, 0.0,
-     &             0.0, 0.0, 0.0, 
-     &             0.0, 0.0, 0.0, 
-     &             0.0, 0.0, 0.0/
-C
-C     FRACTION OF ROOT BIOMASS BECOMING LITTER AFTER COMBUSTION
-      DATA FRLTRRT/0.10, 0.10, 0.00,
-     &             0.10, 0.10, 0.10,
-     &             0.00, 0.00, 0.00,
-     &             0.25, 0.25, 0.00/
-C
-C     FRACTION OF LITTER BURNED DURING FIRE AND EMITTED AS CO2
-      DATA FRLTRBRN/0.50, 0.50, 0.00,
-     &              0.60, 0.60, 0.60,
-     &              0.00, 0.00, 0.00,
-     &              0.70, 0.70, 0.00/
-C
-C     ========================
+  !     fraction of leaf biomass converted to gases due to combustion
+  data frco2lf/0.70, 0.70, 0.00, &
+              0.70, 0.70, 0.70, &
+              0.00, 0.00, 0.00, &
+              0.80, 0.80, 0.00/
+  !
+  !     fraction of leaf biomass becoming litter after combustion
+  data frltrlf/0.20, 0.20, 0.00, &
+              0.20, 0.20, 0.20, &
+              0.00, 0.00, 0.00, &
+              0.10, 0.10, 0.00/
+  !
+  !     fraction of stem biomass converted to co2 due to combustion
+  data frco2stm/0.20, 0.20, 0.00, &
+               0.20, 0.10, 0.10, &
+               0.00, 0.00, 0.00, &
+               0.00, 0.00, 0.00/
+  !
+  !     fraction of stem biomass becoming litter after combustion
+  data frltrstm/0.60, 0.60, 0.00, &
+               0.60, 0.40, 0.40, &
+               0.00, 0.00, 0.00, &
+               0.00, 0.00, 0.00/
+  !
+  !     fraction of root biomass converted to co2 due to combustion
+  data frco2rt/0.0, 0.0, 0.0, &
+              0.0, 0.0, 0.0, &
+              0.0, 0.0, 0.0, &
+              0.0, 0.0, 0.0/
+  !
+  !     fraction of root biomass becoming litter after combustion
+  data frltrrt/0.10, 0.10, 0.00, &
+              0.10, 0.10, 0.10, &
+              0.00, 0.00, 0.00, &
+              0.25, 0.25, 0.00/
+  !
+  !     fraction of litter burned during fire and emitted as co2
+  data frltrbrn/0.50, 0.50, 0.00, &
+               0.60, 0.60, 0.60, &
+               0.00, 0.00, 0.00, &
+               0.70, 0.70, 0.00/
+  !
+  !     ========================
 
-C     EMISSIONS FACTORS BY CHEMICAL SPECIES
-C     
-C     VALUES ARE FROM ANDREAE 2011 AS DESCRIBED IN LI ET AL. 2012
-C     BIOGEOSCI.
+  !     emissions factors by chemical species
+  !
+  !     values are from andreae 2011 as described in li et al. 2012
+  !     biogeosci.
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR CO2 
-      DATA EMIF_CO2/1576.0, 1576.0,   0.00,
-     &              1604.0, 1576.0, 1654.0,
-     &              1576.0, 1654.0,   0.00,
-     &              1576.0, 1654.0,   0.00/
+  !     pft-specific emission factors for co2
+  data emif_co2/1576.0, 1576.0,   0.00, &
+               1604.0, 1576.0, 1654.0, &
+               1576.0, 1654.0,   0.00, &
+               1576.0, 1654.0,   0.00/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR CO 
-      DATA EMIF_CO /106.0, 106.0, 0.00,
-     &              103.0, 106.0, 64.0,
-     &              106.0,  64.0, 0.00,
-     &              106.0,  64.0, 0.00/
+  !     pft-specific emission factors for co
+  data emif_co /106.0, 106.0, 0.00, &
+               103.0, 106.0, 64.0, &
+               106.0,  64.0, 0.00, &
+               106.0,  64.0, 0.00/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR CH4 
-      DATA EMIF_CH4/ 4.8, 4.8, 0.0,
-     &               5.8, 4.8, 2.4,
-     &               4.8, 2.4, 0.0,
-     &               4.8, 2.4, 0.0/
+  !     pft-specific emission factors for ch4
+  data emif_ch4/ 4.8, 4.8, 0.0, &
+                5.8, 4.8, 2.4, &
+                4.8, 2.4, 0.0, &
+                4.8, 2.4, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR NMHC
-      DATA EMIF_NMHC/ 5.7, 5.7, 0.0,
-     &                6.4, 5.7, 3.7,
-     &                5.7, 3.7, 0.0,
-     &                5.7, 3.7, 0.0/
+  !     pft-specific emission factors for nmhc
+  data emif_nmhc/ 5.7, 5.7, 0.0, &
+                 6.4, 5.7, 3.7, &
+                 5.7, 3.7, 0.0, &
+                 5.7, 3.7, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR H2
-      DATA EMIF_H2/ 1.80, 1.80, 0.00,
-     &              2.54, 1.80, 0.98,
-     &              1.80, 0.98, 0.00,
-     &              1.80, 0.98, 0.00/
+  !     pft-specific emission factors for h2
+  data emif_h2/ 1.80, 1.80, 0.00, &
+               2.54, 1.80, 0.98, &
+               1.80, 0.98, 0.00, &
+               1.80, 0.98, 0.00/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR NOX
-      DATA EMIF_NOX/3.24, 3.24, 0.00,
-     &              2.90, 3.24, 2.49,
-     &              3.24, 2.49, 0.00,
-     &              3.24, 2.49, 0.00/
+  !     pft-specific emission factors for nox
+  data emif_nox/3.24, 3.24, 0.00, &
+               2.90, 3.24, 2.49, &
+               3.24, 2.49, 0.00, &
+               3.24, 2.49, 0.00/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR N2O 
-      DATA EMIF_N2O/0.26, 0.26, 0.00,
-     &              0.23, 0.26, 0.20,
-     &              0.26, 0.20, 0.00,
-     &              0.26, 0.20, 0.00/
+  !     pft-specific emission factors for n2o
+  data emif_n2o/0.26, 0.26, 0.00, &
+               0.23, 0.26, 0.20, &
+               0.26, 0.20, 0.00, &
+               0.26, 0.20, 0.00/
 
-C     EMISSION FACTORS FOR AEROSOLS
+  !     emission factors for aerosols
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR PM2.5
-C     (PARTICLES LESS THAN 2.5 MICROMETERS IN 
-C     DIAMETER)
-      DATA EMIF_PM25/12.7, 12.7, 0.0,
-     &               10.5, 12.7, 5.2,
-     &               12.7,  5.2, 0.0,
-     &               12.7,  5.2, 0.0/
+  !     pft-specific emission factors for pm2.5
+  !     (particles less than 2.5 micrometers in
+  !     diameter)
+  data emif_pm25/12.7, 12.7, 0.0, &
+                10.5, 12.7, 5.2, &
+                12.7,  5.2, 0.0, &
+                12.7,  5.2, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR TPM 
-C     (TOTAL PARTICULATE MATTER)
-      DATA EMIF_TPM/17.6, 17.6, 0.0,
-     &              14.7, 17.6, 8.5,
-     &              17.6,  8.5, 0.0,
-     &              17.6,  8.5, 0.0/
+  !     pft-specific emission factors for tpm
+  !     (total particulate matter)
+  data emif_tpm/17.6, 17.6, 0.0, &
+               14.7, 17.6, 8.5, &
+               17.6,  8.5, 0.0, &
+               17.6,  8.5, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR TC
-C     (TOTAL CARBON)
-      DATA EMIF_TC/ 8.3, 8.3, 0.0,
-     &              7.2, 8.3, 3.4,
-     &              8.3, 3.4, 0.0,
-     &              8.3, 3.4, 0.0/
+  !     pft-specific emission factors for tc
+  !     (total carbon)
+  data emif_tc/ 8.3, 8.3, 0.0, &
+               7.2, 8.3, 3.4, &
+               8.3, 3.4, 0.0, &
+               8.3, 3.4, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR OC 
-C     (ORGANIC CARBON)
-      DATA EMIF_OC/ 9.1, 9.1, 0.0,
-     &              6.7, 9.1, 3.2,
-     &              9.1, 3.2, 0.0,
-     &              9.1, 3.2, 0.0/
+  !     pft-specific emission factors for oc
+  !     (organic carbon)
+  data emif_oc/ 9.1, 9.1, 0.0, &
+               6.7, 9.1, 3.2, &
+               9.1, 3.2, 0.0, &
+               9.1, 3.2, 0.0/
 
-C     PFT-SPECIFIC EMISSION FACTORS FOR BC
-C     (BLACK CARBON)
-      DATA EMIF_BC/ 0.56, 0.56, 0.00,
-     &              0.56, 0.56, 0.47,
-     &              0.56, 0.47, 0.00,
-     &              0.56, 0.47, 0.00/
+  !     pft-specific emission factors for bc
+  !     (black carbon)
+  data emif_bc/ 0.56, 0.56, 0.00, &
+               0.56, 0.56, 0.47, &
+               0.56, 0.47, 0.00, &
+               0.56, 0.47, 0.00/
 
-C     CONVERSION FACTOR FROM CARBON TO DRY ORGANIC MATTER
-C     VALUE IS FROM LI ET AL. 2012 BIOGEOSCI
-      DATA C2DOM/450.0/ ! gC / Kg DRY ORGANIC MATTER
+  !     conversion factor from carbon to dry organic matter
+  !     value is from li et al. 2012 biogeosci
+  data c2dom/450.0/ ! gc / kg dry organic matter
 
-C     ========================
+  !     ========================
 
-C     TYPICAL AREA REPRESENTING CTEM's FIRE PARAMETERIZATION
-      DATA REPAREA/1000.0/ ! KM^2
-C
-C     THRESHOLD OF POPULATION DENSITY (PEOPLE/KM2) [Kloster et al., BioGeoSci. 2010]
-      DATA POPDTHRSHLD/300./
+  !     TYPICAL AREA REPRESENTING CTEM's FIRE PARAMETERIZATION
+  data reparea/1000.0/ ! km^2
+  !
+  !     threshold of population density (people/km2) [kloster et al., biogeosci. 2010]
+  data popdthrshld/300./
 
-C     ZERO
-      DATA ZERO/1E-20/
-C
-C     ---------------------------------------------------------------
-C
-      IF(ICC.NE.9)                            CALL XIT('DISTURB',-1)
-C
-C     INITIALIZE REQUIRED ARRAYS TO ZERO
-C
-      DO 140 J = 1,ICC
-        DO 150 I = IL1, IL2
-          STEMLTDT(I,J)=0.0     !STEM LITTER DUE TO DISTURBANCE
-          ROOTLTDT(I,J)=0.0     !ROOT LITTER DUE TO DISTURBANCE
-          GLFLTRDT(I,J)=0.0     !GREEN LEAF LITTER DUE TO DISTURBANCE
-          BLFLTRDT(I,J)=0.0     !BROWN LEAF LITTER DUE TO DISTURBANCE
-          BIOMASS(I,J)=0.0      !TOTAL BIOMASS FOR FIRE PURPOSES
-          DRGTSTRS(I,J)=0.0     !SOIL DRYNESS FACTOR FOR PFTs
-          BURNVEG(I,J)=0.0      !BURN AREA FOR EACH PFT
-          PFTAREAA(I,J)=0.0     !PFT AREA AFTER FIRE
-          GLCAEMLS(I,J)=0.0     !GREEN LEAF CARBON FIRE EMISSIONS
-          BLCAEMLS(I,J)=0.0     !BROWN LEAF CARBON FIRE EMISSIONS
-          STCAEMLS(I,J)=0.0     !STEM CARBON FIRE EMISSIONS
-          RTCAEMLS(I,J)=0.0     !ROOT CARBON FIRE EMISSIONS
-          LTRCEMLS(I,J)=0.0     !LITTER CARBON FIRE EMISSIONS
-150     CONTINUE                  
-140   CONTINUE
-C
-      DO 160 K = 1,IG
-        DO 170 I = IL1, IL2
-          BETADRGT(I,K)=0.0     !DRYNESS TERM FOR SOIL LAYERS
-170     CONTINUE                  
-160   CONTINUE
-C
-      DO 180 I = IL1, IL2
-        AVGBMASS(I)=0.0         !AVG. VEG. BIOMASS OVER THE VEG. FRACTION 
-C                               !OF GRID CELL
-        AVGDRYNS(I)=0.0         !AVG. DRYNESS OVER THE VEGETATED FRACTION
-        FCSUM(I)=0.0            !TOTAL VEGETATED FRACTION
-        BTERM(I)=0.0            !BIOMASS FIRE PROBABILITY TERM
-        MTERM(I)=0.0            !MOISTURE FIRE PROBABILITY TERM
-        C2GLGTNG(I)=0.0         !CLOUD-TO-GROUND LIGHTNING
-        BETALGHT(I)=0.0         !0-1 LIGHTNING TERM
-        Y(I)=0.0                !LOGISTIC DIST. FOR FIRE PROB. DUE TO LIGHTNING
-        LTERM(I)=0.0            !LIGHTNING FIRE PROBABILITY TERM
-        PROBFIRE(I)=0.0         !PROBABILITY OF FIRE
-        FIRE(I)=0               !FIRE, 1 MEANS YES, 0 MEANS NO
-        BURNAREA(I)=0.0         !TOTAL AREA BURNED DUE TO FIRE
-        BURNFRAC(I)=0.0         !TOTAL AREAL FRACTION BURNED DUE TO FIRE
-        BETMSPRD(I)=0.0         !BETA MOISTURE FOR CALCULATING FIRE SPREAD RATE
-        SMFUNC(I)=0.0           !SOIL MOISTURE FUNCTION USED FOR FIRE SPREAD RATE
-        WIND(I)=0.0             !WIND SPEED IN KM/HR
-        WNDFUNC(I)=0.0          !WIND FUNCTION FOR FIRE SPREAD RATE
-        SPRDRATE(I)=0.0         !FIRE SPREAD RATE
-        LBRATIO(I)=0.0          !LENGTH TO BREADTH RATIO OF FIRE
-        ARBN1DAY(I)=0.0         !AREA BURNED IN 1 DAY, KM^2
-        AREAMULT(I)=0.0         !MULTIPLIER TO FIND AREA BURNED
-        VEGAREA(I)=0.0          !TOTAL VEGETATED AREA IN A GRID CELL
+  !     zero
+  data zero/1e-20/
+  !
+  !     ---------------------------------------------------------------
+  !
+  if (icc/=9)                            call xit('DISTURB',-1)
+  !
+  !     initialize required arrays to zero
+  !
+  do j = 1,icc
+    do i = il1, il2
+      stemltdt(i,j)=0.0     ! stem litter due to disturbance
+      rootltdt(i,j)=0.0     ! root litter due to disturbance
+      glfltrdt(i,j)=0.0     ! green leaf litter due to disturbance
+      blfltrdt(i,j)=0.0     ! brown leaf litter due to disturbance
+      biomass(i,j)=0.0      ! total biomass for fire purposes
+      drgtstrs(i,j)=0.0     ! soil dryness factor for pfts
+      burnveg(i,j)=0.0      ! burn area for each pft
+      pftareaa(i,j)=0.0     ! pft area after fire
+      glcaemls(i,j)=0.0     ! green leaf carbon fire emissions
+      blcaemls(i,j)=0.0     ! brown leaf carbon fire emissions
+      stcaemls(i,j)=0.0     ! stem carbon fire emissions
+      rtcaemls(i,j)=0.0     ! root carbon fire emissions
+      ltrcemls(i,j)=0.0     ! litter carbon fire emissions
+    end do ! loop 150
+  end do ! loop 140
+  !
+  do k = 1,ig
+    do i = il1, il2
+      betadrgt(i,k)=0.0     ! dryness term for soil layers
+    end do ! loop 170
+  end do ! loop 160
+  !
+  do i = il1, il2
+    avgbmass(i)=0.0         ! avg. veg. biomass over the veg. fraction
+    !                               ! of grid cell
+    avgdryns(i)=0.0         ! avg. dryness over the vegetated fraction
+    fcsum(i)=0.0            ! total vegetated fraction
+    bterm(i)=0.0            ! biomass fire probability term
+    mterm(i)=0.0            ! moisture fire probability term
+    c2glgtng(i)=0.0         ! cloud-to-ground lightning
+    betalght(i)=0.0         ! 0-1 lightning term
+    y(i)=0.0                ! logistic dist. for fire prob. due to lightning
+    lterm(i)=0.0            ! lightning fire probability term
+    probfire(i)=0.0         ! probability of fire
+    fire(i)=0               ! fire, 1 means yes, 0 means no
+    burnarea(i)=0.0         ! total area burned due to fire
+    burnfrac(i)=0.0         ! total areal :: fraction burned due to fire
+    betmsprd(i)=0.0         ! beta moisture for calculating fire spread rate
+    smfunc(i)=0.0           ! soil moisture function used for fire spread rate
+    wind(i)=0.0             ! wind speed in km/hr
+    wndfunc(i)=0.0          ! wind function for fire spread rate
+    sprdrate(i)=0.0         ! fire spread rate
+    lbratio(i)=0.0          ! length to breadth ratio of fire
+    arbn1day(i)=0.0         ! area burned in 1 day, km^2
+    areamult(i)=0.0         ! multiplier to find area burned
+    vegarea(i)=0.0          ! total vegetated area in a grid cell
 
-        EMIT_CO2(I) = 0.0
-        EMIT_CO(I) = 0.0
-        EMIT_CH4(I) = 0.0
-        EMIT_NMHC(I) = 0.0
-        EMIT_H2(I) = 0.0
-        EMIT_NOX(I) = 0.0
-        EMIT_N2O(I) = 0.0
-        EMIT_PM25(I) = 0.0
-        EMIT_TPM(I) = 0.0
-        EMIT_TC(I) = 0.0
-        EMIT_OC(I) = 0.0
-        EMIT_BC(I) = 0.0
+    emit_co2(i) = 0.0
+    emit_co(i) = 0.0
+    emit_ch4(i) = 0.0
+    emit_nmhc(i) = 0.0
+    emit_h2(i) = 0.0
+    emit_nox(i) = 0.0
+    emit_n2o(i) = 0.0
+    emit_pm25(i) = 0.0
+    emit_tpm(i) = 0.0
+    emit_tc(i) = 0.0
+    emit_oc(i) = 0.0
+    emit_bc(i) = 0.0
 
-180   CONTINUE
+  end do ! loop 180
 
-C     IF NOT SIMULATING FIRE, LEAVE THE SUBROUTINE NOW.
-      IF (.NOT. DOFIRE) GOTO 600
+  !     if not simulating fire, leave the subroutine now.
+  if (.not. dofire) goto 600
 
-C
-C     INITIALIZATION ENDS    
-C
-C     ------------------------------------------------------------------
-C
-C     FIND THE PROBABILITY OF FIRE AS A PRODUCT OF THREE FUNCTIONS
-C     WITH DEPENDENCE ON TOTAL BIOMASS, SOIL MOISTURE, AND LIGHTNING 
-C
-C     1. DEPENDENCE ON TOTAL BIOMASS
-C
-      DO 200 J = 1, ICC
-        DO 210 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-C         ROOT BIOMASS IS NOT USED TO INITIATE FIRE. FOR EXAMPLE IF
-C         THE LAST FIRE BURNED ALL GRASS LEAVES, AND SOME OF THE ROOTS
-C         WERE LEFT, ITS UNLIKELY THESE ROOTS COULD CATCH FIRE. 
-          BIOMASS(I,J)=GLEAFMAS(I,J)+BLEAFMAS(I,J)+STEMMASS(I,J)+
-     &                 LITRMASS(I,J)
-         ENDIF
-210     CONTINUE
-200   CONTINUE
-C
-C     FIND AVERAGE BIOMASS OVER THE VEGETATED FRACTION
-C
-      DO 220 J = 1, ICC
-        DO 230 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          AVGBMASS(I) = AVGBMASS(I)+BIOMASS(I,J)*FCANCMX(I,J)
-         ENDIF
-230     CONTINUE
-220   CONTINUE 
-C
-      DO 250 I = IL1, IL2
-        FCSUM(I)=FCANCMX(I,1)+FCANCMX(I,2)+FCANCMX(I,3)+FCANCMX(I,4)+  
-     &           FCANCMX(I,5)+FCANCMX(I,6)+FCANCMX(I,7)+FCANCMX(I,8)+
-     &           FCANCMX(I,9)
+  !
+  !     initialization ends
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     find the probability of fire as a product of three functions
+  !     with dependence on total biomass, soil moisture, and lightning
+  !
+  !     1. dependence on total biomass
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        !         root biomass is not used to initiate fire. for example if
+        !         the last fire burned all grass leaves, and some of the roots
+        !         were left, its unlikely these roots could catch fire.
+        biomass(i,j)=gleafmas(i,j)+bleafmas(i,j)+stemmass(i,j)+ &
+                  litrmass(i,j)
+      end if
+    end do ! loop 210
+  end do ! loop 200
+  !
+  !     find average biomass over the vegetated fraction
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        avgbmass(i) = avgbmass(i)+biomass(i,j)*fcancmx(i,j)
+      end if
+    end do ! loop 230
+  end do ! loop 220
+  !
+  do i = il1, il2
+    fcsum(i)=fcancmx(i,1)+fcancmx(i,2)+fcancmx(i,3)+fcancmx(i,4)+ &
+            fcancmx(i,5)+fcancmx(i,6)+fcancmx(i,7)+fcancmx(i,8)+ &
+            fcancmx(i,9)
 
-        IF(FCSUM(I).GT.ZERO)THEN
-          AVGBMASS(I)=AVGBMASS(I)/FCSUM(I)
-        ELSE
-          AVGBMASS(I)=0.0
-        ENDIF
-C
-        IF(AVGBMASS(I).GE.BMASTHRS(2))THEN
-          BTERM(I)=1.0
-        ELSE IF(AVGBMASS(I).LT.BMASTHRS(2).AND.
-     &    AVGBMASS(I).GT.BMASTHRS(1))THEN
-          BTERM(I)=(AVGBMASS(I)-BMASTHRS(1))/(BMASTHRS(2)-BMASTHRS(1))     
-        ELSE IF(AVGBMASS(I).LE.BMASTHRS(1))THEN
-          BTERM(I)=0.0  !NO FIRE IF BIOMASS BELOW THE LOWER THRESHOLD
-        ENDIF
-        BTERM(I)=MAX(0.0, MIN(BTERM(I),1.0))
-250   CONTINUE 
-C
-C     2. DEPENDENCE ON SOIL MOISTURE
-C
-C     THIS IS CALCULATED IN A WAY SUCH THAT MORE DRY THE ROOT ZONE
-C     OF A PFT TYPE IS, AND MORE FRACTIONAL AREA IS COVERED WITH THAT
-C     PFT, THE MORE LIKELY IT IS THAT FIRE WILL GET STARTED. THAT IS
-C     THE DRYNESS FACTOR IS WEIGHTED BY FRACTION OF ROOTS IN SOIL
-C     LAYERS, AS WELL AS ACCORDING TO THE FRACTIONAL COVERAGE OF 
-C     DIFFERENT PFTs. THE ASSUMPTION HERE IS THAT IF THERE IS LESS 
-C     MOISTURE IN ROOT ZONE, THEN IT IS MORE LIKELY THE VEGETATION 
-C     WILL BE DRY AND THUS THE LIKELINESS OF FIRE IS MORE.
-C
-C     FIRST FIND THE DRYNESS FACTOR FOR EACH SOIL LAYER.
-C
-      DO 300 J = 1, IG
-        DO 310 I = IL1, IL2
-C
-          IF((THLIQ(I,J)+THICE(I,J)).LE.WILTSM(I,J)) THEN
-            BETADRGT(I,J)=0.0
-          ELSE IF((THLIQ(I,J)+THICE(I,J)).GT.WILTSM(I,J).AND.
-     &      (THLIQ(I,J)+THICE(I,J)).LT.FIELDSM(I,J))THEN
-            BETADRGT(I,J)=(THLIQ(I,J)+THICE(I,J)-WILTSM(I,J))
-            BETADRGT(I,J)=BETADRGT(I,J)/(FIELDSM(I,J)-WILTSM(I,J))   
-          ELSE
-            BETADRGT(I,J)=1.0
-          ENDIF
-          BETADRGT(I,J)=MAX(0.0, MIN(BETADRGT(I,J),1.0))
-C
-310     CONTINUE
-300   CONTINUE
-C
-C     NOW FIND WEIGHTED VALUE OF THIS DRYNESS FACTOR AVERAGED OVER 
-C     THE ROOTING DEPTH, FOR EACH PFT
-C
-      DO 320 J = 1, ICC
-        DO 330 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          DRGTSTRS(I,J) =  (BETADRGT(I,1))*RMATCTEM(I,J,1) +
-     &                    (BETADRGT(I,2))*RMATCTEM(I,J,2) +
-     &                    (BETADRGT(I,3))*RMATCTEM(I,J,3)
-          DRGTSTRS(I,J) = DRGTSTRS(I,J) /
-     &     (RMATCTEM(I,J,1)+RMATCTEM(I,J,2)+RMATCTEM(I,J,3))
-          DRGTSTRS(I,J)=MAX(0.0, MIN(DRGTSTRS(I,J),1.0))
-         ENDIF
-330     CONTINUE
-320   CONTINUE
-C
-C     NEXT FIND THIS DRYNESS FACTOR AVERAGED OVER THE VEGETATED FRACTION
-C
-      DO 350 J = 1, ICC
-        DO 360 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-          AVGDRYNS(I) = AVGDRYNS(I)+DRGTSTRS(I,J)*FCANCMX(I,J)
-         ENDIF
-360     CONTINUE
-350   CONTINUE 
-C
-      DO 370 I = IL1, IL2
-        IF(FCSUM(I).GT.ZERO)THEN
-          AVGDRYNS(I)=AVGDRYNS(I)/FCSUM(I)
-        ELSE
-          AVGDRYNS(I)=0.0
-        ENDIF
-370   CONTINUE 
-C
-C     USE AVERAGE ROOT ZONE VEGETATION DRYNESS TO FIND LIKELIHOOD OF
-C     FIRE DUE TO MOISTURE. 
-C
-      DO 380 I = IL1, IL2
-        IF(FCSUM(I).GT.ZERO)THEN
-C         MTERM(I)=EXP( -1.0*PI*(AVGDRYNS(I)/EXTNMOIS)**2 )
-          MTERM(I)=1.0-TANH((1.75*AVGDRYNS(I)/EXTNMOIS)**2)
-        ELSE
-          MTERM(I)=0.0   !NO FIRE LIKELIHOOD DUE TO MOISTURE IF NO VEGETATION
-        ENDIF
-        MTERM(I)=MAX(0.0, MIN(MTERM(I),1.0))
-380   CONTINUE
-C
-C     3. DEPENDENCE ON LIGHTNING
-C
-C     DEPENDENCE ON LIGHTNING IS MODELLED IN A SIMPLE WAY WHICH IMPLIES THAT
-C     A LARGE NO. OF LIGHTNING FLASHES ARE MORE LIKELY TO CAUSE FIRE THAN
-C     FEW LIGHTNING FLASHES.
-C
-      DO 400 I = IL1, IL2
-        C2GLGTNG(I)=0.25*LIGHTNG(I)   
-        IF( C2GLGTNG(I).LE.LWRLTHRS) THEN
-           BETALGHT(I)=0.0
-        ELSE IF ( C2GLGTNG(I).GT.LWRLTHRS.AND.
-     &  C2GLGTNG(I).LT.HGRLTHRS) THEN 
-           BETALGHT(I)=(C2GLGTNG(I)-LWRLTHRS)/(HGRLTHRS-LWRLTHRS)
-        ELSE IF (C2GLGTNG(I).GE.HGRLTHRS) THEN
-           BETALGHT(I)=1.0
-        ENDIF
-        Y(I)=1.0/( 1.0+EXP((PARMLGHT-BETALGHT(I))/PARBLGHT) )
-        YMIN=1.0/( 1.0+EXP((PARMLGHT-0.0)/PARBLGHT) )
-        YMAX=1.0/( 1.0+EXP((PARMLGHT-1.0)/PARBLGHT) )
-        SLOPE=ABS(0.0-YMIN)+ABS(1.0-YMAX)
-        TEMP=Y(I)+(0.0-YMIN)+BETALGHT(I)*SLOPE
+    if (fcsum(i)>zero) then
+      avgbmass(i)=avgbmass(i)/fcsum(i)
+    else
+      avgbmass(i)=0.0
+    end if
+    !
+    if (avgbmass(i)>=bmasthrs(2)) then
+      bterm(i)=1.0
+    else if (avgbmass(i)<bmasthrs(2).and. &
+     avgbmass(i)>bmasthrs(1)) then
+      bterm(i)=(avgbmass(i)-bmasthrs(1))/(bmasthrs(2)-bmasthrs(1))
+    else if (avgbmass(i)<=bmasthrs(1)) then
+      bterm(i)=0.0  ! no fire if biomass below the lower threshold
+    end if
+    bterm(i)=max(0.0, min(bterm(i),1.0))
+  end do ! loop 250
+  !
+  !     2. dependence on soil moisture
+  !
+  !     this is calculated in a way such that more dry the root zone
+  !     of a pft type is, and more fractional area is covered with that
+  !     pft, the more likely it is that fire will get started. that is
+  !     the dryness factor is weighted by fraction of roots in soil
+  !     layers, as well as according to the fractional coverage of
+  !     different pfts. the assumption here is that if there is less
+  !     moisture in root zone, then it is more likely the vegetation
+  !     will be dry and thus the likeliness of fire is more.
+  !
+  !     first find the dryness factor for each soil layer.
+  !
+  do j = 1, ig
+    do i = il1, il2
+      !
+      if ((thliq(i,j)+thice(i,j))<=wiltsm(i,j)) then
+        betadrgt(i,j)=0.0
+      else if ((thliq(i,j)+thice(i,j))>wiltsm(i,j).and. &
+       (thliq(i,j)+thice(i,j))<fieldsm(i,j)) then
+        betadrgt(i,j)=(thliq(i,j)+thice(i,j)-wiltsm(i,j))
+        betadrgt(i,j)=betadrgt(i,j)/(fieldsm(i,j)-wiltsm(i,j))
+      else
+        betadrgt(i,j)=1.0
+      end if
+      betadrgt(i,j)=max(0.0, min(betadrgt(i,j),1.0))
+      !
+    end do ! loop 310
+  end do ! loop 300
+  !
+  !     now find weighted value of this dryness factor averaged over
+  !     the rooting depth, for each pft
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        drgtstrs(i,j) =  (betadrgt(i,1))*rmatctem(i,j,1) + &
+                          (betadrgt(i,2))*rmatctem(i,j,2) + &
+                          (betadrgt(i,3))*rmatctem(i,j,3)
+        drgtstrs(i,j) = drgtstrs(i,j) / &
+                          (rmatctem(i,j,1)+rmatctem(i,j,2)+rmatctem(i,j,3))
+        drgtstrs(i,j)=max(0.0, min(drgtstrs(i,j),1.0))
+      end if
+    end do ! loop 330
+  end do ! loop 320
+  !
+  !     next find this dryness factor averaged over the vegetated fraction
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        avgdryns(i) = avgdryns(i)+drgtstrs(i,j)*fcancmx(i,j)
+      end if
+    end do ! loop 360
+  end do ! loop 350
+  !
+  do i = il1, il2
+    if (fcsum(i)>zero) then
+      avgdryns(i)=avgdryns(i)/fcsum(i)
+    else
+      avgdryns(i)=0.0
+    end if
+  end do ! loop 370
+  !
+  !     use average root zone vegetation dryness to find likelihood of
+  !     fire due to moisture.
+  !
+  do i = il1, il2
+    if (fcsum(i)>zero) then
+      !         mterm(i)=exp( -1.0*pi*(avgdryns(i)/extnmois)**2)
+      mterm(i)=1.0-tanh((1.75*avgdryns(i)/extnmois)**2)
+    else
+      mterm(i)=0.0   ! no fire likelihood due to moisture if no vegetation
+    end if
+    mterm(i)=max(0.0, min(mterm(i),1.0))
+  end do ! loop 380
+  !
+  !     3. dependence on lightning
+  !
+  !     dependence on lightning is modelled in a simple way which implies that
+  !     a large no. of lightning flashes are more likely to cause fire than
+  !     few lightning flashes.
+  !
+  do i = il1, il2
+    c2glgtng(i)=0.25*lightng(i)
+    if (c2glgtng(i)<=lwrlthrs) then
+      betalght(i)=0.0
+    else if (c2glgtng(i)>lwrlthrs.and. &
+   c2glgtng(i)<hgrlthrs) then
+      betalght(i)=(c2glgtng(i)-lwrlthrs)/(hgrlthrs-lwrlthrs)
+    else if (c2glgtng(i)>=hgrlthrs) then
+      betalght(i)=1.0
+    end if
+    y(i)=1.0/( 1.0+exp((parmlght-betalght(i))/parblght) )
+    ymin=1.0/( 1.0+exp((parmlght-0.0)/parblght) )
+    ymax=1.0/( 1.0+exp((parmlght-1.0)/parblght) )
+    slope=abs(0.0-ymin)+abs(1.0-ymax)
+    temp=y(i)+(0.0-ymin)+betalght(i)*slope
 
-C     FLAG TESTING:
-C     DETERMINE THE PROBABILITY OF FIRE DUE TO HUMAN CAUSES
-C     THIS IS BASED UPON THE POPULATION DENSITY FROM THE .POPD
-C     READ-IN FILE
-        PRBFRHUC(I)=MIN(1.0,(POPDIN(I)/POPDTHRSHLD)**0.43)
+    !     flag testing:
+    !     determine the probability of fire due to human causes
+    !     this is based upon the population density from the .popd
+    !     read-in file
+    prbfrhuc(i)=min(1.0,(popdin(i)/popdthrshld)**0.43)
 
-        LTERM(I)=TEMP+(1.0-TEMP)*PRBFRHUC(I)
-        LTERM(I)=MAX(0.0, MIN(LTERM(I),1.0))
+    lterm(i)=temp+(1.0-temp)*prbfrhuc(i)
+    lterm(i)=max(0.0, min(lterm(i),1.0))
 
-400   CONTINUE
-C
-C     MULTIPLY THE BTERM, MTERM, AND THE LTERM TO FIND PROBABILITY OF
-C     FIRE. ALSO GENERATE A RANDOM NUMBER TO SEE IF WE ARE GOING TO
-C     START A FIRE OR NOT.
-C
-      DO 420 I = IL1, IL2
-        PROBFIRE(I)=BTERM(I)*MTERM(I)*LTERM(I)
-C       DON'T NEED THE RANDOM THING BECAUSE PROB. FIRE DETERMINES BURN
-C       AREA ANYWAY.
-        FIRE(I)=1
-420   CONTINUE
-C
-C     IF FIRE IS TO BE STARTED THEN ESTIMATE BURN AREA AND LITTER GENERATED
-C     BY THE FIRE, ELSE DO NOTHING.
+  end do ! loop 400
+  !
+  !     multiply the bterm, mterm, and the lterm to find probability of
+  !     fire. also generate a random number to see if we are going to
+  !     start a fire or not.
+  !
+  do i = il1, il2
+    probfire(i)=bterm(i)*mterm(i)*lterm(i)
+    !       DON'T NEED THE RANDOM THING BECAUSE PROB. FIRE DETERMINES BURN
+    !       area anyway.
+    fire(i)=1
+  end do ! loop 420
+  !
+  !     if fire is to be started then estimate burn area and litter generated
+  !     by the fire, else do nothing.
 
-      DO 430 I = IL1, IL2
-        IF(FIRE(I).EQ.1)THEN
-C
-C         FIND SPREAD RATE AS A FUNCTION OF WIND SPEED AND SOIL MOISTURE IN THE
-C         ROOT ZONE (AS FOUND ABOVE) WHICH WE USE AS A SURROGATE FOR MOISTURE
-C         CONTENT OF VEGETATION.
-          IF( AVGDRYNS(I).GT.EXTNMOIS )THEN
-            BETMSPRD(I)= 1.0   
-          ELSE
-            BETMSPRD(I)= AVGDRYNS(I)/EXTNMOIS   
-          ENDIF
-          SMFUNC(I)=(1.0-BETMSPRD(I))**2.0
-          WIND(I)=VMOD(I)*3.60     ! CHANGE M/S TO KM/HR
+  do i = il1, il2
+    if (fire(i)==1) then
+      !
+      !         find spread rate as a function of wind speed and soil moisture in the
+      !         root zone (as found above) which we use as a surrogate for moisture
+      !         content of vegetation.
+      if (avgdryns(i)>extnmois) then
+        betmsprd(i)= 1.0
+      else
+        betmsprd(i)= avgdryns(i)/extnmois
+      end if
+      smfunc(i)=(1.0-betmsprd(i))**2.0
+      wind(i)=vmod(i)*3.60     ! change m/s to km/hr
 
-C         LENGTH TO BREADTH RATIO OF FIRE
-C         FLAG TESTING: NOTE, LI ET AL. USE A VALUE OF -0.06
-C         ORIG A&B PAPER VALUE:
-          LBRATIO(I)=1.0+10.0*(1.0-EXP(-0.017*WIND(I)))
-C         LI ET AL. VALUE:
-C          LBRATIO(I)=1.0+10.0*(1.0-EXP(-0.06*WIND(I)))
+      !         length to breadth ratio of fire
+      !         flag testing: note, li et al. use a value of -0.06
+      !         orig a &b paper value:
+      lbratio(i)=1.0+10.0*(1.0-exp(-0.017*wind(i)))
+      !         li et al. value:
+      !          lbratio(i)=1.0+10.0*(1.0-exp(-0.06*wind(i)))
 
-C         FLAG TESTING:
-C         CALCULATE THE HEAD TO BACK RATIO OF THE FIRE
-          HB_INTERM = (LBRATIO(I)**2 - 1.0)**0.5
-          HBRATIO(I) = (LBRATIO(I) + HB_INTERM)/(LBRATIO(I) - HB_INTERM)
+      !         flag testing:
+      !         calculate the head to back ratio of the fire
+      hb_interm = (lbratio(i)**2 - 1.0)**0.5
+      hbratio(i) = (lbratio(i) + hb_interm)/(lbratio(i) - hb_interm)
 
-C         FLAG TESTING:
-C         FOLLOWING LI ET AL. 2012 THIS FUNCTION HAS BEEN DERIVED
-C         FROM THE FIRE RATE SPREAD PERPENDICULAR TO THE WIND 
-C         DIRECTION, IN THE DOWNWIND DIRECTION, THE HEAD TO BACK
-C         RATIO AND THE LENGTH TO BREADTH RATIO. F0 IS ALSO NOW
-C         A DERIVED QUANTITY (0.05)
+      !         flag testing:
+      !         following li et al. 2012 this function has been derived
+      !         from the fire rate spread perpendicular to the wind
+      !         direction, in the downwind direction, the head to back
+      !         ratio and the length to breadth ratio. f0 is also now
+      !         a derived quantity (0.05)
 
-C         OLD:
-C          WNDFUNC(I)=1.0 - ( (1.0-F0)*EXP(-1.0*ALPHA*WIND(I)**2) )
+      !         old:
+      !          wndfunc(i)=1.0 - ( (1.0-f0)*exp(-1.0*alpha*wind(i)**2) )
 
-C         NEW:
-          WNDFUNC(I)= (2.0 * LBRATIO(I)) / (1.0 + 1.0 
-     &                     / HBRATIO(I)) * F0 
+      !         new:
+      wndfunc(i)= (2.0 * lbratio(i)) / (1.0 + 1.0 &
+                      / hbratio(i)) * f0
 
-C         FLAG: TRY A PFT-DEPENDENT SPREAD RATE
-C         OLD:
-C          SPRDRATE(I)=MAXSPRD* SMFUNC(I)* WNDFUNC(I)
-C         NEW:
-          DO 435 J = 1, ICC
-           N = SORT(J)
-           SPRDRATE(I)=SPRDRATE(I) + MAXSPRD(N) * SMFUNC(I)
-     &                          * WNDFUNC(I) * FCANCMX(I,J)
-435       CONTINUE
+      !         flag: try a pft-dependent spread rate
+      !         old:
+      !          sprdrate(i)=maxsprd* smfunc(i)* wndfunc(i)
+      !         new:
+      do j = 1, icc
+        n = sort(j)
+        sprdrate(i)=sprdrate(i) + maxsprd(n) * smfunc(i) &
+                           * wndfunc(i) * fcancmx(i,j)
+      end do ! loop 435
 
-C
-C         AREA BURNED IN 1 DAY, KM^2
-C         THE ASSUMED RATIO OF THE HEAD TO BACK RATIO WAS 5.0 IN 
-C         ARORA AND BOER 2005 JGR, THIS VALUE CAN BE CALCULATED
-C         AS WAS POINTED OUT IN LI ET AL. 2012 BIOGEOSCI. WE 
-C         ADOPT THE CALCULATED VERSION BELOW
-C         FLAG TESTING:
+      !
+      !         area burned in 1 day, km^2
+      !         the assumed ratio of the head to back ratio was 5.0 in
+      !         arora and boer 2005 jgr, this value can be calculated
+      !         as was pointed out in li et al. 2012 biogeosci. we
+      !         adopt the calculated version below
+      !         flag testing:
 
-C         OLD:
-C          ARBN1DAY(I)=(PI*0.36*24*24*SPRDRATE(I)**2)/LBRATIO(I)
+      !         old:
+      !          arbn1day(i)=(pi*0.36*24*24*sprdrate(i)**2)/lbratio(i)
 
-C         NEW:
-          ARBN1DAY(I)=(PI*24.0*24.0*SPRDRATE(I)**2)/(4.0 * LBRATIO(I)) 
-     &                  *(1.0 + 1.0 / HBRATIO(I))**2
+      !         new:
+      arbn1day(i)=(pi*24.0*24.0*sprdrate(i)**2)/(4.0 * lbratio(i)) &
+                   *(1.0 + 1.0 / hbratio(i))**2
 
-C
-C         BASED ON FIRE EXTINGUISHING PROBABILITY WE ESTIMATE THE NUMBER 
-C         WHICH NEEDS TO BE MULTIPLIED WITH ARBN1DAY TO ESTIMATE AVERAGE 
-C         AREA BURNED
+      !
+      !         based on fire extinguishing probability we estimate the number
+      !         which needs to be multiplied with arbn1day to estimate average
+      !         area burned
 
-C         FLAG TESTING:
-C         FIRE EXTINCTION IS BASED UPON POPULATION DENSITY
-           EXTNPROB(I)=MAX(0.0,0.9-EXP(-0.025*POPDIN(I)))
-           EXTNPROB(I)=0.5+EXTNPROB(I)/2.0
+      !         flag testing:
+      !         fire extinction is based upon population density
+      extnprob(i)=max(0.0,0.9-exp(-0.025*popdin(i)))
+      extnprob(i)=0.5+extnprob(i)/2.0
 
-          AREAMULT(I)=((1.0-EXTNPROB(I))*(2.0-EXTNPROB(I)))/
-     &      EXTNPROB(I)**2.0                   
-C
-C         AREA BURNED, KM^2
-          BURNAREA(I)=ARBN1DAY(I)*AREAMULT(I)
-C
-C         FLAG TESTING:
-C         SOME REGIONS CAN HAVE MULTIPLE FIRES IN OUR REPRESENTATIVE 
-C         AREA, TO ACCOMODATE THIS WE HAVE A FIRE DENSITY MULTIPLIER
-C         IN MOST REGIONS THIS IS UNITY. IN REGIONS WITH HIGH FIRE
-C         DENSITY THIS BECOMES DEPENDENT UPON THE AMOUNT OF GRASS IN 
-C         THE GRIDCELL, THE LOGIC IS THAT GRASSLANDS MORE RAPIDLY
-C         RESPOND TO DRYING CONDITIONS, RAPIDLY REFRESH THE C STOCKS
-C         AND DO NOT HAVE LONG LASTING, SMOULDERING FIRES
-C         SHOULD THIS BE PER MOSIAC OR PER GRIDCELL?? I THINK PER
-C         GRIDCELL BUT THIS WOULD MAKE THE MOSIACS ALL HIGHER...
-C         PROBLEM? -NOTHING IMPLIMENTED YET.
-C
-          BURNAREA(I)=BURNAREA(I)*(GRCLAREA(I)/REPAREA)*PROBFIRE(I) 
-          BURNFRAC(I)=100.*BURNAREA(I)/GRCLAREA(I)
-C
-        ENDIF
-430   CONTINUE
-C
-C     MAKE SURE AREA BURNED IS NOT GREATER THAN THE VEGETATED AREA. 
-C     DISTRIBUTE BURNED AREA EQUALLY AMONGST PFTs PRESENT IN THE GRID CELL.
-C 
-      DO 460 I = IL1, IL2
-        VEGAREA(I)=PFTAREAB(I,1)+PFTAREAB(I,2)+PFTAREAB(I,3)+
-     &             PFTAREAB(I,4)+PFTAREAB(I,5)+PFTAREAB(I,6)+
-     &             PFTAREAB(I,7)+PFTAREAB(I,8)+PFTAREAB(I,9)  
-        IF(BURNAREA(I).GT.VEGAREA(I)) THEN
-          BURNAREA(I)=VEGAREA(I)
-          BURNFRAC(I)=100.*BURNAREA(I)/GRCLAREA(I)
-        ENDIF
-460   CONTINUE
-C
-      K1=0
-      DO 470 J = 1, IC
-       IF(J.EQ.1) THEN
-         K1 = K1 + 1
-       ELSE
-         K1 = K1 + NOL2PFTS(J-1)
-       ENDIF
-       K2 = K1 + NOL2PFTS(J) - 1
-       DO 475 M = K1, K2
-        DO 480 I = IL1, IL2
-         IF (FCANCMX(I,M).GT.0.0) THEN
-          IF(VEGAREA(I).GT.ZERO)THEN
-            BURNVEG(I,M)= (BURNAREA(I)*PFTAREAB(I,M)/VEGAREA(I))
-            IF(J.EQ.3)THEN  !CROPS NOT ALLOWED TO BURN
-              BURNVEG(I,M)= 0.0
-            ENDIF
-          ELSE
-            BURNVEG(I,M)= 0.0
-          ENDIF
-          PFTAREAA(I,M)=PFTAREAB(I,M)-BURNVEG(I,M)
-         ENDIF
-480     CONTINUE
-475    CONTINUE 
-470   CONTINUE 
-C
-      DO 490 I = IL1, IL2
-       BURNAREA(I)=BURNVEG(I,1)+BURNVEG(I,2)+BURNVEG(I,3)+BURNVEG(I,4)+  
-     &             BURNVEG(I,5)+BURNVEG(I,6)+BURNVEG(I,7)+BURNVEG(I,8)+  
-     &             BURNVEG(I,9)
-       BURNFRAC(I)=100.*BURNAREA(I)/GRCLAREA(I)
-490   CONTINUE
-C
-C     CHECK THAT THE SUM OF FRACTION OF LEAVES, STEM, AND ROOT 
-C     THAT NEEDS TO BE BURNED AND CONVERTED INTO CO2, AND FRACTION THAT 
-C     NEEDS TO BECOME LITTER DOESN'T EXCEED ONE.
-C
-      DO 500 J = 1, ICC
-        N = SORT(J)
-        IF( (FRCO2LF(N)+FRLTRLF(N)).GT.1.0 )    CALL XIT('DISTURB',-3)
-        IF( (FRCO2STM(N)+FRLTRSTM(N)).GT.1.0 )  CALL XIT('DISTURB',-4)
-        IF( (FRCO2RT(N)+FRLTRRT(N)).GT.1.0 )    CALL XIT('DISTURB',-5)
-        IF(  FRLTRBRN(N).GT.1.0 )               CALL XIT('DISTURB',-6)
-500   CONTINUE
-C
-C     AND FINALLY ESTIMATE AMOUNT OF LITTER GENERATED FROM EACH PFT, AND
-C     EACH VEGETATION COMPONENT (LEAVES, STEM, AND ROOT) BASED ON THEIR
-C     RESISTANCE TO COMBUSTION. WE ALSO ESTIMATE CO2 EMISSIONS FROM EACH
-C     OF THESE COMPONENTS. NOTE THAT THE LITTER WHICH IS GENERATED DUE 
-C     TO DISTURBANCE IS UNIFORMLY DISTRIBUTED OVER THE ENTIRE AREA OF 
-C     A GIVEN PFT, AND THIS ESSENTIALLY THINS THE VEGETATION BIOMASS. 
-C     AT THIS STAGE WE DO NOT MAKE THE BURN AREA BARE, AND THEREFORE
-C     FIRE DOESN'T CHANGE THE FRACTIONAL COVERAGE OF PFTs.  
-C
-      DO 520 J = 1, ICC
-        N = SORT(J)
-        DO 530 I = IL1, IL2
-         IF (FCANCMX(I,J).GT.0.0) THEN
-C
-          IF(PFTAREAB(I,J).GT.ZERO)THEN
-            GLFLTRDT(I,J)=FRLTRLF(N) *GLEAFMAS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            BLFLTRDT(I,J)=FRLTRLF(N) *BLEAFMAS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            STEMLTDT(I,J)=FRLTRSTM(N)*STEMMASS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            ROOTLTDT(I,J)=FRLTRRT(N) *ROOTMASS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            GLCAEMLS(I,J)=FRCO2LF(N) *GLEAFMAS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            BLCAEMLS(I,J)=FRCO2LF(N) *BLEAFMAS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            STCAEMLS(I,J)=FRCO2STM(N)*STEMMASS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            RTCAEMLS(I,J)=FRCO2RT(N) *ROOTMASS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
-C
-            LTRCEMLS(I,J)=FRLTRBRN(N)*LITRMASS(I,J)*
-     &       (BURNVEG(I,J)/PFTAREAB(I,J))
+      areamult(i)=((1.0-extnprob(i))*(2.0-extnprob(i)))/ &
+       extnprob(i)**2.0
+      !
+      !         area burned, km^2
+      burnarea(i)=arbn1day(i)*areamult(i)
+      !
+      !         flag testing:
+      !         some regions can have multiple fires in our representative
+      !         area, to accomodate this we have a fire density multiplier
+      !         in most regions this is unity. in regions with high fire
+      !         density this becomes dependent upon the amount of grass in
+      !         the gridcell, the logic is that grasslands more rapidly
+      !         respond to drying conditions, rapidly refresh the c stocks
+      !         and do not have long lasting, smouldering fires
+      !         should this be per mosiac or per gridcell?? i think per
+      !         gridcell but this would make the mosiacs all higher...
+      !         problem? -nothing implimented yet.
+      !
+      burnarea(i)=burnarea(i)*(grclarea(i)/reparea)*probfire(i)
+      burnfrac(i)=100.*burnarea(i)/grclarea(i)
+      !
+    end if
+  end do ! loop 430
+  !
+  !     make sure area burned is not greater than the vegetated area.
+  !     distribute burned area equally amongst pfts present in the grid cell.
+  !
+  do i = il1, il2
+    vegarea(i)=pftareab(i,1)+pftareab(i,2)+pftareab(i,3)+ &
+              pftareab(i,4)+pftareab(i,5)+pftareab(i,6)+ &
+              pftareab(i,7)+pftareab(i,8)+pftareab(i,9)
+    if (burnarea(i)>vegarea(i)) then
+      burnarea(i)=vegarea(i)
+      burnfrac(i)=100.*burnarea(i)/grclarea(i)
+    end if
+  end do ! loop 460
+  !
+  k1=0
+  do j = 1, ic
+    if (j==1) then
+      k1 = k1 + 1
+    else
+      k1 = k1 + nol2pfts(j-1)
+    end if
+    k2 = k1 + nol2pfts(j) - 1
+    do m = k1, k2
+      do i = il1, il2
+        if (fcancmx(i,m)>0.0) then
+          if (vegarea(i)>zero) then
+            burnveg(i,m)= (burnarea(i)*pftareab(i,m)/vegarea(i))
+            if (j==3) then  ! crops not allowed to burn
+              burnveg(i,m)= 0.0
+            end if
+          else
+            burnveg(i,m)= 0.0
+          end if
+          pftareaa(i,m)=pftareab(i,m)-burnveg(i,m)
+        end if
+      end do ! loop 480
+    end do ! loop 475
+  end do ! loop 470
+  !
+  do i = il1, il2
+    burnarea(i)=burnveg(i,1)+burnveg(i,2)+burnveg(i,3)+burnveg(i,4)+ &
+              burnveg(i,5)+burnveg(i,6)+burnveg(i,7)+burnveg(i,8)+ &
+              burnveg(i,9)
+    burnfrac(i)=100.*burnarea(i)/grclarea(i)
+  end do ! loop 490
+  !
+  !     check that the sum of fraction of leaves, stem, and root
+  !     that needs to be burned and converted into co2, and fraction that
+  !     NEEDS TO BECOME LITTER DOESN'T EXCEED ONE.
+  !
+  do j = 1, icc
+    n = sort(j)
+    if ( (frco2lf(n)+frltrlf(n))>1.0)    call xit('DISTURB',-3)
+    if ( (frco2stm(n)+frltrstm(n))>1.0)  call xit('DISTURB',-4)
+    if ( (frco2rt(n)+frltrrt(n))>1.0)    call xit('DISTURB',-5)
+    if (frltrbrn(n)>1.0)               call xit('DISTURB',-6)
+  end do ! loop 500
+  !
+  !     and finally estimate amount of litter generated from each pft, and
+  !     each vegetation component (leaves, stem, and root) based on their
+  !     resistance to combustion. we also estimate co2 emissions from each
+  !     of these components. note that the litter which is generated due
+  !     to disturbance is uniformly distributed over the entire area of
+  !     a given pft, and this essentially thins the vegetation biomass.
+  !     at this stage we do not make the burn area bare, and therefore
+  !     FIRE DOESN'T CHANGE THE FRACTIONAL COVERAGE OF PFTs.
+  !
+  do j = 1, icc
+    n = sort(j)
+    do i = il1, il2
+      if (fcancmx(i,j)>0.0) then
+        !
+        if (pftareab(i,j)>zero) then
+          glfltrdt(i,j)=frltrlf(n) *gleafmas(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          blfltrdt(i,j)=frltrlf(n) *bleafmas(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          stemltdt(i,j)=frltrstm(n)*stemmass(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          rootltdt(i,j)=frltrrt(n) *rootmass(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          glcaemls(i,j)=frco2lf(n) *gleafmas(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          blcaemls(i,j)=frco2lf(n) *bleafmas(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          stcaemls(i,j)=frco2stm(n)*stemmass(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          rtcaemls(i,j)=frco2rt(n) *rootmass(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
+          !
+          ltrcemls(i,j)=frltrbrn(n)*litrmass(i,j)* &
+        (burnveg(i,j)/pftareab(i,j))
 
-C          CALCULATE THE EMISSIONS OF TRACE GASES AND AEROSOLS BASED UPON HOW
-C          MUCH PLANT MATTER WAS BURNT
+          !          calculate the emissions of trace gases and aerosols based upon how
+          !          much plant matter was burnt
 
-C          SUM ALL POOLS THAT WILL BE CONVERTED TO EMISSIONS/AEROSOLS (g C/M2)
-           TOT_EMIT = (GLCAEMLS(I,J) + BLCAEMLS(I,J) + RTCAEMLS(I,J)
-     &            + STCAEMLS(I,J) + LTRCEMLS(I,J)) * 1000.0
+          !          sum all pools that will be converted to emissions/aerosols (g c/m2)
+          tot_emit = (glcaemls(i,j) + blcaemls(i,j) + rtcaemls(i,j) &
+                      + stcaemls(i,j) + ltrcemls(i,j)) * 1000.0
 
-C          ADD IN THE EMISSIONS DUE TO LUC FIRES (DEFORESTATION)
-C          THE LUC EMISSIONS ARE CONVERTED FROM umol CO2 m-2 s-1
-C          TO g C m-2 (day-1) BEFORE ADDING TO TOT_EMIT
-           TOT_EMIT = TOT_EMIT + (LUCEMCOM(I) / 963.62 * 1000.0)
+          !          add in the emissions due to luc fires (deforestation)
+          !          the luc emissions are converted from umol co2 m-2 s-1
+          !          to g c m-2 (day-1) before adding to tot_emit
+          tot_emit = tot_emit + (lucemcom(i) / 963.62 * 1000.0)
 
-C          CONVERT BURNT PLANT MATTER FROM CARBON TO DRY ORGANIC MATTER USING 
-C          A CONVERSION FACTOR, ASSUME ALL PARTS OF THE PLANT HAS THE SAME
-C          RATIO OF CARBON TO DRY ORGANIC MATTER. UNITS: Kg DOM / M2
-           TOT_EMIT_DOM = TOT_EMIT / C2DOM
+          !          convert burnt plant matter from carbon to dry organic matter using
+          !          a conversion factor, assume all parts of the plant has the same
+          !          ratio of carbon to dry organic matter. units: kg dom / m2
+          tot_emit_dom = tot_emit / c2dom
 
-C          CONVERT THE DOM TO EMISSIONS/AEROSOLS USING EMISSIONS FACTORS
-C          UNITS: g COMPOUND / M2
+          !          convert the dom to emissions/aerosols using emissions factors
+          !          units: g compound / m2
 
-           EMIT_CO2(I) = EMIT_CO2(I) + EMIF_CO2(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_CO(I) = EMIT_CO(I) + EMIF_CO(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_CH4(I) = EMIT_CH4(I) + EMIF_CH4(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_NMHC(I) = EMIT_NMHC(I) + EMIF_NMHC(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_H2(I) = EMIT_H2(I) + EMIF_H2(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_NOX(I) = EMIT_NOX(I) + EMIF_NOX(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_N2O(I) = EMIT_N2O(I) + EMIF_N2O(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_PM25(I) = EMIT_PM25(I) + EMIF_PM25(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_TPM(I) = EMIT_TPM(I) + EMIF_TPM(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_TC(I) = EMIT_TC(I) + EMIF_TC(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_OC(I) = EMIT_OC(I) + EMIF_OC(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-           EMIT_BC(I) = EMIT_BC(I) + EMIF_BC(J) * 
-     &                   TOT_EMIT_DOM * FCANCMX(I,J)
-          ENDIF
-C
-         ENDIF
-530     CONTINUE
-520   CONTINUE
-C
-600   CONTINUE
+          emit_co2(i) = emit_co2(i) + emif_co2(j) * &
+                         tot_emit_dom * fcancmx(i,j)
+          emit_co(i) = emit_co(i) + emif_co(j) * &
+                        tot_emit_dom * fcancmx(i,j)
+          emit_ch4(i) = emit_ch4(i) + emif_ch4(j) * &
+                         tot_emit_dom * fcancmx(i,j)
+          emit_nmhc(i) = emit_nmhc(i) + emif_nmhc(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+          emit_h2(i) = emit_h2(i) + emif_h2(j) * &
+                        tot_emit_dom * fcancmx(i,j)
+          emit_nox(i) = emit_nox(i) + emif_nox(j) * &
+                         tot_emit_dom * fcancmx(i,j)
+          emit_n2o(i) = emit_n2o(i) + emif_n2o(j) * &
+                         tot_emit_dom * fcancmx(i,j)
+          emit_pm25(i) = emit_pm25(i) + emif_pm25(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+          emit_tpm(i) = emit_tpm(i) + emif_tpm(j) * &
+                         tot_emit_dom * fcancmx(i,j)
+          emit_tc(i) = emit_tc(i) + emif_tc(j) * &
+                        tot_emit_dom * fcancmx(i,j)
+          emit_oc(i) = emit_oc(i) + emif_oc(j) * &
+                        tot_emit_dom * fcancmx(i,j)
+          emit_bc(i) = emit_bc(i) + emif_bc(j) * &
+                        tot_emit_dom * fcancmx(i,j)
+        end if
+        !
+      end if
+    end do ! loop 530
+  end do ! loop 520
+  !
+600 continue
 
-      RETURN
-      END
+  return
+end

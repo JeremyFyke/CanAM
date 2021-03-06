@@ -1,1451 +1,1622 @@
-      SUBROUTINE     CTEM( FCANCMX,    FSNOW,     SAND,      CLAY,  
-     2                          IC,      ILG,      IL1,       IL2,
-     3                          IG,      ICC,     IDAY,      RADJ, 
-     4                       TCANO,    TCANS,    TBARC,    TBARCS,    
-     5                       TBARG,   TBARGS,       TA,     DELZW,
-     6                     ANCSVEG,  ANCGVEG, RMLCSVEG,  RMLCGVEG,    
-     7                       ZBOTW,   THLIQC,   THLIQG,    DELTAT,
-     8                        VMOD,  LIGHTNG,  
-     9                        TBAR,    L2MAX,
-     A                    NOL2PFTS, PFCANCMX, NFCANCMX,  LNDUSEON,
-     B                      THICEC, SOILDPTH, SPINFAST,   TODFRAC,
-     C                     WETFRAC,WETFRAC_S,   POPDIN,    DOFIRE,
-     D                     ISAND,       AREA,
-C
-C    -------------- INPUTS USED BY CTEM ARE ABOVE THIS LINE ---------
-C
-     C                    STEMMASS, ROOTMASS, LITRMASS,  GLEAFMAS,
-     D                    BLEAFMAS, SOILCMAS,    AILCG,      AILC,
-     E                       ZOLNC, RMATCTEM,    RMATC,     AILCB,
-     F                    FLHRLOSS,  PANDAYS, LFSTATUS,  GRWTHEFF,
-     G                    LYSTMMAS, LYROTMAS, TYMAXLAI,  VGBIOMAS,
-     H                    GAVGLTMS, GAVGSCMS, STMHRLOS,      SLAI, 
-     I                     BMASVEG, CMASVEGC, COLDDAYS,  ROTHRLOS,
-     J                      FCANMX,   ALVISC,   ALNIRC,   GAVGLAI,
-     K                    GAVGLFMS, GAVGRTMS, GAVGSTMS,
-C
-C    -------------- INPUTS UPDATED BY CTEM ARE ABOVE THIS LINE ------
-C
-     L                        NPP,       NEP, HETRORES,   AUTORES,
-     M                   SOILRESP,        RM,       RG,       NBP,
-     N                     LITRES,    SOCRES,      GPP, DSTCEMLS1,
-     O                   LITRFALL,  HUMIFTRS,  VEGHGHT,  ROOTDPTH,
-     P                        RML,       RMS,      RMR,  TLTRLEAF,
-     Q                   TLTRSTEM,  TLTRROOT, LEAFLITR,  ROOTTEMP,
-     R                   BURNFRAC, PROBFIRE,  LUCEMCOM,  LUCLTRIN, 
-     S                   LUCSOCIN, DSTCEMLS3, GAVGNPLF,  GAVGNPST,
-     T                   GAVGNPRT,   CH4WET1,  CH4WET2,   WETFDYN,
-     U                    CH4DYN1,   CH4DYN2,  PAICGAT,  SLAICGAT)
-C
-C    ---------------- OUTPUTS ARE LISTED ABOVE THIS LINE ------------
-C
-C
-C             CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) - V1.1 incomplete
-C
-C
-C     15  JUL 2016  - REMOVED UNUSED "CURLATNO".
-C     12  MAR 2015  - REMOVE ALL CODE RELATED TO CALCULATION OF GRCLAREA
-C     M. LAZARE       AND PASS IN "AREA" ARRAY WHICH HAS ALREADY BEEN
-C                     CALCULATED IN THE AGCM PHYSICS WRAPPER.
-C                   - "STDALN" OPTION REMOVED.
-C     31  OCT 2015  - INPUT {UWIND,VWIND} REPLACED BY VMOD IN CONJUNCTION
-C     M. LAZARE       WITH OTHER CHANGES TO USE PROPER WIND MAGNITUDE
-C                     AND NOT STRESSES. SEE ALSO ROUTINE "DISTURB".
-C     19  SEP. 2001 - THIS IS THE MAIN TERRESTRIAL CARBON MODEL SUBROUTINE
-C     V. ARORA        
-C                     ALL PRIMARY CTEM SUBROUTINES ARE CALLED FROM HERE,
-C                     EXCEPT PHTSYN WHICH IS CALLED FROM TSOLVC
-C    
-C    -----------------------------------------------------------------
-C
-C     INPUTS
-C
-C     FCANCMX  - MAX. FRACTIONAL COVERAGE OF CTEM's 9 PFTs, BUT THIS CAN BE
-C                MODIFIED BY LAND-USE CHANGE, AND COMPETITION BETWEEN PFTs
-C     FSNOW    - FRACTION OF SNOW SIMULATED BY CLASS
-C     SAND     - PERCENTAGE SAND
-C     CLAY     - PERCENTAGE CLAY
-C     AREA     - FRACTION AREA OF LAND (FOR ROUTINE DISTURB, IE FOR FIRE)
-C     ICC      - NO OF PFTs FOR USE BY CTEM, CURRENTLY 9
-C     IC       - NO OF PFTs FOR USE BY CLASS, CURRENTLY 4
-C     IG       - NO. OF SOIL LAYERS, 3
-C     ILG      - NO. OF GRID CELLS IN LATITUDE CIRCLE
-C     IL1,IL2  - IL1=1, IL2=ILG
-C     IDAY     - DAY OF YEAR
-C     RADJ     - LATITUDE IN RADIANS
-C     TCANO    - CANOPY TEMPERATURE FOR CANOPY OVER GROUND SUBAREA, K
-C     TCANS    - CANOPY TEMPERATURE FOR CANOPY OVER SNOW SUBAREA
-C     TBARC    - SOIL TEMPERATURE FOR CANOPY OVER GROUND SUBAREA, K
-C     TBARCS   - SOIL TEMPERATURE FOR CANOPY OVER SNOW SUBAREA
-C     TBARG    - SOIL TEMPERATURE FOR GROUND SUBAREA
-C     TBARGS   - SOIL TEMPERATURE FOR SNOW OVER GROUND SUBAREA
-C     TA       - AIR TEMPERATURE, K
-C     ANCSVEG  - NET PHOTOSYNTHETIC RATE FOR CTEMs 9 PFTs FOR
-C                CANOPY OVER SNOW SUBAREA
-C     ANCGVEG  - NET PHOTOSYNTHETIC RATE FOR CTEMs 9 PFTs FOR
-C                CANOPY OVER GROUND SUBAREA
-C     RMLCSVEG - LEAF RESPIRATION RATE FOR CTEMs 9 PFTs FOR
-C                CANOPY OVER SNOW SUBAREA
-C     RMLCGVEG - LEAF RESPIRATION RATE FOR CTEMs 9 PFTs FOR
-C                CANOPY OVER GROUND SUBAREA
-C     DELZW    - THICKNESSES OF THE 3 SOIL LAYERS
-C     ZBOTW    - BOTTOM OF SOIL LAYERS
-C     THLIQC   - LIQUID MOIS. CONTENT OF 3 SOIL LAYERS, FOR CANOPY
-C                OVER SNOW AND CANOPY OVER GROUND SUBAREAS
-C     THLIQG   - LIQUID MOIS. CONTENT OF 3 SOIL LAYERS, FOR GROUND
-C                AND SNOW OVER GROUND SUBAREAS
-C     DELTAT   - CTEM TIME STEP IN DAYS
-C     VMOD     - WIND SPEED, M/S
-C     LIGHTNG  - TOTAL LIGHTNING FREQUENCY, FLASHES/KM2.YEAR
-C     PRBFRHUC - PROBABILITY OF FIRE DUE TO HUMAN CAUSES
-C     EXTNPROB - FIRE EXTINGUSINGING PROBABILITY
-C     TBAR     - SOIL TEMPERATURE, K
-C     L2MAX    - MAX. NUMBER OF LEVEL 2 CTEM PFTs
-C     NOL2PFTS - NUMBER OF LEVEL 2 CTEM PFTs
-C     PFCANCMX - PREVIOUS YEAR's FRACTIONAL COVERAGES OF PFTs
-C     NFCANCMX - NEXT YEAR's FRACTIONAL COVERAGES OF PFTs
-C     LNDUSEON - INTEGER SWITCH TO RUN THE LAND USE CHANGE SUBROUTINE
-C                OR NOT. =1 MEANS YES.
-C     THICEC   - FROZEN MOIS. CONTENT OF 3 SOIL LAYERS, FOR CANOPY
-C                OVER SNOW AND CANOPY OVER GROUND SUBAREAS
-C     SOILDPTH - SOIL DEPTH (M)
-C     SPINFAST - SPINUP FACTOR FOR SOIL CARBON WHOSE DEFAULT VALUE IS
-C                1. AS THIS FACTOR INCREASES THE SOIL C POOL WILL COME
-C                INTO EQUILIBRIUM FASTER. REASONABLE VALUE FOR SPINFAST
-C                IS BETWEEN 5 AND 10. WHEN SPINFAST.NE.1 THEN THE 
-C                BALCAR SUBROUTINE IS NOT RUN.
-C     TODFRAC  - MAX. FRACTIONAL COVERAGE OF CTEM's 9 PFTs BY THE END
-C                OF THE DAY, FOR USE BY LAND USE SUBROUTINE
-C     WETFRAC  - SPECIFIED CONSTANT WETLAND FRACTION FOR NOW READ
-C                FROM A FILE
-C   WETFRAC_S  - SLOPE BASED WETLAND FRACTION FOR ESTIMATING DYNAMIC
-C                WETLAND FRACTION
-C     POPDIN   - POPULATION DENSITY (PEOPLE / KM^2)
-C
-C     UPDATES
-C
-C     STEMMASS - STEM MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     ROOTMASS - ROOT MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     GLEAFMAS - GREEN LEAF MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     BLEAFMAS - BROWN LEAF MASS FOR EACH OF THE 9 CTEM PFTs, Kg C/M2
-C     LITRMASS - LITTER MASS FOR EACH OF THE 9 CTEM PFTs + BARE, Kg C/M2
-C     SOILCMAS - SOIL CARBON MASS FOR EACH OF THE 9 CTEM PFTs 
-C                 + BARE, Kg C/M2
-C     AILCG    - GREEN LAI FOR CTEM's 9 PFTs
-C     AILC     - LUMPED LAI FOR CLASS' 4 PFTs
-C     ZOLNC    - LUMPED LOG OF ROUGHNESS LENGTH FOR CLASS' 4 PFTs
-C     RMATCTEM - FRACTION OF ROOTS FOR EACH OF CTEM's 9 PFTs IN EACH
-C                SOIL LAYER
-C     RMATC    - FRACTION OF ROOTS FOR EACH OF CLASS' 4 PFTs IN EACH
-C                SOIL LAYER
-C     AILCB    - BROWN LAI FOR CTEM's 9 PFTs. FOR NOW WE ASSUME ONLY
-C                GRASSES CAN HAVE BROWN LAI
-C     FLHRLOSS - FALL OR HARVEST LOSS FOR DECIDUOUS TREES AND CROPS,
-C                RESPECTIVELY, Kg C/M2
-C     PANDAYS  - DAYS WITH POSITIVE NET PHOTOSYNTHESIS (An) FOR USE IN
-C                THE PHENOLOGY SUBROUTINE
-C     LFSTATUS - LEAF PHENOLOGY STATUS
-C     GRWTHEFF - GROWTH EFFICIENCY. CHANGE IN BIOMASS PER YEAR PER
-C                UNIT MAX. LAI (Kg C/M2)/(M2/M2), FOR USE IN MORTALITY
-C                SUBROUTINE
-C     LYSTMMAS - STEM MASS AT THE END OF LAST YEAR
-C     LYROTMAS - ROOT MASS AT THE END OF LAST YEAR
-C     TYMAXLAI - THIS YEAR's MAXIMUM LAI
-C     VGBIOMAS - GRID AVERAGED VEGETATION BIOMASS, Kg C/M2
-C     GAVGLTMS - GRID AVERAGED LITTER MASS, Kg C/M2
-C     GAVGSCMS - GRID AVERAGED SOIL C MASS, Kg C/M2
-C     STMHRLOS - STEM HARVEST LOSS FOR CROPS, Kg C/M2
-C     SLAI     - STORAGE/IMAGINARY LAI FOR PHENOLOGY PURPOSES
-C     BMASVEG  - TOTAL (GLEAF + STEM + ROOT) BIOMASS FOR EACH CTEM PFT, Kg C/M2
-C     CMASVEGC - TOTAL CANOPY MASS FOR EACH OF THE 4 CLASS PFTs. RECALL THAT 
-C                CLASS REQUIRES CANOPY MASS AS AN INPUT, AND THIS IS NOW 
-C                PROVIDED BY CTEM. KG/M2.
-C     COLDDAYS - COLD DAYS COUNTER FOR TRACKING DAYS BELOW A CERTAIN
-C                TEMPERATURE THRESHOLD FOR NDL DCD AND CROP PFTs.
-C     ROTHRLOS - ROOT DEATH AS CROPS ARE HARVESTED, Kg C/M2
-C     FCANMX   - FRACTIONAL COVERAGE OF CLASS' 4 PFTs
-C     ALVISC   - VISIBLE ALBEDO FOR CLASS' 4 PFTs
-C     ALNIRC   - NEAR IR ALBEDO FOR CLASS' 4 PFTs
-C     GAVGLAI  - GRID AVERAGED GREEN LEAF AREA INDEX
-C     GAVGLFMS - GRID AVERAGED GREEN LEAF MASS, Kg C/M2
-C     GAVGSTMS - GRID AVERAGED STEM MASS, Kg C/M2
-C     GAVGRTMS - GRID AVERAGED ROOT MASS, Kg C/M2
-C
-C
-C     OUTPUTS
-C                GRID-AVERAGED FLUXES IN u-MOL CO2/M2.SEC
-C
-C     NPP      - NET PRIMARY PRODUCTIVITY
-C     NEP      - NET ECOSYSTEM PRODUCTIVITY
-C     HETRORES - HETEROTROPHIC RESPIRATION
-C     AUTORES  - AUTOTROPHIC RESPIRATION
-C     SOILRESP - SOIL RESPIRATION. THIS INCLUDES ROOT RESPIRATION
-C                AND RESPIRATION FROM LITTER AND SOIL CARBON POOLS.
-C                NOTE THAT SOILRESP IS DIFFERENT FROM SOCRES, WHICH IS
-C                RESPIRATION FROM THE SOIL C POOL.
-C     RM       - MAINTENANCE RESPIRATION
-C     RG       - GROWTH RESPIRATION
-C     NBP      - NET BIOME PRODUCTIVITY
-C     GPP      - GROSS PRIMARY PRODUCTIVITY
-C     LITRES   - LITTER RESPIRATION
-C     SOCRES   - SOIL CARBON RESPIRATION
-C     DSTCEMLS1- CARBON EMISSION LOSSES DUE TO DISTURBANCE (FIRE AT PRESENT)
-C                FROM VEGETATION  
-C     LITRFALL - TOTAL LITTER FALL (FROM LEAVES, STEM, AND ROOT) DUE
-C                TO ALL CAUSES (MORTALITY, TURNOVER, AND DISTURBANCE)
-C     HUMIFTRS - TRANSFER OF HUMIDIFIED LITTER FROM LITTER TO SOIL C
-C                POOL
-C     LUCEMCOM - LAND USE CHANGE (LUC) RELATED COMBUSTION EMISSION LOSSES,
-C                u-MOL CO2/M2.SEC 
-C     LUCLTRIN - LUC RELATED INPUTS TO LITTER POOL, u-MOL CO2/M2.SEC
-C     LUCSOCIN - LUC RELATED INPUTS TO SOIL C POOL, u-MOL CO2/M2.SEC
-C     DSTCEMLS3- CARBON EMISSION LOSSES DUE TO DISTURBANCE (FIRE AT PRESENT)
-C                FROM LITTER POOL
-C     GAVGNPLF - GRID AVERAGED NPP OF LEAVES, u-MOL CO2/M2.SEC
-C     GAVGNPST - GRID AVERAGED NPP OF STEM, u-MOL CO2/M2.SEC
-C     GAVGNPRT - GRID AVERAGED NPP OF ROOTS, u-MOL CO2/M2.SEC
-C     CH4WET1  - WETLAND CH4 EMISSIONS u-MOL CH4-C/M2.SEC (HETRORES)
-C     CH4WET2  - WETLAND CH4 EMISSIONS u-MOL CH4-C/M2.SEC (NPP)
-C     WETFDYN  - DYNAMIC GRIDCELL WETLAND FRACTION DETERMINED USING
-C                SLOPE AND SOIL MOISTURE 
-C     CH4DYN1  - WETLAND CH4 EMISSIONS u-MOL CH4-C/M2.SEC (HETRORES & WETFDYN)
-C     CH4DYN2  - WETLAND CH4 EMISSIONS u-MOL CH4-C/M2.SEC (NPP & WETFDYN)
+subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
+                          ic,      ilg,      il1,       il2, &
+                          ig,      icc,     iday,      radj, &
+                          tcano,    tcans,    tbarc,    tbarcs, &
+                          tbarg,   tbargs,       ta,     delzw, &
+                          ancsveg,  ancgveg, rmlcsveg,  rmlcgveg, &
+                          zbotw,   thliqc,   thliqg,    deltat, &
+                          vmod,  lightng, &
+                          tbar,    l2max, &
+                          nol2pfts, pfcancmx, nfcancmx,  lnduseon, &
+                          thicec, soildpth, spinfast,   todfrac, &
+                          wetfrac,wetfrac_s,   popdin,    dofire, &
+                          isand,       area, &
+  !
+  !    -------------- inputs used by ctem are above this line ---------
+  !
+                          stemmass, rootmass, litrmass,  gleafmas, &
+                          bleafmas, soilcmas,    ailcg,      ailc, &
+                          zolnc, rmatctem,    rmatc,     ailcb, &
+                          flhrloss,  pandays, lfstatus,  grwtheff, &
+                          lystmmas, lyrotmas, tymaxlai,  vgbiomas, &
+                          gavgltms, gavgscms, stmhrlos,      slai, &
+                          bmasveg, cmasvegc, colddays,  rothrlos, &
+                          fcanmx,   alvisc,   alnirc,   gavglai, &
+                          gavglfms, gavgrtms, gavgstms, &
+  !
+  !    -------------- inputs updated by ctem are above this line ------
+  !
+                          npp,       nep, hetrores,   autores, &
+                          soilresp,        rm,       rg,       nbp, &
+                          litres,    socres,      gpp, dstcemls1, &
+                          litrfall,  humiftrs,  veghght,  rootdpth, &
+                          rml,       rms,      rmr,  tltrleaf, &
+                          tltrstem,  tltrroot, leaflitr,  roottemp, &
+                          burnfrac, probfire,  lucemcom,  lucltrin, &
+                          lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
+                          gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
+                          ch4dyn1,   ch4dyn2,  paicgat,  slaicgat)
+  !
+  !    ---------------- outputs are listed above this line ------------
+  !
+  !
+  !             canadian terrestrial ecosystem model (ctem) - v1.1 incomplete
+  !
+  !
+  !     15  jul 2016  - removed unused "CURLATNO".
+  !     12  mar 2015  - remove all code related to calculation of grclarea
+  !     m. lazare       and pass in "AREA" array which has already been
+  !                     calculated in the agcm physics wrapper.
+  !                   - "STDALN" option removed.
+  !     31  oct 2015  - input {uwind,vwind} replaced by vmod in conjunction
+  !     m. lazare       with other changes to use proper wind magnitude
+  !                     and not stresses. see also routine "DISTURB".
+  !     19  sep. 2001 - this is the main terrestrial carbon model subroutine
+  !     v. arora
+  !                     all primary ctem subroutines are called from here,
+  !                     except phtsyn which is called from tsolvc
+  !
+  !    -----------------------------------------------------------------
+  !
+  !     inputs
+  !
+  !     FCANCMX  - MAX. FRACTIONAL COVERAGE OF CTEM's 9 PFTs, BUT THIS CAN BE
+  !                modified by land-use change, and competition between pfts
+  !     fsnow    - fraction of snow simulated by class
+  !     sand     - percentage sand
+  !     clay     - percentage clay
+  !     area     - fraction area of land (for routine disturb, ie for fire)
+  !     icc      - no of pfts for use by ctem, currently 9
+  !     ic       - no of pfts for use by class, currently 4
+  !     ig       - no. of soil layers, 3
+  !     ilg      - no. of grid cells in latitude circle
+  !     il1,il2  - il1=1, il2=ilg
+  !     iday     - day of year
+  !     radj     - latitude in radians
+  !     tcano    - canopy temperature for canopy over ground subarea, k
+  !     tcans    - canopy temperature for canopy over snow subarea
+  !     tbarc    - soil temperature for canopy over ground subarea, k
+  !     tbarcs   - soil temperature for canopy over snow subarea
+  !     tbarg    - soil temperature for ground subarea
+  !     tbargs   - soil temperature for snow over ground subarea
+  !     ta       - air temperature, k
+  !     ancsveg  - net photosynthetic rate for ctems 9 pfts for
+  !                canopy over snow subarea
+  !     ancgveg  - net photosynthetic rate for ctems 9 pfts for
+  !                canopy over ground subarea
+  !     rmlcsveg - leaf respiration rate for ctems 9 pfts for
+  !                canopy over snow subarea
+  !     rmlcgveg - leaf respiration rate for ctems 9 pfts for
+  !                canopy over ground subarea
+  !     delzw    - thicknesses of the 3 soil layers
+  !     zbotw    - bottom of soil layers
+  !     thliqc   - liquid mois. content of 3 soil layers, for canopy
+  !                over snow and canopy over ground subareas
+  !     thliqg   - liquid mois. content of 3 soil layers, for ground
+  !                and snow over ground subareas
+  !     deltat   - ctem time step in days
+  !     vmod     - wind speed, m/s
+  !     lightng  - total lightning frequency, flashes/km2.year
+  !     prbfrhuc - probability of fire due to human causes
+  !     extnprob - fire extingusinging probability
+  !     tbar     - soil temperature, k
+  !     l2max    - max. number of level 2 ctem pfts
+  !     nol2pfts - number of level 2 ctem pfts
+  !     PFCANCMX - PREVIOUS YEAR's FRACTIONAL COVERAGES OF PFTs
+  !     NFCANCMX - NEXT YEAR's FRACTIONAL COVERAGES OF PFTs
+  !     lnduseon - integer :: switch to run the land use change subroutine
+  !                or not. =1 means yes.
+  !     thicec   - frozen mois. content of 3 soil layers, for canopy
+  !                over snow and canopy over ground subareas
+  !     soildpth - soil depth (m)
+  !     spinfast - spinup factor for soil carbon whose default value is
+  !                1. as this factor increases the soil c pool will come
+  !                into equilibrium faster. reasonable value for spinfast
+  !                is between 5 and 10. when spinfast/=1 then the
+  !                balcar subroutine is not run.
+  !     TODFRAC  - MAX. FRACTIONAL COVERAGE OF CTEM's 9 PFTs BY THE END
+  !                of the day, for use by land use subroutine
+  !     wetfrac  - specified constant wetland fraction for now read
+  !                from a file
+  !   wetfrac_s  - slope based wetland fraction for estimating dynamic
+  !                wetland fraction
+  !     popdin   - population density (people / km^2)
+  !
+  !     updates
+  !
+  !     stemmass - stem mass for each of the 9 ctem pfts, kg c/m2
+  !     rootmass - root mass for each of the 9 ctem pfts, kg c/m2
+  !     gleafmas - green leaf mass for each of the 9 ctem pfts, kg c/m2
+  !     bleafmas - brown leaf mass for each of the 9 ctem pfts, kg c/m2
+  !     litrmass - litter mass for each of the 9 ctem pfts + bare, kg c/m2
+  !     soilcmas - soil carbon mass for each of the 9 ctem pfts
+  !                 + bare, kg c/m2
+  !     AILCG    - GREEN LAI FOR CTEM's 9 PFTs
+  !     AILC     - LUMPED LAI FOR CLASS' 4 PFTs
+  !     ZOLNC    - LUMPED LOG OF ROUGHNESS LENGTH FOR CLASS' 4 PFTs
+  !     RMATCTEM - FRACTION OF ROOTS FOR EACH OF CTEM's 9 PFTs IN EACH
+  !                soil layer
+  !     RMATC    - FRACTION OF ROOTS FOR EACH OF CLASS' 4 PFTs IN EACH
+  !                soil layer
+  !     AILCB    - BROWN LAI FOR CTEM's 9 PFTs. FOR NOW WE ASSUME ONLY
+  !                grasses can have brown lai
+  !     flhrloss - fall or harvest loss for deciduous trees and crops,
+  !                respectively, kg c/m2
+  !     pandays  - days with positive net photosynthesis (an) for use in
+  !                the phenology subroutine
+  !     lfstatus - leaf phenology status
+  !     grwtheff - growth efficiency. change in biomass per year per
+  !                unit max. lai (kg c/m2)/(m2/m2), for use in mortality
+  !                subroutine
+  !     lystmmas - stem mass at the end of last year
+  !     lyrotmas - root mass at the end of last year
+  !     TYMAXLAI - THIS YEAR's MAXIMUM LAI
+  !     vgbiomas - grid averaged vegetation biomass, kg c/m2
+  !     gavgltms - grid averaged litter mass, kg c/m2
+  !     gavgscms - grid averaged soil c mass, kg c/m2
+  !     stmhrlos - stem harvest loss for crops, kg c/m2
+  !     slai     - storage/imaginary lai for phenology purposes
+  !     bmasveg  - total (gleaf + stem + root) biomass for each ctem pft, kg c/m2
+  !     cmasvegc - total canopy mass for each of the 4 class pfts. recall that
+  !                class requires canopy mass as an input, and this is now
+  !                provided by ctem. kg/m2.
+  !     colddays - cold days counter for tracking days below a certain
+  !                temperature threshold for ndl dcd and crop pfts.
+  !     rothrlos - root death as crops are harvested, kg c/m2
+  !     FCANMX   - FRACTIONAL COVERAGE OF CLASS' 4 PFTs
+  !     ALVISC   - VISIBLE ALBEDO FOR CLASS' 4 PFTs
+  !     ALNIRC   - NEAR IR ALBEDO FOR CLASS' 4 PFTs
+  !     gavglai  - grid averaged green leaf area index
+  !     gavglfms - grid averaged green leaf mass, kg c/m2
+  !     gavgstms - grid averaged stem mass, kg c/m2
+  !     gavgrtms - grid averaged root mass, kg c/m2
+  !
+  !
+  !     outputs
+  !                grid-averaged fluxes in u-mol co2/m2.sec
+  !
+  !     npp      - net primary productivity
+  !     nep      - net ecosystem productivity
+  !     hetrores - heterotrophic respiration
+  !     autores  - autotrophic respiration
+  !     soilresp - soil respiration. this includes root respiration
+  !                and respiration from litter and soil carbon pools.
+  !                note that soilresp is different from socres, which is
+  !                respiration from the soil c pool.
+  !     rm       - maintenance respiration
+  !     rg       - growth respiration
+  !     nbp      - net biome productivity
+  !     gpp      - gross primary productivity
+  !     litres   - litter respiration
+  !     socres   - soil carbon respiration
+  !     dstcemls1- carbon emission losses due to disturbance (fire at present)
+  !                from vegetation
+  !     litrfall - total litter fall (from leaves, stem, and root) due
+  !                to all causes (mortality, turnover, and disturbance)
+  !     humiftrs - transfer of humidified litter from litter to soil c
+  !                pool
+  !     lucemcom - land use change (luc) related combustion emission losses,
+  !                u-mol co2/m2.sec
+  !     lucltrin - luc related inputs to litter pool, u-mol co2/m2.sec
+  !     lucsocin - luc related inputs to soil c pool, u-mol co2/m2.sec
+  !     dstcemls3- carbon emission losses due to disturbance (fire at present)
+  !                from litter pool
+  !     gavgnplf - grid averaged npp of leaves, u-mol co2/m2.sec
+  !     gavgnpst - grid averaged npp of stem, u-mol co2/m2.sec
+  !     gavgnprt - grid averaged npp of roots, u-mol co2/m2.sec
+  !     ch4wet1  - wetland ch4 emissions u-mol ch4-c/m2.sec (hetrores)
+  !     ch4wet2  - wetland ch4 emissions u-mol ch4-c/m2.sec (npp)
+  !     wetfdyn  - dynamic gridcell wetland fraction determined using
+  !                slope and soil moisture
+  !     ch4dyn1  - wetland ch4 emissions u-mol ch4-c/m2.sec (hetrores & wetfdyn)
+  !     ch4dyn2  - wetland ch4 emissions u-mol ch4-c/m2.sec (npp & wetfdyn)
 
-C                OTHER QUANTITIES
-C
-C     VEGHGHT  - VEGETATION HEIGHT (METERS)
-C     ROOTDPTH - 99% SOIL ROOTING DEPTH (METERS)
-C                BOTH VEGHGHT & ROOTDPTH CAN BE USED AS DIAGNOSTICS TO SEE
-C                HOW VEGETATION GROWS ABOVE AND BELOW GROUND, RESPECTIVELY
-C     RML      - LEAF MAINTENANCE RESPIRATION (u-MOL CO2/M2.SEC)
-C     RMS      - STEM MAINTENANCE RESPIRATION (u-MOL CO2/M2.SEC)
-C     RMR      - ROOT MAINTENANCE RESPIRATION (u-MOL CO2/M2.SEC)
-C     TLTRLEAF - TOTAL LEAF LITTER FALL RATE (u-MOL CO2/M2.SEC)
-C     TLTRSTEM - TOTAL STEM LITTER FALL RATE (u-MOL CO2/M2.SEC)
-C     TLTRROOT - TOTAL ROOT LITTER FALL RATE (u-MOL CO2/M2.SEC)
-C     LEAFLITR - LEAF LITTER FALL RATE (u-MOL CO2/M2.SEC). THIS LEAF LITTER
-C                DOES NOT INCLUDE LITTER GENERATED DUE TO MORTALITY/FIRE
-C     ROOTTEMP - ROOT TEMPERATURE, K
-C     AFRLEAF  - ALLOCATION FRACTION FOR LEAVES
-C     AFRSTEM  - ALLOCATION FRACTION FOR STEM
-C     AFRROOT  - ALLOCATION FRACTION FOR ROOT
-C     WTSTATUS - SOIL WATER STATUS USED FOR CALCULATING ALLOCATION FRACTIONS
-C     LTSTATUS - LIGHT STATUS USED FOR CALCULATING ALLOCATION FRACTIONS
-C     BURNAREA - AREA BURNED DUE TO FIRE FOR EVERY GRID CELL, KM2
-C     PROBFIRE - PROBABILITY OF FIRE FOR EVERY GRID CELL
-C
-      IMPLICIT NONE
-C     
-      INTEGER     KK
+  !                other quantities
+  !
+  !     veghght  - vegetation height (meters)
+  !     rootdpth - 99% soil rooting depth (meters)
+  !                both veghght & rootdpth can be used as diagnostics to see
+  !                how vegetation grows above and below ground, respectively
+  !     rml      - leaf maintenance respiration (u-mol co2/m2.sec)
+  !     rms      - stem maintenance respiration (u-mol co2/m2.sec)
+  !     rmr      - root maintenance respiration (u-mol co2/m2.sec)
+  !     tltrleaf - total leaf litter fall rate (u-mol co2/m2.sec)
+  !     tltrstem - total stem litter fall rate (u-mol co2/m2.sec)
+  !     tltrroot - total root litter fall rate (u-mol co2/m2.sec)
+  !     leaflitr - leaf litter fall rate (u-mol co2/m2.sec). this leaf litter
+  !                does not include litter generated due to mortality/fire
+  !     roottemp - root temperature, k
+  !     afrleaf  - allocation fraction for leaves
+  !     afrstem  - allocation fraction for stem
+  !     afrroot  - allocation fraction for root
+  !     wtstatus - soil water status used for calculating allocation fractions
+  !     ltstatus - light status used for calculating allocation fractions
+  !     burnarea - area burned due to fire for every grid cell, km2
+  !     probfire - probability of fire for every grid cell
+  !
+  implicit none
+  !
+  integer     :: kk !<
 
-      PARAMETER(KK=12)  ! PRODUCT OF CLASS PFTs AND L2MAX (4 x 3 = 12)
-C
-      LOGICAL   DOFIRE, DO_MORTALITY
+  parameter(kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
+  !
+  logical   :: dofire !<
+  logical   :: do_mortality !<
 
-      INTEGER      IC,      ICC,      ILG,      IL1,       IL2,      IG, 
-     1           IDAY,        I,        J,        K,
-     2         ICHECK,   ICOUNT,        N,        M, SORT(ICC),   L2MAX,
-     3   NOL2PFTS(IC),       K1,       K2, LNDUSEON,  SPINFAST
-C
-      INTEGER       PANDAYS(ILG,ICC), COLDDAYS(ILG,2),
-     1             LFSTATUS(ILG,ICC), ISAND(ILG,IG)                 
-C
-      REAL FSNOW(ILG),  SAND(ILG,IG),  CLAY(ILG,IG),     THLIQC(ILG,IG),
-     1     TCANO(ILG),    TCANS(ILG), TBARC(ILG,IG),   RMATC(ILG,IC,IG),
-     2  ZBOTW(ILG,IG),      RML(ILG),      GPP(ILG),   FCANCMX(ILG,ICC),
-     3 TBARCS(ILG,IG), TBARG(ILG,IG),TBARGS(ILG,IG),     THLIQG(ILG,IG),
-     4      RADJ(ILG),       TA(ILG),        DELTAT,      DELZW(ILG,IG),
-     5   TBAR(ILG,IG),THICEC(ILG,IG), SOILDPTH(ILG),   TODFRAC(ILG,ICC),
-     6              YESFRAC(ILG,ICC)
-C
-      REAL  STEMMASS(ILG,ICC),   ROOTMASS(ILG,ICC), LITRMASS(ILG,ICC+1),
-     1      GLEAFMAS(ILG,ICC),   BLEAFMAS(ILG,ICC), SOILCMAS(ILG,ICC+1),
-     2       ANCSVEG(ILG,ICC),    ANCGVEG(ILG,ICC),   RMLCSVEG(ILG,ICC),
-     3      RMLCGVEG(ILG,ICC),      AILCG(ILG,ICC),        AILC(ILG,IC),
-     4   RMATCTEM(ILG,ICC,IG),       ZOLNC(ILG,IC),      AILCB(ILG,ICC),
-     5          VGBIOMAS(ILG),       GAVGLTMS(ILG),       GAVGSCMS(ILG),
-     6          SLAI(ILG,ICC),    BMASVEG(ILG,ICC),    CMASVEGC(ILG,IC),
-     7       VEGHGHT(ILG,ICC),   ROOTDPTH(ILG,ICC),   GPPCSVEG(ILG,ICC),
-     8      GPPCGVEG(ILG,ICC),   PFCANCMX(ILG,ICC),      FCANMX(ILG,IC),
-     9      NFCANCMX(ILG,ICC),      ALVISC(ILG,IC),      ALNIRC(ILG,IC),
-     A           GAVGLAI(ILG),       GAVGLFMS(ILG),       GAVGSTMS(ILG),
-     B          GAVGRTMS(ILG)
-C
-      REAL   NPP(ILG),      NEP(ILG),  HETRORES(ILG),      AUTORES(ILG),
-     1  SOILRESP(ILG),       RM(ILG),        RG(ILG),          NBP(ILG),
-     2 DSTCEMLS1(ILG), LITRFALL(ILG),  HUMIFTRS(ILG),     GALTCELS(ILG),
-     3 DSTCEMLS2(ILG), LUCEMCOM(ILG),  LUCLTRIN(ILG),     LUCSOCIN(ILG),
-     4 DSTCEMLS3(ILG)
-C
-      REAL    FC(ILG),       FG(ILG),       FCS(ILG),         FGS(ILG),
-     1  FCANS(ILG,IC),  FCAN(ILG,IC),           ZERO,         RMS(ILG),
-     2       RMR(ILG),  GRESCOEF(KK),    LITRES(ILG),      SOCRES(ILG),
-     3   HUMICFAC(KK),                                          KN(KK),
-     4           TERM,       ETA(KK),      KAPPA(KK),     LFESPANY(KK),
-     5       FRACBOFG,   SPECSLA(KK)
-C
-      REAL PGLFMASS(ILG,ICC),   PBLFMASS(ILG,ICC),   PSTEMASS(ILG,ICC),
-     1     PROTMASS(ILG,ICC), PLITMASS(ILG,ICC+1), PSOCMASS(ILG,ICC+1),
-     2         PVGBIOMS(ILG),       PGAVLTMS(ILG),       PGAVSCMS(ILG)
-C
-      REAL   FCANCS(ILG,ICC),      FCANC(ILG,ICC),   RMSCGVEG(ILG,ICC),
-     1     RMSCSVEG(ILG,ICC),   RMRCGVEG(ILG,ICC),   RMRCSVEG(ILG,ICC),
-     2       RMSVEG(ILG,ICC),     RMRVEG(ILG,ICC),      ANVEG(ILG,ICC),
-     3       RMLVEG(ILG,ICC),     GPPVEG(ILG,ICC),     NPPVEG(ILG,ICC),
-     4        RGVEG(ILG,ICC),      RMVEG(ILG,ICC),     NEPVEG(ILG,ICC),
-     5     RTTEMPCS(ILG,ICC),   RTTEMPCG(ILG,ICC),     NBPVEG(ILG,ICC),
-     6     PHEANVEG(ILG,ICC),   PANCSVEG(ILG,ICC),   PANCGVEG(ILG,ICC)
-C
-      REAL LTRSVGCS(ILG,ICC),   LTRSVGCG(ILG,ICC),   SCRSVGCS(ILG,ICC),
-     1     SCRSVGCG(ILG,ICC), LTRESVEG(ILG,ICC+1), SCRESVEG(ILG,ICC+1),
-     2          LTRSBRG(ILG),        SCRSBRG(ILG),       LTRSBRGS(ILG),
-     3         SCRSBRGS(ILG), HETRSVEG(ILG,ICC+1), HUMTRSVG(ILG,ICC+1),
-     4   SOILRSVG(ILG,ICC+1)             
-C
-      REAL LTRESTEP(ILG,ICC+1),SCRESTEP(ILG,ICC+1), HUTRSTEP(ILG,ICC+1) 
-C
-      REAL ROOTTEMP(ILG,ICC),     TBARCCS(ILG,IG),   LEAFLITR(ILG,ICC),
-     1       FIELDSM(ILG,IG),   FLHRLOSS(ILG,ICC),      WILTSM(ILG,IG)
-C
-      REAL ROOTLITR(ILG,ICC),   STEMLITR(ILG,ICC),   STMHRLOS(ILG,ICC),
-     1     ROTHRLOS(ILG,ICC)
-C
-      REAL  AFRLEAF(ILG,ICC),    AFRSTEM(ILG,ICC),    AFRROOT(ILG,ICC),
-     1     WTSTATUS(ILG,ICC),   LTSTATUS(ILG,ICC)
-C
-      REAL NPPVGSTP(ILG,ICC),   RMLVGSTP(ILG,ICC),   RMSVGSTP(ILG,ICC),
-     1     RMRVGSTP(ILG,ICC),   GPPVGSTP(ILG,ICC),   NTCHLVEG(ILG,ICC),
-     2     NTCHSVEG(ILG,ICC),   NTCHRVEG(ILG,ICC)
-C
-      REAL  NPPLEAF(ILG,ICC),    NPPSTEM(ILG,ICC),    NPPROOT(ILG,ICC)
-      REAL     GAVGNPLF(ILG),       GAVGNPST(ILG),       GAVGNPRT(ILG)
-C
-      REAL GRWTHEFF(ILG,ICC),   LYSTMMAS(ILG,ICC),   LYROTMAS(ILG,ICC), 
-     1     TYMAXLAI(ILG,ICC),   STEMLTRM(ILG,ICC),   ROOTLTRM(ILG,ICC), 
-     2     GLEALTRM(ILG,ICC),   GEREMORT(ILG,ICC),   INTRMORT(ILG,ICC)
-C
-      REAL      CURRLAT(ILG),           AREA(ILG),   GRCLAREA(ILG)
-C
-      REAL         VMOD(ILG),        LIGHTNG(ILG),
-     1         PRBFRHUC(ILG),       EXTNPROB(ILG),   PFTAREAB(ILG,ICC),
-     2     STEMLTDT(ILG,ICC),   ROOTLTDT(ILG,ICC),   GLFLTRDT(ILG,ICC),
-     3     BLFLTRDT(ILG,ICC),   GLCAEMLS(ILG,ICC),   BLCAEMLS(ILG,ICC),
-     4     RTCAEMLS(ILG,ICC),   STCAEMLS(ILG,ICC),   LTRCEMLS(ILG,ICC),
-     5     PFTAREAA(ILG,ICC),       BURNFRAC(ILG),   DSCEMLV1(ILG,ICC),
-     6     DSCEMLV2(ILG,ICC),       PROBFIRE(ILG),    BURNVEG(ILG,ICC)
-C
-      REAL     EMIT_CO2(ILG),        EMIT_CO(ILG),       EMIT_CH4(ILG),
-     1        EMIT_NMHC(ILG),        EMIT_H2(ILG),       EMIT_NOX(ILG),
-     2         EMIT_N2O(ILG),      EMIT_PM25(ILG),       EMIT_TPM(ILG),
-     3          EMIT_TC(ILG),        EMIT_OC(ILG),        EMIT_BC(ILG)
-C
-      REAL TLTRLEAF(ILG,ICC),   TLTRSTEM(ILG,ICC),   TLTRROOT(ILG,ICC)
-C
-      REAL  PAICGAT(ILG,IC),  SLAICGAT(ILG,IC), POPDIN(ILG)  
-C
-      REAL      WETFRAC(ILG),        CH4WET1(ILG),        CH4WET2(ILG)
-      REAL    WETFRAC_S(ILG),        WETFDYN(ILG) 
-      REAL      CH4DYN1(ILG),        CH4DYN2(ILG)
-C
-      COMMON /CTEM1/ ETA, KAPPA, KN
-      COMMON /CTEM2/ LFESPANY, FRACBOFG, SPECSLA
-C     ---------------------------------------------------------------
-C                     CONSTANTS AND PARAMETERS 
-C
-C     NOTE THE STRUCTURE OF VECTORS WHICH CLEARLY SHOWS THE CLASS
-C     PFTs (ALONG ROWS) AND CTEM SUB-PFTs (ALONG COLUMNS)
-C
-C     NEEDLE LEAF |  EVG       DCD       ---
-C     BROAD LEAF  |  EVG   DCD-CLD   DCD-DRY
-C     CROPS       |   C3        C4       ---
-C     GRASSES     |   C3        C4       ---
-C
-C     GROWTH RESPIRATION COEFFICIENT
-      DATA GRESCOEF/0.15, 0.15, 0.00,
-     &              0.15, 0.15, 0.15,
-     &              0.15, 0.15, 0.00,
-     &              0.15, 0.15, 0.00/
-C
-C     HUMIFICATION FACTOR - USED FOR TRANSFERRING CARBON FROM LITTER INTO 
-C     SOIL C POOL
-C     DATA HUMICFAC/0.42, 0.42, 0.00,
-C    &              0.53, 0.48, 0.48,
-C    &              0.10, 0.10, 0.00,
-C    &              0.42, 0.42, 0.00/
-C
-C     VALUES FOR CMIP6 CANESM5-RC1. INCREASE HUMICFAC BY 0.04 TO INCREASE SOIL
-C     CARBON POOL A LITTLE BIT
-      DATA HUMICFAC/0.46, 0.46, 0.00,
-     &              0.57, 0.52, 0.48,
-C    &              0.42, 0.42, 0.00, THESE WERE THE ORIGINAL VALUES FOR CROPS
-     &              0.10, 0.10, 0.00,
-     &              0.45, 0.45, 0.00/
-
-
-
-C     CANOPY LIGHT/NITROGEN EXTINCTION COEFFICIENT 
-      DATA   KN/0.50, 0.50, 0.00,
-     &          0.50, 0.50, 0.50,
-     &          0.40, 0.48, 0.00,
-     &          0.46, 0.44, 0.00/
-C
-C     ETA AND KAPPA, PARAMETERS FOR ESTIMATING MIN. STEM+ROOT BIOMASS
-C     REQUIRED TO SUPPORT GREEN LEAF BIOMASS. KAPPA IS 1.6 FOR TREES
-C     AND CROPS, AND 1.2 FOR GRASSES.
-      DATA ETA/10.0, 30.8, 0.00,
-     &         31.0, 50.0, 30.0,
-     &          7.0,  7.0, 0.00,
-     &          3.0,  3.0, 0.00/
-
-      DATA KAPPA/1.6, 1.6, 0.0,
-     &           1.6, 1.6, 1.6,
-     &           1.6, 1.6, 0.0,
-     &           1.2, 1.2, 0.0/
-C
-C     LEAF LIFE SPAN (IN YEARS) FOR CTEM's 9 PFTs
-      DATA  LFESPANY/5.0, 1.00, 0.00,
-     &              1.75, 1.00, 1.00,
-     &              1.75, 1.75, 0.00,
-     &              1.00, 1.00, 0.00/
-C
-C     CTEM CAN USE USER-SPECIFIED SPECIFIC LEAF AREAS (SLA) IF THE
-C     FOLLOWING SPECIFIED VALUES ARE GREATER THAN ZERO
-C
-      DATA SPECSLA/11.0, 0.0, 0.0,
-     &              0.0, 0.0, 0.0,
-     &              0.0, 0.0, 0.0,
-     &              0.0, 0.0, 0.0/
-C
-C     FRACBOFG, PARAMETER USED TO ESTIMATE LAI OF BROWN LEAVES. WE
-C     ASSUME THAT SLA OF BROWN LEAVES IS THIS FRACTION OF SLA OF
-C     GREEN LEAVES
-      DATA FRACBOFG/0.55/
-C
-      REAL, PARAMETER :: PI=3.1415926535898
-C
-C     RADIUS OF EARTH, KM
-      REAL, PARAMETER :: EARTHRAD=6371.22
-C
-C     ZERO
-      DATA ZERO/1E-20/
-C
-C     -----------------------------------------------------------------
-C
-      IF(ICC.NE.9)                            CALL XIT('CTEM',-1)
-      IF(IC.NE.4)                             CALL XIT('CTEM',-2)
-      IF(DELTAT.NE.1.0)                       CALL XIT('CTEM',-3)
-      IF(L2MAX.NE.3)                          CALL XIT('CTEM',-4)
-C
-C     FIND AREA OF THE GCM GRID CELLS. THIS IS NEEDED FOR LAND USE CHANGE
-C     AND DISTURBANCE SUBROUTINES
-C     NOTE THE CONVERSION TO KM^2 FROM M^2. THE FORMER IS USED FOR CTEM.
-C
-      DO 50 I = IL1, IL2
-        CURRLAT(I)=RADJ(I)*180.0/PI                             
-        GRCLAREA(I) = AREA(I)*1.E-6
-50    CONTINUE
-C
-C     -----------------------------------------------------------------
-C
-C     IF LANDUSE IS ON, THEN IMPLELEMENT LUC, CHANGE FRACTIONAL COVERAGES, 
-C     MOVE BIOMASSES AROUND, AND ESTIMATE LUC RELATED COMBUSTION EMISSION 
-C     LOSSES.
-C
-      IF(LNDUSEON.EQ.1)THEN
-         YESFRAC(:,:)=FCANCMX(:,:)
-         CALL       LUC(     ICC,      ILG,      IL1,      IL2,
-     1                        IC, NOL2PFTS,    L2MAX,  
-     2                  GRCLAREA, PFCANCMX, NFCANCMX,     IDAY,
-     3                   TODFRAC,  YESFRAC,   .FALSE.,
-     4                  GLEAFMAS, BLEAFMAS, STEMMASS, ROOTMASS,
-     5                  LITRMASS, SOILCMAS, VGBIOMAS, GAVGLTMS,
-     6                  GAVGSCMS,  FCANCMX,   FCANMX,
-     7                  LUCEMCOM, LUCLTRIN, LUCSOCIN)
-      ENDIF
-C
-C     ---------------------------------------------------------------
-C
-C     FIND PFT AREAS BEFORE (THESE ARE REQUIRED FOR DISTURB SUBROUTINE)
-C
-      DO 82 J = 1, ICC
-        DO  83 I = IL1, IL2
-          PFTAREAB(I,J)=GRCLAREA(I)*FCANCMX(I,J)   ! AREA IN KM^2
-83      CONTINUE
-82    CONTINUE
-C
-C     GENERATE THE SORT INDEX FOR CORRESPONDENCE BETWEEN 9 PFTs AND THE
-C     12 VALUES IN THE PARAMETER VECTORS
-C
-      ICOUNT=0
-      DO 95 J = 1, IC
-        DO 96 M = 1, NOL2PFTS(J)
-          N = (J-1)*L2MAX + M
-          ICOUNT = ICOUNT + 1
-          SORT(ICOUNT)=N
-96      CONTINUE
-95    CONTINUE
-
-C     INITIALIZE REQUIRED ARRAYS TO ZERO
-C
-      DO 100 I = IL1, IL2
-        RMS(I) = 0.0         !GRID AVE. STEM MAINTENANCE RESPIRATION
-        RMR(I) = 0.0         !GRID AVE. ROOT MAINTENANCE RESPIRATION
-        RML(I) = 0.0         !GRID AVE. LEAF MAINTENANCE RESPIRATION
-        RM(I) = 0.0          !GRID AVE. TOTAL MAINTENANCE RESPIRATION
-        RG(I) = 0.0          !GRID AVE. GROWTH RESPIRATION
-        NPP(I) = 0.0         !GRID AVE. NET PRIMARY PRODUCTIVITY
-        GPP(I) = 0.0         !GRID AVE. GROSS PRIMARY PRODUCTIVITY
-        NEP(I)=0.0           !GRID AVE. NET ECOSYSTEM PRODUCTIVITY
-        NBP(I)=0.0           !GRID AVE. NET BIOME PRODUCTIVITY
-C
-        LITRES(I)=0.0        !GRID AVE. LITTER RESPIRATION
-        SOCRES(I)=0.0        !GRID AVE. SOIL CARBON RESPIRATION
-C
-        HETRORES(I)=0.0      !GRID AVE. HETEROTROPHIC RESPIRATION
-        AUTORES(I)=0.0       !GRID AVE. AUTOTROPHIC RESPIRATION
-        SOILRESP(I)=0.0      !GRID AVE. SOIL RESPIRATION
-        HUMIFTRS(I)=0.0      !GRID AVE. HUMIFICATION RATE
-        DSTCEMLS1(I)=0.0     !GRID AVE. CARBON EMISSION LOSSES DUE TO DISTURBANCE, VEGETATION
-        DSTCEMLS2(I)=0.0     !GRID AVE. CARBON EMISSION LOSSES DUE TO DISTURBANCE, TOTAL
-        DSTCEMLS3(I)=0.0     !GRID AVE. CARBON EMISSION LOSSES DUE TO DISTURBANCE, LITTER
-        GALTCELS(I)=0.0      !GRID AVE. LITTER FIRE EMISSION LOSSES (REDUNDANT, SAME AS DSTCEMLS3)
-C
-        FC(I)=0.0            !FRACTION OF CANOPY OVER GROUND SUBAREA 
-        FCS(I)=0.0           !FRACTION OF CANOPY OVER SNOW SUBAREA
-        FG(I)=0.0            !FRACTION OF BARE GROUND SUBAREA 
-        FGS(I)=0.0           !FRACTION OF SNOW OVER GROUND SUBAREA
-C
-        TBARCCS(I,1)=0.0     !AVG. SOIL TEMPERATURE OVER CANOPY OVER SNOW
-        TBARCCS(I,2)=0.0     !AND CANOPY OVER GROUND SUBAREAS.
-        TBARCCS(I,3)=0.0     
-C
-C                              OVER BARE FRACTION OF THE GRID CELL
-        SCRESTEP(I,ICC+1)=0.0  !SOIL C RESPIRATION IN Kg C/M2 OVER THE TIME STEP
-        LTRESTEP(I,ICC+1)=0.0  !LITTER C RESPIRATION IN Kg C/M2 OVER THE TIME STEP
-        SOILRSVG(I,ICC+1)=0.0  !SOIL RESPIRATION OVER THE BARE FRACTION
-        HUMTRSVG(I,ICC+1)=0.0  !HUMIFIED RATE THE BARE FRACTION
-C
-        LTRESVEG(I,ICC+1)=0.0  !LITTER RESPIRATION RATE OVER BARE FRACTION
-        SCRESVEG(I,ICC+1)=0.0  !SOIL C RESPIRATION RATE OVER BARE FRACTION
-        HETRSVEG(I,ICC+1)=0.0  !HETEROTROPHIC RESP. RATE OVER BARE FRACTION
-100   CONTINUE 
-C
-      DO 110 J = I,ICC
-        DO 120 I = IL1, IL2
-          FCANC(I,J) =0.0
-          FCANCS(I,J)=0.0
-C
-          RMSVEG(I,J)=0.0    !STEM MAINTENANCE RESP. RATE FOR EACH PFT
-          RMRVEG(I,J)=0.0    !ROOT MAINTENANCE RESP. RATE FOR EACH PFT
-          RMLVEG(I,J)=0.0    !LEAF MAINTENANCE RESP. RATE FOR EACH PFT
-           RMVEG(I,J)=0.0    !TOTAL MAINTENANCE RESP. RATE FOR EACH PFT
-           RGVEG(I,J)=0.0    !GROWTH RESP. RATE FOR EACH PFT
-           ANVEG(I,J)=0.0    !NET PHOTOSYNTHESIS RATE FOR EACH PFT
-          PHEANVEG(I,J)=0.0  !NET PHOTOSYNTHESIS RATE, FOR PHENOLOGY PURPOSES
-          PANCSVEG(I,J)=0.0  !NET PHOTOSYNTHESIS RATE, CANOPY OVER SNOW SUBAREA, FOR PHENOLOGY PURPOSES
-          PANCGVEG(I,J)=0.0  !NET PHOTOSYNTHESIS RATE, CANOPY OVER GROUND SUBAREA, FOR PHENOLOGY PURPOSES
-C
-          GPPVEG(I,J)=0.0    !GROSS PRIMARY PRODUCTITY FOR EACH PFT
-          NPPVEG(I,J)=0.0    !NET PRIMARY PRODUCTITY FOR EACH PFT
-          NBPVEG(I,J)=0.0    !NET BIOME PRODUCTITY FOR EACH PFT
-          NEPVEG(I,J)=0.0    !NET ECOSYSTEM PRODUCTITY FOR EACH PFT
-C
-          LTRESVEG(I,J)=0.0  !LITTER RESPIRATION RATE FOR EACH PFT
-          SCRESVEG(I,J)=0.0  !SOIL C RESPIRATION RATE FOR EACH PFT
-          HETRSVEG(I,J)=0.0  !HETEROTROPHIC RESP. RATE FOR EACH PFT
-          SOILRSVG(I,J)=0.0  !SOIL RESPIRATION RATE FOR EACH PFT
-          HUMTRSVG(I,J)=0.0  !HUMIFICATION RATE FOR EACH PFT
-          SCRESTEP(I,J)=0.0  !SOIL C RESPIRATION IN Kg C/M2 OVER THE TIME STEP
-          LTRESTEP(I,J)=0.0  !LITTER C RESPIRATION IN Kg C/M2 OVER THE TIME STEP
-          HUTRSTEP(I,J)=0.0  !HUMIFICATION RATE IN Kg C/M2 OVER THE TIME STEP
-C
-          ROOTTEMP(I,J)=0.0  !ROOT TEMPERATURE
-          NPPVGSTP(I,J)=0.0  !NPP (Kg C/M2) SEQUESTERED OVER THE MODEL TIME STEP
-          GPPVGSTP(I,J)=0.0  !GPP (Kg C/M2) SEQUESTERED OVER THE MODEL TIME STEP
-          RMLVGSTP(I,J)=0.0  !LEAF MAINTENANCE RESP. (Kg C/M2) RESPIRED OVER THE MODEL TIME STEP
-          RMSVGSTP(I,J)=0.0  !STEM MAINTENANCE RESP. (Kg C/M2) RESPIRED OVER THE MODEL TIME STEP
-          RMRVGSTP(I,J)=0.0  !ROOT MAINTENANCE RESP. (Kg C/M2) RESPIRED OVER THE MODEL TIME STEP
-C 
-          NTCHLVEG(I,J)=0.0  !NET CHANGE IN GLEAF BIOMASS AFTER AUTO. RESP. & ALLOCATION
-          NTCHSVEG(I,J)=0.0  !NET CHANGE IN STEM BIOMASS AFTER AUTO. RESP. & ALLOCATION
-          NTCHRVEG(I,J)=0.0  !NET CHANGE IN ROOT BIOMASS AFTER AUTO. RESP. & ALLOCATION
-C
-          DSCEMLV1(I,J)=0.0  !TOTAL CARBON EMISSION LOSSES (Kg C/M2), MAINLY DUE TO FIRE
-          DSCEMLV2(I,J)=0.0  !TOTAL CARBON EMISSION LOSSES (Kg C/M2), MAINLY DUE TO FIRE
-C
-          TLTRLEAF(I,J)=0.0  !TOTAL LEAF LITTER
-          TLTRSTEM(I,J)=0.0  !TOTAL STEM LITTER
-          TLTRROOT(I,J)=0.0  !TOTAL ROOT LITTER
-C
-          NPPLEAF(I,J)= 0.0  ! NPP OF LEAVES
-          NPPSTEM(I,J)= 0.0  ! NPP OF STEM
-          NPPROOT(I,J)= 0.0  ! NPP OF ROOTS
-120     CONTINUE
-110   CONTINUE
-C
-C     STORE GREEN AND BROWN LEAF, STEM, AND ROOT BIOMASS, AND LITTER AND 
-C     SOIL C POOL MASS IN ARRAYS. KNOWING INITIAL SIZES OF ALL POOLS AND
-C     FINAL SIZES AT THE END OF THIS SUBROUTINE, WE CHECK FOR CONSERVATION
-C     OF MASS.
-C
-      DO 130 J = 1, ICC
-        DO 140 I = IL1, IL2
-          PGLFMASS(I,J)=GLEAFMAS(I,J)    !GREEN LEAF MASS FROM LAST TIME STEP
-          PBLFMASS(I,J)=BLEAFMAS(I,J)    !BROWN LEAF MASS FROM LAST TIME STEP
-          PSTEMASS(I,J)=STEMMASS(I,J)    !STEM MASS FROM LAST TIME STEP
-          PROTMASS(I,J)=ROOTMASS(I,J)    !ROOT MASS FROM LAST TIME STEP
-          PLITMASS(I,J)=LITRMASS(I,J)    !LITTER MASS FROM LAST TIME STEP
-          PSOCMASS(I,J)=SOILCMAS(I,J)    !SOIL C MASS FROM LAST TIME STEP
-140     CONTINUE
-130   CONTINUE
-C
-      DO 145 I = IL1, IL2
-        PVGBIOMS(I)=VGBIOMAS(I)          !VEGETATION BIOMASS FROM LAST TIME STEP
-        VGBIOMAS(I)= 0.0
-        PGAVLTMS(I)=GAVGLTMS(I)          !LITTER MASS FROM LAST TIME STEP
-        GAVGLTMS(I)=0.0
-        PGAVSCMS(I)=GAVGSCMS(I)          !SOIL C MASS FROM LAST TIME STEP
-        GAVGSCMS(I)=0.0
-        LITRFALL(I)=0.0                  !COMBINED TOTAL LITTER FALL RATE
-        GAVGLAI (I)=0.0                  !GRID AVERAGED GREEN LAI
-        GAVGLFMS(I)=0.0                  !GRID AVERAGED GREEN LEAF MASS
-        GAVGSTMS(I)=0.0                  !GRID AVERAGED STEM MASS
-        GAVGRTMS(I)=0.0                  !GRID AVERAGED ROOT MASS
-C
-        PLITMASS(I,ICC+1)=LITRMASS(I,ICC+1)  !LITTER MASS OVER BARE FRACTION
-        PSOCMASS(I,ICC+1)=SOILCMAS(I,ICC+1)  !SOIL C MASS OVER BARE FRACTION
-C
-        GAVGNPLF(I) = 0.0                !GRID AVERAGED NPP OF LEAVES
-        GAVGNPST(I) = 0.0                !GRID AVERAGED NPP OF STEM 
-        GAVGNPRT(I) = 0.0                !GRID AVERAGED NPP OF ROOTS 
-145   CONTINUE
-C
-C     INITIALIZATION ENDS
-C
-C     FIND FC AND FCS BASED ON FCANCMX
-C
-      DO 150 J = 1, ICC
-        DO 160 I = IL1, IL2
-          FCANCS(I,J) = FCANCMX(I,J)*FSNOW(I)
-          FCANC(I,J)  = FCANCMX(I,J)*(1.-FSNOW(I))
-          FCS(I) = FCS(I) + FCANCS(I,J)
-          FC(I)  = FC(I)  + FCANC(I,J)
-160     CONTINUE 
-150   CONTINUE 
-C
-      DO 170 I = IL1, IL2
-        FGS(I)=(1.0-FCS(I)-FC(I))*FSNOW(I) 
-        FG(I)=(1.0-FCS(I)-FC(I))*(1.0-FSNOW(I)) 
-170   CONTINUE
-C
-C     ------------------------------------------------------------------
-C
-C     AUTOTROPHIC RESPIRATION PART STARTS
-C
-C     LEAF RESPIRATION IS CALCULATED IN PHTSYN SUBROUTINE, WHILE STEM
-C     AND ROOT MAINTENANCE RESPIRATION ARE CALCULATED HERE.
-C
-C     WE TREAT CANOPY OVER GROUND AND CANOPY OVER SNOW SUBAREAS
-C     SEPARATELY BECAUSE STEM TEMPERATURE (FOR WHICH WE USE CANOPY
-C     TEMPERATURE AS A SURROGATE) CAN BE DIFFERENT FOR THESE TWO
-C     SUBAREAS.
-C
-C     FIND MAINTENANCE RESPIRATION FOR CANOPY OVER SNOW SUB-AREA
-C     in uMOL CO2/M2/SEC
-C
-      CALL   MAINRES (FCANCS,      FCS,     STEMMASS,   ROOTMASS,        
-     1                   ICC,       IG,          ILG,        IL1,
-     2                   IL2,       TA,       TBARCS,   RMATCTEM,
-     3                  SORT, NOL2PFTS,           IC,      ISAND,
-     4              RMSCSVEG, RMRCSVEG,     RTTEMPCS)
-C
-C     FIND MAINTENANCE RESPIRATION FOR CANOPY OVER GROUND SUB-AREA
-C
-      CALL   MAINRES ( FCANC,       FC,     STEMMASS,   ROOTMASS,        
-     1                   ICC,       IG,          ILG,        IL1,
-     2                   IL2,       TA,        TBARC,   RMATCTEM,
-     3                  SORT, NOL2PFTS,           IC,      ISAND,
-     4              RMSCGVEG, RMRCGVEG,     RTTEMPCG)
-C
-C
-C     IF AILCG/GLEAFMAS IS ZERO, I.E. REAL LEAVES ARE NOT ON, THEN
-C     MAKE MAINTENANCE RESPIRATION AND GPP FROM STORAGE/IMAGINARY LAI 
-C     EQUAL TO ZERO SO THAT WE DON'T USE THESE NUMBERS IN CARBON BUDGET.
-C
-      DO 180 J = 1, ICC
-        DO 190 I = IL1, IL2
-          GPPCSVEG(I,J)=ANCSVEG(I,J)+RMLCSVEG(I,J)
-          GPPCGVEG(I,J)=ANCGVEG(I,J)+RMLCGVEG(I,J)
-C
-          IF (LFSTATUS(I,J).EQ.4) THEN
-            RMLCGVEG(I,J)=0.0
-            RMLCSVEG(I,J)=0.0
-            PANCSVEG(I,J)=ANCSVEG(I,J)   ! TO BE USED FOR PHENOLOGY
-            PANCGVEG(I,J)=ANCGVEG(I,J)   ! PURPOSES
-            ANCSVEG(I,J)=0.0
-            ANCGVEG(I,J)=0.0
-          ELSE
-            PANCSVEG(I,J)=ANCSVEG(I,J)   ! TO BE USED FOR PHENOLOGY
-            PANCGVEG(I,J)=ANCGVEG(I,J)   ! PURPOSES
-            IF(SLAI(I,J).GT.AILCG(I,J))THEN
-             TERM=((1.0/KN(SORT(J)))*(1.0-EXP(-KN(SORT(J))*AILCG(I,J))) 
-     &          /(1.0/KN(SORT(J)))*(1.0-EXP(-KN(SORT(J))* SLAI(I,J))))
-             RMLCGVEG(I,J)=RMLCGVEG(I,J)*TERM
-             RMLCSVEG(I,J)=RMLCSVEG(I,J)*TERM
-            ENDIF
-          ENDIF
-190     CONTINUE
-180   CONTINUE
-C
-C     FIND VEGETATION AVERAGED LEAF, STEM, AND ROOT RESPIRATION, AND
-C     GPP USING VALUES FROM CANOPY OVER GROUND AND CANOPY OVER SNOW
-C     SUBAREAS
-C
-      DO 270 J = 1, ICC
-        DO 280 I = IL1, IL2
-          IF( (FCANC(I,J)+FCANCS(I,J)).GT.ZERO) THEN
-            RMSVEG(I,J)= (FCANC(I,J)*RMSCGVEG(I,J) + 
-     &        FCANCS(I,J)*RMSCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))     
-            RMRVEG(I,J)= (FCANC(I,J)*RMRCGVEG(I,J) + 
-     &        FCANCS(I,J)*RMRCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-            RMLVEG(I,J)= (FCANC(I,J)*RMLCGVEG(I,J) + 
-     &        FCANCS(I,J)*RMLCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-            ANVEG(I,J)= (FCANC(I,J)*ANCGVEG(I,J) + 
-     &        FCANCS(I,J)*ANCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-            GPPVEG(I,J)= (FCANC(I,J)*GPPCGVEG(I,J) + 
-     &        FCANCS(I,J)*GPPCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-            PHEANVEG(I,J)= (FCANC(I,J)*PANCGVEG(I,J) + 
-     &        FCANCS(I,J)*PANCSVEG(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-          ELSE
-            RMSVEG(I,J)= 0.0
-            RMRVEG(I,J)= 0.0
-            RMLVEG(I,J)= 0.0
-            ANVEG(I,J)= 0.0
-            GPPVEG(I,J)= 0.0
-            PHEANVEG(I,J)= 0.0
-          ENDIF
-C         
-          IF(LFSTATUS(I,J).EQ.4)THEN
-            GPPVEG(I,J) = ANVEG(I,J) + RMLVEG(I,J)
-          ENDIF
-C
-          RMVEG(I,J)  = RMLVEG(I,J) + RMRVEG(I,J) + RMSVEG(I,J)
-          NPPVEG(I,J) = GPPVEG(I,J) - RMVEG(I,J)
-280     CONTINUE 
-270   CONTINUE 
-C
-C     NOW THAT WE KNOW MAINTENANCE RESPIRATION FROM LEAF, STEM, AND ROOT,
-C     AND GPP, WE CAN FIND GROWTH RESPIRATION FOR EACH VEGETATION 
-C
-      DO 300 J = 1, ICC
-        DO 310 I = IL1, IL2
-          IF( NPPVEG(I,J).GT.ZERO ) THEN
-            RGVEG(I,J)=GRESCOEF(SORT(J))*NPPVEG(I,J)
-          ELSE
-            RGVEG(I,J)=0.0
-          ENDIF
-          NPPVEG(I,J) = NPPVEG(I,J) - RGVEG(I,J)
-310     CONTINUE
-300   CONTINUE
-C
-C     CALCULATE GRID-AVERAGED RATES OF RM, RG, NPP, AND GPP
-C
-      DO 320 J = 1,ICC
-        DO 330 I = IL1, IL2
-          RML(I)=RML(I)+FCANCMX(I,J)*RMLVEG(I,J)
-          RMS(I)=RMS(I)+FCANCMX(I,J)*RMSVEG(I,J)
-          RMR(I)=RMR(I)+FCANCMX(I,J)*RMRVEG(I,J)
-          RM(I) =RM(I)+FCANCMX(I,J)*RMVEG(I,J)
-          RG(I) =RG(I)+FCANCMX(I,J)*RGVEG(I,J)
-          NPP(I)=NPP(I)+FCANCMX(I,J)*NPPVEG(I,J)
-          GPP(I)=GPP(I)+FCANCMX(I,J)*GPPVEG(I,J)
-          AUTORES(I)=RG(I)+RM(I)
-330     CONTINUE
-320   CONTINUE
-C
-C     AUTOTROPHIC RESPIRATION PART ENDS
-C
-C     ------------------------------------------------------------------
-C
-C     HETEROTROPHIC RESPIRATION PART STARTS
-C
-C     FIND HETEROTROPHIC RESPIRATION RATES (uMOL CO2/M2/SEC) FOR CANOPY
-C     OVER SNOW SUBAREA
-C
-       CALL    HETRESV ( FCANCS,      FCS, LITRMASS, SOILCMAS,
-     1                      ICC,       IG,      ILG,      IL1,
-     2                      IL2,   TBARCS,   THLIQC,     SAND,
-     3                     CLAY, RTTEMPCS,    ZBOTW,     SORT,
-     4                     ISAND,
-     5                 LTRSVGCS, SCRSVGCS) 
-C
-C     FIND HETEROTROPHIC RESPIRATION RATES FOR CANOPY OVER GROUND 
-C     SUBAREA
-C
-       CALL    HETRESV (  FCANC,       FC, LITRMASS, SOILCMAS,
-     1                      ICC,       IG,      ILG,      IL1,
-     2                      IL2,    TBARC,   THLIQC,     SAND,
-     3                     CLAY, RTTEMPCG,    ZBOTW,     SORT,
-     4                     ISAND,
-     5                 LTRSVGCG, SCRSVGCG) 
-
-C
-C     FIND HETEROTROPHIC RESPIRATION RATES FROM BARE GROUND SUBAREA
-C
-       CALL  HETRESG  (LITRMASS, SOILCMAS,      ICC,       IG,      
-     1                      ILG,      IL1,      IL2,    TBARG,   
-     2                   THLIQG,     SAND,      CLAY,   ZBOTW,   
-     3                       FG,        0,
-     4                     ISAND,
-     5                   LTRSBRG,  SCRSBRG)
-C
-C     FIND HETEROTROPHIC RESPIRATION RATES FROM SNOW OVER GROUND 
-C     SUBAREA
-C
-       CALL  HETRESG  (LITRMASS, SOILCMAS,      ICC,       IG,      
-     1                      ILG,      IL1,      IL2,   TBARGS,   
-     2                   THLIQG,     SAND,      CLAY,   ZBOTW,   
-     3                      FGS,        1,
-     4                     ISAND,
-     5                   LTRSBRGS, SCRSBRGS)
-C
-C
-C     FIND VEGETATION AVERAGED LITTER AND SOIL C RESPIRATION RATES
-C     USING VALUES FROM CANOPY OVER GROUND AND CANOPY OVER SNOW SUBAREAS
-C
-      DO 340 J = 1, ICC
-        DO 350 I = IL1, IL2
-          IF( (FCANC(I,J)+FCANCS(I,J)).GT.ZERO) THEN
-            LTRESVEG(I,J)= (FCANC(I,J)*LTRSVGCG(I,J) + 
-     &        FCANCS(I,J)*LTRSVGCS(I,J)) / ( FCANC(I,J) + FCANCS(I,J))     
-            SCRESVEG(I,J)= (FCANC(I,J)*SCRSVGCG(I,J) + 
-     &        FCANCS(I,J)*SCRSVGCS(I,J)) / ( FCANC(I,J) + FCANCS(I,J))
-            HETRSVEG(I,J) =  LTRESVEG(I,J) + SCRESVEG(I,J)
-          ELSE
-            LTRESVEG(I,J)= 0.0
-            SCRESVEG(I,J)= 0.0
-            HETRSVEG(I,J)= 0.0
-          ENDIF
-          NEPVEG(I,J)=NPPVEG(I,J)-HETRSVEG(I,J)
-350     CONTINUE 
-340   CONTINUE 
-C
-C     FIND LITTER AND SOIL C RESPIRATION RATES AVERAGED OVER THE BARE 
-C     FRACTION OF THE GRID CELL USING VALUES FROM GROUND AND SNOW OVER
-C     GROUND SUB-AREAS.
-C
-      DO 355 I = IL1, IL2
-        IF( (FG(I)+FGS(I)).GT.ZERO) THEN
-          LTRESVEG(I,ICC+1)= (FG(I)*LTRSBRG(I) + 
-     &      FGS(I)*LTRSBRGS(I)) / ( FG(I) + FGS(I) )     
-          SCRESVEG(I,ICC+1)= (FG(I)*SCRSBRG(I) + 
-     &      FGS(I)*SCRSBRGS(I)) / ( FG(I) + FGS(I) )     
-          HETRSVEG(I,ICC+1) =  LTRESVEG(I,ICC+1) + SCRESVEG(I,ICC+1)
-        ELSE
-          LTRESVEG(I,ICC+1)= 0.0
-          SCRESVEG(I,ICC+1)= 0.0
-          HETRSVEG(I,ICC+1)= 0.0
-        ENDIF
-355   CONTINUE
-C
-C     FIND GRID AVERAGED LITTER AND SOIL C RESPIRATION RATES
-C
-      DO 360 J = 1,ICC
-        DO 370 I = IL1, IL2
-          LITRES(I)=LITRES(I)+FCANCMX(I,J)*LTRESVEG(I,J)
-          SOCRES(I)=SOCRES(I)+FCANCMX(I,J)*SCRESVEG(I,J)
-370     CONTINUE
-360   CONTINUE
-C
-      DO 380 I = IL1, IL2
-        LITRES(I)=LITRES(I)+( (FG(I)+FGS(I))*LTRESVEG(I,ICC+1))
-        SOCRES(I)=SOCRES(I)+( (FG(I)+FGS(I))*SCRESVEG(I,ICC+1))
-        HETRORES(I)= LITRES(I)+SOCRES(I)
-        NEP(I)=NPP(I)-HETRORES(I)
-380   CONTINUE
-C
-C     ---------------------------------------------------------------
-C
-C     UPDATE THE LITTER AND SOIL C POOLS BASED ON LITTER AND SOIL C
-C     RESPIRATION RATES FOUND ABOVE. ALSO TRANSFER HUMIDIFIED LITTER 
-C     TO THE SOIL C POOL.
-C
-      DO 420 J = 1, (ICC+1)
-        DO 430 I = IL1, IL2
-C         CONVERT u MOL CO2/M2.SEC -> Kg C/M2 RESPIRED OVER THE MODEL
-C         TIME STEP
-          LTRESTEP(I,J)=LTRESVEG(I,J)*(1.0/963.62)*DELTAT
-          SCRESTEP(I,J)=SCRESVEG(I,J)*(1.0/963.62)*DELTAT
-C
-C         UPDATE LITTER AND SOIL C POOLS
-          IF(J.NE.ICC+1)THEN
-           LITRMASS(I,J)=LITRMASS(I,J)-(LTRESTEP(I,J)*
-     &                   (1.0+HUMICFAC(SORT(J))))
-           HUTRSTEP(I,J)=(HUMICFAC(SORT(J))* LTRESTEP(I,J))
-          ELSE
-           LITRMASS(I,J)=LITRMASS(I,J)-(LTRESTEP(I,J)*(1.0+0.45))
-           HUTRSTEP(I,J)=(0.45 * LTRESTEP(I,J))
-          ENDIF
-C
-          HUMTRSVG(I,J)=HUTRSTEP(I,J)*(963.62/DELTAT) ! u-MOL CO2/M2.SEC
-          SOILCMAS(I,J)=SOILCMAS(I,J) + 
-     &          REAL(SPINFAST) * (HUTRSTEP(I,J) -  SCRESTEP(I,J)) 
-C
-          IF(LITRMASS(I,J).LT.ZERO) LITRMASS(I,J)=0.0
-          IF(SOILCMAS(I,J).LT.ZERO) SOILCMAS(I,J)=0.0
-430     CONTINUE
-420   CONTINUE
-C
-C     ESTIMATE SOIL RESPIRATION. THIS IS SUM OF HETEROTROPHIC RESPIRATION
-C     AND ROOT MAINTENANCE RESPIRATION.
-C
-      DO 440 J = 1, ICC
-        DO 450 I = IL1, IL2
-          SOILRSVG(I,J)=LTRESVEG(I,J)+SCRESVEG(I,J)+RMRVEG(I,J)
-450     CONTINUE
-440   CONTINUE
-C
-C     BUT OVER THE BARE FRACTION THERE IS NO LIVE ROOT.
-C
-      DO 460 I = IL1, IL2
-        SOILRSVG(I,ICC+1)=LTRESVEG(I,ICC+1)+SCRESVEG(I,ICC+1)
-460   CONTINUE
-C
-C     FIND GRID AVERAGED HUMIFICATION AND SOIL RESPIRATION RATES
-C
-      DO 470 J = 1,ICC
-        DO 480 I = IL1, IL2
-          SOILRESP(I)=SOILRESP(I)+FCANCMX(I,J)*SOILRSVG(I,J)
-          HUMIFTRS(I)=HUMIFTRS(I)+FCANCMX(I,J)*HUMTRSVG(I,J)
-480     CONTINUE
-470   CONTINUE
-C
-      DO 490 I = IL1, IL2
-        SOILRESP(I)=SOILRESP(I)+( (FG(I)+FGS(I))*SOILRSVG(I,ICC+1))
-        HUMIFTRS(I)=HUMIFTRS(I)+( (FG(I)+FGS(I))*HUMTRSVG(I,ICC+1))
-490   CONTINUE
-C
-C     HETEROTROPHIC RESPIRATION PART ENDS
-C
-C     ------------------------------------------------------------------
-C
-C     CH4 WETLAND EMISSIONS
-C
-      CALL wetland_methane (HETRORES, IL1, IL2, ILG, TA, WETFRAC,
-     1                        IG, NPP, TBAR, THLIQG, CURRLAT,
-     2                     SAND,  WETFRAC_S,
-     3                  CH4WET1,    CH4WET2,    WETFDYN,
-     4                  CH4DYN1,    CH4DYN2)
-
-C
-C     ------------------------------------------------------------------
-C
-C     ESTIMATE ALLOCATION FRACTIONS FOR LEAF, STEM, AND ROOT COMPONENTS.
-C
-           CALL ALLCAR (LFSTATUS,   THLIQC,    AILCG,
-     1                         ICC,       IG,      ILG,       IL1,
-     2                         IL2,     SAND,     CLAY,  RMATCTEM,
-     3                    GLEAFMAS, STEMMASS, ROOTMASS,      SORT,
-     4                       L2MAX, NOL2PFTS,       IC,   FCANCMX,
-     5                     AFRLEAF,  AFRSTEM,  AFRROOT,    WILTSM,
-     6                     FIELDSM, WTSTATUS, LTSTATUS)
-C
-C    ------------------------------------------------------------------
-C
-C     MAINTENANCE RESPIRATION ALSO REDUCES LEAF, STEM, AND ROOT BIOMASS.
-C     WHEN NPP FOR A GIVEN PFT IS POSITIVE THEN THIS IS TAKEN CARE BY
-C     ALLOCATING +VE NPP AMONGST THE LEAVES, STEM, AND ROOT COMPONENT.
-C     WHEN NPP FOR A GIVEN PFT IS NEGATIVE THEN MAINTENANCE RESPIRATION
-C     LOSS IS EXPLICITLY DEDUCTED FROM EACH COMPONENT.
-C
-      DO 600 J = 1, ICC
-        DO 610 I = IL1, IL2
-C
-C         CONVERT NPP AND MAINTENANCE RESPIRATION FROM DIFFERENT COMPONENTS
-C         FROM UNITS OF u MOL CO2/M2.SEC -> Kg C/M2 SEQUESTERED OR RESPIRED
-C         OVER THE MODEL TIME STEP          
-          GPPVGSTP(I,J)=GPPVEG(I,J)*(1.0/963.62)*DELTAT
-          NPPVGSTP(I,J)=NPPVEG(I,J)*(1.0/963.62)*DELTAT
-          RMLVGSTP(I,J)=RMLVEG(I,J)*(1.0/963.62)*DELTAT
-          RMSVGSTP(I,J)=RMSVEG(I,J)*(1.0/963.62)*DELTAT
-          RMRVGSTP(I,J)=RMRVEG(I,J)*(1.0/963.62)*DELTAT
-C
-          IF(LFSTATUS(I,J).NE.4)THEN
-            IF(NPPVGSTP(I,J).GT.0.0) THEN
-              NTCHLVEG(I,J)=AFRLEAF(I,J)*NPPVGSTP(I,J)
-              NTCHSVEG(I,J)=AFRSTEM(I,J)*NPPVGSTP(I,J)
-              NTCHRVEG(I,J)=AFRROOT(I,J)*NPPVGSTP(I,J)
-            ELSE
-              NTCHLVEG(I,J)=-RMLVGSTP(I,J)+AFRLEAF(I,J)*GPPVGSTP(I,J)
-              NTCHSVEG(I,J)=-RMSVGSTP(I,J)+AFRSTEM(I,J)*GPPVGSTP(I,J)
-              NTCHRVEG(I,J)=-RMRVGSTP(I,J)+AFRROOT(I,J)*GPPVGSTP(I,J)
-            ENDIF
-          ELSE  ! I.E. IF LFSTATUS.EQ.4
-C           AND SINCE WE DO NOT HAVE ANY REAL LEAVES ON THEN WE DO NOT TAKE
-C           INTO ACCOUNT CO2 UPTAKE BY IMAGINARY LEAVES IN CARBON BUDGET.
-C           RMLVGSTP(I,J) SHOULD BE ZERO BECAUSE WE SET MAINTENANCE
-C           RESPIRATION FROM STORAGE/IMAGINARY LEAVES EQUAL TO ZERO. 
-C           IN LOOP 180 
-C
-            NTCHLVEG(I,J)=-RMLVGSTP(I,J) 
-            NTCHSVEG(I,J)=-RMSVGSTP(I,J)
-            NTCHRVEG(I,J)=-RMRVGSTP(I,J)
-C
-C           SINCE NO REAL LEAVES ARE ON, MAKE ALLOCATION FRACTIONS EQUAL TO
-C           ZERO.
-C
-            AFRLEAF(I,J)=0.0
-            AFRSTEM(I,J)=0.0
-            AFRROOT(I,J)=0.0
-          ENDIF
-C
-          GLEAFMAS(I,J)=GLEAFMAS(I,J)+NTCHLVEG(I,J)
-          STEMMASS(I,J)=STEMMASS(I,J)+NTCHSVEG(I,J)
-          ROOTMASS(I,J)=ROOTMASS(I,J)+NTCHRVEG(I,J)
-C
-C
-          IF(GLEAFMAS(I,J).LT.0.0)THEN
-            WRITE(6,1900)'GLEAFMAS LT ZERO AT I=',I,' FOR PFT=',J,''   
-            WRITE(6,1901)'GLEAFMAS = ',GLEAFMAS(I,J)
-            WRITE(6,1901)'NTCHLVEG = ',NTCHLVEG(I,J)
-            WRITE(6,1902)'LFSTATUS = ',LFSTATUS(I,J)
-            WRITE(6,1901)'AILCG    = ',AILCG(I,J)
-            WRITE(6,1901)'SLAI     = ',SLAI(I,J)
-1900        FORMAT(A23,I4,A10,I2,A1)
-1902        FORMAT(A11,I4)
-            CALL XIT ('CTEM',-6)
-          ENDIF
-C
-          IF(STEMMASS(I,J).LT.0.0)THEN
-            WRITE(6,1900)'STEMMASS LT ZERO AT I=(',I,') FOR PFT=',J,')'   
-            WRITE(6,1901)'STEMMASS = ',STEMMASS(I,J)
-            WRITE(6,1901)'NTCHSVEG = ',NTCHSVEG(I,J)
-            WRITE(6,1902)'LFSTATUS = ',LFSTATUS(I,J)
-            WRITE(6,1901)'RMSVGSTP = ',RMSVGSTP(I,J)
-            WRITE(6,1901)'AFRSTEM  = ',AFRSTEM(I,J)
-            WRITE(6,1901)'GPPVGSTP = ',GPPVGSTP(I,J)
-            WRITE(6,1901)'RMSCSVEG = ',RMSCSVEG(I,J)
-            WRITE(6,1901)'RMSCGVEG = ',RMSCGVEG(I,J)
-1901        FORMAT(A11,F12.8)
-            CALL XIT ('CTEM',-7)
-          ENDIF
-C
-          IF(ROOTMASS(I,J).LT.0.0)THEN
-            WRITE(6,1900)'ROOTMASS LT ZERO AT I=(',I,') FOR PFT=',J,')'   
-            WRITE(6,1901)'ROOTMASS = ',ROOTMASS(I,J)
-            CALL XIT ('CTEM',-8)
-          ENDIF
-C
-C         CONVERT NET CHANGE IN LEAF, STEM, AND ROOT BIOMASS INTO 
-C         u-MOL CO2/M2.SEC FOR USE IN BALCAR SUBROUTINE
-C          
-          NTCHLVEG(I,J)=NTCHLVEG(I,J)*(963.62/DELTAT)         
-          NTCHSVEG(I,J)=NTCHSVEG(I,J)*(963.62/DELTAT)         
-          NTCHRVEG(I,J)=NTCHRVEG(I,J)*(963.62/DELTAT)         
-C
-          NPPLEAF(I,J)=NTCHLVEG(I,J)
-          NPPROOT(I,J)=NTCHSVEG(I,J)
-          NPPSTEM(I,J)=NTCHRVEG(I,J)
-C
-C         TO AVOID OVER/UNDERFLOW PROBLEMS SET GLEAFMAS, STEMMASS, AND
-C         ROOTMASS TO ZERO IF THEY GET TOO SMALL
-C
-          IF(BLEAFMAS(I,J).LT.ZERO) BLEAFMAS(I,J)=0.0
-          IF(GLEAFMAS(I,J).LT.ZERO) GLEAFMAS(I,J)=0.0
-          IF(STEMMASS(I,J).LT.ZERO) STEMMASS(I,J)=0.0
-          IF(ROOTMASS(I,J).LT.ZERO) ROOTMASS(I,J)=0.0
-C
-610     CONTINUE
-600   CONTINUE
-C    ------------------------------------------------------------------
-C
-C     PHENOLOGY PART STARTS
-C
-C     THE PHENOLOGY SUBROUTINE DETERMINES LEAF STATUS FOR EACH PFT AND 
-C     CALCULATES LEAF LITTER. THE PHENOLOGY SUBROUTINE USES SOIL 
-C     TEMPERATURE (TBAR) AND ROOT TEMPERATURE. HOWEVER, SINCE CTEM
-C     DOESN'T MAKE THE DISTINCTION BETWEEN CANOPY OVER GROUND, AND
-C     CANOPY OVER SNOW SUB-AREAS FOR PHENOLOGY PURPOSES (FOR  EXAMPLE,
-C     LEAF ONSET IS NOT ASSUMED TO OCCUR AT DIFFERENT TIMES OVER THESE
-C     SUB-AREAS) WE USE AVERAGE SOIL AND ROOT TEMPERATURE IN THE PHENOLOGY
-C     SUBROUTINE.
-C
-C     CALCULATE AVERAGE SOIL TEMPERATURE AND ROOT TEMPERATURE USING
-C     VALUES FOR CANOPY OVER GROUND AND CANOPY OVER SNOW SUB-AREAS, FOR
-C     EACH VEGETATION TYPE.
-C
-      DO 650 J = 1, ICC
-        DO 660 I = IL1, IL2
-          IF( (FCANC(I,J)+FCANCS(I,J)).GT.ZERO) THEN
-            ROOTTEMP(I,J)= (FCANC(I,J)*RTTEMPCG(I,J) + 
-     &        FCANCS(I,J)*RTTEMPCS(I,J)) / ( FCANC(I,J) + FCANCS(I,J))     
-          ELSE
-            ROOTTEMP(I,J)= RTTEMPCG(I,J)
-          ENDIF
-660     CONTINUE
-650   CONTINUE
-C
-      DO 680 J = 1, IG
-        DO 690 I = IL1, IL2
-          IF( (FC(I)+FCS(I)).GT.ZERO) THEN
-            TBARCCS(I,J)= (FC(I)*TBARC(I,J) + 
-     &        FCS(I)*TBARCS(I,J)) / ( FC(I) + FCS(I))     
-          ELSE
-            TBARCCS(I,J)= TBAR(I,J)
-          ENDIF
-690     CONTINUE
-680   CONTINUE
-C
-C    -------------------------------------------------------------------
-C
-C     CALL THE PHENOLOGY SUBROUTINE, WHICH DETERMINES THE LEAF GROWTH
-C     STATUS, CALCULATES LEAF LITTER, AND CONVERTS GREEN GRASS INTO
-C     BROWN.
-C
-            CALL PHENOLGY(GLEAFMAS, BLEAFMAS,      ICC,       IG,
-     1                         ILG,      IL1,      IL2,  TBARCCS,
-     2                      THLIQC,   WILTSM,  FIELDSM,       TA,
-     3                    PHEANVEG,     IDAY,     RADJ, ROOTTEMP,
-     4                    RMATCTEM, STEMMASS, ROOTMASS,     SORT,
-     5                       L2MAX, NOL2PFTS,       IC,  FCANCMX,
-     6                    FLHRLOSS, LEAFLITR, LFSTATUS,  PANDAYS,
-     7                    COLDDAYS)
-C
-C    -------------------------------------------------------------------
-C
-C     WHILE LEAF LITTER IS CALCULATED IN THE PHENOLOGY SUBROUTINE, STEM
-C     AND ROOT TURNOVER IS CALCULATED IN THE TURNOVER SUBROUTINE.
-C
-            CALL TURNOVER (STEMMASS, ROOTMASS,  LFSTATUS,    AILCG,
-     1                          ICC,      ILG,       IL1,      IL2,
-     2                         SORT, NOL2PFTS,        IC,  FCANCMX,
-     3                     STMHRLOS, ROTHRLOS,
-     4                     STEMLITR, ROOTLITR)
-C
-C    -------------------------------------------------------------------
-C
-C     UPDATE GREEN LEAF BIOMASS FOR TREES AND CROPS AND BROWN LEAF BIOMASS 
-C     FOR GRASSES
-C
-      K1=0
-      DO 700 J = 1, IC 
-       IF(J.EQ.1) THEN
-         K1 = K1 + 1
-       ELSE
-         K1 = K1 + NOL2PFTS(J-1)
-       ENDIF
-       K2 = K1 + NOL2PFTS(J) - 1
-       DO 705 M = K1, K2
-        DO 710 I = IL1, IL2
-
-          IF(J.LE.3)THEN    ! TREES AND CROPS
-            GLEAFMAS(I,M)=GLEAFMAS(I,M)-LEAFLITR(I,M)
-            IF( GLEAFMAS(I,M).LT.0.0) THEN
-              LEAFLITR(I,M)=LEAFLITR(I,M)+GLEAFMAS(I,M)
-              GLEAFMAS(I,M)=0.0
-            ENDIF
-          ELSE              ! GRASSES
-            BLEAFMAS(I,M)=BLEAFMAS(I,M)-LEAFLITR(I,M)
-            IF( BLEAFMAS(I,M).LT.0.0) THEN
-              LEAFLITR(I,M)=LEAFLITR(I,M)+BLEAFMAS(I,M)
-              BLEAFMAS(I,M)=0.0
-            ENDIF
-          ENDIF
-
-710     CONTINUE
-705    CONTINUE
-700   CONTINUE
-C
-C     UPDATE STEM AND ROOT BIOMASS FOR LITTER DEDUCTIONS
-C
-      DO 780 J = 1, ICC
-        DO 790 I = IL1, IL2
-          STEMMASS(I,J)=STEMMASS(I,J)-STEMLITR(I,J)
-          IF( STEMMASS(I,J).LT.0.0) THEN
-            STEMLITR(I,J)=STEMLITR(I,J)+STEMMASS(I,J)
-            STEMMASS(I,J)=0.0
-          ENDIF
-C
-          ROOTMASS(I,J)=ROOTMASS(I,J)-ROOTLITR(I,J)
-          IF( ROOTMASS(I,J).LT.0.0) THEN
-            ROOTLITR(I,J)=ROOTLITR(I,J)+ROOTMASS(I,J)
-            ROOTMASS(I,J)=0.0
-          ENDIF
-790     CONTINUE
-780   CONTINUE
-C
-C     UPDATE LITTER POOL WITH LEAF LITTER CALCULATED IN THE PHENOLOGY 
-C     SUBROUTINE AND STEM AND ROOT LITTER CALCULATED IN THE TURNOVER
-C     SUBROUTINE.
-C
-      DO 800 J = 1, ICC
-        DO 810 I = IL1, IL2
-          LITRMASS(I,J)=LITRMASS(I,J)+LEAFLITR(I,J)+STEMLITR(I,J)+
-     &                  ROOTLITR(I,J)
-810     CONTINUE
-800   CONTINUE
-C
-C
-C    ------------------------------------------------------------------
-C
-C     CALL THE MORTALIY SUBROUTINE WHICH CALCULATES MORTALITY DUE TO 
-C     REDUCED GROWTH AND AGING. EXOGENOUS MORTALITY DUE TO FIRE AND OTHER 
-C     DISTURBANCES AND THE SUBSEQUENT LITTER THAT IS GENERATED IS 
-C     CALCULATED IN THE DISTURB SUBROUTINE.
-C    
-C     SET DO_MORTALITY=.FALSE. TO SWITCH OFF MORTALITY DUE TO AGE AND 
-C     REDUCED GROWTH. MORTALITY IS LINKED TO THE COMPETITION PARAMETERIZATION 
-C     AND GENERATES BARE FRACTION.
+  integer      :: ic !<
+  integer      :: icc !<
+  integer      :: ilg !<
+  integer      :: il1 !<
+  integer      :: il2 !<
+  integer      :: ig !<
+  integer      :: iday !<
+  integer      :: i !<
+  integer      :: j !<
+  integer      :: k !<
+  integer      :: icheck !<
+  integer      :: icount !<
+  integer      :: n !<
+  integer      :: m !<
+  integer      :: sort(icc) !<
+  integer      :: l2max !<
+  integer      :: nol2pfts(ic) !<
+  integer      :: k1 !<
+  integer      :: k2 !<
+  integer      :: lnduseon !<
+  integer      :: spinfast !<
+  !
+  integer       :: pandays(ilg,icc) !<
+  integer       :: colddays(ilg,2) !<
+  integer       :: lfstatus(ilg,icc) !<
+  integer       :: isand(ilg,ig) !<
+  !
+  real :: fsnow(ilg) !<
+  real :: sand(ilg,ig) !<
+  real :: clay(ilg,ig) !<
+  real :: thliqc(ilg,ig) !<
+  real :: tcano(ilg) !<
+  real :: tcans(ilg) !<
+  real :: tbarc(ilg,ig) !<
+  real :: rmatc(ilg,ic,ig) !<
+  real :: zbotw(ilg,ig) !<
+  real :: rml(ilg) !<
+  real :: gpp(ilg) !<
+  real :: fcancmx(ilg,icc) !<
+  real :: tbarcs(ilg,ig) !<
+  real :: tbarg(ilg,ig) !<
+  real :: tbargs(ilg,ig) !<
+  real :: thliqg(ilg,ig) !<
+  real :: radj(ilg) !<
+  real :: ta(ilg) !<
+  real :: deltat !<
+  real :: delzw(ilg,ig) !<
+  real :: tbar(ilg,ig) !<
+  real :: thicec(ilg,ig) !<
+  real :: soildpth(ilg) !<
+  real :: todfrac(ilg,icc) !<
+  real :: yesfrac(ilg,icc) !<
+  !
+  real  :: stemmass(ilg,icc) !<
+  real  :: rootmass(ilg,icc) !<
+  real  :: litrmass(ilg,icc+1) !<
+  real  :: gleafmas(ilg,icc) !<
+  real  :: bleafmas(ilg,icc) !<
+  real  :: soilcmas(ilg,icc+1) !<
+  real  :: ancsveg(ilg,icc) !<
+  real  :: ancgveg(ilg,icc) !<
+  real  :: rmlcsveg(ilg,icc) !<
+  real  :: rmlcgveg(ilg,icc) !<
+  real  :: ailcg(ilg,icc) !<
+  real  :: ailc(ilg,ic) !<
+  real  :: rmatctem(ilg,icc,ig) !<
+  real  :: zolnc(ilg,ic) !<
+  real  :: ailcb(ilg,icc) !<
+  real  :: vgbiomas(ilg) !<
+  real  :: gavgltms(ilg) !<
+  real  :: gavgscms(ilg) !<
+  real  :: slai(ilg,icc) !<
+  real  :: bmasveg(ilg,icc) !<
+  real  :: cmasvegc(ilg,ic) !<
+  real  :: veghght(ilg,icc) !<
+  real  :: rootdpth(ilg,icc) !<
+  real  :: gppcsveg(ilg,icc) !<
+  real  :: gppcgveg(ilg,icc) !<
+  real  :: pfcancmx(ilg,icc) !<
+  real  :: fcanmx(ilg,ic) !<
+  real  :: nfcancmx(ilg,icc) !<
+  real  :: alvisc(ilg,ic) !<
+  real  :: alnirc(ilg,ic) !<
+  real  :: gavglai(ilg) !<
+  real  :: gavglfms(ilg) !<
+  real  :: gavgstms(ilg) !<
+  real  :: gavgrtms(ilg) !<
+  !
+  real   :: npp(ilg) !<
+  real   :: nep(ilg) !<
+  real   :: hetrores(ilg) !<
+  real   :: autores(ilg) !<
+  real   :: soilresp(ilg) !<
+  real   :: rm(ilg) !<
+  real   :: rg(ilg) !<
+  real   :: nbp(ilg) !<
+  real   :: dstcemls1(ilg) !<
+  real   :: litrfall(ilg) !<
+  real   :: humiftrs(ilg) !<
+  real   :: galtcels(ilg) !<
+  real   :: dstcemls2(ilg) !<
+  real   :: lucemcom(ilg) !<
+  real   :: lucltrin(ilg) !<
+  real   :: lucsocin(ilg) !<
+  real   :: dstcemls3(ilg) !<
+  !
+  real    :: fc(ilg) !<
+  real    :: fg(ilg) !<
+  real    :: fcs(ilg) !<
+  real    :: fgs(ilg) !<
+  real    :: fcans(ilg,ic) !<
+  real    :: fcan(ilg,ic) !<
+  real    :: zero !<
+  real    :: rms(ilg) !<
+  real    :: rmr(ilg) !<
+  real    :: grescoef(kk) !<
+  real    :: litres(ilg) !<
+  real    :: socres(ilg) !<
+  real    :: humicfac(kk) !<
+  real    :: kn(kk) !<
+  real    :: term !<
+  real    :: eta(kk) !<
+  real    :: kappa(kk) !<
+  real    :: lfespany(kk) !<
+  real    :: fracbofg !<
+  real    :: specsla(kk) !<
+  !
+  real :: pglfmass(ilg,icc) !<
+  real :: pblfmass(ilg,icc) !<
+  real :: pstemass(ilg,icc) !<
+  real :: protmass(ilg,icc) !<
+  real :: plitmass(ilg,icc+1) !<
+  real :: psocmass(ilg,icc+1) !<
+  real :: pvgbioms(ilg) !<
+  real :: pgavltms(ilg) !<
+  real :: pgavscms(ilg) !<
+  !
+  real   :: fcancs(ilg,icc) !<
+  real   :: fcanc(ilg,icc) !<
+  real   :: rmscgveg(ilg,icc) !<
+  real   :: rmscsveg(ilg,icc) !<
+  real   :: rmrcgveg(ilg,icc) !<
+  real   :: rmrcsveg(ilg,icc) !<
+  real   :: rmsveg(ilg,icc) !<
+  real   :: rmrveg(ilg,icc) !<
+  real   :: anveg(ilg,icc) !<
+  real   :: rmlveg(ilg,icc) !<
+  real   :: gppveg(ilg,icc) !<
+  real   :: nppveg(ilg,icc) !<
+  real   :: rgveg(ilg,icc) !<
+  real   :: rmveg(ilg,icc) !<
+  real   :: nepveg(ilg,icc) !<
+  real   :: rttempcs(ilg,icc) !<
+  real   :: rttempcg(ilg,icc) !<
+  real   :: nbpveg(ilg,icc) !<
+  real   :: pheanveg(ilg,icc) !<
+  real   :: pancsveg(ilg,icc) !<
+  real   :: pancgveg(ilg,icc) !<
+  !
+  real :: ltrsvgcs(ilg,icc) !<
+  real :: ltrsvgcg(ilg,icc) !<
+  real :: scrsvgcs(ilg,icc) !<
+  real :: scrsvgcg(ilg,icc) !<
+  real :: ltresveg(ilg,icc+1) !<
+  real :: scresveg(ilg,icc+1) !<
+  real :: ltrsbrg(ilg) !<
+  real :: scrsbrg(ilg) !<
+  real :: ltrsbrgs(ilg) !<
+  real :: scrsbrgs(ilg) !<
+  real :: hetrsveg(ilg,icc+1) !<
+  real :: humtrsvg(ilg,icc+1) !<
+  real :: soilrsvg(ilg,icc+1) !<
+  !
+  real :: ltrestep(ilg,icc+1) !<
+  real :: screstep(ilg,icc+1) !<
+  real :: hutrstep(ilg,icc+1) !<
+  !
+  real :: roottemp(ilg,icc) !<
+  real :: tbarccs(ilg,ig) !<
+  real :: leaflitr(ilg,icc) !<
+  real :: fieldsm(ilg,ig) !<
+  real :: flhrloss(ilg,icc) !<
+  real :: wiltsm(ilg,ig) !<
+  !
+  real :: rootlitr(ilg,icc) !<
+  real :: stemlitr(ilg,icc) !<
+  real :: stmhrlos(ilg,icc) !<
+  real :: rothrlos(ilg,icc) !<
+  !
+  real  :: afrleaf(ilg,icc) !<
+  real  :: afrstem(ilg,icc) !<
+  real  :: afrroot(ilg,icc) !<
+  real  :: wtstatus(ilg,icc) !<
+  real  :: ltstatus(ilg,icc) !<
+  !
+  real :: nppvgstp(ilg,icc) !<
+  real :: rmlvgstp(ilg,icc) !<
+  real :: rmsvgstp(ilg,icc) !<
+  real :: rmrvgstp(ilg,icc) !<
+  real :: gppvgstp(ilg,icc) !<
+  real :: ntchlveg(ilg,icc) !<
+  real :: ntchsveg(ilg,icc) !<
+  real :: ntchrveg(ilg,icc) !<
+  !
+  real  :: nppleaf(ilg,icc) !<
+  real  :: nppstem(ilg,icc) !<
+  real  :: npproot(ilg,icc) !<
+  real     :: gavgnplf(ilg) !<
+  real     :: gavgnpst(ilg) !<
+  real     :: gavgnprt(ilg) !<
+  !
+  real :: grwtheff(ilg,icc) !<
+  real :: lystmmas(ilg,icc) !<
+  real :: lyrotmas(ilg,icc) !<
+  real :: tymaxlai(ilg,icc) !<
+  real :: stemltrm(ilg,icc) !<
+  real :: rootltrm(ilg,icc) !<
+  real :: glealtrm(ilg,icc) !<
+  real :: geremort(ilg,icc) !<
+  real :: intrmort(ilg,icc) !<
+  !
+  real      :: currlat(ilg) !<
+  real      :: area(ilg) !<
+  real      :: grclarea(ilg) !<
+  !
+  real         :: vmod(ilg) !<
+  real         :: lightng(ilg) !<
+  real         :: prbfrhuc(ilg) !<
+  real         :: extnprob(ilg) !<
+  real         :: pftareab(ilg,icc) !<
+  real         :: stemltdt(ilg,icc) !<
+  real         :: rootltdt(ilg,icc) !<
+  real         :: glfltrdt(ilg,icc) !<
+  real         :: blfltrdt(ilg,icc) !<
+  real         :: glcaemls(ilg,icc) !<
+  real         :: blcaemls(ilg,icc) !<
+  real         :: rtcaemls(ilg,icc) !<
+  real         :: stcaemls(ilg,icc) !<
+  real         :: ltrcemls(ilg,icc) !<
+  real         :: pftareaa(ilg,icc) !<
+  real         :: burnfrac(ilg) !<
+  real         :: dscemlv1(ilg,icc) !<
+  real         :: dscemlv2(ilg,icc) !<
+  real         :: probfire(ilg) !<
+  real         :: burnveg(ilg,icc) !<
+  !
+  real     :: emit_co2(ilg) !<
+  real     :: emit_co(ilg) !<
+  real     :: emit_ch4(ilg) !<
+  real     :: emit_nmhc(ilg) !<
+  real     :: emit_h2(ilg) !<
+  real     :: emit_nox(ilg) !<
+  real     :: emit_n2o(ilg) !<
+  real     :: emit_pm25(ilg) !<
+  real     :: emit_tpm(ilg) !<
+  real     :: emit_tc(ilg) !<
+  real     :: emit_oc(ilg) !<
+  real     :: emit_bc(ilg) !<
+  !
+  real :: tltrleaf(ilg,icc) !<
+  real :: tltrstem(ilg,icc) !<
+  real :: tltrroot(ilg,icc) !<
+  !
+  real  :: paicgat(ilg,ic) !<
+  real  :: slaicgat(ilg,ic) !<
+  real  :: popdin(ilg) !<
+  !
+  real      :: wetfrac(ilg) !<
+  real      :: ch4wet1(ilg) !<
+  real      :: ch4wet2(ilg) !<
+  real    :: wetfrac_s(ilg) !<
+  real    :: wetfdyn(ilg) !<
+  real      :: ch4dyn1(ilg) !<
+  real      :: ch4dyn2(ilg) !<
+  !
+  common /ctem1/ eta, kappa, kn
+  common /ctem2/ lfespany, fracbofg, specsla
+  !     ---------------------------------------------------------------
+  !                     constants and parameters
+  !
+  !     note the structure of vectors which clearly shows the class
+  !     pfts (along rows) and ctem sub-pfts (along columns)
+  !
+  !     needle leaf |  evg       dcd       ---
+  !     broad leaf  |  evg   dcd-cld   dcd-dry
+  !     crops       |   c3        c4       ---
+  !     grasses     |   c3        c4       ---
+  !
+  !     growth respiration coefficient
+  data grescoef/0.15, 0.15, 0.00, &
+               0.15, 0.15, 0.15, &
+               0.15, 0.15, 0.00, &
+               0.15, 0.15, 0.00/
+  !
+  !     humification factor - used for transferring carbon from litter into
+  !     soil c pool
+  !     data humicfac/0.42, 0.42, 0.00,
+  !    &              0.53, 0.48, 0.48,
+  !    &              0.10, 0.10, 0.00,
+  !    &              0.42, 0.42, 0.00/
+  !
+  !     values for cmip6 canesm5-rc1. increase humicfac by 0.04 to increase soil
+  !     carbon pool a little bit
+  data humicfac/0.46, 0.46, 0.00, &
+               0.57, 0.52, 0.48, &
+  !    &              0.42, 0.42, 0.00, these were the original values for crops
+               0.10, 0.10, 0.00, &
+               0.45, 0.45, 0.00/
 
 
-      DO_MORTALITY=.FALSE.
-C
-      CALL       MORTALTY (STEMMASS, ROOTMASS,        AILCG, GLEAFMAS,
-     1                     BLEAFMAS,      ICC,          ILG,      IL1, 
-     2                          IL2,     IDAY, DO_MORTALITY,     SORT,
-     3                      FCANCMX, LYSTMMAS,     LYROTMAS, TYMAXLAI,
-     4                     GRWTHEFF, STEMLTRM,     ROOTLTRM, GLEALTRM,
-     5                     GEREMORT, INTRMORT)
-C
-C    ------------------------------------------------------------------
-C
-C     UPDATE LEAF, STEM, AND ROOT BIOMASS POOLS TO TAKE INTO LOSS
-C     DUE TO MORTALITY, AND PUT THE LITTER INTO THE LITTER POOL. THE 
-C     MORTALITY FOR GREEN GRASSES DOESN'T GENERATE LITTER, INSTEAD
-C     THEY TURN BROWN.
-C
-      K1=0
-      DO 830 J = 1, IC 
-       IF(J.EQ.1) THEN
-         K1 = K1 + 1
-       ELSE
-         K1 = K1 + NOL2PFTS(J-1)
-       ENDIF
-       K2 = K1 + NOL2PFTS(J) - 1
-       DO 835 M = K1, K2
-        DO 840 I = IL1, IL2
-C
-          STEMMASS(I,M)=STEMMASS(I,M)-STEMLTRM(I,M)
-          ROOTMASS(I,M)=ROOTMASS(I,M)-ROOTLTRM(I,M)
-          LITRMASS(I,M)=LITRMASS(I,M)+STEMLTRM(I,M)+ROOTLTRM(I,M)  
-C
-          IF(J.EQ.4)THEN    ! GRASSES
-            GLEAFMAS(I,M)=GLEAFMAS(I,M)-GLEALTRM(I,M)
-            BLEAFMAS(I,M)=BLEAFMAS(I,M)+GLEALTRM(I,M)
-            GLEALTRM(I,M)=0.0
-          ELSE              ! TREES AND CROPS
-            GLEAFMAS(I,M)=GLEAFMAS(I,M)-GLEALTRM(I,M)
-          ENDIF
-          LITRMASS(I,M)=LITRMASS(I,M)+GLEALTRM(I,M)
-C
-840     CONTINUE
-835    CONTINUE 
-830   CONTINUE 
-C
-C    ------------------------------------------------------------------
-C
-C     CALL THE DISTURBANCE SUBROUTINE WHICH CALCULATES MORTALITY DUE TO 
-C     FIRE AND OTHER DISTURBANCES. THE PRIMARY OUTPUT FROM FROM 
-C     DISTURBANCE SUBROUTINE IS LITTER GENERATED, C EMISSIONS DUE TO 
-C     FIRE AND AREA BURNED, WHICH MAY BE USED TO ESTIMATE CHANGE IN 
-C     FRACTIONAL COVERAGES.
-C
-C     DISTURBANCE IS SPATIAL AND REQUIRES AREA OF GCM GRID CELL AND AREAS
-C     OF DIFFERENT PFTs PRESENT IN A GIVEN GRID CELL. HOWEVER, WHEN CTEM IS
-C     OPERATED AT A POINT SCALE THEN IT IS ASSUMED THAT THE SPATIAL SCALE 
-C     IS 1 HECTARE = 10,000 M2. THE DISTURBANCE SUBROUTINE MAY BE STOPPED 
-C     FROM SIMULATING ANY FIRE BY SPECIFYING FIRE EXTINGUSHING PROBABILITY
-C     EQUAL TO 1.
-C
-C
-            CALL DISTURB (STEMMASS, ROOTMASS, GLEAFMAS, BLEAFMAS,
-     1                      THLIQC,   WILTSM,  FIELDSM,     VMOD,
-     2                     LIGHTNG,  FCANCMX, LITRMASS,
-     3                     RMATCTEM, PFTAREAB,
-     4                         IL1,      IL2,       IG,      ICC,
-     5                         ILG,     SORT, NOL2PFTS,       IC,
-     6                    GRCLAREA,   THICEC,   POPDIN, LUCEMCOM,
-     7                      DOFIRE,
-C    IN ABOVE, OUT BELOW 
-     8                    STEMLTDT, ROOTLTDT, GLFLTRDT, BLFLTRDT,
-     9                    PFTAREAA, GLCAEMLS, RTCAEMLS, STCAEMLS,
-     A                    BLCAEMLS, LTRCEMLS, BURNFRAC, PROBFIRE,
-     B                    EMIT_CO2, EMIT_CO,  EMIT_CH4, EMIT_NMHC,
-     C                    EMIT_H2,  EMIT_NOX, EMIT_N2O, EMIT_PM25,
-     D                    EMIT_TPM, EMIT_TC,  EMIT_OC,  EMIT_BC)
-C
-C    ------------------------------------------------------------------
-C
-C     UPDATE LITTER POOL AND REDUCE LEAF, STEM, AND ROOT BIOMASS TO
-C     TAKE INTO ACCOUNT LOSSES FROM DISTURBANCE. CALCULATE NBP (NET BIOME
-C     PRODUCTION) FOR EACH PFT BY TAKING INTO ACCOUNT C EMISSION LOSSES.
-C
-      DO 1000 J = 1, ICC
-        DO 1010 I = IL1, IL2
-          GLEAFMAS(I,J)=GLEAFMAS(I,J) - GLFLTRDT(I,J) - GLCAEMLS(I,J)
-          BLEAFMAS(I,J)=BLEAFMAS(I,J) - BLFLTRDT(I,J) - BLCAEMLS(I,J)
-          STEMMASS(I,J)=STEMMASS(I,J) - STEMLTDT(I,J) - STCAEMLS(I,J)
-          ROOTMASS(I,J)=ROOTMASS(I,J) - ROOTLTDT(I,J) - RTCAEMLS(I,J)
-          LITRMASS(I,J)=LITRMASS(I,J) + GLFLTRDT(I,J) + BLFLTRDT(I,J) +  
-     &                  STEMLTDT(I,J) + ROOTLTDT(I,J) - LTRCEMLS(I,J)
-          DSCEMLV1(I,J)=GLCAEMLS(I,J) + BLCAEMLS(I,J) + STCAEMLS(I,J) +
-     &                  RTCAEMLS(I,J) 
-          DSCEMLV2(I,J)=GLCAEMLS(I,J) + BLCAEMLS(I,J) + STCAEMLS(I,J) +
-     &                  RTCAEMLS(I,J) + LTRCEMLS(I,J)
-C         CONVERT Kg C/M2 EMITTED IN ONE DAY INTO u MOL CO2/M2.SEC BEFORE
-C         SUBTRACTING EMISSION LOSSES FROM NEP
-          NBPVEG(I,J)  =NEPVEG(I,J)   - DSCEMLV2(I,J)*(963.62/DELTAT)
-1010    CONTINUE
-1000  CONTINUE
-C
-C     CALCULATE GRID. AVERAGED RATE OF CARBON EMISSIONS DUE TO FIRE IN
-C     u-MOL CO2/M2.SEC. CONVERT ALL EMISSION LOSSES FROM Kg C/M2
-C     EMITTED IN 1 DAY TO u-MOL CO2/M2.SEC. CALCULATE GRID AVERAGED
-C     CARBON EMISSION LOSSES FROM LITTER.
-C
-      DO 1030 J = 1,ICC
-        DO 1040 I = IL1, IL2
-          DSTCEMLS1(I)=DSTCEMLS1(I) +
-     &     FCANCMX(I,J)*DSCEMLV1(I,J)*(963.62/DELTAT)
-          DSTCEMLS2(I)=DSTCEMLS2(I) +
-     &     FCANCMX(I,J)*DSCEMLV2(I,J)*(963.62/DELTAT)
-          GALTCELS(I)=GALTCELS(I) +
-     &     FCANCMX(I,J)*LTRCEMLS(I,J)*(963.62/DELTAT)
-          GLCAEMLS(I,J)=GLCAEMLS(I,J)*(963.62/DELTAT)
-          BLCAEMLS(I,J)=BLCAEMLS(I,J)*(963.62/DELTAT)
-          STCAEMLS(I,J)=STCAEMLS(I,J)*(963.62/DELTAT)
-          RTCAEMLS(I,J)=RTCAEMLS(I,J)*(963.62/DELTAT)
-          LTRCEMLS(I,J)=LTRCEMLS(I,J)*(963.62/DELTAT)
-1040    CONTINUE
-1030  CONTINUE
-C
 
-      DO 1041 I = IL1, IL2
-        NBP(I)=NEP(I)-DSTCEMLS2(I)
-        DSTCEMLS3(I)=DSTCEMLS2(I)-DSTCEMLS1(I)
-1041  CONTINUE
-C
-C     CALCULATE TOTAL LITTER FALL FROM EACH COMPONENT (LEAVES, STEM, AND
-C     ROOT) FROM ALL CAUSES (NORMAL TURNOVER, DROUGHT AND COLD STRESS FOR
-C     LEAVES, MORTALITY, AND DISTURBANCE) FOR USE IN BALCAR SUBROUTINE
-C
-      DO 1050 J = 1,ICC
-        DO 1060 I = IL1, IL2
-C     
-C        UNITS HERE ARE Kg C/M2.DAY
-         TLTRLEAF(I,J)=LEAFLITR(I,J)+GLEALTRM(I,J)+GLFLTRDT(I,J)+
-     &                 BLFLTRDT(I,J)
-         TLTRSTEM(I,J)=STEMLITR(I,J)+STEMLTRM(I,J)+STEMLTDT(I,J)
-         TLTRROOT(I,J)=ROOTLITR(I,J)+ROOTLTRM(I,J)+ROOTLTDT(I,J)
-C          
-C        CONVERT UNITS TO u-MOL CO2/M2.SEC
-         LEAFLITR(I,J)=LEAFLITR(I,J)*(963.62/DELTAT)
-         TLTRLEAF(I,J)=TLTRLEAF(I,J)*(963.62/DELTAT)
-         TLTRSTEM(I,J)=TLTRSTEM(I,J)*(963.62/DELTAT)
-         TLTRROOT(I,J)=TLTRROOT(I,J)*(963.62/DELTAT)
-1060    CONTINUE
-1050  CONTINUE
-C
-C     CALCULATE GRID-AVERAGE VEGETATION BIOMASS, LITTER MASS, AND SOIL
-C     CARBON MASS, AND LITTER FALL RATE
-C
-      DO 1100 J = 1, ICC
-        DO 1110 I = IL1, IL2
-          VGBIOMAS(I)=VGBIOMAS(I)+FCANCMX(I,J)*(GLEAFMAS(I,J)+
-     &     BLEAFMAS(I,J)+STEMMASS(I,J)+ROOTMASS(I,J))
-          LITRFALL(I)=LITRFALL(I)+FCANCMX(I,J)*(TLTRLEAF(I,J)+
-     &     TLTRSTEM(I,J)+TLTRROOT(I,J))
-          GAVGLTMS(I)=GAVGLTMS(I)+FCANCMX(I,J)*LITRMASS(I,J)
-          GAVGSCMS(I)=GAVGSCMS(I)+FCANCMX(I,J)*SOILCMAS(I,J)
-C         GAVGLAI (I)=GAVGLAI (I)+FCANCMX(I,J)*AILCG(I,J)
-C
-          GAVGLFMS(I)=GAVGLFMS(I)+FCANCMX(I,J)*GLEAFMAS(I,J)
-          GAVGSTMS(I)=GAVGSTMS(I)+FCANCMX(I,J)*STEMMASS(I,J)
-          GAVGRTMS(I)=GAVGRTMS(I)+FCANCMX(I,J)*ROOTMASS(I,J)
-C
-          GAVGNPLF(I) = GAVGNPLF(I) + FCANCMX(I,J)*NPPLEAF(I,J)
-          GAVGNPST(I) = GAVGNPST(I) + FCANCMX(I,J)*NPPSTEM(I,J)
-          GAVGNPRT(I) = GAVGNPRT(I) + FCANCMX(I,J)*NPPROOT(I,J)
-1110    CONTINUE
-1100  CONTINUE
-C
-      DO 1020 I = IL1, IL2
-        GAVGLTMS(I)=GAVGLTMS(I)+( (FG(I)+FGS(I))*LITRMASS(I,ICC+1))
-        GAVGSCMS(I)=GAVGSCMS(I)+( (FG(I)+FGS(I))*SOILCMAS(I,ICC+1))
-1020  CONTINUE
-C
-C     -----------------------------------------------------------------
-C
-C     AT THIS STAGE WE HAVE ALL REQUIRED FLUXES IN u-MOL CO2/M2.SEC AND
-C     INITIAL (LOOP 140 AND 145) AND UPDATED SIZES OF ALL POOLS 
-C     (IN Kg C/M2). NOW WE CALL THE BALCAR SUBROUTINE AND MAKE SURE THAT
-C     C IN LEAVES, STEM, ROOT, LITTER AND SOIL C POOL BALANCES WITHIN A
-C     CERTAIN TOLERANCE.
-C
-      IF(SPINFAST.EQ.1)THEN
-             CALL  BALCAR(GLEAFMAS, STEMMASS, ROOTMASS,  BLEAFMAS,
-     1                    LITRMASS, SOILCMAS, NTCHLVEG,  NTCHSVEG,
-     2                    NTCHRVEG, TLTRLEAF, TLTRSTEM,  TLTRROOT,
-     3                    GLCAEMLS, BLCAEMLS, STCAEMLS,  RTCAEMLS,
-     4                    LTRCEMLS, LTRESVEG, SCRESVEG,  HUMTRSVG,
-     5                    PGLFMASS, PBLFMASS, PSTEMASS,  PROTMASS,
-     6                    PLITMASS, PSOCMASS,   DELTAT,  VGBIOMAS,
-     7                    PVGBIOMS, GAVGLTMS, PGAVLTMS,  GAVGSCMS,
-     8                    PGAVSCMS, GALTCELS,
-     9                         NPP,  AUTORES, HETRORES,       GPP,
-     A                         NEP,   LITRES,   SOCRES, DSTCEMLS1,
-     B                         NBP, LITRFALL, HUMIFTRS,
-     C                         ICC,      ILG,      IL1,       IL2)
-      ENDIF
-C
-C     -----------------------------------------------------------------
-C
-C     THE LUC SUBROUTINE ALSO ESTIMATES CARBON EMISSIONS DUE TO
-C     COMBUSTION ASSOCITED WITH LUC, AND THIS FLUX IS SPREAD OUT OVER 
-C     THE WHOLE YEAR AND IS THEREFORE SUBTRACTED TO GET NBP OF EACH PFT
-C     AS WELL AS THE GRID AVERAGED VALUE OF NBP.
-C
-      IF(LNDUSEON.EQ.1)THEN
-          DO 1150 J = 1, ICC
-            DO 1151 I = IL1, IL2
-C             LUC RELATED COMBUSTION FLUX IS ASSUMED TO BE SPREAD
-C             UNIFORMLY OVER THE GRID CELL AND THUS REDUCES NBP OF EACH
-C             PFT
-              NBPVEG(I,J)=NBPVEG(I,J)-LUCEMCOM(I) 
-1151        CONTINUE
-1150      CONTINUE
-C
-          DO 1160 I = IL1, IL2
-            NBP(I)=NBP(I)-LUCEMCOM(I)
-1160      CONTINUE
-      ENDIF        
-C
-C     -----------------------------------------------------------------
-C
-C     FINALLY FIND VEGETATION STRUCTURAL ATTRIBUTES WHICH CAN BE PASSED
-C     TO THE LAND SURFACE SCHEME USING LEAF, STEM, AND ROOT BIOMASS. 
-C
-              CALL  BIO2STR( GLEAFMAS, BLEAFMAS, STEMMASS, ROOTMASS,
-     1                            ICC,      ILG,      IL1,      IL2,
-     2                             IG,       IC,  FCANCMX,    ZBOTW,
-     3                          DELZW, NOL2PFTS,    L2MAX, SOILDPTH,
-     4                          AILCG,    AILCB,     AILC,    ZOLNC,
-     5                          RMATC, RMATCTEM,     SLAI,  BMASVEG,
-     6                       CMASVEGC,  VEGHGHT, ROOTDPTH,   ALVISC,
-     8                         ALNIRC,
-     9                         PAICGAT,SLAICGAT  )
-C
-C    CALCULATION OF GAVGLAI IS MOVED FROM LOOP 1100 TO HERE 
-C    SINCE AILCG IS UPDATED BY BIO2STR
-C
-      DO J = 1, ICC
-        DO I = IL1, IL2
-          GAVGLAI (I)=GAVGLAI (I)+FCANCMX(I,J)*AILCG(I,J)
-        ENDDO
-      ENDDO
-C
-C
-C     -----------------------------------------------------------------
-C
-      RETURN
-      END
+  !     canopy light/nitrogen extinction coefficient
+  data   kn/0.50, 0.50, 0.00, &
+           0.50, 0.50, 0.50, &
+           0.40, 0.48, 0.00, &
+           0.46, 0.44, 0.00/
+  !
+  !     eta and kappa, parameters for estimating min. stem+root biomass
+  !     required to support green leaf biomass. kappa is 1.6 for trees
+  !     and crops, and 1.2 for grasses.
+  data eta/10.0, 30.8, 0.00, &
+          31.0, 50.0, 30.0, &
+           7.0,  7.0, 0.00, &
+           3.0,  3.0, 0.00/
+
+  data kappa/1.6, 1.6, 0.0, &
+            1.6, 1.6, 1.6, &
+            1.6, 1.6, 0.0, &
+            1.2, 1.2, 0.0/
+  !
+  !     LEAF LIFE SPAN (IN YEARS) FOR CTEM's 9 PFTs
+  data  lfespany/5.0, 1.00, 0.00, &
+               1.75, 1.00, 1.00, &
+               1.75, 1.75, 0.00, &
+               1.00, 1.00, 0.00/
+  !
+  !     ctem can use user-specified specific leaf areas (sla) if the
+  !     following specified values are greater than zero
+  !
+  data specsla/11.0, 0.0, 0.0, &
+               0.0, 0.0, 0.0, &
+               0.0, 0.0, 0.0, &
+               0.0, 0.0, 0.0/
+  !
+  !     fracbofg, parameter used to estimate lai of brown leaves. we
+  !     assume that sla of brown leaves is this fraction of sla of
+  !     green leaves
+  data fracbofg/0.55/
+  !
+  real, parameter :: pi=3.1415926535898 !<
+  !
+  !     radius of earth, km
+  real, parameter :: earthrad=6371.22 !<
+  !
+  !     zero
+  data zero/1e-20/
+  !
+  !     -----------------------------------------------------------------
+  !
+  if (icc/=9)                            call xit('CTEM',-1)
+  if (ic/=4)                             call xit('CTEM',-2)
+  if (deltat/=1.0)                       call xit('CTEM',-3)
+  if (l2max/=3)                          call xit('CTEM',-4)
+  !
+  !     find area of the gcm grid cells. this is needed for land use change
+  !     and disturbance subroutines
+  !     note the conversion to km^2 from m^2. the former is used for ctem.
+  !
+  do i = il1, il2
+    currlat(i)=radj(i)*180.0/pi
+    grclarea(i) = area(i)*1.e-6
+  end do ! loop 50
+  !
+  !     -----------------------------------------------------------------
+  !
+  !     if landuse is on, then implelement luc, change fractional coverages,
+  !     move biomasses around, and estimate luc related combustion emission
+  !     losses.
+  !
+  if (lnduseon==1) then
+    yesfrac(:,:)=fcancmx(:,:)
+    call       luc(icc,      ilg,      il1,      il2, &
+                        ic, nol2pfts,    l2max, &
+                        grclarea, pfcancmx, nfcancmx,     iday, &
+                        todfrac,  yesfrac,   .false., &
+                        gleafmas, bleafmas, stemmass, rootmass, &
+                        litrmass, soilcmas, vgbiomas, gavgltms, &
+                        gavgscms,  fcancmx,   fcanmx, &
+                        lucemcom, lucltrin, lucsocin)
+  end if
+  !
+  !     ---------------------------------------------------------------
+  !
+  !     find pft areas before (these are required for disturb subroutine)
+  !
+  do j = 1, icc
+    do  i = il1, il2
+      pftareab(i,j)=grclarea(i)*fcancmx(i,j)   ! area in km^2
+    end do ! loop 83
+  end do ! loop 82
+  !
+  !     generate the sort index for correspondence between 9 pfts and the
+  !     12 values in the parameter vectors
+  !
+  icount=0
+  do j = 1, ic
+    do m = 1, nol2pfts(j)
+      n = (j-1)*l2max + m
+      icount = icount + 1
+      sort(icount)=n
+    end do ! loop 96
+  end do ! loop 95
+
+  !     initialize required arrays to zero
+  !
+  do i = il1, il2
+    rms(i) = 0.0         ! grid ave. stem maintenance respiration
+    rmr(i) = 0.0         ! grid ave. root maintenance respiration
+    rml(i) = 0.0         ! grid ave. leaf maintenance respiration
+    rm(i) = 0.0          ! grid ave. total maintenance respiration
+    rg(i) = 0.0          ! grid ave. growth respiration
+    npp(i) = 0.0         ! grid ave. net primary productivity
+    gpp(i) = 0.0         ! grid ave. gross primary productivity
+    nep(i)=0.0           ! grid ave. net ecosystem productivity
+    nbp(i)=0.0           ! grid ave. net biome productivity
+    !
+    litres(i)=0.0        ! grid ave. litter respiration
+    socres(i)=0.0        ! grid ave. soil carbon respiration
+    !
+    hetrores(i)=0.0      ! grid ave. heterotrophic respiration
+    autores(i)=0.0       ! grid ave. autotrophic respiration
+    soilresp(i)=0.0      ! grid ave. soil respiration
+    humiftrs(i)=0.0      ! grid ave. humification rate
+    dstcemls1(i)=0.0     ! grid ave. carbon emission losses due to disturbance, vegetation
+    dstcemls2(i)=0.0     ! grid ave. carbon emission losses due to disturbance, total
+    dstcemls3(i)=0.0     ! grid ave. carbon emission losses due to disturbance, litter
+    galtcels(i)=0.0      ! grid ave. litter fire emission losses (redundant, same as dstcemls3)
+    !
+    fc(i)=0.0            ! fraction of canopy over ground subarea
+    fcs(i)=0.0           ! fraction of canopy over snow subarea
+    fg(i)=0.0            ! fraction of bare ground subarea
+    fgs(i)=0.0           ! fraction of snow over ground subarea
+    !
+    tbarccs(i,1)=0.0     ! avg. soil temperature over canopy over snow
+    tbarccs(i,2)=0.0     ! and canopy over ground subareas.
+    tbarccs(i,3)=0.0
+    !
+    !                              over bare fraction of the grid cell
+    screstep(i,icc+1)=0.0  ! soil c respiration in kg c/m2 over the time step
+    ltrestep(i,icc+1)=0.0  ! litter c respiration in kg c/m2 over the time step
+    soilrsvg(i,icc+1)=0.0  ! soil respiration over the bare fraction
+    humtrsvg(i,icc+1)=0.0  ! humified rate the bare fraction
+    !
+    ltresveg(i,icc+1)=0.0  ! litter respiration rate over bare fraction
+    scresveg(i,icc+1)=0.0  ! soil c respiration rate over bare fraction
+    hetrsveg(i,icc+1)=0.0  ! heterotrophic resp. rate over bare fraction
+  end do ! loop 100
+  !
+  do j = i,icc
+    do i = il1, il2
+      fcanc(i,j) =0.0
+      fcancs(i,j)=0.0
+      !
+      rmsveg(i,j)=0.0    ! stem maintenance resp. rate for each pft
+      rmrveg(i,j)=0.0    ! root maintenance resp. rate for each pft
+      rmlveg(i,j)=0.0    ! leaf maintenance resp. rate for each pft
+      rmveg(i,j)=0.0    ! total maintenance resp. rate for each pft
+      rgveg(i,j)=0.0    ! growth resp. rate for each pft
+      anveg(i,j)=0.0    ! net photosynthesis rate for each pft
+      pheanveg(i,j)=0.0  ! net photosynthesis rate, for phenology purposes
+      pancsveg(i,j)=0.0  ! net photosynthesis rate, canopy over snow subarea, for phenology purposes
+      pancgveg(i,j)=0.0  ! net photosynthesis rate, canopy over ground subarea, for phenology purposes
+      !
+      gppveg(i,j)=0.0    ! gross primary productity for each pft
+      nppveg(i,j)=0.0    ! net primary productity for each pft
+      nbpveg(i,j)=0.0    ! net biome productity for each pft
+      nepveg(i,j)=0.0    ! net ecosystem productity for each pft
+      !
+      ltresveg(i,j)=0.0  ! litter respiration rate for each pft
+      scresveg(i,j)=0.0  ! soil c respiration rate for each pft
+      hetrsveg(i,j)=0.0  ! heterotrophic resp. rate for each pft
+      soilrsvg(i,j)=0.0  ! soil respiration rate for each pft
+      humtrsvg(i,j)=0.0  ! humification rate for each pft
+      screstep(i,j)=0.0  ! soil c respiration in kg c/m2 over the time step
+      ltrestep(i,j)=0.0  ! litter c respiration in kg c/m2 over the time step
+      hutrstep(i,j)=0.0  ! humification rate in kg c/m2 over the time step
+      !
+      roottemp(i,j)=0.0  ! root temperature
+      nppvgstp(i,j)=0.0  ! npp (kg c/m2) sequestered over the model time step
+      gppvgstp(i,j)=0.0  ! gpp (kg c/m2) sequestered over the model time step
+      rmlvgstp(i,j)=0.0  ! leaf maintenance resp. (kg c/m2) respired over the model time step
+      rmsvgstp(i,j)=0.0  ! stem maintenance resp. (kg c/m2) respired over the model time step
+      rmrvgstp(i,j)=0.0  ! root maintenance resp. (kg c/m2) respired over the model time step
+      !
+      ntchlveg(i,j)=0.0  ! net change in gleaf biomass after auto. resp. & allocation
+      ntchsveg(i,j)=0.0  ! net change in stem biomass after auto. resp. & allocation
+      ntchrveg(i,j)=0.0  ! net change in root biomass after auto. resp. & allocation
+      !
+      dscemlv1(i,j)=0.0  ! total carbon emission losses (kg c/m2), mainly due to fire
+      dscemlv2(i,j)=0.0  ! total carbon emission losses (kg c/m2), mainly due to fire
+      !
+      tltrleaf(i,j)=0.0  ! total leaf litter
+      tltrstem(i,j)=0.0  ! total stem litter
+      tltrroot(i,j)=0.0  ! total root litter
+      !
+      nppleaf(i,j)= 0.0  ! npp of leaves
+      nppstem(i,j)= 0.0  ! npp of stem
+      npproot(i,j)= 0.0  ! npp of roots
+    end do ! loop 120
+  end do ! loop 110
+  !
+  !     store green and brown leaf, stem, and root biomass, and litter and
+  !     soil c pool mass in arrays. knowing initial sizes of all pools and
+  !     final sizes at the end of this subroutine, we check for conservation
+  !     of mass.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      pglfmass(i,j)=gleafmas(i,j)    ! green leaf mass from last time step
+      pblfmass(i,j)=bleafmas(i,j)    ! brown leaf mass from last time step
+      pstemass(i,j)=stemmass(i,j)    ! stem mass from last time step
+      protmass(i,j)=rootmass(i,j)    ! root mass from last time step
+      plitmass(i,j)=litrmass(i,j)    ! litter mass from last time step
+      psocmass(i,j)=soilcmas(i,j)    ! soil c mass from last time step
+    end do ! loop 140
+  end do ! loop 130
+  !
+  do i = il1, il2
+    pvgbioms(i)=vgbiomas(i)          ! vegetation biomass from last time step
+    vgbiomas(i)= 0.0
+    pgavltms(i)=gavgltms(i)          ! litter mass from last time step
+    gavgltms(i)=0.0
+    pgavscms(i)=gavgscms(i)          ! soil c mass from last time step
+    gavgscms(i)=0.0
+    litrfall(i)=0.0                  ! combined total litter fall rate
+    gavglai (i)=0.0                  ! grid averaged green lai
+    gavglfms(i)=0.0                  ! grid averaged green leaf mass
+    gavgstms(i)=0.0                  ! grid averaged stem mass
+    gavgrtms(i)=0.0                  ! grid averaged root mass
+    !
+    plitmass(i,icc+1)=litrmass(i,icc+1)  ! litter mass over bare fraction
+    psocmass(i,icc+1)=soilcmas(i,icc+1)  ! soil c mass over bare fraction
+    !
+    gavgnplf(i) = 0.0                ! grid averaged npp of leaves
+    gavgnpst(i) = 0.0                ! grid averaged npp of stem
+    gavgnprt(i) = 0.0                ! grid averaged npp of roots
+  end do ! loop 145
+  !
+  !     initialization ends
+  !
+  !     find fc and fcs based on fcancmx
+  !
+  do j = 1, icc
+    do i = il1, il2
+      fcancs(i,j) = fcancmx(i,j)*fsnow(i)
+      fcanc(i,j)  = fcancmx(i,j)*(1.-fsnow(i))
+      fcs(i) = fcs(i) + fcancs(i,j)
+      fc(i)  = fc(i)  + fcanc(i,j)
+    end do ! loop 160
+  end do ! loop 150
+  !
+  do i = il1, il2
+    fgs(i)=(1.0-fcs(i)-fc(i))*fsnow(i)
+    fg(i)=(1.0-fcs(i)-fc(i))*(1.0-fsnow(i))
+  end do ! loop 170
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     autotrophic respiration part starts
+  !
+  !     leaf respiration is calculated in phtsyn subroutine, while stem
+  !     and root maintenance respiration are calculated here.
+  !
+  !     we treat canopy over ground and canopy over snow subareas
+  !     separately because stem temperature (for which we use canopy
+  !     temperature as a surrogate) can be different for these two
+  !     subareas.
+  !
+  !     find maintenance respiration for canopy over snow sub-area
+  !     in umol co2/m2/sec
+  !
+  call   mainres (fcancs,      fcs,     stemmass,   rootmass, &
+                      icc,       ig,          ilg,        il1, &
+                      il2,       ta,       tbarcs,   rmatctem, &
+                      sort, nol2pfts,           ic,      isand, &
+                      rmscsveg, rmrcsveg,     rttempcs)
+  !
+  !     find maintenance respiration for canopy over ground sub-area
+  !
+  call   mainres (fcanc,       fc,     stemmass,   rootmass, &
+                      icc,       ig,          ilg,        il1, &
+                      il2,       ta,        tbarc,   rmatctem, &
+                      sort, nol2pfts,           ic,      isand, &
+                      rmscgveg, rmrcgveg,     rttempcg)
+  !
+  !
+  !     if ailcg/gleafmas is zero, i.e. real :: leaves are not on, then
+  !     make maintenance respiration and gpp from storage/imaginary lai
+  !     EQUAL TO ZERO SO THAT WE DON'T USE THESE NUMBERS IN CARBON BUDGET.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      gppcsveg(i,j)=ancsveg(i,j)+rmlcsveg(i,j)
+      gppcgveg(i,j)=ancgveg(i,j)+rmlcgveg(i,j)
+      !
+      if (lfstatus(i,j)==4) then
+        rmlcgveg(i,j)=0.0
+        rmlcsveg(i,j)=0.0
+        pancsveg(i,j)=ancsveg(i,j)   ! to be used for phenology
+        pancgveg(i,j)=ancgveg(i,j)   ! purposes
+        ancsveg(i,j)=0.0
+        ancgveg(i,j)=0.0
+      else
+        pancsveg(i,j)=ancsveg(i,j)   ! to be used for phenology
+        pancgveg(i,j)=ancgveg(i,j)   ! purposes
+        if (slai(i,j)>ailcg(i,j)) then
+          term=((1.0/kn(sort(j)))*(1.0-exp(-kn(sort(j))*ailcg(i,j))) &
+           /(1.0/kn(sort(j)))*(1.0-exp(-kn(sort(j))* slai(i,j))))
+          rmlcgveg(i,j)=rmlcgveg(i,j)*term
+          rmlcsveg(i,j)=rmlcsveg(i,j)*term
+        end if
+      end if
+    end do ! loop 190
+  end do ! loop 180
+  !
+  !     find vegetation averaged leaf, stem, and root respiration, and
+  !     gpp using values from canopy over ground and canopy over snow
+  !     subareas
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if ( (fcanc(i,j)+fcancs(i,j))>zero) then
+        rmsveg(i,j)= (fcanc(i,j)*rmscgveg(i,j) + &
+                         fcancs(i,j)*rmscsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        rmrveg(i,j)= (fcanc(i,j)*rmrcgveg(i,j) + &
+                         fcancs(i,j)*rmrcsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        rmlveg(i,j)= (fcanc(i,j)*rmlcgveg(i,j) + &
+                         fcancs(i,j)*rmlcsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        anveg(i,j)= (fcanc(i,j)*ancgveg(i,j) + &
+                        fcancs(i,j)*ancsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        gppveg(i,j)= (fcanc(i,j)*gppcgveg(i,j) + &
+                         fcancs(i,j)*gppcsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        pheanveg(i,j)= (fcanc(i,j)*pancgveg(i,j) + &
+                           fcancs(i,j)*pancsveg(i,j)) / (fcanc(i,j) + fcancs(i,j))
+      else
+        rmsveg(i,j)= 0.0
+        rmrveg(i,j)= 0.0
+        rmlveg(i,j)= 0.0
+        anveg(i,j)= 0.0
+        gppveg(i,j)= 0.0
+        pheanveg(i,j)= 0.0
+      end if
+      !
+      if (lfstatus(i,j)==4) then
+        gppveg(i,j) = anveg(i,j) + rmlveg(i,j)
+      end if
+      !
+      rmveg(i,j)  = rmlveg(i,j) + rmrveg(i,j) + rmsveg(i,j)
+      nppveg(i,j) = gppveg(i,j) - rmveg(i,j)
+    end do ! loop 280
+  end do ! loop 270
+  !
+  !     now that we know maintenance respiration from leaf, stem, and root,
+  !     and gpp, we can find growth respiration for each vegetation
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (nppveg(i,j)>zero) then
+        rgveg(i,j)=grescoef(sort(j))*nppveg(i,j)
+      else
+        rgveg(i,j)=0.0
+      end if
+      nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
+    end do ! loop 310
+  end do ! loop 300
+  !
+  !     calculate grid-averaged rates of rm, rg, npp, and gpp
+  !
+  do j = 1,icc
+    do i = il1, il2
+      rml(i)=rml(i)+fcancmx(i,j)*rmlveg(i,j)
+      rms(i)=rms(i)+fcancmx(i,j)*rmsveg(i,j)
+      rmr(i)=rmr(i)+fcancmx(i,j)*rmrveg(i,j)
+      rm(i) =rm(i)+fcancmx(i,j)*rmveg(i,j)
+      rg(i) =rg(i)+fcancmx(i,j)*rgveg(i,j)
+      npp(i)=npp(i)+fcancmx(i,j)*nppveg(i,j)
+      gpp(i)=gpp(i)+fcancmx(i,j)*gppveg(i,j)
+      autores(i)=rg(i)+rm(i)
+    end do ! loop 330
+  end do ! loop 320
+  !
+  !     autotrophic respiration part ends
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     heterotrophic respiration part starts
+  !
+  !     find heterotrophic respiration rates (umol co2/m2/sec) for canopy
+  !     over snow subarea
+  !
+  call    hetresv (fcancs,      fcs, litrmass, soilcmas, &
+                        icc,       ig,      ilg,      il1, &
+                        il2,   tbarcs,   thliqc,     sand, &
+                        clay, rttempcs,    zbotw,     sort, &
+                        isand, &
+                        ltrsvgcs, scrsvgcs)
+  !
+  !     find heterotrophic respiration rates for canopy over ground
+  !     subarea
+  !
+  call    hetresv (fcanc,       fc, litrmass, soilcmas, &
+                        icc,       ig,      ilg,      il1, &
+                        il2,    tbarc,   thliqc,     sand, &
+                        clay, rttempcg,    zbotw,     sort, &
+                        isand, &
+                        ltrsvgcg, scrsvgcg)
+
+  !
+  !     find heterotrophic respiration rates from bare ground subarea
+  !
+  call  hetresg  (litrmass, soilcmas,      icc,       ig, &
+                       ilg,      il1,      il2,    tbarg, &
+                       thliqg,     sand,      clay,   zbotw, &
+                       fg,        0, &
+                       isand, &
+                       ltrsbrg,  scrsbrg)
+  !
+  !     find heterotrophic respiration rates from snow over ground
+  !     subarea
+  !
+  call  hetresg  (litrmass, soilcmas,      icc,       ig, &
+                       ilg,      il1,      il2,   tbargs, &
+                       thliqg,     sand,      clay,   zbotw, &
+                       fgs,        1, &
+                       isand, &
+                       ltrsbrgs, scrsbrgs)
+  !
+  !
+  !     find vegetation averaged litter and soil c respiration rates
+  !     using values from canopy over ground and canopy over snow subareas
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if ( (fcanc(i,j)+fcancs(i,j))>zero) then
+        ltresveg(i,j)= (fcanc(i,j)*ltrsvgcg(i,j) + &
+                           fcancs(i,j)*ltrsvgcs(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        scresveg(i,j)= (fcanc(i,j)*scrsvgcg(i,j) + &
+                           fcancs(i,j)*scrsvgcs(i,j)) / (fcanc(i,j) + fcancs(i,j))
+        hetrsveg(i,j) =  ltresveg(i,j) + scresveg(i,j)
+      else
+        ltresveg(i,j)= 0.0
+        scresveg(i,j)= 0.0
+        hetrsveg(i,j)= 0.0
+      end if
+      nepveg(i,j)=nppveg(i,j)-hetrsveg(i,j)
+    end do ! loop 350
+  end do ! loop 340
+  !
+  !     find litter and soil c respiration rates averaged over the bare
+  !     fraction of the grid cell using values from ground and snow over
+  !     ground sub-areas.
+  !
+  do i = il1, il2
+    if ( (fg(i)+fgs(i))>zero) then
+      ltresveg(i,icc+1)= (fg(i)*ltrsbrg(i) + &
+                             fgs(i)*ltrsbrgs(i)) / (fg(i) + fgs(i) )
+      scresveg(i,icc+1)= (fg(i)*scrsbrg(i) + &
+                             fgs(i)*scrsbrgs(i)) / (fg(i) + fgs(i) )
+      hetrsveg(i,icc+1) =  ltresveg(i,icc+1) + scresveg(i,icc+1)
+    else
+      ltresveg(i,icc+1)= 0.0
+      scresveg(i,icc+1)= 0.0
+      hetrsveg(i,icc+1)= 0.0
+    end if
+  end do ! loop 355
+  !
+  !     find grid averaged litter and soil c respiration rates
+  !
+  do j = 1,icc
+    do i = il1, il2
+      litres(i)=litres(i)+fcancmx(i,j)*ltresveg(i,j)
+      socres(i)=socres(i)+fcancmx(i,j)*scresveg(i,j)
+    end do ! loop 370
+  end do ! loop 360
+  !
+  do i = il1, il2
+    litres(i)=litres(i)+( (fg(i)+fgs(i))*ltresveg(i,icc+1))
+    socres(i)=socres(i)+( (fg(i)+fgs(i))*scresveg(i,icc+1))
+    hetrores(i)= litres(i)+socres(i)
+    nep(i)=npp(i)-hetrores(i)
+  end do ! loop 380
+  !
+  !     ---------------------------------------------------------------
+  !
+  !     update the litter and soil c pools based on litter and soil c
+  !     respiration rates found above. also transfer humidified litter
+  !     to the soil c pool.
+  !
+  do j = 1, (icc+1)
+    do i = il1, il2
+      !         convert u mol co2/m2.sec -> kg c/m2 respired over the model
+      !         time step
+      ltrestep(i,j)=ltresveg(i,j)*(1.0/963.62)*deltat
+      screstep(i,j)=scresveg(i,j)*(1.0/963.62)*deltat
+      !
+      !         update litter and soil c pools
+      if (j/=icc+1) then
+        litrmass(i,j)=litrmass(i,j)-(ltrestep(i,j)* &
+                    (1.0+humicfac(sort(j))))
+        hutrstep(i,j)=(humicfac(sort(j))* ltrestep(i,j))
+      else
+        litrmass(i,j)=litrmass(i,j)-(ltrestep(i,j)*(1.0+0.45))
+        hutrstep(i,j)=(0.45 * ltrestep(i,j))
+      end if
+      !
+      humtrsvg(i,j)=hutrstep(i,j)*(963.62/deltat) ! u-mol co2/m2.sec
+      soilcmas(i,j)=soilcmas(i,j) + &
+           real(spinfast) * (hutrstep(i,j) -  screstep(i,j))
+      !
+      if (litrmass(i,j)<zero) litrmass(i,j)=0.0
+      if (soilcmas(i,j)<zero) soilcmas(i,j)=0.0
+    end do ! loop 430
+  end do ! loop 420
+  !
+  !     estimate soil respiration. this is sum of heterotrophic respiration
+  !     and root maintenance respiration.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      soilrsvg(i,j)=ltresveg(i,j)+scresveg(i,j)+rmrveg(i,j)
+    end do ! loop 450
+  end do ! loop 440
+  !
+  !     but over the bare fraction there is no live root.
+  !
+  do i = il1, il2
+    soilrsvg(i,icc+1)=ltresveg(i,icc+1)+scresveg(i,icc+1)
+  end do ! loop 460
+  !
+  !     find grid averaged humification and soil respiration rates
+  !
+  do j = 1,icc
+    do i = il1, il2
+      soilresp(i)=soilresp(i)+fcancmx(i,j)*soilrsvg(i,j)
+      humiftrs(i)=humiftrs(i)+fcancmx(i,j)*humtrsvg(i,j)
+    end do ! loop 480
+  end do ! loop 470
+  !
+  do i = il1, il2
+    soilresp(i)=soilresp(i)+( (fg(i)+fgs(i))*soilrsvg(i,icc+1))
+    humiftrs(i)=humiftrs(i)+( (fg(i)+fgs(i))*humtrsvg(i,icc+1))
+  end do ! loop 490
+  !
+  !     heterotrophic respiration part ends
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     ch4 wetland emissions
+  !
+  call wetland_methane (hetrores, il1, il2, ilg, ta, wetfrac, &
+                            ig, npp, tbar, thliqg, currlat, &
+                            sand,  wetfrac_s, &
+                            ch4wet1,    ch4wet2,    wetfdyn, &
+                            ch4dyn1,    ch4dyn2)
+
+  !
+  !     ------------------------------------------------------------------
+  !
+  !     estimate allocation fractions for leaf, stem, and root components.
+  !
+  call allcar (lfstatus,   thliqc,    ailcg, &
+                        icc,       ig,      ilg,       il1, &
+                        il2,     sand,     clay,  rmatctem, &
+                        gleafmas, stemmass, rootmass,      sort, &
+                        l2max, nol2pfts,       ic,   fcancmx, &
+                        afrleaf,  afrstem,  afrroot,    wiltsm, &
+                        fieldsm, wtstatus, ltstatus)
+  !
+  !    ------------------------------------------------------------------
+  !
+  !     maintenance respiration also reduces leaf, stem, and root biomass.
+  !     when npp for a given pft is positive then this is taken care by
+  !     allocating +ve npp amongst the leaves, stem, and root component.
+  !     when npp for a given pft is negative then maintenance respiration
+  !     loss is explicitly deducted from each component.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      !
+      !         convert npp and maintenance respiration from different components
+      !         from units of u mol co2/m2.sec -> kg c/m2 sequestered or respired
+      !         over the model time step
+      gppvgstp(i,j)=gppveg(i,j)*(1.0/963.62)*deltat
+      nppvgstp(i,j)=nppveg(i,j)*(1.0/963.62)*deltat
+      rmlvgstp(i,j)=rmlveg(i,j)*(1.0/963.62)*deltat
+      rmsvgstp(i,j)=rmsveg(i,j)*(1.0/963.62)*deltat
+      rmrvgstp(i,j)=rmrveg(i,j)*(1.0/963.62)*deltat
+      !
+      if (lfstatus(i,j)/=4) then
+        if (nppvgstp(i,j)>0.0) then
+          ntchlveg(i,j)=afrleaf(i,j)*nppvgstp(i,j)
+          ntchsveg(i,j)=afrstem(i,j)*nppvgstp(i,j)
+          ntchrveg(i,j)=afrroot(i,j)*nppvgstp(i,j)
+        else
+          ntchlveg(i,j)=-rmlvgstp(i,j)+afrleaf(i,j)*gppvgstp(i,j)
+          ntchsveg(i,j)=-rmsvgstp(i,j)+afrstem(i,j)*gppvgstp(i,j)
+          ntchrveg(i,j)=-rmrvgstp(i,j)+afrroot(i,j)*gppvgstp(i,j)
+        end if
+      else  ! i.e. if lfstatus==4
+        !           and since we do not have any real :: leaves on then we do not take
+        !           into account co2 uptake by imaginary leaves in carbon budget.
+        !           rmlvgstp(i,j) should be zero because we set maintenance
+        !           respiration from storage/imaginary leaves equal to zero.
+        !           in loop 180
+        !
+        ntchlveg(i,j)=-rmlvgstp(i,j)
+        ntchsveg(i,j)=-rmsvgstp(i,j)
+        ntchrveg(i,j)=-rmrvgstp(i,j)
+        !
+        !           since no real :: leaves are on, make allocation fractions equal to
+        !           zero.
+        !
+        afrleaf(i,j)=0.0
+        afrstem(i,j)=0.0
+        afrroot(i,j)=0.0
+      end if
+      !
+      gleafmas(i,j)=gleafmas(i,j)+ntchlveg(i,j)
+      stemmass(i,j)=stemmass(i,j)+ntchsveg(i,j)
+      rootmass(i,j)=rootmass(i,j)+ntchrveg(i,j)
+      !
+      !
+      if (gleafmas(i,j)<0.0) then
+        write(6,1900)'GLEAFMAS LT ZERO AT I=',i,' FOR PFT=',j,''
+        write(6,1901)'GLEAFMAS = ',gleafmas(i,j)
+        write(6,1901)'NTCHLVEG = ',ntchlveg(i,j)
+        write(6,1902)'LFSTATUS = ',lfstatus(i,j)
+        write(6,1901)'AILCG    = ',ailcg(i,j)
+        write(6,1901)'SLAI     = ',slai(i,j)
+1900    format(a23,i4,a10,i2,a1)
+1902    format(a11,i4)
+        call xit ('CTEM',-6)
+      end if
+      !
+      if (stemmass(i,j)<0.0) then
+        write(6,1900)'STEMMASS LT ZERO AT I=(',i,') FOR PFT=',j,')'
+        write(6,1901)'STEMMASS = ',stemmass(i,j)
+        write(6,1901)'NTCHSVEG = ',ntchsveg(i,j)
+        write(6,1902)'LFSTATUS = ',lfstatus(i,j)
+        write(6,1901)'RMSVGSTP = ',rmsvgstp(i,j)
+        write(6,1901)'AFRSTEM  = ',afrstem(i,j)
+        write(6,1901)'GPPVGSTP = ',gppvgstp(i,j)
+        write(6,1901)'RMSCSVEG = ',rmscsveg(i,j)
+        write(6,1901)'RMSCGVEG = ',rmscgveg(i,j)
+1901    format(a11,f12.8)
+        call xit ('CTEM',-7)
+      end if
+      !
+      if (rootmass(i,j)<0.0) then
+        write(6,1900)'ROOTMASS LT ZERO AT I=(',i,') FOR PFT=',j,')'
+        write(6,1901)'ROOTMASS = ',rootmass(i,j)
+        call xit ('CTEM',-8)
+      end if
+      !
+      !         convert net change in leaf, stem, and root biomass into
+      !         u-mol co2/m2.sec for use in balcar subroutine
+      !
+      ntchlveg(i,j)=ntchlveg(i,j)*(963.62/deltat)
+      ntchsveg(i,j)=ntchsveg(i,j)*(963.62/deltat)
+      ntchrveg(i,j)=ntchrveg(i,j)*(963.62/deltat)
+      !
+      nppleaf(i,j)=ntchlveg(i,j)
+      npproot(i,j)=ntchsveg(i,j)
+      nppstem(i,j)=ntchrveg(i,j)
+      !
+      !         to avoid over/underflow problems set gleafmas, stemmass, and
+      !         rootmass to zero if they get too small
+      !
+      if (bleafmas(i,j)<zero) bleafmas(i,j)=0.0
+      if (gleafmas(i,j)<zero) gleafmas(i,j)=0.0
+      if (stemmass(i,j)<zero) stemmass(i,j)=0.0
+      if (rootmass(i,j)<zero) rootmass(i,j)=0.0
+      !
+    end do ! loop 610
+  end do ! loop 600
+  !    ------------------------------------------------------------------
+  !
+  !     phenology part starts
+  !
+  !     the phenology subroutine determines leaf status for each pft and
+  !     calculates leaf litter. the phenology subroutine uses soil
+  !     temperature (tbar) and root temperature. however, since ctem
+  !     DOESN'T MAKE THE DISTINCTION BETWEEN CANOPY OVER GROUND, AND
+  !     canopy over snow sub-areas for phenology purposes (for  example,
+  !     leaf onset is not assumed to occur at different times over these
+  !     sub-areas) we use average soil and root temperature in the phenology
+  !     subroutine.
+  !
+  !     calculate average soil temperature and root temperature using
+  !     values for canopy over ground and canopy over snow sub-areas, for
+  !     each vegetation type.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if ( (fcanc(i,j)+fcancs(i,j))>zero) then
+        roottemp(i,j)= (fcanc(i,j)*rttempcg(i,j) + &
+                           fcancs(i,j)*rttempcs(i,j)) / (fcanc(i,j) + fcancs(i,j))
+      else
+        roottemp(i,j)= rttempcg(i,j)
+      end if
+    end do ! loop 660
+  end do ! loop 650
+  !
+  do j = 1, ig
+    do i = il1, il2
+      if ( (fc(i)+fcs(i))>zero) then
+        tbarccs(i,j)= (fc(i)*tbarc(i,j) + &
+                          fcs(i)*tbarcs(i,j)) / (fc(i) + fcs(i))
+      else
+        tbarccs(i,j)= tbar(i,j)
+      end if
+    end do ! loop 690
+  end do ! loop 680
+  !
+  !    -------------------------------------------------------------------
+  !
+  !     call the phenology subroutine, which determines the leaf growth
+  !     status, calculates leaf litter, and converts green grass into
+  !     brown.
+  !
+  call phenolgy(gleafmas, bleafmas,      icc,       ig, &
+                          ilg,      il1,      il2,  tbarccs, &
+                          thliqc,   wiltsm,  fieldsm,       ta, &
+                          pheanveg,     iday,     radj, roottemp, &
+                          rmatctem, stemmass, rootmass,     sort, &
+                          l2max, nol2pfts,       ic,  fcancmx, &
+                          flhrloss, leaflitr, lfstatus,  pandays, &
+                          colddays)
+  !
+  !    -------------------------------------------------------------------
+  !
+  !     while leaf litter is calculated in the phenology subroutine, stem
+  !     and root turnover is calculated in the turnover subroutine.
+  !
+  call turnover (stemmass, rootmass,  lfstatus,    ailcg, &
+                           icc,      ilg,       il1,      il2, &
+                           sort, nol2pfts,        ic,  fcancmx, &
+                           stmhrlos, rothrlos, &
+                           stemlitr, rootlitr)
+  !
+  !    -------------------------------------------------------------------
+  !
+  !     update green leaf biomass for trees and crops and brown leaf biomass
+  !     for grasses
+  !
+  k1=0
+  do j = 1, ic
+    if (j==1) then
+      k1 = k1 + 1
+    else
+      k1 = k1 + nol2pfts(j-1)
+    end if
+    k2 = k1 + nol2pfts(j) - 1
+    do m = k1, k2
+      do i = il1, il2
+
+        if (j<=3) then    ! trees and crops
+          gleafmas(i,m)=gleafmas(i,m)-leaflitr(i,m)
+          if (gleafmas(i,m)<0.0) then
+            leaflitr(i,m)=leaflitr(i,m)+gleafmas(i,m)
+            gleafmas(i,m)=0.0
+          end if
+        else              ! grasses
+          bleafmas(i,m)=bleafmas(i,m)-leaflitr(i,m)
+          if (bleafmas(i,m)<0.0) then
+            leaflitr(i,m)=leaflitr(i,m)+bleafmas(i,m)
+            bleafmas(i,m)=0.0
+          end if
+        end if
+
+      end do ! loop 710
+    end do ! loop 705
+  end do ! loop 700
+  !
+  !     update stem and root biomass for litter deductions
+  !
+  do j = 1, icc
+    do i = il1, il2
+      stemmass(i,j)=stemmass(i,j)-stemlitr(i,j)
+      if (stemmass(i,j)<0.0) then
+        stemlitr(i,j)=stemlitr(i,j)+stemmass(i,j)
+        stemmass(i,j)=0.0
+      end if
+      !
+      rootmass(i,j)=rootmass(i,j)-rootlitr(i,j)
+      if (rootmass(i,j)<0.0) then
+        rootlitr(i,j)=rootlitr(i,j)+rootmass(i,j)
+        rootmass(i,j)=0.0
+      end if
+    end do ! loop 790
+  end do ! loop 780
+  !
+  !     update litter pool with leaf litter calculated in the phenology
+  !     subroutine and stem and root litter calculated in the turnover
+  !     subroutine.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      litrmass(i,j)=litrmass(i,j)+leaflitr(i,j)+stemlitr(i,j)+ &
+                   rootlitr(i,j)
+    end do ! loop 810
+  end do ! loop 800
+  !
+  !
+  !    ------------------------------------------------------------------
+  !
+  !     call the mortaliy subroutine which calculates mortality due to
+  !     reduced growth and aging. exogenous mortality due to fire and other
+  !     disturbances and the subsequent litter that is generated is
+  !     calculated in the disturb subroutine.
+  !
+  !     set do_mortality=.false. to switch off mortality due to age and
+  !     reduced growth. mortality is linked to the competition parameterization
+  !     and generates bare fraction.
+
+
+  do_mortality=.false.
+  !
+  call       mortalty (stemmass, rootmass,        ailcg, gleafmas, &
+                           bleafmas,      icc,          ilg,      il1, &
+                           il2,     iday, do_mortality,     sort, &
+                           fcancmx, lystmmas,     lyrotmas, tymaxlai, &
+                           grwtheff, stemltrm,     rootltrm, glealtrm, &
+                           geremort, intrmort)
+  !
+  !    ------------------------------------------------------------------
+  !
+  !     update leaf, stem, and root biomass pools to take into loss
+  !     due to mortality, and put the litter into the litter pool. the
+  !     MORTALITY FOR GREEN GRASSES DOESN'T GENERATE LITTER, INSTEAD
+  !     they turn brown.
+  !
+  k1=0
+  do j = 1, ic
+    if (j==1) then
+      k1 = k1 + 1
+    else
+      k1 = k1 + nol2pfts(j-1)
+    end if
+    k2 = k1 + nol2pfts(j) - 1
+    do m = k1, k2
+      do i = il1, il2
+        !
+        stemmass(i,m)=stemmass(i,m)-stemltrm(i,m)
+        rootmass(i,m)=rootmass(i,m)-rootltrm(i,m)
+        litrmass(i,m)=litrmass(i,m)+stemltrm(i,m)+rootltrm(i,m)
+        !
+        if (j==4) then    ! grasses
+          gleafmas(i,m)=gleafmas(i,m)-glealtrm(i,m)
+          bleafmas(i,m)=bleafmas(i,m)+glealtrm(i,m)
+          glealtrm(i,m)=0.0
+        else              ! trees and crops
+          gleafmas(i,m)=gleafmas(i,m)-glealtrm(i,m)
+        end if
+        litrmass(i,m)=litrmass(i,m)+glealtrm(i,m)
+        !
+      end do ! loop 840
+    end do ! loop 835
+  end do ! loop 830
+  !
+  !    ------------------------------------------------------------------
+  !
+  !     call the disturbance subroutine which calculates mortality due to
+  !     fire and other disturbances. the primary output from from
+  !     disturbance subroutine is litter generated, c emissions due to
+  !     fire and area burned, which may be used to estimate change in
+  !     fractional coverages.
+  !
+  !     disturbance is spatial and requires area of gcm grid cell and areas
+  !     of different pfts present in a given grid cell. however, when ctem is
+  !     operated at a point scale then it is assumed that the spatial scale
+  !     is 1 hectare = 10,000 m2. the disturbance subroutine may be stopped
+  !     from simulating any fire by specifying fire extingushing probability
+  !     equal to 1.
+  !
+  !
+  call disturb (stemmass, rootmass, gleafmas, bleafmas, &
+                          thliqc,   wiltsm,  fieldsm,     vmod, &
+                          lightng,  fcancmx, litrmass, &
+                          rmatctem, pftareab, &
+                          il1,      il2,       ig,      icc, &
+                          ilg,     sort, nol2pfts,       ic, &
+                          grclarea,   thicec,   popdin, lucemcom, &
+                          dofire, &
+  !    in above, out below
+                          stemltdt, rootltdt, glfltrdt, blfltrdt, &
+                          pftareaa, glcaemls, rtcaemls, stcaemls, &
+                          blcaemls, ltrcemls, burnfrac, probfire, &
+                          emit_co2, emit_co,  emit_ch4, emit_nmhc, &
+                          emit_h2,  emit_nox, emit_n2o, emit_pm25, &
+                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
+  !
+  !    ------------------------------------------------------------------
+  !
+  !     update litter pool and reduce leaf, stem, and root biomass to
+  !     take into account losses from disturbance. calculate nbp (net biome
+  !     production) for each pft by taking into account c emission losses.
+  !
+  do j = 1, icc
+    do i = il1, il2
+      gleafmas(i,j)=gleafmas(i,j) - glfltrdt(i,j) - glcaemls(i,j)
+      bleafmas(i,j)=bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
+      stemmass(i,j)=stemmass(i,j) - stemltdt(i,j) - stcaemls(i,j)
+      rootmass(i,j)=rootmass(i,j) - rootltdt(i,j) - rtcaemls(i,j)
+      litrmass(i,j)=litrmass(i,j) + glfltrdt(i,j) + blfltrdt(i,j) + &
+                   stemltdt(i,j) + rootltdt(i,j) - ltrcemls(i,j)
+      dscemlv1(i,j)=glcaemls(i,j) + blcaemls(i,j) + stcaemls(i,j) + &
+                   rtcaemls(i,j)
+      dscemlv2(i,j)=glcaemls(i,j) + blcaemls(i,j) + stcaemls(i,j) + &
+                   rtcaemls(i,j) + ltrcemls(i,j)
+      !         convert kg c/m2 emitted in one day into u mol co2/m2.sec before
+      !         subtracting emission losses from nep
+      nbpveg(i,j)  =nepveg(i,j)   - dscemlv2(i,j)*(963.62/deltat)
+    end do ! loop 1010
+  end do ! loop 1000
+  !
+  !     calculate grid. averaged rate of carbon emissions due to fire in
+  !     u-mol co2/m2.sec. convert all emission losses from kg c/m2
+  !     emitted in 1 day to u-mol co2/m2.sec. calculate grid averaged
+  !     carbon emission losses from litter.
+  !
+  do j = 1,icc
+    do i = il1, il2
+      dstcemls1(i)=dstcemls1(i) + &
+      fcancmx(i,j)*dscemlv1(i,j)*(963.62/deltat)
+      dstcemls2(i)=dstcemls2(i) + &
+      fcancmx(i,j)*dscemlv2(i,j)*(963.62/deltat)
+      galtcels(i)=galtcels(i) + &
+      fcancmx(i,j)*ltrcemls(i,j)*(963.62/deltat)
+      glcaemls(i,j)=glcaemls(i,j)*(963.62/deltat)
+      blcaemls(i,j)=blcaemls(i,j)*(963.62/deltat)
+      stcaemls(i,j)=stcaemls(i,j)*(963.62/deltat)
+      rtcaemls(i,j)=rtcaemls(i,j)*(963.62/deltat)
+      ltrcemls(i,j)=ltrcemls(i,j)*(963.62/deltat)
+    end do ! loop 1040
+  end do ! loop 1030
+  !
+
+  do i = il1, il2
+    nbp(i)=nep(i)-dstcemls2(i)
+    dstcemls3(i)=dstcemls2(i)-dstcemls1(i)
+  end do ! loop 1041
+  !
+  !     calculate total litter fall from each component (leaves, stem, and
+  !     root) from all causes (normal turnover, drought and cold stress for
+  !     leaves, mortality, and disturbance) for use in balcar subroutine
+  !
+  do j = 1,icc
+    do i = il1, il2
+      !
+      !        units here are kg c/m2.day
+      tltrleaf(i,j)=leaflitr(i,j)+glealtrm(i,j)+glfltrdt(i,j)+ &
+                  blfltrdt(i,j)
+      tltrstem(i,j)=stemlitr(i,j)+stemltrm(i,j)+stemltdt(i,j)
+      tltrroot(i,j)=rootlitr(i,j)+rootltrm(i,j)+rootltdt(i,j)
+      !
+      !        convert units to u-mol co2/m2.sec
+      leaflitr(i,j)=leaflitr(i,j)*(963.62/deltat)
+      tltrleaf(i,j)=tltrleaf(i,j)*(963.62/deltat)
+      tltrstem(i,j)=tltrstem(i,j)*(963.62/deltat)
+      tltrroot(i,j)=tltrroot(i,j)*(963.62/deltat)
+    end do ! loop 1060
+  end do ! loop 1050
+  !
+  !     calculate grid-average vegetation biomass, litter mass, and soil
+  !     carbon mass, and litter fall rate
+  !
+  do j = 1, icc
+    do i = il1, il2
+      vgbiomas(i)=vgbiomas(i)+fcancmx(i,j)*(gleafmas(i,j)+ &
+      bleafmas(i,j)+stemmass(i,j)+rootmass(i,j))
+      litrfall(i)=litrfall(i)+fcancmx(i,j)*(tltrleaf(i,j)+ &
+      tltrstem(i,j)+tltrroot(i,j))
+      gavgltms(i)=gavgltms(i)+fcancmx(i,j)*litrmass(i,j)
+      gavgscms(i)=gavgscms(i)+fcancmx(i,j)*soilcmas(i,j)
+      !         gavglai (i)=gavglai (i)+fcancmx(i,j)*ailcg(i,j)
+      !
+      gavglfms(i)=gavglfms(i)+fcancmx(i,j)*gleafmas(i,j)
+      gavgstms(i)=gavgstms(i)+fcancmx(i,j)*stemmass(i,j)
+      gavgrtms(i)=gavgrtms(i)+fcancmx(i,j)*rootmass(i,j)
+      !
+      gavgnplf(i) = gavgnplf(i) + fcancmx(i,j)*nppleaf(i,j)
+      gavgnpst(i) = gavgnpst(i) + fcancmx(i,j)*nppstem(i,j)
+      gavgnprt(i) = gavgnprt(i) + fcancmx(i,j)*npproot(i,j)
+    end do ! loop 1110
+  end do ! loop 1100
+  !
+  do i = il1, il2
+    gavgltms(i)=gavgltms(i)+( (fg(i)+fgs(i))*litrmass(i,icc+1))
+    gavgscms(i)=gavgscms(i)+( (fg(i)+fgs(i))*soilcmas(i,icc+1))
+  end do ! loop 1020
+  !
+  !     -----------------------------------------------------------------
+  !
+  !     at this stage we have all required fluxes in u-mol co2/m2.sec and
+  !     initial (loop 140 and 145) and updated sizes of all pools
+  !     (in kg c/m2). now we call the balcar subroutine and make sure that
+  !     c in leaves, stem, root, litter and soil c pool balances within a
+  !     certain tolerance.
+  !
+  if (spinfast==1) then
+    call  balcar(gleafmas, stemmass, rootmass,  bleafmas, &
+                          litrmass, soilcmas, ntchlveg,  ntchsveg, &
+                          ntchrveg, tltrleaf, tltrstem,  tltrroot, &
+                          glcaemls, blcaemls, stcaemls,  rtcaemls, &
+                          ltrcemls, ltresveg, scresveg,  humtrsvg, &
+                          pglfmass, pblfmass, pstemass,  protmass, &
+                          plitmass, psocmass,   deltat,  vgbiomas, &
+                          pvgbioms, gavgltms, pgavltms,  gavgscms, &
+                          pgavscms, galtcels, &
+                          npp,  autores, hetrores,       gpp, &
+                          nep,   litres,   socres, dstcemls1, &
+                          nbp, litrfall, humiftrs, &
+                          icc,      ilg,      il1,       il2)
+  end if
+  !
+  !     -----------------------------------------------------------------
+  !
+  !     the luc subroutine also estimates carbon emissions due to
+  !     combustion associted with luc, and this flux is spread out over
+  !     the whole year and is therefore subtracted to get nbp of each pft
+  !     as well as the grid averaged value of nbp.
+  !
+  if (lnduseon==1) then
+    do j = 1, icc
+      do i = il1, il2
+        !             luc related combustion flux is assumed to be spread
+        !             uniformly over the grid cell and thus reduces nbp of each
+        !             pft
+        nbpveg(i,j)=nbpveg(i,j)-lucemcom(i)
+      end do ! loop 1151
+    end do ! loop 1150
+    !
+    do i = il1, il2
+      nbp(i)=nbp(i)-lucemcom(i)
+    end do ! loop 1160
+  end if
+  !
+  !     -----------------------------------------------------------------
+  !
+  !     finally find vegetation structural attributes which can be passed
+  !     to the land surface scheme using leaf, stem, and root biomass.
+  !
+  call  bio2str(gleafmas, bleafmas, stemmass, rootmass, &
+                            icc,      ilg,      il1,      il2, &
+                            ig,       ic,  fcancmx,    zbotw, &
+                            delzw, nol2pfts,    l2max, soildpth, &
+                            ailcg,    ailcb,     ailc,    zolnc, &
+                            rmatc, rmatctem,     slai,  bmasveg, &
+                            cmasvegc,  veghght, rootdpth,   alvisc, &
+                            alnirc, &
+                            paicgat,slaicgat)
+  !
+  !    calculation of gavglai is moved from loop 1100 to here
+  !    since ailcg is updated by bio2str
+  !
+  do j = 1, icc
+    do i = il1, il2
+      gavglai (i)=gavglai (i)+fcancmx(i,j)*ailcg(i,j)
+    end do
+  end do
+  !
+  !
+  !     -----------------------------------------------------------------
+  !
+  return
+end

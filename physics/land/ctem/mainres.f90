@@ -1,245 +1,272 @@
-      SUBROUTINE MAINRES (  FCAN,      FCT,     STEMMASS,   ROOTMASS, 
-     1                       ICC,       IG,          ILG,        IL1,
-     2                       IL2,     TCAN,         TBAR,   RMATCTEM,
-     3                      SORT, NOL2PFTS,           IC,      ISAND,
-C    -------------- INPUTS ABOVE THIS LINE, OUTPUTS BELOW ----------
-     4                      RMSVEG, RMRVEG,     ROOTTEMP)
-C
-C
-C               CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) V1.1
-C                    MAINTENANCE RESPIRATION SUBTOUTINE
-C
-C     20  SEP. 2001 - THIS SUBROUTINE CALCULATES MAINTENANCE RESPIRATION,
-C     V. ARORA        OVER A GIVEN SUB-AREA, FOR STEM AND ROOT COMPONENTS.
-C                     LEAF RESPIRATION IS ESTIMATED WITHIN THE PHTSYN
-C                     SUBROUTINE.
+subroutine mainres (fcan,      fct,     stemmass,   rootmass, &
+                          icc,       ig,          ilg,        il1, &
+                          il2,     tcan,         tbar,   rmatctem, &
+                          sort, nol2pfts,           ic,      isand, &
+  !    -------------- inputs above this line, outputs below ----------
+                          rmsveg, rmrveg,     roottemp)
+  !
+  !
+  !               canadian terrestrial ecosystem model (ctem) v1.1
+  !                    maintenance respiration subtoutine
+  !
+  !     20  sep. 2001 - this subroutine calculates maintenance respiration,
+  !     v. arora        over a given sub-area, for stem and root components.
+  !                     leaf respiration is estimated within the phtsyn
+  !                     subroutine.
 
-C     CHANGE HISTORY:
+  !     change history:
 
-C     J. MELTON 20 SEP 2012 - MADE IT SO DOES NOT DO CALCS FOR PFTS WITH
-C                             FCAN = 0.
-C     J. MELTON 23 AUG 2012 - CHANGE SAND TO ISAND, CONVERTING SAND TO
-C                             INT WAS MISSING SOME GRIDCELLS ASSIGNED
-C                             TO BEDROCK IN CLASSB. ISAND IS NOW PASSED
-C                             IN.
-C
-C     INPUTS 
-C
-C     FCAN      - FRACTIONAL COVERAGE OF CTEM's 9 PFTs OVER THE GIVEN
-C                 SUB-AREA
-C     FCT       - SUM OF ALL FCAN
-C                 FCAN & FCT ARE NOT USED AT THIS TIME BUT COULD
-C                 BE USED AT SOME LATER STAGE
-C     STEMMASS  - STEM BIOMASS FOR THE 9 PFTs IN KG C/M2
-C     ROOTMASS  - ROOT BIOMASS FOR THE 9 PFTs IN KG C/M2
-C     ICC       - NO. OF CTEM PFTs (CURRENTLY 9)
-C     IG        - NO. OF SOIL LAYERS (CURRENTLY 3)
-C     ILG       - NO. OF GRID CELLS IN LATITUDE CIRCLE
-C     IL1,IL2   - IL1=1, IL2=ILG
-C     TCAN      - CANOPY TEMPERATURE, K
-C     TBAR      - SOIL TEMPERATURE, K
-C     RMATCTEM  - FRACTION OF ROOTS IN EACH LAYER FOR EACH PFT
-C     SORT      - INDEX FOR CORRESPONDENCE BETWEEN 9 PFTs AND 12 VALUES
-C                 IN THE PARAMETER VECTORS
-C     NOL2PFTS  - NUMBER OF LEVEL 2 CTEM PFTs
-C     IC        - NUMBER OF CLASS PFTs, CURRENTLY 4
-C     ISAND      - FLAG FOR BEDROCK OR ICE IN A SOIL LAYER
-C
-C     OUTPUTS 
-C
-C     RMSVEG    - MAINTENANCE RESPIRATION FOR STEM FOR THE 9 PFTs
-C     RMRVEG    - MAINTENANCE RESPIRATION FOR ROOT FOR THE 9 PFTs
-C                 BOTH in u MOL CO2/M2. SEC
-C     ROOTTEMP  - ROOT TEMPERATURE (K)
-C
-      IMPLICIT NONE
-C
-      INTEGER ILG,     ICC,   IG,  IL1, IL2, I, J, K, SORT(ICC), KK, 
-     1        NOL2PFTS(IC),   K1,   K2,  IC, M,  ISAND(ILG,IG)
-C
-      PARAMETER(KK=12) ! PRODUCT OF CLASS PFTs AND L2MAX (4 x 3 = 12)
-C
-      REAL  FCAN(ILG,ICC),         FCT(ILG),      STEMMASS(ILG,ICC), 
-     1          TCAN(ILG),     TBAR(ILG,IG),      ROOTMASS(ILG,ICC),   
-     2    RMSVEG(ILG,ICC),  RMRVEG(ILG,ICC),   RMATCTEM(ILG,ICC,IG)   
-C
-      REAL  BSRTSTEM(KK),      BSRTROOT(KK),      TEMPQ10R(ILG,ICC), 
-     3     TEMPQ10S(ILG), ROOTTEMP(ILG,ICC),                    Q10, 
-     4           Q10FUNC,              ZERO,      LIVSTMFR(ILG,ICC),
-     5 LIVROTFR(ILG,ICC),           MINLVFR
-C
-      LOGICAL CONSQ10
-C
-C     CONSTANTS AND PARAMETERS 
-C
-C     NOTE THE STRUCTURE OF VECTORS WHICH CLEARLY SHOWS THE CLASS
-C     PFTs (ALONG ROWS) AND CTEM SUB-PFTs (ALONG COLUMNS)
-C
-C     NEEDLE LEAF |  EVG       DCD       ---
-C     BROAD LEAF  |  EVG   DCD-CLD   DCD-DRY
-C     CROPS       |   C3        C4       ---
-C     GRASSES     |   C3        C4       ---
-C
-C     ---------------------------------------------------
-C
-C     BASE RESPIRATION RATES FOR STEM AND ROOT FOR CTEM PFTs IN
-C     KG C/KG C.YEAR AT 15 DEGREES CELCIUS. NOTE THAT MAINTENANCE
-C     RESPIRATION RATES OF ROOT ARE HIGHER BECAUSE THEY CONTAIN
-C     BOTH WOOD (COARSE ROOTS) AND FINE ROOTS.
+  !     j. melton 20 sep 2012 - made it so does not do calcs for pfts with
+  !                             fcan = 0.
+  !     j. melton 23 aug 2012 - change sand to isand, converting sand to
+  !                             int was missing some gridcells assigned
+  !                             to bedrock in classb. isand is now passed
+  !                             in.
+  !
+  !     inputs
+  !
+  !     FCAN      - FRACTIONAL COVERAGE OF CTEM's 9 PFTs OVER THE GIVEN
+  !                 sub-area
+  !     fct       - sum of all fcan
+  !                 fcan & fct are not used at this time but could
+  !                 be used at some later stage
+  !     stemmass  - stem biomass for the 9 pfts in kg c/m2
+  !     rootmass  - root biomass for the 9 pfts in kg c/m2
+  !     icc       - no. of ctem pfts (currently 9)
+  !     ig        - no. of soil layers (currently 3)
+  !     ilg       - no. of grid cells in latitude circle
+  !     il1,il2   - il1=1, il2=ilg
+  !     tcan      - canopy temperature, k
+  !     tbar      - soil temperature, k
+  !     rmatctem  - fraction of roots in each layer for each pft
+  !     sort      - index for correspondence between 9 pfts and 12 values
+  !                 in the parameter vectors
+  !     nol2pfts  - number of level 2 ctem pfts
+  !     ic        - number of class pfts, currently 4
+  !     isand      - flag for bedrock or ice in a soil layer
+  !
+  !     outputs
+  !
+  !     rmsveg    - maintenance respiration for stem for the 9 pfts
+  !     rmrveg    - maintenance respiration for root for the 9 pfts
+  !                 both in u mol co2/m2. sec
+  !     roottemp  - root temperature (k)
+  !
+  implicit none
+  !
+  integer :: ilg !<
+  integer :: icc !<
+  integer :: ig !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: sort(icc) !<
+  integer :: kk !<
+  integer :: nol2pfts(ic) !<
+  integer :: k1 !<
+  integer :: k2 !<
+  integer :: ic !<
+  integer :: m !<
+  integer :: isand(ilg,ig) !<
+  !
+  parameter(kk=12) ! product of class pfts and l2max (4 x 3 = 12)
+  !
+  real  :: fcan(ilg,icc) !<
+  real  :: fct(ilg) !<
+  real  :: stemmass(ilg,icc) !<
+  real  :: tcan(ilg) !<
+  real  :: tbar(ilg,ig) !<
+  real  :: rootmass(ilg,icc) !<
+  real  :: rmsveg(ilg,icc) !<
+  real  :: rmrveg(ilg,icc) !<
+  real  :: rmatctem(ilg,icc,ig) !<
+  !
+  real  :: bsrtstem(kk) !<
+  real  :: bsrtroot(kk) !<
+  real  :: tempq10r(ilg,icc) !<
+  real  :: tempq10s(ilg) !<
+  real  :: roottemp(ilg,icc) !<
+  real  :: q10 !<
+  real  :: q10func !<
+  real  :: zero !<
+  real  :: livstmfr(ilg,icc) !<
+  real  :: livrotfr(ilg,icc) !<
+  real  :: minlvfr !<
+  !
+  logical :: consq10 !<
+  !
+  !     constants and parameters
+  !
+  !     note the structure of vectors which clearly shows the class
+  !     pfts (along rows) and ctem sub-pfts (along columns)
+  !
+  !     needle leaf |  evg       dcd       ---
+  !     broad leaf  |  evg   dcd-cld   dcd-dry
+  !     crops       |   c3        c4       ---
+  !     grasses     |   c3        c4       ---
+  !
+  !     ---------------------------------------------------
+  !
+  !     base respiration rates for stem and root for ctem pfts in
+  !     kg c/kg c.year at 15 degrees celcius. note that maintenance
+  !     respiration rates of root are higher because they contain
+  !     both wood (coarse roots) and fine roots.
 
-C    NEW PARAMETER VALUES TO PRODUCE CARBON USE EFFICIENCIES MORE IN
-C    LINE WITH LITERATURE (ZHANG ET AL. 2009, LUYSSAERT ET AL. GCB 2007)
-c    VALUES CHANGED FOR BSRTSTEM AND BSRTROOT. JM 06.2012
+  !    new parameter values to produce carbon use efficiencies more in
+  !    line with literature (zhang et al. 2009, luyssaert et al. gcb 2007)
+  !    values changed for bsrtstem and bsrtroot. jm 06.2012
 
-      DATA BSRTSTEM/0.0900, 0.0550, 0.0000,
-     &              0.0600, 0.0335, 0.0300,
-     &              0.0365, 0.0365, 0.0000,
-     &              0.0000, 0.0000, 0.0000/ ! NO STEM COMPONENT FOR GRASSES
+  data bsrtstem/0.0900, 0.0550, 0.0000, &
+               0.0600, 0.0335, 0.0300, &
+               0.0365, 0.0365, 0.0000, &
+               0.0000, 0.0000, 0.0000/ ! no stem component for grasses
 
-      DATA BSRTROOT/0.5000, 0.2850, 0.0000,
-     &              0.6500, 0.2250, 0.0550,
-     &              0.1600, 0.1600, 0.0000,
-     &              0.1000, 0.1000, 0.0000/
-C
-C     SET THE FOLLOWING SWITCH TO .TRUE. FOR USING CONSTANT TEMPERATURE
-C     INDEPEDENT Q10 SPECIFIED BELOW
-      DATA CONSQ10 /.FALSE./
-C
-C     Q10 - IF USING A CONSTANT TEMPERATURE INDEPENDENT VALUE, I.E.
-C     IF CONSQ10 IS SET TO TRUE
-      DATA Q10/2.00/
-C
-C     MINIMUM LIVE WOOD FRACTION
-      DATA MINLVFR/0.05/
-C
-C     ---------------------------------------------------
-C
-C     INITIALIZE REQUIRED ARRAYS TO ZERO
-C
-      DO 100 J = 1, ICC
-        DO 110 I = IL1, IL2
-          ROOTTEMP(I,J) = 0.0        ! ROOT TEMPERATURE
-          RMSVEG(I,J) = 0.0          ! STEM MAINTENANCE RESPIRATION
-          RMRVEG(I,J) = 0.0          ! ROOT MAINTENANCE RESPIRATION
-          LIVSTMFR(I,J)= 0.0         ! LIVE STEM FRACTION
-          LIVROTFR(I,J)= 0.0         ! LIVE ROOT FRACTION
-110     CONTINUE 
-100   CONTINUE 
-C
-C     INITIALIZATION ENDS
-C
-C     BASED ON ROOT AND STEM BIOMASS, FIND FRACTION WHICH IS LIVE.
-C     FOR STEM THIS WOULD BE THE SAPWOOD TO TOTAL WOOD RATIO.
-C
-      K1=0
-      DO 120 J = 1, IC
-        IF(J.EQ.1) THEN
-          K1 = K1 + 1
-        ELSE
-          K1 = K1 + NOL2PFTS(J-1)
-        ENDIF
-        K2 = K1 + NOL2PFTS(J) - 1
-        DO 125 M = K1, K2
-         DO 130 I = IL1, IL2
-          IF(J.LE.2)THEN     ! TREES
-            LIVSTMFR(I,M) = EXP(-0.2835*STEMMASS(I,M))  !FOLLOWING CENTURY MODEL              
-            LIVSTMFR(I,M) = MAX(MINLVFR,MIN(LIVSTMFR(I,M),1.0))
-            LIVROTFR(I,M) = EXP(-0.2835*ROOTMASS(I,M))               
-            LIVROTFR(I,M) = MAX(MINLVFR,MIN(LIVROTFR(I,M),1.0))
-          ELSE                 ! CROP AND GRASS ARE ALL LIVE
-            LIVSTMFR(I,M) = 1.0
-            LIVROTFR(I,M) = 1.0
-          ENDIF
-130     CONTINUE 
-125    CONTINUE 
-120   CONTINUE 
-C
-C     FRACTION OF ROOTS FOR EACH VEGETATION TYPE, FOR EACH SOIL LAYER, 
-C     IN EACH GRID CELL IS GIVEN BY RMATCTEM (grid cell, veg type, soil layer) 
-C     WHICH BIO2STR SUBROUTINE CALCULATES. RMATCTEM CAN THUS BE USED 
-C     TO FIND AVERAGE ROOT TEMPERATURE FOR EACH PLANT FUNCTIONAL TYPE 
-C
-      DO 180 J = 1, ICC
-        DO 190 I = IL1, IL2
-         IF (FCAN(I,J) .GT. 0.) THEN
-          ROOTTEMP(I,J)=TBAR(I,1)*RMATCTEM(I,J,1) + 
-     &       TBAR(I,2)*RMATCTEM(I,J,2) +  
-     &       TBAR(I,3)*RMATCTEM(I,J,3)
-          ROOTTEMP(I,J)=ROOTTEMP(I,J) /
-     &       (RMATCTEM(I,J,1)+RMATCTEM(I,J,2)+RMATCTEM(I,J,3))
+  data bsrtroot/0.5000, 0.2850, 0.0000, &
+               0.6500, 0.2250, 0.0550, &
+               0.1600, 0.1600, 0.0000, &
+               0.1000, 0.1000, 0.0000/
+  !
+  !     set the following switch to .true. for using constant temperature
+  !     indepedent q10 specified below
+  data consq10 /.false./
+  !
+  !     q10 - if using a constant temperature independent value, i.e.
+  !     if consq10 is set to true
+  data q10/2.00/
+  !
+  !     minimum live wood fraction
+  data minlvfr/0.05/
+  !
+  !     ---------------------------------------------------
+  !
+  !     initialize required arrays to zero
+  !
+  do j = 1, icc
+    do i = il1, il2
+      roottemp(i,j) = 0.0        ! root temperature
+      rmsveg(i,j) = 0.0          ! stem maintenance respiration
+      rmrveg(i,j) = 0.0          ! root maintenance respiration
+      livstmfr(i,j)= 0.0         ! live stem fraction
+      livrotfr(i,j)= 0.0         ! live root fraction
+    end do ! loop 110
+  end do ! loop 100
+  !
+  !     initialization ends
+  !
+  !     based on root and stem biomass, find fraction which is live.
+  !     for stem this would be the sapwood to total wood ratio.
+  !
+  k1=0
+  do j = 1, ic
+    if (j==1) then
+      k1 = k1 + 1
+    else
+      k1 = k1 + nol2pfts(j-1)
+    end if
+    k2 = k1 + nol2pfts(j) - 1
+    do m = k1, k2
+      do i = il1, il2
+        if (j<=2) then     ! trees
+          livstmfr(i,m) = exp(-0.2835*stemmass(i,m))  ! following century model
+          livstmfr(i,m) = max(minlvfr,min(livstmfr(i,m),1.0))
+          livrotfr(i,m) = exp(-0.2835*rootmass(i,m))
+          livrotfr(i,m) = max(minlvfr,min(livrotfr(i,m),1.0))
+        else                 ! crop and grass are all live
+          livstmfr(i,m) = 1.0
+          livrotfr(i,m) = 1.0
+        end if
+      end do ! loop 130
+    end do ! loop 125
+  end do ! loop 120
+  !
+  !     fraction of roots for each vegetation type, for each soil layer,
+  !     in each grid cell is given by rmatctem (grid cell, veg type, soil layer)
+  !     which bio2str subroutine calculates. rmatctem can thus be used
+  !     to find average root temperature for each plant functional type
+  !
+  do j = 1, icc
+    do i = il1, il2
+      if (fcan(i,j) > 0.) then
+        roottemp(i,j)=tbar(i,1)*rmatctem(i,j,1) + &
+        tbar(i,2)*rmatctem(i,j,2) + &
+        tbar(i,3)*rmatctem(i,j,3)
+        roottemp(i,j)=roottemp(i,j) / &
+        (rmatctem(i,j,1)+rmatctem(i,j,2)+rmatctem(i,j,3))
 
-C
-C        MAKE SURE THAT I DO NOT USE TEMPERATURES FROM 2ND AND 3RD LAYERS
-C        IF THEY ARE BED ROCK
-C
-          IF(ISAND(I,3).EQ.-3)THEN ! THIRD LAYER BED ROCK
-            ROOTTEMP(I,J)=TBAR(I,1)*RMATCTEM(I,J,1) + 
-     &        TBAR(I,2)*RMATCTEM(I,J,2)   
-            ROOTTEMP(I,J)=ROOTTEMP(I,J) /
-     &        (RMATCTEM(I,J,1)+RMATCTEM(I,J,2))
-          ENDIF         
-          IF(ISAND(I,2).EQ.-3)THEN ! SECOND LAYER BED ROCK
-            ROOTTEMP(I,J)=TBAR(I,1)
-          ENDIF    
-         ENDIF !FCAN CHECK.     
-190     CONTINUE 
-180   CONTINUE 
-C
-C     WE ASSUME THAT STEM TEMPERATURE IS SAME AS CANOPY TEMPERATURE TCAN.
-C     USING STEM AND ROOT TEMPERATURES WE CAN FIND THEIR MAINTENANCE 
-C     RESPIRATIONS RATES
-C
-      DO 200 I = IL1, IL2
-C
-C         FIRST FIND THE Q10 RESPONSE FUNCTION TO SCALE BASE RESPIRATION
-C         RATE FROM 15 C TO CURRENT TEMPERATURE, WE DO THE STEM FIRST.
-C
-          IF (.NOT.CONSQ10) THEN
-C           WHEN FINDING TEMPERATURE DEPENDENT Q10, USE TEMPERATURE WHICH
-C           IS CLOSE TO AVERAGE OF ACTUAL TEMPERATURE AND THE TEMPERATURE
-C           AT WHICH BASE RATE IS SPECIFIED
-            TEMPQ10S(I)=(15.0+273.16+TCAN(I))/1.9
-            Q10 = 3.22 - 0.046*(TEMPQ10S(I)-273.16)       
-            Q10 = MIN(4.0, MAX(1.5, Q10))
-          ENDIF
-C
-          Q10FUNC = Q10**(0.1*(TCAN(I)-288.16))
-C
-        DO 210 J = 1, ICC
-         IF (FCAN(I,J) .GT. 0.) THEN
+        !
+        !        make sure that i do not use temperatures from 2nd and 3rd layers
+        !        if they are bed rock
+        !
+        if (isand(i,3)==-3) then ! third layer bed rock
+          roottemp(i,j)=tbar(i,1)*rmatctem(i,j,1) + &
+         tbar(i,2)*rmatctem(i,j,2)
+          roottemp(i,j)=roottemp(i,j) / &
+         (rmatctem(i,j,1)+rmatctem(i,j,2))
+        end if
+        if (isand(i,2)==-3) then ! second layer bed rock
+          roottemp(i,j)=tbar(i,1)
+        end if
+      end if ! fcan check.
+    end do ! loop 190
+  end do ! loop 180
+  !
+  !     we assume that stem temperature is same as canopy temperature tcan.
+  !     using stem and root temperatures we can find their maintenance
+  !     respirations rates
+  !
+  do i = il1, il2
+    !
+    !         first find the q10 response function to scale base respiration
+    !         rate from 15 c to current temperature, we do the stem first.
+    !
+    if (.not.consq10) then
+      !           when finding temperature dependent q10, use temperature which
+      !           is close to average of actual temperature and the temperature
+      !           at which base rate is specified
+      tempq10s(i)=(15.0+273.16+tcan(i))/1.9
+      q10 = 3.22 - 0.046*(tempq10s(i)-273.16)
+      q10 = min(4.0, max(1.5, q10))
+    end if
+    !
+    q10func = q10**(0.1*(tcan(i)-288.16))
+    !
+    do j = 1, icc
+      if (fcan(i,j) > 0.) then
 
-C         THIS Q10 VALUE IS THEN USED WITH THE BASE RATE OF RESPIRATION
-C         (COMMONLY TAKEN AT SOME REFERENCE TEMPERATURE (15 DEG C), SEE TJOELKER ET
-C         AL. 2009 NEW PHYTOLOGIST OR ATKIN ET AL. 2000 NEW PHYTO FOR 
-C         AN EXAMPLE.). LONG-TERM ACCLIMATION TO TEMPERATURE COULD BE OCCURING 
-C         SEE KING ET AL. 2006 NATURE SOM FOR A POSSIBLE APPROACH. JM.
+        !         this q10 value is then used with the base rate of respiration
+        !         (commonly taken at some reference temperature (15 deg c), see tjoelker et
+        !         al. 2009 new phytologist or atkin et al. 2000 new phyto for
+        !         an example.). long-term acclimation to temperature could be occuring
+        !         see king et al. 2006 nature som for a possible approach. jm.
 
-          RMSVEG(I,J)=STEMMASS(I,J)* LIVSTMFR(I,J)* Q10FUNC*
-     &     (BSRTSTEM(SORT(J))/365.0)
-C
-C         CONVERT Kg C/M2.DAY -> u MOL CO2/M2.SEC
-          RMSVEG(I,J)= RMSVEG(I,J) * 963.62
-C
-C         ROOT RESPIRATION
-C    
-          IF (.NOT.CONSQ10) THEN
-            TEMPQ10R(I,J)=(15.0+273.16+ROOTTEMP(I,J))/1.9
-            Q10 = 3.22 - 0.046*(TEMPQ10R(I,J)-273.16)       
-            Q10 = MIN(4.0, MAX(1.5, Q10))
-          ENDIF
-C
-          Q10FUNC = Q10**(0.1*(ROOTTEMP(I,J)-288.16))
-          RMRVEG(I,J)=ROOTMASS(I,J)* LIVROTFR(I,J)* Q10FUNC*
-     &     (BSRTROOT(SORT(J))/365.0)
-C
-C         CONVERT Kg C/M2.DAY -> u MOL CO2/M2.SEC
-          RMRVEG(I,J)= RMRVEG(I,J) * 963.62 
-C
-         ENDIF !FCAN CHECK.   
-210     CONTINUE 
-200   CONTINUE 
-C     
-      RETURN
-      END
+        rmsveg(i,j)=stemmass(i,j)* livstmfr(i,j)* q10func* &
+      (bsrtstem(sort(j))/365.0)
+        !
+        !         convert kg c/m2.day -> u mol co2/m2.sec
+        rmsveg(i,j)= rmsveg(i,j) * 963.62
+        !
+        !         root respiration
+        !
+        if (.not.consq10) then
+          tempq10r(i,j)=(15.0+273.16+roottemp(i,j))/1.9
+          q10 = 3.22 - 0.046*(tempq10r(i,j)-273.16)
+          q10 = min(4.0, max(1.5, q10))
+        end if
+        !
+        q10func = q10**(0.1*(roottemp(i,j)-288.16))
+        rmrveg(i,j)=rootmass(i,j)* livrotfr(i,j)* q10func* &
+      (bsrtroot(sort(j))/365.0)
+        !
+        !         convert kg c/m2.day -> u mol co2/m2.sec
+        rmrveg(i,j)= rmrveg(i,j) * 963.62
+        !
+      end if ! fcan check.
+    end do ! loop 210
+  end do ! loop 200
+  !
+  return
+end
 
 

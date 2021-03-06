@@ -1,128 +1,146 @@
-      SUBROUTINE INTCTEMF (CURFRAC,TODFRAC,FCANMX,
-     1                     NEWFRAC,PREFRAC,SANDARRY,SOILDPTH,NOL2PFTS,
-     2                     C_CLIM_TIME,MONTH,IDAY,GMT,LNDCVRYR2,
-     3                     IC,IG,ICC,ILG,IL1,IL2)
-C
-C     * FEB 29, 2016 - M.LAZARE. NEW ROUTINE BASED ON MIDDLE PART OF CTEM_INTERPOL_LAND_COVER.DK
-C     *                          TO INTERPOLATE TO GET CURRENT AND NEXT-DAY CTEM VEGETATION
-C     *                          FRACTION FIELDS, FROM PREVIOUS AND NEXT MID-MONTH VALUES.
-C
-      IMPLICIT NONE
-C
-C     * OUTPUT FIELDS:
-C
-      REAL CURFRAC(ILG,ICC), TODFRAC(ILG,ICC)
-      REAL FCANMX(ILG,IC) 
-C
-C     * I/O FIELDS:
-C
-      REAL NEWFRAC(ILG,ICC), PREFRAC(ILG,ICC)
-      REAL SANDARRY(ILG,IG)
-      REAL SOILDPTH(ILG)
-      INTEGER NOL2PFTS(4)
-C
-      INTEGER ILG,IL,IL1,IL2,I,J,M,K,K1,K2,IC,IG,ICC,IDAY
+subroutine intctemf (curfrac,todfrac,fcanmx, &
+                           newfrac,prefrac,sandarry,soildpth,nol2pfts, &
+                           c_clim_time,month,iday,gmt,lndcvryr2, &
+                           ic,ig,icc,ilg,il1,il2)
+  !
+  !     * feb 29, 2016 - m.lazare. new routine based on middle part of ctem_interpol_land_cover.dk
+  !     *                          to interpolate to get current and next-day ctem vegetation
+  !     *                          fraction fields, from previous and next mid-month values.
+  !
+  implicit none
+  !
+  !     * output fields:
+  !
+  real :: curfrac(ilg,icc) !<
+  real :: todfrac(ilg,icc) !<
+  real, dimension(ilg,ic) :: fcanmx !<
+  !
+  !     * i/o fields:
+  !
+  real :: newfrac(ilg,icc) !<
+  real :: prefrac(ilg,icc) !<
+  real, dimension(ilg,ig) :: sandarry !<
+  real, dimension(ilg) :: soildpth !<
+  integer, dimension(4) :: nol2pfts !<
+  !
+  integer :: ilg !<
+  integer :: il !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: i !<
+  integer :: j !<
+  integer :: m !<
+  integer :: k !<
+  integer :: k1 !<
+  integer :: k2 !<
+  integer :: ic !<
+  integer :: ig !<
+  integer :: icc !<
+  integer :: iday !<
 
-      INTEGER MONTH             ! Extended time month     (1, 2, 3 ...  12)
-      REAL GMT
-C
-      INTEGER LNDCVRYR2
-      REAL C_CLIM_TIME(3,2)
-C
-C     * LOCAL WORK ARRAYS.
-C     * THESE ARE DIMENSIONED ONLY WITH THE SIZE OF THE ACTUAL SIZE OF
-C     * THE COMPUTE GRID, TO WORK PROPERLY WITH THE INTERPOLATION
-C     * ROUTINE "CMINTR", WHICH WAS DESIGNED TO WORK ON THE "LON*LAT"
-C     * GATHERED GRID IN THE OLD CTEM VERSION.
-C
-      REAL USEFRAC(IL2,2), CTEMP1(IL2)
-C
-C     * LOCAL DATA.
-C
-      REAL C_TMP_TIME(3)
-C
-      INTEGER MONTHP1, TMESTMP1, TMESTMP2
-      INTEGER :: nint
-C-----------------------------------------------------------------------------
-C     * WE HAVE NEW AND PREVIOUS LAND COVER WE FIND THE LAND
-C     * COVER FOR THE GIVEN DAY WHICH WE CALL CURFRAC (THIS IS INFACT
-C     * LAND COVER AT THE START OF THE DAY). PLUS WE ALSO FIND LAND
-C     * COVER FOR THE END OF THIS DAY/BEGINNING OF NEXT DAY FOR USE
-C     * THE LAND USE CHANGE SUBROUTINE.
-C
-      DO K = 1, ICC
-        DO IL=IL1,IL2
-          USEFRAC(IL,1)=PREFRAC(IL,K)
-          USEFRAC(IL,2)=NEWFRAC(IL,K)
-        ENDDO
-C
-C       * TIME STAMPS FOR INTERPOLATION USING WARREN'S SUBROUTINE. THESE
-C       * ARE FOR THE CURRENT DAY
-C
-        C_TMP_TIME(1)=REAL(LNDCVRYR2)
-        C_TMP_TIME(2)=REAL(IDAY)
-        C_TMP_TIME(3)=GMT
-C
-        CALL CTMINTR(USEFRAC,C_CLIM_TIME,2,CTEMP1,C_TMP_TIME,1,
-     +               IL2,1)
-        DO IL=IL1,IL2
-          CURFRAC(IL,K)=CTEMP1(IL)
-        ENDDO
-C
-C       * TIME STAMPS FOR THE NEXT DAY
-C
-        IF(IDAY.LT.365) THEN
-          C_TMP_TIME(2)=REAL(IDAY+1)
-        ELSE IF(IDAY.EQ.365) THEN
-          C_TMP_TIME(1)=REAL(LNDCVRYR2 + 1)
-          C_TMP_TIME(2)=1.
-        ENDIF
-C
-        CALL CTMINTR(USEFRAC,C_CLIM_TIME,2,CTEMP1,C_TMP_TIME,1,
-     +               IL2,1)
-        DO IL=IL1,IL2
-          TODFRAC(IL,K)=CTEMP1(IL)
-        ENDDO
-C
-C       * SOME GLACIAL CELLS (TAGGED WITH SAND EQUAL TO -4) MAY HAVE SOME 
-C       * VEGETATION ACCORDING TO DAVID PRICE'S LAND COVER DATA SETS. FORCE
-C       * THE FRACTIONAL COVERAGE OF ALL PFTs EQUAL TO ZERO OVER GLACIAL CELLS.
-C
-        DO I = IL1, IL2
-          IF( NINT(SANDARRY(I,1)).EQ.-4 .OR. 
-     &      SOILDPTH(I).LT.1.E-05 )THEN
-             CURFRAC(I,K)=0.0 
-             TODFRAC(I,K)=0.0
-             NEWFRAC(I,K)=0.0 
-             PREFRAC(I,K)=0.0 
-          ENDIF 
-        ENDDO
+  integer :: month ! extended time month     (1, 2, 3...  12)
+  real :: gmt !<
+  !
+  integer :: lndcvryr2 !<
+  real, dimension(3,2) :: c_clim_time !<
+  !
+  !     * local work arrays.
+  !     * these are dimensioned only with the size of the actual size of
+  !     * the compute grid, to work properly with the interpolation
+  !     * routine "CMINTR", which was designed to work on the "LON*LAT"
+  !     * gathered grid in the old ctem version.
+  !
+  real :: usefrac(il2,2) !<
+  real :: ctemp1(il2) !<
+  !
+  !     * local data.
+  !
+  real, dimension(3) :: c_tmp_time !<
+  !
+  integer :: monthp1 !<
+  integer :: tmestmp1 !<
+  integer :: tmestmp2 !<
+  integer :: nint !<
+  !-----------------------------------------------------------------------------
+  !     * we have new and previous land cover we find the land
+  !     * cover for the given day which we call curfrac (this is infact
+  !     * land cover at the start of the day). plus we also find land
+  !     * cover for the end of this day/beginning of next day for use
+  !     * the land use change subroutine.
+  !
+  do k = 1, icc
+    do il=il1,il2
+      usefrac(il,1)=prefrac(il,k)
+      usefrac(il,2)=newfrac(il,k)
+    end do
+    !
+    !       * TIME STAMPS FOR INTERPOLATION USING WARREN'S SUBROUTINE. THESE
+    !       * are for the current day
+    !
+    c_tmp_time(1)=real(lndcvryr2)
+    c_tmp_time(2)=real(iday)
+    c_tmp_time(3)=gmt
+    !
+    call ctmintr(usefrac,c_clim_time,2,ctemp1,c_tmp_time,1, &
+                     il2,1)
+    do il=il1,il2
+      curfrac(il,k)=ctemp1(il)
+    end do
+    !
+    !       * time stamps for the next day
+    !
+    if (iday<365) then
+      c_tmp_time(2)=real(iday+1)
+    else if (iday==365) then
+      c_tmp_time(1)=real(lndcvryr2 + 1)
+      c_tmp_time(2)=1.
+    end if
+    !
+    call ctmintr(usefrac,c_clim_time,2,ctemp1,c_tmp_time,1, &
+                     il2,1)
+    do il=il1,il2
+      todfrac(il,k)=ctemp1(il)
+    end do
+    !
+    !       * some glacial cells (tagged with sand equal to -4) may have some
+    !       * VEGETATION ACCORDING TO DAVID PRICE'S LAND COVER DATA SETS. FORCE
+    !       * the fractional coverage of all pfts equal to zero over glacial cells.
+    !
+    do i = il1, il2
+      if (nint(sandarry(i,1))==-4 .or. &
+          soildpth(i)<1.e-05) then
+        curfrac(i,k)=0.0
+        todfrac(i,k)=0.0
+        newfrac(i,k)=0.0
+        prefrac(i,k)=0.0
+      end if
+    end do
 
-      ENDDO 
-C
-C     * CONVERT FRACTIONAL COVERAGE OF CTEM 9 PFTs TO FRACTIONAL
-C     * COVERAGE OF CLASS 4 PFTs
-C
-      DO J = 1, IC
-      DO I = IL1, IL2
-        FCANMX(I,J)=0.0
-      ENDDO
-      ENDDO
-C
-      K1=0
-      DO J = 1, IC
-        IF(J.EQ.1) THEN
-          K1 = K1 + 1
-        ELSE
-          K1 = K1 + NOL2PFTS(J-1)
-        ENDIF
-        K2 = K1 + NOL2PFTS(J) - 1
-        DO M = K1, K2
-          DO I = IL1, IL2
-            FCANMX(I,J)=FCANMX(I,J)+CURFRAC(I,M)
-          ENDDO
-        ENDDO
-      ENDDO
+  end do
+  !
+  !     * convert fractional coverage of ctem 9 pfts to fractional
+  !     * coverage of class 4 pfts
+  !
+  do j = 1, ic
+    do i = il1, il2
+      fcanmx(i,j)=0.0
+    end do
+  end do
+  !
+  k1=0
+  do j = 1, ic
+    if (j==1) then
+      k1 = k1 + 1
+    else
+      k1 = k1 + nol2pfts(j-1)
+    end if
+    k2 = k1 + nol2pfts(j) - 1
+    do m = k1, k2
+      do i = il1, il2
+        fcanmx(i,j)=fcanmx(i,j)+curfrac(i,m)
+      end do
+    end do
+  end do
 
-      RETURN
-      END
+  return
+end

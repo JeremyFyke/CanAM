@@ -75,7 +75,7 @@ c     * to account for the efficiency in O3 Ha band:
       do 20 k=1,KMX
         p = pvf(k)
         if(p.gt.1.) then
-          go to 20
+          cycle
         else
           do 10 il = IL1,IL2
             HEAT(il,k) = HEAT(il,k)*effH(k)

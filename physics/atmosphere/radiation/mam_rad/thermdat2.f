@@ -290,9 +290,9 @@ c       merging region for chemical heating and O2 (SRC&SRB) O2 heating
       DXchem = X2chem - X1chem
 
       do 4 k=1,LAY
-      if (xvf(k).ge.X1chem) goto 5
+      if (xvf(k).ge.X1chem) exit
     4 continue
-    5 K1CHEM=k
+      K1CHEM=k
       do 6 k=1,LAY
        if (xvf(k).le.X1chem) then
           WCHEM(k)=0.
@@ -336,13 +336,13 @@ c * NIR CO2:
       X4CO2S = 15.50
 c * indexes:
       do k=1,LAY
-      if (xvf(k).ge.X1CO2S) goto 11
+      if (xvf(k).ge.X1CO2S) exit
       end do
-   11 K1CO2S=k
+      K1CO2S=k
       do k=K1CO2S,LAY
-      if (xvf(k).ge.X3CO2S) goto 12
+      if (xvf(k).ge.X3CO2S) exit
       end do
-   12 K2CO2S=k
+      K2CO2S=k
 c * weights:
       do k=1,LAY
        if (xvf(k).le.X1CO2S) then

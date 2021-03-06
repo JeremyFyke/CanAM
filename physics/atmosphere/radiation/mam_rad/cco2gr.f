@@ -81,7 +81,7 @@ c interplolate coefficients for the matrix paramerization:
 
       do 1 i = 1,43
       do 1 j = 1,9
-      if((i.le.5).and.(j.eq.2)) goto 1
+      if((i.le.5).and.(j.eq.2)) cycle
       isgn = int(sign(1.,a150(i,j))+sign(1.,a360(i,j))+
      +           sign(1.,a540(i,j))+sign(1.,a720(i,j)))
       co2int(1)=a150(i,j)/co2o(1)

@@ -72,7 +72,7 @@ C==================================================================
       DO 4 I=1,N2
       G=X2(I)
       DO 6 K=L,NVS
-      IF(G.GT.X1(K+1))GOTO6
+      IF(G.GT.X1(K+1)) CYCLE
       L=K
       GOTO 5
     6 CONTINUE

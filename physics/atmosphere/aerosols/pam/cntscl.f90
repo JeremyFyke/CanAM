@@ -16,20 +16,21 @@ subroutine cntscl(tscl,dvp,tkp,wetrb,dvx,tkx,esw,temp,dv,tk, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva) :: esw
-  real, intent(in), dimension(ilga,leva) :: temp
-  real, intent(in), dimension(ilga,leva) :: dv
-  real, intent(in), dimension(ilga,leva) :: dvx
-  real, intent(in), dimension(ilga,leva) :: tk
-  real, intent(in), dimension(ilga,leva) :: tkx
-  real, intent(in), dimension(ilga,leva,isec) :: wetrb
-  real, intent(out), dimension(ilga,leva,isec) :: tscl
-  real, intent(out), dimension(ilga,leva,isec) :: dvp
-  real, intent(out), dimension(ilga,leva,isec) :: tkp
-  real, allocatable, dimension(:,:) :: term1,term2
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: esw !<
+  real, intent(in), dimension(ilga,leva) :: temp !<
+  real, intent(in), dimension(ilga,leva) :: dv !<
+  real, intent(in), dimension(ilga,leva) :: dvx !<
+  real, intent(in), dimension(ilga,leva) :: tk !<
+  real, intent(in), dimension(ilga,leva) :: tkx !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrb !<
+  real, intent(out), dimension(ilga,leva,isec) :: tscl !<
+  real, intent(out), dimension(ilga,leva,isec) :: dvp !<
+  real, intent(out), dimension(ilga,leva,isec) :: tkp !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: term2 !<
   !
   !-----------------------------------------------------------------------
   !

@@ -21,46 +21,46 @@ subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   !
   !      * internal work fields.
   !
-  real, dimension(nclass) :: uth
-  real :: srel(nats,nclass)
-  real :: srelv(nats,nclass)
-  real :: su_srelv(nats,nclass)
+  real, dimension(nclass) :: uth !<
+  real, dimension(nats,nclass) :: srel !<
+  real, dimension(nats,nclass) :: srelv !<
+  real, dimension(nats,nclass) :: su_srelv !<
   !
   !      * auxiliary variables
   !
-  real :: aaa
-  real :: bb
-  real :: ccc
-  real :: ddd
-  real :: ee
-  real :: ff
-  real :: rdp
-  real :: rsize(nclass)
-  real :: dlastj(nclass)
-  real :: xku
-  real :: xk
-  real :: xl
-  real :: xm
-  real :: xn
-  real :: xnv
-  real :: stotal
-  real :: stotalv
-  real :: su
-  real :: suv
-  real :: su_loc
-  real :: su_locv
-  real :: su_class(nclass)
-  real :: su_classv(nclass)
-  real, dimension(nats) :: utest
-  real :: cuscal
+  real :: aaa !<
+  real :: bb !<
+  real :: ccc !<
+  real :: ddd !<
+  real :: ee !<
+  real :: ff !<
+  real :: rdp !<
+  real, dimension(nclass) :: rsize !<
+  real, dimension(nclass) :: dlastj !<
+  real :: xku !<
+  real :: xk !<
+  real :: xl !<
+  real :: xm !<
+  real :: xn !<
+  real :: xnv !<
+  real :: stotal !<
+  real :: stotalv !<
+  real :: su !<
+  real :: suv !<
+  real :: su_loc !<
+  real :: su_locv !<
+  real, dimension(nclass) :: su_class !<
+  real, dimension(nclass) :: su_classv !<
+  real, dimension(nats) :: utest !<
+  real :: cuscal !<
   !
-  integer :: i
-  integer :: j
-  integer :: kk
-  integer :: ns
-  integer :: nd
-  integer :: nsi
-  integer :: np
+  integer :: i !<
+  integer :: j !<
+  integer :: kk !<
+  integer :: ns !<
+  integer :: nd !<
+  integer :: nsi !<
+  integer :: np !<
   !
   !     * initialization
   !

@@ -23,39 +23,42 @@ subroutine cnextrp (wetrt,svt,akt,bkt,xp,rc,sc,kgr,bsp,irs,irsmax, &
   implicit real (a - h,o - z), integer (i - n)
   !
   !      logical, parameter :: kbs=.false.
-  logical, parameter :: kbs = .true.
-  real, parameter :: ytol = 1.e-01
+  logical, parameter :: kbs = .true. !<
+  real, parameter :: ytol = 1.e-01 !<
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva) :: sv
-  real, intent(in), dimension(ilga,leva) :: ak
-  integer, intent(in), dimension(ilga,leva,isec) :: irds
-  real, intent(in), dimension(ilga,leva,isec) :: wetr
-  real, intent(in), dimension(ilga,leva,isec) :: bk
-  real, intent(in), dimension(ilga,leva,isec) :: ratp0
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod1
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod2
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod3
-  real, intent(out), dimension(ilga,leva,isec) :: wetrt
-  real, intent(out), dimension(ilga,leva,isec) :: xp
-  real, intent(out), dimension(ilga,leva,isec) :: bkt
-  real, intent(out), dimension(ilga,leva,isec) :: bsp
-  real, intent(out), dimension(ilga,leva,isec) :: svt
-  real, intent(out), dimension(ilga,leva,isec) :: sc
-  real, intent(out), dimension(ilga,leva,isec) :: rc
-  integer, intent(out), dimension(ilga,leva,isec) :: irs
-  integer, intent(out), dimension(ilga,leva,isec) :: irgs
-  integer, intent(out), dimension(ilga,leva,isec) :: ibs
-  logical, intent(out), dimension(ilga,leva,isec) :: kgr
-  real, intent(out), dimension(ilga,leva) :: akt
-  integer, intent(out), dimension(leva,isec) :: irsmax
-  logical, allocatable, dimension(:) :: kok
-  integer, allocatable, dimension(:) :: ibst,irdsl,irgl,ibtl
-  integer, allocatable, dimension(:,:,:,:) :: irgt
-  real, allocatable, dimension(:) :: bspl
-  real, allocatable, dimension(:,:,:) :: xc
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: ak !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irds !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetr !<
+  real, intent(in), dimension(ilga,leva,isec) :: bk !<
+  real, intent(in), dimension(ilga,leva,isec) :: ratp0 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod1 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod2 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod3 !<
+  real, intent(out), dimension(ilga,leva,isec) :: wetrt !<
+  real, intent(out), dimension(ilga,leva,isec) :: xp !<
+  real, intent(out), dimension(ilga,leva,isec) :: bkt !<
+  real, intent(out), dimension(ilga,leva,isec) :: bsp !<
+  real, intent(out), dimension(ilga,leva,isec) :: svt !<
+  real, intent(out), dimension(ilga,leva,isec) :: sc !<
+  real, intent(out), dimension(ilga,leva,isec) :: rc !<
+  integer, intent(out), dimension(ilga,leva,isec) :: irs !<
+  integer, intent(out), dimension(ilga,leva,isec) :: irgs !<
+  integer, intent(out), dimension(ilga,leva,isec) :: ibs !<
+  logical, intent(out), dimension(ilga,leva,isec) :: kgr !<
+  real, intent(out), dimension(ilga,leva) :: akt !<
+  integer, intent(out), dimension(leva,isec) :: irsmax !<
+  logical, allocatable, dimension(:) :: kok !<
+  integer, allocatable, dimension(:) :: ibst !<
+  integer, allocatable, dimension(:) :: irdsl !<
+  integer, allocatable, dimension(:) :: irgl !<
+  integer, allocatable, dimension(:) :: ibtl !<
+  integer, allocatable, dimension(:,:,:,:) :: irgt !<
+  real, allocatable, dimension(:) :: bspl !<
+  real, allocatable, dimension(:,:,:) :: xc !<
   !
   !-----------------------------------------------------------------------
   !

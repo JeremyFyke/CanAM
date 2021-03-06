@@ -21,37 +21,37 @@ subroutine sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(out), dimension(ilga,leva,isdnum,kext + 1) :: fnumo
-  real, intent(out), dimension(ilga,leva,isdnum,kint + kext + 2) :: fmaso
-  real, dimension(ilga,leva,isdnum) :: fimom0
-  real, dimension(ilga,leva,isdnum) :: fimom3
-  real, dimension(ilga,leva,isdnum) :: femom0
-  real, dimension(ilga,leva,isdnum) :: femom3
-  real, dimension(ilga,leva,isdnum) :: fphis0
-  real, dimension(ilga,leva,isdnum) :: fdphi0
-  real, dimension(ilga,leva,isdnum) :: finumi
-  real, dimension(ilga,leva,isdnum,kext) :: fenumi
-  real, dimension(ilga,leva,isdnum,kint + 1) :: fimasi
-  real, dimension(ilga,leva,isdnum,kext + 1) :: femasi
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(out), dimension(ilga,leva,isdnum,kext + 1) :: fnumo !<
+  real, intent(out), dimension(ilga,leva,isdnum,kint + kext + 2) :: fmaso !<
+  real, dimension(ilga,leva,isdnum) :: fimom0 !<
+  real, dimension(ilga,leva,isdnum) :: fimom3 !<
+  real, dimension(ilga,leva,isdnum) :: femom0 !<
+  real, dimension(ilga,leva,isdnum) :: femom3 !<
+  real, dimension(ilga,leva,isdnum) :: fphis0 !<
+  real, dimension(ilga,leva,isdnum) :: fdphi0 !<
+  real, dimension(ilga,leva,isdnum) :: finumi !<
+  real, dimension(ilga,leva,isdnum,kext) :: fenumi !<
+  real, dimension(ilga,leva,isdnum,kint + 1) :: fimasi !<
+  real, dimension(ilga,leva,isdnum,kext + 1) :: femasi !<
   !
   !-----------------------------------------------------------------------
   !     * particle sizes corresponding to section boundaries.

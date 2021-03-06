@@ -24,86 +24,93 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   implicit real (a - h,o - z),integer (i - n)
   !
-  real, intent(out), dimension(ilga) :: vccn
-  real, intent(out), dimension(ilga) :: vcne
-  real, intent(out), dimension(ilga,leva)   :: cnt
-  real, intent(out), dimension(ilga,leva)   :: cn20
-  real, intent(out), dimension(ilga,leva)   :: cn50
-  real, intent(out), dimension(ilga,leva)   :: cn100
-  real, intent(out), dimension(ilga,leva)   :: cn200
-  real, intent(out), dimension(ilga,leva)   :: cntw
-  real, intent(out), dimension(ilga,leva)   :: cn20w
-  real, intent(out), dimension(ilga,leva)   :: cn50w
-  real, intent(out), dimension(ilga,leva)   :: cn100w
-  real, intent(out), dimension(ilga,leva)   :: cn200w
-  real, intent(out), dimension(ilga,leva) :: acas
-  real, intent(out), dimension(ilga,leva) :: acoa
-  real, intent(out), dimension(ilga,leva) :: acbc
-  real, intent(out), dimension(ilga,leva) :: acss
-  real, intent(out), dimension(ilga,leva) :: acmd
-  real, intent(out), dimension(ilga,leva) :: sups
-  real, intent(out), dimension(ilga,leva) :: ccn
-  real, intent(out), dimension(ilga,leva) :: rcri
-  real, intent(out), dimension(ilga,leva) :: cc02
-  real, intent(out), dimension(ilga,leva) :: cc04
-  real, intent(out), dimension(ilga,leva) :: cc08
-  real, intent(out), dimension(ilga,leva) :: cc16
-  real, intent(out), dimension(ilga,leva) :: ccne
+  real, intent(out), dimension(ilga) :: vccn !<
+  real, intent(out), dimension(ilga) :: vcne !<
+  real, intent(out), dimension(ilga,leva)   :: cnt !<
+  real, intent(out), dimension(ilga,leva)   :: cn20 !<
+  real, intent(out), dimension(ilga,leva)   :: cn50 !<
+  real, intent(out), dimension(ilga,leva)   :: cn100 !<
+  real, intent(out), dimension(ilga,leva)   :: cn200 !<
+  real, intent(out), dimension(ilga,leva)   :: cntw !<
+  real, intent(out), dimension(ilga,leva)   :: cn20w !<
+  real, intent(out), dimension(ilga,leva)   :: cn50w !<
+  real, intent(out), dimension(ilga,leva)   :: cn100w !<
+  real, intent(out), dimension(ilga,leva)   :: cn200w !<
+  real, intent(out), dimension(ilga,leva) :: acas !<
+  real, intent(out), dimension(ilga,leva) :: acoa !<
+  real, intent(out), dimension(ilga,leva) :: acbc !<
+  real, intent(out), dimension(ilga,leva) :: acss !<
+  real, intent(out), dimension(ilga,leva) :: acmd !<
+  real, intent(out), dimension(ilga,leva) :: sups !<
+  real, intent(out), dimension(ilga,leva) :: ccn !<
+  real, intent(out), dimension(ilga,leva) :: rcri !<
+  real, intent(out), dimension(ilga,leva) :: cc02 !<
+  real, intent(out), dimension(ilga,leva) :: cc04 !<
+  real, intent(out), dimension(ilga,leva) :: cc08 !<
+  real, intent(out), dimension(ilga,leva) :: cc16 !<
+  real, intent(out), dimension(ilga,leva) :: ccne !<
   !
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa
-  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: szclf
-  real, intent(in), dimension(ilga,leva) :: szmlwc
-  real, intent(in), dimension(ilga,leva) :: svf
-  real, intent(in), dimension(ilga,leva) :: vitrm
-  real, intent(in), dimension(ilga,leva,kext) :: pecdnc
-  real, intent(in), dimension(ilga,leva) :: picdnc
-  real, intent(in), dimension(ilga,leva) :: pirci
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: szclf !<
+  real, intent(in), dimension(ilga,leva) :: szmlwc !<
+  real, intent(in), dimension(ilga,leva) :: svf !<
+  real, intent(in), dimension(ilga,leva) :: vitrm !<
+  real, intent(in), dimension(ilga,leva,kext) :: pecdnc !<
+  real, intent(in), dimension(ilga,leva) :: picdnc !<
+  real, intent(in), dimension(ilga,leva) :: pirci !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   !
-  logical, dimension(ilga,leva) :: kcldf
-  real, dimension(ilga,leva) :: rads
-  real, dimension(ilga,leva) :: awgt
-  real, dimension(ilga,leva) :: sv
-  real, dimension(ilga,leva) :: rhta
-  integer, allocatable, dimension(:) :: peinds,peinde
-  real, allocatable, dimension(:,:,:,:) :: peradc
-  real, allocatable, dimension(:,:,:) :: piradc
-  real, allocatable, dimension(:,:,:) :: cecdnc,cercit
-  real, allocatable, dimension(:,:)   :: cicdnc,circit
-  real, allocatable, dimension(:,:,:) :: cerc,cesc,pewetrc
-  real, allocatable, dimension(:,:,:) :: circ,cisc,piwetrc
-  real, allocatable, dimension(:,:)   :: emcdnc
+  logical, dimension(ilga,leva) :: kcldf !<
+  real, dimension(ilga,leva) :: rads !<
+  real, dimension(ilga,leva) :: awgt !<
+  real, dimension(ilga,leva) :: sv !<
+  real, dimension(ilga,leva) :: rhta !<
+  integer, allocatable, dimension(:) :: peinds !<
+  integer, allocatable, dimension(:) :: peinde !<
+  real, allocatable, dimension(:,:,:,:) :: peradc !<
+  real, allocatable, dimension(:,:,:) :: piradc !<
+  real, allocatable, dimension(:,:,:) :: cecdnc !<
+  real, allocatable, dimension(:,:,:) :: cercit !<
+  real, allocatable, dimension(:,:)   :: cicdnc !<
+  real, allocatable, dimension(:,:)   :: circit !<
+  real, allocatable, dimension(:,:,:) :: cerc !<
+  real, allocatable, dimension(:,:,:) :: cesc !<
+  real, allocatable, dimension(:,:,:) :: pewetrc !<
+  real, allocatable, dimension(:,:,:) :: circ !<
+  real, allocatable, dimension(:,:,:) :: cisc !<
+  real, allocatable, dimension(:,:,:) :: piwetrc !<
+  real, allocatable, dimension(:,:)   :: emcdnc !<
   !
   integer, parameter :: nct = 5 ! number of diagnosed cn categories
   real, dimension(nct) :: radc0 ! droplet radius threshold

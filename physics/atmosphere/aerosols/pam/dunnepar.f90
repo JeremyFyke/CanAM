@@ -8,27 +8,30 @@ subroutine dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(20) :: adu
-  real(r8), intent(out), dimension(ilga,leva) :: cnh3n
-  real(r8), intent(out), dimension(ilga,leva) :: cnh3ch
-  real(r8), intent(out), dimension(ilga,leva) :: rkbn
-  real(r8), intent(out), dimension(ilga,leva) :: rkbch
-  real(r8), intent(out), dimension(ilga,leva) :: rktn
-  real(r8), intent(out), dimension(ilga,leva) :: rktch
-  real(r8), intent(out), dimension(ilga,leva) :: dualfa
-  real(r8), intent(out), dimension(ilga,leva) :: prion
-  real(r8), intent(out), dimension(ilga,leva) :: sclncl
-  real(r8), intent(in), dimension(ilga,leva) :: h2so4
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: rh
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: nh3
-  real, intent(in) :: yscale
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, dimension(:,:), allocatable :: temp,aird,nh3p,h2so4p
-  real, intent(out) :: ym3tocm3
-  real, intent(out) :: ysdunne
+  real, intent(out), dimension(20) :: adu !<
+  real(r8), intent(out), dimension(ilga,leva) :: cnh3n !<
+  real(r8), intent(out), dimension(ilga,leva) :: cnh3ch !<
+  real(r8), intent(out), dimension(ilga,leva) :: rkbn !<
+  real(r8), intent(out), dimension(ilga,leva) :: rkbch !<
+  real(r8), intent(out), dimension(ilga,leva) :: rktn !<
+  real(r8), intent(out), dimension(ilga,leva) :: rktch !<
+  real(r8), intent(out), dimension(ilga,leva) :: dualfa !<
+  real(r8), intent(out), dimension(ilga,leva) :: prion !<
+  real(r8), intent(out), dimension(ilga,leva) :: sclncl !<
+  real(r8), intent(in), dimension(ilga,leva) :: h2so4 !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rh !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: nh3 !<
+  real, intent(in) :: yscale !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, dimension(:,:), allocatable :: temp !<
+  real, dimension(:,:), allocatable :: aird !<
+  real, dimension(:,:), allocatable :: nh3p !<
+  real, dimension(:,:), allocatable :: h2so4p !<
+  real, intent(out) :: ym3tocm3 !<
+  real, intent(out) :: ysdunne !<
   !
   !-----------------------------------------------------------------------
   !

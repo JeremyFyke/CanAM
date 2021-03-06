@@ -18,17 +18,17 @@ subroutine avgtndg(scf,dgdt,sgpr,pgvb,pgcb,pgmb,gcnc,dt, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva) :: scf
-  real, intent(inout), dimension(ilga,leva) :: dgdt
-  real, intent(inout), dimension(ilga,leva) :: pgvb
-  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb
-  real, intent(in), dimension(ilga,leva) :: sgpr
-  real, intent(in), dimension(ilga,leva) :: gcnc
-  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb
+  real, intent(inout), dimension(ilga,leva) :: scf !<
+  real, intent(inout), dimension(ilga,leva) :: dgdt !<
+  real, intent(inout), dimension(ilga,leva) :: pgvb !<
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb !<
+  real, intent(in), dimension(ilga,leva) :: sgpr !<
+  real, intent(in), dimension(ilga,leva) :: gcnc !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb !<
   !
-  real, dimension(ilga,leva) :: pgvm
-  real, dimension(ilga,leva,nrmfld) :: pgmm
-  integer, dimension(ilga,leva,nrmfld) :: pgcm
+  real, dimension(ilga,leva) :: pgvm !<
+  real, dimension(ilga,leva,nrmfld) :: pgmm !<
+  integer, dimension(ilga,leva,nrmfld) :: pgcm !<
   !
   !-----------------------------------------------------------------------
   !

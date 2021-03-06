@@ -72,29 +72,37 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  logical, intent(in) :: kpt
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(isec) :: phiss
-  real, intent(in), dimension(isec) :: dphis
-  real, intent(in), dimension(ilga,leva,isec) :: bnum
-  real, intent(in), dimension(ilga,leva,isec) :: bmass
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(out), dimension(ilga,leva) :: resn
-  real, intent(out), dimension(ilga,leva) :: resm
-  real, intent(out), dimension(ilga,leva,isec) :: pn0
-  real, intent(out), dimension(ilga,leva,isec) :: phi0
-  real, intent(out), dimension(ilga,leva,isec) :: psi
-  real, allocatable, dimension(:,:,:) :: pn0n,pn0m,sdfn,sdfm,rat0s, &
-                                             arg,phihat,atmp,amass
-  real, allocatable, dimension(:,:) :: totn,totm
+  logical, intent(in) :: kpt !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(isec) :: phiss !<
+  real, intent(in), dimension(isec) :: dphis !<
+  real, intent(in), dimension(ilga,leva,isec) :: bnum !<
+  real, intent(in), dimension(ilga,leva,isec) :: bmass !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(out), dimension(ilga,leva) :: resn !<
+  real, intent(out), dimension(ilga,leva) :: resm !<
+  real, intent(out), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(out), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(out), dimension(ilga,leva,isec) :: psi !<
+  real, allocatable, dimension(:,:,:) :: pn0n !<
+  real, allocatable, dimension(:,:,:) :: pn0m !<
+  real, allocatable, dimension(:,:,:) :: sdfn !<
+  real, allocatable, dimension(:,:,:) :: sdfm !<
+  real, allocatable, dimension(:,:,:) :: rat0s !<
+  real, allocatable, dimension(:,:,:) :: arg !<
+  real, allocatable, dimension(:,:,:) :: phihat !<
+  real, allocatable, dimension(:,:,:) :: atmp !<
+  real, allocatable, dimension(:,:,:) :: amass !<
+  real, allocatable, dimension(:,:) :: totn !<
+  real, allocatable, dimension(:,:) :: totm !<
   type(ptrant), allocatable, dimension(:) :: ptrans
   !
-  real, parameter :: onethird = 1./3.
-  real, parameter :: yscal = 1.e+09
+  real, parameter :: onethird = 1./3. !<
+  real, parameter :: yscal = 1.e+09 !<
   real, parameter :: rweigh = 1. ! weighting factor
   integer, parameter :: itmax = 5 ! number of iterations for
   ! increased accuracy
@@ -103,26 +111,26 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   ! affect mass or number results
   logical, parameter :: kiter = .false. ! iterations for increased
   ! accuracy
-  real(r8) :: rmom3
-  real(r8) :: trm1
-  real(r8) :: trm2
-  real(r8) :: sqrtpsi
-  real(r8) :: dphi
-  real(r8) :: arg1
-  real(r8) :: arg2
-  real(r8) :: arg3
-  real(r8) :: arg4
-  real(r8) :: aerf1
-  real(r8) :: aerf2
-  real(r8) :: aerf3
-  real(r8) :: aerf4
-  real(r8) :: aterm1
-  real(r8) :: aderf1
-  real(r8) :: aderf2
-  real(r8) :: aderf3
-  real(r8) :: aderf4
-  real(r8) :: adfun
-  real(r8) :: afun
+  real(r8) :: rmom3 !<
+  real(r8) :: trm1 !<
+  real(r8) :: trm2 !<
+  real(r8) :: sqrtpsi !<
+  real(r8) :: dphi !<
+  real(r8) :: arg1 !<
+  real(r8) :: arg2 !<
+  real(r8) :: arg3 !<
+  real(r8) :: arg4 !<
+  real(r8) :: aerf1 !<
+  real(r8) :: aerf2 !<
+  real(r8) :: aerf3 !<
+  real(r8) :: aerf4 !<
+  real(r8) :: aterm1 !<
+  real(r8) :: aderf1 !<
+  real(r8) :: aderf2 !<
+  real(r8) :: aderf3 !<
+  real(r8) :: aderf4 !<
+  real(r8) :: adfun !<
+  real(r8) :: afun !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

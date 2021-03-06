@@ -26,53 +26,57 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: p
-  real, intent(in), dimension(ilga,leva,isec) :: radw
-  real, intent(in), dimension(ilga,leva,isec) :: radd
-  real, intent(in), dimension(ilga,leva,isec) :: stick
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: p !<
+  real, intent(in), dimension(ilga,leva,isec) :: radw !<
+  real, intent(in), dimension(ilga,leva,isec) :: radd !<
+  real, intent(in), dimension(ilga,leva,isec) :: stick !<
   !
-  real, intent(in), dimension(ilga) :: fcs
-  real, intent(in), dimension(ilga) :: fgs
-  real, intent(in), dimension(ilga) :: fc
-  real, intent(in), dimension(ilga) :: fg
-  real, intent(in), dimension(ilga) :: flnd
-  real, intent(in), dimension(ilga) :: zspd
-  real, intent(in), dimension(ilga) :: cdml
-  real, intent(in), dimension(ilga) :: cdmnl
-  real, intent(in), dimension(ilga,ican + 1) :: fcan
+  real, intent(in), dimension(ilga) :: fcs !<
+  real, intent(in), dimension(ilga) :: fgs !<
+  real, intent(in), dimension(ilga) :: fc !<
+  real, intent(in), dimension(ilga) :: fg !<
+  real, intent(in), dimension(ilga) :: flnd !<
+  real, intent(in), dimension(ilga) :: zspd !<
+  real, intent(in), dimension(ilga) :: cdml !<
+  real, intent(in), dimension(ilga) :: cdmnl !<
+  real, intent(in), dimension(ilga,ican + 1) :: fcan !<
   !
-  real, intent(out), dimension(ilga,isec) :: vdp
+  real, intent(out), dimension(ilga,isec) :: vdp !<
   !
-  real, allocatable, dimension(:,:) :: amu,amfp,term1,anu
-  real, allocatable, dimension(:,:,:) :: wdn,ddn
-  real(r8) :: rssl
-  real(r8) :: r1l
-  real(r8) :: rebl
-  real(r8) :: reiml
-  real(r8) :: reinl
-  real(r8) :: ustal
-  real(r8) :: stl
-  real(r8) :: aa
-  real(r8) :: sc
-  real(r8) :: alfal
-  real(r8) :: raal
-  real(r8) :: cfac
-  real(r8) :: tmp1
-  real(r8) :: tmp2
-  real(r8) :: fgr
-  real(r8) :: fgr3i
-  real(r8) :: pdepv
-  real(r8) :: rssnl
-  real(r8) :: r1nl
-  real(r8) :: rebnl
-  real(r8) :: reimnl
-  real(r8) :: reinnl
-  real(r8) :: ustanl
-  real(r8) :: stnl
-  real(r8) :: alfanl
-  real(r8) :: raanl
+  real, allocatable, dimension(:,:) :: amu !<
+  real, allocatable, dimension(:,:) :: amfp !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: anu !<
+  real, allocatable, dimension(:,:,:) :: wdn !<
+  real, allocatable, dimension(:,:,:) :: ddn !<
+  real(r8) :: rssl !<
+  real(r8) :: r1l !<
+  real(r8) :: rebl !<
+  real(r8) :: reiml !<
+  real(r8) :: reinl !<
+  real(r8) :: ustal !<
+  real(r8) :: stl !<
+  real(r8) :: aa !<
+  real(r8) :: sc !<
+  real(r8) :: alfal !<
+  real(r8) :: raal !<
+  real(r8) :: cfac !<
+  real(r8) :: tmp1 !<
+  real(r8) :: tmp2 !<
+  real(r8) :: fgr !<
+  real(r8) :: fgr3i !<
+  real(r8) :: pdepv !<
+  real(r8) :: rssnl !<
+  real(r8) :: r1nl !<
+  real(r8) :: rebnl !<
+  real(r8) :: reimnl !<
+  real(r8) :: reinnl !<
+  real(r8) :: ustanl !<
+  real(r8) :: stnl !<
+  real(r8) :: alfanl !<
+  real(r8) :: raanl !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

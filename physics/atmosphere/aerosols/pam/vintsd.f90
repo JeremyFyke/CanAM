@@ -18,29 +18,29 @@ subroutine vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in), dimension(ilga,leva) :: vitrm
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(out), dimension(ilga,isdiag) :: vvol
-  real, dimension(ilga,leva,isdiag) :: fvolo
-  real, dimension(ilga,leva,isdiag) :: fivol
-  real, dimension(ilga,leva,isdiag) :: fevol
-  real, dimension(ilga,leva,isdiag) :: fphis0
-  real, dimension(ilga,leva,isdiag) :: fdphi0
+  real, intent(in), dimension(ilga,leva) :: vitrm !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(out), dimension(ilga,isdiag) :: vvol !<
+  real, dimension(ilga,leva,isdiag) :: fvolo !<
+  real, dimension(ilga,leva,isdiag) :: fivol !<
+  real, dimension(ilga,leva,isdiag) :: fevol !<
+  real, dimension(ilga,leva,isdiag) :: fphis0 !<
+  real, dimension(ilga,leva,isdiag) :: fdphi0 !<
   !
   !-----------------------------------------------------------------------
   !     * width of diagnostic sections.

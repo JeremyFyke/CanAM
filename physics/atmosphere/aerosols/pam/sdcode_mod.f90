@@ -81,9 +81,9 @@ contains
               arg1=arg1-trm1/sqrtpsi
               arg2=arg2-trm1/sqrtpsi
               aerf1= & ! proc-depend
-                   erf(arg1)
+                     erf(arg1)
               aerf2= & ! proc-depend
-                   erf(arg2)
+                     erf(arg2)
             else
               arg1=arg1+trm1/sqrtpsi
               arg2=arg2+trm1/sqrtpsi
@@ -181,9 +181,9 @@ contains
             arg2=-sqrtpsi*dphi(il,l,is)
             if (psi(il,l,is) > ytiny) then
               aerf1= & ! proc-depend
-                   erf(arg1)
+                     erf(arg1)
               aerf2= & ! proc-depend
-                   erf(arg2)
+                     erf(arg2)
             else
               aerf1=erfi(arg1)
               aerf2=erfi(arg2)
@@ -264,9 +264,9 @@ contains
         arg1=arg1-trm1/sqrtpsi
         arg2=arg2-trm1/sqrtpsi
         aerf1= & ! proc-depend
-                 erf(arg1)
+               erf(arg1)
         aerf2= & ! proc-depend
-                 erf(arg2)
+               erf(arg2)
       else
         arg1=arg1+trm1/sqrtpsi
         arg2=arg2+trm1/sqrtpsi
@@ -285,7 +285,7 @@ contains
     end if
     if (sdarg1 > ytiny) then
       sdintb= & ! proc-depend
-                exp(sdarg2)*sdarg1
+              exp(sdarg2)*sdarg1
     else
       sdintb=0._r8
     end if
@@ -336,9 +336,9 @@ contains
       arg2=-sqrtpsi*dphi
       if (psi > ytiny) then
         aerf1= & ! proc-depend
-                 erf(arg1)
+               erf(arg1)
         aerf2= & ! proc-depend
-                 erf(arg2)
+               erf(arg2)
       else
         aerf1=erfi(arg1)
         aerf2=erfi(arg2)
@@ -423,7 +423,7 @@ contains
     !-----------------------------------------------------------------------
     !
     sdintl0=   fil1*(volr   -voll) &
-               +.5_r8*fil2*(volr**2-voll**2)
+             +.5_r8*fil2*(volr**2-voll**2)
     !
   end function sdintl0
   function erfi(ain)
@@ -454,9 +454,9 @@ contains
 
     use fpdef
     parameter (ipnts=151)
-    real(r8) :: erfi0(ipnts) !<
-    real(r8) :: exp20(ipnts) !<
-    real(r8) :: erf0(ipnts) !<
+    real(r8) , dimension(ipnts) :: erfi0 !<
+    real(r8) , dimension(ipnts) :: exp20 !<
+    real(r8) , dimension(ipnts) :: erf0 !<
     !
     data erfi0 /0., &
     .56466009436252983193e-1   ,   .11321517416959979296   , &
@@ -734,7 +734,7 @@ contains
     !====================================================================
     aincr=0.05
     asqtpi= & ! proc-depend
-              sqrt(ypi)
+            sqrt(ypi)
     axlim=aincr*real(ipnts-1)
     absin=abs(ain)
     weig1=-9.
@@ -745,7 +745,7 @@ contains
         itmp=0
       else
         rest= & ! proc-depend
-                  mod(absin,aincr)
+              mod(absin,aincr)
         itmp=int((absin-rest)/aincr)
       end if
       weig1=1.-rest/aincr
@@ -787,17 +787,17 @@ contains
       di4=di3*diff
       t0 = asqtpi*ep0*a1/aexp2-er0
       t1 = (-av1/aexp2+asqtpi*ep0/aexp2-asqtpi*((-ap0 &
-             +2._r8*ep0*a1)*a1)/aexp2)*di1
+           +2._r8*ep0*a1)*a1)/aexp2)*di1
       t2 = (av1*a1/aexp2-asqtpi*(-ap0+2._r8*ep0*a1)/aexp2-asqtpi &
-             *((ep0*ap4-ap0*a1+2._r8*ap3*a1)*a1)/aexp2)*di2
+           *((ep0*ap4-ap0*a1+2._r8*ap3*a1)*a1)/aexp2)*di2
       t3 = (-av2/aexp2*ap5-asqtpi*(ep0*ap4-ap0*a1+2._r8*ap3*a1)/aexp2 &
-             -asqtpi*(ep0*(2._r8*a1+(4._r8/3._r8)*a3)-av2*aexp2*ap4 &
-             +ap3*ap4-2._r8*(ep0-2._r8*ep0*a2+ap0*a1)*a1)*a1/aexp2)*di3
+           -asqtpi*(ep0*(2._r8*a1+(4._r8/3._r8)*a3)-av2*aexp2*ap4 &
+           +ap3*ap4-2._r8*(ep0-2._r8*ep0*a2+ap0*a1)*a1)*a1/aexp2)*di3
       t4 = (-av3*(ep0*ap2-av2*aexp2*ap4+ap3*ap4-2._r8*ap1*a1)/aexp2 &
-             -av3*(ep0*(.5_r8+2._r8*a2+(2._r8/3._r8)*a4)-av4*aexp2*ap2 &
-             +ap3*ap2-ap1*ap4+2._r8*(2.*ep0*a1-(4._r8/3._r8)*ep0*a3 &
-             -av5*aexp2+av5*aexp2*a2) &
-             *a1)*a1/aexp2-av4/aexp2*(2._r8*a1-(4._r8/3._r8)*a3))*di4
+           -av3*(ep0*(.5_r8+2._r8*a2+(2._r8/3._r8)*a4)-av4*aexp2*ap2 &
+           +ap3*ap2-ap1*ap4+2._r8*(2.*ep0*a1-(4._r8/3._r8)*ep0*a3 &
+           -av5*aexp2+av5*aexp2*a2) &
+           *a1)*a1/aexp2-av4/aexp2*(2._r8*a1-(4._r8/3._r8)*a3))*di4
       eps=t0+t1+t2+t3+t4
     end if
     if (ain/=0. ) then

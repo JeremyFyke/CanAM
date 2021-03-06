@@ -23,37 +23,52 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in),  dimension(ilga,leva,isaint) :: pimas
-  real, intent(in),  dimension(ilga,leva,isaint) :: pinum
-  real, intent(in),  dimension(ilga,leva,isaint) :: piddn
-  real, intent(in),  dimension(ilga,leva,isaext) :: pemas
-  real, intent(in),  dimension(ilga,leva,isaext) :: penum
-  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in),  dimension(ilga) :: zspd
-  real, intent(in),  dimension(ilga) :: focn
-  real, intent(in),  dimension(ilga) :: sicn
-  real, intent(in) :: dt
-  real, intent(in) :: sicn_crt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, allocatable, dimension(:,:) :: aephi0,aen0,aepsi
-  real, allocatable, dimension(:,:) :: aiphi0,ain0,aipsi
-  real, allocatable, dimension(:,:,:) :: bephi0,ben0,bepsi,beddn, &
-                                             bedphi0,bephis0,benum, &
-                                             bemas
-  real, allocatable, dimension(:,:,:) :: biphi0,bin0,bipsi,biddn, &
-                                             bidphi0,biphis0,binum, &
-                                             bimas
-  real, allocatable, dimension(:,:) :: cimast,cinumt
-  real, allocatable, dimension(:,:,:) :: cimaf
-  real, allocatable, dimension(:) :: fwat
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in),  dimension(ilga) :: zspd !<
+  real, intent(in),  dimension(ilga) :: focn !<
+  real, intent(in),  dimension(ilga) :: sicn !<
+  real, intent(in) :: dt !<
+  real, intent(in) :: sicn_crt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, allocatable, dimension(:,:) :: aephi0 !<
+  real, allocatable, dimension(:,:) :: aen0 !<
+  real, allocatable, dimension(:,:) :: aepsi !<
+  real, allocatable, dimension(:,:) :: aiphi0 !<
+  real, allocatable, dimension(:,:) :: ain0 !<
+  real, allocatable, dimension(:,:) :: aipsi !<
+  real, allocatable, dimension(:,:,:) :: bephi0 !<
+  real, allocatable, dimension(:,:,:) :: ben0 !<
+  real, allocatable, dimension(:,:,:) :: bepsi !<
+  real, allocatable, dimension(:,:,:) :: beddn !<
+  real, allocatable, dimension(:,:,:) :: bedphi0 !<
+  real, allocatable, dimension(:,:,:) :: bephis0 !<
+  real, allocatable, dimension(:,:,:) :: benum !<
+  real, allocatable, dimension(:,:,:) :: bemas !<
+  real, allocatable, dimension(:,:,:) :: biphi0 !<
+  real, allocatable, dimension(:,:,:) :: bin0 !<
+  real, allocatable, dimension(:,:,:) :: bipsi !<
+  real, allocatable, dimension(:,:,:) :: biddn !<
+  real, allocatable, dimension(:,:,:) :: bidphi0 !<
+  real, allocatable, dimension(:,:,:) :: biphis0 !<
+  real, allocatable, dimension(:,:,:) :: binum !<
+  real, allocatable, dimension(:,:,:) :: bimas !<
+  real, allocatable, dimension(:,:) :: cimast !<
+  real, allocatable, dimension(:,:) :: cinumt !<
+  real, allocatable, dimension(:,:,:) :: cimaf !<
+  real, allocatable, dimension(:) :: fwat !<
   !
   !-----------------------------------------------------------------------
   !

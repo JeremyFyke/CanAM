@@ -19,28 +19,30 @@ subroutine avgtnd(scf,pidndt,pidmdt,pidfdt,pnvb,psvb,pncb, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva) :: scf
-  real, intent(inout), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(inout), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(inout), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(inout), dimension(ilga,leva,isaint) :: pnvb
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pnmb
-  real, intent(inout), dimension(ilga,leva,isaint,kint) :: psvb
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: psmb
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pncb
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscb
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(inout), dimension(ilga,leva) :: scf !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pnvb !<
+  real, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pnmb !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: psvb !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: psmb !<
+  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pncb !<
+  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscb !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   !
-  real, dimension(ilga,leva,isaint) :: pnvm
-  real, dimension(ilga,leva,isaint,kint) :: psvm
-  real, dimension(ilga,leva,isaint,nrmfld) :: pnmm
-  real, dimension(ilga,leva,isaint,kint,nrmfld) :: psmm
-  real, allocatable, dimension(:,:,:) :: pimast
-  real, allocatable, dimension(:,:,:,:) :: pifrct,pidsdt,pisast
-  integer, dimension(ilga,leva,isaint,nrmfld) :: pncm
-  integer, dimension(ilga,leva,isaint,kint,nrmfld) :: pscm
+  real, dimension(ilga,leva,isaint) :: pnvm !<
+  real, dimension(ilga,leva,isaint,kint) :: psvm !<
+  real, dimension(ilga,leva,isaint,nrmfld) :: pnmm !<
+  real, dimension(ilga,leva,isaint,kint,nrmfld) :: psmm !<
+  real, allocatable, dimension(:,:,:) :: pimast !<
+  real, allocatable, dimension(:,:,:,:) :: pifrct !<
+  real, allocatable, dimension(:,:,:,:) :: pidsdt !<
+  real, allocatable, dimension(:,:,:,:) :: pisast !<
+  integer, dimension(ilga,leva,isaint,nrmfld) :: pncm !<
+  integer, dimension(ilga,leva,isaint,kint,nrmfld) :: pscm !<
   !
   !-----------------------------------------------------------------------
   !

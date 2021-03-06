@@ -1,12 +1,12 @@
 subroutine intfrc (amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
-                         ssldfrow,ressfrow,vessfrow,dsldfrow,redsfrow, &
-                         vedsfrow,bcldfrow,rebcfrow,vebcfrow,ocldfrow, &
-                         reocfrow,veocfrow,zcdnfrow,bcicfrow,bcdpfrow, &
-                         amldfrol,reamfrol,veamfrol,fr1frol,fr2frol, &
-                         ssldfrol,ressfrol,vessfrol,dsldfrol,redsfrol, &
-                         vedsfrol,bcldfrol,rebcfrol,vebcfrol,ocldfrol, &
-                         reocfrol,veocfrol,zcdnfrol,bcicfrol,bcdpfrol, &
-                         il1,il2,ilg,ilev,delt,gmt,iday,mday)
+                   ssldfrow,ressfrow,vessfrow,dsldfrow,redsfrow, &
+                   vedsfrow,bcldfrow,rebcfrow,vebcfrow,ocldfrow, &
+                   reocfrow,veocfrow,zcdnfrow,bcicfrow,bcdpfrow, &
+                   amldfrol,reamfrol,veamfrol,fr1frol,fr2frol, &
+                   ssldfrol,ressfrol,vessfrol,dsldfrol,redsfrol, &
+                   vedsfrol,bcldfrol,rebcfrol,vebcfrol,ocldfrol, &
+                   reocfrol,veocfrol,zcdnfrol,bcicfrol,bcdpfrol, &
+                   il1,il2,ilg,ilev,delt,gmt,iday,mday)
   !
   !     * apr  3/13 - k.von salzen. new
   !     *                       interpolation of forcing fields.
@@ -23,49 +23,49 @@ subroutine intfrc (amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
   !
   !     * single-level fields.
   !
-  real :: bcdpfrow(ilg) !<
-  real :: bcdpfrol(ilg) !<
+  real, dimension(ilg) :: bcdpfrow !<
+  real, dimension(ilg) :: bcdpfrol !<
   !
   !     * multi-level fields.
   !
-  real   :: amldfrow(ilg,ilev) !<
-  real   :: amldfrol(ilg,ilev) !<
-  real   :: reamfrow(ilg,ilev) !<
-  real   :: reamfrol(ilg,ilev) !<
-  real   :: veamfrow(ilg,ilev) !<
-  real   :: veamfrol(ilg,ilev) !<
-  real   :: fr1frow (ilg,ilev) !<
-  real   :: fr1frol (ilg,ilev) !<
-  real   :: fr2frow (ilg,ilev) !<
-  real   :: fr2frol (ilg,ilev) !<
-  real   :: ssldfrow(ilg,ilev) !<
-  real   :: ssldfrol(ilg,ilev) !<
-  real   :: ressfrow(ilg,ilev) !<
-  real   :: ressfrol(ilg,ilev) !<
-  real   :: vessfrow(ilg,ilev) !<
-  real   :: vessfrol(ilg,ilev) !<
-  real   :: dsldfrow(ilg,ilev) !<
-  real   :: dsldfrol(ilg,ilev) !<
-  real   :: redsfrow(ilg,ilev) !<
-  real   :: redsfrol(ilg,ilev) !<
-  real   :: vedsfrow(ilg,ilev) !<
-  real   :: vedsfrol(ilg,ilev) !<
-  real   :: bcldfrow(ilg,ilev) !<
-  real   :: bcldfrol(ilg,ilev) !<
-  real   :: rebcfrow(ilg,ilev) !<
-  real   :: rebcfrol(ilg,ilev) !<
-  real   :: vebcfrow(ilg,ilev) !<
-  real   :: vebcfrol(ilg,ilev) !<
-  real   :: ocldfrow(ilg,ilev) !<
-  real   :: ocldfrol(ilg,ilev) !<
-  real   :: reocfrow(ilg,ilev) !<
-  real   :: reocfrol(ilg,ilev) !<
-  real   :: veocfrow(ilg,ilev) !<
-  real   :: veocfrol(ilg,ilev) !<
-  real   :: zcdnfrow(ilg,ilev) !<
-  real   :: zcdnfrol(ilg,ilev) !<
-  real   :: bcicfrow(ilg,ilev) !<
-  real   :: bcicfrol(ilg,ilev) !<
+  real, dimension(ilg,ilev) :: amldfrow !<
+  real, dimension(ilg,ilev) :: amldfrol !<
+  real, dimension(ilg,ilev) :: reamfrow !<
+  real, dimension(ilg,ilev) :: reamfrol !<
+  real, dimension(ilg,ilev) :: veamfrow !<
+  real, dimension(ilg,ilev) :: veamfrol !<
+  real, dimension(ilg,ilev) :: fr1frow !<
+  real, dimension(ilg,ilev) :: fr1frol !<
+  real, dimension(ilg,ilev) :: fr2frow !<
+  real, dimension(ilg,ilev) :: fr2frol !<
+  real, dimension(ilg,ilev) :: ssldfrow !<
+  real, dimension(ilg,ilev) :: ssldfrol !<
+  real, dimension(ilg,ilev) :: ressfrow !<
+  real, dimension(ilg,ilev) :: ressfrol !<
+  real, dimension(ilg,ilev) :: vessfrow !<
+  real, dimension(ilg,ilev) :: vessfrol !<
+  real, dimension(ilg,ilev) :: dsldfrow !<
+  real, dimension(ilg,ilev) :: dsldfrol !<
+  real, dimension(ilg,ilev) :: redsfrow !<
+  real, dimension(ilg,ilev) :: redsfrol !<
+  real, dimension(ilg,ilev) :: vedsfrow !<
+  real, dimension(ilg,ilev) :: vedsfrol !<
+  real, dimension(ilg,ilev) :: bcldfrow !<
+  real, dimension(ilg,ilev) :: bcldfrol !<
+  real, dimension(ilg,ilev) :: rebcfrow !<
+  real, dimension(ilg,ilev) :: rebcfrol !<
+  real, dimension(ilg,ilev) :: vebcfrow !<
+  real, dimension(ilg,ilev) :: vebcfrol !<
+  real, dimension(ilg,ilev) :: ocldfrow !<
+  real, dimension(ilg,ilev) :: ocldfrol !<
+  real, dimension(ilg,ilev) :: reocfrow !<
+  real, dimension(ilg,ilev) :: reocfrol !<
+  real, dimension(ilg,ilev) :: veocfrow !<
+  real, dimension(ilg,ilev) :: veocfrol !<
+  real, dimension(ilg,ilev) :: zcdnfrow !<
+  real, dimension(ilg,ilev) :: zcdnfrol !<
+  real, dimension(ilg,ilev) :: bcicfrow !<
+  real, dimension(ilg,ilev) :: bcicfrol !<
   !--------------------------------------------------------------------
   !     * compute the number of timesteps from here to mday.
   !

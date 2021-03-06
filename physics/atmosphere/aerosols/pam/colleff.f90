@@ -6,23 +6,28 @@ subroutine colleff (pncef,pmcef,anum,amas,pn0,phi0, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,isec) :: pncef
-  real, intent(out), dimension(ilga,leva,isec) :: pmcef
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva,isec) :: anum
-  real, intent(in), dimension(ilga,leva,isec) :: amas
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: wetrc
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(in), dimension(isec) :: dryrc
-  real, allocatable, dimension(:,:,:) :: am0,am3,am0n,am3n, &
-                                             phi0w,phis0w,wetdn
+  real, intent(out), dimension(ilga,leva,isec) :: pncef !<
+  real, intent(out), dimension(ilga,leva,isec) :: pmcef !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva,isec) :: anum !<
+  real, intent(in), dimension(ilga,leva,isec) :: amas !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(in), dimension(isec) :: dryrc !<
+  real, allocatable, dimension(:,:,:) :: am0 !<
+  real, allocatable, dimension(:,:,:) :: am3 !<
+  real, allocatable, dimension(:,:,:) :: am0n !<
+  real, allocatable, dimension(:,:,:) :: am3n !<
+  real, allocatable, dimension(:,:,:) :: phi0w !<
+  real, allocatable, dimension(:,:,:) :: phis0w !<
+  real, allocatable, dimension(:,:,:) :: wetdn !<
   !
   !---------------------------------------------------------------------
   !     * allocate memory.

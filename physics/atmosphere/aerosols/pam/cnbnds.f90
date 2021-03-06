@@ -17,7 +17,7 @@ subroutine cnbnds (ibtm,ird,yndef)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, dimension(ireg) :: ibtm
+  integer, dimension(ireg) :: ibtm !<
   !
   !     * allocate and initialize temporary arrays.
   !

@@ -16,20 +16,20 @@ subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6
-  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs
-  real, intent(in), dimension(ilga,leva,isfint) :: fiddn
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d
-  real, intent(in), dimension(ilga,leva,isftri) :: kern
-  real, intent(in), dimension(ilga,leva,isftri) :: ctm
-  real, intent(in), dimension(ilga,leva) :: volgf
-  real(r8), dimension(ilga,leva) :: dmdtt
+  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6 !<
+  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs !<
+  real, intent(in), dimension(ilga,leva,isfint) :: fiddn !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d !<
+  real, intent(in), dimension(ilga,leva,isftri) :: kern !<
+  real, intent(in), dimension(ilga,leva,isftri) :: ctm !<
+  real, intent(in), dimension(ilga,leva) :: volgf !<
+  real(r8), dimension(ilga,leva) :: dmdtt !<
   !
   !-----------------------------------------------------------------------
   !

@@ -17,23 +17,23 @@ subroutine nm2pari(pin0,piphi0,pipsi,piphis0,pidphi0,piddn, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva,isaint) :: pinum
-  real, intent(inout), dimension(ilga,leva,isaint) :: pimas
-  real, intent(out), dimension(ilga,leva,isaint) :: pin0
-  real, intent(out), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(out), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(out), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, dimension(ilga,leva) :: corn
-  real, dimension(ilga,leva) :: corm
-  real, dimension(ilga,leva) :: resn
-  real, dimension(ilga,leva) :: resm
-  real, dimension(ilga,leva) :: cornt
-  real, dimension(ilga,leva) :: cormt
-  real, dimension(ilga,leva) :: resnt
-  real, dimension(ilga,leva) :: resmt
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, dimension(ilga,leva) :: corn !<
+  real, dimension(ilga,leva) :: corm !<
+  real, dimension(ilga,leva) :: resn !<
+  real, dimension(ilga,leva) :: resm !<
+  real, dimension(ilga,leva) :: cornt !<
+  real, dimension(ilga,leva) :: cormt !<
+  real, dimension(ilga,leva) :: resnt !<
+  real, dimension(ilga,leva) :: resmt !<
   !
   !-----------------------------------------------------------------------
   !     * update dry particle density (internally mixed aerosol).

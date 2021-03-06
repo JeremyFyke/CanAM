@@ -26,63 +26,63 @@ subroutine pgrwths (tmas,resm,frc,i0l,i0r, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real(r8), intent(out), dimension(ilga,leva,isec) :: tmas
-  real, intent(inout), dimension(ilga,leva) :: resm
-  real, intent(in), dimension(ilga,leva,isec) :: cgr1
-  real, intent(in), dimension(ilga,leva,isec) :: cgr2
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: frc
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2s
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3s
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  integer, intent(in), dimension(ilga,leva,isec) :: i0l
-  integer, intent(in), dimension(ilga,leva,isec) :: i0r
-  real(r8) :: c0
-  real(r8) :: c1
-  real(r8) :: c2
-  real(r8) :: tp0l
-  real(r8) :: tp1l
-  real(r8) :: tp2l
-  real(r8) :: tp3l
-  real(r8) :: tp0r
-  real(r8) :: tp1r
-  real(r8) :: tp2r
-  real(r8) :: tp3r
-  real(r8) :: tp0s
-  real(r8) :: tp1s
-  real(r8) :: tp2s
-  real(r8) :: tp3s
-  real(r8) :: tm1l
-  real(r8) :: tm2l
-  real(r8) :: tm3l
-  real(r8) :: tm1r
-  real(r8) :: tm2r
-  real(r8) :: tm3r
-  real(r8) :: tm1s
-  real(r8) :: tm2s
-  real(r8) :: tm3s
+  real(r8), intent(out), dimension(ilga,leva,isec) :: tmas !<
+  real, intent(inout), dimension(ilga,leva) :: resm !<
+  real, intent(in), dimension(ilga,leva,isec) :: cgr1 !<
+  real, intent(in), dimension(ilga,leva,isec) :: cgr2 !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: frc !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3s !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r !<
+  real(r8) :: c0 !<
+  real(r8) :: c1 !<
+  real(r8) :: c2 !<
+  real(r8) :: tp0l !<
+  real(r8) :: tp1l !<
+  real(r8) :: tp2l !<
+  real(r8) :: tp3l !<
+  real(r8) :: tp0r !<
+  real(r8) :: tp1r !<
+  real(r8) :: tp2r !<
+  real(r8) :: tp3r !<
+  real(r8) :: tp0s !<
+  real(r8) :: tp1s !<
+  real(r8) :: tp2s !<
+  real(r8) :: tp3s !<
+  real(r8) :: tm1l !<
+  real(r8) :: tm2l !<
+  real(r8) :: tm3l !<
+  real(r8) :: tm1r !<
+  real(r8) :: tm2r !<
+  real(r8) :: tm3r !<
+  real(r8) :: tm1s !<
+  real(r8) :: tm2s !<
+  real(r8) :: tm3s !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

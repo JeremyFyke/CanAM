@@ -64,39 +64,62 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva) :: dso4dt
-  real, intent(out), dimension(ilga,leva) :: dsoadt
-  real, intent(out), dimension(ilga,leva) :: cnds
-  real, intent(out), dimension(ilga,leva) :: cndo
-  real, intent(in), dimension(ilga,leva) :: sgpr
-  real, intent(in), dimension(ilga,leva) :: ogpr
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: h2so4i
-  real, intent(in), dimension(ilga,leva) :: soapi
+  real, intent(out), dimension(ilga,leva) :: dso4dt !<
+  real, intent(out), dimension(ilga,leva) :: dsoadt !<
+  real, intent(out), dimension(ilga,leva) :: cnds !<
+  real, intent(out), dimension(ilga,leva) :: cndo !<
+  real, intent(in), dimension(ilga,leva) :: sgpr !<
+  real, intent(in), dimension(ilga,leva) :: ogpr !<
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: h2so4i !<
+  real, intent(in), dimension(ilga,leva) :: soapi !<
   !
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real(r8), allocatable, dimension(:,:,:) :: tecndgp,tect1,tect2
-  real, allocatable, dimension(:,:,:) :: &
-                                    tewetrc,teddn,tecgr1,tecgr2,ten0, &
-                                    tephi0,tepsi,tedphit,tephist, &
-                                    tedccs,tedcco
-  real, allocatable, dimension(:,:,:) :: &
-                                    ten
-  real(r8), allocatable, dimension(:,:) :: dfso4,dbl1,dbl2,acnd
-  real, allocatable, dimension(:,:) :: &
-                                    plfn,cndms,cndmsx,termx,term1,term2, &
-                                    frp,plam,pertc,expt,sadts,sadto, &
-                                    ctmps,ctmpo,cndmo,cndmox
-  real, allocatable, dimension(:) :: &
-                                    tedryr,tedryrc
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real(r8), allocatable, dimension(:,:,:) :: tecndgp !<
+  real(r8), allocatable, dimension(:,:,:) :: tect1 !<
+  real(r8), allocatable, dimension(:,:,:) :: tect2 !<
+  real, allocatable, dimension(:,:,:) :: tewetrc !<
+  real, allocatable, dimension(:,:,:) :: teddn !<
+  real, allocatable, dimension(:,:,:) :: tecgr1 !<
+  real, allocatable, dimension(:,:,:) :: tecgr2 !<
+  real, allocatable, dimension(:,:,:) :: ten0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  real, allocatable, dimension(:,:,:) :: tedphit !<
+  real, allocatable, dimension(:,:,:) :: tephist !<
+  real, allocatable, dimension(:,:,:) :: tedccs !<
+  real, allocatable, dimension(:,:,:) :: tedcco !<
+  real, allocatable, dimension(:,:,:) :: ten !<
+  real(r8), allocatable, dimension(:,:) :: dfso4 !<
+  real(r8), allocatable, dimension(:,:) :: dbl1 !<
+  real(r8), allocatable, dimension(:,:) :: dbl2 !<
+  real(r8), allocatable, dimension(:,:) :: acnd !<
+  real, allocatable, dimension(:,:) :: plfn !<
+  real, allocatable, dimension(:,:) :: cndms !<
+  real, allocatable, dimension(:,:) :: cndmsx !<
+  real, allocatable, dimension(:,:) :: termx !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: term2 !<
+  real, allocatable, dimension(:,:) :: frp !<
+  real, allocatable, dimension(:,:) :: plam !<
+  real, allocatable, dimension(:,:) :: pertc !<
+  real, allocatable, dimension(:,:) :: expt !<
+  real, allocatable, dimension(:,:) :: sadts !<
+  real, allocatable, dimension(:,:) :: sadto !<
+  real, allocatable, dimension(:,:) :: ctmps !<
+  real, allocatable, dimension(:,:) :: ctmpo !<
+  real, allocatable, dimension(:,:) :: cndmo !<
+  real, allocatable, dimension(:,:) :: cndmox !<
+  real, allocatable, dimension(:) :: tedryr !<
+  real, allocatable, dimension(:) :: tedryrc !<
   !
   !-----------------------------------------------------------------------
   !     * allocate memory for local fields.

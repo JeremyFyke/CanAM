@@ -37,11 +37,12 @@ subroutine sddens(piddn,pifrc,ilga,leva)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(out), dimension(ilga,leva,isaint) :: piddn
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, allocatable, dimension(:,:,:) :: dm0,dv0
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, allocatable, dimension(:,:,:) :: dm0 !<
+  real, allocatable, dimension(:,:,:) :: dv0 !<
   !
   !-----------------------------------------------------------------------
   !

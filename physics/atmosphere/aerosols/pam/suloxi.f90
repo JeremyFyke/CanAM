@@ -19,91 +19,90 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
   use sdphys
   use fpdef
   !
-  implicit real   (a - h,o - z), &
-      integer (i - n)
+  implicit real   (a - h,o - z),       integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva) :: dxsiv
-  real, intent(out), dimension(ilga,leva) :: dxsvi
-  real, intent(out), dimension(ilga,leva) :: dxhp
-  real, intent(out), dimension(ilga,leva) :: zhenry
-  real, intent(out), dimension(ilga,leva) :: o3frc
-  real, intent(out), dimension(ilga,leva) :: h2o2frc
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: xsiv
-  real, intent(in), dimension(ilga,leva) :: xsvi
-  real, intent(in), dimension(ilga,leva) :: xo3
-  real, intent(in), dimension(ilga,leva) :: xhp
-  real, intent(in), dimension(ilga,leva) :: xna
-  real, intent(in), dimension(ilga,leva) :: xam
-  real, intent(in), dimension(ilga,leva) :: xss
-  real, intent(in), dimension(ilga,leva) :: zmlwc
-  real, intent(in), dimension(ilga,leva) :: zclf
-  real, intent(in) :: co2_ppm
-  real, intent(in) :: dt
-  real(r8), dimension(ilga,leva)         :: ogtso2
-  real(r8), dimension(ilga,leva)         :: agtso4
-  real(r8), dimension(ilga,leva)         :: agto3
-  real(r8), dimension(ilga,leva)         :: agtho2
-  real(r8), dimension(ilga,leva)         :: aoh2o2
-  real(r8), dimension(ilga,leva)         :: ogthno3
-  real(r8), dimension(ilga,leva)         :: ogtnh3
-  real(r8), dimension(ilga,leva)         :: ogtco2
-  real(r8), dimension(ilga,leva)         :: aresid
-  real(r8), dimension(ilga,leva)         :: wrk1
-  real(r8), dimension(ilga,leva)         :: wrk2
-  real(r8), dimension(ilga,leva)         :: antso2
-  real(r8), dimension(ilga,leva)         :: antso4
-  real(r8), dimension(ilga,leva)         :: antho2
-  real(r8), dimension(ilga,leva)         :: alwcvmr
-  real(r8), dimension(ilga,leva)         :: agtso2
-  real(r8), dimension(ilga,leva)         :: agtco2
-  real(r8), dimension(ilga,leva)         :: agthno3
-  real(r8), dimension(ilga,leva)         :: agtnh3
-  real(r8), dimension(ilga,leva)         :: amso3
-  real(r8), dimension(ilga,leva)         :: amnh4
-  real(r8), dimension(ilga,leva)         :: amno3
-  real(r8), dimension(ilga,leva)         :: amso4
-  real(r8), dimension(ilga,leva)         :: amssso4
-  real(r8), dimension(ilga,leva)         :: amsscl
-  real(r8), dimension(ilga,leva)         :: amssani
-  real(r8), dimension(ilga,leva)         :: amsscat
-  real(r8), dimension(ilga,leva)         :: amcl
-  real(r8), dimension(ilga,leva)         :: amhcl
-  real(r8), dimension(ilga,leva)         :: agthcl
-  real(r8), dimension(ilga,leva)         :: assmr
-  real(r8), dimension(ilga,leva)         :: aconvf
-  real(r8), dimension(ilga,leva)         :: adelta
-  real(r8), dimension(ilga,leva)         :: afoh
-  real(r8), dimension(ilga,leva)         :: amh
-  real(r8), dimension(ilga,leva)         :: atmp
-  real(r8), dimension(ilga,leva)         :: atval
-  real(r8), dimension(ilga,leva)         :: afras
-  real(r8), dimension(ilga,leva)         :: afnh4
-  real(r8), dimension(ilga,leva)         :: afno3
-  real(r8), dimension(ilga,leva)         :: afcl
-  real(r8), dimension(ilga,leva)         :: afhso
-  real(r8), dimension(ilga,leva)         :: afco3
-  real(r8), dimension(ilga,leva)         :: atvo3
-  real(r8), dimension(ilga,leva)         :: af1
-  real(r8), dimension(ilga,leva)         :: af2
-  real(r8), dimension(ilga,leva)         :: afrah
-  real(r8), dimension(ilga,leva)         :: apard
-  real(r8), dimension(ilga,leva)         :: apara
-  real(r8), dimension(ilga,leva)         :: aparb
-  real(r8), dimension(ilga,leva)         :: aparc
-  real(r8), dimension(ilga,leva)         :: atvalx
-  real(r8), dimension(ilga,leva)         :: asrso2
-  real(r8), dimension(ilga,leva)         :: adeltax
-  real(r8), dimension(ilga,leva)         :: xsivt
-  real(r8), dimension(ilga,leva)         :: wrktot
-  real(r8), dimension(ilga,leva,neqp) :: achpa
-  real, parameter :: ycom3l = 1.e+03_r8
-  real, parameter :: zsec   = 1.e-07_r8
-  real(r8), parameter :: amhmin = 1.e-10_r8
-  real(r8), parameter :: amhmax = 1.e-01_r8
-  integer, parameter :: ysub = 2
-  real, parameter :: atunex = 1.
+  real, intent(out), dimension(ilga,leva) :: dxsiv !<
+  real, intent(out), dimension(ilga,leva) :: dxsvi !<
+  real, intent(out), dimension(ilga,leva) :: dxhp !<
+  real, intent(out), dimension(ilga,leva) :: zhenry !<
+  real, intent(out), dimension(ilga,leva) :: o3frc !<
+  real, intent(out), dimension(ilga,leva) :: h2o2frc !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: xsiv !<
+  real, intent(in), dimension(ilga,leva) :: xsvi !<
+  real, intent(in), dimension(ilga,leva) :: xo3 !<
+  real, intent(in), dimension(ilga,leva) :: xhp !<
+  real, intent(in), dimension(ilga,leva) :: xna !<
+  real, intent(in), dimension(ilga,leva) :: xam !<
+  real, intent(in), dimension(ilga,leva) :: xss !<
+  real, intent(in), dimension(ilga,leva) :: zmlwc !<
+  real, intent(in), dimension(ilga,leva) :: zclf !<
+  real, intent(in) :: co2_ppm !<
+  real, intent(in) :: dt !<
+  real(r8), dimension(ilga,leva)         :: ogtso2 !<
+  real(r8), dimension(ilga,leva)         :: agtso4 !<
+  real(r8), dimension(ilga,leva)         :: agto3 !<
+  real(r8), dimension(ilga,leva)         :: agtho2 !<
+  real(r8), dimension(ilga,leva)         :: aoh2o2 !<
+  real(r8), dimension(ilga,leva)         :: ogthno3 !<
+  real(r8), dimension(ilga,leva)         :: ogtnh3 !<
+  real(r8), dimension(ilga,leva)         :: ogtco2 !<
+  real(r8), dimension(ilga,leva)         :: aresid !<
+  real(r8), dimension(ilga,leva)         :: wrk1 !<
+  real(r8), dimension(ilga,leva)         :: wrk2 !<
+  real(r8), dimension(ilga,leva)         :: antso2 !<
+  real(r8), dimension(ilga,leva)         :: antso4 !<
+  real(r8), dimension(ilga,leva)         :: antho2 !<
+  real(r8), dimension(ilga,leva)         :: alwcvmr !<
+  real(r8), dimension(ilga,leva)         :: agtso2 !<
+  real(r8), dimension(ilga,leva)         :: agtco2 !<
+  real(r8), dimension(ilga,leva)         :: agthno3 !<
+  real(r8), dimension(ilga,leva)         :: agtnh3 !<
+  real(r8), dimension(ilga,leva)         :: amso3 !<
+  real(r8), dimension(ilga,leva)         :: amnh4 !<
+  real(r8), dimension(ilga,leva)         :: amno3 !<
+  real(r8), dimension(ilga,leva)         :: amso4 !<
+  real(r8), dimension(ilga,leva)         :: amssso4 !<
+  real(r8), dimension(ilga,leva)         :: amsscl !<
+  real(r8), dimension(ilga,leva)         :: amssani !<
+  real(r8), dimension(ilga,leva)         :: amsscat !<
+  real(r8), dimension(ilga,leva)         :: amcl !<
+  real(r8), dimension(ilga,leva)         :: amhcl !<
+  real(r8), dimension(ilga,leva)         :: agthcl !<
+  real(r8), dimension(ilga,leva)         :: assmr !<
+  real(r8), dimension(ilga,leva)         :: aconvf !<
+  real(r8), dimension(ilga,leva)         :: adelta !<
+  real(r8), dimension(ilga,leva)         :: afoh !<
+  real(r8), dimension(ilga,leva)         :: amh !<
+  real(r8), dimension(ilga,leva)         :: atmp !<
+  real(r8), dimension(ilga,leva)         :: atval !<
+  real(r8), dimension(ilga,leva)         :: afras !<
+  real(r8), dimension(ilga,leva)         :: afnh4 !<
+  real(r8), dimension(ilga,leva)         :: afno3 !<
+  real(r8), dimension(ilga,leva)         :: afcl !<
+  real(r8), dimension(ilga,leva)         :: afhso !<
+  real(r8), dimension(ilga,leva)         :: afco3 !<
+  real(r8), dimension(ilga,leva)         :: atvo3 !<
+  real(r8), dimension(ilga,leva)         :: af1 !<
+  real(r8), dimension(ilga,leva)         :: af2 !<
+  real(r8), dimension(ilga,leva)         :: afrah !<
+  real(r8), dimension(ilga,leva)         :: apard !<
+  real(r8), dimension(ilga,leva)         :: apara !<
+  real(r8), dimension(ilga,leva)         :: aparb !<
+  real(r8), dimension(ilga,leva)         :: aparc !<
+  real(r8), dimension(ilga,leva)         :: atvalx !<
+  real(r8), dimension(ilga,leva)         :: asrso2 !<
+  real(r8), dimension(ilga,leva)         :: adeltax !<
+  real(r8), dimension(ilga,leva)         :: xsivt !<
+  real(r8), dimension(ilga,leva)         :: wrktot !<
+  real(r8), dimension(ilga,leva,neqp) :: achpa !<
+  real, parameter :: ycom3l = 1.e+03_r8 !<
+  real, parameter :: zsec   = 1.e-07_r8 !<
+  real(r8), parameter :: amhmin = 1.e-10_r8 !<
+  real(r8), parameter :: amhmax = 1.e-01_r8 !<
+  integer, parameter :: ysub = 2 !<
+  real, parameter :: atunex = 1. !<
   !
   !-----------------------------------------------------------------------
   !     * initializations of parameters.

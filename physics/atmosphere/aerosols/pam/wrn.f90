@@ -11,9 +11,10 @@ subroutine wrn(name,n)
   !-----------------------------------------------------------------------
   !
   implicit real (a - h,o - z), integer (i - n)
-  character * ( * ) name
-  character * 4   dash, star
-  character * 8   name8
+  character*( * ) :: name !<
+  character*4   :: dash !<
+  character*4   :: star !<
+  character*8   :: name8 !<
   !
   data dash /' - - - - '/, star /' **** '/
   !---------------------------------------------------------------------

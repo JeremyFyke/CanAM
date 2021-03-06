@@ -23,28 +23,28 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,idami) :: acoef
-  real, intent(out), dimension(ilga,leva,idami) :: bcoef
-  real, intent(out), dimension(idai)  :: ch2so4
-  real, intent(out), dimension(idai)  :: epsc
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: cnh3i
-  real, intent(in) :: pmass
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: idai
-  integer, intent(in) :: idami
-  integer, dimension(ilga,leva) :: itemp
-  integer, dimension(ilga,leva) :: inh3
-  real, dimension(ilga,leva) :: adifft
-  real, dimension(ilga,leva) :: adiffn
+  real, intent(out), dimension(ilga,leva,idami) :: acoef !<
+  real, intent(out), dimension(ilga,leva,idami) :: bcoef !<
+  real, intent(out), dimension(idai)  :: ch2so4 !<
+  real, intent(out), dimension(idai)  :: epsc !<
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: cnh3i !<
+  real, intent(in) :: pmass !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: idai !<
+  integer, intent(in) :: idami !<
+  integer, dimension(ilga,leva) :: itemp !<
+  integer, dimension(ilga,leva) :: inh3 !<
+  real, dimension(ilga,leva) :: adifft !<
+  real, dimension(ilga,leva) :: adiffn !<
   !
-  integer, parameter :: ida  =  40
-  integer, parameter :: idb  =  31
-  integer, parameter :: idc  =  17
-  integer, parameter :: idam =  39
-  real, dimension(idb,idc,idam) :: ancl
-  real, dimension(idb,idc,idam) :: bncl
+  integer, parameter :: ida  =  40 !<
+  integer, parameter :: idb  =  31 !<
+  integer, parameter :: idc  =  17 !<
+  integer, parameter :: idam =  39 !<
+  real, dimension(idb,idc,idam) :: ancl !<
+  real, dimension(idb,idc,idam) :: bncl !<
   data  ancl(1:31,1:6,1:1) / &
       0.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00, &
       0.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00, &
@@ -8703,7 +8703,7 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
       0.709413e+20,0.191746e+20,0.425498e+19,0.764863e+18,0.109910e+18, &
       0.124616e+17,0.110046e+16,0.747222e+14,0.385170e+13,0.157639e+12 &
       /
-  real, dimension(idb) :: temp
+  real, dimension(idb) :: temp !<
   data  temp(1:31) / &
       0.235000e+03,0.237000e+03,0.239000e+03,0.241000e+03,0.243000e+03, &
       0.245000e+03,0.247000e+03,0.249000e+03,0.251000e+03,0.253000e+03, &
@@ -8712,13 +8712,13 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
       0.275000e+03,0.277000e+03,0.279000e+03,0.281000e+03,0.283000e+03, &
       0.285000e+03,0.287000e+03,0.289000e+03,0.291000e+03,0.293000e+03, &
       0.295000e+03/
-  real, dimension(idc) :: cnh3
+  real, dimension(idc) :: cnh3 !<
   data  cnh3(1:17) / &
       0.100000e+00,0.177828e+00,0.316228e+00,0.562341e+00,0.100000e+01, &
       0.177828e+01,0.316228e+01,0.562341e+01,0.100000e+02,0.177828e+02, &
       0.316228e+02,0.562341e+02,0.100000e+03,0.177828e+03,0.316228e+03, &
       0.562341e+03,0.100000e+04/
-  real, dimension(ida) :: cso4
+  real, dimension(ida) :: cso4 !<
   data  cso4(1:40) / &
       0.830283e-04,0.107031e-03,0.137972e-03,0.177858e-03,0.229275e-03, &
       0.295556e-03,0.380998e-03,0.491141e-03,0.633124e-03,0.816153e-03, &

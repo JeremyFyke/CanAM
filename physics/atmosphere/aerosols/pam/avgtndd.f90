@@ -18,14 +18,14 @@ subroutine avgtndd(dadt,pgvb,pgcb,pgmb, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva) :: dadt
-  real, intent(inout), dimension(ilga,leva) :: pgvb
-  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb
-  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb
+  real, intent(inout), dimension(ilga,leva) :: dadt !<
+  real, intent(inout), dimension(ilga,leva) :: pgvb !<
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb !<
   !
-  real, dimension(ilga,leva) :: pgvm
-  real, dimension(ilga,leva,nrmfld) :: pgmm
-  integer, dimension(ilga,leva,nrmfld) :: pgcm
+  real, dimension(ilga,leva) :: pgvm !<
+  real, dimension(ilga,leva,nrmfld) :: pgmm !<
+  integer, dimension(ilga,leva,nrmfld) :: pgcm !<
   !
   !-----------------------------------------------------------------------
   !

@@ -22,19 +22,19 @@ subroutine pgrwthn (tmas,resm,frc,i0l,i0r,dp3l,dp3r, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real(r8), intent(out), dimension(ilga,leva,isec,itrs) :: tmas
-  real, intent(inout), dimension(ilga,leva,itrs) :: resm
-  real, intent(in), dimension(ilga,leva,isec,itrs) :: frc
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  integer, intent(in), dimension(ilga,leva,isec) :: i0l
-  integer, intent(in), dimension(ilga,leva,isec) :: i0r
+  real(r8), intent(out), dimension(ilga,leva,isec,itrs) :: tmas !<
+  real, intent(inout), dimension(ilga,leva,itrs) :: resm !<
+  real, intent(in), dimension(ilga,leva,isec,itrs) :: frc !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

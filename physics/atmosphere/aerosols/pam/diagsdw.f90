@@ -7,7 +7,7 @@ subroutine diagsdw(fphis,fdphi0s)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, parameter :: imeth = 2
+  integer, parameter :: imeth = 2 !<
   !-------------------------------------------------------------------
   !
   !

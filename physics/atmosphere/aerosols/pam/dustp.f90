@@ -35,49 +35,49 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in),  dimension(ilga) :: flnd
-  real, intent(in),  dimension(ilga) :: gt
-  real, intent(in),  dimension(ilga) :: smfr
-  real, intent(in),  dimension(ilga) :: fn
-  real, intent(in),  dimension(ilga) :: zspd
-  real, intent(in),  dimension(ilga) :: ustard
-  real, intent(in),  dimension(ilga) :: suz0
-  real, intent(in),  dimension(ilga) :: slai
-  real, intent(in),  dimension(ilga) :: spot
-  real, intent(in),  dimension(ilga) :: st02
-  real, intent(in),  dimension(ilga) :: st03
-  real, intent(in),  dimension(ilga) :: st04
-  real, intent(in),  dimension(ilga) :: st06
-  real, intent(in),  dimension(ilga) :: st13
-  real, intent(in),  dimension(ilga) :: st14
-  real, intent(in),  dimension(ilga) :: st15
-  real, intent(in),  dimension(ilga) :: st16
-  real, intent(in),  dimension(ilga) :: st17
-  real, intent(out), dimension(ilga,isec) :: pn0
-  real, intent(out), dimension(ilga,isec) :: phi0
-  real, intent(out), dimension(ilga,isec) :: psi
-  real, intent(out), dimension(ilga,isdust * 2) :: diagmas
-  real, intent(out), dimension(ilga,isdust * 2) :: diagnum
+  real, intent(in),  dimension(ilga) :: flnd !<
+  real, intent(in),  dimension(ilga) :: gt !<
+  real, intent(in),  dimension(ilga) :: smfr !<
+  real, intent(in),  dimension(ilga) :: fn !<
+  real, intent(in),  dimension(ilga) :: zspd !<
+  real, intent(in),  dimension(ilga) :: ustard !<
+  real, intent(in),  dimension(ilga) :: suz0 !<
+  real, intent(in),  dimension(ilga) :: slai !<
+  real, intent(in),  dimension(ilga) :: spot !<
+  real, intent(in),  dimension(ilga) :: st02 !<
+  real, intent(in),  dimension(ilga) :: st03 !<
+  real, intent(in),  dimension(ilga) :: st04 !<
+  real, intent(in),  dimension(ilga) :: st06 !<
+  real, intent(in),  dimension(ilga) :: st13 !<
+  real, intent(in),  dimension(ilga) :: st14 !<
+  real, intent(in),  dimension(ilga) :: st15 !<
+  real, intent(in),  dimension(ilga) :: st16 !<
+  real, intent(in),  dimension(ilga) :: st17 !<
+  real, intent(out), dimension(ilga,isec) :: pn0 !<
+  real, intent(out), dimension(ilga,isec) :: phi0 !<
+  real, intent(out), dimension(ilga,isec) :: psi !<
+  real, intent(out), dimension(ilga,isdust * 2) :: diagmas !<
+  real, intent(out), dimension(ilga,isdust * 2) :: diagnum !<
   !
-  real, dimension(nclass) :: uth
-  real, dimension(nats,nclass) :: srel
-  real, dimension(nats,nclass) :: srelv
-  real, dimension(nats,nclass) :: su_srelv
-  real, dimension(ilga,isec) :: tdflx
-  real, dimension(ilga,isec) :: tdsize
-  real, dimension(ilga,isec) :: tdvar
-  real, dimension(ilga) :: tdmask
+  real, dimension(nclass) :: uth !<
+  real, dimension(nats,nclass) :: srel !<
+  real, dimension(nats,nclass) :: srelv !<
+  real, dimension(nats,nclass) :: su_srelv !<
+  real, dimension(ilga,isec) :: tdflx !<
+  real, dimension(ilga,isec) :: tdsize !<
+  real, dimension(ilga,isec) :: tdvar !<
+  real, dimension(ilga) :: tdmask !<
   !
-  real, intent(out), dimension(ilga) :: defa
-  real, intent(out), dimension(ilga) :: defc
-  real, intent(out), dimension(ilga) :: fall
-  real, intent(out), dimension(ilga) :: fa10
-  real, intent(out), dimension(ilga) :: fa2
-  real, intent(out), dimension(ilga) :: fa1
-  real, intent(out), dimension(ilga) :: duwd
-  real, intent(out), dimension(ilga) :: dust
-  real, intent(out), dimension(ilga) :: duth
-  real, intent(out), dimension(ilga) :: usmk
+  real, intent(out), dimension(ilga) :: defa !<
+  real, intent(out), dimension(ilga) :: defc !<
+  real, intent(out), dimension(ilga) :: fall !<
+  real, intent(out), dimension(ilga) :: fa10 !<
+  real, intent(out), dimension(ilga) :: fa2 !<
+  real, intent(out), dimension(ilga) :: fa1 !<
+  real, intent(out), dimension(ilga) :: duwd !<
+  real, intent(out), dimension(ilga) :: dust !<
+  real, intent(out), dimension(ilga) :: duth !<
+  real, intent(out), dimension(ilga) :: usmk !<
   !-----------------------------------------------------------------------
   !     * dust emission from the surface
   !

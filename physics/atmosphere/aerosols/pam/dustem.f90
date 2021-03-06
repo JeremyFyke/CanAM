@@ -40,66 +40,88 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(out), dimension(ilga,isdust * 2) :: diagmas
-  real, intent(out), dimension(ilga,isdust * 2) :: diagnum
-  real, intent(out), dimension(ilga,isdiag) :: desize
-  real, intent(out), dimension(ilga,isdiag) :: deflux
-  real, intent(out), dimension(ilga,isdiag) :: defnum
-  real, intent(in) :: dt
-  real, intent(in) :: grav
-  real, intent(in),  dimension(ilga) :: flnd
-  real, intent(in),  dimension(ilga) :: gt
-  real, intent(in),  dimension(ilga) :: smfr
-  real, intent(in),  dimension(ilga) :: fn
-  real, intent(in),  dimension(ilga) :: zspd
-  real, intent(in),  dimension(ilga) :: ustard
-  real, intent(in),  dimension(ilga) :: suz0
-  real, intent(in),  dimension(ilga) :: slai
-  real, intent(in),  dimension(ilga) :: spot
-  real, intent(in),  dimension(ilga) :: st02
-  real, intent(in),  dimension(ilga) :: st03
-  real, intent(in),  dimension(ilga) :: st04
-  real, intent(in),  dimension(ilga) :: st06
-  real, intent(in),  dimension(ilga) :: st13
-  real, intent(in),  dimension(ilga) :: st14
-  real, intent(in),  dimension(ilga) :: st15
-  real, intent(in),  dimension(ilga) :: st16
-  real, intent(in),  dimension(ilga) :: st17
-  real, intent(in),  dimension(ilga,leva) :: dpa
-  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in),  dimension(ilga,leva,isaint) :: pimas
-  real, allocatable, dimension(:) :: fedphis,fephiss,feddns
-  real, allocatable, dimension(:) :: fidphis,fiphiss,fiddns
-  real, allocatable, dimension(:,:) :: aephi0,aen0,aepsi
-  real, allocatable, dimension(:,:) :: aiphi0,ain0,aipsi
-  real, allocatable, dimension(:,:) :: cimast
-  real, allocatable, dimension(:,:,:) :: fephi0,fen0,fepsi,feddn, &
-                                             fedphi0,fephis0,fenum, &
-                                             femas,cenum,cemas
-  real, allocatable, dimension(:,:,:) :: fiphi0,fin0,fipsi,fiddn, &
-                                             fidphi0,fiphis0,finum, &
-                                             fimas,cinum,cimas, &
-                                             cimaf
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(out), dimension(ilga,isdust * 2) :: diagmas !<
+  real, intent(out), dimension(ilga,isdust * 2) :: diagnum !<
+  real, intent(out), dimension(ilga,isdiag) :: desize !<
+  real, intent(out), dimension(ilga,isdiag) :: deflux !<
+  real, intent(out), dimension(ilga,isdiag) :: defnum !<
+  real, intent(in) :: dt !<
+  real, intent(in) :: grav !<
+  real, intent(in),  dimension(ilga) :: flnd !<
+  real, intent(in),  dimension(ilga) :: gt !<
+  real, intent(in),  dimension(ilga) :: smfr !<
+  real, intent(in),  dimension(ilga) :: fn !<
+  real, intent(in),  dimension(ilga) :: zspd !<
+  real, intent(in),  dimension(ilga) :: ustard !<
+  real, intent(in),  dimension(ilga) :: suz0 !<
+  real, intent(in),  dimension(ilga) :: slai !<
+  real, intent(in),  dimension(ilga) :: spot !<
+  real, intent(in),  dimension(ilga) :: st02 !<
+  real, intent(in),  dimension(ilga) :: st03 !<
+  real, intent(in),  dimension(ilga) :: st04 !<
+  real, intent(in),  dimension(ilga) :: st06 !<
+  real, intent(in),  dimension(ilga) :: st13 !<
+  real, intent(in),  dimension(ilga) :: st14 !<
+  real, intent(in),  dimension(ilga) :: st15 !<
+  real, intent(in),  dimension(ilga) :: st16 !<
+  real, intent(in),  dimension(ilga) :: st17 !<
+  real, intent(in),  dimension(ilga,leva) :: dpa !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas !<
+  real, allocatable, dimension(:) :: fedphis !<
+  real, allocatable, dimension(:) :: fephiss !<
+  real, allocatable, dimension(:) :: feddns !<
+  real, allocatable, dimension(:) :: fidphis !<
+  real, allocatable, dimension(:) :: fiphiss !<
+  real, allocatable, dimension(:) :: fiddns !<
+  real, allocatable, dimension(:,:) :: aephi0 !<
+  real, allocatable, dimension(:,:) :: aen0 !<
+  real, allocatable, dimension(:,:) :: aepsi !<
+  real, allocatable, dimension(:,:) :: aiphi0 !<
+  real, allocatable, dimension(:,:) :: ain0 !<
+  real, allocatable, dimension(:,:) :: aipsi !<
+  real, allocatable, dimension(:,:) :: cimast !<
+  real, allocatable, dimension(:,:,:) :: fephi0 !<
+  real, allocatable, dimension(:,:,:) :: fen0 !<
+  real, allocatable, dimension(:,:,:) :: fepsi !<
+  real, allocatable, dimension(:,:,:) :: feddn !<
+  real, allocatable, dimension(:,:,:) :: fedphi0 !<
+  real, allocatable, dimension(:,:,:) :: fephis0 !<
+  real, allocatable, dimension(:,:,:) :: fenum !<
+  real, allocatable, dimension(:,:,:) :: femas !<
+  real, allocatable, dimension(:,:,:) :: cenum !<
+  real, allocatable, dimension(:,:,:) :: cemas !<
+  real, allocatable, dimension(:,:,:) :: fiphi0 !<
+  real, allocatable, dimension(:,:,:) :: fin0 !<
+  real, allocatable, dimension(:,:,:) :: fipsi !<
+  real, allocatable, dimension(:,:,:) :: fiddn !<
+  real, allocatable, dimension(:,:,:) :: fidphi0 !<
+  real, allocatable, dimension(:,:,:) :: fiphis0 !<
+  real, allocatable, dimension(:,:,:) :: finum !<
+  real, allocatable, dimension(:,:,:) :: fimas !<
+  real, allocatable, dimension(:,:,:) :: cinum !<
+  real, allocatable, dimension(:,:,:) :: cimas !<
+  real, allocatable, dimension(:,:,:) :: cimaf !<
   !
-  real, intent(out), dimension(ilga) :: defa
-  real, intent(out), dimension(ilga) :: defc
-  real, intent(out), dimension(ilga) :: fall
-  real, intent(out), dimension(ilga) :: fa10
-  real, intent(out), dimension(ilga) :: fa2
-  real, intent(out), dimension(ilga) :: fa1
-  real, intent(out), dimension(ilga) :: duwd
-  real, intent(out), dimension(ilga) :: dust
-  real, intent(out), dimension(ilga) :: duth
-  real, intent(out), dimension(ilga) :: usmk
+  real, intent(out), dimension(ilga) :: defa !<
+  real, intent(out), dimension(ilga) :: defc !<
+  real, intent(out), dimension(ilga) :: fall !<
+  real, intent(out), dimension(ilga) :: fa10 !<
+  real, intent(out), dimension(ilga) :: fa2 !<
+  real, intent(out), dimension(ilga) :: fa1 !<
+  real, intent(out), dimension(ilga) :: duwd !<
+  real, intent(out), dimension(ilga) :: dust !<
+  real, intent(out), dimension(ilga) :: duth !<
+  real, intent(out), dimension(ilga) :: usmk !<
   !
   !-----------------------------------------------------------------------
   !     * allocation of work arrays.

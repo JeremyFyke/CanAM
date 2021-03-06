@@ -6,20 +6,20 @@ subroutine dplaout (den0,dephi0,depsi,deddn, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real(r8), parameter :: y2cm3 = 1.e-06_r8
-  real(r8), parameter :: y2ug = 1.e+15_r8
-  real, intent(in), dimension(ilga,1,isextmd) :: den0
-  real, intent(in), dimension(ilga,1,isextmd) :: dephi0
-  real, intent(in), dimension(ilga,1,isextmd) :: depsi
-  real, intent(in), dimension(ilga,1,isextmd) :: deddn
-  real, intent(out), dimension(ilga,isdiag) :: desize
-  real, intent(out), dimension(ilga,isdiag) :: deflux
-  real, intent(out), dimension(ilga,isdiag) :: defnum
+  real(r8), parameter :: y2cm3 = 1.e-06_r8 !<
+  real(r8), parameter :: y2ug = 1.e+15_r8 !<
+  real, intent(in), dimension(ilga,1,isextmd) :: den0 !<
+  real, intent(in), dimension(ilga,1,isextmd) :: dephi0 !<
+  real, intent(in), dimension(ilga,1,isextmd) :: depsi !<
+  real, intent(in), dimension(ilga,1,isextmd) :: deddn !<
+  real, intent(out), dimension(ilga,isdiag) :: desize !<
+  real, intent(out), dimension(ilga,isdiag) :: deflux !<
+  real, intent(out), dimension(ilga,isdiag) :: defnum !<
   !
-  real, dimension(isdiag) :: ansd
-  real, dimension(isdiag) :: amsd
-  real, dimension(isdiag) :: aphip
-  real(r8) :: atmp
+  real, dimension(isdiag) :: ansd !<
+  real, dimension(isdiag) :: amsd !<
+  real, dimension(isdiag) :: aphip !<
+  real(r8) :: atmp !<
   !
   isec = isextmd
   radb = aextf%tp(kextmd)%radb

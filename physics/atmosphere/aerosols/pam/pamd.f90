@@ -32,110 +32,136 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   !     * pam input variables.
   !
-  real, intent(in), dimension(ilga) :: clda
-  real, intent(in), dimension(ilga) :: rmua
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: rha
-  real, intent(in), dimension(ilga,leva) :: dpa
-  real, intent(in), dimension(ilga,leva) :: pha
-  real, intent(in), dimension(ilga,leva,ntract) :: trac
+  real, intent(in), dimension(ilga) :: clda !<
+  real, intent(in), dimension(ilga) :: rmua !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rha !<
+  real, intent(in), dimension(ilga,leva) :: dpa !<
+  real, intent(in), dimension(ilga,leva) :: pha !<
+  real, intent(in), dimension(ilga,leva,ntract) :: trac !<
   !
   !     * pam output variables.
   !
-  real, intent(out), dimension(ilga,leva) :: ssld
-  real, intent(out), dimension(ilga,leva) :: ress
-  real, intent(out), dimension(ilga,leva) :: vess
-  real, intent(out), dimension(ilga,leva) :: mdld
-  real, intent(out), dimension(ilga,leva) :: remd
-  real, intent(out), dimension(ilga,leva) :: vemd
-  real, intent(out), dimension(ilga,leva) :: amld
-  real, intent(out), dimension(ilga,leva) :: ream
-  real, intent(out), dimension(ilga,leva) :: veam
-  real, intent(out), dimension(ilga,leva) :: fr1
-  real, intent(out), dimension(ilga,leva) :: fr2
-  real, intent(out), dimension(ilga,leva) :: bcld
-  real, intent(out), dimension(ilga,leva) :: rebc
-  real, intent(out), dimension(ilga,leva) :: vebc
-  real, intent(out), dimension(ilga,leva) :: ocld
-  real, intent(out), dimension(ilga,leva) :: reoc
-  real, intent(out), dimension(ilga,leva) :: veoc
-  real, intent(out), dimension(ilga,leva) :: so4ldi
-  real, intent(out), dimension(ilga,leva) :: reso4i
-  real, intent(out), dimension(ilga,leva) :: veso4i
-  real, intent(out), dimension(ilga,leva) :: fr1so4i
-  real, intent(out), dimension(ilga,leva) :: fr2so4i
-  real, intent(out), dimension(ilga,leva) :: bcldi
-  real, intent(out), dimension(ilga,leva) :: rebci
-  real, intent(out), dimension(ilga,leva) :: vebci
-  real, intent(out), dimension(ilga,leva) :: fr1bci
-  real, intent(out), dimension(ilga,leva) :: fr2bci
-  real, intent(out), dimension(ilga,leva) :: ocldi
-  real, intent(out), dimension(ilga,leva) :: reoci
-  real, intent(out), dimension(ilga,leva) :: veoci
-  real, intent(out), dimension(ilga,leva) :: fr1oci
-  real, intent(out), dimension(ilga,leva) :: fr2oci
-  real, intent(out), dimension(ilga,leva) :: pm2p5
-  real, intent(out), dimension(ilga,leva) :: pm10
-  real, intent(out), dimension(ilga,leva) :: pm2p5d
-  real, intent(out), dimension(ilga,leva) :: pm10d
-  real, intent(out), dimension(ilga,leva,isdnum) :: sdnu
-  real, intent(out), dimension(ilga,leva,isdnum) :: sdma
-  real, intent(out), dimension(ilga,leva,isdnum) :: sdac
-  real, intent(out), dimension(ilga,leva,isdnum) :: sdco
-  real, intent(out), dimension(ilga,leva,isdnum) :: sssn
-  real, intent(out), dimension(ilga,leva,isdnum) :: smdn
-  real, intent(out), dimension(ilga,leva,isdnum) :: sian
-  real, intent(out), dimension(ilga,leva,isdnum) :: sssm
-  real, intent(out), dimension(ilga,leva,isdnum) :: smdm
-  real, intent(out), dimension(ilga,leva,isdnum) :: sewm
-  real, intent(out), dimension(ilga,leva,isdnum) :: ssum
-  real, intent(out), dimension(ilga,leva,isdnum) :: socm
-  real, intent(out), dimension(ilga,leva,isdnum) :: sbcm
-  real, intent(out), dimension(ilga,leva,isdnum) :: siwm
-  real, intent(out), dimension(ilga)        :: tnss
-  real, intent(out), dimension(ilga)        :: tnmd
-  real, intent(out), dimension(ilga)        :: tnia
-  real, intent(out), dimension(ilga)        :: tmss
-  real, intent(out), dimension(ilga)        :: tmmd
-  real, intent(out), dimension(ilga)        :: tmoc
-  real, intent(out), dimension(ilga)        :: tmbc
-  real, intent(out), dimension(ilga)        :: tmsp
-  real, intent(out), dimension(ilga,isdnum) :: snss
-  real, intent(out), dimension(ilga,isdnum) :: snmd
-  real, intent(out), dimension(ilga,isdnum) :: snia
-  real, intent(out), dimension(ilga,isdnum) :: smss
-  real, intent(out), dimension(ilga,isdnum) :: smmd
-  real, intent(out), dimension(ilga,isdnum) :: smoc
-  real, intent(out), dimension(ilga,isdnum) :: smbc
-  real, intent(out), dimension(ilga,isdnum) :: smsp
-  real, intent(out), dimension(ilga,isdnum) :: siwh
-  real, intent(out), dimension(ilga,isdnum) :: sewh
-  real, intent(out), dimension(ilga,isdiag) :: sdvl
+  real, intent(out), dimension(ilga,leva) :: ssld !<
+  real, intent(out), dimension(ilga,leva) :: ress !<
+  real, intent(out), dimension(ilga,leva) :: vess !<
+  real, intent(out), dimension(ilga,leva) :: mdld !<
+  real, intent(out), dimension(ilga,leva) :: remd !<
+  real, intent(out), dimension(ilga,leva) :: vemd !<
+  real, intent(out), dimension(ilga,leva) :: amld !<
+  real, intent(out), dimension(ilga,leva) :: ream !<
+  real, intent(out), dimension(ilga,leva) :: veam !<
+  real, intent(out), dimension(ilga,leva) :: fr1 !<
+  real, intent(out), dimension(ilga,leva) :: fr2 !<
+  real, intent(out), dimension(ilga,leva) :: bcld !<
+  real, intent(out), dimension(ilga,leva) :: rebc !<
+  real, intent(out), dimension(ilga,leva) :: vebc !<
+  real, intent(out), dimension(ilga,leva) :: ocld !<
+  real, intent(out), dimension(ilga,leva) :: reoc !<
+  real, intent(out), dimension(ilga,leva) :: veoc !<
+  real, intent(out), dimension(ilga,leva) :: so4ldi !<
+  real, intent(out), dimension(ilga,leva) :: reso4i !<
+  real, intent(out), dimension(ilga,leva) :: veso4i !<
+  real, intent(out), dimension(ilga,leva) :: fr1so4i !<
+  real, intent(out), dimension(ilga,leva) :: fr2so4i !<
+  real, intent(out), dimension(ilga,leva) :: bcldi !<
+  real, intent(out), dimension(ilga,leva) :: rebci !<
+  real, intent(out), dimension(ilga,leva) :: vebci !<
+  real, intent(out), dimension(ilga,leva) :: fr1bci !<
+  real, intent(out), dimension(ilga,leva) :: fr2bci !<
+  real, intent(out), dimension(ilga,leva) :: ocldi !<
+  real, intent(out), dimension(ilga,leva) :: reoci !<
+  real, intent(out), dimension(ilga,leva) :: veoci !<
+  real, intent(out), dimension(ilga,leva) :: fr1oci !<
+  real, intent(out), dimension(ilga,leva) :: fr2oci !<
+  real, intent(out), dimension(ilga,leva) :: pm2p5 !<
+  real, intent(out), dimension(ilga,leva) :: pm10 !<
+  real, intent(out), dimension(ilga,leva) :: pm2p5d !<
+  real, intent(out), dimension(ilga,leva) :: pm10d !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdnu !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdma !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdac !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdco !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sssn !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: smdn !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sian !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sssm !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: smdm !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sewm !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: ssum !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: socm !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: sbcm !<
+  real, intent(out), dimension(ilga,leva,isdnum) :: siwm !<
+  real, intent(out), dimension(ilga)        :: tnss !<
+  real, intent(out), dimension(ilga)        :: tnmd !<
+  real, intent(out), dimension(ilga)        :: tnia !<
+  real, intent(out), dimension(ilga)        :: tmss !<
+  real, intent(out), dimension(ilga)        :: tmmd !<
+  real, intent(out), dimension(ilga)        :: tmoc !<
+  real, intent(out), dimension(ilga)        :: tmbc !<
+  real, intent(out), dimension(ilga)        :: tmsp !<
+  real, intent(out), dimension(ilga,isdnum) :: snss !<
+  real, intent(out), dimension(ilga,isdnum) :: snmd !<
+  real, intent(out), dimension(ilga,isdnum) :: snia !<
+  real, intent(out), dimension(ilga,isdnum) :: smss !<
+  real, intent(out), dimension(ilga,isdnum) :: smmd !<
+  real, intent(out), dimension(ilga,isdnum) :: smoc !<
+  real, intent(out), dimension(ilga,isdnum) :: smbc !<
+  real, intent(out), dimension(ilga,isdnum) :: smsp !<
+  real, intent(out), dimension(ilga,isdnum) :: siwh !<
+  real, intent(out), dimension(ilga,isdnum) :: sewh !<
+  real, intent(out), dimension(ilga,isdiag) :: sdvl !<
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:,:,:) :: pedphi0,pephis0,peddn, &
-                                             pewetrc, &
-                                             pidphi0,piphis0,piddn, &
-                                             piwetrc
-  real, allocatable, dimension(:,:,:) :: pen0,pephi0,pepsi,penum, &
-                                             pemas, &
-                                             pin0,piphi0,pipsi,pinum, &
-                                             pimas
-  real, allocatable, dimension(:,:,:) :: pidm,pidn,tiddn,tin0, &
-                                             tiphi0,tipsi,tiwetrc, &
-                                             tinum,timas
-  real, allocatable, dimension(:,:,:,:) :: pifrc,pidf,tifrc
-  real, allocatable, dimension(:,:,:) :: pere,peve,peload
-  real, allocatable, dimension(:,:)   :: pire,pive,piload
-  real, allocatable, dimension(:,:) :: vitrm,dirsmn,dirsn, &
-                                           dirsms
-  real, allocatable, dimension(:,:)     :: rhoa
-  real, allocatable, dimension(:,:)     :: vvol
-  real, allocatable, dimension(:,:,:,:) :: fnumo,fmaso
-  real, allocatable, dimension(:,:,:)   :: fmass,fmassd
-  real, allocatable, dimension(:)   :: radc
-  character(len = 70) :: cname
+  real, allocatable, dimension(:,:,:) :: pedphi0 !<
+  real, allocatable, dimension(:,:,:) :: pephis0 !<
+  real, allocatable, dimension(:,:,:) :: peddn !<
+  real, allocatable, dimension(:,:,:) :: pewetrc !<
+  real, allocatable, dimension(:,:,:) :: pidphi0 !<
+  real, allocatable, dimension(:,:,:) :: piphis0 !<
+  real, allocatable, dimension(:,:,:) :: piddn !<
+  real, allocatable, dimension(:,:,:) :: piwetrc !<
+  real, allocatable, dimension(:,:,:) :: pen0 !<
+  real, allocatable, dimension(:,:,:) :: pephi0 !<
+  real, allocatable, dimension(:,:,:) :: pepsi !<
+  real, allocatable, dimension(:,:,:) :: penum !<
+  real, allocatable, dimension(:,:,:) :: pemas !<
+  real, allocatable, dimension(:,:,:) :: pin0 !<
+  real, allocatable, dimension(:,:,:) :: piphi0 !<
+  real, allocatable, dimension(:,:,:) :: pipsi !<
+  real, allocatable, dimension(:,:,:) :: pinum !<
+  real, allocatable, dimension(:,:,:) :: pimas !<
+  real, allocatable, dimension(:,:,:) :: pidm !<
+  real, allocatable, dimension(:,:,:) :: pidn !<
+  real, allocatable, dimension(:,:,:) :: tiddn !<
+  real, allocatable, dimension(:,:,:) :: tin0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: tiwetrc !<
+  real, allocatable, dimension(:,:,:) :: tinum !<
+  real, allocatable, dimension(:,:,:) :: timas !<
+  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:,:,:) :: pidf !<
+  real, allocatable, dimension(:,:,:,:) :: tifrc !<
+  real, allocatable, dimension(:,:,:) :: pere !<
+  real, allocatable, dimension(:,:,:) :: peve !<
+  real, allocatable, dimension(:,:,:) :: peload !<
+  real, allocatable, dimension(:,:)   :: pire !<
+  real, allocatable, dimension(:,:)   :: pive !<
+  real, allocatable, dimension(:,:)   :: piload !<
+  real, allocatable, dimension(:,:) :: vitrm !<
+  real, allocatable, dimension(:,:) :: dirsmn !<
+  real, allocatable, dimension(:,:) :: dirsn !<
+  real, allocatable, dimension(:,:) :: dirsms !<
+  real, allocatable, dimension(:,:)     :: rhoa !<
+  real, allocatable, dimension(:,:)     :: vvol !<
+  real, allocatable, dimension(:,:,:,:) :: fnumo !<
+  real, allocatable, dimension(:,:,:,:) :: fmaso !<
+  real, allocatable, dimension(:,:,:)   :: fmass !<
+  real, allocatable, dimension(:,:,:)   :: fmassd !<
+  real, allocatable, dimension(:)   :: radc !<
+  character(len = 70) :: cname !<
   !
   !-----------------------------------------------------------------------
   !     * allocate memory for pla section size parameter arrays.

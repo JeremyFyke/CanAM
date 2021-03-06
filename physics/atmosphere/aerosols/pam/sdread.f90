@@ -15,8 +15,8 @@ subroutine sdread
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, dimension(kmax) :: kioext
-  integer, dimension(kmax) :: kioint
+  integer, dimension(kmax) :: kioext !<
+  integer, dimension(kmax) :: kioint !<
   namelist /sdbpar/ aext,aint
   !
   !-----------------------------------------------------------------------

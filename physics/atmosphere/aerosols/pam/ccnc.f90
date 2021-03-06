@@ -27,61 +27,81 @@ subroutine ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva,kext) :: cecdnc
-  real, intent(inout), dimension(ilga,leva,kext) :: cerci
-  real, intent(inout), dimension(ilga,leva)      :: cicdnc
-  real, intent(inout), dimension(ilga,leva)      :: circi
-  real, intent(inout), dimension(ilga,leva) :: sv
-  real, intent(in), dimension(ilga,leva) :: zclf
-  real, intent(in), dimension(ilga,leva) :: clwc
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm
-  real, allocatable, dimension(:,:,:) ::       ten0,tephi0,tepsi, &
-                                                   tephis0,tedphi0
-  real, allocatable, dimension(:,:,:) ::       terci,tecdnc
-  real, allocatable, dimension(:,:,:) ::       tin0,tiphi0,tipsi, &
-                                                   tiphis0,tidphi0
-  real, allocatable, dimension(:,:) ::         tirci,ticdnc
-  real, allocatable, dimension(:,:,:) ::       tewetrb,teddnsl, &
-                                                   teddnis,tenuio, &
-                                                   temolw,tekappa, &
-                                                   terc,tesc
-  real, allocatable, dimension(:,:,:) ::       tiwetrb,tiddnsl, &
-                                                   tiddnis,tinuio, &
-                                                   timolw,tikappa, &
-                                                   tirc,tisc
-  real, allocatable, dimension(:,:,:) ::       tiepsm
-  real, allocatable, dimension(:,:) :: svt,tat
-  integer, allocatable, dimension(:) :: ilgat,lb,lt,l0
-  logical, allocatable, dimension(:,:) :: klclc
+  real, intent(inout), dimension(ilga,leva,kext) :: cecdnc !<
+  real, intent(inout), dimension(ilga,leva,kext) :: cerci !<
+  real, intent(inout), dimension(ilga,leva)      :: cicdnc !<
+  real, intent(inout), dimension(ilga,leva)      :: circi !<
+  real, intent(inout), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: zclf !<
+  real, intent(in), dimension(ilga,leva) :: clwc !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, allocatable, dimension(:,:,:) :: ten0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  real, allocatable, dimension(:,:,:) :: tephis0 !<
+  real, allocatable, dimension(:,:,:) :: tedphi0 !<
+  real, allocatable, dimension(:,:,:) :: terci !<
+  real, allocatable, dimension(:,:,:) :: tecdnc !<
+  real, allocatable, dimension(:,:,:) :: tin0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: tiphis0 !<
+  real, allocatable, dimension(:,:,:) :: tidphi0 !<
+  real, allocatable, dimension(:,:) :: tirci !<
+  real, allocatable, dimension(:,:) :: ticdnc !<
+  real, allocatable, dimension(:,:,:) :: tewetrb !<
+  real, allocatable, dimension(:,:,:) :: teddnsl !<
+  real, allocatable, dimension(:,:,:) :: teddnis !<
+  real, allocatable, dimension(:,:,:) :: tenuio !<
+  real, allocatable, dimension(:,:,:) :: temolw !<
+  real, allocatable, dimension(:,:,:) :: tekappa !<
+  real, allocatable, dimension(:,:,:) :: terc !<
+  real, allocatable, dimension(:,:,:) :: tesc !<
+  real, allocatable, dimension(:,:,:) :: tiwetrb !<
+  real, allocatable, dimension(:,:,:) :: tiddnsl !<
+  real, allocatable, dimension(:,:,:) :: tiddnis !<
+  real, allocatable, dimension(:,:,:) :: tinuio !<
+  real, allocatable, dimension(:,:,:) :: timolw !<
+  real, allocatable, dimension(:,:,:) :: tikappa !<
+  real, allocatable, dimension(:,:,:) :: tirc !<
+  real, allocatable, dimension(:,:,:) :: tisc !<
+  real, allocatable, dimension(:,:,:) :: tiepsm !<
+  real, allocatable, dimension(:,:) :: svt !<
+  real, allocatable, dimension(:,:) :: tat !<
+  integer, allocatable, dimension(:) :: ilgat !<
+  integer, allocatable, dimension(:) :: lb !<
+  integer, allocatable, dimension(:) :: lt !<
+  integer, allocatable, dimension(:) :: l0 !<
+  logical, allocatable, dimension(:,:) :: klclc !<
   !
   !     * parameters.
   !
-  integer, parameter :: levat = 1
-  integer, parameter :: loffs = 1
-  logical :: kcld
+  integer, parameter :: levat = 1 !<
+  integer, parameter :: loffs = 1 !<
+  logical :: kcld !<
   !
   !-----------------------------------------------------------------------
   !     * allocate memory.

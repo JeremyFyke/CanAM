@@ -23,15 +23,14 @@ integer function mvidx(v,n,x)
   !     *   v(mvidx) .le/>= x <=/>= v(mvidx+1)
   !
   !-----------------------------------------------------------------------
-  implicit real (a - h,o - z), &
-      integer (i - n)
+  implicit real (a - h,o - z),       integer (i - n)
 
-  real :: x
-  real :: v(n)
-  integer :: n
-  integer :: jl
-  integer :: jm
-  integer :: ju
+  real :: x !<
+  real, dimension(n) :: v !<
+  integer :: n !<
+  integer :: jl !<
+  integer :: jm !<
+  integer :: ju !<
   !-----------------------------------------------------------------------
 
   if (x == v(1)) then

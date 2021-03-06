@@ -9,18 +9,18 @@ subroutine equip (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !
   implicit none
   !
-  real, dimension(ilg,ilev) :: atemp
-  real(r8), dimension(ilg,ilev,neqp) :: achpa(ilg,ilev,neqp)
+  real, dimension(ilg,ilev) :: atemp !<
+  real(r8), dimension(ilg,ilev,neqp) :: achpa !<
   !
-  real(r8) :: temp
-  integer :: ilg
-  integer :: ilev
-  integer :: neqp
-  integer :: ilevi
-  integer :: il1
-  integer :: il2
-  integer :: l
-  integer :: il
+  real(r8) :: temp !<
+  integer :: ilg !<
+  integer :: ilev !<
+  integer :: neqp !<
+  integer :: ilevi !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: l !<
+  integer :: il !<
   !-----------------------------------------------------------------------
   !
   do l = ilevi,ilev

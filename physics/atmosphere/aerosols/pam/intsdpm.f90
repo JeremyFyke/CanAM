@@ -17,26 +17,28 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(in), dimension(ilga,leva,isec) :: pnum
-  real, intent(in), dimension(ilga,leva,isec) :: pmas
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: wetrc
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(isec)           :: dryrc
-  real, intent(in), dimension(ilga,leva)      :: rhoa
-  real, intent(in), dimension(isn)            :: radc
-  real, intent(out), dimension(ilga,leva,isn) :: fmass
-  real, intent(out), dimension(ilga,leva,isn) :: fmassd
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: pnum !<
+  real, intent(in), dimension(ilga,leva,isec) :: pmas !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(isec)           :: dryrc !<
+  real, intent(in), dimension(ilga,leva)      :: rhoa !<
+  real, intent(in), dimension(isn)            :: radc !<
+  real, intent(out), dimension(ilga,leva,isn) :: fmass !<
+  real, intent(out), dimension(ilga,leva,isn) :: fmassd !<
   !
-  real, dimension(ilga,leva,isn) :: fmom3
-  real, dimension(ilga,leva,isn) :: fmom3d
-  real, dimension(:,:,:), allocatable :: tphis0,tphi0, &
-                                                      wetdn,alfgr
-  real, dimension(isn) :: tphic
+  real, dimension(ilga,leva,isn) :: fmom3 !<
+  real, dimension(ilga,leva,isn) :: fmom3d !<
+  real, dimension(:,:,:), allocatable :: tphis0 !<
+  real, dimension(:,:,:), allocatable :: tphi0 !<
+  real, dimension(:,:,:), allocatable :: wetdn !<
+  real, dimension(:,:,:), allocatable :: alfgr !<
+  real, dimension(isn) :: tphic !<
   !
   !-----------------------------------------------------------------------
   !     * integrate pla size distribution over given sub-sections.

@@ -18,32 +18,40 @@ subroutine priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in) :: dt
-  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in),  dimension(ilga,leva,isaint) :: pimas
-  real, intent(in),  dimension(ilga,leva) :: docem1
-  real, intent(in),  dimension(ilga,leva) :: docem2
-  real, intent(in),  dimension(ilga,leva) :: docem3
-  real, intent(in),  dimension(ilga,leva) :: docem4
-  real, intent(in),  dimension(ilga,leva) :: dbcem1
-  real, intent(in),  dimension(ilga,leva) :: dbcem2
-  real, intent(in),  dimension(ilga,leva) :: dbcem3
-  real, intent(in),  dimension(ilga,leva) :: dbcem4
-  real, intent(in),  dimension(ilga,leva) :: dsuem1
-  real, intent(in),  dimension(ilga,leva) :: dsuem2
-  real, intent(in),  dimension(ilga,leva) :: dsuem3
-  real, intent(in),  dimension(ilga,leva) :: dsuem4
-  real, allocatable, dimension(:,:,:) :: cimast
-  real, allocatable, dimension(:,:,:,:) :: cimaf
-  real, allocatable, dimension(:,:,:) :: ceocn,ceocm,cebcn,cebcm, &
-                                             cesun,cesum
-  real, allocatable, dimension(:,:,:) :: ciocn,ciocm,cibcn,cibcm, &
-                                             cisun,cisum
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in) :: dt !<
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in),  dimension(ilga,leva) :: docem1 !<
+  real, intent(in),  dimension(ilga,leva) :: docem2 !<
+  real, intent(in),  dimension(ilga,leva) :: docem3 !<
+  real, intent(in),  dimension(ilga,leva) :: docem4 !<
+  real, intent(in),  dimension(ilga,leva) :: dbcem1 !<
+  real, intent(in),  dimension(ilga,leva) :: dbcem2 !<
+  real, intent(in),  dimension(ilga,leva) :: dbcem3 !<
+  real, intent(in),  dimension(ilga,leva) :: dbcem4 !<
+  real, intent(in),  dimension(ilga,leva) :: dsuem1 !<
+  real, intent(in),  dimension(ilga,leva) :: dsuem2 !<
+  real, intent(in),  dimension(ilga,leva) :: dsuem3 !<
+  real, intent(in),  dimension(ilga,leva) :: dsuem4 !<
+  real, allocatable, dimension(:,:,:) :: cimast !<
+  real, allocatable, dimension(:,:,:,:) :: cimaf !<
+  real, allocatable, dimension(:,:,:) :: ceocn !<
+  real, allocatable, dimension(:,:,:) :: ceocm !<
+  real, allocatable, dimension(:,:,:) :: cebcn !<
+  real, allocatable, dimension(:,:,:) :: cebcm !<
+  real, allocatable, dimension(:,:,:) :: cesun !<
+  real, allocatable, dimension(:,:,:) :: cesum !<
+  real, allocatable, dimension(:,:,:) :: ciocn !<
+  real, allocatable, dimension(:,:,:) :: ciocm !<
+  real, allocatable, dimension(:,:,:) :: cibcn !<
+  real, allocatable, dimension(:,:,:) :: cibcm !<
+  real, allocatable, dimension(:,:,:) :: cisun !<
+  real, allocatable, dimension(:,:,:) :: cisum !<
   !
   !     * fraction of bc emissions assigned to internally mixed aerosol mode.
   !     * 1 - open vegetation and biofuel burning
@@ -52,17 +60,17 @@ subroutine priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
   !     * 4 - shipping
   !     * (also see sdpemi).
   !
-  real, parameter :: fintbc1 = 1.
-  real, parameter :: fintbc2 = 0.2
-  real, parameter :: fintbc3 = 0.2
-  real, parameter :: fintbc4 = 0.2
+  real, parameter :: fintbc1 = 1. !<
+  real, parameter :: fintbc2 = 0.2 !<
+  real, parameter :: fintbc3 = 0.2 !<
+  real, parameter :: fintbc4 = 0.2 !<
   !
   !     * the same as above for organic carbon.
   !
-  real, parameter :: fintoc1 = 1.
-  real, parameter :: fintoc2 = 0.5
-  real, parameter :: fintoc3 = 0.5
-  real, parameter :: fintoc4 = 0.5
+  real, parameter :: fintoc1 = 1. !<
+  real, parameter :: fintoc2 = 0.5 !<
+  real, parameter :: fintoc3 = 0.5 !<
+  real, parameter :: fintoc4 = 0.5 !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

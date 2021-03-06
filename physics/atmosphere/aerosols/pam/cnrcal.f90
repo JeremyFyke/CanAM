@@ -16,21 +16,26 @@ subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva,isec,irstmax) :: xps
-  real, intent(in), dimension(ilga,leva,isec,irstmax) :: tps
-  real, intent(in), dimension(ilga,leva,isec) :: xp
-  real, intent(in), dimension(ilga,leva,isec) :: du
-  logical, intent(in), dimension(ilga,leva,isec) :: kop
-  logical, intent(in), dimension(ilga,leva,isec) :: kgr
-  integer, intent(in), dimension(ilga,leva,isec) :: irs
-  integer, intent(in), dimension(leva,isec) :: irsmax
-  real, intent(out), dimension(ilga,leva,isec) :: xpn
-  logical, allocatable, dimension(:) :: kgrl
-  integer, allocatable, dimension(:) :: irxl,irxu,irsl
-  real, allocatable, dimension(:) :: dut,upn,xpl,dul
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva,isec,irstmax) :: xps !<
+  real, intent(in), dimension(ilga,leva,isec,irstmax) :: tps !<
+  real, intent(in), dimension(ilga,leva,isec) :: xp !<
+  real, intent(in), dimension(ilga,leva,isec) :: du !<
+  logical, intent(in), dimension(ilga,leva,isec) :: kop !<
+  logical, intent(in), dimension(ilga,leva,isec) :: kgr !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irs !<
+  integer, intent(in), dimension(leva,isec) :: irsmax !<
+  real, intent(out), dimension(ilga,leva,isec) :: xpn !<
+  logical, allocatable, dimension(:) :: kgrl !<
+  integer, allocatable, dimension(:) :: irxl !<
+  integer, allocatable, dimension(:) :: irxu !<
+  integer, allocatable, dimension(:) :: irsl !<
+  real, allocatable, dimension(:) :: dut !<
+  real, allocatable, dimension(:) :: upn !<
+  real, allocatable, dimension(:) :: xpl !<
+  real, allocatable, dimension(:) :: dul !<
   !
   !-----------------------------------------------------------------------
   !

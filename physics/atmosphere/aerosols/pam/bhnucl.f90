@@ -22,18 +22,28 @@ subroutine bhnucl(sxp,anucl,t,rh,pmass,yscale,ilga,leva)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real(r8), intent(out), dimension(ilga,leva) :: anucl
-  real(r8), intent(out), dimension(ilga,leva) :: sxp
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: rh
-  real, intent(in) :: yscale
-  real, intent(in) :: pmass
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real(r8), allocatable, dimension(:,:) :: &
-                                    tb,rhb,anw,term,termx,termy,adelta, &
-                                    apara,aparb,aparc,apard,aconcr,sxpt
-  real(r8) :: apare
+  real(r8), intent(out), dimension(ilga,leva) :: anucl !<
+  real(r8), intent(out), dimension(ilga,leva) :: sxp !<
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: rh !<
+  real, intent(in) :: yscale !<
+  real, intent(in) :: pmass !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real(r8), allocatable, dimension(:,:) :: tb !<
+  real(r8), allocatable, dimension(:,:) :: rhb !<
+  real(r8), allocatable, dimension(:,:) :: anw !<
+  real(r8), allocatable, dimension(:,:) :: term !<
+  real(r8), allocatable, dimension(:,:) :: termx !<
+  real(r8), allocatable, dimension(:,:) :: termy !<
+  real(r8), allocatable, dimension(:,:) :: adelta !<
+  real(r8), allocatable, dimension(:,:) :: apara !<
+  real(r8), allocatable, dimension(:,:) :: aparb !<
+  real(r8), allocatable, dimension(:,:) :: aparc !<
+  real(r8), allocatable, dimension(:,:) :: apard !<
+  real(r8), allocatable, dimension(:,:) :: aconcr !<
+  real(r8), allocatable, dimension(:,:) :: sxpt !<
+  real(r8) :: apare !<
   !
   real(r8), parameter :: yvolc = 1.e+06_r8 ! for conversion 1/cm**3->1/m**3
   !

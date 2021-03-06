@@ -15,13 +15,13 @@ subroutine coagn(dndts,kern,fmom0,fmom3,fmom0i,fmom0d,ilga,leva)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dndts
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d
-  real, intent(in), dimension(ilga,leva,isftri) :: kern
-  real(r8), dimension(ilga,leva) :: dndtt
+  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dndts !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d !<
+  real, intent(in), dimension(ilga,leva,isftri) :: kern !<
+  real(r8), dimension(ilga,leva) :: dndtt !<
   !
   !-----------------------------------------------------------------------
   !

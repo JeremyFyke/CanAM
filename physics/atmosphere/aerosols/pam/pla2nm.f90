@@ -40,18 +40,19 @@ subroutine pla2nm (bnum,bmass,pn0,phi0,psi,phis0,dphi0,drydn, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(out), dimension(ilga,leva,isec) :: bnum
-  real, intent(out), dimension(ilga,leva,isec) :: bmass
-  real, allocatable, dimension(:,:,:) :: sdfn,sdfm
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(out), dimension(ilga,leva,isec) :: bnum !<
+  real, intent(out), dimension(ilga,leva,isec) :: bmass !<
+  real, allocatable, dimension(:,:,:) :: sdfn !<
+  real, allocatable, dimension(:,:,:) :: sdfm !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work array.

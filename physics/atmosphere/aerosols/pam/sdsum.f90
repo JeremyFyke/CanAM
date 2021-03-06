@@ -14,8 +14,8 @@ subroutine sdsum
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  character(len = 17) :: ctmp17
-  character(len = 3) :: ctmp2
+  character(len = 17) :: ctmp17 !<
+  character(len = 3) :: ctmp2 !<
   !
   !-----------------------------------------------------------------------
   !

@@ -25,22 +25,26 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(out), dimension(ilga,leva) :: resm
-  real, intent(out), dimension(ilga,leva) :: resn
-  real, intent(out), dimension(ilga,leva) :: corm
-  real, intent(out), dimension(ilga,leva) :: corn
-  real, intent(inout), dimension(ilga,leva,isec) :: bnum
-  real, intent(inout), dimension(ilga,leva,isec) :: bmass
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(isec) :: phiss
-  real, intent(in), dimension(isec) :: dphis
-  integer, intent(in), dimension(isec) :: ismin
-  integer, intent(in), dimension(isec) :: ismax
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, allocatable, dimension(:,:,:) :: anum,amass,phihat,arg,term
-  real, parameter :: yscal = 1.e+09
+  real, intent(out), dimension(ilga,leva) :: resm !<
+  real, intent(out), dimension(ilga,leva) :: resn !<
+  real, intent(out), dimension(ilga,leva) :: corm !<
+  real, intent(out), dimension(ilga,leva) :: corn !<
+  real, intent(inout), dimension(ilga,leva,isec) :: bnum !<
+  real, intent(inout), dimension(ilga,leva,isec) :: bmass !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(isec) :: phiss !<
+  real, intent(in), dimension(isec) :: dphis !<
+  integer, intent(in), dimension(isec) :: ismin !<
+  integer, intent(in), dimension(isec) :: ismax !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, allocatable, dimension(:,:,:) :: anum !<
+  real, allocatable, dimension(:,:,:) :: amass !<
+  real, allocatable, dimension(:,:,:) :: phihat !<
+  real, allocatable, dimension(:,:,:) :: arg !<
+  real, allocatable, dimension(:,:,:) :: term !<
+  real, parameter :: yscal = 1.e+09 !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

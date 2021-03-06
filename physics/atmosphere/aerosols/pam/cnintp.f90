@@ -17,8 +17,8 @@ subroutine cnintp (ibtt,ibtm,ird,yndef)
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, dimension(ireg) :: ibtt
-  integer, dimension(ireg) :: ibtm
+  integer, dimension(ireg) :: ibtt !<
+  integer, dimension(ireg) :: ibtm !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

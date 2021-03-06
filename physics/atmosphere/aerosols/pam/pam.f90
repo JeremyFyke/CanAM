@@ -63,350 +63,394 @@ subroutine pam(trac,trrat, &
   !
   !     * local parameters.
   !
-  real, parameter :: svref = 0.002
-  real, parameter :: svmin = 0.00001
-  real, parameter :: dnref = 50.e+06
-  real, parameter :: rcref = 0.1e-06
-  real, parameter :: zcthr = 0.99
+  real, parameter :: svref = 0.002 !<
+  real, parameter :: svmin = 0.00001 !<
+  real, parameter :: dnref = 50.e+06 !<
+  real, parameter :: rcref = 0.1e-06 !<
+  real, parameter :: zcthr = 0.99 !<
   integer, parameter :: icfrq = 12 ! number of time steps between calls
   ! of activation code
   !
   !     * pam in/output variables and parameters
   !
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: qncbio
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: qscbio
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: oncbio
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: oscbio
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: pncbio
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: qgcbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: qdcbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ogcbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: svcbio
-  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: decbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: dicbio
-  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: recbio
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ricbio
+  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: qncbio !<
+  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: qscbio !<
+  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: oncbio !<
+  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: oscbio !<
+  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: pncbio !<
+  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: qgcbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: qdcbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ogcbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: svcbio !<
+  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: decbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: dicbio !<
+  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: recbio !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ricbio !<
   !
-  real, intent(inout), dimension(ilga,leva,ntract)                :: trac
-  real, intent(inout), dimension(ilga,leva,ntract)                :: trrat
-  real, intent(inout), dimension(ilga,leva,kext)                  :: oednio
-  real, intent(inout), dimension(ilga,leva,kext)                  :: oercio
-  real, intent(inout), dimension(ilga,leva)                       :: oidnio
-  real, intent(inout), dimension(ilga,leva)                       :: oircio
-  real, intent(inout), dimension(ilga,leva)                       :: svvbio
-  real, intent(inout), dimension(ilga,leva)                       :: psvvio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: svmbio
-  real, intent(inout), dimension(ilga,leva,isaint)                :: pnvbio
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: pnmbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: psvbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: psmbio
-  real, intent(inout), dimension(ilga,leva,isaint)                :: qnvbio
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: qnmbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: qsvbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: qsmbio
-  real, intent(inout), dimension(ilga,leva)                       :: qgvbio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: qgmbio
-  real, intent(inout), dimension(ilga,leva)                       :: qdvbio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: qdmbio
-  real, intent(inout), dimension(ilga,leva,isaint)                :: onvbio
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: onmbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: osvbio
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: osmbio
-  real, intent(inout), dimension(ilga,leva)                       :: ogvbio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: ogmbio
-  real, intent(inout), dimension(ilga,leva,kext)                  :: devbio
-  real, intent(inout), dimension(ilga,leva,kext)                  :: pdevio
-  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: dembio
-  real, intent(inout), dimension(ilga,leva)                       :: divbio
-  real, intent(inout), dimension(ilga,leva)                       :: pdivio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: dimbio
-  real, intent(inout), dimension(ilga,leva,kext)                  :: revbio
-  real, intent(inout), dimension(ilga,leva,kext)                  :: previo
-  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: rembio
-  real, intent(inout), dimension(ilga,leva)                       :: rivbio
-  real, intent(inout), dimension(ilga,leva)                       :: privio
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: rimbio
-  real, intent(inout), dimension(ilga,leva) :: sgpr
-  real, intent(inout), dimension(ilga,leva) :: ogpr
+  real, intent(inout), dimension(ilga,leva,ntract)                :: trac !<
+  real, intent(inout), dimension(ilga,leva,ntract)                :: trrat !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: oednio !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: oercio !<
+  real, intent(inout), dimension(ilga,leva)                       :: oidnio !<
+  real, intent(inout), dimension(ilga,leva)                       :: oircio !<
+  real, intent(inout), dimension(ilga,leva)                       :: svvbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: psvvio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: svmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint)                :: pnvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: pnmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: psvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: psmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint)                :: qnvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: qnmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: qsvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: qsmbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: qgvbio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: qgmbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: qdvbio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: qdmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint)                :: onvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: onmbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: osvbio !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: osmbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: ogvbio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: ogmbio !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: devbio !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: pdevio !<
+  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: dembio !<
+  real, intent(inout), dimension(ilga,leva)                       :: divbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: pdivio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: dimbio !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: revbio !<
+  real, intent(inout), dimension(ilga,leva,kext)                  :: previo !<
+  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: rembio !<
+  real, intent(inout), dimension(ilga,leva)                       :: rivbio !<
+  real, intent(inout), dimension(ilga,leva)                       :: privio !<
+  real, intent(inout), dimension(ilga,leva,nrmfld)                :: rimbio !<
+  real, intent(inout), dimension(ilga,leva) :: sgpr !<
+  real, intent(inout), dimension(ilga,leva) :: ogpr !<
   !
   !     * pam input variables and parameters.
   !
-  integer, intent(in) :: icana
-  integer, intent(in) :: leva
-  integer, intent(in) :: ilga
-  integer, intent(in) :: knt
-  real, intent(in) :: dt
-  real, intent(in) :: sicn_crt
-  real, intent(in) :: co2
-  real, intent(in), dimension(ilga,leva) :: zha
-  real, intent(in), dimension(ilga,leva) :: zfa
-  real, intent(in), dimension(ilga,leva) :: pha
-  real, intent(in), dimension(ilga,leva) :: pfa
-  real, intent(in), dimension(ilga,leva) :: dpa
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: rva
-  real, intent(in), dimension(ilga,leva) :: qtna
-  real, intent(in), dimension(ilga,leva) :: hmna
-  real, intent(in), dimension(ilga,leva) :: rha
-  real, intent(in), dimension(ilga,leva) :: rhta
-  real, intent(in), dimension(ilga,leva) :: wcta
-  real, intent(in), dimension(ilga,leva) :: spmrep
-  real, intent(in), dimension(ilga,leva) :: szmlwc
-  real, intent(in), dimension(ilga,leva) :: spfsnow
-  real, intent(in), dimension(ilga,leva) :: spfrain
-  real, intent(in), dimension(ilga,leva) :: szclf
-  real, intent(in), dimension(ilga,leva) :: sclrfr
-  real, intent(in), dimension(ilga,leva) :: sclrfs
-  real, intent(in), dimension(ilga,leva) :: spfevap
-  real, intent(in), dimension(ilga,leva) :: spfsubl
-  real, intent(in), dimension(ilga,leva) :: docem1s
-  real, intent(in), dimension(ilga,leva) :: docem2s
-  real, intent(in), dimension(ilga,leva) :: docem3s
-  real, intent(in), dimension(ilga,leva) :: docem4s
-  real, intent(in), dimension(ilga,leva) :: dbcem1s
-  real, intent(in), dimension(ilga,leva) :: dbcem2s
-  real, intent(in), dimension(ilga,leva) :: dbcem3s
-  real, intent(in), dimension(ilga,leva) :: dbcem4s
-  real, intent(in), dimension(ilga,leva) :: dsuem1s
-  real, intent(in), dimension(ilga,leva) :: dsuem2s
-  real, intent(in), dimension(ilga,leva) :: dsuem3s
-  real, intent(in), dimension(ilga,leva) :: dsuem4s
-  real, intent(in), dimension(ilga,leva) :: xo3
-  real, intent(in), dimension(ilga,leva) :: xna
-  real, intent(in), dimension(ilga,leva) :: xam
-  real, intent(in), dimension(ilga,leva) :: xnh3
-  real, intent(in), dimension(ilga,icana + 1) :: fcana
-  real, intent(in), dimension(ilga)     :: smfrdu
-  real, intent(in), dimension(ilga)     :: fcsa
-  real, intent(in), dimension(ilga)     :: fgsa
-  real, intent(in), dimension(ilga)     :: fca
-  real, intent(in), dimension(ilga)     :: fga
-  real, intent(in), dimension(ilga)     :: zspddd
-  real, intent(in), dimension(ilga)     :: zspdss
-  real, intent(in), dimension(ilga)     :: zspddu
-  real, intent(in), dimension(ilga)     :: cdmla
-  real, intent(in), dimension(ilga)     :: cdmnla
-  real, intent(in), dimension(ilga)     :: ustard
-  real, intent(in), dimension(ilga)     :: flnddu
-  real, intent(in), dimension(ilga)     :: focndu
-  real, intent(in), dimension(ilga)     :: sicndu
-  real, intent(in), dimension(ilga)     :: gtrdu
-  real, intent(in), dimension(ilga)     :: fndu
-  real, intent(in), dimension(ilga)      :: suz0
-  real, intent(in), dimension(ilga)      :: slai
-  real, intent(in), dimension(ilga)      :: spot
-  real, intent(in), dimension(ilga)      :: st02
-  real, intent(in), dimension(ilga)      :: st03
-  real, intent(in), dimension(ilga)      :: st04
-  real, intent(in), dimension(ilga)      :: st06
-  real, intent(in), dimension(ilga)      :: st13
-  real, intent(in), dimension(ilga)      :: st14
-  real, intent(in), dimension(ilga)      :: st15
-  real, intent(in), dimension(ilga)      :: st16
-  real, intent(in), dimension(ilga)      :: st17
-  real, intent(in), dimension(ilga)      :: ataus
-  real, intent(in), dimension(ilga)      :: zfsa
-  real, intent(in), dimension(ilga)      :: pfsa
-  integer, intent(in), dimension(ilga)   :: pblts
+  integer, intent(in) :: icana !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: knt !<
+  real, intent(in) :: dt !<
+  real, intent(in) :: sicn_crt !<
+  real, intent(in) :: co2 !<
+  real, intent(in), dimension(ilga,leva) :: zha !<
+  real, intent(in), dimension(ilga,leva) :: zfa !<
+  real, intent(in), dimension(ilga,leva) :: pha !<
+  real, intent(in), dimension(ilga,leva) :: pfa !<
+  real, intent(in), dimension(ilga,leva) :: dpa !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rva !<
+  real, intent(in), dimension(ilga,leva) :: qtna !<
+  real, intent(in), dimension(ilga,leva) :: hmna !<
+  real, intent(in), dimension(ilga,leva) :: rha !<
+  real, intent(in), dimension(ilga,leva) :: rhta !<
+  real, intent(in), dimension(ilga,leva) :: wcta !<
+  real, intent(in), dimension(ilga,leva) :: spmrep !<
+  real, intent(in), dimension(ilga,leva) :: szmlwc !<
+  real, intent(in), dimension(ilga,leva) :: spfsnow !<
+  real, intent(in), dimension(ilga,leva) :: spfrain !<
+  real, intent(in), dimension(ilga,leva) :: szclf !<
+  real, intent(in), dimension(ilga,leva) :: sclrfr !<
+  real, intent(in), dimension(ilga,leva) :: sclrfs !<
+  real, intent(in), dimension(ilga,leva) :: spfevap !<
+  real, intent(in), dimension(ilga,leva) :: spfsubl !<
+  real, intent(in), dimension(ilga,leva) :: docem1s !<
+  real, intent(in), dimension(ilga,leva) :: docem2s !<
+  real, intent(in), dimension(ilga,leva) :: docem3s !<
+  real, intent(in), dimension(ilga,leva) :: docem4s !<
+  real, intent(in), dimension(ilga,leva) :: dbcem1s !<
+  real, intent(in), dimension(ilga,leva) :: dbcem2s !<
+  real, intent(in), dimension(ilga,leva) :: dbcem3s !<
+  real, intent(in), dimension(ilga,leva) :: dbcem4s !<
+  real, intent(in), dimension(ilga,leva) :: dsuem1s !<
+  real, intent(in), dimension(ilga,leva) :: dsuem2s !<
+  real, intent(in), dimension(ilga,leva) :: dsuem3s !<
+  real, intent(in), dimension(ilga,leva) :: dsuem4s !<
+  real, intent(in), dimension(ilga,leva) :: xo3 !<
+  real, intent(in), dimension(ilga,leva) :: xna !<
+  real, intent(in), dimension(ilga,leva) :: xam !<
+  real, intent(in), dimension(ilga,leva) :: xnh3 !<
+  real, intent(in), dimension(ilga,icana + 1) :: fcana !<
+  real, intent(in), dimension(ilga)     :: smfrdu !<
+  real, intent(in), dimension(ilga)     :: fcsa !<
+  real, intent(in), dimension(ilga)     :: fgsa !<
+  real, intent(in), dimension(ilga)     :: fca !<
+  real, intent(in), dimension(ilga)     :: fga !<
+  real, intent(in), dimension(ilga)     :: zspddd !<
+  real, intent(in), dimension(ilga)     :: zspdss !<
+  real, intent(in), dimension(ilga)     :: zspddu !<
+  real, intent(in), dimension(ilga)     :: cdmla !<
+  real, intent(in), dimension(ilga)     :: cdmnla !<
+  real, intent(in), dimension(ilga)     :: ustard !<
+  real, intent(in), dimension(ilga)     :: flnddu !<
+  real, intent(in), dimension(ilga)     :: focndu !<
+  real, intent(in), dimension(ilga)     :: sicndu !<
+  real, intent(in), dimension(ilga)     :: gtrdu !<
+  real, intent(in), dimension(ilga)     :: fndu !<
+  real, intent(in), dimension(ilga)      :: suz0 !<
+  real, intent(in), dimension(ilga)      :: slai !<
+  real, intent(in), dimension(ilga)      :: spot !<
+  real, intent(in), dimension(ilga)      :: st02 !<
+  real, intent(in), dimension(ilga)      :: st03 !<
+  real, intent(in), dimension(ilga)      :: st04 !<
+  real, intent(in), dimension(ilga)      :: st06 !<
+  real, intent(in), dimension(ilga)      :: st13 !<
+  real, intent(in), dimension(ilga)      :: st14 !<
+  real, intent(in), dimension(ilga)      :: st15 !<
+  real, intent(in), dimension(ilga)      :: st16 !<
+  real, intent(in), dimension(ilga)      :: st17 !<
+  real, intent(in), dimension(ilga)      :: ataus !<
+  real, intent(in), dimension(ilga)      :: zfsa !<
+  real, intent(in), dimension(ilga)      :: pfsa !<
+  integer, intent(in), dimension(ilga)   :: pblts !<
   !
   !     * pam output variables.
   !
-  logical, intent(out) :: kavgs
-  real, intent(out), dimension(ilga,leva)   :: corn
-  real, intent(out), dimension(ilga,leva)   :: corm
-  real, intent(out), dimension(ilga,leva)   :: rsn1
-  real, intent(out), dimension(ilga,leva)   :: rsm1
-  real, intent(out), dimension(ilga,leva)   :: rsn2
-  real, intent(out), dimension(ilga,leva)   :: rsm2
-  real, intent(out), dimension(ilga,leva)   :: rsn3
-  real, intent(out), dimension(ilga,leva)   :: rsm3
-  real, intent(out), dimension(ilga,leva)   :: cdnc
-  real, intent(out), dimension(ilga,leva)   :: bcic
-  real, intent(out), dimension(ilga)        :: vrn1
-  real, intent(out), dimension(ilga)        :: vrm1
-  real, intent(out), dimension(ilga)        :: vrn2
-  real, intent(out), dimension(ilga)        :: vrm2
-  real, intent(out), dimension(ilga)        :: vrn3
-  real, intent(out), dimension(ilga)        :: vrm3
-  real, intent(out), dimension(ilga)        :: vncn
-  real, intent(out), dimension(ilga)        :: vasn
-  real, intent(out), dimension(ilga)        :: vcnd
-  real, intent(out), dimension(ilga)        :: vgsp
-  real, intent(out), dimension(ilga,leva)   :: sncn
-  real, intent(out), dimension(ilga,leva)   :: ssun
-  real, intent(out), dimension(ilga,leva)   :: scnd
-  real, intent(out), dimension(ilga,leva)   :: sgsp
-  real, intent(out), dimension(ilga,leva)   :: ccn
-  real, intent(out), dimension(ilga,leva)   :: ccne
-  real, intent(out), dimension(ilga,leva)   :: cc02
-  real, intent(out), dimension(ilga,leva)   :: cc04
-  real, intent(out), dimension(ilga,leva)   :: cc08
-  real, intent(out), dimension(ilga,leva)   :: cc16
-  real, intent(out), dimension(ilga,leva)   :: rcri
-  real, intent(out), dimension(ilga,leva)   :: sups
-  real, intent(out), dimension(ilga,leva)   :: henr
-  real, intent(out), dimension(ilga,leva)   :: o3frc
-  real, intent(out), dimension(ilga,leva)   :: h2o2frc
-  real, intent(out), dimension(ilga,leva)   :: cnt
-  real, intent(out), dimension(ilga,leva)   :: cn20
-  real, intent(out), dimension(ilga,leva)   :: cn50
-  real, intent(out), dimension(ilga,leva)   :: cn100
-  real, intent(out), dimension(ilga,leva)   :: cn200
-  real, intent(out), dimension(ilga,leva)   :: cntw
-  real, intent(out), dimension(ilga,leva)   :: cn20w
-  real, intent(out), dimension(ilga,leva)   :: cn50w
-  real, intent(out), dimension(ilga,leva)   :: cn100w
-  real, intent(out), dimension(ilga,leva)   :: cn200w
-  real, intent(out), dimension(ilga,isdiag) :: defx
-  real, intent(out), dimension(ilga,isdiag) :: defn
-  real, intent(out), dimension(ilga)        :: voae
-  real, intent(out), dimension(ilga)        :: vbce
-  real, intent(out), dimension(ilga)        :: vase
-  real, intent(out), dimension(ilga)        :: vmde
-  real, intent(out), dimension(ilga)        :: vsse
-  real, intent(out), dimension(ilga)        :: voaw
-  real, intent(out), dimension(ilga)        :: vbcw
-  real, intent(out), dimension(ilga)        :: vasw
-  real, intent(out), dimension(ilga)        :: vmdw
-  real, intent(out), dimension(ilga)        :: vssw
-  real, intent(out), dimension(ilga)        :: voad
-  real, intent(out), dimension(ilga)        :: vbcd
-  real, intent(out), dimension(ilga)        :: vasd
-  real, intent(out), dimension(ilga)        :: vmdd
-  real, intent(out), dimension(ilga)        :: vssd
-  real, intent(out), dimension(ilga)        :: voag
-  real, intent(out), dimension(ilga)        :: vbcg
-  real, intent(out), dimension(ilga)        :: vasg
-  real, intent(out), dimension(ilga)        :: vmdg
-  real, intent(out), dimension(ilga)        :: vssg
-  real, intent(out), dimension(ilga)        :: vccn
-  real, intent(out), dimension(ilga)        :: vcne
-  real, intent(out), dimension(ilga)        :: vasi
-  real, intent(out), dimension(ilga)        :: vas1
-  real, intent(out), dimension(ilga)        :: vas2
-  real, intent(out), dimension(ilga)        :: vas3
-  real, intent(out), dimension(ilga,isdust) :: dmac
-  real, intent(out), dimension(ilga,isdust) :: dmco
-  real, intent(out), dimension(ilga,isdust) :: dnac
-  real, intent(out), dimension(ilga,isdust) :: dnco
-  real, intent(out), dimension(ilga) :: duwd
-  real, intent(out), dimension(ilga) :: dust
-  real, intent(out), dimension(ilga) :: duth
-  real, intent(out), dimension(ilga) :: fall
-  real, intent(out), dimension(ilga) :: fa10
-  real, intent(out), dimension(ilga) :: fa2
-  real, intent(out), dimension(ilga) :: fa1
-  real, intent(out), dimension(ilga) :: usmk
-  real, intent(out), dimension(ilga) :: defa
-  real, intent(out), dimension(ilga) :: defc
-  real, intent(out), dimension(ilga,leva) :: acas
-  real, intent(out), dimension(ilga,leva) :: acoa
-  real, intent(out), dimension(ilga,leva) :: acbc
-  real, intent(out), dimension(ilga,leva) :: acss
-  real, intent(out), dimension(ilga,leva) :: acmd
+  logical, intent(out) :: kavgs !<
+  real, intent(out), dimension(ilga,leva)   :: corn !<
+  real, intent(out), dimension(ilga,leva)   :: corm !<
+  real, intent(out), dimension(ilga,leva)   :: rsn1 !<
+  real, intent(out), dimension(ilga,leva)   :: rsm1 !<
+  real, intent(out), dimension(ilga,leva)   :: rsn2 !<
+  real, intent(out), dimension(ilga,leva)   :: rsm2 !<
+  real, intent(out), dimension(ilga,leva)   :: rsn3 !<
+  real, intent(out), dimension(ilga,leva)   :: rsm3 !<
+  real, intent(out), dimension(ilga,leva)   :: cdnc !<
+  real, intent(out), dimension(ilga,leva)   :: bcic !<
+  real, intent(out), dimension(ilga)        :: vrn1 !<
+  real, intent(out), dimension(ilga)        :: vrm1 !<
+  real, intent(out), dimension(ilga)        :: vrn2 !<
+  real, intent(out), dimension(ilga)        :: vrm2 !<
+  real, intent(out), dimension(ilga)        :: vrn3 !<
+  real, intent(out), dimension(ilga)        :: vrm3 !<
+  real, intent(out), dimension(ilga)        :: vncn !<
+  real, intent(out), dimension(ilga)        :: vasn !<
+  real, intent(out), dimension(ilga)        :: vcnd !<
+  real, intent(out), dimension(ilga)        :: vgsp !<
+  real, intent(out), dimension(ilga,leva)   :: sncn !<
+  real, intent(out), dimension(ilga,leva)   :: ssun !<
+  real, intent(out), dimension(ilga,leva)   :: scnd !<
+  real, intent(out), dimension(ilga,leva)   :: sgsp !<
+  real, intent(out), dimension(ilga,leva)   :: ccn !<
+  real, intent(out), dimension(ilga,leva)   :: ccne !<
+  real, intent(out), dimension(ilga,leva)   :: cc02 !<
+  real, intent(out), dimension(ilga,leva)   :: cc04 !<
+  real, intent(out), dimension(ilga,leva)   :: cc08 !<
+  real, intent(out), dimension(ilga,leva)   :: cc16 !<
+  real, intent(out), dimension(ilga,leva)   :: rcri !<
+  real, intent(out), dimension(ilga,leva)   :: sups !<
+  real, intent(out), dimension(ilga,leva)   :: henr !<
+  real, intent(out), dimension(ilga,leva)   :: o3frc !<
+  real, intent(out), dimension(ilga,leva)   :: h2o2frc !<
+  real, intent(out), dimension(ilga,leva)   :: cnt !<
+  real, intent(out), dimension(ilga,leva)   :: cn20 !<
+  real, intent(out), dimension(ilga,leva)   :: cn50 !<
+  real, intent(out), dimension(ilga,leva)   :: cn100 !<
+  real, intent(out), dimension(ilga,leva)   :: cn200 !<
+  real, intent(out), dimension(ilga,leva)   :: cntw !<
+  real, intent(out), dimension(ilga,leva)   :: cn20w !<
+  real, intent(out), dimension(ilga,leva)   :: cn50w !<
+  real, intent(out), dimension(ilga,leva)   :: cn100w !<
+  real, intent(out), dimension(ilga,leva)   :: cn200w !<
+  real, intent(out), dimension(ilga,isdiag) :: defx !<
+  real, intent(out), dimension(ilga,isdiag) :: defn !<
+  real, intent(out), dimension(ilga)        :: voae !<
+  real, intent(out), dimension(ilga)        :: vbce !<
+  real, intent(out), dimension(ilga)        :: vase !<
+  real, intent(out), dimension(ilga)        :: vmde !<
+  real, intent(out), dimension(ilga)        :: vsse !<
+  real, intent(out), dimension(ilga)        :: voaw !<
+  real, intent(out), dimension(ilga)        :: vbcw !<
+  real, intent(out), dimension(ilga)        :: vasw !<
+  real, intent(out), dimension(ilga)        :: vmdw !<
+  real, intent(out), dimension(ilga)        :: vssw !<
+  real, intent(out), dimension(ilga)        :: voad !<
+  real, intent(out), dimension(ilga)        :: vbcd !<
+  real, intent(out), dimension(ilga)        :: vasd !<
+  real, intent(out), dimension(ilga)        :: vmdd !<
+  real, intent(out), dimension(ilga)        :: vssd !<
+  real, intent(out), dimension(ilga)        :: voag !<
+  real, intent(out), dimension(ilga)        :: vbcg !<
+  real, intent(out), dimension(ilga)        :: vasg !<
+  real, intent(out), dimension(ilga)        :: vmdg !<
+  real, intent(out), dimension(ilga)        :: vssg !<
+  real, intent(out), dimension(ilga)        :: vccn !<
+  real, intent(out), dimension(ilga)        :: vcne !<
+  real, intent(out), dimension(ilga)        :: vasi !<
+  real, intent(out), dimension(ilga)        :: vas1 !<
+  real, intent(out), dimension(ilga)        :: vas2 !<
+  real, intent(out), dimension(ilga)        :: vas3 !<
+  real, intent(out), dimension(ilga,isdust) :: dmac !<
+  real, intent(out), dimension(ilga,isdust) :: dmco !<
+  real, intent(out), dimension(ilga,isdust) :: dnac !<
+  real, intent(out), dimension(ilga,isdust) :: dnco !<
+  real, intent(out), dimension(ilga) :: duwd !<
+  real, intent(out), dimension(ilga) :: dust !<
+  real, intent(out), dimension(ilga) :: duth !<
+  real, intent(out), dimension(ilga) :: fall !<
+  real, intent(out), dimension(ilga) :: fa10 !<
+  real, intent(out), dimension(ilga) :: fa2 !<
+  real, intent(out), dimension(ilga) :: fa1 !<
+  real, intent(out), dimension(ilga) :: usmk !<
+  real, intent(out), dimension(ilga) :: defa !<
+  real, intent(out), dimension(ilga) :: defc !<
+  real, intent(out), dimension(ilga,leva) :: acas !<
+  real, intent(out), dimension(ilga,leva) :: acoa !<
+  real, intent(out), dimension(ilga,leva) :: acbc !<
+  real, intent(out), dimension(ilga,leva) :: acss !<
+  real, intent(out), dimension(ilga,leva) :: acmd !<
   !
   !     * general pla variables.
   !
-  real, dimension(ilga,leva)          :: dgdt
-  real, dimension(ilga,leva)          :: h2so4
-  real, dimension(ilga,leva)          :: resn
-  real, dimension(ilga,leva)          :: resm
-  real, dimension(ilga,leva)          :: rhoa
-  real, dimension(ilga,leva)          :: sv
-  real, dimension(ilga,leva)          :: pihenr
-  real, dimension(ilga,leva)          :: pehenr
-  real, dimension(ilga,leva)          :: vitrm
-  real, dimension(ilga,leva)          :: svb
-  real, dimension(ilga,leva)          :: svf
-  real, dimension(ilga,leva)          :: so2
-  real, dimension(ilga,leva)          :: h2o2
-  real, dimension(ilga,leva)          :: dsivdt
-  real, dimension(ilga,leva)          :: dhpdt
-  real, dimension(ilga,leva)          :: so2frc
-  real, dimension(ilga,leva)          :: hpfrc
-  real, dimension(ilga,leva)          :: scf
-  real, dimension(ilga,leva)          :: ogas
-  real, dimension(ilga,leva)          :: o3frt
-  real, dimension(ilga,leva)          :: rham
-  real, dimension(ilga,leva)          :: dgdtx
-  real, dimension(ilga,leva)          :: soap
-  real, dimension(ilga,leva)          :: ogprt
-  real, dimension(ilga,leva)          :: h2o2frt
-  real, dimension(ilga,leva)          :: dersn
-  real, dimension(ilga,leva)          :: dersm
-  real, dimension(ilga,leva)          :: dirsn
-  real, dimension(ilga,leva)          :: dirsmn
-  real, dimension(ilga,leva)          :: dirsms
-  real, dimension(ilga,leva)          :: denncl
-  real, dimension(ilga,leva)          :: decncl
-  real, dimension(ilga,leva)          :: dinncl
-  real, dimension(ilga,leva)          :: dicncl
-  real, dimension(ilga,leva)          :: decnd
-  real, dimension(ilga,leva)          :: dicnd
-  real, dimension(ilga,leva)          :: dsicp
-  real, dimension(ilga,leva)          :: dwr1n
-  real, dimension(ilga,leva)          :: dwr2n
-  real, dimension(ilga,leva)          :: dwr3n
-  real, dimension(ilga,leva)          :: dwr1m
-  real, dimension(ilga,leva)          :: dwr2m
-  real, dimension(ilga,leva)          :: dwr3m
-  real, dimension(ilga,leva)          :: dws1n
-  real, dimension(ilga,leva)          :: dws2n
-  real, dimension(ilga,leva)          :: dws3n
-  real, dimension(ilga,leva)          :: dws1m
-  real, dimension(ilga,leva)          :: dws2m
-  real, dimension(ilga,leva)          :: dws3m
-  real, dimension(ilga,leva)          :: dncldt
-  real, dimension(ilga,leva)          :: decndx
-  real, dimension(ilga,isdust * 2)      :: diagmas
-  real, dimension(ilga,isdust * 2)      :: diagnum
-  real, allocatable, dimension(:,:)   :: desize,deflux,defnum
-  real, allocatable, dimension(:,:,:) :: pedphi0,pephis0,peddn, &
-                                             pewetrc,penfrc, &
-                                             pemfrc,pestick, &
-                                             pidphi0,piphis0,piddn, &
-                                             piwetrc,pinfrc, &
-                                             pisum,pistick
-  real, allocatable, dimension(:,:,:) :: pen0,pephi0,pepsi,penum, &
-                                             pemas,pedndt,pedmdt, &
-                                             pin0,piphi0,pipsi,pinum, &
-                                             pimas,pidndt,pidmdt
-  real, allocatable, dimension(:,:,:,:) :: pifrc,pimfrc,pidfdt
-  logical :: kavgo
+  real, dimension(ilga,leva)          :: dgdt !<
+  real, dimension(ilga,leva)          :: h2so4 !<
+  real, dimension(ilga,leva)          :: resn !<
+  real, dimension(ilga,leva)          :: resm !<
+  real, dimension(ilga,leva)          :: rhoa !<
+  real, dimension(ilga,leva)          :: sv !<
+  real, dimension(ilga,leva)          :: pihenr !<
+  real, dimension(ilga,leva)          :: pehenr !<
+  real, dimension(ilga,leva)          :: vitrm !<
+  real, dimension(ilga,leva)          :: svb !<
+  real, dimension(ilga,leva)          :: svf !<
+  real, dimension(ilga,leva)          :: so2 !<
+  real, dimension(ilga,leva)          :: h2o2 !<
+  real, dimension(ilga,leva)          :: dsivdt !<
+  real, dimension(ilga,leva)          :: dhpdt !<
+  real, dimension(ilga,leva)          :: so2frc !<
+  real, dimension(ilga,leva)          :: hpfrc !<
+  real, dimension(ilga,leva)          :: scf !<
+  real, dimension(ilga,leva)          :: ogas !<
+  real, dimension(ilga,leva)          :: o3frt !<
+  real, dimension(ilga,leva)          :: rham !<
+  real, dimension(ilga,leva)          :: dgdtx !<
+  real, dimension(ilga,leva)          :: soap !<
+  real, dimension(ilga,leva)          :: ogprt !<
+  real, dimension(ilga,leva)          :: h2o2frt !<
+  real, dimension(ilga,leva)          :: dersn !<
+  real, dimension(ilga,leva)          :: dersm !<
+  real, dimension(ilga,leva)          :: dirsn !<
+  real, dimension(ilga,leva)          :: dirsmn !<
+  real, dimension(ilga,leva)          :: dirsms !<
+  real, dimension(ilga,leva)          :: denncl !<
+  real, dimension(ilga,leva)          :: decncl !<
+  real, dimension(ilga,leva)          :: dinncl !<
+  real, dimension(ilga,leva)          :: dicncl !<
+  real, dimension(ilga,leva)          :: decnd !<
+  real, dimension(ilga,leva)          :: dicnd !<
+  real, dimension(ilga,leva)          :: dsicp !<
+  real, dimension(ilga,leva)          :: dwr1n !<
+  real, dimension(ilga,leva)          :: dwr2n !<
+  real, dimension(ilga,leva)          :: dwr3n !<
+  real, dimension(ilga,leva)          :: dwr1m !<
+  real, dimension(ilga,leva)          :: dwr2m !<
+  real, dimension(ilga,leva)          :: dwr3m !<
+  real, dimension(ilga,leva)          :: dws1n !<
+  real, dimension(ilga,leva)          :: dws2n !<
+  real, dimension(ilga,leva)          :: dws3n !<
+  real, dimension(ilga,leva)          :: dws1m !<
+  real, dimension(ilga,leva)          :: dws2m !<
+  real, dimension(ilga,leva)          :: dws3m !<
+  real, dimension(ilga,leva)          :: dncldt !<
+  real, dimension(ilga,leva)          :: decndx !<
+  real, dimension(ilga,isdust * 2)      :: diagmas !<
+  real, dimension(ilga,isdust * 2)      :: diagnum !<
+  real, allocatable, dimension(:,:)   :: desize !<
+  real, allocatable, dimension(:,:)   :: deflux !<
+  real, allocatable, dimension(:,:)   :: defnum !<
+  real, allocatable, dimension(:,:,:) :: pedphi0 !<
+  real, allocatable, dimension(:,:,:) :: pephis0 !<
+  real, allocatable, dimension(:,:,:) :: peddn !<
+  real, allocatable, dimension(:,:,:) :: pewetrc !<
+  real, allocatable, dimension(:,:,:) :: penfrc !<
+  real, allocatable, dimension(:,:,:) :: pemfrc !<
+  real, allocatable, dimension(:,:,:) :: pestick !<
+  real, allocatable, dimension(:,:,:) :: pidphi0 !<
+  real, allocatable, dimension(:,:,:) :: piphis0 !<
+  real, allocatable, dimension(:,:,:) :: piddn !<
+  real, allocatable, dimension(:,:,:) :: piwetrc !<
+  real, allocatable, dimension(:,:,:) :: pinfrc !<
+  real, allocatable, dimension(:,:,:) :: pisum !<
+  real, allocatable, dimension(:,:,:) :: pistick !<
+  real, allocatable, dimension(:,:,:) :: pen0 !<
+  real, allocatable, dimension(:,:,:) :: pephi0 !<
+  real, allocatable, dimension(:,:,:) :: pepsi !<
+  real, allocatable, dimension(:,:,:) :: penum !<
+  real, allocatable, dimension(:,:,:) :: pemas !<
+  real, allocatable, dimension(:,:,:) :: pedndt !<
+  real, allocatable, dimension(:,:,:) :: pedmdt !<
+  real, allocatable, dimension(:,:,:) :: pin0 !<
+  real, allocatable, dimension(:,:,:) :: piphi0 !<
+  real, allocatable, dimension(:,:,:) :: pipsi !<
+  real, allocatable, dimension(:,:,:) :: pinum !<
+  real, allocatable, dimension(:,:,:) :: pimas !<
+  real, allocatable, dimension(:,:,:) :: pidndt !<
+  real, allocatable, dimension(:,:,:) :: pidmdt !<
+  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:,:,:) :: pimfrc !<
+  real, allocatable, dimension(:,:,:,:) :: pidfdt !<
+  logical :: kavgo !<
   !
   !     * dry deposition.
   !
-  real, allocatable, dimension(:,:,:) :: peflxn,peflxm
-  real, allocatable, dimension(:,:)   :: pevdrn,pevdrm
-  real, allocatable, dimension(:,:,:) :: piflxn,piflxm
-  real, allocatable, dimension(:,:)   :: pivdrn,pivdrm
+  real, allocatable, dimension(:,:,:) :: peflxn !<
+  real, allocatable, dimension(:,:,:) :: peflxm !<
+  real, allocatable, dimension(:,:)   :: pevdrn !<
+  real, allocatable, dimension(:,:)   :: pevdrm !<
+  real, allocatable, dimension(:,:,:) :: piflxn !<
+  real, allocatable, dimension(:,:,:) :: piflxm !<
+  real, allocatable, dimension(:,:)   :: pivdrn !<
+  real, allocatable, dimension(:,:)   :: pivdrm !<
   !
   !     * ccn-related fields.
   !
-  real, dimension(ilga,leva) :: tmpm
-  real, allocatable, dimension(:,:,:) :: pecdnc,perci
-  real, allocatable, dimension(:,:)   :: picdnc,pirci
-  real, allocatable, dimension(:,:,:) :: cecdnc,cerci
-  real, allocatable, dimension(:,:)   :: cicdnc,circi
-  real, allocatable, dimension(:,:,:) :: secdnc,serci
-  real, allocatable, dimension(:,:)   :: sicdnc,sirci
-  real, allocatable, dimension(:,:,:) :: ceddnsl,ceddnis,cewetrb, &
-                                             cenuio,ceepsm,cemolw, &
-                                             ceddnc,cekappa,cephis0, &
-                                             cedphi0
-  real, allocatable, dimension(:,:,:) :: ciddnsl,ciddnis,ciwetrb, &
-                                             cinuio,ciepsm,cimolw, &
-                                             ciddnc,cikappa,ciphis0, &
-                                             cidphi0
+  real, dimension(ilga,leva) :: tmpm !<
+  real, allocatable, dimension(:,:,:) :: pecdnc !<
+  real, allocatable, dimension(:,:,:) :: perci !<
+  real, allocatable, dimension(:,:)   :: picdnc !<
+  real, allocatable, dimension(:,:)   :: pirci !<
+  real, allocatable, dimension(:,:,:) :: cecdnc !<
+  real, allocatable, dimension(:,:,:) :: cerci !<
+  real, allocatable, dimension(:,:)   :: cicdnc !<
+  real, allocatable, dimension(:,:)   :: circi !<
+  real, allocatable, dimension(:,:,:) :: secdnc !<
+  real, allocatable, dimension(:,:,:) :: serci !<
+  real, allocatable, dimension(:,:)   :: sicdnc !<
+  real, allocatable, dimension(:,:)   :: sirci !<
+  real, allocatable, dimension(:,:,:) :: ceddnsl !<
+  real, allocatable, dimension(:,:,:) :: ceddnis !<
+  real, allocatable, dimension(:,:,:) :: cewetrb !<
+  real, allocatable, dimension(:,:,:) :: cenuio !<
+  real, allocatable, dimension(:,:,:) :: ceepsm !<
+  real, allocatable, dimension(:,:,:) :: cemolw !<
+  real, allocatable, dimension(:,:,:) :: ceddnc !<
+  real, allocatable, dimension(:,:,:) :: cekappa !<
+  real, allocatable, dimension(:,:,:) :: cephis0 !<
+  real, allocatable, dimension(:,:,:) :: cedphi0 !<
+  real, allocatable, dimension(:,:,:) :: ciddnsl !<
+  real, allocatable, dimension(:,:,:) :: ciddnis !<
+  real, allocatable, dimension(:,:,:) :: ciwetrb !<
+  real, allocatable, dimension(:,:,:) :: cinuio !<
+  real, allocatable, dimension(:,:,:) :: ciepsm !<
+  real, allocatable, dimension(:,:,:) :: cimolw !<
+  real, allocatable, dimension(:,:,:) :: ciddnc !<
+  real, allocatable, dimension(:,:,:) :: cikappa !<
+  real, allocatable, dimension(:,:,:) :: ciphis0 !<
+  real, allocatable, dimension(:,:,:) :: cidphi0 !<
   !
   !     * for extra output.
   !
-  real, dimension(ilga)                    :: voat
-  real, dimension(ilga)                    :: vbct
-  real, dimension(ilga)                    :: vast
-  real, dimension(ilga)                    :: vmdt
-  real, dimension(ilga)                    :: vsst
+  real, dimension(ilga)                    :: voat !<
+  real, dimension(ilga)                    :: vbct !<
+  real, dimension(ilga)                    :: vast !<
+  real, dimension(ilga)                    :: vmdt !<
+  real, dimension(ilga)                    :: vsst !<
   !
   !-----------------------------------------------------------------------
   !     * switches.
@@ -641,7 +685,7 @@ subroutine pam(trac,trrat, &
     vrm2 = 0.
   end if
   !
-  !     * meteorological variables for pla calculations.
+  !     * meteorological :: variables for pla calculations.
   !
   sv = min(rhta - 1., - 0.01)
   rhoa = pha/(rgas * ta)

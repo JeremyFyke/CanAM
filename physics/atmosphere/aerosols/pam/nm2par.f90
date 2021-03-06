@@ -22,31 +22,31 @@ subroutine nm2par (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  real, intent(inout), dimension(ilga,leva,isaext) :: penum
-  real, intent(inout), dimension(ilga,leva,isaext) :: pemas
-  real, intent(inout), dimension(ilga,leva,isaint) :: pinum
-  real, intent(inout), dimension(ilga,leva,isaint) :: pimas
-  real, intent(out), dimension(ilga,leva,isaext) :: pen0
-  real, intent(out), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(out), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(out), dimension(ilga,leva,isaint) :: pin0
-  real, intent(out), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(out), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(out), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, dimension(ilga,leva) :: corn
-  real, dimension(ilga,leva) :: corm
-  real, dimension(ilga,leva) :: resn
-  real, dimension(ilga,leva) :: resm
-  real, dimension(ilga,leva) :: cornt
-  real, dimension(ilga,leva) :: cormt
-  real, dimension(ilga,leva) :: resnt
-  real, dimension(ilga,leva) :: resmt
+  real, intent(inout), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(inout), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, dimension(ilga,leva) :: corn !<
+  real, dimension(ilga,leva) :: corm !<
+  real, dimension(ilga,leva) :: resn !<
+  real, dimension(ilga,leva) :: resm !<
+  real, dimension(ilga,leva) :: cornt !<
+  real, dimension(ilga,leva) :: cormt !<
+  real, dimension(ilga,leva) :: resnt !<
+  real, dimension(ilga,leva) :: resmt !<
   !
   !-----------------------------------------------------------------------
   !     * update dry particle density (internally mixed aerosol).

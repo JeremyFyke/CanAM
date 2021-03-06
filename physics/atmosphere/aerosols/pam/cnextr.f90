@@ -18,22 +18,25 @@ subroutine cnextr (bsp,xp,xps,tps,kop,irs,irsmax,irds,irgs,ibs, &
   !
   implicit real (a - h,o - z), integer (i - n)
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  integer, intent(in), dimension(ilga,leva,isec) :: irds
-  integer, intent(in), dimension(ilga,leva,isec) :: irgs
-  integer, intent(in), dimension(ilga,leva,isec) :: ibs
-  integer, intent(in), dimension(ilga,leva,isec) :: irs
-  real, intent(in), dimension(ilga,leva,isec) :: bsp
-  integer, intent(in), dimension(leva,isec) :: irsmax
-  real, intent(inout), dimension(ilga,leva,isec) :: xp
-  real, intent(out), dimension(ilga,leva,isec,irstmax) :: xps
-  real, intent(out), dimension(ilga,leva,isec,irstmax) :: tps
-  logical, intent(out), dimension(ilga,leva,isec) :: kop
-  integer, allocatable, dimension(:) :: irdsl,irgl,ibsl,irsl
-  integer, allocatable, dimension(:,:,:,:) :: irgt
-  real, allocatable, dimension(:) :: bspl
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irds !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irgs !<
+  integer, intent(in), dimension(ilga,leva,isec) :: ibs !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irs !<
+  real, intent(in), dimension(ilga,leva,isec) :: bsp !<
+  integer, intent(in), dimension(leva,isec) :: irsmax !<
+  real, intent(inout), dimension(ilga,leva,isec) :: xp !<
+  real, intent(out), dimension(ilga,leva,isec,irstmax) :: xps !<
+  real, intent(out), dimension(ilga,leva,isec,irstmax) :: tps !<
+  logical, intent(out), dimension(ilga,leva,isec) :: kop !<
+  integer, allocatable, dimension(:) :: irdsl !<
+  integer, allocatable, dimension(:) :: irgl !<
+  integer, allocatable, dimension(:) :: ibsl !<
+  integer, allocatable, dimension(:) :: irsl !<
+  integer, allocatable, dimension(:,:,:,:) :: irgt !<
+  real, allocatable, dimension(:) :: bspl !<
   !
   !-----------------------------------------------------------------------
   !

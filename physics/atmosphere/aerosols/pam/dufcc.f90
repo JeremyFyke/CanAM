@@ -43,128 +43,128 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !
   !      * i/o fields.
   !
-  real, intent(out), dimension(ilga,isdust * 2) :: diagmas
-  real, intent(out), dimension(ilga,isdust * 2) :: diagnum
-  real, intent(in),  dimension(ilga) :: flnd
-  real, intent(in),  dimension(ilga) :: gt
-  real, intent(in),  dimension(ilga) :: smfr
-  real, intent(in),  dimension(ilga) :: fn
-  real, intent(in),  dimension(ilga) :: zspd
-  real, intent(in),  dimension(ilga) :: ustard
-  real, intent(in),  dimension(ilga) :: suz0
-  real, intent(in),  dimension(ilga) :: slai
-  real, intent(in),  dimension(ilga) :: spot
-  real, intent(in),  dimension(ilga) :: st02
-  real, intent(in),  dimension(ilga) :: st03
-  real, intent(in),  dimension(ilga) :: st04
-  real, intent(in),  dimension(ilga) :: st06
-  real, intent(in),  dimension(ilga) :: st13
-  real, intent(in),  dimension(ilga) :: st14
-  real, intent(in),  dimension(ilga) :: st15
-  real, intent(in),  dimension(ilga) :: st16
-  real, intent(in),  dimension(ilga) :: st17
+  real, intent(out), dimension(ilga,isdust * 2) :: diagmas !<
+  real, intent(out), dimension(ilga,isdust * 2) :: diagnum !<
+  real, intent(in),  dimension(ilga) :: flnd !<
+  real, intent(in),  dimension(ilga) :: gt !<
+  real, intent(in),  dimension(ilga) :: smfr !<
+  real, intent(in),  dimension(ilga) :: fn !<
+  real, intent(in),  dimension(ilga) :: zspd !<
+  real, intent(in),  dimension(ilga) :: ustard !<
+  real, intent(in),  dimension(ilga) :: suz0 !<
+  real, intent(in),  dimension(ilga) :: slai !<
+  real, intent(in),  dimension(ilga) :: spot !<
+  real, intent(in),  dimension(ilga) :: st02 !<
+  real, intent(in),  dimension(ilga) :: st03 !<
+  real, intent(in),  dimension(ilga) :: st04 !<
+  real, intent(in),  dimension(ilga) :: st06 !<
+  real, intent(in),  dimension(ilga) :: st13 !<
+  real, intent(in),  dimension(ilga) :: st14 !<
+  real, intent(in),  dimension(ilga) :: st15 !<
+  real, intent(in),  dimension(ilga) :: st16 !<
+  real, intent(in),  dimension(ilga) :: st17 !<
   !
-  real, dimension(ilga,isec) :: tdflx
-  real, dimension(ilga,isec) :: tdsize
-  real, dimension(ilga,isec) :: tdvar
-  real, dimension(ilga) :: tdmask
+  real, dimension(ilga,isec) :: tdflx !<
+  real, dimension(ilga,isec) :: tdsize !<
+  real, dimension(ilga,isec) :: tdvar !<
+  real, dimension(ilga) :: tdmask !<
   !
-  real, intent(out), dimension(ilga) :: defa
-  real, intent(out), dimension(ilga) :: defc
-  real, intent(out), dimension(ilga) :: fall
-  real, intent(out), dimension(ilga) :: fa10
-  real, intent(out), dimension(ilga) :: fa2
-  real, intent(out), dimension(ilga) :: fa1
-  real, intent(out), dimension(ilga) :: duwd
-  real, intent(out), dimension(ilga) :: dust
-  real, intent(out), dimension(ilga) :: duth
-  real, intent(out), dimension(ilga) :: usmk
+  real, intent(out), dimension(ilga) :: defa !<
+  real, intent(out), dimension(ilga) :: defc !<
+  real, intent(out), dimension(ilga) :: fall !<
+  real, intent(out), dimension(ilga) :: fa10 !<
+  real, intent(out), dimension(ilga) :: fa2 !<
+  real, intent(out), dimension(ilga) :: fa1 !<
+  real, intent(out), dimension(ilga) :: duwd !<
+  real, intent(out), dimension(ilga) :: dust !<
+  real, intent(out), dimension(ilga) :: duth !<
+  real, intent(out), dimension(ilga) :: usmk !<
   !
   !      * internal work fields.
   !
-  real, dimension(nclass) :: uth
-  real, dimension(nats,nclass) :: srel
-  real, dimension(nats,nclass) :: srelv
-  real, dimension(nats,nclass) :: su_srelv
+  real, dimension(nclass) :: uth !<
+  real, dimension(nats,nclass) :: srel !<
+  real, dimension(nats,nclass) :: srelv !<
+  real, dimension(nats,nclass) :: su_srelv !<
   !
-  real, dimension(ntrace) :: dpk
-  real, dimension(ntrace) :: dbmin
-  real, dimension(ntrace) :: dbmax
-  real, dimension(ilga) :: c_eff
-  real, dimension(ilga) :: dust_mask
-  real, dimension(ilga) :: ustar_d
-  real, dimension(ilga) :: du_wind
-  real, dimension(ilga) :: du_th
-  real, dimension(ilga) :: ustar_acrit
-  real, dimension(ilga) :: duz01
-  real, dimension(ilga) :: duz02
-  real, dimension(ilga) :: st01
+  real, dimension(ntrace) :: dpk !<
+  real, dimension(ntrace) :: dbmin !<
+  real, dimension(ntrace) :: dbmax !<
+  real, dimension(ilga) :: c_eff !<
+  real, dimension(ilga) :: dust_mask !<
+  real, dimension(ilga) :: ustar_d !<
+  real, dimension(ilga) :: du_wind !<
+  real, dimension(ilga) :: du_th !<
+  real, dimension(ilga) :: ustar_acrit !<
+  real, dimension(ilga) :: duz01 !<
+  real, dimension(ilga) :: duz02 !<
+  real, dimension(ilga) :: st01 !<
   !
-  real, dimension(ilga,ntrace) :: flux_6h
-  real, dimension(ilga,ntrace) :: fluxbin
-  real, dimension(ilga,nclass) :: fluxtyp
-  real, dimension(ilga,nclass) :: fluxdiam1
-  real, dimension(ilga,nclass) :: fluxdiam2
-  real, dimension(ilga,nclass) :: fluxdiam3
-  real, dimension(ilga,nclass) :: fluxdiam4
-  real, dimension(ilga,nclass) :: fluxdiam6
-  real, dimension(ilga,nclass) :: fluxdiam_pf
-  real, dimension(ilga,nclass) :: fluxdiam13
-  real, dimension(ilga,nclass) :: fluxdiam14
-  real, dimension(ilga,nclass) :: fluxdiam15
-  real, dimension(ilga,nclass) :: fluxdiam16
-  real, dimension(ilga,nclass) :: fluxdiam17
-  real, dimension(ilga) :: fluxall
-  real, dimension(ilga) :: fluxa10
-  real, dimension(ilga) :: fluxa2
-  real, dimension(ilga) :: fluxa1
-  real, dimension(ilga) :: flux_ai
-  real, dimension(ilga) :: flux_ci
+  real, dimension(ilga,ntrace) :: flux_6h !<
+  real, dimension(ilga,ntrace) :: fluxbin !<
+  real, dimension(ilga,nclass) :: fluxtyp !<
+  real, dimension(ilga,nclass) :: fluxdiam1 !<
+  real, dimension(ilga,nclass) :: fluxdiam2 !<
+  real, dimension(ilga,nclass) :: fluxdiam3 !<
+  real, dimension(ilga,nclass) :: fluxdiam4 !<
+  real, dimension(ilga,nclass) :: fluxdiam6 !<
+  real, dimension(ilga,nclass) :: fluxdiam_pf !<
+  real, dimension(ilga,nclass) :: fluxdiam13 !<
+  real, dimension(ilga,nclass) :: fluxdiam14 !<
+  real, dimension(ilga,nclass) :: fluxdiam15 !<
+  real, dimension(ilga,nclass) :: fluxdiam16 !<
+  real, dimension(ilga,nclass) :: fluxdiam17 !<
+  real, dimension(ilga) :: fluxall !<
+  real, dimension(ilga) :: fluxa10 !<
+  real, dimension(ilga) :: fluxa2 !<
+  real, dimension(ilga) :: fluxa1 !<
+  real, dimension(ilga) :: flux_ai !<
+  real, dimension(ilga) :: flux_ci !<
   !
   !      * auxiliary variables
   !
-  real :: dpb(nclass + 1)
-  real :: dpc(nclass)
-  real, dimension(ilga,nclass) :: fluxmas
-  real, dimension(ilga,nclass) :: fluxnum
-  real :: drb(isec)
-  real :: dre(isec)
-  real :: drm(isec)
-  real :: flux_num(ilga,isec)
-  integer :: inb(isec)
-  integer :: ine(isec)
+  real :: dpb(nclass + 1) !<
+  real, dimension(nclass) :: dpc !<
+  real, dimension(ilga,nclass) :: fluxmas !<
+  real, dimension(ilga,nclass) :: fluxnum !<
+  real, dimension(isec) :: drb !<
+  real, dimension(isec) :: dre !<
+  real, dimension(isec) :: drm !<
+  real, dimension(ilga,isec) :: flux_num !<
+  integer, dimension(isec) :: inb !<
+  integer, dimension(isec) :: ine !<
   !
-  real :: aaa
-  real :: bb
-  real :: ccc
-  real :: ddd
-  real :: ee
-  real :: ff
-  real :: d1
-  real :: feff
-  real :: rdp
-  real :: dlast
-  real :: ustar
-  real :: uthp(ilga,nats)
-  real :: alpha
-  real :: waa(nats)
-  real :: wbb(ilga)
-  real :: fdp1
-  real :: fdp2
+  real :: aaa !<
+  real :: bb !<
+  real :: ccc !<
+  real :: ddd !<
+  real :: ee !<
+  real :: ff !<
+  real :: d1 !<
+  real :: feff !<
+  real :: rdp !<
+  real :: dlast !<
+  real :: ustar !<
+  real, dimension(ilga,nats) :: uthp !<
+  real :: alpha !<
+  real, dimension(nats) :: waa !<
+  real, dimension(ilga) :: wbb !<
+  real :: fdp1 !<
+  real :: fdp2 !<
   !
-  integer :: il
-  integer :: j
-  integer :: kk
-  integer :: nn
-  integer :: i_soil
-  integer :: kkmin
-  integer :: kkk
-  integer :: dn(ilga)
-  integer :: dk(ilga,nclass)
+  integer :: il !<
+  integer :: j !<
+  integer :: kk !<
+  integer :: nn !<
+  integer :: i_soil !<
+  integer :: kkmin !<
+  integer :: kkk !<
+  integer, dimension(ilga) :: dn !<
+  integer, dimension(ilga,nclass) :: dk !<
   !
-  integer :: zschm
-  integer :: wschm
-  integer :: solschm
+  integer :: zschm !<
+  integer :: wschm !<
+  integer :: solschm !<
   !        z0 scheme, 1: new scheme prigent et al 2002, 0: old scheme z01=z02=0.001
   data zschm /1/
   !        soil water scheme, 1: new scheme fecan, 0: old scheme 0.99

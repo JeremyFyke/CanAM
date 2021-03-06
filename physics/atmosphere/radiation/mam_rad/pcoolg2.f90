@@ -27,7 +27,38 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   ! called by mamrad2
   ! calls nothing
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a10
+  real :: aku
+  real :: al
+  real :: amat
+  real :: ao3
+  real :: bmat
+  real :: boltz
+  real :: const
+  real :: constb
+  real :: d
+  real :: d1
+  real :: d2
+  real :: hh
+  integer :: i
+  integer :: ig
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: im
+  integer :: is
+  integer :: j
+  integer :: js
+  real :: tt
+  real :: x
+  real :: xh
+  real :: y
+  real :: z
+  real :: zco2o
+  real :: zn2
+  real :: zo2
 
   ! input:
   ! t(longitude,67)  - temperature (k) at x(=0-16.5, 0.25) levels

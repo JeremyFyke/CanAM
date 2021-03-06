@@ -101,7 +101,40 @@ subroutine mamrad4(hrs, hrl, &
   ! ^^^^^^ (should be ordered similar to the input, i.e. top -> surface)
   ! hrs, hrl(ilg,lay) - total solar and ir heating from ckd and the ma.
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a10
+  real :: aku
+  real :: alambda
+  real :: chem
+  real :: co2_ppm
+  real :: co2clp
+  real :: co2ht
+  real :: const
+  real :: d
+  real :: g
+  real :: h2ol
+  real :: h2os
+  real :: heato2
+  integer :: i
+  integer :: il
+  integer :: k
+  integer :: kk
+  real :: o2ht
+  real :: o3ht
+  real :: s
+  real :: srb
+  real :: src
+  real :: src1
+  real :: src2
+  real :: tt
+  real :: wco2l
+  real :: xf
+  real :: xhf
+  real :: y
+  real :: z
+  real :: zco2o
+  real :: zn2
+  real :: zo2
 
   real, dimension(ilg,lay) :: hrs !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: hrl !< Variable description\f$[units]\f$

@@ -19,7 +19,19 @@ subroutine coolw(cw,cmh2o,t,amuvf,pvf,kmx,lmx,il1,il2)
   ! called by mamrad
   ! calls nothing
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: alta
+  real :: f1
+  real :: f2
+  real :: fl
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: k
+  integer :: kmx
+  integer :: lmx
+  real :: t2
+  real :: ta
 
   !
   ! output:

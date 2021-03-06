@@ -25,7 +25,18 @@ subroutine soleff(heat,qof,s1,xvf,pvf,effh,kmx,kmxp,lmx,il1,il2)
   ! calls nothing
 
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: k
+  integer :: kk
+  integer :: kko3
+  integer :: kmx
+  integer :: kmxp
+  integer :: ko3
+  integer :: lmx
+  real :: p
 
   real, dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
   real, dimension(lmx,kmxp) :: s1 !< Variable description\f$[units]\f$

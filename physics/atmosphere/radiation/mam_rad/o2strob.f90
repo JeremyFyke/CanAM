@@ -24,7 +24,20 @@ subroutine o2strob(heat,rmu0,pmb,to2,effsrc,o2vf,amuvf,cpvf, &
   ! called by mamrad
   ! calls nothing
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: g
+  real :: heato2
+  integer :: i
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: kmx
+  integer :: kmxp
+  integer :: lmx
+  real :: srb
+  real :: src
+  real :: src1
+  real :: src2
 
   real, dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
   real, dimension(lmx,kmxp) :: pmb !< Variable description\f$[units]\f$

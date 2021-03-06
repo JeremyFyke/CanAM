@@ -22,7 +22,14 @@ subroutine precl2(pdr,pcd,idr,icd, &
   ! calls detint
   !
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: k
+  real :: xc
+  real :: xr
+  real :: z
+  real :: z1
+  real :: z2
 
   !  input: n     - number of model levels
   !         xvf   - model levels (mid-layer, defined in thermdat2)

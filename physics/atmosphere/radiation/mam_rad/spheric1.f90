@@ -32,7 +32,43 @@ subroutine spheric1(heat,pmb,t,cmo3,qof,rmu0, &
   ! called by mamrad
   ! calls nothing
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: am
+  real :: ch
+  real :: effha
+  real :: ehu1
+  real :: ehz
+  real :: go2
+  real :: go3
+  real :: grav
+  real :: ha
+  real :: heato2
+  real :: heato3
+  real :: hm
+  real :: hscal
+  real :: hu
+  real :: hvsp
+  real :: hz_o2
+  real :: hz_o3
+  integer :: i
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: k
+  integer :: km
+  integer :: kmax
+  integer :: kmin
+  integer :: kmx
+  integer :: kmxp
+  integer :: kp
+  integer :: kr
+  integer :: krp
+  integer :: lmx
+  real :: srb
+  real :: src
+  real :: src1
+  real :: src2
+  real :: srfact
 
   ! output array (heating in k/s)
 

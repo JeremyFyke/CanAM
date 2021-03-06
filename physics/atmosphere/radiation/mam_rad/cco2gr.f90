@@ -44,7 +44,37 @@ subroutine cco2gr(rco2)
   !           so that starting up from this level any arbitrary vertical grid
   !           could be used.
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: a18lin
+  real :: a150
+  real :: a360
+  real :: a540
+  real :: a720
+  real :: al
+  real :: alo
+  real :: amat
+  real :: b150
+  real :: b360
+  real :: b540
+  real :: b720
+  real :: bmat
+  real :: co2cl
+  real :: co2o
+  real :: co2vp
+  real :: cor
+  real :: cor150
+  real :: cor360
+  real :: cor540
+  real :: cor720
+  integer :: i
+  integer :: ig
+  integer :: isgn
+  integer :: j
+  real :: rco2
+  real :: uco2
+  real :: uco2co
+  real :: uco2ro
 
   common /co2cfg/ amat(43,9),bmat(43,9),al(17)
 

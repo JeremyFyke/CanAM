@@ -24,7 +24,36 @@ subroutine dpmco2
   !
   ! common blocks are used in  mamrad2, precl, pcoolg2, cco2gr, co2nir
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a10
+  real :: a150
+  real :: a360
+  real :: a540
+  real :: a720
+  real :: aku
+  real :: alo
+  real :: b150
+  real :: b360
+  real :: b540
+  real :: b720
+  real :: boltz
+  real :: co2cl
+  real :: co2o
+  real :: co2vp
+  real :: const
+  real :: constb
+  real :: cor150
+  real :: cor360
+  real :: cor540
+  real :: cor720
+  integer :: i
+  integer :: ig
+  integer :: ix
+  integer :: js
+  real :: uco2co
+  real :: uco2ro
+  real :: xr
+  real :: xrh
   !==================================================================
   ! physical (adjustable) parameters
   !

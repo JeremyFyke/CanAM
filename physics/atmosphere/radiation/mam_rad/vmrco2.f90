@@ -18,7 +18,13 @@ subroutine vmrco2(co2vf,xvf,cco2,kmx)
   ! c called by mamrad
   ! calls a18lin
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a18lin
+  real :: cco2
+  integer :: i
+  integer :: k
+  integer :: kmx
+  real :: x
 
   ! input: xvf - vertical array of scale heights
   !        cco2 - co2 vmr in the troposphere

@@ -15,7 +15,11 @@ subroutine pco2nir
   !
   !                                    september, 2002, v.i. fomichev
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: in
+  integer :: ix
+  real :: qnir
+  real :: tco2ir
   !==================================================================
   ! physical (adjustable) parameters
   !

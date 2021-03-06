@@ -44,7 +44,33 @@ subroutine thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   ! called by model driver outside of parallel region
   ! calls a18lin
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a18lin
+  real :: ana
+  real :: g1
+  real :: g2
+  integer :: i
+  integer :: k
+  integer :: kk
+  integer :: kmxm
+  integer :: lay
+  real :: p
+  real :: x
+  real :: x1ch4l
+  real :: x1co2s
+  real :: x1o3l
+  real :: x1wvl3
+  real :: x1wvs2
+  real :: x1wvs3
+  real :: x2ch4l
+  real :: x2co2s
+  real :: x2o3l
+  real :: x2wvl3
+  real :: x2wvs2
+  real :: x2wvs3
+  real :: x3co2s
+  real :: x4co2s
+  real :: xk
 
   ! input:  etag(lay) - model hybrid levels [p/p(surface)] for the mid-layers
   !                     levels ordered from the top (1 - moon layer) down.

@@ -19,7 +19,20 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
   ! calls nothing
 
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: f1
+  real :: f2
+  real :: f3
+  real :: g
+  real :: h1
+  real :: h2
+  integer :: i
+  integer :: k
+  integer :: kr
+  integer :: l
+  integer :: n1
+  integer :: n2
+  integer :: nvs
   real, dimension(n1) :: x1 !< Variable description\f$[units]\f$
   real, dimension(n2) :: x2 !< Variable description\f$[units]\f$
   real, dimension(n1) :: y1 !< Variable description\f$[units]\f$

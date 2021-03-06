@@ -24,7 +24,13 @@ function a18lin(x,xn,yn,m,n)
   !  a18lin - value of function for x
 
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a18lin
+  integer :: i
+  integer :: k
+  integer :: m
+  integer :: n
+  real :: x
   real, dimension(n) :: xn !< Variable description\f$[units]\f$
   real, dimension(n) :: yn !< Variable description\f$[units]\f$
   !==================================================================

@@ -16,7 +16,18 @@ subroutine detint(x,xn,n,z,z1,z2,k)
   ! called by precl
   ! calls nothing
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: a1
+  real :: a2
+  integer :: i
+  integer :: k
+  integer :: l1
+  integer :: n
+  real :: x
+  real :: z
+  real :: z1
+  real :: z2
 
   ! input:   x, xn(n)
 

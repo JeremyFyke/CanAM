@@ -39,7 +39,24 @@ subroutine co2nir(hsco2,hr,rmu0, &
   ! k1co2s,k2co2s, wco2s,wco2st - indexes and weights to implement the heating
   !                           (passed through radidx, calculated in thermdat2)
 
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a18lin
+  real :: cco2
+  real :: co2cl
+  real :: co2vp
+  real :: g
+  real :: heatco2
+  integer :: i
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: k
+  integer :: kk
+  integer :: lay
+  real :: qnir
+  real :: tco2
+  real :: tco2ir
 
   real, dimension(ilg,lay) :: hsco2 !< Variable description\f$[units]\f$
   real, dimension(ilg) :: rmu0 !< Variable description\f$[units]\f$

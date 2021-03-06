@@ -47,7 +47,39 @@ subroutine phsil6 (gtrow,  gtrol,  gtrom, &
   !     * sicn_crt=threshold of sea-ice fraction above which point is
   !     *          considered to be ice-covered.
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: conf
+  real :: coni
+  real :: cpack
+  real :: csno
+  real :: day
+  real :: days
+  real :: delt
+  real :: deni
+  real :: dfsic
+  real :: dt1
+  real :: dt2
+  real :: dt3
+  real :: gmt
+  real :: gtfsw
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: m
+  integer :: mday
+  integer :: mdaym
+  integer :: mm1
+  integer :: n
+  real :: one
+  real :: rkhi
+  real :: sbc
+  real :: sic_min
+  real :: sicn_crt
+  real :: sicold
+  real :: snomax
+  real :: zero
 
   real     :: gtrow(ilg) !<
   real     :: gtrol(ilg) !<

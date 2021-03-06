@@ -1,96 +1,99 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE A18INT(X1,Y1,X2,Y2,N1,N2)
-C****************************************************************************
-C*                                                                          *
-C*                    SUBROUTINE A18INT                                     *
-C*                                                                          *
-C****************************************************************************
-C
-C         third order spline interpolation
-C input argument and function:  X1(1:N1),Y1(1:N1)
-C output argument and function: X2(1:N2)X2(1:N2),Y2(1:N2)
-C the necessary conditionts are: X1(I) < X1(I+1), and the same for X2 array.
-C
-C called by CCO2GR
-C calls nothing
+subroutine a18int(x1,y1,x2,y2,n1,n2)
+  !****************************************************************************
+  !*                                                                          *
+  !*                    subroutine a18int                                     *
+  !*                                                                          *
+  !****************************************************************************
+  !
+  !         third order spline interpolation
+  ! input argument and function:  x1(1:n1),y1(1:n1)
+  ! output argument and function: x2(1:n2)x2(1:n2),y2(1:n2)
+  ! the necessary conditionts are: x1(i) < x1(i+1), and the same for x2 array.
+  !
+  ! called by cco2gr
+  ! calls nothing
 
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-      REAL   X1(N1)     !<Variable description\f$[units]\f$
-      REAL   X2(N2)     !<Variable description\f$[units]\f$
-      REAL   Y1(N1)     !<Variable description\f$[units]\f$
-      REAL   Y2(N2),A(150),E(150),F(150),H(150)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-      H2=X1(1)
-      NVS=N1-1
-      DO 1 K=1,NVS
-      H1=H2
-      H2=X1(K+1)
-      H(K)=H2-H1
-    1 CONTINUE
-      A(1)=0.
-      A(N1)=0.
-      E(N1)=0.
-      F(N1)=0.
-      H1=H(N1-1)
-      F1=Y1(N1-1)
-      F2=Y1(N1)
-      DO 2 KR=2,NVS
-      K=NVS+2-KR
-      H2=H1
-      H1=H(K-1)
-      F3=F2
-      F2=F1
-      F1=Y1(K-1)
-      G=1/(H2*E(K+1)+2.*(H1+H2))
-      E(K)=-H1*G
-      F(K)=(3.*((F3-F2)/H2-(F2-F1)/H1)-H2*F(K+1))*G
-    2 CONTINUE
-      G=0.
-      DO 3 K=2,NVS
-      G=E(K)*G+F(K)
-      A(K)=G
-    3 CONTINUE
-      L=1
-      DO 4 I=1,N2
-      G=X2(I)
-      DO 6 K=L,NVS
-      IF(G.GT.X1(K+1)) CYCLE
-      L=K
-      GOTO 5
-    6 CONTINUE
-      L=NVS
-    5 G=G-X1(L)
-      H2=H(L)
-      F2=Y1(L)
-      F1=H2**2
-      F3=G**2
-      Y2(I)=F2+G/H2*(Y1(L+1)-F2-(A(L+1)*(F1-F3)+
-     *               A(L)*(2.*F1-3.*G*H2+F3))/3.)
-    4 CONTINUE
-      RETURN
-      END
+  implicit real   (a-h,o-z),  integer (i-n)
+  real, dimension(n1) :: x1 !< Variable description\f$[units]\f$
+  real, dimension(n2) :: x2 !< Variable description\f$[units]\f$
+  real, dimension(n1) :: y1 !< Variable description\f$[units]\f$
+  real   :: y2(n2) !< Variable description\f$[units]\f$
+  real   :: a(150) !<
+  real   :: e(150) !<
+  real   :: f(150) !<
+  real   :: h(150) !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  h2=x1(1)
+  nvs=n1-1
+  do 1 k=1,nvs
+    h1=h2
+    h2=x1(k+1)
+    h(k)=h2-h1
+ 1 continue
+  a(1)=0.
+  a(n1)=0.
+  e(n1)=0.
+  f(n1)=0.
+  h1=h(n1-1)
+  f1=y1(n1-1)
+  f2=y1(n1)
+  do 2 kr=2,nvs
+    k=nvs+2-kr
+    h2=h1
+    h1=h(k-1)
+    f3=f2
+    f2=f1
+    f1=y1(k-1)
+    g=1/(h2*e(k+1)+2.*(h1+h2))
+    e(k)=-h1*g
+    f(k)=(3.*((f3-f2)/h2-(f2-f1)/h1)-h2*f(k+1))*g
+ 2 continue
+  g=0.
+  do k=2,nvs
+    g=e(k)*g+f(k)
+    a(k)=g
+  end do ! loop 3
+  l=1
+  do i=1,n2
+    g=x2(i)
+    do k=l,nvs
+      if (g>x1(k+1)) cycle
+      l=k
+      goto 5
+    end do ! loop 6
+    l=nvs
+    5 g=g-x1(l)
+    h2=h(l)
+    f2=y1(l)
+    f1=h2**2
+    f3=g**2
+    y2(i)=f2+g/h2*(y1(l+1)-f2-(a(l+1)*(f1-f3)+ &
+                a(l)*(2.*f1-3.*g*h2+f3))/3.)
+  end do ! loop 4
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

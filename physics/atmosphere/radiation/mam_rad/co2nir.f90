@@ -1,149 +1,149 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CO2NIR(HSCO2,HR,RMU0,
-     1                  XVF,CO2VF,PCD,ICD,K1CO2S,K2CO2S,WCO2S,WCO2ST,
-     2                  CCO2,LAY,ILG,IL1,IL2)
-C****************************************************************************
-C*                                                                          *
-C*                    SUBROUTINE CO2NIR                                     *
-C*                                                                          *
-C****************************************************************************
-C
-C to calculate solar heating in the Near IR CO2 bands. Method by
-C Ogibalov and Fomichev [ASR, 2002] is used.
-C
-C                                    September, 2002, V.I. Fomichev
-C              - modified for the CKD scheme, Novrmber, 2004, V.I. Fomichev
-C called by MAMRAD2
-C Calls A18LIN
-C
-C OUTPUT: HSCO2 -- solar heating in the Near IR bands in K/s at model grid
-C ^^^^^^ 
-C INPUT:  RMU0 -- cosine of the solar zenith angle;
-C ^^^^^   CCO2 -- CO2 vmr in the troposphere
-C         xvf  -- model vertical grid in pressure scale height
-C                         (passed through THERDAT, calculated by THERMDAT2)
-C         CO2vf-- CO2 v.m.r. (passed through THERDAT, calculated by vmrCO2,
-C                             which is called from MAMRAD2)
-C         CO2CL-- CO2 column amount at XR grid (0-16.5,0.25) (passed through
-C                                 PIRCO2, determined by DPMCO2 subroutine,
-C                                 based on vmr from CO2VP array)
-C TCO2IR, QNIR -- parameterization coefficients (passed through CO2NIR,
-C                                   determined in PCO2NIR subroutine)
-C     PCD, ICD -- coefficients and indexes for interpolation from radiation
-C                 to model vertical grid (passed through VFCLPR, calculated
-C                 by PRECL2 which is called after THERMDAT2)
-C K1CO2S,K2CO2S, WCO2S,WCO2ST - indexes and weights to implement the heating
-C                           (passed through RADIDX, calculated in THERMDAT2)
+subroutine co2nir(hsco2,hr,rmu0, &
+                        xvf,co2vf,pcd,icd,k1co2s,k2co2s,wco2s,wco2st, &
+                        cco2,lay,ilg,il1,il2)
+  !****************************************************************************
+  !*                                                                          *
+  !*                    subroutine co2nir                                     *
+  !*                                                                          *
+  !****************************************************************************
+  !
+  ! to calculate solar heating in the near ir co2 bands. method by
+  ! ogibalov and fomichev [asr, 2002] is used.
+  !
+  !                                    september, 2002, v.i. fomichev
+  !              - modified for the ckd scheme, novrmber, 2004, v.i. fomichev
+  ! called by mamrad2
+  ! calls a18lin
+  !
+  ! output: hsco2 -- solar heating in the near ir bands in k/s at model grid
+  ! ^^^^^^
+  ! input:  rmu0 -- cosine of the solar zenith angle
+  ! ^^^^^   cco2 -- co2 vmr in the troposphere
+  !         xvf  -- model vertical grid in pressure scale height
+  !                         (passed through therdat, calculated by thermdat2)
+  !         co2vf-- co2 v.m.r. (passed through therdat, calculated by vmrco2,
+  !                             which is called from mamrad2)
+  !         co2cl-- co2 column amount at xr grid (0-16.5,0.25) (passed through
+  !                                 pirco2, determined by dpmco2 subroutine,
+  !                                 based on vmr from co2vp array)
+  ! tco2ir, qnir -- parameterization coefficients (passed through co2nir,
+  !                                   determined in pco2nir subroutine)
+  !     pcd, icd -- coefficients and indexes for interpolation from radiation
+  !                 to model vertical grid (passed through vfclpr, calculated
+  !                 by precl2 which is called after thermdat2)
+  ! k1co2s,k2co2s, wco2s,wco2st - indexes and weights to implement the heating
+  !                           (passed through radidx, calculated in thermdat2)
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real   (a-h,o-z),  integer (i-n)
 
-      REAL HSCO2(ILG,LAY)               !<Variable description\f$[units]\f$
-      REAL RMU0(ILG)                    !<Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: hsco2 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu0 !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(LAY)   :: XVF   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(LAY)   :: CO2VF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(3,LAY) :: PCD   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(LAY)   :: WCO2S !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(LAY)   :: WCO2ST!<Variable description\f$[units]\f$        
-      INTEGER K1CO2S                    !<Variable description\f$[units]\f$
-      INTEGER K2CO2S                    !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(LAY)   :: ICD   !<Variable description\f$[units]\f$
+  real  , dimension(lay)   :: xvf !< Variable description\f$[units]\f$
+  real  , dimension(lay)   :: co2vf !< Variable description\f$[units]\f$
+  real  , dimension(3,lay) :: pcd !< Variable description\f$[units]\f$
+  real  , dimension(lay)   :: wco2s !< Variable description\f$[units]\f$
+  real  , dimension(lay)   :: wco2st !< Variable description\f$[units]\f$
+  integer :: k1co2s !< Variable description\f$[units]\f$
+  integer :: k2co2s !< Variable description\f$[units]\f$
+  integer,dimension(lay)   :: icd !< Variable description\f$[units]\f$
 
-      COMMON /PIRCO2/ CO2VP(67), CO2CL(67)
-      COMMON /CO2NIRP/ TCO2IR(49,10),QNIR(49,10)
+  common /pirco2/ co2vp(67), co2cl(67)
+  common /co2nirp/ tco2ir(49,10),qnir(49,10)
 
-c auxiliary arrays
-      real HR(ILG,49)                   !<Variable description\f$[units]\f$
-      REAL tCO2o(10), qCO2o(10)
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-c============================================================================
-c initialization
-      do k=1,LAY
-      do il = IL1,IL2
-      HSCO2(il,k)=0.0
-      end do
-      end do
+  ! auxiliary arrays
+  real, dimension(ilg,49) :: hr !< Variable description\f$[units]\f$
+  real :: tco2o(10) !<
+  real :: qco2o(10) !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !============================================================================
+  ! initialization
+  do k=1,lay
+    do il = il1,il2
+      hsco2(il,k)=0.0
+    end do
+  end do
 
-      do k=1,49
-      do il = IL1,IL2
-      HR(il,k)=1.0
-      end do
-      end do
+  do k=1,49
+    do il = il1,il2
+      hr(il,k)=1.0
+    end do
+  end do
 
-C ***** HEATING AT RADIATION VERTICAL GRID (x=2-14,0.25):
+  ! ***** heating at radiation vertical grid (x=2-14,0.25):
 
-      DO 10 k=1,49
+  do k=1,49
 
-c parameterization coefficients for level "k"
-      do i=1,10
-      tCO2o(i)=TCO2IR(k,i)
-      qCO2o(i)=QNIR(k,i)
-      end do
-c column CO2 amount above level "k"
-      tCO2=CO2CL(k+8)*CCO2/3.600E-04
+    ! parameterization coefficients for level "k"
+    do i=1,10
+      tco2o(i)=tco2ir(k,i)
+      qco2o(i)=qnir(k,i)
+    end do
+    ! column co2 amount above level "k"
+    tco2=co2cl(k+8)*cco2/3.600e-04
 
-      DO 11 il=IL1, IL2
+    do il=il1, il2
 
-        heatCO2=0.0
-        IF (RMU0(IL) .gt. 0.0) THEN
+      heatco2=0.0
+      if (rmu0(il) > 0.0) then
 
-c CO2 amount along the paths
-        g=log(tCO2*35./SQRT(1224.0*RMU0(IL)*RMU0(IL)+1.))
+        ! co2 amount along the paths
+        g=log(tco2*35./sqrt(1224.0*rmu0(il)*rmu0(il)+1.))
 
-c solar heating:
-        if(g.lt.tCO2o(1)) then
-           heatCO2=qCO2o(1)
-        else if (g.gt.tCO2o(10)) then
-           heatCO2=0.0
+        ! solar heating:
+        if (g<tco2o(1)) then
+          heatco2=qco2o(1)
+        else if (g>tco2o(10)) then
+          heatco2=0.0
         else
-           heatCO2=a18lin(g,tCO2o,qCO2o,1,10)
+          heatco2=a18lin(g,tco2o,qco2o,1,10)
         end if
 
-        END IF      ! RMU0
+      end if      ! rmu0
 
-        HR(il,k)=heatCO2
+      hr(il,k)=heatco2
 
-   11 CONTINUE
-   10 CONTINUE
+    end do ! loop 11
+  end do ! loop 10
 
-C ***** HEATING AT MODEL GRID
+  ! ***** heating at model grid
 
-      DO 20 k=K1CO2S,K2CO2S-1
-      kk = ICD(k)
-        do 21 il = IL1,IL2
-        HSCO2(il,k) = CO2vf(k)*(PCD(1,k)*HR(il,kk)+
-     +                PCD(2,k)*HR(il,kk+1)+PCD(3,k)*HR(il,kk+2))
-   21   continue
-   20 CONTINUE
-      DO 22 k=K2CO2S,LAY 
-          do 23 il = IL1,IL2
-          HSCO2(il,k) = WCO2ST(k)*CO2vf(k)*HR(il,48)
-   23     continue
-   22 CONTINUE
+  do k=k1co2s,k2co2s-1
+    kk = icd(k)
+    do il = il1,il2
+      hsco2(il,k) = co2vf(k)*(pcd(1,k)*hr(il,kk)+ &
+                      pcd(2,k)*hr(il,kk+1)+pcd(3,k)*hr(il,kk+2))
+    end do ! loop 21
+  end do ! loop 20
+  do k=k2co2s,lay
+    do il = il1,il2
+      hsco2(il,k) = wco2st(k)*co2vf(k)*hr(il,48)
+    end do ! loop 23
+  end do ! loop 22
 
-      return
-      end
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

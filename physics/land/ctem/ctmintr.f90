@@ -100,14 +100,12 @@ subroutine ctmintr(datain, ctmin,  ntin, &
               datout(ij,n) = facta * datain(ij,nin-1) &
                                        + factb * datain(ij,nin)
             end do ! loop 310
-            goto 900
+            exit
           end if
         end do ! loop 380
 
       end if
     end if
-
-900 continue
   end do ! loop 900
 
   !     ------------------------------------------------------------------

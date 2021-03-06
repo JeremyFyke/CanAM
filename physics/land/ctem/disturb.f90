@@ -544,435 +544,433 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   end do ! loop 180
 
   !     if not simulating fire, leave the subroutine now.
-  if (.not. dofire) goto 600
+  if (dofire) then
 
-  !
-  !     initialization ends
-  !
-  !     ------------------------------------------------------------------
-  !
-  !     find the probability of fire as a product of three functions
-  !     with dependence on total biomass, soil moisture, and lightning
-  !
-  !     1. dependence on total biomass
-  !
-  do j = 1, icc
-    do i = il1, il2
-      if (fcancmx(i,j)>0.0) then
-        !         root biomass is not used to initiate fire. for example if
-        !         the last fire burned all grass leaves, and some of the roots
-        !         were left, its unlikely these roots could catch fire.
-        biomass(i,j)=gleafmas(i,j)+bleafmas(i,j)+stemmass(i,j)+ &
-                  litrmass(i,j)
-      end if
-    end do ! loop 210
-  end do ! loop 200
-  !
-  !     find average biomass over the vegetated fraction
-  !
-  do j = 1, icc
-    do i = il1, il2
-      if (fcancmx(i,j)>0.0) then
-        avgbmass(i) = avgbmass(i)+biomass(i,j)*fcancmx(i,j)
-      end if
-    end do ! loop 230
-  end do ! loop 220
-  !
-  do i = il1, il2
-    fcsum(i)=fcancmx(i,1)+fcancmx(i,2)+fcancmx(i,3)+fcancmx(i,4)+ &
-            fcancmx(i,5)+fcancmx(i,6)+fcancmx(i,7)+fcancmx(i,8)+ &
-            fcancmx(i,9)
-
-    if (fcsum(i)>zero) then
-      avgbmass(i)=avgbmass(i)/fcsum(i)
-    else
-      avgbmass(i)=0.0
-    end if
     !
-    if (avgbmass(i)>=bmasthrs(2)) then
-      bterm(i)=1.0
-    else if (avgbmass(i)<bmasthrs(2).and. &
-     avgbmass(i)>bmasthrs(1)) then
-      bterm(i)=(avgbmass(i)-bmasthrs(1))/(bmasthrs(2)-bmasthrs(1))
-    else if (avgbmass(i)<=bmasthrs(1)) then
-      bterm(i)=0.0  ! no fire if biomass below the lower threshold
-    end if
-    bterm(i)=max(0.0, min(bterm(i),1.0))
-  end do ! loop 250
-  !
-  !     2. dependence on soil moisture
-  !
-  !     this is calculated in a way such that more dry the root zone
-  !     of a pft type is, and more fractional area is covered with that
-  !     pft, the more likely it is that fire will get started. that is
-  !     the dryness factor is weighted by fraction of roots in soil
-  !     layers, as well as according to the fractional coverage of
-  !     different pfts. the assumption here is that if there is less
-  !     moisture in root zone, then it is more likely the vegetation
-  !     will be dry and thus the likeliness of fire is more.
-  !
-  !     first find the dryness factor for each soil layer.
-  !
-  do j = 1, ig
-    do i = il1, il2
-      !
-      if ((thliq(i,j)+thice(i,j))<=wiltsm(i,j)) then
-        betadrgt(i,j)=0.0
-      else if ((thliq(i,j)+thice(i,j))>wiltsm(i,j).and. &
-       (thliq(i,j)+thice(i,j))<fieldsm(i,j)) then
-        betadrgt(i,j)=(thliq(i,j)+thice(i,j)-wiltsm(i,j))
-        betadrgt(i,j)=betadrgt(i,j)/(fieldsm(i,j)-wiltsm(i,j))
-      else
-        betadrgt(i,j)=1.0
-      end if
-      betadrgt(i,j)=max(0.0, min(betadrgt(i,j),1.0))
-      !
-    end do ! loop 310
-  end do ! loop 300
-  !
-  !     now find weighted value of this dryness factor averaged over
-  !     the rooting depth, for each pft
-  !
-  do j = 1, icc
-    do i = il1, il2
-      if (fcancmx(i,j)>0.0) then
-        drgtstrs(i,j) =  (betadrgt(i,1))*rmatctem(i,j,1) + &
-                          (betadrgt(i,2))*rmatctem(i,j,2) + &
-                          (betadrgt(i,3))*rmatctem(i,j,3)
-        drgtstrs(i,j) = drgtstrs(i,j) / &
-                          (rmatctem(i,j,1)+rmatctem(i,j,2)+rmatctem(i,j,3))
-        drgtstrs(i,j)=max(0.0, min(drgtstrs(i,j),1.0))
-      end if
-    end do ! loop 330
-  end do ! loop 320
-  !
-  !     next find this dryness factor averaged over the vegetated fraction
-  !
-  do j = 1, icc
-    do i = il1, il2
-      if (fcancmx(i,j)>0.0) then
-        avgdryns(i) = avgdryns(i)+drgtstrs(i,j)*fcancmx(i,j)
-      end if
-    end do ! loop 360
-  end do ! loop 350
-  !
-  do i = il1, il2
-    if (fcsum(i)>zero) then
-      avgdryns(i)=avgdryns(i)/fcsum(i)
-    else
-      avgdryns(i)=0.0
-    end if
-  end do ! loop 370
-  !
-  !     use average root zone vegetation dryness to find likelihood of
-  !     fire due to moisture.
-  !
-  do i = il1, il2
-    if (fcsum(i)>zero) then
-      !         mterm(i)=exp( -1.0*pi*(avgdryns(i)/extnmois)**2)
-      mterm(i)=1.0-tanh((1.75*avgdryns(i)/extnmois)**2)
-    else
-      mterm(i)=0.0   ! no fire likelihood due to moisture if no vegetation
-    end if
-    mterm(i)=max(0.0, min(mterm(i),1.0))
-  end do ! loop 380
-  !
-  !     3. dependence on lightning
-  !
-  !     dependence on lightning is modelled in a simple way which implies that
-  !     a large no. of lightning flashes are more likely to cause fire than
-  !     few lightning flashes.
-  !
-  do i = il1, il2
-    c2glgtng(i)=0.25*lightng(i)
-    if (c2glgtng(i)<=lwrlthrs) then
-      betalght(i)=0.0
-    else if (c2glgtng(i)>lwrlthrs.and. &
-   c2glgtng(i)<hgrlthrs) then
-      betalght(i)=(c2glgtng(i)-lwrlthrs)/(hgrlthrs-lwrlthrs)
-    else if (c2glgtng(i)>=hgrlthrs) then
-      betalght(i)=1.0
-    end if
-    y(i)=1.0/( 1.0+exp((parmlght-betalght(i))/parblght) )
-    ymin=1.0/( 1.0+exp((parmlght-0.0)/parblght) )
-    ymax=1.0/( 1.0+exp((parmlght-1.0)/parblght) )
-    slope=abs(0.0-ymin)+abs(1.0-ymax)
-    temp=y(i)+(0.0-ymin)+betalght(i)*slope
-
-    !     flag testing:
-    !     determine the probability of fire due to human causes
-    !     this is based upon the population density from the .popd
-    !     read-in file
-    prbfrhuc(i)=min(1.0,(popdin(i)/popdthrshld)**0.43)
-
-    lterm(i)=temp+(1.0-temp)*prbfrhuc(i)
-    lterm(i)=max(0.0, min(lterm(i),1.0))
-
-  end do ! loop 400
-  !
-  !     multiply the bterm, mterm, and the lterm to find probability of
-  !     fire. also generate a random number to see if we are going to
-  !     start a fire or not.
-  !
-  do i = il1, il2
-    probfire(i)=bterm(i)*mterm(i)*lterm(i)
-    !       DON'T NEED THE RANDOM THING BECAUSE PROB. FIRE DETERMINES BURN
-    !       area anyway.
-    fire(i)=1
-  end do ! loop 420
-  !
-  !     if fire is to be started then estimate burn area and litter generated
-  !     by the fire, else do nothing.
-
-  do i = il1, il2
-    if (fire(i)==1) then
-      !
-      !         find spread rate as a function of wind speed and soil moisture in the
-      !         root zone (as found above) which we use as a surrogate for moisture
-      !         content of vegetation.
-      if (avgdryns(i)>extnmois) then
-        betmsprd(i)= 1.0
-      else
-        betmsprd(i)= avgdryns(i)/extnmois
-      end if
-      smfunc(i)=(1.0-betmsprd(i))**2.0
-      wind(i)=vmod(i)*3.60     ! change m/s to km/hr
-
-      !         length to breadth ratio of fire
-      !         flag testing: note, li et al. use a value of -0.06
-      !         orig a &b paper value:
-      lbratio(i)=1.0+10.0*(1.0-exp(-0.017*wind(i)))
-      !         li et al. value:
-      !          lbratio(i)=1.0+10.0*(1.0-exp(-0.06*wind(i)))
-
-      !         flag testing:
-      !         calculate the head to back ratio of the fire
-      hb_interm = (lbratio(i)**2 - 1.0)**0.5
-      hbratio(i) = (lbratio(i) + hb_interm)/(lbratio(i) - hb_interm)
-
-      !         flag testing:
-      !         following li et al. 2012 this function has been derived
-      !         from the fire rate spread perpendicular to the wind
-      !         direction, in the downwind direction, the head to back
-      !         ratio and the length to breadth ratio. f0 is also now
-      !         a derived quantity (0.05)
-
-      !         old:
-      !          wndfunc(i)=1.0 - ( (1.0-f0)*exp(-1.0*alpha*wind(i)**2) )
-
-      !         new:
-      wndfunc(i)= (2.0 * lbratio(i)) / (1.0 + 1.0 &
-                      / hbratio(i)) * f0
-
-      !         flag: try a pft-dependent spread rate
-      !         old:
-      !          sprdrate(i)=maxsprd* smfunc(i)* wndfunc(i)
-      !         new:
-      do j = 1, icc
-        n = sort(j)
-        sprdrate(i)=sprdrate(i) + maxsprd(n) * smfunc(i) &
-                           * wndfunc(i) * fcancmx(i,j)
-      end do ! loop 435
-
-      !
-      !         area burned in 1 day, km^2
-      !         the assumed ratio of the head to back ratio was 5.0 in
-      !         arora and boer 2005 jgr, this value can be calculated
-      !         as was pointed out in li et al. 2012 biogeosci. we
-      !         adopt the calculated version below
-      !         flag testing:
-
-      !         old:
-      !          arbn1day(i)=(pi*0.36*24*24*sprdrate(i)**2)/lbratio(i)
-
-      !         new:
-      arbn1day(i)=(pi*24.0*24.0*sprdrate(i)**2)/(4.0 * lbratio(i)) &
-                   *(1.0 + 1.0 / hbratio(i))**2
-
-      !
-      !         based on fire extinguishing probability we estimate the number
-      !         which needs to be multiplied with arbn1day to estimate average
-      !         area burned
-
-      !         flag testing:
-      !         fire extinction is based upon population density
-      extnprob(i)=max(0.0,0.9-exp(-0.025*popdin(i)))
-      extnprob(i)=0.5+extnprob(i)/2.0
-
-      areamult(i)=((1.0-extnprob(i))*(2.0-extnprob(i)))/ &
-       extnprob(i)**2.0
-      !
-      !         area burned, km^2
-      burnarea(i)=arbn1day(i)*areamult(i)
-      !
-      !         flag testing:
-      !         some regions can have multiple fires in our representative
-      !         area, to accomodate this we have a fire density multiplier
-      !         in most regions this is unity. in regions with high fire
-      !         density this becomes dependent upon the amount of grass in
-      !         the gridcell, the logic is that grasslands more rapidly
-      !         respond to drying conditions, rapidly refresh the c stocks
-      !         and do not have long lasting, smouldering fires
-      !         should this be per mosiac or per gridcell?? i think per
-      !         gridcell but this would make the mosiacs all higher...
-      !         problem? -nothing implimented yet.
-      !
-      burnarea(i)=burnarea(i)*(grclarea(i)/reparea)*probfire(i)
-      burnfrac(i)=100.*burnarea(i)/grclarea(i)
-      !
-    end if
-  end do ! loop 430
-  !
-  !     make sure area burned is not greater than the vegetated area.
-  !     distribute burned area equally amongst pfts present in the grid cell.
-  !
-  do i = il1, il2
-    vegarea(i)=pftareab(i,1)+pftareab(i,2)+pftareab(i,3)+ &
-              pftareab(i,4)+pftareab(i,5)+pftareab(i,6)+ &
-              pftareab(i,7)+pftareab(i,8)+pftareab(i,9)
-    if (burnarea(i)>vegarea(i)) then
-      burnarea(i)=vegarea(i)
-      burnfrac(i)=100.*burnarea(i)/grclarea(i)
-    end if
-  end do ! loop 460
-  !
-  k1=0
-  do j = 1, ic
-    if (j==1) then
-      k1 = k1 + 1
-    else
-      k1 = k1 + nol2pfts(j-1)
-    end if
-    k2 = k1 + nol2pfts(j) - 1
-    do m = k1, k2
+    !     initialization ends
+    !
+    !     ------------------------------------------------------------------
+    !
+    !     find the probability of fire as a product of three functions
+    !     with dependence on total biomass, soil moisture, and lightning
+    !
+    !     1. dependence on total biomass
+    !
+    do j = 1, icc
       do i = il1, il2
-        if (fcancmx(i,m)>0.0) then
-          if (vegarea(i)>zero) then
-            burnveg(i,m)= (burnarea(i)*pftareab(i,m)/vegarea(i))
-            if (j==3) then  ! crops not allowed to burn
+        if (fcancmx(i,j)>0.0) then
+          !         root biomass is not used to initiate fire. for example if
+          !         the last fire burned all grass leaves, and some of the roots
+          !         were left, its unlikely these roots could catch fire.
+          biomass(i,j)=gleafmas(i,j)+bleafmas(i,j)+stemmass(i,j)+ &
+                    litrmass(i,j)
+        end if
+      end do ! loop 210
+    end do ! loop 200
+    !
+    !     find average biomass over the vegetated fraction
+    !
+    do j = 1, icc
+      do i = il1, il2
+        if (fcancmx(i,j)>0.0) then
+          avgbmass(i) = avgbmass(i)+biomass(i,j)*fcancmx(i,j)
+        end if
+      end do ! loop 230
+    end do ! loop 220
+    !
+    do i = il1, il2
+      fcsum(i)=fcancmx(i,1)+fcancmx(i,2)+fcancmx(i,3)+fcancmx(i,4)+ &
+              fcancmx(i,5)+fcancmx(i,6)+fcancmx(i,7)+fcancmx(i,8)+ &
+              fcancmx(i,9)
+
+      if (fcsum(i)>zero) then
+        avgbmass(i)=avgbmass(i)/fcsum(i)
+      else
+        avgbmass(i)=0.0
+      end if
+      !
+      if (avgbmass(i)>=bmasthrs(2)) then
+        bterm(i)=1.0
+      else if (avgbmass(i)<bmasthrs(2).and. &
+      avgbmass(i)>bmasthrs(1)) then
+        bterm(i)=(avgbmass(i)-bmasthrs(1))/(bmasthrs(2)-bmasthrs(1))
+      else if (avgbmass(i)<=bmasthrs(1)) then
+        bterm(i)=0.0  ! no fire if biomass below the lower threshold
+      end if
+      bterm(i)=max(0.0, min(bterm(i),1.0))
+    end do ! loop 250
+    !
+    !     2. dependence on soil moisture
+    !
+    !     this is calculated in a way such that more dry the root zone
+    !     of a pft type is, and more fractional area is covered with that
+    !     pft, the more likely it is that fire will get started. that is
+    !     the dryness factor is weighted by fraction of roots in soil
+    !     layers, as well as according to the fractional coverage of
+    !     different pfts. the assumption here is that if there is less
+    !     moisture in root zone, then it is more likely the vegetation
+    !     will be dry and thus the likeliness of fire is more.
+    !
+    !     first find the dryness factor for each soil layer.
+    !
+    do j = 1, ig
+      do i = il1, il2
+        !
+        if ((thliq(i,j)+thice(i,j))<=wiltsm(i,j)) then
+          betadrgt(i,j)=0.0
+        else if ((thliq(i,j)+thice(i,j))>wiltsm(i,j).and. &
+        (thliq(i,j)+thice(i,j))<fieldsm(i,j)) then
+          betadrgt(i,j)=(thliq(i,j)+thice(i,j)-wiltsm(i,j))
+          betadrgt(i,j)=betadrgt(i,j)/(fieldsm(i,j)-wiltsm(i,j))
+        else
+          betadrgt(i,j)=1.0
+        end if
+        betadrgt(i,j)=max(0.0, min(betadrgt(i,j),1.0))
+        !
+      end do ! loop 310
+    end do ! loop 300
+    !
+    !     now find weighted value of this dryness factor averaged over
+    !     the rooting depth, for each pft
+    !
+    do j = 1, icc
+      do i = il1, il2
+        if (fcancmx(i,j)>0.0) then
+          drgtstrs(i,j) =  (betadrgt(i,1))*rmatctem(i,j,1) + &
+                            (betadrgt(i,2))*rmatctem(i,j,2) + &
+                            (betadrgt(i,3))*rmatctem(i,j,3)
+          drgtstrs(i,j) = drgtstrs(i,j) / &
+                            (rmatctem(i,j,1)+rmatctem(i,j,2)+rmatctem(i,j,3))
+          drgtstrs(i,j)=max(0.0, min(drgtstrs(i,j),1.0))
+        end if
+      end do ! loop 330
+    end do ! loop 320
+    !
+    !     next find this dryness factor averaged over the vegetated fraction
+    !
+    do j = 1, icc
+      do i = il1, il2
+        if (fcancmx(i,j)>0.0) then
+          avgdryns(i) = avgdryns(i)+drgtstrs(i,j)*fcancmx(i,j)
+        end if
+      end do ! loop 360
+    end do ! loop 350
+    !
+    do i = il1, il2
+      if (fcsum(i)>zero) then
+        avgdryns(i)=avgdryns(i)/fcsum(i)
+      else
+        avgdryns(i)=0.0
+      end if
+    end do ! loop 370
+    !
+    !     use average root zone vegetation dryness to find likelihood of
+    !     fire due to moisture.
+    !
+    do i = il1, il2
+      if (fcsum(i)>zero) then
+        !         mterm(i)=exp( -1.0*pi*(avgdryns(i)/extnmois)**2)
+        mterm(i)=1.0-tanh((1.75*avgdryns(i)/extnmois)**2)
+      else
+        mterm(i)=0.0   ! no fire likelihood due to moisture if no vegetation
+      end if
+      mterm(i)=max(0.0, min(mterm(i),1.0))
+    end do ! loop 380
+    !
+    !     3. dependence on lightning
+    !
+    !     dependence on lightning is modelled in a simple way which implies that
+    !     a large no. of lightning flashes are more likely to cause fire than
+    !     few lightning flashes.
+    !
+    do i = il1, il2
+      c2glgtng(i)=0.25*lightng(i)
+      if (c2glgtng(i)<=lwrlthrs) then
+        betalght(i)=0.0
+      else if (c2glgtng(i)>lwrlthrs.and. &
+    c2glgtng(i)<hgrlthrs) then
+        betalght(i)=(c2glgtng(i)-lwrlthrs)/(hgrlthrs-lwrlthrs)
+      else if (c2glgtng(i)>=hgrlthrs) then
+        betalght(i)=1.0
+      end if
+      y(i)=1.0/( 1.0+exp((parmlght-betalght(i))/parblght) )
+      ymin=1.0/( 1.0+exp((parmlght-0.0)/parblght) )
+      ymax=1.0/( 1.0+exp((parmlght-1.0)/parblght) )
+      slope=abs(0.0-ymin)+abs(1.0-ymax)
+      temp=y(i)+(0.0-ymin)+betalght(i)*slope
+
+      !     flag testing:
+      !     determine the probability of fire due to human causes
+      !     this is based upon the population density from the .popd
+      !     read-in file
+      prbfrhuc(i)=min(1.0,(popdin(i)/popdthrshld)**0.43)
+
+      lterm(i)=temp+(1.0-temp)*prbfrhuc(i)
+      lterm(i)=max(0.0, min(lterm(i),1.0))
+
+    end do ! loop 400
+    !
+    !     multiply the bterm, mterm, and the lterm to find probability of
+    !     fire. also generate a random number to see if we are going to
+    !     start a fire or not.
+    !
+    do i = il1, il2
+      probfire(i)=bterm(i)*mterm(i)*lterm(i)
+      !       DON'T NEED THE RANDOM THING BECAUSE PROB. FIRE DETERMINES BURN
+      !       area anyway.
+      fire(i)=1
+    end do ! loop 420
+    !
+    !     if fire is to be started then estimate burn area and litter generated
+    !     by the fire, else do nothing.
+
+    do i = il1, il2
+      if (fire(i)==1) then
+        !
+        !         find spread rate as a function of wind speed and soil moisture in the
+        !         root zone (as found above) which we use as a surrogate for moisture
+        !         content of vegetation.
+        if (avgdryns(i)>extnmois) then
+          betmsprd(i)= 1.0
+        else
+          betmsprd(i)= avgdryns(i)/extnmois
+        end if
+        smfunc(i)=(1.0-betmsprd(i))**2.0
+        wind(i)=vmod(i)*3.60     ! change m/s to km/hr
+
+        !         length to breadth ratio of fire
+        !         flag testing: note, li et al. use a value of -0.06
+        !         orig a &b paper value:
+        lbratio(i)=1.0+10.0*(1.0-exp(-0.017*wind(i)))
+        !         li et al. value:
+        !          lbratio(i)=1.0+10.0*(1.0-exp(-0.06*wind(i)))
+
+        !         flag testing:
+        !         calculate the head to back ratio of the fire
+        hb_interm = (lbratio(i)**2 - 1.0)**0.5
+        hbratio(i) = (lbratio(i) + hb_interm)/(lbratio(i) - hb_interm)
+
+        !         flag testing:
+        !         following li et al. 2012 this function has been derived
+        !         from the fire rate spread perpendicular to the wind
+        !         direction, in the downwind direction, the head to back
+        !         ratio and the length to breadth ratio. f0 is also now
+        !         a derived quantity (0.05)
+
+        !         old:
+        !          wndfunc(i)=1.0 - ( (1.0-f0)*exp(-1.0*alpha*wind(i)**2) )
+
+        !         new:
+        wndfunc(i)= (2.0 * lbratio(i)) / (1.0 + 1.0 &
+                        / hbratio(i)) * f0
+
+        !         flag: try a pft-dependent spread rate
+        !         old:
+        !          sprdrate(i)=maxsprd* smfunc(i)* wndfunc(i)
+        !         new:
+        do j = 1, icc
+          n = sort(j)
+          sprdrate(i)=sprdrate(i) + maxsprd(n) * smfunc(i) &
+                            * wndfunc(i) * fcancmx(i,j)
+        end do ! loop 435
+
+        !
+        !         area burned in 1 day, km^2
+        !         the assumed ratio of the head to back ratio was 5.0 in
+        !         arora and boer 2005 jgr, this value can be calculated
+        !         as was pointed out in li et al. 2012 biogeosci. we
+        !         adopt the calculated version below
+        !         flag testing:
+
+        !         old:
+        !          arbn1day(i)=(pi*0.36*24*24*sprdrate(i)**2)/lbratio(i)
+
+        !         new:
+        arbn1day(i)=(pi*24.0*24.0*sprdrate(i)**2)/(4.0 * lbratio(i)) &
+                    *(1.0 + 1.0 / hbratio(i))**2
+
+        !
+        !         based on fire extinguishing probability we estimate the number
+        !         which needs to be multiplied with arbn1day to estimate average
+        !         area burned
+
+        !         flag testing:
+        !         fire extinction is based upon population density
+        extnprob(i)=max(0.0,0.9-exp(-0.025*popdin(i)))
+        extnprob(i)=0.5+extnprob(i)/2.0
+
+        areamult(i)=((1.0-extnprob(i))*(2.0-extnprob(i)))/ &
+        extnprob(i)**2.0
+        !
+        !         area burned, km^2
+        burnarea(i)=arbn1day(i)*areamult(i)
+        !
+        !         flag testing:
+        !         some regions can have multiple fires in our representative
+        !         area, to accomodate this we have a fire density multiplier
+        !         in most regions this is unity. in regions with high fire
+        !         density this becomes dependent upon the amount of grass in
+        !         the gridcell, the logic is that grasslands more rapidly
+        !         respond to drying conditions, rapidly refresh the c stocks
+        !         and do not have long lasting, smouldering fires
+        !         should this be per mosiac or per gridcell?? i think per
+        !         gridcell but this would make the mosiacs all higher...
+        !         problem? -nothing implimented yet.
+        !
+        burnarea(i)=burnarea(i)*(grclarea(i)/reparea)*probfire(i)
+        burnfrac(i)=100.*burnarea(i)/grclarea(i)
+        !
+      end if
+    end do ! loop 430
+    !
+    !     make sure area burned is not greater than the vegetated area.
+    !     distribute burned area equally amongst pfts present in the grid cell.
+    !
+    do i = il1, il2
+      vegarea(i)=pftareab(i,1)+pftareab(i,2)+pftareab(i,3)+ &
+                pftareab(i,4)+pftareab(i,5)+pftareab(i,6)+ &
+                pftareab(i,7)+pftareab(i,8)+pftareab(i,9)
+      if (burnarea(i)>vegarea(i)) then
+        burnarea(i)=vegarea(i)
+        burnfrac(i)=100.*burnarea(i)/grclarea(i)
+      end if
+    end do ! loop 460
+    !
+    k1=0
+    do j = 1, ic
+      if (j==1) then
+        k1 = k1 + 1
+      else
+        k1 = k1 + nol2pfts(j-1)
+      end if
+      k2 = k1 + nol2pfts(j) - 1
+      do m = k1, k2
+        do i = il1, il2
+          if (fcancmx(i,m)>0.0) then
+            if (vegarea(i)>zero) then
+              burnveg(i,m)= (burnarea(i)*pftareab(i,m)/vegarea(i))
+              if (j==3) then  ! crops not allowed to burn
+                burnveg(i,m)= 0.0
+              end if
+            else
               burnveg(i,m)= 0.0
             end if
-          else
-            burnveg(i,m)= 0.0
+            pftareaa(i,m)=pftareab(i,m)-burnveg(i,m)
           end if
-          pftareaa(i,m)=pftareab(i,m)-burnveg(i,m)
-        end if
-      end do ! loop 480
-    end do ! loop 475
-  end do ! loop 470
-  !
-  do i = il1, il2
-    burnarea(i)=burnveg(i,1)+burnveg(i,2)+burnveg(i,3)+burnveg(i,4)+ &
-              burnveg(i,5)+burnveg(i,6)+burnveg(i,7)+burnveg(i,8)+ &
-              burnveg(i,9)
-    burnfrac(i)=100.*burnarea(i)/grclarea(i)
-  end do ! loop 490
-  !
-  !     check that the sum of fraction of leaves, stem, and root
-  !     that needs to be burned and converted into co2, and fraction that
-  !     NEEDS TO BECOME LITTER DOESN'T EXCEED ONE.
-  !
-  do j = 1, icc
-    n = sort(j)
-    if ( (frco2lf(n)+frltrlf(n))>1.0)    call xit('DISTURB',-3)
-    if ( (frco2stm(n)+frltrstm(n))>1.0)  call xit('DISTURB',-4)
-    if ( (frco2rt(n)+frltrrt(n))>1.0)    call xit('DISTURB',-5)
-    if (frltrbrn(n)>1.0)               call xit('DISTURB',-6)
-  end do ! loop 500
-  !
-  !     and finally estimate amount of litter generated from each pft, and
-  !     each vegetation component (leaves, stem, and root) based on their
-  !     resistance to combustion. we also estimate co2 emissions from each
-  !     of these components. note that the litter which is generated due
-  !     to disturbance is uniformly distributed over the entire area of
-  !     a given pft, and this essentially thins the vegetation biomass.
-  !     at this stage we do not make the burn area bare, and therefore
-  !     FIRE DOESN'T CHANGE THE FRACTIONAL COVERAGE OF PFTs.
-  !
-  do j = 1, icc
-    n = sort(j)
+        end do ! loop 480
+      end do ! loop 475
+    end do ! loop 470
+    !
     do i = il1, il2
-      if (fcancmx(i,j)>0.0) then
-        !
-        if (pftareab(i,j)>zero) then
-          glfltrdt(i,j)=frltrlf(n) *gleafmas(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
+      burnarea(i)=burnveg(i,1)+burnveg(i,2)+burnveg(i,3)+burnveg(i,4)+ &
+                burnveg(i,5)+burnveg(i,6)+burnveg(i,7)+burnveg(i,8)+ &
+                burnveg(i,9)
+      burnfrac(i)=100.*burnarea(i)/grclarea(i)
+    end do ! loop 490
+    !
+    !     check that the sum of fraction of leaves, stem, and root
+    !     that needs to be burned and converted into co2, and fraction that
+    !     NEEDS TO BECOME LITTER DOESN'T EXCEED ONE.
+    !
+    do j = 1, icc
+      n = sort(j)
+      if ( (frco2lf(n)+frltrlf(n))>1.0)    call xit('DISTURB',-3)
+      if ( (frco2stm(n)+frltrstm(n))>1.0)  call xit('DISTURB',-4)
+      if ( (frco2rt(n)+frltrrt(n))>1.0)    call xit('DISTURB',-5)
+      if (frltrbrn(n)>1.0)               call xit('DISTURB',-6)
+    end do ! loop 500
+    !
+    !     and finally estimate amount of litter generated from each pft, and
+    !     each vegetation component (leaves, stem, and root) based on their
+    !     resistance to combustion. we also estimate co2 emissions from each
+    !     of these components. note that the litter which is generated due
+    !     to disturbance is uniformly distributed over the entire area of
+    !     a given pft, and this essentially thins the vegetation biomass.
+    !     at this stage we do not make the burn area bare, and therefore
+    !     FIRE DOESN'T CHANGE THE FRACTIONAL COVERAGE OF PFTs.
+    !
+    do j = 1, icc
+      n = sort(j)
+      do i = il1, il2
+        if (fcancmx(i,j)>0.0) then
           !
-          blfltrdt(i,j)=frltrlf(n) *bleafmas(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          stemltdt(i,j)=frltrstm(n)*stemmass(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          rootltdt(i,j)=frltrrt(n) *rootmass(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          glcaemls(i,j)=frco2lf(n) *gleafmas(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          blcaemls(i,j)=frco2lf(n) *bleafmas(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          stcaemls(i,j)=frco2stm(n)*stemmass(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          rtcaemls(i,j)=frco2rt(n) *rootmass(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
-          !
-          ltrcemls(i,j)=frltrbrn(n)*litrmass(i,j)* &
-        (burnveg(i,j)/pftareab(i,j))
+          if (pftareab(i,j)>zero) then
+            glfltrdt(i,j)=frltrlf(n) *gleafmas(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            blfltrdt(i,j)=frltrlf(n) *bleafmas(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            stemltdt(i,j)=frltrstm(n)*stemmass(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            rootltdt(i,j)=frltrrt(n) *rootmass(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            glcaemls(i,j)=frco2lf(n) *gleafmas(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            blcaemls(i,j)=frco2lf(n) *bleafmas(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            stcaemls(i,j)=frco2stm(n)*stemmass(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            rtcaemls(i,j)=frco2rt(n) *rootmass(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
+            !
+            ltrcemls(i,j)=frltrbrn(n)*litrmass(i,j)* &
+          (burnveg(i,j)/pftareab(i,j))
 
-          !          calculate the emissions of trace gases and aerosols based upon how
-          !          much plant matter was burnt
+            !          calculate the emissions of trace gases and aerosols based upon how
+            !          much plant matter was burnt
 
-          !          sum all pools that will be converted to emissions/aerosols (g c/m2)
-          tot_emit = (glcaemls(i,j) + blcaemls(i,j) + rtcaemls(i,j) &
-                      + stcaemls(i,j) + ltrcemls(i,j)) * 1000.0
+            !          sum all pools that will be converted to emissions/aerosols (g c/m2)
+            tot_emit = (glcaemls(i,j) + blcaemls(i,j) + rtcaemls(i,j) &
+                        + stcaemls(i,j) + ltrcemls(i,j)) * 1000.0
 
-          !          add in the emissions due to luc fires (deforestation)
-          !          the luc emissions are converted from umol co2 m-2 s-1
-          !          to g c m-2 (day-1) before adding to tot_emit
-          tot_emit = tot_emit + (lucemcom(i) / 963.62 * 1000.0)
+            !          add in the emissions due to luc fires (deforestation)
+            !          the luc emissions are converted from umol co2 m-2 s-1
+            !          to g c m-2 (day-1) before adding to tot_emit
+            tot_emit = tot_emit + (lucemcom(i) / 963.62 * 1000.0)
 
-          !          convert burnt plant matter from carbon to dry organic matter using
-          !          a conversion factor, assume all parts of the plant has the same
-          !          ratio of carbon to dry organic matter. units: kg dom / m2
-          tot_emit_dom = tot_emit / c2dom
+            !          convert burnt plant matter from carbon to dry organic matter using
+            !          a conversion factor, assume all parts of the plant has the same
+            !          ratio of carbon to dry organic matter. units: kg dom / m2
+            tot_emit_dom = tot_emit / c2dom
 
-          !          convert the dom to emissions/aerosols using emissions factors
-          !          units: g compound / m2
+            !          convert the dom to emissions/aerosols using emissions factors
+            !          units: g compound / m2
 
-          emit_co2(i) = emit_co2(i) + emif_co2(j) * &
-                         tot_emit_dom * fcancmx(i,j)
-          emit_co(i) = emit_co(i) + emif_co(j) * &
-                        tot_emit_dom * fcancmx(i,j)
-          emit_ch4(i) = emit_ch4(i) + emif_ch4(j) * &
-                         tot_emit_dom * fcancmx(i,j)
-          emit_nmhc(i) = emit_nmhc(i) + emif_nmhc(j) * &
+            emit_co2(i) = emit_co2(i) + emif_co2(j) * &
                           tot_emit_dom * fcancmx(i,j)
-          emit_h2(i) = emit_h2(i) + emif_h2(j) * &
-                        tot_emit_dom * fcancmx(i,j)
-          emit_nox(i) = emit_nox(i) + emif_nox(j) * &
-                         tot_emit_dom * fcancmx(i,j)
-          emit_n2o(i) = emit_n2o(i) + emif_n2o(j) * &
-                         tot_emit_dom * fcancmx(i,j)
-          emit_pm25(i) = emit_pm25(i) + emif_pm25(j) * &
+            emit_co(i) = emit_co(i) + emif_co(j) * &
                           tot_emit_dom * fcancmx(i,j)
-          emit_tpm(i) = emit_tpm(i) + emif_tpm(j) * &
-                         tot_emit_dom * fcancmx(i,j)
-          emit_tc(i) = emit_tc(i) + emif_tc(j) * &
-                        tot_emit_dom * fcancmx(i,j)
-          emit_oc(i) = emit_oc(i) + emif_oc(j) * &
-                        tot_emit_dom * fcancmx(i,j)
-          emit_bc(i) = emit_bc(i) + emif_bc(j) * &
-                        tot_emit_dom * fcancmx(i,j)
+            emit_ch4(i) = emit_ch4(i) + emif_ch4(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_nmhc(i) = emit_nmhc(i) + emif_nmhc(j) * &
+                            tot_emit_dom * fcancmx(i,j)
+            emit_h2(i) = emit_h2(i) + emif_h2(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_nox(i) = emit_nox(i) + emif_nox(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_n2o(i) = emit_n2o(i) + emif_n2o(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_pm25(i) = emit_pm25(i) + emif_pm25(j) * &
+                            tot_emit_dom * fcancmx(i,j)
+            emit_tpm(i) = emit_tpm(i) + emif_tpm(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_tc(i) = emit_tc(i) + emif_tc(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_oc(i) = emit_oc(i) + emif_oc(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+            emit_bc(i) = emit_bc(i) + emif_bc(j) * &
+                          tot_emit_dom * fcancmx(i,j)
+          end if
+          !
         end if
-        !
-      end if
-    end do ! loop 530
-  end do ! loop 520
-  !
-600 continue
-
+      end do ! loop 530
+    end do ! loop 520
+  end if ! dofire
   return
 end

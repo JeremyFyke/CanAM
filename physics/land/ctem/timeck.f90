@@ -46,29 +46,25 @@ subroutine timeck(year,day,sec,itest)
 
   else if (itest==0) then
 
-    10    if (sec<0) then
+    do while (sec<0)
       sec = sec + 86400
       day = day - 1
-      goto 10
-    end if
+    end do
 
-    20    if (sec>86399) then
+    do while (sec>86399)
       sec = sec - 86400
       day = day + 1
-      goto 20
-    end if
+    end do
 
-    30    if (day<1) then
+    do while (day<1)
       day  = day  + 365
       year = year - 1
-      goto 10
-    end if
+    end do
 
-    40    if (day>365) then
+    do while (day>365)
       day  = day  - 365
       year = year + 1
-      goto 40
-    end if
+    end do
 
   else
 

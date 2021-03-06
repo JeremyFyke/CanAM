@@ -53,74 +53,72 @@ subroutine getstrtok(input_string, ntok, tok)
   if (lenstr(input_string) == 0) then
     ! blank line; nothing to parse
     ntok = 0
-    go to 999
-  end if
+  else
 
-  ip = 1
-  ntok = 0
+    ip = 1
+    ntok = 0
 
-  do i = 1, 32
-    ! strip off the first 32 tokens
+    do i = 1, 32
+      ! strip off the first 32 tokens
 
-    istart(i) = 0
-    iend(i) = 0
+      istart(i) = 0
+      iend(i) = 0
 
-10  if (ip == len( input_string)) then
-      if (input_string(ip:ip) /= ' ') then
-        ! reached end of last token by default
-        if (input_string(ip:ip) == '#') then
-          ! comment is last character; back up 1 char
-          iend(i) = ip - 1
-        else
-          iend(i) = ip
+  10  if (ip == len( input_string)) then
+        if (input_string(ip:ip) /= ' ') then
+          ! reached end of last token by default
+          if (input_string(ip:ip) == '#') then
+            ! comment is last character; back up 1 char
+            iend(i) = ip - 1
+          else
+            iend(i) = ip
+          end if
+          ntok = ntok + 1
         end if
-        ntok = ntok + 1
+        go to 100
       end if
-      go to 100
-    end if
 
-    if (input_string(ip:ip) == '#') then
-      ! reached the comment
-      if (istart(i) /= 0 .and. iend(i) == 0) then
-        ! check to see if last token closed off before exit
-        iend(i) = ip - 1
-        ntok = ntok + 1
+      if (input_string(ip:ip) == '#') then
+        ! reached the comment
+        if (istart(i) /= 0 .and. iend(i) == 0) then
+          ! check to see if last token closed off before exit
+          iend(i) = ip - 1
+          ntok = ntok + 1
+        end if
+        go to 100
       end if
-      go to 100
-    end if
 
-    if (input_string(ip:ip) == ' ') then
-      if (istart(i) > 0) then
-        ! we have found the end of this token
-        iend(i) = ip - 1
-        ntok = ntok + 1
-        ip = ip + 1
-        go to 50
+      if (input_string(ip:ip) == ' ') then
+        if (istart(i) > 0) then
+          ! we have found the end of this token
+          iend(i) = ip - 1
+          ntok = ntok + 1
+          ip = ip + 1
+          go to 50
+        else
+          ! we are still looking for the beginning
+          ip = ip + 1
+          go to 10
+        end if
       else
-        ! we are still looking for the beginning
+        if (istart(i) == 0) then
+          ! we have found the beginning of this token
+          istart(i) = ip
+        end if
+        ! else we are in the middle of the current token
         ip = ip + 1
         go to 10
       end if
-    else
-      if (istart(i) == 0) then
-        ! we have found the beginning of this token
-        istart(i) = ip
-      end if
-      ! else we are in the middle of the current token
-      ip = ip + 1
-      go to 10
-    end if
 
-50 end do
+  50 end do
 
 
-100 do i = 1, ntok
-    ! set the token strings
-    tok(i) = input_string(istart(i):iend(i))
-  end do
+  100 do i = 1, ntok
+      ! set the token strings
+      tok(i) = input_string(istart(i):iend(i))
+    end do
+  end if
 
-
-999 return
 end
 !> \file
 !> This is an example of adding text at the end of the routine.

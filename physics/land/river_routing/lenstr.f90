@@ -15,7 +15,7 @@ function lenstr(input_string)
   implicit none
 
   integer :: i
-  character input_string * ( * )   !< INPUT STRING FOR PARSING\f$[units]\f$
+  character, intent(in) :: input_string * ( * )   !< INPUT STRING FOR PARSING\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

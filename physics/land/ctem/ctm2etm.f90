@@ -58,11 +58,11 @@ subroutine ctm2etm(cyear,cday,csec, &
       eday = eday - day(m)
       emon = emon + 1.0
     else
-      goto 90
+      exit
     end if
   end do ! loop 20
 
-  90  eyear = cyear
+  eyear = cyear
 
   return
 end

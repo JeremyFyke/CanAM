@@ -1,24 +1,33 @@
-C
-      MODULE SDTMP
-C-----------------------------------------------------------------------
-C     PURPOSE:
-C     --------
-C     TEMPORARY ARRAYS FOR INPUT OF TABULATED GROWTH DATA.
-C
-C     HISTORY:
-C     --------
-C     * AUG 11/2006 - K.VONSALZEN   NEW.
-C
-C-----------------------------------------------------------------------
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-      TYPE TBLTMP
-        INTEGER :: IDR,IDP,IDRM,IDPM
-        REAL :: DPSTAR0,YNDEF
-        REAL, ALLOCATABLE, DIMENSION(:,:) :: PHIP,DPHIP,PHIN,DPHIN
-        REAL, ALLOCATABLE, DIMENSION(:) :: PSIP,PSIN,RAT
-      END TYPE TBLTMP
-      TYPE(TBLTMP), ALLOCATABLE, DIMENSION(:) :: TBLT
-C
-      END MODULE SDTMP
+!
+module sdtmp
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     temporary arrays for input of tabulated growth data.
+  !
+  !     history:
+  !     --------
+  !     * aug 11/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  type tbltmp
+    integer :: idr !<
+    integer :: idp !<
+    integer :: idrm !<
+    integer :: idpm !<
+    real :: dpstar0 !<
+    real :: yndef !<
+    real, allocatable, dimension(:,:) :: phip !<
+    real, allocatable, dimension(:,:) :: dphip !<
+    real, allocatable, dimension(:,:) :: phin !<
+    real, allocatable, dimension(:,:) :: dphin !<
+    real, allocatable, dimension(:) :: psip !<
+    real, allocatable, dimension(:) :: psin !<
+    real, allocatable, dimension(:) :: rat !<
+  end type tbltmp
+  type(tbltmp), allocatable, dimension(:) :: tblt
+  !
+end module sdtmp

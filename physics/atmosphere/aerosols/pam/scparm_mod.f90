@@ -1,36 +1,46 @@
-C
-      MODULE SCPARM
-C-----------------------------------------------------------------------
-C     PURPOSE:
-C     --------
-C     ARRAYS FOR CHARACTERISATION OF PROPERTIES OF INTERNALLY AND
-C     EXTERNALLY MIXED AEROSOLS. THESE ARRAYS USE A DIFFERENT (I.E.
-C     GENERALLY HIGHER) NUMBER OF SECTIONS THAN THE BASIC PLA ARRAYS.
-C
-C     HISTORY:
-C     --------
-C     * AUG 10/2006 - K.VONSALZEN   NEW.
-C
-C-----------------------------------------------------------------------
-C
-      USE MBNDS
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-      INTEGER, PARAMETER :: ISESCB=3
-C      INTEGER, PARAMETER :: ISESCB=1
-      INTEGER, PARAMETER :: ISESC=2*ISESCB ! TOTAL NUMBER OF SUB-SECTIONS
-      INTEGER :: ISEXT,ISINT,ISEXTB,ISINTB
-      DATA ISEXT  / 0 /
-      DATA ISINT  / 0 /
-      DATA ISEXTB / 0 /
-      DATA ISINTB / 0 /
-C
-      INTEGER, ALLOCATABLE,  DIMENSION(:) :: CEKX,CEIS,CEISVL,CEISVR
-      INTEGER, ALLOCATABLE,  DIMENSION(:) :: CIIS,CIISVL,CIISVR
-      REAL, ALLOCATABLE, DIMENSION(:) :: CIDRYRC,CIDRYRB,
-     1                                   CEDRYRC,CEDRYRB
-      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: CIPHI,CIDRYR,
-     1                                         CEPHI,CEDRYR
-C
-      END MODULE SCPARM
+!
+module scparm
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     arrays for characterisation of properties of internally and
+  !     externally mixed aerosols. these arrays use a different (i.e.
+  !     generally higher) number of sections than the basic pla arrays.
+  !
+  !     history:
+  !     --------
+  !     * aug 10/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use mbnds
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  integer, parameter :: isescb=3 !<
+  !      integer, parameter :: isescb=1
+  integer, parameter :: isesc=2*isescb ! total number of sub-sections
+  integer :: isext !<
+  integer :: isint !<
+  integer :: isextb !<
+  integer :: isintb !<
+  data isext  / 0 /
+  data isint  / 0 /
+  data isextb / 0 /
+  data isintb / 0 /
+  !
+  integer, allocatable,  dimension(:) :: cekx !<
+  integer, allocatable,  dimension(:) :: ceis !<
+  integer, allocatable,  dimension(:) :: ceisvl !<
+  integer, allocatable,  dimension(:) :: ceisvr !<
+  integer, allocatable,  dimension(:) :: ciis !<
+  integer, allocatable,  dimension(:) :: ciisvl !<
+  integer, allocatable,  dimension(:) :: ciisvr !<
+  real, allocatable, dimension(:) :: cidryrc !<
+  real, allocatable, dimension(:) :: cidryrb !<
+  real, allocatable, dimension(:) :: cedryrc !<
+  real, allocatable, dimension(:) :: cedryrb !<
+  type(bnds), allocatable, dimension(:) :: ciphi,cidryr, &
+                                          cephi,cedryr
+  !
+end module scparm

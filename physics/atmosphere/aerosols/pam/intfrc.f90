@@ -1,90 +1,110 @@
-      SUBROUTINE INTFRC (AMLDFROW,REAMFROW,VEAMFROW,FR1FROW,FR2FROW,
-     1                   SSLDFROW,RESSFROW,VESSFROW,DSLDFROW,REDSFROW,
-     2                   VEDSFROW,BCLDFROW,REBCFROW,VEBCFROW,OCLDFROW,
-     3                   REOCFROW,VEOCFROW,ZCDNFROW,BCICFROW,BCDPFROW,
-     4                   AMLDFROL,REAMFROL,VEAMFROL,FR1FROL,FR2FROL,
-     5                   SSLDFROL,RESSFROL,VESSFROL,DSLDFROL,REDSFROL,
-     6                   VEDSFROL,BCLDFROL,REBCFROL,VEBCFROL,OCLDFROL,
-     7                   REOCFROL,VEOCFROL,ZCDNFROL,BCICFROL,BCDPFROL,
-     8                   IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY)
-C
-C     * APR  3/13 - K.VON SALZEN. NEW
-C     *                       INTERPOLATION OF FORCING FIELDS.
-C
-C     * XXROW  = CHEMISTRY FIELD    FOR PREVIOUS TIMESTEP. 
-C     * XXROL  = CHEMISTRY FIELD    AT NEXT PHYSICS TIME.
-C
-C     * DELT   = MODEL TIMESTEP IN SECONDS. 
-C     * GMT    = NUMBER OF SECONDS IN CURRENT DAY.
-C     * IDAY   = CURRENT JULIAN DAY.  
-C     * MDAY   = DATE OF TARGET SST.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-C     * SINGLE-LEVEL FIELDS.
-C
-      REAL BCDPFROW(ILG), BCDPFROL(ILG)
-C
-C     * MULTI-LEVEL FIELDS.
-C
-      REAL   AMLDFROW(ILG,ILEV),   AMLDFROL(ILG,ILEV)
-      REAL   REAMFROW(ILG,ILEV),   REAMFROL(ILG,ILEV)
-      REAL   VEAMFROW(ILG,ILEV),   VEAMFROL(ILG,ILEV)
-      REAL   FR1FROW (ILG,ILEV),   FR1FROL (ILG,ILEV)
-      REAL   FR2FROW (ILG,ILEV),   FR2FROL (ILG,ILEV)
-      REAL   SSLDFROW(ILG,ILEV),   SSLDFROL(ILG,ILEV)
-      REAL   RESSFROW(ILG,ILEV),   RESSFROL(ILG,ILEV)
-      REAL   VESSFROW(ILG,ILEV),   VESSFROL(ILG,ILEV)
-      REAL   DSLDFROW(ILG,ILEV),   DSLDFROL(ILG,ILEV)
-      REAL   REDSFROW(ILG,ILEV),   REDSFROL(ILG,ILEV)
-      REAL   VEDSFROW(ILG,ILEV),   VEDSFROL(ILG,ILEV)
-      REAL   BCLDFROW(ILG,ILEV),   BCLDFROL(ILG,ILEV)
-      REAL   REBCFROW(ILG,ILEV),   REBCFROL(ILG,ILEV)
-      REAL   VEBCFROW(ILG,ILEV),   VEBCFROL(ILG,ILEV)
-      REAL   OCLDFROW(ILG,ILEV),   OCLDFROL(ILG,ILEV)
-      REAL   REOCFROW(ILG,ILEV),   REOCFROL(ILG,ILEV)
-      REAL   VEOCFROW(ILG,ILEV),   VEOCFROL(ILG,ILEV)
-      REAL   ZCDNFROW(ILG,ILEV),   ZCDNFROL(ILG,ILEV)
-      REAL   BCICFROW(ILG,ILEV),   BCICFROL(ILG,ILEV)
-C-------------------------------------------------------------------- 
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY. 
-C
-      DAY=REAL(IDAY)+GMT/86400. 
-      FMDAY=REAL(MDAY) 
-      IF(FMDAY.LT.DAY) FMDAY=FMDAY+365. 
-      DAYSM=FMDAY-DAY 
-      ISTEPSM=NINT(DAYSM*86400./DELT)
-      STEPSM=REAL(ISTEPSM)
-C 
-C     * GENERAL INTERPOLATION.
-C 
-      DO 210 I=IL1,IL2
-        BCDPFROW(I)=((STEPSM-1.)*BCDPFROW(I)+BCDPFROL(I))/STEPSM 
-  210 CONTINUE
-C 
-      DO 250 L=1,ILEV
-      DO 250 I=IL1,IL2
-        AMLDFROW(I,L)=((STEPSM-1.)*AMLDFROW(I,L)+AMLDFROL(I,L))/STEPSM 
-        REAMFROW(I,L)=((STEPSM-1.)*REAMFROW(I,L)+REAMFROL(I,L))/STEPSM 
-        VEAMFROW(I,L)=((STEPSM-1.)*VEAMFROW(I,L)+VEAMFROL(I,L))/STEPSM 
-        FR1FROW (I,L)=((STEPSM-1.)*FR1FROW (I,L)+FR1FROL (I,L))/STEPSM 
-        FR2FROW (I,L)=((STEPSM-1.)*FR2FROW (I,L)+FR2FROL (I,L))/STEPSM 
-        SSLDFROW(I,L)=((STEPSM-1.)*SSLDFROW(I,L)+SSLDFROL(I,L))/STEPSM 
-        RESSFROW(I,L)=((STEPSM-1.)*RESSFROW(I,L)+RESSFROL(I,L))/STEPSM 
-        VESSFROW(I,L)=((STEPSM-1.)*VESSFROW(I,L)+VESSFROL(I,L))/STEPSM 
-        DSLDFROW(I,L)=((STEPSM-1.)*DSLDFROW(I,L)+DSLDFROL(I,L))/STEPSM 
-        REDSFROW(I,L)=((STEPSM-1.)*REDSFROW(I,L)+REDSFROL(I,L))/STEPSM 
-        VEDSFROW(I,L)=((STEPSM-1.)*VEDSFROW(I,L)+VEDSFROL(I,L))/STEPSM 
-        BCLDFROW(I,L)=((STEPSM-1.)*BCLDFROW(I,L)+BCLDFROL(I,L))/STEPSM 
-        REBCFROW(I,L)=((STEPSM-1.)*REBCFROW(I,L)+REBCFROL(I,L))/STEPSM 
-        VEBCFROW(I,L)=((STEPSM-1.)*VEBCFROW(I,L)+VEBCFROL(I,L))/STEPSM 
-        OCLDFROW(I,L)=((STEPSM-1.)*OCLDFROW(I,L)+OCLDFROL(I,L))/STEPSM 
-        REOCFROW(I,L)=((STEPSM-1.)*REOCFROW(I,L)+REOCFROL(I,L))/STEPSM 
-        VEOCFROW(I,L)=((STEPSM-1.)*VEOCFROW(I,L)+VEOCFROL(I,L))/STEPSM 
-        ZCDNFROW(I,L)=((STEPSM-1.)*ZCDNFROW(I,L)+ZCDNFROL(I,L))/STEPSM 
-        BCICFROW(I,L)=((STEPSM-1.)*BCICFROW(I,L)+BCICFROL(I,L))/STEPSM 
-  250 CONTINUE
-C 
-      RETURN
-      END 
+subroutine intfrc (amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
+                         ssldfrow,ressfrow,vessfrow,dsldfrow,redsfrow, &
+                         vedsfrow,bcldfrow,rebcfrow,vebcfrow,ocldfrow, &
+                         reocfrow,veocfrow,zcdnfrow,bcicfrow,bcdpfrow, &
+                         amldfrol,reamfrol,veamfrol,fr1frol,fr2frol, &
+                         ssldfrol,ressfrol,vessfrol,dsldfrol,redsfrol, &
+                         vedsfrol,bcldfrol,rebcfrol,vebcfrol,ocldfrol, &
+                         reocfrol,veocfrol,zcdnfrol,bcicfrol,bcdpfrol, &
+                         il1,il2,ilg,ilev,delt,gmt,iday,mday)
+  !
+  !     * apr  3/13 - k.von salzen. new
+  !     *                       interpolation of forcing fields.
+  !
+  !     * xxrow  = chemistry field    for previous timestep.
+  !     * xxrol  = chemistry field    at next physics time.
+  !
+  !     * delt   = model timestep in seconds.
+  !     * gmt    = number of seconds in current day.
+  !     * iday   = current julian day.
+  !     * mday   = date of target sst.
+  !
+  implicit real   (a-h,o-z),  integer (i-n)
+  !
+  !     * single-level fields.
+  !
+  real :: bcdpfrow(ilg) !<
+  real :: bcdpfrol(ilg) !<
+  !
+  !     * multi-level fields.
+  !
+  real   :: amldfrow(ilg,ilev) !<
+  real   :: amldfrol(ilg,ilev) !<
+  real   :: reamfrow(ilg,ilev) !<
+  real   :: reamfrol(ilg,ilev) !<
+  real   :: veamfrow(ilg,ilev) !<
+  real   :: veamfrol(ilg,ilev) !<
+  real   :: fr1frow (ilg,ilev) !<
+  real   :: fr1frol (ilg,ilev) !<
+  real   :: fr2frow (ilg,ilev) !<
+  real   :: fr2frol (ilg,ilev) !<
+  real   :: ssldfrow(ilg,ilev) !<
+  real   :: ssldfrol(ilg,ilev) !<
+  real   :: ressfrow(ilg,ilev) !<
+  real   :: ressfrol(ilg,ilev) !<
+  real   :: vessfrow(ilg,ilev) !<
+  real   :: vessfrol(ilg,ilev) !<
+  real   :: dsldfrow(ilg,ilev) !<
+  real   :: dsldfrol(ilg,ilev) !<
+  real   :: redsfrow(ilg,ilev) !<
+  real   :: redsfrol(ilg,ilev) !<
+  real   :: vedsfrow(ilg,ilev) !<
+  real   :: vedsfrol(ilg,ilev) !<
+  real   :: bcldfrow(ilg,ilev) !<
+  real   :: bcldfrol(ilg,ilev) !<
+  real   :: rebcfrow(ilg,ilev) !<
+  real   :: rebcfrol(ilg,ilev) !<
+  real   :: vebcfrow(ilg,ilev) !<
+  real   :: vebcfrol(ilg,ilev) !<
+  real   :: ocldfrow(ilg,ilev) !<
+  real   :: ocldfrol(ilg,ilev) !<
+  real   :: reocfrow(ilg,ilev) !<
+  real   :: reocfrol(ilg,ilev) !<
+  real   :: veocfrow(ilg,ilev) !<
+  real   :: veocfrol(ilg,ilev) !<
+  real   :: zcdnfrow(ilg,ilev) !<
+  real   :: zcdnfrol(ilg,ilev) !<
+  real   :: bcicfrow(ilg,ilev) !<
+  real   :: bcicfrol(ilg,ilev) !<
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  day=real(iday)+gmt/86400.
+  fmday=real(mday)
+  if (fmday<day) fmday=fmday+365.
+  daysm=fmday-day
+  istepsm=nint(daysm*86400./delt)
+  stepsm=real(istepsm)
+  !
+  !     * general interpolation.
+  !
+  do i=il1,il2
+    bcdpfrow(i)=((stepsm-1.)*bcdpfrow(i)+bcdpfrol(i))/stepsm
+  end do ! loop 210
+  !
+  do l=1,ilev
+    do i=il1,il2
+      amldfrow(i,l)=((stepsm-1.)*amldfrow(i,l)+amldfrol(i,l))/stepsm
+      reamfrow(i,l)=((stepsm-1.)*reamfrow(i,l)+reamfrol(i,l))/stepsm
+      veamfrow(i,l)=((stepsm-1.)*veamfrow(i,l)+veamfrol(i,l))/stepsm
+      fr1frow (i,l)=((stepsm-1.)*fr1frow (i,l)+fr1frol (i,l))/stepsm
+      fr2frow (i,l)=((stepsm-1.)*fr2frow (i,l)+fr2frol (i,l))/stepsm
+      ssldfrow(i,l)=((stepsm-1.)*ssldfrow(i,l)+ssldfrol(i,l))/stepsm
+      ressfrow(i,l)=((stepsm-1.)*ressfrow(i,l)+ressfrol(i,l))/stepsm
+      vessfrow(i,l)=((stepsm-1.)*vessfrow(i,l)+vessfrol(i,l))/stepsm
+      dsldfrow(i,l)=((stepsm-1.)*dsldfrow(i,l)+dsldfrol(i,l))/stepsm
+      redsfrow(i,l)=((stepsm-1.)*redsfrow(i,l)+redsfrol(i,l))/stepsm
+      vedsfrow(i,l)=((stepsm-1.)*vedsfrow(i,l)+vedsfrol(i,l))/stepsm
+      bcldfrow(i,l)=((stepsm-1.)*bcldfrow(i,l)+bcldfrol(i,l))/stepsm
+      rebcfrow(i,l)=((stepsm-1.)*rebcfrow(i,l)+rebcfrol(i,l))/stepsm
+      vebcfrow(i,l)=((stepsm-1.)*vebcfrow(i,l)+vebcfrol(i,l))/stepsm
+      ocldfrow(i,l)=((stepsm-1.)*ocldfrow(i,l)+ocldfrol(i,l))/stepsm
+      reocfrow(i,l)=((stepsm-1.)*reocfrow(i,l)+reocfrol(i,l))/stepsm
+      veocfrow(i,l)=((stepsm-1.)*veocfrow(i,l)+veocfrol(i,l))/stepsm
+      zcdnfrow(i,l)=((stepsm-1.)*zcdnfrow(i,l)+zcdnfrol(i,l))/stepsm
+      bcicfrow(i,l)=((stepsm-1.)*bcicfrow(i,l)+bcicfrol(i,l))/stepsm
+    end do
+  end do ! loop 250
+  !
+  return
+end

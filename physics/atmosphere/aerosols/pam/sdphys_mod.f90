@@ -1,58 +1,58 @@
-C
-      MODULE SDPHYS
-C-----------------------------------------------------------------------
-C     PURPOSE:
-C     --------
-C     BASIC PHYISCAL CONSTANTS.
-C
-C     HISTORY:
-C     --------
-C     * AUG 10/2006 - K.VONSALZEN   NEW.
-C
-C-----------------------------------------------------------------------
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-C     * BASIC PHYSICAL CONSTANTS.
-C
-      REAL, PARAMETER :: RHOH2O = 1.E+03         ! DENSITY OF WATER (KG/M3)
-      REAL, PARAMETER :: WH2O   = 18.015E-03     ! MOLECULAR WEIGHT OF H2O (KG/MOL)
-      REAL, PARAMETER :: WA     = 28.97E-03      ! MOLECULAR WEIGHT OF AIR (KG/MOL)
-      REAL, PARAMETER :: RGASM  = 8.31441        ! MOLAR GAS CONSTANT (J/MOL/K)
-      REAL, PARAMETER :: RGAS   = 287.04         ! GAS CONSTANT OF DRY AIR (J/KG/K)
-      REAL, PARAMETER :: RGOCP  = 2./7. 
-      REAL, PARAMETER :: CPRES  = RGAS/RGOCP     ! HEAT CAPACITY AT CONSTANT PRESSURE
-                                                 ! FOR DRY AIR (J/KG/K)
-      REAL, PARAMETER :: EPS1   = 0.622          ! RATIO OF GAS CONSTANT FOR DRY
-                                                 ! AIR OVER GAS CONSTANT FOR VAPOUR
-      REAL, PARAMETER :: GRAV   = 9.80616        ! GRAVITATIONAL CONTSTANT (M/S2)
-      REAL, PARAMETER :: RL     = 2.501E+06      ! LATENT HEAT OF VAPOURIZATION (J/KG)
-C
-C     * FITTING PARAMETERS FOR CALCULATION OF WATER VAPOUR SATURATION 
-C     * MIXING RATIO.
-C
-      REAL, PARAMETER :: RW1    = 53.67957
-      REAL, PARAMETER :: RW2    = -6743.769
-      REAL, PARAMETER :: RW3    = -4.8451
-      REAL, PARAMETER :: RI1    = 23.33086
-      REAL, PARAMETER :: RI2    = -6111.72784
-      REAL, PARAMETER :: RI3    = 0.15215
-C
-      REAL, PARAMETER :: PPA    = 21.656
-      REAL, PARAMETER :: PPB    = 5418.
-C
-C     * PARAMETERS FOR PARTICLE GROWTH CALCULATIONS.
-C
-      REAL, PARAMETER :: ALPHT  = 1.             ! THERMAL ACCOMMODATION COEFFICIENT
-      REAL, PARAMETER :: ALPHC  = 1.             ! WATER ACCOMMODATION COEFFICIENT
-C
-C     * SWITCH TO DETERMINE METHOD FOR SATURATION VAPOUR PRESSURE 
-C     * FORMULA.
-C
-      LOGICAL, PARAMETER :: KSATF=.TRUE.
-C
-C     * SWITCH TO DETERMINE DEFINTION OF STATIC ENERGY.
-C
-      LOGICAL, PARAMETER :: KNORM=.FALSE.
-C
-      END MODULE SDPHYS
+!
+module sdphys
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     basic phyiscal constants.
+  !
+  !     history:
+  !     --------
+  !     * aug 10/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  !     * basic physical constants.
+  !
+  real, parameter :: rhoh2o = 1.e+03 ! density of water (kg/m3)
+  real, parameter :: wh2o   = 18.015e-03 ! molecular weight of h2o (kg/mol)
+  real, parameter :: wa     = 28.97e-03 ! molecular weight of air (kg/mol)
+  real, parameter :: rgasm  = 8.31441 ! molar gas constant (j/mol/k)
+  real, parameter :: rgas   = 287.04 ! gas constant of dry air (j/kg/k)
+  real, parameter :: rgocp  = 2./7. !<
+  real, parameter :: cpres  = rgas/rgocp ! heat capacity at constant pressure
+  ! for dry air (j/kg/k)
+  real, parameter :: eps1   = 0.622 ! ratio of gas constant for dry
+  ! air over gas constant for vapour
+  real, parameter :: grav   = 9.80616 ! gravitational contstant (m/s2)
+  real, parameter :: rl     = 2.501e+06 ! latent heat of vapourization (j/kg)
+  !
+  !     * fitting parameters for calculation of water vapour saturation
+  !     * mixing ratio.
+  !
+  real, parameter :: rw1    = 53.67957 !<
+  real, parameter :: rw2    = -6743.769 !<
+  real, parameter :: rw3    = -4.8451 !<
+  real, parameter :: ri1    = 23.33086 !<
+  real, parameter :: ri2    = -6111.72784 !<
+  real, parameter :: ri3    = 0.15215 !<
+  !
+  real, parameter :: ppa    = 21.656 !<
+  real, parameter :: ppb    = 5418. !<
+  !
+  !     * parameters for particle growth calculations.
+  !
+  real, parameter :: alpht  = 1. ! thermal accommodation coefficient
+  real, parameter :: alphc  = 1. ! water accommodation coefficient
+  !
+  !     * switch to determine method for saturation vapour pressure
+  !     * formula.
+  !
+  logical, parameter :: ksatf=.true. !<
+  !
+  !     * switch to determine defintion of static energy.
+  !
+  logical, parameter :: knorm=.false. !<
+  !
+end module sdphys

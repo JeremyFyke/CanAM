@@ -1,24 +1,26 @@
-C
-      MODULE MBNDS
-C-----------------------------------------------------------------------
-C     PURPOSE:
-C     --------
-C     BASIC ARRAYS FOR CHARACTERIZATION OF LEFT AND RIGHT BOUNDARIES
-C     FOR SOME DATA STRUCTURES.
-C
-C     HISTORY:
-C     --------
-C     * AUG 10/2006 - K.VONSALZEN   NEW.
-C
-C-----------------------------------------------------------------------
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-      TYPE BNDS
-        REAL :: VL,VR
-      END TYPE BNDS
-      TYPE BNDSP
-        REAL, POINTER :: VL,VR
-      END TYPE BNDSP
-C
-      END MODULE MBNDS
+!
+module mbnds
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     basic arrays for characterization of left and right boundaries
+  !     for some data structures.
+  !
+  !     history:
+  !     --------
+  !     * aug 10/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  type bnds
+    real :: vl !<
+    real :: vr !<
+  end type bnds
+  type bndsp
+    real, pointer :: vl !<
+    real, pointer :: vr !<
+  end type bndsp
+  !
+end module mbnds

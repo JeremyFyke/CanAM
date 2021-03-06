@@ -1,41 +1,53 @@
-C
-      MODULE SDPIO
-C-----------------------------------------------------------------------
-C     PURPOSE:
-C     --------
-C     ARRAYS FOR MODEL INPUT/OUTPUT OF BASIC AEROSOL PROPERTIES.
-C
-C     HISTORY:
-C     --------
-C     * AUG 11/2006 - K.VONSALZEN   NEW.
-C
-C-----------------------------------------------------------------------
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-      INTEGER, PARAMETER :: ISMAX=1000    ! MAXIMUM NUMBER OF SECTIONS
-      INTEGER, PARAMETER :: KMAX=1000     ! MAXIMUM NUMBER OF AEROSOL TYPES
-      TYPE TEXTTIO
-        INTEGER :: ISEC
-        REAL :: RADB,DENS,MOLW,NUIO,DPST,KAPPA,STICK
-        CHARACTER(LEN=70) :: NAME
-        REAL, DIMENSION(ISMAX) :: PSIM
-      END TYPE TEXTTIO
-      TYPE TEXTIO
-        TYPE(TEXTTIO), DIMENSION(KMAX) :: TP
-      END TYPE TEXTIO
-      TYPE(TEXTIO) :: AEXT
-      TYPE TINTTIO
-        INTEGER :: ISCB,ISCE
-        REAL :: DENS,MOLW,NUIO,KAPPA
-        CHARACTER(LEN=70) :: NAME
-      END TYPE TINTTIO
-      TYPE TINTIO
-        INTEGER :: ISEC
-        REAL :: RADB,DPST,STICK
-        REAL, DIMENSION(ISMAX) :: PSIM
-        TYPE(TINTTIO), DIMENSION(KMAX) :: TP
-      END TYPE TINTIO
-      TYPE(TINTIO) :: AINT
-C
-      END MODULE SDPIO
+!
+module sdpio
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     arrays for model input/output of basic aerosol properties.
+  !
+  !     history:
+  !     --------
+  !     * aug 11/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  integer, parameter :: ismax=1000 ! maximum number of sections
+  integer, parameter :: kmax=1000 ! maximum number of aerosol types
+  type texttio
+    integer :: isec !<
+    real :: radb !<
+    real :: dens !<
+    real :: molw !<
+    real :: nuio !<
+    real :: dpst !<
+    real :: kappa !<
+    real :: stick !<
+    character(len=70) :: name !<
+    real, dimension(ismax) :: psim !<
+  end type texttio
+  type textio
+    type(texttio), dimension(kmax) :: tp
+  end type textio
+  type(textio) :: aext
+  type tinttio
+    integer :: iscb !<
+    integer :: isce !<
+    real :: dens !<
+    real :: molw !<
+    real :: nuio !<
+    real :: kappa !<
+    character(len=70) :: name !<
+  end type tinttio
+  type tintio
+    integer :: isec !<
+    real :: radb !<
+    real :: dpst !<
+    real :: stick !<
+    real, dimension(ismax) :: psim !<
+    type(tinttio), dimension(kmax) :: tp
+  end type tintio
+  type(tintio) :: aint
+  !
+end module sdpio

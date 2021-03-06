@@ -71,7 +71,7 @@ subroutine cco2gr(rco2)
   integer :: ig
   integer :: isgn
   integer :: j
-  real :: rco2
+  real, intent(in) :: rco2
   real :: uco2
   real :: uco2co
   real :: uco2ro

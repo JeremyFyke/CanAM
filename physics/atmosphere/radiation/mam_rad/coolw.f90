@@ -25,11 +25,11 @@ subroutine coolw(cw,cmh2o,t,amuvf,pvf,kmx,lmx,il1,il2)
   real :: f2
   real :: fl
   integer :: il
-  integer :: il1
-  integer :: il2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
   integer :: k
-  integer :: kmx
-  integer :: lmx
+  integer, intent(in) :: kmx
+  integer, intent(in) :: lmx
   real :: t2
   real :: ta
 
@@ -37,16 +37,16 @@ subroutine coolw(cw,cmh2o,t,amuvf,pvf,kmx,lmx,il1,il2)
   ! output:
   ! cw - cooling rate in k/sec*(specific heat)
 
-  real, dimension(lmx,kmx) :: cw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: cw !< Variable description\f$[units]\f$
 
   ! input (all input data are specified for a level in question):
   ! cmh2o - h2o mass mixing ratio
   ! t - temperature (k)
 
-  real, dimension(lmx,kmx) :: cmh2o !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: t !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: pvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: cmh2o !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: pvf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

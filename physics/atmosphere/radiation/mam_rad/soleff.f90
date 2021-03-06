@@ -27,23 +27,23 @@ subroutine soleff(heat,qof,s1,xvf,pvf,effh,kmx,kmxp,lmx,il1,il2)
 
   implicit none
   integer :: il
-  integer :: il1
-  integer :: il2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
   integer :: k
   integer :: kk
   integer :: kko3
-  integer :: kmx
-  integer :: kmxp
+  integer, intent(in) :: kmx
+  integer, intent(in) :: kmxp
   integer :: ko3
-  integer :: lmx
+  integer, intent(in) :: lmx
   real :: p
 
-  real, dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmxp) :: s1 !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: qof !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: xvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: pvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: effh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmxp) :: s1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: qof !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: xvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: pvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: effh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

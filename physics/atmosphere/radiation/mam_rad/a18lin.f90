@@ -28,11 +28,11 @@ function a18lin(x,xn,yn,m,n)
   real :: a18lin
   integer :: i
   integer :: k
-  integer :: m
-  integer :: n
-  real :: x
-  real, dimension(n) :: xn !< Variable description\f$[units]\f$
-  real, dimension(n) :: yn !< Variable description\f$[units]\f$
+  integer, intent(in) :: m
+  integer, intent(in) :: n
+  real, intent(in) :: x
+  real, intent(in), dimension(n) :: xn !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: yn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

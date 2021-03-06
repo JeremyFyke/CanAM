@@ -34,12 +34,12 @@ subroutine precl2(pdr,pcd,idr,icd, &
   !  input: n     - number of model levels
   !         xvf   - model levels (mid-layer, defined in thermdat2)
 
-  real, dimension(n) :: xvf !< Variable description\f$[units]\f$
-  real, dimension(3,n) :: pcd !< Variable description\f$[units]\f$
-  real, dimension(3,67) :: pdr !< Variable description\f$[units]\f$
-  integer, dimension(n) :: icd !< Variable description\f$[units]\f$
-  integer, dimension(67) :: idr !< Variable description\f$[units]\f$
-  integer :: n !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: xvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(3,n) :: pcd !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(3,67) :: pdr !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(n) :: icd !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(67) :: idr !< Variable description\f$[units]\f$
+  integer, intent(in) :: n !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

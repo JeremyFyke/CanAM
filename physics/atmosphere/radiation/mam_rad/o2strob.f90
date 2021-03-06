@@ -29,24 +29,24 @@ subroutine o2strob(heat,rmu0,pmb,to2,effsrc,o2vf,amuvf,cpvf, &
   real :: heato2
   integer :: i
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: kmx
-  integer :: kmxp
-  integer :: lmx
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: kmx
+  integer, intent(in) :: kmxp
+  integer, intent(in) :: lmx
   real :: srb
   real :: src
   real :: src1
   real :: src2
 
-  real, dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmxp) :: pmb !< Variable description\f$[units]\f$
-  real, dimension(lmx) :: rmu0 !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: to2 !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: effsrc !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: o2vf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: cpvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmxp) :: pmb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx) :: rmu0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: to2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: effsrc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: o2vf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: cpvf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

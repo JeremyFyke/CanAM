@@ -41,40 +41,40 @@ subroutine co2nir(hsco2,hr,rmu0, &
 
   implicit none
   real :: a18lin
-  real :: cco2
+  real, intent(in) :: cco2
   real :: co2cl
   real :: co2vp
   real :: g
   real :: heatco2
   integer :: i
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: kk
-  integer :: lay
+  integer, intent(in) :: lay
   real :: qnir
   real :: tco2
   real :: tco2ir
 
-  real, dimension(ilg,lay) :: hsco2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: hsco2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu0 !< Variable description\f$[units]\f$
 
-  real  , dimension(lay)   :: xvf !< Variable description\f$[units]\f$
-  real  , dimension(lay)   :: co2vf !< Variable description\f$[units]\f$
-  real  , dimension(3,lay) :: pcd !< Variable description\f$[units]\f$
-  real  , dimension(lay)   :: wco2s !< Variable description\f$[units]\f$
-  real  , dimension(lay)   :: wco2st !< Variable description\f$[units]\f$
-  integer :: k1co2s !< Variable description\f$[units]\f$
-  integer :: k2co2s !< Variable description\f$[units]\f$
-  integer,dimension(lay)   :: icd !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(lay)   :: xvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(lay)   :: co2vf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(3,lay) :: pcd !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(lay)   :: wco2s !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(lay)   :: wco2st !< Variable description\f$[units]\f$
+  integer, intent(in) :: k1co2s !< Variable description\f$[units]\f$
+  integer, intent(in) :: k2co2s !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(lay)   :: icd !< Variable description\f$[units]\f$
 
   common /pirco2/ co2vp(67), co2cl(67)
   common /co2nirp/ tco2ir(49,10),qnir(49,10)
 
   ! auxiliary arrays
-  real, dimension(ilg,49) :: hr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,49) :: hr !< Variable description\f$[units]\f$
   real :: tco2o(10) !<
   real :: qco2o(10) !<
   !==================================================================

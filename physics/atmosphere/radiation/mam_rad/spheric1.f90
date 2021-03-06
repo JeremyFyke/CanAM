@@ -52,18 +52,18 @@ subroutine spheric1(heat,pmb,t,cmo3,qof,rmu0, &
   real :: hz_o3
   integer :: i
   integer :: il
-  integer :: il1
-  integer :: il2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
   integer :: k
   integer :: km
   integer :: kmax
   integer :: kmin
-  integer :: kmx
-  integer :: kmxp
+  integer, intent(in) :: kmx
+  integer, intent(in) :: kmxp
   integer :: kp
   integer :: kr
   integer :: krp
-  integer :: lmx
+  integer, intent(in) :: lmx
   real :: srb
   real :: src
   real :: src1
@@ -72,34 +72,34 @@ subroutine spheric1(heat,pmb,t,cmo3,qof,rmu0, &
 
   ! output array (heating in k/s)
 
-  real, dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: heat !< Variable description\f$[units]\f$
 
   ! input arrays: pressure (mb) and temperature (K) at layer's interface,
   !               cosine of solar zenith angle, o3 mass mixing ratio at
   !               mid-layer and o3 content in a layer (cm-atm).
 
-  real, dimension(lmx,kmxp) :: pmb !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: t !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: cmo3 !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: qof !< Variable description\f$[units]\f$
-  real, dimension(lmx) :: rmu0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmxp) :: pmb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: cmo3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx,kmx) :: qof !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lmx) :: rmu0 !< Variable description\f$[units]\f$
 
-  real, dimension(kmx) :: xvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: o2vf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: cpvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: gvf !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: effh !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: effsrc !< Variable description\f$[units]\f$
-  real, dimension(kmx) :: to2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: xvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: o2vf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: amuvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: cpvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: gvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: effh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: effsrc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: to2 !< Variable description\f$[units]\f$
 
   !     * internal arrays
 
-  real, dimension(lmx,kmx) :: to3 !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: alt !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: hmto3 !< Variable description\f$[units]\f$
-  real, dimension(lmx,kmx) :: hmto2 !< Variable description\f$[units]\f$
-  integer, dimension(lmx,kmx) :: indx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: to3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: alt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: hmto3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lmx,kmx) :: hmto2 !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmx,kmx) :: indx !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

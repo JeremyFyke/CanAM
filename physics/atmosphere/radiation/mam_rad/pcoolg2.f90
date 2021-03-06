@@ -44,9 +44,9 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   integer :: i
   integer :: ig
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: im
   integer :: is
   integer :: j
@@ -56,7 +56,7 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   real :: xh
   real :: y
   real :: z
-  real :: zco2o
+  real, intent(in) :: zco2o
   real :: zn2
   real :: zo2
 
@@ -90,14 +90,14 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   !          pressure. where cp = r/am * {7/2*sum[rv,i - for 2-atom gases] +
   !          5/2*SUM[Rv,i - for 1-atom gases]}, R - gas constant, Rv - vmr's.
 
-  real, dimension(ilg,59) :: h !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: flux !< Variable description\f$[units]\f$
-  real, dimension(ilg,67) :: t !< Variable description\f$[units]\f$
-  real, dimension(17) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(17) :: o2 !< Variable description\f$[units]\f$
-  real, dimension(17) :: sn2 !< Variable description\f$[units]\f$
-  real, dimension(17) :: o !< Variable description\f$[units]\f$
-  real, dimension(17) :: am !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,59) :: h !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: flux !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,67) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: o2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: sn2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: o !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: am !< Variable description\f$[units]\f$
 
   common /co2cfg/ amat(43,9),bmat(43,9),al(17)
   common /pirmgr/ ig(9)
@@ -112,12 +112,12 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   ! lambda(ilg,17) - quantum survival probability at the x grid for levels
   !                  above x=12.5 (indexes 51-67)
 
-  real, dimension(ilg,67) :: su !< Variable description\f$[units]\f$
-  real, dimension(ilg,17) :: lambda !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,67) :: su !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,17) :: lambda !< Variable description\f$[units]\f$
 
   ! auxiliary arrays
   !
-  real, dimension(ilg) :: h2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: h2 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

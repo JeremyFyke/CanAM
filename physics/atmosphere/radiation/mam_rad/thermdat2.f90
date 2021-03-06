@@ -53,7 +53,7 @@ subroutine thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   integer :: k
   integer :: kk
   integer :: kmxm
-  integer :: lay
+  integer, intent(in) :: lay
   real :: p
   real :: x
   real :: x1ch4l
@@ -75,7 +75,7 @@ subroutine thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   ! input:  etag(lay) - model hybrid levels [p/p(surface)] for the mid-layers
   !                     levels ordered from the top (1 - moon layer) down.
 
-  real, dimension(lay) :: etag !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lay) :: etag !< Variable description\f$[units]\f$
 
   ! output: all information is giving at log-pressure grid defined for
   !         "mid-layer" levels. ordered from the surface up.
@@ -106,32 +106,32 @@ subroutine thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   ! wch4l - weights for ch4 ir heating in 1100-1400 cm-1
   ! wo3l  - weights for o3 ir heating in 980-1100 cm-1 (9.6um)
 
-  real, dimension(lay) :: xvf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: pvf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: o2vf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: cn2vf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: ovf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: amuvf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: cpvf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: gvf !< Variable description\f$[units]\f$
-  real, dimension(lay) :: effh !< Variable description\f$[units]\f$
-  real, dimension(lay) :: effsrc !< Variable description\f$[units]\f$
-  real, dimension(lay) :: to2 !< Variable description\f$[units]\f$
-  real, dimension(lay) :: effo2nir !< Variable description\f$[units]\f$
-  real :: x1chem !< Variable description\f$[units]\f$
-  real :: x2chem !< Variable description\f$[units]\f$
-  real :: dxchem !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wchem !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wwvs2 !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wwvs3 !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wco2s !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wco2st !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wwvl3 !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wch4l !< Variable description\f$[units]\f$
-  real, dimension(lay) :: wo3l !< Variable description\f$[units]\f$
-  integer :: k1chem !< Variable description\f$[units]\f$
-  integer :: k1co2s !< Variable description\f$[units]\f$
-  integer :: k2co2s !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: xvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: pvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: o2vf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: cn2vf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: ovf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: amuvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: cpvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: gvf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: effh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: effsrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: to2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: effo2nir !< Variable description\f$[units]\f$
+  real, intent(inout) :: x1chem !< Variable description\f$[units]\f$
+  real, intent(inout) :: x2chem !< Variable description\f$[units]\f$
+  real, intent(inout) :: dxchem !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wchem !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wwvs2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wwvs3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wco2s !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wco2st !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wwvl3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wch4l !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lay) :: wo3l !< Variable description\f$[units]\f$
+  integer, intent(inout) :: k1chem !< Variable description\f$[units]\f$
+  integer, intent(inout) :: k1co2s !< Variable description\f$[units]\f$
+  integer, intent(inout) :: k2co2s !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

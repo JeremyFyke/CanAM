@@ -21,17 +21,17 @@ subroutine detint(x,xn,n,z,z1,z2,k)
   real :: a1
   real :: a2
   integer :: i
-  integer :: k
+  integer, intent(inout) :: k
   integer :: l1
-  integer :: n
-  real :: x
-  real :: z
-  real :: z1
-  real :: z2
+  integer, intent(in) :: n
+  real, intent(in) :: x
+  real, intent(inout) :: z
+  real, intent(inout) :: z1
+  real, intent(inout) :: z2
 
   ! input:   x, xn(n)
 
-  real, dimension(n) :: xn !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: xn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

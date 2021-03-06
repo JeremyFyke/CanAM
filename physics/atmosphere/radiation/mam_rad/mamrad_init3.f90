@@ -26,48 +26,48 @@ subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   !
   implicit none
   !
-  real :: ptoit !< Variable description\f$[units]\f$
-  real :: co2_ppm !< Variable description\f$[units]\f$
-  integer :: ilev !< Variable description\f$[units]\f$
+  real, intent(in) :: ptoit !< Variable description\f$[units]\f$
+  real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
   integer :: l !< Variable description\f$[units]\f$
   !
   !     * output fields:
   !
-  real  , dimension(3,ilev) :: pcd !< Variable description\f$[units]\f$
-  real  , dimension(3,67)  :: pdr !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: xvf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: pvf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: o2vf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: cn2vf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: ovf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: amuvf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: cpvf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: gvf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: co2vf !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: effh !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: effsrc !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: to2 !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: effo2nir !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wwvs2 !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wwvs3 !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wco2s !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wco2st !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wwvl3 !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wch4l !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wo3l !< Variable description\f$[units]\f$
-  real  , dimension(ilev)  :: wchem !< Variable description\f$[units]\f$
-  integer,dimension(ilev)  :: icd !< Variable description\f$[units]\f$
-  integer,dimension(67)    :: idr !< Variable description\f$[units]\f$
-  real :: x1chem !< Variable description\f$[units]\f$
-  real :: x2chem !< Variable description\f$[units]\f$
-  real :: dxchem !< Variable description\f$[units]\f$
-  integer :: k1chem !< Variable description\f$[units]\f$
-  integer :: k1co2s !< Variable description\f$[units]\f$
-  integer  :: k2co2s !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(3,ilev) :: pcd !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(3,67)  :: pdr !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: xvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: pvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: o2vf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: cn2vf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: ovf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: amuvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: cpvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: gvf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: co2vf !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: effh !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: effsrc !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: to2 !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: effo2nir !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wwvs2 !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wwvs3 !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wco2s !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wco2st !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wwvl3 !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wch4l !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wo3l !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilev)  :: wchem !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilev)  :: icd !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(67)    :: idr !< Variable description\f$[units]\f$
+  real, intent(in) :: x1chem !< Variable description\f$[units]\f$
+  real, intent(in) :: x2chem !< Variable description\f$[units]\f$
+  real, intent(in) :: dxchem !< Variable description\f$[units]\f$
+  integer, intent(in) :: k1chem !< Variable description\f$[units]\f$
+  integer, intent(in) :: k1co2s !< Variable description\f$[units]\f$
+  integer, intent(in)  :: k2co2s !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !
-  real, dimension(ilev) :: sg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: sg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

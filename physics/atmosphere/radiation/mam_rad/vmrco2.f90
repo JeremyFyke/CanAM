@@ -20,20 +20,20 @@ subroutine vmrco2(co2vf,xvf,cco2,kmx)
 
   implicit none
   real :: a18lin
-  real :: cco2
+  real, intent(in) :: cco2
   integer :: i
   integer :: k
-  integer :: kmx
+  integer, intent(in) :: kmx
   real :: x
 
   ! input: xvf - vertical array of scale heights
   !        cco2 - co2 vmr in the troposphere
 
-  real, dimension(kmx) :: xvf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(kmx) :: xvf !< Variable description\f$[units]\f$
 
   ! output: co2vf
 
-  real, dimension(kmx) :: co2vf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(kmx) :: co2vf !< Variable description\f$[units]\f$
 
   ! the standard co2 vmr profile
   real, dimension(82) :: xo !< Variable description\f$[units]\f$

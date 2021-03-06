@@ -30,13 +30,13 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
   integer :: k
   integer :: kr
   integer :: l
-  integer :: n1
-  integer :: n2
+  integer, intent(in) :: n1
+  integer, intent(in) :: n2
   integer :: nvs
-  real, dimension(n1) :: x1 !< Variable description\f$[units]\f$
-  real, dimension(n2) :: x2 !< Variable description\f$[units]\f$
-  real, dimension(n1) :: y1 !< Variable description\f$[units]\f$
-  real   :: y2(n2) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n1) :: x1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n2) :: x2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n1) :: y1 !< Variable description\f$[units]\f$
+  real, intent(inout)   :: y2(n2) !< Variable description\f$[units]\f$
   real   :: a(150) !<
   real   :: e(150) !<
   real   :: f(150) !<

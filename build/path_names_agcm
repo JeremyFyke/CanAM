@@ -391,7 +391,7 @@
 ../physics/atmosphere/aerosols/pam/avgtndd.f90
 ../physics/atmosphere/aerosols/pam/vintsd.f90
 ../physics/atmosphere/aerosols/pam/sdread.f90
-../physics/atmosphere/aerosols/duparm1_mod.F
+../physics/atmosphere/aerosols/duparm1_mod.f90
 ../physics/atmosphere/species/dustemi3.f90
 ../physics/atmosphere/species/drydep6.f90
 ../physics/atmosphere/species/xtewf5.f90

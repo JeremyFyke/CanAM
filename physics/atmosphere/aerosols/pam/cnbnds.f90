@@ -15,7 +15,22 @@ subroutine cnbnds (ibtm,ird,yndef)
   use cnparm
   use cnparmt
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: bsmax
+  real :: bsmin
+  integer :: ib
+  integer :: ibm
+  integer :: id
+  integer :: idbsbt
+  integer :: idl
+  integer :: idplt
+  integer :: idput
+  integer :: idu
+  integer :: ir
+  integer :: irat
+  integer :: ird
+  integer :: irg
+  real :: yndef
   !
   integer, dimension(ireg) :: ibtm !<
   !

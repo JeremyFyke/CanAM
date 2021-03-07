@@ -26,7 +26,22 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: dephi
+  real :: dt
+  real :: dvdp
+  real :: fgr
+  real :: fgr3i
+  real :: grav
+  integer :: ican
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isec
+  integer :: l
+  integer :: leva
+  real :: rmom
   !
   real, intent(in), dimension(ilga) :: cdml !<
   real, intent(in), dimension(ilga) :: cdmnl !<

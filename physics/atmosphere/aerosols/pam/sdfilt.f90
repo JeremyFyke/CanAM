@@ -19,7 +19,31 @@ subroutine sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
   use sdcode
   use compar
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: fdphi0s
+  real :: fdphi1
+  real :: fgr
+  real :: fph1
+  real :: fph2
+  real :: fphie1
+  real :: fphis
+  real :: fphis1
+  real :: frac
+  integer :: ik
+  integer :: ikf
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isc
+  integer :: isd
+  integer :: ist
+  integer :: isx
+  integer :: kx
+  integer :: l
+  integer :: leva
+  integer :: nfilt
+  integer :: nsub
+  real :: rmom3
   !
   real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
   real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<

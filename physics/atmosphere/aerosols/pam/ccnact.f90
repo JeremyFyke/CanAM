@@ -24,7 +24,34 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dz
+  integer :: il
+  integer :: ilga
+  integer :: ill
+  integer :: ilo
+  integer :: jno
+  integer :: jyes
+  integer :: kx
+  integer :: l
+  integer :: lact
+  integer :: lbi
+  integer :: leva
+  integer :: levt
+  integer :: lm
+  integer :: lt
+  integer :: lti
+  integer :: ltmp
+  integer :: lu
+  integer :: lx
+  integer :: ns
+  real :: wgt
+  real :: wh
+  real :: wht
+  real :: wl
+  real :: wlt
+  real :: zcthr
+  real :: zhtt
   !
   real, intent(out), dimension(ilga,leva) :: svb !<
   real, intent(out), dimension(ilga,leva) :: sv !<

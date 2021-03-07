@@ -14,7 +14,16 @@ subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer :: ilga
+  integer :: ir1
+  integer :: ir2
+  integer :: irx
+  integer :: is
+  integer :: its
+  integer :: itsm
+  integer :: leva
   !
   real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts !<
   real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !<

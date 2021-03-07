@@ -13,7 +13,11 @@ subroutine cnrat(ratp0,irds,ak,bk,ilga,leva,isec)
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: irat
+  integer :: is
+  integer :: l
   !
   logical, parameter :: kio = .false. !<
   !      logical, parameter :: kio=.true.

@@ -20,7 +20,9 @@ subroutine nm2par (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ilga
+  integer :: leva
   !
   real, intent(inout), dimension(ilga,leva,isaext) :: penum !<
   real, intent(inout), dimension(ilga,leva,isaext) :: pemas !<

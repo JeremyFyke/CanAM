@@ -12,7 +12,7 @@ module mbnds
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   type bnds
     real :: vl !<

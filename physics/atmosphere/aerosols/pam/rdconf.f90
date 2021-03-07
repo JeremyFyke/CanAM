@@ -2,7 +2,9 @@ subroutine rdconf(nurad)
   !
   use rdmod
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: irec
+  integer :: nurad
   !
   do irec = 1,idim2
     read(nurad,'(6(1x,e14.7))') sextt2(irec,:)

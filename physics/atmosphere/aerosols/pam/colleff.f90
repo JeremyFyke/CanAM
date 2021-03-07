@@ -4,7 +4,36 @@ subroutine colleff (pncef,pmcef,anum,amas,pn0,phi0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: am0t1
+  real :: am0t2
+  real :: am0t3
+  real :: am3t1
+  real :: am3t2
+  real :: am3t3
+  real :: dphit1
+  real :: dphit2
+  real :: dphit3
+  real :: fgr
+  real :: fgr3i
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: offs
+  real :: phi0t
+  real :: phie
+  real :: phih
+  real :: phihi
+  real :: phil
+  real :: phili
+  real :: phis
+  real :: psit
+  real :: rcuth
+  real :: rcutl
+  real :: rmom
+  real :: slope
+  real :: tmom
   !
   real, intent(out), dimension(ilga,leva,isec) :: pncef !<
   real, intent(out), dimension(ilga,leva,isec) :: pmcef !<

@@ -18,7 +18,22 @@ subroutine coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
   use coadat
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer :: il
+  integer :: ilga
+  integer :: ir1
+  integer :: ir2
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: it
+  integer :: itri
+  integer :: itrim
+  integer :: its
+  integer :: itt
+  integer :: l
+  integer :: leva
   !
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<

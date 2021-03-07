@@ -19,7 +19,22 @@ subroutine intfrc (amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
   !     * iday   = current julian day.
   !     * mday   = date of target sst.
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: day
+  real :: daysm
+  real :: delt
+  real :: fmday
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: istepsm
+  integer :: l
+  integer :: mday
+  real :: stepsm
   !
   !     * single-level fields.
   !

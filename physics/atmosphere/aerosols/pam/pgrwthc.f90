@@ -21,7 +21,13 @@ subroutine pgrwthc (tmas,resm,frc,i0l,i0r, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: atmp
+  real :: ct
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: l
   !
   real(r8), intent(out), dimension(ilga,leva,isec) :: tmas !<
   real, intent(inout), dimension(ilga,leva) :: resm !<

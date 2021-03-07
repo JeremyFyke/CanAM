@@ -12,6 +12,7 @@ module coadat
   !
   !-----------------------------------------------------------------------
   !
+  implicit none
   integer :: ida !<
   integer :: idb !<
   integer :: idc !<

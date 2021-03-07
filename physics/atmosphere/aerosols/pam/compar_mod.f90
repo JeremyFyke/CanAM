@@ -1,7 +1,7 @@
 !
 module compar
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
   !
   !     * basic parameters.
   !

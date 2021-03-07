@@ -23,7 +23,16 @@ subroutine ccnpar(cerc,cesc,circ,cisc,temp,ceddnsl,ceddnis, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: amsl
+  real :: ans
+  real :: arat
+  real :: coru
+  integer :: iexkap
+  integer :: iinkap
+  integer :: il
+  integer :: is
+  integer :: l
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

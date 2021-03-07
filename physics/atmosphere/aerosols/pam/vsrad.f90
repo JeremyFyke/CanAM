@@ -24,7 +24,35 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: a1
+  real :: a2
+  real :: a3
+  real :: a4
+  real :: al1
+  real :: al2
+  real :: al3
+  real :: al4
+  real :: amob
+  real :: c1
+  real :: c2
+  real :: c3
+  real :: c4
+  real :: cl1
+  real :: cl2
+  real :: cl3
+  real :: cl4
+  real :: grav
+  integer :: ican
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isec
+  integer :: l
+  integer :: leva
+  real :: pdiff
+  real :: vdpl
+  real :: vdpnl
   !
   real, intent(in), dimension(ilga,leva) :: t !<
   real, intent(in), dimension(ilga,leva) :: rhoa !<

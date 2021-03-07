@@ -24,7 +24,15 @@ subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: ist
+  integer :: l
+  real :: rmom
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

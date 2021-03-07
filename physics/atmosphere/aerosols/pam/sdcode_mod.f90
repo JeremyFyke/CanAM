@@ -25,7 +25,10 @@ contains
     use sdparm
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
+    integer :: il
+    integer :: is
+    integer :: l
     !
     integer, intent(in) :: ilga !<
     integer, intent(in) :: leva !<
@@ -141,7 +144,10 @@ contains
     use sdparm
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
+    integer :: il
+    integer :: is
+    integer :: l
     !
     integer, intent(in) :: ilga !<
     integer, intent(in) :: leva !<
@@ -228,7 +234,7 @@ contains
     use sdparm
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
     !
     real(r8) :: sdintb !<
     real, intent(in) :: phi0 !<
@@ -312,7 +318,7 @@ contains
     use sdparm
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
     !
     real(r8) :: sdintb0 !<
     real, intent(in) :: phi0 !<
@@ -369,7 +375,9 @@ contains
     !
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
+    integer :: irex
+    integer :: irexp
     !
     real(r8), dimension(ilga,leva,isec) :: sdintl !<
     integer, intent(in) :: ilga !<
@@ -409,7 +417,7 @@ contains
     !
     use fpdef
     !
-    implicit real (a-h,o-z), integer (i-n)
+    implicit none
     !
     real(r8), dimension(ilga,leva,isec) :: sdintl0 !<
     integer, intent(in) :: ilga !<
@@ -453,6 +461,12 @@ contains
     !====================================================================
 
     use fpdef
+    implicit none
+    real :: aref
+    real :: diff
+    integer :: index
+    integer :: ipnts
+    integer :: itmp
     parameter (ipnts=151)
     real(r8) , dimension(ipnts) :: erfi0 !<
     real(r8) , dimension(ipnts) :: exp20 !<
@@ -802,8 +816,8 @@ contains
     end if
     if (ain/=0. ) then
       erfi=(eps+ & ! proc-depend
- erf(absin))*( & ! proc-depend
- exp(absin**2)/(asqtpi*absin))
+            erf(absin))*( & ! proc-depend
+            exp(absin**2)/(asqtpi*absin))
     else
       erfi=0.
     end if

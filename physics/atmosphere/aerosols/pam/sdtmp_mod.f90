@@ -11,7 +11,7 @@ module sdtmp
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   type tbltmp
     integer :: idr !<

@@ -6,7 +6,7 @@ subroutine dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
   !
   real, intent(out), dimension(20) :: adu !<
   real(r8), intent(out), dimension(ilga,leva) :: cnh3n !<

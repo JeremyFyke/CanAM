@@ -13,7 +13,99 @@ subroutine xtchempam(xrow,th,qv, &
   !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: ai
+  real :: asq
+  real :: asrphob
+  real :: asrso4
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: cpres
+  real :: cpresv
+  real :: eps1
+  real :: eps2
+  real :: factcon
+  real :: grav
+  integer :: idms
+  integer :: ihpo
+  integer :: ii
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: iso2
+  integer :: iso4
+  integer :: isvchem
+  integer :: jj
+  integer :: jk
+  integer :: jt
+  integer :: kount
+  integer :: lev
+  integer :: lonsl
+  integer :: nage
+  integer :: neqp
+  integer :: nlatj
+  integer :: ntrac
+  integer :: ntracp
+  real :: one
+  real :: pcons2
+  real :: plarge
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: saverad
+  real :: scalf
+  real :: slp
+  real :: t
+  real :: t1s
+  real :: t2s
+  real :: tw
+  real :: ww
+  real :: x
+  real :: y
+  real :: ysmall
+  real :: ysphr
+  real :: ytau
+  real :: zavo
+  real :: zcthr
+  real :: zdms
+  real :: zero
+  real :: zexp
+  real :: zfarr1
+  real :: zfarr2
+  real :: zfarr3
+  real :: zfarr4
+  real :: zh
+  real :: zhil
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgs
+  real :: znamair
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztka
+  real :: ztkb
+  real :: ztmst
+  real :: ztpq
+  real :: zvdayl
+  real :: zxtp1dms
+  real :: zxtp1so2
   !
   real   :: xrow(ilg,lev,ntrac) !<
   real   :: sfrc(ilg,ilev,ntrac) !<
@@ -146,6 +238,9 @@ subroutine xtchempam(xrow,th,qv, &
   !     * define function for changing the units
   !     * from mass-mixing ratio to molecules per cm**3 and vice versa
   !
+  real :: xtoc
+  real :: ctox
+  real :: zfarr
   xtoc(x,y)=x*6.022e+20/y
   ctox(x,y)=y/(6.022e+20*x)
   !

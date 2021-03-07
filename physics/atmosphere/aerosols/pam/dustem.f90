@@ -38,7 +38,14 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   use sdparm
   use duparm1
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isdiag
+  integer :: isdust
+  integer :: isvdust
+  integer :: leva
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<

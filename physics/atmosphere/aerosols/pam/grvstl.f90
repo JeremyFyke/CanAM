@@ -72,7 +72,12 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dt
+  real :: grav
+  integer :: is
+  integer :: it
+  integer :: l
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<

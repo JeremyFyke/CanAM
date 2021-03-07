@@ -10,7 +10,9 @@ subroutine wrn(name,n)
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: i
+  integer :: n
   character*( * ) :: name !<
   character*4   :: dash !<
   character*4   :: star !<

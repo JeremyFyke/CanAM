@@ -21,7 +21,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
   !
   real(r8), intent(out), dimension(ilga,leva) :: gnucl !<
   real(r8), intent(out), dimension(ilga,leva) :: sxp !<

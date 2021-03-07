@@ -18,7 +18,16 @@ subroutine grwtrm(cndgp,cgr1,cgr2,ct1,ct2,pn0,anum,wetrc, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afl
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isec
+  integer :: l
+  integer :: leva
+  real :: rmom1
+  real :: rmom2
   !
   real(r8), intent(out), dimension(ilga,leva,isec) :: cndgp !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: ct1 !<

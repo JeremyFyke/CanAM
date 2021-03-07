@@ -11,7 +11,7 @@ module sdemi
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   !     * emission parameter arrays.
   !

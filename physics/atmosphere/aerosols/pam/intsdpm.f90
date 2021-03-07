@@ -15,7 +15,22 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: fdphid
+  real :: fgr
+  real :: fphied
+  real :: fphis
+  real :: fphisd
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isd
+  integer :: isec
+  integer :: isn
+  integer :: l
+  integer :: leva
+  real :: rmom3
+  real :: tcutd
   !
   real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
   real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<

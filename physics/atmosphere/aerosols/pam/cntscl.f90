@@ -14,7 +14,8 @@ subroutine cntscl(tscl,dvp,tkp,wetrb,dvx,tkx,esw,temp,dv,tk, &
   !
   use sdphys
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: is
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

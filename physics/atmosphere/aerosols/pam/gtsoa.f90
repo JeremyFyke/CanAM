@@ -115,7 +115,20 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: cfm
+  real :: cfn
+  real :: corfm
+  real :: dt
+  integer :: il
+  integer :: inds
+  integer :: is
+  integer :: it
+  integer :: l
+  real :: tecorfm
+  real :: term5
+  real :: ticorfm
+  real :: wrat
   !
   real, intent(out), dimension(ilga,leva) :: dgdt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<

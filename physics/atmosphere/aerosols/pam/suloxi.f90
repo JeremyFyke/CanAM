@@ -19,7 +19,14 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
   use sdphys
   use fpdef
   !
-  implicit real   (a - h,o - z),       integer (i - n)
+  implicit none
+  real :: atimst
+  integer :: ilga
+  integer :: ilgas
+  integer :: indti
+  integer :: leva
+  integer :: levi
+  integer :: neqp
   !
   real, intent(out), dimension(ilga,leva) :: dxsiv !<
   real, intent(out), dimension(ilga,leva) :: dxsvi !<

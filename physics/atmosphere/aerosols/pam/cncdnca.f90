@@ -20,7 +20,26 @@ subroutine cncdnca(cecdnc,cerci,cicdnc,circi,cewetrb,cerc,cesc, &
   use sdcode
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dphist
+  real :: grwfh
+  real :: grwfl
+  real :: grwft
+  integer :: il
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: ismax
+  integer :: ismin
+  integer :: isx
+  integer :: kx
+  integer :: l
+  real :: phisrt
+  real :: phisst
+  real :: rcit
+  real :: rmax
+  real :: rmin
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

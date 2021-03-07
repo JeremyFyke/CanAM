@@ -16,7 +16,17 @@ subroutine cnextr (bsp,xp,xps,tps,kop,irs,irsmax,irds,irgs,ibs, &
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ibstt
+  integer :: id
+  integer :: il
+  integer :: ir
+  integer :: irdst
+  integer :: irgst
+  integer :: irst
+  integer :: irstmax
+  integer :: is
+  integer :: l
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

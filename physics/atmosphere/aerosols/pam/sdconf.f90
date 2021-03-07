@@ -23,7 +23,63 @@ subroutine sdconf(nucoa)
   use coadat
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: adist
+  real :: adst
+  real :: adstt
+  real :: adtmp
+  real :: aincr
+  real :: aphib
+  real :: aphie
+  real :: dphic
+  real :: dpstart
+  real :: fgrwt
+  integer :: i1
+  integer :: i2
+  integer :: i3
+  integer :: i4
+  integer :: ibcst
+  integer :: iclst
+  integer :: idpr
+  integer :: idprx
+  integer :: ik
+  integer :: imdst
+  integer :: ind
+  integer :: ino3st
+  integer :: iocst
+  integer :: ip
+  integer :: ir
+  integer :: is
+  integer :: isacst
+  integer :: isc
+  integer :: isce
+  integer :: iscs
+  integer :: isect
+  integer :: isi
+  integer :: ism
+  integer :: ismax
+  integer :: ismin
+  integer :: iso4st
+  integer :: issst
+  integer :: ist
+  integer :: isx
+  integer :: it
+  integer :: ite
+  integer :: itri
+  integer :: itrim
+  integer :: its
+  integer :: itt
+  integer :: itx
+  integer :: kx
+  integer :: kxold
+  integer :: kxp
+  integer :: kxt
+  integer :: nt
+  real :: psit
+  real :: rdryb
+  real :: rdrye
+  real :: rest
+  real :: risfint
   !
   integer, intent(in) :: nucoa !<
   !

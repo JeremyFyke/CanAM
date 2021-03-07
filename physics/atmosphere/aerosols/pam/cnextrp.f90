@@ -20,7 +20,24 @@ subroutine cnextrp (wetrt,svt,akt,bkt,xp,rc,sc,kgr,bsp,irs,irsmax, &
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: asp
+  integer :: ib
+  integer :: ibstt
+  integer :: id
+  integer :: idl
+  integer :: idu
+  integer :: il
+  integer :: irdst
+  integer :: irg
+  integer :: irgst
+  integer :: irstmax
+  integer :: irstt
+  integer :: is
+  integer :: ix
+  integer :: l
+  real :: xpl
+  real :: xpu
   !
   !      logical, parameter :: kbs=.false.
   logical, parameter :: kbs = .true. !<

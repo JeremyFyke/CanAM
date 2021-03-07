@@ -23,7 +23,7 @@ integer function mvidx(v,n,x)
   !     *   v(mvidx) .le/>= x <=/>= v(mvidx+1)
   !
   !-----------------------------------------------------------------------
-  implicit real (a - h,o - z),       integer (i - n)
+  implicit none
 
   real :: x !<
   real, dimension(n) :: v !<

@@ -5,7 +5,14 @@ subroutine diagsdw(fphis,fdphi0s)
   use sdparm
   use compar
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: fdphi0s
+  real :: fphie
+  real :: fphis
+  real :: fphit
+  integer :: kx
+  real :: rade
+  real :: rads
   !
   integer, parameter :: imeth = 2 !<
   !-------------------------------------------------------------------

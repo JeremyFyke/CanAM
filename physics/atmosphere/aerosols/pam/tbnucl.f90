@@ -21,7 +21,11 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: difft
+  integer :: il
+  integer :: l
+  integer :: n
   !
   real, intent(out), dimension(ilga,leva,idami) :: acoef !<
   real, intent(out), dimension(ilga,leva,idami) :: bcoef !<

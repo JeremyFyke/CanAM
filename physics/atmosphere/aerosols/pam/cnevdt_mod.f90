@@ -13,7 +13,7 @@ module cnevdt
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   !-----------------------------------------------------------------------
   !     pre-processed data from program scaled19 (do not change !)

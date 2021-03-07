@@ -14,7 +14,25 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: grav
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevp1
+  integer :: ilg
+  integer :: imlex
+  integer :: imlin
+  integer :: ioff
+  integer :: is
+  integer :: ist
+  integer :: isx
+  integer :: kx
+  integer :: l
+  integer :: msg
+  integer :: ntrac
+  integer :: ntracp
   !
   integer, intent(in), dimension(ntracp) :: iaind !<
   real, intent(in), dimension(ilg) :: pressg !<

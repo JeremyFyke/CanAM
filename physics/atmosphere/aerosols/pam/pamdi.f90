@@ -22,7 +22,18 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   use sdparm
   use scparm
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: kx
+  integer :: kxm
+  integer :: l
+  integer :: leva
+  integer :: nc
+  real :: rmax
+  real :: svref
+  real :: zcthr
   !
   real, intent(out), dimension(ilga) :: vccn !<
   real, intent(out), dimension(ilga) :: vcne !<

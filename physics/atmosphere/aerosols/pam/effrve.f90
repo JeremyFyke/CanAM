@@ -14,7 +14,12 @@ subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ilga
+  integer :: is
+  integer :: isexttp
+  integer :: kexttp
+  integer :: leva
   real, intent(in),  dimension(ilga,leva,isaext) :: penum !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pemas !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc !<

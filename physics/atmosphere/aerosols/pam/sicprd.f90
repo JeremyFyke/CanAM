@@ -21,7 +21,19 @@ subroutine sicprd (pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: cfm
+  real :: cfn
+  real :: dt
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isl
+  integer :: it
+  integer :: l
+  integer :: leva
+  real :: term5
+  real :: term6
   !
   integer, parameter :: imodc = 2 !<
   integer, intent(out) :: ierr !<

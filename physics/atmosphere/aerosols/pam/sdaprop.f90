@@ -21,7 +21,24 @@ subroutine sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: aphi
+  real :: ddry
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: it
+  integer :: itox
+  integer :: itx
+  integer :: kx
+  integer :: kxt
+  integer :: l
+  integer :: ntx
+  real :: pkabc
+  real :: pkamd
+  real :: pkaoc
+  real :: vdry
+  real :: wgtx
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pewetrc !<
   real, intent(out), dimension(ilga,leva,isaint) :: piwetrc !<

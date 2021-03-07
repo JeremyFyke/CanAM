@@ -25,7 +25,16 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: anphil
+  real :: anphir
+  real :: cgrt
+  real :: dphi0
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: l
+  real :: rmom
   !
   integer, intent(inout) :: ierr !<
   real, intent(in), dimension(ilga,leva,isec) :: cgr1 !<

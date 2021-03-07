@@ -35,7 +35,11 @@ subroutine sddens(piddn,pifrc,ilga,leva)
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: is
+  integer :: isi
+  integer :: kx
+  integer :: kxt
   !
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   real, intent(out), dimension(ilga,leva,isaint) :: piddn !<

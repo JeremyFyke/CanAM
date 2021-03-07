@@ -13,7 +13,17 @@ subroutine fillh(vavm,zha,varef,ilga,leva)
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dzt
+  integer :: il
+  integer :: ilga
+  integer :: l
+  integer :: leva
+  integer :: levph
+  integer :: levpl
+  integer :: levpl0
+  integer :: lx
+  real :: wgt
   !
   real, intent(in) :: varef !<
   real, intent(in), dimension(ilga,leva) :: zha !<

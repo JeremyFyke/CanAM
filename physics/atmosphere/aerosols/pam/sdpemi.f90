@@ -20,7 +20,39 @@ subroutine sdpemi
   use sdparm
   use sdemi
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: arg
+  real :: bcddn
+  real :: dphi0
+  integer :: is
+  real :: ocddn
+  real :: pebcm1t
+  real :: pebcm2t
+  real :: pebcm3t
+  real :: pebcm4t
+  real :: peocm1t
+  real :: peocm2t
+  real :: peocm3t
+  real :: peocm4t
+  real :: pesum1t
+  real :: pesum2t
+  real :: pesum3t
+  real :: pesum4t
+  real :: phis0
+  real :: pibcm1t
+  real :: pibcm2t
+  real :: pibcm3t
+  real :: pibcm4t
+  real :: piocm1t
+  real :: piocm2t
+  real :: piocm3t
+  real :: piocm4t
+  real :: pisum1t
+  real :: pisum2t
+  real :: pisum3t
+  real :: pisum4t
+  real :: rmom
+  real :: suddn
   !
   !     * work arrays.
   !
@@ -75,6 +107,8 @@ subroutine sdpemi
   !
   !     * intrinsic functions.
   !
+  real :: zpsi
+  real :: zphi
   zpsi(arg) = 1./(2. * log(arg) ** 2)
   zphi(arg) = log(arg/r0)
   !

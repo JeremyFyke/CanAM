@@ -39,7 +39,16 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !
   use duparm1
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: cd
+  integer :: ilga
+  integer :: ino
+  integer :: is
+  integer :: isdust
+  integer :: isec
+  integer :: isf
+  integer :: isvdust
+  integer :: n
   !
   !      * i/o fields.
   !

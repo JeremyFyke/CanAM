@@ -20,7 +20,17 @@ subroutine cnconf(nuact)
   use cnparmt
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: adst
+  real :: adstt
+  real :: dudx
+  integer :: ib
+  integer :: ibts
+  integer :: ilin
+  integer :: ir
+  integer :: irat
+  integer :: irg
+  integer :: irts
   !
   integer, intent(in) :: nuact !<
   integer, dimension(ireg) :: ibtm !<

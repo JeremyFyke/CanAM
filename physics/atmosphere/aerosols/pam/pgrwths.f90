@@ -24,7 +24,12 @@ subroutine pgrwths (tmas,resm,frc,i0l,i0r, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: ct
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: l
   !
   real(r8), intent(out), dimension(ilga,leva,isec) :: tmas !<
   real, intent(inout), dimension(ilga,leva) :: resm !<

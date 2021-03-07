@@ -15,7 +15,12 @@ subroutine cnigge(wetrn,rc,sc,wetr,bk,tscl,sv,ak, &
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: irstmax
+  integer :: is
+  integer :: l
+  real :: weigh
   !
   logical, parameter :: kov = .false. !<
   integer, intent(in) :: ilga !<

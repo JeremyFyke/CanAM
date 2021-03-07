@@ -16,7 +16,17 @@ subroutine gspar(gsvdn,gsvdm,rhoa,vcfl,amu,amfp,anum,amas,pn0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: apa
+  real :: apb
+  real :: fgr
+  real :: fgr3i
+  real :: grav
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: rmom
   !
   real, intent(out), dimension(ilga,leva,isec) :: gsvdn !<
   real, intent(out), dimension(ilga,leva,isec) :: gsvdm !<

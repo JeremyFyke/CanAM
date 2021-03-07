@@ -12,7 +12,7 @@ module cnparmb
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   type pntdp
     integer :: ibt !<

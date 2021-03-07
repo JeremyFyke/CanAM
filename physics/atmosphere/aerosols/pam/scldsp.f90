@@ -29,7 +29,32 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: aextsm
+  real :: aextsn
+  real :: aintsm
+  real :: aintsn
+  real :: atmp2
+  real :: co2_ppm
+  real :: dt
+  real :: frcn
+  integer :: ierr
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: ish
+  integer :: isi
+  integer :: isl
+  integer :: islp
+  integer :: ist
+  integer :: it
+  integer :: kx
+  integer :: l
+  integer :: leva
+  real :: rmom
+  real :: wgtm
+  real :: wgtn
+  real :: zcthr
   !
   real, parameter :: asrphob = 0. !<
   real, parameter :: asrphil = 1. !<

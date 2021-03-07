@@ -16,7 +16,21 @@ subroutine vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: fdphi0s
+  real :: fphie
+  real :: fphis
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isdiag
+  integer :: kx
+  integer :: l
+  integer :: leva
+  integer :: nfilt
+  integer :: nsub
+  real :: rade
+  real :: rads
   !
   real, intent(in), dimension(ilga,leva) :: vitrm !<
   real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<

@@ -11,7 +11,7 @@ module sdpio
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   integer, parameter :: ismax=1000 ! maximum number of sections
   integer, parameter :: kmax=1000 ! maximum number of aerosol types

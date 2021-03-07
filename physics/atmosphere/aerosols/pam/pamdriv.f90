@@ -381,7 +381,29 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   use compar
   use duparm1
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: co2_ppm
+  integer :: ican
+  integer :: igs6
+  integer :: igsp
+  integer :: ihpo
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevp1
+  integer :: ilg
+  integer :: iso2
+  integer :: kount
+  integer :: l
+  integer :: lo
+  integer :: msgp1
+  integer :: msgp1a
+  integer :: msgp2
+  integer :: msgp2a
+  integer :: n
+  integer :: ns
+  integer :: ntrac
+  integer :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.

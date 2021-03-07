@@ -14,7 +14,10 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ilga
+  integer :: is
+  integer :: leva
   !
   real, intent(in), dimension(ilga,leva)             :: rhoa !<
   real, intent(in), dimension(ilga,leva,isaext)      :: pemas !<

@@ -16,7 +16,14 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: fgr
+  real :: fgr3i
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: rmom
   !
   real, intent(out), dimension(ilga,leva) :: ald !<
   real, intent(out), dimension(ilga,leva) :: re !<

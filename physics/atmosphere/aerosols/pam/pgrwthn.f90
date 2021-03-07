@@ -20,7 +20,14 @@ subroutine pgrwthn (tmas,resm,frc,i0l,i0r,dp3l,dp3r, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: c0
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: it
+  integer :: itrs
+  integer :: l
   !
   real(r8), intent(out), dimension(ilga,leva,isec,itrs) :: tmas !<
   real, intent(inout), dimension(ilga,leva,itrs) :: resm !<

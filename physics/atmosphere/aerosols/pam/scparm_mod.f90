@@ -15,7 +15,7 @@ module scparm
   !
   use mbnds
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   integer, parameter :: isescb=3 !<
   !      integer, parameter :: isescb=1

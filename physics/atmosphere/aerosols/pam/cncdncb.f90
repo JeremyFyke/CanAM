@@ -24,7 +24,19 @@ subroutine cncdncb(cecdnc,cicdnc,cewetrb,ciwetrb,pen0,pephi0, &
   use sdcode
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: apx
+  real :: dphist
+  integer :: il
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: isx
+  integer :: kx
+  integer :: l
+  real :: phisrt
+  real :: phisst
   !
   real, parameter :: rcldd = 1.0e-06 ! droplet size threshold
   real, parameter :: alpha = 2. ! shape parameter for

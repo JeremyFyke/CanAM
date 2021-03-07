@@ -18,6 +18,7 @@ subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   !-----------------------------------------------------------------------
   !
   use duparm1
+  implicit none
   !
   !      * internal work fields.
   !

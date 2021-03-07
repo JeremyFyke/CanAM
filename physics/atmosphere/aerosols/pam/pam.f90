@@ -59,7 +59,25 @@ subroutine pam(trac,trrat, &
   use scparm
   use sdphys
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: adifac
+  integer :: ierr
+  integer :: ierrsd
+  integer :: il
+  integer :: imlin
+  integer :: ind
+  integer :: ioff
+  integer :: is
+  integer :: isc
+  integer :: isf
+  integer :: ist
+  integer :: isvdust
+  integer :: isx
+  integer :: kx
+  integer :: kxp
+  integer :: l
+  integer :: nrmfldl
+  real :: xrtmp
   !
   !     * local parameters.
   !

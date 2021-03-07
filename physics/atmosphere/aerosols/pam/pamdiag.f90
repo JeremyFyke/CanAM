@@ -29,7 +29,21 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   use sdparm
   use compar
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevp1
+  integer :: ilg
+  integer :: ilga
+  integer :: irfrc
+  integer :: leva
+  integer :: msgp1a
+  integer :: msgp2a
+  integer :: n
+  integer :: ns
+  integer :: ntrac
+  integer :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.

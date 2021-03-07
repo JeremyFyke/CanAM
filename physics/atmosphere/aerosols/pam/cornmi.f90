@@ -23,7 +23,19 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: acnst
+  real :: amasst
+  real :: anumt
+  integer :: iboff
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: onethird
+  real :: r0p
+  real :: rat0
+  real :: ratr
+  real :: termt
   !
   real, intent(out), dimension(ilga,leva) :: resm !<
   real, intent(out), dimension(ilga,leva) :: resn !<

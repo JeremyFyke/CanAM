@@ -3,7 +3,10 @@ subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ilga
+  integer :: is
+  integer :: leva
   !
   real, intent(out), dimension(ilga,leva) :: acas !<
   real, intent(out), dimension(ilga,leva) :: acoa !<

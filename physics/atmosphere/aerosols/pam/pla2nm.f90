@@ -38,7 +38,8 @@ subroutine pla2nm (bnum,bmass,pn0,phi0,psi,phis0,dphi0,drydn, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: rmom
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

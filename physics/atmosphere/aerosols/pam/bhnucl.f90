@@ -20,7 +20,7 @@ subroutine bhnucl(sxp,anucl,t,rh,pmass,yscale,ilga,leva)
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
   !
   real(r8), intent(out), dimension(ilga,leva) :: anucl !<
   real(r8), intent(out), dimension(ilga,leva) :: sxp !<

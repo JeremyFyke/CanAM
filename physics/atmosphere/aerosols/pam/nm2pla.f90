@@ -70,7 +70,28 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: acnst
+  real :: aterm2
+  real :: dratb
+  real :: dratx
+  real :: frcm
+  real :: frcn
+  integer :: idef
+  integer :: idrb
+  integer :: il
+  integer :: iok
+  integer :: ir
+  integer :: is
+  integer :: it
+  integer :: l
+  real :: philx
+  real :: phirx
+  real :: r0p
+  real :: rat0
+  real :: rmom
+  real :: sigp
+  real :: weigf
   !
   logical, intent(in) :: kpt !<
   integer, intent(in) :: ilga !<

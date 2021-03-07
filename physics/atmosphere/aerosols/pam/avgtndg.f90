@@ -16,7 +16,18 @@ subroutine avgtndg(scf,dgdt,sgpr,pgvb,pgcb,pgmb,gcnc,dt, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dt
+  integer :: iavgprd
+  integer :: icfrq
+  integer :: ilga
+  integer :: ind
+  integer :: ioff
+  integer :: iupdatp
+  integer :: kount
+  integer :: leva
+  integer :: nrmfld
+  integer :: nrmfldl
   !
   real, intent(inout), dimension(ilga,leva) :: scf !<
   real, intent(inout), dimension(ilga,leva) :: dgdt !<

@@ -30,7 +30,12 @@ subroutine cnigwm(fres,svn,sv,qrc,qrvn,rsn,tempn,cerc,cesc, &
   use scparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: kx
+  integer :: kxm
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

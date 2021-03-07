@@ -25,7 +25,20 @@ subroutine ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
   use sdparm
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: ilgatt
+  integer :: ilgt
+  integer :: ilo
+  integer :: ismax
+  integer :: ismin
+  integer :: kx
+  integer :: l
+  integer :: leva
+  real :: rmax
+  real :: rmin
+  real :: zcthr
   !
   real, intent(inout), dimension(ilga,leva,kext) :: cecdnc !<
   real, intent(inout), dimension(ilga,leva,kext) :: cerci !<

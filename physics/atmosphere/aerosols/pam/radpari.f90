@@ -15,7 +15,10 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ilga
+  integer :: is
+  integer :: leva
   real, intent(in),  dimension(ilga,leva,isaint) :: pinum !<
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas !<
   real, intent(in),  dimension(ilga,leva,isaint) :: piwetrc !<

@@ -17,7 +17,29 @@ subroutine intsd(fvolo,fphis0,fdphi0,pnum,pmas,pn0,phi0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: fdphi1
+  real :: fgr
+  real :: fph1
+  real :: fph2
+  real :: fphie1
+  real :: fphis1
+  real :: frac
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isc
+  integer :: isd
+  integer :: isdiag
+  integer :: isec
+  integer :: ist
+  integer :: isx
+  integer :: l
+  integer :: leva
+  integer :: nfilt
+  real :: phi0t
+  real :: rmom3
   !
   real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
   real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<

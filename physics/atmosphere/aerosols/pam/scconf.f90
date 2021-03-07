@@ -16,7 +16,16 @@ subroutine scconf
   use scparm
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dphi
+  real :: dphic
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ist
+  integer :: isx
+  integer :: kx
+  integer :: kxp
   !
   !-----------------------------------------------------------------------
   !

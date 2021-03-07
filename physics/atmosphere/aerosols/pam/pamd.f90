@@ -28,7 +28,25 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   use sdphys
   use compar
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: drx
+  integer :: ierr
+  integer :: ikf
+  integer :: il
+  integer :: ilga
+  integer :: imlin
+  integer :: irfrc
+  integer :: is
+  integer :: isd
+  integer :: ispm
+  integer :: ist
+  integer :: kx
+  integer :: kxx
+  integer :: l
+  integer :: leva
+  real :: rade
+  real :: rads
+  real :: xrtmp
   !
   !     * pam input variables.
   !

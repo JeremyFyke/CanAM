@@ -22,7 +22,21 @@ subroutine scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
   use scparm
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afac
+  real :: dprat
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: ist
+  integer :: kx
+  integer :: kxp
+  integer :: kxt
+  integer :: l
+  integer :: leva
   !
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<

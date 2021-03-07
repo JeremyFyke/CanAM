@@ -16,7 +16,13 @@ subroutine diagflx(voa,vbc,vsu,vmd,vss, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: dt
+  integer :: ilga
+  integer :: is
+  integer :: isx
+  integer :: l
+  integer :: leva
   !
   real, intent(inout), dimension(ilga) :: voa !<
   real, intent(inout), dimension(ilga) :: vbc !<

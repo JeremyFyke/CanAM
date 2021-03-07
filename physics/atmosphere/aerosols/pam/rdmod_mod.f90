@@ -9,7 +9,7 @@ module rdmod
   !     *                            to mix3aero and ssaltaerop in
   !     *                            lssub.
   !     * june 6/2013. j.li, k.vonsalzen. original version for gcm17.
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   integer, parameter  :: nbs = 4 !<
   integer, parameter  :: nbl = 9 !<

@@ -14,7 +14,26 @@ subroutine agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: dmom0
+  real :: dmom3
+  real :: dt
+  real :: fdphi1
+  real :: fph1
+  real :: fph1d
+  real :: fph2
+  real :: fph2d
+  real :: fphie1
+  real :: fphis1
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isd
+  integer :: isdx
+  integer :: isx
+  integer :: l
+  integer :: leva
+  real :: rmom3
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<

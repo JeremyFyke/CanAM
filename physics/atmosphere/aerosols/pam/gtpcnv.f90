@@ -134,7 +134,30 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: cfm
+  real :: cfn
+  real :: corfm
+  real :: dt
+  real :: fmul
+  integer :: il
+  integer :: inds
+  integer :: is
+  integer :: it
+  integer :: l
+  real :: pdiam
+  real :: pdiamex
+  real :: pdiamin
+  real :: pmass
+  real :: pmassex
+  real :: pmassin
+  real :: tecorfm
+  real :: term6
+  real :: ticorfm
+  real :: weight
+  real :: wrat
+  real :: yscale
+  real :: ysclrf
   !
   real, intent(out), dimension(ilga,leva) :: dgdt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<

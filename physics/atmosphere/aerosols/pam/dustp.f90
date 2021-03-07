@@ -33,7 +33,13 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   use sdcode
   use duparm1
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isdust
+  integer :: isec
+  integer :: isvdust
   !
   real, intent(in),  dimension(ilga) :: flnd !<
   real, intent(in),  dimension(ilga) :: gt !<

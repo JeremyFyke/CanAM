@@ -62,7 +62,10 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dt
+  integer :: is
+  real :: wrat
   !
   real, intent(out), dimension(ilga,leva) :: dso4dt !<
   real, intent(out), dimension(ilga,leva) :: dsoadt !<

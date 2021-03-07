@@ -20,7 +20,17 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
   use sdcode
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: apx
+  real :: dphist
+  integer :: il
+  integer :: is
+  integer :: isx
+  integer :: kx
+  integer :: l
+  integer :: nc
+  real :: phisrt
+  real :: phisst
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

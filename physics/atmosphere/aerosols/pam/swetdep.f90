@@ -16,7 +16,17 @@ subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
   !
   use sdphys
   !
-  implicit real   (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: is
+  integer :: isec
+  integer :: l
+  real :: zbcscav
+  real :: zcthr
+  real :: zeps
+  real :: zftom
+  real :: zicscav
+  real :: zmtof
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

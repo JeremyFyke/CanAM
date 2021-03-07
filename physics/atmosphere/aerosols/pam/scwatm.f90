@@ -21,7 +21,13 @@ subroutine scwatm(qrc,cewmass,ciwmass,cen0,cepsi,cewetrb,cemom2, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afact
+  real :: afhig
+  real :: aflow
+  integer :: il
+  integer :: is
+  integer :: l
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

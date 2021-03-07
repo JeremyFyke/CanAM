@@ -14,7 +14,20 @@ subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dtim
+  integer :: il
+  integer :: ir
+  integer :: irst
+  integer :: irstmax
+  integer :: irt
+  integer :: irxlt
+  integer :: irxmax
+  integer :: irxmin
+  integer :: is
+  integer :: l
+  real :: up
+  real :: xpnn
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

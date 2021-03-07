@@ -19,7 +19,9 @@ subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: l
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<

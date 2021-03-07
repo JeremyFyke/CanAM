@@ -18,7 +18,10 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: isec
   !
   real, intent(in),  dimension(ilga) :: zspd !<
   real, intent(in),  dimension(ilga) :: fwat !<

@@ -17,7 +17,18 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: cfm
+  real :: cfn
+  integer :: ias
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: isinta
+  integer :: it
+  integer :: kinta
+  integer :: l
+  integer :: leva
   !
   integer, parameter :: imodc = 2 !<
   integer, intent(out) :: ierr !<

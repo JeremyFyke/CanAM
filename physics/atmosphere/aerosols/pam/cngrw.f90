@@ -37,7 +37,18 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: amsl
+  real :: ans
+  real :: arat
+  real :: coru
+  integer :: iexkap
+  integer :: iinkap
+  integer :: iit
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: sclf
   !
   logical, parameter :: kadiab = .false. ! switch to improve convergence
   logical, parameter :: kcalc = .true. ! switch for diagnostic mode

@@ -16,7 +16,15 @@ subroutine sdmap(fil1,fil2,fiddn,fifrc,fivolw,fivola,fiphic,volgf, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer :: ilga
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: itri
+  integer :: leva
+  real :: r03
   !
   real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<

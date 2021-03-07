@@ -21,7 +21,11 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: ilga
+  integer :: is
+  integer :: leva
   !
   real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<

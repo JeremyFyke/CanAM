@@ -4,7 +4,22 @@ subroutine dplaout (den0,dephi0,depsi,deddn, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: dph
+  integer :: il
+  integer :: ilga
+  integer :: ip
+  integer :: is
+  integer :: isdiag
+  integer :: isec
+  integer :: isi
+  integer :: isp
+  real :: ph
+  real :: ph0
+  real :: ph1
+  real :: rad
+  real :: radb
+  real :: rade
   !
   real(r8), parameter :: y2cm3 = 1.e-06_r8 !<
   real(r8), parameter :: y2ug = 1.e+15_r8 !<

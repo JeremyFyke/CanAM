@@ -15,7 +15,7 @@ module cnparm
   !
   use cnparmb
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   integer :: irdp !<
   integer :: ibtmax !<

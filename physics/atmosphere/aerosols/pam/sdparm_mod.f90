@@ -14,7 +14,8 @@ module sdparm
   use mbnds
   use fpdef
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  real :: drydn0
   save
   !
   !     * numerical and mathematical constants.

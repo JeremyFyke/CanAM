@@ -23,9 +23,9 @@ subroutine nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
   use sdparm
   !
   implicit none
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   !
   real, intent(inout), dimension(ilga,leva) :: cnr !<
   real, intent(inout), dimension(ilga,leva) :: cmr !<

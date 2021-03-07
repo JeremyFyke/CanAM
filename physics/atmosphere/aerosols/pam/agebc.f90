@@ -17,7 +17,7 @@ subroutine agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
   implicit none
   real :: dmom0
   real :: dmom3
-  real :: dt
+  real, intent(in) :: dt
   real :: fdphi1
   real :: fph1
   real :: fph1d
@@ -26,13 +26,13 @@ subroutine agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
   real :: fphie1
   real :: fphis1
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isd
   integer :: isdx
   integer :: isx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmom3
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<

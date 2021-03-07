@@ -42,8 +42,8 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   real :: ans
   real :: arat
   real :: coru
-  integer :: iexkap
-  integer :: iinkap
+  integer, intent(in) :: iexkap
+  integer, intent(in) :: iinkap
   integer :: iit
   integer :: il
   integer :: is

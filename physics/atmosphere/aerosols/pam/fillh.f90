@@ -16,9 +16,9 @@ subroutine fillh(vavm,zha,varef,ilga,leva)
   implicit none
   real :: dzt
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: levph
   integer :: levpl
   integer :: levpl0

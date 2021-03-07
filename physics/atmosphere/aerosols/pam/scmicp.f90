@@ -26,7 +26,7 @@ subroutine scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
   real :: afac
   real :: dprat
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isc
   integer :: isi
@@ -36,7 +36,7 @@ subroutine scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
   integer :: kxp
   integer :: kxt
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   !
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<

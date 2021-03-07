@@ -24,16 +24,16 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   implicit none
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: kx
   integer :: kxm
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: nc
   real :: rmax
-  real :: svref
-  real :: zcthr
+  real, intent(in) :: svref
+  real, intent(in) :: zcthr
   !
   real, intent(out), dimension(ilga) :: vccn !<
   real, intent(out), dimension(ilga) :: vcne !<

@@ -71,7 +71,7 @@ subroutine pam(trac,trrat, &
   integer :: isc
   integer :: isf
   integer :: ist
-  integer :: isvdust
+  integer, intent(in) :: isvdust
   integer :: isx
   integer :: kx
   integer :: kxp

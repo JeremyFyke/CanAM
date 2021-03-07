@@ -7,10 +7,10 @@ subroutine dplaout (den0,dephi0,depsi,deddn, &
   implicit none
   real :: dph
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ip
   integer :: is
-  integer :: isdiag
+  integer, intent(in) :: isdiag
   integer :: isec
   integer :: isi
   integer :: isp

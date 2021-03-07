@@ -29,18 +29,18 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   implicit none
   real :: alfgr
   real :: dephi
-  real :: dt
+  real, intent(in) :: dt
   real :: dvdp
   real :: fgr
   real :: fgr3i
-  real :: grav
-  integer :: ican
+  real, intent(in) :: grav
+  integer, intent(in) :: ican
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isec
+  integer, intent(in) :: isec
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmom
   !
   real, intent(in), dimension(ilga) :: cdml !<

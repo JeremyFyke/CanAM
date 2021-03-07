@@ -27,17 +27,17 @@ subroutine intsd(fvolo,fphis0,fdphi0,pnum,pmas,pn0,phi0, &
   real :: fphis1
   real :: frac
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isc
   integer :: isd
-  integer :: isdiag
-  integer :: isec
+  integer, intent(in) :: isdiag
+  integer, intent(in) :: isec
   integer :: ist
   integer :: isx
   integer :: l
-  integer :: leva
-  integer :: nfilt
+  integer, intent(in) :: leva
+  integer, intent(in) :: nfilt
   real :: phi0t
   real :: rmom3
   !

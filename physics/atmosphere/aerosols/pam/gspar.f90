@@ -22,7 +22,7 @@ subroutine gspar(gsvdn,gsvdm,rhoa,vcfl,amu,amfp,anum,amas,pn0, &
   real :: apb
   real :: fgr
   real :: fgr3i
-  real :: grav
+  real, intent(in) :: grav
   integer :: il
   integer :: is
   integer :: l

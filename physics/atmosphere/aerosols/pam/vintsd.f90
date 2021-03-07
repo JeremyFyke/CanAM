@@ -21,16 +21,16 @@ subroutine vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
   real :: fphie
   real :: fphis
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isdiag
+  integer, intent(in) :: isdiag
   integer :: kx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: nfilt
   integer :: nsub
-  real :: rade
-  real :: rads
+  real, intent(in) :: rade
+  real, intent(in) :: rads
   !
   real, intent(in), dimension(ilga,leva) :: vitrm !<
   real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<

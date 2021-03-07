@@ -42,14 +42,14 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   real :: cl2
   real :: cl3
   real :: cl4
-  real :: grav
-  integer :: ican
+  real, intent(in) :: grav
+  integer, intent(in) :: ican
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isec
+  integer, intent(in) :: isec
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: pdiff
   real :: vdpl
   real :: vdpnl

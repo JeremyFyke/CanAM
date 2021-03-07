@@ -22,13 +22,13 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   real :: fphis
   real :: fphisd
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isd
-  integer :: isec
-  integer :: isn
+  integer, intent(in) :: isec
+  integer, intent(in) :: isn
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmom3
   real :: tcutd
   !

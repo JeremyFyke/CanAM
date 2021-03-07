@@ -35,12 +35,12 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real :: aintsm
   real :: aintsn
   real :: atmp2
-  real :: co2_ppm
-  real :: dt
+  real, intent(in) :: co2_ppm
+  real, intent(in) :: dt
   real :: frcn
-  integer :: ierr
+  integer, intent(in) :: ierr
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: ish
   integer :: isi
@@ -50,11 +50,11 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   integer :: it
   integer :: kx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmom
   real :: wgtm
   real :: wgtn
-  real :: zcthr
+  real, intent(in) :: zcthr
   !
   real, parameter :: asrphob = 0. !<
   real, parameter :: asrphil = 1. !<

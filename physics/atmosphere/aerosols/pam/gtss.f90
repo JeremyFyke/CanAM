@@ -63,7 +63,7 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   use fpdef
   !
   implicit none
-  real :: dt
+  real, intent(in) :: dt
   integer :: is
   real :: wrat
   !

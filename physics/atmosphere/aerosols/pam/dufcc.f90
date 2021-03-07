@@ -41,13 +41,13 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !
   implicit none
   real :: cd
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ino
   integer :: is
-  integer :: isdust
-  integer :: isec
+  integer, intent(in) :: isdust
+  integer, intent(in) :: isec
   integer :: isf
-  integer :: isvdust
+  integer, intent(in) :: isvdust
   integer :: n
   !
   !      * i/o fields.
@@ -73,10 +73,10 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   real, intent(in),  dimension(ilga) :: st16 !<
   real, intent(in),  dimension(ilga) :: st17 !<
   !
-  real, dimension(ilga,isec) :: tdflx !<
-  real, dimension(ilga,isec) :: tdsize !<
-  real, dimension(ilga,isec) :: tdvar !<
-  real, dimension(ilga) :: tdmask !<
+  real, intent(inout), dimension(ilga,isec) :: tdflx !<
+  real, intent(inout), dimension(ilga,isec) :: tdsize !<
+  real, intent(inout), dimension(ilga,isec) :: tdvar !<
+  real, intent(inout), dimension(ilga) :: tdmask !<
   !
   real, intent(out), dimension(ilga) :: defa !<
   real, intent(out), dimension(ilga) :: defc !<
@@ -91,10 +91,10 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !
   !      * internal work fields.
   !
-  real, dimension(nclass) :: uth !<
-  real, dimension(nats,nclass) :: srel !<
-  real, dimension(nats,nclass) :: srelv !<
-  real, dimension(nats,nclass) :: su_srelv !<
+  real, intent(in), dimension(nclass) :: uth !<
+  real, intent(in), dimension(nats,nclass) :: srel !<
+  real, intent(in), dimension(nats,nclass) :: srelv !<
+  real, intent(in), dimension(nats,nclass) :: su_srelv !<
   !
   real, dimension(ntrace) :: dpk !<
   real, dimension(ntrace) :: dbmin !<

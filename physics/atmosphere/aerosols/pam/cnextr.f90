@@ -24,7 +24,7 @@ subroutine cnextr (bsp,xp,xps,tps,kop,irs,irsmax,irds,irgs,ibs, &
   integer :: irdst
   integer :: irgst
   integer :: irst
-  integer :: irstmax
+  integer, intent(in) :: irstmax
   integer :: is
   integer :: l
   !

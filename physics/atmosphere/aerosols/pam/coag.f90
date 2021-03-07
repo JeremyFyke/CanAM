@@ -21,7 +21,7 @@ subroutine coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
   implicit none
   integer :: ik
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ir1
   integer :: ir2
   integer :: is
@@ -33,7 +33,7 @@ subroutine coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
   integer :: its
   integer :: itt
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   !
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<

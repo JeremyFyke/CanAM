@@ -21,12 +21,12 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
   !
   implicit none
   real :: atimst
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ilgas
   integer :: indti
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: levi
-  integer :: neqp
+  integer, intent(in) :: neqp
   !
   real, intent(out), dimension(ilga,leva) :: dxsiv !<
   real, intent(out), dimension(ilga,leva) :: dxsvi !<

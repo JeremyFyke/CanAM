@@ -26,7 +26,7 @@ subroutine pgrwthn (tmas,resm,frc,i0l,i0r,dp3l,dp3r, &
   integer :: is
   integer :: isi
   integer :: it
-  integer :: itrs
+  integer, intent(in) :: itrs
   integer :: l
   !
   real(r8), intent(out), dimension(ilga,leva,isec,itrs) :: tmas !<

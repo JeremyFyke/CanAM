@@ -16,10 +16,10 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   use sdparm
   !
   implicit none
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isx
-  integer :: leva
+  integer, intent(in) :: leva
   real, intent(in),  dimension(ilga,leva,isaext) :: penum !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pemas !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc !<

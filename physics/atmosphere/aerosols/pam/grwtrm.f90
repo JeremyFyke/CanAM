@@ -21,11 +21,11 @@ subroutine grwtrm(cndgp,cgr1,cgr2,ct1,ct2,pn0,anum,wetrc, &
   implicit none
   real :: afl
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isec
+  integer, intent(in) :: isec
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmom1
   real :: rmom2
   !

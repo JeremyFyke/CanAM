@@ -27,7 +27,7 @@ subroutine ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
   !
   implicit none
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ilgatt
   integer :: ilgt
   integer :: ilo
@@ -35,10 +35,10 @@ subroutine ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
   integer :: ismin
   integer :: kx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rmax
   real :: rmin
-  real :: zcthr
+  real, intent(in) :: zcthr
   !
   real, intent(inout), dimension(ilga,leva,kext) :: cecdnc !<
   real, intent(inout), dimension(ilga,leva,kext) :: cerci !<

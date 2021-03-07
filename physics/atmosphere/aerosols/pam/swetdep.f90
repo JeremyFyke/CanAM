@@ -19,10 +19,10 @@ subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
   implicit none
   integer :: il
   integer :: is
-  integer :: isec
+  integer, intent(in) :: isec
   integer :: l
   real :: zbcscav
-  real :: zcthr
+  real, intent(in) :: zcthr
   real :: zeps
   real :: zftom
   real :: zicscav

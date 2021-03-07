@@ -23,9 +23,9 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   implicit none
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: leva
+  integer, intent(in) :: leva
   !
   real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
   real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<

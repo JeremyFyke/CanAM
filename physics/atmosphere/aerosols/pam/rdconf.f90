@@ -4,7 +4,7 @@ subroutine rdconf(nurad)
   !
   implicit none
   integer :: irec
-  integer :: nurad
+  integer, intent(in) :: nurad
   !
   do irec = 1,idim2
     read(nurad,'(6(1x,e14.7))') sextt2(irec,:)

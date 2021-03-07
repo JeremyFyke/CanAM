@@ -22,65 +22,65 @@ subroutine intfrc (amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
   implicit none
   real :: day
   real :: daysm
-  real :: delt
+  real, intent(in) :: delt
   real :: fmday
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: istepsm
   integer :: l
-  integer :: mday
+  integer, intent(in) :: mday
   real :: stepsm
   !
   !     * single-level fields.
   !
-  real, dimension(ilg) :: bcdpfrow !<
-  real, dimension(ilg) :: bcdpfrol !<
+  real, intent(inout), dimension(ilg) :: bcdpfrow !<
+  real, intent(in), dimension(ilg) :: bcdpfrol !<
   !
   !     * multi-level fields.
   !
-  real, dimension(ilg,ilev) :: amldfrow !<
-  real, dimension(ilg,ilev) :: amldfrol !<
-  real, dimension(ilg,ilev) :: reamfrow !<
-  real, dimension(ilg,ilev) :: reamfrol !<
-  real, dimension(ilg,ilev) :: veamfrow !<
-  real, dimension(ilg,ilev) :: veamfrol !<
-  real, dimension(ilg,ilev) :: fr1frow !<
-  real, dimension(ilg,ilev) :: fr1frol !<
-  real, dimension(ilg,ilev) :: fr2frow !<
-  real, dimension(ilg,ilev) :: fr2frol !<
-  real, dimension(ilg,ilev) :: ssldfrow !<
-  real, dimension(ilg,ilev) :: ssldfrol !<
-  real, dimension(ilg,ilev) :: ressfrow !<
-  real, dimension(ilg,ilev) :: ressfrol !<
-  real, dimension(ilg,ilev) :: vessfrow !<
-  real, dimension(ilg,ilev) :: vessfrol !<
-  real, dimension(ilg,ilev) :: dsldfrow !<
-  real, dimension(ilg,ilev) :: dsldfrol !<
-  real, dimension(ilg,ilev) :: redsfrow !<
-  real, dimension(ilg,ilev) :: redsfrol !<
-  real, dimension(ilg,ilev) :: vedsfrow !<
-  real, dimension(ilg,ilev) :: vedsfrol !<
-  real, dimension(ilg,ilev) :: bcldfrow !<
-  real, dimension(ilg,ilev) :: bcldfrol !<
-  real, dimension(ilg,ilev) :: rebcfrow !<
-  real, dimension(ilg,ilev) :: rebcfrol !<
-  real, dimension(ilg,ilev) :: vebcfrow !<
-  real, dimension(ilg,ilev) :: vebcfrol !<
-  real, dimension(ilg,ilev) :: ocldfrow !<
-  real, dimension(ilg,ilev) :: ocldfrol !<
-  real, dimension(ilg,ilev) :: reocfrow !<
-  real, dimension(ilg,ilev) :: reocfrol !<
-  real, dimension(ilg,ilev) :: veocfrow !<
-  real, dimension(ilg,ilev) :: veocfrol !<
-  real, dimension(ilg,ilev) :: zcdnfrow !<
-  real, dimension(ilg,ilev) :: zcdnfrol !<
-  real, dimension(ilg,ilev) :: bcicfrow !<
-  real, dimension(ilg,ilev) :: bcicfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: amldfrow !<
+  real, intent(in), dimension(ilg,ilev) :: amldfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: reamfrow !<
+  real, intent(in), dimension(ilg,ilev) :: reamfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: veamfrow !<
+  real, intent(in), dimension(ilg,ilev) :: veamfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: fr1frow !<
+  real, intent(in), dimension(ilg,ilev) :: fr1frol !<
+  real, intent(inout), dimension(ilg,ilev) :: fr2frow !<
+  real, intent(in), dimension(ilg,ilev) :: fr2frol !<
+  real, intent(inout), dimension(ilg,ilev) :: ssldfrow !<
+  real, intent(in), dimension(ilg,ilev) :: ssldfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: ressfrow !<
+  real, intent(in), dimension(ilg,ilev) :: ressfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: vessfrow !<
+  real, intent(in), dimension(ilg,ilev) :: vessfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: dsldfrow !<
+  real, intent(in), dimension(ilg,ilev) :: dsldfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: redsfrow !<
+  real, intent(in), dimension(ilg,ilev) :: redsfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: vedsfrow !<
+  real, intent(in), dimension(ilg,ilev) :: vedsfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: bcldfrow !<
+  real, intent(in), dimension(ilg,ilev) :: bcldfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: rebcfrow !<
+  real, intent(in), dimension(ilg,ilev) :: rebcfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: vebcfrow !<
+  real, intent(in), dimension(ilg,ilev) :: vebcfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: ocldfrow !<
+  real, intent(in), dimension(ilg,ilev) :: ocldfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: reocfrow !<
+  real, intent(in), dimension(ilg,ilev) :: reocfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: veocfrow !<
+  real, intent(in), dimension(ilg,ilev) :: veocfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: zcdnfrow !<
+  real, intent(in), dimension(ilg,ilev) :: zcdnfrol !<
+  real, intent(inout), dimension(ilg,ilev) :: bcicfrow !<
+  real, intent(in), dimension(ilg,ilev) :: bcicfrol !<
   !--------------------------------------------------------------------
   !     * compute the number of timesteps from here to mday.
   !

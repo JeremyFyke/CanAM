@@ -22,10 +22,10 @@ subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   !
   !      * internal work fields.
   !
-  real, dimension(nclass) :: uth !<
-  real, dimension(nats,nclass) :: srel !<
-  real, dimension(nats,nclass) :: srelv !<
-  real, dimension(nats,nclass) :: su_srelv !<
+  real, intent(inout), dimension(nclass) :: uth !<
+  real, intent(inout), dimension(nats,nclass) :: srel !<
+  real, intent(inout), dimension(nats,nclass) :: srelv !<
+  real, intent(inout), dimension(nats,nclass) :: su_srelv !<
   !
   !      * auxiliary variables
   !
@@ -53,7 +53,7 @@ subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   real, dimension(nclass) :: su_class !<
   real, dimension(nclass) :: su_classv !<
   real, dimension(nats) :: utest !<
-  real :: cuscal !<
+  real, intent(in) :: cuscal !<
   !
   integer :: i !<
   integer :: j !<

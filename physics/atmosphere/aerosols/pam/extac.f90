@@ -20,15 +20,15 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   implicit none
   real :: cfm
   real :: cfn
-  integer :: ias
+  integer, intent(in) :: ias
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isinta
+  integer, intent(in) :: isinta
   integer :: it
-  integer :: kinta
+  integer, intent(in) :: kinta
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   !
   integer, parameter :: imodc = 2 !<
   integer, intent(out) :: ierr !<

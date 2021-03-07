@@ -19,7 +19,7 @@ subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
   integer :: il
   integer :: ir
   integer :: irst
-  integer :: irstmax
+  integer, intent(in) :: irstmax
   integer :: irt
   integer :: irxlt
   integer :: irxmax

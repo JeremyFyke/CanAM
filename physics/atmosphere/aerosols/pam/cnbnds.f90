@@ -28,11 +28,11 @@ subroutine cnbnds (ibtm,ird,yndef)
   integer :: idu
   integer :: ir
   integer :: irat
-  integer :: ird
+  integer, intent(in) :: ird
   integer :: irg
-  real :: yndef
+  real, intent(in) :: yndef
   !
-  integer, dimension(ireg) :: ibtm !<
+  integer, intent(in), dimension(ireg) :: ibtm !<
   !
   !     * allocate and initialize temporary arrays.
   !

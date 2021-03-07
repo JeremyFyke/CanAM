@@ -73,8 +73,8 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
   use sdparm
   !
   implicit none
-  real :: dt
-  real :: grav
+  real, intent(in) :: dt
+  real, intent(in) :: grav
   integer :: is
   integer :: it
   integer :: l

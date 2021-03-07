@@ -31,7 +31,7 @@ subroutine cnextrp (wetrt,svt,akt,bkt,xp,rc,sc,kgr,bsp,irs,irsmax, &
   integer :: irdst
   integer :: irg
   integer :: irgst
-  integer :: irstmax
+  integer, intent(inout) :: irstmax
   integer :: irstt
   integer :: is
   integer :: ix

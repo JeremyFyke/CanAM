@@ -16,14 +16,14 @@ subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
   !
   implicit none
   integer :: ik
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ir1
   integer :: ir2
   integer :: irx
   integer :: is
   integer :: its
   integer :: itsm
-  integer :: leva
+  integer, intent(in) :: leva
   !
   real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts !<
   real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !<

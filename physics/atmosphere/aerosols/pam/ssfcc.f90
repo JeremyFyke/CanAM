@@ -20,8 +20,8 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !
   implicit none
   integer :: il
-  integer :: ilga
-  integer :: isec
+  integer, intent(in) :: ilga
+  integer, intent(in) :: isec
   !
   real, intent(in),  dimension(ilga) :: zspd !<
   real, intent(in),  dimension(ilga) :: fwat !<

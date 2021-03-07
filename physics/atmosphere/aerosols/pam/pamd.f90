@@ -33,9 +33,9 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   integer :: ierr
   integer :: ikf
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: imlin
-  integer :: irfrc
+  integer, intent(in) :: irfrc
   integer :: is
   integer :: isd
   integer :: ispm
@@ -43,7 +43,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   integer :: kx
   integer :: kxx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: rade
   real :: rads
   real :: xrtmp

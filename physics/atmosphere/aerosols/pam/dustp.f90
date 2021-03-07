@@ -35,11 +35,11 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   !
   implicit none
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isdust
-  integer :: isec
-  integer :: isvdust
+  integer, intent(in) :: isdust
+  integer, intent(in) :: isec
+  integer, intent(in) :: isvdust
   !
   real, intent(in),  dimension(ilga) :: flnd !<
   real, intent(in),  dimension(ilga) :: gt !<

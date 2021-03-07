@@ -35,7 +35,7 @@ subroutine cnintp (ibtt,ibtm,ird,yndef)
   integer :: ir2
   integer :: ir2t
   integer :: irat
-  integer :: ird
+  integer, intent(in) :: ird
   integer :: irg
   integer :: irx1
   integer :: irx2
@@ -43,10 +43,10 @@ subroutine cnintp (ibtt,ibtm,ird,yndef)
   real :: xmax
   real :: xpdiff
   real :: xpdifft
-  real :: yndef
+  real, intent(in) :: yndef
   !
-  integer, dimension(ireg) :: ibtt !<
-  integer, dimension(ireg) :: ibtm !<
+  integer, intent(in), dimension(ireg) :: ibtt !<
+  integer, intent(in), dimension(ireg) :: ibtm !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

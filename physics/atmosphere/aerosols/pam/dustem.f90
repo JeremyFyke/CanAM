@@ -40,12 +40,12 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   !
   implicit none
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
-  integer :: isdiag
-  integer :: isdust
-  integer :: isvdust
-  integer :: leva
+  integer, intent(in) :: isdiag
+  integer, intent(in) :: isdust
+  integer, intent(in) :: isvdust
+  integer, intent(in) :: leva
   !
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<

@@ -30,20 +30,20 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   use compar
   !
   implicit none
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevp1
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
   integer :: ilga
-  integer :: irfrc
+  integer, intent(in) :: irfrc
   integer :: leva
   integer :: msgp1a
   integer :: msgp2a
   integer :: n
   integer :: ns
-  integer :: ntrac
-  integer :: ntracp
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.

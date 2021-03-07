@@ -32,7 +32,7 @@ subroutine sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
   integer :: ik
   integer :: ikf
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isc
   integer :: isd
@@ -40,7 +40,7 @@ subroutine sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
   integer :: isx
   integer :: kx
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: nfilt
   integer :: nsub
   real :: rmom3

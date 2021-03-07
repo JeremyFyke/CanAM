@@ -38,9 +38,9 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn, &
   real(r8), intent(in), dimension(ilga,leva) :: prion !<
   real(r8), intent(in), dimension(ilga,leva) :: sclncl !<
   real, intent(in), dimension(20) :: adu !<
-  real, dimension(ilga,leva,isintso4) :: ticgr1 !<
-  real, dimension(ilga,leva,isintso4) :: ticgr2 !<
-  real, dimension(isintso4 + 1) :: tidryr !<
+  real, intent(in), dimension(ilga,leva,isintso4) :: ticgr1 !<
+  real, intent(in), dimension(ilga,leva,isintso4) :: ticgr2 !<
+  real, intent(in), dimension(isintso4 + 1) :: tidryr !<
 
   real, intent(in) :: yscale !<
   real, intent(in) :: ym3tocm3 !<

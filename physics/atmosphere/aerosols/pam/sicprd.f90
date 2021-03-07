@@ -24,14 +24,14 @@ subroutine sicprd (pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   implicit none
   real :: cfm
   real :: cfn
-  real :: dt
+  real, intent(in) :: dt
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isl
   integer :: it
   integer :: l
-  integer :: leva
+  integer, intent(in) :: leva
   real :: term5
   real :: term6
   !

@@ -18,12 +18,12 @@ subroutine sdmap(fil1,fil2,fiddn,fifrc,fivolw,fivola,fiphic,volgf, &
   !
   implicit none
   integer :: ik
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: is
   integer :: isc
   integer :: ist
   integer :: itri
-  integer :: leva
+  integer, intent(in) :: leva
   real :: r03
   !
   real, intent(in), dimension(ilga,leva,isaint) :: piddn !<

@@ -27,7 +27,7 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   implicit none
   real :: dz
   integer :: il
-  integer :: ilga
+  integer, intent(in) :: ilga
   integer :: ill
   integer :: ilo
   integer :: jno
@@ -36,7 +36,7 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   integer :: l
   integer :: lact
   integer :: lbi
-  integer :: leva
+  integer, intent(in) :: leva
   integer :: levt
   integer :: lm
   integer :: lt
@@ -50,7 +50,7 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   real :: wht
   real :: wl
   real :: wlt
-  real :: zcthr
+  real, intent(in) :: zcthr
   real :: zhtt
   !
   real, intent(out), dimension(ilga,leva) :: svb !<

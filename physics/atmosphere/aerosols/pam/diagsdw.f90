@@ -6,9 +6,9 @@ subroutine diagsdw(fphis,fdphi0s)
   use compar
   !
   implicit none
-  real :: fdphi0s
+  real, intent(inout) :: fdphi0s
   real :: fphie
-  real :: fphis
+  real, intent(inout) :: fphis
   real :: fphit
   integer :: kx
   real :: rade

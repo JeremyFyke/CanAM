@@ -138,7 +138,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real :: cfm
   real :: cfn
   real :: corfm
-  real :: dt
+  real, intent(in) :: dt
   real :: fmul
   integer :: il
   integer :: inds

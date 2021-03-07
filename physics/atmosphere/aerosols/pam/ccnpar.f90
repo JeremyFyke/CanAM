@@ -28,8 +28,8 @@ subroutine ccnpar(cerc,cesc,circ,cisc,temp,ceddnsl,ceddnis, &
   real :: ans
   real :: arat
   real :: coru
-  integer :: iexkap
-  integer :: iinkap
+  integer, intent(in) :: iexkap
+  integer, intent(in) :: iinkap
   integer :: il
   integer :: is
   integer :: l

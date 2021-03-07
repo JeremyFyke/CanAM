@@ -16,8 +16,8 @@ subroutine nm2pari(pin0,piphi0,pipsi,piphis0,pidphi0,piddn, &
   use sdparm
   !
   implicit none
-  integer :: ilga
-  integer :: leva
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
   !
   real, intent(inout), dimension(ilga,leva,isaint) :: pinum !<
   real, intent(inout), dimension(ilga,leva,isaint) :: pimas !<

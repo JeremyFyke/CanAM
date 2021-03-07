@@ -382,28 +382,28 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   use duparm1
   !
   implicit none
-  real :: co2_ppm
-  integer :: ican
-  integer :: igs6
-  integer :: igsp
-  integer :: ihpo
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevp1
-  integer :: ilg
-  integer :: iso2
-  integer :: kount
+  real, intent(in) :: co2_ppm
+  integer, intent(in) :: ican
+  integer, intent(in) :: igs6
+  integer, intent(in) :: igsp
+  integer, intent(in) :: ihpo
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso2
+  integer, intent(in) :: kount
   integer :: l
   integer :: lo
-  integer :: msgp1
+  integer, intent(in) :: msgp1
   integer :: msgp1a
-  integer :: msgp2
+  integer, intent(in) :: msgp2
   integer :: msgp2a
   integer :: n
   integer :: ns
-  integer :: ntrac
-  integer :: ntracp
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.
@@ -710,7 +710,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     * pam input variables and parameters.
   !
   integer :: icana !<
-  integer :: leva !<
+  integer, intent(in) :: leva !<
   integer :: ilga !<
   integer :: knt !<
   real :: dt !<

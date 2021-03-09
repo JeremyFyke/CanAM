@@ -74,21 +74,21 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   ! e          dt              : longeur du pas de temps en seconde.
   !
   implicit none
-  real, intent(in) :: dt
-  integer, intent(in) :: ir1
-  integer, intent(in) :: itrac
+  real, intent(inout) :: dt
+  integer, intent(inout) :: ir1
+  integer, intent(inout) :: itrac
   integer :: k
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: lm
+  integer, intent(inout) :: la
+  integer, intent(inout) :: lm
   integer :: mn
   integer :: n
-  integer, intent(in) :: nk
-  integer, intent(in) :: nm
-  integer, intent(in) :: nmax
-  integer, intent(in) :: ntrac
-  real, intent(in) :: r
-  real, intent(in) :: tref
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nm
+  integer, intent(inout) :: nmax
+  integer, intent(inout) :: ntrac
+  real, intent(inout) :: r
+  real, intent(inout) :: tref
 
   complex :: zp (la,nk) !< Variable description\f$[units]\f$
   complex :: dp (la,nk) !< Variable description\f$[units]\f$

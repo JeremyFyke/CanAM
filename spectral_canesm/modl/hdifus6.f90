@@ -25,40 +25,40 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   real :: a
   real :: amp
   real :: des
-  real, intent(in) :: disc
-  real, intent(in) :: dises
-  real, intent(in) :: disp
-  real, intent(in) :: dist
-  real, intent(in) :: disx
+  real, intent(inout) :: disc
+  real, intent(inout) :: dises
+  real, intent(inout) :: disp
+  real, intent(inout) :: dist
+  real, intent(inout) :: disx
   real :: dsc
   real :: dsp
   real :: dst
   real :: dsx
-  real, intent(in) :: dt
+  real, intent(inout) :: dt
   real :: fact
   real :: fns
   real :: fnstar
   real :: fr
   integer :: icount
   integer :: idel4
-  integer, intent(in) :: ilev
-  integer, intent(in) :: itrac
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: itrac
   integer :: k
   integer :: kl
   integer :: kr
-  integer, intent(in) :: ktr
+  integer, intent(inout) :: ktr
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: levs
-  integer, intent(in) :: lm
-  integer, intent(in) :: lmtotal
+  integer, intent(inout) :: la
+  integer, intent(inout) :: levs
+  integer, intent(inout) :: lm
+  integer, intent(inout) :: lmtotal
   integer :: m
   integer :: ms
   integer :: n
   integer :: nsmin
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
   real :: sc
-  real, intent(in) :: scrit
+  real, intent(inout) :: scrit
   real :: sss
 
   integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$

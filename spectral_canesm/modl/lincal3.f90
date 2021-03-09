@@ -74,20 +74,20 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   !
 
   implicit none
-  integer, intent(in) :: itrac
+  integer, intent(inout) :: itrac
   integer :: k
-  integer, intent(in) :: la
-  integer, intent(in) :: lm
+  integer, intent(inout) :: la
+  integer, intent(inout) :: lm
   integer :: mn
   integer :: n
-  integer, intent(in) :: nk
-  integer, intent(in) :: nm
-  integer, intent(in) :: nmax
-  integer, intent(in) :: ntrac
-  real, intent(in) :: r
-  real, intent(in) :: r2dt
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nm
+  integer, intent(inout) :: nmax
+  integer, intent(inout) :: ntrac
+  real, intent(inout) :: r
+  real, intent(inout) :: r2dt
   real :: rt0
-  real, intent(in) :: tref
+  real, intent(inout) :: tref
 
   !     * sorties
 

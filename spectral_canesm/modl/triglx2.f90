@@ -22,15 +22,15 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer, intent(in) :: ilat
+  integer, intent(inout) :: ilat
   integer :: j
   integer :: jend
   integer :: jstart
   integer :: k
   integer :: nl
   integer :: nlat
-  integer, intent(in) :: nlath
-  real, intent(in) :: pi
+  integer, intent(inout) :: nlath
+  real, intent(inout) :: pi
   real :: pih
   !
   real*8, intent(inout) , dimension(1) :: sr !< Variable description\f$[units]\f$

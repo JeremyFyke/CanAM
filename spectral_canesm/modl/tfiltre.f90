@@ -20,14 +20,14 @@ subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
   !     * tf1 should be activated 1 step  after     a forward timestep.
   !
   implicit none
-  real, intent(in) :: fc
-  real, intent(in) :: fp
-  real, intent(in) :: fps
-  real, intent(in) :: fq
-  real, intent(in) :: ft
-  integer, intent(in) :: ilev
-  integer, intent(in) :: la
-  integer, intent(in) :: levs
+  real, intent(inout) :: fc
+  real, intent(inout) :: fp
+  real, intent(inout) :: fps
+  real, intent(inout) :: fq
+  real, intent(inout) :: ft
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: la
+  integer, intent(inout) :: levs
 
   logical, intent(in) :: ltf2 !< Variable description\f$[units]\f$
   complex :: p (la,ilev) !< Variable description\f$[units]\f$

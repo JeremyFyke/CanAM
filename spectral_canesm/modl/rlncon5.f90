@@ -36,11 +36,11 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   !     * qsrcrm1    correction apportee a la masse globale au temps t-1
   !
   implicit none
-  real, intent(in) :: delt
-  real, intent(in) :: fs
-  integer, intent(in) :: itradv
-  integer, intent(in) :: itrvar
-  integer, intent(in) :: kount
+  real, intent(inout) :: delt
+  real, intent(inout) :: fs
+  integer, intent(inout) :: itradv
+  integer, intent(inout) :: itrvar
+  integer, intent(inout) :: kount
   integer :: nc4to8
   real, intent(inout) :: qscl0
   real, intent(inout) :: qsclm
@@ -48,12 +48,12 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   real, intent(inout) :: qsrcm
   real, intent(inout) :: qsrcrat
   real, intent(inout) :: qsrcrm1
-  real, intent(in) :: qtot
-  real, intent(in) :: scal
-  real, intent(in) :: smin
+  real, intent(inout) :: qtot
+  real, intent(inout) :: scal
+  real, intent(inout) :: smin
   real :: temp
-  real, intent(in) :: tener
-  real, intent(in) :: tficq
+  real, intent(inout) :: tener
+  real, intent(inout) :: tficq
   real, intent(inout) :: tficqm
   real, intent(inout) :: wp0
   real, intent(inout) :: wpm

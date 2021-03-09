@@ -49,16 +49,16 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real :: cpresv
   real :: grav
   integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: itrac
-  integer, intent(in) :: itrvar
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: itrac
+  integer, intent(inout) :: itrvar
   integer :: l
-  integer, intent(in) :: lon
-  integer, intent(in) :: lonsl
-  integer, intent(in) :: moist
+  integer, intent(inout) :: lon
+  integer, intent(inout) :: lonsl
+  integer, intent(inout) :: moist
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq

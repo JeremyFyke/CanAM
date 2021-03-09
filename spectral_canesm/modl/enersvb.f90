@@ -45,32 +45,32 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   implicit none
   real :: avlnps
   real :: avps
-  real, intent(in) :: delt
-  real, intent(in) :: fs
-  real, intent(in) :: fx
+  real, intent(inout) :: delt
+  real, intent(inout) :: fs
+  real, intent(inout) :: fx
   integer :: i
   integer :: ibuf
   integer :: ibuf2
   integer :: idat
-  integer, intent(in) :: iepr
-  integer, intent(in) :: ilev
+  integer, intent(inout) :: iepr
+  integer, intent(inout) :: ilev
   integer :: imdh
   integer :: isavdts
-  integer, intent(in) :: itrvar
+  integer, intent(inout) :: itrvar
   integer :: iyear
-  integer, intent(in) :: kount
+  integer, intent(inout) :: kount
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: levs
+  integer, intent(inout) :: la
+  integer, intent(inout) :: levs
   integer :: m
-  integer, intent(in) :: moist
+  integer, intent(inout) :: moist
   integer :: myrssti
   integer :: n
   integer :: na
   integer :: nc4to8
   integer :: nrec
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntraca
   real :: qctoff
   real :: qscl0
   real :: qsclm
@@ -141,11 +141,11 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  integer, intent(in), dimension(ntrac) :: itradv !<
+  integer, intent(inout), dimension(ntrac) :: itradv !<
   integer*4 :: mynode !<
   !
   logical :: pnt !<
-  logical, intent(in) :: dofiltr !<
+  logical, intent(inout) :: dofiltr !<
   !
   common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
                 qscl0,qsclm,qctoff

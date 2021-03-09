@@ -40,14 +40,14 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
 
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
-  integer, intent(in) :: jlat
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: jlat
   integer :: k
-  integer, intent(in) :: nk
-  integer, intent(in) :: nk1
-  real, intent(in) :: ptoit
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nk1
+  real, intent(inout) :: ptoit
   real :: stoit
 
   real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$

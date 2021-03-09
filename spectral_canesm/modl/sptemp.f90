@@ -14,15 +14,15 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   !     *                       in = -1 => read  (fetch).
   !
   implicit none
-  integer, intent(in) :: ilev
-  integer, intent(in) :: in
-  integer, intent(in) :: itrac
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: in
+  integer, intent(inout) :: itrac
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: levs
+  integer, intent(inout) :: la
+  integer, intent(inout) :: levs
   integer :: mn
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
 
   complex :: p  (la,ilev) !< Variable description\f$[units]\f$
   complex :: c  (la,ilev) !< Variable description\f$[units]\f$

@@ -21,8 +21,8 @@ subroutine matcal3 ( &
   !     * utilisation faite par lincal et nouval
 
   implicit none
-  real, intent(in) :: a
-  real, intent(in) :: alfmod
+  real, intent(inout) :: a
+  real, intent(inout) :: alfmod
   real :: am2
   real :: d1sg1
   real :: d1sgk
@@ -31,27 +31,27 @@ subroutine matcal3 ( &
   real :: det
   real :: det1
   real :: det2
-  real, intent(in) :: dt
+  real, intent(inout) :: dt
   integer :: ier
   integer :: k
   integer :: km
   integer :: kp
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: lm
+  integer, intent(inout) :: la
+  integer, intent(inout) :: lm
   integer :: m
   integer :: mn
   integer :: mnl
   integer :: mnr
   integer :: ms
   integer :: n
-  integer, intent(in) :: nk
-  integer, intent(in) :: nmax
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nmax
   integer :: ns
-  real, intent(in) :: psref
-  real, intent(in) :: ptoit
-  real, intent(in) :: r
-  real, intent(in) :: rscp
+  real, intent(inout) :: psref
+  real, intent(inout) :: ptoit
+  real, intent(inout) :: r
+  real, intent(inout) :: rscp
   real :: sgb1
   real :: sgbk
   real :: sgbkm
@@ -59,7 +59,7 @@ subroutine matcal3 ( &
   real :: shbk
   real :: shbkm
   real :: stoit
-  real, intent(in) :: tref
+  real, intent(inout) :: tref
 
   real, intent(inout), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
   real, intent(inout), dimension(la) :: del2la !< Variable description\f$[units]\f$

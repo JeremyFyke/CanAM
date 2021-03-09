@@ -15,14 +15,14 @@ subroutine ufiltre(p,c,t,q,ps,pm,cm,tm,qm,psm, &
   !     * undo the effect of time filter tf1, as to restore x variables.
   !
   implicit none
-  real, intent(in) :: fc
-  real, intent(in) :: fp
-  real, intent(in) :: fps
-  real, intent(in) :: fq
-  real, intent(in) :: ft
-  integer, intent(in) :: ilev
-  integer, intent(in) :: la
-  integer, intent(in) :: levs
+  real, intent(inout) :: fc
+  real, intent(inout) :: fp
+  real, intent(inout) :: fps
+  real, intent(inout) :: fq
+  real, intent(inout) :: ft
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: la
+  integer, intent(inout) :: levs
 
   complex :: p (la,ilev) !< Variable description\f$[units]\f$
   complex :: c (la,ilev) !< Variable description\f$[units]\f$

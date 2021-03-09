@@ -33,15 +33,15 @@ subroutine trigml4a(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer, intent(in) :: ilat
+  integer, intent(inout) :: ilat
   integer :: j
   integer :: j0
   integer :: jq
   integer :: nj
   integer :: nlat
-  integer, intent(in) :: nlath
+  integer, intent(inout) :: nlath
   integer :: nlatq
-  real, intent(in) :: pi
+  real, intent(inout) :: pi
   real :: pih
   !
   real*8, intent(inout) , dimension(1) :: srx !< Variable description\f$[units]\f$

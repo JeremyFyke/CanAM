@@ -12,9 +12,9 @@ subroutine tf1 (x,xm,f,isiz)
   !     * XM IS X''(K-1).
   !
   implicit none
-  real, intent(in) :: f
+  real, intent(inout) :: f
   integer :: i
-  integer, intent(in) :: isiz
+  integer, intent(inout) :: isiz
 
   complex :: x(isiz) !< Variable description\f$[units]\f$
   complex :: xm(isiz) !< Variable description\f$[units]\f$

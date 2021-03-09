@@ -13,13 +13,13 @@ subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
   !     * when itrac/=0.
   !
   implicit none
-  real, intent(in) :: grav
-  integer, intent(in) :: iepr
-  integer, intent(in) :: ilev
-  integer, intent(in) :: itrac
-  integer, intent(in) :: kount
+  real, intent(inout) :: grav
+  integer, intent(inout) :: iepr
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: itrac
+  integer, intent(inout) :: kount
   integer :: l
-  integer, intent(in) :: la
+  integer, intent(inout) :: la
   real :: tractot
 
   complex :: trac(la,ilev) !< Variable description\f$[units]\f$

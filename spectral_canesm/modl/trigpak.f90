@@ -16,8 +16,8 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   implicit none
   integer :: i
   integer :: icoord
-  integer, intent(in) :: ijpak
-  integer, intent(in) :: ilat
+  integer, intent(inout) :: ijpak
+  integer, intent(inout) :: ilat
   integer :: ilev
   integer :: ilg
   integer :: j
@@ -30,7 +30,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   integer :: jstart
   integer :: lay
   integer :: levs
-  integer, intent(in) :: lonsl
+  integer, intent(inout) :: lonsl
   integer :: lrlmt
   integer :: moist
   integer :: ni

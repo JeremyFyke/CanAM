@@ -20,16 +20,16 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   !     * old model version used "BIG PEE" which acted like "-T".
   !
   implicit none
-  real, intent(in) :: a
+  real, intent(inout) :: a
   integer :: i
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: itrac
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: itrac
   integer :: l
-  integer, intent(in) :: levs
-  integer, intent(in) :: lon
+  integer, intent(inout) :: levs
+  integer, intent(inout) :: lon
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
 
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$

@@ -90,7 +90,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: lay
   integer :: lday
   integer :: len
-  integer, intent(in) :: levoz
+  integer, intent(inout) :: levoz
   integer :: levs
   integer :: levs1
   integer :: lrlmt
@@ -104,11 +104,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: nc4to8
   integer :: ndays
   integer :: newrun
-  integer, intent(in) :: nilev
-  integer, intent(in) :: nlevs
+  integer, intent(inout) :: nilev
+  integer, intent(inout) :: nlevs
   integer :: nsecs
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: nusp
+  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: nusp
   real :: ptoit
   real :: qctoff
   real :: qscl0

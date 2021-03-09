@@ -19,8 +19,8 @@ subroutine calcns3(rns2la,lsr,mindex,lm,la)
   integer :: k
   integer :: kl
   integer :: kr
-  integer, intent(in) :: la
-  integer, intent(in) :: lm
+  integer, intent(inout) :: la
+  integer, intent(inout) :: lm
   integer :: m
   integer :: ms
   integer :: ns

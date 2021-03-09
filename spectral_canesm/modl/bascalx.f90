@@ -39,8 +39,8 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !
   implicit none
   integer :: k
-  integer, intent(in) :: lay
-  integer, intent(in) :: nk
+  integer, intent(inout) :: lay
+  integer, intent(inout) :: nk
   !
   real, intent(inout), dimension(nk) :: sgb !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nk) :: shb !< Variable description\f$[units]\f$

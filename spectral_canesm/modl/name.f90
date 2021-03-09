@@ -13,7 +13,7 @@ subroutine name(nam,ic,int)
   !     * traceurs en fonction du nombre de traceurs.
 
   implicit none
-  integer, intent(in) :: int
+  integer, intent(inout) :: int
   integer :: n1
   integer :: n2
 

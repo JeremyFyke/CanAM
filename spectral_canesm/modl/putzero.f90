@@ -10,7 +10,7 @@ subroutine putzero(f,ifinal)
 
   implicit none
   integer :: i
-  integer, intent(in) :: ifinal
+  integer, intent(inout) :: ifinal
 
   real, intent(inout), dimension(ifinal) :: f !< Variable description\f$[units]\f$
   !==================================================================

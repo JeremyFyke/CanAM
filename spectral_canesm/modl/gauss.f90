@@ -74,7 +74,7 @@ subroutine gauss(nracp,racp,pg,sia,rad,pgssin2)
   integer :: k
   integer :: m
   integer :: n
-  integer, intent(in) :: nracp
+  integer, intent(inout) :: nracp
   real*8 :: p
   real*8 :: pgs
   real*8 :: pm

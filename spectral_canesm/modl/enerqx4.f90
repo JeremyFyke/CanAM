@@ -45,17 +45,17 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   real :: cpresv
   real :: grav
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: imoist
-  integer, intent(in) :: itrac
-  integer, intent(in) :: itrvar
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: imoist
+  integer, intent(inout) :: itrac
+  integer, intent(inout) :: itrvar
   integer :: l
-  integer, intent(in) :: lonsl
+  integer, intent(inout) :: lonsl
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq

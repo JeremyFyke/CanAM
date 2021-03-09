@@ -27,7 +27,7 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   !
   implicit none
   real :: cpsec
-  real, intent(in) :: delt
+  real, intent(inout) :: delt
   real :: hour
   integer, intent(inout) :: iday
   integer :: idd
@@ -36,14 +36,14 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   integer :: imdh
   integer :: imo
   integer :: imoprev
-  integer, intent(in) :: incd
+  integer, intent(inout) :: incd
   integer :: isavdts
   integer :: iyear
   integer :: jumpd
-  integer, intent(in) :: kfinal
+  integer, intent(inout) :: kfinal
   integer, intent(inout) :: kount
-  integer, intent(in) :: ktotal
-  integer, intent(in) :: lday
+  integer, intent(inout) :: ktotal
+  integer, intent(inout) :: lday
   integer :: mday
   integer :: myrssti
   integer, intent(inout) :: ndays

@@ -102,32 +102,32 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: dqsum
   real :: drdqv
   real :: dst
-  real, intent(in) :: dt
+  real, intent(inout) :: dt
   real :: dz
   real :: eps1
   real :: eps2
   real :: expm1
   real :: fac
-  real, intent(in) :: grav
-  real, intent(in) :: hs
-  real, intent(in) :: hv
+  real, intent(inout) :: grav
+  real, intent(inout) :: hs
+  real, intent(inout) :: hv
   integer :: icall
   integer :: icvsg
   integer :: idum
-  integer, intent(in) :: iiwc
+  integer, intent(inout) :: iiwc
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilwc
-  integer, intent(in) :: isavls
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilwc
+  integer, intent(inout) :: isavls
   integer :: isubg
   integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: msg
+  integer, intent(inout) :: lev
+  integer, intent(inout) :: msg
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
   real :: one
   real :: pz3
   real :: qcwcrit
@@ -140,7 +140,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: qve
   real :: qvn
   real :: rfx
-  real, intent(in) :: rgas
+  real, intent(inout) :: rgas
   real :: rho
   real :: ri1
   real :: ri2
@@ -149,15 +149,15 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: rw2
   real :: rw3
   real :: tauprp
-  real, intent(in) :: tfrez
+  real, intent(inout) :: tfrez
   real :: thflxt
-  real, intent(in) :: tice
+  real, intent(inout) :: tice
   real :: tn
   real :: tpot
   real :: tpv
   real :: tqflxt
   real :: tv
-  real, intent(in) :: tvfa
+  real, intent(inout) :: tvfa
   real :: tvpot
   real :: ustar
   real :: vptflx

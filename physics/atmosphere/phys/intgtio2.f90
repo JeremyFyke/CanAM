@@ -26,16 +26,16 @@ subroutine intgtio2(gtrow,  gtrol, gcrow, &
   implicit none
   real :: day
   real :: daysm
-  real, intent(in) :: delt
+  real, intent(inout) :: delt
   real :: fmday
-  real, intent(in) :: gmt
+  real, intent(inout) :: gmt
   integer :: i
-  integer, intent(in) :: iday
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
-  integer, intent(in) :: imask
-  integer, intent(in) :: mday
+  integer, intent(inout) :: iday
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: imask
+  integer, intent(inout) :: mday
   real :: stepsm
 
   real, intent(inout), dimension(ilg) :: gtrow !< Variable description\f$[units]\f$

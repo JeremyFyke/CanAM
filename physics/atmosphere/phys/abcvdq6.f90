@@ -20,20 +20,20 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
 
   implicit none
   real :: d
-  real, intent(in) :: grav
+  real, intent(inout) :: grav
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
   integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: levs
+  integer, intent(inout) :: lev
+  integer, intent(inout) :: levs
   integer :: m
   integer :: msg
   real :: ovds
-  real, intent(in) :: rgas
-  real, intent(in) :: todt
+  real, intent(inout) :: rgas
+  real, intent(inout) :: todt
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$

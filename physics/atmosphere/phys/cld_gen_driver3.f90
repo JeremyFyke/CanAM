@@ -121,7 +121,7 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
 
   logical, dimension(ilg) :: l_cld
 
-  integer(4), intent(in) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
+  integer(4), intent(inout) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 
   !
   ! local data (scalar)

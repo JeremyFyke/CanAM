@@ -31,11 +31,11 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: l
-  integer, intent(in) :: m
+  integer, intent(inout) :: m
   real :: x
 
   real, intent(inout), dimension(ilg,1) :: p !< Variable description\f$[units]\f$

@@ -290,34 +290,34 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real :: hv
   integer :: i2ndie
   integer :: icall
-  integer, intent(in) :: icosp
+  integer, intent(inout) :: icosp
   integer :: icvsg
-  integer, intent(in) :: iiwc
+  integer, intent(inout) :: iiwc
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
   integer :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilwc
-  integer, intent(in) :: ipam
-  integer, intent(in) :: isavls
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilwc
+  integer, intent(inout) :: ipam
+  integer, intent(inout) :: isavls
+  integer, intent(inout) :: iso4
+  integer, intent(inout) :: issa
+  integer, intent(inout) :: issc
   integer :: isubg
-  integer, intent(in) :: isulf
+  integer, intent(inout) :: isulf
   integer :: itotevp
   integer :: itotsub
   integer :: jk
   integer :: jkp
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(inout) :: lev
   integer :: lev1
-  integer, intent(in) :: levs
+  integer, intent(inout) :: levs
   integer :: msg
   integer :: nex
-  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntrac
   real :: one
   real :: pcdnc
   real :: pi
@@ -436,7 +436,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real :: zsr
   real :: zss
   real :: zthomi
-  real, intent(in) :: ztmst
+  real, intent(inout) :: ztmst
   real :: ztte
   real :: zxibic
   real :: zxima

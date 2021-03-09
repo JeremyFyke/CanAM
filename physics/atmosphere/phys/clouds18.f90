@@ -55,15 +55,15 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real :: cut
   real :: cvol
   real :: grav
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ipam
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ipam
   integer :: j
   integer :: jp1
   integer :: k
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
+  integer, intent(inout) :: lay
+  integer, intent(inout) :: lev
   integer :: lev1
   real :: one
   real :: p

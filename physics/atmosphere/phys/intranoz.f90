@@ -10,17 +10,17 @@ subroutine intranoz(ozrow,ozrol, &
   !     *                            of transient ozone.
   !
   implicit none
-  real, intent(in) :: delt
+  real, intent(inout) :: delt
   real :: fmsec
-  real, intent(in) :: gmt
+  real, intent(inout) :: gmt
   integer :: i
-  integer, intent(in) :: iday
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: iday
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: l
-  integer, intent(in) :: levoz
-  integer, intent(in) :: mday
+  integer, intent(inout) :: levoz
+  integer, intent(inout) :: mday
   real :: sec0
   real :: secsm
   !

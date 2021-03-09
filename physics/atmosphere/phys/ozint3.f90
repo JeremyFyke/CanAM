@@ -30,17 +30,17 @@ subroutine ozint3(ozrow,ozrol,ilg,il1,il2,levoz,delt, &
   !     * multi-level ppmv for ozone.
   !
   implicit none
-  real, intent(in) :: delt
+  real, intent(inout) :: delt
   real :: flsec
-  real, intent(in) :: gmt
+  real, intent(inout) :: gmt
   integer :: i
-  integer, intent(in) :: iday
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: iday
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: l
-  integer, intent(in) :: lday
-  integer, intent(in) :: levoz
+  integer, intent(inout) :: lday
+  integer, intent(inout) :: levoz
   real :: sec0
   real :: secsl
 

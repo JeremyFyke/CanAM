@@ -23,12 +23,12 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   !
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: j
   integer :: k
-  integer, intent(in) :: lonsl
+  integer, intent(inout) :: lonsl
   integer :: nlatj
   real :: qd1
   real :: qd2

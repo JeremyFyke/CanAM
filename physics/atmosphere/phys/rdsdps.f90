@@ -12,9 +12,9 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   implicit none
 
   real, intent(inout) :: reff0
-  integer, intent(in) :: ilg
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
   integer :: i
   !
   !     * input/output arrays.

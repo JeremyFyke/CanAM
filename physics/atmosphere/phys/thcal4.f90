@@ -41,12 +41,12 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
 
   implicit none
   integer :: i
-  integer, intent(in) :: if
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: is
+  integer, intent(inout) :: if
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: is
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(inout) :: lev
 
   real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$

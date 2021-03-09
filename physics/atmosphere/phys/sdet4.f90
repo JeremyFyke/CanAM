@@ -55,7 +55,7 @@ subroutine sdet4 (mnth, day)
   !     -----------------------------------------------------------------
 
   implicit none
-  real, intent(in) :: day
+  real, intent(inout) :: day
   real :: daypyr
   real :: dec
   real :: deg2rad

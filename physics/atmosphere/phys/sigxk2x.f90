@@ -13,13 +13,13 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
   !
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: k
-  integer, intent(in) :: nk
-  integer, intent(in) :: nk1
-  real, intent(in) :: rgocp
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nk1
+  real, intent(inout) :: rgocp
 
   real, intent(inout), dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$

@@ -53,13 +53,13 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real, intent(in)  :: delt
+  real, intent(inout)  :: delt
   real  :: coeff1
   real  :: coeff2
-  real, intent(in)  :: zsnmin
-  real, intent(in)  :: zsnmax
-  real, intent(in)  :: gcmin
-  real, intent(in)  :: gcmax
+  real, intent(inout)  :: zsnmin
+  real, intent(inout)  :: zsnmax
+  real, intent(inout)  :: gcmin
+  real, intent(inout)  :: gcmax
   real  :: zsn
   !
   real, parameter :: k = 1.e-1

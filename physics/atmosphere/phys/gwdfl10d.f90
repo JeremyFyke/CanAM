@@ -42,29 +42,29 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real :: hsq
   real :: hsqmax
   integer :: i
-  integer, intent(in) :: idamp
-  integer, intent(in) :: ifizgwd
+  integer, intent(inout) :: idamp
+  integer, intent(inout) :: ifizgwd
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
   integer :: ilevm
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: ilg
   integer :: j
   integer :: k
   integer :: l
   integer :: len
   integer :: lengw
-  integer, intent(in) :: lonsl
+  integer, intent(inout) :: lonsl
   integer :: lref
   integer :: lrefm
-  integer, intent(in) :: lrefp
+  integer, intent(inout) :: lrefp
   integer :: nlatj
   real :: qvc
   real :: qvcrit
   real :: ratio
-  real, intent(in) :: rgas
-  real, intent(in) :: rgocp
+  real, intent(inout) :: rgas
+  real, intent(inout) :: rgocp
   real :: sigb
   real :: taufac
   real :: tendfac
@@ -78,7 +78,7 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real :: zero
   real :: zscht
   real :: zspong
-  real, intent(in) :: ztmst
+  real, intent(inout) :: ztmst
 
   !     * lrefp is the index of the model level below the reference level
 
@@ -169,10 +169,10 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real, dimension(ilev) :: dsum
   real, dimension(ilg,ilev) :: utspng
   real, dimension(ilg,ilev) :: vtspng
-  real, intent(in), dimension(ilg,ilev) :: unotnd
-  real, intent(in), dimension(ilg,ilev) :: vnotnd
+  real, intent(inout), dimension(ilg,ilev) :: unotnd
+  real, intent(inout), dimension(ilg,ilev) :: vnotnd
   !
-  logical, intent(in) :: lmam
+  logical, intent(inout) :: lmam
 
   !     * constants values defined in data statement are :
 

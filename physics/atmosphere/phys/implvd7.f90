@@ -16,12 +16,12 @@ subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
 
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
   integer :: l
-  real, intent(in) :: todt
+  real, intent(inout) :: todt
 
   real, intent(in), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$

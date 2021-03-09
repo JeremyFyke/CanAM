@@ -24,14 +24,14 @@ subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
   real :: delk
   real :: delkp1
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   integer :: k
-  integer, intent(in) :: nk
-  integer, intent(in) :: nkm1
-  integer, intent(in) :: nkp1
-  real, intent(in) :: rgocp
+  integer, intent(inout) :: nk
+  integer, intent(inout) :: nkm1
+  integer, intent(inout) :: nkp1
+  real, intent(inout) :: rgocp
   real :: sfk
   real :: sfkp1
   real :: x

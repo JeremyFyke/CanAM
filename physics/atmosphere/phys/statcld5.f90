@@ -114,20 +114,20 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: eps2
   real :: est
   real :: expm1
-  real, intent(in) :: grav
+  real, intent(inout) :: grav
   real :: hmnpr
-  integer, intent(in) :: i2ndie
-  integer, intent(in) :: icall
-  integer, intent(in) :: icvsg
+  integer, intent(inout) :: i2ndie
+  integer, intent(inout) :: icall
+  integer, intent(inout) :: icvsg
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
   integer :: ilbad
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilg
   integer :: indx
-  integer, intent(in) :: isubg
-  integer, intent(in) :: lvl
+  integer, intent(inout) :: isubg
+  integer, intent(inout) :: lvl
   real :: one
   real :: pi
   real :: q1
@@ -170,7 +170,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: zepclc
   real :: zero
   real :: zsec
-  real, intent(in) :: ztmst
+  real, intent(inout) :: ztmst
   !
   real  , dimension(ilg), intent(out) :: qcw !< Variable description\f$[units]\f$
   real  , dimension(ilg), intent(out) :: zclf !< Variable description\f$[units]\f$

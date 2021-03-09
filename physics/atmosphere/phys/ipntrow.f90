@@ -31,14 +31,14 @@ subroutine ipntrow (ifld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !
   implicit none
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
-  integer, intent(in) :: jlat
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
+  integer, intent(inout) :: jlat
   integer :: l
   integer :: lind
-  integer, intent(in) :: loff
-  integer, intent(in) :: nlev
+  integer, intent(inout) :: loff
+  integer, intent(inout) :: nlev
 
   integer, intent(in), dimension(ilg,nlev) :: ifld !< Variable description\f$[units]\f$
   character*14 :: loc          !< Variable description\f$[units]\f$

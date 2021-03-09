@@ -25,9 +25,9 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   real :: gamrgog
   real :: grav
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg
   real :: rayon
   real :: rgas
   real :: rgasv

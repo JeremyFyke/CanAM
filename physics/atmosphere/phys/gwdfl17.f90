@@ -379,27 +379,27 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: hsqmax
   integer :: i
   integer :: ibflg
-  integer, intent(in) :: idamp
+  integer, intent(inout) :: idamp
   integer :: idflg
-  integer, intent(in) :: ifizgwd
+  integer, intent(inout) :: ifizgwd
   integer :: igam
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(inout) :: il1
+  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilev
   integer :: ilevm
-  integer, intent(in) :: ilg
+  integer, intent(inout) :: ilg
   integer :: imcons
   integer :: ipsi
-  integer, intent(in) :: itune
+  integer, intent(inout) :: itune
   integer :: iwflg
   integer :: j
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(inout) :: kount
   integer :: l
   integer :: lb
   integer :: lengw
-  integer, intent(in) :: lonsl
+  integer, intent(inout) :: lonsl
   integer :: lt
   integer :: lw
   integer :: ngam
@@ -412,8 +412,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: ratio
   real :: rfct
   real :: rft
-  real, intent(in) :: rgas
-  real, intent(in) :: rgocp
+  real, intent(inout) :: rgas
+  real, intent(inout) :: rgocp
   real :: rmm
   real :: rmp
   real :: rog
@@ -452,20 +452,20 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: zex
   real :: zscht
   real :: zspong
-  real, intent(in) :: ztmst
+  real, intent(inout) :: ztmst
 
   parameter(iwflg = 2,ibflg = 1,idflg = 1)
 
   !     * i/o arrays passed from main.
 
-  real, intent(in), dimension(ilg,ilev) :: urow
-  real, intent(in), dimension(ilg,ilev) :: vrow
-  real, intent(in), dimension(ilg,ilev) :: tsg
-  real, intent(in), dimension(ilg,ilev) :: tsgb
-  real, intent(in), dimension(ilg,ilev) :: sgj
-  real, intent(in), dimension(ilg,ilev) :: sgbj
-  real, intent(in), dimension(ilg,ilev) :: dsgj
-  real, intent(in), dimension(ilg) :: pressg
+  real, intent(inout), dimension(ilg,ilev) :: urow
+  real, intent(inout), dimension(ilg,ilev) :: vrow
+  real, intent(inout), dimension(ilg,ilev) :: tsg
+  real, intent(inout), dimension(ilg,ilev) :: tsgb
+  real, intent(inout), dimension(ilg,ilev) :: sgj
+  real, intent(inout), dimension(ilg,ilev) :: sgbj
+  real, intent(inout), dimension(ilg,ilev) :: dsgj
+  real, intent(inout), dimension(ilg) :: pressg
 
 
   real, intent(inout), dimension(ilg,ilev) :: ftox
@@ -613,8 +613,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   !     * logical :: switches to control roof drag and envelop gw drag.
 
-  logical, intent(in) :: dampfac
-  logical, intent(in) :: envelop
+  logical, intent(inout) :: dampfac
+  logical, intent(inout) :: envelop
 
   !     * work arrays (also passed from main).
 
@@ -675,10 +675,10 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, dimension(ilev) :: dsum
   real, dimension(ilg,ilev) :: utspng
   real, dimension(ilg,ilev) :: vtspng
-  real, intent(in), dimension(ilg,ilev) :: unotnd
-  real, intent(in), dimension(ilg,ilev) :: vnotnd
+  real, intent(inout), dimension(ilg,ilev) :: unotnd
+  real, intent(inout), dimension(ilg,ilev) :: vnotnd
   !
-  logical, intent(in) :: lmam
+  logical, intent(inout) :: lmam
 
   !     work arrays for winds on base levels
   real, dimension(ilg,ilev) :: u

@@ -9,14 +9,6 @@ cd $dirpost
 crawork=${runid}_`date +%Y%m%d%H%M%S`
 
 # pooling string
-if [[ $runid == *gcm18* || $gcmphy == @(gcm18|cmamphy) ]]; then
-  pool_start=${pool_start:=2004:01}; 
-  pool_stop=${pool_stop:=2008:12}     #for gcm18  physics pooling 2004-2008
-else
-  pool_start=${pool_start:=1978:03}; 
-  pool_stop=${pool_stop:=1983:02}     #for gcm15i physics pooling 1978:03-1983:02
-fi
-
 n=$((${pool_stop%:*}-${pool_start%:*}+1))
 cccjob --out=${runid}_pooljob --job="apool:${n}y" \
        runid=${runid} uxxx=ma --start=${pool_start} --stop=${pool_stop} \

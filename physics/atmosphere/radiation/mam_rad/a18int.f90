@@ -88,12 +88,12 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
   do i=1,n2
     g=x2(i)
     do k=l,nvs
-      if (g>x1(k+1)) cycle
-      l=k
-      goto 5
+      if (g<=x1(k+1) .or. k==nvs) then
+        l=k
+        exit
+      end if
     end do ! loop 6
-    l=nvs
-    5 g=g-x1(l)
+    g=g-x1(l)
     h2=h(l)
     f2=y1(l)
     f1=h2**2

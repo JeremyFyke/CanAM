@@ -48,14 +48,15 @@ subroutine detint(x,xn,n,z,z1,z2,k)
 
   k=1
   l1=n-1
-  1 i=int((k+l1)/2.)
-  if (i==k) goto 4
-  if (x-xn(i)) 2,3,3
-  2 l1=i
-  goto 1
-  3 k=i
-  goto 1
-4 continue
+  i=int((k+l1)/2.)
+  do while (i/=k)
+    if (x-xn(i) < 0) then
+      l1=i
+    else
+      k=i
+    end if
+    i=int((k+l1)/2.)
+  end do
 
   ! output parameter  k   has been found:    xn(k) <= x < xn(k+1)
 

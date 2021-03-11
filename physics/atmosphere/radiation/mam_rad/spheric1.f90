@@ -169,17 +169,15 @@ subroutine spheric1(heat,pmb,t,cmo3,qof,rmu0, &
 
         kmin=1
         kmax=k
-        1     km=int((kmin+kmax)/2.)
-        if (km==kmin) then
-          goto 4
-        else
-          if (hm-alt(il,km)) 2,3,3
-          2       kmax=km
-          goto 1
-          3       kmin=km
-          goto 1
-        end if
-4       continue
+        km=int((kmin+kmax)/2.)
+        do while (km /= kmin)
+          if (hm-alt(il,km) < 0) then
+            kmax=km
+          else
+            kmin=km
+          end if
+          km=int((kmin+kmax)/2.)
+        end do
 
         !         * 'km' has been found so that ALT(IL,km)<= hm <ALT(IL,km+1).
 

@@ -56,11 +56,11 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
   !==================================================================
   h2=x1(1)
   nvs=n1-1
-  do 1 k=1,nvs
+  do k=1,nvs
     h1=h2
     h2=x1(k+1)
     h(k)=h2-h1
- 1 continue
+  end do ! loop 1
   a(1)=0.
   a(n1)=0.
   e(n1)=0.
@@ -68,7 +68,7 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
   h1=h(n1-1)
   f1=y1(n1-1)
   f2=y1(n1)
-  do 2 kr=2,nvs
+  do kr=2,nvs
     k=nvs+2-kr
     h2=h1
     h1=h(k-1)
@@ -78,7 +78,7 @@ subroutine a18int(x1,y1,x2,y2,n1,n2)
     g=1/(h2*e(k+1)+2.*(h1+h2))
     e(k)=-h1*g
     f(k)=(3.*((f3-f2)/h2-(f2-f1)/h1)-h2*f(k+1))*g
- 2 continue
+  end do ! loop 2
   g=0.
   do k=2,nvs
     g=e(k)*g+f(k)

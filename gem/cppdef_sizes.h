@@ -12,4 +12,4 @@
 #define _PAR_IOXTYP              1
 #define _PAR_LNDCVR_OFFSET       0
 #define _PAR_NRFP                1
-#define _PAR_LNDCVRMOD           01850
+#define _PAR_LNDCVRMOD           12345

@@ -19,28 +19,54 @@ c
 c
 c     * internal.
 c      
-      integer monthl1
+      integer day1,day2,i
+      integer monthl1,monthl2
       integer mid_month_days(12)      
 c
-      data mid_month_days /15,46,74,105,135,166,196,227,258,288,319,
-     +349/
+c      data mid_month_days /15,46,74,105,135,166,196,227,258,288,319,
+c     +349/
+      data mid_month_days /16,46,75,106,136,167,197,228,259,289,320,350/
 c-----------------------------------------------------------------------------
       if(lndcvrmod.eq.12345)then
          lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
-c
-         monthl1 = month - 1
-         if (monthl1.ne.0) then
-           c_clim_time(1,1)=real(lndcvryr2) 
+         
+         monthl1=0
+         monthl2=0
+         do i=1,12
+         if(mid_month_days(i).gt.iday) then
+                 monthl2=i
+                 monthl1=i-1
+                 goto 5
+         endif
+         enddo
+5        continue
+         if(monthl2.eq.0) then
+                 monthl1=12
+                 monthl2=1
+                 c_clim_time(1,1)=real(lndcvryr2)
+                 c_clim_time(2,1)=real(mid_month_days(monthl1))
+                 c_clim_time(3,1)=0.0
+                 c_clim_time(1,2)=real(lndcvryr2+1)
+                 c_clim_time(2,2)=real(mid_month_days(monthl2))
+                 c_clim_time(3,2)=0.0
+         else if(monthl2.eq.1) then
+           monthl1=12
+           c_clim_time(1,1)=real(lndcvryr2-1)
            c_clim_time(2,1)=real(mid_month_days(monthl1))
            c_clim_time(3,1)=0.0
-         else if( monthl1.eq.0) then
-           c_clim_time(1,1)=real(lndcvryr2-1) 
-           c_clim_time(2,1)=real(mid_month_days(12))
+           c_clim_time(1,2)=real(lndcvryr2)
+           c_clim_time(2,2)=real(mid_month_days(monthl2))
+           c_clim_time(3,2)=0.0
+         else
+           c_clim_time(1,1)=real(lndcvryr2)
+           c_clim_time(2,1)=real(mid_month_days(monthl1))
            c_clim_time(3,1)=0.0
-         endif
-         c_clim_time(1,2)=real(lndcvryr2)
-         c_clim_time(2,2)=real(mid_month_days(month))
-         c_clim_time(3,2)=0.0
+           c_clim_time(1,2)=real(lndcvryr2)
+           c_clim_time(2,2)=real(mid_month_days(monthl2))
+           c_clim_time(3,2)=0.
+         endif 
+
+c
       else
 c
 c        *  get land cover for the particular year, lndcvrmod. since land

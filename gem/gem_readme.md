@@ -8,14 +8,14 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     See One-time setup below
 
 2. **Clone the CanESM repo.** 
-    Typically we put it in home/ords:
+    Typically we put it in /home/ords/crd/ccrn/$USER:
 
     ```bash
     # note that we clone down the super repo for dependencies in the CanDIAG and CanCPL repos
-    git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git CanAM_gem_tst
+    git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git mytest
 
     # checkout the canam gem development branch
-    cd CanAM_gem_tst
+    cd mytest
     git scheckout canam_gem     # note the 's'
     ```
     This pulls down the CanESM5 super-repo from the central repo. and checks out the `canam_gem` branch.
@@ -25,10 +25,10 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     Compilation is typically on the backend (banting/daley). 
 
     ```bash
-     . r.load.dot eccc/mrd/rpn/MIG/GEM/x/4.8-u1.rc5 # set GEM environment (command only available on the back ends)
+     cd CanAM
+     . r.load.dot eccc/mrd/rpn/MIG/GEM/4.8-LTS.18 # set GEM environment 
     
-
-    # Where to scan for code to compile. We are still in CanAM_gem_tst.
+    # Where to scan for code to compile. 
     export rpnphy=$(pwd) 
 
     # Where the build is done. Change as appropriate for you. Gets large!
@@ -46,6 +46,19 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     make gemdm               # GEM build
     ```
 
+
+5. **Lunch with maestro**
+
+    ```bash
+    cd ~/.suites/gem/4.8-LTS.18
+    ln -sfn /home/ords/crd/ccrn/$USER/mytest/CanAM/gem/maestrofiles mytest
+    cd mytest
+    export SEQ_EXP_HOME=$(pwd)
+    mkdir hub listings sequencing logs
+    makelinks -f
+
+    xflow&
+    ```
 
 ### One-time setup
 

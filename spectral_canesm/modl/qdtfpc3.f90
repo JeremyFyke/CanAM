@@ -33,10 +33,10 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   real :: rfns1
 
   real, intent(in), dimension(la) :: rns2la !< Variable description\f$[units]\f$
-  complex :: q(la,ilev) !< Variable description\f$[units]\f$
-  complex :: d(la,ilev) !< Variable description\f$[units]\f$
-  complex :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: q(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: d(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

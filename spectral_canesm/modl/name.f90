@@ -17,8 +17,8 @@ subroutine name(nam,ic,int)
   integer :: n1
   integer :: n2
 
-  character*8 :: nam !<
-  character*1 :: ic(2) !< Variable description\f$[units]\f$
+  character*8, intent(inout) :: nam !<
+  character*1, intent(inout) :: ic(2) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

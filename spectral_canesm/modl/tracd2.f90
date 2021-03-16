@@ -22,7 +22,7 @@ subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
   integer, intent(inout) :: la
   real :: tractot
 
-  complex :: trac(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(in) :: trac(la,ilev) !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilev) :: tracol !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: s !< Variable description\f$[units]\f$

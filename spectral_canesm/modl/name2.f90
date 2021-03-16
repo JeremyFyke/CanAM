@@ -29,7 +29,7 @@ subroutine name2(nam,ic,integ)
   integer :: nc4to8
 
   character*4 :: cnam !<
-  character*1 :: ic(2) !< Variable description\f$[units]\f$
+  character*1, intent(inout) :: ic(2) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

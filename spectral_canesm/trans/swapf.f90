@@ -86,13 +86,13 @@ subroutine swapf(spec1,spec2, &
   !
   !     * input spectral arrays:
   !
-  complex :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex :: es(la,levs) !< Variable description\f$[units]\f$
-  complex :: ps(la) !< Variable description\f$[units]\f$
-  complex :: trac(la,ilev,ntrac) !< Variable description\f$[units]\f$
-  complex :: hoskf(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: trac(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: hoskf(la) !< Variable description\f$[units]\f$
   !
   !     * wrkt is work space for calls to swaps2, which is used only
   !     * if la is a multiple of 32 to avoid bank conflicts.

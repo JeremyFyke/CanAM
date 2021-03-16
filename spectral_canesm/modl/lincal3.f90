@@ -91,32 +91,32 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
 
   !     * sorties
 
-  complex :: rz(la,nk) !< Variable description\f$[units]\f$
-  complex :: rd(la,nk) !< Variable description\f$[units]\f$
-  complex :: rt(la,nk) !< Variable description\f$[units]\f$
-  complex :: rq(la,nm) !< Variable description\f$[units]\f$
-  complex :: rps(la) !< Variable description\f$[units]\f$
-  complex :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rz(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rd(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rt(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rq(la,nm) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rps(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
 
   !     * entrees
   !
-  complex :: zm(la,nk) !< Variable description\f$[units]\f$
-  complex :: dm(la,nk) !< Variable description\f$[units]\f$
-  complex :: tm(la,nk) !< Variable description\f$[units]\f$
-  complex :: qm(la,nm) !< Variable description\f$[units]\f$
-  complex :: lpsm(la) !< Variable description\f$[units]\f$
-  complex :: z (la,nk) !< Variable description\f$[units]\f$
-  complex :: d (la,nk) !< Variable description\f$[units]\f$
-  complex :: t (la,nk) !< Variable description\f$[units]\f$
-  complex :: q (la,nm) !< Variable description\f$[units]\f$
-  complex :: lps (la) !< Variable description\f$[units]\f$
-  complex :: xm(la,nk,ntrac) !< Variable description\f$[units]\f$
-  complex :: x(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(in) :: zm(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: dm(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: tm(la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: qm(la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: lpsm(la) !< Variable description\f$[units]\f$
+  complex, intent(in) :: z (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: d (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: t (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: q (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: lps (la) !< Variable description\f$[units]\f$
+  complex, intent(in) :: xm(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(in) :: x(la,nk,ntrac) !< Variable description\f$[units]\f$
   !
   !     * champs de travail
   !
-  complex :: ssdk(la) !< Variable description\f$[units]\f$
-  complex :: phik(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ssdk(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: phik(la) !< Variable description\f$[units]\f$
   !
   !     * parametres de la discretisation verticale
   !

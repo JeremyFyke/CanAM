@@ -29,17 +29,17 @@ subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
   integer, intent(inout) :: la
   integer, intent(inout) :: levs
 
-  logical, intent(in) :: ltf2 !< Variable description\f$[units]\f$
-  complex :: p (la,ilev) !< Variable description\f$[units]\f$
-  complex :: c (la,ilev) !< Variable description\f$[units]\f$
-  complex :: t (la,ilev) !< Variable description\f$[units]\f$
-  complex :: q (la,levs) !< Variable description\f$[units]\f$
-  complex :: ps (la) !< Variable description\f$[units]\f$
-  complex :: pm(la,ilev) !< Variable description\f$[units]\f$
-  complex :: cm(la,ilev) !< Variable description\f$[units]\f$
-  complex :: tm(la,ilev) !< Variable description\f$[units]\f$
-  complex :: qm(la,levs) !< Variable description\f$[units]\f$
-  complex :: psm(la) !< Variable description\f$[units]\f$
+  logical, intent(inout) :: ltf2 !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: q (la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps (la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: pm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: cm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: tm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: qm(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: psm(la) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

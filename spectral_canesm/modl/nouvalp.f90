@@ -48,16 +48,16 @@ subroutine nouvalp(zp, dp, tp, qp, xp, &
   integer, intent(inout) :: nm
   integer, intent(inout) :: ntrac
 
-  complex :: zp (la,nk) !< Variable description\f$[units]\f$
-  complex :: dp (la,nk) !< Variable description\f$[units]\f$
-  complex :: tp (la,nk) !< Variable description\f$[units]\f$
-  complex :: qp (la,nm) !< Variable description\f$[units]\f$
-  complex :: rz (la,nk) !< Variable description\f$[units]\f$
-  complex :: rd (la,nm) !< Variable description\f$[units]\f$
-  complex :: rt (la,nk) !< Variable description\f$[units]\f$
-  complex :: rq (la,nm) !< Variable description\f$[units]\f$
-  complex :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
-  complex :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: zp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: dp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: tp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: qp (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rz (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rd (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rt (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rq (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

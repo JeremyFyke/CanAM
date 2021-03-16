@@ -330,16 +330,16 @@ subroutine rstarth( &
 
 #include "compak12.h"
 
-  complex  :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: es(la,levs) !< Variable description\f$[units]\f$
-  complex  :: pm(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: cm(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: tm(la,ilev) !< Variable description\f$[units]\f$
-  complex  :: esm(la,levs) !< Variable description\f$[units]\f$
-  complex  :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
-  complex  :: tracm(la,ilev,ntraca) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: pm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: cm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: tm(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: esm(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: tracm(la,ilev,ntraca) !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
@@ -356,9 +356,9 @@ subroutine rstarth( &
   real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
 
-  complex :: ps(la) !< Variable description\f$[units]\f$
-  complex :: psm(la) !< Variable description\f$[units]\f$
-  complex :: phis(la) !< Variable description\f$[units]\f$
+  complex, intent(in) :: ps(la) !< Variable description\f$[units]\f$
+  complex, intent(in) :: psm(la) !< Variable description\f$[units]\f$
+  complex, intent(in) :: phis(la) !< Variable description\f$[units]\f$
 
   real, intent(in) :: sg(ilev) !<
   real, intent(in) :: sh(ilev) !<

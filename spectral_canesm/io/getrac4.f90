@@ -32,8 +32,8 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   integer, intent(in) :: ntraca
   integer :: nc4to8
 
-  complex :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
-  complex :: gll(latotal)         !< Variable description\f$[units]\f$
+  complex, intent(inout) :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal)         !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(ntrac) :: indxa !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$

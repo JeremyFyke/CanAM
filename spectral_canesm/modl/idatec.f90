@@ -21,7 +21,7 @@ subroutine idatec(month,mday,iday)
 
   integer, dimension(13) :: nfdm !<
   character*3 :: mon(12) !<
-  character*3 :: month !< Variable description\f$[units]\f$
+  character*3, intent(inout) :: month !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

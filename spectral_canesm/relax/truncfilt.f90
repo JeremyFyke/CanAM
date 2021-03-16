@@ -38,8 +38,8 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   integer :: ns
   integer, intent(in) :: ntrunc
   !     * level 2,g
-  complex :: g(la) !< Variable description\f$[units]\f$
-  complex :: wrk(latotal) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: g(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: wrk(latotal) !< Variable description\f$[units]\f$
   integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
   integer*4 :: mynode !<
   common /mpinfo/ mynode

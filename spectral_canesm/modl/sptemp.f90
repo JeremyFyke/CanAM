@@ -24,19 +24,19 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   integer :: n
   integer, intent(inout) :: ntrac
 
-  complex :: p  (la,ilev) !< Variable description\f$[units]\f$
-  complex :: c  (la,ilev) !< Variable description\f$[units]\f$
-  complex :: t  (la,ilev) !< Variable description\f$[units]\f$
-  complex :: es (la,levs) !< Variable description\f$[units]\f$
-  complex :: ps (la) !< Variable description\f$[units]\f$
-  complex :: trac  (la,ilev,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p  (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c  (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t  (la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es (la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps (la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: trac  (la,ilev,ntrac) !< Variable description\f$[units]\f$
   !
-  complex :: pmb(la,ilev) !< Variable description\f$[units]\f$
-  complex :: cmb(la,ilev) !< Variable description\f$[units]\f$
-  complex :: tmb(la,ilev) !< Variable description\f$[units]\f$
-  complex :: esmb(la,levs) !< Variable description\f$[units]\f$
-  complex :: psmb(la) !< Variable description\f$[units]\f$
-  complex :: tracmb(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: pmb(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: cmb(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: tmb(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: esmb(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: psmb(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: tracmb(la,ilev,ntrac) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

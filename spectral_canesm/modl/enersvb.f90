@@ -89,12 +89,12 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real :: wpp
   real :: xtrdef
   !
-  complex :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex :: es(la,levs) !< Variable description\f$[units]\f$
-  complex :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
-  complex :: ps(la) !< Variable description\f$[units]\f$
-  complex :: phis(la) !< Variable description\f$[units]\f$
-  complex :: press(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: phis(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: press(la) !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,7) :: ener !< Variable description\f$[units]\f$

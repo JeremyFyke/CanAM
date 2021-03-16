@@ -11,6 +11,31 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !     *                       which contains subset of data applicable
   !     *                       for each node.
   !
+  implicit none
+  integer :: ibuf
+  integer :: idat
+  integer :: intsize
+  integer, intent(in) :: kind
+  integer, intent(in) :: la
+  integer :: lac
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lm
+  integer :: lmh
+  integer, intent(in) :: lmtotal
+  integer :: m
+  integer :: machine
+  integer :: maxx
+  integer :: mc
+  integer :: mend
+  integer :: mstart
+  integer :: mval
+  integer :: n
+  integer, intent(in) :: name
+  integer, intent(in) :: nf
+  integer :: nl
+  integer, intent(in) :: nlevel
+  integer :: nr
+  integer, intent(in) :: nstep
   complex :: g(la)                 !< Variable description\f$[units]\f$
   complex :: wrk(latotal)          !< Variable description\f$[units]\f$
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$

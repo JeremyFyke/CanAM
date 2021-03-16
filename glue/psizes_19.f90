@@ -236,6 +236,7 @@ contains
     !     *                            parameters and calculate iwrkph, iva
     !     *                            and ipid work space dimensions
     !=======================================================================
+    implicit none
     integer, intent(inout) :: ipid
     !.......perform consistency checks on parmsub parameters
 

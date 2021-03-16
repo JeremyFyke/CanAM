@@ -4,7 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine tstamp(kount,delt,iyr,imn,idy,ihr,iymdh)
-
+  implicit none
+  real, intent(in) :: delt
+  integer :: itspd
+  integer :: itsph
+  integer :: itspy
   integer, intent(inout) :: iymdh !< Variable description\f$[units]\f$
   integer, intent(in) :: kount !< Variable description\f$[units]\f$
   integer :: iyearst !<

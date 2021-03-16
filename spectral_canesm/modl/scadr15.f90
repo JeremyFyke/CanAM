@@ -38,6 +38,27 @@ subroutine scadr15 (ir,ie,ixd,ixp,id, &
   !     * to vectorize the hybrid model. it also returns lengths (size)
   !     * used for the scratch array at different point in the code.
   !
+  implicit none
+  integer, intent(in) :: ilatp
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilgd
+  integer, intent(in) :: ilgp
+  integer, intent(in) :: ilgsld
+  integer, intent(in) :: ilgslp
+  integer, intent(in) :: la
+  integer :: last
+  integer, intent(in) :: length
+  integer, intent(in) :: levs
+  integer :: nilhd
+  integer :: nilhp
+  integer, intent(in) :: nlatjd
+  integer, intent(in) :: nlatjp
+  integer :: nlev1e
+  integer :: nlev2e
+  integer :: nlev3e
+  integer :: nleve
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrspec
   integer, intent(inout) :: ir (*) !< Variable description\f$[units]\f$
   integer, intent(inout) :: ie (*) !< Variable description\f$[units]\f$
   integer, intent(inout) :: id (*) !< Variable description\f$[units]\f$

@@ -90,25 +90,25 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   real, intent(in) :: r
   real, intent(in) :: tref
 
-  complex :: zp (la,nk) !< Variable description\f$[units]\f$
-  complex :: dp (la,nk) !< Variable description\f$[units]\f$
-  complex :: lpsp(la) !< Variable description\f$[units]\f$
-  complex :: tp (la,nk) !< Variable description\f$[units]\f$
-  complex :: qp (la,nm) !< Variable description\f$[units]\f$
-  complex :: rt (la,nk) !< Variable description\f$[units]\f$
-  complex :: rq (la,nm) !< Variable description\f$[units]\f$
-  complex :: rps (la) !< Variable description\f$[units]\f$
-  complex :: rd (la,nk) !< Variable description\f$[units]\f$
-  complex :: rz (la,nk) !< Variable description\f$[units]\f$
-  complex :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
-  complex :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
-  complex :: phis(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: zp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: dp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: lpsp(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: tp (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: qp (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rt (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rq (la,nm) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rps (la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: rd (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rz (la,nk) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(in) :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(in) :: phis(la) !< Variable description\f$[units]\f$
   !
   !
   !            champs de travail.
   !
-  complex  :: ssdpk(la) !< Variable description\f$[units]\f$
-  complex  :: ssrtk(la) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: ssdpk(la) !< Variable description\f$[units]\f$
+  complex, intent(inout)  :: ssrtk(la) !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
   real, intent(in), dimension(la) :: del2la !< Variable description\f$[units]\f$

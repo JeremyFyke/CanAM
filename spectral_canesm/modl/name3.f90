@@ -26,7 +26,7 @@ subroutine name3(nam,ic,integ)
   integer :: nn
 
   character*4 :: cnam !<
-  character*1 :: ic(1) !< Variable description\f$[units]\f$
+  character*1, intent(in) :: ic(1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

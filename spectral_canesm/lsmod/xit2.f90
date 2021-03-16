@@ -39,7 +39,7 @@ subroutine xit(name,n)
   integer :: lename
   integer, intent(in) :: n
 
-  character*( * ) :: name !< Variable description\f$[units]\f$
+  character*( * ), intent(in) :: name !< Variable description\f$[units]\f$
   character*80  :: dash !<
   character*80  :: star !<
   !==================================================================

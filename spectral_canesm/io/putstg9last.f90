@@ -46,13 +46,13 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   integer, intent(in) :: nf
   integer :: nc4to8
 
-  complex :: ps(la)                    !< Variable description\f$[units]\f$
-  complex :: phis(la)                  !< Variable description\f$[units]\f$
-  complex :: t(la,ilev)                !< Variable description\f$[units]\f$
-  complex :: p(la,ilev)                !< Variable description\f$[units]\f$
-  complex :: c(la,ilev)                !< Variable description\f$[units]\f$
-  complex :: es(la,levs)               !< Variable description\f$[units]\f$
-  complex :: gll(latotal)              !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps(la)                    !< Variable description\f$[units]\f$
+  complex, intent(inout) :: phis(la)                  !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,ilev)                !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,ilev)                !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,ilev)                !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,levs)               !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal)              !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$

@@ -27,8 +27,8 @@ subroutine putspnr(nf,g,la, &
   integer :: maxx
   integer, intent(in) :: nf
 
-  complex :: g(la)                     !< Variable description\f$[units]\f$
-  complex :: gll(latotal)              !< Variable description\f$[units]\f$
+  complex, intent(inout) :: g(la)                     !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal)              !< Variable description\f$[units]\f$
   complex :: fll(latotal)
 
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$

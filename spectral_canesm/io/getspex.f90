@@ -36,13 +36,13 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   integer, intent(in) :: nf
   integer :: nc4to8
 
-  complex :: phis(1)     !< Variable description\f$[units]\f$
-  complex :: ps(1)       !< Variable description\f$[units]\f$
-  complex :: t(la,1)     !< Variable description\f$[units]\f$
-  complex :: p(la,1)     !< Variable description\f$[units]\f$
-  complex :: c(la,1)     !< Variable description\f$[units]\f$
-  complex :: es(la,1)    !< Variable description\f$[units]\f$
-  complex :: gll(latotal)!< Variable description\f$[units]\f$
+  complex, intent(inout) :: phis(1)     !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps(1)       !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,1)     !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,1)     !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,1)     !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,1)    !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal)!< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(1) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(1) :: lh !< Variable description\f$[units]\f$

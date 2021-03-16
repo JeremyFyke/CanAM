@@ -41,11 +41,11 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   integer, intent(in), dimension(ilev) :: lh !< Variable description \f$[units]\f$
   integer, dimension(8) :: ibuf !< Variable description \f$[units]\f$
   !
-  complex :: trac(la,ilev,ntrspec)  !< Variable description \f$[units]\f$
+  complex, intent(inout) :: trac(la,ilev,ntrspec)  !< Variable description \f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrnam !< Variable description \f$[units]\f$
   integer, intent(in), dimension(ntrspec) :: indxa !< Variable description \f$[units]\f$
   !
-  complex :: gll(latotal)           !< Variable description \f$[units]\f$
+  complex, intent(inout) :: gll(latotal)           !< Variable description \f$[units]\f$
   !
   logical, intent(in) :: lstr !< Variable description \f$[units]\f$
 

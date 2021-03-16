@@ -43,12 +43,12 @@ contains
 !> Calculate the checksums for variables that describe the dynamic state of the model
 subroutine checksum_dynamic_state( P, C, T, ES, PS, out_unit)
   implicit none
-  complex, dimension(:) :: P !< Vorticity
-  complex, dimension(:) :: C !< Divergence
-  complex, dimension(:) :: T !< Temperature
-  complex, dimension(:) :: ES !< Specific humidity
-  complex, dimension(:) :: PS !< Surface pressure
-  integer, optional     :: out_unit !< The 'unit' to write to, either a file or by default STDOUT
+  complex, dimension(:), intent(in) :: P !< Vorticity
+  complex, dimension(:), intent(in) :: C !< Divergence
+  complex, dimension(:), intent(in) :: T !< Temperature
+  complex, dimension(:), intent(in) :: ES !< Specific humidity
+  complex, dimension(:), intent(in) :: PS !< Surface pressure
+  integer, optional, intent(inout)  :: out_unit !< The 'unit' to write to, either a file or by default STDOUT
 
   integer :: array_chksum, out_unit_local
 

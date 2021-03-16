@@ -235,7 +235,7 @@ contains
     !--- input
     real*8, intent(in) :: at_time !--- time in years at which to interpolate
     integer, intent(in) :: scn_mode !--- mode flag
-    character*(*) :: gname !--- name of ghg (e.g. co2,ch4,...)
+    character*(*), intent(in) :: gname !--- name of ghg (e.g. co2,ch4,...)
     integer*4, intent(in) :: mynode !--- mpi node (used to restrict i/o)
 
     !--- output

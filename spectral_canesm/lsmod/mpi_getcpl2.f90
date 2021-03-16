@@ -132,7 +132,7 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   !
   implicit none
   integer :: i
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: j
   integer :: jend
   integer :: jne

@@ -46,17 +46,17 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   integer :: nc4to8
   integer, intent(in) :: nf
 
-  complex :: ps(la) !< Variable description\f$[units]\f$
-  complex :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex :: es(la,levs) !< Variable description\f$[units]\f$
-  complex :: ref_ps(la) !< Variable description\f$[units]\f$
-  complex :: ref_t(la,ilev) !< Variable description\f$[units]\f$
-  complex :: ref_p(la,ilev) !< Variable description\f$[units]\f$
-  complex :: ref_c(la,ilev) !< Variable description\f$[units]\f$
-  complex :: ref_es(la,levs) !< Variable description\f$[units]\f$
-  complex :: gll(latotal) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ps(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ref_ps(la) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ref_t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ref_p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ref_c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ref_es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal) !< Variable description\f$[units]\f$
 
   integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$

@@ -36,8 +36,8 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   integer, intent(in) :: nlevel
   integer :: nr
   integer, intent(in) :: nstep
-  complex :: g(la)                 !< Variable description\f$[units]\f$
-  complex :: wrk(latotal)          !< Variable description\f$[units]\f$
+  complex, intent(inout) :: g(la)                 !< Variable description\f$[units]\f$
+  complex, intent(inout) :: wrk(latotal)          !< Variable description\f$[units]\f$
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer*4 :: mynode
   !

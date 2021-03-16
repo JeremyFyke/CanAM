@@ -16,8 +16,8 @@ subroutine tf2 (x,xm,f,isiz)
   integer :: i
   integer, intent(in) :: isiz
 
-  complex :: x(isiz) !< Variable description\f$[units]\f$
-  complex :: xm(isiz) !< Variable description\f$[units]\f$
+  complex, intent(in) :: x(isiz) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: xm(isiz) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

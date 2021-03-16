@@ -70,11 +70,11 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   real, intent(in), dimension(ilev) :: s !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev) :: sh !< Variable description\f$[units]\f$
   !
-  complex :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex :: es(la,levs) !< Variable description\f$[units]\f$
-  complex :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

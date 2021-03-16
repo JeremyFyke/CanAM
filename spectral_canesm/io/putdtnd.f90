@@ -37,11 +37,11 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   integer, intent(in) :: nf
   integer :: nc4to8
 
-  complex :: ttd(la,ilev)          !< Variable description\f$[units]\f$
-  complex :: ptd(la,ilev)          !< Variable description\f$[units]\f$
-  complex :: ctd(la,ilev)          !< Variable description\f$[units]\f$
-  complex :: estd(la,levs)         !< Variable description\f$[units]\f$
-  complex :: gll(latotal)          !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ttd(la,ilev)          !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ptd(la,ilev)          !< Variable description\f$[units]\f$
+  complex, intent(inout) :: ctd(la,ilev)          !< Variable description\f$[units]\f$
+  complex, intent(inout) :: estd(la,levs)         !< Variable description\f$[units]\f$
+  complex, intent(inout) :: gll(latotal)          !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$

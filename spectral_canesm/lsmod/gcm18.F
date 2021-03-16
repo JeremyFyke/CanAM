@@ -468,7 +468,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       ! cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
 
-      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert, print_phys_checksums
 #if defined relax
       USE RELAX_PARM_DEFS
 #endif
@@ -477,6 +477,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #endif
       use agcm_checksum, only : init_agcm_checksum
       use agcm_checksum, only : checksum_dynamic_state
+      use physics_checksums, only : physici_signature_type
       USE TRACER_CORR_DEFS
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
       integer chksum_file_unit
@@ -993,7 +994,7 @@ C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
       DATA TREF   /  300.00/
 #ifdef mam
       DATA TREF   /  1500.00/
-#endif      
+#endif
       DATA PSREF  /  80000./
 C
       DATA RLIM   /  0.025/
@@ -1016,7 +1017,7 @@ c     * common block to hold switches controlling bit-for-bit for development
 c     * testing against CMIP6. A value of unity means use code that should give
 c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
-c     * development version is ready for prime-time.      
+c     * development version is ready for prime-time.
 c
       integer :: ibfb, ibfb_froot, itke
       common /ibfb0/ ibfb
@@ -1024,9 +1025,9 @@ c
 c
 c     * common block to hold switch to control whether TKE is active (itke=1) or
 c     * not (itke=0).
-c      
+c
       common /ivrt / itke
-c      
+c
       data ibfb,ibfb_froot,itke /1,1,0/
 C
 c     * For random number generation:
@@ -1053,6 +1054,9 @@ C
       REAL, TARGET  :: FLATDPAK(205120)
       REAL, TARGET  :: FLATUPAK(205120)
 #endif
+
+      type(physici_signature_type) :: physici_entry_checkpoint
+      type(physici_signature_type) :: physici_exit_checkpoint
 
 C======================================================================
 #include "comopen10.h"
@@ -1087,7 +1091,7 @@ C
       call MPI_Comm_size ( MPI_COMM_WORLD, mpiproc, ierr)
 C
       ! initialize common coupler parameters
-      ! - CSS: it would make more sense to call this in 'coupler_atm_init' but 
+      ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
       !        the horizontal grid sizes are needed to use "define_group"
       call init_common_coupler_parameters()
 
@@ -1303,10 +1307,10 @@ C
       PHYS_PARM_IU=newunit(0)
       write(6,*) 'GCM18 PHYS_PARM_IU: ', PHYS_PARM_IU
       if (ok) then
-          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
+          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted',
      1         action='READ')
       endif
-       
+
       CALL INIT_TRACER_CORR(MYNODE)
 
 C---------------------------------------------------------------------
@@ -2014,12 +2018,12 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
       CALL TKELABT (LTKET,ILEV,IM)
 C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID 
+C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID
 C     * IN READING/WRITING RESTART FILE.
 C
       CALL OZILAB2(LO,LEVOZ,IOZTYP)
 C
-C     * NOW DO SAME FOR OXIDANTS.      
+C     * NOW DO SAME FOR OXIDANTS.
 C     * IF OXIDANTS ARE CMIP6 ONES ON MODEL THERMODYNAMIC LEVELS, SET LX=LH AND
 C     * SKIP ENSUING ROUTINE; OTHERWISE CALL IT TO SET LX TO INPUT DATA
 C     * SET PRESSURE LEVELS.
@@ -2029,9 +2033,9 @@ C
          DO L=1,ILEV
             LX(L)=LH(L)
          ENDDO
-      ELSE   
+      ELSE
          CALL OXILAB(LX,LEVOX,IOXTYP)
-      ENDIF   
+      ENDIF
 C
 C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
 C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
@@ -2187,7 +2191,7 @@ c
         print *, '0ibfb_froot = ',ibfb_froot
         print *, '0ibfb_tke   = ',ibfb_tke
         call xit('GCM',-20)
-      endif   
+      endif
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
 C
@@ -2226,6 +2230,12 @@ C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
 C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
 
       call init_phys_parm(mynode)
+      if (print_phys_checksums) then
+        call physici_entry_checkpoint%initialize('physici entry',
+     &    print_phys_checksums)
+        call physici_exit_checkpoint%initialize( 'physici exit',
+     &    print_phys_checksums)
+      endif
 
 C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
@@ -2397,7 +2407,7 @@ C
 
 #if defined explvol
       VTAUPAK=0.
-      VTAUPAL=0.   
+      VTAUPAL=0.
 C
 C     * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C
@@ -4031,7 +4041,7 @@ C
 #endif
 C
       CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,UNITF)
-      
+
       DEALLOCATE(SPTP)
 C=====================================================================
 C     * PERFORM AN IMPLICIT TIMESTEP MINUS THE PHYSICS
@@ -4913,7 +4923,10 @@ C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
       IF(LONP.LT.LONSL)   CALL XIT('GCM',-27)
 C
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
+      call physici_entry_checkpoint%reset()
+      call physici_exit_checkpoint%reset()
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ),
+!$OMP&         SHARED(physici_entry_checkpoint,physici_exit_checkpoint)
       DO J = 1, NTASK_P
         IOFF=(J-1)*LONP
         JOFF=(J-1)*NLATJ
@@ -4952,18 +4965,20 @@ C
      9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
      + TSCALJ, SCALJ,
 #ifdef with_MPI_
-     A FOURP1J,  NLEVOP                                          )
+     A FOURP1J,
 #endif
 #ifndef with_MPI_
-     A FOURP1,   NLEVOP                                          )
+     A FOURP1,
 #endif
-
+     & NLEVOP, physici_entry_checkpoint, physici_exit_checkpoint)
 #if defined use_cosp
       CALL DEALLOCATE_COSP_ACC_ARRAYS()
       CALL DEALLOCATE_COSP_SWATH_ACC_ARRAYS()
 #endif
       ENDDO
 !$OMP END PARALLEL DO
+      call physici_entry_checkpoint%print_global(ZERO_4,AGCM_COMMWRLD)
+      call physici_exit_checkpoint%print_global(ZERO_4,AGCM_COMMWRLD)
 C
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)

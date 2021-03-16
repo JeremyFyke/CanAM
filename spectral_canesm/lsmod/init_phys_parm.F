@@ -45,6 +45,7 @@ c-----------------------------------------------------------------------
       pp_solar_const = 1361.0         ! Units => W/m^2
       pp_rdm_num_pert = 0             ! Unitless
       pp_mam_damp_gw_time = 1209600.0 ! Seconds
+      print_phys_checksums = .false.
 
       !--- Read physical parameter set in parmsub from a namelist
 
@@ -58,6 +59,8 @@ c-----------------------------------------------------------------------
           write(6,*)' '
           call flush(6)
         endif
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=phys_debug)
       else
         write(6,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)
@@ -67,7 +70,7 @@ c-----------------------------------------------------------------------
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

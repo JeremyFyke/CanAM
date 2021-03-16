@@ -22,7 +22,8 @@
      C     LEV,    IL1,    IL2, IL1Z, IL2Z,
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
-     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
+     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN, physici_entry_checkpoint,
+     &  physici_exit_checkpoint)
 C
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
 C     *                           - "ibfb" switches common blocks passed in and consistency
@@ -30,7 +31,7 @@ C     *                             checks applied.
 C     *                           - ITKE integer switch passed explicitly to COND11 and used
 C     *                             to determine what routine to call for vertical diffusion.
 C     *                             NOTE: switch via common block passed down to DRCOEF.
-C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering      
+C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering
 C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
@@ -578,6 +579,7 @@ C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 C
       USE PSIZES_19
       USE SOLVAR2, ONLY : SOLV
+      use physics_checksums, only : physici_signature_type
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -663,7 +665,7 @@ C
      +                                       HRSLTE,HRLLTE
       REAL,   DIMENSION(ILG,ILEV)         :: OHPHS,H2O2PHS,O3PHS,NO3PHS,
      1                                       HNO3PHS,NH3PHS,NH4PHS
-C     
+C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
 C
@@ -755,6 +757,8 @@ C
      F                                       ZNROL,SMLT,TICN,GTROWI,
      G                                       FC,FG,FCS,FGS,FWATROW
       REAL,   DIMENSION(ILG,IM)           :: CDMROT,QGROT,HFSROT,QFSROT
+      type(physici_signature_type) :: physici_entry_checkpoint
+      type(physici_signature_type) :: physici_exit_checkpoint
 C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
@@ -762,23 +766,23 @@ C
 C
 C     * Monin-Obukov stability theory parameters.
 C     * These are used in routines vrtdftke.f and drcoef.f.
-C      
+C
       REAL RMOS1,RMOS2
       COMMON /RMOS/ RMOS1, RMOS2
       DATA RMOS1/ 16.0/
-      DATA RMOS2/ 16.0/ 
+      DATA RMOS2/ 16.0/
 C
 c
 c     * common block to hold switches controlling bit-for-bit for development
 c     * testing against CMIP6. A value of unity means use code that should give
 c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
-c     * development version is ready for prime-time.      
+c     * development version is ready for prime-time.
 c
       integer :: ibfb, ibfb_froot, itke
       common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
-      common /ivrt / itke     
+      common /ivrt / itke
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1051,7 +1055,12 @@ C
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
 C=====================================================================
 C     * SET DEBUG "HOOKS".
+
 C
+      call physici_entry_checkpoint%checkpoint(
+     &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
+     &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
+     &  dlonrow, tmin, il1, il2 )
       KOUNTT=KOUNT
       JLATT=JLAT
 c
@@ -1267,7 +1276,7 @@ C
              ENDIF
         ENDDO
       ENDIF
-c     print *, '0ioxtyp,levox = ',ioxtyp,levox      
+c     print *, '0ioxtyp,levox = ',ioxtyp,levox
 C
 C     * CONNECT THE MONTHLY CHEMISTRY FORCING VALUES BY A STRAIGHT LINE
 C     * TO INTERPOLATE TO CURRENT TIMESTEP.
@@ -1741,11 +1750,11 @@ C
 C     * INTERPOLATE OXIDANTS TO MODEL LEVELS EVERY TIMESTEP.
 C     * FOR IOXTYP=0, THEY ARE ALREADY ON MODEL LEVELS AND DON'T
 C     * HAVE TO BE INTERPOLATED.
-C      
+C
       IF(IOXTYP.EQ.0)                                         THEN
         OHPHS  (IL1:IL2,1:ILEV) = OHROW  (IL1:IL2,1:ILEV)
         H2O2PHS(IL1:IL2,1:ILEV) = H2O2ROW(IL1:IL2,1:ILEV)
-        O3PHS  (IL1:IL2,1:ILEV) = O3ROW  (IL1:IL2,1:ILEV)        
+        O3PHS  (IL1:IL2,1:ILEV) = O3ROW  (IL1:IL2,1:ILEV)
         NO3PHS (IL1:IL2,1:ILEV) = NO3ROW (IL1:IL2,1:ILEV)
         HNO3PHS(IL1:IL2,1:ILEV) = HNO3ROW(IL1:IL2,1:ILEV)
         NH3PHS (IL1:IL2,1:ILEV) = NH3ROW (IL1:IL2,1:ILEV)
@@ -1758,7 +1767,7 @@ C
      1             OHROW,H2O2ROW,O3ROW,NO3ROW,HNO3ROW,NH3ROW,NH4ROW,
      2             PRESSG,SHJ,LEVOX,ILEV,IL1,IL2,ILG,IOXTYP)
       ENDIF
-C      
+C
       IF(IOZCHEM.EQ.0)                                         THEN
         OZCHM(IL1:IL2,1:ILEV) = O3PHS(IL1:IL2,1:ILEV)
       ELSE
@@ -3626,9 +3635,9 @@ C
      C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
      D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
      E             DTADV,      DELT,      ILG,       IL1,     IL2,
-     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
+     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,
      G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
-      ENDIF   
+      ENDIF
 C
 #if defined (xtrals)
 C     * ACCUMULATE CONDENSATION AND DEPOSITION FROM MIXING
@@ -3946,6 +3955,11 @@ C INSTANTANEOUS SAMPLES FOR DIAGNOSTICS
           QTPROL(IL,L) = QTG(IL,L)
         END DO ! IL
       END DO  ! L
+
+      call physici_exit_checkpoint%checkpoint(
+     &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
+     &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
+     &  dlonrow, tmin, il1, il2 )
       RETURN
 C=======================================================================
  6000 FORMAT('1INSIDE PHYSICS:')
@@ -3957,7 +3971,7 @@ C=======================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

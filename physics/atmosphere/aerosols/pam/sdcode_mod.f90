@@ -709,7 +709,7 @@ contains
     real(r8), parameter :: ypi=3.141592653589793 !<
     real(r8) :: erfi !<
     real(r8) :: asqtpi !<
-    real(r8) :: ain !<
+    real(r8), intent(in) :: ain !<
     real(r8) :: absin !<
     real(r8) :: axlim !<
     real(r8) :: weig1 !<

@@ -41,8 +41,8 @@ subroutine ipntrow (ifld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   integer, intent(in) :: nlev
 
   integer, intent(in), dimension(ilg,nlev) :: ifld !< Variable description\f$[units]\f$
-  character*14 :: loc          !< Variable description\f$[units]\f$
-  character*7 :: name          !< Variable description\f$[units]\f$
+  character*14, intent(inout) :: loc          !< Variable description\f$[units]\f$
+  character*7, intent(inout) :: name          !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

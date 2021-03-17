@@ -187,7 +187,7 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !
   !     * for vector mass intrinsics usage, need integer(4) length passed !
   !
-  integer*4 len
+  integer*4 :: len
   !
   common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv

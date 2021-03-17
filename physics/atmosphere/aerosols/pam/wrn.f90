@@ -13,7 +13,7 @@ subroutine wrn(name,n)
   implicit none
   integer :: i
   integer, intent(in) :: n
-  character*( * ) :: name !<
+  character*( * ), intent(in) :: name !<
   character*4   :: dash !<
   character*4   :: star !<
   character*8   :: name8 !<

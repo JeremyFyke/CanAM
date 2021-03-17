@@ -18,7 +18,8 @@ module cf_sites_defs
   !--- define defaults.
 
   integer :: num_sites
-  real, allocatable, dimension(:) :: cf_site_lon, cf_site_lat
+  real, allocatable, dimension(:) :: cf_site_lon
+  real, allocatable, dimension(:) :: cf_site_lat
   integer, allocatable, dimension(:) :: cf_site_ind
   !==================================================================
   ! physical (adjustable) parameters

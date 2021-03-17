@@ -60,8 +60,8 @@ subroutine init_snow_rt_lut()
   integer, parameter :: nsgs = 10
   integer, parameter :: nswe = 11
   integer, parameter :: nbnd = 4
-  integer, parameter :: irec = nsmu * nsfa * nbc * nsgs * nswe, &
-                        lrec = irec * 2
+  integer, parameter :: irec = nsmu * nsfa * nbc * nsgs * nswe
+  integer, parameter :: lrec = irec * 2
 
   real, dimension(irec) :: datat
 

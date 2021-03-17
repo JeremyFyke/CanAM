@@ -54,12 +54,10 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   !--- a list containing mid month days for each month
   integer, parameter, dimension(mon_per_yr) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
 
-  character(len = 3), parameter :: &
-                                   sw_opt_vars(n_opt_var) = (/"SWE","SWS","SWG"/), &
-                                   lw_opt_vars(n_opt_var) = (/"LWE","LWS","LWG"/)
+  character(len = 3), parameter :: sw_opt_vars(n_opt_var) = (/"SWE","SWS","SWG"/)
+  character(len = 3), parameter :: lw_opt_vars(n_opt_var) = (/"LWE","LWS","LWG"/)
 
-  character(len = 4), parameter :: &
-                                   diag_opt_vars(n_ext_diag) = (/"E055","E110","PRES"/)
+  character(len = 4), parameter :: diag_opt_vars(n_ext_diag) = (/"E055","E110","PRES"/)
 
 
   ! output data

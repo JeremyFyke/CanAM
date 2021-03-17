@@ -50,7 +50,8 @@ subroutine checksum_dynamic_state( P, C, T, ES, PS, out_unit)
   complex, dimension(:), intent(in) :: PS !< Surface pressure
   integer, optional, intent(inout)  :: out_unit !< The 'unit' to write to, either a file or by default STDOUT
 
-  integer :: array_chksum, out_unit_local
+  integer :: array_chksum
+  integer :: out_unit_local
 
   out_unit_local = STDOUT
   if (present(out_unit)) out_unit_local = out_unit

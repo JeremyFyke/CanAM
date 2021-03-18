@@ -4,20 +4,26 @@ printf "\n=====>  Post.tsk starts: `date` ###########\n\n"
 # get model delt (time step of GEM run)
 delt=$(Um_fetchnml2.ksh Step_dt      step ${dirconfig}/gem_settings.nml | sed 's/\.//')
 
-# get freq interval (this is the interval of each Sortie job)
+# get rstr interval (this is the interval of each Runmod job)
+rstr=$(Um_fetchnml2.ksh Fcst_rstrt_S step $dirconfig/gem_settings.nml)
+[[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
+
+# get freq interval (this is the interval of each StageOUT/Sortie/Post job)
 freq=$(Um_fetchnml2.ksh Out3_postproc_fact gem_cfgs $dirconfig/gem_settings.nml)
 [[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}        
 
-# get steps in a full year and steps in each freq interval
+# get steps in a full year, steps in each rstr and each freq interval
 yearstep=$(((3600/delt)*8760))
 freqstep=$(((3600/delt)*freq))
+rstrstep=$(((3600/delt)*rstr))
 
 # get the last step of the current Sortie/Post slice
 laststep=${Post#*_}
 laststep=${laststep%^last}
 
 yendstep=$(((laststep/yearstep)*yearstep))
-if [[ $((laststep-freqstep)) -lt $yendstep && $laststep -gt $yendstep ]]; then
+if [[ $((yearstep%rstrstep)) -eq 0 && $laststep -eq $yendstep ||
+      $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
   inityear=${SEQ_DATE:0:4}
   thisyear=$((inityear+yendstep/yearstep))
   thishour=$((yendstep/yearstep*8760))

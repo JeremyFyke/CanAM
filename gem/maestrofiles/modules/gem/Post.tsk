@@ -17,7 +17,7 @@ laststep=${Post#*_}
 laststep=${laststep%^last}
 
 yendstep=$(((laststep/yearstep)*yearstep))
-if [[ $((laststep-freqstep)) -lt $yendstep ]]; then
+if [[ $((laststep-freqstep)) -lt $yendstep && $laststep -gt $yendstep ]]; then
   inityear=${SEQ_DATE:0:4}
   thisyear=$((inityear+yendstep/yearstep))
   thishour=$((yendstep/yearstep*8760))

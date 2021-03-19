@@ -2230,12 +2230,10 @@ C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
 C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
 
       call init_phys_parm(mynode)
-      if (print_phys_checksums) then
-        call physici_entry_checkpoint%initialize('physici entry',
+      call physici_entry_checkpoint%initialize('physici entry',
      &    print_phys_checksums)
-        call physici_exit_checkpoint%initialize( 'physici exit',
+      call physici_exit_checkpoint%initialize( 'physici exit',
      &    print_phys_checksums)
-      endif
 
 C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").

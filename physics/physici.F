@@ -1057,7 +1057,7 @@ C=====================================================================
 C     * SET DEBUG "HOOKS".
 
 C
-      call physici_entry_checkpoint%checkpoint(
+      call physici_entry_checkpoint%capture(
      &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
      &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
      &  dlonrow, tmin, il1, il2 )
@@ -3956,7 +3956,7 @@ C INSTANTANEOUS SAMPLES FOR DIAGNOSTICS
         END DO ! IL
       END DO  ! L
 
-      call physici_exit_checkpoint%checkpoint(
+      call physici_exit_checkpoint%capture(
      &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
      &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
      &  dlonrow, tmin, il1, il2 )

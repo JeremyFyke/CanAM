@@ -22,25 +22,52 @@ subroutine scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
   use scparm
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afac
+  real :: dprat
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: ist
+  integer :: kx
+  integer :: kxp
+  integer :: kxt
+  integer :: l
+  integer, intent(in) :: leva
   !
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(out), dimension(ilga,leva,isint) :: ciddnc
-  real, intent(out), dimension(ilga,leva,isintb) :: ciddnsl
-  real, intent(out), dimension(ilga,leva,isintb) :: ciddnis
-  real, intent(out), dimension(ilga,leva,isintb) :: cinuio
-  real, intent(out), dimension(ilga,leva,isintb) :: cikappa
-  real, intent(out), dimension(ilga,leva,isintb) :: ciepsm
-  real, intent(out), dimension(ilga,leva,isintb) :: cimolw
-  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(out), dimension(ilga,leva,isextb) :: cewetrb
-  real, allocatable, dimension(:,:) :: amsl,avsl,amis,avis,anuio, &
-                                           kappa,amolw,dvol
-  real, allocatable, dimension(:,:,:) :: dm,dv,dmsl0,dvsl0,dmis0, &
-                                             dvis0,nuio0,kappa0,molw0
-  real, dimension(ilga,leva) :: grwthf
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(out), dimension(ilga,leva,isint) :: ciddnc !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, allocatable, dimension(:,:) :: amsl !<
+  real, allocatable, dimension(:,:) :: avsl !<
+  real, allocatable, dimension(:,:) :: amis !<
+  real, allocatable, dimension(:,:) :: avis !<
+  real, allocatable, dimension(:,:) :: anuio !<
+  real, allocatable, dimension(:,:) :: kappa !<
+  real, allocatable, dimension(:,:) :: amolw !<
+  real, allocatable, dimension(:,:) :: dvol !<
+  real, allocatable, dimension(:,:,:) :: dm !<
+  real, allocatable, dimension(:,:,:) :: dv !<
+  real, allocatable, dimension(:,:,:) :: dmsl0 !<
+  real, allocatable, dimension(:,:,:) :: dvsl0 !<
+  real, allocatable, dimension(:,:,:) :: dmis0 !<
+  real, allocatable, dimension(:,:,:) :: dvis0 !<
+  real, allocatable, dimension(:,:,:) :: nuio0 !<
+  real, allocatable, dimension(:,:,:) :: kappa0 !<
+  real, allocatable, dimension(:,:,:) :: molw0 !<
+  real, dimension(ilga,leva) :: grwthf !<
   !
   !-----------------------------------------------------------------------
   !

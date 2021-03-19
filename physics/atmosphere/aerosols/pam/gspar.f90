@@ -16,39 +16,49 @@ subroutine gspar(gsvdn,gsvdm,rhoa,vcfl,amu,amfp,anum,amas,pn0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: apa
+  real :: apb
+  real :: fgr
+  real :: fgr3i
+  real, intent(in) :: grav
+  integer :: il
+  integer :: is
+  integer :: l
+  real :: rmom
   !
-  real, intent(out), dimension(ilga,leva,isec) :: gsvdn
-  real, intent(out), dimension(ilga,leva,isec) :: gsvdm
-  real, intent(in), dimension(ilga,leva,isec) :: anum
-  real, intent(in), dimension(ilga,leva,isec) :: amas
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: wetrc
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: vcfl
-  real, intent(in), dimension(ilga,leva) :: amu
-  real, intent(in), dimension(ilga,leva) :: amfp
-  real, intent(in), dimension(isec) :: dryrc
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, dimension(ilga,leva,isec) :: am0
-  real, dimension(ilga,leva,isec) :: am1
-  real, dimension(ilga,leva,isec) :: am2
-  real, dimension(ilga,leva,isec) :: am3
-  real, dimension(ilga,leva,isec) :: am4
-  real, dimension(ilga,leva,isec) :: am5
-  real, dimension(ilga,leva,isec) :: phi0w
-  real, dimension(ilga,leva,isec) :: phis0w
-  real, dimension(ilga,leva,isec) :: ascm
-  real, dimension(ilga,leva,isec) :: ascn
-  real, dimension(ilga,leva,isec) :: asc
-  real, dimension(ilga,leva,isec) :: wetdn
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdn !<
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdm !<
+  real, intent(in), dimension(ilga,leva,isec) :: anum !<
+  real, intent(in), dimension(ilga,leva,isec) :: amas !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: vcfl !<
+  real, intent(in), dimension(ilga,leva) :: amu !<
+  real, intent(in), dimension(ilga,leva) :: amfp !<
+  real, intent(in), dimension(isec) :: dryrc !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, dimension(ilga,leva,isec) :: am0 !<
+  real, dimension(ilga,leva,isec) :: am1 !<
+  real, dimension(ilga,leva,isec) :: am2 !<
+  real, dimension(ilga,leva,isec) :: am3 !<
+  real, dimension(ilga,leva,isec) :: am4 !<
+  real, dimension(ilga,leva,isec) :: am5 !<
+  real, dimension(ilga,leva,isec) :: phi0w !<
+  real, dimension(ilga,leva,isec) :: phis0w !<
+  real, dimension(ilga,leva,isec) :: ascm !<
+  real, dimension(ilga,leva,isec) :: ascn !<
+  real, dimension(ilga,leva,isec) :: asc !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
   !
   !-----------------------------------------------------------------------
   !     * size-related parameters.

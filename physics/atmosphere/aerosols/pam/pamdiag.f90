@@ -29,121 +29,188 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   use sdparm
   use compar
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
+  integer :: ilga
+  integer, intent(in) :: irfrc
+  integer :: leva
+  integer :: msgp1a
+  integer :: msgp2a
+  integer :: n
+  integer :: ns
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in), dimension(ntracp) :: iaind
-  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow
-  real, intent(in), dimension(ilg,ilevp1) :: throw
-  real, intent(in), dimension(ilg,ilev) :: dp
-  real, intent(in), dimension(ilg,ilev) :: rhc
-  real, intent(in), dimension(ilg,ilev) :: ph
-  real, intent(in), dimension(ilg) :: cldt
-  real, intent(in), dimension(ilg) :: rmu
-  real, intent(in) :: saverad
+  integer, intent(in), dimension(ntracp) :: iaind !<
+  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !<
+  real, intent(in), dimension(ilg,ilevp1) :: throw !<
+  real, intent(in), dimension(ilg,ilev) :: dp !<
+  real, intent(in), dimension(ilg,ilev) :: rhc !<
+  real, intent(in), dimension(ilg,ilev) :: ph !<
+  real, intent(in), dimension(ilg) :: cldt !<
+  real, intent(in), dimension(ilg) :: rmu !<
+  real, intent(in) :: saverad !<
   !
   !     * output variables.
   !
-  real, intent(out), dimension(ilg,ilev) :: ssldrow
-  real, intent(out), dimension(ilg,ilev) :: vessrow
-  real, intent(out), dimension(ilg,ilev) :: ressrow
-  real, intent(out), dimension(ilg,ilev) :: dsldrow
-  real, intent(out), dimension(ilg,ilev) :: vedsrow
-  real, intent(out), dimension(ilg,ilev) :: redsrow
-  real, intent(out), dimension(ilg,ilev) :: bcldrow
-  real, intent(out), dimension(ilg,ilev) :: vebcrow
-  real, intent(out), dimension(ilg,ilev) :: rebcrow
-  real, intent(out), dimension(ilg,ilev) :: ocldrow
-  real, intent(out), dimension(ilg,ilev) :: reocrow
-  real, intent(out), dimension(ilg,ilev) :: veocrow
-  real, intent(out), dimension(ilg,ilev) :: amldrow
-  real, intent(out), dimension(ilg,ilev) :: veamrow
-  real, intent(out), dimension(ilg,ilev) :: reamrow
-  real, intent(out), dimension(ilg,ilev) :: fr1row
-  real, intent(out), dimension(ilg,ilev) :: fr2row
-  real, intent(out), dimension(ilg,ilev) :: sulifrc
-  real, intent(out), dimension(ilg,ilev) :: rsuifrc
-  real, intent(out), dimension(ilg,ilev) :: vsuifrc
-  real, intent(out), dimension(ilg,ilev) :: f1sufrc
-  real, intent(out), dimension(ilg,ilev) :: f2sufrc
-  real, intent(out), dimension(ilg,ilev) :: bclifrc
-  real, intent(out), dimension(ilg,ilev) :: rbcifrc
-  real, intent(out), dimension(ilg,ilev) :: vbcifrc
-  real, intent(out), dimension(ilg,ilev) :: f1bcfrc
-  real, intent(out), dimension(ilg,ilev) :: f2bcfrc
-  real, intent(out), dimension(ilg,ilev) :: oclifrc
-  real, intent(out), dimension(ilg,ilev) :: rocifrc
-  real, intent(out), dimension(ilg,ilev) :: vocifrc
-  real, intent(out), dimension(ilg,ilev) :: f1ocfrc
-  real, intent(out), dimension(ilg,ilev) :: f2ocfrc
-  real, intent(out), dimension(ilg,isdiag) :: sdvlrow
-  real, intent(out), dimension(ilg,isdnum) :: snssrow
-  real, intent(out), dimension(ilg,isdnum) :: snmdrow
-  real, intent(out), dimension(ilg,isdnum) :: sniarow
-  real, intent(out), dimension(ilg,isdnum) :: smssrow
-  real, intent(out), dimension(ilg,isdnum) :: smmdrow
-  real, intent(out), dimension(ilg,isdnum) :: smocrow
-  real, intent(out), dimension(ilg,isdnum) :: smbcrow
-  real, intent(out), dimension(ilg,isdnum) :: smsprow
-  real, intent(out), dimension(ilg,isdnum) :: siwhrow
-  real, intent(out), dimension(ilg,isdnum) :: sewhrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdnurow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdmarow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdacrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdcorow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sssnrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: smdnrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sianrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sssmrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: smdmrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sewmrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: ssumrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: socmrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sbcmrow
-  real, intent(out), dimension(ilg,ilev,isdnum) :: siwmrow
-  real, intent(out), dimension(ilg) :: tnssrow
-  real, intent(out), dimension(ilg) :: tnmdrow
-  real, intent(out), dimension(ilg) :: tniarow
-  real, intent(out), dimension(ilg) :: tmssrow
-  real, intent(out), dimension(ilg) :: tmmdrow
-  real, intent(out), dimension(ilg) :: tmocrow
-  real, intent(out), dimension(ilg) :: tmbcrow
-  real, intent(out), dimension(ilg) :: tmsprow
-  real, intent(out), dimension(ilg,ilev) :: pm25row
-  real, intent(out), dimension(ilg,ilev) :: pm10row
-  real, intent(out), dimension(ilg,ilev) :: dm25row
-  real, intent(out), dimension(ilg,ilev) :: dm10row
+  real, intent(out), dimension(ilg,ilev) :: ssldrow !<
+  real, intent(out), dimension(ilg,ilev) :: vessrow !<
+  real, intent(out), dimension(ilg,ilev) :: ressrow !<
+  real, intent(out), dimension(ilg,ilev) :: dsldrow !<
+  real, intent(out), dimension(ilg,ilev) :: vedsrow !<
+  real, intent(out), dimension(ilg,ilev) :: redsrow !<
+  real, intent(out), dimension(ilg,ilev) :: bcldrow !<
+  real, intent(out), dimension(ilg,ilev) :: vebcrow !<
+  real, intent(out), dimension(ilg,ilev) :: rebcrow !<
+  real, intent(out), dimension(ilg,ilev) :: ocldrow !<
+  real, intent(out), dimension(ilg,ilev) :: reocrow !<
+  real, intent(out), dimension(ilg,ilev) :: veocrow !<
+  real, intent(out), dimension(ilg,ilev) :: amldrow !<
+  real, intent(out), dimension(ilg,ilev) :: veamrow !<
+  real, intent(out), dimension(ilg,ilev) :: reamrow !<
+  real, intent(out), dimension(ilg,ilev) :: fr1row !<
+  real, intent(out), dimension(ilg,ilev) :: fr2row !<
+  real, intent(out), dimension(ilg,ilev) :: sulifrc !<
+  real, intent(out), dimension(ilg,ilev) :: rsuifrc !<
+  real, intent(out), dimension(ilg,ilev) :: vsuifrc !<
+  real, intent(out), dimension(ilg,ilev) :: f1sufrc !<
+  real, intent(out), dimension(ilg,ilev) :: f2sufrc !<
+  real, intent(out), dimension(ilg,ilev) :: bclifrc !<
+  real, intent(out), dimension(ilg,ilev) :: rbcifrc !<
+  real, intent(out), dimension(ilg,ilev) :: vbcifrc !<
+  real, intent(out), dimension(ilg,ilev) :: f1bcfrc !<
+  real, intent(out), dimension(ilg,ilev) :: f2bcfrc !<
+  real, intent(out), dimension(ilg,ilev) :: oclifrc !<
+  real, intent(out), dimension(ilg,ilev) :: rocifrc !<
+  real, intent(out), dimension(ilg,ilev) :: vocifrc !<
+  real, intent(out), dimension(ilg,ilev) :: f1ocfrc !<
+  real, intent(out), dimension(ilg,ilev) :: f2ocfrc !<
+  real, intent(out), dimension(ilg,isdiag) :: sdvlrow !<
+  real, intent(out), dimension(ilg,isdnum) :: snssrow !<
+  real, intent(out), dimension(ilg,isdnum) :: snmdrow !<
+  real, intent(out), dimension(ilg,isdnum) :: sniarow !<
+  real, intent(out), dimension(ilg,isdnum) :: smssrow !<
+  real, intent(out), dimension(ilg,isdnum) :: smmdrow !<
+  real, intent(out), dimension(ilg,isdnum) :: smocrow !<
+  real, intent(out), dimension(ilg,isdnum) :: smbcrow !<
+  real, intent(out), dimension(ilg,isdnum) :: smsprow !<
+  real, intent(out), dimension(ilg,isdnum) :: siwhrow !<
+  real, intent(out), dimension(ilg,isdnum) :: sewhrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdnurow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdmarow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdacrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdcorow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sssnrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: smdnrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sianrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sssmrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: smdmrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sewmrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: ssumrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: socmrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sbcmrow !<
+  real, intent(out), dimension(ilg,ilev,isdnum) :: siwmrow !<
+  real, intent(out), dimension(ilg) :: tnssrow !<
+  real, intent(out), dimension(ilg) :: tnmdrow !<
+  real, intent(out), dimension(ilg) :: tniarow !<
+  real, intent(out), dimension(ilg) :: tmssrow !<
+  real, intent(out), dimension(ilg) :: tmmdrow !<
+  real, intent(out), dimension(ilg) :: tmocrow !<
+  real, intent(out), dimension(ilg) :: tmbcrow !<
+  real, intent(out), dimension(ilg) :: tmsprow !<
+  real, intent(out), dimension(ilg,ilev) :: pm25row !<
+  real, intent(out), dimension(ilg,ilev) :: pm10row !<
+  real, intent(out), dimension(ilg,ilev) :: dm25row !<
+  real, intent(out), dimension(ilg,ilev) :: dm10row !<
   !
   !     * diagnostic input variables.
   !
-  real, allocatable, dimension(:,:,:) :: trac
-  real, allocatable, dimension(:,:) :: dpa,ta,rha,pha
-  real, allocatable, dimension(:) :: clda,rmua
+  real, allocatable, dimension(:,:,:) :: trac !<
+  real, allocatable, dimension(:,:) :: dpa !<
+  real, allocatable, dimension(:,:) :: ta !<
+  real, allocatable, dimension(:,:) :: rha !<
+  real, allocatable, dimension(:,:) :: pha !<
+  real, allocatable, dimension(:) :: clda !<
+  real, allocatable, dimension(:) :: rmua !<
   !
   !     * diagnostic output variables.
   !
-  real, allocatable, dimension(:,:) :: ssld,ress,vess,mdld, &
-                                           remd,vemd,bcld,rebc,vebc, &
-                                           ocld,reoc,veoc,amld,ream, &
-                                           veam,fr1,fr2
-  real, allocatable, dimension(:,:) :: so4ldi,reso4i,veso4i,fr1so4i, &
-                                           fr2so4i,bcldi,rebci,vebci, &
-                                           fr1bci,fr2bci,ocldi,reoci, &
-                                           veoci,fr1oci,fr2oci
-  real, allocatable, dimension(:,:) :: sdvl
-  real, allocatable, dimension(:) ::   tnss,tnmd,tnia,tmss, &
-                                           tmmd,tmoc,tmbc,tmsp
-  real, allocatable, dimension(:,:) :: snss,snmd,snia,smss, &
-                                           smmd,smoc,smbc,smsp, &
-                                           siwh,sewh
-  real, allocatable, dimension(:,:,:) :: &
-                                           sdnu,sdma,sdac,sdco, &
-                                           sssn,smdn,sian,sssm, &
-                                           smdm,sewm,ssum,socm, &
-                                           sbcm,siwm
-  real, allocatable, dimension(:,:) :: pm2p5,pm10,pm2p5d,pm10d
+  real, allocatable, dimension(:,:) :: ssld !<
+  real, allocatable, dimension(:,:) :: ress !<
+  real, allocatable, dimension(:,:) :: vess !<
+  real, allocatable, dimension(:,:) :: mdld !<
+  real, allocatable, dimension(:,:) :: remd !<
+  real, allocatable, dimension(:,:) :: vemd !<
+  real, allocatable, dimension(:,:) :: bcld !<
+  real, allocatable, dimension(:,:) :: rebc !<
+  real, allocatable, dimension(:,:) :: vebc !<
+  real, allocatable, dimension(:,:) :: ocld !<
+  real, allocatable, dimension(:,:) :: reoc !<
+  real, allocatable, dimension(:,:) :: veoc !<
+  real, allocatable, dimension(:,:) :: amld !<
+  real, allocatable, dimension(:,:) :: ream !<
+  real, allocatable, dimension(:,:) :: veam !<
+  real, allocatable, dimension(:,:) :: fr1 !<
+  real, allocatable, dimension(:,:) :: fr2 !<
+  real, allocatable, dimension(:,:) :: so4ldi !<
+  real, allocatable, dimension(:,:) :: reso4i !<
+  real, allocatable, dimension(:,:) :: veso4i !<
+  real, allocatable, dimension(:,:) :: fr1so4i !<
+  real, allocatable, dimension(:,:) :: fr2so4i !<
+  real, allocatable, dimension(:,:) :: bcldi !<
+  real, allocatable, dimension(:,:) :: rebci !<
+  real, allocatable, dimension(:,:) :: vebci !<
+  real, allocatable, dimension(:,:) :: fr1bci !<
+  real, allocatable, dimension(:,:) :: fr2bci !<
+  real, allocatable, dimension(:,:) :: ocldi !<
+  real, allocatable, dimension(:,:) :: reoci !<
+  real, allocatable, dimension(:,:) :: veoci !<
+  real, allocatable, dimension(:,:) :: fr1oci !<
+  real, allocatable, dimension(:,:) :: fr2oci !<
+  real, allocatable, dimension(:,:) :: sdvl !<
+  real, allocatable, dimension(:) :: tnss !<
+  real, allocatable, dimension(:) :: tnmd !<
+  real, allocatable, dimension(:) :: tnia !<
+  real, allocatable, dimension(:) :: tmss !<
+  real, allocatable, dimension(:) :: tmmd !<
+  real, allocatable, dimension(:) :: tmoc !<
+  real, allocatable, dimension(:) :: tmbc !<
+  real, allocatable, dimension(:) :: tmsp !<
+  real, allocatable, dimension(:,:) :: snss !<
+  real, allocatable, dimension(:,:) :: snmd !<
+  real, allocatable, dimension(:,:) :: snia !<
+  real, allocatable, dimension(:,:) :: smss !<
+  real, allocatable, dimension(:,:) :: smmd !<
+  real, allocatable, dimension(:,:) :: smoc !<
+  real, allocatable, dimension(:,:) :: smbc !<
+  real, allocatable, dimension(:,:) :: smsp !<
+  real, allocatable, dimension(:,:) :: siwh !<
+  real, allocatable, dimension(:,:) :: sewh !<
+  real, allocatable, dimension(:,:,:) :: sdnu !<
+  real, allocatable, dimension(:,:,:) :: sdma !<
+  real, allocatable, dimension(:,:,:) :: sdac !<
+  real, allocatable, dimension(:,:,:) :: sdco !<
+  real, allocatable, dimension(:,:,:) :: sssn !<
+  real, allocatable, dimension(:,:,:) :: smdn !<
+  real, allocatable, dimension(:,:,:) :: sian !<
+  real, allocatable, dimension(:,:,:) :: sssm !<
+  real, allocatable, dimension(:,:,:) :: smdm !<
+  real, allocatable, dimension(:,:,:) :: sewm !<
+  real, allocatable, dimension(:,:,:) :: ssum !<
+  real, allocatable, dimension(:,:,:) :: socm !<
+  real, allocatable, dimension(:,:,:) :: sbcm !<
+  real, allocatable, dimension(:,:,:) :: siwm !<
+  real, allocatable, dimension(:,:) :: pm2p5 !<
+  real, allocatable, dimension(:,:) :: pm10 !<
+  real, allocatable, dimension(:,:) :: pm2p5d !<
+  real, allocatable, dimension(:,:) :: pm10d !<
   !
   !-----------------------------------------------------------------------
   !     * calculations for full vertical domain.

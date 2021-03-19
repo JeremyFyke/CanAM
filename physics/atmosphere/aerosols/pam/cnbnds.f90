@@ -15,9 +15,24 @@ subroutine cnbnds (ibtm,ird,yndef)
   use cnparm
   use cnparmt
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: bsmax
+  real :: bsmin
+  integer :: ib
+  integer :: ibm
+  integer :: id
+  integer :: idbsbt
+  integer :: idl
+  integer :: idplt
+  integer :: idput
+  integer :: idu
+  integer :: ir
+  integer :: irat
+  integer, intent(in) :: ird
+  integer :: irg
+  real, intent(in) :: yndef
   !
-  integer, dimension(ireg) :: ibtm
+  integer, intent(in), dimension(ireg) :: ibtm !<
   !
   !     * allocate and initialize temporary arrays.
   !

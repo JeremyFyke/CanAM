@@ -16,24 +16,30 @@ subroutine diagflx(voa,vbc,vsu,vmd,vss, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real, intent(in) :: dt
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isx
+  integer :: l
+  integer, intent(in) :: leva
   !
-  real, intent(inout), dimension(ilga) :: voa
-  real, intent(inout), dimension(ilga) :: vbc
-  real, intent(inout), dimension(ilga) :: vsu
-  real, intent(inout), dimension(ilga) :: vmd
-  real, intent(inout), dimension(ilga) :: vss
-  real, intent(in), dimension(ilga,leva) :: vitrm
-  real, intent(in), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, dimension(ilga) :: tmp
-  real, allocatable, dimension(:,:,:) :: pemast
-  real, allocatable, dimension(:,:,:) :: pimast
-  real, allocatable, dimension(:,:,:,:) :: pifrct
+  real, intent(inout), dimension(ilga) :: voa !<
+  real, intent(inout), dimension(ilga) :: vbc !<
+  real, intent(inout), dimension(ilga) :: vsu !<
+  real, intent(inout), dimension(ilga) :: vmd !<
+  real, intent(inout), dimension(ilga) :: vss !<
+  real, intent(in), dimension(ilga,leva) :: vitrm !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, dimension(ilga) :: tmp !<
+  real, allocatable, dimension(:,:,:) :: pemast !<
+  real, allocatable, dimension(:,:,:) :: pimast !<
+  real, allocatable, dimension(:,:,:,:) :: pifrct !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work space.

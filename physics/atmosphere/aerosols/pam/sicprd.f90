@@ -21,80 +21,160 @@ subroutine sicprd (pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: cfm
+  real :: cfn
+  real, intent(in) :: dt
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isl
+  integer :: it
+  integer :: l
+  integer, intent(in) :: leva
+  real :: term5
+  real :: term6
   !
-  integer, parameter :: imodc = 2
-  integer, intent(out) :: ierr
-  real, intent(out), dimension(ilga,leva) :: dersn
-  real, intent(out), dimension(ilga,leva) :: dersm
-  real, intent(out), dimension(ilga,leva) :: dirsmn
-  real, intent(out), dimension(ilga,leva) :: dirsn
-  real, intent(out), dimension(ilga,leva) :: dirsms
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in), dimension(ilga,leva) :: pesmas
-  real, intent(in), dimension(ilga,leva) :: pismas
-  real, intent(in), dimension(ilga,leva) :: timass
-  real, intent(in), dimension(ilga,leva) :: timassp
-  real, intent(in), dimension(ilga,leva) :: tiden
-  real, intent(in), dimension(ilga,leva) :: texsvi
-  real, intent(in), dimension(ilga,leva) :: texsvip
-  real, intent(in), dimension(ilga,leva) :: texsvia
-  real, intent(in), dimension(ilga,leva) :: timassa
-  integer, intent(in), dimension(ilga,leva,kext) :: teicrit
-  integer, intent(in), dimension(ilga,leva) :: tiicrit
-  real, allocatable, dimension(:,:,:,:) :: timn,tifrcn
-  real, allocatable, dimension(:,:,:) :: &
-                                    ten0,tephi0,tepsi,teddn,tefrc, &
-                                    tecgr1,tecgr2
-  real(r8), allocatable, dimension(:,:,:) :: &
-                                    tedp0l,tedp1l,tedp2l,tedp3l, &
-                                    tedp4l,tedp5l,tedp6l,tedm1l, &
-                                    tedm2l,tedm3l,tedp0r,tedp1r, &
-                                    tedp2r,tedp3r,tedp4r,tedp5r, &
-                                    tedp6r,tedm1r,tedm2r,tedm3r, &
-                                    tedp0s,tedp1s,tedp2s,tedp3s, &
-                                    tedp4s,tedp5s,tedp6s,tedm1s, &
-                                    tedm2s,tedm3s
-  real, allocatable, dimension(:,:,:) :: &
-                                    tin0,tiphi0,tipsi,tiddn,tifrcs, &
-                                    ticgr1,ticgr2
-  real(r8), allocatable, dimension(:,:,:) :: &
-                                    tidp0l,tidp1l,tidp2l,tidp3l, &
-                                    tidp4l,tidp5l,tidp6l,tidm1l, &
-                                    tidm2l,tidm3l,tidp0r,tidp1r, &
-                                    tidp2r,tidp3r,tidp4r,tidp5r, &
-                                    tidp6r,tidm1r,tidm2r,tidm3r, &
-                                    tidp0s,tidp1s,tidp2s,tidp3s, &
-                                    tidp4s,tidp5s,tidp6s,tidm1s, &
-                                    tidm2s,tidm3s
-  real(r8), allocatable, dimension(:,:,:) :: temt,timst
-  real(r8), allocatable, dimension(:,:,:,:) :: timnt
-  real, allocatable, dimension(:,:,:) :: ten,tent,tem, &
-                                             tedryr,tedphis,tephiss
-  real, allocatable, dimension(:,:,:) :: tin,tint,tim,timt, &
-                                             tims,tirsmn, &
-                                             titm1,titm2, &
-                                             tidryr,tidphis,tiphiss
-  real, allocatable, dimension(:,:) :: term1,term2,term3,term4
-  integer, allocatable, dimension(:,:,:) :: tei0l,tei0r
-  integer, allocatable, dimension(:,:,:) :: tii0l,tii0r
+  integer, parameter :: imodc = 2 !<
+  integer, intent(out) :: ierr !<
+  real, intent(out), dimension(ilga,leva) :: dersn !<
+  real, intent(out), dimension(ilga,leva) :: dersm !<
+  real, intent(out), dimension(ilga,leva) :: dirsmn !<
+  real, intent(out), dimension(ilga,leva) :: dirsn !<
+  real, intent(out), dimension(ilga,leva) :: dirsms !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva) :: pesmas !<
+  real, intent(in), dimension(ilga,leva) :: pismas !<
+  real, intent(in), dimension(ilga,leva) :: timass !<
+  real, intent(in), dimension(ilga,leva) :: timassp !<
+  real, intent(in), dimension(ilga,leva) :: tiden !<
+  real, intent(in), dimension(ilga,leva) :: texsvi !<
+  real, intent(in), dimension(ilga,leva) :: texsvip !<
+  real, intent(in), dimension(ilga,leva) :: texsvia !<
+  real, intent(in), dimension(ilga,leva) :: timassa !<
+  integer, intent(in), dimension(ilga,leva,kext) :: teicrit !<
+  integer, intent(in), dimension(ilga,leva) :: tiicrit !<
+  real, allocatable, dimension(:,:,:,:) :: timn !<
+  real, allocatable, dimension(:,:,:,:) :: tifrcn !<
+  real, allocatable, dimension(:,:,:) :: ten0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  real, allocatable, dimension(:,:,:) :: teddn !<
+  real, allocatable, dimension(:,:,:) :: tefrc !<
+  real, allocatable, dimension(:,:,:) :: tecgr1 !<
+  real, allocatable, dimension(:,:,:) :: tecgr2 !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp0l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp4l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp5l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp6l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp0r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp4r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp5r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp6r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp0s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp3s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp4s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp5s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedp6s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tedm3s !<
+  real, allocatable, dimension(:,:,:) :: tin0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: tiddn !<
+  real, allocatable, dimension(:,:,:) :: tifrcs !<
+  real, allocatable, dimension(:,:,:) :: ticgr1 !<
+  real, allocatable, dimension(:,:,:) :: ticgr2 !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3s !<
+  real(r8), allocatable, dimension(:,:,:) :: temt !<
+  real(r8), allocatable, dimension(:,:,:) :: timst !<
+  real(r8), allocatable, dimension(:,:,:,:) :: timnt !<
+  real, allocatable, dimension(:,:,:) :: ten !<
+  real, allocatable, dimension(:,:,:) :: tent !<
+  real, allocatable, dimension(:,:,:) :: tem !<
+  real, allocatable, dimension(:,:,:) :: tedryr !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tin !<
+  real, allocatable, dimension(:,:,:) :: tint !<
+  real, allocatable, dimension(:,:,:) :: tim !<
+  real, allocatable, dimension(:,:,:) :: timt !<
+  real, allocatable, dimension(:,:,:) :: tims !<
+  real, allocatable, dimension(:,:,:) :: tirsmn !<
+  real, allocatable, dimension(:,:,:) :: titm1 !<
+  real, allocatable, dimension(:,:,:) :: titm2 !<
+  real, allocatable, dimension(:,:,:) :: tidryr !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: term2 !<
+  real, allocatable, dimension(:,:) :: term3 !<
+  real, allocatable, dimension(:,:) :: term4 !<
+  integer, allocatable, dimension(:,:,:) :: tei0l !<
+  integer, allocatable, dimension(:,:,:) :: tei0r !<
+  integer, allocatable, dimension(:,:,:) :: tii0l !<
+  integer, allocatable, dimension(:,:,:) :: tii0r !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

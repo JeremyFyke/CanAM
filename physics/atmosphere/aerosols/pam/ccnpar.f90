@@ -23,31 +23,43 @@ subroutine ccnpar(cerc,cesc,circ,cisc,temp,ceddnsl,ceddnis, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: amsl
+  real :: ans
+  real :: arat
+  real :: coru
+  integer, intent(in) :: iexkap
+  integer, intent(in) :: iinkap
+  integer :: il
+  integer :: is
+  integer :: l
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm
-  real, intent(in), dimension(ilga,leva) :: temp
-  real, intent(in), dimension(ilga,leva) :: sv
-  real, intent(out), dimension(ilga,leva,isextb) :: cerc
-  real, intent(out), dimension(ilga,leva,isextb) :: cesc
-  real, intent(out), dimension(ilga,leva,isintb) :: circ
-  real, intent(out), dimension(ilga,leva,isintb) :: cisc
-  real, dimension(ilga,leva) :: sfctw
-  real, dimension(ilga,leva) :: ak
-  real, dimension(ilga,leva) :: svt
-  real, allocatable, dimension(:,:,:) :: cibk,cebk,citmp,cetmp
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva) :: temp !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cerc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cesc !<
+  real, intent(out), dimension(ilga,leva,isintb) :: circ !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cisc !<
+  real, dimension(ilga,leva) :: sfctw !<
+  real, dimension(ilga,leva) :: ak !<
+  real, dimension(ilga,leva) :: svt !<
+  real, allocatable, dimension(:,:,:) :: cibk !<
+  real, allocatable, dimension(:,:,:) :: cebk !<
+  real, allocatable, dimension(:,:,:) :: citmp !<
+  real, allocatable, dimension(:,:,:) :: cetmp !<
   !
   !-----------------------------------------------------------------------
   !

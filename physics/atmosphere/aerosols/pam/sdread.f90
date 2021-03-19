@@ -13,10 +13,22 @@ subroutine sdread
   use sdpio
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: icnt
+  integer :: icnte
+  integer :: icntk
+  integer :: icntp
+  integer :: iok
+  integer :: is
+  integer :: iscbt
+  integer :: iscet
+  integer :: isect
+  integer :: ist
+  integer :: kx
+  integer :: ky
   !
-  integer, dimension(kmax) :: kioext
-  integer, dimension(kmax) :: kioint
+  integer, dimension(kmax) :: kioext !<
+  integer, dimension(kmax) :: kioint !<
   namelist /sdbpar/ aext,aint
   !
   !-----------------------------------------------------------------------

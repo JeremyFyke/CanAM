@@ -15,35 +15,50 @@ subroutine cnigge(wetrn,rc,sc,wetr,bk,tscl,sv,ak, &
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: irstmax
+  integer :: is
+  integer :: l
+  real :: weigh
   !
-  logical, parameter :: kov = .false.
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva) :: dt
-  real, intent(in), dimension(ilga,leva) :: sv
-  real, intent(in), dimension(ilga,leva) :: svi
-  real, intent(in), dimension(isec) :: dryr
-  integer, intent(in), dimension(ilga,leva,isec) :: irds
-  real, intent(in), dimension(ilga,leva,isec) :: tscl
-  real, intent(in), dimension(ilga,leva,isec) :: ratp0
-  real, intent(inout), dimension(ilga,leva) :: ak
-  real, intent(inout), dimension(ilga,leva,isec) :: bk
-  real, intent(inout), dimension(ilga,leva,isec) :: wetr
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod1
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod2
-  integer, intent(inout), dimension(ilga,leva,isec) :: imod3
-  real, intent(out), dimension(ilga,leva,isec) :: wetrn
-  real, intent(out), dimension(ilga,leva,isec) :: rc
-  real, intent(out), dimension(ilga,leva,isec) :: sc
-  real, allocatable, dimension(:,:) :: akt,sve
-  real, allocatable, dimension(:,:,:) :: wetrt,xp,xpn, &
-                                             du,bkt,bsp,svt
-  real, allocatable, dimension(:,:,:,:) :: xps,tps
-  integer, allocatable, dimension(:,:,:) :: irs,irgs,ibs
-  logical, allocatable, dimension(:,:,:) :: kop,kgr
-  integer, allocatable, dimension(:,:) :: irsmax
+  logical, parameter :: kov = .false. !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: dt !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: svi !<
+  real, intent(in), dimension(isec) :: dryr !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irds !<
+  real, intent(in), dimension(ilga,leva,isec) :: tscl !<
+  real, intent(in), dimension(ilga,leva,isec) :: ratp0 !<
+  real, intent(inout), dimension(ilga,leva) :: ak !<
+  real, intent(inout), dimension(ilga,leva,isec) :: bk !<
+  real, intent(inout), dimension(ilga,leva,isec) :: wetr !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod1 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod2 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod3 !<
+  real, intent(out), dimension(ilga,leva,isec) :: wetrn !<
+  real, intent(out), dimension(ilga,leva,isec) :: rc !<
+  real, intent(out), dimension(ilga,leva,isec) :: sc !<
+  real, allocatable, dimension(:,:) :: akt !<
+  real, allocatable, dimension(:,:) :: sve !<
+  real, allocatable, dimension(:,:,:) :: wetrt !<
+  real, allocatable, dimension(:,:,:) :: xp !<
+  real, allocatable, dimension(:,:,:) :: xpn !<
+  real, allocatable, dimension(:,:,:) :: du !<
+  real, allocatable, dimension(:,:,:) :: bkt !<
+  real, allocatable, dimension(:,:,:) :: bsp !<
+  real, allocatable, dimension(:,:,:) :: svt !<
+  real, allocatable, dimension(:,:,:,:) :: xps !<
+  real, allocatable, dimension(:,:,:,:) :: tps !<
+  integer, allocatable, dimension(:,:,:) :: irs !<
+  integer, allocatable, dimension(:,:,:) :: irgs !<
+  integer, allocatable, dimension(:,:,:) :: ibs !<
+  logical, allocatable, dimension(:,:,:) :: kop !<
+  logical, allocatable, dimension(:,:,:) :: kgr !<
+  integer, allocatable, dimension(:,:) :: irsmax !<
   !
   !-----------------------------------------------------------------------
   !     * allocate temporary arrays.

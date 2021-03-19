@@ -24,40 +24,62 @@ subroutine cncdncb(cecdnc,cicdnc,cewetrb,ciwetrb,pen0,pephi0, &
   use sdcode
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: apx
+  real :: dphist
+  integer :: il
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: isx
+  integer :: kx
+  integer :: l
+  real :: phisrt
+  real :: phisst
   !
   real, parameter :: rcldd = 1.0e-06 ! droplet size threshold
   real, parameter :: alpha = 2. ! shape parameter for
   ! wet size distribution
   ! near activation size
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(out), dimension(ilga,leva) :: cicdnc
-  real, intent(out), dimension(ilga,leva,kext) :: cecdnc
-  logical, allocatable, dimension(:,:) :: kfrst
-  logical, allocatable, dimension(:,:,:) :: tiact,teact
-  integer, allocatable, dimension(:,:) :: ciisi
-  integer, allocatable, dimension(:,:,:) :: ceisi
-  real, allocatable, dimension(:,:) :: circi
-  real, allocatable, dimension(:,:,:) :: tidphis,tiphiss, &
-                                             tisdf,tinum,tipn0,tiphi0, &
-                                             tipsi, &
-                                             cerci,tedphis,tephiss, &
-                                             tesdf,tenum,tepn0,tephi0, &
-                                             tepsi
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(out), dimension(ilga,leva) :: cicdnc !<
+  real, intent(out), dimension(ilga,leva,kext) :: cecdnc !<
+  logical, allocatable, dimension(:,:) :: kfrst !<
+  logical, allocatable, dimension(:,:,:) :: tiact !<
+  logical, allocatable, dimension(:,:,:) :: teact !<
+  integer, allocatable, dimension(:,:) :: ciisi !<
+  integer, allocatable, dimension(:,:,:) :: ceisi !<
+  real, allocatable, dimension(:,:) :: circi !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:,:) :: tisdf !<
+  real, allocatable, dimension(:,:,:) :: tinum !<
+  real, allocatable, dimension(:,:,:) :: tipn0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: cerci !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tesdf !<
+  real, allocatable, dimension(:,:,:) :: tenum !<
+  real, allocatable, dimension(:,:,:) :: tepn0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

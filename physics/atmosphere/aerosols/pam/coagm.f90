@@ -14,22 +14,31 @@ subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer, intent(in) :: ilga
+  integer :: ir1
+  integer :: ir2
+  integer :: irx
+  integer :: is
+  integer :: its
+  integer :: itsm
+  integer, intent(in) :: leva
   !
-  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3
-  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6
-  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs
-  real, intent(in), dimension(ilga,leva,isfint) :: fiddn
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i
-  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d
-  real, intent(in), dimension(ilga,leva,isftri) :: kern
-  real, intent(in), dimension(ilga,leva,isftri) :: ctm
-  real, intent(in), dimension(ilga,leva) :: volgf
-  real(r8), dimension(ilga,leva) :: dmdtt
+  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6 !<
+  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs !<
+  real, intent(in), dimension(ilga,leva,isfint) :: fiddn !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i !<
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d !<
+  real, intent(in), dimension(ilga,leva,isftri) :: kern !<
+  real, intent(in), dimension(ilga,leva,isftri) :: ctm !<
+  real, intent(in), dimension(ilga,leva) :: volgf !<
+  real(r8), dimension(ilga,leva) :: dmdtt !<
   !
   !-----------------------------------------------------------------------
   !

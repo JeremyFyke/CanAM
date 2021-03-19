@@ -21,44 +21,60 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
   !
-  real(r8), intent(out), dimension(ilga,leva) :: gnucl
-  real(r8), intent(out), dimension(ilga,leva) :: sxp
-  real(r8), intent(in), dimension(ilga,leva) :: h2so4
-  real(r8), intent(in), dimension(ilga,leva) :: acnd
-  real(r8), intent(in), dimension(ilga,leva) :: dfso4
-  real(r8), intent(in), dimension(ilga,leva) :: cnh3n
-  real(r8), intent(in), dimension(ilga,leva) :: cnh3ch
-  real(r8), intent(in), dimension(ilga,leva) :: rkbn
-  real(r8), intent(in), dimension(ilga,leva) :: rkbch
-  real(r8), intent(in), dimension(ilga,leva) :: rktn
-  real(r8), intent(in), dimension(ilga,leva) :: rktch
-  real(r8), intent(in), dimension(ilga,leva) :: dualfa
-  real(r8), intent(in), dimension(ilga,leva) :: prion
-  real(r8), intent(in), dimension(ilga,leva) :: sclncl
-  real, intent(in), dimension(20) :: adu
-  real, dimension(ilga,leva,isintso4) :: ticgr1
-  real, dimension(ilga,leva,isintso4) :: ticgr2
-  real, dimension(isintso4 + 1) :: tidryr
+  real(r8), intent(out), dimension(ilga,leva) :: gnucl !<
+  real(r8), intent(out), dimension(ilga,leva) :: sxp !<
+  real(r8), intent(in), dimension(ilga,leva) :: h2so4 !<
+  real(r8), intent(in), dimension(ilga,leva) :: acnd !<
+  real(r8), intent(in), dimension(ilga,leva) :: dfso4 !<
+  real(r8), intent(in), dimension(ilga,leva) :: cnh3n !<
+  real(r8), intent(in), dimension(ilga,leva) :: cnh3ch !<
+  real(r8), intent(in), dimension(ilga,leva) :: rkbn !<
+  real(r8), intent(in), dimension(ilga,leva) :: rkbch !<
+  real(r8), intent(in), dimension(ilga,leva) :: rktn !<
+  real(r8), intent(in), dimension(ilga,leva) :: rktch !<
+  real(r8), intent(in), dimension(ilga,leva) :: dualfa !<
+  real(r8), intent(in), dimension(ilga,leva) :: prion !<
+  real(r8), intent(in), dimension(ilga,leva) :: sclncl !<
+  real, intent(in), dimension(20) :: adu !<
+  real, intent(in), dimension(ilga,leva,isintso4) :: ticgr1 !<
+  real, intent(in), dimension(ilga,leva,isintso4) :: ticgr2 !<
+  real, intent(in), dimension(isintso4 + 1) :: tidryr !<
 
-  real, intent(in) :: yscale
-  real, intent(in) :: ym3tocm3
-  real, intent(in) :: ysdunne
-  real, intent(in) :: pdiam
-  real, intent(in) :: pmass
-  real, intent(in) :: dt
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real(r8), allocatable, dimension(:,:) :: h2so4p,conds,grwthr, &
-                                               eta,arg,cgr,cgasc,scalef, &
-                                               aterm,sabn,sabi,satn,sati, &
-                                               sabic,xd,cion,j1p7bnr, &
-                                               j1p7bchr,j1p7tnr,j1p7tchr, &
-                                               akinlim,j1p7r
-  real, parameter :: ydref = 1.7
-  real, parameter :: ftune = 0.01
-  logical, parameter :: kerku = .true.
+  real, intent(in) :: yscale !<
+  real, intent(in) :: ym3tocm3 !<
+  real, intent(in) :: ysdunne !<
+  real, intent(in) :: pdiam !<
+  real, intent(in) :: pmass !<
+  real, intent(in) :: dt !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real(r8), allocatable, dimension(:,:) :: h2so4p !<
+  real(r8), allocatable, dimension(:,:) :: conds !<
+  real(r8), allocatable, dimension(:,:) :: grwthr !<
+  real(r8), allocatable, dimension(:,:) :: eta !<
+  real(r8), allocatable, dimension(:,:) :: arg !<
+  real(r8), allocatable, dimension(:,:) :: cgr !<
+  real(r8), allocatable, dimension(:,:) :: cgasc !<
+  real(r8), allocatable, dimension(:,:) :: scalef !<
+  real(r8), allocatable, dimension(:,:) :: aterm !<
+  real(r8), allocatable, dimension(:,:) :: sabn !<
+  real(r8), allocatable, dimension(:,:) :: sabi !<
+  real(r8), allocatable, dimension(:,:) :: satn !<
+  real(r8), allocatable, dimension(:,:) :: sati !<
+  real(r8), allocatable, dimension(:,:) :: sabic !<
+  real(r8), allocatable, dimension(:,:) :: xd !<
+  real(r8), allocatable, dimension(:,:) :: cion !<
+  real(r8), allocatable, dimension(:,:) :: j1p7bnr !<
+  real(r8), allocatable, dimension(:,:) :: j1p7bchr !<
+  real(r8), allocatable, dimension(:,:) :: j1p7tnr !<
+  real(r8), allocatable, dimension(:,:) :: j1p7tchr !<
+  real(r8), allocatable, dimension(:,:) :: akinlim !<
+  real(r8), allocatable, dimension(:,:) :: j1p7r !<
+  real, parameter :: ydref = 1.7 !<
+  real, parameter :: ftune = 0.01 !<
+  logical, parameter :: kerku = .true. !<
   !
   !-----------------------------------------------------------------------
   !

@@ -15,28 +15,31 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
-  real, intent(in),  dimension(ilga,leva,isaint) :: pinum
-  real, intent(in),  dimension(ilga,leva,isaint) :: pimas
-  real, intent(in),  dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in),  dimension(ilga,leva,isaint) :: piddn
-  real, intent(in),  dimension(ilga,leva,isaint) :: pin0
-  real, intent(in),  dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in),  dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(out),  dimension(ilga,leva) :: pire
-  real, intent(out),  dimension(ilga,leva) :: pive
-  real, intent(out),  dimension(ilga,leva) :: piload
-  real, intent(out),  dimension(ilga,leva) :: fr1
-  real, intent(out),  dimension(ilga,leva) :: fr2
-  real,  dimension(ilga,leva) :: tre
-  real,  dimension(ilga,leva) :: tve
-  real,  dimension(ilga,leva) :: tload
-  real,  dimension(ilga,leva) :: atmp1
-  real,  dimension(ilga,leva) :: atmp2
-  real,  dimension(ilga,leva) :: atmp3
+  implicit none
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: leva
+  real, intent(in),  dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(out),  dimension(ilga,leva) :: pire !<
+  real, intent(out),  dimension(ilga,leva) :: pive !<
+  real, intent(out),  dimension(ilga,leva) :: piload !<
+  real, intent(out),  dimension(ilga,leva) :: fr1 !<
+  real, intent(out),  dimension(ilga,leva) :: fr2 !<
+  real,  dimension(ilga,leva) :: tre !<
+  real,  dimension(ilga,leva) :: tve !<
+  real,  dimension(ilga,leva) :: tload !<
+  real,  dimension(ilga,leva) :: atmp1 !<
+  real,  dimension(ilga,leva) :: atmp2 !<
+  real,  dimension(ilga,leva) :: atmp3 !<
   !
   !-----------------------------------------------------------------------
   !     * initializations.

@@ -15,23 +15,27 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
-  real, intent(in),  dimension(ilga,leva,isaext) :: penum
-  real, intent(in),  dimension(ilga,leva,isaext) :: pemas
-  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in),  dimension(ilga,leva,isaext) :: peddn
-  real, intent(in),  dimension(ilga,leva,isaext) :: pen0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(out),  dimension(ilga,leva,kext) :: pere
-  real, intent(out),  dimension(ilga,leva,kext) :: peve
-  real, intent(out),  dimension(ilga,leva,kext) :: peload
-  real,  dimension(ilga,leva,isaext) :: pewetrt
-  real,  dimension(ilga,leva) :: tre
-  real,  dimension(ilga,leva) :: tve
-  real,  dimension(ilga,leva) :: tload
+  implicit none
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isx
+  integer, intent(in) :: leva
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(out),  dimension(ilga,leva,kext) :: pere !<
+  real, intent(out),  dimension(ilga,leva,kext) :: peve !<
+  real, intent(out),  dimension(ilga,leva,kext) :: peload !<
+  real,  dimension(ilga,leva,isaext) :: pewetrt !<
+  real,  dimension(ilga,leva) :: tre !<
+  real,  dimension(ilga,leva) :: tve !<
+  real,  dimension(ilga,leva) :: tload !<
   !
   !-----------------------------------------------------------------------
   !     * initializations.

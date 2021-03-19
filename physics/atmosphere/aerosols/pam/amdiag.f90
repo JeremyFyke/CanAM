@@ -3,17 +3,20 @@ subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: leva
   !
-  real, intent(out), dimension(ilga,leva) :: acas
-  real, intent(out), dimension(ilga,leva) :: acoa
-  real, intent(out), dimension(ilga,leva) :: acbc
-  real, intent(out), dimension(ilga,leva) :: acss
-  real, intent(out), dimension(ilga,leva) :: acmd
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(out), dimension(ilga,leva) :: acas !<
+  real, intent(out), dimension(ilga,leva) :: acoa !<
+  real, intent(out), dimension(ilga,leva) :: acbc !<
+  real, intent(out), dimension(ilga,leva) :: acss !<
+  real, intent(out), dimension(ilga,leva) :: acmd !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
   !
   !     * ammonium sulphate.
   !

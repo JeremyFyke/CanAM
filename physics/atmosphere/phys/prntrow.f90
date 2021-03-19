@@ -42,8 +42,8 @@ subroutine prntrow (fld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   integer, intent(inout) :: nlev
 
   real, intent(in), dimension(ilg,nlev) :: fld !< Variable description\f$[units]\f$
-  character*14 :: loc          !< Variable description\f$[units]\f$
-  character*7 :: name          !< Variable description\f$[units]\f$
+  character*14, intent(inout) :: loc          !< Variable description\f$[units]\f$
+  character*7, intent(inout) :: name          !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

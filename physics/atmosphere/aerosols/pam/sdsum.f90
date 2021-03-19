@@ -12,10 +12,19 @@ subroutine sdsum
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ind
+  integer :: ir
+  integer :: is
+  integer :: isect
+  integer :: ist
+  integer :: kx
+  real :: val
+  real :: vmax
+  real :: vmin
   !
-  character(len = 17) :: ctmp17
-  character(len = 3) :: ctmp2
+  character(len = 17) :: ctmp17 !<
+  character(len = 3) :: ctmp2 !<
   !
   !-----------------------------------------------------------------------
   !

@@ -19,19 +19,23 @@ subroutine pgrwth0 (tnum,resn,i0l,i0r,dp0l,dp0r,dp0s, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: l
   !
-  real, intent(out), dimension(ilga,leva,isec) :: tnum
-  real, intent(inout), dimension(ilga,leva) :: resn
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r
-  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  integer, intent(in), dimension(ilga,leva,isec) :: i0l
-  integer, intent(in), dimension(ilga,leva,isec) :: i0r
+  real, intent(out), dimension(ilga,leva,isec) :: tnum !<
+  real, intent(inout), dimension(ilga,leva) :: resn !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l !<
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

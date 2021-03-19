@@ -21,41 +21,59 @@ subroutine scwatm(qrc,cewmass,ciwmass,cen0,cepsi,cewetrb,cemom2, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afact
+  real :: afhig
+  real :: aflow
+  integer :: il
+  integer :: is
+  integer :: l
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(in), dimension(ilga,leva,isext) :: cen0
-  real, intent(in), dimension(ilga,leva,isext) :: cepsi
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom3
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom4
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom5
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom6
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom7
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom8
-  real, intent(in), dimension(ilga,leva,isint) :: cin0
-  real, intent(in), dimension(ilga,leva,isint) :: cipsi
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom2
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom3
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom4
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom5
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8
-  real, intent(out), dimension(ilga,leva) :: qrc
-  real, intent(out), dimension(ilga,leva,isext) :: cewmass
-  real, intent(out), dimension(ilga,leva,isint) :: ciwmass
-  real, allocatable, dimension(:,:,:) :: cetmpb
-  real(r8), allocatable, dimension(:,:,:) :: cea1,cea2,ceaa,ceab, &
-                                                 ceac,cead,cewt,cewlow, &
-                                                 cewhig
-  real, allocatable, dimension(:,:,:) :: citmpb
-  real(r8), allocatable, dimension(:,:,:) :: cia1,cia2,ciaa,ciab, &
-                                                 ciac,ciad,ciwt,ciwlow, &
-                                                 ciwhig
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva,isext) :: cen0 !<
+  real, intent(in), dimension(ilga,leva,isext) :: cepsi !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom8 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cin0 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cipsi !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8 !<
+  real, intent(out), dimension(ilga,leva) :: qrc !<
+  real, intent(out), dimension(ilga,leva,isext) :: cewmass !<
+  real, intent(out), dimension(ilga,leva,isint) :: ciwmass !<
+  real, allocatable, dimension(:,:,:) :: cetmpb !<
+  real(r8), allocatable, dimension(:,:,:) :: cea1 !<
+  real(r8), allocatable, dimension(:,:,:) :: cea2 !<
+  real(r8), allocatable, dimension(:,:,:) :: ceaa !<
+  real(r8), allocatable, dimension(:,:,:) :: ceab !<
+  real(r8), allocatable, dimension(:,:,:) :: ceac !<
+  real(r8), allocatable, dimension(:,:,:) :: cead !<
+  real(r8), allocatable, dimension(:,:,:) :: cewt !<
+  real(r8), allocatable, dimension(:,:,:) :: cewlow !<
+  real(r8), allocatable, dimension(:,:,:) :: cewhig !<
+  real, allocatable, dimension(:,:,:) :: citmpb !<
+  real(r8), allocatable, dimension(:,:,:) :: cia1 !<
+  real(r8), allocatable, dimension(:,:,:) :: cia2 !<
+  real(r8), allocatable, dimension(:,:,:) :: ciaa !<
+  real(r8), allocatable, dimension(:,:,:) :: ciab !<
+  real(r8), allocatable, dimension(:,:,:) :: ciac !<
+  real(r8), allocatable, dimension(:,:,:) :: ciad !<
+  real(r8), allocatable, dimension(:,:,:) :: ciwt !<
+  real(r8), allocatable, dimension(:,:,:) :: ciwlow !<
+  real(r8), allocatable, dimension(:,:,:) :: ciwhig !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

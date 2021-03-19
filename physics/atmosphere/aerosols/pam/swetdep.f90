@@ -16,45 +16,55 @@ subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
   !
   use sdphys
   !
-  implicit real   (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: is
+  integer, intent(in) :: isec
+  integer :: l
+  real :: zbcscav
+  real, intent(in) :: zcthr
+  real :: zeps
+  real :: zftom
+  real :: zicscav
+  real :: zmtof
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in) :: dt
-  real, intent(in), dimension (ilga,leva,isec) :: pxclr
-  real, intent(in), dimension (ilga,leva,isec) :: pxcld
-  real, intent(in), dimension (ilga,leva,isec) :: phenry
-  real, intent(in), dimension (ilga,leva,isec) :: pcef
-  real, intent(in), dimension (ilga,leva) :: zmlwc
-  real, intent(in), dimension (ilga,leva) :: rhoa
-  real, intent(in), dimension (ilga,leva) :: dpa
-  real, intent(in), dimension (ilga,leva) :: pmrep
-  real, intent(in), dimension (ilga,leva) :: pfsnow
-  real, intent(in), dimension (ilga,leva) :: pfevap
-  real, intent(in), dimension (ilga,leva) :: zclf
-  real, intent(in), dimension (ilga,leva) :: clrfr
-  real, intent(in), dimension (ilga,leva) :: pfrain
-  real, intent(in), dimension (ilga,leva) :: clrfs
-  real, intent(in), dimension (ilga,leva) :: pfsubl
-  real, intent(out), dimension (ilga,leva,isec) :: dpxdt
-  real, intent(out), dimension (ilga,leva,isec) :: pdclr
-  real, intent(out), dimension (ilga,leva,isec) :: pdcld
-  real, intent(out), dimension (ilga,leva,isec) :: dwr1
-  real, intent(out), dimension (ilga,leva,isec) :: dwr2
-  real, intent(out), dimension (ilga,leva,isec) :: dwr3
-  real, intent(out), dimension (ilga,leva,isec) :: dws1
-  real, intent(out), dimension (ilga,leva,isec) :: dws2
-  real, intent(out), dimension (ilga,leva,isec) :: dws3
-  real, dimension(ilga,isec) :: zdepr
-  real, dimension(ilga,isec) :: zdeps
-  real, dimension(ilga,leva,isec) :: pdepr
-  real, dimension(ilga,leva,isec) :: pdeps
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in) :: dt !<
+  real, intent(in), dimension (ilga,leva,isec) :: pxclr !<
+  real, intent(in), dimension (ilga,leva,isec) :: pxcld !<
+  real, intent(in), dimension (ilga,leva,isec) :: phenry !<
+  real, intent(in), dimension (ilga,leva,isec) :: pcef !<
+  real, intent(in), dimension (ilga,leva) :: zmlwc !<
+  real, intent(in), dimension (ilga,leva) :: rhoa !<
+  real, intent(in), dimension (ilga,leva) :: dpa !<
+  real, intent(in), dimension (ilga,leva) :: pmrep !<
+  real, intent(in), dimension (ilga,leva) :: pfsnow !<
+  real, intent(in), dimension (ilga,leva) :: pfevap !<
+  real, intent(in), dimension (ilga,leva) :: zclf !<
+  real, intent(in), dimension (ilga,leva) :: clrfr !<
+  real, intent(in), dimension (ilga,leva) :: pfrain !<
+  real, intent(in), dimension (ilga,leva) :: clrfs !<
+  real, intent(in), dimension (ilga,leva) :: pfsubl !<
+  real, intent(out), dimension (ilga,leva,isec) :: dpxdt !<
+  real, intent(out), dimension (ilga,leva,isec) :: pdclr !<
+  real, intent(out), dimension (ilga,leva,isec) :: pdcld !<
+  real, intent(out), dimension (ilga,leva,isec) :: dwr1 !<
+  real, intent(out), dimension (ilga,leva,isec) :: dwr2 !<
+  real, intent(out), dimension (ilga,leva,isec) :: dwr3 !<
+  real, intent(out), dimension (ilga,leva,isec) :: dws1 !<
+  real, intent(out), dimension (ilga,leva,isec) :: dws2 !<
+  real, intent(out), dimension (ilga,leva,isec) :: dws3 !<
+  real, dimension(ilga,isec) :: zdepr !<
+  real, dimension(ilga,isec) :: zdeps !<
+  real, dimension(ilga,leva,isec) :: pdepr !<
+  real, dimension(ilga,leva,isec) :: pdeps !<
   !
-  real, parameter :: zero = 0.
-  real, parameter :: one = 1.
-  real, parameter :: zmin = 1.e-20
-  real, parameter :: zclrfm = 0.05
-  real, parameter :: zep = 1.
+  real, parameter :: zero = 0. !<
+  real, parameter :: one = 1. !<
+  real, parameter :: zmin = 1.e-20 !<
+  real, parameter :: zclrfm = 0.05 !<
+  real, parameter :: zep = 1. !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

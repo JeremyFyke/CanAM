@@ -14,17 +14,35 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real, intent(in) :: grav
+  integer :: il
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
+  integer :: imlex
+  integer :: imlin
+  integer :: ioff
+  integer :: is
+  integer :: ist
+  integer :: isx
+  integer :: kx
+  integer :: l
+  integer, intent(in) :: msg
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracp
   !
-  integer, intent(in), dimension(ntracp) :: iaind
-  real, intent(in), dimension(ilg) :: pressg
-  real, intent(in), dimension(ilg,ilev) :: dshj
-  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow
-  real, intent(out), dimension(ilg) :: voabrd
-  real, intent(out), dimension(ilg) :: vbcbrd
-  real, intent(out), dimension(ilg) :: vasbrd
-  real, intent(out), dimension(ilg) :: vmdbrd
-  real, intent(out), dimension(ilg) :: vssbrd
+  integer, intent(in), dimension(ntracp) :: iaind !<
+  real, intent(in), dimension(ilg) :: pressg !<
+  real, intent(in), dimension(ilg,ilev) :: dshj !<
+  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !<
+  real, intent(out), dimension(ilg) :: voabrd !<
+  real, intent(out), dimension(ilg) :: vbcbrd !<
+  real, intent(out), dimension(ilg) :: vasbrd !<
+  real, intent(out), dimension(ilg) :: vmdbrd !<
+  real, intent(out), dimension(ilg) :: vssbrd !<
   !
   !     * initialization.
   !

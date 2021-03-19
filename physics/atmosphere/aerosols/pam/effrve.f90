@@ -14,24 +14,35 @@ subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
-  real, intent(in),  dimension(ilga,leva,isaext) :: penum
-  real, intent(in),  dimension(ilga,leva,isaext) :: pemas
-  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in),  dimension(ilga,leva,isaext) :: peddn
-  real, intent(in),  dimension(ilga,leva,isaext) :: pen0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
-  integer, intent(in), dimension(isexttp) :: iextp
-  real, intent(out),  dimension(ilga,leva) :: tre
-  real, intent(out),  dimension(ilga,leva) :: tve
-  real, intent(out),  dimension(ilga,leva) :: tload
-  real, allocatable, dimension(:,:,:) :: &
-                                      senum,semas,sewetrc,seddn, &
-                                      sen0,sepsi,sephi0,sephis0,sedphi0
-  real, allocatable, dimension(:) :: sedryrc
+  implicit none
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: isexttp
+  integer, intent(in) :: kexttp
+  integer, intent(in) :: leva
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !<
+  integer, intent(in), dimension(isexttp) :: iextp !<
+  real, intent(out),  dimension(ilga,leva) :: tre !<
+  real, intent(out),  dimension(ilga,leva) :: tve !<
+  real, intent(out),  dimension(ilga,leva) :: tload !<
+  real, allocatable, dimension(:,:,:) :: senum !<
+  real, allocatable, dimension(:,:,:) :: semas !<
+  real, allocatable, dimension(:,:,:) :: sewetrc !<
+  real, allocatable, dimension(:,:,:) :: seddn !<
+  real, allocatable, dimension(:,:,:) :: sen0 !<
+  real, allocatable, dimension(:,:,:) :: sepsi !<
+  real, allocatable, dimension(:,:,:) :: sephi0 !<
+  real, allocatable, dimension(:,:,:) :: sephis0 !<
+  real, allocatable, dimension(:,:,:) :: sedphi0 !<
+  real, allocatable, dimension(:) :: sedryrc !<
   !
   !-----------------------------------------------------------------------
   !     * allocate memory.

@@ -72,52 +72,66 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real, intent(in) :: dt
+  real, intent(in) :: grav
+  integer :: is
+  integer :: it
+  integer :: l
   !
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaext) :: penum
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: dp
-  real, intent(in), dimension(ilga,leva) :: p
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: dp !<
+  real, intent(in), dimension(ilga,leva) :: p !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
   !
-  real, allocatable, dimension(:,:,:) :: pefn,pefm,pegsvdn, &
-                                         pegsvdm
-  real, allocatable, dimension(:,:,:) :: pifn,pifm,pigsvdn, &
-                                         pigsvdm
-  real, allocatable, dimension(:,:,:,:) :: pifms,pidmdts,pimass, &
-                                         pifrcs
-  real, allocatable, dimension(:,:) :: pesfn,pesfm
-  real, allocatable, dimension(:,:) :: pisfn,pisfm
-  real, allocatable, dimension(:,:,:) :: pisfms,pimasst
-  real, dimension(ilga,leva) :: amu
-  real, dimension(ilga,leva) :: amfp
-  real, dimension(ilga,leva) :: term1
-  real, dimension(ilga,leva) :: vcfl
+  real, allocatable, dimension(:,:,:) :: pefn !<
+  real, allocatable, dimension(:,:,:) :: pefm !<
+  real, allocatable, dimension(:,:,:) :: pegsvdn !<
+  real, allocatable, dimension(:,:,:) :: pegsvdm !<
+  real, allocatable, dimension(:,:,:) :: pifn !<
+  real, allocatable, dimension(:,:,:) :: pifm !<
+  real, allocatable, dimension(:,:,:) :: pigsvdn !<
+  real, allocatable, dimension(:,:,:) :: pigsvdm !<
+  real, allocatable, dimension(:,:,:,:) :: pifms !<
+  real, allocatable, dimension(:,:,:,:) :: pidmdts !<
+  real, allocatable, dimension(:,:,:,:) :: pimass !<
+  real, allocatable, dimension(:,:,:,:) :: pifrcs !<
+  real, allocatable, dimension(:,:) :: pesfn !<
+  real, allocatable, dimension(:,:) :: pesfm !<
+  real, allocatable, dimension(:,:) :: pisfn !<
+  real, allocatable, dimension(:,:) :: pisfm !<
+  real, allocatable, dimension(:,:,:) :: pisfms !<
+  real, allocatable, dimension(:,:,:) :: pimasst !<
+  real, dimension(ilga,leva) :: amu !<
+  real, dimension(ilga,leva) :: amfp !<
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: vcfl !<
   logical, parameter :: ksrmv = .true. ! surface removal
   !
   !-----------------------------------------------------------------------

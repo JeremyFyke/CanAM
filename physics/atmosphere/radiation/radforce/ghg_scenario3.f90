@@ -30,7 +30,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
   !--- current values of time dependent ghg constituents
   real, intent(in), dimension(nghg) :: curr_ghg !< Variable description\f$[units]\f$
   !
-  character(len = 10) :: rf_scenario  !< Variable description\f$[units]\f$
+  character(len = 10), intent(inout) :: rf_scenario  !< Variable description\f$[units]\f$
   integer, intent(in) :: nrf !< Variable description\f$[units]\f$
   integer, intent(in) :: nghg !< Variable description\f$[units]\f$
   !==================================================================

@@ -15,10 +15,38 @@ subroutine cnintp (ibtt,ibtm,ird,yndef)
   use cnparm
   use cnparmt
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ib
+  integer :: ibe
+  integer :: ibm
+  integer :: ibs
+  integer :: id
+  integer :: idbt
+  integer :: idpdt
+  integer :: idrt
+  integer :: imina
+  integer :: iminb
+  integer :: in
+  integer :: ins
+  integer :: ipnlt
+  integer :: ir
+  integer :: ir1
+  integer :: ir1t
+  integer :: ir2
+  integer :: ir2t
+  integer :: irat
+  integer, intent(in) :: ird
+  integer :: irg
+  integer :: irx1
+  integer :: irx2
+  integer :: irx2m
+  real :: xmax
+  real :: xpdiff
+  real :: xpdifft
+  real, intent(in) :: yndef
   !
-  integer, dimension(ireg) :: ibtt
-  integer, dimension(ireg) :: ibtm
+  integer, intent(in), dimension(ireg) :: ibtt !<
+  integer, intent(in), dimension(ireg) :: ibtm !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

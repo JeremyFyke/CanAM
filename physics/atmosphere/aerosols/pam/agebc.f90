@@ -14,27 +14,52 @@ subroutine agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z),integer (i - n)
+  implicit none
+  real :: dmom0
+  real :: dmom3
+  real, intent(in) :: dt
+  real :: fdphi1
+  real :: fph1
+  real :: fph1d
+  real :: fph2
+  real :: fph2d
+  real :: fphie1
+  real :: fphis1
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isd
+  integer :: isdx
+  integer :: isx
+  integer :: l
+  integer, intent(in) :: leva
+  real :: rmom3
   !
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in), dimension(ilga) :: ataus
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga) :: ataus !<
   !
-  real, allocatable, dimension(:,:,:) :: cimast,cim0bc,cim3bc, &
-                                             cem0bc,cem3bc,cim0oc, &
-                                             cim3oc,cem0oc,cem3oc
-  real, allocatable, dimension(:,:,:,:) :: cimaf
-  real, dimension(ilga) :: afrc
-  real, dimension(ilga) :: term
+  real, allocatable, dimension(:,:,:) :: cimast !<
+  real, allocatable, dimension(:,:,:) :: cim0bc !<
+  real, allocatable, dimension(:,:,:) :: cim3bc !<
+  real, allocatable, dimension(:,:,:) :: cem0bc !<
+  real, allocatable, dimension(:,:,:) :: cem3bc !<
+  real, allocatable, dimension(:,:,:) :: cim0oc !<
+  real, allocatable, dimension(:,:,:) :: cim3oc !<
+  real, allocatable, dimension(:,:,:) :: cem0oc !<
+  real, allocatable, dimension(:,:,:) :: cem3oc !<
+  real, allocatable, dimension(:,:,:,:) :: cimaf !<
+  real, dimension(ilga) :: afrc !<
+  real, dimension(ilga) :: term !<
   !
   !-----------------------------------------------------------------------
   !     * memory allocation.

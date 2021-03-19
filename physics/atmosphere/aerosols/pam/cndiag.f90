@@ -20,39 +20,58 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
   use sdcode
   use scparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: apx
+  real :: dphist
+  integer :: il
+  integer :: is
+  integer :: isx
+  integer :: kx
+  integer :: l
+  integer :: nc
+  real :: phisrt
+  real :: phisst
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: ncat
-  integer, intent(in), dimension(kext) :: peinds
-  integer, intent(in), dimension(kext) :: peinde
-  real, intent(in), dimension(ilga,leva,kext,ncat) :: peradc
-  real, intent(in), dimension(ilga,leva,ncat) :: piradc
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
-  real, intent(out), dimension(ilga,leva) :: cnt
-  real, intent(out), dimension(ilga,leva) :: cn20
-  real, intent(out), dimension(ilga,leva) :: cn50
-  real, intent(out), dimension(ilga,leva) :: cn100
-  real, intent(out), dimension(ilga,leva) :: cn200
-  integer, allocatable, dimension(:,:) :: ciisi
-  integer, allocatable, dimension(:,:,:) :: ceisi
-  real, allocatable, dimension(:,:) :: circi
-  real, allocatable, dimension(:,:,:) :: tidphis,tiphiss, &
-                                             tisdf,tinum,tipn0,tiphi0, &
-                                             tipsi, &
-                                             cerci,tedphis,tephiss, &
-                                             tesdf,tenum,tepn0,tephi0, &
-                                             tepsi
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: ncat !<
+  integer, intent(in), dimension(kext) :: peinds !<
+  integer, intent(in), dimension(kext) :: peinde !<
+  real, intent(in), dimension(ilga,leva,kext,ncat) :: peradc !<
+  real, intent(in), dimension(ilga,leva,ncat) :: piradc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(out), dimension(ilga,leva) :: cnt !<
+  real, intent(out), dimension(ilga,leva) :: cn20 !<
+  real, intent(out), dimension(ilga,leva) :: cn50 !<
+  real, intent(out), dimension(ilga,leva) :: cn100 !<
+  real, intent(out), dimension(ilga,leva) :: cn200 !<
+  integer, allocatable, dimension(:,:) :: ciisi !<
+  integer, allocatable, dimension(:,:,:) :: ceisi !<
+  real, allocatable, dimension(:,:) :: circi !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:,:) :: tisdf !<
+  real, allocatable, dimension(:,:,:) :: tinum !<
+  real, allocatable, dimension(:,:,:) :: tipn0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: cerci !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tesdf !<
+  real, allocatable, dimension(:,:,:) :: tenum !<
+  real, allocatable, dimension(:,:,:) :: tepn0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

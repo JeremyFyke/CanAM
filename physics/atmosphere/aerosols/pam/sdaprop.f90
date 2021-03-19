@@ -21,34 +21,51 @@ subroutine sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: aphi
+  real :: ddry
+  integer :: il
+  integer :: is
+  integer :: isi
+  integer :: it
+  integer :: itox
+  integer :: itx
+  integer :: kx
+  integer :: kxt
+  integer :: l
+  integer :: ntx
+  real :: pkabc
+  real :: pkamd
+  real :: pkaoc
+  real :: vdry
+  real :: wgtx
   !
-  real, intent(out), dimension(ilga,leva,isaext) :: pewetrc
-  real, intent(out), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva) :: rha
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
+  real, intent(out), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(out), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva) :: rha !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
   !
-  real, parameter :: yotrd = 1./3.
+  real, parameter :: yotrd = 1./3. !<
   integer, parameter :: npnt = 20 ! number of reference points
   integer, parameter :: ntpt = 5 ! number of aerosol species
   integer, parameter :: itmax = 3 ! number of iterations
-  real, dimension(npnt) :: rh
+  real, dimension(npnt) :: rh !<
   data rh / 0.100, 0.382, 0.541, 0.643, 0.714 &
               , 0.766, 0.807, 0.838, 0.864, 0.885 &
               , 0.903, 0.919, 0.932, 0.943, 0.953 &
               , 0.962, 0.970, 0.978, 0.984, 0.990 /
-  real, dimension(npnt,ntpt) :: pkatpi
+  real, dimension(npnt,ntpt) :: pkatpi !<
   data pkatpi / 1.4974408, 0.9838770, 0.8290761, 0.7245096 &! (nh4)2so4
                   , 0.6532416, 0.6018254, 0.5618502, 0.5322418 &! (nh4)2so4
                   , 0.5083230, 0.4901409, 0.4760467, 0.4655360 &! (nh4)2so4
@@ -75,37 +92,39 @@ subroutine sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
                   , 0.7395788, 0.7125072, 0.6882302, 0.6668478 &! h2so4
                   , 0.6484994, 0.6313590, 0.6202098, 0.6129278 /    ! h2so4
   !
-  integer, dimension(ilga,leva) :: ito
-  real, dimension(ilga,leva) :: rhat
-  real, dimension(ilga,leva) :: sfctw
-  real, dimension(ilga,leva) :: ak
-  real, dimension(ilga,leva) :: wgt
-  real, dimension(ilga,leva) :: pkaas
-  real, dimension(ilga,leva) :: pkaan
-  real, dimension(ilga,leva) :: pkaac
-  real, dimension(ilga,leva) :: pkass
-  real, dimension(ilga,leva) :: pkasa
-  real, dimension(ilga,leva) :: fgrwth
-  real, dimension(ilga,leva) :: vnok
-  real, dimension(ilga,leva) :: term
-  real, dimension(ilga,leva) :: term1
-  real, dimension(ilga,leva) :: term2
-  real, dimension(ilga,leva) :: akelvl
-  real, dimension(ilga,leva) :: akelvh
-  real, dimension(ilga,leva) :: akelv
-  real, dimension(ilga,leva) :: vfrc
-  real, dimension(ilga,leva) :: vtot
-  real, dimension(ilga,leva) :: dtot
-  real, dimension(ilga,leva) :: avgvt
-  real, dimension(ilga,leva) :: avggf
-  real, dimension(ilga,leva) :: volsd
-  real, dimension(ilga,leva) :: volsdt
-  real, allocatable, dimension(:,:,:) :: pikap,pekap
-  real, allocatable, dimension(:) :: pikmax,pekmax
-  real, allocatable, dimension(:,:,:,:) :: pivfrc
-  real(r8), dimension(ilga,leva) :: dbl1
-  real(r8), dimension(ilga,leva) :: dbl2
-  real(r8), dimension(ilga,leva) :: dbl3
+  integer, dimension(ilga,leva) :: ito !<
+  real, dimension(ilga,leva) :: rhat !<
+  real, dimension(ilga,leva) :: sfctw !<
+  real, dimension(ilga,leva) :: ak !<
+  real, dimension(ilga,leva) :: wgt !<
+  real, dimension(ilga,leva) :: pkaas !<
+  real, dimension(ilga,leva) :: pkaan !<
+  real, dimension(ilga,leva) :: pkaac !<
+  real, dimension(ilga,leva) :: pkass !<
+  real, dimension(ilga,leva) :: pkasa !<
+  real, dimension(ilga,leva) :: fgrwth !<
+  real, dimension(ilga,leva) :: vnok !<
+  real, dimension(ilga,leva) :: term !<
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: term2 !<
+  real, dimension(ilga,leva) :: akelvl !<
+  real, dimension(ilga,leva) :: akelvh !<
+  real, dimension(ilga,leva) :: akelv !<
+  real, dimension(ilga,leva) :: vfrc !<
+  real, dimension(ilga,leva) :: vtot !<
+  real, dimension(ilga,leva) :: dtot !<
+  real, dimension(ilga,leva) :: avgvt !<
+  real, dimension(ilga,leva) :: avggf !<
+  real, dimension(ilga,leva) :: volsd !<
+  real, dimension(ilga,leva) :: volsdt !<
+  real, allocatable, dimension(:,:,:) :: pikap !<
+  real, allocatable, dimension(:,:,:) :: pekap !<
+  real, allocatable, dimension(:) :: pikmax !<
+  real, allocatable, dimension(:) :: pekmax !<
+  real, allocatable, dimension(:,:,:,:) :: pivfrc !<
+  real(r8), dimension(ilga,leva) :: dbl1 !<
+  real(r8), dimension(ilga,leva) :: dbl2 !<
+  real(r8), dimension(ilga,leva) :: dbl3 !<
   !
   !-----------------------------------------------------------------------
   !     * allocate memory.

@@ -24,42 +24,50 @@ subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: is
+  integer :: isc
+  integer :: isi
+  integer :: ism
+  integer :: ist
+  integer :: l
+  real :: rmom
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in), dimension(ilga,leva,isext) :: cephis0
-  real, intent(in), dimension(ilga,leva,isext) :: cedphi0
-  real, intent(in), dimension(ilga,leva,isint) :: ciphis0
-  real, intent(in), dimension(ilga,leva,isint) :: cidphi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(out), dimension(ilga,leva,isext) :: cen0
-  real, intent(out), dimension(ilga,leva,isext) :: cephi0
-  real, intent(out), dimension(ilga,leva,isext) :: cepsi
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom0
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom2
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom3
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom4
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom5
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom6
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom7
-  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom8
-  real, intent(out), dimension(ilga,leva,isint) :: cin0
-  real, intent(out), dimension(ilga,leva,isint) :: ciphi0
-  real, intent(out), dimension(ilga,leva,isint) :: cipsi
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom0
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom2
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom3
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom4
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom5
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom6
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom7
-  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom8
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva,isext) :: cephis0 !<
+  real, intent(in), dimension(ilga,leva,isext) :: cedphi0 !<
+  real, intent(in), dimension(ilga,leva,isint) :: ciphis0 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(out), dimension(ilga,leva,isext) :: cen0 !<
+  real, intent(out), dimension(ilga,leva,isext) :: cephi0 !<
+  real, intent(out), dimension(ilga,leva,isext) :: cepsi !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom0 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom2 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom3 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom4 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom5 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom6 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom7 !<
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom8 !<
+  real, intent(out), dimension(ilga,leva,isint) :: cin0 !<
+  real, intent(out), dimension(ilga,leva,isint) :: ciphi0 !<
+  real, intent(out), dimension(ilga,leva,isint) :: cipsi !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom0 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom2 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom3 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom4 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom5 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom6 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom7 !<
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom8 !<
   !
   !-----------------------------------------------------------------------
   !

@@ -16,16 +16,26 @@ subroutine avgtndd(dadt,pgvb,pgcb,pgmb, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer, intent(in) :: iavgprd
+  integer, intent(in) :: icfrq
+  integer, intent(in) :: ilga
+  integer :: ind
+  integer :: ioff
+  integer, intent(in) :: iupdatp
+  integer, intent(in) :: kount
+  integer, intent(in) :: leva
+  integer, intent(in) :: nrmfld
+  integer :: nrmfldl
   !
-  real, intent(inout), dimension(ilga,leva) :: dadt
-  real, intent(inout), dimension(ilga,leva) :: pgvb
-  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb
-  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb
+  real, intent(inout), dimension(ilga,leva) :: dadt !<
+  real, intent(inout), dimension(ilga,leva) :: pgvb !<
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb !<
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb !<
   !
-  real, dimension(ilga,leva) :: pgvm
-  real, dimension(ilga,leva,nrmfld) :: pgmm
-  integer, dimension(ilga,leva,nrmfld) :: pgcm
+  real, dimension(ilga,leva) :: pgvm !<
+  real, dimension(ilga,leva,nrmfld) :: pgmm !<
+  integer, dimension(ilga,leva,nrmfld) :: pgcm !<
   !
   !-----------------------------------------------------------------------
   !

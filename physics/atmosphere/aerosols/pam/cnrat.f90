@@ -13,20 +13,26 @@ subroutine cnrat(ratp0,irds,ak,bk,ilga,leva,isec)
   !
   use cnparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: irat
+  integer :: is
+  integer :: l
   !
-  logical, parameter :: kio = .false.
+  logical, parameter :: kio = .false. !<
   !      logical, parameter :: kio=.true.
-  integer, parameter :: iof = 50
+  integer, parameter :: iof = 50 !<
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  integer, intent(in) :: isec
-  real, intent(in), dimension(ilga,leva) :: ak
-  real, intent(in), dimension(ilga,leva,isec) :: bk
-  integer, intent(out), dimension(ilga,leva,isec) :: irds
-  real, intent(out), dimension(ilga,leva,isec) :: ratp0
-  real, allocatable, dimension(:,:,:) :: rat0,rdiff,rdifft
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: ak !<
+  real, intent(in), dimension(ilga,leva,isec) :: bk !<
+  integer, intent(out), dimension(ilga,leva,isec) :: irds !<
+  real, intent(out), dimension(ilga,leva,isec) :: ratp0 !<
+  real, allocatable, dimension(:,:,:) :: rat0 !<
+  real, allocatable, dimension(:,:,:) :: rdiff !<
+  real, allocatable, dimension(:,:,:) :: rdifft !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

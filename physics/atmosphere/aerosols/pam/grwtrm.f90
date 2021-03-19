@@ -18,47 +18,56 @@ subroutine grwtrm(cndgp,cgr1,cgr2,ct1,ct2,pn0,anum,wetrc, &
   use sdcode
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: afl
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: isec
+  integer :: l
+  integer, intent(in) :: leva
+  real :: rmom1
+  real :: rmom2
   !
-  real(r8), intent(out), dimension(ilga,leva,isec) :: cndgp
-  real(r8), intent(out), dimension(ilga,leva,isec) :: ct1
-  real(r8), intent(out), dimension(ilga,leva,isec) :: ct2
-  real, intent(out), dimension(ilga,leva,isec) :: cgr1
-  real, intent(out), dimension(ilga,leva,isec) :: cgr2
-  real, intent(in), dimension(ilga,leva,isec) :: anum
-  real, intent(in), dimension(ilga,leva,isec) :: wetrc
-  real, intent(in), dimension(ilga,leva,isec) :: ddn
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: phiss
-  real, intent(in), dimension(ilga,leva,isec) :: dphis
-  real, intent(in), dimension(ilga,leva,isec) :: pn0
-  real(r8), intent(in), dimension(ilga,leva) :: dfso4
-  real, intent(in), dimension(ilga,leva) :: frp
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(isec) :: dryrc
-  real, intent(in), dimension(isec + 1) :: dryr
-  real, intent(in) :: wrat
-  real(r8), dimension(ilga,leva,isec) :: dbl
-  real(r8) :: fgr
-  real(r8) :: wetrl
-  real(r8) :: wetrr
-  real(r8) :: aknl
-  real(r8) :: aknr
-  real(r8) :: fnl
-  real(r8) :: fnr
-  real(r8) :: anl
-  real(r8) :: anr
-  real(r8) :: dr
-  real(r8) :: dafdr
-  real(r8) :: cterm
+  real(r8), intent(out), dimension(ilga,leva,isec) :: cndgp !<
+  real(r8), intent(out), dimension(ilga,leva,isec) :: ct1 !<
+  real(r8), intent(out), dimension(ilga,leva,isec) :: ct2 !<
+  real, intent(out), dimension(ilga,leva,isec) :: cgr1 !<
+  real, intent(out), dimension(ilga,leva,isec) :: cgr2 !<
+  real, intent(in), dimension(ilga,leva,isec) :: anum !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: ddn !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: phiss !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphis !<
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real(r8), intent(in), dimension(ilga,leva) :: dfso4 !<
+  real, intent(in), dimension(ilga,leva) :: frp !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(isec) :: dryrc !<
+  real, intent(in), dimension(isec + 1) :: dryr !<
+  real, intent(in) :: wrat !<
+  real(r8), dimension(ilga,leva,isec) :: dbl !<
+  real(r8) :: fgr !<
+  real(r8) :: wetrl !<
+  real(r8) :: wetrr !<
+  real(r8) :: aknl !<
+  real(r8) :: aknr !<
+  real(r8) :: fnl !<
+  real(r8) :: fnr !<
+  real(r8) :: anl !<
+  real(r8) :: anr !<
+  real(r8) :: dr !<
+  real(r8) :: dafdr !<
+  real(r8) :: cterm !<
   !
   !     * intrinsic functions.
   !
-  real(r8) :: zfn
-  real(r8) :: zan
-  real(r8) :: ag1
-  real(r8) :: ag2
+  real(r8) :: zfn !<
+  real(r8) :: zan !<
+  real(r8) :: ag1 !<
+  real(r8) :: ag2 !<
   zfn(ag1) = (1. + ag1)/(1. + 1.71 * ag1 + 1.33 * ag1 * ag1)
   zan(ag1,ag2) = 1./(1. + 1.33 * ag1 * ag2 * (1./ace - 1.))
   !

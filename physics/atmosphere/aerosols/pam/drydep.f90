@@ -26,60 +26,79 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   use sdparm
   use sdcode
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: alfgr
+  real :: dephi
+  real, intent(in) :: dt
+  real :: dvdp
+  real :: fgr
+  real :: fgr3i
+  real, intent(in) :: grav
+  integer, intent(in) :: ican
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: isec
+  integer :: l
+  integer, intent(in) :: leva
+  real :: rmom
   !
-  real, intent(in), dimension(ilga) :: cdml
-  real, intent(in), dimension(ilga) :: cdmnl
-  real, intent(in), dimension(ilga) :: flnd
-  real, intent(in), dimension(ilga) :: zspd
-  real, intent(in), dimension(ilga) :: fcs
-  real, intent(in), dimension(ilga) :: fgs
-  real, intent(in), dimension(ilga) :: fc
-  real, intent(in), dimension(ilga) :: fg
-  real, intent(in), dimension(ilga,ican + 1) :: fcan
-  real, intent(in), dimension(ilga,leva) :: t
-  real, intent(in), dimension(ilga,leva) :: rhoa
-  real, intent(in), dimension(ilga,leva) :: dp
-  real, intent(in), dimension(ilga,leva) :: p
+  real, intent(in), dimension(ilga) :: cdml !<
+  real, intent(in), dimension(ilga) :: cdmnl !<
+  real, intent(in), dimension(ilga) :: flnd !<
+  real, intent(in), dimension(ilga) :: zspd !<
+  real, intent(in), dimension(ilga) :: fcs !<
+  real, intent(in), dimension(ilga) :: fgs !<
+  real, intent(in), dimension(ilga) :: fc !<
+  real, intent(in), dimension(ilga) :: fg !<
+  real, intent(in), dimension(ilga,ican + 1) :: fcan !<
+  real, intent(in), dimension(ilga,leva) :: t !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: dp !<
+  real, intent(in), dimension(ilga,leva) :: p !<
   !
-  real, intent(in), dimension(isec) :: dryrc
-  real, intent(in), dimension(ilga,leva,isec) :: drydn
-  real, intent(in), dimension(ilga,leva,isec) :: wetrc
-  real, intent(in), dimension(ilga,leva,isec) :: phi0
-  real, intent(in), dimension(ilga,leva,isec) :: phis0
-  real, intent(in), dimension(ilga,leva,isec) :: dphi0
-  real, intent(in), dimension(ilga,leva,isec) :: psi
-  real, intent(in), dimension(ilga,leva,isec) :: anum
-  real, intent(in), dimension(ilga,leva,isec) :: amas
-  real, intent(in), dimension(ilga,leva,isec) :: stick
-  real, intent(out), dimension(ilga,leva,isec) :: adndt
-  real, intent(out), dimension(ilga,leva,isec) :: admdt
-  real, intent(out), dimension(ilga,leva,isec) :: flxn
-  real, intent(out), dimension(ilga,leva,isec) :: flxm
-  real, intent(out), dimension(ilga,isec) :: vdn
-  real, intent(out), dimension(ilga,isec) :: vdm
-  real(r8), dimension(ilga,leva,isec) :: am0
-  real(r8), dimension(ilga,leva,isec) :: am1
-  real(r8), dimension(ilga,leva,isec) :: am2
-  real(r8), dimension(ilga,leva,isec) :: am3
-  real(r8), dimension(ilga,leva,isec) :: am4
-  real(r8), dimension(ilga,leva,isec) :: am5
-  real, dimension(ilga,leva,isec) :: phi0w
-  real, dimension(ilga,leva,isec) :: phis0w
-  real, dimension(ilga,leva,isec) :: wetdn
-  real, dimension(ilga) :: vcfl
-  real, dimension(ilga,leva,isec) :: rawl
-  real, dimension(ilga,leva,isec) :: radl
-  real, dimension(ilga,leva,isec) :: rawr
-  real, dimension(ilga,leva,isec) :: radr
-  real, dimension(ilga,leva,isec) :: ascn
-  real, dimension(ilga,leva,isec) :: ascm
-  real, dimension(ilga,leva,isec) :: asc
-  real, dimension(ilga,isec) :: vdl
-  real, dimension(ilga,isec) :: vdr
+  real, intent(in), dimension(isec) :: dryrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !<
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !<
+  real, intent(in), dimension(ilga,leva,isec) :: psi !<
+  real, intent(in), dimension(ilga,leva,isec) :: anum !<
+  real, intent(in), dimension(ilga,leva,isec) :: amas !<
+  real, intent(in), dimension(ilga,leva,isec) :: stick !<
+  real, intent(out), dimension(ilga,leva,isec) :: adndt !<
+  real, intent(out), dimension(ilga,leva,isec) :: admdt !<
+  real, intent(out), dimension(ilga,leva,isec) :: flxn !<
+  real, intent(out), dimension(ilga,leva,isec) :: flxm !<
+  real, intent(out), dimension(ilga,isec) :: vdn !<
+  real, intent(out), dimension(ilga,isec) :: vdm !<
+  real(r8), dimension(ilga,leva,isec) :: am0 !<
+  real(r8), dimension(ilga,leva,isec) :: am1 !<
+  real(r8), dimension(ilga,leva,isec) :: am2 !<
+  real(r8), dimension(ilga,leva,isec) :: am3 !<
+  real(r8), dimension(ilga,leva,isec) :: am4 !<
+  real(r8), dimension(ilga,leva,isec) :: am5 !<
+  real, dimension(ilga,leva,isec) :: phi0w !<
+  real, dimension(ilga,leva,isec) :: phis0w !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
+  real, dimension(ilga) :: vcfl !<
+  real, dimension(ilga,leva,isec) :: rawl !<
+  real, dimension(ilga,leva,isec) :: radl !<
+  real, dimension(ilga,leva,isec) :: rawr !<
+  real, dimension(ilga,leva,isec) :: radr !<
+  real, dimension(ilga,leva,isec) :: ascn !<
+  real, dimension(ilga,leva,isec) :: ascm !<
+  real, dimension(ilga,leva,isec) :: asc !<
+  real, dimension(ilga,isec) :: vdl !<
+  real, dimension(ilga,isec) :: vdr !<
   !
-  real, allocatable, dimension(:,:,:) :: pefn,pefm,dvdn,dvdm
-  real, allocatable, dimension(:,:) :: pesfn,pesfm
+  real, allocatable, dimension(:,:,:) :: pefn !<
+  real, allocatable, dimension(:,:,:) :: pefm !<
+  real, allocatable, dimension(:,:,:) :: dvdn !<
+  real, allocatable, dimension(:,:,:) :: dvdm !<
+  real, allocatable, dimension(:,:) :: pesfn !<
+  real, allocatable, dimension(:,:) :: pesfm !<
   !
   !-----------------------------------------------------------------------
   !

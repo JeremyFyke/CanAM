@@ -16,28 +16,36 @@ subroutine sdmap(fil1,fil2,fiddn,fifrc,fivolw,fivola,fiphic,volgf, &
   use sdparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer, intent(in) :: ilga
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: itri
+  integer, intent(in) :: leva
+  real :: r03
   !
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil1
-  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil2
-  real, intent(out), dimension(ilga,leva) :: volgf
-  real, intent(out), dimension(ilga,leva,isfint) :: fiddn
-  real, intent(out), dimension(ilga,leva,isfint) :: fiphic
-  real, intent(out), dimension(ilga,leva,isfintb) :: fivolw
-  real, intent(out), dimension(ilga,leva,isfint,kint) :: fifrc
-  real, intent(out), dimension(ilga,leva,isftri) :: fivola
-  real, dimension(ilga,leva,isftri) :: term
-  real, dimension(ilga,leva,isftri) :: fiphia0
-  real, dimension(ilga,leva) :: totm
-  real, dimension(ilga,leva) :: totx
-  real, dimension(ilga,leva) :: grwthf
-  real, dimension(ilga,leva) :: dphit
-  logical, dimension(ilga,leva) :: kok
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil1 !<
+  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil2 !<
+  real, intent(out), dimension(ilga,leva) :: volgf !<
+  real, intent(out), dimension(ilga,leva,isfint) :: fiddn !<
+  real, intent(out), dimension(ilga,leva,isfint) :: fiphic !<
+  real, intent(out), dimension(ilga,leva,isfintb) :: fivolw !<
+  real, intent(out), dimension(ilga,leva,isfint,kint) :: fifrc !<
+  real, intent(out), dimension(ilga,leva,isftri) :: fivola !<
+  real, dimension(ilga,leva,isftri) :: term !<
+  real, dimension(ilga,leva,isftri) :: fiphia0 !<
+  real, dimension(ilga,leva) :: totm !<
+  real, dimension(ilga,leva) :: totx !<
+  real, dimension(ilga,leva) :: grwthf !<
+  real, dimension(ilga,leva) :: dphit !<
+  logical, dimension(ilga,leva) :: kok !<
   !
   !-----------------------------------------------------------------------
   !     * mass-weighted particle size growth factor. in the following,

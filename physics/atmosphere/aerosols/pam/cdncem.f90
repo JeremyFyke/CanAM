@@ -14,17 +14,20 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer, intent(in) :: ilga
+  integer :: is
+  integer, intent(in) :: leva
   !
-  real, intent(in), dimension(ilga,leva)             :: rhoa
-  real, intent(in), dimension(ilga,leva,isaext)      :: pemas
-  real, intent(in), dimension(ilga,leva,isaext)      :: pepsi
-  real, intent(in), dimension(ilga,leva,isaint)      :: pimas
-  real, intent(in), dimension(ilga,leva,isaint)      :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(out), dimension(ilga,leva)            :: emcdnc
-  real, dimension(ilga,leva)                         :: sulph
-  real, dimension(ilga,leva)                         :: term
+  real, intent(in), dimension(ilga,leva)             :: rhoa !<
+  real, intent(in), dimension(ilga,leva,isaext)      :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaext)      :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaint)      :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint)      :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(out), dimension(ilga,leva)            :: emcdnc !<
+  real, dimension(ilga,leva)                         :: sulph !<
+  real, dimension(ilga,leva)                         :: term !<
   !
   !-----------------------------------------------------------------------
   !     * sulphate concentration (mg/m**3).

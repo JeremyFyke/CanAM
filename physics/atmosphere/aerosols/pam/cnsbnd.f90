@@ -19,24 +19,31 @@ subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
   use sdphys
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer :: l
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(in), dimension(ilga,leva) :: qr
-  real, intent(in), dimension(ilga,leva) :: drdt
-  real, intent(in), dimension(ilga,leva) :: hlst
-  real, intent(in), dimension(ilga,leva) :: dhdt
-  real, intent(in), dimension(ilga,leva) :: zh
-  real, intent(in), dimension(ilga,leva) :: pres
-  real, intent(in), dimension(ilga,leva) :: qrc
-  real, intent(in), dimension(ilga,leva) :: dt
-  real, intent(out), dimension(ilga,leva) :: rsn
-  real, intent(out), dimension(ilga,leva) :: tempn
-  real, intent(out), dimension(ilga,leva) :: qrvn
-  real, intent(out), dimension(ilga,leva) :: svi
-  real, allocatable, dimension(:,:) :: relh,tmp1,tmp2,tmp3,esw,qrct
-  real, parameter :: yepsm = 0.999
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva) :: qr !<
+  real, intent(in), dimension(ilga,leva) :: drdt !<
+  real, intent(in), dimension(ilga,leva) :: hlst !<
+  real, intent(in), dimension(ilga,leva) :: dhdt !<
+  real, intent(in), dimension(ilga,leva) :: zh !<
+  real, intent(in), dimension(ilga,leva) :: pres !<
+  real, intent(in), dimension(ilga,leva) :: qrc !<
+  real, intent(in), dimension(ilga,leva) :: dt !<
+  real, intent(out), dimension(ilga,leva) :: rsn !<
+  real, intent(out), dimension(ilga,leva) :: tempn !<
+  real, intent(out), dimension(ilga,leva) :: qrvn !<
+  real, intent(out), dimension(ilga,leva) :: svi !<
+  real, allocatable, dimension(:,:) :: relh !<
+  real, allocatable, dimension(:,:) :: tmp1 !<
+  real, allocatable, dimension(:,:) :: tmp2 !<
+  real, allocatable, dimension(:,:) :: tmp3 !<
+  real, allocatable, dimension(:,:) :: esw !<
+  real, allocatable, dimension(:,:) :: qrct !<
+  real, parameter :: yepsm = 0.999 !<
   !
   !-----------------------------------------------------------------------
   !     * allocate work arrays.

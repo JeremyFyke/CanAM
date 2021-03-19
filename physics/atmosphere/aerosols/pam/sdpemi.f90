@@ -20,25 +20,95 @@ subroutine sdpemi
   use sdparm
   use sdemi
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: arg
+  real :: bcddn
+  real :: dphi0
+  integer :: is
+  real :: ocddn
+  real :: pebcm1t
+  real :: pebcm2t
+  real :: pebcm3t
+  real :: pebcm4t
+  real :: peocm1t
+  real :: peocm2t
+  real :: peocm3t
+  real :: peocm4t
+  real :: pesum1t
+  real :: pesum2t
+  real :: pesum3t
+  real :: pesum4t
+  real :: phis0
+  real :: pibcm1t
+  real :: pibcm2t
+  real :: pibcm3t
+  real :: pibcm4t
+  real :: piocm1t
+  real :: piocm2t
+  real :: piocm3t
+  real :: piocm4t
+  real :: pisum1t
+  real :: pisum2t
+  real :: pisum3t
+  real :: pisum4t
+  real :: rmom
+  real :: suddn
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:) :: peocm1,peocn1,peocm2,peocn2, &
-                                         peocm3,peocn3,peocm4,peocn4, &
-                                         pebcm1,pebcn1,pebcm2,pebcn2, &
-                                         pebcm3,pebcn3,pebcm4,pebcn4, &
-                                         pesum1,pesun1,pesum2,pesun2, &
-                                         pesum3,pesun3,pesum4,pesun4
-  real, allocatable, dimension(:) :: piocm1,piocn1,piocm2,piocn2, &
-                                         piocm3,piocn3,piocm4,piocn4, &
-                                         pibcm1,pibcn1,pibcm2,pibcn2, &
-                                         pibcm3,pibcn3,pibcm4,pibcn4, &
-                                         pisum1,pisun1,pisum2,pisun2, &
-                                         pisum3,pisun3,pisum4,pisun4
+  real, allocatable, dimension(:) :: peocm1 !<
+  real, allocatable, dimension(:) :: peocn1 !<
+  real, allocatable, dimension(:) :: peocm2 !<
+  real, allocatable, dimension(:) :: peocn2 !<
+  real, allocatable, dimension(:) :: peocm3 !<
+  real, allocatable, dimension(:) :: peocn3 !<
+  real, allocatable, dimension(:) :: peocm4 !<
+  real, allocatable, dimension(:) :: peocn4 !<
+  real, allocatable, dimension(:) :: pebcm1 !<
+  real, allocatable, dimension(:) :: pebcn1 !<
+  real, allocatable, dimension(:) :: pebcm2 !<
+  real, allocatable, dimension(:) :: pebcn2 !<
+  real, allocatable, dimension(:) :: pebcm3 !<
+  real, allocatable, dimension(:) :: pebcn3 !<
+  real, allocatable, dimension(:) :: pebcm4 !<
+  real, allocatable, dimension(:) :: pebcn4 !<
+  real, allocatable, dimension(:) :: pesum1 !<
+  real, allocatable, dimension(:) :: pesun1 !<
+  real, allocatable, dimension(:) :: pesum2 !<
+  real, allocatable, dimension(:) :: pesun2 !<
+  real, allocatable, dimension(:) :: pesum3 !<
+  real, allocatable, dimension(:) :: pesun3 !<
+  real, allocatable, dimension(:) :: pesum4 !<
+  real, allocatable, dimension(:) :: pesun4 !<
+  real, allocatable, dimension(:) :: piocm1 !<
+  real, allocatable, dimension(:) :: piocn1 !<
+  real, allocatable, dimension(:) :: piocm2 !<
+  real, allocatable, dimension(:) :: piocn2 !<
+  real, allocatable, dimension(:) :: piocm3 !<
+  real, allocatable, dimension(:) :: piocn3 !<
+  real, allocatable, dimension(:) :: piocm4 !<
+  real, allocatable, dimension(:) :: piocn4 !<
+  real, allocatable, dimension(:) :: pibcm1 !<
+  real, allocatable, dimension(:) :: pibcn1 !<
+  real, allocatable, dimension(:) :: pibcm2 !<
+  real, allocatable, dimension(:) :: pibcn2 !<
+  real, allocatable, dimension(:) :: pibcm3 !<
+  real, allocatable, dimension(:) :: pibcn3 !<
+  real, allocatable, dimension(:) :: pibcm4 !<
+  real, allocatable, dimension(:) :: pibcn4 !<
+  real, allocatable, dimension(:) :: pisum1 !<
+  real, allocatable, dimension(:) :: pisun1 !<
+  real, allocatable, dimension(:) :: pisum2 !<
+  real, allocatable, dimension(:) :: pisun2 !<
+  real, allocatable, dimension(:) :: pisum3 !<
+  real, allocatable, dimension(:) :: pisun3 !<
+  real, allocatable, dimension(:) :: pisum4 !<
+  real, allocatable, dimension(:) :: pisun4 !<
   !
   !     * intrinsic functions.
   !
+  real :: zpsi
+  real :: zphi
   zpsi(arg) = 1./(2. * log(arg) ** 2)
   zphi(arg) = log(arg/r0)
   !

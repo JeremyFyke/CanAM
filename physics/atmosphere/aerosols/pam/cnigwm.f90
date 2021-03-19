@@ -30,71 +30,76 @@ subroutine cnigwm(fres,svn,sv,qrc,qrvn,rsn,tempn,cerc,cesc, &
   use scparm
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: kx
+  integer :: kxm
   !
-  integer, intent(in) :: ilga
-  integer, intent(in) :: leva
-  real, intent(inout), dimension(ilga,leva,isextb) :: cebk
-  real, intent(inout), dimension(ilga,leva,isintb) :: cibk
-  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb
-  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb
-  real, intent(inout), dimension(ilga,leva) :: ak
-  real, intent(in), dimension(ilga,leva) :: drdt
-  real, intent(in), dimension(ilga,leva) :: dhdt
-  real, intent(in), dimension(ilga,leva) :: sv
-  real, intent(in), dimension(ilga,leva) :: qr
-  real, intent(in), dimension(ilga,leva) :: hlst
-  real, intent(in), dimension(ilga,leva) :: zh
-  real, intent(in), dimension(ilga,leva) :: pres
-  real, intent(in), dimension(ilga,leva) :: dt
-  real, intent(in), dimension(ilga,leva) :: svi
-  real, intent(in), dimension(ilga,leva,isext) :: cen0
-  real, intent(in), dimension(ilga,leva,isext) :: cepsi
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom3
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom4
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom5
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom6
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom7
-  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom8
-  real, intent(in), dimension(ilga,leva,isint) :: cin0
-  real, intent(in), dimension(ilga,leva,isint) :: cipsi
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom2
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom3
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom4
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom5
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7
-  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8
-  real, intent(in), dimension(ilga,leva,isextb) :: cetscl
-  real, intent(in), dimension(ilga,leva,isextb) :: cerat
-  integer, intent(in), dimension(ilga,leva,isintb) :: ceird
-  real, intent(in), dimension(ilga,leva,isintb) :: citscl
-  real, intent(in), dimension(ilga,leva,isintb) :: cirat
-  integer, intent(in), dimension(ilga,leva,isextb) :: ciird
-  integer, intent(out), dimension(ilga,leva,isextb) :: cemod1
-  integer, intent(out), dimension(ilga,leva,isextb) :: cemod2
-  integer, intent(out), dimension(ilga,leva,isextb) :: cemod3
-  integer, intent(out), dimension(ilga,leva,isintb) :: cimod1
-  integer, intent(out), dimension(ilga,leva,isintb) :: cimod2
-  integer, intent(out), dimension(ilga,leva,isintb) :: cimod3
-  real, intent(out), dimension(ilga,leva,isextb) :: cerc
-  real, intent(out), dimension(ilga,leva,isextb) :: cesc
-  real, intent(out), dimension(ilga,leva,isextb) :: cewetrn
-  real, intent(out), dimension(ilga,leva,isintb) :: circ
-  real, intent(out), dimension(ilga,leva,isintb) :: cisc
-  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrn
-  real, intent(out), dimension(ilga,leva,isext) :: cewmass
-  real, intent(out), dimension(ilga,leva,isint) :: ciwmass
-  real, intent(out), dimension(ilga,leva) :: qrc
-  real, intent(out), dimension(ilga,leva) :: fres
-  real, intent(out), dimension(ilga,leva) :: rsn
-  real, intent(out), dimension(ilga,leva) :: tempn
-  real, intent(out), dimension(ilga,leva) :: qrvn
-  real, intent(out), dimension(ilga,leva) :: svn
-  real, parameter :: yssec = 0.999
-  real, parameter :: ygrwl = 1000.
-  logical, parameter :: kcor = .true.
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cebk !<
+  real, intent(inout), dimension(ilga,leva,isintb) :: cibk !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(inout), dimension(ilga,leva) :: ak !<
+  real, intent(in), dimension(ilga,leva) :: drdt !<
+  real, intent(in), dimension(ilga,leva) :: dhdt !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: qr !<
+  real, intent(in), dimension(ilga,leva) :: hlst !<
+  real, intent(in), dimension(ilga,leva) :: zh !<
+  real, intent(in), dimension(ilga,leva) :: pres !<
+  real, intent(in), dimension(ilga,leva) :: dt !<
+  real, intent(in), dimension(ilga,leva) :: svi !<
+  real, intent(in), dimension(ilga,leva,isext) :: cen0 !<
+  real, intent(in), dimension(ilga,leva,isext) :: cepsi !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom8 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cin0 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cipsi !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8 !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cetscl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cerat !<
+  integer, intent(in), dimension(ilga,leva,isintb) :: ceird !<
+  real, intent(in), dimension(ilga,leva,isintb) :: citscl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cirat !<
+  integer, intent(in), dimension(ilga,leva,isextb) :: ciird !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod1 !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod2 !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod3 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod1 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod2 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod3 !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cerc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cesc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cewetrn !<
+  real, intent(out), dimension(ilga,leva,isintb) :: circ !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cisc !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrn !<
+  real, intent(out), dimension(ilga,leva,isext) :: cewmass !<
+  real, intent(out), dimension(ilga,leva,isint) :: ciwmass !<
+  real, intent(out), dimension(ilga,leva) :: qrc !<
+  real, intent(out), dimension(ilga,leva) :: fres !<
+  real, intent(out), dimension(ilga,leva) :: rsn !<
+  real, intent(out), dimension(ilga,leva) :: tempn !<
+  real, intent(out), dimension(ilga,leva) :: qrvn !<
+  real, intent(out), dimension(ilga,leva) :: svn !<
+  real, parameter :: yssec = 0.999 !<
+  real, parameter :: ygrwl = 1000. !<
+  logical, parameter :: kcor = .true. !<
   !      logical, parameter :: kcor=.false.
   !
   !-----------------------------------------------------------------------

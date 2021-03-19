@@ -18,15 +18,18 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !
   use sdparm
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: il
+  integer, intent(in) :: ilga
+  integer, intent(in) :: isec
   !
-  real, intent(in),  dimension(ilga) :: zspd
-  real, intent(in),  dimension(ilga) :: fwat
-  real, intent(out), dimension(ilga,isec) :: pn0
-  real, intent(out), dimension(ilga,isec) :: phi0
-  real, intent(out), dimension(ilga,isec) :: psi
+  real, intent(in),  dimension(ilga) :: zspd !<
+  real, intent(in),  dimension(ilga) :: fwat !<
+  real, intent(out), dimension(ilga,isec) :: pn0 !<
+  real, intent(out), dimension(ilga,isec) :: phi0 !<
+  real, intent(out), dimension(ilga,isec) :: psi !<
   !
-  real, parameter :: tuness = 12.
+  real, parameter :: tuness = 12. !<
 
   !-----------------------------------------------------------------------
   !     * initialization of pla parameters.

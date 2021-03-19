@@ -23,39 +23,99 @@ subroutine sdconf(nucoa)
   use coadat
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: adist
+  real :: adst
+  real :: adstt
+  real :: adtmp
+  real :: aincr
+  real :: aphib
+  real :: aphie
+  real :: dphic
+  real :: dpstart
+  real :: fgrwt
+  integer :: i1
+  integer :: i2
+  integer :: i3
+  integer :: i4
+  integer :: ibcst
+  integer :: iclst
+  integer :: idpr
+  integer :: idprx
+  integer :: ik
+  integer :: imdst
+  integer :: ind
+  integer :: ino3st
+  integer :: iocst
+  integer :: ip
+  integer :: ir
+  integer :: is
+  integer :: isacst
+  integer :: isc
+  integer :: isce
+  integer :: iscs
+  integer :: isect
+  integer :: isi
+  integer :: ism
+  integer :: ismax
+  integer :: ismin
+  integer :: iso4st
+  integer :: issst
+  integer :: ist
+  integer :: isx
+  integer :: it
+  integer :: ite
+  integer :: itri
+  integer :: itrim
+  integer :: its
+  integer :: itt
+  integer :: itx
+  integer :: kx
+  integer :: kxold
+  integer :: kxp
+  integer :: kxt
+  integer :: nt
+  real :: psit
+  real :: rdryb
+  real :: rdrye
+  real :: rest
+  real :: risfint
   !
-  integer, intent(in) :: nucoa
+  integer, intent(in) :: nucoa !<
   !
-  integer * 4 mynode
+  integer*4 :: mynode !<
   common /mpinfo/ mynode
   !
-  integer, allocatable, dimension(:) :: iok,ioki
+  integer, allocatable, dimension(:) :: iok !<
+  integer, allocatable, dimension(:) :: ioki !<
   integer, parameter :: ntab = 4 ! number of tables for pla conversions
-  real, parameter :: yprec = 0.1_r4
-  real :: rea1
-  real(r8) :: ax
-  real(r8) :: ay
-  real(r8) :: ythr1
-  real(r8) :: ythr2
-  real(r8) :: ythr1t
-  real(r8) :: ythr2t
-  character(len = 70) :: cname
-  real(r8), parameter :: tstt2 = 1.
-  real(r4), parameter :: tstt1 = 1.
-  real, parameter :: tstt = 1.
-  character(len = 1) :: cchck
-  integer :: icnt
+  real, parameter :: yprec = 0.1_r4 !<
+  real :: rea1 !<
+  real(r8) :: ax !<
+  real(r8) :: ay !<
+  real(r8) :: ythr1 !<
+  real(r8) :: ythr2 !<
+  real(r8) :: ythr1t !<
+  real(r8) :: ythr2t !<
+  character(len = 70) :: cname !<
+  real(r8), parameter :: tstt2 = 1. !<
+  real(r4), parameter :: tstt1 = 1. !<
+  real, parameter :: tstt = 1. !<
+  character(len = 1) :: cchck !<
+  integer :: icnt !<
   !
   integer, parameter :: numtpe = 2 ! number of test particles
   ! for externally mixed aerosol
   integer, parameter :: numtpi = 6 ! number of test particles
   ! for internally mixed aerosol
-  integer, parameter :: idp = 100
-  real, dimension(idp) :: rdry
-  integer, allocatable, dimension(:) ::  intp
-  real, allocatable, dimension(:) ::  fgrws,rdrys,rdrym
-  real, allocatable, dimension(:,:) ::  rdryme,rdrymo
+  integer, parameter :: idp = 100 !<
+  real, dimension(idp) :: rdry !<
+  integer, allocatable, dimension(:) :: intp !<
+  real, allocatable, dimension(:) :: fgrws !<
+  real, allocatable, dimension(:) :: rdrys !<
+  real, allocatable, dimension(:) :: rdrym !<
+  real, allocatable, dimension(:,:) :: rdryme !<
+  real, allocatable, dimension(:,:) :: rdrymo !<
   data  rdry(1:100) / &
       0.100000e-08,0.109750e-08,0.120450e-08,0.132194e-08,0.145083e-08, &
       0.159228e-08,0.174753e-08,0.191791e-08,0.210490e-08,0.231013e-08, &
@@ -78,7 +138,7 @@ subroutine sdconf(nucoa)
       0.432876e-05,0.475081e-05,0.521401e-05,0.572237e-05,0.628030e-05, &
       0.689262e-05,0.756464e-05,0.830217e-05,0.911163e-05,0.100000e-04 &
       /
-  real, dimension(idp) :: fgrw
+  real, dimension(idp) :: fgrw !<
   data  fgrw(1:100) / &
       0.979986e-02,0.108759e-01,0.120165e-01,0.132198e-01,0.144798e-01, &
       0.157902e-01,0.171394e-01,0.185155e-01,0.199008e-01,0.212778e-01, &

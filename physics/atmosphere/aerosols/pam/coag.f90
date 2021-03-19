@@ -18,77 +18,107 @@ subroutine coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
   use coadat
   use fpdef
   !
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  integer :: ik
+  integer :: il
+  integer, intent(in) :: ilga
+  integer :: ir1
+  integer :: ir2
+  integer :: is
+  integer :: isc
+  integer :: ist
+  integer :: it
+  integer :: itri
+  integer :: itrim
+  integer :: its
+  integer :: itt
+  integer :: l
+  integer, intent(in) :: leva
   !
-  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
-  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
-  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn
-  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
-  real, intent(in), dimension(ilga,leva) :: ta
-  real, intent(in), dimension(ilga,leva) :: pa
-  real, intent(in) :: dt
-  integer, parameter :: iss = 1
-  integer, parameter :: imom3 = 1.
-  integer, parameter :: imom6 = 2.
-  real, dimension(ilga,leva,isaint) :: pil1
-  real, dimension(ilga,leva,isaint) :: pil2
-  real, dimension(ilga,leva,isaint) :: timast
-  real, dimension(ilga,leva,isaint) :: tinum
-  real, dimension(ilga,leva,isaint,kint) :: timas
-  real(r8), dimension(ilga,leva,isfint) :: fmom0
-  real(r8), dimension(ilga,leva,isfint) :: fmom3
-  real(r8), dimension(ilga,leva,isfint) :: fmom6
-  real, dimension(ilga,leva,isfint) :: fiddn
-  real, dimension(ilga,leva,isfint) :: timatn
-  real, dimension(ilga,leva,isfint) :: timat
-  real, dimension(ilga,leva,isfint) :: fifrcs
-  real, dimension(ilga,leva,isfint,kint) :: tima
-  real, dimension(ilga,leva,isfint,kint) :: fifrc
-  real, dimension(ilga,leva,isftri) :: kern
-  real, dimension(ilga,leva,isftri) :: ctm
-  real(r8), dimension(ilga,leva,iss) :: fil1s
-  real(r8), dimension(ilga,leva,iss) :: fil2s
-  real(r8), dimension(ilga,leva,iss) :: volls
-  real(r8), dimension(ilga,leva,iss) :: volrs
-  real(r8), dimension(ilga,leva,iss) :: sdtmp
-  real, dimension(ilga,leva) :: volgf
-  real, dimension(ilga,leva) :: dtc
-  real, dimension(ilga,leva) :: dndtt
-  real, dimension(ilga,leva) :: adiff
-  real, dimension(ilga,leva) :: adt
-  real, dimension(ilga,leva) :: temp
-  real, dimension(ilga,leva) :: pres
-  real, dimension(ilga,leva) :: ratm
-  real, dimension(ilga,leva) :: totm1
-  real, dimension(ilga,leva) :: totm2
-  real(r8), allocatable, dimension(:,:,:) ::   fmom0s,fmom3s
-  real(r8), allocatable, dimension(:,:,:) ::   fmom0i,fmom0d, &
-                                                   fmom3i,fmom3d
-  real(r8), allocatable, dimension(:,:,:) ::   fil1,fil2,finsd, &
-                                                   fivoll,fivolr,par1n, &
-                                                   par2n,par1m,par2m, &
-                                                   piscl1,piscl2
-  real, allocatable, dimension(:,:,:) ::       fiphic,term,term1, &
-                                                   fivola,fivolw
-  real, allocatable, dimension(:,:,:,:) ::     dndts,dndt,dmdts
-  real, allocatable, dimension(:,:,:,:,:) ::   dmdt
-  logical, allocatable, dimension(:,:,:) ::    pitst
-  integer, dimension(ilga,leva) :: idt
-  integer, dimension(ilga,leva) :: idp
-  integer, dimension(ilga,leva,isfint) :: idr
-  real(r8) :: at1
-  real(r8) :: at2
-  real(r8) :: at3
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: pa !<
+  real, intent(in) :: dt !<
+  integer, parameter :: iss = 1 !<
+  integer, parameter :: imom3 = 1. !<
+  integer, parameter :: imom6 = 2. !<
+  real, dimension(ilga,leva,isaint) :: pil1 !<
+  real, dimension(ilga,leva,isaint) :: pil2 !<
+  real, dimension(ilga,leva,isaint) :: timast !<
+  real, dimension(ilga,leva,isaint) :: tinum !<
+  real, dimension(ilga,leva,isaint,kint) :: timas !<
+  real(r8), dimension(ilga,leva,isfint) :: fmom0 !<
+  real(r8), dimension(ilga,leva,isfint) :: fmom3 !<
+  real(r8), dimension(ilga,leva,isfint) :: fmom6 !<
+  real, dimension(ilga,leva,isfint) :: fiddn !<
+  real, dimension(ilga,leva,isfint) :: timatn !<
+  real, dimension(ilga,leva,isfint) :: timat !<
+  real, dimension(ilga,leva,isfint) :: fifrcs !<
+  real, dimension(ilga,leva,isfint,kint) :: tima !<
+  real, dimension(ilga,leva,isfint,kint) :: fifrc !<
+  real, dimension(ilga,leva,isftri) :: kern !<
+  real, dimension(ilga,leva,isftri) :: ctm !<
+  real(r8), dimension(ilga,leva,iss) :: fil1s !<
+  real(r8), dimension(ilga,leva,iss) :: fil2s !<
+  real(r8), dimension(ilga,leva,iss) :: volls !<
+  real(r8), dimension(ilga,leva,iss) :: volrs !<
+  real(r8), dimension(ilga,leva,iss) :: sdtmp !<
+  real, dimension(ilga,leva) :: volgf !<
+  real, dimension(ilga,leva) :: dtc !<
+  real, dimension(ilga,leva) :: dndtt !<
+  real, dimension(ilga,leva) :: adiff !<
+  real, dimension(ilga,leva) :: adt !<
+  real, dimension(ilga,leva) :: temp !<
+  real, dimension(ilga,leva) :: pres !<
+  real, dimension(ilga,leva) :: ratm !<
+  real, dimension(ilga,leva) :: totm1 !<
+  real, dimension(ilga,leva) :: totm2 !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom0s !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom3s !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom0i !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom0d !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom3i !<
+  real(r8), allocatable, dimension(:,:,:) :: fmom3d !<
+  real(r8), allocatable, dimension(:,:,:) :: fil1 !<
+  real(r8), allocatable, dimension(:,:,:) :: fil2 !<
+  real(r8), allocatable, dimension(:,:,:) :: finsd !<
+  real(r8), allocatable, dimension(:,:,:) :: fivoll !<
+  real(r8), allocatable, dimension(:,:,:) :: fivolr !<
+  real(r8), allocatable, dimension(:,:,:) :: par1n !<
+  real(r8), allocatable, dimension(:,:,:) :: par2n !<
+  real(r8), allocatable, dimension(:,:,:) :: par1m !<
+  real(r8), allocatable, dimension(:,:,:) :: par2m !<
+  real(r8), allocatable, dimension(:,:,:) :: piscl1 !<
+  real(r8), allocatable, dimension(:,:,:) :: piscl2 !<
+  real, allocatable, dimension(:,:,:) :: fiphic !<
+  real, allocatable, dimension(:,:,:) :: term !<
+  real, allocatable, dimension(:,:,:) :: term1 !<
+  real, allocatable, dimension(:,:,:) :: fivola !<
+  real, allocatable, dimension(:,:,:) :: fivolw !<
+  real, allocatable, dimension(:,:,:,:) :: dndts !<
+  real, allocatable, dimension(:,:,:,:) :: dndt !<
+  real, allocatable, dimension(:,:,:,:) :: dmdts !<
+  real, allocatable, dimension(:,:,:,:,:) :: dmdt !<
+  logical, allocatable, dimension(:,:,:) :: pitst !<
+  integer, dimension(ilga,leva) :: idt !<
+  integer, dimension(ilga,leva) :: idp !<
+  integer, dimension(ilga,leva,isfint) :: idr !<
+  real(r8) :: at1 !<
+  real(r8) :: at2 !<
+  real(r8) :: at3 !<
   !
-  real, parameter :: tune = 1.
-  integer, parameter :: imeth = 2
+  real, parameter :: tune = 1. !<
+  integer, parameter :: imeth = 2 !<
   !
   !-----------------------------------------------------------------------
   !     * initialization.

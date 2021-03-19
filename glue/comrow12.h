@@ -191,7 +191,7 @@ C
       COMMON /ROW/ GAMROW  (ILG) !< Aspect ratio of representative ellipse for GWD (0<= GAM <=1) [dimensionless] IN=" GAM" ON=" GAM"
       COMMON /ROW/ GICNROW (ILG) !< Fraction of land ice (glacier) in grid cell. [dimensionless] IN="GICN" ON="GICN"
       COMMON /ROW/ GTAROW  (ILG) !< Diurnally-averaged ground temperature [K] ON=" GTA"
-      COMMON /ROW/ GTROW   (ILG) !< Instantaneous ground temperature aggregated over all tiles [K] IN="  GT" ON="  GT"
+      COMMON /ROW/ GTROW   (ILG) !< Instantaneous ground temperature aggregated over all tiles [K] ON=" GTO"
       COMMON /ROW/ GTROT   (ILG,IM) !< Tiled ground temperature [K] ON=" GTT"
       COMMON /ROW/ GTROX   (ILG,IM) !< Ground temperature averaged over coupling interval [K] ON=" GTX"
       COMMON /ROW/ HFLROW  (ILG) !< Latent heat flux from surface into bottom of atmosphere [W/m2] ON=" HFL"

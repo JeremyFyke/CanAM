@@ -212,8 +212,17 @@
         call bus2rowi (f,v,d,ni,nk-1)
 
         GTANO=0.
-        call apply_clipping_gt_sic_sicn(GTROW,GTANO,SICROW,SICNROW,
-     +  FLNDROW,ni,1,ni,45.0,271.2)
+        call apply_clipping_gt_sic_sicn(GTROT(:,IOWAT),GTANO,SICROW,
+     +  SICNROW,FLNDROW,ni,1,ni,45.0,271.2)
+
+!        do i=0,ni-1
+!        if(FAREROT(i,IOWAT).le.0.0) then
+!        GTROT(i,IOWAT)=0.
+!        SICROW(i)=0.
+!        SICNROW(i)=0.
+!        endif
+!        enddo
+
 !sic_min and t_freeze will be in the gem_setting in the future
 !        call apply_clipping_gt_sic_sicn(GTROW,GTANO,SICROW,SICNROW,
 !     +  FLNDROW,ni,1,ni,sic_min,t_freeze)

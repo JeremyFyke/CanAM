@@ -1528,6 +1528,8 @@ module phybus
         integer ::                  N_X09ROW  =0
 #endif
 
+      integer :: wrk_sst =0
+
       integer :: seed1    =0
       integer :: seed2    =0
       integer :: seed3    =0

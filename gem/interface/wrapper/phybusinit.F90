@@ -405,7 +405,7 @@
 !
         call gesdict (n, nk,               N_GTAROW , 'VN=              N_GTAROW ;ON= GTA ;VD=                                               GTAROW  Diurnally-averaged ground temperature [K] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON=  GT ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                                 ;VB=p1 ;IN=   GT ') 
+        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON= GTO ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                                 ;VB=p1') 
 !
         call gesdict (n, nk,                N_GTROT , 'VN=               N_GTROT ;ON= GTT ;VD=                                                             GTROT  Tiled ground temperature [K] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
@@ -2982,6 +2982,7 @@
 
         call gesdict (n, nk, seed4      , 'VN=RSEED4          ;ON=SED4   ;VD=random seed number 4                                                ;VS=row               ;VB=d1')
 
+        call gesdict (n, nk, WRK_SST    , 'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=row               ;VB=p1 ; IN=  GT ' )
                               
         return
 

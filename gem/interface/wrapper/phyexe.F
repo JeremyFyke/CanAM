@@ -206,22 +206,28 @@
 
         integer indx,lght,soit
 
-	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
-
-	v=0.
+        v=0.
         call bus2rowi (f,v,d,ni,nk-1)
+
+        call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
+
+        if(kount.ne.0) then
+        do i=0, ni-1
+        if(f(N_FAREROT + ik(i,IOWAT)).gt.0.0) then
+        f(N_GTROT +ik(i,IOWAT))=f(WRK_SST +i)
+        endif
+        enddo
+
+        do i=0, ni-1
+        f(N_SICROW +i) =f(WRK_SIC +i)
+        f(N_SICNROW +i)=f(WRK_SICN +i)
+        enddo
+        endif
 
         GTANO=0.
         call apply_clipping_gt_sic_sicn(GTROT(:,IOWAT),GTANO,SICROW,
      +  SICNROW,FLNDROW,ni,1,ni,45.0,271.2)
 
-!        do i=0,ni-1
-!        if(FAREROT(i,IOWAT).le.0.0) then
-!        GTROT(i,IOWAT)=0.
-!        SICROW(i)=0.
-!        SICNROW(i)=0.
-!        endif
-!        enddo
 
 !sic_min and t_freeze will be in the gem_setting in the future
 !        call apply_clipping_gt_sic_sicn(GTROW,GTANO,SICROW,SICNROW,

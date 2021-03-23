@@ -64,10 +64,6 @@
 
       if(kount.eq.0) then
 
-        do i=0, ni-1
-        f(N_GTROW +i)=f(WRK_SST+i)
-        enddo
-
         do n = 2,ntraca
         call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n))//':P','D',
      +  indx,lght,soit)
@@ -589,12 +585,6 @@ C
         enddo
 
       endif !kount
-
-        do i=0, ni-1
-        if(f(N_FAREROT + ik(i,IOWAT)).gt.0.0) then
-        f(N_GTROT +ik(i,IOWAT))=f(WRK_SST+i)
-        endif
-        enddo
 
       return
       end

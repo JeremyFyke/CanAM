@@ -1529,6 +1529,8 @@ module phybus
 #endif
 
       integer :: wrk_sst =0
+      integer :: wrk_sic =0
+      integer :: wrk_sicn=0
 
       integer :: seed1    =0
       integer :: seed2    =0

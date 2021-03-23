@@ -72,6 +72,10 @@ in=HSHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
 in=HRHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
 in=HTMP; freq=0; search=GEOP;      hinterp=near; levels= 1,2;
 
+in=GT0 ; freq=0; search=GEOP;      hinterp=near;
+in=SIC0; freq=0; search=GEOP;      hinterp=near;
+in=SCN0; freq=0; search=GEOP;      hinterp=near;
+
 in=GT  ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 in=SIC ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 in=SICN; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;

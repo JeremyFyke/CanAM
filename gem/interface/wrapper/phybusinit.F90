@@ -405,7 +405,7 @@
 !
         call gesdict (n, nk,               N_GTAROW , 'VN=              N_GTAROW ;ON= GTA ;VD=                                               GTAROW  Diurnally-averaged ground temperature [K] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON= GTO ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                                 ;VB=p1') 
+        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON= GTO ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                         ;VB=p1; IN= GT0 ') 
 !
         call gesdict (n, nk,                N_GTROT , 'VN=               N_GTROT ;ON= GTT ;VD=                                                             GTROT  Tiled ground temperature [K] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
@@ -471,9 +471,9 @@
 !
         call gesdict (n, nk,             N_RAINSROL , 'VN=            N_RAINSROL ;ON=RAIL ;VD=                               RAINSROL  Rainfall rate averaged over coupling cycle [Kg/m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_SICNROW , 'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SICN ') 
+        call gesdict (n, nk,              N_SICNROW , 'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SCN0 ') 
 !
-        call gesdict (n, nk,               N_SICROW , 'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SIC ') 
+        call gesdict (n, nk,               N_SICROW , 'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SIC0 ') 
 !
         call gesdict (n, nk,              N_SIGXROW , 'VN=             N_SIGXROW ;ON=SIGX ;VD=                                SIGXROW  RMS slope along principle axis for GWD [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SIGX ') 
 !
@@ -2983,6 +2983,10 @@
         call gesdict (n, nk, seed4      , 'VN=RSEED4          ;ON=SED4   ;VD=random seed number 4                                                ;VS=row               ;VB=d1')
 
         call gesdict (n, nk, WRK_SST    , 'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=row               ;VB=p1 ; IN=  GT ' )
+
+        call gesdict (n, nk, WRK_SIC    , 'VN=WRK_SIC         ;ON=SICW  ;VD=working bus for reading sic                                          ;VS=row               ;VB=p1 ; IN= SIC ' )
+
+        call gesdict (n, nk, WRK_SICN   , 'VN=WRK_SICN        ;ON=SCNW  ;VD=working bus for reading sicn                                         ;VS=row               ;VB=p1 ; IN= SICN ' )
                               
         return
 

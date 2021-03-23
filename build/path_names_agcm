@@ -158,7 +158,6 @@
 ../physics/atmosphere/phys/tqgcal.f
 ../physics/atmosphere/phys/gwdfl17.f
 ../physics/atmosphere/phys/compute_cld_tau.f
-../physics/atmosphere/phys/ozint3.f
 ../physics/atmosphere/phys/intranoz.f
 ../physics/atmosphere/phys/bcconc.f
 ../physics/atmosphere/phys/convec14.f
@@ -410,7 +409,6 @@
 ../physics/atmosphere/species/inttemi2.f
 ../physics/atmosphere/species/xteant4.f
 ../physics/atmosphere/species/inthem2.f
-../physics/atmosphere/species/intwf.f
 ../physics/atmosphere/species/oxistr3.f
 ../physics/atmosphere/species/oequip2.f
 ../physics/atmosphere/species/xtemiss10.f

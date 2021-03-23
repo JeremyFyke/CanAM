@@ -17,3 +17,4 @@ rules:
   decl_separation: error     # all variable declarations require ::
   fixed_form: error         # no fixed form Fortran
   hollerith_var: warning    # scan for hollerith variables
+  

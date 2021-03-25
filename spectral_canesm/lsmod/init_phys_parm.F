@@ -46,6 +46,30 @@ c-----------------------------------------------------------------------
       pp_rdm_num_pert = 0             ! Unitless
       pp_mam_damp_gw_time = 1209600.0 ! Seconds
 
+      !--- Set the adjustable parameter defaults
+      ap_uicefac = 4200.0
+      ap_facaut = 0.1203704
+      ap_facacc = 15.0
+      ap_cdnc_fac = 100.0
+      ap_cdnc_exp = 0.2
+      ap_cdnc_scale = 0.6
+      ap_ct = 1.00E-3
+      ap_scale_scmbf = 0.03
+      ap_weight = 0.75
+      ap_fmax = 0.0002
+      ap_alf = 5.0E8
+      ap_taus1 = 21600.0
+      ap_c0fac = 0.02
+      ap_rkxmin = 0.1
+      ap_rkmn = 0.1
+      ap_rkhmin = 0.1
+      ap_rkqmin = 0.1
+      ap_xlmin = 10.0
+      ap_almc_min = 600.0
+      ap_csigma = 0.2
+      ap_scale_cvsg = 3.0E-3
+      ap_drngat = 0.1
+
       !--- Read physical parameter set in parmsub from a namelist
 
       inquire(file='PHYS_PARM',exist=ok)
@@ -58,6 +82,24 @@ c-----------------------------------------------------------------------
           write(6,*)' '
           call flush(6)
         endif
+
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=adjustable_parm)
+        if (mynode.eq.0) then
+          write(6,*)' '
+          write(6,adjustable_parm)
+          write(6,*)' '
+          call flush(6)
+        endif
+        !! replace some standard parameter values with exact
+        !! expressions for bit identity
+        if(abs(ap_facaut-0.1203704).lt.1.e-8)then
+          ap_facaut=1.3E+09/1.08E+10
+        endif
+        if(abs(ap_fmax-0.0002).lt.1.e-11)then
+          ap_fmax=real(0.0002,kind=8)
+        endif
+
       else
         write(6,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)

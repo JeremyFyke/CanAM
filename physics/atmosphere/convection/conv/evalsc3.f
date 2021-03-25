@@ -35,6 +35,7 @@ C     * ENSEMBLE AND OTHER PARAMETERS NEEDED IN SUBROUTINE TRANSC.
 C     * PARAMETERIZATION OF CLOUD-BASE MASS FLUX ACCORDING TO
 C     * GRANT (2001) FROM PBL INSTABILITY.
 C-------------------------------------------------------------------------
+      use phys_parm_defs, only : ap_scale_scmbf
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C      
@@ -132,7 +133,7 @@ C
          VPTFLX=-TFXROW(IL)*(1.+TVFA*Q(IL,ILEV))-TVFA*RFX*TPOT
          WSTAR=MAX(GRAV*VPTFLX*DPBL(IL)/TVPPBL(IL),ZERO)**(1./3.)
          WST(IL)=WSTAR
-         MB(IL)=0.03*ZRHO*WSTAR
+         MB(IL)=ap_scale_scmbf*ZRHO*WSTAR
          IF ( MB(IL).EQ.0. ) ICLOS(IL)=0
  160  CONTINUE
 C

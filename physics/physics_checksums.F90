@@ -171,9 +171,9 @@ subroutine print_global_field(self, mpi_root, mpi_comm, write_unit)
         stop 'Unsupported MPI_TYPE used for real'
     end select
 
-    call MPI_Reduce(self%chksum,  global_chksum,  1, MPI_INTEGER, MPI_SUM, mpi_root, mpi_comm, ierror)
-    call MPI_Reduce(self%min_val, global_min_val, 1, MPI_REAL, MPI_MIN, mpi_root, mpi_comm, ierror)
-    call MPI_Reduce(self%max_val, global_max_val, 1, MPI_REAL, MPI_MAX, mpi_root, mpi_comm, ierror)
+    call MPI_Reduce(self%chksum,  global_chksum,  1, default_integer, MPI_SUM, mpi_root, mpi_comm, ierror)
+    call MPI_Reduce(self%min_val, global_min_val, 1, default_real, MPI_MIN, mpi_root, mpi_comm, ierror)
+    call MPI_Reduce(self%max_val, global_max_val, 1, default_real, MPI_MAX, mpi_root, mpi_comm, ierror)
 
     ! Only print the stats on the root PE
     call MPI_Comm_rank(mpi_comm, rank, ierror)
@@ -209,7 +209,7 @@ subroutine initialize_fields( self, name, do_checksum )
   logical,                     intent(in   ) :: do_checksum !< Do this checksum or not
 
   self%name = name
-  self%do_checksum = .true.
+  self%do_checksum = do_checksum
 end subroutine initialize_fields
 
 !> Add a field to the physics signature type

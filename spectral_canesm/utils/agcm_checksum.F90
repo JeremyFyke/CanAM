@@ -83,7 +83,6 @@ subroutine agcm_checksum_array_real_4_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL4
 
   include "agcm_checksum_1d.inc"
 
@@ -96,7 +95,6 @@ subroutine agcm_checksum_array_real_8_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL8
 
   include "agcm_checksum_1d.inc"
 
@@ -109,7 +107,6 @@ subroutine agcm_checksum_array_complex_4_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX8
 
   include "agcm_checksum_1d.inc"
 
@@ -122,7 +119,6 @@ subroutine agcm_checksum_array_complex_8_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX16
 
   include "agcm_checksum_1d.inc"
 
@@ -135,7 +131,6 @@ subroutine agcm_checksum_array_integer_4_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER4
 
   include "agcm_checksum_1d.inc"
 
@@ -148,7 +143,6 @@ subroutine agcm_checksum_array_integer_8_1d( array, msg, is, ie, out_unit )
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
   integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER8
 
   include "agcm_checksum_1d.inc"
 
@@ -163,7 +157,6 @@ subroutine agcm_checksum_array_real_4_2d( array, msg, is, ie, js, je, out_unit )
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL4
 
   include "agcm_checksum_1d.inc"
 
@@ -178,7 +171,6 @@ subroutine agcm_checksum_array_real_8_2d( array, msg, is, ie, js, je, out_unit )
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL8
 
   include "agcm_checksum_2d.inc"
 
@@ -193,7 +185,6 @@ subroutine agcm_checksum_array_complex_4_2d( array, msg, is, ie, js, je, out_uni
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX8
 
   include "agcm_checksum_2d.inc"
 
@@ -208,7 +199,6 @@ subroutine agcm_checksum_array_complex_8_2d( array, msg, is, ie, js, je, out_uni
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX16
 
   include "agcm_checksum_2d.inc"
 
@@ -223,7 +213,6 @@ subroutine agcm_checksum_array_integer_4_2d( array, msg, is, ie, js, je, out_uni
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER4
 
   include "agcm_checksum_2d.inc"
 
@@ -238,7 +227,6 @@ subroutine agcm_checksum_array_integer_8_2d( array, msg, is, ie, js, je, out_uni
   integer, optional,           intent(in) :: js    !< Starting index to checksum (j-direction)
   integer, optional,           intent(in) :: je    !< Ending index of array to checksum (j-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER8
 
   include "agcm_checksum_2d.inc"
 
@@ -255,7 +243,6 @@ subroutine agcm_checksum_array_real_4_3d( array, msg, is, ie, js, je, ks, ke, ou
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL4
 
   include "agcm_checksum_2d.inc"
 
@@ -272,7 +259,6 @@ subroutine agcm_checksum_array_real_8_3d( array, msg, is, ie, js, je, ks, ke, ou
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_REAL8
 
   include "agcm_checksum_3d.inc"
 
@@ -289,7 +275,6 @@ subroutine agcm_checksum_array_complex_4_3d( array, msg, is, ie, js, je, ks, ke,
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX8
 
   include "agcm_checksum_3d.inc"
 
@@ -306,7 +291,6 @@ subroutine agcm_checksum_array_complex_8_3d( array, msg, is, ie, js, je, ks, ke,
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_COMPLEX16
 
   include "agcm_checksum_3d.inc"
 
@@ -323,7 +307,6 @@ subroutine agcm_checksum_array_integer_4_3d( array, msg, is, ie, js, je, ks, ke,
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER4
 
   include "agcm_checksum_3d.inc"
 
@@ -340,7 +323,6 @@ subroutine agcm_checksum_array_integer_8_3d( array, msg, is, ie, js, je, ks, ke,
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-  integer :: mpi_type = MPI_INTEGER8
 
   include "agcm_checksum_3d.inc"
 

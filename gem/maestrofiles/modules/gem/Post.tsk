@@ -1,6 +1,7 @@
 #
 printf "\n=====>  Post.tsk starts: `date` ###########\n\n"
 
+# Keep lines 5~25 although they have been moved to Sortie.tsk
 # get model delt (time step of GEM run)
 delt=$(Um_fetchnml2.ksh Step_dt      step ${dirconfig}/gem_settings.nml | sed 's/\.//')
 
@@ -22,8 +23,7 @@ laststep=${Post#*_}
 laststep=${laststep%^last}
 
 yendstep=$(((laststep/yearstep)*yearstep))
-if [[ $((yearstep%rstrstep)) -eq 0 && $laststep -eq $yendstep ||
-      $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
+if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
   inityear=${SEQ_DATE:0:4}
   thisyear=$((inityear+yendstep/yearstep))
   thishour=$((yendstep/yearstep*8760))
@@ -47,18 +47,22 @@ if [[ $((yearstep%rstrstep)) -eq 0 && $laststep -eq $yendstep ||
   #  scp $(dirname ${GEM_anal#*:})/ar5emis_gu064_rcp45_${stop_yrmo}_*.rpn  ${stagein}/ANALYSIS
   #fi
 
-  # postyear is postjob and diagjob should be done
-  postyear=$((thisyear-1))
   mkdir -p $dirpost
   cd $dirpost
-  postjob=postjob_${runid}_${postyear}
-  cccjob --job=/home/ryj001/bin/gem5.postjob --out=$postjob \
-               runid=$runid postyear=$postyear \
-               dirpost=$dirpost dirconfig=$dirconfig dirmodout=$dirmodout gcmphy=$gcmphy
+  
+  # postyear and postmon are postjob and diagjob to be done
+  typeset -Z4 postyear
+  typeset -Z2 postmon
 
-  chmod +x $postjob
-  rm -f ma_${runid}_${postyear}_m*_gs.001
-  ord_soumet $postjob -cpus 1x1x12 -t 10800 
+  postyear=$((thisyear-1)) 
+  m1=01; m2=12
+  for postmon in $(seq $m1 $m2); do
+    (gem5.postmon $runid $postyear $postmon > $RUNPATH/listings/postjob_${runid}_${postyear}${postmon}.log 2>&1) &
+    sleep 3
+  done
+  
+  wait 
+  #ord_soumet $postjob -cpus 1x1x12 -t 10800 
 else
   echo "*** This Post slice is NOT a year-end slice. Nothing has been done ***"
 fi

@@ -23,7 +23,8 @@
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
-C
+!
+!     * Mar 23/2021 - B. Winter   Added gas tracers to common block ITRIND
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
 C     *                           - "ibfb" switches common blocks passed in and consistency
 C     *                             checks applied.
@@ -575,9 +576,10 @@ C     J) MOISTURE CONSERVATION/CORRECTION ON THE GRID.
 C     K) SURFACE ENERGY BALANCE AND OTHER DIAGNOSTIC FLUX CALCULATIONS.
 C     L) ADD THE PHYSICS CONTRIBUTIONS TO MODEL TENDENCIES.
 C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-C
-      USE PSIZES_19
-      USE SOLVAR2, ONLY : SOLV
+
+      use psizes_19
+      use solvar2, only : solv
+
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -918,13 +920,22 @@ C
       COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
       COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
       COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
-      COMMON /ITRIND/ IGS6,IGSP
+      COMMON /ITRIND/ IGS6,IGSP,ICO2
+#elif defined (gaschem)
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,
+     A                itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,
+     B                itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,
+     C                itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,
+     D                ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,
+     E                itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,
+     F                itth1,itth2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO
-      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IH2O
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-      COMMON /ITRIND/ ICO2
+
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c
@@ -1049,11 +1060,13 @@ C
       REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
       REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
+
 C=====================================================================
 C     * SET DEBUG "HOOKS".
 C
       KOUNTT=KOUNT
       JLATT=JLAT
+
 c
 c     * consistency check on bit-for-bit switches.
 c
@@ -3600,7 +3613,7 @@ C
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
      C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,
-     D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
+     D             ITRPHS,     ilwc,      iiwc,      IOWAT,   IOSIC,
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
      G             ISAVLS,     SAVERAD,   SAVEBEG                      )
@@ -3701,7 +3714,7 @@ C
      9               REMBROW,RECBROW,RIVBROW,PRIVROW,RIMBROW,
      1               RICBROW,
      2               XROW,SFRCROL,IAIND,ILG,ILEVP1,NTRAC,MSGP2,
-     3               IL1,IL2,ISO2,IHPO,IGS6,IGSP,NTRACP,
+     3               IL1,IL2,ISO2,IHPO,ITGS6,ITGSP,NTRACP,
      4               ILEV,ICAN,MSGP1,ZH,ZF,PH,PF,DP,THROW,QROW,
      5               QTN,HMN,RHC,HROW(1,2),WG,WSUB,ZMRATEP,ZMLWC,ZFSNOW,
      6               ZFRAIN,ZCLF,CLRFR,CLRFS,ZFEVAP,ZFSUBL,

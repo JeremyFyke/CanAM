@@ -4,57 +4,63 @@
 !! @author Routine author name(s)
 !
 
-      subroutine INIT_PHYS_PARM(mynode)
-c***********************************************************************
-c Read physical parameter values from a file named PHYS_PARM
-c
-c Input
-c   integer*4 mynode  ...mpi node (used to restrict I/O to node 0)
-c
-c Jason Cole ...8 Dec 2017
-c***********************************************************************
+      subroutine init_phys_parm(mynode)
+!***********************************************************************
+! Read physical parameter values from a file named PHYS_PARM
+!
+! Input
+!   integer*4 mynode  ...mpi node (used to restrict I/O to node 0)
+!
+! Jason Cole ...8 Dec 2017
+!***********************************************************************
 
       use phys_parm_defs
 
       implicit none
 
       !--- Input
-      integer*4 :: mynode	!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+      integer*4 :: mynode    !<Variable description\f$[units]\f$
+!==================================================================
+! PHYSICAL (ADJUSTABLE) PARAMETERS
+!
+! Define and document here any adjustable parameters.
+! This should be variable described using the Doxygen format above as
+! well as a description of its minimum/default/maximum.
+!
+! Here is an example,
+!
+! REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+!           !! It is compute differently when using bulk or PAM aerosols.
+!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!==================================================================
 
       !--- Local
-      INTEGER PHYS_PARM_IU
-      COMMON/PHYSPARMIU/ PHYS_PARM_IU
+      integer :: phys_parm_iu
+      common/physparmiu/ phys_parm_iu
       logical :: ok
       integer, parameter :: verbose=2
 
-c-----------------------------------------------------------------------
+! -----------------------------------------------------------------------
       !--- Set the physical parameter defaults
       pp_solar_const = 1361.0         ! Units => W/m^2
       pp_rdm_num_pert = 0             ! Unitless
       pp_mam_damp_gw_time = 1209600.0 ! Seconds
 
+      !--- Default for the flag to run chemistry. BW.
+      chem_flag = .false.
+
       !--- Read physical parameter set in parmsub from a namelist
 
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
-        rewind(PHYS_PARM_IU)
-        read(PHYS_PARM_IU,nml=phys_parm)
-        if (mynode.eq.0) then
+        rewind(phys_parm_iu)
+        read(phys_parm_iu, nml=phys_parm)
+        read(phys_parm_iu, nml=chem_nl)
+        if (mynode == 0) then
           write(6,*)' '
+          write(6,*) "MARKER init_phys_parm"
           write(6,phys_parm)
+          write(6,chem_nl)
           write(6,*)' '
           call flush(6)
         endif

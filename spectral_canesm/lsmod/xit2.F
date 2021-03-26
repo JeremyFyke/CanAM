@@ -3,12 +3,12 @@
 !!--- NEW: #define with_MPI_
 
 !>\file
-!>\brief Brief description of the routine purpose.
+!>\brief Append termination message when program has completed.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE XIT(NAME,N)
+      subroutine xit (name, nerr)
 C
 C     * JUL 03/12 - F.MAJAESS.- ADDED CLOSURE OF I/O UNITS.
 C     * JUL 02/09 - F.MAJAESS.- IN THE "MPI" CASE, ALLOW SOME 
@@ -22,104 +22,100 @@ C     * JAN 07/05 - M.LAZARE. - ADD "COUPLED" TO CONDITIONAL
 C     *                         DIRECTIVES ALONG WITH "MPI".
 C     * JAN 24/04 - F.MAJAESS. PREVIOUS VERSION XIT.
 C 
-C     * TERMINATES A PROGRAM BY PRINTING THE PROGRAM NAME AND 
-C     * A LINE ACROSS THE PAGE FOLLOWED BY A NUMBER N. 
-C 
-C     * N.GE.0 IS FOR A NORMAL END. THE LINE IS DASHED. 
-C     * NORMAL ENDS TERMINATE WITH   STOP.
-C 
-C     * N.LT.0 IS FOR AN ABNORMAL END. THE LINE IS DOTTED.
-C     * IF N IS LESS THAN -100 THE PROGRAM SIMPLY TERMINATES. 
-C     * OTHERWISE IF N IS LESS THAN ZERO THE PROGRAM ABORTS.
-C 
+!     * Terminates a program by printing the program name and
+!     * a line across the page followed by an exit code N, where: 
+!     *           N >= 0 IS FOR A NORMAL END. THE LINE IS DASHED. 
+!     *           NORMAL ENDS TERMINATE WITH   STOP.
+! 
+!     *           N < 0 IS FOR AN ABNORMAL END. THE LINE IS DOTTED.
+!
+!     * IF N IS LESS THAN -100 THE PROGRAM SIMPLY TERMINATES. In tears.
+!     * Then it goes for the chocolate, the wine, and the fuzzy blanket.
+!     * OTHERWISE IF N IS LESS THAN ZERO THE PROGRAM ABORTS.
+!     * Cleans out the bank account and hits the road.
+ 
 #if defined with_MPI_ || defined with_COUPLED_
-      USE MPI
+      use mpi
 #endif
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-      CHARACTER*(*) NAME	!<Variable description\f$[units]\f$
-      CHARACTER*80  DASH, STAR
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
-C
-      INTEGER*4 IERR,IOU,IO5,IO6
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-#if defined with_MPI_ || defined with_COUPLED_
-      INTEGER(4) :: NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-      INTEGER(4) :: MY_INT_TYPE,N4
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     +                 MY_INT_TYPE
-#endif
-C 
-      DATA DASH( 1:40)/'----------------------------------------'/
-      DATA DASH(41:80)/'----------------------------------------'/
-      DATA STAR( 1:40)/'****************************************'/
-      DATA STAR(41:80)/'****************************************'/
-C---------------------------------------------------------------------
-C     * IN THE NORMAL TERMINATION CASE, AVOID DUPLICATE OUTPUT 
-C     * AND LIMIT IT ONLY TO NODE=0.
-C     
-      IF (MYNODE.EQ.0 .OR. (N.LT.0 .AND. N.GE.-100) ) THEN
 
-        LENAME=LEN_TRIM(NAME)
-        IF (LENAME.LT.1) LENAME=1
+      implicit none
+
+! Input:
+      character (len=*) :: name   !< In: name of routine that called xit
+      integer           :: nerr   !< In: error code associated with the call
+
+! Local, plus the inevitable common blocks:
+      character (len=80) :: dash, star !< Local: decorative flourishes
+      integer            :: lename     !< Local: length of character NAME
+
+!     * Common block to hold the number of nodes and communicator.
+      integer(4) :: ierr               !< Local: error code
+      integer(4) :: iou, io5, io6      !< Local: unit numbers
+      integer(4) :: mynode             !< Kinda not really local: node 0
+      common /mpinfo/ mynode
+
+#if defined with_MPI_ || defined with_COUPLED_
+      integer(4) :: nnode, agcm_commwrld, my_cmplx_type, my_real_type
+      integer(4) :: my_int_type, n4
+      common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,
+     &                 my_real_type, my_int_type
+#endif
+
+! Gonna request creative use of emojis here.
+      data dash( 1:40)/'----------------------------------------'/
+      data dash(41:80)/'----------------------------------------'/
+      data star( 1:40)/'****************************************'/
+      data star(41:80)/'****************************************'/
+
+!---------------------------------------------------------------------
+!     * In the normal termination case, avoid duplicate output
+!     * and limit it only to node=0.
+
+      if (mynode == 0 .or. (nerr < 0 .and. nerr >= -100) ) then
+        lename = len_trim(name)
+        if (lename < 1) lename = 1
   
-        IF(N.GE.0) WRITE(6,6010) DASH(1:8),NAME(1:LENAME),
-     1                           DASH(1:81-LENAME),N
-C 
-        IF(N.LT.0) WRITE(6,6010) STAR(1:8),NAME(1:LENAME),
-     1                           STAR(1:81-LENAME),N
+        if(nerr >= 0) write(6,6010) dash(1:8), name(1:lename),
+     &                           dash(1:51-lename), nerr
+        if(nerr < 0) write(6,6010) star(1:8),name(1:lename),
+     &                           star(1:51-lename), nerr
+      endif
 
-      ENDIF
-      IF (MYNODE.EQ.0) THEN
-       IO5=5
-       IO6=6
-       print *, '0Closing data I/O units'
-       DO IOU=1,100
-        IF (IOU.NE.IO5.AND.IOU.NE.IO6) CLOSE (IOU)
-       ENDDO
-      ENDIF
-      CALL FLUSH(6)
-C 
-      IF ( N.GE.0 .OR. N.LT.-100 ) THEN
+      if (mynode == 0) then
+        io5 = 5
+        io6 = 6
+        print *, 'xit2.F: Closing data I/O units'
+        do iou = 1, 100
+         if (iou /= io5 .and. iou /= io6) close (iou)
+        enddo
+      endif
+      call flush(6)
+ 
+      if ( nerr >= 0 .or. nerr < -100 ) then
 
 #if defined with_MPI_ || defined with_COUPLED_
-        CALL SYSTEM('sleep 3')
-        print *, '0got to before mpi_finalize'
-        CALL FLUSH(6)
-        CALL MPI_FINALIZE(IERR)
-        print *, '0got to after mpi_finalize'
-        CALL FLUSH(6)
+        call system('sleep 3')
+        print *, 'xit2.F: got to before mpi_finalize'
+        call flush(6)
+        call mpi_finalize(ierr)
+        print *, 'xit2.F: got to after mpi_finalize'
+        call flush(6)
 #endif
-        STOP 
-      ELSE
+        stop
+
+      else
 #if defined with_MPI_ || defined with_COUPLED_
-        N4=N
-        CALL SYSTEM('sleep 3')
-        CALL MPI_ABORT(AGCM_COMMWRLD,N4,IERR)
+        n4 = nerr
+        call system('sleep 3')
+        call mpi_abort(agcm_commwrld,n4,ierr)
 #endif
-        CALL ABORT
-      ENDIF
-C 
-C---------------------------------------------------------------------
- 6008 FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***') 
- 6010 FORMAT('0',A,'  END  ',A,1X,A,I8)
- 9000 FORMAT(A4)
-      END SUBROUTINE XIT 
+        call abort
+      endif
+
+! ---------------------------------------------------------------------
+ 6010 format('0',a,'  END  ',a,1x,a,i4)
+
+      end subroutine xit
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

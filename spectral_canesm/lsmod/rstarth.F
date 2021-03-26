@@ -6,7 +6,7 @@
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE RSTARTH(
+      subroutine rstarth(
      1       IN,     LU,  
      2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,  LX,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LTKET,
@@ -220,11 +220,13 @@ C     * MAY 07/2006 - M.LAZARE.   PREVIOUS VERSION RSTARTEE FOR GCM15E.
 C     * DEC 15/2005 - M.LAZARE/   PREVIOUS VERSION RSTARTEF FOR GCM15D:
 C     *               K.VONSALZEN. 
 C
-C     * READ OR WRITE RE-START FILE FOR THE CCRN GCM.
-C     * IN = +1, READ-IN
-C     * IN = -1, WRITE-OUT
-C
-      USE PSIZES_19
+!     * Purpose: read or write re-start file for the CanESM.
+!     * IN = +1, read it in
+!     * IN = -1, write it out
+!
+      use psizes_19
+      use phys_parm_defs, only: chem_flag
+
 #if (defined(pla) && defined(pam))
       USE COMPAR
       USE SDPARM
@@ -233,58 +235,55 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      PARAMETER (IMX=2000)
+      integer, parameter :: imx=2000
+      real :: f(imx)
 
-      REAL F(IMX)
-C
-C     * ARRAYS IN COMMON WITH GCM PROGRAM (SEE ENSUING COMMENTS
-C     * FOR ARRAY SIZES).
-C
+!    * Arrays in common with GCM program (see ensuing comments for array sizes).
 
 #include "compak12.h"
 
-      COMPLEX  P(LA,ILEV) 	!<Variable description\f$[units]\f$
-      COMPLEX  C(LA,ILEV)	!<Variable description\f$[units]\f$
-      COMPLEX  T(LA,ILEV)	!<Variable description\f$[units]\f$
-      COMPLEX  ES(LA,LEVS)  	!<Variable description\f$[units]\f$
-      COMPLEX  PM(LA,ILEV) 	!<Variable description\f$[units]\f$
-      COMPLEX  CM(LA,ILEV) 	!<Variable description\f$[units]\f$
-      COMPLEX  TM(LA,ILEV)	!<Variable description\f$[units]\f$
-      COMPLEX  ESM(LA,LEVS) 	!<Variable description\f$[units]\f$
-      COMPLEX  TRAC(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
-      COMPLEX  TRACM(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
+      complex :: P(LA,ILEV) 	!<Variable description\f$[units]\f$
+      complex :: C(LA,ILEV)	!<Variable description\f$[units]\f$
+      complex :: T(LA,ILEV)	!<Variable description\f$[units]\f$
+      complex :: ES(LA,LEVS)  	!<Variable description\f$[units]\f$
+      complex :: PM(LA,ILEV) 	!<Variable description\f$[units]\f$
+      complex :: CM(LA,ILEV) 	!<Variable description\f$[units]\f$
+      complex :: TM(LA,ILEV)	!<Variable description\f$[units]\f$
+      complex :: ESM(LA,LEVS) 	!<Variable description\f$[units]\f$
+      complex :: TRAC(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
+      complex :: TRACM(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
 
-      REAL XSRCRAT(NTRAC)	!<Variable description\f$[units]\f$
-      REAL XSRCRM1(NTRAC)	!<Variable description\f$[units]\f$
-      REAL     XPP(NTRAC)  	!<Variable description\f$[units]\f$
-      REAL     XP0(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL     XPM(NTRAC)	!<Variable description\f$[units]\f$
-      REAL  TFICXM(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL   XSRC0(NTRAC)	!<Variable description\f$[units]\f$
-      REAL   XSRCM(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL   XSCL0(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL   XSCLM(NTRAC)	!<Variable description\f$[units]\f$
-      REAL    TMIN(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL    XREF(NTRAC) 	!<Variable description\f$[units]\f$
-      REAL    XPOW(NTRAC)	!<Variable description\f$[units]\f$
-      REAL    XMIN(NTRAC)	!<Variable description\f$[units]\f$
+      real :: XSRCRAT(NTRAC)	!<Variable description\f$[units]\f$
+      real :: XSRCRM1(NTRAC)	!<Variable description\f$[units]\f$
+      real ::     XPP(NTRAC)  	!<Variable description\f$[units]\f$
+      real ::     XP0(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::     XPM(NTRAC)	!<Variable description\f$[units]\f$
+      real ::  TFICXM(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::   XSRC0(NTRAC)	!<Variable description\f$[units]\f$
+      real ::   XSRCM(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::   XSCL0(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::   XSCLM(NTRAC)	!<Variable description\f$[units]\f$
+      real ::    TMIN(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::    XREF(NTRAC) 	!<Variable description\f$[units]\f$
+      real ::    XPOW(NTRAC)	!<Variable description\f$[units]\f$
+      real ::    XMIN(NTRAC)	!<Variable description\f$[units]\f$
 
-      COMPLEX PS(LA)		!<Variable description\f$[units]\f$
-      COMPLEX PSM(LA)		!<Variable description\f$[units]\f$
-      COMPLEX PHIS(LA) 		!<Variable description\f$[units]\f$
+      complex :: PS(LA)		!<Variable description\f$[units]\f$
+      complex :: PSM(LA)		!<Variable description\f$[units]\f$
+      complex :: PHIS(LA) 		!<Variable description\f$[units]\f$
 
-      REAL SG(ILEV),SH(ILEV)
+      real :: SG(ILEV),SH(ILEV)
 C
 C     * WORK FIELD FOR SPECTRAL I/O.
 C
-      REAL GLL(*)			!<Variable description\f$[units]\f$
+      real :: GLL(*)			!<Variable description\f$[units]\f$
 
-      INTEGER INDXA(NTRACA)		!<Variable description\f$[units]\f$
-      REAL TNAP(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
-      REAL TNAM(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
-      INTEGER INDXNA(NTRACN)		!<Variable description\f$[units]\f$
-      INTEGER ITRLVS(NTRAC)		!<Variable description\f$[units]\f$
-      INTEGER ITRLVF(NTRAC)		!<Variable description\f$[units]\f$
+      integer :: INDXA(NTRACA)		!<Variable description\f$[units]\f$
+      real :: TNAP(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
+      real :: TNAM(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
+      integer :: INDXNA(NTRACN)		!<Variable description\f$[units]\f$
+      integer :: ITRLVS(NTRAC)		!<Variable description\f$[units]\f$
+      integer :: ITRLVF(NTRAC)		!<Variable description\f$[units]\f$
 
 C     * COMMON BLOCK TO HOLD INFORMATION PERTINENT TO MPI.
 C     * IN PARTICULAR, THIS IS SHARED WITH THE I/O ROUTINES (FOR INPUT).
@@ -293,79 +292,71 @@ C
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
 
-      INTEGER JBUF(8)		!<Variable description\f$[units]\f$
-      INTEGER LS(ILEV) 		!<Variable description\f$[units]\f$
-      INTEGER LH(ILEV) 		!<Variable description\f$[units]\f$
-      INTEGER LC(ICANP1)	!<Variable description\f$[units]\f$
-      INTEGER LG(IGND) 		!<Variable description\f$[units]\f$
-      INTEGER LO(LEVOZ)		!<Variable description\f$[units]\f$
-      INTEGER LX(LEVOX)		!<Variable description\f$[units]\f$      
-      INTEGER LF(LEVWF)		!<Variable description\f$[units]\f$
-      INTEGER LAIR(LEVAIR)	!<Variable description\f$[units]\f$
-      INTEGER LSW(NBS) 		!<Variable description\f$[units]\f$
-      INTEGER LLW(NBL)		!<Variable description\f$[units]\f$
-      INTEGER LSA(LEVSA) 	!<Variable description\f$[units]\f$
-      INTEGER LCT(NTLD*ICANP1)	!<Variable description\f$[units]\f$
-      INTEGER LGT(NTLD*IGND)	!<Variable description\f$[units]\f$
-      INTEGER LCTEM(NTLD*ICTEMP1)!<Variable description\f$[units]\f$
-      INTEGER LSWT(IM*NBS)	!<Variable description\f$[units]\f$
-      INTEGER LLWT(IM*NBL)	!<Variable description\f$[units]\f$
-      INTEGER LTKET(IM*ILEV)	!<Variable description\f$[units]\f$      
+      integer :: JBUF(8)		!<Variable description\f$[units]\f$
+      integer :: LS(ILEV) 		!<Variable description\f$[units]\f$
+      integer :: LH(ILEV) 		!<Variable description\f$[units]\f$
+      integer :: LC(ICANP1)	!<Variable description\f$[units]\f$
+      integer :: LG(IGND) 		!<Variable description\f$[units]\f$
+      integer :: LO(LEVOZ)		!<Variable description\f$[units]\f$
+      integer :: LX(LEVOX)		!<Variable description\f$[units]\f$
+      integer :: LF(LEVWF)		!<Variable description\f$[units]\f$
+      integer :: LAIR(LEVAIR)	!<Variable description\f$[units]\f$
+      integer :: LSW(NBS) 		!<Variable description\f$[units]\f$
+      integer :: LLW(NBL)		!<Variable description\f$[units]\f$
+      integer :: LSA(LEVSA) 	!<Variable description\f$[units]\f$
+      integer :: LCT(NTLD*ICANP1)	!<Variable description\f$[units]\f$
+      integer :: LGT(NTLD*IGND)	!<Variable description\f$[units]\f$
+      integer :: LCTEM(NTLD*ICTEMP1)!<Variable description\f$[units]\f$
+      integer :: LSWT(IM*NBS)	!<Variable description\f$[units]\f$
+      integer :: LLWT(IM*NBL)	!<Variable description\f$[units]\f$
+      integer :: LTKET(IM*ILEV)	!<Variable description\f$[units]\f$      
 
 #if defined (cslm)
-C
-C     * INTERNAL WORK ARRAY FOR CSLM LAKE LEVELS FOR TLAKPAK I/O.
-C
-      INTEGER LLAKE(NLKLM)
+!     * Internal work array for CSLM lake levels for tlakpak i/o.
+      integer :: llake(nlklm)
 #endif
 
-      CHARACTER(LEN=4) VNAM
+      character(len=4) vnam
+      integer, dimension(8) :: lwrk
 
-      INTEGER, DIMENSION(8) :: LWRK
-C
-C     * INPUT/OUTPUT WORK ARRAYS (MUST BE CONTIGUOUS).
-C
-      INTEGER IBUF(8)		!<Variable description\f$[units]\f$
-      INTEGER IDAT(1)		!<Variable description\f$[units]\f$
-C
-C     * SPECTRAL TRIANGLE INFORMATION.
-C
-      INTEGER LSRTOTAL(2,LMTOTAL+1)	!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      LOGICAL OK
+!     * Input/output work arrays (must be contiguous).
+      integer :: ibuf(8)          !<Variable description\f$[units]\f$
+      integer :: idat(1)          !<Variable description\f$[units]\f$
 
-C     * COMMON BLOCK FOR MOISTURE CONSERVATION (SHARED WITH
-C     * GCM,PHYSIC,INGCM AND ENERSV).
-C
-      COMMON /CONSQ/ QSRCRAT,QSRCRM1,WPP,WP0,WPM,TFICQM,QSRC0,QSRCM,
-     1               QSCL0,QSCLM
+!     * Spectral triangle information.
+      integer :: lsrtotal(2,lmtotal+1) !<Variable description\f$[units]\f$
 
-C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
-C     * IN AMIP-LIKE RUNS.
+!==================================================================
+! PHYSICAL (ADJUSTABLE) PARAMETERS
+!
+! Define and document here any adjustable parameters.
+! This should be variable described using the Doxygen format above as
+! well as a description of its minimum/default/maximum.
+!
+! Here is an example,
+!
+! REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+!           !! It is compute differently when using bulk or PAM aerosols.
+!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!==================================================================
 
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C
-C     * RADIATION CONSTANTS
-C
-      REAL   N2O_PPM
-      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
-     1                F12_PPM, F113_PPM, F114_PPM
-C
-C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
-C
+      logical :: ok
+
+!     * Common block for moisture conservation (shared with
+!     * GCM,PHYSIC,INGCM and ENERSV).
+      common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm,
+     1               qscl0,qsclm
+
+!     * Common block for keeping track of "real" time, to be used
+!     * in AMIP-like runs.
+      common /keeptim/ iyear,imdh,myrssti,isavdts
+
+!     * Radiation constants
+      real :: n2o_ppm
+      common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,
+     1                f12_ppm, f113_ppm, f114_ppm
+
+!     * Common block to hold index of tracers.
 #if defined (pla)
       COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
       COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
@@ -379,77 +370,77 @@ C
       COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
       COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
       COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
-      COMMON /ITRIND/ IGS6,IGSP
+      COMMON /ITRIND/ IGS6,IGSP,ICO2
+#elif defined (gaschem)
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,
+     A                itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,
+     B                itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,
+     C                itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,
+     D                ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,
+     E                itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,
+     F                itth1,itth2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
-      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IH2O
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-      COMMON /ITRIND/ ICO2
-C
+
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-c
-c     * Common block to hold interpolated lowlevel co2 mmr
-c     * value under this option, passed from model driver.
-c
-      common /lowlco2/ offset_co2_mmr_lowlev,
-     1                 offset_co2_mmr_lowlevp
+!     * Common block to hold interpolated lowlevel co2 mmr
+!     * value under this option, passed from model driver.
+      common /lowlco2/ offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
 #endif
 #endif
 
       common /ivrt / itke
-  
-      DATA MX/IMX/
-C
-C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
-C     * "MACHINE" HAS A VALUE OF 1 FOR 64-BIT MACHINES (INTEGER SIZE)
-C     * AND A VALUE OF 2 FOR 32-BIT MACHINES (INTEGER SIZE).
-C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO
-C     * INTEGER SIZE (I.E. IS UNITY UNLESS RUNNING REAL*8 ON A 32-BIT
-C     * MACHINE).
-C
-      COMMON /MACHTYP/ MACHINE,INTSIZE
-C
-C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
-C     * AND CUMULATIVE SURFACE FLUX.
-C
-      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
-      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
-      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
-      REAL*8 XSFXW8(5)
-      REAL   XSFXW(10)
-      EQUIVALENCE (XSFXW8,XSFXW)
-C-----------------------------------------------------------------------
-      MSG=ILEV-LEVS
-      IF (IN.EQ.+1)                                              THEN
+      data mx/imx/
 
-C                         ========================
-C                         ========================
-C                         * BEGINNING OF THE JOB *
-C                         ========================
-C                         ========================
+!     * Machine constants for packing routines.
+!     * "MACHINE" has a value of 1 for 64-bit machines (integer size)
+!     * and a value of 2 for 32-bit machines (integer size).
+!     * "INTSIZE" is the ratio of the floating-point word size to integer
+!     * size (i.e. is unity unless running real*8 on a 32-bit machine).
+      common /machtyp/ machine, intsize
 
-C         *************************************************************
-C         * READ-IN THE SPECTRAL FIELDS *******************************
-C         *************************************************************
+!     * Tracer correction computed as difference between tracer burdens
+!     * and cumulative surface flux.
+      real*8 xsfxt(ntrac),xsfxtc(ntrac)
+      real*8 xtvit(ntrac),xtvit0(ntrac), xsfxcorr(ntrac)
+      common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
+      real*8 xsfxw8(5)
+      real :: xsfxw(10)
+      equivalence (xsfxw8,xsfxw)
+!-----------------------------------------------------------------------
 
-          CALL SETLAB (IBUF,NC4TO8("SPEC"),KOUNT,-1,-1,LA,1,LRLMT,0)
+      msg = ilev - levs
+      if (in == +1)  then  ! READ the restart file
 
-          DO 10 L=1,ILEV
-             CALL GETSPN (LU,P(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
-     1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   P"),LS(L),
-     2                    OK)
-             IF (.NOT.OK)  CALL XIT('RSTARTH',-1)
-   10     CONTINUE
-C
-          DO 20 L=1,ILEV
-             CALL GETSPN (LU,C(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
-     1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   C"),LS(L),
-     2                    OK)
-             IF (.NOT.OK)  CALL XIT('RSTARTH',-2)
-   20     CONTINUE
-C
+!                         ========================
+!                         ========================
+!                         * BEGINNING OF THE JOB *
+!                         ========================
+!                         ========================
+!
+!         *************************************************************
+!         * READ IN THE SPECTRAL FIELDS *******************************
+!         *************************************************************
+
+        call setlab (ibuf,nc4to8("SPEC"),kount,-1,-1,la,1,lrlmt,0)
+
+        do l = 1, ilev
+          call getspn (lu,p(1,l),gll,latotal,lmtotal,la,lm,lsrtotal,
+     1                 nc4to8("SPEC"),kount,nc4to8("   P"),ls(l), ok)
+          if (.not.ok)  call xit('rstarth',-1)
+        enddo
+
+        do l = 1, ilev
+          call getspn (lu,c(1,l),gll,latotal,lmtotal,la,lm,lsrtotal,
+     1                 nc4to8("SPEC"),kount,nc4to8("   C"),ls(l), ok)
+          if (.not.ok)  call xit('rstarth',-2)
+        enddo
+
           DO 30 L=1,ILEV
              CALL GETSPN (LU,T(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
      1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   T"),LH(L),
@@ -507,6 +498,7 @@ C
      2                 OK)
           IF (.NOT.OK)  CALL XIT('RSTARTH',-11)
 
+! Begin defined(pla), lines 502:641
 #if defined(pla)
 C
 C         * ATTEMPT TO READ TRACERS. IF INSUFFICIENT NUMBER OF TRACERS
@@ -514,7 +506,7 @@ C         * IS AVAILABLE IN RESTART FILE, OMIT ALL TRACERS AND INITIALIZE
 C         * TO ZERO. THIS WILL PERMIT THE USE OF A RESTART FILE FROM 
 C         * A SIMULATION WITH BULK AEROSOLS.
 C
-          IF(NTRACA.GT.0)                                           THEN
+        IF(NTRACA.GT.0)                                           THEN
            DO 81 NA=1,NTRACA
              N=INDXA(NA)
              CALL NAME2(NAM,'X0',N)
@@ -555,9 +547,9 @@ C
               IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
    84        CONTINUE
    83      CONTINUE
-          ENDIF
+        ENDIF
 
-          IF(NTRACN.GT.0)                                           THEN   
+        IF(NTRACN.GT.0)                                           THEN   
            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
            DO NN=1,NTRACN
@@ -587,10 +579,10 @@ C
               GO TO 500
             ENDIF
            ENDDO
-          ENDIF 
-  801     CONTINUE
+        ENDIF 
+  801   CONTINUE
 #else
-          IF(NTRACA.GT.0)                                           THEN
+        IF(NTRACA.GT.0) THEN
            DO 85 NA=1,NTRACA
              N=INDXA(NA)
              CALL NAME2(NAM,'X0',N)
@@ -612,9 +604,9 @@ C
               IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
    88        CONTINUE
    87      CONTINUE
-          ENDIF
+        ENDIF
 
-          IF(NTRACN.GT.0)                                           THEN   
+        IF(NTRACN.GT.0) THEN
            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
            DO NN=1,NTRACN
@@ -644,17 +636,19 @@ C
               GO TO 500
             ENDIF
            ENDDO
-          ENDIF 
+        ENDIF 
 #endif
+! End defined(pla), lines 502:641. Just above is the "else" part.
 
-C         *************************************************************
-C         * READ THE PACKED PHYSICS ***********************************
-C         *************************************************************
+! ******************************************************************
+! ****** READ THE PACKED PHYSICS ***********************************
+! ******************************************************************
 
-       CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
+        call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,khem,0)
 
+! What is the purpose of this - backspace so the next tracer is CSAL?
 #if defined(pla)
-          DO I=1,100000
+        DO I=1,100000
             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
             IF(KK.GE.0) THEN
               IBUFBAD=LWRK(3)
@@ -664,30 +658,30 @@ C         *************************************************************
               BACKSPACE (LU)
               GOTO 802
             END IF
-          ENDDO
- 802      CONTINUE
+        ENDDO
+ 802    CONTINUE
 #endif
-          NTBS=IM*NBS
-          IBUF(3) = NC4TO8("CSAL")
-          CALL RPKPHS4(LU,CSALPAT,NTBS,IBUF,LONSL,NLAT,ILAT,LEV,LSWT,
+        NTBS=IM*NBS
+        IBUF(3) = NC4TO8("CSAL")
+        CALL RPKPHS4(LU,CSALPAT,NTBS,IBUF,LONSL,NLAT,ILAT,LEV,LSWT,
      1                 GLL,OK)
-          IF (.NOT.OK )  THEN
+        IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+        ENDIF
 
-          IBUF(3) = NC4TO8("SALB")
-          CALL RPKPHS4(LU,SALBPAT,NTBS,IBUF,LONSL,NLAT,ILAT,LEV,LSWT,
+        IBUF(3) = NC4TO8("SALB")
+        CALL RPKPHS4(LU,SALBPAT,NTBS,IBUF,LONSL,NLAT,ILAT,LEV,LSWT,
      1                 GLL,OK)
-          IF (.NOT.OK )  THEN
+        IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+        ENDIF
 
-          NTLC=NTLD*ICAN
-          NTLCP1=NTLD*ICANP1
-          IBUF(3) = NC4TO8("FCAN")
-          CALL RPKPHS4(LU,FCANPAT,NTLCP1,IBUF,LONSL,NLAT,ILAT,LEV,LCT,
+        NTLC=NTLD*ICAN
+        NTLCP1=NTLD*ICANP1
+        IBUF(3) = NC4TO8("FCAN")
+        CALL RPKPHS4(LU,FCANPAT,NTLCP1,IBUF,LONSL,NLAT,ILAT,LEV,LCT,
      1                 GLL,OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -1122,15 +1116,17 @@ C         *************************************************************
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
+
+! Begin defined(cslm), lines 1121:1199
 #if defined (cslm)
 
-          IBUF(3) = NC4TO8("DELU")
-          CALL RPKPHS4(LU,DELUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8("DELU")
+      CALL RPKPHS4(LU,DELUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 
           IBUF(3) = NC4TO8("DTMP")
           CALL RPKPHS4(LU,DTMPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -1199,23 +1195,24 @@ C         *************************************************************
             GO TO 500
           ENDIF
 #endif
+! End defined(cslm), lines 1121:1199. Begin defined(flake), lines 1200:1257.
 #if defined (flake)
 
-          IBUF(3) = NC4TO8("LSHP")
-          CALL RPKPHS4(LU,LSHPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8("LSHP")
+      CALL RPKPHS4(LU,LSHPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 
-          IBUF(3) = NC4TO8("LTAV")
-          CALL RPKPHS4(LU,LTAVPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8("LTAV")
+      CALL RPKPHS4(LU,LTAVPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 
           IBUF(3) = NC4TO8("LTIC")
           CALL RPKPHS4(LU,LTICPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -1249,30 +1246,31 @@ C         *************************************************************
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("LZSN")
-          CALL RPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8("LZSN")
+      CALL RPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 #endif
+! End defined(flake), lines 1200:1257.
 
-          IBUF(3) = NC4TO8(" SNO")
-          CALL RPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8(" SNO")
+      CALL RPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 
-          IBUF(3) = NC4TO8("EMIS")
-          CALL RPKPHS4(LU,EMISPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+      IBUF(3) = NC4TO8("EMIS")
+      CALL RPKPHS4(LU,EMISPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
-          IF (.NOT.OK )  THEN
+      IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
-          ENDIF
+      ENDIF
 
           IBUF(3) = NC4TO8("  AN")
           CALL RPKPHS4(LU,  ANPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -4716,148 +4714,145 @@ C
   500     IF(.NOT.OK)                                 THEN
             PRINT *, '0BAD RESTART ORDER FOR FIELD: ',IBUFBAD
             CALL XIT('RSTARTH',-50)
-          ENDIF
+      endif
+      close(lu)
 
-          CLOSE(LU)
-C----------------------------------------------------------------------
-      ELSE IF (IN.EQ.-1)                                         THEN
+! ---------------------------------------------------------------------
+! End of conditional for reading the restart (in==+1).
+! ----------------------------------------------------------------------
 
-          OPEN(LU,FILE='NEWRS',FORM='UNFORMATTED')
-          REWIND LU
+      elseif (in == -1) then  ! WRITE a restart file
 
-C                         ========================
-C                         ========================
-C                         **** END OF THE JOB ****
-C                         ========================
-C                         ========================
-C
-C         * FOR SPECIFIED_CO2 RUNS, STORE EQUIVILENT OF CO2_PPM INTO
-C         * TRAC/TRACM OF CO2 TRACER, AND CONSISTENTLY STORE VERTICALLY-INTEGRATED
-C         * VALUE INTO XPP/XP0/XPM. THIS WILL PERMIT SMOOTH INITIATION OF RELAXED
-C         * OR FREE-CO2 SIMULATIONS FROM SPECIFIED-CO2 RUNS WITHOUT HAVING TO
-C         * RESORT TO ANY "DEKES".
-C
+        open(lu, file='NEWRS', form='unformatted')
+        rewind lu
+
+!       * For specified-CO2 runs, store equivalent of CO2_PPM in TRAC/TRACM
+!       * of CO2 tracer, and consistently store vertically-integrated value
+!       * in XPP/XP0/XPM. This will permit smooth initiation of relaxed or
+!       * free-CO2 simulations from specified-CO2 runs.
+
 #if defined specified_co2
-          RMCO2  =  CO2_PPM * 1.5188126
-          XPPCON =  CO2_PPM * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G = 1.E5/10
-          PRINT *, '0IN RSTARTH, XPPCON = ',XPPCON
+        rmco2  =  co2_ppm * 1.5188126
+        xppcon =  co2_ppm * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G 
+                                               !      = 1.E5/10
+        do na = 1, ntraca
+          n = indxa(na)
+          if (n == ico2) then
+            xpp(n)     = xppcon
+            xp0(n)     = xppcon
+            xpm(n)     = xppcon
+            xsrcrat(n) = 1.0
+            xsrcrm1(n) = 1.0
 
-          DO NA=1,NTRACA
-            N=INDXA(NA)  
-            IF(N.EQ.ICO2)                                           THEN
-              XPP(N)     = XPPCON
-              XP0(N)     = XPPCON
-              XPM(N)     = XPPCON
-              XSRCRAT(N) = 1.
-              XSRCRM1(N) = 1.
-              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-                IF(MYNODE.EQ.0) THEN
-                  REAL_ZERO = SQRT(2.) * RMCO2
-                  REAL_REST = 0.
-                ELSE
-                  REAL_ZERO = 0.
-                  REAL_REST = 0.
-                ENDIF
-              ELSE
-                PINV  = 1./XPOW(N)
-                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-                IF(MYNODE.EQ.0) THEN
-                  REAL_ZERO = SQRT(2.) * XXREF
-                  REAL_REST = XMIN(N)
-                ELSE
-                  REAL_ZERO = XMIN(N)
-                  REAL_REST = XMIN(N)
-                ENDIF
-              ENDIF
-C
-              DO L=1,ILEV
-                DO I=1,LA
-                  TRAC (I,L,NA) = CMPLX(REAL_REST,0.)
-                  TRACM(I,L,NA) = CMPLX(REAL_REST,0.)
-                ENDDO
-                IF(MYNODE.EQ.0)                                    THEN
-                  TRAC (1,L,NA) = CMPLX(REAL_ZERO,0.)
-                  TRACM(1,L,NA) = CMPLX(REAL_ZERO,0.)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO 
+            if (itrvar == nc4to8("   Q") .or.
+     1         (itrvar == nc4to8("QHYB") .and. xref(n) == 0.0) ) then
+              if (mynode == 0) then
+                real_zero = sqrt(2.0) * rmco2
+                real_rest = 0.0
+              else
+                real_zero = 0.0
+                real_rest = 0.0
+              endif
+            else
+              pinv  = 1.0 / xpow(n)
+              xxref = xref(n) / ((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
+              if(mynode == 0) then
+                real_zero = sqrt(2.0) * xxref
+                real_rest = xmin(n)
+              else
+                real_zero = xmin(n)
+                real_rest = xmin(n)
+              endif
+            endif
+
+            do l =1 , ilev
+                do i = 1, la
+                  trac (i,l,na) = cmplx(real_rest,0.0)
+                  tracm(i,l,na) = cmplx(real_rest,0.0)
+                enddo
+                if (mynode == 0) then
+                  trac (1,l,na) = cmplx(real_zero,0.0)
+                  tracm(1,l,na) = cmplx(real_zero,0.0)
+                endif
+            enddo
+          endif
+        enddo   ! end loop NA over number of advected tracers NTRACA
 #endif
-C
-          IF(MYNODE.EQ.0)                                    THEN
-C         *************************************************************
-C         * WRITE-OUT CONSTANTS (READ BY INGCM_) **********************
-C         *************************************************************
 
-          IF(2*ILEV+6.GT.MX)  THEN
-           print *,'RSTARTH-ILEV,MX,NTRAC=',ILEV,MX,NTRAC
-           CALL               XIT('RSTARTH',-61)
-          ENDIF
-          IF(10*NTRAC+22.GT.MX) THEN
-           print *,'RSTARTH-NTRAC,MX=',NTRAC,MX
-           CALL              XIT('RSTARTH',-62)
-          ENDIF
+       if (mynode == 0) then
+!       * Write out constants (read by ingcm_).
+          write(6,*) "MARKER rstarth: writing out constants"
 
-          CALL SETLAB (IBUF,NC4TO8("DATA"),KOUNT,NC4TO8("DATA"),1,
-     1                                             6+2*ILEV,1,0,0)
-          F(1)=FLOAT(KOUNT)
-          F(2)=FLOAT(LRLMT)
-          F(3)=FLOAT( KHEM)
-          F(4)=FLOAT( ILEV)
-          DO L=1,ILEV
-           F(4+L)     =SG(L)
-           F(4+ILEV+L)=SH(L)
-          ENDDO
-          F(4+2*ILEV+1)=FLOAT(LAY)
-          F(4+2*ILEV+2)=PTOIT
-          CALL PUTFLD2(LU,F,IBUF,MX)
-C
-          IBUF(4) = 2
-          IBUF(5) = 22 + 10*NTRAC
+          if (2*ilev+6 > mx) then
+            print *,'       rstarth-ilev , mx, ntrac =',ilev,mx,ntrac
+           call xit('rstarth',-61)
+          endif
+          if (10*ntrac+22 > mx) then
+            print *,'       rstarth-ntrac, mx= ',ntrac, mx
+           call xit('rstarth',-62)
+          endif
 
-          F(1)=REAL(  LONSL)
-          F(2)=REAL( NLAT)
-          F(3)=REAL( LEVS)
-          F(4)=DELT
-          F(5)=REAL( IDAY)
-          F(6)=REAL( LDAY)
-          F(7)=REAL( MDAY)
-          F(8)=REAL(MDAYT)
-          F(9)=REAL(NDAYS)
-          F(10)=REAL(NSECS)
-          F(11)=AVGPS
-          F(12)=REAL(LEVOZ)
-          F(13)=QSRCRAT
-          F(14)=QSRCRM1
-          F(15)=QSRC0 
-          F(16)=QSRCM
-          F(17)=QSCL0
-          F(18)=QSCLM
-          F(19)=WPP
-          F(20)=WP0
-          F(21)=WPM
-          F(22)=TFICQM
-          DO N=1,NTRAC
-           F(22+        N)=XSRCRAT(N)
-           F(22+  NTRAC+N)=XSRCRM1(N)
-           F(22+2*NTRAC+N)=XPP(N)
-           F(22+3*NTRAC+N)=XP0(N)
-           F(22+4*NTRAC+N)=XPM(N)
-           F(22+5*NTRAC+N)=TFICXM(N)
-           F(22+6*NTRAC+N)=XSRC0(N)
-           F(22+7*NTRAC+N)=XSRCM(N)
-           F(22+8*NTRAC+N)=XSCL0(N)
-           F(22+9*NTRAC+N)=XSCLM(N)
-          ENDDO
-          CALL PUTFLD2(LU,F,IBUF,MX)
+          call setlab (ibuf,nc4to8("DATA"),kount,nc4to8("DATA"),1,
+     &                 6+2*ilev,1,0,0)
+          f(1) = float(kount)
+          f(2) = float(lrlmt)
+          f(3) = float( khem)
+          f(4) = float( ilev)
 
+          do l = 1, ilev
+            f(4+l)     =sg(l)
+            f(4+ilev+l)=sh(l)
+          enddo
+          f(4+2*ilev+1) = float(lay)
+          f(4+2*ilev+2) = ptoit
+          call putfld2(lu,f,ibuf,mx)
 
-          IBUF(4) = 3
-          IBUF(5) = 2
-          F(1)= REAL(IYEAR)
-          F(2)= REAL(IMDH)
-          CALL PUTFLD2(LU,F,IBUF,MX)
+          ibuf(4) = 2
+          ibuf(5) = 22 + 10*ntrac
+
+          f(1)  = real(lonsl)
+          f(2)  = real(nlat)
+          f(3)  = real(levs)
+          f(4)  = delt
+          f(5)  = real(iday)
+          f(6)  = real(lday)
+          f(7)  = real(mday)
+          f(8)  = real(mdayt)
+          f(9)  = real(ndays)
+          f(10) = real(nsecs)
+          f(11) = avgps
+          f(12) = real(levoz)
+          f(13) = qsrcrat
+          f(14) = qsrcrm1
+          f(15) = qsrc0
+          f(16) = qsrcm
+          f(17) = qscl0
+          f(18) = qsclm
+          f(19) = wpp
+          f(20) = wp0
+          f(21) = wpm
+          f(22) = tficqm
+
+          do n=1,ntrac
+            f(22+        n) = xsrcrat(n)
+            f(22+  ntrac+n) = xsrcrm1(n)
+            f(22+2*ntrac+n) = xpp(n)
+            f(22+3*ntrac+n) = xp0(n)
+            f(22+4*ntrac+n) = xpm(n)
+            f(22+5*ntrac+n) = tficxm(n)
+            f(22+6*ntrac+n) = xsrc0(n)
+            f(22+7*ntrac+n) = xsrcm(n)
+            f(22+8*ntrac+n) = xscl0(n)
+            f(22+9*ntrac+n) = xsclm(n)
+          enddo
+          call putfld2(lu,f,ibuf,mx)
+
+          ibuf(4) = 3
+          ibuf(5) = 2
+          f(1)= real(iyear)
+          f(2)= real(imdh)
+          call putfld2( lu, f, ibuf, mx )
+
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 
@@ -4868,20 +4863,17 @@ C
           CALL PUTFLD2(LU,F,IBUF,MX)
 #endif
 #endif
+        endif  ! end conditional mynode=0 to write out constants
 
-          ENDIF
+!       * Write out the spectral fields.
+        print *, "MARKER rstarth: writing out spectral flds"
+        call setlab(ibuf,nc4to8("SPEC"),kount,-1,-1,latotal,1,lrlmt,0)
 
-C         *************************************************************
-C         * WRITE-OUT THE SPECTRAL FIELDS *****************************
-C         *************************************************************
+!       * Set switch so that no parallel I/O is done for rstart fields
+!       * (passed to "PUTSPN").
+        ipios = 0
 
-          CALL SETLAB(IBUF,NC4TO8("SPEC"),KOUNT,-1,-1,LATOTAL,1,LRLMT,0)
-C
-C         * SET SWITCH SO THAT NO PARALLEL I/O IS DONE FOR RSTART FIELDS
-C         * (PASSED TO "PUTSPN").
-C
-          IPIOS=0
-C
+
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   P")
              IBUF(4)=LS(L)
@@ -5062,20 +5054,18 @@ C
           ENDIF 
 #endif
 
-C         *************************************************************
-C         * WRITE THE PACKED PHYSICS **********************************
-C         *************************************************************
+!       * Write out the packed physics.
+        print *, "MARKER rstarth: writing out packed physics fields"
 
-       CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
+        call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,khem,0)
 
-          NTBS=IM*NBS
-          IBUF(3) = NC4TO8("CSAL")
-          CALL WPKPHS4(LU,CSALPAT,NTBS,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LSWT)
+        ntbs=im*nbs
+        ibuf(3) = nc4to8("CSAL")
+        call wpkphs4(lu,csalpat,ntbs,ibuf,lonsl,nlat,ilat,ilev,lev,lswt)
 
-          IBUF(3) = NC4TO8("SALB")
-          CALL WPKPHS4(LU,SALBPAT,NTBS,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LSWT)
+        ibuf(3) = nc4to8("SALB")
+        call wpkphs4(lu,salbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev,lev,lswt)
+
 
           NTLC=NTLD*ICAN
           NTLCP1=NTLD*ICANP1
@@ -6782,12 +6772,12 @@ C
        CALL PUTFLD2(LU,YDEPGRD,IBUF,IP0F)
       ENDIF
 #endif
+
+        close(lu)
+      endif   ! end conditional on whether restarts are being read or written
  
-          CLOSE(LU)
-      ENDIF
-C---------------------------------------------------------------------
-      RETURN
-      END
+      return
+      end subroutine rstarth
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

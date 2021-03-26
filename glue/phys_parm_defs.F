@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-      MODULE PHYS_PARM_DEFS
+      module phys_parm_defs
 
       !--- Jason Cole  ...8 Dec 2017
 
@@ -18,17 +18,20 @@
       !--- Define defaults.
 
       real ::  pp_solar_const
-      integer :: pp_rdm_num_pert
       real :: pp_mam_damp_gw_time
+      integer :: pp_rdm_num_pert
+
+      logical :: chem_flag   ! switch to run with trace gas chemistry
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm
 
       namelist /phys_parm/ pp_solar_const,
-     &                     pp_rdm_num_pert,
-     &                     pp_mam_damp_gw_time
+     &                     pp_rdm_num_pert, pp_mam_damp_gw_time
 
-      END MODULE PHYS_PARM_DEFS
+      namelist /chem_nl/ chem_flag
+
+      end module phys_parm_defs
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

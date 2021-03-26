@@ -331,7 +331,7 @@ C
 !     NCS adding the below to get around old "equivalence"
 !     problem when using openmp (equivalence not allowed here)     
       REAL tmp1d(ILGD*ILEV)
-      
+
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
 C     * CAN BE EITHER BE DELT OR DELT/2(LATTER FOR TIME=0 ONLY).

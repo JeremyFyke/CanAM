@@ -10,8 +10,11 @@
 !! @author Routine author name(s)
 !
 
-      PROGRAM GCM18
-C
+      program gcm18
+!     * Mar 05/2021 - B. Winter   Move call to init_phys_parm so it happens
+!                                 just before call to trinfo10.F.
+!                                 Add chem tracer option to common block ITRIND.
+!
 C     * Mar 04/2020 - M.Lazare.   Initialization changes:
 C     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
 C     *                           - Add back in Section 1-A which was removed, except called as
@@ -445,7 +448,9 @@ C
 #include "emissions_data_doc.h"
 C=====================================================================
 C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-      USE PSIZES_19
+
+      use psizes_19
+
 #if defined mam
       USE MAMRAD_SIZES
 #endif
@@ -753,15 +758,23 @@ C
       COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
       COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
       COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
-      COMMON /ITRIND/ IGS6,IGSP
+      COMMON /ITRIND/ IGS6,IGSP,ICO2
+#elif defined (gaschem)
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,
+     A                itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,
+     B                itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,
+     C                itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,
+     D                ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,
+     E                itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,
+     F                itth1,itth2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO
-      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IH2O
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-      COMMON /ITRIND/ ICO2
-C
-      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
+
+      COMMON /ISTIND/ IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TILES.
 C
@@ -1639,52 +1652,53 @@ C
       IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))ISPTR=1
       IF(ISPTR.EQ.1 .AND. NTRAC.NE.NTRACA+NTRACN) CALL XIT ('GCM',-8)
       IF(ISPTR.EQ.0 .AND. NTRACA.NE.0)            CALL XIT ('GCM',-9)
-C
-C     * DEFINE INDEX OF TRACERS (PASSED IN COMMON BLOCK "ITRIND" TO
-C     * VARIOUS ROUTINES) AND ARRAYS TO INDICATE WHETHER TRACER IS
-C     * ADVECTED OR NOT ("ITRADV") AND WHETHER PHYSICS IS DONE
-C     * ("ITRPHS").
-C
-      CALL TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
-     1              NTRACP,IAINDT)
-C
-C     * CONSISTENCY CHECKS FOR LAKES.
-C
-C
-C     * THERE ARE NO LAKE TILES BUT ONE OF LAKE CPP DEFINITIONS IS
-C     * TURNED ON!
-C
-      IF(NTLK.EQ.0) THEN
+
+!     * Define index of tracers (passed in common block "ITRIND" to various
+!     * routines) and arrays to indicate whether tracer is advected or not
+!     * ("ITRADV") and whether physics is done ("ITRPHS").
+      if (mynode==0) then
+        write(6,*) " "
+        write(6,*) "MARKER gcm18: calling init_phys_parm.F just before"
+        write(6,*) "  calling trinfo10.F: this order is required for"
+        write(6,*) "  chem option and does not interfere with default."
+        write(6,*) " "
+      endif
+      call init_phys_parm(mynode)
+      call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin,ntracp,iaindt)
+
+!     * Consistency checks for lakes.
+!
+!     * 1) There are no lake tiles but one of lake cpp definitions
+!     *    is turned on!
+      if (ntlk == 0) then
 #if defined (cslm)
-        CALL XIT('GCM',-35)
+        call xit('gcm',-35)
 #endif
 #if defined (flake)
-        CALL XIT('GCM',-36)
+        call xit('gcm',-36)
 #endif
-      ENDIF
-C
-C     * THERE ARE LAKE TILES BUT NEITHER OF THE TWO LAKE CPP
-C     * DEFINITIONS IS ACTIVATED!
-C
-      IF(NTLK.NE.0) THEN
+      endif
+
+!     * 2) There are lake tiles but neither of the two lake cpp
+!     *    definitions is activated!
+      if (ntlk /= 0) then
 #if (!defined cslm && !defined flake)
-        CALL XIT('GCM',-37)
+        call xit('gcm',-37)
 #endif
-      ENDIF
-C
-C     * THERE ARE LAKE TILES AND **BOTH* LAKE CP DEFINITIONS ARE
-C     * ACTIVATED!
-C
-      IF(NTLK.NE.0) THEN
+      endif
+
+!     * 3) There are lake tiles and **both* lake cpp definitions
+!     *    are activated!
+      if (ntlk /= 0) then
 #if defined (cslm)
 #if defined (flake)
-        CALL XIT('GCM',-38)
+        call xit('gcm',-38)
 #endif
 #endif
-      ENDIF
-C
-C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
-C
+      endif
+
+!     * Allocate and initialize array for aerosol tracer indices.
+
 #if (defined(pla) && defined(pam))
       IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
       DO N=1,NTRACP
@@ -1695,44 +1709,44 @@ C
       IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
       IAIND(NTRACP)=NTRAC+1
 #endif
-C
-C     * CALCULATE INDEX ARRAYS FOR ADVECTED/NONADVECTED SPECIES IN
-C     * SPECTRAL SPACE ONLY, AND THE RESPECTIVE TOTAL NUMBERS.
-C     * ABORT IF TOTAL NUMBER OF ADVECTED/NON-ADVECTED SPECIES DO NOT
-C     * MATCH THOSE FROM GCMPARM (FOR SPECTRAL TRACERS ONLY).
-C
-      NNADV=0
-      DO N=1,NTRAC
-        IF(ITRADV(N).EQ.0) THEN
-          NNADV=NNADV+1
-          INDXNA(NNADV)=N
-        ENDIF
-      ENDDO
-      IF(NNADV.NE.NTRACN)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NNADV,NTRACN = ',NNADV,NTRACN
-        CALL XIT('GCM',-10)
-      ENDIF
-C
-      NADV=0
-      DO N=1,NTRAC
-        IF(ITRADV(N).NE.0) THEN
-          NADV=NADV+1
-          INDXA(NADV)=N
-        ENDIF
-      ENDDO
-      IF(NADV.NE.NTRACA)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NADV,NTRACA = ',NADV,NTRACA
-        CALL XIT('GCM',-11)
-      ENDIF
+
+!     * Calculate index arrays for advected / nonadvected species in
+!     * spectral space only, and the respective total numbers.
+!     * Abort if total number of advected / non-advected species does not
+!     * match the one on cppdef_sizes.h (for spectral tracers only).
+      nnadv = 0
+      do n = 1, ntrac
+        if (itradv(n) == 0) then
+          nnadv = nnadv + 1
+          indxna(nnadv) = n
+        endif
+      enddo
+      if (nnadv /= ntracn) then
+        print *, "GCM18: mis-match between non-advected tracer counts."
+        print *, "       calculated:", nnadv, "input:", ntracn
+        call xit('gcm',-10)
+      endif
+
+      nadv = 0
+      do n = 1, ntrac
+        if (itradv(n) /= 0) then
+          nadv = nadv + 1
+          indxa(nadv) = n
+        endif
+      enddo
+      if (nadv /= ntraca) then
+        print *, "GCM18: mis-match between advected tracer counts."
+        print *, "       calculated:", nadv, "input:", ntraca
+        call xit('gcm',-11)
+      endif
+
 #if defined carbon
-      IF (ITRSRF(ICO2).NE.2) THEN
-        WRITE(6,*)'GCM: ITRSRF(ICO2).NE.2 with carbon turned on.'
-        CALL XIT("GCM",-99)
-      ENDIF
+      if (itrsrf(ico2) /= 2) then
+        write(6,*)'gcm: itrsrf(ico2) /= 2 with carbon turned on.'
+        call xit("gcm",-99)
+      endif
 #endif
-C
+
       IF(LONSL.LE.96)                              THEN
          DISP = 30.E-6
          DISC = 30.E-6
@@ -2221,11 +2235,14 @@ C     * THIS BLOCK DEFINES ALL THE TIME-INVARIANT CONSTANTS FOR THE PHYSICS.
 C     * (FROM HERE TO END OF SECTION 0).
 C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
 C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! ****
-C
+
 C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
 C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
 
-      call init_phys_parm(mynode)
+!BW File PHYS_PARM_runid now includes the namelist chem_nl, where it sets the
+!BW logical switch for chemistry needed in trinfo10.F. Therefore, the call to
+!BW init_phys_parm now occurs just before the call to trinfo10.F.
+!BW      call init_phys_parm(mynode)
 
 C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
@@ -2249,20 +2266,19 @@ C
       ENDIF
       OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
 #endif
-C
-C     * SET TRACER INDICES FOR BULK AEROSOLS.
-C
-      ISO4=0
-      IBCO=0
-      IBCY=0
-      IOCO=0
-      IOCY=0
-      ISSA=0
-      ISSC=0
-      IDUA=0
-      IDUC=0
-C
-C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
+
+!     * Set tracer indices for bulk aerosols.
+      itso4 = 0
+      itbco = 0
+      itbcy = 0
+      itoco = 0
+      itocy = 0
+      itssa = 0
+      itssc = 0
+      itdua = 0
+      itduc = 0
+
+!     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
 C
       INQUIRE(FILE="SSDAT",EXIST=KRAD)
       IF ( .NOT.KRAD ) THEN
@@ -4913,6 +4929,8 @@ C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
       IF(LONP.LT.LONSL)   CALL XIT('GCM',-27)
 C
+!      write(6,*) "MARKER gcm18.F: calling core18p"
+!      write(6,*) "        ntrac, ico2", ntrac, ico2
 !$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
       DO J = 1, NTASK_P
         IOFF=(J-1)*LONP
@@ -5884,7 +5902,7 @@ C         * SUCCESSFUL COMPLETION OF MODEL RUN (USED AT THE SCRIPT LEVEL)
 C         * AND CLOSE OUTPUT FILES.
 C
           WRITE(6,6008)
- 6008     FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
+ 6008     FORMAT('gcm18.F : *** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
           CALL OFAPPND(98,'Switches','FORMATTED',IOS)
           WRITE(98,9000) 'g0 0'
  9000     FORMAT(A4)

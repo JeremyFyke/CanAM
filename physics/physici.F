@@ -593,7 +593,11 @@ C
       USE COSP_DEFS, ONLY: ISCOSP, LEV_COSP_MAX, TEMP_COSP_MAX
 
 #endif
-      USE phys_parm_defs, only : pp_mam_damp_gw_time
+      USE phys_parm_defs, only : pp_mam_damp_gw_time,
+     1                           switch_decay_strat_aerosol,
+     2                           pp_vtau_background,
+     3                           pp_ext_sa_background,
+     4                           pp_decay_rate_strat_aerosol
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -1214,45 +1218,79 @@ C
       CALL INTFLD(TROPROW,TROPROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
 
       IF (IVTAU .EQ. 1) THEN
+        if (switch_decay_strat_aerosol) then 
+          ! Exponential decay of initial optical depth to a user specified background
+          do il=il1, il2
+            vtaurow(il) = max(pp_decay_rate_strat_aerosol*vtaurow(il),
+     1                        pp_vtau_background)
+          end do ! il
+        else
 C
 C     * INTERPOLATE SATO VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C
-         CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+          CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+        end if ! switch_decay_strat_aerosol
 
       ELSE IF (IVTAU .EQ. 2) THEN
+        
+        if (switch_decay_strat_aerosol) then 
+          ! Exponential decay of initial extinction to a user specified background.
+          ! This will be done uniformly for each level, grid-point and band for the 
+          ! extinction only.  The single-scattering albedo and asymmetry parameter
+          ! will be kept constant.
+          do ib = 1, nbs
+            do l = 1, levsa
+              do il = il1z, il2z
+                sw_ext_sa_row(il,l,ib) = 
+     &          max(pp_decay_rate_strat_aerosol*sw_ext_sa_row(il,l,ib),
+     &              pp_ext_sa_background)
+              end do ! il
+            end do ! l
+          end do ! ib
+
+          do ib = 1, nbl
+            do l = 1, levsa
+              do il = il1z, il2z
+                lw_ext_sa_row(il,l,ib) = 
+     &          max(pp_decay_rate_strat_aerosol*lw_ext_sa_row(il,l,ib),
+     &              pp_ext_sa_background)
+              end do ! il
+            end do ! l
+          end do ! ib
+          
+        else
 C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C
 
-         CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
-     &                                   SW_SSA_SA_ROW,
-     &                                   SW_G_SA_ROW,
-     &                                   LW_EXT_SA_ROW,
-     &                                   LW_SSA_SA_ROW,
-     &                                   W055_EXT_SA_ROW,
-     &                                   W110_EXT_SA_ROW,
-     &                                   PRESSURE_SA_ROW,
-     &                                   SW_EXT_SA_ROL, ! INPUT
-     &                                   SW_SSA_SA_ROL,
-     &                                   SW_G_SA_ROL,
-     &                                   LW_EXT_SA_ROL,
-     &                                   LW_SSA_SA_ROL,
-     &                                   W055_EXT_SA_ROL,
-     &                                   W110_EXT_SA_ROL,
-     &                                   PRESSURE_SA_ROL,
-     &                                   ILGZ,
-     &                                   IL1Z,
-     &                                   IL2Z,
-     &                                   LEVSA,
-     &                                   NBS,
-     &                                   NBL,
-     &                                   DELT,
-     &                                   GMT,
-     &                                   IDAY,
-     &                                   MDAYT)
-
-      END IF
-
+          CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
+     &                                    SW_SSA_SA_ROW,
+     &                                    SW_G_SA_ROW,
+     &                                    LW_EXT_SA_ROW,
+     &                                    LW_SSA_SA_ROW,
+     &                                    W055_EXT_SA_ROW,
+     &                                    W110_EXT_SA_ROW,
+     &                                    PRESSURE_SA_ROW,
+     &                                    SW_EXT_SA_ROL, ! INPUT
+     &                                    SW_SSA_SA_ROL,
+     &                                    SW_G_SA_ROL,
+     &                                    LW_EXT_SA_ROL,
+     &                                    LW_SSA_SA_ROL,
+     &                                    W055_EXT_SA_ROL,
+     &                                    W110_EXT_SA_ROL,
+     &                                    PRESSURE_SA_ROL,
+     &                                    ILGZ,
+     &                                    IL1Z,
+     &                                    IL2Z,
+     &                                    LEVSA,
+     &                                    NBS,
+     &                                    NBL,
+     &                                    DELT,
+     &                                    GMT,
+     &                                    IDAY,
+     &                                    MDAYT)
+        end if !switch_decay_strat_aerosol
+      END IF ! IVTAU
 #endif
 C
       IF(ITRAFLX.NE.0)                                              THEN

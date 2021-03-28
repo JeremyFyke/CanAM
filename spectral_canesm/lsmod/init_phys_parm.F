@@ -42,10 +42,16 @@ C==================================================================
 
 c-----------------------------------------------------------------------
       !--- Set the physical parameter defaults
-      pp_solar_const = 1361.0         ! Units => W/m^2
-      pp_rdm_num_pert = 0             ! Unitless
-      pp_mam_damp_gw_time = 1209600.0 ! Seconds
-
+      pp_solar_const = 1361.0            ! Units => W/m^2
+      pp_rdm_num_pert = 0                ! Unitless
+      pp_mam_damp_gw_time = 1209600.0    ! Units => Seconds
+      pp_vtau_background = 1.0E-4        ! Unitless (pre-CMIP6 value)
+      pp_ext_sa_background = 0.0         ! Units => m^-1
+      pp_decay_rate_strat_aerosol = 1.0  ! Unitless (default is no decay)
+      
+      !--- Set the default switches
+      switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+      
       !--- Read physical parameter set in parmsub from a namelist
 
       inquire(file='PHYS_PARM',exist=ok)
@@ -58,11 +64,21 @@ c-----------------------------------------------------------------------
           write(6,*)' '
           call flush(6)
         endif
+        
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=switches)
+        if (mynode.eq.0) then
+          write(6,*)' '
+          write(6,switches)
+          write(6,*)' '
+          call flush(6)
+        endif        
       else
         write(6,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)
       endif
 
+      !--- 
       end subroutine init_phys_parm
 !> \file
 !> This is an example of adding text at the end of the routine.

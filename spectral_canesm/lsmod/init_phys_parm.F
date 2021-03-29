@@ -15,6 +15,8 @@ c Jason Cole ...8 Dec 2017
 c***********************************************************************
 
       use phys_parm_defs
+      use iso_fortran_env, only : STDERR=>error_unit
+      use iso_fortran_env, only : STDOUT=>output_unit
 
       implicit none
 
@@ -54,17 +56,19 @@ c-----------------------------------------------------------------------
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=phys_parm)
         if (mynode.eq.0) then
-          write(6,*)' '
-          write(6,phys_parm)
-          write(6,*)' '
-          call flush(6)
+          write(STDOUT,*)' '
+          write(STDOUT,phys_parm)
+          write(STDOUT,*)' '
+          call flush(STDOUT)
         endif
         rewind(PHYS_PARM_IU)
-        read(PHYS_PARM_IU,nml=phys_debug)
+        read(PHYS_PARM_IU,nml=phys_debug,err=100,end=100)
       else
-        write(6,*)'Namelist file PHYS_PARM is missing.'
+        write(STDERR,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)
       endif
+
+100   write(STDERR,*) "WARNING: phys_debug namelist not found"
 
       end subroutine init_phys_parm
 !> \file

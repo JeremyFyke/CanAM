@@ -1260,6 +1260,22 @@ C
               end do ! il
             end do ! l
           end do ! ib
+
+          do l = 1, levsa
+            do il = il1z, il2z
+              w055_ext_sa_row(il,l) = 
+     &          max(pp_decay_rate_strat_aerosol*w055_ext_sa_row(il,l),
+     &              pp_ext_sa_background)
+
+              w110_ext_sa_row(il,l) = 
+     &          max(pp_decay_rate_strat_aerosol*w110_ext_sa_row(il,l),
+     &              pp_ext_sa_background)
+     
+              w055_ext_sa_roL(il,l) = pp_ext_sa_background
+              w110_ext_sa_roL(il,l) = pp_ext_sa_background
+              
+            end do ! il
+          end do ! l
           
         else
 C

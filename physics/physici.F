@@ -1223,6 +1223,7 @@ C
           do il=il1, il2
             vtaurow(il) = max(pp_decay_rate_strat_aerosol*vtaurow(il),
      1                        pp_vtau_background)
+            vtaurol(il) = pp_vtau_background
           end do ! il
         else
 C
@@ -1244,6 +1245,7 @@ C
                 sw_ext_sa_row(il,l,ib) = 
      &          max(pp_decay_rate_strat_aerosol*sw_ext_sa_row(il,l,ib),
      &              pp_ext_sa_background)
+                sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
               end do ! il
             end do ! l
           end do ! ib
@@ -1254,6 +1256,7 @@ C
                 lw_ext_sa_row(il,l,ib) = 
      &          max(pp_decay_rate_strat_aerosol*lw_ext_sa_row(il,l,ib),
      &              pp_ext_sa_background)
+                lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
               end do ! il
             end do ! l
           end do ! ib

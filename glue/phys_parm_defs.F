@@ -25,7 +25,7 @@
       real :: pp_decay_rate_strat_aerosol !< Rate of decay for stratospheric aerosols. Value should be exp(-rate) \f$[unitless]\f$
       
       ! For now "switches" are being added to this module.  To be updated later.
-      integer :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
+      logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm

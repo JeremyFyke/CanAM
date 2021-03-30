@@ -10,17 +10,19 @@
         use msizes
       integer ntrac_bigsize
       integer tile_bigsize
+      integer, save  :: lcl_i0
+      integer, save  :: lcl_j0
 
       parameter (ntrac_bigsize=100)
       parameter (tile_bigsize=10)
 
 !
-!     * common block to hold switches controlling bit-for-bit for development                                                                                               
-!     * testing against CMIP6. A value of unity means use code that should give                                                                                             
-!     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).                                                                                      
-!     * Ultimately, this will be replaced by a namelist, and discarded once a new                                                                                           
-!     * development version is ready for prime-time.                                                                                                                        
-!                                                                                                                                                                           
+!     * common block to hold switches controlling bit-for-bit for development
+!     * testing against CMIP6. A value of unity means use code that should give
+!     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+!     * Ultimately, this will be replaced by a namelist, and discarded once a new
+!     * development version is ready for prime-time.
+!
       integer :: ibfb, ibfb_froot, itke
       common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
@@ -74,7 +76,7 @@
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

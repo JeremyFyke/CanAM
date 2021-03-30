@@ -24,6 +24,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phy_options
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc_mod
+   use ezgrid_mod, only: ezgrid_find_ij0
    use solvar2
    use debaexe
    use psizes_19
@@ -112,17 +113,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <gmm.hf>
 #include "var_gmm.cdk"
 #include "cccma_seed.cdk"
-!QMW<<<
-   include "rpn_comm.inc"
-   include "thermoconsts.inc"
-!QMW   include "clefcon.cdk"
-!QMW   include "machcon.cdk"
-!QMW   include "ens.cdk"
-!QMW>>>
-!#include "debaexe.cdk"
-!#include "psizes_18.cdk"
+   include "phygrd.cdk"
+
       logical :: exist, ok
-      integer :: n, nc4to8, irefyra, irefyro
+      integer :: n, nc4to8, irefyra, irefyro, lcl_lni, lcl_lnj
       external :: nc4to8
       integer :: init_ghg_mode, ksalb
       real :: pinv, fvort, pii
@@ -445,6 +439,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #else
       irefyro=0
 #endif
+
+   ! Set PE (MPI tile) grid indices
+   ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
 
 !QMW<<<
    ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:

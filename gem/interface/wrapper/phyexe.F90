@@ -97,8 +97,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !     general variables:
   !
   integer :: nik !<
-  integer :: real_i0 !<
-  integer :: real_j0 !<
   integer :: nc4to8 !<
   integer :: i !<
   integer :: j !<
@@ -403,17 +401,14 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     real (i,j) positions corresponding to tile(i=1)
   !
-  !      real_i0 = left_corner(1) ; real_j0 = left_corner(2)+trnch-1
-         real_i0 = leftbot_i0 ; real_j0 = leftbot_j0+trnch-1
-  !
   !       calculate relevant arrays, to be passed to physics..
   !
   rad2deg=180./pi
   do i=0,ni-1
     radj  (i+1)  = f(dlat+i)
     arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
-    jl    (i+1)  = real_j0
-    ilsl  (i+1)  = real_i0+i
+    jl    (i+1)  = real(lcl_j0 + trnch - 1)
+    ilsl  (i+1)  = real(lcl_i0 + i)
     deglon(i+1)  = f(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do

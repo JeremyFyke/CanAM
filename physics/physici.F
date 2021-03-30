@@ -692,7 +692,17 @@ C
 
       REAL, DIMENSION(1) :: VTAUROW_R
 #endif
-
+      ! Weights to related the stratospheric aerosol extinction at 550 nm 
+      ! to that at each band in the radiation.  This is used for the "decay"
+      ! option controlled by the switch "switch_decay_strat_aerosol".
+      
+      PARAMETER, REAL :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
+     1                                         0.2615633, 0.0870727/)
+      PARAMETER, REAL :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
+     1                                         0.0532003, 0.1229232, 
+     2                                         0.0880285, 0.0417163,
+     3                                         0.0282683, 0.0169088, 
+     4                                         0.00001/)
 C
 C     * THE FOLLOWING USED TO BE "ROW" ARRAYS, BUT NOW ARE PHYSICS WORK
 C     * ARRAYS REPRESENTING AREA ACCUMULATION OVER ALL THE TILES OF
@@ -1221,9 +1231,11 @@ C
         if (switch_decay_strat_aerosol) then 
           ! Exponential decay of initial optical depth to a user specified background
           do il=il1, il2
-            vtaurow(il) = max(pp_decay_rate_strat_aerosol*vtaurow(il),
-     1                        pp_vtau_background)
-            vtaurol(il) = pp_vtau_background
+            if (vtaurow(il) > 0.0) then
+             vtaurow(il) = max(pp_decay_rate_strat_aerosol*vtaurow(il),
+     1                         pp_vtau_background)
+             vtaurol(il) = pp_vtau_background
+           endif
           end do ! il
         else
 C
@@ -1242,10 +1254,13 @@ C
           do ib = 1, nbs
             do l = 1, levsa
               do il = il1z, il2z
-                sw_ext_sa_row(il,l,ib) = 
-     &          max(pp_decay_rate_strat_aerosol*sw_ext_sa_row(il,l,ib),
-     &              pp_ext_sa_background)
-                sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+                if (sw_ext_sa_row(il,l,ib) > 0.0) then
+                 sw_ext_sa_row(il,l,ib) = 
+     &           max(pp_decay_rate_strat_aerosol*sw_ext_sa_row(il,l,ib),
+     &               pp_ext_sa_background*sw_sa_weight(ib))
+                 sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+     &                                  * sw_sa_weight(ib)
+                end if ! sw_ext_sa_row
               end do ! il
             end do ! l
           end do ! ib
@@ -1253,14 +1268,20 @@ C
           do ib = 1, nbl
             do l = 1, levsa
               do il = il1z, il2z
-                lw_ext_sa_row(il,l,ib) = 
-     &          max(pp_decay_rate_strat_aerosol*lw_ext_sa_row(il,l,ib),
-     &              pp_ext_sa_background)
-                lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+                if (lw_ext_sa_row(il,l,ib) > 0.0) then
+                 lw_ext_sa_row(il,l,ib) = 
+     &           max(pp_decay_rate_strat_aerosol*lw_ext_sa_row(il,l,ib),
+     &               pp_ext_sa_background*lw_sa_weight(ib))
+                 lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+     &                                  * lw_sa_weight(ib)
+                end if ! lw_ext_sa_row
               end do ! il
             end do ! l
           end do ! ib
-
+          
+          ! Scale the extinction at 11 microns using value for band 6
+          ib = 6
+          
           do l = 1, levsa
             do il = il1z, il2z
               w055_ext_sa_row(il,l) = 
@@ -1269,10 +1290,11 @@ C
 
               w110_ext_sa_row(il,l) = 
      &          max(pp_decay_rate_strat_aerosol*w110_ext_sa_row(il,l),
-     &              pp_ext_sa_background)
+     &              pp_ext_sa_background*lw_sa_weight(ib))
      
-              w055_ext_sa_roL(il,l) = pp_ext_sa_background
-              w110_ext_sa_roL(il,l) = pp_ext_sa_background
+              w055_ext_sa_rol(il,l) = pp_ext_sa_background
+              w110_ext_sa_rol(il,l) = pp_ext_sa_background
+     &                              * lw_sa_weight(ib)
               
             end do ! il
           end do ! l

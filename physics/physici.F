@@ -696,9 +696,9 @@ C
       ! to that at each band in the radiation.  This is used for the "decay"
       ! option controlled by the switch "switch_decay_strat_aerosol".
       
-      PARAMETER, REAL :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
+      REAL, PARAMETER :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
      1                                         0.2615633, 0.0870727/)
-      PARAMETER, REAL :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
+      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
      1                                         0.0532003, 0.1229232, 
      2                                         0.0880285, 0.0417163,
      3                                         0.0282683, 0.0169088, 

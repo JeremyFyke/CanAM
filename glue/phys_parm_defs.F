@@ -21,7 +21,7 @@
       integer :: pp_rdm_num_pert !< Perturbation to the random number generator "seed" \f$[unitless]\f$
       real :: pp_mam_damp_gw_time !< Period of time to damp gravity waves at beginning of simulation \f$[s]\f$
       real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
-      real :: pp_ext_sa_background !< Target background stratospheric extinction for all wavelengths \f$[m^{-1}]\f$
+      real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
       real :: pp_decay_rate_strat_aerosol !< Rate of decay for stratospheric aerosols. Value should be exp(-rate) \f$[unitless]\f$
       
       ! For now "switches" are being added to this module.  To be updated later.

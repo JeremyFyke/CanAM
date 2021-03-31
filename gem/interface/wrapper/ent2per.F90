@@ -94,17 +94,6 @@ subroutine ent2per (e,esiz,f,fsiz,d,dsiz,ni,nk,kount,trnch)
   !       ilgm=max(ilgl,ilgk,ilgw)
   !       ilglc=ilgl*ican
 
-  ! check physics_input_table for the number of levels
-
-  do i=0, ni-1
-    f(n_iseedrow +ik(i,1))=d(seed1+i)
-    f(n_iseedrow +ik(i,2))=d(seed2+i)
-    f(n_iseedrow +ik(i,3))=d(seed3+i)
-    f(n_iseedrow +ik(i,4))=d(seed4+i)
-  end do
-
-  ! check physics_input_table for the number of levels
-
   if (kount==0) then
 
     do n = 2,ntraca

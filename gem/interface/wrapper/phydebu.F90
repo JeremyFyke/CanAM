@@ -109,12 +109,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !*@/
 #include <msg.h>
 #include <WhiteBoard.hf>
-!QMW>>>
-#include <gmm.hf>
-#include "var_gmm.cdk"
-#include "cccma_seed.cdk"
    include "phygrd.cdk"
 
+!QMW>>>
       logical :: exist, ok
       integer :: n, nc4to8, irefyra, irefyro, lcl_lni, lcl_lnj
       external :: nc4to8
@@ -437,16 +434,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! BUSENT, BUSDYN, BUSPER and BUSVOL
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni,p_nk)
-
-   gmmk_seed1_s = 'RSEED1'
-   gmmk_seed2_s = 'RSEED2'
-   gmmk_seed3_s = 'RSEED3'
-   gmmk_seed4_s = 'RSEED4'
-   ier = gmm_create(gmmk_seed1_s,iseed1,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed2_s,iseed2,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed3_s,iseed3,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed4_s,iseed4,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-
 
    nullify(entbus, perbus, dynbus, volbus)
    call phybusalloc(p_nj, entbus, perbus, dynbus, volbus)

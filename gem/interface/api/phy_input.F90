@@ -1,16 +1,16 @@
 !-------------------------------------- LICENCE BEGIN ------------------------------------
-!Environment Canada - Atmospheric Science and Technology License/Disclaimer, 
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
-!This is free but copyrighted software; you can use/redistribute/modify it under the terms 
-!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer 
-!version 3 or (at your option) any later version that should be found at: 
-!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html 
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
 !
-!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 !See the above mentioned License/Disclaimer for more details.
-!You should have received a copy of the License/Disclaimer along with this software; 
-!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec), 
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 
@@ -32,9 +32,6 @@ module phy_input_mod
 #include <clib_interface_mu.hf>
 #include <gmm.hf>
 #include <msg.h>
-!QMW>>>
-#include "glb_ld.cdk"
-!QMW<<<:w
    include "rpn_comm.inc"
    include "phyinput.cdk"
    include "phygrd.cdk"
@@ -51,7 +48,7 @@ contains
    !/@*
    function phy_input(pre_fold_opr_clbk,F_step,F_incfg_S,F_basedir_S,F_geoname_S) result(F_istat)
       implicit none
-      !@objective 
+      !@objective
       !@arguments
       integer,external :: pre_fold_opr_clbk
       integer,intent(in) :: F_step
@@ -62,7 +59,7 @@ contains
       integer :: F_istat
       !@author Michel Desgagne - Spring 2011
       !@revision
-      !  2011-06 Stephane Chamberland 
+      !  2011-06 Stephane Chamberland
       !  2015-09 Stephane Chamberland: use phy_getmeta
       !*@/
 
@@ -97,9 +94,7 @@ contains
       istat = fstopc('MSGLVL','INFORM',FSTOPC_SET)
 
       ! Retrieve input from the model dynamics into the dynamics bus
-!>>>
-      call generate_random_seed(l_minx,l_maxx,l_miny,l_maxy,F_step)
-!<<<
+
       istat = phyfillbus(F_step)
       if (.not.RMN_IS_OK(istat)) then
          call msg(MSG_ERROR,'(phy_input) problem filling buses')
@@ -265,6 +260,9 @@ contains
       phyinread_n = nread
       if (nread > 0) phyinread_list_S(1:nread) = readlist_S(1:nread)
 
+      ! Generate random seeds for CanAM
+      call generate_random_seed(phy_lcl_i0,phy_lcl_in,phy_lcl_j0,phy_lcl_jn,F_step)
+
       ! ---------------------------------------------------------------------
       return
    end function phy_input
@@ -280,7 +278,7 @@ contains
 !QMW      real(8) :: hours
 !QMW      ! ---------------------------------------------------------------------
 !QMW      if (intozot .and. my_step > 1) then
-!QMW         aujour = 1 
+!QMW         aujour = 1
 !QMW         ppjour = nint(86400./delt)
 !QMW         if (ppjour > 0) aujour = mod(my_step, ppjour)
 !QMW

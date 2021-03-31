@@ -1531,11 +1531,6 @@ module phybus
       integer :: wrk_sst =0
       integer :: wrk_sic =0
       integer :: wrk_sicn=0
-
-      integer :: seed1    =0
-      integer :: seed2    =0
-      integer :: seed3    =0
-      integer :: seed4    =0
 !
       integer :: gz_plus      =0
       integer :: gz_moins     =0

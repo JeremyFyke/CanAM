@@ -115,11 +115,11 @@
 !
         call gesdict (n, nk,              N_CVSGROW , 'VN=             N_CVSGROW ;ON=CFSG ;VD= CVSGROW  Contribution to the variance of the supersaturation variable die to convective process ;VS=sls                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_H2O2ROL , 'VN=             N_H2O2ROL ;ON=H2OL ;VD=                              H2O2ROL  Target interpolation field for H2O2 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= H2OL ') 
+        call gesdict (n, nk,              N_H2O2ROL , 'VN=             N_H2O2ROL ;ON=H2OL ;VD=                              H2O2ROL  Target interpolation field for H2O2 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= H2OL ')
 !
         call gesdict (n, nk,              N_H2O2ROW , 'VN=             N_H2O2ROW ;ON=H2O2 ;VD=                                                H2O2ROW  H2O2 Oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_HNO3ROL , 'VN=             N_HNO3ROL ;ON=HNOL ;VD=                              HNO3ROL  Target interpolation field for HNO3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= HNOL ') 
+        call gesdict (n, nk,              N_HNO3ROL , 'VN=             N_HNO3ROL ;ON=HNOL ;VD=                              HNO3ROL  Target interpolation field for HNO3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= HNOL ')
 !
         call gesdict (n, nk,              N_HNO3ROW , 'VN=             N_HNO3ROW ;ON=HNO3 ;VD=                                                HNO3ROW  HNO3 Oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
@@ -131,33 +131,33 @@
 !
         call gesdict (n, nk,              N_HRSCROW , 'VN=             N_HRSCROW ;ON=HSCR ;VD=                                                     HRSCROW  Clear-sky solar heating rate [K/s] ;VS=sls                                ;VB=p1' )
 !
-        call gesdict (n, nk,               N_NH3ROL , 'VN=              N_NH3ROL ;ON=NH3L ;VD=                                NH3ROL  Target interpolation field for NH3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NH3L ') 
+        call gesdict (n, nk,               N_NH3ROL , 'VN=              N_NH3ROL ;ON=NH3L ;VD=                                NH3ROL  Target interpolation field for NH3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NH3L ')
 !
         call gesdict (n, nk,               N_NH3ROW , 'VN=              N_NH3ROW ;ON= NH3 ;VD=                                                  NH3ROW  NH3 oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
-        call gesdict (n, nk,               N_NH4ROL , 'VN=              N_NH4ROL ;ON=NH4L ;VD=                                NH4ROL  Target interpolation field for NH4 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NH4L ') 
+        call gesdict (n, nk,               N_NH4ROL , 'VN=              N_NH4ROL ;ON=NH4L ;VD=                                NH4ROL  Target interpolation field for NH4 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NH4L ')
 !
         call gesdict (n, nk,               N_NH4ROW , 'VN=              N_NH4ROW ;ON= NH4 ;VD=                                                  NH4ROW  NH4 oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
-        call gesdict (n, nk,               N_NO3ROL , 'VN=              N_NO3ROL ;ON=NO3L ;VD=                                NO3ROL  Target interpolation field for NO3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NO3L ') 
+        call gesdict (n, nk,               N_NO3ROL , 'VN=              N_NO3ROL ;ON=NO3L ;VD=                                NO3ROL  Target interpolation field for NO3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN= NO3L ')
 !
         call gesdict (n, nk,               N_NO3ROW , 'VN=              N_NO3ROW ;ON= NO3 ;VD=                                                  NO3ROW  NO3 oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
-        call gesdict (n, nk,                N_O3ROL , 'VN=               N_O3ROL ;ON= O3L ;VD=                                  O3ROL  Target interpolation field for O3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN=  O3L ') 
+        call gesdict (n, nk,                N_O3ROL , 'VN=               N_O3ROL ;ON= O3L ;VD=                                  O3ROL  Target interpolation field for O3 oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN=  O3L ')
 !
         call gesdict (n, nk,                N_O3ROW , 'VN=               N_O3ROW ;ON=  O3 ;VD=                                                            O3ROW  O3 Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
-        call gesdict (n, nk,               N_O3CROL , 'VN=              N_O3CROL ;ON=O3CL ;VD=                         O3CROL  Target interpolation field for O3C chemical ozone [m3/m3(VMR)]  ;VS=row*'//                C_LEVOZC//'  ;VB=p1 ;IN= O3CL ') 
+        call gesdict (n, nk,               N_O3CROL , 'VN=              N_O3CROL ;ON=O3CL ;VD=                         O3CROL  Target interpolation field for O3C chemical ozone [m3/m3(VMR)]  ;VS=row*'//                C_LEVOZC//'  ;VB=p1 ;IN= O3CL ')
 !
         call gesdict (n, nk,               N_O3CROW , 'VN=              N_O3CROW ;ON= O3C ;VD=              O3CROW  Chemical ozone concentration used in chemistry and convection [m3/m3(VMR)] ;VS=row*'//                C_LEVOZC//' ;VB=p1' )
 !
-        call gesdict (n, nk,                N_OHROL , 'VN=               N_OHROL ;ON= OHL ;VD=                                  OHROL  Target interpolation field for OH oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN=  OHL ') 
+        call gesdict (n, nk,                N_OHROL , 'VN=               N_OHROL ;ON= OHL ;VD=                                  OHROL  Target interpolation field for OH oxidant [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOX//'  ;VB=p1 ;IN=  OHL ')
 !
         call gesdict (n, nk,                N_OHROW , 'VN=               N_OHROW ;ON=  OH ;VD=                                                    OHROW  OH oxidant Concentration [m3/m3(VMR)] ;VS=row*'//                 C_LEVOX//' ;VB=p1' )
 !
         call gesdict (n, nk,              N_OMETROW , 'VN=             N_OMETROW ;ON=OMET ;VD=                                            OMETROW  Vertical velocity (positive downwards) [Pa] ;VS=sls                                ;VB=p1' )
 !
-        call gesdict (n, nk,                N_OZROL , 'VN=               N_OZROL ;ON=  OZ ;VD=                             OZROL  Target interpolation field for radiative ozone [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOZ//'  ;VB=p1 ;IN=   OZ ') 
+        call gesdict (n, nk,                N_OZROL , 'VN=               N_OZROL ;ON=  OZ ;VD=                             OZROL  Target interpolation field for radiative ozone [m3/m3(VMR)]  ;VS=row*'//                 C_LEVOZ//'  ;VB=p1 ;IN=   OZ ')
 !
         call gesdict (n, nk,                N_OZROW , 'VN=               N_OZROW ;ON= OZL ;VD=                             OZROW  Radiative ozone concentration used in radiation [m3/m3(VMR)] ;VS=row*'//                 C_LEVOZ//' ;VB=p1' )
 !
@@ -214,10 +214,10 @@
 !C     * THIS ROW ARRAY WILL BE ZEROED OUT IN THE CORE ROUTINE BEFORE PHYSICS IS CALLED.
 !C
 !
-        call gesdict (n, nk,              N_PHIEROW , 'VN=             N_PHIEROW ;ON=PHIE ;VD= PHIEROW  Orientation angle of due east relative to the local zonal direction for GWD [dimension ;VS=row                                 ;VB=p1 ;IN= PHIE ') 
+        call gesdict (n, nk,              N_PHIEROW , 'VN=             N_PHIEROW ;ON=PHIE ;VD= PHIEROW  Orientation angle of due east relative to the local zonal direction for GWD [dimension ;VS=row                                 ;VB=p1 ;IN= PHIE ')
 !C
 !
-        call gesdict (n, nk,              N_ALPHROW , 'VN=             N_ALPHROW ;ON=ALPH ;VD=                                  ALPHROW  Fraction of GWD variance which is 2D [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ALPH ') 
+        call gesdict (n, nk,              N_ALPHROW , 'VN=             N_ALPHROW ;ON=ALPH ;VD=                                  ALPHROW  Fraction of GWD variance which is 2D [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ALPH ')
 !
         call gesdict (n, nk,              N_BEGIROL , 'VN=             N_BEGIROL ;ON=BEGI ;VD=                    BEGIROL  Net surface energy flux (positive downward) over seaice tile [W/m2] ;VS=row                                ;VB=p1' )
 !
@@ -277,13 +277,13 @@
 !
         call gesdict (n, nk,               N_CSZROL , 'VN=              N_CSZROL ;ON=CSZL ;VD=                                    CSZROL  Instantaneous cosine of zenith angle [dimensionless] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_DELTROW , 'VN=             N_DELTROW ;ON=DELT ;VD=          DELTROW  Normalized net slope of 2D ridge for GWD (-1 <= DELTA <= 1)  [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= DELT ') 
+        call gesdict (n, nk,              N_DELTROW , 'VN=             N_DELTROW ;ON=DELT ;VD=          DELTROW  Normalized net slope of 2D ridge for GWD (-1 <= DELTA <= 1)  [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= DELT ')
 !
-        call gesdict (n, nk,              N_DMSOROL , 'VN=             N_DMSOROL ;ON=DMSL ;VD=                                    DMSOROL  Target oceanic DMS concentrations (Kettle) [Kg/Kg]  ;VS=row                                 ;VB=p1 ;IN= DMSL ') 
+        call gesdict (n, nk,              N_DMSOROL , 'VN=             N_DMSOROL ;ON=DMSL ;VD=                                    DMSOROL  Target oceanic DMS concentrations (Kettle) [Kg/Kg]  ;VS=row                                 ;VB=p1 ;IN= DMSL ')
 !
         call gesdict (n, nk,              N_DMSOROW , 'VN=             N_DMSOROW ;ON=DMSO ;VD=                                    DMSOROW  Current oceanic DMS concentrations (Kettle) [Kg/Kg] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_EDMSROL , 'VN=             N_EDMSROL ;ON=EDML ;VD=                                               EDMSROL  Target DMS land emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= EDML ') 
+        call gesdict (n, nk,              N_EDMSROL , 'VN=             N_EDMSROL ;ON=EDML ;VD=                                               EDMSROL  Target DMS land emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= EDML ')
 !
         call gesdict (n, nk,              N_EDMSROW , 'VN=             N_EDMSROW ;ON=EDMS ;VD=                                               EDMSROW  Current DMS land emissions [Kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
@@ -291,7 +291,7 @@
 !
         call gesdict (n, nk,              N_EMISROT , 'VN=             N_EMISROT ;ON=EMIT ;VD=                                               EMISROT  Tiled surface emissivity [dimensionless] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
-        call gesdict (n, nk,               N_ENVROW , 'VN=              N_ENVROW ;ON=  SD ;VD=                                          ENVROW  Sub-grid standard deviation field for GWD [m]  ;VS=row                                 ;VB=p1 ;IN=   SD ') 
+        call gesdict (n, nk,               N_ENVROW , 'VN=              N_ENVROW ;ON=  SD ;VD=                                          ENVROW  Sub-grid standard deviation field for GWD [m]  ;VS=row                                 ;VB=p1 ;IN=   SD ')
 !
         call gesdict (n, nk,              N_FDLCROW , 'VN=             N_FDLCROW ;ON=FDLC ;VD=  FDLCROW  Incident clear-sky longwave downward flux at the surface aggregated over tiles [W/m2] ;VS=row                                ;VB=p1' )
 !
@@ -315,11 +315,11 @@
 !
         call gesdict (n, nk,               N_FLGROT , 'VN=              N_FLGROT ;ON=FLGT ;VD=                    FLGROT  Tiled instantaneous net longwave downward flux at the surface [W/m2] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_FLKRROW , 'VN=             N_FLKRROW ;ON=FLKR ;VD= FLKRROW  Fraction of resolved lake in grid cell (this is zero in this model version). [dimensio ;VS=row                                 ;VB=p1 ;IN= FLKR ') 
+        call gesdict (n, nk,              N_FLKRROW , 'VN=             N_FLKRROW ;ON=FLKR ;VD= FLKRROW  Fraction of resolved lake in grid cell (this is zero in this model version). [dimensio ;VS=row                                 ;VB=p1 ;IN= FLKR ')
 !
-        call gesdict (n, nk,              N_FLKUROW , 'VN=             N_FLKUROW ;ON=FLKU ;VD=                             FLKUROW  Fraction of unresolved lake in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= FLKU ') 
+        call gesdict (n, nk,              N_FLKUROW , 'VN=             N_FLKUROW ;ON=FLKU ;VD=                             FLKUROW  Fraction of unresolved lake in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= FLKU ')
 !
-        call gesdict (n, nk,              N_FLNDROW , 'VN=             N_FLNDROW ;ON=FLND ;VD=                                        FLNDROW  Fraction of land in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= FLND ') 
+        call gesdict (n, nk,              N_FLNDROW , 'VN=             N_FLNDROW ;ON=FLND ;VD=                                        FLNDROW  Fraction of land in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= FLND ')
 !
         call gesdict (n, nk,              N_FSAMROL , 'VN=             N_FSAMROL ;ON=FSML ;VD=                         FSAMROL  Instantaneous absorbed all-sky solar flux in moon layer [W/m2] ;VS=row                                ;VB=p1' )
 !
@@ -399,13 +399,13 @@
 !
         call gesdict (n, nk,             N_FSSCBROT , 'VN=            N_FSSCBROT ;ON=FSCX ;VD= FSSCBROT  Instantaneous tiled clear-sky solar flux received at the surface for each tile and fo ;VS=row*'//                C_IM_NBS//' ;VB=p1' )
 !
-        call gesdict (n, nk,               N_GAMROW , 'VN=              N_GAMROW ;ON= GAM ;VD=           GAMROW  Aspect ratio of representative ellipse for GWD (0<= GAM <=1) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN=  GAM ') 
+        call gesdict (n, nk,               N_GAMROW , 'VN=              N_GAMROW ;ON= GAM ;VD=           GAMROW  Aspect ratio of representative ellipse for GWD (0<= GAM <=1) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN=  GAM ')
 !
-        call gesdict (n, nk,              N_GICNROW , 'VN=             N_GICNROW ;ON=GICN ;VD=                          GICNROW  Fraction of land ice (glacier) in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= GICN ') 
+        call gesdict (n, nk,              N_GICNROW , 'VN=             N_GICNROW ;ON=GICN ;VD=                          GICNROW  Fraction of land ice (glacier) in grid cell. [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= GICN ')
 !
         call gesdict (n, nk,               N_GTAROW , 'VN=              N_GTAROW ;ON= GTA ;VD=                                               GTAROW  Diurnally-averaged ground temperature [K] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON= GTO ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                         ;VB=p1; IN= GT0 ') 
+        call gesdict (n, nk,                N_GTROW , 'VN=               N_GTROW ;ON= GTO ;VD=                          GTROW  Instantaneous ground temperature aggregated over all tiles [K]  ;VS=row                         ;VB=p1; IN= GT0 ')
 !
         call gesdict (n, nk,                N_GTROT , 'VN=               N_GTROT ;ON= GTT ;VD=                                                             GTROT  Tiled ground temperature [K] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
@@ -439,7 +439,7 @@
 !
         call gesdict (n, nk,              N_PCPSROW , 'VN=             N_PCPSROW ;ON=PCPS ;VD=                                    PCPSROW  Shallow convection precipitation rate [Kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_PHISROW , 'VN=             N_PHISROW ;ON=PHIS ;VD=                                                       PHISROW  Surface geopotential. [m2/sec2]  ;VS=row                                 ;VB=p1 ;IN= PHIS ') 
+        call gesdict (n, nk,              N_PHISROW , 'VN=             N_PHISROW ;ON=PHIS ;VD=                                                       PHISROW  Surface geopotential. [m2/sec2]  ;VS=row                                 ;VB=p1 ;IN= PHIS ')
 !
         call gesdict (n, nk,              N_PLHFROW , 'VN=             N_PLHFROW ;ON=PLHF ;VD=                   PLHFROW  Higher saving frequency large-scale precipitation rate [Kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
@@ -449,7 +449,7 @@
 !
         call gesdict (n, nk,              N_PSHFROW , 'VN=             N_PSHFROW ;ON=PSHF ;VD=            PSHFROW  Higher saving frequency shallow-convective precipitation rate [Kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,               N_PSIROW , 'VN=              N_PSIROW ;ON= PSI ;VD= PSIROW  Angle that minor axis is rotated from x axis, ie due east) (-PI/2<= PSIM_EAST <= PI/2)  ;VS=row                                 ;VB=p1 ;IN=  PSI ') 
+        call gesdict (n, nk,               N_PSIROW , 'VN=              N_PSIROW ;ON= PSI ;VD= PSIROW  Angle that minor axis is rotated from x axis, ie due east) (-PI/2<= PSIM_EAST <= PI/2)  ;VS=row                                 ;VB=p1 ;IN=  PSI ')
 !
         call gesdict (n, nk,              N_PWATROM , 'VN=             N_PWATROM ;ON= PWM ;VD=                                                          PWATROM  Monthly-averaged PWAT [Kg/m2] ;VS=row                                ;VB=p1' )
 !
@@ -471,11 +471,11 @@
 !
         call gesdict (n, nk,             N_RAINSROL , 'VN=            N_RAINSROL ;ON=RAIL ;VD=                               RAINSROL  Rainfall rate averaged over coupling cycle [Kg/m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_SICNROW , 'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SCN0 ') 
+        call gesdict (n, nk,              N_SICNROW , 'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SCN0 ')
 !
-        call gesdict (n, nk,               N_SICROW , 'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SIC0 ') 
+        call gesdict (n, nk,               N_SICROW , 'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SIC0 ')
 !
-        call gesdict (n, nk,              N_SIGXROW , 'VN=             N_SIGXROW ;ON=SIGX ;VD=                                SIGXROW  RMS slope along principle axis for GWD [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SIGX ') 
+        call gesdict (n, nk,              N_SIGXROW , 'VN=             N_SIGXROW ;ON=SIGX ;VD=                                SIGXROW  RMS slope along principle axis for GWD [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SIGX ')
 !
         call gesdict (n, nk,              N_SLIMROL , 'VN=             N_SLIMROL ;ON=SLIM ;VD= SLIMROL  Derivative of thermal+latent heat+sensible heat fluxes at the sea-ice surface with res ;VS=row                                ;VB=p1' )
 !
@@ -485,7 +485,7 @@
 !
         call gesdict (n, nk,              N_SLIMRlh , 'VN=             N_SLIMRlh ;ON=SPLH ;VD= SLIMRlh  Derivative of latent heat flux at the sea-ice surface with respect to temperature [W m ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,               N_SNOROW , 'VN=              N_SNOROW ;ON= SNO ;VD=           SNOROW  Instantaneous snow mass (water equivalent) aggregated over all tiles [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SNO ') 
+        call gesdict (n, nk,               N_SNOROW , 'VN=              N_SNOROW ;ON= SNO ;VD=           SNOROW  Instantaneous snow mass (water equivalent) aggregated over all tiles [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN=  SNO ')
 !
         call gesdict (n, nk,               N_SNOROT , 'VN=              N_SNOROT ;ON=SNOT ;VD=                                      SNOROT  Snow mass (water equivalent) for each tile [Kg/m2] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
@@ -762,26 +762,26 @@
 !C     * OTHERS.
 !C
 !
-        call gesdict (n, nk,             N_ISEEDROW , 'VN=            N_ISEEDROW ;ON=ISED ;VD=         ISEEDROW  Random Number Generator Seed for McICA cloud parameterization [dimensionless] ;VS=row*'//                     C_4//' ;VB=p1' )
+        call gesdict (n, nk,             N_ISEEDROW , 'VN=            N_ISEEDROW ;ON=ISED ;VD=         ISEEDROW  Random Number Generator Seed for McICA cloud parameterization [dimensionless] ;VS=row*'//                     C_4//' ;VB=p0' )
 !C
 !C     * LAKES.
 !C
 !
-        call gesdict (n, nk,              N_BLAKROW , 'VN=             N_BLAKROW ;ON=BLAK ;VD=              BLAKROW  Mean light extinction coefficient of unresolved lakes in grid cell [m-1]  ;VS=row                                 ;VB=p1 ;IN= BLAK ') 
+        call gesdict (n, nk,              N_BLAKROW , 'VN=             N_BLAKROW ;ON=BLAK ;VD=              BLAKROW  Mean light extinction coefficient of unresolved lakes in grid cell [m-1]  ;VS=row                                 ;VB=p1 ;IN= BLAK ')
 !
-        call gesdict (n, nk,              N_HLAKROW , 'VN=             N_HLAKROW ;ON=HLAK ;VD=                                    HLAKROW  Average depth of unresolved lakes in grid cell [m]  ;VS=row                                 ;VB=p1 ;IN= LDEP ') 
+        call gesdict (n, nk,              N_HLAKROW , 'VN=             N_HLAKROW ;ON=HLAK ;VD=                                    HLAKROW  Average depth of unresolved lakes in grid cell [m]  ;VS=row                                 ;VB=p1 ;IN= LDEP ')
 !
         call gesdict (n, nk,              N_LDMXROW , 'VN=             N_LDMXROW ;ON=LDMX ;VD=                             LDMXROW  Average unresolved lake mixed-layer depth in grid cell [m] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_LLAKROW , 'VN=             N_LLAKROW ;ON=LLAK ;VD=                  LLAKROW  Average horizontal length scale of unresolved lakes in grid cell [m]  ;VS=row                                 ;VB=p1 ;IN= LLAK ') 
+        call gesdict (n, nk,              N_LLAKROW , 'VN=             N_LLAKROW ;ON=LLAK ;VD=                  LLAKROW  Average horizontal length scale of unresolved lakes in grid cell [m]  ;VS=row                                 ;VB=p1 ;IN= LLAK ')
 !
-        call gesdict (n, nk,              N_LRIMROW , 'VN=             N_LRIMROW ;ON=LRIM ;VD=                                   LRIMROW  Average resolved lake-ice mass in grid cell [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN= LRIM ') 
+        call gesdict (n, nk,              N_LRIMROW , 'VN=             N_LRIMROW ;ON=LRIM ;VD=                                   LRIMROW  Average resolved lake-ice mass in grid cell [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN= LRIM ')
 !
-        call gesdict (n, nk,              N_LRINROW , 'VN=             N_LRINROW ;ON=LRIN ;VD=                       LRINROW  Average resolved lake-ice fraction in grid cell [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= LRIN ') 
+        call gesdict (n, nk,              N_LRINROW , 'VN=             N_LRINROW ;ON=LRIN ;VD=                       LRINROW  Average resolved lake-ice fraction in grid cell [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= LRIN ')
 !
-        call gesdict (n, nk,              N_LUIMROW , 'VN=             N_LUIMROW ;ON=LUIM ;VD=                                 LUIMROW  Average unresolved lake-ice mass in grid cell [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN= LUIM ') 
+        call gesdict (n, nk,              N_LUIMROW , 'VN=             N_LUIMROW ;ON=LUIM ;VD=                                 LUIMROW  Average unresolved lake-ice mass in grid cell [Kg/m2]  ;VS=row                                 ;VB=p1 ;IN= LUIM ')
 !
-        call gesdict (n, nk,              N_LUINROW , 'VN=             N_LUINROW ;ON=LUIN ;VD=                     LUINROW  Average unresolved lake-ice fraction in grid cell [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= LUIN ') 
+        call gesdict (n, nk,              N_LUINROW , 'VN=             N_LUINROW ;ON=LUIN ;VD=                     LUINROW  Average unresolved lake-ice fraction in grid cell [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= LUIN ')
 !
         call gesdict (n, nk,              N_LZICROW , 'VN=             N_LZICROW ;ON=LZIC ;VD=                                     LZICROW  Average unresolved lake-ice depth in grid cell [m] ;VS=row                                ;VB=p1' )
 #if defined (cslm)
@@ -845,26 +845,26 @@
 !
         call gesdict (n, nk,              N_EOSTROW , 'VN=             N_EOSTROW ;ON=EOST ;VD=                       EOSTROW  Climatological secondary organic aerosol emissions [kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_EOSTROL , 'VN=             N_EOSTROL ;ON=OSTL ;VD=                      EOSTROL  Climatological secondary organic aerosol emissions [kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSTL ') 
+        call gesdict (n, nk,              N_EOSTROL , 'VN=             N_EOSTROL ;ON=OSTL ;VD=                      EOSTROL  Climatological secondary organic aerosol emissions [kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSTL ')
 !C
 !
-        call gesdict (n, nk,              N_ESCVROW , 'VN=             N_ESCVROW ;ON=ESCV ;VD=                            ESCVROW  Sulfur dioxide continuous volcanic emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= ESCV ') 
+        call gesdict (n, nk,              N_ESCVROW , 'VN=             N_ESCVROW ;ON=ESCV ;VD=                            ESCVROW  Sulfur dioxide continuous volcanic emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= ESCV ')
 !
-        call gesdict (n, nk,              N_EHCVROW , 'VN=             N_EHCVROW ;ON=EHCV ;VD=                         EHCVROW  Maximum emission height for continuous volcanic emissions [m]  ;VS=row                                 ;VB=p1 ;IN= EHCV ') 
+        call gesdict (n, nk,              N_EHCVROW , 'VN=             N_EHCVROW ;ON=EHCV ;VD=                         EHCVROW  Maximum emission height for continuous volcanic emissions [m]  ;VS=row                                 ;VB=p1 ;IN= EHCV ')
 !
-        call gesdict (n, nk,              N_ESEVROW , 'VN=             N_ESEVROW ;ON=ESEV ;VD=                              ESEVROW  Sulfur dioxide eruptive volcanic emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= ESEV ') 
+        call gesdict (n, nk,              N_ESEVROW , 'VN=             N_ESEVROW ;ON=ESEV ;VD=                              ESEVROW  Sulfur dioxide eruptive volcanic emissions [Kg/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= ESEV ')
 !
-        call gesdict (n, nk,              N_EHEVROW , 'VN=             N_EHEVROW ;ON=EHEV ;VD=                                                          EHEVROW  Volcano summit elevation [m]  ;VS=row                                 ;VB=p1 ;IN= EHEV ') 
+        call gesdict (n, nk,              N_EHEVROW , 'VN=             N_EHEVROW ;ON=EHEV ;VD=                                                          EHEVROW  Volcano summit elevation [m]  ;VS=row                                 ;VB=p1 ;IN= EHEV ')
 !C
 #if defined transient_aerosol_emissions
 !
         call gesdict (n, nk,              N_FBBCROW , 'VN=             N_FBBCROW ;ON=EWAL ;VD=                                FBBCROW  Fraction of wildfire emissions by level [dimensionless] ;VS=row*'//                 C_LEVWF//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_FBBCROL , 'VN=             N_FBBCROL ;ON=FWAL ;VD=                               FBBCROL  Fraction of wildfire emissions by level [dimensionless]  ;VS=row*'//                 C_LEVWF//'  ;VB=p1 ;IN= FBBC ') 
+        call gesdict (n, nk,              N_FBBCROL , 'VN=             N_FBBCROL ;ON=FWAL ;VD=                               FBBCROL  Fraction of wildfire emissions by level [dimensionless]  ;VS=row*'//                 C_LEVWF//'  ;VB=p1 ;IN= FBBC ')
 !
         call gesdict (n, nk,              N_FAIRROW , 'VN=             N_FAIRROW ;ON=EAIR ;VD=                                FAIRROW  Fraction of aviation emissions by level [dimensionless] ;VS=row*'//                C_LEVAIR//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_FAIRROL , 'VN=             N_FAIRROL ;ON=FAIR ;VD=                               FAIRROL  Fraction of aviation emissions by level [dimensionless]  ;VS=row*'//                C_LEVAIR//'  ;VB=p1 ;IN= FAIR ') 
+        call gesdict (n, nk,              N_FAIRROL , 'VN=             N_FAIRROL ;ON=FAIR ;VD=                               FAIRROL  Fraction of aviation emissions by level [dimensionless]  ;VS=row*'//                C_LEVAIR//'  ;VB=p1 ;IN= FAIR ')
 #if defined emists
 !
         call gesdict (n, nk,              N_SAIRROW , 'VN=             N_SAIRROW ;ON=SAIR ;VD=                                              SAIRROW  Aviation sulfur emissions [kg-S/(m2-sec)] ;VS=row                                ;VB=p1' )
@@ -879,17 +879,17 @@
 !
         call gesdict (n, nk,              N_SFIRROW , 'VN=             N_SFIRROW ;ON=SFIR ;VD=                                        SFIRROW  Wildfire plume sulfur emissions [kg-S/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_SAIRROL , 'VN=             N_SAIRROL ;ON=SAIP ;VD=                                             SAIRROL  Aviation sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SAIP ') 
+        call gesdict (n, nk,              N_SAIRROL , 'VN=             N_SAIRROL ;ON=SAIP ;VD=                                             SAIRROL  Aviation sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SAIP ')
 !
-        call gesdict (n, nk,              N_SSFCROL , 'VN=             N_SSFCROL ;ON=SSFP ;VD=                                SSFCROL  Anthropogenic surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSFP ') 
+        call gesdict (n, nk,              N_SSFCROL , 'VN=             N_SSFCROL ;ON=SSFP ;VD=                                SSFCROL  Anthropogenic surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSFP ')
 !
-        call gesdict (n, nk,              N_SBIOROL , 'VN=             N_SBIOROL ;ON=SBIP ;VD=                              SBIOROL  Biomass burning surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SBIP ') 
+        call gesdict (n, nk,              N_SBIOROL , 'VN=             N_SBIOROL ;ON=SBIP ;VD=                              SBIOROL  Biomass burning surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SBIP ')
 !
-        call gesdict (n, nk,              N_SSHIROL , 'VN=             N_SSHIROL ;ON=SSHL ;VD=                                     SSHIROL  Shipping surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSHL ') 
+        call gesdict (n, nk,              N_SSHIROL , 'VN=             N_SSHIROL ;ON=SSHL ;VD=                                     SSHIROL  Shipping surface sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSHL ')
 !
-        call gesdict (n, nk,              N_SSTKROL , 'VN=             N_SSTKROL ;ON=SSTP ;VD=                                                SSTKROL  Stack sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSTP ') 
+        call gesdict (n, nk,              N_SSTKROL , 'VN=             N_SSTKROL ;ON=SSTP ;VD=                                                SSTKROL  Stack sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SSTP ')
 !
-        call gesdict (n, nk,              N_SFIRROL , 'VN=             N_SFIRROL ;ON=SFIP ;VD=                                       SFIRROL  Wildfire plume sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SFIP ') 
+        call gesdict (n, nk,              N_SFIRROL , 'VN=             N_SFIRROL ;ON=SFIP ;VD=                                       SFIRROL  Wildfire plume sulfur emissions [kg-S/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= SFIP ')
 !
         call gesdict (n, nk,              N_OAIRROW , 'VN=             N_OAIRROW ;ON=OAIR ;VD=                                      OAIRROW  Aviation organic carbon emissions [kg-C/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
@@ -903,17 +903,17 @@
 !
         call gesdict (n, nk,              N_OFIRROW , 'VN=             N_OFIRROW ;ON=OFIR ;VD=                                OFIRROW  Wildfire plume organic carbon emissions [kg-C/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_OAIRROL , 'VN=             N_OAIRROL ;ON=OAIP ;VD=                                     OAIRROL  Aviation organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OAIP ') 
+        call gesdict (n, nk,              N_OAIRROL , 'VN=             N_OAIRROL ;ON=OAIP ;VD=                                     OAIRROL  Aviation organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OAIP ')
 !
-        call gesdict (n, nk,              N_OSFCROL , 'VN=             N_OSFCROL ;ON=OSFP ;VD=                        OSFCROL  Anthropogenic surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSFP ') 
+        call gesdict (n, nk,              N_OSFCROL , 'VN=             N_OSFCROL ;ON=OSFP ;VD=                        OSFCROL  Anthropogenic surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSFP ')
 !
-        call gesdict (n, nk,              N_OBIOROL , 'VN=             N_OBIOROL ;ON=OBIP ;VD=                      OBIOROL  Biomass burning surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OBIP ') 
+        call gesdict (n, nk,              N_OBIOROL , 'VN=             N_OBIOROL ;ON=OBIP ;VD=                      OBIOROL  Biomass burning surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OBIP ')
 !
-        call gesdict (n, nk,              N_OSHIROL , 'VN=             N_OSHIROL ;ON=OSHP ;VD=                             OSHIROL  Shipping surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSHP ') 
+        call gesdict (n, nk,              N_OSHIROL , 'VN=             N_OSHIROL ;ON=OSHP ;VD=                             OSHIROL  Shipping surface organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSHP ')
 !
-        call gesdict (n, nk,              N_OSTKROL , 'VN=             N_OSTKROL ;ON=OSTP ;VD=                                        OSTKROL  Stack organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSTP ') 
+        call gesdict (n, nk,              N_OSTKROL , 'VN=             N_OSTKROL ;ON=OSTP ;VD=                                        OSTKROL  Stack organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OSTP ')
 !
-        call gesdict (n, nk,              N_OFIRROL , 'VN=             N_OFIRROL ;ON=OFIP ;VD=                               OFIRROL  Wildfire plume organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OFIP ') 
+        call gesdict (n, nk,              N_OFIRROL , 'VN=             N_OFIRROL ;ON=OFIP ;VD=                               OFIRROL  Wildfire plume organic carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= OFIP ')
 !
         call gesdict (n, nk,              N_BAIRROW , 'VN=             N_BAIRROW ;ON=BAIR ;VD=                                        BAIRROW  Aviation black carbon emissions [kg-C/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
@@ -927,17 +927,17 @@
 !
         call gesdict (n, nk,              N_BFIRROW , 'VN=             N_BFIRROW ;ON=BFIR ;VD=                                  BFIRROW  Wildfire plume black carbon emissions [kg-C/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_BAIRROL , 'VN=             N_BAIRROL ;ON=BAIP ;VD=                                       BAIRROL  Aviation black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BAIP ') 
+        call gesdict (n, nk,              N_BAIRROL , 'VN=             N_BAIRROL ;ON=BAIP ;VD=                                       BAIRROL  Aviation black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BAIP ')
 !
-        call gesdict (n, nk,              N_BSFCROL , 'VN=             N_BSFCROL ;ON=BSFP ;VD=                          BSFCROL  Anthropogenic surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSFP ') 
+        call gesdict (n, nk,              N_BSFCROL , 'VN=             N_BSFCROL ;ON=BSFP ;VD=                          BSFCROL  Anthropogenic surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSFP ')
 !
-        call gesdict (n, nk,              N_BBIOROL , 'VN=             N_BBIOROL ;ON=BBIP ;VD=                        BBIOROL  Biomass burning surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BBIP ') 
+        call gesdict (n, nk,              N_BBIOROL , 'VN=             N_BBIOROL ;ON=BBIP ;VD=                        BBIOROL  Biomass burning surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BBIP ')
 !
-        call gesdict (n, nk,              N_BSHIROL , 'VN=             N_BSHIROL ;ON=BSHP ;VD=                               BSHIROL  Shipping surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSHP ') 
+        call gesdict (n, nk,              N_BSHIROL , 'VN=             N_BSHIROL ;ON=BSHP ;VD=                               BSHIROL  Shipping surface black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSHP ')
 !
-        call gesdict (n, nk,              N_BSTKROL , 'VN=             N_BSTKROL ;ON=BSTP ;VD=                                          BSTKROL  Stack black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSTP ') 
+        call gesdict (n, nk,              N_BSTKROL , 'VN=             N_BSTKROL ;ON=BSTP ;VD=                                          BSTKROL  Stack black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BSTP ')
 !
-        call gesdict (n, nk,              N_BFIRROL , 'VN=             N_BFIRROL ;ON=BFIP ;VD=                                 BFIRROL  Wildfire plume black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BFIP ') 
+        call gesdict (n, nk,              N_BFIRROL , 'VN=             N_BFIRROL ;ON=BFIP ;VD=                                 BFIRROL  Wildfire plume black carbon emissions [kg-C/(m2-sec)]  ;VS=row                                 ;VB=p1 ;IN= BFIP ')
 #endif
 #endif
 #if (defined(pla) && defined(pfrc))
@@ -1028,7 +1028,7 @@
 !
         call gesdict (n, nk,               N_XFSROW , 'VN=              N_XFSROW ;ON=XFxx ;VD=                                 XFSROW  Average surface flux injection of tracer. [Kg/(m2-sec)] ;VS=row*'//                 C_NTRAC//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_XSFXROL , 'VN=             N_XSFXROL ;ON=XMxx ;VD=  XSFXROL  Specified mid-monthly surface flux injection of any generalized tracer [Kg/(m2-sec)]  ;VS=row*'//                 C_NTRAC//'  ;VB=p1 ;IN= XMxx ') 
+        call gesdict (n, nk,              N_XSFXROL , 'VN=             N_XSFXROL ;ON=XMxx ;VD=  XSFXROL  Specified mid-monthly surface flux injection of any generalized tracer [Kg/(m2-sec)]  ;VS=row*'//                 C_NTRAC//'  ;VB=p1 ;IN= XMxx ')
 !
         call gesdict (n, nk,              N_XSFXROW , 'VN=             N_XSFXROW ;ON=XSxx ;VD=                           XSFXROW  Instantaneous surface flux injection of tracer [Kg/(m2-sec)] ;VS=row*'//                 C_NTRAC//' ;VB=p1' )
 !
@@ -1055,17 +1055,17 @@
 !C     * LAND SURFACE SCHEME ARRAYS.
 !C
 !
-        call gesdict (n, nk,              N_ALICROT , 'VN=             N_ALICROT ;ON=ALIC ;VD=       ALICROT  Tiled (land only) weighted near-infrared albedo of CLASS canopy type [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= ALIC ') 
+        call gesdict (n, nk,              N_ALICROT , 'VN=             N_ALICROT ;ON=ALIC ;VD=       ALICROT  Tiled (land only) weighted near-infrared albedo of CLASS canopy type [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= ALIC ')
 !
-        call gesdict (n, nk,              N_ALVCROT , 'VN=             N_ALVCROT ;ON=ALVC ;VD=            ALVCROT  Tiled (land only) weighted visible albedo of CLASS canopy type) [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= ALVC ') 
+        call gesdict (n, nk,              N_ALVCROT , 'VN=             N_ALVCROT ;ON=ALVC ;VD=            ALVCROT  Tiled (land only) weighted visible albedo of CLASS canopy type) [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= ALVC ')
 !
-        call gesdict (n, nk,              N_CLAYROT , 'VN=             N_CLAYROT ;ON=CLAY ;VD=                          CLAYROT  Tiled (land only) amount of clay in soil layer for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= CLAY ') 
+        call gesdict (n, nk,              N_CLAYROT , 'VN=             N_CLAYROT ;ON=CLAY ;VD=                          CLAYROT  Tiled (land only) amount of clay in soil layer for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= CLAY ')
 !
-        call gesdict (n, nk,              N_CMASROT , 'VN=             N_CMASROT ;ON=CMAS ;VD=                            CMASROT  Tiled (land only) canopy mass of CLASS canopy type [Kg/m2]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= CMAS ') 
+        call gesdict (n, nk,              N_CMASROT , 'VN=             N_CMASROT ;ON=CMAS ;VD=                            CMASROT  Tiled (land only) canopy mass of CLASS canopy type [Kg/m2]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= CMAS ')
 !
         call gesdict (n, nk,               N_DZGROW , 'VN=              N_DZGROW ;ON= DZG ;VD=                        DZGROW  Invariant depth of soil layer aggregated over all land tiles [m] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_FCANROT , 'VN=             N_FCANROT ;ON=FCAN ;VD=                      FCANROT  Tiled (land only) areal fraction of CLASS canopy type [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= FCAN ') 
+        call gesdict (n, nk,              N_FCANROT , 'VN=             N_FCANROT ;ON=FCAN ;VD=                      FCANROT  Tiled (land only) areal fraction of CLASS canopy type [fraction]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= FCAN ')
 !
         call gesdict (n, nk,              N_GFLXROW , 'VN=             N_GFLXROW ;ON=GFLX ;VD=                          GFLXROW  Heat flux at the interfaces between soil/bedrock layer [W/m2] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
@@ -1073,13 +1073,13 @@
 !
         call gesdict (n, nk,              N_HMFGROW , 'VN=             N_HMFGROW ;ON=HMFG ;VD=                    HMFGROW  Energy used in melting/ freezing of ice/water in soil layers [W/m2] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_LAMNROT , 'VN=             N_LAMNROT ;ON=LAMN ;VD=        LAMNROT  Tiled (land only) minimum leaf area index of CLASS canopy type [dimensionless]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= LAMN ') 
+        call gesdict (n, nk,              N_LAMNROT , 'VN=             N_LAMNROT ;ON=LAMN ;VD=        LAMNROT  Tiled (land only) minimum leaf area index of CLASS canopy type [dimensionless]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= LAMN ')
 !
-        call gesdict (n, nk,              N_LAMXROT , 'VN=             N_LAMXROT ;ON=LAMX ;VD=        LAMXROT  Tiled (land only) maximum leaf area index of CLASS canopy type [dimensionless]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= LAMX ') 
+        call gesdict (n, nk,              N_LAMXROT , 'VN=             N_LAMXROT ;ON=LAMX ;VD=        LAMXROT  Tiled (land only) maximum leaf area index of CLASS canopy type [dimensionless]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= LAMX ')
 !
-        call gesdict (n, nk,              N_LNZ0ROT , 'VN=             N_LNZ0ROT ;ON=LNZ0 ;VD= LNZ0ROT  Tiled (land only) LN of surface roughness length of CLASS canopy type [dimensionless]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= LNZ0 ') 
+        call gesdict (n, nk,              N_LNZ0ROT , 'VN=             N_LNZ0ROT ;ON=LNZ0 ;VD= LNZ0ROT  Tiled (land only) LN of surface roughness length of CLASS canopy type [dimensionless]  ;VS=row*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= LNZ0 ')
 !
-        call gesdict (n, nk,              N_ORGMROT , 'VN=             N_ORGMROT ;ON=ORGM ;VD=                ORGMROT  Tiled (land only) amount of organic matter in soil layer for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= ORGM ') 
+        call gesdict (n, nk,              N_ORGMROT , 'VN=             N_ORGMROT ;ON=ORGM ;VD=                ORGMROT  Tiled (land only) amount of organic matter in soil layer for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= ORGM ')
 !
         call gesdict (n, nk,              N_PORGROW , 'VN=             N_PORGROW ;ON=PORG ;VD=           PORGROW  Invariant soil layer porosity aggregated over all land tiles [dimensionless] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
@@ -1117,17 +1117,17 @@
 !
         call gesdict (n, nk,              N_QFVGROW , 'VN=             N_QFVGROW ;ON=QFVG ;VD=                   QFVGROW  Water extraction from soil layers due to transpiration [Kg/(m2-sec)] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_ROOTROT , 'VN=             N_ROOTROT ;ON=ROOT ;VD=                              ROOTROT  Tiled rooting depth (land only) of CLASS canopy type [m]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= ROOT ') 
+        call gesdict (n, nk,              N_ROOTROT , 'VN=             N_ROOTROT ;ON=ROOT ;VD=                              ROOTROT  Tiled rooting depth (land only) of CLASS canopy type [m]  ;VS=row*'//             C_NTLD_ICAN//'  ;VB=p1 ;IN= ROOT ')
 !
-        call gesdict (n, nk,              N_SANDROT , 'VN=             N_SANDROT ;ON=SAND ;VD=                          SANDROT  Tiled amount of sand in soil layer (land only) for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= SAND ') 
+        call gesdict (n, nk,              N_SANDROT , 'VN=             N_SANDROT ;ON=SAND ;VD=                          SANDROT  Tiled amount of sand in soil layer (land only) for CLASS [%]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= SAND ')
 !
         call gesdict (n, nk,                N_TGROW , 'VN=               N_TGROW ;ON=  TG ;VD=                  TGROW  Instantaneous soil layer temperature aggregated over all land tiles [K] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
-        call gesdict (n, nk,                N_TGROT , 'VN=               N_TGROT ;ON= TGT ;VD=                                                    TGROT  Land tile soil later temperature [K]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= TBAR ') 
+        call gesdict (n, nk,                N_TGROT , 'VN=               N_TGROT ;ON= TGT ;VD=                                                    TGROT  Land tile soil later temperature [K]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= TBAR ')
 !
-        call gesdict (n, nk,              N_THICROT , 'VN=             N_THICROT ;ON=THIC ;VD=                  THICROT  Land tile soil layer volumetric frozen water content [dimensionless]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= THIC ') 
+        call gesdict (n, nk,              N_THICROT , 'VN=             N_THICROT ;ON=THIC ;VD=                  THICROT  Land tile soil layer volumetric frozen water content [dimensionless]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= THIC ')
 !
-        call gesdict (n, nk,              N_THLQROT , 'VN=             N_THLQROT ;ON=THLQ ;VD=                  THLQROT  Land tile soil layer volumetric liquid water content [dimensionless]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= THLQ ') 
+        call gesdict (n, nk,              N_THLQROT , 'VN=             N_THLQROT ;ON=THLQ ;VD=                  THLQROT  Land tile soil layer volumetric liquid water content [dimensionless]  ;VS=row*'//             C_NTLD_IGND//'  ;VB=p1 ;IN= THLQ ')
 !
         call gesdict (n, nk,               N_WGFROW , 'VN=              N_WGFROW ;ON= WGF ;VD=                                   WGFROW  Instantaneous soil layer frozen water content [Kg/m2] ;VS=row*'//                  C_IGND//' ;VB=p1' )
 !
@@ -1138,7 +1138,7 @@
 !
         call gesdict (n, nk,                N_ANROT , 'VN=               N_ANROT ;ON= ANT ;VD=                                                        ANROT  Tiled snow albedo [dimensionless] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
-        call gesdict (n, nk,              N_DPTHROT , 'VN=             N_DPTHROT ;ON=DPTT ;VD=                              DPTHROT  Tiled soil depth (land only) in soil layer for CLASS [m]  ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN= DPTT ') 
+        call gesdict (n, nk,              N_DPTHROT , 'VN=             N_DPTHROT ;ON=DPTT ;VD=                              DPTHROT  Tiled soil depth (land only) in soil layer for CLASS [m]  ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN= DPTT ')
 !
         call gesdict (n, nk,             N_ALGDVROT , 'VN=            N_ALGDVROT ;ON=ALDV ;VD=                                           ALGDVROT  Tiled visible albedo of dry soil [fraction] ;VS=row*'//                  C_NTLD//' ;VB=p1' )
 !
@@ -1152,7 +1152,7 @@
 !
         call gesdict (n, nk,              N_DPTHROW , 'VN=             N_DPTHROW ;ON=DPTH ;VD=                                DPTHROW  Soil layer depth aggregated over (only) land tiles. [m] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,               N_DRNROT , 'VN=              N_DRNROT ;ON= DRN ;VD= DRNROT  Tiled (land only) drainage factor for CLASS. NOTE that this is currently overwritten by ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN=  DRN ') 
+        call gesdict (n, nk,               N_DRNROT , 'VN=              N_DRNROT ;ON= DRN ;VD= DRNROT  Tiled (land only) drainage factor for CLASS. NOTE that this is currently overwritten by ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN=  DRN ')
 !
         call gesdict (n, nk,                N_DRROW , 'VN=               N_DRROW ;ON=  DR ;VD=                       DRROW  Neutral drag coefficient aggregated over all tiles [dimensionless] ;VS=row                                ;VB=p1' )
 !
@@ -1266,7 +1266,7 @@
 !
         call gesdict (n, nk,              N_SMLTROW , 'VN=             N_SMLTROW ;ON=SMLT ;VD=                                                        SMLTROW  Snow melting rate [Kg/(m2-sec)] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_SOCIROT , 'VN=             N_SOCIROT ;ON=SOCI ;VD=                                   SOCIROT  Tiled (land only) soil colour index [dimensionless]  ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN= SOCI ') 
+        call gesdict (n, nk,              N_SOCIROT , 'VN=             N_SOCIROT ;ON=SOCI ;VD=                                   SOCIROT  Tiled (land only) soil colour index [dimensionless]  ;VS=row*'//                  C_NTLD//'  ;VB=p1 ;IN= SOCI ')
 !
         call gesdict (n, nk,              N_TBASROW , 'VN=             N_TBASROW ;ON=TBAS ;VD=            TBASROW  Instantaneous bedrock temperature aggregated over all land (only) tiles [K] ;VS=row                                ;VB=p1' )
 !
@@ -1412,48 +1412,48 @@
 !
         call gesdict (n, nk,              N_WETFROW , 'VN=             N_WETFROW ;ON=WETF ;VD=                                   WETFROW  Specified wetland fraction read from file [fraction] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_WETSROW , 'VN=             N_WETSROW ;ON=WETS ;VD= WETSROW  Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ;VS=row                                 ;VB=p1 ;IN= WETS ') 
+        call gesdict (n, nk,              N_WETSROW , 'VN=             N_WETSROW ;ON=WETS ;VD= WETSROW  Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ;VS=row                                 ;VB=p1 ;IN= WETS ')
 !
-        call gesdict (n, nk,              N_LGHTROW , 'VN=             N_LGHTROW ;ON=LGHT ;VD=                                                     LGHTROW  Total lightning [flashes/(m2-yr)]  ;VS=row                                 ;VB=p1 ;IN= LGT1 ') 
+        call gesdict (n, nk,              N_LGHTROW , 'VN=             N_LGHTROW ;ON=LGHT ;VD=                                                     LGHTROW  Total lightning [flashes/(m2-yr)]  ;VS=row                                 ;VB=p1 ;IN= LGT1 ')
 !C
 !C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
 !C
 !
-        call gesdict (n, nk,             N_SOILCROT , 'VN=            N_SOILCROT ;ON=CSOC ;VD=                                     SOILCROT  Soil carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CSOC ') 
+        call gesdict (n, nk,             N_SOILCROT , 'VN=            N_SOILCROT ;ON=CSOC ;VD=                                     SOILCROT  Soil carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CSOC ')
 !
-        call gesdict (n, nk,             N_LITRCROT , 'VN=            N_LITRCROT ;ON=CLTR ;VD=                                   LITRCROT  Litter carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CLTR ') 
+        call gesdict (n, nk,             N_LITRCROT , 'VN=            N_LITRCROT ;ON=CLTR ;VD=                                   LITRCROT  Litter carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CLTR ')
 !
-        call gesdict (n, nk,             N_ROOTCROT , 'VN=            N_ROOTCROT ;ON=CRTM ;VD=                                                   ROOTCROT  Root carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CRTM ') 
+        call gesdict (n, nk,             N_ROOTCROT , 'VN=            N_ROOTCROT ;ON=CRTM ;VD=                                                   ROOTCROT  Root carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CRTM ')
 !
-        call gesdict (n, nk,             N_STEMCROT , 'VN=            N_STEMCROT ;ON=CSTM ;VD=                                                   STEMCROT  Stem carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CSTM ') 
+        call gesdict (n, nk,             N_STEMCROT , 'VN=            N_STEMCROT ;ON=CSTM ;VD=                                                   STEMCROT  Stem carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CSTM ')
 !
-        call gesdict (n, nk,            N_GLEAFCROT , 'VN=           N_GLEAFCROT ;ON=CGLF ;VD=                                            GLEAFCROT  Green leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CGLF ') 
+        call gesdict (n, nk,            N_GLEAFCROT , 'VN=           N_GLEAFCROT ;ON=CGLF ;VD=                                            GLEAFCROT  Green leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CGLF ')
 !
-        call gesdict (n, nk,            N_BLEAFCROT , 'VN=           N_BLEAFCROT ;ON=CBLF ;VD=                                            BLEAFCROT  Brown leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CBLF ') 
+        call gesdict (n, nk,            N_BLEAFCROT , 'VN=           N_BLEAFCROT ;ON=CBLF ;VD=                                            BLEAFCROT  Brown leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CBLF ')
 !
-        call gesdict (n, nk,             N_FALLHROT , 'VN=            N_FALLHROT ;ON=HFHL ;VD=                  FALLHROT  Leaf fall or harvest loss for deciduous and crop CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HFHL ') 
+        call gesdict (n, nk,             N_FALLHROT , 'VN=            N_FALLHROT ;ON=HFHL ;VD=                  FALLHROT  Leaf fall or harvest loss for deciduous and crop CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HFHL ')
 !
-        call gesdict (n, nk,             N_POSPHROT , 'VN=            N_POSPHROT ;ON=HPAD ;VD= POSPHROT  Days with positive net photosynthesis rate for use in CTEM phenology subroutine [days ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HPAD ') 
+        call gesdict (n, nk,             N_POSPHROT , 'VN=            N_POSPHROT ;ON=HPAD ;VD= POSPHROT  Days with positive net photosynthesis rate for use in CTEM phenology subroutine [days ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HPAD ')
 !
-        call gesdict (n, nk,             N_LEAFSROT , 'VN=            N_LEAFSROT ;ON=HLST ;VD=                                  LEAFSROT  Leaf status of CTEM PFTs for phenology purposes [-]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLST ') 
+        call gesdict (n, nk,             N_LEAFSROT , 'VN=            N_LEAFSROT ;ON=HLST ;VD=                                  LEAFSROT  Leaf status of CTEM PFTs for phenology purposes [-]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLST ')
 !
-        call gesdict (n, nk,             N_GROWTROT , 'VN=            N_GROWTROT ;ON=HGEF ;VD=                        GROWTROT  Growth efficiency of CTEM PFTs for mortality [KgC/m2)/(m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HGEF ') 
+        call gesdict (n, nk,             N_GROWTROT , 'VN=            N_GROWTROT ;ON=HGEF ;VD=                        GROWTROT  Growth efficiency of CTEM PFTs for mortality [KgC/m2)/(m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HGEF ')
 !
-        call gesdict (n, nk,             N_LASTRROT , 'VN=            N_LASTRROT ;ON=HCRT ;VD=                         LASTRROT  Root mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCRT ') 
+        call gesdict (n, nk,             N_LASTRROT , 'VN=            N_LASTRROT ;ON=HCRT ;VD=                         LASTRROT  Root mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCRT ')
 !
-        call gesdict (n, nk,             N_LASTSROT , 'VN=            N_LASTSROT ;ON=HCST ;VD=                         LASTSROT  Stem mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCST ') 
+        call gesdict (n, nk,             N_LASTSROT , 'VN=            N_LASTSROT ;ON=HCST ;VD=                         LASTSROT  Stem mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCST ')
 !
-        call gesdict (n, nk,            N_THISYLROT , 'VN=           N_THISYLROT ;ON=HLAI ;VD=                                                     THISYLROT  This year_s maximum LAI [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLAI ') 
+        call gesdict (n, nk,            N_THISYLROT , 'VN=           N_THISYLROT ;ON=HLAI ;VD=                                                     THISYLROT  This year_s maximum LAI [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLAI ')
 !
-        call gesdict (n, nk,             N_STEMHROT , 'VN=            N_STEMHROT ;ON=HSHL ;VD=                                             STEMHROT  Stem harvest loss for crop PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HSHL ') 
+        call gesdict (n, nk,             N_STEMHROT , 'VN=            N_STEMHROT ;ON=HSHL ;VD=                                             STEMHROT  Stem harvest loss for crop PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HSHL ')
 !
-        call gesdict (n, nk,             N_ROOTHROT , 'VN=            N_ROOTHROT ;ON=HRHL ;VD=                                            ROOTHROT  Root harvest loss for crops PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HRHL ') 
+        call gesdict (n, nk,             N_ROOTHROT , 'VN=            N_ROOTHROT ;ON=HRHL ;VD=                                            ROOTHROT  Root harvest loss for crops PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HRHL ')
 !
-        call gesdict (n, nk,             N_TEMPCROT , 'VN=            N_TEMPCROT ;ON=HTMP ;VD= TEMPCROT  Cold days counter for tracking days below a certain temperature threshold for NDL DCD ;VS=row*'//                C_NTLD_2//'  ;VB=p1 ;IN= HTMP ') 
+        call gesdict (n, nk,             N_TEMPCROT , 'VN=            N_TEMPCROT ;ON=HTMP ;VD= TEMPCROT  Cold days counter for tracking days below a certain temperature threshold for NDL DCD ;VS=row*'//                C_NTLD_2//'  ;VB=p1 ;IN= HTMP ')
 !
-        call gesdict (n, nk,             N_AILCBROT , 'VN=            N_AILCBROT ;ON=AILB ;VD=                                                      AILCBROT  Brown LAI for CTEM PFTs [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= AILB ') 
+        call gesdict (n, nk,             N_AILCBROT , 'VN=            N_AILCBROT ;ON=AILB ;VD=                                                      AILCBROT  Brown LAI for CTEM PFTs [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= AILB ')
 !
-        call gesdict (n, nk,             N_BMASVROT , 'VN=            N_BMASVROT ;ON=BMSV ;VD=                                          BMASVROT  Above-ground biomass for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= BMSV ') 
+        call gesdict (n, nk,             N_BMASVROT , 'VN=            N_BMASVROT ;ON=BMSV ;VD=                                          BMASVROT  Above-ground biomass for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= BMSV ')
 !
 !C     Vivek's comment
 !C     Vegetation height is an output variable but not currently outputted
@@ -1464,9 +1464,9 @@
         call gesdict (n, nk,             N_ROOTDROT , 'VN=            N_ROOTDROT ;ON=ROTD ;VD=                                                                 ROOTDROT  95% rooting depth [m] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
 !C
 !
-        call gesdict (n, nk,              N_PREFROT , 'VN=             N_PREFROT ;ON=FCNP ;VD=                          PREFROT  Previous month_s fractional coverage of CTEM PFTs [fraction]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= FCNP ') 
+        call gesdict (n, nk,              N_PREFROT , 'VN=             N_PREFROT ;ON=FCNP ;VD=                          PREFROT  Previous month_s fractional coverage of CTEM PFTs [fraction]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= FCNP ')
 !
-        call gesdict (n, nk,              N_NEWFROT , 'VN=             N_NEWFROT ;ON=FCNN ;VD=                              NEWFROT  Next month_s fractional coverage of CTEM PFTs [fraction]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= FCNN ') 
+        call gesdict (n, nk,              N_NEWFROT , 'VN=             N_NEWFROT ;ON=FCNN ;VD=                              NEWFROT  Next month_s fractional coverage of CTEM PFTs [fraction]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= FCNN ')
 !C
 !
         call gesdict (n, nk,              N_CVEGROT , 'VN=             N_CVEGROT ;ON=VEGT ;VD=                                              CVEGROT  Grid-averaged vegetation biomass [KgC/m2] ;VS=row*'//                  C_NTLD//' ;VB=p1' )
@@ -1602,35 +1602,35 @@
 !
         call gesdict (n, nk,              N_VTAUROW , 'VN=             N_VTAUROW ;ON=VTAU ;VD=                                    VTAUROW  Explosive volcano optical thickness [dimensionless] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_VTAUROL , 'VN=             N_VTAUROL ;ON=VTAL ;VD=                                   VTAUROL  Target interpolation field for VTAU [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= VTAL ') 
+        call gesdict (n, nk,              N_VTAUROL , 'VN=             N_VTAUROL ;ON=VTAL ;VD=                                   VTAUROL  Target interpolation field for VTAU [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= VTAL ')
 !
         call gesdict (n, nk,        N_SW_EXT_SA_ROW , 'VN=       N_SW_EXT_SA_ROW ;ON=SWEx ;VD=         SW_EXT_SA_ROW  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m] ;VS=row*'//             C_LEVSA_NBS//' ;VB=p1' )
 !
-        call gesdict (n, nk,        N_SW_EXT_SA_ROL , 'VN=       N_SW_EXT_SA_ROL ;ON=SLEx ;VD=        SW_EXT_SA_ROL  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]  ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLEx ') 
+        call gesdict (n, nk,        N_SW_EXT_SA_ROL , 'VN=       N_SW_EXT_SA_ROL ;ON=SLEx ;VD=        SW_EXT_SA_ROL  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]  ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLEx ')
 !
         call gesdict (n, nk,        N_SW_SSA_SA_ROW , 'VN=       N_SW_SSA_SA_ROW ;ON=SWSx ;VD= SW_SSA_SA_ROW  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=row*'//             C_LEVSA_NBS//' ;VB=p1' )
 !
-        call gesdict (n, nk,        N_SW_SSA_SA_ROL , 'VN=       N_SW_SSA_SA_ROL ;ON=SLSx ;VD= SW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLSx ') 
+        call gesdict (n, nk,        N_SW_SSA_SA_ROL , 'VN=       N_SW_SSA_SA_ROL ;ON=SLSx ;VD= SW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLSx ')
 !
         call gesdict (n, nk,          N_SW_G_SA_ROW , 'VN=         N_SW_G_SA_ROW ;ON=SWGx ;VD=  SW_G_SA_ROW  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless] ;VS=row*'//             C_LEVSA_NBS//' ;VB=p1' )
 !
-        call gesdict (n, nk,          N_SW_G_SA_ROL , 'VN=         N_SW_G_SA_ROL ;ON=SLGx ;VD= SW_G_SA_ROL  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless]  ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLGx ') 
+        call gesdict (n, nk,          N_SW_G_SA_ROL , 'VN=         N_SW_G_SA_ROL ;ON=SLGx ;VD= SW_G_SA_ROL  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless]  ;VS=row*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLGx ')
 !
         call gesdict (n, nk,        N_LW_EXT_SA_ROW , 'VN=       N_LW_EXT_SA_ROW ;ON=LWEx ;VD=       LW_EXT_SA_ROW  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m] ;VS=row*'//             C_LEVSA_NBL//' ;VB=p1' )
 !
-        call gesdict (n, nk,        N_LW_EXT_SA_ROL , 'VN=       N_LW_EXT_SA_ROL ;ON=LLEx ;VD=      LW_EXT_SA_ROL  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m]  ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLEx ') 
+        call gesdict (n, nk,        N_LW_EXT_SA_ROL , 'VN=       N_LW_EXT_SA_ROL ;ON=LLEx ;VD=      LW_EXT_SA_ROL  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m]  ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLEx ')
 !
         call gesdict (n, nk,        N_LW_SSA_SA_ROW , 'VN=       N_LW_SSA_SA_ROW ;ON=LWSx ;VD= LW_SSA_SA_ROW  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=row*'//             C_LEVSA_NBL//' ;VB=p1' )
 !
-        call gesdict (n, nk,        N_LW_SSA_SA_ROL , 'VN=       N_LW_SSA_SA_ROL ;ON=LLSx ;VD= LW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLSx ') 
+        call gesdict (n, nk,        N_LW_SSA_SA_ROL , 'VN=       N_LW_SSA_SA_ROL ;ON=LLSx ;VD= LW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLSx ')
 !
         call gesdict (n, nk,          N_LW_G_SA_ROW , 'VN=         N_LW_G_SA_ROW ;ON=LWGx ;VD= LW_G_SA_ROW  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=row*'//             C_LEVSA_NBL//' ;VB=p1' )
 !
-        call gesdict (n, nk,          N_LW_G_SA_ROL , 'VN=         N_LW_G_SA_ROL ;ON=LLGx ;VD= LW_G_SA_ROL  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLGx ') 
+        call gesdict (n, nk,          N_LW_G_SA_ROL , 'VN=         N_LW_G_SA_ROL ;ON=LLGx ;VD= LW_G_SA_ROL  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=row*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLGx ')
 !
         call gesdict (n, nk,       N_W055EXT_SA_ROW , 'VN=      N_W055EXT_SA_ROW ;ON=E055 ;VD= W055_EXT_SA_ROW  Stratospheric aerosol extinction at 550 nanometer wavelength from forcing [dim ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
-        call gesdict (n, nk,       N_W055EXT_SA_ROL , 'VN=      N_W055EXT_SA_ROL ;ON=EL55 ;VD= W055_EXT_SA_ROL  Stratospheric aerosol extinction at 550 nanometer wavelength from forcing [dim ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= EL55 ') 
+        call gesdict (n, nk,       N_W055EXT_SA_ROL , 'VN=      N_W055EXT_SA_ROL ;ON=EL55 ;VD= W055_EXT_SA_ROL  Stratospheric aerosol extinction at 550 nanometer wavelength from forcing [dim ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= EL55 ')
 !
         call gesdict (n, nk,       N_W055TAU_SA_ROW , 'VN=      N_W055TAU_SA_ROW ;ON=W055 ;VD= W055_VTAU_SA_ROW  Stratospheric aerosol optical thickness at 550 nanometer wavelength [dimensio ;VS=row                                ;VB=p1' )
 !
@@ -1642,7 +1642,7 @@
 !
         call gesdict (n, nk,       N_W110EXT_SA_ROW , 'VN=      N_W110EXT_SA_ROW ;ON=E110 ;VD= W110_EXT_SA_ROW  Stratospheric aerosol extinction at 11 micrometer wavelength from forcing [1/m ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
-        call gesdict (n, nk,       N_W110EXT_SA_ROL , 'VN=      N_W110EXT_SA_ROL ;ON=EL11 ;VD= W110_EXT_SA_ROL  Stratospheric aerosol extinction at 11 micrometer wavelength from forcing [1/m ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= EL11 ') 
+        call gesdict (n, nk,       N_W110EXT_SA_ROL , 'VN=      N_W110EXT_SA_ROL ;ON=EL11 ;VD= W110_EXT_SA_ROL  Stratospheric aerosol extinction at 11 micrometer wavelength from forcing [1/m ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= EL11 ')
 !
         call gesdict (n, nk,       N_W110TAU_SA_ROW , 'VN=      N_W110TAU_SA_ROW ;ON=W110 ;VD= W110_VTAU_SA_ROW  Stratospheric aerosol optical thickness at 11 micrometer wavelength [dimensio ;VS=row                                ;VB=p1' )
 !
@@ -1654,42 +1654,42 @@
 !
         call gesdict (n, nk,       N_PRESURE_SA_ROW , 'VN=      N_PRESURE_SA_ROW ;ON=PRSP ;VD=               PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa] ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
-        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ') 
+        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ')
 !
         call gesdict (n, nk,              N_TROPROW , 'VN=             N_TROPROW ;ON=TROP ;VD=                                                                  TROPROW  Tropopause height [m] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_TROPROL , 'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=row                                 ;VB=p1 ;IN= TROL ') 
+        call gesdict (n, nk,              N_TROPROL , 'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=row                                 ;VB=p1 ;IN= TROL ')
 #endif
 !
-        call gesdict (n, nk,              N_SPOTROW , 'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SPOT ') 
+        call gesdict (n, nk,              N_SPOTROW , 'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= SPOT ')
 !
-        call gesdict (n, nk,              N_ST01ROW , 'VN=             N_ST01ROW ;ON=ST01 ;VD=                                               ST01ROW  Fraction of soil type 1 [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST01 ') 
+        call gesdict (n, nk,              N_ST01ROW , 'VN=             N_ST01ROW ;ON=ST01 ;VD=                                               ST01ROW  Fraction of soil type 1 [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST01 ')
 !
-        call gesdict (n, nk,              N_ST02ROW , 'VN=             N_ST02ROW ;ON=ST02 ;VD=                                        ST02ROW  Fraction of medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST02 ') 
+        call gesdict (n, nk,              N_ST02ROW , 'VN=             N_ST02ROW ;ON=ST02 ;VD=                                        ST02ROW  Fraction of medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST02 ')
 !
-        call gesdict (n, nk,              N_ST03ROW , 'VN=             N_ST03ROW ;ON=ST03 ;VD=                                          ST03ROW  Fraction of fine grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST03 ') 
+        call gesdict (n, nk,              N_ST03ROW , 'VN=             N_ST03ROW ;ON=ST03 ;VD=                                          ST03ROW  Fraction of fine grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST03 ')
 !
-        call gesdict (n, nk,              N_ST04ROW , 'VN=             N_ST04ROW ;ON=ST04 ;VD=                                 ST04ROW  Fraction of coarse-medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST04 ') 
+        call gesdict (n, nk,              N_ST04ROW , 'VN=             N_ST04ROW ;ON=ST04 ;VD=                                 ST04ROW  Fraction of coarse-medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST04 ')
 !
-        call gesdict (n, nk,              N_ST06ROW , 'VN=             N_ST06ROW ;ON=ST06 ;VD=                                   ST06ROW  Fraction of fine-medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST06 ') 
+        call gesdict (n, nk,              N_ST06ROW , 'VN=             N_ST06ROW ;ON=ST06 ;VD=                                   ST06ROW  Fraction of fine-medium grain soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST06 ')
 !
-        call gesdict (n, nk,              N_ST13ROW , 'VN=             N_ST13ROW ;ON=ST13 ;VD=                                     ST13ROW  Fraction of Asian taklimakan soil [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST13 ') 
+        call gesdict (n, nk,              N_ST13ROW , 'VN=             N_ST13ROW ;ON=ST13 ;VD=                                     ST13ROW  Fraction of Asian taklimakan soil [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST13 ')
 !
-        call gesdict (n, nk,              N_ST14ROW , 'VN=             N_ST14ROW ;ON=ST14 ;VD=                                         ST14ROW  Fraction of Asian loess soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST14 ') 
+        call gesdict (n, nk,              N_ST14ROW , 'VN=             N_ST14ROW ;ON=ST14 ;VD=                                         ST14ROW  Fraction of Asian loess soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST14 ')
 !
-        call gesdict (n, nk,              N_ST15ROW , 'VN=             N_ST15ROW ;ON=ST15 ;VD=                                         ST15ROW  Fraction of Gobi desert soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST15 ') 
+        call gesdict (n, nk,              N_ST15ROW , 'VN=             N_ST15ROW ;ON=ST15 ;VD=                                         ST15ROW  Fraction of Gobi desert soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST15 ')
 !
-        call gesdict (n, nk,              N_ST16ROW , 'VN=             N_ST16ROW ;ON=ST16 ;VD=                           ST16ROW  Fraction of Asian desert and sandland soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST16 ') 
+        call gesdict (n, nk,              N_ST16ROW , 'VN=             N_ST16ROW ;ON=ST16 ;VD=                           ST16ROW  Fraction of Asian desert and sandland soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST16 ')
 !
-        call gesdict (n, nk,              N_ST17ROW , 'VN=             N_ST17ROW ;ON=ST17 ;VD=                                         ST17ROW  Fraction of Asian mixed soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST17 ') 
+        call gesdict (n, nk,              N_ST17ROW , 'VN=             N_ST17ROW ;ON=ST17 ;VD=                                         ST17ROW  Fraction of Asian mixed soils [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= ST17 ')
 !
         call gesdict (n, nk,              N_SUZ0ROW , 'VN=             N_SUZ0ROW ;ON=SUZ0 ;VD=                                              SUZ0ROW  Aerodynamic surface roughness length [cm] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_SUZ0ROL , 'VN=             N_SUZ0ROL ;ON=UZ0L ;VD=                            SUZ0ROL  Mid-month target aerodynamic surface roughness length [cm]  ;VS=row                                 ;VB=p1 ;IN= UZ0L ') 
+        call gesdict (n, nk,              N_SUZ0ROL , 'VN=             N_SUZ0ROL ;ON=UZ0L ;VD=                            SUZ0ROL  Mid-month target aerodynamic surface roughness length [cm]  ;VS=row                                 ;VB=p1 ;IN= UZ0L ')
 !
         call gesdict (n, nk,              N_PDSFROW , 'VN=             N_PDSFROW ;ON=PDSF ;VD=                           PDSFROW  Climatological potential dust areal fraction [dimensionless] ;VS=row                                ;VB=p1' )
 !
-        call gesdict (n, nk,              N_PDSFROL , 'VN=             N_PDSFROL ;ON=PDSL ;VD=         PDSFROL  Climatological mid-month target potential dust areal fraction [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= PDSL ') 
+        call gesdict (n, nk,              N_PDSFROL , 'VN=             N_PDSFROL ;ON=PDSL ;VD=         PDSFROL  Climatological mid-month target potential dust areal fraction [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= PDSL ')
 #ifdef rad_flux_profs
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere
@@ -2974,20 +2974,12 @@
         call gesdict (n, nk, hpo     , 'VN=HPO         ;ON=HPO  ;VD=non advective tracer number 3 ;VS=sls               ;VB=p1' )
         call gesdict (n, nk, H2O     , 'VN=H2O         ;ON=H2O  ;VD=non advective tracer number 4 ;VS=sls               ;VB=p1' )
 
-        call gesdict (n, nk, seed1      , 'VN=RSEED1          ;ON=SED1   ;VD=random seed number 1                                                ;VS=row               ;VB=d1')
-
-        call gesdict (n, nk, seed2      , 'VN=RSEED2          ;ON=SED2   ;VD=random seed number 2                                                ;VS=row               ;VB=d1')
-
-        call gesdict (n, nk, seed3      , 'VN=RSEED3          ;ON=SED3   ;VD=random seed number 3                                                ;VS=row               ;VB=d1')
-
-        call gesdict (n, nk, seed4      , 'VN=RSEED4          ;ON=SED4   ;VD=random seed number 4                                                ;VS=row               ;VB=d1')
-
         call gesdict (n, nk, WRK_SST    , 'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=row               ;VB=p1 ; IN=  GT ' )
 
         call gesdict (n, nk, WRK_SIC    , 'VN=WRK_SIC         ;ON=SICW  ;VD=working bus for reading sic                                          ;VS=row               ;VB=p1 ; IN= SIC ' )
 
         call gesdict (n, nk, WRK_SICN   , 'VN=WRK_SICN        ;ON=SCNW  ;VD=working bus for reading sicn                                         ;VS=row               ;VB=p1 ; IN= SICN ' )
-                              
+
         return
 
      End Subroutine phybusinit

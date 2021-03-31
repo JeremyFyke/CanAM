@@ -8,11 +8,11 @@
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
@@ -39,19 +39,9 @@
 #include <arch_specific.hf>
 #include <WhiteBoard.hf>
 #include <msg.h>
-#include <gmm.hf>
 !#include "options.cdk"
 #include "physteps.cdk"
 #include "setaexe.cdk"
-!#include "cccma_options.cdk"
-
-      real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,          &
-              f12_ppm, f113_ppm, f114_ppm                            
-      common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-                      f12_ppm, f113_ppm, f114_ppm
-      real :: rad_params (8)
-      type(gmm_metadata) :: meta_1d
-      real, pointer, dimension (:) :: phy_param => null()
 
       integer:: timestamp_at_zero, timestamp_at_current
       logical:: lsday
@@ -80,11 +70,11 @@
 #include "ctem_time.h"
 #else
       integer month
-#endif      
+#endif
 
       data mmd/ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365/
       data bmd/ 0, 31, 59, 90,120,151,181,212,243,273,304,334,365/
-      data lmd/32, 60, 91,121,152,182,213,244,274,305,335,1/  
+      data lmd/32, 60, 91,121,152,182,213,244,274,305,335,1/
       data nmd/31,28,31,30,31,30,31,31,30,31,30,31/
 
     !
@@ -123,7 +113,7 @@
       year = year + nyears
       iday = ndays - nyears*365 +1
 
-	do i=1,13     
+	do i=1,13
         if( iday.ge.mmd(i) .and. iday.lt.mmd(i+1) ) mday=mmd(i+1)
         enddo
         if (mday.eq.365) mday=16
@@ -149,16 +139,16 @@
                            lndcvrmod,lndcvr_offset)
 
 !      ctem_done_L=.false.
-!      endif  
+!      endif
 !     * update ctem interpolation variables if have reach new
 !     * mid-month on final coupling step of day.
-      
+
 !      if(gmt.eq.0. .and.                              &
 !        iday.eq.start_days_of_months(month)+14 .and. &
-!        lndcvrmod.eq.12345) then      
+!        lndcvrmod.eq.12345) then
 !       call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 !      endif
-#endif      
+#endif
 
 #if defined (with_solvar)
 !
@@ -182,26 +172,17 @@
 
       call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
                     issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                    isst,lsday,ls3hr,lsst,delt,ndays,nsecs) 
+                    isst,lsday,ls3hr,lsst,delt,ndays,nsecs)
 !
 !     * calculate monthly saving frequency for current timestep.
 !
       ismon = nint( nmd(month)*sid/delt )
 
-	if(first_call_L .and. F_stepcount.ne.0) then
-        F_istat = gmm_get ('PHY_PARAM_1d',phy_param)
-	rad_params = phy_param
-        solar_c = rad_params(1)
-        co2_ppm = rad_params(2)
-        ch4_ppm = rad_params(3)
-        n2o_ppm = rad_params(4)
-        f11_ppm = rad_params(5)
-        f12_ppm = rad_params(6)
-        f113_ppm= rad_params(7)
-        f114_ppm= rad_params(8)
-	endif
-
-      first_call_L = .false.
+!      * Ensure GHG interpolation can be done at the beginning of restarts
+      if (first_call_L) then
+         lsday = .true.
+         rday = floor(rday)
+      end if
 
       if (interp_ghgts .and. lsday) then
         !--- Interpolate GHG scenario values to the current time
@@ -209,24 +190,12 @@
         call interp_ghg_scenario2(curr_time, F_stepcount, mynode)
       endif
 
-       if (F_stepcount.ne.0 .and. (.not.first_call_L) )  then
-        rad_params(1)= solar_c
-        rad_params(2)= co2_ppm
-        rad_params(3)= ch4_ppm
-        rad_params(4)= n2o_ppm
-        rad_params(5)= f11_ppm
-        rad_params(6)= f12_ppm
-        rad_params(7)= f113_ppm
-        rad_params(8)= f114_ppm
-       F_istat = gmm_get ('PHY_PARAM_1d', phy_param)
-       phy_param = rad_params
-       endif
-
+      first_call_L = .false.
 
       if(lclw) lcsw=.true.
 
         F_istat = RMN_OK
-    
+
     !
     !---------------------------------------------------------------
     !
@@ -235,7 +204,7 @@
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

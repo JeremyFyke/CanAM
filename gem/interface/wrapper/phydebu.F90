@@ -123,9 +123,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       integer ::  mynode,err
 
       real*8 :: ptoit_8
-      integer :: gmmstat
-      type(gmm_metadata) :: meta_1d
-      real, pointer, dimension (:) :: phy_param => null()
 
       real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
               f12_ppm, f113_ppm, f114_ppm
@@ -148,9 +145,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real  sg(p_nk-1)
    common /hyb_r/hyb
 
-	do n=1,p_nk-1
-	sg(n)=hyb(n)
-	enddo
+   do n=1,p_nk-1
+      sg(n)=hyb(n)
+   enddo
 
    F_istat = PHY_ERROR
 
@@ -448,9 +445,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! BUSENT, BUSDYN, BUSPER and BUSVOL
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni,p_nk)
-
-   call gmm_build_meta2D ( meta_1d, 1,8,0,0,8, 0,0,0,0,0,0,GMM_NULL_FLAGS )
-   gmmstat= gmm_create ('PHY_PARAM_1d', phy_param ,meta_1d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
 
    gmmk_seed1_s = 'RSEED1'
    gmmk_seed2_s = 'RSEED2'

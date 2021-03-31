@@ -25,10 +25,10 @@ cccjob --out=${runid}_plotjob --job="$plotdef" runid=${runid} crawork=$crawork \
        chunk=$chunk resol="128_64" 
 
 # concatenate pooling and ploting string
-cat ${runid}_pooljob ${runid}_plotjob > js_${runid}_poolplot_jobstring
+cat ${runid}_pooljob ${runid}_plotjob > js_${runid}_poolplotjob
 
 # submit string
-rsub ${TRUE_HOST#*-} js_${runid}_poolplot_jobstring
+rsub ${TRUE_HOST#*-} js_${runid}_poolplotjob
 
 #cleanup
 rm -f ${runid}_runtime ${runid}_pooljob ${runid}_plotjob

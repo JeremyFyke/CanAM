@@ -120,7 +120,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       external :: nc4to8
       integer :: init_ghg_mode, ksalb
       real :: pinv, fvort, pii
-      integer ::  mynode,err
+      integer ::  mynode
 
       real*8 :: ptoit_8
 
@@ -140,14 +140,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: i, nv, myproc, ier, type, sizeof, ntr, options
    real    :: dt0, dti0
    !---------------------------------------------------------------------
-   integer, parameter :: maxhlev=200
-   real, dimension (maxhlev) :: hyb
-   real  sg(p_nk-1)
-   common /hyb_r/hyb
-
-   do n=1,p_nk-1
-      sg(n)=hyb(n)
-   enddo
+   integer :: nlevs
+   real, dimension(p_nk+1) :: hybm
 
    F_istat = PHY_ERROR
 
@@ -156,11 +150,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-!QMW>>>
-      mynode = 0
-      err= wb_get('model/Vgrid/ptop'   ,ptoit_8)
-      ptoit=ptoit_8
+   mynode = 0
+   ier = wb_get('model/Vgrid/ptop', ptoit_8)
+   ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
+   ptoit = ptoit_8
 
+!QMW>>>
 !QMW      ilev  = p_nk-1
       ilevp1=ilev+1
       lonsl = p_ni
@@ -245,11 +240,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
 !     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 !     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
-!     * !!!!!!! NOTE THIS HARD-CODES LEV1=2 FOR NOW AS A WORKAROUND,
-!     *         BECAUSE "SHB(ILEV)" NOT AVAILABLE IN GEM ENVIRONMENT !!!!
 !
-!      CALL TOPLW_GEM
-      CALL TOPLW(SG,PTOIT,p_nk-1)
+      CALL TOPLW(HYBM,PTOIT,p_nk-1)
 !
 !     * DEFINE RADIATION CONSTANTS AND DATA HERE. NOTE THAT FOR TIME-
 !     * VARYING CONSTANTS, ONE CAN USE THESE AS VALUES AT KOUNT=0, THEN
@@ -299,7 +291,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       CALL INIT_SURFACE_ALBEDO2 (KSALB,F_path_S)
       CALL INIT_SNOW_RT_LUT(F_path_S)
 #if defined (mam)
-!      CALL MAMRAD_INIT2(SG,SH,PTOIT,ILEV,ILEV+1)
+!      CALL MAMRAD_INIT2(HYBM,SH,PTOIT,ILEV,ILEV+1)
       call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf,     &
                         cpvf, gvf, co2vf,                      &
                         effh, effsrc, to2, effo2nir,           &
@@ -307,7 +299,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                         wwvs2, wwvs3, wco2s, wco2st,           &
                         wwvl3, wch4l, wo3l, k1co2s, k2co2s,    &
                         pdr, pcd, idr, icd,                    &
-                        sg,ptoit,co2_ppm,p_nk-1)
+                        hybm,ptoit,co2_ppm,p_nk-1)
 #endif
 #if defined (with_solvar)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT

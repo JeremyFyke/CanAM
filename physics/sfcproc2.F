@@ -3648,7 +3648,7 @@ C
      2                  GTAGAT,  HSEAGAT,
      3                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
      4                  SMLTGAT,
-     5                  TISLGAT, RHONGAT,
+     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,          
      6                  ROFNGAT, FNGAT,
      7                  DELT,ILGM,1,NMW                  )
         ENDIF

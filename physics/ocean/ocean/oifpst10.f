@@ -5,7 +5,7 @@
 !
       SUBROUTINE OIFPST10(GT,SNO,SIC,ZSNOW,ALBS,
      1                    GC,GTA,HSEA,HSENS,HLAT,
-     2                    FSG,FLG,SNOM,
+     2                    FSG,FLG,SNOM,WTRG,WTRS,
      3                    TISL,DENS,FFLXT,SNOFAC,
      4                    DELT,ILG,IS,IF)
 C.......................................................................
@@ -117,7 +117,11 @@ C  SNO   - snow amount (kg m-2)
 C  SNOFAC- fraction of snow on seaice
 C  SNOM  - snow melting rate (water equivilent) (kg m-2 s-1)
 C  TFREZ - freezing temperature of fresh water or melting point of snow (K)
-C
+C  WTRG  - rate of increase of mass of sea-ice due to compacting of snow
+C          (kg m-2 s-1)
+C  WTRS  - rate of decrease of mass of snow due to compacting into sea-ice
+C          (kg m-2 s-1)
+C     
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -134,6 +138,8 @@ C
       REAL  , DIMENSION(ILG)  :: SNOFAC !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: DENS   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: FFLXT  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: WTRG   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: WTRS   !<Variable description\f$[units]\f$      
 C
 C     * INPUT FIELDS:
 C
@@ -169,7 +175,7 @@ C
       COMMON /PARAM3/CSNO,CPACK,GTFSW,RKHI,SBC,SNOMAX 
       COMMON /PARAM5/CONI,DENI,XXX,DFSIC,CONF 
 C-------------------------------------------------------------------
-C
+      SNOLIM=160.
       DO 100 I=IS,IF
         IF(GC(I).GT.0.5)                        THEN
 C
@@ -183,7 +189,18 @@ C
 C 
 C         * HEAT CAPACITY OF PACK ICE (NORMALIZED BY SQRT(2)).
 C 
-          C(I)=CPACK*SQRT(2.) 
+          C(I)=CPACK*SQRT(2.)
+C
+C         * CONVERT ANY SNOW MASS HAVING DENSITY GREATER THAN DENI TO 
+C         * SEA-ICE (BASED ON USUAL EXPONENTIAL FORMULA WITH A=0.54 AND 
+C         * SURFACE DENSITY OF 275 KG/M3).
+C 
+          IF(SNO(I).GT.SNOLIM) THEN 
+            SIC(I)=SIC(I)+(SNO(I)-SNOLIM)
+            SNO(I)=SNOLIM
+            WTRG(I)=WTRG(I)+(SNO(I)-SNOLIM)/DELT
+            WTRS(I)=WTRS(I)-(SNO(I)-SNOLIM)/DELT
+          ENDIF          
 C 
 C         * HEAT FLUX THROUGH PACK ICE FROM UNDERLYING SEA WATER (HSEA). 
 C         

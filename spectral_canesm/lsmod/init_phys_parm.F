@@ -46,8 +46,8 @@ c-----------------------------------------------------------------------
       pp_rdm_num_pert = 0                ! Unitless
       pp_mam_damp_gw_time = 1209600.0    ! Units => Seconds
       pp_vtau_background = 1.0E-4        ! Unitless (pre-CMIP6 value)
-      pp_ext_sa_background = 0.0         ! Units => m^-1
-      pp_decay_rate_strat_aerosol = 1.0  ! Unitless (default is no decay)
+      pp_ext_sa_background = 14.0E-5         ! Units => m^-1
+      pp_decay_rate_strat_aerosol = 0.9999715  ! Unitless (default is no decay)
       
       !--- Set the default switches
       switch_decay_strat_aerosol = .false. ! Default is .false., no decay.

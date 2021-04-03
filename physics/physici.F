@@ -597,7 +597,7 @@ C
      1                           switch_decay_strat_aerosol,
      2                           pp_vtau_background,
      3                           pp_ext_sa_background,
-     4                           pp_decay_rate_strat_aerosol
+     4                           pp_e_folding_strat_aerosol
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -692,6 +692,8 @@ C
 
       REAL, DIMENSION(1) :: VTAUROW_R
 #endif
+      REAL :: sa_decay_rate ! Exponential decay rate for stratospheric aerosols
+
       ! Weights to related the stratospheric aerosol extinction at 550 nm 
       ! to that at each band in the radiation.  This is used for the "decay"
       ! option controlled by the switch "switch_decay_strat_aerosol".
@@ -1228,11 +1230,12 @@ C
       CALL INTFLD(TROPROW,TROPROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
 
       IF (IVTAU .EQ. 1) THEN
-        if (switch_decay_strat_aerosol) then 
+        if (switch_decay_strat_aerosol) then
+          sa_decay_rate = exp(-delt/pp_decay_rate_strat_aerosol)
           ! Exponential decay of initial optical depth to a user specified background
           do il=il1, il2
             if (vtaurow(il) > 0.0) then
-             vtaurow(il) = max(pp_decay_rate_strat_aerosol*vtaurow(il),
+             vtaurow(il) = max(sa_decay_rate*vtaurow(il),
      1                         pp_vtau_background)
              vtaurol(il) = pp_vtau_background
            endif
@@ -1251,12 +1254,13 @@ C
           ! This will be done uniformly for each level, grid-point and band for the 
           ! extinction only.  The single-scattering albedo and asymmetry parameter
           ! will be kept constant.
+          sa_decay_rate = exp(-delt/pp_decay_rate_strat_aerosol)
           do ib = 1, nbs
             do l = 1, levsa
               do il = il1z, il2z
                 if (sw_ext_sa_row(il,l,ib) > 0.0) then
                  sw_ext_sa_row(il,l,ib) = 
-     &           max(pp_decay_rate_strat_aerosol*sw_ext_sa_row(il,l,ib),
+     &           max(sa_decay_rate*sw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*sw_sa_weight(ib))
                  sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
      &                                  * sw_sa_weight(ib)
@@ -1270,7 +1274,7 @@ C
               do il = il1z, il2z
                 if (lw_ext_sa_row(il,l,ib) > 0.0) then
                  lw_ext_sa_row(il,l,ib) = 
-     &           max(pp_decay_rate_strat_aerosol*lw_ext_sa_row(il,l,ib),
+     &           max(sa_decay_rate*lw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*lw_sa_weight(ib))
                  lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
      &                                  * lw_sa_weight(ib)
@@ -1285,11 +1289,11 @@ C
           do l = 1, levsa
             do il = il1z, il2z
               w055_ext_sa_row(il,l) = 
-     &          max(pp_decay_rate_strat_aerosol*w055_ext_sa_row(il,l),
+     &          max(sa_decay_rate*w055_ext_sa_row(il,l),
      &              pp_ext_sa_background)
 
               w110_ext_sa_row(il,l) = 
-     &          max(pp_decay_rate_strat_aerosol*w110_ext_sa_row(il,l),
+     &          max(sa_decay_rate*w110_ext_sa_row(il,l),
      &              pp_ext_sa_background*lw_sa_weight(ib))
      
               w055_ext_sa_rol(il,l) = pp_ext_sa_background

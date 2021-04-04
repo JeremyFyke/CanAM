@@ -35,7 +35,7 @@
      &                     pp_mam_damp_gw_time,
      &                     pp_vtau_background,
      &                     pp_ext_sa_background,
-     &                     pp_decay_rate_strat_aerosol
+     &                     pp_e_folding_strat_aerosol
 
       namelist /switches/ switch_decay_strat_aerosol
       

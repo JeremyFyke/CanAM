@@ -1231,7 +1231,7 @@ C
 
       IF (IVTAU .EQ. 1) THEN
         if (switch_decay_strat_aerosol) then
-          sa_decay_rate = exp(-delt/pp_decay_rate_strat_aerosol)
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
           ! Exponential decay of initial optical depth to a user specified background
           do il=il1, il2
             if (vtaurow(il) > 0.0) then
@@ -1254,7 +1254,7 @@ C
           ! This will be done uniformly for each level, grid-point and band for the 
           ! extinction only.  The single-scattering albedo and asymmetry parameter
           ! will be kept constant.
-          sa_decay_rate = exp(-delt/pp_decay_rate_strat_aerosol)
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
           do ib = 1, nbs
             do l = 1, levsa
               do il = il1z, il2z

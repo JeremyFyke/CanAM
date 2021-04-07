@@ -1,5 +1,0 @@
-PHS must be removed from outcfg. Otherwise, there is invalid floating values in the output file for the first month. 
-
-Another way is to add temperature clip in the model.
-
-

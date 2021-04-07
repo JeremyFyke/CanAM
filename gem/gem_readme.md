@@ -60,6 +60,16 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     xflow&
     ```
 
+6. **Create links to run CCCma diagnostics/pooling/ploting job string**
+  
+   ```bash
+   cd ~/bin
+   ln -sf ~ryj001/bin/mmerged_diag_deck.sh
+   ln -sf ~ryj001/bin/mmerged_diag_deck.dk
+   ln -sf ~ryj001/bin/plotmix15gu.dk
+   ln -sf ~ryj001/bin/anomaly15gu.dk
+   ln -sf ~ryj001/bin/heatrans16.dk
+   ```
 ### One-time setup
 
 The nominal things you need are, in `~./profile` make sure you have ORDENV setup, eg:

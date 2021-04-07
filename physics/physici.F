@@ -577,7 +577,7 @@ C     L) ADD THE PHYSICS CONTRIBUTIONS TO MODEL TENDENCIES.
 C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 C
       USE PSIZES_19
-      USE SOLVAR2, ONLY : SOLV
+      USE SOLVAR, ONLY : SOLV
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif

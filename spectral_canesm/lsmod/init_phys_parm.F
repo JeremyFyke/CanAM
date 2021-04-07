@@ -39,6 +39,7 @@ C==================================================================
       COMMON/PHYSPARMIU/ PHYS_PARM_IU
       logical :: ok
       integer, parameter :: verbose=2
+      integer :: phys_parm_err=0
 
 c-----------------------------------------------------------------------
       !--- Set the physical parameter defaults

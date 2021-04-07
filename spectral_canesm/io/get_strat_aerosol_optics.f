@@ -69,24 +69,24 @@ C                                  latitude resolved optical properties.
 
 ! OUTPUT DATA
 
-      REAL, INTENT(OUT) :: sw_ext_sa_pak(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ext_sa_pal(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ssa_sa_pak(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ssa_sa_pal(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_g_sa_pak(ijpak,levsa,nbs) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_g_sa_pal(ijpak,levsa,nbs) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ext_sa_pak(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ext_sa_pal(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ssa_sa_pak(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ssa_sa_pal(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_g_sa_pak(ijpak,levsa,nbl) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_g_sa_pal(ijpak,levsa,nbl) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w055_ext_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w055_ext_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w110_ext_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w110_ext_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: pressure_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: pressure_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ext_sa_pak(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ext_sa_pal(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ssa_sa_pak(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ssa_sa_pal(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_g_sa_pak(ijpakz,levsa,nbs) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_g_sa_pal(ijpakz,levsa,nbs) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ext_sa_pak(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ext_sa_pal(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ssa_sa_pak(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ssa_sa_pal(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_g_sa_pak(ijpakz,levsa,nbl) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_g_sa_pal(ijpakz,levsa,nbl) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w055_ext_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w055_ext_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w110_ext_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w110_ext_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: pressure_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: pressure_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
 
 ! INPUT DATA
 
@@ -326,30 +326,24 @@ C         * are read into a single variable here.
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ext_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ssa_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_g_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)                         
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-3)
@@ -383,30 +377,24 @@ C         * are read into a single variable here.
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ext_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ssa_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)                         
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_g_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-4)
@@ -441,30 +429,24 @@ C         * are read into a single variable here.
               SELECT CASE (ivar)
                  CASE (1)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w055_ext_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(w055_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (2)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w110_ext_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(w110_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (3)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(pressure_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(pressure_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)                      
+                       DO ij = 1, ijpakz
+                         pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-3)
@@ -510,30 +492,24 @@ C
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ext_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                       DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ssa_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                       END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_g_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(sw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-5)
@@ -567,30 +543,24 @@ C
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ext_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ssa_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_g_sa_pak(:,iz,ib), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(lw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-6)
@@ -625,30 +595,24 @@ C
               SELECT CASE (ivar)
                  CASE (1)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w055_ext_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(w055_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (2)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w110_ext_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(w110_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (3)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(pressure_sa_pak(:,iz), 
-     &                                        idata_pak(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
-                         call expand_zonal_2D(pressure_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-6)
@@ -758,21 +722,21 @@ C
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(sw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij                         
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-7)
@@ -798,21 +762,21 @@ C
                  SELECT CASE (ivar)
                     CASE (1)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ext_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (2)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_ssa_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE (3)
                        DO iz = 1, levsa
-                         call expand_zonal_2D(lw_g_sa_pal(:,iz,ib), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
                        END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-8)
@@ -837,21 +801,21 @@ C
               SELECT CASE (ivar)
                  CASE (1)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w055_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (2)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(w110_ext_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)                      
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE (3)
                     DO iz = 1, levsa
-                         call expand_zonal_2D(pressure_sa_pal(:,iz), 
-     &                                        idata_pal(:,iz),ilat_in,
-     &                                        nlon,ijpak,ijpakz)                      
+                       DO ij = 1, ijpakz
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
                     END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-8)

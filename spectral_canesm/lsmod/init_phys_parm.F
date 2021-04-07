@@ -84,16 +84,20 @@ c-----------------------------------------------------------------------
         endif
 
         rewind(PHYS_PARM_IU)
-        read(PHYS_PARM_IU,nml=adjustable_parm)
+        read(PHYS_PARM_IU,nml=adjustable_parm, iostat=phys_parm_err)
         if (mynode.eq.0) then
           write(6,*)' '
-          write(6,adjustable_parm)
+          if ( phys_parm_err.eq.0 ) then
+            write(6,adjustable_parm)
+          else
+            write(6,*) "WARNING: Unable to read adjustable_parm namelist from phys_parm - using default values!"
+          endif
           write(6,*)' '
           call flush(6)
         endif
         !! replace some standard parameter values with exact
         !! expressions for bit identity
-        if(abs(ap_facaut-0.1203704).lt.1.e-8)then
+        if(abs(ap_facaut-1.3E+09/1.08E+10).lt.1.e-8)then
           ap_facaut=1.3E+09/1.08E+10
         endif
         if(abs(ap_fmax-0.0002).lt.1.e-11)then

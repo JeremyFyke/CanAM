@@ -90,7 +90,8 @@ c-----------------------------------------------------------------------
           if ( phys_parm_err.eq.0 ) then
             write(6,adjustable_parm)
           else
-            write(6,*) "WARNING: Unable to read adjustable_parm namelist from phys_parm - using default values!"
+            write(6,*) "WARNING: Unable to read the adjustable_parm",
+     +           " namelist from PHYS_PARM - using the default values."
           endif
           write(6,*)' '
           call flush(6)

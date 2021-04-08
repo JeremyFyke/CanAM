@@ -2956,9 +2956,9 @@ C
 #if defined use_canam_32bit
       rflndpak8=rflndpak
       call coupler_atm_init(
-     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
-     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
-     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
+     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
+     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
+     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
      6     logical(with_biogeochem,kind=4),

@@ -99,7 +99,7 @@ c-----------------------------------------------------------------------
         endif
         !! replace some standard parameter values with exact
         !! expressions for bit identity
-        if(abs(ap_facaut-1.3E+09/1.08E+10).lt.1.e-8)then
+        if(abs(ap_facaut-0.1203704).lt.1.e-8)then
           ap_facaut=1.3E+09/1.08E+10
         endif
         if(abs(ap_fmax-0.0002).lt.1.e-11)then

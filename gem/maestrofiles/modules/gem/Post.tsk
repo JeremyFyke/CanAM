@@ -57,7 +57,7 @@ if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((lastste
   postyear=$((thisyear-1)) 
   m1=01; m2=12
   for postmon in $(seq $m1 $m2); do
-    (gem5.postmon $runid $postyear $postmon > $RUNPATH/listings/postjob_${runid}_${postyear}${postmon}.log 2>&1) &
+    ($TASK_BIN/gem5.postmon $runid $postyear $postmon > $RUNPATH/listings/postjob_${runid}_${postyear}${postmon}.log 2>&1) &
     sleep 3
   done
   

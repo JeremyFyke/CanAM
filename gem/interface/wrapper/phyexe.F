@@ -213,8 +213,8 @@
 
         if(kount.ne.0) then
         do i=0, ni-1
-        if(f(N_FAREROT + ik(i,IOWAT)).gt.0.0) then
-        f(N_GTROT +ik(i,IOWAT))=f(WRK_SST +i)
+        if(f(N_FAREROT + ik(i,IOWAT)+1).gt.0.0) then
+        f(N_GTROT +ik(i,IOWAT)+1)=f(WRK_SST +i)
         endif
         enddo
 

@@ -38,7 +38,8 @@ C==================================================================
       INTEGER PHYS_PARM_IU
       COMMON/PHYSPARMIU/ PHYS_PARM_IU
       logical :: ok
-      integer, parameter :: verbose=2
+      integer, parameter :: verbose = 2
+      integer :: phys_parm_err = 0
 
 c-----------------------------------------------------------------------
       !--- Set the physical parameter defaults
@@ -58,7 +59,7 @@ c-----------------------------------------------------------------------
       if (ok) then
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=phys_parm)
-        if (mynode.eq.0) then
+        if (mynode == 0) then
           write(6,*)' '
           write(6,phys_parm)
           write(6,*)' '
@@ -66,10 +67,16 @@ c-----------------------------------------------------------------------
         endif
         
         rewind(PHYS_PARM_IU)
-        read(PHYS_PARM_IU,nml=switches)
-        if (mynode.eq.0) then
+        read(PHYS_PARM_IU,nml=switches,iostat=phys_parm_err)
+        if (mynode == 0) then
           write(6,*)' '
-          write(6,switches)
+          ! make sure the switches namelist was actually found
+          if ( phys_parm_err == 0 ) then 
+            write(6,switches)
+          else
+            write(6,*) "WARNING: Unable to read switches namelist from",
+     &                  " PHYS_PARM - using the default values."
+          endif
           write(6,*)' '
           call flush(6)
         endif        

@@ -6361,7 +6361,7 @@ C
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("WL11")
-          CALL WPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          CALL WPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("PRSP")

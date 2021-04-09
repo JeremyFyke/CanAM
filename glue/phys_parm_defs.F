@@ -17,17 +17,28 @@
       
       !--- Define defaults.
 
-      real ::  pp_solar_const
-      integer :: pp_rdm_num_pert
-      real :: pp_mam_damp_gw_time
+      real ::  pp_solar_const !< Solar "constant", aka the total solar irradiance at 1 AU \f$[Wm^{-2}]\f$
+      integer :: pp_rdm_num_pert !< Perturbation to the random number generator "seed" \f$[unitless]\f$
+      real :: pp_mam_damp_gw_time !< Period of time to damp gravity waves at beginning of simulation \f$[s]\f$
+      real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
+      real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
+      real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aerosols \f$[s]\f$
+      
+      ! For now "switches" are being added to this module.  To be updated later.
+      logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm
 
       namelist /phys_parm/ pp_solar_const,
      &                     pp_rdm_num_pert,
-     &                     pp_mam_damp_gw_time
+     &                     pp_mam_damp_gw_time,
+     &                     pp_vtau_background,
+     &                     pp_ext_sa_background,
+     &                     pp_e_folding_strat_aerosol
 
+      namelist /switches/ switch_decay_strat_aerosol
+      
       END MODULE PHYS_PARM_DEFS
 !> \file
 !> This is an example of adding text at the end of the routine.

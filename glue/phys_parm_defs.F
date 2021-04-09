@@ -27,6 +27,29 @@
       ! For now "switches" are being added to this module.  To be updated later.
       logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
 
+      real :: ap_uicefac
+      real :: ap_facaut
+      real :: ap_facacc
+      real :: ap_cdnc_fac
+      real :: ap_cdnc_exp
+      real :: ap_cdnc_scale
+      real :: ap_ct
+      real :: ap_scale_scmbf
+      real :: ap_weight
+      real*8 :: ap_fmax
+      real :: ap_alf
+      real :: ap_taus1
+      real :: ap_c0fac
+      real :: ap_rkxmin
+      real :: ap_rkmn
+      real :: ap_rkhmin
+      real :: ap_rkqmin
+      real :: ap_xlmin
+      real :: ap_almc_min
+      real :: ap_csigma
+      real :: ap_scale_cvsg
+      real :: ap_drngat
+
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm
 
@@ -39,6 +62,29 @@
 
       namelist /switches/ switch_decay_strat_aerosol
       
+      namelist /adjustable_parm/ ap_uicefac,
+     &                           ap_facaut,
+     &                           ap_facacc,
+     &                           ap_cdnc_fac,
+     &                           ap_cdnc_exp,
+     &                           ap_cdnc_scale,
+     &                           ap_ct,
+     &                           ap_scale_scmbf,
+     &                           ap_weight,
+     &                           ap_fmax,
+     &                           ap_alf,
+     &                           ap_taus1,
+     &                           ap_c0fac,
+     &                           ap_rkxmin,
+     &                           ap_rkmn,
+     &                           ap_rkhmin,
+     &                           ap_rkqmin,
+     &                           ap_xlmin,
+     &                           ap_almc_min,
+     &                           ap_csigma,
+     &                           ap_scale_cvsg,
+     &                           ap_drngat
+
       END MODULE PHYS_PARM_DEFS
 !> \file
 !> This is an example of adding text at the end of the routine.

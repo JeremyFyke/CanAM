@@ -18,6 +18,7 @@ C     *                            A MODEL JOB, IN SECTION 0, AND
 C     *                            APPLIES FOR MODEL VERSIONS GCM12
 C     *                            THROUGH GCM15.
 C
+      use phys_parm_defs, only : ap_ct
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -122,6 +123,7 @@ C
       SPHAIR=CPRES
       CPD=CPRES
       CPI=PI
+      CT = ap_ct
 C==================================================================
       RETURN
       END

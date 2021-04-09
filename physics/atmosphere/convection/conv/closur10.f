@@ -22,6 +22,8 @@ C     *                               AND USED IN CALL TO INTRINSICS.
 C     * DEC 07/2004 - M.LAZARE.    PREVIOUS VERSION CLOSUR7 FOR GCM15C/D/E:
 C     *                            PROGNOSTIC CLOSURE NOW DEFAULT (ICLOS=1).
 C
+      use phys_parm_defs, only : ap_alf,
+     &                           ap_taus1
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -115,8 +117,8 @@ CCC   *************************************************************
 C
 C     * CONSTANTS FOR PROGNOSTIC CLOSURE SCHEME.
 C
-      ALF=5.E8
-      TAUS1=6.*3600.
+      ALF=ap_alf
+      TAUS1=ap_taus1
       REFM=1./2.4E-4
       TAUSMIN=180.
 C

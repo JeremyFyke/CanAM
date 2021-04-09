@@ -16,6 +16,7 @@
 ../physics/kissvec.f
 ../physics/diagnostics/calc_gph.f
 ../physics/diagnostics/layer_rh_diag.f
+../physics/land/class_ctem.F
 ../physics/sfcproc2.F
 ../physics/land/ctem/hetresv.f
 ../physics/land/ctem/timeck.f

@@ -42,7 +42,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     ouv_exp_gem -v           # setup experiment, deps
     linkit -v                # bring in rpn scripts
     make dep                 # build Makefile.dep.mk
-    make -j6 libcccma        # CCCma physics lib build. Note: this builds a gem_* directory in $storage_model. Delete it if you want your updated src code within your repo to be used
+    make -j6 libcccma        # CCCma physics lib build. Note: this builds a gem_* directory in $storage_model. Delete it using "make buildclean" if you want your updated src code within your repo to be used
     make gemdm               # GEM build
     ```
 
@@ -57,18 +57,20 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     mkdir hub listings sequencing logs
     makelinks -f
 
-    xflow&
+    # Our masestro suites a link to maestrofiles, it's important to export SEQ_EXP_HOME correctly whenever you launch xflow.
+    cd ~/.suites/gem/4.8-LTS.18/mytest; export SEQ_EXP_HOME=$(pwd); xflow &
     ```
 
 6. **Create links to run CCCma diagnostics/pooling/ploting job string**
   
    ```bash
    cd ~/bin
-   ln -sf ~ryj001/bin/mmerged_diag_deck.sh
-   ln -sf ~ryj001/bin/mmerged_diag_deck.dk
-   ln -sf ~ryj001/bin/plotmix15gu.dk
-   ln -sf ~ryj001/bin/anomaly15gu.dk
-   ln -sf ~ryj001/bin/heatrans16.dk
+   ln -sf ~ryj001/bin/mmerged_diag_deck.sh   # modified/simplified from CanESM5 merged_diag_deck.sh for GEM output on GU grid
+   ln -sf ~ryj001/bin/mmerged_diag_deck.dk   # modified/simplified from CanESM5 merged_diag_deck.dk for GEM output on GU grid
+
+   ln -sf ~ryj001/bin/plotmix15gu.dk         # plotmix deck on GU grid
+   ln -sf ~ryj001/bin/anomaly15gu.dk         # anomaly deck on GU grid
+   ln -sf ~ryj001/bin/heatrans16.dk          # standard deck, nothing changed
    ```
 ### One-time setup
 

@@ -99,6 +99,8 @@ C     * DHLDZ:  TOTAL WATER VERTICAL GRADIENT IN (M-1).
 C     * DRWDZ:  LIQUID STATIC ENERGY GRADIENT IN JOULES/(KG-M). 
 C********************************************************************
 C
+      use phys_parm_defs, only : ap_csigma,
+     &                           ap_scale_cvsg
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -155,7 +157,7 @@ C     * PARAMETERS.
 C
       ZEPCLC=1.E-2
       ZSEC=1.E-9
-      CSIGMA=0.2
+      CSIGMA=ap_csigma
       YFR=0.50
       SQRT2=SQRT(2.)
       PI=3.141592653589793
@@ -293,7 +295,7 @@ C             *         EACH PHYSICS ROUTINE WHICH CALLS THIS SUBROUTINE.
 C             *         THIS IS CONTROLLED BY THE SWITCH "ICVSG").
 C
               IF(CONS(IL).GT.0.) THEN
-                CVSG(IL)=3.E-03*CONS(IL)/APA
+                CVSG(IL)=ap_scale_cvsg*CONS(IL)/APA
 cold            CVSG(IL)=1.E-05*APA
               ELSE
                 CVSG(IL)=CVSG(IL)*SIGFAC

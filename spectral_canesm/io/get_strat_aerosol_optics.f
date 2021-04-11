@@ -29,10 +29,8 @@
      &                                    iday,
      &                                    ilat_in,
      &                                    nuan,
-     &                                    ijpak,
      &                                    ijpakz,
      &                                    nlat,
-     &                                    nlon,
      &                                    nlonz,
      &                                    levsa,
      &                                    nbs,
@@ -98,10 +96,8 @@ C                                  latitude resolved optical properties.
       INTEGER, INTENT(IN) :: iday       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: ilat_in    !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nuan       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ijpak      !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: ijpakz     !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nlat       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: nlon       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nlonz      !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: levsa      !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nbs        !<Variable description\f$[units]\f$
@@ -132,11 +128,9 @@ C==================================================================
      & ib2n, 
      & curr_year,
      & i,
-     & j,
      & ij,
      & iz,
      & ib,
-     & ilat,
      & iyear,
      & ivar,
      & imdh,
@@ -639,7 +633,7 @@ C
      &        ' using weights ',w1,w2
           ENDIF
 
-          ijpak_loc = ijpak-1
+          ijpak_loc = ijpakz-1
 
           DO ib = 1, nbs
              DO iz=1,levsa  

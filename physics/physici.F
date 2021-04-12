@@ -1334,7 +1334,7 @@ C
      &                                   GMT,
      &                                   IDAY,
      &                                   MDAYT)
-
+        end if !switch_decay_strat_aerosol
       END IF
 
 #endif

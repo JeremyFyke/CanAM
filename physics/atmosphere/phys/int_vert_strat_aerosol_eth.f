@@ -24,9 +24,6 @@
      &                                      dz,
      &                                      trop_pres,
      &                                      pres_sfc,
-     &                                      ilgz,
-     &                                      il1z,
-     &                                      il2z,
      &                                      ilg,
      &                                      il1,
      &                                      il2,
@@ -68,9 +65,6 @@ C     GO FROM BOTTOM TO TOP.
 
 ! INPUT
 
-      INTEGER, INTENT(IN) :: ilgz       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: il1z       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: il2z       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: ilg        !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: il1        !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: il2        !<Variable description\f$[units]\f$
@@ -80,14 +74,14 @@ C     GO FROM BOTTOM TO TOP.
       INTEGER, INTENT(IN) :: nbs        !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nbl        !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: sw_ext_sa_in(ilgz,nlev_sa,nbs) !<(1/km)\f$[units]\f$
-      REAL, INTENT(IN) :: sw_ssa_sa_in(ilgz,nlev_sa,nbs) !<(unitless)\f$[units]\f$
-      REAL, INTENT(IN) :: sw_g_sa_in(ilgz,nlev_sa,nbs)   !<(unitless)\f$[units]\f$
-      REAL, INTENT(IN) :: lw_ext_sa_in(ilgz,nlev_sa,nbl) !<(1/km)\f$[units]\f$
-      REAL, INTENT(IN) :: lw_ssa_sa_in(ilgz,nlev_sa,nbl) !<(unitless)\f$[units]\f$
-      REAL, INTENT(IN) :: w055_ext_sa_in(ilgz,nlev_sa)   !<(1/km)\f$[units]\f$
-      REAL, INTENT(IN) :: w110_ext_sa_in(ilgz,nlev_sa)   !<(1/km)\f$[units]\f$
-      REAL, INTENT(IN) :: pres_sa_in(ilgz,nlev_sa)       !<(Pa)\f$[units]\f$
+      REAL, INTENT(IN) :: sw_ext_sa_in(ilg,nlev_sa,nbs) !<(1/km)\f$[units]\f$
+      REAL, INTENT(IN) :: sw_ssa_sa_in(ilg,nlev_sa,nbs) !<(unitless)\f$[units]\f$
+      REAL, INTENT(IN) :: sw_g_sa_in(ilg,nlev_sa,nbs)   !<(unitless)\f$[units]\f$
+      REAL, INTENT(IN) :: lw_ext_sa_in(ilg,nlev_sa,nbl) !<(1/km)\f$[units]\f$
+      REAL, INTENT(IN) :: lw_ssa_sa_in(ilg,nlev_sa,nbl) !<(unitless)\f$[units]\f$
+      REAL, INTENT(IN) :: w055_ext_sa_in(ilg,nlev_sa)   !<(1/km)\f$[units]\f$
+      REAL, INTENT(IN) :: w110_ext_sa_in(ilg,nlev_sa)   !<(1/km)\f$[units]\f$
+      REAL, INTENT(IN) :: pres_sa_in(ilg,nlev_sa)       !<(Pa)\f$[units]\f$
       REAL, INTENT(IN) :: trop_pres(ilg)                 !<(hPa)\f$[units]\f$
       REAL, INTENT(IN) :: shtj(ilg,nlev_gcm)             !<(unitless)\f$[units]\f$
       REAL, INTENT(IN) :: shj(ilg,nlay_gcm)              !<(unitless)\f$[units]\f$
@@ -123,7 +117,6 @@ C==================================================================
      & ilay_sa,
      & ilay_gcm,
      & ilev_gcm,
-     & ilz,
      & il,
      & ib,
      & ip,
@@ -197,8 +190,6 @@ C==================================================================
 ! that are above the tropopause.
 !
       
-      ilz = 1
-
       DO ilay_gcm = 1, nlay_gcm
          DO il = il1, il2
             IF (ilay_gcm .LT. lay_ind_trop(il)) THEN
@@ -214,38 +205,38 @@ C==================================================================
 
                DO ilay_sa = 1, nlev_sa_m1
 
-                  IF (pres_sa_in(ilz,ilay_sa)   .GE. pres_lev1 .AND.
-     &                pres_sa_in(ilz,ilay_sa+1) .LT. pres_lev1) THEN
+                  IF (pres_sa_in(il,ilay_sa)   .GE. pres_lev1 .AND.
+     &                pres_sa_in(il,ilay_sa+1) .LT. pres_lev1) THEN
 
-                     w(1)    = pres_lev1 - pres_sa_in(ilz,ilay_sa+1)
-                     w(2)    = pres_sa_in(ilz,ilay_sa) - pres_lev1
+                     w(1)    = pres_lev1 - pres_sa_in(il,ilay_sa+1)
+                     w(2)    = pres_sa_in(il,ilay_sa) - pres_lev1
                      lp(1)   = ilay_sa+1
                      lp(2)   = ilay_sa
                      sum_wgt = SUM(w)
 
                      DO ip = 1, 2
                         sw_ext(:) = sw_ext(:)
-     &                            + sw_ext_sa_in(ilz,lp(ip),:)*w(ip)
+     &                            + sw_ext_sa_in(il,lp(ip),:)*w(ip)
                         
                         sw_ssa(:) = sw_ssa(:)
-     &                            + sw_ssa_sa_in(ilz,lp(ip),:)
-     &                             *sw_ext_sa_in(ilz,lp(ip),:)*w(ip)
+     &                            + sw_ssa_sa_in(il,lp(ip),:)
+     &                             *sw_ext_sa_in(il,lp(ip),:)*w(ip)
 
                         sw_g(:)   = sw_g(:)
-     &                            + sw_ssa_sa_in(ilz,lp(ip),:)
-     &                             *sw_ext_sa_in(ilz,lp(ip),:)
-     &                             *sw_g_sa_in(ilz,lp(ip),:)*w(ip)
+     &                            + sw_ssa_sa_in(il,lp(ip),:)
+     &                             *sw_ext_sa_in(il,lp(ip),:)
+     &                             *sw_g_sa_in(il,lp(ip),:)*w(ip)
 
                         lw_abs(:) = lw_abs(:)
-     &                            + lw_ext_sa_in(ilz,lp(ip),:)
-     &                             *(R_ONE-lw_ssa_sa_in(ilz,lp(ip),:))
+     &                            + lw_ext_sa_in(il,lp(ip),:)
+     &                             *(R_ONE-lw_ssa_sa_in(il,lp(ip),:))
      &                            *w(ip)
                         
                         w055_ext  = w055_ext
-     &                            + w055_ext_sa_in(ilz,lp(ip))*w(ip)
+     &                            + w055_ext_sa_in(il,lp(ip))*w(ip)
 
                         w110_ext  = w110_ext
-     &                            + w110_ext_sa_in(ilz,lp(ip))*w(ip)
+     &                            + w110_ext_sa_in(il,lp(ip))*w(ip)
 
                      END DO ! ip
                  END IF ! pres_sa_in

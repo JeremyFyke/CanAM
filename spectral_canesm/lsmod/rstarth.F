@@ -420,6 +420,12 @@ C
       REAL*8 XSFXW8(5)
       REAL   XSFXW(10)
       EQUIVALENCE (XSFXW8,XSFXW)
+
+! Zonal mean data for the CMIP6 stratospheric aerosols.  Used to read and write
+! zonal mean data that had been expanded into all longitudes.
+
+      REAL SA_DATA(IP0JZ,LEVSA)
+      
 C-----------------------------------------------------------------------
       MSG=ILEV-LEVS
       IF (IN.EQ.+1)                                              THEN
@@ -3758,7 +3764,7 @@ C
             
             IBUF(3) = NC4TO8("PRSP")
             CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+     1                   LEV,LSA,GLL,OK)
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
@@ -3766,7 +3772,7 @@ C
 
             IBUF(3) = NC4TO8("PRSL")
             CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+     1                   LEV,LSA,GLL,OK)
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
@@ -6273,7 +6279,7 @@ C
 ! Write zonal fields
           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
      1                KHEM,0)
-
+     
          DO IB = 1, NBS
 
             WRITE(VNAM,'(A3,I1)') "SWE",IB

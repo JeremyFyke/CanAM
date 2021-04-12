@@ -593,7 +593,11 @@ C
       USE COSP_DEFS, ONLY: ISCOSP, LEV_COSP_MAX, TEMP_COSP_MAX
 
 #endif
-      USE phys_parm_defs, only : pp_mam_damp_gw_time
+      USE phys_parm_defs, only : pp_mam_damp_gw_time,
+     1                           switch_decay_strat_aerosol,
+     2                           pp_vtau_background,
+     3                           pp_ext_sa_background,
+     4                           pp_e_folding_strat_aerosol
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -688,7 +692,19 @@ C
 
       REAL, DIMENSION(1) :: VTAUROW_R
 #endif
+      REAL :: sa_decay_rate ! Exponential decay rate for stratospheric aerosols
 
+      ! Weights to related the stratospheric aerosol extinction at 550 nm 
+      ! to that at each band in the radiation.  This is used for the "decay"
+      ! option controlled by the switch "switch_decay_strat_aerosol".
+      
+      REAL, PARAMETER :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
+     1                                         0.2615633, 0.0870727/)
+      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
+     1                                         0.0532003, 0.1229232, 
+     2                                         0.0880285, 0.0417163,
+     3                                         0.0282683, 0.0169088, 
+     4                                         0.00001/)
 C
 C     * THE FOLLOWING USED TO BE "ROW" ARRAYS, BUT NOW ARE PHYSICS WORK
 C     * ARRAYS REPRESENTING AREA ACCUMULATION OVER ALL THE TILES OF
@@ -1214,12 +1230,80 @@ C
       CALL INTFLD(TROPROW,TROPROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
 
       IF (IVTAU .EQ. 1) THEN
+        if (switch_decay_strat_aerosol) then
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
+          ! Exponential decay of initial optical depth to a user specified background
+          do il=il1, il2
+            if (vtaurow(il) > 0.0) then
+             vtaurow(il) = max(sa_decay_rate*vtaurow(il),
+     1                         pp_vtau_background)
+             vtaurol(il) = pp_vtau_background
+           endif
+          end do ! il
+        else
 C
 C     * INTERPOLATE SATO VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C
-         CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+          CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+        end if ! switch_decay_strat_aerosol
 
       ELSE IF (IVTAU .EQ. 2) THEN
+        
+        if (switch_decay_strat_aerosol) then 
+          ! Exponential decay of initial extinction to a user specified background.
+          ! This will be done uniformly for each level, grid-point and band for the 
+          ! extinction only.  The single-scattering albedo and asymmetry parameter
+          ! will be kept constant.
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
+          do ib = 1, nbs
+            do l = 1, levsa
+              do il = il1, il2
+                if (sw_ext_sa_row(il,l,ib) > 0.0) then
+                 sw_ext_sa_row(il,l,ib) = 
+     &           max(sa_decay_rate*sw_ext_sa_row(il,l,ib),
+     &               pp_ext_sa_background*sw_sa_weight(ib))
+                 sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+     &                                  * sw_sa_weight(ib)
+                end if ! sw_ext_sa_row
+              end do ! il
+            end do ! l
+          end do ! ib
+
+          do ib = 1, nbl
+            do l = 1, levsa
+              do il = il1, il2
+                if (lw_ext_sa_row(il,l,ib) > 0.0) then
+                 lw_ext_sa_row(il,l,ib) = 
+     &           max(sa_decay_rate*lw_ext_sa_row(il,l,ib),
+     &               pp_ext_sa_background*lw_sa_weight(ib))
+                 lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
+     &                                  * lw_sa_weight(ib)
+                end if ! lw_ext_sa_row
+              end do ! il
+            end do ! l
+          end do ! ib
+          
+          ! Scale the extinction at 11 microns using value for band 6
+          ib = 6
+          
+          do l = 1, levsa
+            do il = il1, il2
+              w055_ext_sa_row(il,l) = 
+     &          max(sa_decay_rate*w055_ext_sa_row(il,l),
+     &              pp_ext_sa_background)
+
+              w110_ext_sa_row(il,l) = 
+     &          max(sa_decay_rate*w110_ext_sa_row(il,l),
+     &              pp_ext_sa_background*lw_sa_weight(ib))
+     
+              w055_ext_sa_rol(il,l) = pp_ext_sa_background
+              w110_ext_sa_rol(il,l) = pp_ext_sa_background
+     &                              * lw_sa_weight(ib)
+              
+            end do ! il
+          end do ! l
+          
+        else
 C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C

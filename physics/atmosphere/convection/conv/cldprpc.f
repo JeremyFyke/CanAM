@@ -42,7 +42,8 @@ C     *                            - C0 INCREASED FROM 4.E-3 TO 6.E-3
 C     *                              FOR REDUCED CLOUD FORCING IN TROPICS.
 C     * DEC 12/2005 - M.LAZARE/    PREVIOUS VERSION CLDPRP9 FOR GCM15D:
 C     *               K.VONSALZEN. 
-
+      use phys_parm_defs, only : ap_weight,
+     &                           ap_fmax
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -137,6 +138,8 @@ C
       DATA ZERO    / 0.     /
       DATA ONE     / 1.     /
       DATA FMAX    / 0.0002 /
+      FMAX = ap_fmax
+      WEIGHT = ap_weight
 C----------------------------------------------------------------------
       ZEPS=1.E-33                      
       EPSLIM=0.001                                   
@@ -581,7 +584,6 @@ C
         ENDIF
   925 CONTINUE       
 C
-      WEIGHT=0.75   
       DO 950 J=MSG+2,ILEV
       DO 950 IL=IL1G,IL2G
         IF(EPS0(IL).GT.0. .AND. TOTEVP(IL).GT.0.)  THEN                   

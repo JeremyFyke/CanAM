@@ -19,7 +19,7 @@
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
      A    KSTART,  KOUNT,    GMT,  MOIST,
-     C     LEV,    IL1,    IL2, IL1Z, IL2Z,
+     C     LEV,    IL1,    IL2,
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
@@ -1261,7 +1261,7 @@ C
           sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
           do ib = 1, nbs
             do l = 1, levsa
-              do il = il1z, il2z
+              do il = il1, il2
                 if (sw_ext_sa_row(il,l,ib) > 0.0) then
                  sw_ext_sa_row(il,l,ib) = 
      &           max(sa_decay_rate*sw_ext_sa_row(il,l,ib),
@@ -1275,7 +1275,7 @@ C
 
           do ib = 1, nbl
             do l = 1, levsa
-              do il = il1z, il2z
+              do il = il1, il2
                 if (lw_ext_sa_row(il,l,ib) > 0.0) then
                  lw_ext_sa_row(il,l,ib) = 
      &           max(sa_decay_rate*lw_ext_sa_row(il,l,ib),
@@ -1291,7 +1291,7 @@ C
           ib = 6
           
           do l = 1, levsa
-            do il = il1z, il2z
+            do il = il1, il2
               w055_ext_sa_row(il,l) = 
      &          max(sa_decay_rate*w055_ext_sa_row(il,l),
      &              pp_ext_sa_background)
@@ -1312,34 +1312,35 @@ C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C
 
-          CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
-     &                                    SW_SSA_SA_ROW,
-     &                                    SW_G_SA_ROW,
-     &                                    LW_EXT_SA_ROW,
-     &                                    LW_SSA_SA_ROW,
-     &                                    W055_EXT_SA_ROW,
-     &                                    W110_EXT_SA_ROW,
-     &                                    PRESSURE_SA_ROW,
-     &                                    SW_EXT_SA_ROL, ! INPUT
-     &                                    SW_SSA_SA_ROL,
-     &                                    SW_G_SA_ROL,
-     &                                    LW_EXT_SA_ROL,
-     &                                    LW_SSA_SA_ROL,
-     &                                    W055_EXT_SA_ROL,
-     &                                    W110_EXT_SA_ROL,
-     &                                    PRESSURE_SA_ROL,
-     &                                    ILGZ,
-     &                                    IL1Z,
-     &                                    IL2Z,
-     &                                    LEVSA,
-     &                                    NBS,
-     &                                    NBL,
-     &                                    DELT,
-     &                                    GMT,
-     &                                    IDAY,
-     &                                    MDAYT)
+         CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
+     &                                   SW_SSA_SA_ROW,
+     &                                   SW_G_SA_ROW,
+     &                                   LW_EXT_SA_ROW,
+     &                                   LW_SSA_SA_ROW,
+     &                                   W055_EXT_SA_ROW,
+     &                                   W110_EXT_SA_ROW,
+     &                                   PRESSURE_SA_ROW,
+     &                                   SW_EXT_SA_ROL, ! INPUT
+     &                                   SW_SSA_SA_ROL,
+     &                                   SW_G_SA_ROL,
+     &                                   LW_EXT_SA_ROL,
+     &                                   LW_SSA_SA_ROL,
+     &                                   W055_EXT_SA_ROL,
+     &                                   W110_EXT_SA_ROL,
+     &                                   PRESSURE_SA_ROL,
+     &                                   ILG,
+     &                                   IL1,
+     &                                   IL2,
+     &                                   LEVSA,
+     &                                   NBS,
+     &                                   NBL,
+     &                                   DELT,
+     &                                   GMT,
+     &                                   IDAY,
+     &                                   MDAYT)
         end if !switch_decay_strat_aerosol
-      END IF ! IVTAU
+      END IF
+
 #endif
 C
       IF(ITRAFLX.NE.0)                                              THEN
@@ -2247,9 +2248,6 @@ C
      &                                   DZ,
      &                                   TROPROW,
      &                                   PRESSG,
-     &                                   ILGZ,
-     &                                   IL1Z,
-     &                                   IL2Z,
      &                                   ILG,
      &                                   IL1,
      &                                   IL2,

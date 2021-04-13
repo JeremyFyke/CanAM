@@ -449,6 +449,7 @@ C     *                           - USES NEW PSIZES_15I MODULE.
 C
       USE PSIZES_19
 C
+      use phys_parm_defs, only : ap_drngat
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C*************************************************************************
@@ -1806,7 +1807,7 @@ C
            PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)                    
          ENDDO
 C
-         DRNGAT=0.1
+         DRNGAT = ap_drngat
 #if defined (agcm_ctem)
 C
 C        * PUT CTEM QUANTITIES INTO PROPER FORM (ALL LAND CELLS IN THE
@@ -3563,7 +3564,7 @@ C
 C----------------------------------------------------------------
 C       * HYDROLOGY PREPARATION OVER WATER/ICE.
 C
-        CALL OIFPRP10(SNOGAT,  EFGAT,   QGGAT,  ANGAT,
+        CALL OIFPRP10(SNOGAT,  EFGAT,   QGGAT,  ANGAT,  RHONGAT,
      1                SNOWGAT, GTGAT,   GCGAT,  PRESGAT,
      2                DELT,ILGM,1,NMW )
 C----------------------------------------------------------------
@@ -3648,7 +3649,7 @@ C
      2                  GTAGAT,  HSEAGAT,
      3                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
      4                  SMLTGAT,
-     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,
+     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,          
      6                  ROFNGAT, FNGAT,
      7                  DELT,ILGM,1,NMW                  )
         ENDIF

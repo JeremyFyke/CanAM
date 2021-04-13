@@ -272,6 +272,7 @@ C  WG * ZFG      GRID SLICE OF GATHERED VALUES OF ZF.
 C  WG * ZG       GRID SLICE OF GATHERED VALUES OF Z.
 C     ******************************************************************
 C
+      use phys_parm_defs, only : ap_c0fac
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
@@ -396,6 +397,7 @@ C
       DATA ZERO    / 0.    /
       DATA CLDCVM  / 0.35  /
       DATA C0FAC   / 2.E-02/
+      C0FAC = ap_c0fac
 C-----------------------------------------------------------------------
 C     * INITIALIZE NECESSARY ARRAYS.
 C

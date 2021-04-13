@@ -457,7 +457,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       USE COSP_DEFS
 #endif
 #if defined with_solvar
-      USE SOLVAR2
+      USE SOLVAR
 #endif
 #if defined radforce
       USE RAD_FORCE2
@@ -2473,106 +2473,8 @@ C
 #endif
 #if defined with_solvar
 
-C.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
-C         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
+      call read_solar_variability()
 
-          INQUIRE(FILE='SOLVAR',EXIST=FOUND)
-          IF (FOUND) THEN
-            NUSV=NEWUNIT(70)
-            OPEN(NUSV,FILE='SOLVAR',FORM='UNFORMATTED')
-          ELSE
-            WRITE(6,*)'FILE SOLVAR IS MISSING.'
-            CALL XIT('GCM:SOLV',-1)
-          ENDIF
-
-          DO I=1,9
-            WRITE(SV_IB3,'(A,I2.2)')'B1',I
-            SV_WRK(:) = 0.0
-            CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,
-     &                   NC4TO8(SV_IB3(1:4)),-1,IBUF,2*SV_NTS_MAX,OK)
-            IF (.NOT.OK) CALL XIT('GCM:SOLV',-2)
-            IF (IBUF(5).GT.SV_NTS_MAX) THEN
-              WRITE(6,*)
-     &        'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR',
-     &        ' TO AT LEAST ',IBUF(5)
-              CALL XIT('GCM:SOLV',-3)
-            ENDIF
-            SV_IBUF2=IBUF(2)
-            SV_IBUF7=IBUF(7)
-            SOLVTS(I,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-            SOLVTS(I,1) = SOLVTS(I,2)
-            SOLVTS(I,IBUF(5)+2) = SOLVTS(I,IBUF(5)+1)
-          ENDDO
-
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND2"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-4)
-          SOLVTS(10,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(10,1) = SOLVTS(10,2)
-          SOLVTS(10,IBUF(5)+2) = SOLVTS(10,IBUF(5)+1)
-
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND3"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-5)
-          SOLVTS(11,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(11,1) = SOLVTS(11,2)
-          SOLVTS(11,IBUF(5)+2) = SOLVTS(11,IBUF(5)+1)
-
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND4"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-6)
-          SOLVTS(12,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(12,1) = SOLVTS(12,2)
-          SOLVTS(12,IBUF(5)+2) = SOLVTS(12,IBUF(5)+1)
-          CLOSE(NUSV)
-
-          !--- THE STARTING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(2)
-          SV_START_YEAR=IBUF(2)/100
-          SV_START_MONTH=IBUF(2)-100*SV_START_YEAR
-          !--- THE STOPPING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(7)
-          SV_STOP_YEAR=IBUF(7)/100
-          SV_STOP_MONTH=IBUF(7)-100*SV_STOP_YEAR
-
-          !--- FILL AN ARRAY WITH TIMES CORRESPONDING TO VALUES IN SOLVTS
-          !--- THESE TIMES ARE IN SECONDS SINCE 00H, JAN 1 OF SV_START_YEAR
-          !--- THE FIRST ELEMENT OF SOLVTIMES WILL BE 0. THE SECOND ELEMENT
-          !--- WILL BE THE STARTING MID MONTH OF THE TIME SERIES. THIS IS DONE
-          !--- SO THAT INTERPOLATION BETWEEN 00H, JAN 1 OF SV_START_YEAR AND
-          !--- THE FIRST MID MONTH VALUE OF THE TIME SERIES IS VALID.
-          SOLVTIMES(:)=0.0
-          SV_NTS=1
-          SOLVTIMES(1)=0.0
-          DO I=SV_START_YEAR,SV_STOP_YEAR
-            MON1=1
-            MON2=12
-            IF (I.EQ.SV_START_YEAR) MON1=SV_START_MONTH
-            IF (I.EQ.SV_STOP_YEAR)  MON2=SV_STOP_MONTH
-            DO J=MON1,MON2
-              SV_DAYS=SV_MM_DAYS(J) + (I-SV_START_YEAR)*365
-              SV_NTS=SV_NTS+1
-              IF (SV_NTS.GT.SV_NTS_MAX) THEN
-                WRITE(6,*)
-     &          'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-                CALL XIT('GCM:SOLV',-7)
-              ENDIF
-              SOLVTIMES(SV_NTS) = 86400.0*SV_DAYS
-            ENDDO
-          ENDDO
-
-          !--- ADD AN END POINT TO THE SOLVTIMES ARRAY THAT CORREPONDS TO
-          !--- 24H, DEC 31 OF SV_STOP_YEAR. THIS IS DONE SO THAT INTERPOLATION
-          !--- BETWEEN THAT LAST MID MONTH VALUE OF THE TIME SERIES AND THE END
-          !--- OF SV_STOP_YEAR IS VALID.
-          SV_NTS=SV_NTS+1
-          IF (SV_NTS.GT.SV_NTS_MAX) THEN
-            WRITE(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-            CALL XIT('GCM:SOLV',-8)
-          ENDIF
-          SOLVTIMES(SV_NTS) = SOLVTIMES(SV_NTS-1) +
-     &                         86400.0*(365.0-SV_MM_DAYS(SV_STOP_MONTH))
 #endif
 #if defined relax
       if(mynode.eq.0)print *,'kount_rs=',kount_rs
@@ -3054,9 +2956,9 @@ C
 #if defined use_canam_32bit
       rflndpak8=rflndpak
       call coupler_atm_init(
-     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
-     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
-     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
+     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
+     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
+     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
      6     logical(with_biogeochem,kind=4),
@@ -3441,9 +3343,10 @@ C
 C
 C     * INTERPOLATE SOLAR CONSTANT VARIABILITY TO CURRENT TIME STEP.
 C
-      SV_CURR_TIME=(IYEAR-SV_START_YEAR)*3.1536E7
-     &             + (DAY-1.0)*86400
-      CALL TSINT(SOLV,SV_CURR_TIME,SOLVTIMES,SOLVTS,12,12,SV_NTS)
+      steps_this_year=mod(kount,nint(steps_per_year))
+      curr_time = iyear+steps_this_year/steps_per_year
+        
+      CALL TSINT(SOLV,CURR_TIME,SOLVTIMES,SOLVTS,12,12,SV_NTS)
 #endif
 C
       CALL SAVING9 (LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,LSCOSP,
@@ -5219,8 +5122,6 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
           IBUF(4)=N
           CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
         ENDDO
-c$$$        WRITE(6,'(A,20E14.7)')'QSRCRM1 ENERSVB =',QSRCRM1
-c$$$        WRITE(6,'(A,20E14.7)')'XSRCRM1 ENERSVB =',XSRCRM1
       ENDIF
       IF (RESET_TRACER_CORR.EQ.1.AND.
      &    KOUNT.EQ.0) THEN

@@ -9,6 +9,8 @@
      3                   RHON,GT,REFSN,BCSN,
      4                   ILG,IS,IF,NBS,ISNOALB)
 C
+C     * Feb 13/21 - M.Lazare. Removed special case where RHON=0.
+C     *                       for SNO>0., since fixed in OIFPRP10.      
 C     * Aug 06/19 - S.Kharin/ Modify definiton of SNOFAC to handle
 C     *             M.Lazare. RHON=0. Cosmetic fix for CMIP6; will
 C     *                       be looked at to avoid RHON=0 in next
@@ -170,15 +172,11 @@ C       * FRACTIONAL SNOW COVERAGE.
 C
         ZSNOLIM=0.10
         IF(SNO(I).GT.0.0) THEN
-          IF(RHON(I).EQ.0.)THEN
+          ZSNOW=SNO(I)/RHON(I)
+          IF(ZSNOW.GE.(ZSNOLIM-0.00001)) THEN
             SNOFAC(I)=1.0
           ELSE
-            ZSNOW=SNO(I)/RHON(I)
-            IF(ZSNOW.GE.(ZSNOLIM-0.00001)) THEN
-              SNOFAC(I)=1.0
-            ELSE
-              SNOFAC(I)=ZSNOW/ZSNOLIM
-            ENDIF
+            SNOFAC(I)=ZSNOW/ZSNOLIM
           ENDIF
         ELSE
            SNOFAC(I)=0.0

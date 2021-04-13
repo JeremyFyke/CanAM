@@ -6,6 +6,8 @@
 !! @author Routine author name(s)
 !
 
+C     * Oct 27/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY,
+C				    TDNX, TDNY, RHOG)
 C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFF in *_EXT_GCM_SA_* fields
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
@@ -237,6 +239,12 @@ C
           CVSGPAK(IOFF+I,L)  = CVSGROW(I,L)
           FTOXPAK(IOFF+I,L)  = FTOXROW(I,L)
           FTOYPAK(IOFF+I,L)  = FTOYROW(I,L)
+          FTNEPAK(IOFF+I,L)  = FTNEROW(I,L)  
+          FTNWPAK(IOFF+I,L)  = FTNWROW(I,L)   
+          FTNYPAK(IOFF+I,L)  = FTNYROW(I,L)  
+          TDNXPAK(IOFF+I,L)  = TDNXROW(I,L)  
+          TDNYPAK(IOFF+I,L)  = TDNYROW(I,L)  
+          RHOGPAK(IOFF+I,L)  = RHOGROW(I,L)  
           HRLPAK (IOFF+I,L)  = HRLROW (I,L)
           HRSPAK (IOFF+I,L)  = HRSROW (I,L)
           HRLCPAK (IOFF+I,L) = HRLCROW (I,L)
@@ -871,39 +879,33 @@ C
 
       DO IB = 1, NBS
          DO L = 1, LEVSA
-            DO I = IL1Z, IL2Z
-               SW_EXT_SA_PAK(IOFFZ+I,L,IB) = SW_EXT_SA_ROW(I,L,IB)
-               SW_EXT_SA_PAL(IOFFZ+I,L,IB) = SW_EXT_SA_ROL(I,L,IB)
-               SW_SSA_SA_PAK(IOFFZ+I,L,IB) = SW_SSA_SA_ROW(I,L,IB)
-               SW_SSA_SA_PAL(IOFFZ+I,L,IB) = SW_SSA_SA_ROL(I,L,IB)
-               SW_G_SA_PAK(IOFFZ+I,L,IB)   = SW_G_SA_ROW(I,L,IB)
-               SW_G_SA_PAL(IOFFZ+I,L,IB)   = SW_G_SA_ROL(I,L,IB)
-            END DO ! I
+           SW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB) = SW_EXT_SA_ROW(IL1,L,IB)
+           SW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB) = SW_EXT_SA_ROL(IL1,L,IB)
+           SW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB) = SW_SSA_SA_ROW(IL1,L,IB)
+           SW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB) = SW_SSA_SA_ROL(IL1,L,IB)
+           SW_G_SA_PAK(IOFFZ+IL1Z,L,IB)   = SW_G_SA_ROW(IL1,L,IB)
+           SW_G_SA_PAL(IOFFZ+IL1Z,L,IB)   = SW_G_SA_ROL(IL1,L,IB)
          END DO ! L
       END DO ! IB
 
       DO IB = 1, NBL
          DO L = 1, LEVSA
-            DO I = IL1Z, IL2Z
-               LW_EXT_SA_PAK(IOFFZ+I,L,IB) = LW_EXT_SA_ROW(I,L,IB)
-               LW_EXT_SA_PAL(IOFFZ+I,L,IB) = LW_EXT_SA_ROL(I,L,IB)
-               LW_SSA_SA_PAK(IOFFZ+I,L,IB) = LW_SSA_SA_ROW(I,L,IB)
-               LW_SSA_SA_PAL(IOFFZ+I,L,IB) = LW_SSA_SA_ROL(I,L,IB)
-               LW_G_SA_PAK(IOFFZ+I,L,IB)   = LW_G_SA_ROW(I,L,IB)
-               LW_G_SA_PAL(IOFFZ+I,L,IB)   = LW_G_SA_ROL(I,L,IB)
-            END DO ! I
+           LW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB) = LW_EXT_SA_ROW(IL1,L,IB)
+           LW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB) = LW_EXT_SA_ROL(IL1,L,IB)
+           LW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB) = LW_SSA_SA_ROW(IL1,L,IB)
+           LW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB) = LW_SSA_SA_ROL(IL1,L,IB)
+           LW_G_SA_PAK(IOFFZ+IL1Z,L,IB)   = LW_G_SA_ROW(IL1,L,IB)
+           LW_G_SA_PAL(IOFFZ+IL1Z,L,IB)   = LW_G_SA_ROL(IL1,L,IB)
          END DO ! L
       END DO ! IB
 
       DO L = 1, LEVSA
-         DO I = IL1Z, IL2Z
-            W055_EXT_SA_PAK(IOFFZ+I,L) = W055_EXT_SA_ROW(I,L)
-            W055_EXT_SA_PAL(IOFFZ+I,L) = W055_EXT_SA_ROL(I,L)
-            W110_EXT_SA_PAK(IOFFZ+I,L) = W110_EXT_SA_ROW(I,L)
-            W110_EXT_SA_PAL(IOFFZ+I,L) = W110_EXT_SA_ROL(I,L)
-            PRESSURE_SA_PAK(IOFFZ+I,L) = PRESSURE_SA_ROW(I,L)
-            PRESSURE_SA_PAL(IOFFZ+I,L) = PRESSURE_SA_ROL(I,L)
-         END DO ! I
+          W055_EXT_SA_PAK(IOFFZ+IL1Z,L) = W055_EXT_SA_ROW(IL1,L)
+          W110_EXT_SA_PAK(IOFFZ+IL1Z,L) = W110_EXT_SA_ROW(IL1,L)
+          W055_EXT_SA_PAL(IOFFZ+IL1Z,L) = W055_EXT_SA_ROL(IL1,L)
+          W110_EXT_SA_PAL(IOFFZ+IL1Z,L) = W110_EXT_SA_ROL(IL1,L)
+          PRESSURE_SA_PAK(IOFFZ+IL1Z,L) = PRESSURE_SA_ROW(IL1,L)
+          PRESSURE_SA_PAL(IOFFZ+IL1Z,L) = PRESSURE_SA_ROL(IL1,L)
       END DO ! L
 
       DO I = IL1, IL2

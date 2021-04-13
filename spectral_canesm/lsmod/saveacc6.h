@@ -6,6 +6,8 @@
 !! @author Routine author name(s)
 !
 
+C     * Oct 27/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY,
+C				    TDNX, TDNY, RHOG)
 C     * Mar 23/2019 - J. Cole     - Save site data for CFMIP/CMIP6
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
@@ -2877,6 +2879,30 @@ C
         DO L=1,ILEV
           CALL PUTGG( TDOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR,
      1                                 NC4TO8("TDOY"),LH(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( FTNEPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTNE"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( FTNWPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTNW"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( FTNYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTNY"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( TDNXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDNX"),LH(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( TDNYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDNY"),LH(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGG( RHOGPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("RHOG"),LH(L),GLL,WRKS)
         ENDDO
       ENDIF
 

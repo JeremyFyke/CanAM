@@ -106,9 +106,9 @@ c-----------------------------------------------------------------------
 
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=adjustable_parm, iostat=phys_parm_err)
-        if (mynode.eq.0) then
+        if (mynode == 0) then
           write(6,*)' '
-          if ( phys_parm_err.eq.0 ) then
+          if ( phys_parm_err == 0 ) then
             write(6,adjustable_parm)
           else
             write(6,*) "WARNING: Unable to read the adjustable_parm",
@@ -116,15 +116,6 @@ c-----------------------------------------------------------------------
           endif
           write(6,*)' '
           call flush(6)
-        endif
-
-        !! replace some standard parameter values with exact
-        !! expressions for bit identity
-        if(abs(ap_facaut-0.1203704).lt.1.e-8)then
-          ap_facaut=1.3E+09/1.08E+10
-        endif
-        if(abs(ap_fmax-0.0002).lt.1.e-11)then
-          ap_fmax=real(0.0002,kind=8)
         endif
 
       else

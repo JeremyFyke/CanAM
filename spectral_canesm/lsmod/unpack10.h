@@ -852,38 +852,38 @@ C
 
       DO IB = 1, NBS
          DO L = 1, LEVSA
-            DO I = IL1Z, IL2Z
-               SW_EXT_SA_ROW(I,L,IB) = SW_EXT_SA_PAK(IOFFZ+I,L,IB)
-               SW_EXT_SA_ROL(I,L,IB) = SW_EXT_SA_PAL(IOFFZ+I,L,IB)
-               SW_SSA_SA_ROW(I,L,IB) = SW_SSA_SA_PAK(IOFFZ+I,L,IB)
-               SW_SSA_SA_ROL(I,L,IB) = SW_SSA_SA_PAL(IOFFZ+I,L,IB)
-               SW_G_SA_ROW(I,L,IB)   = SW_G_SA_PAK(IOFFZ+I,L,IB)
-               SW_G_SA_ROL(I,L,IB)   = SW_G_SA_PAL(IOFFZ+I,L,IB)
+            DO I = IL1, IL2
+               SW_EXT_SA_ROW(I,L,IB) = SW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB)
+               SW_EXT_SA_ROL(I,L,IB) = SW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB)
+               SW_SSA_SA_ROW(I,L,IB) = SW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB)
+               SW_SSA_SA_ROL(I,L,IB) = SW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB)
+               SW_G_SA_ROW(I,L,IB)   = SW_G_SA_PAK(IOFFZ+IL1Z,L,IB)
+               SW_G_SA_ROL(I,L,IB)   = SW_G_SA_PAL(IOFFZ+IL1Z,L,IB)
             END DO ! I
          END DO ! L
       END DO ! IB
 
       DO IB = 1, NBL
          DO L = 1, LEVSA
-            DO I = IL1Z, IL2Z
-               LW_EXT_SA_ROW(I,L,IB) = LW_EXT_SA_PAK(IOFFZ+I,L,IB)
-               LW_EXT_SA_ROL(I,L,IB) = LW_EXT_SA_PAL(IOFFZ+I,L,IB)
-               LW_SSA_SA_ROW(I,L,IB) = LW_SSA_SA_PAK(IOFFZ+I,L,IB)
-               LW_SSA_SA_ROL(I,L,IB) = LW_SSA_SA_PAL(IOFFZ+I,L,IB)
-               LW_G_SA_ROW(I,L,IB)   = LW_G_SA_PAK(IOFFZ+I,L,IB)
-               LW_G_SA_ROL(I,L,IB)   = LW_G_SA_PAL(IOFFZ+I,L,IB)
+            DO I = IL1, IL2
+               LW_EXT_SA_ROW(I,L,IB) = LW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB)
+               LW_EXT_SA_ROL(I,L,IB) = LW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB)
+               LW_SSA_SA_ROW(I,L,IB) = LW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB)
+               LW_SSA_SA_ROL(I,L,IB) = LW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB)
+               LW_G_SA_ROW(I,L,IB)   = LW_G_SA_PAK(IOFFZ+IL1Z,L,IB)
+               LW_G_SA_ROL(I,L,IB)   = LW_G_SA_PAL(IOFFZ+IL1Z,L,IB)
             END DO ! I
          END DO ! L
       END DO ! IB
 
       DO L = 1, LEVSA
-         DO I = IL1Z, IL2Z
-            W055_EXT_SA_ROW(I,L) = W055_EXT_SA_PAK(IOFFZ+I,L)
-            W055_EXT_SA_ROL(I,L) = W055_EXT_SA_PAL(IOFFZ+I,L)
-            W110_EXT_SA_ROW(I,L) = W110_EXT_SA_PAK(IOFFZ+I,L)
-            W110_EXT_SA_ROL(I,L) = W110_EXT_SA_PAL(IOFFZ+I,L)
-            PRESSURE_SA_ROW(I,L) = PRESSURE_SA_PAK(IOFFZ+I,L)
-            PRESSURE_SA_ROL(I,L) = PRESSURE_SA_PAL(IOFFZ+I,L)
+         DO I = IL1, IL2
+            W055_EXT_SA_ROW(I,L) = W055_EXT_SA_PAK(IOFFZ+IL1Z,L)
+            W055_EXT_SA_ROL(I,L) = W055_EXT_SA_PAL(IOFFZ+IL1Z,L)
+            W110_EXT_SA_ROW(I,L) = W110_EXT_SA_PAK(IOFFZ+IL1Z,L)
+            W110_EXT_SA_ROL(I,L) = W110_EXT_SA_PAL(IOFFZ+IL1Z,L)
+            PRESSURE_SA_ROW(I,L) = PRESSURE_SA_PAK(IOFFZ+IL1Z,L)
+            PRESSURE_SA_ROL(I,L) = PRESSURE_SA_PAL(IOFFZ+IL1Z,L)
          END DO ! I
       END DO ! L
 

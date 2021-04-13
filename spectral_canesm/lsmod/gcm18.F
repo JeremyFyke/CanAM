@@ -3062,9 +3062,9 @@ C
 #if defined use_canam_32bit
       rflndpak8=rflndpak
       call coupler_atm_init(
-     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
-     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
-     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
+     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
+     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
+     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
      6     logical(with_biogeochem,kind=4),
@@ -5221,6 +5221,18 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
      7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,
      8              IEPR,KOUNT,FS,FX,
      9              NTRAC,NTRACA,DOFILTR)
+      IF (MYNODE == 0) THEN
+        CALL SETLAB(IBUF,nc4to8("GRID"),KOUNT,-1,0,1,1,1,1)
+        IBUF(3)=NC4TO8("QRM1")
+        GLL(1)=QSRCRM1
+        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
+        IBUF(3)=NC4TO8("XRM1")
+        DO N=1,NTRAC
+          GLL(1)=XSRCRM1(N)
+          IBUF(4)=N
+          CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
+        ENDDO
+      ENDIF
       IF (RESET_TRACER_CORR.EQ.1.AND.
      &    KOUNT.EQ.0) THEN
         KOUNT=RESET_TRACER_AT_KOUNT

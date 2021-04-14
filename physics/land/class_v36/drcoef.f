@@ -67,11 +67,12 @@ C     *    ZOH     ON STABLE SIDE, AS PART OF CALCULATION.
 
 C     * LOGICAL SWITCH
 
-      LOGICAL TKE
+      ! get logical tke switch from phys_parm 'switches' namelist
+      use phys_parm_defs, only : switch_use_tke
       
 C     * INTEGER CONSTANTS.
 
-      INTEGER ILG,IL1,IL2,JL,I,ITKE
+      INTEGER ILG,IL1,IL2,JL,I
 
 C     * OUTPUT ARRAYS.
 
@@ -108,26 +109,16 @@ C     * COMMON BLOCK PARAMETERS.
       COMMON /CLASS1/ DELT,TFREZ
       COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
 
-C     * ITKE SWITCH PASSED FROM MAIN.
-
-      common /ivrt / itke
-
 C     * Monin-Obukov stability theory parameters.
 
       REAL RMOS1,RMOS2
       COMMON /RMOS/ RMOS1,RMOS2
-C-------------------------------------------------------------
-C     * SET LOGICAL SWITCH FOR TKE, BASED ON INTEGER SWITCH PASSED
-C     * THROUGH COMMON BLOCK.
-C
-      TKE=.FALSE.
-      IF(ITKE.EQ.1) TKE=.TRUE.
 C      
       AA1=14.285714
       BETA=1.2
       PR = 1.
 C
-      IF(TKE) THEN
+      IF(switch_use_tke) THEN
        AA=2.381
        DO 200 I=IL1,IL2
         IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                         THEN
@@ -246,7 +237,7 @@ C
  200   CONTINUE  
       ENDIF
 C
-      IF(.NOT.TKE) THEN
+      IF(.NOT. switch_use_tke) THEN
        AA=9.5285714
        DO 100 I=IL1,IL2
         IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                         THEN

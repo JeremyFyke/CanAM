@@ -468,7 +468,8 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       ! cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
 
-      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert,
+     &                           switch_use_tke
 #if defined relax
       USE RELAX_PARM_DEFS
 #endif
@@ -493,7 +494,7 @@ C
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
 C
-      INTEGER IYMD      	! Timestamp to use in output file (YYYYMMDD)
+      INTEGER IYMD       ! Timestamp to use in output file (YYYYMMDD)
 #endif
 #if defined agcm_river_routing
 C
@@ -1018,16 +1019,11 @@ c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new c
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
 c     * development version is ready for prime-time.      
 c
-      integer :: ibfb, ibfb_froot, itke
+      integer :: ibfb, ibfb_froot
       common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
-c
-c     * common block to hold switch to control whether TKE is active (itke=1) or
-c     * not (itke=0).
 c      
-      common /ivrt / itke
-c      
-      data ibfb,ibfb_froot,itke /1,1,0/
+      data ibfb,ibfb_froot /1,1/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large

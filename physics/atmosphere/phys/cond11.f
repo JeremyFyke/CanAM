@@ -9,13 +9,14 @@
      3                  CLRFR,ZFRAIN,CVAR,CVDU,CVSG,PBLT,QC,RHC,
      4                  CLRFS,ZFSUBL,QCWVAR,XLMTKE,SVARTKE,
      5                  ALMC,ALMX,ZTMST,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     6                  IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,ITKE,
+     6                  IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
      7                  RMIXROL,SMIXROL,RREFROL,SREFROL,
      8                  AGGROL,AUTROL,CNDROL,DEPROL,
      9                  EVPROL,FRHROL,FRKROL,FRSROL,
      A                  MLTIROL,MLTSROL,RACLROL,RAINROL,
      B                  SACIROL,SACLROL,SNOWROL,SUBROL,SEDIROL,
      C                  QTNC,HMNNC)
+
 C
 C     * AUG 27/2020 - M.LAZARE/      New version supporting TKE (XLMTKE and
 C     *               N.MCFARLANE.   SVARTKE added, along with ITKE switch).
@@ -223,7 +224,8 @@ C
      &                           ap_facacc,
      &                           ap_cdnc_fac,
      &                           ap_cdnc_exp,
-     &                           ap_cdnc_scale
+     &                           ap_cdnc_scale,
+     &                           switch_use_tke
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -561,13 +563,11 @@ C
 C       * DEFINITION OF MIXING LENGTH FOR STATISTICAL
 C       * CLOUD SCHEME DEPENDS ON WHETHER TKE IS BEING USED OR NOT.
 C
-        IF(ITKE.EQ.1) THEN
+        if(switch_use_tke) then
           ALMIX(IL)=XLMTKE(IL,JK)
-        ELSE IF(ITKE.EQ.0) THEN  
+        else
           ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
-        ELSE
-          CALL XIT('COND11',-1)
-       ENDIF   
+        endif   
 C
         IF(JK.GT.1)                              THEN
           DZ       =Z   (IL,JK-1)-Z  (IL,JK)

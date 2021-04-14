@@ -26,6 +26,7 @@
       
       ! For now "switches" are being added to this module.  To be updated later.
       logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
+      logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
 
       real :: ap_uicefac
       real :: ap_facaut
@@ -60,7 +61,8 @@
      &                     pp_ext_sa_background,
      &                     pp_e_folding_strat_aerosol
 
-      namelist /switches/ switch_decay_strat_aerosol
+      namelist /switches/ switch_decay_strat_aerosol,
+                          switch_use_tke
       
       namelist /adjustable_parm/ ap_uicefac,
      &                           ap_facaut,

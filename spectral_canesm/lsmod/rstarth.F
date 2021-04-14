@@ -229,6 +229,7 @@ C
       USE COMPAR
       USE SDPARM
 #endif
+      use phys_parm_defs, only : switch_use_tke
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
@@ -398,8 +399,6 @@ c
 #endif
 #endif
 
-      common /ivrt / itke
-  
       DATA MX/IMX/
 C
 C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
@@ -998,39 +997,39 @@ C         *************************************************************
             GO TO 500
           ENDIF
 
-          if(itke.eq.1) then
-          IBUF(3) = NC4TO8("TKEM")             
-          CALL RPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+          if(switch_use_tke) then
+             IBUF(3) = NC4TO8("TKEM")             
+             CALL RPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                    GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
          
-          IBUF(3) = NC4TO8(" XLM")
-          CALL RPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+             IBUF(3) = NC4TO8(" XLM")
+             CALL RPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                    GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
 
-          IBUF(3) = NC4TO8("SVAR")
-          CALL RPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+             IBUF(3) = NC4TO8("SVAR")
+             CALL RPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                    GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
 
-          NTKET=IM*ILEV
-          IBUF(3) = NC4TO8("XLMT")
-          CALL RPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,LEV,LTKET,
-     1                 GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+             NTKET=IM*ILEV
+             IBUF(3) = NC4TO8("XLMT")
+             CALL RPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,LEV,
+     1                    LTKET,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
           endif
 
           IBUF(3) = NC4TO8("FLND")
@@ -5239,20 +5238,23 @@ C         *************************************************************
           CALL WPKPHS4(LU,TSFSPAT,NTL4,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LCT)
 
-          if(itke.eq.1) then
-          IBUF(3) = NC4TO8("TKEM")
-          CALL WPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+          if(switch_use_tke) then
+             IBUF(3) = NC4TO8("TKEM")
+             CALL WPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,
+     &                      LEV,LH)
 
-          IBUF(3) = NC4TO8(" XLM")
-          CALL WPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+             IBUF(3) = NC4TO8(" XLM")
+             CALL WPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,
+     &                      LEV,LH)
 
-          IBUF(3) = NC4TO8("SVAR")
-          CALL WPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+             IBUF(3) = NC4TO8("SVAR")
+             CALL WPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,
+     &                      LEV,LH)
 
-          NTKET=IM*ILEV
-          IBUF(3) = NC4TO8("XLMT")
-          CALL WPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                LEV,LTKET)          
+             NTKET=IM*ILEV
+             IBUF(3) = NC4TO8("XLMT")
+             CALL WPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,ILEV,
+     &                   LEV,LTKET)          
           endif   
 
           IBUF(3) = NC4TO8("FLND")

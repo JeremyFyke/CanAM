@@ -595,10 +595,11 @@ C
 
 #endif
       USE phys_parm_defs, only : pp_mam_damp_gw_time,
-     1                           switch_decay_strat_aerosol,
-     2                           pp_vtau_background,
-     3                           pp_ext_sa_background,
-     4                           pp_e_folding_strat_aerosol
+     &                           switch_decay_strat_aerosol,
+     &                           switch_use_tke,
+     &                           pp_vtau_background,
+     &                           pp_ext_sa_background,
+     &                           pp_e_folding_strat_aerosol
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -792,10 +793,9 @@ c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new c
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
 c     * development version is ready for prime-time.      
 c
-      integer :: ibfb, ibfb_froot, itke
+      integer :: ibfb, ibfb_froot
       common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
-      common /ivrt / itke     
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1075,7 +1075,7 @@ c
 c     * consistency check on bit-for-bit switches.
 c
       if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
-      if(ibfb.eq.1 .and. itke.ne.0)        call xit('IBFB',-2)
+      if(ibfb.eq.1 .and. switch_use_tke )  call xit('IBFB',-2)
 C
 C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.
@@ -1773,7 +1773,7 @@ C
      3            CLRFR,ZFRAIN,CVARROW,CVMCROW,CVSGROW,PBLTROW,QC,RHC,
      4            CLRFS,ZFSUBL,QCWVAR,XLMROW,SVARROW,
      4            ALMCROW,ALMXROW,DTADV,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,ITKE,
+     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
      6            RMIXROL,SMIXROL,RREFROL,SREFROL,
      7            AGGROL,AUTROL,CNDROL,DEPROL,
      8            EVPROL,FRHROL,FRKROL,FRSROL,
@@ -3665,8 +3665,33 @@ C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1     SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
-      IF(ITKE.EQ.0)                                                 THEN
-      CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+      if (switch_use_tke) then
+        CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+     1             UTG,        VTG,
+     2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
+     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
+     +             UFSINSTROL, VFSINSTROL,
+     4             PBLTROW,
+     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
+     +             XLMROW,     TKEMROW,   SVARROW,   XLMROT,
+ 
+        !--------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
+        !--------- INPUTS ARE BELOW.
+ 
+     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
+     7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,    FLNDROW,
+     9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
+     A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
+     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
+     C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
+     D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
+     E             DTADV,      DELT,      ILG,       IL1,     IL2,
+     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
+     G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
+
+      else
+          CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
@@ -3688,31 +3713,8 @@ C
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
      G             ISAVLS,     SAVERAD,   SAVEBEG                      )
-      ELSE
-      CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
-     1             UTG,        VTG,
-     2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
-     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
-     +             UFSINSTROL, VFSINSTROL,
-     4             PBLTROW,
-     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
-     +             XLMROW,     TKEMROW,   SVARROW,   XLMROT,
-C
-C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
-C    ------------- INPUTS ARE BELOW.
-C
-     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
-     7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
-     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,    FLNDROW,
-     9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
-     A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
-     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
-     C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
-     D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
-     E             DTADV,      DELT,      ILG,       IL1,     IL2,
-     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
-     G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
-      ENDIF   
+
+      endif
 C
 #if defined (xtrals)
 C     * ACCUMULATE CONDENSATION AND DEPOSITION FROM MIXING

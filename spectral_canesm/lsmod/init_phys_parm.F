@@ -51,7 +51,8 @@ c-----------------------------------------------------------------------
       pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
       
       !--- Set the default switches
-      switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+      switch_decay_strat_aerosol = .false.  ! Default is .false., no decay.
+      switch_use_tke = .false.
       
       !--- Set the adjustable parameter defaults
       ap_uicefac = 4200.0

@@ -244,7 +244,7 @@ C
 C
 C        * TKE FIELDS.
 C
-         IF(ITKE.EQ.1) THEN
+         IF(switch_use_tke) THEN
            DO L=1,ILEV
              CALL PUTGG(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
@@ -318,7 +318,7 @@ C
       IF (LSHF)                                             THEN
 C
 C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.                                                                                          C            
-        IF(ITKE.EQ.1) THEN
+        IF(switch_use_tke) THEN
           K=KOUNT
           DO L=1,ILEV
             CALL PUTGG(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,

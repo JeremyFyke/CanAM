@@ -64,7 +64,7 @@
      &                     pp_e_folding_strat_aerosol
 
       namelist /switches/ switch_decay_strat_aerosol,
-                          switch_use_tke
+     &                    switch_use_tke
 
       namelist /adjustable_parm/ ap_uicefac,
      &                           ap_facaut,

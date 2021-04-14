@@ -38,6 +38,9 @@ C     *                         ON UNSTABLE SIDE, FOR OPTIMIZATION.
 C     *                         THIS IS PREVIOUS VERSION "DRCOEFX".
 C     * K. ABDELLA/M. LAZARE. - NOV 30/94.
 C
+      ! get logical tke switch from phys_parm 'switches' namelist
+      use phys_parm_defs, only : switch_use_tke
+
       IMPLICIT NONE
 
 C     * CALCULATES DRAG COEFFICIENTS AND RELATED VARIABLES FOR CLASS.
@@ -65,11 +68,6 @@ C     *             FURTHER ITERATION OR NOT.
 C     *    ZOM/  : WORK ARRAYS USED FOR SCALING ZOMIN/ZOHIN
 C     *    ZOH     ON STABLE SIDE, AS PART OF CALCULATION.
 
-C     * LOGICAL SWITCH
-
-      ! get logical tke switch from phys_parm 'switches' namelist
-      use phys_parm_defs, only : switch_use_tke
-      
 C     * INTEGER CONSTANTS.
 
       INTEGER ILG,IL1,IL2,JL,I

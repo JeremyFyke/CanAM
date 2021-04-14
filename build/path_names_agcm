@@ -1,3 +1,4 @@
+../physics/physics_checksums.F90
 ../physics/ocean/mixed_layer_model/gcmfld1.f
 ../physics/ocean/mixed_layer_model/putggo2.f
 ../physics/ocean/mixed_layer_model/interp4.f

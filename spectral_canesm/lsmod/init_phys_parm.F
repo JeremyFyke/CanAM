@@ -15,6 +15,8 @@ c Jason Cole ...8 Dec 2017
 c***********************************************************************
 
       use phys_parm_defs
+      use iso_fortran_env, only : STDERR=>error_unit
+      use iso_fortran_env, only : STDOUT=>output_unit
 
       implicit none
 
@@ -49,7 +51,8 @@ c-----------------------------------------------------------------------
       pp_vtau_background = 1.0E-4               ! Unitless (pre-CMIP6 value)
       pp_ext_sa_background = 14.0E-5            ! Units => m^-1
       pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
-      
+      print_phys_checksums = .false.            ! If true, print checksums of physici
+
       !--- Set the default switches
       switch_decay_strat_aerosol = .false.  ! Default is .false., no decay.
       switch_use_tke = .false.
@@ -84,52 +87,61 @@ c-----------------------------------------------------------------------
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=phys_parm)
         if (mynode == 0) then
-          write(6,*)' '
-          write(6,phys_parm)
-          write(6,*)' '
-          call flush(6)
+          write(STDOUT,*)' '
+          write(STDOUT,phys_parm)
+          write(STDOUT,*)' '
+          call flush(STDOUT)
         endif
-        
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
+        if (mynode ==0) then
+          write(STDOUT,*) "WARNING: Unable to read phys_debug",
+     &                    "namelist from PHYS_PARM"
+
+        endif
+
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=switches,iostat=phys_parm_err)
         if (mynode == 0) then
-          write(6,*)' '
+          write(STDOUT,*)' '
           ! make sure the switches namelist was actually found
-          if ( phys_parm_err == 0 ) then 
-            write(6,switches)
+          if ( phys_parm_err == 0 ) then
+            write(STDOUT,switches)
           else
-            write(6,*) "WARNING: Unable to read switches namelist from",
-     &                  " PHYS_PARM - using the default values."
+            write(STDOUT,*) "WARNING: Unable to read switches "//
+     &                      "namelist from PHYS_PARM - using " //
+     &                      "the default values."
           endif
-          write(6,*)' '
-          call flush(6)
-        endif        
+          write(STDOUT,*)' '
+          call flush(STDOUT)
+        endif
 
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=adjustable_parm, iostat=phys_parm_err)
         if (mynode == 0) then
-          write(6,*)' '
+          write(STDOUT,*)' '
           if ( phys_parm_err == 0 ) then
-            write(6,adjustable_parm)
+            write(STDOUT,adjustable_parm)
           else
-            write(6,*) "WARNING: Unable to read the adjustable_parm",
-     &           " namelist from PHYS_PARM - using the default values."
+            write(STDOUT,*) "WARNING: Unable to read the "//
+     &                      "adjustable_parm namelist from "//
+     &                      "PHYS_PARM - using the default values."
           endif
-          write(6,*)' '
-          call flush(6)
+          write(STDOUT,*)' '
+          call flush(STDOUT)
         endif
 
       else
-        write(6,*)'Namelist file PHYS_PARM is missing.'
+        write(STDERR,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)
       endif
 
-      !--- 
+      !---
       end subroutine init_phys_parm
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

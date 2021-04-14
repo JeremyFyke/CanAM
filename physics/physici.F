@@ -22,7 +22,8 @@
      C     LEV,    IL1,    IL2,
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
-     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
+     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN, physici_entry_checkpoint,
+     &  physici_exit_checkpoint)
 C
 C     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
@@ -31,7 +32,7 @@ C     *                             checks applied.
 C     *                           - ITKE integer switch passed explicitly to COND11 and used
 C     *                             to determine what routine to call for vertical diffusion.
 C     *                             NOTE: switch via common block passed down to DRCOEF.
-C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering      
+C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering
 C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
@@ -578,6 +579,7 @@ C     L) ADD THE PHYSICS CONTRIBUTIONS TO MODEL TENDENCIES.
 C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 C
       USE PSIZES_19
+      use physics_checksums, only : physici_signature_type
       USE SOLVAR, ONLY : SOLV
 #if defined (mam)
       USE MAMRAD_SIZES
@@ -669,7 +671,7 @@ C
      +                                       HRSLTE,HRLLTE
       REAL,   DIMENSION(ILG,ILEV)         :: OHPHS,H2O2PHS,O3PHS,NO3PHS,
      1                                       HNO3PHS,NH3PHS,NH4PHS
-C     
+C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
 C
@@ -696,16 +698,16 @@ C
 #endif
       REAL :: sa_decay_rate ! Exponential decay rate for stratospheric aerosols
 
-      ! Weights to related the stratospheric aerosol extinction at 550 nm 
+      ! Weights to related the stratospheric aerosol extinction at 550 nm
       ! to that at each band in the radiation.  This is used for the "decay"
       ! option controlled by the switch "switch_decay_strat_aerosol".
-      
+
       REAL, PARAMETER :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
      1                                         0.2615633, 0.0870727/)
-      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
-     1                                         0.0532003, 0.1229232, 
+      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949,
+     1                                         0.0532003, 0.1229232,
      2                                         0.0880285, 0.0417163,
-     3                                         0.0282683, 0.0169088, 
+     3                                         0.0282683, 0.0169088,
      4                                         0.00001/)
 C
 C     * THE FOLLOWING USED TO BE "ROW" ARRAYS, BUT NOW ARE PHYSICS WORK
@@ -773,6 +775,8 @@ C
      F                                       ZNROL,SMLT,TICN,GTROWI,
      G                                       FC,FG,FCS,FGS,FWATROW
       REAL,   DIMENSION(ILG,IM)           :: CDMROT,QGROT,HFSROT,QFSROT
+      type(physici_signature_type) :: physici_entry_checkpoint
+      type(physici_signature_type) :: physici_exit_checkpoint
 C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
@@ -780,18 +784,18 @@ C
 C
 C     * Monin-Obukov stability theory parameters.
 C     * These are used in routines vrtdftke.f and drcoef.f.
-C      
+C
       REAL RMOS1,RMOS2
       COMMON /RMOS/ RMOS1, RMOS2
       DATA RMOS1/ 16.0/
-      DATA RMOS2/ 16.0/ 
+      DATA RMOS2/ 16.0/
 C
 c
 c     * common block to hold switches controlling bit-for-bit for development
 c     * testing against CMIP6. A value of unity means use code that should give
 c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
-c     * development version is ready for prime-time.      
+c     * development version is ready for prime-time.
 c
       integer :: ibfb, ibfb_froot
       common /ibfb0/ ibfb
@@ -1068,14 +1072,19 @@ C
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
 C=====================================================================
 C     * SET DEBUG "HOOKS".
+
 C
+      call physici_entry_checkpoint%capture(
+     &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
+     &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
+     &  dlonrow, tmin, il1, il2 )
       KOUNTT=KOUNT
       JLATT=JLAT
 c
 c     * consistency check on bit-for-bit switches.
 c
       if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
-      if(ibfb.eq.1 .and. switch_use_tke )  call xit('IBFB',-2)
+      if(ibfb.eq.1 .and. switch_use_tke)   call xit('IBFB',-2)
 C
 C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.
@@ -1249,10 +1258,10 @@ C
         end if ! switch_decay_strat_aerosol
 
       ELSE IF (IVTAU .EQ. 2) THEN
-        
-        if (switch_decay_strat_aerosol) then 
+
+        if (switch_decay_strat_aerosol) then
           ! Exponential decay of initial extinction to a user specified background.
-          ! This will be done uniformly for each level, grid-point and band for the 
+          ! This will be done uniformly for each level, grid-point and band for the
           ! extinction only.  The single-scattering albedo and asymmetry parameter
           ! will be kept constant.
           sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
@@ -1260,7 +1269,7 @@ C
             do l = 1, levsa
               do il = il1, il2
                 if (sw_ext_sa_row(il,l,ib) > 0.0) then
-                 sw_ext_sa_row(il,l,ib) = 
+                 sw_ext_sa_row(il,l,ib) =
      &           max(sa_decay_rate*sw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*sw_sa_weight(ib))
                  sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
@@ -1274,7 +1283,7 @@ C
             do l = 1, levsa
               do il = il1, il2
                 if (lw_ext_sa_row(il,l,ib) > 0.0) then
-                 lw_ext_sa_row(il,l,ib) = 
+                 lw_ext_sa_row(il,l,ib) =
      &           max(sa_decay_rate*lw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*lw_sa_weight(ib))
                  lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
@@ -1283,27 +1292,27 @@ C
               end do ! il
             end do ! l
           end do ! ib
-          
+
           ! Scale the extinction at 11 microns using value for band 6
           ib = 6
-          
+
           do l = 1, levsa
             do il = il1, il2
-              w055_ext_sa_row(il,l) = 
+              w055_ext_sa_row(il,l) =
      &          max(sa_decay_rate*w055_ext_sa_row(il,l),
      &              pp_ext_sa_background)
 
-              w110_ext_sa_row(il,l) = 
+              w110_ext_sa_row(il,l) =
      &          max(sa_decay_rate*w110_ext_sa_row(il,l),
      &              pp_ext_sa_background*lw_sa_weight(ib))
-     
+
               w055_ext_sa_rol(il,l) = pp_ext_sa_background
               w110_ext_sa_rol(il,l) = pp_ext_sa_background
      &                              * lw_sa_weight(ib)
-              
+
             end do ! il
           end do ! l
-          
+
         else
 C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
@@ -1352,7 +1361,7 @@ C
              ENDIF
         ENDDO
       ENDIF
-c     print *, '0ioxtyp,levox = ',ioxtyp,levox      
+c     print *, '0ioxtyp,levox = ',ioxtyp,levox
 C
 C     * CONNECT THE MONTHLY CHEMISTRY FORCING VALUES BY A STRAIGHT LINE
 C     * TO INTERPOLATE TO CURRENT TIMESTEP.
@@ -1536,10 +1545,10 @@ C       * EPLAUNCH - TOTAL E-P FLUX IN (N,S,E,W) DIRECTION.
 C
        EPLAUNCH = 3.E-04*1.4142
        CALL GWDSAT3(UROW,VROW,TSG,TSGB,SGJ,SGBJ,PRESSG,RADJ,
-     1              RGAS,RGOCP,ILEV,IL1,IL2,ILG,ILAUN,EPLAUNCH,                
+     1              RGAS,RGOCP,ILEV,IL1,IL2,ILG,ILAUN,EPLAUNCH,
      2              FTNEROW,FTNWROW,FTNYROW,
      3              TDNXROW,TDNYROW,RHOGROW,
-     4              NADIM,NCDIM,UNOTND,VNOTND,RCDT) 
+     4              NADIM,NCDIM,UNOTND,VNOTND,RCDT)
 
       ENDIF
       IF (GNOGWDM) THEN
@@ -1828,11 +1837,11 @@ C
 C     * INTERPOLATE OXIDANTS TO MODEL LEVELS EVERY TIMESTEP.
 C     * FOR IOXTYP=0, THEY ARE ALREADY ON MODEL LEVELS AND DON'T
 C     * HAVE TO BE INTERPOLATED.
-C      
+C
       IF(IOXTYP.EQ.0)                                         THEN
         OHPHS  (IL1:IL2,1:ILEV) = OHROW  (IL1:IL2,1:ILEV)
         H2O2PHS(IL1:IL2,1:ILEV) = H2O2ROW(IL1:IL2,1:ILEV)
-        O3PHS  (IL1:IL2,1:ILEV) = O3ROW  (IL1:IL2,1:ILEV)        
+        O3PHS  (IL1:IL2,1:ILEV) = O3ROW  (IL1:IL2,1:ILEV)
         NO3PHS (IL1:IL2,1:ILEV) = NO3ROW (IL1:IL2,1:ILEV)
         HNO3PHS(IL1:IL2,1:ILEV) = HNO3ROW(IL1:IL2,1:ILEV)
         NH3PHS (IL1:IL2,1:ILEV) = NH3ROW (IL1:IL2,1:ILEV)
@@ -1845,7 +1854,7 @@ C
      1             OHROW,H2O2ROW,O3ROW,NO3ROW,HNO3ROW,NH3ROW,NH4ROW,
      2             PRESSG,SHJ,LEVOX,ILEV,IL1,IL2,ILG,IOXTYP)
       ENDIF
-C      
+C
       IF(IOZCHEM.EQ.0)                                         THEN
         OZCHM(IL1:IL2,1:ILEV) = O3PHS(IL1:IL2,1:ILEV)
       ELSE
@@ -3666,7 +3675,7 @@ C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1     SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
       if (switch_use_tke) then
-        CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+         CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
@@ -3675,8 +3684,8 @@ C
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
      +             XLMROW,     TKEMROW,   SVARROW,   XLMROT,
  
-        !--------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
-        !--------- INPUTS ARE BELOW.
+         !-------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
+         !-------- INPUTS ARE BELOW.
  
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
@@ -3687,21 +3696,20 @@ C
      C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
      D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
      E             DTADV,      DELT,      ILG,       IL1,     IL2,
-     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
+     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,
      G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
-
       else
-          CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+         CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
      +             UFSINSTROL, VFSINSTROL,
      4             ALMXROW,    ALMCROW,   PBLTROW,
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
-C
-C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
-C    ------------- INPUTS ARE BELOW.
-C
+ 
+         !-------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
+         !-------- INPUTS ARE BELOW.
+ 
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
      8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
@@ -3713,7 +3721,6 @@ C
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
      G             ISAVLS,     SAVERAD,   SAVEBEG                      )
-
       endif
 C
 #if defined (xtrals)
@@ -4032,6 +4039,11 @@ C INSTANTANEOUS SAMPLES FOR DIAGNOSTICS
           QTPROL(IL,L) = QTG(IL,L)
         END DO ! IL
       END DO  ! L
+
+      call physici_exit_checkpoint%capture(
+     &  xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,
+     &  pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,
+     &  dlonrow, tmin, il1, il2 )
       RETURN
 C=======================================================================
  6000 FORMAT('1INSIDE PHYSICS:')
@@ -4043,7 +4055,7 @@ C=======================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

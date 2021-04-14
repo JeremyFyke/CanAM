@@ -10,15 +10,16 @@
      1   FOUR1P, NLEVI,
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
-     4     IL1,    IL2,     IL1Z, IL2Z, LEV, 
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  IEXPLVOL, IVTAU, 
+     4     IL1,    IL2,     IL1Z, IL2Z, LEV,
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  IEXPLVOL, IVTAU,
      X  NTRACP, IAIND,
-     6    IGWD, NAZMTH,    NHAR, 
+     6    IGWD, NAZMTH,    NHAR,
      7   KOUNT,    GMT,     DAY,     DT,
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
      9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
      + TSCALJ, SCALJ,
-     A  FOURP1,  NLEVO                                                 )
+     A  FOURP1,  NLEVO, physici_entry_checkpoint,
+     &  physici_exit_checkpoint)
 C
 C     * Oct 01/2018 - S.Kharin.    Add quadrature for XSFX and XTVI.
 C     * Aug 13/2018 - M.Lazare.    Remove IOCEAN and ICEMOD in call to physici.
@@ -61,7 +62,7 @@ C     *                           SECTION TO COMBINE "ITRVAR=Q" AND
 C     *                           "ITRVAR=QHYB BUT XREF=0" INTO ONE.
 C     *                           ALSO, A GENERAL CONSERVATION
 C     *                           CALCULATION IS NOW DONE REGARDLESS OF
-C     *                           THE CHOICE OF "ITRVAR", AND 
+C     *                           THE CHOICE OF "ITRVAR", AND
 C     *                           CONSERVATION IS SKIPPED FOR SPECIFIED-CO2.
 C     *                         - MODIFICATIONO TO TRACER TENDENCY USED
 C     *                           FOR CONSERVATION ("TENDFAC") TO BE
@@ -76,7 +77,7 @@ C     *                           REPRESENTING VERTICAL INTEGRAL OF
 C     *                           ABSOLUTE VALUE OF HYBRID MOISTURE/
 C     *                           TRACER TENDENCY (QTPT/XTPT).
 C     *                         - REMOVE DEFINITION OF QCTOFF AND ONLY
-C     *                           USE TCTOFF DURING SPIN-UP PERIOD 
+C     *                           USE TCTOFF DURING SPIN-UP PERIOD
 C     *                           (DEFINED WHEN TRACER VALUE IS LESS
 C     *                           THAN A VERY SMALL FRACTION). THESE
 C     *                           WERE LOWER BOUNDS APPLIED TO ABSOLUTE
@@ -92,7 +93,7 @@ C     *                           SEPARATELY IN TWO DIFFERENT SECTIONS
 C     *                           DEPENDING ON WHETHER TRACER WAS
 C     *                           HYBRID OR NOT.
 C     *                         - REVISED CALLS FOR NEW VERSIONS OF
-C     *                           VARIOUS COMDECKS AND PHYSICS DRIVER. 
+C     *                           VARIOUS COMDECKS AND PHYSICS DRIVER.
 C     * DEC 21/2007 - M.LAZARE. PREVIOUS VERSION CORE15PG FOR GCM15G:
 C     *                         - CALLS TO REVISED SUBROUTINES AND COMMON
 C     *                           DECKS.
@@ -100,13 +101,13 @@ C     *                         - HYBRID VARIABLE AND CONSERVATION CODE
 C     *                           RELOCATED HERE FROM PHYSICS.
 C     *                         - ADVECTIVE TIMESTEP (DTADV) DEFINED HERE;
 C     *                           USED FOR SAVING CONSERVATION-RELATED
-C     *                           FIELDS AND PASSED TO PHYSICS AS WELL.   
+C     *                           FIELDS AND PASSED TO PHYSICS AS WELL.
 C     *                         - REMOVE CODE RELATED TO S/L (INCLUDING
 C     *                           ITZ,ITP.
-C     *                         - CALLS TO NEW COM15G AND COM15PG.. 
-C     * NOV 26/2006 - M.LAZARE. PREVIOUS VERSION CORE15PF FOR GCM15F:  
+C     *                         - CALLS TO NEW COM15G AND COM15PG..
+C     * NOV 26/2006 - M.LAZARE. PREVIOUS VERSION CORE15PF FOR GCM15F:
 C     *                         - CALLS NEW {COMPAK9F,PACK7F,UNPACK7F}
-C     *                           WITH TWO EXTRA FIELDS ("DMC" AND "SMC"), 
+C     *                           WITH TWO EXTRA FIELDS ("DMC" AND "SMC"),
 C     *                           UNDER CONTROL OF "%IF DEF,XTRACONV".
 C     * SEP 12/2006 - M.LAZARE. - REMOVE SINJ, WOCSJ FROM GAUSSJ COMMON
 C     *                           BLOCK.
@@ -119,12 +120,12 @@ C     *                         - AH,BH removed from the call to physics.
 C     *                         - Calls COM15F instead of COM13C.
 C     *                         - COSD,SINSD no longer passed through
 C     *                           this subroutine to physics, in
-C     *                           conjunction with other changes to 
+C     *                           conjunction with other changes to
 C     *                           gcm15f.
 C     *                         - unused common block "EPSICE" removed.
 C     *                         - unused QREFL,QREFU,XSCL0,XSRC0 not
 C     *                           passed.
-C     *                         - calling sequence reorganized for 
+C     *                         - calling sequence reorganized for
 C     *                           clarity.
 C     *                         - IOCEAN,ICEMOD,ITRAC passed in call
 C     *                           to physicff so that "IOPTION" common
@@ -139,15 +140,15 @@ C     *                           REMOVED.
 C     *                         - DELT,IDAY,LDAY,MDAY,MDAYT,INCD PASSED
 C     *                           THROUGH CALL TO PHYSICFF SO THAT
 C     *                           "TIMES" COMMON BLOCK CAN BE REMOVED.
-C     *                         - LOCAL WORK ARRAYS IN F90 FORMAT.   
+C     *                         - LOCAL WORK ARRAYS IN F90 FORMAT.
 C     *                         - "USES" PSIZES_15F INSTEAD OF PSIZES_15D.
 C     *                         - CALLS NEW COMROW9F.
 C     *                         - CALLS NEW PHYSICFF, WITHOUT PASSING
 C     *                           OBSELETE IVA,IWRKPH (ALSO IN CALL).
-C     * MAY 07/2006 - M.LAZARE. PREVIOUS VERSION CORE15PE FOR GCM15E: 
-C     *                         - BASED ON CORE15PD EXCEPT CALLS 
+C     * MAY 07/2006 - M.LAZARE. PREVIOUS VERSION CORE15PE FOR GCM15E:
+C     *                         - BASED ON CORE15PD EXCEPT CALLS
 C     *                           PHYSICFE,UNPACK7E,PACK7E,COMPAK9E,COMROW9E
-C     *                           INSTEAD OF "D" COUNTERPARTS. 
+C     *                           INSTEAD OF "D" COUNTERPARTS.
 C     * DEC 15/2005 - M.LAZARE.   PREVIOUS VERSION CORE15PD FOR GCM15D:
 C
 C     * DICTIONARY FOR THE ARGUMENTS OF THIS ROUTINE
@@ -157,13 +158,13 @@ C            ***  INPUT ARGUMENTS ***
 C                 ---------------
 C
 C         NAME       TYPE    SIGNIFICATION
-C     * ---------  -------   ------------- 
+C     * ---------  -------   -------------
 C     * J        : INTEGER  : CURRENT LATITUDE SET INDEX.
 C     * IOFF     : INTEGER  : OFFSET INTO GRID ARRAYS.
 C     * JOFF     : INTEGER  : OFFSET INTO NODE LATITUDE SPACE FOR A
 C     *                       GIVEN TASK.
 C     * FOUR1P   : REAL     : FOURIER COMPONENTS OF PROGNOSTIC VARIABLES
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
+C     *                       FOR THIS NODE LATITUDE SET (SIZE
 C     *                       (2,NLEVI,ILAT,ILH)
 C     *
 C     * ENVELOP  : LOGICAL  : OROGRAPHY SWITCH.
@@ -172,11 +173,11 @@ C     * GNOGWDH  : LOGICAL  : OROGRAPHY SWITCH.
 C     * GNOGWDM  : LOGICAL  : OROGRAPHY SWITCH.
 C     * LMAM     : LOGICAL  : MAM SWITCH.
 C     * LCSW     : LOGICAL  : SHORTWAVE RADIATION SWITCH.
-C     * LSCOSP     : LOGICAL  : COSP SIMULATOR SWITCH. 
+C     * LSCOSP     : LOGICAL  : COSP SIMULATOR SWITCH.
 C     * ALFMOD   : REAL     : WEIGHT USE IN VERTICAL DISCRETIZATION.
-C     * IL1      : INTEGER  : STARTING LONGITUDE INDEX FOR THIS PASS. 
+C     * IL1      : INTEGER  : STARTING LONGITUDE INDEX FOR THIS PASS.
 C     * IL2      : INTEGER  : ENDING   LONGITUDE INDEX FOR THIS PASS.
-C     * IL1Z     : INTEGER  : STARTING ZONAL LONGITUDE INDEX FOR THIS PASS. 
+C     * IL1Z     : INTEGER  : STARTING ZONAL LONGITUDE INDEX FOR THIS PASS.
 C     * IL2Z     : INTEGER  : ENDING   ZONAL LONGITUDE INDEX FOR THIS PASS.
 C     * LEV      : INTEGER  : NUMBER OF LEVELS + 1
 C     * ITRVAR   : INTEGER  : TRACER VARIABLE TYPE.
@@ -193,9 +194,9 @@ C     * GMT      : REAL     : GREEWICH TIME OF THE DAY (SEC)
 C     * DAY      : REAL     : DAY OF THE YEAR.
 C     * DT       : REAL     : TIMESTEP LENGTH (= DELT OR DELT/2)
 C
-C     * QREFL    : REAL     : SPECIFIC HUMIDITY LOWER BOUND REFERENCE 
+C     * QREFL    : REAL     : SPECIFIC HUMIDITY LOWER BOUND REFERENCE
 C     *                       VALUE FOR CONSERVATION SCHEME.
-C     * QREFU    : REAL     : SPECIFIC HUMIDITY UPPER BOUND REFERENCE 
+C     * QREFU    : REAL     : SPECIFIC HUMIDITY UPPER BOUND REFERENCE
 C     *                       VALUE FOR CONSERVATION SCHEME.
 C     * SREF     : REAL     : REFERENCE MOISTURE VALUE FOR QHYB.
 C     * SPOW     : REAL     : POWER              VALUE FOR QHYB.
@@ -208,18 +209,19 @@ C     *                       THE CURRENT LATITUDE SET (J) TO GLOBAL MEAN
 C     *                       ENERGETICS STORE IN TOTENER.
 C     * TFICQJ   : REAL     : USE IN A SIMILAR FASHION THAN TOTENERJ BUT FOR
 C     *                       MOISTURE CONSERVATION.
-C     * TRACOLJ  : REAL     : LIKE TOTENERJ BUT FOR TRACERS.                 
+C     * TRACOLJ  : REAL     : LIKE TOTENERJ BUT FOR TRACERS.
 C     * TFICXJ   : REAL     : LIKE TFICQJ BUT FOR TRACERS.
 C     * TPHSXJ  : REAL     : LIKE TFICXJ BUT (FOR TRACERS) REPRESENTS
-C     *                       PHYSICS SOURCES/SINKS AND USED IN 
+C     *                       PHYSICS SOURCES/SINKS AND USED IN
 C     *                       CORRECTION (QHYB).
 C     *
 C     * FOURP1   : REAL     : FOURIER COMPONENTS OF VARIABLE SET #1
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
+C     *                       FOR THIS NODE LATITUDE SET (SIZE
 C     *                       (2,NLEVO,ILAT,ILH)
 C     -------------------------------------------------------------------
 C
       USE PSIZES_19
+      use physics_checksums, only : physici_signature_type
 #if defined use_cosp
       USE cosp_defs
 #endif
@@ -287,7 +289,7 @@ C     * ON THE GRID FOR BOTH THE SPECTAL AND SL OPTIONS.  NOW SINCE ONLY
 C     * THE ADVECTED TRACERS ARE CARRIED INTO AND OUT OF THE SPECTRAL
 C     * TRANSFORMS TRACG CANNOT BE THE SAME SIZE FOR BOTH THE SPECTRAL
 C     * (NTRSPEC) AND SL (NTRAC) OPTIONS. ADD SOME GRID POINT WORK ARRAYS
-C     * TO COMBINE ADVECTED AND NON-ADVECTED TRACERS WHEN SPECTAL 
+C     * TO COMBINE ADVECTED AND NON-ADVECTED TRACERS WHEN SPECTAL
 C     * ADVECTION SELECTED.  THESE WILL NOW BE THE ARRAYS WHICH ARE
 C     * USED BY THE SL OPTION SINCE THESE ARE OF DIMENSION NTRAC.
 C
@@ -310,18 +312,18 @@ C     * LEVEL IS STORED IN QADDROL/XADDROL AND SUBSEQUENTLY CORRECTED FOR
 C     * IN SPECTRAL SPACE.
 C     * IF NOT RUNNING WITH SPECTRAL CORRECTION FOR HOLE-FILLING, WE
 C     * SUBTRACT OFF THE HOLE-FILL QUANTITY BEFORE CALCULATING THE PHYSICS
-C     * TENDENCY AND THEN SET QADDROL/XADDROL=0 SO THAT THERE WILL BE NO 
+C     * TENDENCY AND THEN SET QADDROL/XADDROL=0 SO THAT THERE WILL BE NO
 C     * CORRECTION IN SPECTRAL SPACE.
 C     * THIS OPTION IS IGNORED FOR "QHYB".
 C
       LOGICAL SPECCOR
-      DATA SPECCOR/.TRUE./ 
+      DATA SPECCOR/.TRUE./
 C
 C     * THE FOLLOWING EQUIVILENCE IS NECESSARY SINCE DSHJ IS 1-D THROUGH
-C     * COMMON BLOCK /GR/ WHILE 2-D REFERENCE IS NEEDED IN VERTICAL 
+C     * COMMON BLOCK /GR/ WHILE 2-D REFERENCE IS NEEDED IN VERTICAL
 C     * INTEGRATION LOOPS.
 C
-C     * COMMON BLOCK NEEDED FOR TILE INDICES FOR AREAL FRACTIONS IN 
+C     * COMMON BLOCK NEEDED FOR TILE INDICES FOR AREAL FRACTIONS IN
 C     * QUADRATURE FOR LAKES FRESH WATER CONSERVATION.
 C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
@@ -329,11 +331,13 @@ C
       REAL DEL(ILG,ILEV)
 
 !     NCS adding the below to get around old "equivalence"
-!     problem when using openmp (equivalence not allowed here)     
+!     problem when using openmp (equivalence not allowed here)
       REAL tmp1d(ILGD*ILEV)
-      
+      type(physici_signature_type) :: physici_entry_checkpoint
+      type(physici_signature_type) :: physici_exit_checkpoint
+
 C===========================================================================
-C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
+C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT
 C     * CAN BE EITHER BE DELT OR DELT/2(LATTER FOR TIME=0 ONLY).
 C
       DTADV=2.*DT
@@ -381,14 +385,14 @@ C
 C     * COMPUTE GRID POINT VALUES FROM SPECTRAL COEFF.
 C     * CONVERT WIND IMAGES TO REAL WINDS FOR PHYSICS AND DYNAMICS.
 C
-C     * EVEN IF DOING SEMI-LAGRANGIAN TRANSPORT, THE TRANSFORMS WILL CONVERT 
+C     * EVEN IF DOING SEMI-LAGRANGIAN TRANSPORT, THE TRANSFORMS WILL CONVERT
 C     * SPECTRAL MOISTURE TO THE GRID. HOWEVER, THIS WILL NOT BE USED,
 C     * RATHER THE ROUTINE CBATRA2X WILL OVERWRITE IT WITH THE CORRECT
 C     * LATITUDE SLICES EXTRACTED FROM THE 3D MOISTURE FIELD, I.E. "ES3D",
 C     * FOR PROPER INPUT INTO THE PHYSICS ROUTINE. HERE WE DECIDED TO LET
 C     * FOURF DO ITS NORMAL JOB IN ORDER NOT TO INTERFERE WITH THE
-C     * FIELDS BEING ALIGNED IN MEMORY (FOR TRANSFORM PURPOSES), SINCE 
-C     * DOING SO WOULD UNDULY INCREASE COMPUTATIONAL TIME. 
+C     * FIELDS BEING ALIGNED IN MEMORY (FOR TRANSFORM PURPOSES), SINCE
+C     * DOING SO WOULD UNDULY INCREASE COMPUTATIONAL TIME.
 C     * FOR TRACERS, THE VARIABLE "NTRSPEC" IS USED TO DEFINE SIZES FOR
 C     * TRANSFORMS, SO ONLY THOSE ACTUALLY BEING ADVECTED SPECTRALLY
 C     * ARE TRANSFORMED.
@@ -411,11 +415,11 @@ C
      5              PTOIT,
      6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
-      
+
       tmp1d(:) = DSHJ(:)
       DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
-      
-C   
+
+C
 C     * OVERWRITE OF ABOVE MOISTURE/TRACER FIELDS IF USING S/L OPTION.
 C     * CALL THIS EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL
 C     * OPTION SINCE TRACG MUST BE COPIED INTO WTRACG
@@ -423,16 +427,16 @@ C
       CALL FILLNAF(TRACG,WTRACG,TRACNA(1,INP),IOFF,
      1             NTRAC,NTRACN,NTRSPEC,ITRADV,
      2             ILEV,IP0J,ILG,IL1,IL2)
-C   
+C
 C     * DEFINE GRID SLICE OF LAYER DEFINITION FOR PHYSICS.
 C
-      CALL LEVCAL3 (SGBJ,SHTJ, SGJ,SHJ, DSGJ,DSHJ, 
+      CALL LEVCAL3 (SGBJ,SHTJ, SGJ,SHJ, DSGJ,DSHJ,
      1              AG,BG, AH,BH, ACG,BCG, ACH,BCH, PRESSG,
      2              ILEV,ILEV+1,ILG,IL1,IL2,J,PTOIT)
 C
       CALL CALCW (WG, OMETROW,
      1            CG, UG, VG, TG, PSDLG, PSDPG, PRESSG,
-     2            SGJ, DSGJ, DSHJ, DLNSGJ, 
+     2            SGJ, DSGJ, DSHJ, DLNSGJ,
      3            A1SGJ, B1SGJ, A2SGJ, B2SGJ, DB,
      4            ILEV, ILG, IL1, IL2)
 C==================================================================
@@ -440,10 +444,10 @@ C     * CALCULATE DIAGNOSTIC HOLE-FILLING TENDENCIES ACCUMULATED
 C     * OVER MONTH, FOR BOTH MOISTURE AND ADVECTED TRACERS.
 C     * NOTE THAT THIS WILL BE TRUE FOR Q OR QHYB, DUE TO USE OF
 C     * MOISTURE/TRACER VARIABLE (ESG,WTRACG) INSTEAD OF Q,X.
-C  
+C
       DO L=MSG+1,ILEV
       DO I=IL1,IL2
-         QTPFROM(I) = QTPFROM(I) + 
+         QTPFROM(I) = QTPFROM(I) +
      1                PRESSG(I)*DEL(I,L)/GRAV*
      2                MAX(SMIN-ESG(I,L),0.)*SAVEMON*RCDT
       ENDDO
@@ -453,7 +457,7 @@ C
          IF(ITRADV(N).NE.0)               THEN
             DO L=1,ILEV
             DO I=IL1,IL2
-               XTPFROM(I,N) = XTPFROM(I,N) + 
+               XTPFROM(I,N) = XTPFROM(I,N) +
      1                        PRESSG(I)*DEL(I,L)/GRAV*
      2                        MAX(XMIN(N)-WTRACG(I,L,N),0.)*SAVEMON*RCDT
             ENDDO
@@ -492,7 +496,7 @@ C     * (DX/DQ) AT TMIN IS USED AS AN APPROXIMATION.
 C
       IF(ITRVAR.EQ.NC4TO8("QHYB") .OR. ITRVAR.EQ.NC4TO8("SLQB")) THEN
         DO N=1,NTRAC
-          IF(ITRADV(N).NE.0)                              THEN 
+          IF(ITRADV(N).NE.0)                              THEN
             IF(XREF(N).EQ.0.) THEN
               DXODQ = 1.
             ELSE
@@ -505,14 +509,14 @@ C
               XTPFROW(IL,L,N) = XTPFROW(IL,L,N) + DQ*RCDT*SAVERAD
             ENDDO
             ENDDO
-          ENDIF 
+          ENDIF
         ENDDO
       ENDIF
 #endif
 C=================================================================
 C     * GET SPECIFIC HUMIDITY ON GRID FROM MOISTURE VARIABLE.
 C
-      CALL HSCALA5 (QG, ESG, IL1, IL2, ILG, ILEV, LEVS, 
+      CALL HSCALA5 (QG, ESG, IL1, IL2, ILG, ILEV, LEVS,
      1              MOIST, .FALSE., SREF, SPOW, QMIN, SMIN)
 C
 C     * CONVERSION OF TRACER VARIABLE (WTRACG) TO MIXING RATIO.
@@ -528,7 +532,7 @@ C
         ELSE
           ITRICK=ITRVAR
         ENDIF
-        CALL HSCALA5(XG(1,1,N),WTRACG(1,1,N), IL1, IL2, ILG, ILEV, ILEV, 
+        CALL HSCALA5(XG(1,1,N),WTRACG(1,1,N), IL1, IL2, ILG, ILEV, ILEV,
      1              ITRICK, .FALSE., XREF(N), XPOW(N), TMIN(N), XMIN(N))
       ENDDO
 C==================================================================
@@ -542,7 +546,7 @@ C
             DO L=MSG+1,ILEV
               IF(SPECCOR)                  THEN
                 CALL HOLEFIL3(QG(1,L),QADDROL(1,L),QMIN,
-     1                        ILG,LONSL,IL1,IL2)  
+     1                        ILG,LONSL,IL1,IL2)
               ELSE
                 DO I=IL1,IL2
                   QADDROL(I,L) = MAX(QMIN-QG(I,L),0.)
@@ -550,12 +554,12 @@ C
                 ENDDO
               ENDIF
 #if defined qconsav
-              DO I=IL1,IL2             
-                QTPFROW(I,L)   = QTPFROW(I,L) + 
+              DO I=IL1,IL2
+                QTPFROW(I,L)   = QTPFROW(I,L) +
      1                           QADDROL(I,L) * RCDT * SAVERAD
               ENDDO
 #endif
-            ENDDO 
+            ENDDO
 
       ELSE IF(MOIST.EQ.NC4TO8("QHYB"))                           THEN
 C
@@ -565,7 +569,7 @@ C         * TO ACTUAL GLOBAL PRECIPITABLE WATER DERIVED FROM SPECIFIC
 C         * HUMIDITY GAUSSIAN QUADRATURE ON GRID (LAGGED BY 2 TIMESTEPS
 C         * AVOID DE-COUPLING).
 C
-C         * MOISTURE CONSERVATION FOR S/L WILL BE DONE ELSEWHERE 
+C         * MOISTURE CONSERVATION FOR S/L WILL BE DONE ELSEWHERE
 C         * (I.E., JUST BEFORE THE ACTUAL S/L TIME STEP, IN THE
 C         * MAIN GCM DRIVER).
 
@@ -607,7 +611,7 @@ C
           IF(ITRNAM(N).EQ.NC4TO8(" CO2"))    THEN
             cycle
           ENDIF
-#endif 
+#endif
           IF(ITRVAR.EQ.NC4TO8("   Q") .OR. XREF(N).EQ.0.)           THEN
 C
 C           * FILL IN "HOLES" IN TRACER FIELD IF TRACER VARIABLE IS
@@ -626,12 +630,12 @@ C
               ENDIF
 #if defined xconsav
               DO I=IL1,IL2
-                XTPFROW(I,L,N)   = XTPFROW(I,L,N) + 
+                XTPFROW(I,L,N)   = XTPFROW(I,L,N) +
      1                             XADDROL(I,L,N) * RCDT * SAVERAD
               ENDDO
 #endif
             ENDDO
-          ENDIF 
+          ENDIF
 C
 C         * CONSERVE TRACER BASED ON RATIO OF TIME-STEPPED GLOBAL TRACER
 C         * TO ACTUAL TRACER AMOUNT DERIVED FROM GAUSSIAN QUADRATURE
@@ -647,7 +651,7 @@ C
             XG(IL,L,N)=XG(IL,L,N)*(1.+(XSRCRM1(N)-1.)*AFACT)
             DX    = XG(IL,L,N)-XOLD
             CONST = DEL(IL,L)*PRESSG(IL)*FAC
-            XTPHROM(IL,N)   = XTPHROM(IL,N)   + CONST*DX*SAVEMON 
+            XTPHROM(IL,N)   = XTPHROM(IL,N)   + CONST*DX*SAVEMON
 #if defined xconsav
             DX2             = DX*DX
             XTPHROW(IL,1,N) = XTPHROW(IL,1,N) + CONST*DX *SAVERAD
@@ -671,7 +675,7 @@ C
       ENDDO
 C
 C     * INITIALIZE ANGLE TO DUE E-W FOR GWD LAUNCHING TO ZERO FOR AGCM.
-C     * THIS WILL **NOT** BE TRUE FOR RCM WRAPPER! 
+C     * THIS WILL **NOT** BE TRUE FOR RCM WRAPPER!
 C
       PHIEROW=0.
 C
@@ -681,25 +685,26 @@ C
      1      QG,     TG,     XG,     UG,     VG, PRESSG, WG,
      +   QOROW,  XOROW,
      2     QTG,    TTG,    XTG,    UTG,    VTG,
-     3     SGJ,    SHJ,   SGBJ,   SHTJ,   DSGJ,   DSHJ,  
+     3     SGJ,    SHJ,   SGBJ,   SHTJ,   DSGJ,   DSHJ,
      4  RADJN,    AREAROW,  ILSL,     JL,   DLON,
      5 ENVELOP,   IGWD, GSPONG,GNOGWDS,GNOGWDH,GNOGWDM,  NCDIM,  NADIM,
      6  NAZMTH,   NHAR,
-     7    DELT,  DTADV,   IDAY,   LDAY,   MDAY,  MDAYT,   INCD, 
+     7    DELT,  DTADV,   IDAY,   LDAY,   MDAY,  MDAYT,   INCD,
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST,  
+     A    KSTART,  KOUNT,    GMT,  MOIST,
      B     LEV,    IL1,    IL2,
-     C   ITRAC,ITRAFLX, 
-     D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
-     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
+     C   ITRAC,ITRAFLX,
+     D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
+     E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN, physici_entry_checkpoint,
+     & physici_exit_checkpoint)
 C======================================================================
       IF(.NOT.SPECCOR)                                             THEN
 C
 C       * IF NOT RUNNING WITH SPECTRAL CORRECTION FOR HOLE-FILLING, WE
 C       * SUBTRACT OFF THE HOLE-FILL QUANTITY BEFORE CALCULATING THE
-C       * NEW MODEL VARIABLE FOR MOISTURE AND TRACERS, AND THEN SET 
+C       * NEW MODEL VARIABLE FOR MOISTURE AND TRACERS, AND THEN SET
 C       * {QADDROL,XADDROL}=0 SO THAT THERE WILL BE NO CORRECTION IN
 C       * SPECTRAL SPACE.
 C       * THIS OPTION IS IGNORED FOR "QHYB".
@@ -711,14 +716,14 @@ C
              QADDROL(IL,L) = 0.
           ENDDO
           ENDDO
-        ENDIF 
+        ENDIF
 C
         DO N=1,NTRAC
-          IF(ITRVAR.EQ.NC4TO8("   Q") .OR. 
+          IF(ITRVAR.EQ.NC4TO8("   Q") .OR.
      1      (ITRVAR.EQ.NC4TO8("QHYB").AND.XREF(N).EQ.0.) )    THEN
-            DO L=1,ILEV 
+            DO L=1,ILEV
             DO IL=IL1,IL2
-              XOROW  (IL,L,N) = XOROW(IL,L,N) - XADDROL(IL,L,N)  
+              XOROW  (IL,L,N) = XOROW(IL,L,N) - XADDROL(IL,L,N)
               XADDROL(IL,L,N) = 0.
             ENDDO
             ENDDO
@@ -740,7 +745,7 @@ C     * TENDENCY.
 C
       DO L=MSG+1,ILEV
       DO I=IL1,IL2
-         QTPTROM(I) = QTPTROM(I) + 
+         QTPTROM(I) = QTPTROM(I) +
      1                PRESSG(I)*DEL(I,L)/GRAV*
      2                MAX(ESTG(I,L),0.)*SAVEMON
       ENDDO
@@ -766,7 +771,7 @@ C       * TENDENCY.
 C
         DO L=1,ILEV
         DO IL=IL1,IL2
-          XTPTROM(IL,N)= XTPTROM(IL,N) + 
+          XTPTROM(IL,N)= XTPTROM(IL,N) +
      1                   PRESSG(IL)*DEL(IL,L)/GRAV*
      2                   MAX(WTRACTG(IL,L,N),0.)*SAVEMON
         ENDDO
@@ -777,8 +782,8 @@ C     * MOISTURE CONSERVATION SECTION.
 C
       IF(MOIST.NE.NC4TO8("   Q"))                                 THEN
 C
-C       * CALCULATE INTEGRATED SOURCES/SINKS FOR MOISTURE CONSERVATION AT 
-C       * NEXT STEP. 
+C       * CALCULATE INTEGRATED SOURCES/SINKS FOR MOISTURE CONSERVATION AT
+C       * NEXT STEP.
 C
         DO L=1,ILEV
         DO IL=IL1,IL2
@@ -790,7 +795,7 @@ C
 C
 C     * CALCULATE ACCUMULATED MEAN AND VARIANCE OF PHYSICS MOISTURE SOURCE/SINKS.
 C
-      DO L=1,ILEV 
+      DO L=1,ILEV
       DO IL=IL1,IL2
         CONST         = DEL(IL,L)*PRESSG(IL)*FAC
         DQ            = QTG(IL,L)*DTADV
@@ -805,8 +810,8 @@ C
 C
 C     * CALCULATE ACCUMULATED VARIANCE OF PHYSICS TRACER SOURCE/SINKS.
 C
-      DO N=1,NTRAC  
-      DO L=1,ILEV 
+      DO N=1,NTRAC
+      DO L=1,ILEV
       DO IL=IL1,IL2
         CONST           = DEL(IL,L)*PRESSG(IL)*FAC
         DX              = XTG(IL,L,N)*DTADV
@@ -859,7 +864,7 @@ C
       DO L=1,ILEV
       DO IL=IL1,IL2
           XWFMROL(IL,L,N)=XWF0ROL(IL,L,N)
-C 
+C
 C         * FOR GENERAL TRACERS, THE TENDENCY USED FOR CONSERVATION IS
 C         * BASED ON MMR, BUT FOR CO2 IN THE CONTEXT OF THE CARBON
 C         * CYCLE, IT IS BASED ON TRACER DENSITY (KG/M3).
@@ -880,12 +885,12 @@ C
 #include "pack10.h"
 C
 C     * CALL FILLNAB EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL
-C     * OPTION SINCE THE ADVECTED TRACERS IN WTRACTG MUST BE COPIED INTO 
+C     * OPTION SINCE THE ADVECTED TRACERS IN WTRACTG MUST BE COPIED INTO
 C     * TRACTG.
 C
       CALL FILLNAB(TRACNA(1,INP),WTRACTG,TRACTG,DTADV,IOFF,
      1             NTRAC,NTRACN,NTRSPEC,ITRADV,
-     2             ILEV,IP0J,ILG,IL1,IL2)                  
+     2             ILEV,IP0J,ILG,IL1,IL2)
 C
 C     * FINALLY, COMPUTE CONTRIBUTIONS TO GLOBAL INTEGRALS FOR THIS PASS.
 C
@@ -894,11 +899,11 @@ C
      1             XOROW,ITRAC,NTRAC,ITEN,
      2             QOROW,PRESSG,IQEN,
      3             DSHJ,IL1,IL2,ILG,ILEV,LONSL,
-     4             WJ)            
-      CALL ENER9  (TOTENERJ(1,1,J),TOTENERJ(1,2,J),TOTENERJ(1,3,J), 
-     1             TOTENERJ(1,5,J),TOTENERJ(1,6,J), 
+     4             WJ)
+      CALL ENER9  (TOTENERJ(1,1,J),TOTENERJ(1,2,J),TOTENERJ(1,3,J),
+     1             TOTENERJ(1,5,J),TOTENERJ(1,6,J),
      2             TFICXJ(1,1,J),TPHSXJ(1,1,J),XADDROL,XTG,
-     +             XREF,ITRAC,NTRAC,ITRVAR,  
+     +             XREF,ITRAC,NTRAC,ITRVAR,
      3             TFICQJ(1,J),  QADDROL,
      4             PG,CG,TG,UG,VG,PRESSG,
      5             MOIST,DSGJ,DSHJ,ILG,LONP,ILEV,LONSL,WJ,SC(IE(1))  )
@@ -926,7 +931,7 @@ C
       CALL VRAIMAP(VTG,UTG,ILG,LONP,ILEV,COSJ,A)
 C
 C     * FOURIER TRANSFORM OF PHYSICS GRID TENDENCIES.
-C  
+C
       CALL FOURB(FOURP1,TTG,NLEVO,
      1           ILH,NLATJ,ILAT,JOFF,LMTOTAL,
      2           LONSL,IFAX,TRIGS,
@@ -939,7 +944,7 @@ C
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

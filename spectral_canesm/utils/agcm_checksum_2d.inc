@@ -3,15 +3,7 @@
   integer(kind=int32) :: array_chksum, global_chksum, write_unit
   integer(kind=MPI_INT_KIND) :: mpi_error
 
-  if (present(is) .and. present(ie) .and. present(js) .and. present(je)) then
-    array_chksum = checksum_low(array, is_in=is, ie_in=ie, js_in=js, je_in=je)
-  elseif (present(is) .and. present(ie)) then
-    array_chksum = checksum_low(array, is_in=is, ie_in=ie)
-  elseif (present(js) .and. present(je)) then
-    array_chksum = checksum_low(array, js_in=js, je_in=je)
-  else
-    array_chksum = checksum_low(array)
-  endif
+  array_chksum = checksum_low(array, is_in=is, ie_in=ie, js_in=js, je_in=je)
 
   call MPI_REDUCE(array_chksum, global_chksum, 1, MPI_INTEGER, MPI_SUM, AGCM_COMM_ROOT, AGCM_COMM_WORLD, mpi_error)
   if (AGCM_RANK == AGCM_COMM_ROOT) then

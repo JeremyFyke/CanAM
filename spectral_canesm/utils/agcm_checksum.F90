@@ -2,6 +2,8 @@ module agcm_checksum
 
 use iso_fortran_env, only : STDOUT => output_unit, int32
 use mpi,             only : MPI_INTEGER, MPI_COMM_WORLD, MPI_SUM
+use mpi,             only : MPI_INTEGER4, MPI_INTEGER8, MPI_REAL4, MPI_REAL8
+use mpi,             only : MPI_COMPLEX8, MPI_COMPLEX16
 use checksums,       only : checksum_low => checksum
 
 implicit none; private
@@ -273,7 +275,6 @@ subroutine agcm_checksum_array_complex_4_3d( array, msg, is, ie, js, je, ks, ke,
   integer, optional,           intent(in) :: ks    !< Starting index to checksum (k-direction)
   integer, optional,           intent(in) :: ke    !< Ending index of array to checksum (k-direction)
   integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
-
 
   include "agcm_checksum_3d.inc"
 

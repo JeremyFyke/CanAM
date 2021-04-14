@@ -14,7 +14,7 @@
 
       !--- This module will hold a list of physical parameters
       !--- used in the AGCM.
-      
+
       !--- Define defaults.
 
       real ::  pp_solar_const !< Solar "constant", aka the total solar irradiance at 1 AU \f$[Wm^{-2}]\f$
@@ -23,7 +23,9 @@
       real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
       real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
       real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aerosols \f$[s]\f$
-      
+      !> If true, calculate, store, and print checksums at various points in the physics
+      logical :: print_phys_checksums
+
       ! For now "switches" are being added to this module.  To be updated later.
       logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
       logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
@@ -63,7 +65,7 @@
 
       namelist /switches/ switch_decay_strat_aerosol,
                           switch_use_tke
-      
+
       namelist /adjustable_parm/ ap_uicefac,
      &                           ap_facaut,
      &                           ap_facacc,
@@ -87,11 +89,13 @@
      &                           ap_scale_cvsg,
      &                           ap_drngat
 
+      namelist /phys_debug/ print_phys_checksums
+
       END MODULE PHYS_PARM_DEFS
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

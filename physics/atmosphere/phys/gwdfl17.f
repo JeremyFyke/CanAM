@@ -12,6 +12,10 @@
      6             LMAM,DAMPFAC,ENVELOP,IFIZGWD,UGROW,VGROW,
      7             USROW,VSROW,UFROW,VFROW,UNOTND,VNOTND)
 C
+C     * NOV 2020 - C. MCL.    - J. SCINOCCA'S MODIFIED LOGIC FOR IMCONS=1;
+C                               NONZONAL SPONGE NOW DEFINED BY TWO PARAMETERS:
+C                               SPNG_DEPTH = DEPTH OF SPONGE (KM) &
+C                               SPNG_COEF = MAX VALUE OF SPONGE COEFFICIENT (1/SEC).
 C     * OCT 2018  - M.LAZARE. - WORK ARRAYS {UFROW,VFROW} ADDED TO PROPERLY CALCULATE
 C     *                         EVD/SPONGE TENDENCIES.
 C     * SEPT 2018 - J. COLE   - APPLY EXCESS VELOCITY DRAG AT ALL LEVELS INSTEAD OF 
@@ -1132,30 +1136,47 @@ C     IN THIS CASE THE FLUX IS ZERO ABOVE THE HIGHEST MID LEVEL
 C     AND IT IS ASSUMMED THAT THE HORIZONTAL WAVENUMBER IS CONSTANT
 C     THE WKB COMPONENT IS ZERO ON THE UPPER LEVEL
 
+C     MODIFIED LOGIC FOR IMCONS=1
+C     PREVIOUSLY THE TOTAL REMAINING MOMENTUM IN THE WAVE FEILD (TAUP(I,1),TAUM(I,1))
+C     WAS DEPOSITED IN THE TOP MODEL LAYER TO GET THE DOWNWARD CONTROL EFFECT
+C     HOWEVER, THAT AMOUNT OF MOMENTUM COULD BE TOO MUCH AND RESULT IN DRIVING THE MEAN FLOW
+C     IN THE DIRECTION OF EACH WAVE THROUGH THE PHASE SPEED OF THE WAVE (CP=0 FOR ORO)
+C
+C     IN THIS MODIFIED VERSION, A CHECK IS PUT IN PLACE TO ENSURE THAT THE AMOUNT OF MOMENTUM
+C     BEING DEPOSITED DOES NOT EXCEED THE MAXIMUM PERMISSIBLE FOR EACH WAVE. ANY EXCESS MOMENTUM
+C     IS DEPOSITED IN SUCCESSIVE LAYERS BELOW WITH THE SAME CHECKS.
       IF(IMCONS.EQ.1) THEN
-      L=1
-      DO 375 I=IL1,IL2
-         IF(DRAG(I).GT.0.) THEN
-            DFLX=TAUP(I,L)                   
-            DENOM=DSGJ(I,L)                       
-            TENDFAC=DFLX/DENOM                
-            UTENDGW(I,L) = -TENDFAC*UVDP(I)               
-            VTENDGW(I,L) = -TENDFAC*UVTP(I)  
-            TNDP_X(I,L)=UTENDGW(I,L)
-            TNDP_Y(I,L)=VTENDGW(I,L)
-              
-            IF(IWFLG.EQ.2) THEN                           
-               DFLX=TAUM(I,L)                   
-               TENDFAC=DFLX/DENOM                
-               UTENDGW(I,L) =UTENDGW(I,L) -TENDFAC*UVDM(I) 
-               VTENDGW(I,L) =VTENDGW(I,L) -TENDFAC*UVTM(I) 
-               TNDM_X(I,L)=-TENDFAC*UVDM(I)
-               TNDM_Y(I,L)=-TENDFAC*UVTM(I)
-            ENDIF                                         
-            UM(I,L) = UM(I,L) + ZTMST*UTENDGW(I,L)
-            VM(I,L) = VM(I,L) + ZTMST*VTENDGW(I,L)
-         ENDIF 
- 375  CONTINUE
+         DO I=IL1,IL2
+            IF(DRAG(I).GT.0.) THEN
+C     DFL - THE AMOUNT OF MOMENTUM WE WOULD LIKE TO DEPOSIT IN THE CURRENT LEVEL
+C     DFT - THE AMOUNT OF MOMENTUM WE CAN DEPOSIT IN THE CURRENT LEVEL
+               DFL=TAUP(I,1)
+               DO L=1,ILEV
+C     DENOM - MODEL THICKNESS
+C     UMAG - MAGNITUDE OF THE WIND IN THE DIRECTION OF THE WAVE CARRYING THE MOMENTUM
+                  DENOM=DSGJ(I,L)                       
+                  UMAG=MAX(UM(I,L)*UVDP(I)+VM(I,L)*UVTP(I),ZERO)
+                  DFT=MAX(MIN(DFL,UMAG*DENOM/ZTMST),ZERO)
+C     IF DFT IS ZERO ALL MOMENTUM HAS BEEN DEPOSITED SO EXIT THE LOOP
+                  IF (DFT.EQ.ZERO) GOTO 374
+                  DFL=DFL-DFT
+                  UM(I,L) = UM(I,L) - ZTMST*DFT*UVDP(I)/DENOM
+                  VM(I,L) = VM(I,L) - ZTMST*DFT*UVTP(I)/DENOM
+               ENDDO
+ 374           IF(IWFLG.EQ.2) THEN                           
+                  DFL=TAUM(I,1)
+                  DO L=1,ILEV
+                     DENOM=DSGJ(I,L)                       
+                     UMAG=MAX(UM(I,L)*UVDM(I)+VM(I,L)*UVTM(I),ZERO)
+                     DFT=MAX(MIN(DFL,UMAG*DENOM/ZTMST),ZERO)
+                     IF (DFT.EQ.ZERO) GOTO 375
+                     DFL=DFL-DFT
+                     UM(I,L) = UM(I,L) - ZTMST*DFT*UVDM(I)/DENOM
+                     VM(I,L) = VM(I,L) - ZTMST*DFT*UVTM(I)/DENOM
+                  ENDDO
+ 375           ENDIF
+            ENDIF
+         ENDDO
       ENDIF
 
 C
@@ -1723,11 +1744,36 @@ C
   310   CONTINUE
 
       ELSE
+C
+C       * DEPTH OF NON-ZONAL SPONGE (KM) 
+C
+        SPNG_DEPTH = 18.
+C
+C       * MAXIMUM VALUE OF NON-ZONAL SPONGE COEFFICIENT (1/SEC)
+C
+        SPNG_COEF = 3.6E-5
 
 C       * CALCULATE NUMBER OF CHAINED LATITUDES
 
         NLATJ = IL2/LONSL
-
+C
+C       * LOG-PRESSURE HEIGHT (KM) AT TOP LEVEL
+C
+        FLONSL = FLOAT(LONSL)
+        DO 604 J=1,NLATJ 
+          ZSUM = ZERO
+          DO 603 K=1,LONSL
+            I = (J-1)*LONSL+K
+            Z = -7.*LOG(SGJ(I,1))
+            ZSUM = Z + ZSUM
+  603     CONTINUE
+  604   CONTINUE
+        ZTOP = ZSUM / FLONSL
+C
+C       * LOG-PRESSURE HEIGHT OF BOTTOM OF SPONGE (KM)
+C
+        ZSPONG = ZTOP - SPNG_DEPTH
+        
 C       * INITIALIZE ZONAL MEAN WIND TO ZERO. 
 
         DO 602 L=1,ILEV
@@ -1736,13 +1782,11 @@ C       * INITIALIZE ZONAL MEAN WIND TO ZERO.
           VMEAN(I,L) = ZERO
           DZAV(I,L)  = ZERO
   602   CONTINUE
-
-
+C
 C       * CALCULATE ZONAL MEAN WINDS IF USING NONZONAL SPONGE.
 C       * THE USE OF CHAINED LATITUDES MEANS THAT THE ZONAL AVERAGE 
 C       * MUST BE CALCULATED FOR EACH LATITUDE.
 C
-        ZSPONG = 80.0
         FLONSL = FLOAT(LONSL)
         DO 620 J=1,NLATJ 
           DO 615 L=1,ILEV
@@ -1766,13 +1810,11 @@ C
   615     CONTINUE
   620   CONTINUE
 
-
-
 C       * USE PARABOLIC-SHAPED PROFILE.
 
         DO 630 L=1,ILEV
         DO 630 I=IL1,IL2
-            DFAC   = (3.6E-5)*(DZAV(I,L)/20.)**2
+            DFAC   = SPNG_COEF*(DZAV(I,L)/DZAV(I,1))**2
             DENOM  = 1.0 + ZTMST*DFAC
             UM(I,L)    = ( UM(I,L)+ZTMST*DFAC*UMEAN(I,L) )
      1                      / DENOM

@@ -25,6 +25,7 @@
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN, physici_entry_checkpoint,
      &  physici_exit_checkpoint)
 C
+C     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
 C     *                           - "ibfb" switches common blocks passed in and consistency
 C     *                             checks applied.
@@ -578,8 +579,8 @@ C     L) ADD THE PHYSICS CONTRIBUTIONS TO MODEL TENDENCIES.
 C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 C
       USE PSIZES_19
-      USE SOLVAR2, ONLY : SOLV
       use physics_checksums, only : physici_signature_type
+      USE SOLVAR, ONLY : SOLV
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -696,16 +697,16 @@ C
 #endif
       REAL :: sa_decay_rate ! Exponential decay rate for stratospheric aerosols
 
-      ! Weights to related the stratospheric aerosol extinction at 550 nm 
+      ! Weights to related the stratospheric aerosol extinction at 550 nm
       ! to that at each band in the radiation.  This is used for the "decay"
       ! option controlled by the switch "switch_decay_strat_aerosol".
-      
+
       REAL, PARAMETER :: SW_SA_WEIGHT(NBS) = (/1.0704744, 0.6936452,
      1                                         0.2615633, 0.0870727/)
-      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949, 
-     1                                         0.0532003, 0.1229232, 
+      REAL, PARAMETER :: LW_SA_WEIGHT(NBL) = (/0.0573556, 0.0552949,
+     1                                         0.0532003, 0.1229232,
      2                                         0.0880285, 0.0417163,
-     3                                         0.0282683, 0.0169088, 
+     3                                         0.0282683, 0.0169088,
      4                                         0.00001/)
 C
 C     * THE FOLLOWING USED TO BE "ROW" ARRAYS, BUT NOW ARE PHYSICS WORK
@@ -1257,10 +1258,10 @@ C
         end if ! switch_decay_strat_aerosol
 
       ELSE IF (IVTAU .EQ. 2) THEN
-        
-        if (switch_decay_strat_aerosol) then 
+
+        if (switch_decay_strat_aerosol) then
           ! Exponential decay of initial extinction to a user specified background.
-          ! This will be done uniformly for each level, grid-point and band for the 
+          ! This will be done uniformly for each level, grid-point and band for the
           ! extinction only.  The single-scattering albedo and asymmetry parameter
           ! will be kept constant.
           sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
@@ -1268,7 +1269,7 @@ C
             do l = 1, levsa
               do il = il1, il2
                 if (sw_ext_sa_row(il,l,ib) > 0.0) then
-                 sw_ext_sa_row(il,l,ib) = 
+                 sw_ext_sa_row(il,l,ib) =
      &           max(sa_decay_rate*sw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*sw_sa_weight(ib))
                  sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
@@ -1282,7 +1283,7 @@ C
             do l = 1, levsa
               do il = il1, il2
                 if (lw_ext_sa_row(il,l,ib) > 0.0) then
-                 lw_ext_sa_row(il,l,ib) = 
+                 lw_ext_sa_row(il,l,ib) =
      &           max(sa_decay_rate*lw_ext_sa_row(il,l,ib),
      &               pp_ext_sa_background*lw_sa_weight(ib))
                  lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background
@@ -1291,27 +1292,27 @@ C
               end do ! il
             end do ! l
           end do ! ib
-          
+
           ! Scale the extinction at 11 microns using value for band 6
           ib = 6
-          
+
           do l = 1, levsa
             do il = il1, il2
-              w055_ext_sa_row(il,l) = 
+              w055_ext_sa_row(il,l) =
      &          max(sa_decay_rate*w055_ext_sa_row(il,l),
      &              pp_ext_sa_background)
 
-              w110_ext_sa_row(il,l) = 
+              w110_ext_sa_row(il,l) =
      &          max(sa_decay_rate*w110_ext_sa_row(il,l),
      &              pp_ext_sa_background*lw_sa_weight(ib))
-     
+
               w055_ext_sa_rol(il,l) = pp_ext_sa_background
               w110_ext_sa_rol(il,l) = pp_ext_sa_background
      &                              * lw_sa_weight(ib)
-              
+
             end do ! il
           end do ! l
-          
+
         else
 C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
@@ -1545,7 +1546,9 @@ C
        EPLAUNCH = 3.E-04*1.4142
        CALL GWDSAT3(UROW,VROW,TSG,TSGB,SGJ,SGBJ,PRESSG,RADJ,
      1              RGAS,RGOCP,ILEV,IL1,IL2,ILG,ILAUN,EPLAUNCH,
-     2              NADIM,NCDIM,UNOTND,VNOTND,RCDT)
+     2              FTNEROW,FTNWROW,FTNYROW,
+     3              TDNXROW,TDNYROW,RHOGROW,
+     4              NADIM,NCDIM,UNOTND,VNOTND,RCDT)
 
       ENDIF
       IF (GNOGWDM) THEN

@@ -79,80 +79,63 @@ c-----------------------------------------------------------------------
       ap_csigma = 0.2
       ap_scale_cvsg = 3.0E-3
       ap_drngat = 0.1
->>>>>>> 0b255805eb2295eddaeff951c167bf7eb040a15f
 
       !--- Read physical parameter set in parmsub from a namelist
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=phys_parm)
-<<<<<<< HEAD
-        if (mynode.eq.0) then
+        if (mynode == 0) then
           write(STDOUT,*)' '
           write(STDOUT,phys_parm)
           write(STDOUT,*)' '
           call flush(STDOUT)
         endif
         rewind(PHYS_PARM_IU)
-        read(PHYS_PARM_IU,nml=phys_debug,err=100,end=100)
-=======
-        if (mynode == 0) then
-          write(6,*)' '
-          write(6,phys_parm)
-          write(6,*)' '
-          call flush(6)
+        read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
+        if (mynode ==0) then
+          write(STDOUT,*) "WARNING: Unable to read phys_debug",
+     &                    "namelist from PHYS_PARM"
+
         endif
 
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=switches,iostat=phys_parm_err)
         if (mynode == 0) then
-          write(6,*)' '
+          write(STDOUT,*)' '
           ! make sure the switches namelist was actually found
           if ( phys_parm_err == 0 ) then
-            write(6,switches)
+            write(STDOUT,switches)
           else
-            write(6,*) "WARNING: Unable to read switches namelist from",
-     &                  " PHYS_PARM - using the default values."
+            write(STDOUT,*) "WARNING: Unable to read switches "//
+     &                      "namelist from PHYS_PARM - using " //
+     &                      "the default values."
           endif
-          write(6,*)' '
-          call flush(6)
+          write(STDOUT,*)' '
+          call flush(STDOUT)
         endif
 
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=adjustable_parm, iostat=phys_parm_err)
-        if (mynode.eq.0) then
-          write(6,*)' '
-          if ( phys_parm_err.eq.0 ) then
-            write(6,adjustable_parm)
+        if (mynode == 0) then
+          write(STDOUT,*)' '
+          if ( phys_parm_err == 0 ) then
+            write(STDOUT,adjustable_parm)
           else
-            write(6,*) "WARNING: Unable to read the adjustable_parm",
-     &           " namelist from PHYS_PARM - using the default values."
+            write(STDOUT,*) "WARNING: Unable to read the "//
+     &                      "adjustable_parm namelist from "//
+     &                      "PHYS_PARM - using the default values."
           endif
-          write(6,*)' '
-          call flush(6)
+          write(STDOUT,*)' '
+          call flush(STDOUT)
         endif
 
-        !! replace some standard parameter values with exact
-        !! expressions for bit identity
-        if(abs(ap_facaut-0.1203704).lt.1.e-8)then
-          ap_facaut=1.3E+09/1.08E+10
-        endif
-        if(abs(ap_fmax-0.0002).lt.1.e-11)then
-          ap_fmax=real(0.0002,kind=8)
-        endif
-
->>>>>>> 0b255805eb2295eddaeff951c167bf7eb040a15f
       else
         write(STDERR,*)'Namelist file PHYS_PARM is missing.'
         call xit("INIT_PHYS_PARM",-1)
       endif
 
-<<<<<<< HEAD
-100   write(STDERR,*) "WARNING: phys_debug namelist not found"
-
-=======
       !---
->>>>>>> 0b255805eb2295eddaeff951c167bf7eb040a15f
       end subroutine init_phys_parm
 !> \file
 !> This is an example of adding text at the end of the routine.

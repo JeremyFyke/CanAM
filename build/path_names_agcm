@@ -541,6 +541,7 @@
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F
 ../spectral_canesm/lsmod/compak12.h
 ../spectral_canesm/lsmod/com13dc.h
+../spectral_canesm/lsmod/read_solar_variability.F
 ../spectral_canesm/modl/bascalx.f
 ../spectral_canesm/modl/sptemp.f
 ../spectral_canesm/modl/gcmtym2x.f
@@ -599,7 +600,7 @@
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../glue/psizes_19.F
-../glue/solvar2.F
+../glue/solvar.F
 ../glue/toplw.f
 ../glue/physics_io/init_snow_rt_lut.f
 ../glue/physics_io/ctem_init.f

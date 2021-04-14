@@ -3564,7 +3564,7 @@ C
 C----------------------------------------------------------------
 C       * HYDROLOGY PREPARATION OVER WATER/ICE.
 C
-        CALL OIFPRP10(SNOGAT,  EFGAT,   QGGAT,  ANGAT,
+        CALL OIFPRP10(SNOGAT,  EFGAT,   QGGAT,  ANGAT,  RHONGAT,
      1                SNOWGAT, GTGAT,   GCGAT,  PRESGAT,
      2                DELT,ILGM,1,NMW )
 C----------------------------------------------------------------
@@ -3649,7 +3649,7 @@ C
      2                  GTAGAT,  HSEAGAT,
      3                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
      4                  SMLTGAT,
-     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,
+     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,          
      6                  ROFNGAT, FNGAT,
      7                  DELT,ILGM,1,NMW                  )
         ENDIF

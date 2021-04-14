@@ -51,7 +51,6 @@
       real :: ap_csigma
       real :: ap_scale_cvsg
       real :: ap_drngat
->>>>>>> 0b255805eb2295eddaeff951c167bf7eb040a15f
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm

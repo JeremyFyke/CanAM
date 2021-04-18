@@ -25,6 +25,8 @@
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN, physici_entry_checkpoint,
      &  physici_exit_checkpoint)
 C
+C     * Apr 19/2021 - M. Lazare/
+C     *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.      
 C     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
 C     *                           - "ibfb" switches common blocks passed in and consistency
@@ -790,17 +792,6 @@ C
       DATA RMOS1/ 16.0/
       DATA RMOS2/ 16.0/
 C
-c
-c     * common block to hold switches controlling bit-for-bit for development
-c     * testing against CMIP6. A value of unity means use code that should give
-c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
-c     * Ultimately, this will be replaced by a namelist, and discarded once a new
-c     * development version is ready for prime-time.
-c
-      integer :: ibfb, ibfb_froot
-      common /ibfb0/ ibfb
-      common /ibfb1/ ibfb_froot
-
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
       REAL, DIMENSION(ILG,ILEV,2) :: HRSO2ROW, HRLCO2ROW
@@ -1080,11 +1071,6 @@ C
      &  dlonrow, tmin, il1, il2 )
       KOUNTT=KOUNT
       JLATT=JLAT
-c
-c     * consistency check on bit-for-bit switches.
-c
-      if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
-      if(ibfb.eq.1 .and. switch_use_tke)   call xit('IBFB',-2)
 C
 C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.

@@ -147,7 +147,7 @@ c        z0 scheme, 1: new scheme Prigent et al 2002, 0: old scheme z01=z02=0.00
 c        soil water scheme, 1: new scheme Fecan, 0: old scheme 0.99
         DATA WSCHM /1/
 c        soil property scheme, 1: new scheme Cheng, 0: old scheme 
-        DATA SOLSCHM /1/
+        DATA SOLSCHM /0/
 C
 C    --------------------------------------------------------------
 C

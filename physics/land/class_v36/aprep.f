@@ -220,7 +220,6 @@ C
       REAL  SFCANCMX(ILG,IC)
 C
       INTEGER ICTEM, M, N, K1, K2, L2MAX, NOL2PFTS(IC), ICTEMMOD
-      integer ::    ibfb_froot
 C
 C     * COMMON BLOCK PARAMETERS.
 C
@@ -237,7 +236,6 @@ C
      2                TCGLAC,CLHMLT,CLHVAP
       COMMON /CLASS6/ PI,GROWYR,ZOLNG,ZOLNS,ZOLNI,ZORAT,ZORATG     
       COMMON /CLASS7/ CANEXT,XLEAF
-      common /ibfb1/  ibfb_froot
 C-----------------------------------------------------------------------          
       IF(IC.NE.4)                               CALL XIT('APREP',-2)
 C
@@ -948,7 +946,6 @@ C
 C     * CALCULATE BULK SOIL MOISTURE SUCTION FOR STOMATAL RESISTANCE.
 C     * CALCULATE FRACTIONAL TRANSPIRATION EXTRACTED FROM SOIL LAYERS.
 C
-      if(ibfb_froot.eq.0) then
       DO 650 J=1,IG                                                               
       DO 650 I=IL1,IL2                                                            
           IF(FCS(I).GT.0.0 .OR. FC(I).GT.0.0)                      THEN          
@@ -972,26 +969,6 @@ C
             ENDIF   
           ENDIF                                                                   
   650 CONTINUE
-      else if (ibfb_froot.eq.1) then
-      DO 651 J=1,IG
-      DO 651 I=IL1,IL2
-          IF(FCS(I).GT.0.0 .OR. FC(I).GT.0.0)                      THEN
-              IF(THLIQ(I,J).GT.(THLMIN(I,J)+0.01))          THEN
-                  PSII=PSISAT(I,J)*(THLIQ(I,J)/THPOR(I,J))**(-BI(I,J))
-                  PSII=MIN(PSII,PSIWLT(I,J))
-                  IF(FROOT(I,J).GT.0.0) PSIGND(I)=MIN(PSIGND(I),PSII)
-                  PSIRAT=(PSIWLT(I,J)-PSII)/(PSIWLT(I,J)-PSISAT(I,J))
-                  FROOT(I,J)=FROOT(I,J)*PSIRAT
-                  FROOTS(I,J)=FROOTS(I,J)*PSIRAT
-                  FRTOT(I)=FRTOT(I)+FROOT(I,J)
-                  FRTOTS(I)=FRTOTS(I)+FROOTS(I,J)
-              ELSE
-                  FROOT(I,J)=0.0
-                  FROOTS(I,J)=0.0
-              ENDIF
-          ENDIF
-  651 CONTINUE    
-      endif   
 C                                                                                 
       DO 700 J=1,IG                                                               
       DO 700 I=IL1,IL2                                                            

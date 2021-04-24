@@ -301,6 +301,7 @@ subroutine rstarth( &
   integer :: ntlc
   integer :: ntlcp1
   integer :: ntlg
+  integer :: nwds
   real :: pinv
   real, intent(in) :: ptoit
   real :: qscl0

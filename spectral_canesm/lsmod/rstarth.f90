@@ -320,6 +320,8 @@ subroutine rstarth( &
   real :: xppcon
   real :: xxref
   real :: ygswgrd
+  real :: offset_co2_mmr_lowlev
+  real :: offset_co2_mmr_lowlevp
   parameter (imx=2000)
 
   real, dimension(imx) :: f !<

@@ -16,6 +16,7 @@ MODULE read_config_file_mod
       INTEGER :: il1             !< Start column for calculations [1]
       INTEGER :: il2             !< End column for calculations [1]
       INTEGER :: ilg             !< Total number of columns [1]
+      INTEGER :: nlat            !< Number of latitudes [1]
       INTEGER :: ilev            !< Number of vertical layers [1]
       INTEGER :: lev             !< Number of vertical levels (layer interfaces) [1]
       INTEGER :: nxloc           !< Number of subcolumns for McICA [1]
@@ -73,6 +74,7 @@ CONTAINS
     INTEGER :: il1             !< Start column for calculations [1]
     INTEGER :: il2             !< End column for calculations [1]
     INTEGER :: ilg             !< Total number of columns [1]
+    INTEGER :: nlat            !< Number of latitudes [1]    
     INTEGER :: ilev            !< Number of vertical layers [1]
     INTEGER :: lev             !< Number of vertical levels (layer interfaces) [1]
     INTEGER :: nxloc           !< Number of subcolumns for McICA [1]
@@ -112,6 +114,7 @@ CONTAINS
                              il1,             &
                              il2,             &
                              ilg,             &
+                             nlat,            &
                              ilev,            &
                              lev,             &
                              nxloc,           &
@@ -161,6 +164,7 @@ CONTAINS
     cfg_settings%il1             = il1
     cfg_settings%il2             = il2
     cfg_settings%ilg             = ilg
+    cfg_settings%nlat            = nlat
     cfg_settings%ilev            = ilev
     cfg_settings%lev             = lev
     cfg_settings%nxloc           = nxloc

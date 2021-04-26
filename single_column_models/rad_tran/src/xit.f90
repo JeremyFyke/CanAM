@@ -12,8 +12,8 @@
     INTEGER, INTENT(IN) :: N !< Exit value [1]
     CHARACTER(LEN=*), INTENT(IN) :: NAME !< Exit message [1]
     
-    WRITE(*,*) TRIM(NAME)
-    STOP N
+    WRITE(*,*) TRIM(NAME), N
+    stop 
     
     RETURN
   END SUBROUTINE XIT

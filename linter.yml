@@ -7,11 +7,13 @@ ignore:
     - ./build
   files:
     - ./spectral_canesm/lsmod/cosp5.F
+    - ./spectral_canesm/lsmod/gcm18_init_with_dp.f90
+    - ./spectral_canesm/lsmod/gcm18_init.f90
 
 # Rules for various checks
 rules:
   implicit_none: error      # implicit none in all program components
-  implicit_typing: error    # implicit typing definitions (e.g. implicit real (a-z))
+  implicit_typing: warning # implicit typing definitions (e.g. implicit real (a-z))
   intent: error             # intent on all variables
   goto: ignore             # go to statements and arithmetic if's
   single_var: warning         # single variable declaration per statement

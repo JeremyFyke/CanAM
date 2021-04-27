@@ -106,6 +106,7 @@ program gcm18_init
 #ifdef with_MPI_
       use mpi
 #endif
+  ! This implicit declaration may be removeable
   implicit real (a - h,o - z), integer (i - n)
 
   external ccopy

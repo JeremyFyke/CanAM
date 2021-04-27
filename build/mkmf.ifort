@@ -20,7 +20,7 @@ endif
 endif
 
 # Build the FFLAGS variable based on requested configurations
-FFLAGS_DEFAULT = -traceback -mkl
+FFLAGS_DEFAULT = -traceback -mkl -Duse_cancpl
 FFLAGS = $(FFLAGS_DEFAULT)
 FFLAGS_64BIT = -r8 -i8
 FFLAGS_OPENMP = -openmp

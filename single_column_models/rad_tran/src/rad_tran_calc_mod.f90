@@ -27,6 +27,11 @@ CONTAINS
       CALL rt_rfmip(cfg) ! INPUT
     ELSEIF(cfg%input_type == 2) THEN ! GCM input from right before raddriv
       CALL rt_full_gcm(cfg)
+    ELSEIF(cfg%input_type == 3) THEN ! Global GCM input from right before raddriv
+      CALL rt_full_gcm(cfg)
+    ELSE
+      WRITE(*,*) 'Unrecognized input_type.  Stopping.'
+      STOP
     ENDIF ! input_type
 
     RETURN
@@ -620,7 +625,7 @@ CONTAINS
                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,                           &
                    SALBROT, CSALROT, EMISROT, GTROT, FAREROT,                           &
                    COLNUM_SW, COLNUM_LW, CFG%MAX_SAM, ISEEDROW,                         &
-           LCSW, LCLW, CFG%IL1, CFG%IL2, CFG%ILG, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
+           LCSW, LCLW, CFG%IL1, CFG%ILG, CFG%ILG, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
                    SOLAR_C, CLDWATMIN, CFG%IVERS, JLAT, KOUNT,                          &
                    CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
                    CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )    

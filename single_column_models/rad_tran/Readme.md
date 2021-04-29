@@ -20,6 +20,13 @@ is performed using the exact same code as in CanESM5.
 ## How to use
 
 1. Edit the configuration and run information files as needed.
+1.1 The "cfg" files can usually left as is (experience is needed to set some parameters properly)
+1.2 The "run_info" file sets the location of the configuration, input and output files.
+
 2. Compile the code using "make" under the directory "build".
-3. Run the calculations using the command "build/scm_rt runinfo_filename", where runinfo_filename was created in step 1 above.
-4. Input and output for the radiative transfer calculations can be put in the similarly named directories, although it is not mandatory.
+2.1  To compile it may be necessary to edit "Makefile" and edit (or create) a "mkmf" file for your system.
+2.2  Compile the code using the command "make".
+2.3  If the compilation is successful, the resulting executable will be called "scm_rt".
+
+3. Run the radiative transfer calculations
+3.1 This can be done from the "run" using the command "../build/scm_rt ../cfg/runinfo_filename"

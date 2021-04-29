@@ -10,7 +10,7 @@ subroutine xtchemie6(xrow, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
                      wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet,isulf, &
+                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
                      iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
                      ibco,ibcy,ioco,iocy,kount,ztmst,nlatj, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev)
@@ -117,7 +117,6 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: iso4
   integer, intent(in) :: issa
   integer, intent(in) :: issc
-  integer, intent(in) :: isulf
   integer, intent(in) :: isvchem
   integer, intent(in) :: itrac
   integer :: jj
@@ -533,7 +532,7 @@ subroutine xtchemie6(xrow, &
                zclf,   kcalc,      th,     qv,     shj, &
                pressg,     thg,    rgas,   eps1,   dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
-               itrphs, isulf, ilwcp,   ichem, &
+               itrphs, ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
                lev, isvchem,    grav,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)

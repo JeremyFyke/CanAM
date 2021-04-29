@@ -73,17 +73,22 @@ subroutine getggbx(ggpak,name,nf,nlon,nlat,itim,lvl,gg)
   call getfld2(nf,gg,nc4to8("GRID"),itim,name,lvl,ibuf,maxx,ok)
   if (.not. ok) then
     !     * error exit - stop if grid missing or wrong size.
+    write(6,*), "GETGGBX: Failed to access the input grid info!"
     write(6,6020) itim,name,lvl,nlon,nlat
     call xit('GETGGBX', - 1)
   end if
   !     write(6,6025) ibuf
   if (ibuf(5) /= nlon) then
-    !     * error exit - stop if grid missing or wrong size.
+    !     * error exit - lons don't match
+    write(6,*) "GETGGBX: the read in lon count: ", ibuf(5)
+    write(6,*) "         doesn't match the desired count: ", nlon
     write(6,6020) itim,name,lvl,nlon,nlat
     call xit('GETGGBX', - 1)
   end if
   if (ibuf(6) /= nlat) then
-    !     * error exit - stop if grid missing or wrong size.
+    !     * error exit - lats don't match.
+    write(6,*) "GETGGBX: the read in lat count: ", ibuf(6)
+    write(6,*) "         doesn't match the desired count: ", nlat
     write(6,6020) itim,name,lvl,nlon,nlat
     call xit('GETGGBX', - 1)
   end if

@@ -11,7 +11,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                           lcsw,   lclw,  lscosp, alfmod, &
                           il1,    il2,     il1z, il2z, lev, &
-                          itrvar,itraflx, ntrspec,     inp,  isulf, iexplvol, ivtau, &
+                          itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
                           ntracp, iaind, &
                           igwd, nazmth,    nhar, &
                           kount,    gmt,     day,     dt, &
@@ -326,7 +326,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: issp
   integer :: isst
   integer :: istr
-  integer, intent(in) :: isulf
   integer :: iten
   integer :: itrac
   integer, intent(in) :: itraflx
@@ -921,22 +920,21 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, &
-                    qg,     tg,     xg,     ug,     vg, pressg, wg, &
-                    qorow,  xorow, &
-                    qtg,    ttg,    xtg,    utg,    vtg, &
-                    sgj,    shj,   sgbj,   shtj,   dsgj,   dshj, &
-                    radjn,    arearow,  ilsl,     jl,   dlon, &
-                    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, &
-                    nazmth,   nhar, &
-                    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
-                    lmam,   lcsw,   lclw, lscosp, &
-                    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                    ivtau, &
-                    kstart,  kount,    gmt,  moist, isulf, &
-                    lev,    il1,    il2, il1z, il2z, jlatpr, &
-                    itrac,itraflx, &
-                    itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
+  call physici (j,                                                                    &
+                    qg,     tg,     xg,     ug,     vg, pressg, wg,                   &
+                    qorow,  xorow,                                                    &
+                    qtg,    ttg,    xtg,    utg,    vtg,                              &
+                    sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                      &
+                    radjn,    arearow,  ilsl,     jl,   dlon,                         &
+                    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
+                    nazmth,   nhar,                                                   &
+                    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,             &
+                    lmam,   lcsw,   lclw, lscosp,                                     &
+                    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,         &
+                    ivtau,                                                            &
+                    kstart,  kount,    gmt,  moist,                                   &
+                    lev,    il1,    il2,                    itrac,itraflx,            &
+                    itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
                     iaind,ntracp,itrsrf,contrac,mw,tmin)
   !======================================================================
   if (.not.speccor) then

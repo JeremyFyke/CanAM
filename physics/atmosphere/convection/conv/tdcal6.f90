@@ -10,7 +10,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
                    itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
                    auto,qlct,rhoa,pcp,dt,sclf,iso2,iso4,ihpo, &
                    idua,iduc,xsrc,xsnk, &
-                   ishall,isvconv,isvchem,isulf)
+                   ishall,isvconv,isvchem)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
   !     *                            - always do loop 950(not just for
@@ -66,7 +66,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   integer, intent(in) :: ilgg
   integer, intent(in) :: iso2
   integer, intent(in) :: iso4
-  integer, intent(in) :: isulf
   integer, intent(in) :: isvchem
   integer, intent(in) :: isvconv
   integer, intent(in) :: itrac

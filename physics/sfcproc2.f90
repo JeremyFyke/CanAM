@@ -74,7 +74,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                           mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
                           csdbrot,csfbrot,wrkarol,wrkbrol, &
                           radj,   arearow, ilsl,     jl, &
-                          jlat,    il1,    il2, jlatpr, &
+                          jlat,    il1,    il2,  &
                           delt,   iday,   mday,   incd, kstart, &
                           kount,   gmt, &
                           savebeg,saverad,save3hr,ictemmod,sicn_crt,ksalb, &
@@ -447,6 +447,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     *                           - uses new psizes_15i module.
   !
   use psizes_19
+  use phys_parm_defs, only : ap_drngat
   !
   implicit none
   real :: barefrac
@@ -502,7 +503,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: izref
   integer :: j
   integer, intent(in) :: jlat
-  integer, intent(in) :: jlatpr
   integer :: k
   integer, intent(in) :: kount
   integer, intent(in) :: ksalb
@@ -1406,6 +1406,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: lnduseon !<
   real :: ctmdeltat !<
   logical :: dofire !<
+  logical :: balcheck
   real :: gcmin !<
   real :: gcmax !<
   !==================================================================
@@ -1882,6 +1883,8 @@ real, parameter :: zsnmax2=25.e-2 !<
   !
   data asvdrot /ilgim*  1.0/
   data asidrot /ilgim*  1.0/
+
+  balcheck = .false.
   !=======================================================================
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
@@ -2297,7 +2300,7 @@ real, parameter :: zsnmax2=25.e-2 !<
       pcsngat(k)=spcpgat(k)*rhsigat(k)
     end do
     !
-    drngat=0.1
+    drngat = ap_drngat
 #if defined (agcm_ctem)
 !
 !        * put ctem quantities into proper form (all land cells in the
@@ -2367,8 +2370,6 @@ real, parameter :: zsnmax2=25.e-2 !<
         end do
         end do
       end if
-!     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
-!     call flush(6)
 !-----------------------------------------------------------------------
       if (kount==kstart) then
 !
@@ -2515,7 +2516,7 @@ real, parameter :: zsnmax2=25.e-2 !<
          end do
 #endif
     !-----------------------------------------------------------------------
-    if (jlat==jlatpr) then
+    if (balcheck) then
       !
       !        * set balance check variables for start of current time step.
       !
@@ -2948,7 +2949,7 @@ real, parameter :: zsnmax2=25.e-2 !<
 #endif
     !-----------------------------------------------------------------------
     !
-    if (jlat==jlatpr) then
+    if (balcheck) then
       !
       !          * check energy and water balances over the current time step.
       !

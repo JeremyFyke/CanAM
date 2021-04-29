@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine intcac(eostrow,eostrol, &
-                  il1,il2,ilg,ilev,delt,gmt,iday,mday,isulf)
+                  il1,il2,ilg,ilev,delt,gmt,iday,mday)
   !
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to do
   !     *                                interpolation of eost
@@ -23,7 +23,6 @@ subroutine intcac(eostrow,eostrol, &
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
   integer :: istepsm
-  integer, intent(in) :: isulf
   integer, intent(in) :: mday
   real :: stepsm
   !

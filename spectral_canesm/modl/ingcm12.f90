@@ -163,9 +163,12 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer, dimension(13) :: nfdm !<
   integer*4 :: mynode !<
 
+  character(len=4) itrvarc
+  character(len=4) icoordc
+  character(len=4) moistc
+
   common /proces/ idiv
-  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw, &
-                 jlatpr
+  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
   common /ihfsave/ishf,ismon,isst
   common /ioption/iocean,icemod,itrac
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
@@ -180,6 +183,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   common /icom/ ibuf(8), idat(imx)
   !
+  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg,   & 
+            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,       &
+            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,        &
+            icoordc, moistc, iyear
+            
   data mx/imx/
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
@@ -212,17 +220,14 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * iclw    = interval at which longwave radiation is recalculated.
   !     * isbeg   = interval at which beg,ufs,vfs are saved.
   !     * isst    = interval at which site level data should be saved.
-  !     * jlatpr  = latitude row number to print out selected arrays in physics
-  !     *           and dynamics (if jlatpr=0 no printout is done).
-
   !     * iocean  = 0 when not running with interactive ocean.
   !     * icemod  = 0 when not running with interactive sea-ice model.
-  !     * ITRVAR  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
+  !     * ITRVARC  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
 
   !     * delt    = model timestep in seconds.
   !     * ifdiff  = 1 for forward step, 0 for leapfrog step.
-  !     * ICOORD  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
-  !     * MOIST   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
+  !     * ICOORDC  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
+  !     * MOISTC   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
   !     *           'SL3D','SLQB).
   !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
@@ -233,11 +238,13 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     *              0    0 qhyb
   !     *    1200.0    0 et15 qhyb 1979
 
-  read(5,5005,end=901) ksteps,kfinal,newrun,levs1,incd
-  read(5,5010,end=902) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg, &
-                      jlatpr,istr,ishf,isst
-  read(5,5015,end=903) iocean,icemod,itrvar
-  read(5,5020,end=904) delt,ifdiff,icoord,moist,iyear
+  ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
+  rewind(5)
+  read(5,nml=INGCM)
+  ! Convert the ICOORDC, ITRVARC and MOISTC from the namelist to integers
+  ICOORD = NC4TO8(ICOORDC)
+  ITRVAR = NC4TO8(ITRVARC)
+  MOIST  = NC4TO8(MOISTC)
 
   !     * ensure that an ocean model is being used if an ice model
   !     * is to be used.
@@ -435,7 +442,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   if (ilev/=nilev) call                      xit('INGCM12',-14)
   if (levs/=nlevs) call                      xit('INGCM12',-15)
-  if (jlatpr>ilat.or.jlatpr<0) call      xit('INGCM12',-16)
   !---------------------------------------------------------------------
   if (mynode==0) then
     !

@@ -35,6 +35,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * parameterization of cloud-base mass flux according to
   !     * grant (2001) from pbl instability.
   !-------------------------------------------------------------------------
+  use phys_parm_defs, only : ap_scale_scmbf
   implicit none
   real :: drdqv
   real, intent(in) :: eps1
@@ -158,7 +159,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
     wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
     wst(il) = wstar
-    mb(il) = 0.03 * zrho * wstar
+    mb(il) = ap_scale_scmbf * zrho * wstar
     if (mb(il) == 0. ) iclos(il) = 0
   end do ! loop 160
   !

@@ -239,6 +239,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use phys_parm_defs, only : ap_rkxmin, &
+                             ap_rkmn, &
+                             ap_rkhmin, &
+                             ap_rkqmin, &
+                             ap_xlmin, &
+                             ap_almc_min
+
   implicit none
   !
   !     * i/o arrays.
@@ -621,6 +628,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   integer :: itilvrt
   data itilvrt /1/
+  xlmin = ap_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
@@ -849,7 +857,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                  tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
                  lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
-                 bcr,pbltx,zer,qtg,hmng, &
+                 bcr,zer,qtg,hmng, &
                  qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
                  almix,dhldz,drwdz,work(1,1),work(1,2), &
                  ipbl,cndrolx,deprolx,xlwrol,xicrol,isavls)
@@ -972,7 +980,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
             almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else
-            almcx(i,l) = min(600. * fac,vkc * (z(i,l) - zf(i,lpbl)))
+            almcx(i,l)=min(ap_almc_min*fac,vkc*(z(i,l) - zf(i,lpbl)))
           end if
         end if
         almxx(i,l) = xinglh
@@ -1069,10 +1077,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     !     * SET A LOWER BOUND TO RK'S.
     !
-    rkmn = 0.1
-    rkhmn = 0.1
-    rkqmn = 0.1
-    rkxmin(:) = 0.1
+    rkmn=ap_rkmn
+    rkhmn=ap_rkhmin
+    rkqmn=ap_rkqmin
+    rkxmin(:)=ap_rkxmin
     !
     do l = 1,ilev
       do i = il1,il2

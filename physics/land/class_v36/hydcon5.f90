@@ -18,6 +18,7 @@ subroutine hydcon5(delt)
   !     *                            applies for model versions gcm12
   !     *                            through gcm15.
   !
+  use phys_parm_defs, only : ap_ct
   implicit none
   real :: a
   real :: albrck
@@ -208,6 +209,7 @@ subroutine hydcon5(delt)
   sphair=cpres
   cpd=cpres
   cpi=pi
+  ct = ap_ct
   !==================================================================
   return
 end

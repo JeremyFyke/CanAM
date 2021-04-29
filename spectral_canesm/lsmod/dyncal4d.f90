@@ -276,38 +276,8 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   !==================================================================
 
   common /eps/ aa,bb,eps1,eps2
-  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw, &
-                 jlatpr
+  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
   !-----------------------------------------------------------------------
-  !     * print out input values for debugging, if desired.
-  !
-  if (jlat==jlatpr) write(6,6000)
-  if (jlat==jlatpr) call prntrow( tj,'TJ     ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(hsj,'HSJ    ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow( uj,'UJ     ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow( vj,'VJ     ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rtj,'RTJ    ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rqj,'RQJ    ','AT START      ', &
-      nm,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(ruj,'RUJ    ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rvj,'RVJ    ','AT START      ', &
-      nk,1,ni2,1,ni,jlat)
-
-  if (jlat==jlatpr.and.itrac/=0) then
-    do n=1,ntrac
-      call prntrow(rxj(1,1,n),'RXJ    ','AT START      ', &
-                           nk,1,ni2,1,ni,jlat)
-      call prntrow(xj (1,1,n),'XJ     ','AT START      ', &
-                           nk,1,ni2,1,ni,jlat)
-    end do ! loop 1000
-  end if
-
   msg = nk - nm
   !
   !-----------------------------------------------------------------------
@@ -426,21 +396,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
 
   end if
 
-  if (jlat==jlatpr) call prntrow(rtj,'RTJ    ','AFTER SIGMADOT', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rqj,'RQJ    ','AFTER SIGMADOT', &
-      nm,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(ruj,'RUJ    ','AFTER SIGMADOT', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rvj,'RVJ    ','AFTER SIGMADOT', &
-      nk,1,ni2,1,ni,jlat)
-
-  if (jlat==jlatpr.and.itrac/=0) then
-    do n=1,ntrac
-      call prntrow(rxj(1,1,n),'RXJ    ','AFTER SIGMADOT', &
-                           nk,1,ni2,1,ni,jlat)
-    end do ! loop 3305
-  end if
   !     -----------------------------------------------------------------
   !      etape 4 :    calcul de omspj (omega sur p) and diagnostic w
   !     -----------------------------------------------------------------
@@ -514,15 +469,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
 
     end do
   end do ! loop 5002
-  !     -----------------------------------------------------------------
-  if (jlat==jlatpr) call prntrow(rtj,'RTJ    ','AFTER STEP 5  ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rqj,'RQJ    ','AFTER STEP 5  ', &
-      nm,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(ruj,'RUJ    ','AFTER STEP 5  ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rvj,'RVJ    ','AFTER STEP 5  ', &
-      nk,1,ni2,1,ni,jlat)
   !     -----------------------------------------------------------------
   !            etape 6 :    contribution de td et qd dans rt et rq
   !                         et de xd dans rx.
@@ -612,22 +558,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
 
   end if
 
-  if (jlat==jlatpr) call prntrow(rtj,'RTJ    ','AT END        ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rqj,'RQJ    ','AT END        ', &
-      nm,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(ruj,'RUJ    ','AT END        ', &
-      nk,1,ni2,1,ni,jlat)
-  if (jlat==jlatpr) call prntrow(rvj,'RVJ    ','AT END        ', &
-      nk,1,ni2,1,ni,jlat)
-
-  if (jlat==jlatpr.and.itrac/=0) then
-    do n=1,ntrac
-      call prntrow(rxj(1,1,n),'RXJ    ','AT END        ', &
-                           nk,1,ni2,1,ni,jlat)
-    end do ! loop 6010
-  end if
-
   !     -----------------------------------------------------------------
   !            etape 7 :    calcul de e (energie cinetique + potentielle)
   !     -----------------------------------------------------------------
@@ -661,9 +591,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
                       +phijk(i) +ra1kv*tj(i,k)
 
   end do ! loop 7002
-
-  if (jlat==jlatpr) call prntrow(ej,'EJ     ','ENERGY AT END ', &
-      nk,1,ni2,1,ni,jlat)
 
   return
   !-----------------------------------------------------------------------

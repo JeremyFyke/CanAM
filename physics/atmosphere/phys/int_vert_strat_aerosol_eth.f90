@@ -24,9 +24,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
                                       dz, &
                                       trop_pres, &
                                       pres_sfc, &
-                                      ilgz, &
-                                      il1z, &
-                                      il2z, &
                                       ilg, &
                                       il1, &
                                       il2, &
@@ -67,9 +64,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
 
   ! input
 
-  integer, intent(in) :: ilgz !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1z !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2z !< Variable description\f$[units]\f$
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
   integer, intent(in) :: il2 !< Variable description\f$[units]\f$
@@ -79,14 +73,14 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   integer, intent(in) :: nbs !< Variable description\f$[units]\f$
   integer, intent(in) :: nbl !< Variable description\f$[units]\f$
 
-  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_ext_sa_in !< (1/km)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_ssa_sa_in !< (unitless)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_g_sa_in !< (unitless)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa,nbl) :: lw_ext_sa_in !< (1/km)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa,nbl) :: lw_ssa_sa_in !< (unitless)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa) :: w055_ext_sa_in !< (1/km)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
-  real, intent(in) , dimension(ilgz,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa,nbs) :: sw_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa,nbs) :: sw_ssa_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa,nbs) :: sw_g_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa,nbl) :: lw_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa,nbl) :: lw_ssa_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa) :: w055_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
   real, intent(in) , dimension(ilg) :: trop_pres !< (hPa)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev_gcm) :: shtj !< (unitless)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlay_gcm) :: shj !< (unitless)\f$[units]\f$
@@ -121,7 +115,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   integer :: ilay_sa
   integer :: ilay_gcm
   integer :: ilev_gcm
-  integer :: ilz
   integer :: il
   integer :: ib
   integer :: ip
@@ -192,8 +185,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   ! that are above the tropopause.
   !
 
-  ilz = 1
-
   do ilay_gcm = 1, nlay_gcm
     do il = il1, il2
       if (ilay_gcm < lay_ind_trop(il)) then
@@ -209,38 +200,38 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
 
         do ilay_sa = 1, nlev_sa_m1
 
-          if (pres_sa_in(ilz,ilay_sa)   >= pres_lev1 .and. &
-              pres_sa_in(ilz,ilay_sa + 1) < pres_lev1) then
+          if (pres_sa_in(il,ilay_sa)   >= pres_lev1 .and. &
+              pres_sa_in(il,ilay_sa + 1) < pres_lev1) then
 
-            w(1)    = pres_lev1 - pres_sa_in(ilz,ilay_sa + 1)
-            w(2)    = pres_sa_in(ilz,ilay_sa) - pres_lev1
+            w(1)    = pres_lev1 - pres_sa_in(il,ilay_sa + 1)
+            w(2)    = pres_sa_in(il,ilay_sa) - pres_lev1
             lp(1)   = ilay_sa + 1
             lp(2)   = ilay_sa
             sum_wgt = sum(w)
 
             do ip = 1, 2
               sw_ext(:) = sw_ext(:) &
-                          + sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ext_sa_in(il,lp(ip),:) * w(ip)
 
               sw_ssa(:) = sw_ssa(:) &
-                          + sw_ssa_sa_in(ilz,lp(ip),:) &
-                          * sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ssa_sa_in(il,lp(ip),:) &
+                          * sw_ext_sa_in(il,lp(ip),:) * w(ip)
 
               sw_g(:)   = sw_g(:) &
-                          + sw_ssa_sa_in(ilz,lp(ip),:) &
-                          * sw_ext_sa_in(ilz,lp(ip),:) &
-                          * sw_g_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ssa_sa_in(il,lp(ip),:) &
+                          * sw_ext_sa_in(il,lp(ip),:) &
+                          * sw_g_sa_in(il,lp(ip),:) * w(ip)
 
               lw_abs(:) = lw_abs(:) &
-                          + lw_ext_sa_in(ilz,lp(ip),:) &
-                          * (r_one - lw_ssa_sa_in(ilz,lp(ip),:)) &
+                          + lw_ext_sa_in(il,lp(ip),:) &
+                          * (r_one - lw_ssa_sa_in(il,lp(ip),:)) &
                           * w(ip)
 
               w055_ext  = w055_ext &
-                          + w055_ext_sa_in(ilz,lp(ip)) * w(ip)
+                          + w055_ext_sa_in(il,lp(ip)) * w(ip)
 
               w110_ext  = w110_ext &
-                          + w110_ext_sa_in(ilz,lp(ip)) * w(ip)
+                          + w110_ext_sa_in(il,lp(ip)) * w(ip)
 
             end do ! ip
           end if ! pres_sa_in

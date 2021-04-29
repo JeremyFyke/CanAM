@@ -7,7 +7,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
                           lm,mindex,lmtotal,lsr, &
                           dt,ktr,s,sh,itrac,ntrac, &
                           disp,disc,dist,dises,disx,scrit, &
-                          kfirst,klast,nfirst)
+                          kfirst,klast,nfirst,lmam)
 
   !     * jan 12/07 - m.lazare/     new version for gcm15f:
   !     *             c.mclandress. correct laplacian diffusion
@@ -75,6 +75,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
   complex, intent(inout) :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  logical, intent(inout) :: lmam
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -127,10 +128,18 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !     ***  dissipation on p,c, and t.
   !
   do l=1,ilev
-    dsp=disp*fs(s(l),amp,scrit)
-    dsc=disc*fs(s(l),amp,scrit)
-    dst=dist*fs(sh(l),amp,scrit)
-    do m=1,lm
+
+    if (lmam) then
+      dsp=disp*1.0
+      dsc=disc*1.0
+      dst=dist*1.0
+   else
+      dsp=disp*fs(s(l),amp,scrit)
+      dsc=disc*fs(s(l),amp,scrit)
+      dst=dist*fs(sh(l),amp,scrit)
+   end if
+
+   do m=1,lm
       icount=0
       do k=kfirst(m),klast(m)
         fns=real(nfirst(m) + icount)
@@ -148,7 +157,13 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   if (itrac>0) then
     do n=1,ntrac
       do l=1,ilev
-        dsx=disx*fs(sh(l),amp,scrit)
+
+        if (lmam) then
+           dsx=disx*1.0
+        else
+           dsx=disx*fs(sh(l),amp,scrit)
+        end if
+
         do m=1,lm
           icount=0
           do k=kfirst(m),klast(m)
@@ -170,7 +185,13 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !
   if (levs>0) then
     do l=1,levs
-      des=dises*fs(sh(l+ilev-levs),amp,scrit)
+
+      if (lmam) then
+         des=dises*1.0
+      else
+         des=dises*fs(sh(l+ilev-levs),amp,scrit)
+      end if
+
       do m=1,lm
         icount=0
         do k=kfirst(m),klast(m)

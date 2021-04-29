@@ -6,7 +6,7 @@
 subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   zg,pg,dg,ilev,ilevm,ilg,ilgg,msg,ntrac,adef, &
                   ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
-                  idua,iduc,issa,issc,isulf,itrac,lcl,lmag,ltm, &
+                  idua,iduc,issa,issc,itrac,lcl,lmag,ltm, &
                   lnb,fct,qstc,pf,cond,auto,ru,rua,itrcch, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar, &
@@ -14,7 +14,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
                   rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax,itrphs, &
                   iskip,phsrow,ishall,isvconv,isvchem, &
-                  so4crow,dct,dzo,dto,qlwc,scdn,ipam)
+                  dct,dzo,dto,qlwc,scdn,ipam)
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
   !     *               K.VONSALZEN. - GCROW removed (wasn't being used).
@@ -156,7 +156,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: iso4
   integer, intent(in) :: issa
   integer, intent(in) :: issc
-  integer, intent(in) :: isulf
   integer, intent(in) :: isvchem
   integer, intent(in) :: isvconv
   integer, intent(in) :: itrac
@@ -273,8 +272,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * chemistry-related fields.
   !
-  real, intent(in), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
-
   real, intent(in),    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
@@ -410,15 +407,13 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         end do
       end do
     end do ! loop 30
-    if (isulf /= 0) then
-      do n = 1,ntraca
-        do l = msg + 1,ilev
-          do il = 1,ilgg
-            rua(il,l,n) = 0.
-          end do
+    do n = 1,ntraca
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          rua(il,l,n) = 0.
         end do
-      end do ! loop 40
-    end if
+      end do
+    end do ! loop 40
   end if
   !
   !     * fractional entrainment rate e=amu*dbu/dz for lateral
@@ -842,44 +837,33 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * preliminary concentrations for calculation of
   !     * droplet number concentration in autoconversion.
   !
-  if (isulf == 1) then
-    do n = 1,ntrac
-      if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
-          .and. itrphs(n) > 0) then
-        do l = ilevm,msg + 2, - 1
-          do il = 1,ilgg
-            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-                .and. iskip(il) == 0) then
-              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
-                    * pd(il,l + 1)
-              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                    * pd(il,l)
-              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
-                apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
-                apb = 1. - dg(il,l)
-                xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
-                              - xg(il,l,n)) * dg(il,l)) &
-                              /(apa + apb * ru(il,l,n))
-                xct(il,l,n) = max(xct(il,l,n),zero)
-              else
-                dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
-                xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
-              end if
+  do n = 1,ntrac
+    if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
+        .and. itrphs(n) > 0) then
+      do l = ilevm,msg + 2, - 1
+        do il = 1,ilgg
+          if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+              .and. iskip(il) == 0) then
+            atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+            if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+              apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+              apb = 1. - dg(il,l)
+              xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
+                            - xg(il,l,n)) * dg(il,l)) &
+                            /(apa + apb * ru(il,l,n))
+              xct(il,l,n) = max(xct(il,l,n),zero)
+            else
+              dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+              xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
             end if
-          end do
-        end do ! loop 397
-      end if
-    end do ! loop 396
-  else
-    do l = ilevm,msg + 2, - 1
-      do il = 1,ilgg
-        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-            .and. iskip(il) == 0) then
-          xct(il,l,n) = so4crow(ishall(il),l)
-        end if
-      end do
-    end do ! loop 398
-  end if
+          end if
+        end do
+      end do ! loop 397
+    end if
+  end do ! loop 396
   !
   !     * mass scaling factor. assume that all sulphate aerosol
   !     * is in the form of so4.
@@ -887,7 +871,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   so4mass = 96.058/32.064
   ssamass = 22.990/58.443
   sscmass = 22.990/58.443
-  !
   !
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg

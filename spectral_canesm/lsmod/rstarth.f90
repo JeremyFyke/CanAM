@@ -6,11 +6,10 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( &
-                         in,     lu, &
-                         lc,     lg,     lo,     lf,   lair,     ls,     lh, &
-                         lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
-                         lev,   ibuf,   idat,  ijpak, &
+subroutine rstarth(      in,     lu, &
+                         lc,     lg,     lo,     lf,   lair,     ls,     lh,  lx, &
+                         lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, ltket, &
+                         lsa,    lev,   ibuf,   idat,  ijpak, &
                          kount,  lrlmt,   khem,     sg,     sh, &
                          delt,   iday,   lday,   mday,  mdayt, ndays,  nsecs,  avgps, &
                          lay, icoord,  ptoit,  moist, itrvar, &
@@ -333,16 +332,16 @@ subroutine rstarth( &
 
 #include "compak12.h"
 
-  complex, intent(inout)  :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: es(la,levs) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: pm(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: cm(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: tm(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: esm(la,levs) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: tracm(la,ilev,ntraca) !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: p !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: c !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: t !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,levs) :: es !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: pm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: cm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: tm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,levs) :: esm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev,ntraca) :: trac !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev,ntraca) :: tracm !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
@@ -359,12 +358,12 @@ subroutine rstarth( &
   real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
 
-  complex, intent(in) :: ps(la) !< Variable description\f$[units]\f$
-  complex, intent(in) :: psm(la) !< Variable description\f$[units]\f$
-  complex, intent(in) :: phis(la) !< Variable description\f$[units]\f$
+  complex, intent(in), dimension(la) :: ps !< Variable description\f$[units]\f$
+  complex, intent(in), dimension(la) :: psm !< Variable description\f$[units]\f$
+  complex, intent(in), dimension(la) :: phis !< Variable description\f$[units]\f$
 
-  real, intent(in) :: sg(ilev) !<
-  real, intent(in) :: sh(ilev) !<
+  real, intent(in), dimension(ilev) :: sg !<
+  real, intent(in), dimension(ilev) :: sh !<
   !
   !     * work field for spectral i/o.
   !
@@ -390,16 +389,18 @@ subroutine rstarth( &
   integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ignd) :: lg !< Variable description\f$[units]\f$
   integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(levox) :: lx !<Variable description\f$[units]\f$
   integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(levair) :: lair !< Variable description\f$[units]\f$
   integer, intent(in), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
   integer, intent(in), dimension(nbl) :: llw !< Variable description\f$[units]\f$
   integer, intent(in), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
-  integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lswt(im*nbs) !< Variable description\f$[units]\f$
-  integer, intent(in) :: llwt(im*nbl) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntld*icanp1) :: lct !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntld*ignd) :: lgt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntld*ictemp1) :: lctem !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(im*nbs) :: lswt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(im*nbl) :: llwt !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(im*ilev) :: ltket !<Variable description\f$[units]\f$
 
 #if defined (cslm)
 !
@@ -486,6 +487,9 @@ integer, dimension(nlklm) :: llake !<
                   offset_co2_mmr_lowlevp
 #endif
 #endif
+  integer :: itke
+  integer :: ntket
+  common /ivrt / itke
 
   data mx/imx/
   !
@@ -510,6 +514,7 @@ integer, dimension(nlklm) :: llake !<
   real*8 , dimension(5) :: xsfxw8 !<
   real, dimension(10) :: xsfxw !<
   equivalence (xsfxw8,xsfxw)
+
   !-----------------------------------------------------------------------
   msg=ilev-levs
   if (in==+1) then
@@ -1081,6 +1086,41 @@ integer, dimension(nlklm) :: llake !<
       ibufbad=ibuf(3)
       go to 500
     end if
+
+    if(itke == 1) then
+        ibuf(3) = nc4to8("TKEM")
+        call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                        ok)
+        if (.not.ok )  then
+            ibufbad=ibuf(3)
+            go to 500
+        endif
+
+        ibuf(3) = nc4to8(" XLM")
+        call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                     ok)
+         if (.not.ok )  then
+           ibufbad=ibuf(3)
+           go to 500
+         endif
+
+         ibuf(3) = nc4to8("SVAR")
+         call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                      ok)
+         if (.not.ok )  then
+           ibufbad=ibuf(3)
+           go to 500
+         endif
+
+         ntket=im*ilev
+         ibuf(3) = nc4to8("XLMT")
+         call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
+                      gll,ok)
+         if (.not.ok )  then
+           ibufbad=ibuf(3)
+           go to 500
+         endif
+    endif
 
     ibuf(3) = nc4to8("FLND")
     call rpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -2508,7 +2548,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("  OH")
-    call rpkphs4(lu,  ohpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,  ohpak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2516,7 +2556,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("H2O2")
-    call rpkphs4(lu,h2o2pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,h2o2pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2524,7 +2564,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("  O3")
-    call rpkphs4(lu,  o3pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,  o3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2532,7 +2572,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" NO3")
-    call rpkphs4(lu, no3pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu, no3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2540,7 +2580,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("HNO3")
-    call rpkphs4(lu,hno3pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,hno3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2548,7 +2588,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" NH3")
-    call rpkphs4(lu, nh3pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu, nh3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2556,15 +2596,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" NH4")
-    call rpkphs4(lu, nh4pak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
-
-    ibuf(3) = nc4to8("SO4C")
-    call rpkphs4(lu,so4cpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,nh4pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2572,7 +2604,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" OHL")
-    call rpkphs4(lu,  ohpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,  ohpal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2580,7 +2612,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("H2OL")
-    call rpkphs4(lu,h2o2pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,h2o2pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2588,7 +2620,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" O3L")
-    call rpkphs4(lu,  o3pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,  o3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2596,7 +2628,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("NO3L")
-    call rpkphs4(lu, no3pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu, no3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2604,7 +2636,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("HNOL")
-    call rpkphs4(lu,hno3pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu,hno3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2612,7 +2644,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("NH3L")
-    call rpkphs4(lu, nh3pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu, nh3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -2620,15 +2652,7 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("NH4L")
-    call rpkphs4(lu, nh4pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
-
-    ibuf(3) = nc4to8("SO4L")
-    call rpkphs4(lu,so4cpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+    call rpkphs4(lu, nh4pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
                        ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
@@ -3829,7 +3853,7 @@ integer, dimension(nlklm) :: llake !<
 
             ibuf(3) = nc4to8("PRSP")
             call rpkphs4(lu,pressure_sa_pak,levsa,ibuf,lonsz,nlat,ilat, &
-                                                   lev,lsa,gll,ok)
+                     lev,lsa,gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -3837,7 +3861,7 @@ integer, dimension(nlklm) :: llake !<
 
             ibuf(3) = nc4to8("PRSL")
             call rpkphs4(lu,pressure_sa_pal,levsa,ibuf,lonsz,nlat,ilat, &
-                                                   lev,lsa,gll,ok)
+                     lev,lsa,gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -5303,6 +5327,21 @@ integer, dimension(nlklm) :: llake !<
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, &
                        lev,lct)
+    if(itke == 1) then
+        ibuf(3) = nc4to8("TKEM")
+        call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+        ibuf(3) = nc4to8(" XLM")
+        call wpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+        ibuf(3) = nc4to8("SVAR")
+        call wpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+        ntket=im*ilev
+        ibuf(3) = nc4to8("XLMT")
+        call wpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,ilev, &
+                           lev,ltket)
+    endif
 
     ibuf(3) = nc4to8("FLND")
     call wpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -5900,52 +5939,46 @@ integer, dimension(nlklm) :: llake !<
     call wpkphs4(lu,dmsopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("  OH")
-    call wpkphs4(lu,  ohpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,  ohpak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("H2O2")
-    call wpkphs4(lu,h2o2pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,h2o2pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("  O3")
-    call wpkphs4(lu,  o3pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,  o3pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8(" NO3")
-    call wpkphs4(lu, no3pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, no3pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("HNO3")
-    call wpkphs4(lu,hno3pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,hno3pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8(" NH3")
-    call wpkphs4(lu, nh3pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, nh3pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8(" NH4")
-    call wpkphs4(lu, nh4pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("SO4C")
-    call wpkphs4(lu,so4cpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, nh4pak,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8(" OHL")
-    call wpkphs4(lu,  ohpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,  ohpal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("H2OL")
-    call wpkphs4(lu,h2o2pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,h2o2pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8(" O3L")
-    call wpkphs4(lu,  o3pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,  o3pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("NO3L")
-    call wpkphs4(lu, no3pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, no3pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("HNOL")
-    call wpkphs4(lu,hno3pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,hno3pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("NH3L")
-    call wpkphs4(lu, nh3pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, nh3pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("NH4L")
-    call wpkphs4(lu, nh4pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("SO4L")
-    call wpkphs4(lu,so4cpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu, nh4pal,levox,ibuf,lonsl,nlat,ilat,ilev,lev,lx)
 
     ibuf(3) = nc4to8("SCLF")
     call wpkphs4(lu,sclfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

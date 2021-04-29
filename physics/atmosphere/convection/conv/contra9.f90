@@ -11,7 +11,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ntraca,iu,iv,inh3,ihno3, &
                     io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
-                    msg,dt,neqp,isvchem,ipam)
+                    msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
   !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
@@ -123,6 +123,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: ccu
   real, intent(in) :: dt
   real, intent(in) :: eps1
+  real :: entwgt1, entwgt2, velwgt1, velwgt2
   real :: fac
   real :: fact
   real, intent(in) :: grav
@@ -217,6 +218,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: mu !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
 
   real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$
@@ -273,6 +276,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
+  logical :: lstag
   !
   !     * parameters.
   !
@@ -335,6 +339,16 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 25
   !
+  ! initialize work array for use in staggering
+  !
+  do n=1,ntraca
+    do l=msg+1,ilev
+      do il=il1g,il2g
+        wrkxa(il,l,n) = 0.0
+      enddo
+    enddo
+  enddo
+  !
   !     * set cloud base updraft properties.
   !
   do n = 1,ntrac
@@ -380,7 +394,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         rua(il,l,n) = 0.
         xua(il,l,n) = xga(il,l,n)
         xda(il,l,n) = xga(il,l,n)
-        sca(il,l,n) = 0.
       end do
     end do
   end do ! loop 40
@@ -403,40 +416,56 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             aexp = euo(il,j)/(duo(il,j) - euo(il,j))
             atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
           else
-            atmp = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
+            if(lstag) then
+              entwgt1=euo(il,j+1)*(pstag(il,j+1)-pfstag(il,j+1))
+              entwgt2=euo(il,j)*(pfstag(il,j+1)-pstag(il,j))
+              atmp=exp(-mb(il)*(entwgt1/mu(il,j+1)+entwgt2/mu(il,j)))
+            else
+              atmp=exp(-mb(il)*euo(il,j)*dp(il,j)/mu(il,j+1))
+            endif
           end if
-          xua(il,j,n) = xga(il,j,n) + (xua(il,j + 1,n) - xga(il,j,n)) * atmp
-        end if
+          if(lstag) then
+            velwgt1=(pstag(il,j+1)-pfstag(il,j+1))/(pstag(il,j+1)-pstag(il,j))
+            velwgt2=(pfstag(il,j+1)-pstag(il,j))/(pstag(il,j+1)-pstag(il,j))
+            wrkxa(il,j,n)=xga(il,j+1,n)*velwgt1 +xga(il,j,n)*velwgt2
+            xua(il,j,n)=wrkxa(il,j,n)*(1.-atmp)+ xua(il,j+1,n)*atmp
+          else
+           xua(il,j,n)=xga(il,j,n)+(xua(il,j+1,n)-xga(il,j,n))*atmp
+          endif
+        endif
       end do
     end do
   end do ! loop 161
   do n = iu,iv
     do j = ilev - 1,msg + 1, - 1
       do il = il1g,il2g
-        if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
-            mu(il,j + 1) /= 0. ) then
+        if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. mu(il,j + 1) /= 0. ) then
           if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
             aexp = euo(il,j)/(duo(il,j) - euo(il,j))
             atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
           else
-            atmp = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
-          end if
+            if(lstag) then
+              entwgt1=euo(il,j+1)*(pstag(il,j+1)-pfstag(il,j+1))
+              entwgt2=euo(il,j)*(pfstag(il,j+1)-pstag(il,j))
+              atmp=exp(-mb(il)*(entwgt1/mu(il,j+1)+entwgt2/mu(il,j)))
+            else
+              atmp=exp(-mb(il)*euo(il,j)*dp(il,j)/mu(il,j+1))
+            endif
+          endif
           !
           !         * wind in updraft from pressure gradient force perturbation.
           !
-          xua(il,j,n) = ccu * xga(il,j,n) + (1. - ccu) * xua(il,j,n)
-          !
-          !         * diagnose pressure gradient force term under the assumption
-          !         * of a constant source/sink in each grid cell.
-          !
-          if (abs(1. - atmp) > 1.e-02) then
-            scat = euo(il,j) * (xua(il,j,n) - xga(il,j,n) &
-                   - atmp * (xua(il,j + 1,n) - xga(il,j,n)))/(1. - atmp)
+          !*
+          !* STAGGERED VERSION
+          !*
+          if(lstag) then
+           velwgt1=(pstag(il,j+1)-pfstag(il,j+1))/(pstag(il,j+1)-pstag(il,j))
+           velwgt2=(pfstag(il,j+1)-pstag(il,j))/(pstag(il,j+1)-pstag(il,j))
+           wrkxa(il,j,n)=xga(il,j+1,n)*velwgt1 +xga(il,j,n)*velwgt2
+           xua(il,j,n)=ccu*wrkxa(il,j,n)+(1.-ccu)*xua(il,j,n)
           else
-            amuo = mu(il,j)/mb(il)
-            scat = amuo * (xua(il,j,n) - xua(il,j + 1,n))/dz(il,j)
-          end if
-          sca(il,j,n) = scat * mbc(il) * dz(il,j) * dsr(il,j)/dp(il,j)
+            xua(il,j,n) = ccu * xga(il,j,n) + (1. - ccu) * xua(il,j,n)
+          endif
         end if
       end do
     end do
@@ -856,7 +885,14 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           !
           !         * unperturbed wind in downdraft.
           !
-          xda(il,j,n) = xga(il,j - 1,n) + (xda(il,j - 1,n) - xga(il,j - 1,n))/atmp
+          if(lstag) then
+            velwgt1=(pstag(il,j)-pfstag(il,j))/(pstag(il,j)-pstag(il,j-1))
+            velwgt2=(pfstag(il,j)-pstag(il,j-1))/(pstag(il,j)-pstag(il,j-1))
+            wrkxa(il,j-1,n)=velwgt1*xga(il,j,n)+velwgt2*xga(il,j-1,n)
+            xda(il,j,n)=wrkxa(il,j-1,n)*(1.-1./atmp)+xda(il,j-1,n)/atmp
+          else
+            xda(il,j,n)=xga(il,j-1,n)+(xda(il,j-1,n)-xga(il,j-1,n))/atmp
+          endif
         end if
       end do
     end do
@@ -870,19 +906,14 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           !
           !         * wind in downdraft from pressure gradient force perturbation.
           !
-          xda(il,j,n) = ccd * xga(il,j - 1,n) + (1. - ccd) * xda(il,j,n)
-          !
-          !         * diagnose pressure gradient force term under the assumption
-          !         * of a constant source/sink in each grid cell.
-          !
-          if (abs(1. - atmp) > 1.e-02) then
-            scat = edo(il,j - 1) * (xda(il,j - 1,n) - xga(il,j - 1,n) &
-                   - atmp * (xda(il,j,n) - xga(il,j - 1,n)))/(1. - atmp)
+          if(lstag) then
+            velwgt1=(pstag(il,j)-pfstag(il,j))/(pstag(il,j)-pstag(il,j-1))
+            velwgt2=(pfstag(il,j)-pstag(il,j-1))/(pstag(il,j)-pstag(il,j-1))
+            wrkxa(il,j-1,n)=velwgt1*xga(il,j,n)+velwgt2*xga(il,j-1,n)
+            xda(il,j,n)=wrkxa(il,j-1,n)*(1.-1./atmp)+xda(il,j-1,n)/atmp
           else
-            scat = mdo(il,j) * (xda(il,j - 1,n) - xda(il,j,n))/dz(il,j - 1)
-          end if
-          sca(il,j - 1,n) = sca(il,j - 1,n) &
-                            + scat * mbc(il) * dz(il,j - 1) * dsr(il,j - 1)/dp(il,j - 1)
+            xda(il,j,n) = ccd * xga(il,j - 1,n) + (1. - ccd) * xda(il,j,n)
+          endif
         end if
       end do
     end do

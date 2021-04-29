@@ -21,9 +21,7 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !     * the first point in each row is copied into the last point.
   !
   !     * level 2,ggpak,gll
-#ifdef use_cancpl
-      use com_cpl, only: send_fld
-#endif
+  use com_cpl, only: send_fld
 
   implicit none
   integer :: i

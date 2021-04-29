@@ -12,6 +12,11 @@
 
 program gcm18
   !
+  !     * Mar 04/2020 - M.Lazare.   Initialization changes:
+  !     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+  !     *                           - Add back in Section 1-A which was removed, except called as
+  !     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
+  !     *                             "init12.cdk".
   !     * mar 22/2019 - j. cole     - add site history file (controlled by cf_site).
   !     * dec 04/2018 - m.lazare.   - add xmin to end of two calls to rstarth.
   !     * nov 29/2018 - s.kharin.   - save model files for each month in separate files.
@@ -460,10 +465,9 @@ program gcm18
 #if defined with_MPI_ || defined with_COUPLED_
       use mpi
 #endif
-#ifdef use_cancpl
-      !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-      use cpl_agcm
-#endif
+  !--- cpl_agcm contains agcm procedures used when coupled with cancpl
+  use cpl_agcm
+
   use phys_parm_defs, only : pp_rdm_num_pert
 #if defined relax
       use relax_parm_defs
@@ -834,9 +838,6 @@ program gcm18
   integer :: chksum_file_unit !<
 #ifdef with_COUPLED_
 #include "coupling_h.h"
-#ifndef use_cancpl
-#include "taginfo_h5.h"
-#endif
 !
 integer*8 , dimension(8) :: msg !<
 integer*4 :: msg_mpi !<
@@ -1179,12 +1180,13 @@ real :: tnc_wg1(ip0j) !<
   real, dimension(ilev,ntrac) :: tscal !<
   real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
   !
-  !     * level information for class and ozone.
+  !     * level information for class, oxidants and ozone.
   !
   integer :: lc(ican+1) !<
   integer, dimension(ignd) :: lg !<
   integer, dimension(levoz) :: lo !<
   integer, dimension(levozc) :: lochem !<
+  integer, dimension(levox) :: lx !<
   integer :: lct(ntld*icanp1) !<
   integer :: lgt(ntld*ignd) !<
   integer :: lctem(ntld*ictemp1) !<
@@ -1196,6 +1198,7 @@ real :: tnc_wg1(ip0j) !<
   integer :: llwt(im*nbl) !<
   integer, dimension(levwf) :: lf !<
   integer, dimension(levair) :: lair !<
+  integer :: ltket(im*ilev)
 
   !
   !     * level information for stratospheric aerosols
@@ -1442,14 +1445,12 @@ integer, dimension(levrf) :: lr !<
   !
   !     * all mpi integers must be integer*4.
   !
-#ifdef use_cancpl
       !--- temporary space for agcm grid info
 real(kind=8) :: lon_coord(lonsl) !<
 real(kind=8) :: lat_coord(nlat) !<
 real(kind=8) , dimension(nlat) :: gauss_wgt !<
 real(kind=8) , dimension(lonsl,nlat) :: cell_area !<
-#endif
-  real(kind=8), parameter :: earth_radius = 6.37122e6 !<
+real(kind=8), parameter :: earth_radius = 6.37122e6 !<
 #ifdef biogeochem
 logical, parameter :: with_biogeochem = .true. !<
 #else
@@ -1519,6 +1520,9 @@ integer, dimension(12) :: start_days_of_months !<
   data alfmod/1.0/
   data ptmin  /  1.e-10/
   data tref   /  300.00/
+#ifdef mam
+  data tref   /  1500.00/
+#endif
   data psref  /  80000./
   !
   data rlim   /  0.025/
@@ -1541,6 +1545,28 @@ integer :: llidartemp !<
       common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
                  llidartemp(temp_cosp_max)
 #endif
+
+! gcm18_init.h variables
+integer :: ii, nt, ntbs
+real :: tzeroc, fveg, sandx, depthx, fwat
+
+!
+!     * common block to hold switches controlling bit-for-bit for development
+!     * testing against CMIP6. A value of unity means use code that should give
+!     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+!     * Ultimately, this will be replaced by a namelist, and discarded once a new
+!     * development version is ready for prime-time.
+!
+integer :: ibfb, ibfb_froot, itke, ibfb_tke
+common /ibfb0/ ibfb
+common /ibfb1/ ibfb_froot
+!
+!     * common block to hold switch to control whether TKE is active (itke=1) or
+!     * not (itke=0).
+!
+common /ivrt / itke
+!
+data ibfb,ibfb_froot,itke /1,1,0/
   !
   !     * for random number generation:
   !     * we first prime an array randumb that is nlon*nlat large
@@ -1598,86 +1624,21 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 #endif
 #ifdef with_COUPLED_
-!
-!     * who am i and how many processes?
-!
-      call mpi_comm_rank (mpi_comm_world, me, ierr)
-      call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
-!
+    !
+    !     * who am i and how many processes?
+    !
+          call mpi_comm_rank (mpi_comm_world, me, ierr)
+          call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
+    !
+    ! initialize common coupler parameters
+    ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
+    !        the horizontal grid sizes are needed to use "define_group"
+    call init_common_coupler_parameters()
 
-#ifdef use_cancpl
-      call define_group('atm', agcm_commwrld, group_member=member)
-      coupler=cpl_master
-      atmos=atm_master
-      ocean=ocn_master
-#else
-      atm_rank_min = mpiproc
-      atm_rank_max = 0
-      ocn_rank_min = mpiproc
-      ocn_rank_max = 0
-      cpl_rank_min = mpiproc
-      cpl_rank_max = 0
-
-      !***
-      !*** each processor broadcasts its model to all the processors
-      !*** in the coupled domain
-      !***
-
-      do proc=0,mpiproc-1
-        if (proc==me) then
-          cmodel = 'atm'
-          icolor = 2
-          ikey = 2
-        else
-          cmodel = 'unk'
-        end if
-
-        call mpi_bcast(cmodel, three_4, mpi_character, proc, &
-                  mpi_comm_world, ierr)
-
-        select case (cmodel)
-        case ('atm')
-          atm_rank_min = min(atm_rank_min, proc)
-          atm_rank_max = max(atm_rank_max, proc)
-        case ('ocn')
-          ocn_rank_min = min(ocn_rank_min, proc)
-          ocn_rank_max = max(ocn_rank_max, proc)
-        case ('cpl')
-          cpl_rank_min = min(cpl_rank_min, proc)
-          cpl_rank_max = max(cpl_rank_max, proc)
-        case default
-          write(6,*) 'Unknown model ' &
- ,                    cmodel,' in coupled model domain'
-          write(6,*) 'Model must be atm, cpl, ocn'
-          stop
-        end select
-
-      end do
-!
-!     * define tasks for point-to-point communications.  assume the
-!     * first processor in each modules is the task that will
-!     * communicate model messages
-!
-      coupler=cpl_rank_min
-      atmos=atm_rank_min
-      ocean=ocn_rank_min
-
-      if (me==atmos) ikey = 1
-!
-!     * give a model label to all the processors
-!
-      do proc=0,mpiproc-1
-       if ((proc<=cpl_rank_max).and.(proc>=cpl_rank_min)) &
-          member(proc)='coupler '
-       if ((proc<=atm_rank_max).and.(proc>=atm_rank_min)) &
-          member(proc)='atmos   '
-       if ((proc<=ocn_rank_max).and.(proc>=ocn_rank_min)) &
-          member(proc)='ocean   '
-      end do
-
-      call mpi_comm_split(mpi_comm_world,icolor,ikey, &
-                     agcm_commwrld,ierr)
-#endif
+    call define_group('atm', agcm_commwrld, group_member=member)
+    coupler=cpl_master
+    atmos=atm_master
+    ocean=ocn_master
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
       call mpi_comm_rank(agcm_commwrld, mynode, ierr)
@@ -1925,10 +1886,8 @@ real, target  , dimension(205120) :: flatupak !<
   ilatx=ilat
   !
   !     * set itrac to one, since always running with tracers.
-  !     * similarily set isulf to one , since always running with sulfur cycle.
   !
   itrac = 1
-  isulf = 1
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
                     ntrac,itrvar,xsrcrat,xsrcrm1, &
@@ -2528,16 +2487,17 @@ real, target  , dimension(205120) :: flatupak !<
     radbxu(i) = asin(radbx(i))*r2d
     radbxd(i) = asin(radbx(i+1))*r2d
   end do ! i
-#ifdef use_cancpl
-      lon_coord = 0.0_8
-      lat_coord = 0.0_8
-      gauss_wgt = 0.0_8
-      cell_area = 0.0_8
-      !--- initialize lat_coord and gauss_wgt with values from the call to gauss
-      !--- these values are only defined for the lower half of these arrays
-      lat_coord(1:nlat) = radlx(1:nlat)
-      gauss_wgt(1:nlat) = wlx(1:nlat)
-#endif
+
+  ! related to CanCPL
+  lon_coord = 0.0_8
+  lat_coord = 0.0_8
+  gauss_wgt = 0.0_8
+  cell_area = 0.0_8
+  !--- initialize lat_coord and gauss_wgt with values from the call to gauss
+  !--- these values are only defined for the lower half of these arrays
+  lat_coord(1:nlat) = radlx(1:nlat)
+  gauss_wgt(1:nlat) = wlx(1:nlat)
+
   call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl,radbu,radbd, &
                    slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pii)
   call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak,latdpak, &
@@ -2602,6 +2562,19 @@ real, target  , dimension(205120) :: flatupak !<
   !     * writing restart file.
   !
   call ozilab2(lo,levoz,ioztyp)
+
+  !  * now do same for oxidants.
+  !  * if oxidants are cmip6 ones on model thermodynamic levels, set lx=lh and
+  !  * skip ensuing routine; otherwise call it to set lx to input data
+  !  * set pressure levels.
+  !    write(6,*)'ioxtyp = ',ioxtyp
+      if(ioxtyp.eq.0) then
+         do l=1,ilev
+            lx(l)=lh(l)
+         enddo
+      else
+         call oxilab(lx,levox,ioxtyp)
+      endif
   !
   !     * define lochem for randel chemistry ozone regardless of
   !     * whether it is being used in physics or not (ie regardless
@@ -2749,6 +2722,15 @@ real, target  , dimension(205120) :: flatupak !<
 #else
       isavdts=0
 #endif
+
+!     * abort if "ibfb" values not {0,1).
+!
+if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or. &
+    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
+  print *, '0ibfb_froot = ',ibfb_froot
+  print *, '0ibfb_tke   = ',ibfb_tke
+  call xit('GCM',-20)
+endif
   !
   !     * set index values of trana for present and previous time levels.
   !
@@ -2957,6 +2939,8 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 
 #if defined explvol
+vtaupak=0.
+vtaupal=0.
 !
 !     * get monthly volcanic aerosol optical depth values
 !
@@ -3460,106 +3444,75 @@ real, target  , dimension(205120) :: flatupak !<
                lon1x,lon2x,lon3x,lon4x,lon5x,lon6x,lon7x, &
                gc,lonsl,nlat)
 #endif
-  !----------------------------------------------------------------------
-  !     * section 1. input for a restart of the model.
-  !     * read data from file nusp
-
+!----------------------------------------------------------------------
+if (kstart.le.0)                                              then
+    ! section 1-a. input for initial start of the model, i.e. kount=0.
+    !             get grid physics from nugg and
+    !              spectral fields from nusp.
+#   include "gcm18_init.h"
+else
+    ! section 1-b. input for a restart of the model.
+    ! read data from file nusp
 #if defined timers
-      if (mynode == 0) then
-        call date_and_time (big_ben(1),big_ben(2),big_ben(3), &
-                       date_time)
-        w1_rrstart = timer(date_time)
-        w1_agcm    = w1_rrstart
-      end if
-!
-!     * initialize accumulation timers to zero.
-!     * for i/o and energetics, only need wall-clock for node0.
-!
-      wc_rcoup=0.
-      wc_wcoup=0.
-      wc_saveinp=0.
-      wc_saveacc=0.
-      wc_savener=0.
-      wc_bndforc=0.
-      wc_linspec=0.
-      wc_postlin=0.
-      wc_postdyn=0.
-      wc_postphs=0.
-      wc_legfd  =0.
-      wc_specfxd=0.
-      wc_cored  =0.
-      wc_specbxd=0.
-      wc_legbd  =0.
-      wc_legfp  =0.
-      wc_specfxp=0.
-      wc_corep  =0.
-      wc_specbxp=0.
-      wc_legbp  =0.
+        if (mynode == 0) then
+          call date_and_time (big_ben(1),big_ben(2),big_ben(3), &
+                         date_time)
+          w1_rrstart = timer(date_time)
+          w1_agcm    = w1_rrstart
+        end if
+        ! * initialize accumulation timers to zero.
+        ! * for i/o and energetics, only need wall-clock for node0.
+        wc_rcoup=0.
+        wc_wcoup=0.
+        wc_saveinp=0.
+        wc_saveacc=0.
+        wc_savener=0.
+        wc_bndforc=0.
+        wc_linspec=0.
+        wc_postlin=0.
+        wc_postdyn=0.
+        wc_postphs=0.
+        wc_legfd  =0.
+        wc_specfxd=0.
+        wc_cored  =0.
+        wc_specbxd=0.
+        wc_legbd  =0.
+        wc_legfp  =0.
+        wc_specfxp=0.
+        wc_corep  =0.
+        wc_specbxp=0.
+        wc_legbp  =0.
 #endif
 
-#if defined (agcm_ctem)
-!
-!     * here are the time variables used for ctem:
-!
-!     month             ! extended time month  (1, 2, 3...  12)
-!     iymd              ! timestamp to use in restart and output file (yyyymmdd)
-!
-!
-      maxc=(lonsl+1)*nlat
-      month=imdh/10000
-      iymd = iyear*10000+imdh/100
-!
-!     * read ctem an file.
-!
-      call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                month,lon1,nlat,ijpak,gll)
-!
-!     * read ctem restart.
-!
-      call restart_ctem(+1, luts, &
-                   lct, lgt, lctem, lctg, lctemg, &
-                   lev, ibuf, idat, iymd, khem, gll)
-!
-!     * initialize ctem timekeeping variables.
-!
-      lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
-!
-      call ctem_init(nuluc,newfpat,prefpat,c_clim_time, &
-                month,iyear,iday, &
-                lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
-                lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-#endif
-  call rstarth( &
-                   +1,   nusp, &
-                   lc,     lg,     lo,    lf, lair,    ls,    lh, &
-                   lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
-                   lev,   ibuf,   idat,  ijpak, &
-                   kount,  lrlmt,   khem,     sg,     sh, &
-                   delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps, &
-                   lay, icoord,  ptoit,  moist, itrvar, &
-                   indxa, &
-                   indxna, tracna(1,inp), tracna(1,inm), &
-                   itrlvs, itrlvf, ivtau, &
-                   p,      c,      t,     es, &
-                   pm,     cm,     tm,    esm, &
-                   ps,    psm,   phis,   trac,   tracm, &
-                   gll,lsrtotal, &
-                   xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
-                   xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+        call rstarth(+1,   nusp,                                                  &
+                lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,               &
+               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,       &
+               lsa,    lev,   ibuf,   idat,  ijpak,                               &
+             kount,  lrlmt,   khem,     sg,     sh,                               &
+              delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,       &
+               lay, icoord,  ptoit,  moist, itrvar,                               &
+             indxa,                                                               &
+            indxna, tracna(1,inp), tracna(1,inm),                                 &
+            itrlvs, itrlvf, ivtau,                                                &
+                 p,      c,      t,     es,                                       &
+                pm,     cm,     tm,    esm,                                       &
+                ps,    psm,   phis,   trac,   tracm,                              &
+               gll,lsrtotal,                                                      &
+           xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                       &
+             xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
-  !     * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
+        ! WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
+        call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+                 pmb,cmb,tmb,esmb,psmb,tracmb, &
+                 itrspec,ntrspec,ilev,levspec,la)
 
-  call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-                  pmb,cmb,tmb,esmb,psmb,tracmb, &
-                  itrspec,ntrspec,ilev,levspec,la)
+        ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
+        call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                   fp,fc,ft,fs,fps, ilev,levspec,la)
+        if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
+              call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+    endif    ! kstart .le. 0
 
-  !     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
-
-  call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                    fp,fc,ft,fs,fps, ilev,levspec,la)
-  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
-      call undotf1(trac,tracm,fx,la*ilev*ntrspec)
-  !
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3593,32 +3546,55 @@ real, target  , dimension(205120) :: flatupak !<
        rmlcgptl = 0.
       thicecptl = 0.
 
-#endif
-#ifdef use_cancpl
-      !--- define agcm coordinates and grid cell area for use
-      !--- in the coupler
-      call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-      int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8), &
-      earth_radius)
+! here are the time variables used for ctem:
+!   month             ! extended time month  (1, 2, 3 ...  12)
+!   iymd              ! timestamp to use in restart and output file (yyyymmdd)
+    maxc=(lonsl+1)*nlat
+    month=imdh/10000
+    iymd = iyear*10000+imdh/100
 
-      !--- coupler related initialization
-      rflndpak=flndpak+flkupak+flkrpak
+!   * read ctem an file.
+    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                    month,lon1,nlat,ijpak,gll)
+
+!   * read ctem restart.
+    call restart_ctem(+1, luts,                        &
+                       lct, lgt, lctem, lctg, lctemg,  &
+                       lev, ibuf, idat, iymd, khem, gll)
+
+!   * initialize ctem timekeeping variables.
+    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+
+    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
+                    month,iyear,iday,                             &
+                    lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
+                    lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+#endif
+
+!--- define agcm coordinates and grid cell area for use
+!--- in the coupler
+call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
+int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8), &
+earth_radius)
+!--- coupler related initialization
+rflndpak=flndpak+flkupak+flkrpak
+
 #if defined use_canam_32bit
-      rflndpak8=rflndpak
-      call coupler_atm_init( &
-      int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4), &
-      int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4), &
-      int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8), &
-      rflndpak8,earth_radius, &
-      lon_coord,lat_coord,gauss_wgt,cell_area, &
-      logical(with_biogeochem,kind=4), &
-      logical(with_agcm_river_routing,kind=4))
+    rflndpak8=rflndpak
+    call coupler_atm_init(                                            &
+         int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),         &
+         int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),     &
+         int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),      &
+         rflndpak8,earth_radius,                                      &
+         lon_coord,lat_coord,gauss_wgt,cell_area,                     &
+         logical(with_biogeochem,kind=4),                             &
+         logical(with_agcm_river_routing,kind=4))
+
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
       kount,kfinal,delt,rflndpak,earth_radius, &
       lon_coord,lat_coord,gauss_wgt,cell_area, &
       with_biogeochem,with_agcm_river_routing)
-#endif
 #endif
 !
       do icount = 1, 9999999
@@ -3630,13 +3606,9 @@ real, target  , dimension(205120) :: flatupak !<
       end if
 #endif
 !
-      if (mynode==0) then
-#ifdef use_cancpl
-        call recv_data_rec(msg, cpl_master, "MSG")
-#else
-        call recv_fld (msg,  jbuf,   coupler, d_msg)
-#endif
-      end if
+if (mynode==0) then
+    call recv_data_rec(msg, cpl_master, "MSG")
+end if
 
       msg_mpi = msg(1)
 
@@ -5496,7 +5468,7 @@ real, target  , dimension(205120) :: flatupak !<
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    itrvar,itraflx, ntrspec,     inp,  isulf,  iexplvol, ivtau, &
+                    itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
                     ntracp, iaind, &
                     igwd, nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
@@ -5760,6 +5732,19 @@ real, target  , dimension(205120) :: flatupak !<
                         delt,moist,itrvar,la,ilev,levs, &
                         iepr,kount,fs,fx, &
                         ntrac,ntraca,dofiltr)
+       IF (MYNODE == 0) THEN
+           CALL SETLAB(IBUF,nc4to8("GRID"),KOUNT,-1,0,1,1,1,1)
+           IBUF(3)=NC4TO8("QRM1")
+           GLL(1)=QSRCRM1
+           CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
+           IBUF(3)=NC4TO8("XRM1")
+           DO N=1,NTRAC
+               GLL(1)=XSRCRM1(N)
+               IBUF(4)=N
+               CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
+           ENDDO
+       ENDIF
+
       if (reset_tracer_corr==1.and. &
           kount==0) then
         kount=reset_tracer_at_kount
@@ -5808,7 +5793,7 @@ real, target  , dimension(205120) :: flatupak !<
                         lm,mindex,lmtotal,lsr, &
                         dt,ktr,sg,sh,itrspec,ntrspec, &
                         disp,disc,dist,dises,disx,scrit, &
-                        kfirst,klast,nfirst)
+                        kfirst,klast,nfirst, lmam)
 
       ! save the temperature and specific humidity for the last timestep
 
@@ -6268,7 +6253,7 @@ real, target  , dimension(205120) :: flatupak !<
   real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
   real(ofsgpal,kind=8), &
   real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
-  real(swapal,kind=8),real(xsrfpal,kind=8),real(slimpal,kind=8), &
+  real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
   real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
   real(gtpax(:,iosic),kind=8), &
   real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
@@ -6283,7 +6268,7 @@ real, target  , dimension(205120) :: flatupak !<
   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
   rofopal,rivogrd, &
   gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
-  fsgopal,fsgipal,pmslpal,swapal,xsrfpal,slimpal, &
+  fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
   slimplw,slimpsh,slimplh,gtpax(1,iosic), &
   hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
   ntrac,ijpak,lon1,ilat,nlat,mynode, &
@@ -6322,11 +6307,7 @@ real, target  , dimension(205120) :: flatupak !<
         msg(6) = nint(delt)
         msg(7) = kount
         call setlab(jbuf,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
-#ifdef use_cancpl
         call send_data_rec(msg, cpl_master, "MSG")
-#else
-        call send_fld (msg, jbuf, coupler, d_msg)
-#endif
       end if
 #if defined timers
       if (mynode == 0) then
@@ -6364,23 +6345,23 @@ real, target  , dimension(205120) :: flatupak !<
 
       !     * restart data is saved on file nurs before ending job.
 
-      call rstarth( &
-                       -1,   nusp, &
-                       lc,     lg,     lo,    lf, lair,    ls,    lh, &
-                       lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
-                       lev,   ibuf,   idat,  ijpak, &
-                       kount,  lrlmt,   khem,     sg,     sh, &
-                       delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps, &
-                       lay, icoord,  ptoit,  moist, itrvar, &
-                       indxa, &
-                       indxna, tracna(1,inp), tracna(1,inm), &
-                       itrlvs, itrlvf, ivtau, &
-                       p,      c,      t,     es, &
-                       pm,     cm,     tm,    esm, &
-                       ps,    psm,   phis,   trac,   tracm, &
-                       gll,lsrtotal, &
-                       xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
-                       xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+      call rstarth(                                                        &
+             -1,   nusp,                                                   &
+             lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,           &
+            lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,   &
+            lsa,    lev,   ibuf,   idat,  ijpak,                           &
+          kount,  lrlmt,   khem,     sg,     sh,                           &
+           delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
+            lay, icoord,  ptoit,  moist, itrvar,                           &
+          indxa,                                                           &
+         indxna, tracna(1,inp), tracna(1,inm),                             &
+         itrlvs, itrlvf, ivtau,                                            &
+              p,      c,      t,     es,                                   &
+             pm,     cm,     tm,    esm,                                   &
+             ps,    psm,   phis,   trac,   tracm,                          &
+            gll,lsrtotal,                                                  &
+        xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                   &
+          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(p, c, t, es, ps, &

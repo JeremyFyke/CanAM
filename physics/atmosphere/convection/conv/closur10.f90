@@ -22,6 +22,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !     * dec 07/2004 - m.lazare.    previous version closur7 for gcm15c/d/e:
   !     *                            prognostic closure now default (iclos=1).
   !
+  use phys_parm_defs, only : ap_alf, ap_taus1
   implicit none
   real :: a
   real :: adz
@@ -172,8 +173,8 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !
   !     * constants for prognostic closure scheme.
   !
-  alf = 5.e8
-  taus1 = 6. * 3600.
+  ALF=ap_alf
+  TAUS1=ap_taus1
   refm = 1./2.4e-4
   tausmin = 180.
   !

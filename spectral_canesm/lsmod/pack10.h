@@ -422,6 +422,7 @@ snopat(ioff+il1:ioff+il2,:) = snorot(il1:il2,:)
 gtpat (ioff+il1:ioff+il2,:) = gtrot (il1:il2,:)
 gtpax (ioff+il1:ioff+il2,:) = gtrox (il1:il2,:)
 emispat(ioff+il1:ioff+il2,:) = emisrot(il1:il2,:)
+xlmpat(ioff+il1:ioff+il2,:,:)=xlmrot(il1:il2,:,:)
 !
 do l = 1, nbs
   do i = il1, il2
@@ -711,6 +712,16 @@ if (kount==kstart) then
   algwnpat(ioff+il1:ioff+il2,:) =algwnrot(il1:il2,:)
   igdrpat(ioff+il1:ioff+il2,:)  =igdrrot(il1:il2,:)
 end if
+!
+! * TKE fields.
+!
+do l=1,ilev
+  do i=il1,il2
+    tkempak (ioff+i,l) = tkemrow (i,l)
+    xlmpak  (ioff+i,l) = xlmrow  (i,l)
+    svarpak (ioff+i,l) = svarrow (i,l)
+  enddo
+enddo
 #if defined (agcm_ctem)
 
       rmatcpat  (ioff+il1:ioff+il2,:,:,:) = rmatcrot  (il1:il2,:,:,:)
@@ -860,39 +871,33 @@ end if
 
       do ib = 1, nbs
          do l = 1, levsa
-            do i = il1z, il2z
-               sw_ext_sa_pak(ioffz+i,l,ib) = sw_ext_sa_row(i,l,ib)
-               sw_ext_sa_pal(ioffz+i,l,ib) = sw_ext_sa_rol(i,l,ib)
-               sw_ssa_sa_pak(ioffz+i,l,ib) = sw_ssa_sa_row(i,l,ib)
-               sw_ssa_sa_pal(ioffz+i,l,ib) = sw_ssa_sa_rol(i,l,ib)
-               sw_g_sa_pak(ioffz+i,l,ib)   = sw_g_sa_row(i,l,ib)
-               sw_g_sa_pal(ioffz+i,l,ib)   = sw_g_sa_rol(i,l,ib)
-            end do ! i
+	    sw_ext_sa_pak(ioffz+il1z,l,ib) = sw_ext_sa_row(il1,l,ib)
+	    sw_ext_sa_pal(ioffz+il1z,l,ib) = sw_ext_sa_rol(il1,l,ib)
+	    sw_ssa_sa_pak(ioffz+il1z,l,ib) = sw_ssa_sa_row(il1,l,ib)
+	    sw_ssa_sa_pal(ioffz+il1z,l,ib) = sw_ssa_sa_rol(il1,l,ib)
+	    sw_g_sa_pak(ioffz+il1z,l,ib)   = sw_g_sa_row(il1,l,ib)
+	    sw_g_sa_pal(ioffz+il1z,l,ib)   = sw_g_sa_rol(il1,l,ib)
          end do ! l
       end do ! ib
 
       do ib = 1, nbl
          do l = 1, levsa
-            do i = il1z, il2z
-               lw_ext_sa_pak(ioffz+i,l,ib) = lw_ext_sa_row(i,l,ib)
-               lw_ext_sa_pal(ioffz+i,l,ib) = lw_ext_sa_rol(i,l,ib)
-               lw_ssa_sa_pak(ioffz+i,l,ib) = lw_ssa_sa_row(i,l,ib)
-               lw_ssa_sa_pal(ioffz+i,l,ib) = lw_ssa_sa_rol(i,l,ib)
-               lw_g_sa_pak(ioffz+i,l,ib)   = lw_g_sa_row(i,l,ib)
-               lw_g_sa_pal(ioffz+i,l,ib)   = lw_g_sa_rol(i,l,ib)
-            end do ! i
+	    lw_ext_sa_pak(ioffz+il1z,l,ib) = lw_ext_sa_row(il1,l,ib)
+	    lw_ext_sa_pal(ioffz+il1z,l,ib) = lw_ext_sa_rol(il1,l,ib)
+	    lw_ssa_sa_pak(ioffz+il1z,l,ib) = lw_ssa_sa_row(il1,l,ib)
+	    lw_ssa_sa_pal(ioffz+il1z,l,ib) = lw_ssa_sa_rol(il1,l,ib)
+	    lw_g_sa_pak(ioffz+il1z,l,ib)   = lw_g_sa_row(il1,l,ib)
+	    lw_g_sa_pal(ioffz+il1z,l,ib)   = lw_g_sa_rol(il1,l,ib)
          end do ! l
       end do ! ib
 
       do l = 1, levsa
-         do i = il1z, il2z
-            w055_ext_sa_pak(ioffz+i,l) = w055_ext_sa_row(i,l)
-            w055_ext_sa_pal(ioffz+i,l) = w055_ext_sa_rol(i,l)
-            w110_ext_sa_pak(ioffz+i,l) = w110_ext_sa_row(i,l)
-            w110_ext_sa_pal(ioffz+i,l) = w110_ext_sa_rol(i,l)
-            pressure_sa_pak(ioffz+i,l) = pressure_sa_row(i,l)
-            pressure_sa_pal(ioffz+i,l) = pressure_sa_rol(i,l)
-         end do ! i
+	 w055_ext_sa_pak(ioffz+il1z,l) = w055_ext_sa_row(il1,l)
+	 w110_ext_sa_pak(ioffz+il1z,l) = w110_ext_sa_row(il1,l)
+	 w055_ext_sa_pal(ioffz+il1z,l) = w055_ext_sa_rol(il1,l)
+	 w110_ext_sa_pal(ioffz+il1z,l) = w110_ext_sa_rol(il1,l)
+	 pressure_sa_pak(ioffz+il1z,l) = pressure_sa_row(il1,l)
+	 pressure_sa_pal(ioffz+il1z,l) = pressure_sa_rol(il1,l)
       end do ! l
 
       do i = il1, il2
@@ -1094,7 +1099,7 @@ do n=1,ntrac
   end do
 end do
 !
-do l=1,ilev
+do l=1,levox
   do i=il1,il2
     h2o2pak(ioff+i,l) = h2o2row(i,l)
     h2o2pal(ioff+i,l) = h2o2rol(i,l)
@@ -1110,8 +1115,10 @@ do l=1,ilev
     o3pal  (ioff+i,l) = o3rol  (i,l)
     ohpak  (ioff+i,l) = ohrow  (i,l)
     ohpal  (ioff+i,l) = ohrol  (i,l)
-    so4cpak(ioff+i,l) = so4crow(i,l)
-    so4cpal(ioff+i,l) = so4crol(i,l)
+  end do
+end do
+do l=1,ilev
+  do i=il1,il2
     tbndpak(ioff+i,l) = tbndrow(i,l)
     tbndpal(ioff+i,l) = tbndrol(i,l)
     ea55pak(ioff+i,l) = ea55row(i,l)

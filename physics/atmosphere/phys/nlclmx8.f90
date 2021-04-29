@@ -9,7 +9,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                    tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
-                   bcr,pblt,zer,qtn,hmnn, &
+                   bcr,zer,qtn,hmnn, &
                    qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
                    almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
                    imxl,cndrol,deprol,xlwrol,xicrol,isavls)
@@ -188,7 +188,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$

@@ -13,9 +13,7 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   !     *                             to taginfo_h.
   !     * sep 03/04 - d.robitaille. original version mpi_getcpl.
   !
-#ifdef use_cancpl
-      use com_cpl, only: recv_fld
-#endif
+  use com_cpl, only: recv_fld
   implicit none
   integer :: iday
   integer:: ilat

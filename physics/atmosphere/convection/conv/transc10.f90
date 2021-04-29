@@ -7,10 +7,10 @@
 subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
                     lalma,mb,pressg,pcp,dt,rrl,a,b,eps1,eps2,grav, &
                     rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg,il1,il2, &
-                    msg,msgg,ntrac,itrac,isulf,neqp,itrphs,ntraca, &
+                    msg,msgg,ntrac,itrac,neqp,itrphs,ntraca, &
                     inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa,issc, &
                     ipam,phsrow,cscbrow,cscbrol, &
-                    bcsrow,tcsrow,so4crow, &
+                    bcsrow,tcsrow, &
                     cvmc,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
                     scdn,slwc,isvconv,isvchem,itrcch,idua,iduc, &
                     saverad)
@@ -287,7 +287,6 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   integer, intent(in) :: iso4
   integer, intent(in) :: issa
   integer, intent(in) :: issc
-  integer, intent(in) :: isulf
   integer, intent(in) :: isvchem
   integer, intent(in) :: isvconv
   integer, intent(in) :: itrac
@@ -320,7 +319,6 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: cldsrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
@@ -531,15 +529,13 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
         end do
       end do
     end do ! loop 280
-    if (isulf /= 0) then
-      do n = 1,ntraca
-        do l = msg + 1,ilev
-          do il = 1,ilgg
-            xga(il,l,n) = xa(ishall(il),l,n)
-          end do
+    do n = 1,ntraca
+      do l = msg+1,ilev
+        do il = 1,ilgg
+          xga(il,l,n)=xa(ishall(il),l,n)
         end do
-      end do ! loop 290
-    end if
+      end do
+    end do ! loop 290
   end if
   !
   !     * dimensions of vertical grid.
@@ -662,17 +658,15 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
         end do ! loop 560
       end if
     end do ! loop 562
-    if (isulf /= 0) then
-      do n = 1,ntraca
-        do l = msgg + 1,ilev
-          do il = 1,ilgg
-            if (l >= lmag(il) ) then
-              xcta(il,l,n) = xga(il,lmag(il),n)
-            end if
-          end do
+    do n = 1,ntraca
+      do l = msgg+1,ilev
+        do il = 1,ilgg
+          if ( l >= lmag(il) ) then
+            xcta(il,l,n)=xga(il,lmag(il),n)
+          end if
         end do
-      end do ! loop 565
-    end if
+      end do
+    end do ! loop 565
   end if
   !
   !     * properties of air parcel for undilute ascent from cloud base.
@@ -749,26 +743,22 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
       if (itrphs(n) > 0) then
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
-            if (l < lmag(il) .and. l >= (lcl(il) + 1) &
-                .and. iskip(il) == 0) then
+            if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
               xct(il,l,n) = xct(il,l + 1,n)
             end if
           end do
         end do ! loop 660
       end if
     end do ! loop 665
-    if (isulf /= 0) then
-      do n = 1,ntraca
-        do l = ilevm,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l < lmag(il) &
-                .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              xcta(il,l,n) = xcta(il,l + 1,n)
-            end if
-          end do
+    do n = 1,ntraca
+      do l = ilevm,msgg + 2, - 1
+        do il = 1,ilgg
+          if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+            xcta(il,l,n) = xcta(il,l + 1,n)
+          end if
         end do
-      end do ! loop 680
-    end if
+      end do
+    end do ! loop 680
   end if
   !
   !     * density of dry air.
@@ -793,14 +783,14 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   call scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
               zg,pg,dg,ilev,ilevm,ilg,ilgg,msgg,ntrac,adef, &
               ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
-              idua,iduc,issa,issc,isulf,itrac,lcl,lmag,ltm, &
+              idua,iduc,issa,issc,itrac,lcl,lmag,ltm, &
               lnb,fct,qstc,pfg,cond,auto,ru,rua,itrcch, &
               rrl,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,achpa,xcta,xga,sc,wrk4,amhval, &
               rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3,itrphs, &
               iskip,phsrow,ishall,isvconv,isvchem, &
-              so4crow,dct,dzo,dt,qlwc,scdn,ipam)
+              dct,dzo,dt,qlwc,scdn,ipam)
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !
@@ -832,7 +822,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
               itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,wrk4,pcp,dt,sclf,iso2,iso4,ihpo, &
               idua,iduc,xsrc,xsnk, &
-              ishall,isvconv,isvchem,isulf)
+              ishall,isvconv,isvchem )
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.

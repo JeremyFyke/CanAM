@@ -13,7 +13,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
                    zclf,   kcalc,      th,     qv,     shj, &
                    pressg,     thg,    rgas,   eps1,   dqldt, &
                    ztmst,  zxtp1c,    zso4,   af1v,    af2v, &
-                   amhv,  itrphs,   isulf,   ilwcp,  ichem, &
+                   amhv,  itrphs,   ilwcp,  ichem, &
                    slo3row, slhprow,  phlrow, saverad, &
                    lev, isvchem,    grav,    dshj, &
                    wrk1,    wrk2,    wrk3, zhenry)
@@ -86,7 +86,6 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   integer, intent(in) :: iso4
   integer, intent(in) :: issa
   integer, intent(in) :: issc
-  integer, intent(in) :: isulf
   integer, intent(in) :: isvchem
   integer, intent(in) :: itrac
   integer :: jno
@@ -232,8 +231,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
     end do
   end do ! loop 5
   if (itrac /= 0) then
-    kchem =   itrphs(iso2) > 0 .and. itrphs(iso4) > 0 &
-            .and. isulf /= 0
+    kchem =   itrphs(iso2) > 0 .and. itrphs(iso4) > 0
   end if
   !
   !     * test if sufficient liquid water is available.

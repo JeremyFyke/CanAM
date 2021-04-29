@@ -322,6 +322,8 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, dimension(ilg,ic) :: sfcancmx !<
   !
   integer, intent(in) :: ictem !<
+  integer ::    ibfb_froot
+
   integer :: m !<
   integer :: n !<
   integer :: k1 !<
@@ -371,6 +373,7 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
                  tcglac,clhmlt,clhvap
   common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
   common /class7/ canext,xleaf
+  common /ibfb1/  ibfb_froot
   !-----------------------------------------------------------------------
   if (ic/=4)                               call xit('APREP',-2)
   !
@@ -1084,25 +1087,50 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !     * calculate bulk soil moisture suction for stomatal resistance.
   !     * calculate fractional transpiration extracted from soil layers.
   !
-  do j=1,ig
-    do i=il1,il2
-      if (fcs(i)>0.0 .or. fc(i)>0.0) then
-        if (thliq(i,j)>(thlmin(i,j)+0.01)) then
-          psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
-          psii=min(psii,psiwlt(i,j))
-          if (froot(i,j)>0.0) psignd(i)=min(psignd(i),psii)
-          psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
-          froot(i,j)=froot(i,j)*psirat
-          froots(i,j)=froots(i,j)*psirat
-          frtot(i)=frtot(i)+froot(i,j)
-          frtots(i)=frtots(i)+froots(i,j)
-        else
-          froot(i,j)=0.0
-          froots(i,j)=0.0
+  if(ibfb_froot.eq.0) then
+    do j=1,ig
+      do i=il1,il2
+        if (fcs(i)>0.0 .or. fc(i)>0.0) then
+          if(isand(i,j).eq.-3)                   then
+              froot(i,j)=0.0
+              froots(i,j)=0.0
+          else
+            if (thliq(i,j)>(thlmin(i,j)+0.01)) then
+              psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
+              psii=min(psii,psiwlt(i,j))
+              if (froot(i,j)>0.0) psignd(i)=min(psignd(i),psii)
+              psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
+              froot(i,j)=froot(i,j)*psirat
+              froots(i,j)=froots(i,j)*psirat
+              frtot(i)=frtot(i)+froot(i,j)
+              frtots(i)=frtots(i)+froots(i,j)
+            else
+              froot(i,j)=0.0
+              froots(i,j)=0.0
+            end if
+          endif
         end if
-      end if
-    end do
-  end do ! loop 650
+      end do
+    end do ! loop 650
+  else if (ibfb_froot.eq.1) then
+    DO J=1,IG; DO I=IL1,IL2
+      if(fcs(i).gt.0.0 .or. fc(i).gt.0.0) then
+          if(thliq(i,j).gt.(thlmin(i,j)+0.01)) then
+              psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
+              psii=min(psii,psiwlt(i,j))
+              if(froot(i,j).gt.0.0) psignd(i)=min(psignd(i),psii)
+              psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
+              froot(i,j)=froot(i,j)*psirat
+              froots(i,j)=froots(i,j)*psirat
+              frtot(i)=frtot(i)+froot(i,j)
+              frtots(i)=frtots(i)+froots(i,j)
+          else
+              froot(i,j)=0.0
+              froots(i,j)=0.0
+          endif
+      endif
+    enddo; enddo
+  endif
   !
   do j=1,ig
     do i=il1,il2

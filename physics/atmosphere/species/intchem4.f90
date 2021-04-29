@@ -8,8 +8,8 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
                     ohrow,  ohrol,h2o2row,h2o2rol, &
                     o3row,  o3rol, no3row, no3rol, &
                     hno3row,hno3rol, nh3row, nh3rol, &
-                    nh4row, nh4rol,so4crow,so4crol, &
-                    il1,il2,ilg,ilev,delt,gmt,iday,mday,isulf)
+                    nh4row, nh4rol,                  &
+                    il1,il2,ilg,levox,delt,gmt,iday,mday)
   !
   !     * apr 25,2012 - y.peng.    new versiono for gcm16:
   !     *                          add suz0,pdsf for new dust scheme.
@@ -41,10 +41,9 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   integer, intent(in) :: iday
   integer, intent(in) :: il1
   integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(in) :: levox
   integer, intent(in) :: ilg
   integer :: istepsm
-  integer, intent(in) :: isulf
   integer :: l
   integer, intent(in) :: mday
   real :: stepsm
@@ -62,25 +61,21 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   !
   !     * multi-level species.
   !
-  real, intent(inout), dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: ohrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: h2o2rol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: o3rol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: no3rol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: hno3rol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: nh3rol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: nh4rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: ohrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: ohrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: h2o2row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: h2o2rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: o3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: o3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: no3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: no3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: hno3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: hno3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: nh3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: nh3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levox) :: nh4row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levox) :: nh4rol !< Variable description\f$[units]\f$
   !
-  !     * climatological :: sulfate field (from unit nuxsfx, iff isulf=0).
-  !
-  real, intent(inout), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: so4crol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -113,7 +108,7 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
     pdsfrow(i)  = ((stepsm - 1.) * pdsfrow(i) + pdsfrol(i)) / stepsm
   end do ! loop 210
   !
-  do l = 1,ilev
+  do l = 1,levox
     do i = il1,il2
       ohrow  (i,l) = ((stepsm - 1.) * ohrow  (i,l) + ohrol  (i,l)) /stepsm
       h2o2row(i,l) = ((stepsm - 1.) * h2o2row(i,l) + h2o2rol(i,l)) /stepsm
@@ -122,9 +117,6 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
       hno3row(i,l) = ((stepsm - 1.) * hno3row(i,l) + hno3rol(i,l)) /stepsm
       nh3row (i,l) = ((stepsm - 1.) * nh3row (i,l) + nh3rol (i,l)) /stepsm
       nh4row (i,l) = ((stepsm - 1.) * nh4row (i,l) + nh4rol (i,l)) /stepsm
-      if (isulf == 0) then
-        so4crow(i,l) = ((stepsm - 1.) * so4crow(i,l) + so4crol(i,l)) /stepsm
-      end if
     end do
   end do ! loop 250
   !

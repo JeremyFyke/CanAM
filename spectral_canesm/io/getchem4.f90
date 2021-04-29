@@ -9,9 +9,8 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
                     h2o2pak,h2o2pal,  o3pak,  o3pal, &
                     no3pak, no3pal,hno3pak,hno3pal, &
                     nh3pak, nh3pal, nh4pak, nh4pal, &
-                    so4cpak,so4cpal, &
-                    nlon,nlat,ilev,incd,iday,mday,mday1, &
-                    kount,ijpak,nuch,nuox,nuxsfx,isulf,lh,gg)
+                    nlon,nlat,levox,incd,iday,mday,mday1, &
+                    kount,ijpak,nuch,nuox,lx,gg)
   !
   !     * jun 11, 2018 - m.lazare. read from unit number nuch ("llchem" file)
   !     *                          instead of nugg for non-transient chemistry
@@ -54,9 +53,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   integer :: i
   integer, intent(in) :: iday
   integer, intent(in) :: ijpak
-  integer, intent(in) :: ilev
   integer, intent(in) :: incd
-  integer, intent(in) :: isulf
   integer :: jour
   integer :: jour1
   integer, intent(in) :: kount
@@ -69,7 +66,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   integer :: nc4to8
   integer, intent(in) :: nuch
   integer, intent(in) :: nuox
-  integer, intent(in) :: nuxsfx
   real :: w1
   real :: w2
   !
@@ -86,35 +82,30 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !
   !     * multi-level species.
   !
-  real, intent(inout), dimension(ijpak,ilev) :: ohpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: ohpal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: h2o2pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: h2o2pal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: o3pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: o3pal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: no3pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: no3pal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: hno3pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: hno3pal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: nh3pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: nh3pal !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: nh4pak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: nh4pal !< Variable description\f$[units]\f$
-
-  !
-  !     * climatological :: sulfate concentrations from file nuxsfx (iff isulf=0).
-  !
-  real, intent(inout), dimension(ijpak,ilev) :: so4cpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak,ilev) :: so4cpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: ohpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: ohpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: h2o2pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: h2o2pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: o3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: o3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: no3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: no3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: hno3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: hno3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: nh3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: nh3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: nh4pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levox) :: nh4pal !< Variable description\f$[units]\f$
   !
   real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levox) :: lx !< Variable description\f$[units]\f$
+  integer, intent(in) :: levox
   !==================================================================
   ! physical (adjustable) parameters
   !
   ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
+  ! this should be variable described using the doxyg%s/en format above as
   ! well as a description of its minimum/default/maximum.
   !
   ! here is an example,
@@ -154,50 +145,41 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuox
       !
-      do   l = 1,ilev
+      do   l = 1,levox
         call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 8
       !
-      do   l = 1,ilev
+      do   l = 1,levox
         call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 9
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 10
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 11
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 12
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 13
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,iday, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 14
-      !
-      if (isulf == 0) then
-        rewind nuxsfx
-        do  l = 1,ilev
-          call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                       iday,lh(l),gg)
-        end do ! loop 15
-      end if
-      !
-      do l = 1,ilev
+      do l = 1,levox
         do i = 1,ijpak
           ohpal  (i,l) = ohpak  (i,l)
           h2o2pal(i,l) = h2o2pak(i,l)
@@ -206,9 +188,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
           hno3pal(i,l) = hno3pak(i,l)
           nh3pal (i,l) = nh3pak (i,l)
           nh4pal (i,l) = nh4pak (i,l)
-          if (isulf == 0) then
-            so4cpal(i,l) = so4cpak(i,l)
-          end if
         end do
       end do ! loop 16
 
@@ -235,48 +214,40 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuox
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 20
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 21
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 22
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 23
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 24
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 25
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour1, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 26
-      !
-      if (isulf == 0) then
-        rewind nuxsfx
-        do  l = 1,ilev
-          call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                       jour1,lh(l),gg)
-        end do ! loop 27
-      end if
       !
       rewind nuch
       !
@@ -287,48 +258,40 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuox
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 30
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 31
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 32
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 33
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 34
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 35
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 36
-      !
-      if (isulf == 0) then
-        rewind nuxsfx
-        do  l = 1,ilev
-          call getggbx(so4cpal(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                       jour,lh(l),gg)
-        end do ! loop 37
-      end if
       !
       lon = nlon - 1
       day1 = real(mday1)
@@ -347,7 +310,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
         pdsfpak(i) = w1 * pdsfpal(i) + w2 * pdsfpak(i)
       end do ! loop 125
       !
-      do l = 1,ilev
+      do l = 1,levox
         do i = 1,ijpak
           ohpak  (i,l) = w1 * ohpal  (i,l) + w2 * ohpak  (i,l)
           h2o2pak(i,l) = w1 * h2o2pal(i,l) + w2 * h2o2pak(i,l)
@@ -356,9 +319,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
           hno3pak(i,l) = w1 * hno3pal(i,l) + w2 * hno3pak(i,l)
           nh3pak (i,l) = w1 * nh3pal (i,l) + w2 * nh3pak (i,l)
           nh4pak (i,l) = w1 * nh4pal (i,l) + w2 * nh4pak (i,l)
-          if (isulf == 0) then
-            so4cpak(i,l) = w1 * so4cpal(i,l) + w2 * so4cpak(i,l)
-          end if
         end do
       end do ! loop 150
 
@@ -375,39 +335,39 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuox
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 230
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 231
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 232
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 233
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 234
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 235
       !
-      do  l = 1,ilev
+      do  l = 1,levox
         call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                     lh(l),gg)
+                     lx(l),gg)
       end do ! loop 236
     end if
 

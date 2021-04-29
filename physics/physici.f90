@@ -18,8 +18,8 @@ subroutine physici(jlat, &
                          lmam,   lcsw,   lclw, lscosp, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
-                         kstart,  kount,    gmt,  moist, isulf, &
-                         lev,    il1,    il2, il1z, il2z, jlatpr, &
+                         kstart,  kount,    gmt,  moist, &
+                         lev,    il1,    il2, &
                          itrac,itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
                          iaind,ntracp,itrsrf,contrac,mw,tmin)
@@ -584,8 +584,12 @@ subroutine physici(jlat, &
 #endif
 #if defined (use_cosp)
       use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
-
 #endif
+  use phys_parm_defs, only : pp_mam_damp_gw_time,        &
+                             switch_decay_strat_aerosol, &
+                             pp_vtau_background,         &
+                             pp_ext_sa_background,       &
+                             pp_e_folding_strat_aerosol
   !
   implicit none
   real :: aggrol
@@ -619,6 +623,7 @@ subroutine physici(jlat, &
   real :: gustfac
   integer :: i
   integer :: iactive_rt
+  integer :: ib
   integer :: ibco
   integer :: ibcy
   integer :: ico2
@@ -640,9 +645,7 @@ subroutine physici(jlat, &
   integer :: iiwc
   integer :: il
   integer, intent(in) :: il1
-  integer, intent(in) :: il1z
   integer, intent(in) :: il2
-  integer, intent(in) :: il2z
   integer :: ilaun
   integer :: ilbad
   integer :: ilwc
@@ -671,7 +674,6 @@ subroutine physici(jlat, &
   integer :: issa
   integer :: issc
   integer :: istagg
-  integer, intent(in) :: isulf
   integer :: isvaod
   integer :: isvchem
   integer :: isvconv
@@ -685,7 +687,6 @@ subroutine physici(jlat, &
   integer, intent(in) :: ivtau
   integer :: jk
   integer, intent(in) :: jlat
-  integer, intent(in) :: jlatpr
   integer :: jlatt
   integer :: jptbad
   integer, intent(in) :: kount
@@ -878,6 +879,8 @@ subroutine physici(jlat, &
   real,   dimension(ilg,ilev)         :: srefrol !<
   real,   dimension(ilg,ilev)         :: hrslte !<
   real,   dimension(ilg,ilev)         :: hrllte !<
+  real,   dimension(ilg,ilev)         :: ohphs,h2o2phs,o3phs,no3phs, &
+                                         hno3phs,nh3phs,nh4phs
   !
   !     * internal work arrays to determine reference level information
   !     * to be passed to class.
@@ -916,6 +919,16 @@ real, dimension(1,1,1) :: lw_abs_sa_r !<
 
 real, dimension(1) :: vtaurow_r !<
 #endif
+real :: sa_decay_rate ! exponential decay rate for stratospheric aerosols
+
+! weights to related the stratospheric aerosol extinction at 550 nm
+! to that at each band in the radiation.  this is used for the "decay"
+! option controlled by the switch "switch_decay_strat_aerosol".
+
+real, parameter :: sw_sa_weight(nbs) = (/1.0704744, 0.6936452, 0.2615633, 0.0870727/)
+real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229232,&
+                                         0.0880285, 0.0417163, 0.0282683, 0.0169088,&
+                                         0.00001/)
 
   !
   !     * the following used to be "ROW" arrays, but now are physics work
@@ -1036,8 +1049,6 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !<
   real,   dimension(ilg)              :: cdmnl !<
-  real,   dimension(ilg)              :: hrslrow !<
-  real,   dimension(ilg)              :: hrllrow !<
   real,   dimension(ilg)              :: cszrow !<
   real,   dimension(ilg)              :: sfctrow !<
   real,   dimension(ilg)              :: sfcqrow !<
@@ -1088,6 +1099,26 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
+!
+! * Monin-Obukov stability theory parameters.
+! * These are used in routines vrtdftke.f and drcoef.f.
+
+  real rmos1,rmos2
+  common /rmos/ rmos1, rmos2
+  data rmos1/ 16.0/
+  data rmos2/ 16.0/
+!
+!
+! * common block to hold switches controlling bit-for-bit for development
+! * testing against CMIP6. A value of unity means use code that should give
+! * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+! * Ultimately, this will be replaced by a namelist, and discarded once a new
+! * development version is ready for prime-time.
+
+  integer :: ibfb, ibfb_froot, itke
+  common /ibfb0/ ibfb
+  common /ibfb1/ ibfb_froot
+  common /ivrt / itke
 
   real, dimension(ilg,ilev,3) :: hrsh2orow !<
   real, dimension(ilg,ilev,9) :: hrso3row !<
@@ -1502,6 +1533,11 @@ integer :: iswath !<
   !
   kountt=kount
   jlatt=jlat
+!
+!     * consistency check on bit-for-bit switches.
+!
+  if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
+  if(ibfb.eq.1 .and. itke.ne.0)        call xit('IBFB',-2)
   !
   !     * abort after initial timestep if any of incoming {sicn,sic,sno}
   !     * are negative.
@@ -1578,6 +1614,21 @@ integer :: iswath !<
   do il=il1,il2
     psrol(il)     = pressg(il)
   end do ! il
+!
+! Initilize to zero "right-hand side" terms that are sampled instantaneously.
+! It is possible that they will not be computed unless the correct cpp keys
+! are used which will cause problems for accumulation of these variables.
+  do l = 1, ilev
+    do il=il1,il2
+      txrow(il,l) = 0.0
+      tprow(il,l) = 0.0
+      tcrow(il,l) = 0.0
+      qxrow(il,l) = 0.0
+      qprow(il,l) = 0.0
+      qcrow(il,l) = 0.0
+    end do ! il
+  end do ! l
+
 
   !=======================================================================
 #if defined (mam)
@@ -1588,7 +1639,7 @@ integer :: iswath !<
 !     * set flag to put strong overhead absorber on in first two weeks
 !     * of mam run with initsp=on.
 !
-      if (kount*delt<1209600) then
+      if(kount*delt < pp_mam_damp_gw_time) then
          idamp=1
       else
          idamp=0
@@ -1642,18 +1693,84 @@ integer :: iswath !<
       call intfld(troprow,troprol,il1,il2,ilg,delt,gmt,iday,mdayt)
 
       if (ivtau == 1) then
+        if (switch_decay_strat_aerosol) then
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
+          ! Exponential decay of initial optical depth to a user specified background
+          do il=il1, il2
+            if (vtaurow(il) > 0.0) then
+             vtaurow(il) = max(sa_decay_rate*vtaurow(il), &
+                              pp_vtau_background)
+             vtaurol(il) = pp_vtau_background
+           endif
+          end do ! il
+        else
 !
 !     * interpolate sato volcanic optical depth to current time step
 !
          call intfld(vtaurow,vtaurol,il1,il2,ilg,delt,gmt,iday,mdayt)
+        endif
 
-      else if (ivtau == 2) then
+     else if (ivtau == 2) then
+
+        if (switch_decay_strat_aerosol) then
+          ! Exponential decay of initial extinction to a user specified background.
+          ! This will be done uniformly for each level, grid-point and band for the
+          ! extinction only.  The single-scattering albedo and asymmetry parameter
+          ! will be kept constant.
+          sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
+          do ib = 1, nbs
+            do l = 1, levsa
+              do il = il1, il2
+                if (sw_ext_sa_row(il,l,ib) > 0.0) then
+                 sw_ext_sa_row(il,l,ib) = &
+                max(sa_decay_rate*sw_ext_sa_row(il,l,ib), &
+                    pp_ext_sa_background*sw_sa_weight(ib))
+                 sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background &
+                                        * sw_sa_weight(ib)
+                end if ! sw_ext_sa_row
+              end do ! il
+            end do ! l
+          end do ! ib
+
+          do ib = 1, nbl
+            do l = 1, levsa
+              do il = il1, il2
+                if (lw_ext_sa_row(il,l,ib) > 0.0) then
+                 lw_ext_sa_row(il,l,ib) = max(sa_decay_rate*lw_ext_sa_row(il,l,ib), &
+                                          pp_ext_sa_background * lw_sa_weight(ib))
+                 lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                end if ! lw_ext_sa_row
+              end do ! il
+            end do ! l
+          end do ! ib
+
+          ! Scale the extinction at 11 microns using value for band 6
+          ib = 6
+
+          do l = 1, levsa
+            do il = il1, il2
+              w055_ext_sa_row(il,l) = &
+               max(sa_decay_rate*w055_ext_sa_row(il,l), &
+                   pp_ext_sa_background)
+
+              w110_ext_sa_row(il,l) = &
+               max(sa_decay_rate*w110_ext_sa_row(il,l), &
+                   pp_ext_sa_background*lw_sa_weight(ib))
+
+              w055_ext_sa_rol(il,l) = pp_ext_sa_background
+              w110_ext_sa_rol(il,l) = pp_ext_sa_background &
+                                    * lw_sa_weight(ib)
+
+            end do ! il
+          end do ! l
+
+        else
 !
 !     * interpolate eth volcanic optical depth to current time step
 !
 
-         call int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
- sw_ssa_sa_row, &
+          call int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
+                                    sw_ssa_sa_row, &
                                     sw_g_sa_row, &
                                     lw_ext_sa_row, &
                                     lw_ssa_sa_row, &
@@ -1661,16 +1778,16 @@ integer :: iswath !<
                                     w110_ext_sa_row, &
                                     pressure_sa_row, &
                                     sw_ext_sa_rol, & ! input
- sw_ssa_sa_rol, &
+                                    sw_ssa_sa_rol, &
                                     sw_g_sa_rol, &
                                     lw_ext_sa_rol, &
                                     lw_ssa_sa_rol, &
                                     w055_ext_sa_rol, &
                                     w110_ext_sa_rol, &
                                     pressure_sa_rol, &
-                                    ilgz, &
-                                    il1z, &
-                                    il2z, &
+                                    ilg, &
+                                    il1, &
+                                    il2, &
                                     levsa, &
                                     nbs, &
                                     nbl, &
@@ -1678,6 +1795,7 @@ integer :: iswath !<
                                     gmt, &
                                     iday, &
                                     mdayt)
+        endif
 
       end if
 
@@ -1704,8 +1822,8 @@ integer :: iswath !<
                     ohrow,  ohrol,h2o2row,h2o2rol, &
                     o3row,  o3rol, no3row, no3rol, &
                     hno3row,hno3rol, nh3row, nh3rol, &
-                    nh4row, nh4rol,so4crow,so4crol, &
-                    il1,il2,ilg,ilev,delt,gmt,iday,mdayt,isulf)
+                    nh4row, nh4rol, &
+                    il1,il2,ilg,levox,delt,gmt,iday,mdayt)
 #if defined (pla)
 #if defined (pfrc)
 !
@@ -1780,24 +1898,6 @@ integer :: iswath !<
 
   qrow(il1:il2, 1)     = 0.
   qrow(il1:il2, 2:lev) = qg(il1:il2, 1:ilev)
-
-  if (jlat==jlatpr) then
-    write(6,6000)
-    call prntrow(gtrow,'GT     ','AT START      ',1,1, &
-                        ilg,il1,il2,jlat)
-    call prntrow(throw,'TH     ','AT START      ',lev,0, &
-                        ilg,il1,il2,jlat)
-    call prntrow(qrow, 'Q      ','AT START      ',lev,0, &
-                        ilg,il1,il2,jlat)
-    call prntrow(urow, 'U      ','AT START      ',ilev,1, &
-                        ilg,il1,il2,jlat)
-    call prntrow(vrow, 'V      ','AT START      ',ilev,1, &
-                        ilg,il1,il2,jlat)
-    do n=1,ntrac
-      call prntrow(xrow(1,1,n),'XROW   ','AT START      ', &
-                           lev,1,ilg,il1,il2,jlat)
-    end do ! loop 140
-  end if
 
   xrow(il1:il2, 1, :)     = 0.
   xrow(il1:il2, 2:lev, :) = xg(il1:il2, 1:ilev, :)
@@ -2060,12 +2160,6 @@ integer :: iswath !<
     end do
   end do
 
-  if (jlat==jlatpr) then
-    call prntrow(throw,  'TH     ','AFTER CONVEC11 ',lev,0, &
-                        ilg,il1,il2,jlat)
-    call prntrow(qrow,   'Q      ','AFTER CONVEC11 ',lev,0, &
-                        ilg,il1,il2,jlat)
-  end if
   !====================================================================
   !     * cloud microphysics.
   !
@@ -2132,18 +2226,18 @@ integer :: iswath !<
   !
   call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
-  call cond11(isulf,xrow,throw(1,2),qrow(1,2),hrow(1,2),zclf,zcdn, &
-                  dshj,shj,shtj,rainls,snow,pressg,so4crow,qlwc, &
-                  qiwc,tfrow(1,2),dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-                  clrfr,zfrain,cvarrow,cvmcrow,cvsgrow,pbltrow,qc,rhc, &
-                  clrfs,zfsubl,qcwvar, &
-                  almcrow,almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
-                  ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
-                  rmixrol,smixrol,rrefrol,srefrol, &
-                  aggrol,autrol,cndrol,deprol, &
-                  evprol,frhrol,frkrol,frsrol, &
-                  mltirol,mltsrol,raclrol,rainrol, &
-                  sacirol,saclrol,snowrol,subrol,sedirol,qtn,hmn)
+  call cond11(xrow,throw(1,2),qrow(1,2),hrow(1,2),zclf,zcdn, &
+              dshj,shj,shtj,rainls,snow,pressg,qlwc, &
+              qiwc,tfrow(1,2),dqldt,zfevap,zmratep,zfsnow,zmlwc, &
+              clrfr,zfrain,cvarrow,cvmcrow,cvsgrow,pbltrow,qc,rhc, &
+              clrfs,zfsubl,qcwvar,xlmrow,svarrow, &
+              almcrow,almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
+              ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke, &
+              rmixrol,smixrol,rrefrol,srefrol, &
+              aggrol,autrol,cndrol,deprol, &
+              evprol,frhrol,frkrol,frsrol, &
+              mltirol,mltsrol,raclrol,rainrol, &
+              sacirol,saclrol,snowrol,subrol,sedirol,qtn,hmn)
 
 #if defined (xtrals)
 !
@@ -2189,8 +2283,30 @@ integer :: iswath !<
       end do
       end do
 #endif
+!
+!     * interpolate oxidants to model levels every timestep.
+!     * for ioxtyp=0, they are already on model levels and don't
+!     * have to be interpolated.
+!
+      if(ioxtyp.eq.0) then
+        ohphs  (il1:il2,1:ilev) = ohrow  (il1:il2,1:ilev)
+        h2o2phs(il1:il2,1:ilev) = h2o2row(il1:il2,1:ilev)
+        o3phs  (il1:il2,1:ilev) = o3row  (il1:il2,1:ilev)
+        no3phs (il1:il2,1:ilev) = no3row (il1:il2,1:ilev)
+        hno3phs(il1:il2,1:ilev) = hno3row(il1:il2,1:ilev)
+        nh3phs (il1:il2,1:ilev) = nh3row (il1:il2,1:ilev)
+        nh4phs (il1:il2,1:ilev) = nh4row (il1:il2,1:ilev)
+      else
+!
+!       * interpolate oxidants to model thermodynamic levels.
+!
+        call oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
+                   ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
+                   pressg,shj,levox,ilev,il1,il2,ilg,ioxtyp)
+      endif
+!
   if (iozchem==0) then
-    ozchm(il1:il2,1:ilev) = o3row(il1:il2,1:ilev)
+    ozchm(il1:il2,1:ilev) = o3phs(il1:il2,1:ilev)
   else
     !
     !       * interpolate chemical ozone to model levels every step.
@@ -2209,33 +2325,29 @@ integer :: iswath !<
     ozchm(il1:il2,1:ilev) = dummy1(il1:il2,2:ilev+1)
   end if
   !
-  if (isulf==1) then
 #if defined (pla)
 #if defined (pam)
-        call xtchempam(xrow,throw(1,2),qrow(1,2), &
-                  sgpp,dshj,shj,cszrow,pressg,iaind,ntracp, &
-                  sfrcrol,ohrow,h2o2row,ozchm,no3row, &
-                  hno3row,nh3row,nh4row,isvchem, &
-                  dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
-                  zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                  itrwet,iso2,idms,ihpo,kount,dtadv,nlatj, &
-                  saverad,ntrac,ilg,il1,il2,ilev,lev)
+  call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
+                 sgpp,dshj,shj,cszrow,pressg,iaind,ntracp,    &
+                 sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
+                 hno3phs,nh3phs,nh4phs,isvchem,               &
+                 dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
+                 zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
+                 itrwet,iso2,idms,ihpo,kount,dtadv,nlatj,     &
+                 saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
-        call xtchemie6(xrow, &
-                  throw(1,2),qrow(1,2),zdetrow, &
-                  dshj,shj,cszrow,pressg, &
-                  sfrcrol,ohrow,h2o2row,ozchm,no3row, &
-                  hno3row,nh3row,nh4row,wdldrow,wdlbrow,wdlorow, &
-                  wdlsrow,slo3row,slhprow,phlrow,isvchem, &
-                  wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
-                  zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                  clrfr,clrfs,zfsubl,itrac,itrphs,itrwet,isulf, &
-                  iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                  ibco,ibcy,ioco,iocy,kount,dtadv,nlatj, &
-                  saverad,ntrac,ilg,il1,il2,ilev,lev)
+  call xtchemie6(xrow,                                          &
+                 throw(1,2),qrow(1,2),zdetrow,                  &
+                 hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
+                 wdlsrow,slo3row,slhprow,phlrow,isvchem,        &
+                 wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow,&
+                 zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap,       &
+                 clrfr,clrfs,zfsubl,itrac,itrphs,itrwet,        &
+                 iso2,idms,iso4,ihpo,issa,issc,idua,iduc,       &
+                 ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,         &
+                 saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
-  end if
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
 
@@ -2243,19 +2355,7 @@ integer :: iswath !<
   xrow(il1:il2, 1:msg+1, iiwc) = 0.0
   qlwc(il1:il2, 1:lev1) = 0.0
   qiwc(il1:il2, 1:lev1) = 0.0
-  !
   hrow(il1:il2, 1:msg+1) = 0.0
-
-  if (jlat==jlatpr) then
-    call prntrow(rainls,'RAINLS ','AFTER COND ',1,1, &
-                        ilg,il1,il2,jlat)
-    call prntrow(snow,  'SNOW   ','AFTER COND ',1,1, &
-                        ilg,il1,il2,jlat)
-    call prntrow(throw,  'TH     ','AFTER COND ',lev,0, &
-                        ilg,il1,il2,jlat)
-    call prntrow(qrow,   'Q      ','AFTER COND ',lev,0, &
-                        ilg,il1,il2,jlat)
-  end if
   !=======================================================================
   !     * store temperature in unotnd prior to convection, to
   !     * be passed as input to radiation which is consistent with
@@ -2292,13 +2392,6 @@ integer :: iswath !<
                       ccld, qcwvar, il1, il2, ilg, ilev, lev, & ! input
                       mcica)                                  ! input
 
-  if (jlat==jlatpr) then
-    do l = 1, ilev
-      write(6,6500) l,(cldrow(il,l),il=il1,il2)
-    end do
-    6500     format('0CLD(',i2,') = ',/,(10(5x,f7.4)))
-  end if
-  !      end if
   !
   do l=1,ilev
     do il=il1,il2
@@ -2378,29 +2471,29 @@ integer :: iswath !<
   !
   !     * deep and shallow convection driver.
   !
-  call conv17(throw(1,2),qrow(1,2),urow,vrow,raindc, &
-                  rainsc,pressg,tcvrow,pbltrow,dshj,shj, &
-                  shtj(1,2),tfrow(1,2),wstrol, &
-                  utendcv,vtendcv,shtj,xrow, &
-                  dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
-                  co2chm,ozchm,sso3row,sshprow, &
-                  sdo3row,sdhprow, phsrow, phdrow, &
+      call conv17(throw(1,2),qrow(1,2),urow,vrow,raindc,           &
+                  rainsc,pressg,tcvrow,pbltrow,dshj,shj,           &
+                  sgj,shtj(1,2),sgbj,tfrow(1,2),wstrol,            &
+                  utendcv,vtendcv,shtj,xrow,                       &
+                  dqldt,zxql,rgasv,hno3phs,nh3phs,nh4phs,          &
+                  co2chm,ozchm,sso3row,sshprow,                    &
+                  sdo3row,sdhprow, phsrow, phdrow,                 &
                   caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
-                  cscbrow,depbrol, bcdrol, tcdrol, &
-                  wdd4row,wdd6row,wds4row,wds6row, &
-                  clcvrow,so4crow,qfxrow,tfxrow,wdddrow, &
+                  cscbrow,depbrol, bcdrol, tcdrol,                 &
+                  wdd4row,wdd6row,wds4row,wds6row,                 &
+                  clcvrow,qfxrow,tfxrow,wdddrow,                   &
                   wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
-                  wdssrow, &
+                  wdssrow,                                         &
                   cbmfrol,cqfxrow,chfxrow,sclfrow,scdnrow,slwcrow, &
-                  cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
-                  tprow,tcrow,qprow,qcrow,xprow,xcrow, &
-                  cscbrol, cdcbrol, dmcrol, &
-                  ilev,ilev-1,lev,ilg,il1,il2, &
-                  rgas,grav,cpres,delt,dtadv,jlat,jlatpr,kount, &
-                  isvchem,isvconv,saverad,ifizcon, &
-                  ntrac,itrac,isulf,itrphs,itrcch, &
-                  iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
-                  ioco,iocy,ipam)
+                  cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow,   &
+                  tprow,tcrow,qprow,qcrow,xprow,xcrow,             &
+                  cscbrol, cdcbrol, dmcrol,                        &
+                  ilev,ilev-1,lev,ilg,il1,il2,                     &
+                  rgas,grav,cpres,delt,dtadv,jlat,kount,           &
+                  isvchem,isvconv,saverad,ifizcon,                 &
+                  ntrac,itrac,itrphs,itrcch,                       &
+                  iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy,    &
+                  ioco,iocy,ipam,lstag)
 #if (defined(pla) && defined(pam))
 !
 !     * save aerosol burdens after convection.
@@ -2434,26 +2527,6 @@ integer :: iswath !<
   !     * store detrained water in this timestep.
   !
   zdetrow(il1:il2, 1:ilev) = dtadv * dqldt(il1:il2, 1:ilev)
-  !
-  if (jlat==jlatpr) then
-    call prntrow(raindc,'RAINDC','AFTER CONV    ',1,1, &
-                      ilg,il1,il2,jlat)
-    call prntrow(rainsc,'RAINSC','AFTER CONV    ',1,1, &
-                      ilg,il1,il2,jlat)
-    call prntrow(throw,       'TH     ','AFTER CONV7   ',lev,0, &
-                      ilg,il1,il2,jlat)
-    call prntrow(qrow,        'Q      ','AFTER CONV7   ',lev,0, &
-                      ilg,il1,il2,jlat)
-    call prntrow(urow,        'U      ','AFTER CONV7   ',ilev,1, &
-                      ilg,il1,il2,jlat)
-    call prntrow(vrow,        'V      ','AFTER CONV7   ',ilev,1, &
-                      ilg,il1,il2,jlat)
-    do n=1,ntrac
-      print*,'0XROW AFTER CONV7 FOR TRACER NO: ',n
-      call prntrow(xrow(1,1,n),'X      ','AFTER CONV7   ', &
-                        lev,0,ilg,il1,il2,jlat)
-    end do
-  end if
 
   do l=1,ilev
     do il=il1,il2
@@ -2611,7 +2684,7 @@ integer :: iswath !<
 !     * radiation step.
 !
          call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output
- sw_ssa_sa, &
+                                    sw_ssa_sa, &
                                     sw_g_sa, &
                                     lw_abs_sa, &
                                     w055_vtau_sa_rol, &
@@ -2619,7 +2692,7 @@ integer :: iswath !<
                                     w055_ext_gcm_sa_rol, &
                                     w110_ext_gcm_sa_rol, &
                                     sw_ext_sa_row, & ! input
- sw_ssa_sa_row, &
+                                    sw_ssa_sa_row, &
                                     sw_g_sa_row, &
                                     lw_ext_sa_row, &
                                     lw_ssa_sa_row, &
@@ -2631,9 +2704,6 @@ integer :: iswath !<
                                     dz, &
                                     troprow, &
                                     pressg, &
-                                    ilgz, &
-                                    il1z, &
-                                    il2z, &
                                     ilg, &
                                     il1, &
                                     il2, &
@@ -2654,35 +2724,6 @@ integer :: iswath !<
         call xit('PHYSICI',-30)
 #endif
 #endif
-    !
-    !       * generate abort condition if any temperature value is outside
-    !       * a reasonable physical range. this is done to prevent the
-    !       * generation of wierd heating rates which can ultimately
-    !       * affect temperatures at the subsequent timestep and be hard
-    !       * to debug.
-    !
-    iptbad=0
-    jptbad=0
-    lptbad=0
-    do l=1,lev
-      do il=il1,il2
-        if (throw(il,l)<=120. .or. throw(il,l)>=400.) then
-          iptbad=il
-          jptbad=jl(iptbad)
-          lptbad=l
-        end if
-      end do
-    end do
-    !
-    if (iptbad/=0) then
-      tbad=throw(iptbad,lptbad)
-      write(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
-      write(6,*) ' KOUNT,L,JL,IL,THROW = ', &
-                  kount,lptbad,jptbad,iptbad,tbad
-      call flush(6)
-      !         CALL XIT('PHYSICI',-40)
-    end if
-    !
 #if (defined(use_mcica) || defined(use_cosp))
 
 #if (defined(xtrals))
@@ -3624,22 +3665,6 @@ integer :: iswath !<
          end do ! il
       end do ! l
 #endif
-  if (jlat==jlatpr) then
-    !
-    !         * calculate shortwave and longwave heating rates in deg/day,
-    !         * for printout within level loop.
-    !
-    do l=1,ilev
-      do il=il1,il2
-        hrslrow(il)=hrsrow(il,l)*3600.*24.
-        hrllrow(il)=hrlrow(il,l)*3600.*24.
-      end do ! loop 370
-      call prntrow(hrslrow,'HRSL   ','AFTER RAD     ',1,l, &
-                          ilg,il1,il2,jlat)
-      call prntrow(hrllrow,'HRLL   ','AFTER RAD     ',1,l, &
-                          ilg,il1,il2,jlat)
-    end do ! loop 380
-  end if
 #if defined (agcm_ctem)
 !
 !     * take co2 concentration from the lowest atmosphere layer for
@@ -3770,130 +3795,129 @@ integer :: iswath !<
     end if
   end do
   !====================================================================
-  call sfcproc2(hfsrol, hflrol, qfsrol,tfxrow,  qfxrow, &
-                    hfsrot, cdmrot, qgrot, qfsrot, &
-                    qgrow,    cdh,    cdm, efrow, gsnorow, &
-                    rof3hrol, pcpn3hrow, &
-                    fc,     fg,    fcs,    fgs, &
-                    sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
-                    csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
-                    gtrot, snorot,  anrot,rhonrot, fnrot, &
-                    tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
-                    sicrow,  znrol,sicnrow,  gtrow, &
-                    flndrow, flkrrow, flkurow, fwatrow, &
-                    lrinrow, lrimrow, luinrow, luimrow, &
-                    hlakrow, llakrow, blakrow, &
-                    ldmxrow, lzicrow, &
+     call sfcproc2( hfsrol, hflrol, qfsrol,tfxrow,  qfxrow, &
+                    hfsrot, cdmrot, qgrot, qfsrot,          &
+                     qgrow,    cdh,    cdm, efrow, gsnorow, &
+                   rof3hrol, pcpn3hrow,                     &
+                        fc,     fg,    fcs,    fgs,         &
+                   sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
+                   csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
+                     gtrot, snorot,  anrot,rhonrot, fnrot,  &
+                     tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
+                    sicrow,  znrol,sicnrow,  gtrow,         &
+                   flndrow, flkrrow, flkurow, fwatrow,      &
+                   lrinrow, lrimrow, luinrow, luimrow,      &
+                   hlakrow, llakrow, blakrow,               &
+                   ldmxrow, lzicrow,                        &
 #if defined (cslm)
-               delurow, dtmprow, expwrow, gredrow, &
-               nlklrow, rhomrow, t0lkrow, tkelrow, &
-               tlakrow, &
-               flglrow, fnlrow,  fsglrow, &
-               hfclrow, hfllrow, hfslrow, hmflrow, &
-               pilrow,  qflrow, &
+                   delurow, dtmprow, expwrow, gredrow,      &
+                   nlklrow, rhomrow, t0lkrow, tkelrow,      &
+                   tlakrow,                                 &
+                   flglrow, fnlrow,  fsglrow,               &
+                   hfclrow, hfllrow, hfslrow, hmflrow,      &
+                   pilrow,  qflrow,                         &
 #endif
 #if defined (flake)
-               lshprow, lticrow, ltsnrow, &
-               ltavrow, ltwbrow, ltmxrow, &
-               lzsnrow, &
+                   lshprow, lticrow, ltsnrow, &
+                   ltavrow, ltwbrow, ltmxrow, &
+                   lzsnrow, &
 #endif
-                    algdvrot,algdnrot,algwvrot,algwnrot, &
-                    zsnm, dzgrow,porgrow,fcaprow, &
-                    begirol,begkrol,beglrol,begorol,begrol, &
-                    bwgirol,bwgkrol,bwglrol,bwgorol,bwgrol, &
-                    qfslrol,qfsorol, &
-                    rofrol, rofrow, roforol,roforow, &
-                    slimrol,slimrsh,slimrlh, &
-                    qfnrol, qfvfrol, &
-                    fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
-                    hmfvrow,hmfnrow,hfcnrow,hfcvrow,pivfrow,pivlrow, &
+                  algdvrot,algdnrot,algwvrot,algwnrot, &
+                      zsnm, dzgrow,porgrow,fcaprow, &
+                   begirol,begkrol,beglrol,begorol,begrol, &
+                   bwgirol,bwgkrol,bwglrol,bwgorol,bwgrol, &
+                   qfslrol,qfsorol, &
+                   rofrol, rofrow, roforol,roforow, &
+                   slimrol,slimrsh,slimrlh, &
+                   qfnrol, qfvfrol, &
+                   fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
+                   hmfvrow,hmfnrow,hfcnrow,hfcvrow,pivfrow,pivlrow, &
                     pinrow, pigrow, qfgrow, qfnrow,qfvlrow,qfvfrow, &
-                    fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
-                    wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
-                    hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
-                    hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
-                    rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
-                    fcanrot,alvcrot,alicrot,lnz0rot,lamxrot,lamnrot, &
-                    cmasrot,rootrot,sandrot,clayrot,orgmrot, &
-                    dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
-                    grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
-                    thlwrot,socirot,zbtwrot,isndrot,igdrrot, &
-                    throw (1,lev), uref  (1,ilev), vref (1,ilev), &
-                    zspd,gustrol,co2row,dlonrow, &
-                    bsfrac,smfrac,gtrowl,snorowl,fnrol, &
+                   fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
+                   wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
+                   hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
+                   hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
+                   rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
+                   fcanrot,alvcrot,alicrot,lnz0rot,lamxrot,lamnrot, &
+                   cmasrot,rootrot,sandrot,clayrot,orgmrot, &
+                   dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
+                   grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
+                   thlwrot,socirot,zbtwrot,isndrot,igdrrot, &
+                   throw (1,lev), uref  (1,ilev), vref (1,ilev), &
+                      zspd,gustrol,co2row,dlonrow, &
+                   bsfrac,smfrac,gtrowl,snorowl,fnrol, &
                     zspdso,zspdsbs,gtrowbs,ustarbs,cdml,cdmnl, &
                     fcanrow,lnz0row, &
-                    tsrow,qsrow,  zref,zref, &
+                     tsrow,qsrow,  zref,zref, &
                     prerow,   rain,   snow,dpthrot, drnrot, &
-                    tbasrot,  fnrow,pcpnrow, pcpnrol, smlt, &
+                   tbasrot,  fnrow,pcpnrow, pcpnrol, smlt, &
                     fsfrol, fdlrol, fsdrol, fsvrol, fsirol, &
                     csdrol, csfrol, fsgrol, flgrol, &
                     fsfrot, fdlrot, fsdrot, fsvrot, fsirot, &
                     csdrot, csfrot, fsgrot, flgrot, &
                     fvgrow, fvnrow,skygrow,skynrow,hsearol, &
                     cszrow, pressg, gtarow,  drrow,cldarol, &
-                    tpndrot,zpndrot, tavrot, qavrot,wsnorot,tsfsrot, &
-                    tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
+                   tpndrot,zpndrot, tavrot, qavrot,wsnorot,tsfsrot, &
+                     tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
                     snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
-                    mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
-                    csdbrot,csfbrot,wrkarol,wrkbrol, &
-                    radj,   arearow, ilsl,     jl, &
-                    jlat,    il1,    il2, jlatpr, &
-                    delt,   iday,   mday,   incd,  kstart, &
-                    kount,  gmt, &
-                    savebeg, saverad, save3hr, ictemmod, sicn_crt, ksalb, &
-                    rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
-                    slaicrot,  fcancrot,  todfcrot, &
-                    ailcgrot,  slairot, &
-                    cfcanrot,  calvcrot,  calicrot, &
-                    zolncrot,  cmascrot, &
-                    co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
-                    cfluxcsrot,cfluxcgrot, &
-                    tartl,    fsnowrtl, tcanortl,  tcansrtl, &
-                    tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
-                    tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
-                    ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
-                    soilcrot, litrcrot, rootcrot,  stemcrot, &
-                    gleafcrot,bleafcrot,fallhrot,  posphrot, &
-                    leafsrot, growtrot, lastrrot,  lastsrot, &
-                    thisylrot,stemhrot, roothrot,  tempcrot, &
-                    ailcbrot, bmasvrot, veghrot,   rootdrot, &
-                    cvegrot,  cdebrot,  chumrot, &
-                    prefrot,  newfrot,  fcolrot, &
-                    cvegrow,  cdebrow,  chumrow, &
-                    clairow,  cfnprow,  cfnerow, &
-                    cfrvrow,  cfgprow,  cfnbrow, &
-                    cffvrow,  cffdrow,  cflvrow, &
-                    cfldrow,  cflhrow,  cbrnrow, &
-                    cfrhrow,  cfhtrow,  cflfrow, &
-                    cfrdrow,  cfrgrow,  cfrmrow, &
-                    cvglrow,  cvgsrow,  cvgrrow, &
-                    cfnlrow,  cfnsrow,  cfnrrow, &
-                    ch4hrow,  ch4nrow,  wfrarow, &
-                    cw1drow,  cw2drow,  fcolrow,   curfrow, &
-                    wetfrow,  wetsrow,  lghtrow, &
-                    cfgprol,  cfrvrol,  cfrhrol,  cfrdrol, &
+                     mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
+                   csdbrot,csfbrot,wrkarol,wrkbrol, &
+                      radj,   arearow, ilsl,     jl, &
+                      jlat,    il1,    il2, &
+                      delt,   iday,   mday,   incd,  kstart, &
+                      kount,  gmt, &
+                  savebeg, saverad, save3hr, ictemmod, sicn_crt, ksalb, &
+                  rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
+                  slaicrot,  fcancrot,  todfcrot, &
+                  ailcgrot,  slairot, &
+                  cfcanrot,  calvcrot,  calicrot, &
+                  zolncrot,  cmascrot, &
+                  co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
+                  cfluxcsrot,cfluxcgrot, &
+                  tartl,    fsnowrtl, tcanortl,  tcansrtl, &
+                  tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
+                  tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
+                  ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
+                  soilcrot, litrcrot, rootcrot,  stemcrot, &
+                  gleafcrot,bleafcrot,fallhrot,  posphrot, &
+                  leafsrot, growtrot, lastrrot,  lastsrot, &
+                  thisylrot,stemhrot, roothrot,  tempcrot, &
+                  ailcbrot, bmasvrot, veghrot,   rootdrot, &
+                  cvegrot,  cdebrot,  chumrot, &
+                  prefrot,  newfrot,  fcolrot, &
+                  cvegrow,  cdebrow,  chumrow, &
+                  clairow,  cfnprow,  cfnerow, &
+                  cfrvrow,  cfgprow,  cfnbrow, &
+                  cffvrow,  cffdrow,  cflvrow, &
+                  cfldrow,  cflhrow,  cbrnrow, &
+                  cfrhrow,  cfhtrow,  cflfrow, &
+                  cfrdrow,  cfrgrow,  cfrmrow, &
+                  cvglrow,  cvgsrow,  cvgrrow, &
+                  cfnlrow,  cfnsrow,  cfnrrow, &
+                  ch4hrow,  ch4nrow,  wfrarow, &
+                  cw1drow,  cw2drow,  fcolrow,   curfrow, &
+                  wetfrow,  wetsrow,  lghtrow, &
+                  cfgprol,  cfrvrol,  cfrhrol,  cfrdrol, &
 #if (defined(pla) && defined(pfrc))
-              refrow, refrot, bcsnrow, bcsnrot, bcdpfrow, &
+                  refrow, refrot, bcsnrow, bcsnrot, bcdpfrow, &
 #else
-              refrow, refrot, bcsnrow, bcsnrot, depbrow, &
+                  refrow, refrot, bcsnrow, bcsnrot, depbrow, &
 #endif
-  !
-  !    following are cmip6 ctem related land cover output variables
-  !
-                    brfrrow, c3crrow, c4crrow, crpfrow, &
-                    c3grrow, c4grrow, grsfrow, bdtfrow, &
-                    betfrow, ndtfrow, netfrow, treerow, &
-                    vegfrow, c3pfrow, c4pfrow, &
-  !
-  !    more additional ctem related cmip6 output
-  !
-                    clndrow)
+!
+!    following are cmip6 ctem related land cover output variables
+!
+                  brfrrow, c3crrow, c4crrow, crpfrow, &
+                  c3grrow, c4grrow, grsfrow, bdtfrow, &
+                  betfrow, ndtfrow, netfrow, treerow, &
+                  vegfrow, c3pfrow, c4pfrow, &
+!
+!    more additional ctem related cmip6 output
+!
+                  clndrow)
   !=======================================================================
   !     * get mslp at this step (in mbs).
   !
-  call mslp(pmsl,throw(1,lev),pressg,phisrow,shj(1,ilev), &
-                ilg,il1,il2)
+  call mslp(pmsl,throw(1,lev),pressg,phisrow,shj(1,ilev), ilg,il1,il2)
   !===========================================================================
   !     * accumulate required diagnostic fields.
   !     * accumulate screen/annemometer level fields and update diurnal
@@ -4097,42 +4121,53 @@ integer :: iswath !<
   !
   call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
-  call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-                   utg,        vtg, &
-                   ufsirol,    vfsirol,   ufsorol,  vfsorol, &
-                   ufsrol,     vfsrol,    ufsrow,   vfsrow, &
-                   ufsinstrol, vfsinstrol, &
-                   almxrow,    almcrow,   pbltrow, &
-                   cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
-  !
-  !    ------------- outputs or updated inputs are above this line,
-  !    ------------- inputs are below.
-  !
-                   gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-                   gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                   farerot,    pressg,    chtop,     zspd,   flndrow, &
-                   cqfxrow,    chfxrow,   utendcv,   vtendcv, &
-                   utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-                   sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
-                   shj,        dsgj,      dshj,      cvsgrow, zclf, &
-                   itrphs,     ilwc,      iiwc,      iowat,   iosic, &
-                   dtadv,      ilg,       il1,       il2,     im, &
-                   ilev,       ilev+1,    levs,      ntrac,   ipam, &
-                   isavls,     saverad,   savebeg)
-
-  if (jlat==jlatpr) then
-    call prntrow(throw,'TH     ','AFTER VRTDFS  ',lev,0, &
-                     ilg,il1,il2,jlat)
-    call prntrow(qrow, 'Q      ','AFTER VRTDFS  ',lev,0, &
-                     ilg,il1,il2,jlat)
-    call prntrow(urow, 'U      ','AFTER VRTDFS  ',ilev,1, &
-                     ilg,il1,il2,jlat)
-    call prntrow(vrow, 'V      ','AFTER VRTDFS  ',ilev,1, &
-                     ilg,il1,il2,jlat)
-    do n=1,ntrac
-      call prntrow(xrow(1,1,n),'XROW   ','AFTER VRTDFS  ',lev,1, &
-                       ilg,il1,il2,jlat)
-    end do
+  if(itke.eq.0) then
+    call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
+                     utg,        vtg, &
+                     ufsirol,    vfsirol,   ufsorol,  vfsorol, &
+                     ufsrol,     vfsrol,    ufsrow,   vfsrow, &
+                     ufsinstrol, vfsinstrol, &
+                     almxrow,    almcrow,   pbltrow, &
+                     cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
+    !
+    !    ------------- outputs or updated inputs are above this line,
+    !    ------------- inputs are below.
+    !
+                     gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+                     gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+                     farerot,    pressg,    chtop,     zspd,   flndrow, &
+                     cqfxrow,    chfxrow,   utendcv,   vtendcv, &
+                     utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+                     sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+                     shj,        dsgj,      dshj,      cvsgrow, zclf, &
+                     itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+                     dtadv,      ilg,       il1,       il2,     im, &
+                     ilev,       ilev+1,    levs,      ntrac,   ipam, &
+                     isavls,     saverad,   savebeg)
+  else
+    call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
+                  utg,        vtg, &
+                  ufsirol,    vfsirol,   ufsorol,  vfsorol, &
+                  ufsrol,     vfsrol,    ufsrow,   vfsrow, &
+                  ufsinstrol, vfsinstrol, &
+                  pbltrow, &
+                  cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
+                  xlmrow,     tkemrow,   svarrow,   xlmrot, &
+!
+!    ------------- outputs or updated inputs are above this line,
+!    ------------- inputs are below.
+!
+                  gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+                  gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+                  farerot,    pressg,    chtop,     zspd,    flndrow, &
+                  cqfxrow,    chfxrow,   utendcv,   vtendcv, &
+                  utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+                  sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+                  shj,        dsgj,      dshj,      cvsgrow, &
+                  itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+                  dtadv,      delt,      ilg,       il1,     il2, &
+                  im,         ilev,      ilev+1,    levs,    ntrac,    &
+                  ipam,       isavls,    saverad,   savebeg           )
   end if
   !
 #if defined (xtrals)
@@ -4221,7 +4256,7 @@ integer :: iswath !<
                 st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                dsuem4,o3row,hno3row,nh3row,nh4row,dtadv, &
+                DSUEM4,O3PHS,HNO3PHS,NH3PHS,NH4PHS,DTADV, &
                 co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
                 cornrow,cormrow,rsn1row,rsm1row, &
                 vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
@@ -4325,7 +4360,11 @@ integer :: iswath !<
 #if defined decoupled_bgc_co2
 !        for c4mip radiatively coupled simulation make ocean see pi co2
 !        i.e. biogeochemistry is decoupled
-         xsrfrol(il,n)=xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
+      if(n == ico2) then
+        xsrfrol(il,n)=xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
+      else
+        xsrfrol(il,n)=xsrfrol(il,n)+xrow(il,lev,n)     *savebeg
+      endif
 #else
          xsrfrol(il,n)=xsrfrol(il,n)+xrow(il,lev,n)       *savebeg
 #endif

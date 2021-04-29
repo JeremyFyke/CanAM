@@ -42,6 +42,8 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !     *                              for reduced cloud forcing in tropics.
   !     * dec 12/2005 - m.lazare/    previous version cldprp9 for gcm15d:
   !     *               k.vonsalzen.
+  use phys_parm_defs, only : ap_weight, &
+                             ap_fmax
 
   implicit none
   real :: a
@@ -216,6 +218,8 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   data zero    / 0.     /
   data one     / 1.     /
   data fmax    / 0.0002 /
+  fmax = ap_fmax
+  weight = ap_weight
   !----------------------------------------------------------------------
   zeps = 1.e-33
   epslim = 0.001
@@ -680,8 +684,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       jt(il) = ilev
     end if
   end do ! loop 925
-  !
-  weight = 0.75
+
   do j = msg + 2,ilev
     do il = il1g,il2g
       if (eps0(il) > 0. .and. totevp(il) > 0.) then

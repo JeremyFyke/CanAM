@@ -29,9 +29,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
                                     iday, &
                                     ilat_in, &
                                     nuan, &
-                                    ijpak, &
+                                    ijpakz, &
                                     nlat, &
-                                    nlon, &
+                                    nlonz, &
                                     levsa, &
                                     nbs, &
                                     nbl)
@@ -62,24 +62,24 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
   ! output data
 
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_ext_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_ext_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_ssa_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_ssa_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_g_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbs) :: sw_g_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_ext_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_ext_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_ssa_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_ssa_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_g_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa,nbl) :: lw_g_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: w055_ext_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: w055_ext_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: w110_ext_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: w110_ext_sa_pal !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: pressure_sa_pak !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ijpak,levsa) :: pressure_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_ext_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_ext_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_ssa_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_ssa_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_g_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbs) :: sw_g_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_ext_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_ext_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_ssa_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_ssa_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_g_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa,nbl) :: lw_g_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: w055_ext_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: w055_ext_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: w110_ext_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: w110_ext_sa_pal !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: pressure_sa_pak !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ijpakz,levsa) :: pressure_sa_pal !< Variable description\f$[units]\f$
 
   ! input data
 
@@ -91,9 +91,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   integer, intent(in) :: iday !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat_in !< Variable description\f$[units]\f$
   integer, intent(in) :: nuan !< Variable description\f$[units]\f$
-  integer, intent(in) :: ijpak !< Variable description\f$[units]\f$
+  integer, intent(in) :: ijpakz !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat !< Variable description\f$[units]\f$
-  integer, intent(in) :: nlon !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlonz !< Variable description\f$[units]\f$
   integer, intent(in) :: levsa !< Variable description\f$[units]\f$
   integer, intent(in) :: nbs !< Variable description\f$[units]\f$
   integer, intent(in) :: nbl !< Variable description\f$[units]\f$
@@ -122,9 +122,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   integer :: ib2n
   integer :: curr_year
   integer :: i
+  integer :: ij
   integer :: iz
   integer :: ib
-  integer :: ilat
   integer :: iyear
   integer :: ivar
   integer :: imdh
@@ -149,8 +149,8 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   real :: g1
   real :: g2
 
-  real, dimension(ijpak,levsa) :: idata_pak
-  real, dimension(ijpak,levsa) :: idata_pal
+  real, dimension(ijpakz,levsa) :: idata_pak
+  real, dimension(ijpakz,levsa) :: idata_pal
 
   character(len = 4) :: name
 
@@ -289,9 +289,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
           write(name,101) sw_opt_vars(ivar),ib
           call get_zonal(idata_pak, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
@@ -299,26 +299,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            sw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            sw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            sw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 3)
+            case (1)
+              do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+              end do ! iz
+            case (2)
+              do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+              end do ! iz
+            case (3)
+              do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+              end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 3)
           end select
         end do ! ivar
       end do ! ib
@@ -328,9 +340,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
           write(name,101) lw_opt_vars(ivar),ib
           call get_zonal(idata_pak, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
@@ -338,26 +350,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            lw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            lw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 4)
+            case (1)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case (2)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case (3)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 4)
           end select
 
         end do ! ivar
@@ -368,9 +392,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
         call get_zonal(idata_pak, &
                        nlat, &
-                       nlon, &
+                       nlonz, &
                        ilat_in, &
-                       ijpak, &
+                       ijpakz, &
                        ib2n, &
                        nuan, &
                        levsa, &
@@ -378,26 +402,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
         call get_zonal(idata_pal, &
                        nlat, &
-                       nlon, &
+                       nlonz, &
                        ilat_in, &
-                       ijpak, &
+                       ijpakz, &
                        ib2n, &
                        nuan, &
                        levsa, &
                        name)
 
         select case (ivar)
-        case (1)
-          w055_ext_sa_pak(:,:) = idata_pak(:,:)
-          w055_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (2)
-          w110_ext_sa_pak(:,:) = idata_pak(:,:)
-          w110_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (3)
-          pressure_sa_pak(:,:) = idata_pak(:,:)
-          pressure_sa_pal(:,:) = idata_pal(:,:)
-        case default
-          call xit("GET_STRAT_AEROSOL_OPTICS", - 3)
+          case (1)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (2)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (3)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case default
+            call xit("GET_STRAT_AEROSOL_OPTICS", - 3)
         end select
 
       end do ! ivar
@@ -419,9 +455,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
           write(name,101) sw_opt_vars(ivar),ib
           call get_zonal(idata_pak, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2p, &
                          nuan, &
                          levsa, &
@@ -429,26 +465,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            sw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            sw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            sw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-            sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 5)
+            case (1)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case (2)
+              do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+              end do ! iz
+            case (3)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                   sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 5)
           end select
         end do ! ivar
       end do ! ib
@@ -458,9 +506,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
           write(name,101) lw_opt_vars(ivar),ib
           call get_zonal(idata_pak, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2p, &
                          nuan, &
                          levsa, &
@@ -468,26 +516,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            lw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            lw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-            lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 6)
+            case (1)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                    lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case (2)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                    lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case (3)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                    lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 6)
           end select
 
         end do ! ivar
@@ -498,9 +558,9 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
         call get_zonal(idata_pak, &
                        nlat, &
-                       nlon, &
+                       nlonz, &
                        ilat_in, &
-                       ijpak, &
+                       ijpakz, &
                        ib2n, &
                        nuan, &
                        levsa, &
@@ -508,26 +568,38 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
         call get_zonal(idata_pal, &
                        nlat, &
-                       nlon, &
+                       nlonz, &
                        ilat_in, &
-                       ijpak, &
+                       ijpakz, &
                        ib2n, &
                        nuan, &
                        levsa, &
                        name)
 
         select case (ivar)
-        case (1)
-          w055_ext_sa_pak(:,:) = idata_pak(:,:)
-          w055_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (2)
-          w110_ext_sa_pak(:,:) = idata_pak(:,:)
-          w110_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (3)
-          pressure_sa_pak(:,:) = idata_pak(:,:)
-          pressure_sa_pal(:,:) = idata_pal(:,:)
-        case default
-          call xit("GET_STRAT_AEROSOL_OPTICS", - 6)
+          case (1)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (2)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (3)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                  pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case default
+            call xit("GET_STRAT_AEROSOL_OPTICS", - 6)
         end select
 
       end do ! ivar
@@ -551,7 +623,7 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
          ' using weights ',w1,w2
       end if
 
-      ijpak_loc = ijpak - 1
+      ijpak_loc = ijpakz - 1
 
       do ib = 1, nbs
         do iz = 1,levsa
@@ -623,23 +695,35 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 7)
+            case (1)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case (2)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case (3)
+               do iz = 1, levsa
+                 do ij = 1, ijpakz
+                   sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                 end do ! ij
+               end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 7)
           end select
 
         end do ! ivar
@@ -651,23 +735,35 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
           call get_zonal(idata_pal, &
                          nlat, &
-                         nlon, &
+                         nlonz, &
                          ilat_in, &
-                         ijpak, &
+                         ijpakz, &
                          ib2n, &
                          nuan, &
                          levsa, &
                          name)
 
           select case (ivar)
-          case (1)
-            lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (2)
-            lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
-          case (3)
-            lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
-          case default
-            call xit("GET_STRAT_AEROSOL_OPTICS", - 8)
+            case (1)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case (2)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case (3)
+               do iz = 1, levsa
+                  do ij = 1, ijpakz
+                    lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                  end do ! ij
+               end do ! iz
+            case default
+              call xit("GET_STRAT_AEROSOL_OPTICS", - 8)
           end select
 
         end do ! ivar
@@ -678,23 +774,35 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
         call get_zonal(idata_pal, &
                        nlat, &
-                       nlon, &
+                       nlonz, &
                        ilat_in, &
-                       ijpak, &
+                       ijpakz, &
                        ib2n, &
                        nuan, &
                        levsa, &
                        name)
 
         select case (ivar)
-        case (1)
-          w055_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (2)
-          w110_ext_sa_pal(:,:) = idata_pal(:,:)
-        case (3)
-          pressure_sa_pal(:,:) = idata_pal(:,:)
-        case default
-          call xit("GET_STRAT_AEROSOL_OPTICS", - 8)
+          case (1)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (2)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case (3)
+             do iz = 1, levsa
+                do ij = 1, ijpakz
+                  pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                end do ! ij
+             end do ! iz
+          case default
+            call xit("GET_STRAT_AEROSOL_OPTICS", - 8)
         end select
 
       end do ! ivar

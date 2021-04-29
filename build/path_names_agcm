@@ -126,6 +126,7 @@
 ../physics/atmosphere/mam_nonoro_gwd/hines_intgrl2.f90
 ../physics/atmosphere/mam_nonoro_gwd/mkgwintr2.f90
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.f90
+../physics/atmosphere/phys/tkelabt.f
 ../physics/atmosphere/phys/datcldop3.f90
 ../physics/atmosphere/phys/intgtio2.f90
 ../physics/atmosphere/phys/tgcal2.f90
@@ -136,6 +137,7 @@
 ../physics/atmosphere/phys/rdswet.f90
 ../physics/atmosphere/phys/prep_cld_gen2.f90
 ../physics/atmosphere/phys/nlclmx8.f90
+../physics/atmosphere/phys/nlclmxtke.f
 ../physics/atmosphere/phys/kf3.f90
 ../physics/atmosphere/phys/rd3.f90
 ../physics/atmosphere/phys/zcr.f90
@@ -145,6 +147,7 @@
 ../physics/atmosphere/phys/cloud_props_3d.f90
 ../physics/atmosphere/phys/spwcon11.f90
 ../physics/atmosphere/phys/gwdfl10d.f90
+../physics/atmosphere/phys/oxp2e.f
 ../physics/atmosphere/phys/ozon15.f90
 ../physics/atmosphere/phys/rdsdry.f90
 ../physics/atmosphere/phys/clouds18.f90
@@ -155,7 +158,6 @@
 ../physics/atmosphere/phys/tqgcal.f90
 ../physics/atmosphere/phys/gwdfl17.f90
 ../physics/atmosphere/phys/compute_cld_tau.f90
-../physics/atmosphere/phys/ozint3.f90
 ../physics/atmosphere/phys/intranoz.f90
 ../physics/atmosphere/phys/bcconc.f90
 ../physics/atmosphere/phys/convec14.f90
@@ -181,6 +183,7 @@
 ../physics/atmosphere/phys/snow_albval.f90
 ../physics/atmosphere/phys/cld_generator3.f90
 ../physics/atmosphere/phys/vrtdf22.f90
+../physics/atmosphere/phys/vrtdftke.f
 ../physics/atmosphere/phys/vrossr.f90
 ../physics/atmosphere/phys/sdet4.f90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.f90
@@ -406,7 +409,6 @@
 ../physics/atmosphere/species/inttemi2.f90
 ../physics/atmosphere/species/xteant4.f90
 ../physics/atmosphere/species/inthem2.f90
-../physics/atmosphere/species/intwf.f90
 ../physics/atmosphere/species/oxistr3.f90
 ../physics/atmosphere/species/oequip2.f90
 ../physics/atmosphere/species/xtemiss10.f90
@@ -484,6 +486,7 @@
 ../spectral_canesm/io/wpkphs4.f90
 ../spectral_canesm/io/getvtau.f90
 ../spectral_canesm/io/get_strat_aerosol_optics.f90
+../spectral_canesm/io/expand_zonal_2D.f
 ../spectral_canesm/io/getagbx.f90
 ../spectral_canesm/io/getcac2.f90
 ../spectral_canesm/io/getspn.f90
@@ -503,7 +506,6 @@
 ../spectral_canesm/lsmod/zeroacc4.h
 ../spectral_canesm/lsmod/emissions_data_doc.h
 ../spectral_canesm/lsmod/tracer_corr_defs.f90
-../spectral_canesm/lsmod/taginfo_h4.h
 ../spectral_canesm/lsmod/spec_bwd_xfer2.f90
 ../spectral_canesm/lsmod/getemip2.h
 ../spectral_canesm/lsmod/trinfo10.f90
@@ -531,7 +533,6 @@
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.f90
 ../spectral_canesm/lsmod/init_relax_parm.f90
-../spectral_canesm/lsmod/taginfo_h5.h
 ../spectral_canesm/lsmod/init_phys_parm.f90
 ../spectral_canesm/lsmod/init_cf_sites.f90
 ../spectral_canesm/lsmod/relax_parm_defs.f90
@@ -562,6 +563,7 @@
 ../spectral_canesm/modl/trigpak.f90
 ../spectral_canesm/modl/hydlab.f90
 ../spectral_canesm/modl/rlncon5.f90
+../spectral_canesm/modl/oxilab.f
 ../spectral_canesm/modl/ozilab2.f90
 ../spectral_canesm/modl/ingcm12.f90
 ../spectral_canesm/modl/idatec.f90
@@ -593,6 +595,7 @@
 ../spectral_canesm/modl/tfiltre.f90
 ../spectral_canesm/modl/trigml4a.f90
 ../spectral_canesm/modl/undotf1.f90
+../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../glue/psizes_19.f90
 ../glue/solvar2.f90

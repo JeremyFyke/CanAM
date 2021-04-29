@@ -99,6 +99,8 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !     * drwdz:  liquid static energy gradient in joules/(kg-m).
   !********************************************************************
   !
+  use phys_parm_defs, only : ap_csigma, ap_scale_cvsg
+
   implicit none
   real :: aexp
   real :: ap
@@ -228,7 +230,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !
   zepclc = 1.e-2
   zsec = 1.e-9
-  csigma = 0.2
+  csigma = ap_csigma
   yfr = 0.50
   sqrt2 = sqrt(2.)
   pi = 3.141592653589793
@@ -366,8 +368,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
           !             *         this is controlled by the switch "ICVSG").
           !
           if (cons(il) > 0.) then
-            cvsg(il) = 3.e-03 * cons(il)/apa
-            ! old            cvsg(il)=1.e-05*apa
+            cvsg(il)=ap_scale_cvsg*cons(il)/apa
           else
             cvsg(il) = cvsg(il) * sigfac
           end if

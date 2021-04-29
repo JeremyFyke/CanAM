@@ -3,20 +3,24 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
-                  zrfl,zsfl,pressg,so4crow,qlwc, &
-                  qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-                  clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc, &
-                  clrfs,zfsubl,qcwvar, &
-                  almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs, &
-                  ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
-                  rmixrol, smixrol, rrefrol, srefrol, &
-                  aggrol,autrol,cndrol,deprol, &
-                  evprol,frhrol,frkrol,frsrol, &
-                  mltirol,mltsrol,raclrol,rainrol, &
-                  sacirol,saclrol,snowrol,subrol,sedirol, &
-                  qtnc,hmnnc)
+      subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,                &
+                        zrfl,zsfl,pressg,qlwc,                                &
+                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,            &
+                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
+                        clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
+                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs,      &
+                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke,      &
+                        rmixrol,smixrol,rrefrol,srefrol,                      &
+                        aggrol,autrol,cndrol,deprol,                          &
+                        evprol,frhrol,frkrol,frsrol,                          &
+                        mltirol,mltsrol,raclrol,rainrol,                      &
+                        sacirol,saclrol,snowrol,subrol,sedirol,               &
+                        qtnc,hmnnc)
   !
+  !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
+  !     *               n.mcfarlane.   svartke added, along with itke switch).
+  !     *                              note: for this initial version, svartke is
+  !     *                                    not defined!       !
   !     * feb 25/2015 - m.lazare/      new version for gcm18:
   !     *               k.vonsalzen:   - comment-out lower bound on total
   !     *                                water (don't think we need it
@@ -214,6 +218,12 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   !
   !     modifications.
   !
+  use phys_parm_defs, only : ap_uicefac, &
+                             ap_facaut, &
+                             ap_facacc, &
+                             ap_cdnc_fac, &
+                             ap_cdnc_exp, &
+                             ap_cdnc_scale
   implicit none
   real :: a
   real :: a19
@@ -291,6 +301,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   integer :: i2ndie
   integer :: icall
   integer, intent(inout) :: icosp
+  integer, intent(inout) :: itke
   integer :: icvsg
   integer, intent(inout) :: iiwc
   integer :: il
@@ -306,7 +317,6 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   integer, intent(inout) :: issa
   integer, intent(inout) :: issc
   integer :: isubg
-  integer, intent(inout) :: isulf
   integer :: itotevp
   integer :: itotsub
   integer :: jk
@@ -469,7 +479,6 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !
@@ -486,6 +495,8 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real, intent(in), dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: svartke !<variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
@@ -671,9 +682,9 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   if (ipam /= 1) then
     i2ndie = 1
     coaut = 3.
-    facaut = 1.3e+09/1.08e+10
-    facacc = 15.
-    uicefac = 4200.
+    facaut=ap_facaut
+    facacc=ap_facacc
+    uicefac=ap_uicefac
   else
     i2ndie = 1
     coaut = 3.
@@ -828,10 +839,18 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
     do il = il1,il2
       pmbs(il) = 0.01 * p(il,jk)
       rrl(il) = (1. - zfrac(il,jk)) * hv + zfrac(il,jk) * hs
-      cpm(il) = cpres
-      !
-      almix(il) = max(almc(il,jk),almx(il,jk),10.)
-      !
+   cpm(il) = cpres
+   !* definition of mixing length for statistical
+   !* cloud scheme depends on whether tke is being used or not.
+   !
+   if(itke.eq.1) then
+      almix(il)=xlmtke(il,jk)
+   else if(itke.eq.0) then
+      almix(il)=max(almc(il,jk),almx(il,jk),10.)
+   else
+      call xit('cond11',-1)
+   endif
+
       if (jk > 1) then
         dz       = z   (il,jk - 1) - z  (il,jk)
         dhldz(il) = (hmnn(il,jk - 1) - hmnn(il,jk))/dz
@@ -944,8 +963,8 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       do il = il1,il2
         zrho0 = p(il,l)/(rgas * th(il,l))
         cso4 = xrow(il,l + 1,iso4) * so4mass * zrho0 * 1.e+09
-        pcdnc = 100. * cso4 ** 0.2
-        pcdnc = pcdnc * 0.6
+        pcdnc=ap_cdnc_fac*cso4**ap_cdnc_exp
+        pcdnc=pcdnc*ap_cdnc_scale
         zcdn(il,l) = max(1.e+06 * pcdnc,zcdnmin)
       end do
     end do ! loop 300

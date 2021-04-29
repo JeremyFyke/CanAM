@@ -128,58 +128,54 @@ end if
 !
 !     * save tracer fields every istr timesteps.
 !
-if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) then
-  if (ntraca>0) then
+if (ntraca>0) then
 #if defined carbon
 #if defined specified_co2
-!
-!         * if running inverse experiment for carbon cycle, we want to store
-!         * the mmr value of co2 into the (0,0) coefficient of the tracer
-!         * array (for the carbon portion) and zero out the other coefficients.
-!         * this will enable all associated diagnostics to work the same with/
-!         * without the inverse calculation.
-!
-          do na=1,ntrspec
-            n=indxa(na)
-            if (n==ico2) then
-              if (itrvar==nc4to8("   Q") .or. &
-            (itrvar==nc4to8("QHYB") .and. xref(n)==0.) ) then
-                real_zero = sqrt(2.)*rmco2
-                real_rest = 0.
-              else
-                pinv  = 1./xpow(n)
-                xxref = xref(n)/((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
-                real_zero = sqrt(2.)*xxref
-                real_rest = xmin(n)
-              end if
-              do l=1,ilev
-                do i=1,la
-                  mnk = (l-1)*la+i
-                  trac(mnk,na) = cmplx(real_rest,0.)
-                end do
-                if (mynode==0) then
-                  mnk = (l-1)*la+1
-                  trac(mnk,na) = cmplx(real_zero,0.)
-                end if
-              end do
+!  * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+!  * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+!  * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+!  * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+!  * WITHOUT THE INVERSE CALCULATION.
+	do na = 1,ntrspec
+	  n=indxa(na)
+	  if(n == ico2) then
+	    if( itrvar == nc4to8("   Q") .or. (itrvar == nc4to8("QHYB") .and. xref(n) == 0.) ) then
+	      real_zero = sqrt(2.)*rmco2
+	      real_rest = 0.
+	    else
+	      pinv  = 1./xpow(n)
+	      xxref = xref(n)/((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
+	      real_zero = sqrt(2.)*xxref
+	      real_rest = xmin(n)
             end if
-          end do
+	    do l = 1,ilev
+	      do i = 1,la
+	        mnk = (l-1)*la+i
+	        trac(mnk,na) = cmplx(real_rest,0.)
+	      enddo
+	      if(mynode == 0) then
+	        mnk = (l-1)*la+1
+	        trac(mnk,na) = cmplx(real_zero,0.)
+	      end if
+	    end do
+	  end if
+	end do
 #endif
 #endif
-    call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
-                        lsrtotal,latotal,lmtotal,gll, &
-                        itrspec,ntrspec,ntrac,itrnam,indxa)
-  end if
-  !
-  !       * generally, we now save non-advected fields. change isavna
-  !       * via updates if this is not desired.
-  !
-  isavna=1
-  if (ntracn>0 .and. isavna/=0) then
-    call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
-                         lh,kount,lstr,khem,ntrac, &
-                         itrnam,itrlvs,itrlvf,indxna,ntracn,gll,wrks)
-  end if
+  call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
+                lsrtotal,latotal,lmtotal,gll, &
+                itrspec,ntrspec,ntrac,itrnam,indxa)
+end if
+
+!
+! * generally, we now save non-advected fields. change isavna
+! * via updates if this is not desired.
+!
+isavna=1
+if(ntracn > 0 .and. isavna /= 0) then
+   call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
+                 lh,kount,lstr,khem,ntrac, &
+                 itrnam,itrlvs,itrlvf,indxna,ntracn,gll,wrks)
 end if
 !
 if (ls3hr) then
@@ -244,6 +240,16 @@ if (lsgg) then
 #endif
   end do
   !
+  ! * tke fields.
+  !
+  if(itke == 1) then
+    do l=1,ilev
+      call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
+                              nc4to8(" XLM"),lh(l),gll,wrks)
+      call putgg(svarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                              nc4to8("SVAR"),lh(l),gll,wrks)
+    end do
+  end if
 #if defined xconsav
          do n=1,ntrac
             call name2(nam,'W0',n)
@@ -305,6 +311,17 @@ if (lsgg) then
          end do
 #endif
 end if
+if (lshf) then
+  ! * save high-frequency fields on file nupr every isgg steps, if requested.
+  if(itke == 1) then
+    k=kount
+    do l=1,ilev
+      call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                            nc4to8("TKEM"),lh(l),gll,wrks)
+    end do
+  end if
+end if
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

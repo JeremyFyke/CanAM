@@ -1,8 +1,5 @@
 #include "cppdef_config.h"
 #include "cppdef_sizes.h"
-!! --- NEW: #define _PAR_IOZTYP
-!! --- NEW: #define _PAR_LEVOZ
-!! --- NEW: #define _PAR_NRFP
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -125,6 +122,14 @@ module psizes_19
   !     * number of levels in randel ozone dataset
   integer, parameter :: levozc = 24
 
+  !...Oxidants
+
+  !   * switch for input oxidants distribution
+  integer, parameter :: ioxtyp = _PAR_IOXTYP
+
+  !   * number of oxidants levels
+  integer, parameter :: levox = _PAR_LEVOX
+
   !.....stratospheric aerosols
   !     * number of levels in ethz stratospheric aerosols dataset
 #if defined explvol
@@ -242,32 +247,33 @@ contains
 
     if (nnodex < 1)                 call xit("INPARMS", - 1)
 #if defined transient_ozone_concentrations
-!
-!       * only randel and cmip6 ozone have transient data !
-!
+        !   * only randel and cmip6 ozone have transient data !
         if (ioztyp /= 4 .and. ioztyp /= 6) call xit("INPARMS", - 2)
 #endif
     if (ioztyp < 1 .or. ioztyp > 6)  call xit("INPARMS", - 3)
 
+    ! * permitted choices for oxidants.
+    if (ioxtyp < 0 .or. ioxtyp > 1)  call xit("INPARMS", - 4)
+
     if (lonp >= lonsl) then
-      if (mod(lonp,lonsl) /= 0)      call xit("INPARMS", - 4)
+      if (mod(lonp,lonsl) /= 0)      call xit("INPARMS", - 5)
     else
-      if (mod(lonsl,lonp) /= 0)      call xit("INPARMS", - 5)
+      if (mod(lonsl,lonp) /= 0)      call xit("INPARMS", - 6)
     end if
 
     if (lond >= lonsld) then
-      if (mod(lond,lonsld) /= 0)     call xit("INPARMS", - 6)
+      if (mod(lond,lonsld) /= 0)     call xit("INPARMS", - 7)
     else
-      if (mod(lonsld,lond) /= 0)     call xit("INPARMS", - 7)
+      if (mod(lonsld,lond) /= 0)     call xit("INPARMS", - 8)
     end if
-    if (mod(nlat, nnodex) /= 0)     call xit("INPARMS", - 8)
-    if (mod(nlatd,nnodex) /= 0)      call xit("INPARMS", - 9)
-    if (mod(ilat, nlatj) /= 0)      call xit("INPARMS", - 10)
-    if (mod(ilatd,nlatjd) /= 0)      call xit("INPARMS", - 11)
-    if (mod(lmtotal,nnodex) /= 0)    call xit("INPARMS", - 12)
-    if (mod(lmtotal,2) /= 0)    call xit("INPARMS", - 13)
-    if (mod(latotal,nnodex) /= 0)    call xit("INPARMS", - 14)
-    if (mod(latotal,2) /= 0)    call xit("INPARMS", - 15)
+    if (mod(nlat, nnodex) /= 0)     call xit("INPARMS", - 9)
+    if (mod(nlatd,nnodex) /= 0)     call xit("INPARMS", - 10)
+    if (mod(ilat, nlatj) /= 0)      call xit("INPARMS", - 11)
+    if (mod(ilatd,nlatjd) /= 0)     call xit("INPARMS", - 12)
+    if (mod(lmtotal,nnodex) /= 0)   call xit("INPARMS", - 13)
+    if (mod(lmtotal,2) /= 0)        call xit("INPARMS", - 14)
+    if (mod(latotal,nnodex) /= 0)   call xit("INPARMS", - 15)
+    if (mod(latotal,2) /= 0)        call xit("INPARMS", - 16)
 
     !-----------------------------------------------------------------------
     !       * ipid work space calculation

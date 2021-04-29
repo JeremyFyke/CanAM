@@ -13,7 +13,7 @@
 !     * interpolate basic tracer emission arrays.
 !
 call intcac(eostrow,eostrol, &
-                  il1,il2,ilg,ilev,delt,gmt,iday,mdayt,isulf)
+                  il1,il2,ilg,ilev,delt,gmt,iday,mdayt)
 !
 #if defined transient_aerosol_emissions
       call intprf(fbbcrow,fbbcrol,fairrow,fairrol, &

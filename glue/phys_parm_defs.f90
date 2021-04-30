@@ -16,6 +16,7 @@ module phys_parm_defs
 !--- used in the AGCM.
 
 !--- Define defaults.
+implicit none
 
 real ::  pp_solar_const !< Solar "constant", aka the total solar irradiance at 1 AU \f$[Wm^{-2}]\f$
 integer :: pp_rdm_num_pert !< Perturbation to the random number generator "seed" \f$[unitless]\f$

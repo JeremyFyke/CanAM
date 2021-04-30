@@ -218,8 +218,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: mu !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
 
   real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$
@@ -261,7 +261,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real  , dimension(ilg,ilev,ntraca) :: xda
   real  , dimension(ilg,ilev,ntraca) :: rua
   real  , dimension(ilg,ilev,ntraca) :: xfa
-  real  , dimension(ilg,ilev,ntraca) :: sca
   real  , dimension(ilg,ilev,ntraca) :: wrkxa
   real  , dimension(ilg,ilev,neqp)   :: achpa
   real  , dimension(ilg,ilev)        :: alwcvmr
@@ -276,7 +275,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
-  logical :: lstag
+  logical, intent(inout) :: lstag
   !
   !     * parameters.
   !
@@ -921,10 +920,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   !     * update tracer tendencies.
   !
-  call xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,x,xf,xu,xd, &
+  call xtend5(dudt,dvdt,xga,xfa,xua,xda,dxdt,x,xf,xu,xd, &
               sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
               pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
-              ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
+              ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca, &
+              lstag,pstag,pfstag)
   !
   !     * ensure positiveness by scaling of production and loss rates.
   !

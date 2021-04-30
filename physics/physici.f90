@@ -2337,16 +2337,18 @@ integer :: iswath !<
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
-  call xtchemie6(xrow,                                          &
-                 throw(1,2),qrow(1,2),zdetrow,                  &
-                 hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
-                 wdlsrow,slo3row,slhprow,phlrow,isvchem,        &
-                 wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow,&
-                 zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap,       &
-                 clrfr,clrfs,zfsubl,itrac,itrphs,itrwet,        &
-                 iso2,idms,iso4,ihpo,issa,issc,idua,iduc,       &
-                 ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,         &
-                 saverad,ntrac,ilg,il1,il2,ilev,lev        )
+   call xtchemie6(xrow, &
+                    throw(1,2),qrow(1,2),zdetrow, &
+                    dshj,shj,cszrow,pressg, &
+                    sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
+                    hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
+                    wdlsrow,slo3row,slhprow,phlrow,isvchem, &
+                    wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
+                    zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
+                    clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
+                    iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
+                    ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
+                    saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.

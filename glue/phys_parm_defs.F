@@ -60,7 +60,9 @@
      &                     pp_ext_sa_background,
      &                     pp_e_folding_strat_aerosol
 
-      namelist /switches/ switch_decay_strat_aerosol
+      namelist /switches/ switch_decay_strat_aerosol,
+     &                    switch_solar_refraction,
+     &                    switch_zero_thermal_source
       
       namelist /adjustable_parm/ ap_uicefac,
      &                           ap_facaut,

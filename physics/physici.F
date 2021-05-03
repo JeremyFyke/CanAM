@@ -594,10 +594,12 @@ C
 
 #endif
       USE phys_parm_defs, only : pp_mam_damp_gw_time,
-     1                           switch_decay_strat_aerosol,
-     2                           pp_vtau_background,
-     3                           pp_ext_sa_background,
-     4                           pp_e_folding_strat_aerosol
+     &                           pp_vtau_background,
+     &                           pp_ext_sa_background,
+     &                           pp_e_folding_strat_aerosol,
+     &                           switch_decay_strat_aerosol,
+     &                           switch_solar_refraction,
+     &                           switch_zero_thermal_source
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -2468,7 +2470,8 @@ C
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT,
      +              MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
-     +              ITILERAD)
+     +              ITILERAD, switch_solar_refraction, 
+     &              switch_zero_thermal_source)
 C
 #if defined (use_cosp)
       ICERES(IL1:IL2) = 1
@@ -2884,7 +2887,8 @@ C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT,
      +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
-     +           ITILERAD)
+     +           ITILERADswitch_solar_refraction, 
+     &              switch_zero_thermal_source)
 
           DO IL=IL1,IL2
             !--- Assign "ROL_R" variables as needed.

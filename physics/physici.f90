@@ -1378,6 +1378,8 @@ integer :: iswath !<
 !     * common block to hold interpolated lowlevel co2 mmr
 !     * value under this option, passed from model driver.
 !
+      real :: offset_co2_mmr_lowlev
+      real :: offset_co2_mmr_lowlevp
       common /lowlco2/ offset_co2_mmr_lowlev, &
                   offset_co2_mmr_lowlevp
 #endif

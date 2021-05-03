@@ -495,6 +495,8 @@ program gcm18
   real :: bwgkt
   real :: ch4_ppm
   real :: co2_ppm
+  real :: co2_lowlev_anncycle
+  real :: co2_mmr_lowlev
   real :: cpres
   real :: cpresv
   real :: d2b
@@ -594,6 +596,8 @@ program gcm18
   integer :: ir
   integer :: irefmnv
   integer :: irefyra
+  integer :: irefyre
+  integer :: irefmne
   integer :: irefyro
   integer :: irefyrv
   integer :: irlic
@@ -812,6 +816,7 @@ program gcm18
   real :: trigsd
   real :: tw
   real :: twodti
+  real :: txlco2
   real :: wlxaccum
   real :: wp0
   real :: wpm
@@ -1259,6 +1264,8 @@ integer, dimension(levrf) :: lr !<
 !     * common block to hold interpolated lowlevel co2 mmr
 !     * value under this option, passed to physics.
 !
+      real :: offset_co2_mmr_lowlev
+      real :: offset_co2_mmr_lowlevp
       common /lowlco2/ offset_co2_mmr_lowlev, &
                   offset_co2_mmr_lowlevp
 #endif

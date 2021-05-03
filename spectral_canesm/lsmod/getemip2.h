@@ -35,7 +35,7 @@ call getchem4(dmsopak,dmsopal,edmspak,edmspal,               &
               no3pak, no3pal,hno3pak,hno3pal,                &
               nh3pak, nh3pal, nh4pak, nh4pal,                &
              lon1,nlat,levox,incd,iday,mdayt,mdayt1,         &
-             kount,ijpak,nuch,nuox,lx,gll)                    
+             kount,ijpak,nuch,nuox,lx,gll)
 !
 !     * secondary organic aerosol from voa production.
 !

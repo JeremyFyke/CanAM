@@ -1375,6 +1375,8 @@ integer :: iswath !<
 !     * common block to hold interpolated lowlevel co2 mmr
 !     * value under this option, passed from model driver.
 !
+      real :: offset_co2_mmr_lowlev
+      real :: offset_co2_mmr_lowlevp
       common /lowlco2/ offset_co2_mmr_lowlev, &
                   offset_co2_mmr_lowlevp
 #endif
@@ -4256,7 +4258,7 @@ integer :: iswath !<
                 st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                DSUEM4,O3PHS,HNO3PHS,NH3PHS,NH4PHS,DTADV, &
+                dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
                 co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
                 cornrow,cormrow,rsn1row,rsm1row, &
                 vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &

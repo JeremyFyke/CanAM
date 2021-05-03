@@ -140,14 +140,12 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   real :: as2 !<
   real :: as3 !<
   real :: climit !<
-!     * ADDITIONAL TEMPORARY VARIABLES FOR TKE.
 
-      real etae,chie,phime,phifac1,phifac2,phihe,ffe
-      real a1,a2,dffe,chif
-
+  !     * additional temporary variables for tke.
+  real :: etae,chie,phime,phifac1,phifac2,phihe,ffe
+  real :: a1,a2,dffe,chif
 
   !     * common block parameters.
-
   real :: delt !<
   real :: tfrez !<
   real :: rgas !<

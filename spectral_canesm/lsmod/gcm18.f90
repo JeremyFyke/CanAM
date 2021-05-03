@@ -2557,6 +2557,8 @@ real, target  , dimension(205120) :: flatupak !<
   call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
                     ican,icanp1,ignd,ictem,ictemp1,ntld)
   call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
+  call tkelabt (ltket,ilev,im)
+
   !
   !     * define integer :: label values for input ozone to aid in reading/
   !     * writing restart file.
@@ -5732,18 +5734,18 @@ end if
                         delt,moist,itrvar,la,ilev,levs, &
                         iepr,kount,fs,fx, &
                         ntrac,ntraca,dofiltr)
-       IF (MYNODE == 0) THEN
-           CALL SETLAB(IBUF,nc4to8("GRID"),KOUNT,-1,0,1,1,1,1)
-           IBUF(3)=NC4TO8("QRM1")
-           GLL(1)=QSRCRM1
-           CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-           IBUF(3)=NC4TO8("XRM1")
-           DO N=1,NTRAC
-               GLL(1)=XSRCRM1(N)
-               IBUF(4)=N
-               CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-           ENDDO
-       ENDIF
+       if (mynode == 0) then
+           call setlab(ibuf,nc4to8("GRID"),kount,-1,0,1,1,1,1)
+           ibuf(3)=nc4to8("QRM1")
+           gll(1)=qsrcrm1
+           call putfld2(nupr,gll,ibuf,ngll)
+           ibuf(3)=nc4to8("XRM1")
+           do n=1,ntrac
+               gll(1)=xsrcrm1(n)
+               ibuf(4)=n
+               call putfld2(nupr,gll,ibuf,ngll)
+           enddo
+       endif
 
       if (reset_tracer_corr==1.and. &
           kount==0) then

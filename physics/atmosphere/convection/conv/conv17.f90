@@ -626,12 +626,6 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   parameter (rgocp = 2./7. )
   parameter (rrl   = 2.501e+06)
   parameter (tvfa  = 0.608)
-  !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water.
-  !
-  real :: esw
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
 
   data capelmt / 0.    /
   data momentm  /.false./

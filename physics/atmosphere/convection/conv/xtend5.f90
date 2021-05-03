@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTEND5( DUDT,DVDT,XGA,XFA,XUA,XDA,DXDT,XG,XF,XU,XD, &
-                  sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
-                  pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
-                  ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca,    &
-                  lstag,pstag,pfstag)
+subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
+            sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
+            pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+            ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca,    &
+            lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
   !     * apr 30/2012 - k.vonsalzen.    new version for gcm16:
   !     *                               - bugfix to add dsr in loops 395,
@@ -253,7 +253,7 @@
       l = jb(il)
 
       if(lstag) then
-        if(l.eq.ilev) then
+        if(l == ilev) then
           wgt1=pressg(il)*0.01-pstag(il,l)
         else
           wgt1=pfstag(il,l+1)-pstag(il,l)
@@ -276,7 +276,7 @@
           wgt1=pfstag(il,l+1)-pstag(il,l)
           wgt2=pstag(il,l)-pfstag(il,l)
           dpstag=wgt1+wgt2
-          if(l.eq.msg+1) then
+          if(l == msg+1) then
             dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
           else
             dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
@@ -299,7 +299,7 @@
         wgt1=pfstag(il,l+1)-pstag(il,l)
         wgt2=pstag(il,l)-pfstag(il,l)
         dpstag=wgt1+wgt2
-        if (l.eq.msg+1) then
+        if (l == msg+1) then
           dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
         else
           dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
@@ -512,7 +512,7 @@
       wgt1=pfstag(il,l+1)-pstag(il,l)
       wgt2=pstag(il,l)-pfstag(il,l)
       dpstag=wgt1+wgt2
-      if(l.eq.msg+1) then
+      if(l == msg+1) then
         dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
       else
         dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag

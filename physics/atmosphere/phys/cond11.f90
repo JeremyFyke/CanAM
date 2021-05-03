@@ -843,9 +843,9 @@
    !* definition of mixing length for statistical
    !* cloud scheme depends on whether tke is being used or not.
    !
-   if(itke.eq.1) then
+   if(itke == 1) then
       almix(il)=xlmtke(il,jk)
-   else if(itke.eq.0) then
+   else if(itke == 0) then
       almix(il)=max(almc(il,jk),almx(il,jk),10.)
    else
       call xit('cond11',-1)

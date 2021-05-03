@@ -142,14 +142,12 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   real :: as2 !<
   real :: as3 !<
   real :: climit !<
-!     * ADDITIONAL TEMPORARY VARIABLES FOR TKE.
 
-      real etae,chie,phime,phifac1,phifac2,phihe,ffe
-      real a1,a2,dffe,chif
-
+  !     * additional temporary variables for tke.
+  real :: etae,chie,phime,phifac1,phifac2,phihe,ffe
+  real :: a1,a2,dffe,chif
 
   !     * common block parameters.
-
   real :: delt !<
   real :: tfrez !<
   real :: rgas !<
@@ -163,14 +161,14 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   common /class1/ delt,tfrez
   common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
 
-!     * ITKE SWITCH PASSED FROM MAIN.
+  !     * itke switch passed from main.
 
-      common /ivrt / itke
+  common /ivrt / itke
 
-!     * Monin-Obukov stability theory parameters.
+  !     * Monin-Obukov stability theory parameters.
 
-      real rmos1,rmos2
-      common /rmos/ rmos1,rmos2
+  real :: rmos1,rmos2
+  common /rmos/ rmos1,rmos2
 !-------------------------------------------------------------
 !     * set logical switch for tke, based on integer switch passed
 !     * through common block.

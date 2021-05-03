@@ -9,7 +9,7 @@
                         clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
                         clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs,      &
-                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke,      &
+                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,           &
                         rmixrol,smixrol,rrefrol,srefrol,                      &
                         aggrol,autrol,cndrol,deprol,                          &
                         evprol,frhrol,frkrol,frsrol,                          &
@@ -223,7 +223,8 @@
                              ap_facacc, &
                              ap_cdnc_fac, &
                              ap_cdnc_exp, &
-                             ap_cdnc_scale
+                             ap_cdnc_scale, &
+                             switch_use_tke
   implicit none
   real :: a
   real :: a19
@@ -301,7 +302,6 @@
   integer :: i2ndie
   integer :: icall
   integer, intent(inout) :: icosp
-  integer, intent(inout) :: itke
   integer :: icvsg
   integer, intent(inout) :: iiwc
   integer :: il
@@ -843,13 +843,11 @@
    !* definition of mixing length for statistical
    !* cloud scheme depends on whether tke is being used or not.
    !
-   if(itke.eq.1) then
-      almix(il)=xlmtke(il,jk)
-   else if(itke.eq.0) then
-      almix(il)=max(almc(il,jk),almx(il,jk),10.)
-   else
-      call xit('cond11',-1)
-   endif
+      if(switch_use_tke) then
+        almix(il)=xlmtke(il,jk)
+      else
+        almix(il)=max(almc(il,jk),almx(il,jk),10.)
+      endif
 
       if (jk > 1) then
         dz       = z   (il,jk - 1) - z  (il,jk)

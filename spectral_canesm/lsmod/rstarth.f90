@@ -228,6 +228,7 @@ subroutine rstarth(      in,     lu, &
       use compar
       use sdparm
 #endif
+  use phys_parm_defs, only : switch_use_tke
   !
   implicit none
   real, intent(in) :: avgps
@@ -487,9 +488,7 @@ integer, dimension(nlklm) :: llake !<
                   offset_co2_mmr_lowlevp
 #endif
 #endif
-  integer :: itke
   integer :: ntket
-  common /ivrt / itke
 
   data mx/imx/
   !
@@ -1087,7 +1086,7 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
 
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                         ok)
@@ -1099,27 +1098,27 @@ integer, dimension(nlklm) :: llake !<
         ibuf(3) = nc4to8(" XLM")
         call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ibuf(3) = nc4to8("SVAR")
-         call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        ibuf(3) = nc4to8("SVAR")
+        call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                     ok)
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ntket=im*ilev
-         ibuf(3) = nc4to8("XLMT")
-         call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
+        ntket=im*ilev
+        ibuf(3) = nc4to8("XLMT")
+        call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
                       gll,ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -5327,7 +5326,7 @@ integer, dimension(nlklm) :: llake !<
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, &
                        lev,lct)
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 

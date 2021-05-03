@@ -79,8 +79,6 @@ C----------------------------------------------------------------------
 C     * DICTIONARY OF VARIABLES
 C
 C  ASIC  - initial sea ice amount in (kg m-2)
-C  ASNO  - initial snow amount (water equivalent) in (kg m-2)
-C  AGT   - initial ground temperature in (K)
 C  BGT   - snow (ground) temperature (K) after surface melt.
 C  BSIC  - sea ice amount (kg m-2) after sublimation/deposition but
 C          before surface melt
@@ -123,7 +121,7 @@ C  WTRG  - rate of increase of mass of sea-ice due to compacting of snow
 C          (kg m-2 s-1)
 C  WTRS  - rate of decrease of mass of snow due to compacting into sea-ice
 C          (kg m-2 s-1)
-C
+C     
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -135,13 +133,13 @@ C
       REAL  , DIMENSION(ILG)  :: ZSNOW  !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: ALBS   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: SNOM   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: WTRG   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: WTRS   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: HSEA   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: TISL   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: SNOFAC !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: DENS   !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG)  :: FFLXT  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: WTRG   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: WTRS   !<Variable description\f$[units]\f$      
 C
 C     * INPUT FIELDS:
 C
@@ -168,7 +166,7 @@ C==================================================================
 C
 C     * INTERNAL WORK FIELDS.
 C
-      REAL  , DIMENSION(ILG)  :: C,EVAPR,DELE,DELM,ASIC,ASNO,AGT,
+      REAL  , DIMENSION(ILG)  :: C,EVAPR,DELE,DELM,ASIC,
      1                           BSIC,BSNO,BGT,CSNOW,ZICE   
 C
       COMMON /PARAMS/WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
@@ -177,7 +175,6 @@ C
       COMMON /PARAM3/CSNO,CPACK,GTFSW,RKHI,SBC,SNOMAX 
       COMMON /PARAM5/CONI,DENI,XXX,DFSIC,CONF 
 C-------------------------------------------------------------------
-C
       SNOLIM=160.
       DO 100 I=IS,IF
         IF(GC(I).GT.0.5)                        THEN
@@ -185,8 +182,6 @@ C
 C         * INITIALIZE VARIABLES.
 C
           ASIC(I)=SIC(I)
-          ASNO(I)=SNO(I)
-          AGT (I)=GT (I)
 C
 C         * FRACTION OF SNOW COVER IN GRID SQUARE OVER SEA-ICE.
 C
@@ -194,10 +189,8 @@ C
 C 
 C         * HEAT CAPACITY OF PACK ICE (NORMALIZED BY SQRT(2)).
 C 
-          C(I)=CPACK*SQRT(2.) 
-C 
-C         * HEAT FLUX THROUGH PACK ICE FROM UNDERLYING SEA WATER (HSEA). 
-C         * SEE SUBROUTINE OIFPRP5 FOR SNOW DENSITY JUSTIFICATION COMMENTS. 
+          C(I)=CPACK*SQRT(2.)
+C
 C         * CONVERT ANY SNOW MASS HAVING DENSITY GREATER THAN DENI TO 
 C         * SEA-ICE (BASED ON USUAL EXPONENTIAL FORMULA WITH A=0.54 AND 
 C         * SURFACE DENSITY OF 275 KG/M3).
@@ -207,23 +200,27 @@ C
             SNO(I)=SNOLIM
             WTRG(I)=WTRG(I)+(SNO(I)-SNOLIM)/DELT
             WTRS(I)=WTRS(I)-(SNO(I)-SNOLIM)/DELT
-          ENDIF
-!          IF(SNO(I).GT.SNOMAX) THEN 
-!            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
-!          ELSE 
-!            DENS(I)=275. 
-!          ENDIF
-! Set density of snow to 330 kg/m^3 to match that in LIM2...
-          DENS(I) = 330.0
-          CONS=2.805E-6*DENS(I)**2
-          CSNOW(I)=CONS      
-          RCON=CONI/CONS 
-          DSNO=SNO(I)/DENS(I)
-          ZSNOW(I)=DSNO 
+          ENDIF          
+C 
+C         * HEAT FLUX THROUGH PACK ICE FROM UNDERLYING SEA WATER (HSEA). 
+C         
           DSIC=SIC(I)/DENI
           DSIC=MAX(DSIC,DFSIC)
-          ZICE(I)=DSIC       
-          FACT=DSIC+RCON*DSNO
+          ZICE(I)=DSIC
+C     
+          IF(SNO(I).GT.0.) THEN
+            CONS=2.805E-6*DENS(I)**2
+            CSNOW(I)=CONS      
+            RCON=CONI/CONS 
+            DSNO=SNO(I)/DENS(I)
+            ZSNOW(I)=DSNO
+            FACT=DSIC+RCON*DSNO
+          ELSE
+            CSNOW(I)=0.
+            ZSNOW(I)=0.
+            FACT=DSIC
+          ENDIF
+C
           HSEA(I)=CONI*(GTFSW-GTA(I))/FACT
           EVAPR(I)=HLAT(I)/HS
 C 

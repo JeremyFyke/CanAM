@@ -198,7 +198,7 @@ subroutine dustemi3 &
   !        soil water scheme, 1: new scheme fecan, 0: old scheme 0.99
   data wschm /1/
   !        soil property scheme, 1: new scheme cheng, 0: old scheme
-  data solschm /1/
+  data solschm /0/
   !
   !    --------------------------------------------------------------
   !

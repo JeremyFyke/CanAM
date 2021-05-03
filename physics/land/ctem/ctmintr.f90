@@ -47,7 +47,7 @@ subroutine ctmintr(datain, ctmin,  ntin, &
   real, intent(inout)     :: datout(imcjmc,ntout) !<
   real, intent(in)     :: ctmout(3,ntout) !<
 
-  real     :: tin(1000) !<
+  real(kind=8) :: tin(1000) !<
   real     :: tout(1000) !<
   real     :: deltat !<
   real     :: facta !<

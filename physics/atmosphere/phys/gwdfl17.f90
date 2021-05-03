@@ -344,6 +344,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: denom
   real :: dfac
   real :: dflx
+  real :: dfl
+  real :: dft
   real :: dmpscal
   real :: dpg
   real :: drg
@@ -418,6 +420,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: rmp
   real :: rog
   real :: sgnm
+  real :: spng_depth
+  real :: spng_coef
   real :: spsi
   real :: taufac
   real :: tendfac
@@ -444,6 +448,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: vtmu
   real :: vtp
   real :: vtpu
+  real :: z
+  real :: zsum
   real :: zav
   real :: zbreak
   real :: zdiff
@@ -452,6 +458,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: zex
   real :: zscht
   real :: zspong
+  real :: ztop
   real, intent(inout) :: ztmst
 
   parameter(iwflg = 2,ibflg = 1,idflg = 1)
@@ -1319,32 +1326,54 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     and it is assummed that the horizontal wavenumber is constant
   !     the wkb component is zero on the upper level
 
-  if (imcons == 1) then
-    l = 1
-    do i = il1,il2
-      if (drag(i) > 0.) then
-        dflx = taup(i,l)
-        denom = dsgj(i,l)
-        tendfac = dflx/denom
-        utendgw(i,l) = - tendfac * uvdp(i)
-        vtendgw(i,l) = - tendfac * uvtp(i)
-        tndp_x(i,l) = utendgw(i,l)
-        tndp_y(i,l) = vtendgw(i,l)
-
-        if (iwflg == 2) then
-          dflx = taum(i,l)
-          tendfac = dflx/denom
-          utendgw(i,l) = utendgw(i,l) - tendfac * uvdm(i)
-          vtendgw(i,l) = vtendgw(i,l) - tendfac * uvtm(i)
-          tndm_x(i,l) = - tendfac * uvdm(i)
-          tndm_y(i,l) = - tendfac * uvtm(i)
-        end if
-        um(i,l) = um(i,l) + ztmst * utendgw(i,l)
-        vm(i,l) = vm(i,l) + ztmst * vtendgw(i,l)
-      end if
-    end do ! loop 375
-  end if
-
+!     modified logic for imcons=1
+!     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
+!     was deposited in the top model layer to get the downward control effect
+!     however, that amount of momentum could be too much and result in driving the mean flow
+!     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
+!
+!     in this modified version, a check is put in place to ensure that the amount of momentum
+!     being deposited does not exceed the maximum permissible for each wave. any excess momentum
+!     is deposited in successive layers below with the same checks.
+      if(imcons == 1) then
+         do i=il1,il2
+            if(drag(i).gt.0.) then
+!     dfl - the amount of momentum we would like to deposit in the current level
+!     dft - the amount of momentum we can deposit in the current level
+               dfl=taup(i,1)
+               do l=1,ilev
+!     denom - model thickness
+!     umag - magnitude of the wind in the direction of the wave carrying the momentum
+                  denom=dsgj(i,l)
+                  umag=max(um(i,l)*uvdp(i)+vm(i,l)*uvtp(i),zero)
+                  dft=max(min(dfl,umag*denom/ztmst),zero)
+!     if dft is zero all momentum has been deposited so exit the loop
+                  if (dft == zero) then
+                    exit
+                  else
+                    dfl=dfl-dft
+                    um(i,l) = um(i,l) - ztmst*dft*uvdp(i)/denom
+                    vm(i,l) = vm(i,l) - ztmst*dft*uvtp(i)/denom
+                  endif
+               enddo
+               if(iwflg == 2) then
+                  dfl=taum(i,1)
+                  do l=1,ilev
+                     denom=dsgj(i,l)
+                     umag=max(um(i,l)*uvdm(i)+vm(i,l)*uvtm(i),zero)
+                     dft=max(min(dfl,umag*denom/ztmst),zero)
+                     if (dft == zero) then
+                       exit
+                     else
+                       dfl=dfl-dft
+                       um(i,l) = um(i,l) - ztmst*dft*uvdm(i)/denom
+                       vm(i,l) = vm(i,l) - ztmst*dft*uvtm(i)/denom
+                     endif
+                  enddo
+               endif
+            endif
+         enddo
+      endif
   !
   !     * if required, get wind along principle
   !       axis (upsi) used for both low-level blocking and
@@ -1920,10 +1949,35 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       end do ! loop 310
 
     else
+!
+!     * depth of non-zonal sponge (km)
+!
+      spng_depth = 18.
+!
+!     * maximum value of non-zonal sponge coefficient (1/sec)
+!
+      spng_coef = 3.6e-5
 
       !       * calculate number of chained latitudes
 
       nlatj = il2/lonsl
+!
+!     * log-pressure height (km) at top level
+!
+      flonsl = float(lonsl)
+      do j=1,nlatj
+        zsum = zero
+        do k=1,lonsl
+          i = (j-1)*lonsl+k
+          z = -7.*log(sgj(i,1))
+          zsum = z + zsum
+        enddo
+      enddo
+      ztop = zsum / flonsl
+!
+!     * log-pressure height of bottom of sponge (km)
+!
+      zspong = ztop - spng_depth
 
       !       * initialize zonal mean wind to zero.
 
@@ -1940,7 +1994,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       !       * the use of chained latitudes means that the zonal average
       !       * must be calculated for each latitude.
       !
-      zspong = 80.0
       flonsl = float(lonsl)
       do j = 1,nlatj
         do l = 1,ilev
@@ -1970,7 +2023,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
       do l = 1,ilev
         do i = il1,il2
-          dfac   = (3.6e-5) * (dzav(i,l)/20.) ** 2
+          dfac   = spng_coef*(dzav(i,l)/dzav(i,1))**2
           denom  = 1.0 + ztmst * dfac
           um(i,l)    = ( um(i,l) + ztmst * dfac * umean(i,l) ) &
                        / denom

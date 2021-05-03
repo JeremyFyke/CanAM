@@ -1,3 +1,4 @@
+../physics/physics_checksums.F90
 ../physics/ocean/mixed_layer_model/gcmfld1.f
 ../physics/ocean/mixed_layer_model/putggo2.f
 ../physics/ocean/mixed_layer_model/interp4.f
@@ -540,6 +541,7 @@
 ../spectral_canesm/lsmod/ctem_mpi_putfld.f90
 ../spectral_canesm/lsmod/compak12.h
 ../spectral_canesm/lsmod/com13dc.h
+../spectral_canesm/lsmod/read_solar_variability.f90
 ../spectral_canesm/modl/bascalx.f90
 ../spectral_canesm/modl/sptemp.f90
 ../spectral_canesm/modl/gcmtym2x.f90
@@ -598,7 +600,7 @@
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../glue/psizes_19.f90
-../glue/solvar2.f90
+../glue/solvar.f90
 ../glue/toplw.f90
 ../glue/physics_io/init_snow_rt_lut.f90
 ../glue/physics_io/ctem_init.f90

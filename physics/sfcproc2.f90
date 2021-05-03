@@ -4035,7 +4035,7 @@ real, parameter :: zsnmax2=25.e-2 !<
     !----------------------------------------------------------------
     !       * hydrology preparation over water/ice.
     !
-    call oifprp10(snogat,  efgat,   qggat,  angat, &
+    call oifprp10(snogat,  efgat,   qggat,  angat, rhongat, &
                       snowgat, gtgat,   gcgat,  presgat, &
                       delt,ilgm,1,nmw)
     !----------------------------------------------------------------

@@ -6,6 +6,8 @@
 !! @author Routine author name(s)
 !
 
+!     * oct 27/2020 - c. mcl.     - add nonoro gwd fields (ftne, ftnw, ftny,
+!				    tdnx, tdny, rhog)
 !     * apr 20/2019 - s.kharin    - fix bug ioffz->ioff in *_ext_gcm_sa_* fields
 !     * mar 16/2019 - j. cole     - add  3-hour 2d fields (cf3hr,e3hr)
 !     * nov 29/2018 - j. cole     - add/adjust tendencies
@@ -63,7 +65,7 @@
 !     *                            - duplicate calls for {edso,edso,esvc,esve}
 !     *                              removed.
 !     * nov 19/2013 - m.lazare.    cosmetic: remove {gflx,ga,hbl,ilmo,pet,ue,
-!     *                                      wtab,rofs,rofb) "PAT"/"ROT" arrays.
+!     *                                      wtab,rofs,rofb) "pat"/"rot" arrays.
 !     * jul 10/2013 - m.lazare/    previous version pack9 for gcm17:
 !     *               k.vonsalzen/ - fsf added as prognostic field
 !     *               j.cole/        rather than residual.
@@ -85,7 +87,7 @@
 !     *                            - due to the implementation of the mosaic
 !     *                              for class_v3.6, prognostic fields
 !     *                              were changed from pak/row to pat/rot,
-!     *                              with an extra "IM" dimension (for
+!     *                              with an extra "im" dimension (for
 !     *                              the number of mosaic tiles).
 !     *                            - the instantaneous band-mean values for
 !     *                              solar fields are now prognostic
@@ -97,7 +99,7 @@
 !     *     (upwardly compatible) to support the new class version in development:
 !     * oct 18/2011 - m.lazare.    - add thr,thm,bi,psis,grks,thra,hcps,tcs,thfc,
 !     *                              psiw,algd,algw,zbtw,isnd,igdr but only for
-!     *                              kount>kstart.
+!     *                              kount.gt.kstart.
 !     * oct 07/2011 - m.lazare.    - add gflx,ga,hbl,pet,ilmo,rofb,rofs,ue,wtab.
 !     * jul 13/2011 - e.chan.      - add fare, thlq, thic. change selected
 !     *                            - pak variables to packed tile versions
@@ -112,20 +114,20 @@
 !     *                            - remove {fsa,fla,fstc,fltc} and
 !     *                              replace by {fsr,olr,fsrc,olrc}.
 !     *                            - new conditional diagnostic output
-!     *                              under control of "XTRADUST" and
-!     *                              "AODPTH".
+!     *                              under control of "xtradust" and
+!     *                              "aodpth".
 !     *                            - additional mam radiation output
 !     *                              fields {fsan,flan}.
 !     *                            - additional correlated-k output
-!     *                              fields: "FLG", "FDLC" and "FLAM".
-!     *                            - "FLGROL_R" is actual calculated
+!     *                              fields: "flg", "fdlc" and "flam".
+!     *                            - "flgrol_r" is actual calculated
 !     *                              radiative forcing term instead
-!     *                              of "FDLROL_R-SIGMA*T**4".
-!     *                            - include "ISEED" for random number
+!     *                              of "fdlrol_r-sigma*t**4".
+!     *                            - include "iseed" for random number
 !     *                              generator seed now calculated
 !     *                              in model driver instead of physics.
 !     * may 02/2010 - m.lazare/    previous version pack7i for gcm15i:
-!     *               k.vonsalzen/ - add fsopal/fsorol ("FSOL").
+!     *               k.vonsalzen/ - add fsopal/fsorol ("fsol").
 !     *               j.cole.      - add fields {rmix,smix,rref,sref}
 !     *                              for cosp input, many fields for
 !     *                              cosp output (with different options)
@@ -139,28 +141,28 @@
 !     *                              remove: acmt,dcmt,scmt,pcps,clds,
 !     *                              lhrd,lhrs,shrd,shrs.
 !     *                            - add fields for ctem under control
-!     *                              of new cpp directive: "COUPLER_CTEM".
+!     *                              of new cpp directive: "coupler_ctem".
 !     *                            - add new fields for coupler: ofsg,
 !     *                              phis,pmsl,xsrf.
-!     *                            - previous update direcive "HISTEMI"
+!     *                            - previous update direcive "histemi"
 !     *                              converted to cpp:
-!     *                              "TRANSIENT_AEROSOL_EMISSIONS" with
+!     *                              "transient_aerosol_emissions" with
 !     *                              further choice of cpp directives
-!     *                              "HISTEMI" for historical or
-!     *                              "EMISTS" for future emissions.
-!     *                              the "HISTEMI" fields are the
+!     *                              "histemi" for historical or
+!     *                              "emists" for future emissions.
+!     *                              the "histemi" fields are the
 !     *                              same as previously, except that
-!     *                              ??? has been removed. for "EMISTS",
+!     *                              ??? has been removed. for "emists",
 !     *                              the following are added (both pak/row
 !     *                              and pal/rol since interpolated):
 !     *                              sair,ssfc,sstk,sfir,oair,osfc,ostk,ofir,
 !     *                              bair,bsfc,bstk,bfir. the first letter
-!     *                              indicates the species ("B" for black
-!     *                              carbon, "O" for organic carbon and
-!     *                              "S" for sulfur), while for each of
-!     *                              these, there are "AIR" for aircraft,
-!     *                              "SFC" for surface, "STK" for stack
-!     *                              and "FIR" for fire, each having
+!     *                              indicates the species ("b" for black
+!     *                              carbon, "o" for organic carbon and
+!     *                              "s" for sulfur), while for each of
+!     *                              these, there are "air" for aircraft,
+!     *                              "sfc" for surface, "stk" for stack
+!     *                              and "fir" for fire, each having
 !     *                              different emission heights.
 !     *                            - for the chemistry, the following
 !     *                              fields have been added:
@@ -177,7 +179,7 @@
 !     *                              added for aircraft emissions
 !     *                            - o3cpak/o3crow and o3cpal/o3crol
 !     *                              added for chemical ozone interpolation.
-!     *                            - DON'T PACK CLASS INPUT FIELDS
+!     *                            - don't pack class input fields
 !     *                              (fcan,alic,alvc,cmas,lnzo,root)
 !     *                              since are invariant.
 !     *                            - update directives turned into
@@ -197,15 +199,15 @@
 !     *                              or not.
 !     *                            - add fields for explosive volcanoes:
 !     *                              vtau and trop under control of
-!     *                              "%DF EXPLVOL". each have both pak
+!     *                              "%df explvol". each have both pak
 !     *                              and pal.
 !     * apr 21/2008 - l.solheim/   previous version pack7g for gcm15g:
 !     *               m.lazare/    -  add new radiative forcing arrays
-!     *               k.vonsalzen/    (under control of "%DF RADFORCE").
+!     *               k.vonsalzen/    (under control of "%df radforce").
 !     *               x.ma.        - new diagnostic fields: wdd4,wds4,edsl,
 !     *                              esbf,esff,esvc,esve,eswf along with
 !     *                              tdem->edso (under control of
-!     *                              "XTRACHEM"), as well as almx,almc
+!     *                              "xtrachem"), as well as almx,almc
 !     *                              and instantaneous clwt,cidt.
 !     *                            - new aerocom forcing fields:
 !     *                              ebwa,eowa,eswa,eost (each with accumulated
@@ -218,8 +220,8 @@
 !     * jan 11/2006 - j.cole/      previous version pack7f for gcm15f:
 !     *               m.lazare.    - add isccp simulator fields from jason.
 !     * nov 26/2006 - m.lazare.    new version for gcm15f:
-!     *                            - two extra new fields ("DMC" and "SMC")
-!     *                              under control of "%IF DEF,XTRACONV".
+!     *                            - two extra new fields ("dmc" and "smc")
+!     *                              under control of "%if def,xtraconv".
 !     * may 07/2006 - m.lazare.    previous version for pack7e for gcm15e.
 !========================================================================
 !     * general physics arrays.
@@ -237,6 +239,12 @@ do l=1,ilev
     cvsgpak(ioff+i,l)  = cvsgrow(i,l)
     ftoxpak(ioff+i,l)  = ftoxrow(i,l)
     ftoypak(ioff+i,l)  = ftoyrow(i,l)
+    ftnepak(ioff+i,l)  = ftnerow(i,l)
+    ftnwpak(ioff+i,l)  = ftnwrow(i,l)
+    ftnypak(ioff+i,l)  = ftnyrow(i,l)
+    tdnxpak(ioff+i,l)  = tdnxrow(i,l)
+    tdnypak(ioff+i,l)  = tdnyrow(i,l)
+    rhogpak(ioff+i,l)  = rhogrow(i,l)
     hrlpak (ioff+i,l)  = hrlrow (i,l)
     hrspak (ioff+i,l)  = hrsrow (i,l)
     hrlcpak (ioff+i,l) = hrlcrow (i,l)
@@ -252,44 +260,44 @@ do l=1,ilev
     tdoxpak(ioff+i,l)  = tdoxrow(i,l)
     tdoypak(ioff+i,l)  = tdoyrow(i,l)
     zdetpak(ioff+i,l)  = zdetrow(i,l)
-  end do
-end do
-!
+  enddo
+enddo
+
 do n=1,ntrac
   do l=1,ilev
     do i=il1,il2
       sfrcpal (ioff+i,l,n) = sfrcrol (i,l,n)
-    end do
-  end do
-end do
+    enddo
+  enddo
+enddo
 do l=1,ilev
-  do i=il1,il2
-    altipak(ioff+i,l)   = altirow(i,l)
-  end do
-end do
-!
+do i=il1,il2
+  altipak(ioff+i,l)   = altirow(i,l)
+enddo
+enddo
+
 do l=1,levoz
   do i=il1,il2
     ozpak  (ioff+i,l) = ozrow  (i,l)
     ozpal  (ioff+i,l) = ozrol  (i,l)
-  end do
-end do
-!
+  enddo
+enddo
+
 do l=1,levozc
   do i=il1,il2
     o3cpak (ioff+i,l) = o3crow (i,l)
     o3cpal (ioff+i,l) = o3crol (i,l)
-  end do
-end do
+  enddo
+enddo
 
-!
+
 csalpal(ioff+il1:ioff+il2,1:nbs)     =csalrol(il1:il2,1:nbs)
 csalpat(ioff+il1:ioff+il2,1:im,1:nbs)=csalrot(il1:il2,1:im,1:nbs)
 salbpal(ioff+il1:ioff+il2,1:nbs)     =salbrol(il1:il2,1:nbs)
 salbpat(ioff+il1:ioff+il2,1:im,1:nbs)=salbrot(il1:il2,1:im,1:nbs)
 csdpal(ioff+il1:ioff+il2) = csdrol(il1:il2)
 csfpal(ioff+il1:ioff+il2) = csfrol(il1:il2)
-!
+
 do i=il1,il2
   alphpak(ioff+i) = alphrow(i)
   begipal(ioff+i) = begirol(i)
@@ -417,24 +425,24 @@ do i=il1,il2
   vfspal (ioff+i) = vfsrol (i)
   vfsipal(ioff+i) = vfsirol(i)
   vfsopal(ioff+i) = vfsorol(i)
-end do
+enddo
 snopat(ioff+il1:ioff+il2,:) = snorot(il1:il2,:)
 gtpat (ioff+il1:ioff+il2,:) = gtrot (il1:il2,:)
 gtpax (ioff+il1:ioff+il2,:) = gtrox (il1:il2,:)
 emispat(ioff+il1:ioff+il2,:) = emisrot(il1:il2,:)
 xlmpat(ioff+il1:ioff+il2,:,:)=xlmrot(il1:il2,:,:)
-!
+
 do l = 1, nbs
-  do i = il1, il2
-    fsdbpal (ioff+i,l)  = fsdbrol (i,l)
-    fsfbpal (ioff+i,l)  = fsfbrol (i,l)
-    csdbpal (ioff+i,l)  = csdbrol (i,l)
-    csfbpal (ioff+i,l)  = csfbrol (i,l)
-    fssbpal (ioff+i,l)  = fssbrol (i,l)
-    fsscbpal (ioff+i,l) = fsscbrol (i,l)
-    wrkapal (ioff+i,l)  = wrkarol (i,l)
-    wrkbpal (ioff+i,l)  = wrkbrol (i,l)
-  end do
+   do i = il1, il2
+      fsdbpal (ioff+i,l)  = fsdbrol (i,l)
+      fsfbpal (ioff+i,l)  = fsfbrol (i,l)
+      csdbpal (ioff+i,l)  = csdbrol (i,l)
+      csfbpal (ioff+i,l)  = csfbrol (i,l)
+      fssbpal (ioff+i,l)  = fssbrol (i,l)
+      fsscbpal (ioff+i,l) = fsscbrol (i,l)
+      wrkapal (ioff+i,l)  = wrkarol (i,l)
+      wrkbpal (ioff+i,l)  = wrkbrol (i,l)
+   end do
 end do
 clbpat (ioff+il1:ioff+il2,:)=clbrot (il1:il2,:)
 csbpat (ioff+il1:ioff+il2,:)=csbrot (il1:il2,:)
@@ -449,22 +457,22 @@ fsgpat (ioff+il1:ioff+il2,:)=fsgrot (il1:il2,:)
 fsipat (ioff+il1:ioff+il2,:)=fsirot (il1:il2,:)
 fsvpat (ioff+il1:ioff+il2,:)=fsvrot (il1:il2,:)
 parpat (ioff+il1:ioff+il2,:)=parrot (il1:il2,:)
-!
+
 do l = 1, nbs
-  do m = 1, im
-    do i = il1, il2
-      fsdbpat (ioff+i,m,l)  = fsdbrot (i,m,l)
-      fsfbpat (ioff+i,m,l)  = fsfbrot (i,m,l)
-      csdbpat (ioff+i,m,l)  = csdbrot (i,m,l)
-      csfbpat (ioff+i,m,l)  = csfbrot (i,m,l)
-      fssbpat (ioff+i,m,l)  = fssbrot (i,m,l)
-      fsscbpat(ioff+i,m,l)  = fsscbrot(i,m,l)
-    end do
-  end do
+do m = 1, im
+do i = il1, il2
+  fsdbpat (ioff+i,m,l)  = fsdbrot (i,m,l)
+  fsfbpat (ioff+i,m,l)  = fsfbrot (i,m,l)
+  csdbpat (ioff+i,m,l)  = csdbrot (i,m,l)
+  csfbpat (ioff+i,m,l)  = csfbrot (i,m,l)
+  fssbpat (ioff+i,m,l)  = fssbrot (i,m,l)
+  fsscbpat(ioff+i,m,l)  = fsscbrot(i,m,l)
 end do
-!
-!     * land surface arrays.
-!
+end do
+end do
+
+! * land surface arrays.
+
 do l=1,ignd
   do i=il1,il2
     dzgpak (ioff+i,l) = dzgrow (i,l)
@@ -476,14 +484,14 @@ do l=1,ignd
     tgpak  (ioff+i,l) = tgrow  (i,l)
     wgfpak (ioff+i,l) = wgfrow (i,l)
     wglpak (ioff+i,l) = wglrow (i,l)
-  end do
-end do
+  enddo
+enddo
 gflxpak(ioff+il1:ioff+il2,:)  =gflxrow(il1:il2,:)
 tgpat  (ioff+il1:ioff+il2,:,:)=tgrot  (il1:il2,:,:)
 thicpat(ioff+il1:ioff+il2,:,:)=thicrot(il1:il2,:,:)
 thlqpat(ioff+il1:ioff+il2,:,:)=thlqrot(il1:il2,:,:)
-!
-!
+
+
 do i=il1,il2
   anpak  (ioff+i) = anrow  (i)
   drpak  (ioff+i) = drrow  (i)
@@ -552,10 +560,9 @@ do i=il1,il2
   refpak (ioff+i) = refrow (i)
   bcsnpak(ioff+i) = bcsnrow(i)
   depbpak(ioff+i) = depbrow(i)
-end do
-!
-!     * accumulated 3h variables
-!
+enddo
+
+! * accumulated 3h variables
 
 cldt3hpak(ioff+il1:ioff+il2)=cldt3hrow(il1:il2)
 hfl3hpak (ioff+il1:ioff+il2)=hfl3hrow (il1:il2)
@@ -595,78 +602,78 @@ pmsl3hpak(ioff+il1:ioff+il2) = pmsl3hrow(il1:il2)
 !  * instantaneous variables for sampling
 !
 do i=il1,il2
-  swpal(ioff+i)      = swrol(i)
-  srhpal(ioff+i)     = srhrol(i)
-  pcppal(ioff+i)     = pcprol(i)
-  pcpnpal(ioff+i)    = pcpnrol(i)
-  pcpcpal(ioff+i)    = pcpcrol(i)
-  qfsipal(ioff+i)    = qfsirol(i)
-  qfnpal(ioff+i)     = qfnrol(i)
-  qfvfpal(ioff+i)    = qfvfrol(i)
-  ufsinstpal(ioff+i) = ufsinstrol(i)
-  vfsinstpal(ioff+i) = vfsinstrol(i)
-  hflipal(ioff+i)    = hflirol(i)
-  hfsipal(ioff+i)    = hfsirol(i)
-  fdlpal(ioff+i)     = fdlrol(i)
-  flgpal(ioff+i)     = flgrol(i)
-  fsspal(ioff+i)     = fssrol(i)
-  fsgpal(ioff+i)     = fsgrol(i)
-  fsscpal(ioff+i)    = fsscrol(i)
-  fsgcpal(ioff+i)    = fsgcrol(i)
-  fdlcpal(ioff+i)    = fdlcrol(i)
-  fsopal(ioff+i)     = fsorol(i)
-  fsrpal(ioff+i)     = fsrrol(i)
-  olrpal(ioff+i)     = olrrol(i)
-  olrcpal(ioff+i)    = olrcrol(i)
-  fsrcpal(ioff+i)    = fsrcrol(i)
-  pwatipal(ioff+i)   = pwatirol(i)
-  cldtpal(ioff+i)    = cldtrol(i)
-  clwtpal(ioff+i)    = clwtrol(i)
-  cictpal(ioff+i)    = cictrol(i)
-  baltpal(ioff+i)    = baltrol(i)
-  pmslipal(ioff+i)   = pmslirol(i)
-  cdcbpal(ioff+i)    = cdcbrol(i)
-  cscbpal(ioff+i)    = cscbrol(i)
-  gtpal(ioff+i)      = gtrol(i)
-  tcdpal(ioff+i)     = tcdrol(i)
-  bcdpal(ioff+i)     = bcdrol(i)
-  pspal(ioff+i)      = psrol(i)
-  stpal(ioff+i)      = strol(i)
-  supal(ioff+i)      = surol(i)
-  svpal(ioff+i)      = svrol(i)
+   swpal(ioff+i)      = swrol(i)
+   srhpal(ioff+i)     = srhrol(i)
+   pcppal(ioff+i)     = pcprol(i)
+   pcpnpal(ioff+i)    = pcpnrol(i)
+   pcpcpal(ioff+i)    = pcpcrol(i)
+   qfsipal(ioff+i)    = qfsirol(i)
+   qfnpal(ioff+i)     = qfnrol(i)
+   qfvfpal(ioff+i)    = qfvfrol(i)
+   ufsinstpal(ioff+i) = ufsinstrol(i)
+   vfsinstpal(ioff+i) = vfsinstrol(i)
+   hflipal(ioff+i)    = hflirol(i)
+   hfsipal(ioff+i)    = hfsirol(i)
+   fdlpal(ioff+i)     = fdlrol(i)
+   flgpal(ioff+i)     = flgrol(i)
+   fsspal(ioff+i)     = fssrol(i)
+   fsgpal(ioff+i)     = fsgrol(i)
+   fsscpal(ioff+i)    = fsscrol(i)
+   fsgcpal(ioff+i)    = fsgcrol(i)
+   fdlcpal(ioff+i)    = fdlcrol(i)
+   fsopal(ioff+i)     = fsorol(i)
+   fsrpal(ioff+i)     = fsrrol(i)
+   olrpal(ioff+i)     = olrrol(i)
+   olrcpal(ioff+i)    = olrcrol(i)
+   fsrcpal(ioff+i)    = fsrcrol(i)
+   pwatipal(ioff+i)   = pwatirol(i)
+   cldtpal(ioff+i)    = cldtrol(i)
+   clwtpal(ioff+i)    = clwtrol(i)
+   cictpal(ioff+i)    = cictrol(i)
+   baltpal(ioff+i)    = baltrol(i)
+   pmslipal(ioff+i)   = pmslirol(i)
+   cdcbpal(ioff+i)    = cdcbrol(i)
+   cscbpal(ioff+i)    = cscbrol(i)
+   gtpal(ioff+i)      = gtrol(i)
+   tcdpal(ioff+i)     = tcdrol(i)
+   bcdpal(ioff+i)     = bcdrol(i)
+   pspal(ioff+i)      = psrol(i)
+   stpal(ioff+i)      = strol(i)
+   supal(ioff+i)      = surol(i)
+   svpal(ioff+i)      = svrol(i)
 end do ! i
 
 do l = 1, ilev
-  do i = il1, il2
-    dmcpal(ioff+i,l)  = dmcrol(i,l)
-    tapal(ioff+i,l)   = tarol(i,l)
-    uapal(ioff+i,l)   = uarol(i,l)
-    vapal(ioff+i,l)   = varol(i,l)
-    qapal(ioff+i,l)   = qarol(i,l)
-    rhpal(ioff+i,l)   = rhrol(i,l)
-    zgpal(ioff+i,l)   = zgrol(i,l)
-    rkhpal(ioff+i,l)  = rkhrol(i,l)
-    rkmpal(ioff+i,l)  = rkmrol(i,l)
-    rkqpal(ioff+i,l)  = rkqrol(i,l)
+   do i = il1, il2
+     dmcpal(ioff+i,l)  = dmcrol(i,l)
+     tapal(ioff+i,l)   = tarol(i,l)
+     uapal(ioff+i,l)   = uarol(i,l)
+     vapal(ioff+i,l)   = varol(i,l)
+     qapal(ioff+i,l)   = qarol(i,l)
+     rhpal(ioff+i,l)   = rhrol(i,l)
+     zgpal(ioff+i,l)   = zgrol(i,l)
+     rkhpal(ioff+i,l)  = rkhrol(i,l)
+     rkmpal(ioff+i,l)  = rkmrol(i,l)
+     rkqpal(ioff+i,l)  = rkqrol(i,l)
 
-    ttppal(ioff+i,l)  = ttprol(i,l)
-    ttpppal(ioff+i,l) = ttpprol(i,l)
-    ttpvpal(ioff+i,l) = ttpvrol(i,l)
-    ttplpal(ioff+i,l) = ttplrol(i,l)
-    ttpspal(ioff+i,l) = ttpsrol(i,l)
-    ttlcpal(ioff+i,l) = ttlcrol(i,l)
-    ttscpal(ioff+i,l) = ttscrol(i,l)
-    ttpcpal(ioff+i,l) = ttpcrol(i,l)
-    ttpmpal(ioff+i,l) = ttpmrol(i,l)
+     ttppal(ioff+i,l)  = ttprol(i,l)
+     ttpppal(ioff+i,l) = ttpprol(i,l)
+     ttpvpal(ioff+i,l) = ttpvrol(i,l)
+     ttplpal(ioff+i,l) = ttplrol(i,l)
+     ttpspal(ioff+i,l) = ttpsrol(i,l)
+     ttlcpal(ioff+i,l) = ttlcrol(i,l)
+     ttscpal(ioff+i,l) = ttscrol(i,l)
+     ttpcpal(ioff+i,l) = ttpcrol(i,l)
+     ttpmpal(ioff+i,l) = ttpmrol(i,l)
 
-    qtppal(ioff+i,l)  = qtprol(i,l)
-    qtpppal(ioff+i,l) = qtpprol(i,l)
-    qtpvpal(ioff+i,l) = qtpvrol(i,l)
-    qtpcpal(ioff+i,l) = qtpcrol(i,l)
-    qtpmpal(ioff+i,l) = qtpmrol(i,l)
+     qtppal(ioff+i,l)  = qtprol(i,l)
+     qtpppal(ioff+i,l) = qtpprol(i,l)
+     qtpvpal(ioff+i,l) = qtpvrol(i,l)
+     qtpcpal(ioff+i,l) = qtpcrol(i,l)
+     qtpmpal(ioff+i,l) = qtpmrol(i,l)
   end do ! i
 end do ! l
-!
+
 anpat(ioff+il1:ioff+il2,:) = anrot(il1:il2,:)
 drnpat(ioff+il1:ioff+il2,:) = drnrot(il1:il2,:)
 fnpat(ioff+il1:ioff+il2,:) = fnrot(il1:il2,:)
@@ -685,11 +692,11 @@ wvlpat(ioff+il1:ioff+il2,:) = wvlrot(il1:il2,:)
 zpndpat(ioff+il1:ioff+il2,:) = zpndrot(il1:il2,:)
 refpat (ioff+il1:ioff+il2,:) = refrot (il1:il2,:)
 bcsnpat(ioff+il1:ioff+il2,:) = bcsnrot(il1:il2,:)
-!
+
 farepat(ioff+il1:ioff+il2,:) = farerot(il1:il2,:)
 tsfspat(ioff+il1:ioff+il2,:,:)=tsfsrot(il1:il2,:,:)
-!
-if (kount==kstart) then
+
+if(kount.eq.kstart) then
   dlzwpat(ioff+il1:ioff+il2,:,:)=dlzwrot(il1:il2,:,:)
   porgpat(ioff+il1:ioff+il2,:,:)=porgrot(il1:il2,:,:)
   thfcpat(ioff+il1:ioff+il2,:,:)=thfcrot(il1:il2,:,:)
@@ -705,16 +712,16 @@ if (kount==kstart) then
   psiwpat(ioff+il1:ioff+il2,:,:)=psiwrot(il1:il2,:,:)
   zbtwpat(ioff+il1:ioff+il2,:,:)=zbtwrot(il1:il2,:,:)
   isndpat(ioff+il1:ioff+il2,:,:)=isndrot(il1:il2,:,:)
-  !
+
   algdvpat(ioff+il1:ioff+il2,:) =algdvrot(il1:il2,:)
   algdnpat(ioff+il1:ioff+il2,:) =algdnrot(il1:il2,:)
   algwvpat(ioff+il1:ioff+il2,:) =algwvrot(il1:il2,:)
   algwnpat(ioff+il1:ioff+il2,:) =algwnrot(il1:il2,:)
   igdrpat(ioff+il1:ioff+il2,:)  =igdrrot(il1:il2,:)
-end if
-!
-! * TKE fields.
-!
+endif
+
+! * tke fields.
+
 do l=1,ilev
   do i=il1,il2
     tkempak (ioff+i,l) = tkemrow (i,l)

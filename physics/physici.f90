@@ -22,7 +22,12 @@ subroutine physici(jlat, &
                          lev,    il1,    il2, &
                          itrac,itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin)
+                         iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
+                         physici_exit_checkpoint)
+
+  !   * Apr 19/2021 - M. Lazare/
+  !   *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
+  !   * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
   !
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
   !     * mar 14/2019 - j. cole     - add ghan radiative forcing
@@ -570,7 +575,8 @@ subroutine physici(jlat, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
-  use solvar2, only : solv
+  use solvar, only : solv
+  use physics_checksums, only : physici_signature_type
 #if defined (mam)
       use mamrad_sizes
 #endif
@@ -587,6 +593,7 @@ subroutine physici(jlat, &
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
                              switch_decay_strat_aerosol, &
+                             switch_use_tke,             &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol
@@ -1099,6 +1106,8 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
+  type(physici_signature_type) :: physici_entry_checkpoint
+  type(physici_signature_type) :: physici_exit_checkpoint
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.
@@ -1108,18 +1117,6 @@ real,dimension(ilg) :: abstrol_r !<
   data rmos1/ 16.0/
   data rmos2/ 16.0/
 !
-!
-! * common block to hold switches controlling bit-for-bit for development
-! * testing against CMIP6. A value of unity means use code that should give
-! * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
-! * Ultimately, this will be replaced by a namelist, and discarded once a new
-! * development version is ready for prime-time.
-
-  integer :: ibfb, ibfb_froot, itke
-  common /ibfb0/ ibfb
-  common /ibfb1/ ibfb_froot
-  common /ivrt / itke
-
   real, dimension(ilg,ilev,3) :: hrsh2orow !<
   real, dimension(ilg,ilev,9) :: hrso3row !<
   real, dimension(ilg,ilev,9) :: hrlh2orow !<
@@ -1531,13 +1528,12 @@ integer :: iswath !<
   !=====================================================================
   !     * set debug "HOOKS".
   !
+  call physici_entry_checkpoint%capture( &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
+    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow, &
+    dlonrow, tmin, il1, il2 )
   kountt=kount
   jlatt=jlat
-!
-!     * consistency check on bit-for-bit switches.
-!
-  if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
-  if(ibfb.eq.1 .and. itke.ne.0)        call xit('IBFB',-2)
   !
   !     * abort after initial timestep if any of incoming {sicn,sic,sno}
   !     * are negative.
@@ -1997,6 +1993,8 @@ integer :: iswath !<
        eplaunch = 3.e-04*1.4142
        call gwdsat3(urow,vrow,tsg,tsgb,sgj,sgbj,pressg,radj, &
                rgas,rgocp,ilev,il1,il2,ilg,ilaun,eplaunch, &
+               ftnerow,ftnwrow,ftnyrow, &
+               tdnxrow,tdnyrow,rhogrow, &
                nadim,ncdim,unotnd,vnotnd,rcdt)
 
       end if
@@ -2232,7 +2230,7 @@ integer :: iswath !<
               clrfr,zfrain,cvarrow,cvmcrow,cvsgrow,pbltrow,qc,rhc, &
               clrfs,zfsubl,qcwvar,xlmrow,svarrow, &
               almcrow,almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
-              ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke, &
+              ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
               rmixrol,smixrol,rrefrol,srefrol, &
               aggrol,autrol,cndrol,deprol, &
               evprol,frhrol,frkrol,frsrol, &
@@ -4123,54 +4121,54 @@ integer :: iswath !<
   !
   call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
-  if(itke.eq.0) then
-    call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-                     utg,        vtg, &
-                     ufsirol,    vfsirol,   ufsorol,  vfsorol, &
-                     ufsrol,     vfsrol,    ufsrow,   vfsrow, &
-                     ufsinstrol, vfsinstrol, &
-                     almxrow,    almcrow,   pbltrow, &
-                     cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
-    !
-    !    ------------- outputs or updated inputs are above this line,
-    !    ------------- inputs are below.
-    !
-                     gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-                     gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                     farerot,    pressg,    chtop,     zspd,   flndrow, &
-                     cqfxrow,    chfxrow,   utendcv,   vtendcv, &
-                     utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-                     sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
-                     shj,        dsgj,      dshj,      cvsgrow, zclf, &
-                     itrphs,     ilwc,      iiwc,      iowat,   iosic, &
-                     dtadv,      ilg,       il1,       il2,     im, &
-                     ilev,       ilev+1,    levs,      ntrac,   ipam, &
-                     isavls,     saverad,   savebeg)
+   if (switch_use_tke) then
+      call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
+               utg,        vtg, &
+               ufsirol,    vfsirol,   ufsorol,  vfsorol, &
+               ufsrol,     vfsrol,    ufsrow,   vfsrow, &
+               ufsinstrol, vfsinstrol, &
+               pbltrow, &
+               cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
+               xlmrow,     tkemrow,   svarrow,   xlmrot, &
+
+      !-------- outputs or updated inputs are above this line,
+      !-------- inputs are below.
+
+               gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+               gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+               farerot,    pressg,    chtop,     zspd,    flndrow, &
+               cqfxrow,    chfxrow,   utendcv,   vtendcv, &
+               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+               sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+               shj,        dsgj,      dshj,      cvsgrow, &
+               itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+               dtadv,      delt,      ilg,       il1,     il2, &
+               im,         ilev,      ilev+1,    levs,    ntrac, &
+               ipam,       isavls,    saverad,   savebeg           )
   else
-    call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-                  utg,        vtg, &
-                  ufsirol,    vfsirol,   ufsorol,  vfsorol, &
-                  ufsrol,     vfsrol,    ufsrow,   vfsrow, &
-                  ufsinstrol, vfsinstrol, &
-                  pbltrow, &
-                  cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
-                  xlmrow,     tkemrow,   svarrow,   xlmrot, &
-!
-!    ------------- outputs or updated inputs are above this line,
-!    ------------- inputs are below.
-!
-                  gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-                  gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                  farerot,    pressg,    chtop,     zspd,    flndrow, &
-                  cqfxrow,    chfxrow,   utendcv,   vtendcv, &
-                  utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-                  sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
-                  shj,        dsgj,      dshj,      cvsgrow, &
-                  itrphs,     ilwc,      iiwc,      iowat,   iosic, &
-                  dtadv,      delt,      ilg,       il1,     il2, &
-                  im,         ilev,      ilev+1,    levs,    ntrac,    &
-                  ipam,       isavls,    saverad,   savebeg           )
-  end if
+     call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
+               utg,        vtg, &
+               ufsirol,    vfsirol,   ufsorol,  vfsorol, &
+               ufsrol,     vfsrol,    ufsrow,   vfsrow, &
+               ufsinstrol, vfsinstrol, &
+               almxrow,    almcrow,   pbltrow, &
+               cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
+
+     !-------- outputs or updated inputs are above this line,
+     !-------- inputs are below.
+
+               gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+               gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+               farerot,    pressg,    chtop,     zspd,   flndrow, &
+               cqfxrow,    chfxrow,   utendcv,   vtendcv, &
+               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+               sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+               shj,        dsgj,      dshj,      cvsgrow, zclf, &
+               itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+               dtadv,      ilg,       il1,       il2,     im, &
+               ilev,       ilev+1,    levs,      ntrac,   ipam, &
+               isavls,     saverad,   savebeg                      )
+  endif
   !
 #if defined (xtrals)
 !     * accumulate condensation and deposition from mixing

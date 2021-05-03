@@ -242,7 +242,7 @@ if (lsgg) then
   !
   ! * tke fields.
   !
-  if(itke == 1) then
+  if(switch_use_tke) then
     do l=1,ilev
       call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
                               nc4to8(" XLM"),lh(l),gll,wrks)
@@ -313,7 +313,7 @@ if (lsgg) then
 end if
 if (lshf) then
   ! * save high-frequency fields on file nupr every isgg steps, if requested.
-  if(itke == 1) then
+  if(switch_use_tke) then
     k=kount
     do l=1,ilev
       call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &

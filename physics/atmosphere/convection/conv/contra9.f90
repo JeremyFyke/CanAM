@@ -928,7 +928,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   !     * ensure positiveness by scaling of production and loss rates.
   !
-  afs = 0.999999999
+  afs = 1. - 1.e-7
   do n = 1,ntrac
     do il = il1g,il2g
       sumdx(il,n) = 1.

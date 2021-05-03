@@ -18,7 +18,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
-                          fourp1,  nlevo)
+                          fourp1,  nlevo, physici_entry_checkpoint, &
+                          physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
   !     * aug 13/2018 - m.lazare.    remove iocean and icemod in call to physici.
@@ -220,6 +221,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
+  use physics_checksums, only : physici_signature_type
 #if defined use_cosp
       use cosp_defs
 #endif
@@ -574,6 +576,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     ncs adding the below to get around old "equivalence"
   !     problem when using openmp (equivalence not allowed here)
   real :: tmp1d(ilgd * ilev) !<
+  type(physici_signature_type) :: physici_entry_checkpoint
+  type(physici_signature_type) :: physici_exit_checkpoint
 
   !===========================================================================
   !     * define advected timestep based on dt passed into core15pf, since dt
@@ -935,7 +939,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     kstart,  kount,    gmt,  moist,                                   &
                     lev,    il1,    il2,                    itrac,itraflx,            &
                     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin)
+                    iaind,ntracp,itrsrf,contrac,mw,tmin,                              &
+                    physici_entry_checkpoint, physici_exit_checkpoint)
   !======================================================================
   if (.not.speccor) then
     !

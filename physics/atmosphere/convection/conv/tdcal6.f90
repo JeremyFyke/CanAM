@@ -576,7 +576,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * not be invoked under regular operational conditions and caution
   !     * is adviced if this is however the case.
   !
-  afs = 0.999999999
+  afs = 1. - 1.e-7
   do il = 1,ilgg
     acor (il) = 1.
   end do ! loop 800

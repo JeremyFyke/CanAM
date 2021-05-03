@@ -5,6 +5,7 @@
 !
 subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
                    rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
+                   ftne,ftnw,ftny,tdnx,tdny,rhog, &
                    nadim,ncdim,utend,vtend,twodti)
   !
   !     * apr 29, 2012 - j.scinocca. new version for gcm16:
@@ -76,6 +77,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   integer, intent(in) :: ilev
   integer :: ilevm
   integer, intent(in) :: ilg
+  integer :: imclev
   integer :: imcons
   integer :: ipreal
   integer :: l
@@ -97,8 +99,10 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real :: twodtinv
   real :: tx
   real :: u
+  real :: ucmom
   real :: ulm
   real :: ulon
+  real :: vcmom
   real :: xmax
   real :: xmin
   real :: xrng
@@ -117,6 +121,12 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ftne
+  real, intent(inout), dimension(ilg,ilev) :: ftnw
+  real, intent(inout), dimension(ilg,ilev) :: ftny
+  real, intent(inout), dimension(ilg,ilev) :: tdnx
+  real, intent(inout), dimension(ilg,ilev) :: tdny
+  real, intent(inout), dimension(ilg,ilev) :: rhog
   !
   !     * arrays passed through call to physics are native real.
   !
@@ -394,14 +404,15 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !     set proportionality constants
   do l = 1,laun_z
     do il = il1,il2
-      f = 2.e0 * rot * abs(sin(radj(il)))
-      if (pexp /= 1.) then
-        rd = 1. - pexp
-        bs = rd/(bvb(il,l) ** rd - f ** rd)
-      else
-        bs = 1./log(bvb(il,l)/f)
-      end if
-      fct(il,l) = bs * rhob(il,l)/bvb(il,l)
+    !   f = 2.e0 * rot * abs(sin(radj(il)))
+    !   if (pexp /= 1.) then
+    !     rd = 1. - pexp
+    !     bs = rd/(bvb(il,l) ** rd - f ** rd)
+    !   else
+    !     bs = 1./log(bvb(il,l)/f)
+    !   end if
+    ! fct(il,l) = bs * rhob(il,l)/bvb(il,l)
+      fct(il,l)=rhob(il,l)/bvb(il,l)
     end do
   end do
 
@@ -623,6 +634,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
               (crt(il,l - 1,ia) - ulm) * twodtinv)
         dft = max(dft,zero)
         cng = (dfl(il,l - 1,ia) - dft)
+        pu(il,l,ia)=pu(il,l,ia)-cng ! apply cl correction
       end do
     end do
   end do
@@ -650,16 +662,28 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   end do
 
   imcons = 1
+  imclev = 4
   if (imcons == 1) then
     !     deposit all momentum in top layer
-    l = 1
-    do il = il1,il2
-      s1 = zb(il,1) - zb(il,2)
-      afct = - 1.e0/(rhom(il,l) * s1)
-      afdp = rhom(il,l)
-      utend(il,l) = - afct * (epf(il,l,1))
-      vtend(il,l) = - afct * (epf(il,l,2))
-    end do
+    ! l = 1
+    ! do il = il1,il2
+    !   s1 = zb(il,1) - zb(il,2)
+    !   afct = - 1.e0/(rhom(il,l) * s1)
+    !   afdp = rhom(il,l)
+    !   utend(il,l) = - afct * (epf(il,l,1))
+    !   vtend(il,l) = - afct * (epf(il,l,2))
+    ! end do
+    do il=il1,il2
+       l=1
+       s1=zb(il,1)-zb(il,2)
+       afct=-1.e0/(s1*float(imclev))
+       ucmom=-afct*epf(il,l,1)
+       vcmom=-afct*epf(il,l,2)
+       do l=1,imclev
+          utend(il,l)=utend(il,l)+ucmom/rhom(il,l)
+          vtend(il,l)=vtend(il,l)+vcmom/rhom(il,l)
+       enddo
+    enddo
   else
     !     let mom escape out the top of model
     do il = il1,il2
@@ -667,6 +691,32 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
       vtend(il,1) = 0.e0
     end do
   end if
+!
+!     output gwd & density used to compute gwd
+      do l=1,ilev
+         do il=il1,il2
+            tdnx(il,l) = utend(il,l)
+            tdny(il,l) = vtend(il,l)
+            rhog(il,l) = rhom(il,l)
+         enddo
+      enddo
+!
+!     output momentum fluxes
+      do l=laun_z,1,-1
+         do il=il1,il2
+            ftny(il,l) = epf(il,l,2)
+            ftne(il,l) = az_fct*unit(1,1)*pu(il,l,1)
+            ftnw(il,l) = az_fct*unit(1,3)*pu(il,l,3)
+         enddo
+      enddo
+!     set fluxes to launch level values below launch level
+      do l=laun_z+1,ilev
+         do il=il1,il2
+            ftny(il,l) = ftny(il,l-1)
+            ftnw(il,l) = ftnw(il,l-1)
+            ftne(il,l) = ftne(il,l-1)
+        enddo
+      enddo
 
   return
 end

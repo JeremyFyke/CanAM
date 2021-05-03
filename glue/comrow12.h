@@ -4,6 +4,8 @@
 !!
 !! @author Routine author name(s)
 !
+!     * oct 27/2020 - c. mcl.     - add nonoro gwd fields (ftne, ftnw, ftny,
+!     				                             tdnx, tdny, rhog)
 !     * mar 16/2019 - j. cole     - add  3-hour 2d fields (cf3hr,e3hr)
 !     * nov 29/2018 - j. cole     - add/adjust tendencies
 !     * nov 02/2018 - j. cole     - add radiative flux profiles
@@ -618,6 +620,11 @@ real :: n200row !<
   real :: fsvrol
   real :: fsvrot
   real :: fsvrow
+  real :: ftnerow
+  real :: ftnyrow
+  real :: ftnwrow
+  real :: tdnxrow
+  real :: tdnyrow
   real :: ftoxrow
   real :: ftoyrow
   real :: fvgrow
@@ -837,6 +844,7 @@ real :: n200row !<
   real :: rainsrol
   real :: refrot
   real :: refrow
+  real :: rhogrow
   real :: rhomrow
   real :: rhonrot
   real :: rhonrow
@@ -1165,6 +1173,15 @@ common /row/ altirow (ilg,ilev)
 !
 common /row/ ftoxrow (ilg,ilev),ftoyrow (ilg,ilev)
 common /row/ tdoxrow (ilg,ilev),tdoyrow (ilg,ilev)
+!     * ftnerow,ftnwrow - east & west components of non-oro gw momentum flux
+!     * ftnyrow         - y components of non-oro gw momentum flux
+!     * tdnxrow,tdnyrow - x,y components of non-oro gw tendencies
+!     * rhogrow         - density as seen in non-oro scheme
+!
+      common /row/ ftnerow(ilg,ilev),ftnwrow(ilg,ilev)
+      common /row/ ftnyrow(ilg,ilev)
+      common /row/ tdnxrow(ilg,ilev),tdnyrow(ilg,ilev)
+      common /row/ rhogrow(ilg,ilev)
 !
 !     * array for in angle from due east to local zonal direction
 !     * here in the spectral model this is always zero, and so no pack arrays are needed

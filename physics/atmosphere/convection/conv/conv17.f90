@@ -1291,7 +1291,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !       * in order to avoid negative values if it happens that the
     !       * total tendencies (deep+shallow) are excessive.
     !
-    afs = 0.999999999
+    afs = 1. - 1.e-7
     do il = 1,ilg
       acor (il) = 1.
     end do ! loop 520

@@ -457,7 +457,7 @@ program gcm18
       use cosp_defs
 #endif
 #if defined with_solvar
-      use solvar2
+      use solvar
 #endif
 #if defined radforce
       use rad_force2
@@ -468,7 +468,9 @@ program gcm18
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm
 
-  use phys_parm_defs, only : pp_rdm_num_pert
+  use phys_parm_defs, only : pp_rdm_num_pert, &
+                             print_phys_checksums, &
+                             switch_use_tke
 #if defined relax
       use relax_parm_defs
 #endif
@@ -477,6 +479,7 @@ program gcm18
 #endif
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
+  use physics_checksums, only : physici_signature_type
   use tracer_corr_defs
   implicit none
   real :: a
@@ -1550,43 +1553,25 @@ integer :: llidartemp !<
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
 
+!     * for random number generation:
+!     * we first prime an array randumb that is nlon*nlat large
+!     * and then put it into the "ISEED" pak array. this is then
+!     * used by the row array to seed the rng in the physics where needed.
 !
-!     * common block to hold switches controlling bit-for-bit for development
-!     * testing against CMIP6. A value of unity means use code that should give
-!     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
-!     * Ultimately, this will be replaced by a namelist, and discarded once a new
-!     * development version is ready for prime-time.
+real, dimension(lonsl+1,nlat) :: randumb !<
+integer, dimension(ip0j) :: iseed !<
+real*8 :: rmax_int !<
+real*8 :: r_one !<
+real*8 :: random_loc !<
 !
-integer :: ibfb, ibfb_froot, itke, ibfb_tke
-common /ibfb0/ ibfb
-common /ibfb1/ ibfb_froot
+!     * arrays for communication with coupler_in/out
 !
-!     * common block to hold switch to control whether TKE is active (itke=1) or
-!     * not (itke=0).
-!
-common /ivrt / itke
-!
-data ibfb,ibfb_froot,itke /1,1,0/
-  !
-  !     * for random number generation:
-  !     * we first prime an array randumb that is nlon*nlat large
-  !     * and then put it into the "ISEED" pak array. this is then
-  !     * used by the row array to seed the rng in the physics where needed.
-  !
-  real, dimension(lonsl+1,nlat) :: randumb !<
-  integer, dimension(ip0j) :: iseed !<
-  real*8 :: rmax_int !<
-  real*8 :: r_one !<
-  real*8 :: random_loc !<
-  !
-  !     * arrays for communication with coupler_in/out
-  !
-  real*8, dimension(ip0j) :: gtpat8 !<
-  real*8, dimension(ip0j) :: sicpak8 !<
-  real*8, dimension(ip0j) :: sicnpak8 !<
-  real*8, dimension(ip0j) :: snopat8 !<
-  real*8, dimension(ip0j) :: fcoopak8 !<
-  real*8, dimension(ip0j) :: rflndpak8 !<
+real*8, dimension(ip0j) :: gtpat8 !<
+real*8, dimension(ip0j) :: sicpak8 !<
+real*8, dimension(ip0j) :: sicnpak8 !<
+real*8, dimension(ip0j) :: snopat8 !<
+real*8, dimension(ip0j) :: fcoopak8 !<
+real*8, dimension(ip0j) :: rflndpak8 !<
 
 #if defined cf_sites
 character(len=4) :: var_name !<
@@ -1597,6 +1582,8 @@ real, target  , dimension(205120) :: flonupak !<
 real, target  , dimension(205120) :: flatdpak !<
 real, target  , dimension(205120) :: flatupak !<
 #endif
+type(physici_signature_type) :: physici_entry_checkpoint
+type(physici_signature_type) :: physici_exit_checkpoint
 
   !======================================================================
 #include "comopen10.h"
@@ -2722,15 +2709,6 @@ real, target  , dimension(205120) :: flatupak !<
 #else
       isavdts=0
 #endif
-
-!     * abort if "ibfb" values not {0,1).
-!
-if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or. &
-    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
-  print *, '0ibfb_froot = ',ibfb_froot
-  print *, '0ibfb_tke   = ',ibfb_tke
-  call xit('GCM',-20)
-endif
   !
   !     * set index values of trana for present and previous time levels.
   !
@@ -2769,6 +2747,8 @@ endif
   !     * phys_parm namelist in the phys_parm file.
 
   call init_phys_parm(mynode)
+  call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
+  call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").
@@ -3015,107 +2995,7 @@ vtaupal=0.
                    sg,ptoit,co2_ppm,ilev)
 #endif
 #if defined with_solvar
-
-!.........read time series for variability of solar contstant
-!         there is one time series for each radiation band
-
-          inquire(file='SOLVAR',exist=found)
-          if (found) then
-            nusv=newunit(70)
-            open(nusv,file='SOLVAR',form='UNFORMATTED')
-          else
-            write(6,*)'FILE SOLVAR IS MISSING.'
-            call xit('GCM:SOLV',-1)
-          end if
-
-          do i=1,9
-            write(sv_ib3,'(A,I2.2)')'B1',i
-            sv_wrk(:) = 0.0
-            call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
-                    nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
-            if (.not.ok) call xit('GCM:SOLV',-2)
-            if (ibuf(5)>sv_nts_max) then
-              write(6,*) &
-         'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR', &
-         ' TO AT LEAST ',ibuf(5)
-              call xit('GCM:SOLV',-3)
-            end if
-            sv_ibuf2=ibuf(2)
-            sv_ibuf7=ibuf(7)
-            solvts(i,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-            solvts(i,1) = solvts(i,2)
-            solvts(i,ibuf(5)+2) = solvts(i,ibuf(5)+1)
-          end do
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND2"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-4)
-          solvts(10,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(10,1) = solvts(10,2)
-          solvts(10,ibuf(5)+2) = solvts(10,ibuf(5)+1)
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND3"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-5)
-          solvts(11,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(11,1) = solvts(11,2)
-          solvts(11,ibuf(5)+2) = solvts(11,ibuf(5)+1)
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND4"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-6)
-          solvts(12,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(12,1) = solvts(12,2)
-          solvts(12,ibuf(5)+2) = solvts(12,ibuf(5)+1)
-          close(nusv)
-
-          !--- the starting yyyymm of the time series is encoded in ibuf(2)
-          sv_start_year=ibuf(2)/100
-          sv_start_month=ibuf(2)-100*sv_start_year
-          !--- the stopping yyyymm of the time series is encoded in ibuf(7)
-          sv_stop_year=ibuf(7)/100
-          sv_stop_month=ibuf(7)-100*sv_stop_year
-
-          !--- fill an array with times corresponding to values in solvts
-          !--- these times are in seconds since 00h, jan 1 of sv_start_year
-          !--- the first element of solvtimes will be 0. the second element
-          !--- will be the starting mid month of the time series. this is done
-          !--- so that interpolation between 00h, jan 1 of sv_start_year and
-          !--- the first mid month value of the time series is valid.
-          solvtimes(:)=0.0
-          sv_nts=1
-          solvtimes(1)=0.0
-          do i=sv_start_year,sv_stop_year
-            mon1=1
-            mon2=12
-            if (i==sv_start_year) mon1=sv_start_month
-            if (i==sv_stop_year)  mon2=sv_stop_month
-            do j=mon1,mon2
-              sv_days=sv_mm_days(j) + (i-sv_start_year)*365
-              sv_nts=sv_nts+1
-              if (sv_nts>sv_nts_max) then
-                write(6,*) &
-           'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-                call xit('GCM:SOLV',-7)
-              end if
-              solvtimes(sv_nts) = 86400.0*sv_days
-            end do
-          end do
-
-          !--- add an end point to the solvtimes array that correponds to
-          !--- 24h, dec 31 of sv_stop_year. this is done so that interpolation
-          !--- between that last mid month value of the time series and the end
-          !--- of sv_stop_year is valid.
-          sv_nts=sv_nts+1
-          if (sv_nts>sv_nts_max) then
-            write(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-            call xit('GCM:SOLV',-8)
-          end if
-          solvtimes(sv_nts) = solvtimes(sv_nts-1) + &
-                          86400.0*(365.0-sv_mm_days(sv_stop_month))
+      call read_solar_variability()
 #endif
 #if defined relax
       if (mynode==0)print *,'kount_rs=',kount_rs
@@ -3966,10 +3846,11 @@ end if
 #if defined with_solvar
 !
 !     * interpolate solar constant variability to current time step.
+      steps_this_year=mod(kount,nint(steps_per_year))
+      curr_time = iyear+steps_this_year/steps_per_year
+
+      call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
 !
-      sv_curr_time=(iyear-sv_start_year)*3.1536e7 &
-              + (day-1.0)*86400
-      call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
   call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
@@ -5438,7 +5319,10 @@ end if
     !
     if (lonp<lonsl)   call xit('GCM',-27)
     !
-    !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz)
+    call physici_entry_checkpoint%reset()
+    call physici_exit_checkpoint%reset()
+!$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz), &
+!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint)
     do j = 1, ntask_p
       ioff=(j-1)*lonp
       joff=(j-1)*nlatj
@@ -5476,11 +5360,12 @@ end if
                     totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, &
 #ifdef with_MPI_
-                    fourp1j,  nlevop)
+                    fourp1j, &
 #endif
 #ifndef with_MPI_
-                    fourp1,   nlevop)
+                    fourp1, &
 #endif
+                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()
@@ -5488,6 +5373,8 @@ end if
 #endif
       end do
       !$omp end parallel do
+      call physici_entry_checkpoint%print_global(zero_4,agcm_commwrld)
+      call physici_exit_checkpoint%print_global(zero_4,agcm_commwrld)
       !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)

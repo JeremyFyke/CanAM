@@ -2887,7 +2887,7 @@ C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT,
      +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
-     +           ITILERADswitch_solar_refraction, 
+     +           ITILERAD, switch_solar_refraction, 
      &              switch_zero_thermal_source)
 
           DO IL=IL1,IL2

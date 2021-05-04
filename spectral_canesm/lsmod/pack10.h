@@ -271,9 +271,9 @@ do n=1,ntrac
   enddo
 enddo
 do l=1,ilev
-do i=il1,il2
-  altipak(ioff+i,l)   = altirow(i,l)
-enddo
+  do i=il1,il2
+    altipak(ioff+i,l)   = altirow(i,l)
+  enddo
 enddo
 
 do l=1,levoz
@@ -459,16 +459,16 @@ fsvpat (ioff+il1:ioff+il2,:)=fsvrot (il1:il2,:)
 parpat (ioff+il1:ioff+il2,:)=parrot (il1:il2,:)
 
 do l = 1, nbs
-do m = 1, im
-do i = il1, il2
-  fsdbpat (ioff+i,m,l)  = fsdbrot (i,m,l)
-  fsfbpat (ioff+i,m,l)  = fsfbrot (i,m,l)
-  csdbpat (ioff+i,m,l)  = csdbrot (i,m,l)
-  csfbpat (ioff+i,m,l)  = csfbrot (i,m,l)
-  fssbpat (ioff+i,m,l)  = fssbrot (i,m,l)
-  fsscbpat(ioff+i,m,l)  = fsscbrot(i,m,l)
-end do
-end do
+  do m = 1, im
+    do i = il1, il2
+      fsdbpat (ioff+i,m,l)  = fsdbrot (i,m,l)
+      fsfbpat (ioff+i,m,l)  = fsfbrot (i,m,l)
+      csdbpat (ioff+i,m,l)  = csdbrot (i,m,l)
+      csfbpat (ioff+i,m,l)  = csfbrot (i,m,l)
+      fssbpat (ioff+i,m,l)  = fssbrot (i,m,l)
+      fsscbpat(ioff+i,m,l)  = fsscbrot(i,m,l)
+    end do
+  end do
 end do
 
 ! * land surface arrays.

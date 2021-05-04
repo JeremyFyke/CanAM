@@ -2856,7 +2856,7 @@ if (lsrad) then
           call pkzeros2(w110_ext_gcm_sa_pak,ijpak,ilev)
       end if ! ivtau
 #endif
-      ENDIF
+endif
 !
 !     * save gwd diagnostic fields under control of switch.
 !

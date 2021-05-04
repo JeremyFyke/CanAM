@@ -1326,28 +1326,28 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     and it is assummed that the horizontal wavenumber is constant
   !     the wkb component is zero on the upper level
 
-!     modified logic for imcons=1
-!     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
-!     was deposited in the top model layer to get the downward control effect
-!     however, that amount of momentum could be too much and result in driving the mean flow
-!     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
-!
-!     in this modified version, a check is put in place to ensure that the amount of momentum
-!     being deposited does not exceed the maximum permissible for each wave. any excess momentum
-!     is deposited in successive layers below with the same checks.
+      !     modified logic for imcons=1
+      !     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
+      !     was deposited in the top model layer to get the downward control effect
+      !     however, that amount of momentum could be too much and result in driving the mean flow
+      !     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
+      !
+      !     in this modified version, a check is put in place to ensure that the amount of momentum
+      !     being deposited does not exceed the maximum permissible for each wave. any excess momentum
+      !     is deposited in successive layers below with the same checks.
       if(imcons == 1) then
          do i=il1,il2
-            if(drag(i).gt.0.) then
-!     dfl - the amount of momentum we would like to deposit in the current level
-!     dft - the amount of momentum we can deposit in the current level
+            if(drag(i) > 0.) then
+               !     dfl - the amount of momentum we would like to deposit in the current level
+               !     dft - the amount of momentum we can deposit in the current level
                dfl=taup(i,1)
                do l=1,ilev
-!     denom - model thickness
-!     umag - magnitude of the wind in the direction of the wave carrying the momentum
+                  !     denom - model thickness
+                  !     umag - magnitude of the wind in the direction of the wave carrying the momentum
                   denom=dsgj(i,l)
                   umag=max(um(i,l)*uvdp(i)+vm(i,l)*uvtp(i),zero)
                   dft=max(min(dfl,umag*denom/ztmst),zero)
-!     if dft is zero all momentum has been deposited so exit the loop
+                  !     if dft is zero all momentum has been deposited so exit the loop
                   if (dft == zero) then
                     exit
                   else
@@ -1971,8 +1971,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           i = (j-1)*lonsl+k
           z = -7.*log(sgj(i,1))
           zsum = z + zsum
-        enddo
-      enddo
+        enddo ! loop 603
+      enddo ! loop 604
       ztop = zsum / flonsl
 !
 !     * log-pressure height of bottom of sponge (km)

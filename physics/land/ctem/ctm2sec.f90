@@ -16,7 +16,7 @@ subroutine ctm2sec(cyear,cday,csec,sec)
   real, intent(in)     :: cyear !<
   real, intent(in)     :: cday !<
   real, intent(in)     :: csec !<
-  real(kind=8), intent(inout)     :: sec !<
+  real*8, intent(inout)     :: sec !<
 
   call timeck(cyear,cday,csec,1)
 

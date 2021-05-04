@@ -161,7 +161,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
 ! * Monin-Obukov stability theory parameters.
 
-  real rmos1,rmos2
+  real :: rmos1
+  real :: rmos2
   common /rmos/ rmos1,rmos2
 
   aa=9.5285714

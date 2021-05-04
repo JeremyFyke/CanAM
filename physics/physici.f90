@@ -4503,6 +4503,12 @@ integer :: iswath !<
       qtprol(il,l) = qtg(il,l)
     end do ! il
   end do  ! l
+
+  call physici_exit_checkpoint%capture(                             &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
+    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,        &
+    dlonrow, tmin, il1, il2 )
+
   return
   !=======================================================================
   6000 format('1INSIDE PHYSICS:')

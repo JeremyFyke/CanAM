@@ -90,7 +90,7 @@ do ibnd = 1, sv_subands
 
   ! read the data from file.
   sv_wrk(:) = 0.0
-  call getfld2(nusv,sv_wrk,nc4to8("time"),-1, &
+  call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
                     nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
     if (.not.ok) call xit('gcm:solv',-2)
     if (ibuf(5).gt.sv_nts_max) then
@@ -108,7 +108,7 @@ enddo
 
 rewind(nusv)
 sv_wrk(:) = 0.0
-call getfld2(nusv,sv_wrk,nc4to8("time"),-1,nc4to8("yrfr"), &
+call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("YRFR"), &
             -1,ibuf,2*sv_nts_max,ok)
 if (.not.ok) call xit('gcm:solv',-4)
 

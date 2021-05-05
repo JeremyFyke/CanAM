@@ -90,11 +90,11 @@
 #endif
 !
 #if defined transient_ozone_concentrations
-      call getranoz(ozpak,ozpal,nc4to8("  oz"),lo,levoz, &
+      call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
                     lon1,nlat,incd,irefyro,iday,kount,ijpak, &
                     nuoz_rad,gll)
 !
-!     call getranoz(o3cpak,o3cpal,nc4to8("  o3"),lochem,levozc, &
+!     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc, &
 !                  lon1,nlat,incd,irefyro,iday,kount,ijpak, &
 !                  nuoz_chem,gll)
 !

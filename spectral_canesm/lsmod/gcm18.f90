@@ -759,6 +759,17 @@ program gcm18
   integer :: nuts
   integer :: nuvt
   integer :: nuxsfx
+#if defined relax
+  integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
+  integer :: iorelax_tspc       ! spectral bias-corrections
+  integer :: iorelax_tg1        ! land tg1 reference
+  integer :: iorelax_wg1        ! land wg1 reference
+  integer :: iorelax_tgrd       ! gridded bias-corrections
+  integer :: iorelax_sst        ! sst reference
+  integer :: iorelax_sicn       ! sicn reference
+  integer :: iorelax_sic        ! sic reference
+  integer :: iorelax_sss        ! sss reference
+#endif
   real :: ocn_master
   real :: pi
   real :: pii
@@ -841,6 +852,7 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
+
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1976,17 +1988,17 @@ real, target  , dimension(205120) :: flatupak !<
         sghalft_p=(sgfullt_p-sgtop)/sqrt(-log(sgdampt_p)) ! gaussian half width
       end if
       if (sgdampt_c==1.0) then
-   sghalft_c=1.e12
+        sghalft_c=1.e12
       else
         sghalft_c=(sgfullt_c-sgtop)/sqrt(-log(sgdampt_c)) ! gaussian half width
       end if
       if (shdampt_t==1.0) then
-   shhalft_t=1.e12
+        shhalft_t=1.e12
       else
-   shhalft_t=(shfullt_t-shtop)/sqrt(-log(shdampt_t)) ! gaussian half width
+        shhalft_t=(shfullt_t-shtop)/sqrt(-log(shdampt_t)) ! gaussian half width
       end if
       if (shdampt_e==1.0) then
-   shhalft_e=1.e12
+        shhalft_e=1.e12
       else
         shhalft_e=(shfullt_e-shtop)/sqrt(-log(shdampt_e)) ! gaussian half width
       end if
@@ -1997,17 +2009,17 @@ real, target  , dimension(205120) :: flatupak !<
         sghalfb_p=(sgfullb_p-sgbot)/sqrt(-log(sgdampb_p)) ! gaussian half width
       end if
       if (sgdampb_c==1.0) then
-   sghalfb_c=1.e12
+        sghalfb_c=1.e12
       else
         sghalfb_c=(sgfullb_c-sgbot)/sqrt(-log(sgdampb_c)) ! gaussian half width
       end if
       if (shdampb_t==1.0) then
-   shhalfb_t=1.e12
+        shhalfb_t=1.e12
       else
-   shhalfb_t=(shfullb_t-shbot)/sqrt(-log(shdampb_t)) ! gaussian half width
+        shhalfb_t=(shfullb_t-shbot)/sqrt(-log(shdampb_t)) ! gaussian half width
       end if
       if (shdampb_e==1.0) then
-   shhalfb_e=1.e12
+        shhalfb_e=1.e12
       else
         shhalfb_e=(shfullb_e-shbot)/sqrt(-log(shdampb_e)) ! gaussian half width
       end if

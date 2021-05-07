@@ -73,12 +73,12 @@ logical :: &
 character*4 :: sv_ib3
 
 ! open the solar variability file.
-inquire(file='solvar',exist=found)
+inquire(file='SOLVAR',exist=found)
 if (found) then
   nusv=newunit(70)
-  open(nusv,file='solvar',form='unformatted')
+  open(nusv,file='SOLVAR',form='unformatted')
 else
-  write(6,*)'file solvar is missing.'
+  write(6,*)'file SOLVAR is missing.'
   call xit('gcm:solv',-1)
 endif
 

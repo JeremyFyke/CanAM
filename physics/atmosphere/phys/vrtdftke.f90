@@ -70,79 +70,79 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
   !     * i/o arrays.
   !
-  real   :: tio    (ilg,ilev) !<
-  real   :: qio    (ilg,ilev) !<
-  real   :: uio    (ilg,ilev) !<
-  real   :: vio    (ilg,ilev) !<
-  real, dimension(ilg,lev,ntrac) :: xio !<
+  real, intent(inout)   :: tio    (ilg,ilev) !<
+  real, intent(inout)   :: qio    (ilg,ilev) !<
+  real, intent(inout)   :: uio    (ilg,ilev) !<
+  real, intent(inout)   :: vio    (ilg,ilev) !<
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xio !<
 
-  real   :: utg    (ilg,ilev) !<
-  real   :: vtg    (ilg,ilev) !<
+  real, intent(inout)   :: utg    (ilg,ilev) !<
+  real, intent(inout)   :: vtg    (ilg,ilev) !<
 
-  real   :: ufsirol(ilg) !<
-  real   :: vfsirol(ilg) !<
-  real   :: ufsorol(ilg) !<
-  real   :: vfsorol(ilg) !<
+  real, intent(inout)   :: ufsirol(ilg) !<
+  real, intent(inout)   :: vfsirol(ilg) !<
+  real, intent(inout)   :: ufsorol(ilg) !<
+  real, intent(inout)   :: vfsorol(ilg) !<
 
-  real   :: ufsrol (ilg) !<
-  real   :: vfsrol (ilg) !<
-  real   :: ufsinst (ilg) !<
-  real   :: vfsinst (ilg) !<
-  real   :: ufs    (ilg) !<
-  real   :: vfs    (ilg) !<
-  real, dimension(ilg) :: pblt !<
+  real, intent(inout)   :: ufsrol (ilg) !<
+  real, intent(inout)   :: vfsrol (ilg) !<
+  real, intent(inout)   :: ufsinst (ilg) !<
+  real, intent(inout)   :: vfsinst (ilg) !<
+  real, intent(inout)   :: ufs    (ilg) !<
+  real, intent(inout)   :: vfs    (ilg) !<
+  real, intent(inout), dimension(ilg) :: pblt !<
 
-  real   :: cndrol (ilg,ilev) !<
-  real   :: deprol (ilg,ilev) !<
-  real   :: wsub   (ilg,ilev) !<
-  real   :: rkmrol (ilg,ilev) !<
-  real   :: rkhrol (ilg,ilev) !<
-  real   :: rkqrol (ilg,ilev) !<
+  real, intent(inout)   :: cndrol (ilg,ilev) !<
+  real, intent(inout)   :: deprol (ilg,ilev) !<
+  real, intent(inout)   :: wsub   (ilg,ilev) !<
+  real, intent(inout)   :: rkmrol (ilg,ilev) !<
+  real, intent(inout)   :: rkhrol (ilg,ilev) !<
+  real, intent(inout)   :: rkqrol (ilg,ilev) !<
   !
   !     * input fields.
   !
-  real   :: gtrot  (ilg,ntile) !<
-  real   :: qgrot  (ilg,ntile) !<
-  real   :: cdmrot (ilg,ntile) !<
-  real   :: qfsrot (ilg,ntile) !<
-  real   :: hfsrot (ilg,ntile) !<
-  real   :: farerot(ilg,ntile) !<
+  real, intent(in)   :: gtrot  (ilg,ntile) !<
+  real, intent(in)   :: qgrot  (ilg,ntile) !<
+  real, intent(in)   :: cdmrot (ilg,ntile) !<
+  real, intent(in)   :: qfsrot (ilg,ntile) !<
+  real, intent(in)   :: hfsrot (ilg,ntile) !<
+  real, intent(in)   :: farerot(ilg,ntile) !<
 
-  real   :: gtagg  (ilg) !<
-  real   :: qgagg  (ilg) !<
-  real   :: cdmagg (ilg) !<
-  real   :: qfsagg (ilg) !<
-  real   :: hfsagg  (ilg) !<
-  real   :: pressg (ilg) !<
-  real   :: crh    (ilg) !<
-  real   :: zspd    (ilg) !<
-  real   :: cqfxrow(ilg) !<
-  real   :: chfxrow(ilg) !<
-  real   :: flnd    (ilg) !<
+  real, intent(in)   :: gtagg  (ilg) !<
+  real, intent(in)   :: qgagg  (ilg) !<
+  real, intent(in)   :: cdmagg (ilg) !<
+  real, intent(in)   :: qfsagg (ilg) !<
+  real, intent(in)   :: hfsagg  (ilg) !<
+  real, intent(in)   :: pressg (ilg) !<
+  real, intent(in)   :: crh    (ilg) !<
+  real, intent(in)   :: zspd    (ilg) !<
+  real, intent(in)   :: cqfxrow(ilg) !<
+  real, intent(in)   :: chfxrow(ilg) !<
+  real, intent(in)   :: flnd    (ilg) !<
 
-  real   :: utendgw(ilg,ilev) !<
-  real   :: vtendgw(ilg,ilev) !<
-  real   :: utendcv(ilg,ilev) !<
-  real   :: vtendcv(ilg,ilev) !<
-  real   :: tsgb   (ilg,ilev) !<
-  real   :: tf     (ilg,ilev) !<
-  real   :: sgj    (ilg,ilev) !<
-  real   :: sgbj   (ilg,ilev) !<
-  real   :: shtxkj (ilg,ilev) !<
-  real   :: shxkj  (ilg,ilev) !<
-  real   :: shtj   (ilg, lev) !<
-  real   :: shbj   (ilg,ilev) !<
-  real   :: shj    (ilg,ilev) !<
-  real   :: dsgj   (ilg,ilev) !<
-  real   :: dshj   (ilg,ilev) !<
-  real   :: cvsg   (ilg,ilev) !<
+  real, intent(in)   :: utendgw(ilg,ilev) !<
+  real, intent(in)   :: vtendgw(ilg,ilev) !<
+  real, intent(in)   :: utendcv(ilg,ilev) !<
+  real, intent(in)   :: vtendcv(ilg,ilev) !<
+  real, intent(in)   :: tsgb   (ilg,ilev) !<
+  real, intent(in)   :: tf     (ilg,ilev) !<
+  real, intent(in)   :: sgj    (ilg,ilev) !<
+  real, intent(in)   :: sgbj   (ilg,ilev) !<
+  real, intent(in)   :: shtxkj (ilg,ilev) !<
+  real, intent(in)   :: shxkj  (ilg,ilev) !<
+  real, intent(in)   :: shtj   (ilg, lev) !<
+  real, intent(in)   :: shbj   (ilg,ilev) !<
+  real, intent(in)   :: shj    (ilg,ilev) !<
+  real, intent(in)   :: dsgj   (ilg,ilev) !<
+  real, intent(in)   :: dshj   (ilg,ilev) !<
+  real, intent(in)   :: cvsg   (ilg,ilev) !<
   ! tkeprog
-  real   :: tkeitm (ilg,ilev) !<
-  real   :: xlmtke (ilg,ilev) !<
-  real   :: svar  (ilg,ilev) !<
-  real, dimension(ilg,ntile,ilev) :: xlmrot !<
+  real, intent(inout)   :: tkeitm (ilg,ilev) !<
+  real, intent(inout)   :: xlmtke (ilg,ilev) !<
+  real, intent(inout)   :: svar  (ilg,ilev) !<
+  real, intent(inout), dimension(ilg,ntile,ilev) :: xlmrot !<
 
-  integer, dimension(ntrac) :: itrphs !<
+  integer, intent(in), dimension(ntrac) :: itrphs !<
   !
   !     * internal work arrays.
   !
@@ -303,24 +303,24 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
   !     * scalars passed in call:
   !
-  real      :: ztmst !<
-  real      :: delt !<
-  real      :: savebeg !<
-  real      :: saverad !<
-  integer   :: ilwc !<
-  integer   :: iiwc !<
-  integer   :: ilg !<
-  integer   :: il1 !<
-  integer   :: il2 !<
-  integer   :: ntile !<
-  integer   :: ilev !<
-  integer   :: lev !<
-  integer   :: levs !<
-  integer   :: ntrac !<
-  integer   :: iowat !<
-  integer   :: iosic !<
-  integer   :: ipam !<
-  integer   :: isavls !<
+  real, intent(in)      :: ztmst !<
+  real, intent(in)      :: delt !<
+  real, intent(in)      :: savebeg !<
+  real, intent(in)      :: saverad !<
+  integer, intent(in)   :: ilwc !<
+  integer, intent(in)   :: iiwc !<
+  integer, intent(in)   :: ilg !<
+  integer, intent(in)   :: il1 !<
+  integer, intent(in)   :: il2 !<
+  integer, intent(in)   :: ntile !<
+  integer, intent(in)   :: ilev !<
+  integer, intent(in)   :: lev !<
+  integer, intent(in)   :: levs !<
+  integer, intent(in)   :: ntrac !<
+  integer, intent(in)   :: iowat !<
+  integer, intent(in)   :: iosic !<
+  integer, intent(in)   :: ipam !<
+  integer, intent(in)   :: isavls !<
   !
   !     * local scalars.
   !

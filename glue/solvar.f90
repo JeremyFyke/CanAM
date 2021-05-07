@@ -12,8 +12,8 @@ module solvar
   real, save, dimension(sv_subands) :: solv=0.0
   integer, save :: sv_nts
   character(len=4), parameter, dimension(sv_subands) :: &
-  sv_bndnames = (/"b101","b102","b103","b104","b105","b106", &
-                  "b107","b108","b109","bnd2","bnd3","bnd4"/)
+  SV_BNDNAMES = (/"B101","B102","B103","B104","B105","B106", &
+                  "B107","B108","B109","BND2","BND3","BND4"/)
 end module solvar
 !> \file
 !> This is an example of adding text at the end of the routine.

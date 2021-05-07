@@ -183,7 +183,7 @@
 ../physics/atmosphere/phys/snow_albval.f90
 ../physics/atmosphere/phys/cld_generator3.f90
 ../physics/atmosphere/phys/vrtdf22.f90
-../physics/atmosphere/phys/vrtdftke.f
+../physics/atmosphere/phys/vrtdftke.f90
 ../physics/atmosphere/phys/vrossr.f90
 ../physics/atmosphere/phys/sdet4.f90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.f90

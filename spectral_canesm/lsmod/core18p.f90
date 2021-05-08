@@ -723,7 +723,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           do il = il1,il2
               ds  = max( smin - esg(il,l - msg) , 0. )
               dq = ds/dsodq
-              qtpfrow(il,l) = qtpfrow(il,l) + dq * rcdt * saverad
+              pm%qtpfrow(il,l) = pm%qtpfrow(il,l) + dq * rcdt * saverad
           end do
           end do
       end if
@@ -749,7 +749,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             do il = il1,il2
               dx  = max( xmin(n) - wtracg(il,l,n) , 0. )
               dq = dx/dxodq
-              xtpfrow(il,l,n) = xtpfrow(il,l,n) + dq * rcdt * saverad
+              pm%xtpfrow(il,l,n) = pm%xtpfrow(il,l,n) + dq * rcdt * saverad
             end do
             end do
           end if
@@ -798,7 +798,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       end if
 #if defined qconsav
               do i = il1,il2
-                qtpfrow(i,l)   = qtpfrow(i,l) + &
+                pm%qtpfrow(i,l)   = pm%qtpfrow(i,l) + &
                             qaddrol(i,l) * rcdt * saverad
               end do
 #endif
@@ -826,8 +826,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         pm%qtphrom(il) = pm%qtphrom(il) + const * dq * savemon
 #if defined qconsav
              dq2           = dq * dq
-             qtphrow(il,1) = qtphrow(il,1) + const * dq * saverad
-             qtphrow(il,2) = qtphrow(il,2) + const * dq2 * saverad
+             pm%qtphrow(il,1) = pm%qtphrow(il,1) + const * dq * saverad
+             pm%qtphrow(il,2) = pm%qtphrow(il,2) + const * dq2 * saverad
 #endif
       end do
     end do
@@ -873,7 +873,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           end if
 #if defined xconsav
               do i = il1,il2
-                xtpfrow(i,l,n)   = xtpfrow(i,l,n) + &
+                pm%xtpfrow(i,l,n)   = pm%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
               end do
 #endif
@@ -897,8 +897,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           pm%xtphrom(il,n)   = pm%xtphrom(il,n)   + const * dx * savemon
 #if defined xconsav
             dx2             = dx * dx
-            xtphrow(il,1,n) = xtphrow(il,1,n) + const * dx * saverad
-            xtphrow(il,2,n) = xtphrow(il,2,n) + const * dx2 * saverad
+            pm%xtphrow(il,1,n) = pm%xtphrow(il,1,n) + const * dx * saverad
+            pm%xtphrow(il,2,n) = pm%xtphrow(il,2,n) + const * dx2 * saverad
 #endif
         end do
       end do
@@ -1042,8 +1042,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         const         = del(il,l) * pressg(il) * fac
         dq            = qtg(il,l) * dtadv
         dq2           = dq * dq
-        qaddrow(il,1) = qaddrow(il,1) + const * dq * saverad
-        qaddrow(il,2) = qaddrow(il,2) + const * dq2 * saverad
+        pm%qaddrow(il,1) = pm%qaddrow(il,1) + const * dq * saverad
+        pm%qaddrow(il,2) = pm%qaddrow(il,2) + const * dq2 * saverad
       end do
       end do
 #endif
@@ -1058,8 +1058,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         const           = del(il,l) * pressg(il) * fac
         dx              = xtg(il,l,n) * dtadv
         dx2             = dx * dx
-        xaddrow(il,1,n) = xaddrow(il,1,n) + const * dx * saverad
-        xaddrow(il,2,n) = xaddrow(il,2,n) + const * dx2 * saverad
+        pm%xaddrow(il,1,n) = pm%xaddrow(il,1,n) + const * dx * saverad
+        pm%xaddrow(il,2,n) = pm%xaddrow(il,2,n) + const * dx2 * saverad
       end do
       end do
       end do

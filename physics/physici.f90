@@ -1827,14 +1827,14 @@ integer :: iswath !<
 !
 !     * interpolate forcing data sets.
 !
-      call intfrc(amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
-             ssldfrow,ressfrow,vessfrow,dsldfrow,redsfrow, &
-             vedsfrow,bcldfrow,rebcfrow,vebcfrow,ocldfrow, &
-             reocfrow,veocfrow,zcdnfrow,bcicfrow,bcdpfrow, &
-             amldfrol,reamfrol,veamfrol,fr1frol,fr2frol, &
-             ssldfrol,ressfrol,vessfrol,dsldfrol,redsfrol, &
-             vedsfrol,bcldfrol,rebcfrol,vebcfrol,ocldfrol, &
-             reocfrol,veocfrol,zcdnfrol,bcicfrol,bcdpfrol, &
+      call intfrc(pm%amldfrow,pm%reamfrow,pm%veamfrow,pm%fr1frow,pm%fr2frow, &
+             pm%ssldfrow,pm%ressfrow,pm%vessfrow,pm%dsldfrow,pm%redsfrow, &
+             pm%vedsfrow,pm%bcldfrow,pm%rebcfrow,pm%vebcfrow,pm%ocldfrow, &
+             pm%reocfrow,pm%veocfrow,pm%zcdnfrow,pm%bcicfrow,pm%bcdpfrow, &
+             pm%amldfrol,pm%reamfrol,pm%veamfrol,pm%fr1frol,pm%fr2frol, &
+             pm%ssldfrol,pm%ressfrol,pm%vessfrol,pm%dsldfrol,pm%redsfrol, &
+             pm%vedsfrol,pm%bcldfrol,pm%rebcfrol,pm%vebcfrol,pm%ocldfrol, &
+             pm%reocfrol,pm%veocfrol,pm%zcdnfrol,pm%bcicfrol,pm%bcdpfrol, &
              il1,il2,ilg,ilev,delt,gmt,iday,mdayt)
 #endif
 #endif
@@ -2038,17 +2038,17 @@ integer :: iswath !<
           duodtg        = (ugrow(il,l)-uxrow(il,l))*rcdt
           duodtn        = (usrow(il,l)-ugrow(il,l))*rcdt
           duodts        = (ufrow(il,l)-usrow(il,l))*rcdt
-          utpgrow(il,l) = utpgrow(il,l) + duodtg*saverad
-          utpnrow(il,l) = utpnrow(il,l) + duodtn*saverad
-          utpsrow(il,l) = utpsrow(il,l) + duodts*saverad
+          pm%utpgrow(il,l) = pm%utpgrow(il,l) + duodtg*saverad
+          pm%utpnrow(il,l) = pm%utpnrow(il,l) + duodtn*saverad
+          pm%utpsrow(il,l) = pm%utpsrow(il,l) + duodts*saverad
 #endif
 #if defined (vprhsc)
           dvodtg        = (vgrow(il,l)-vxrow(il,l))*rcdt
           dvodtn        = (vsrow(il,l)-vgrow(il,l))*rcdt
           dvodts        = (vfrow(il,l)-vsrow(il,l))*rcdt
-          vtpgrow(il,l) = vtpgrow(il,l) + dvodtg*saverad
-          vtpnrow(il,l) = vtpnrow(il,l) + dvodtn*saverad
-          vtpsrow(il,l) = vtpsrow(il,l) + dvodts*saverad
+          pm%vtpgrow(il,l) = pm%vtpgrow(il,l) + dvodtg*saverad
+          pm%vtpnrow(il,l) = pm%vtpnrow(il,l) + dvodtn*saverad
+          pm%vtpsrow(il,l) = pm%vtpsrow(il,l) + dvodts*saverad
 #endif
     end do
   end do
@@ -2151,7 +2151,7 @@ integer :: iswath !<
     do il=il1,il2
 #if defined (tprhsc)
           dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
-          ttpnrow(il,l) = ttpnrow(il,l) + dtodt*saverad
+          pm%ttpnrow(il,l) = pm%ttpnrow(il,l) + dtodt*saverad
           tprow(il,l)   = throw(il,l+1)
 #endif
 #if defined (qprhsc)
@@ -2216,9 +2216,9 @@ integer :: iswath !<
 !     * overwrite emiprically-based cdnc by results from pla calculations.
 !
 #if (defined (pfrc) && defined(cdncfrc))
-      zcdn=max(zcdnfrow,1.e+06)
+      zcdn=max(pm%zcdnfrow,1.e+06)
 #else
-      zcdn=max(zcdnrow,1.e+06)
+      zcdn=max(pm%zcdnrow,1.e+06)
 #endif
 #endif
   !
@@ -2246,40 +2246,40 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-        aggrow (il,l) = aggrow (il,l) + aggrol (il,l)*saverad
-        autrow (il,l) = autrow (il,l) + autrol (il,l)*saverad
-        cndrow (il,l) = cndrow (il,l) + cndrol (il,l)*saverad
-        deprow (il,l) = deprow (il,l) + deprol (il,l)*saverad
-        evprow (il,l) = evprow (il,l) + evprol (il,l)*saverad
-        frhrow (il,l) = frhrow (il,l) + frhrol (il,l)*saverad
-        frkrow (il,l) = frkrow (il,l) + frkrol (il,l)*saverad
-        frsrow (il,l) = frsrow (il,l) + frsrol (il,l)*saverad
+        pm%aggrow (il,l) = pm%aggrow (il,l) + aggrol (il,l)*saverad
+        pm%autrow (il,l) = pm%autrow (il,l) + autrol (il,l)*saverad
+        pm%cndrow (il,l) = pm%cndrow (il,l) + cndrol (il,l)*saverad
+        pm%deprow (il,l) = pm%deprow (il,l) + deprol (il,l)*saverad
+        pm%evprow (il,l) = pm%evprow (il,l) + evprol (il,l)*saverad
+        pm%frhrow (il,l) = pm%frhrow (il,l) + frhrol (il,l)*saverad
+        pm%frkrow (il,l) = pm%frkrow (il,l) + frkrol (il,l)*saverad
+        pm%frsrow (il,l) = pm%frsrow (il,l) + frsrol (il,l)*saverad
         pm%mltirow(il,l) = pm%mltirow(il,l) + mltirol(il,l)*saverad
         pm%mltsrow(il,l) = pm%mltsrow(il,l) + mltsrol(il,l)*saverad
-        raclrow(il,l) = raclrow(il,l) + raclrol(il,l)*saverad
-        rainrow(il,l) = rainrol(il,l)
-        sacirow(il,l) = sacirow(il,l) + sacirol(il,l)*saverad
-        saclrow(il,l) = saclrow(il,l) + saclrol(il,l)*saverad
-        snowrow(il,l) = snowrol(il,l)
-        subrow (il,l) = subrow (il,l) + subrol (il,l)*saverad
-        sedirow(il,l) = sedirow(il,l) + sedirol(il,l)*saverad
+        pm%raclrow(il,l) = pm%raclrow(il,l) + raclrol(il,l)*saverad
+        pm%rainrow(il,l) = rainrol(il,l)
+        pm%sacirow(il,l) = pm%sacirow(il,l) + sacirol(il,l)*saverad
+        pm%saclrow(il,l) = pm%saclrow(il,l) + saclrol(il,l)*saverad
+        pm%snowrow(il,l) = snowrol(il,l)
+        pm%subrow (il,l) = pm%subrow (il,l) + subrol (il,l)*saverad
+        pm%sedirow(il,l) = pm%sedirow(il,l) + sedirol(il,l)*saverad
 !
         viterm      = pressg(il)*dshj(il,l)/grav
-        vaggrow(il) = vaggrow(il) + viterm*aggrol (il,l)*saverad
-        vautrow(il) = vautrow(il) + viterm*autrol (il,l)*saverad
-        vcndrow(il) = vcndrow(il) + viterm*cndrol (il,l)*saverad
-        vdeprow(il) = vdeprow(il) + viterm*deprol (il,l)*saverad
-        vevprow(il) = vevprow(il) + viterm*evprol (il,l)*saverad
-        vfrhrow(il) = vfrhrow(il) + viterm*frhrol (il,l)*saverad
-        vfrkrow(il) = vfrkrow(il) + viterm*frkrol (il,l)*saverad
-        vfrsrow(il) = vfrsrow(il) + viterm*frsrol (il,l)*saverad
-        vmlirow(il) = vmlirow(il) + viterm*mltirol(il,l)*saverad
-        vmlsrow(il) = vmlsrow(il) + viterm*mltsrol(il,l)*saverad
-        vrclrow(il) = vrclrow(il) + viterm*raclrol(il,l)*saverad
-        vscirow(il) = vscirow(il) + viterm*sacirol(il,l)*saverad
-        vsclrow(il) = vsclrow(il) + viterm*saclrol(il,l)*saverad
-        vsubrow(il) = vsubrow(il) + viterm*subrol (il,l)*saverad
-         vsedirow(il) = vsedirow(il) + viterm*sedirol (il,l)*saverad
+        pm%vaggrow(il) = pm%vaggrow(il) + viterm*aggrol (il,l)*saverad
+        pm%vautrow(il) = pm%vautrow(il) + viterm*autrol (il,l)*saverad
+        pm%vcndrow(il) = pm%vcndrow(il) + viterm*cndrol (il,l)*saverad
+        pm%vdeprow(il) = pm%vdeprow(il) + viterm*deprol (il,l)*saverad
+        pm%vevprow(il) = pm%vevprow(il) + viterm*evprol (il,l)*saverad
+        pm%vfrhrow(il) = pm%vfrhrow(il) + viterm*frhrol (il,l)*saverad
+        pm%vfrkrow(il) = pm%vfrkrow(il) + viterm*frkrol (il,l)*saverad
+        pm%vfrsrow(il) = pm%vfrsrow(il) + viterm*frsrol (il,l)*saverad
+        pm%vmlirow(il) = pm%vmlirow(il) + viterm*mltirol(il,l)*saverad
+        pm%vmlsrow(il) = pm%vmlsrow(il) + viterm*mltsrol(il,l)*saverad
+        pm%vrclrow(il) = pm%vrclrow(il) + viterm*raclrol(il,l)*saverad
+        pm%vscirow(il) = pm%vscirow(il) + viterm*sacirol(il,l)*saverad
+        pm%vsclrow(il) = pm%vsclrow(il) + viterm*saclrol(il,l)*saverad
+        pm%vsubrow(il) = pm%vsubrow(il) + viterm*subrol (il,l)*saverad
+         pm%vsedirow(il) = pm%vsedirow(il) + viterm*sedirol (il,l)*saverad
       end do
       end do
 #endif
@@ -2381,9 +2381,9 @@ integer :: iswath !<
                       zclf, zcdn, pm%sclfrow, pm%scdnrow, pm%slwcrow, &
 #if defined (pla)
 #if defined (pfrc)
-                 pressg, pm%tcvrow, bcicfrow, &
+                 pressg, pm%tcvrow, pm%bcicfrow, &
 #else
-                 pressg, pm%tcvrow, bcicrow, &
+                 pressg, pm%tcvrow, pm%bcicrow, &
 #endif
 #else
                  pressg, pm%tcvrow, xrow(1,2,ibcy), &
@@ -2400,10 +2400,10 @@ integer :: iswath !<
       dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
       dqodt         = ( qrow(il,l+1)-qprow(il,l))*rcdt
 #if defined (tprhsc)
-          ttpprow(il,l) = ttpprow(il,l) + dtodt*saverad
+          pm%ttpprow(il,l) = pm%ttpprow(il,l) + dtodt*saverad
 #endif
 #if defined (qprhsc)
-          qtpprow(il,l) = qtpprow(il,l) + dqodt*saverad
+          pm%qtpprow(il,l) = pm%qtpprow(il,l) + dqodt*saverad
 #endif
       pm%ttpprol(il,l) = dtodt
       pm%qtpprol(il,l) = dqodt
@@ -2415,7 +2415,7 @@ integer :: iswath !<
         do l=1,ilev
           do il=il1,il2
             dxodt           = ( xrow(il,l+1,n)-xprow(il,l,n))*rcdt
-            xtpprow(il,l,n) = xtpprow(il,l,n) + dxodt*saverad
+            pm%xtpprow(il,l,n) = pm%xtpprow(il,l,n) + dxodt*saverad
           end do
         end do
       end do
@@ -2517,11 +2517,11 @@ integer :: iswath !<
       depbrol(il1:il2)=max(-vbcbrd2(il1:il2),0.)
 #if defined (xtrapla1)
       do il=il1,il2
-        voacrow(il)=voacrow(il)+min(voabrd2(il),0.)*saverad
-        vbccrow(il)=vbccrow(il)+min(vbcbrd2(il),0.)*saverad
-        vascrow(il)=vascrow(il)+min(vasbrd2(il),0.)*saverad
-        vmdcrow(il)=vmdcrow(il)+min(vmdbrd2(il),0.)*saverad
-        vsscrow(il)=vsscrow(il)+min(vssbrd2(il),0.)*saverad
+        pm%voacrow(il)=pm%voacrow(il)+min(voabrd2(il),0.)*saverad
+        pm%vbccrow(il)=pm%vbccrow(il)+min(vbcbrd2(il),0.)*saverad
+        pm%vascrow(il)=pm%vascrow(il)+min(vasbrd2(il),0.)*saverad
+        pm%vmdcrow(il)=pm%vmdcrow(il)+min(vmdbrd2(il),0.)*saverad
+        pm%vsscrow(il)=pm%vsscrow(il)+min(vssbrd2(il),0.)*saverad
       end do
 #endif
 #endif
@@ -2533,23 +2533,23 @@ integer :: iswath !<
   do l=1,ilev
     do il=il1,il2
 #if defined (tprhsc)
-          ttpmrow(il,l) = ttpmrow(il,l) + tprow(il,l)*saverad
-          ttpcrow(il,l) = ttpcrow(il,l) + tcrow(il,l)*saverad
+          pm%ttpmrow(il,l) = pm%ttpmrow(il,l) + tprow(il,l)*saverad
+          pm%ttpcrow(il,l) = pm%ttpcrow(il,l) + tcrow(il,l)*saverad
 #endif
       txrow  (il,l) = throw(il,l+1)
 #if defined (qprhsc)
-          qtpmrow(il,l) = qtpmrow(il,l) + qprow(il,l)*saverad
-          qtpcrow(il,l) = qtpcrow(il,l) + qcrow(il,l)*saverad
+          pm%qtpmrow(il,l) = pm%qtpmrow(il,l) + qprow(il,l)*saverad
+          pm%qtpcrow(il,l) = pm%qtpcrow(il,l) + qcrow(il,l)*saverad
 #endif
       qxrow  (il,l) = qrow(il,l+1)
 #if defined (uprhsc)
           duodt         = ( urow(il,l)-ucrow(il,l))*rcdt
-          utpcrow(il,l) = utpcrow(il,l) + duodt*saverad
+          pm%utpcrow(il,l) = pm%utpcrow(il,l) + duodt*saverad
           uxrow  (il,l) = urow(il,l)
 #endif
 #if defined (vprhsc)
           dvodt         = ( vrow(il,l)-vcrow(il,l))*rcdt
-          vtpcrow(il,l) = vtpcrow(il,l) + dvodt*saverad
+          pm%vtpcrow(il,l) = pm%vtpcrow(il,l) + dvodt*saverad
           vxrow  (il,l) = vrow(il,l)
 #endif
       pm%ttpmrol(il,l) = tprow(il,l)
@@ -2563,8 +2563,8 @@ integer :: iswath !<
       do n=1,ntrac
         do l=1,ilev
           do il=il1,il2
-            xtpmrow(il,l,n) = xtpmrow(il,l,n) + xprow(il,l,n)*saverad
-            xtpcrow(il,l,n) = xtpcrow(il,l,n) + xcrow(il,l,n)*saverad
+            pm%xtpmrow(il,l,n) = pm%xtpmrow(il,l,n) + xprow(il,l,n)*saverad
+            pm%xtpcrow(il,l,n) = pm%xtpcrow(il,l,n) + xcrow(il,l,n)*saverad
             xxrow  (il,l,n) = xrow (il,l+1,n)
           end do
         end do
@@ -2730,8 +2730,8 @@ integer :: iswath !<
 
 #if (defined(xtrals))
 ! compute the 3d cloud microphysical properties
-      call cloud_props_3d(rliqrol,ricerol,cliqrol, & ! output
- cicerol,rlncrol, &
+      call cloud_props_3d(pm%rliqrol,pm%ricerol,pm%cliqrol, & ! output
+ pm%cicerol,pm%rlncrol, &
                      clw_sub, cic_sub, rel_sub, & ! input
  rei_sub, cldcdd, &
                      cldwatmin, ilg, il1, il2, ilev, &
@@ -2739,9 +2739,9 @@ integer :: iswath !<
 
 ! compute the cloud top effective radius for liquid and ice clouds
 
-      call cloud_top_props(reliqrol,reicerol,cldliqrol, & ! output
- cldicerol,ctlncrol, &
-                      cllncrol, &
+      call cloud_top_props(pm%reliqrol,pm%reicerol,pm%cldliqrol, & ! output
+ pm%cldicerol,pm%ctlncrol, &
+                      pm%cllncrol, &
                       clw_sub, cic_sub, rel_sub, & ! input
  rei_sub, cldcdd, dz, &
                       cldwatmin, ilg, il1, il2, ilev, &
@@ -2809,72 +2809,72 @@ integer :: iswath !<
 #if defined (pla)
 #if defined (pfrc)
 #if defined (amradfrc)
-      aerin(:,:,1)=amldfrow
-      aerin(:,:,2)=reamfrow
-      aerin(:,:,3)=veamfrow
-      aerin(:,:,4)=fr1frow
-      aerin(:,:,5)=fr2frow
+      aerin(:,:,1)=pm%amldfrow
+      aerin(:,:,2)=pm%reamfrow
+      aerin(:,:,3)=pm%veamfrow
+      aerin(:,:,4)=pm%fr1frow
+      aerin(:,:,5)=pm%fr2frow
 #else
-      aerin(:,:,1)=amldrow
-      aerin(:,:,2)=reamrow
-      aerin(:,:,3)=veamrow
-      aerin(:,:,4)=fr1row
-      aerin(:,:,5)=fr2row
+      aerin(:,:,1)=pm%amldrow
+      aerin(:,:,2)=pm%reamrow
+      aerin(:,:,3)=pm%veamrow
+      aerin(:,:,4)=pm%fr1row
+      aerin(:,:,5)=pm%fr2row
 #endif
 #if defined (ssradfrc)
-      aerin(:,:,6)=ssldfrow
-      aerin(:,:,7)=ressfrow
-      aerin(:,:,8)=vessfrow
+      aerin(:,:,6)=pm%ssldfrow
+      aerin(:,:,7)=pm%ressfrow
+      aerin(:,:,8)=pm%vessfrow
 #else
-      aerin(:,:,6)=ssldrow
-      aerin(:,:,7)=ressrow
-      aerin(:,:,8)=vessrow
+      aerin(:,:,6)=pm%ssldrow
+      aerin(:,:,7)=pm%ressrow
+      aerin(:,:,8)=pm%vessrow
 #endif
 #if defined (dsradfrc)
-      aerin(:,:,9)=dsldfrow
-      aerin(:,:,10)=redsfrow
-      aerin(:,:,11)=vedsfrow
+      aerin(:,:,9)=pm%dsldfrow
+      aerin(:,:,10)=pm%redsfrow
+      aerin(:,:,11)=pm%vedsfrow
 #else
-      aerin(:,:,9)=dsldrow
-      aerin(:,:,10)=redsrow
-      aerin(:,:,11)=vedsrow
+      aerin(:,:,9)=pm%dsldrow
+      aerin(:,:,10)=pm%redsrow
+      aerin(:,:,11)=pm%vedsrow
 #endif
 #if defined (bcradfrc)
-      aerin(:,:,12)=bcldfrow
-      aerin(:,:,13)=rebcfrow
-      aerin(:,:,14)=vebcfrow
+      aerin(:,:,12)=pm%bcldfrow
+      aerin(:,:,13)=pm%rebcfrow
+      aerin(:,:,14)=pm%vebcfrow
 #else
-      aerin(:,:,12)=bcldrow
-      aerin(:,:,13)=rebcrow
-      aerin(:,:,14)=vebcrow
+      aerin(:,:,12)=pm%bcldrow
+      aerin(:,:,13)=pm%rebcrow
+      aerin(:,:,14)=pm%vebcrow
 #endif
 #if defined (ocradfrc)
-      aerin(:,:,15)=ocldfrow
-      aerin(:,:,16)=reocfrow
-      aerin(:,:,17)=veocfrow
+      aerin(:,:,15)=pm%ocldfrow
+      aerin(:,:,16)=pm%reocfrow
+      aerin(:,:,17)=pm%veocfrow
 #else
-      aerin(:,:,15)=ocldrow
-      aerin(:,:,16)=reocrow
-      aerin(:,:,17)=veocrow
+      aerin(:,:,15)=pm%ocldrow
+      aerin(:,:,16)=pm%reocrow
+      aerin(:,:,17)=pm%veocrow
 #endif
 #else
-      aerin(:,:,1)=amldrow
-      aerin(:,:,2)=reamrow
-      aerin(:,:,3)=veamrow
-      aerin(:,:,4)=fr1row
-      aerin(:,:,5)=fr2row
-      aerin(:,:,6)=ssldrow
-      aerin(:,:,7)=ressrow
-      aerin(:,:,8)=vessrow
-      aerin(:,:,9)=dsldrow
-      aerin(:,:,10)=redsrow
-      aerin(:,:,11)=vedsrow
-      aerin(:,:,12)=bcldrow
-      aerin(:,:,13)=rebcrow
-      aerin(:,:,14)=vebcrow
-      aerin(:,:,15)=ocldrow
-      aerin(:,:,16)=reocrow
-      aerin(:,:,17)=veocrow
+      aerin(:,:,1)=pm%amldrow
+      aerin(:,:,2)=pm%reamrow
+      aerin(:,:,3)=pm%veamrow
+      aerin(:,:,4)=pm%fr1row
+      aerin(:,:,5)=pm%fr2row
+      aerin(:,:,6)=pm%ssldrow
+      aerin(:,:,7)=pm%ressrow
+      aerin(:,:,8)=pm%vessrow
+      aerin(:,:,9)=pm%dsldrow
+      aerin(:,:,10)=pm%redsrow
+      aerin(:,:,11)=pm%vedsrow
+      aerin(:,:,12)=pm%bcldrow
+      aerin(:,:,13)=pm%rebcrow
+      aerin(:,:,14)=pm%vebcrow
+      aerin(:,:,15)=pm%ocldrow
+      aerin(:,:,16)=pm%reocrow
+      aerin(:,:,17)=pm%veocrow
 #endif
 #else
       aerin(:,:,1)=xrow(:,2:ilev+1,iso4)
@@ -2979,10 +2979,10 @@ integer :: iswath !<
 
          do k = 1, ilev
             do il = il1, il2
-               rmixrow(il,k) = rmixrow(il,k)+rmixrol(il,k)*savecosp
-               smixrow(il,k) = smixrow(il,k)+smixrol(il,k)*savecosp
-               rrefrow(il,k) = rrefrow(il,k)+rrefrol(il,k)*savecosp
-               srefrow(il,k) = srefrow(il,k)+srefrol(il,k)*savecosp
+               pm%rmixrow(il,k) = pm%rmixrow(il,k)+rmixrol(il,k)*savecosp
+               pm%smixrow(il,k) = pm%smixrow(il,k)+smixrol(il,k)*savecosp
+               pm%rrefrow(il,k) = pm%rrefrow(il,k)+rrefrol(il,k)*savecosp
+               pm%srefrow(il,k) = pm%srefrow(il,k)+srefrol(il,k)*savecosp
             end do
          end do
       end if
@@ -3095,7 +3095,7 @@ integer :: iswath !<
             !--- add t_* - t_o to the current control temp
             !--- using wrk_r as temporary space
             wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
-                             + rdtrom_r(il1:il2,1:ilev,nrf)
+                             + pm%rdtrom_r(il1:il2,1:ilev,nrf)
             call thcal4 (throw_r, tfrow_r, wrk_r, pm%gtrow, &
                     shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
           else
@@ -3164,84 +3164,84 @@ integer :: iswath !<
 #ifdef pam
       if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=amldrow
-        aerin(:,:,2)=reamrow
-        aerin(:,:,3)=veamrow
-        aerin(:,:,4)=fr1row
-        aerin(:,:,5)=fr2row
+        aerin(:,:,1)=pm%amldrow
+        aerin(:,:,2)=pm%reamrow
+        aerin(:,:,3)=pm%veamrow
+        aerin(:,:,4)=pm%fr1row
+        aerin(:,:,5)=pm%fr2row
       else if (nint(rmso4i)==0 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==0) then
         aerin(:,:,1)=0.
-        aerin(:,:,2)=reamrow
-        aerin(:,:,3)=veamrow
-        aerin(:,:,4)=fr1row
-        aerin(:,:,5)=fr2row
+        aerin(:,:,2)=pm%reamrow
+        aerin(:,:,3)=pm%veamrow
+        aerin(:,:,4)=pm%fr1row
+        aerin(:,:,5)=pm%fr2row
       else if (nint(rmso4i)==0 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=sulirow
-        aerin(:,:,2)=rsuirow
-        aerin(:,:,3)=vsuirow
-        aerin(:,:,4)=f1surow
-        aerin(:,:,5)=f2surow
+        aerin(:,:,1)=pm%sulirow
+        aerin(:,:,2)=pm%rsuirow
+        aerin(:,:,3)=pm%vsuirow
+        aerin(:,:,4)=pm%f1surow
+        aerin(:,:,5)=pm%f2surow
       else if (nint(rmso4i)==1 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=bclirow
-        aerin(:,:,2)=rbcirow
-        aerin(:,:,3)=vbcirow
-        aerin(:,:,4)=f1bcrow
-        aerin(:,:,5)=f2bcrow
+        aerin(:,:,1)=pm%bclirow
+        aerin(:,:,2)=pm%rbcirow
+        aerin(:,:,3)=pm%vbcirow
+        aerin(:,:,4)=pm%f1bcrow
+        aerin(:,:,5)=pm%f2bcrow
       else if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==0) then
-        aerin(:,:,1)=oclirow
-        aerin(:,:,2)=rocirow
-        aerin(:,:,3)=vocirow
-        aerin(:,:,4)=f1ocrow
-        aerin(:,:,5)=f2ocrow
+        aerin(:,:,1)=pm%oclirow
+        aerin(:,:,2)=pm%rocirow
+        aerin(:,:,3)=pm%vocirow
+        aerin(:,:,4)=pm%f1ocrow
+        aerin(:,:,5)=pm%f2ocrow
       else
         call xit('PHYSICI',-41)
       end if
-      aerin(:,:,6)=ssldrow*rmss
-      aerin(:,:,7)=ressrow*rmss
-      aerin(:,:,8)=vessrow*rmss
-      aerin(:,:,9)=dsldrow*rmdu
-      aerin(:,:,10)=redsrow*rmdu
-      aerin(:,:,11)=vedsrow*rmdu
-      aerin(:,:,12)=bcldrow*rmbc
-      aerin(:,:,13)=rebcrow*rmbc
-      aerin(:,:,14)=vebcrow*rmbc
-      aerin(:,:,15)=ocldrow*rmoc
-      aerin(:,:,16)=reocrow*rmoc
-      aerin(:,:,17)=veocrow*rmoc
+      aerin(:,:,6)=pm%ssldrow*rmss
+      aerin(:,:,7)=pm%ressrow*rmss
+      aerin(:,:,8)=pm%vessrow*rmss
+      aerin(:,:,9)=pm%dsldrow*rmdu
+      aerin(:,:,10)=pm%redsrow*rmdu
+      aerin(:,:,11)=pm%vedsrow*rmdu
+      aerin(:,:,12)=pm%bcldrow*rmbc
+      aerin(:,:,13)=pm%rebcrow*rmbc
+      aerin(:,:,14)=pm%vebcrow*rmbc
+      aerin(:,:,15)=pm%ocldrow*rmoc
+      aerin(:,:,16)=pm%reocrow*rmoc
+      aerin(:,:,17)=pm%veocrow*rmoc
 #else
       if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=amldfrow
-        aerin(:,:,2)=reamfrow
-        aerin(:,:,3)=veamfrow
-        aerin(:,:,4)=fr1frow
-        aerin(:,:,5)=fr2frow
+        aerin(:,:,1)=pm%amldfrow
+        aerin(:,:,2)=pm%reamfrow
+        aerin(:,:,3)=pm%veamfrow
+        aerin(:,:,4)=pm%fr1frow
+        aerin(:,:,5)=pm%fr2frow
       else if (nint(rmso4i)==0 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==0) then
         aerin(:,:,1)=0.
-        aerin(:,:,2)=reamfrow
-        aerin(:,:,3)=veamfrow
-        aerin(:,:,4)=fr1frow
-        aerin(:,:,5)=fr2frow
+        aerin(:,:,2)=pm%reamfrow
+        aerin(:,:,3)=pm%veamfrow
+        aerin(:,:,4)=pm%fr1frow
+        aerin(:,:,5)=pm%fr2frow
       else
         call xit('PHYSICI',-42)
       end if
-      aerin(:,:,6)=ssldfrow*rmss
-      aerin(:,:,7)=ressfrow*rmss
-      aerin(:,:,8)=vessfrow*rmss
-      aerin(:,:,9)=dsldfrow*rmdu
-      aerin(:,:,10)=redsfrow*rmdu
-      aerin(:,:,11)=vedsfrow*rmdu
-      aerin(:,:,12)=bcldfrow*rmbc
-      aerin(:,:,13)=rebcfrow*rmbc
-      aerin(:,:,14)=vebcfrow*rmbc
-      aerin(:,:,15)=ocldfrow*rmoc
-      aerin(:,:,16)=reocfrow*rmoc
-      aerin(:,:,17)=veocfrow*rmoc
+      aerin(:,:,6)=pm%ssldfrow*rmss
+      aerin(:,:,7)=pm%ressfrow*rmss
+      aerin(:,:,8)=pm%vessfrow*rmss
+      aerin(:,:,9)=pm%dsldfrow*rmdu
+      aerin(:,:,10)=pm%redsfrow*rmdu
+      aerin(:,:,11)=pm%vedsfrow*rmdu
+      aerin(:,:,12)=pm%bcldfrow*rmbc
+      aerin(:,:,13)=pm%rebcfrow*rmbc
+      aerin(:,:,14)=pm%vebcfrow*rmbc
+      aerin(:,:,15)=pm%ocldfrow*rmoc
+      aerin(:,:,16)=pm%reocfrow*rmoc
+      aerin(:,:,17)=pm%veocfrow*rmoc
 #endif
 #endif
 
@@ -3294,29 +3294,29 @@ integer :: iswath !<
 
       itilerad=1
 
-          call raddriv10(hrsrow_r(1,1,nrf), hrlrow_r(1,1,nrf), &
-                    hrscrow_r(1,1,nrf), hrlcrow_r(1,1,nrf), &
+          call raddriv10(pm%hrsrow_r(1,1,nrf), pm%hrlrow_r(1,1,nrf), &
+                    pm%hrscrow_r(1,1,nrf), pm%hrlcrow_r(1,1,nrf), &
                hrsh2orow_r, hrso3row_r, hrsco2row_r, &
                hrso2row_r,  hrsch4row_r, &
                hrlh2orow_r, hrlo3row_r, hrlco2row_r, &
                hrlch4row_r, hrln2orow_r, &
-  fsaurol_r(1,1,nrf),fsadrol_r(1,1,nrf),flaurol_r(1,1,nrf), &
-  fladrol_r(1,1,nrf),fscurol_r(1,1,nrf),fscdrol_r(1,1,nrf), &
-  flcurol_r(1,1,nrf),flcdrol_r(1,1,nrf), &
-               fsgrol_r(1,nrf),fsdrol_r,fsfrol_r,fsvrol_r, &
+  pm%fsaurol_r(1,1,nrf),pm%fsadrol_r(1,1,nrf),pm%flaurol_r(1,1,nrf), &
+  pm%fladrol_r(1,1,nrf),pm%fscurol_r(1,1,nrf),pm%fscdrol_r(1,1,nrf), &
+  pm%flcurol_r(1,1,nrf),pm%flcdrol_r(1,1,nrf), &
+               pm%fsgrol_r(1,nrf),fsdrol_r,fsfrol_r,fsvrol_r, &
                fsirol_r, &
-               fdlrol_r(1,nrf), flgrol_r(1,nrf), fdlcrol_r(1,nrf), &
-               csbrol_r(1,nrf), clbrol_r(1,nrf), &
-               fsrrol_r(1,nrf), fsrcrol_r(1,nrf), olrrol_r(1,nrf), &
-               olrcrol_r(1,nrf), &
-               parrol_r, csdrol_r, csfrol_r, fslorol_r(1,nrf), &
+               pm%fdlrol_r(1,nrf), pm%flgrol_r(1,nrf), pm%fdlcrol_r(1,nrf), &
+               pm%csbrol_r(1,nrf), pm%clbrol_r(1,nrf), &
+               pm%fsrrol_r(1,nrf), pm%fsrcrol_r(1,nrf), pm%olrrol_r(1,nrf), &
+               pm%olrcrol_r(1,nrf), &
+               parrol_r, csdrol_r, csfrol_r, pm%fslorol_r(1,nrf), &
                fsamrol_r, &
-               flamrol_r, fsorol_r(1,nrf), &
+               flamrol_r, pm%fsorol_r(1,nrf), &
                fsdbrol_r, fsfbrol_r, csdbrol_r, csfbrol_r, &
                fssbrol_r, fsscbrol_r, wrkarol_r, wrkbrol_r, &
-               fsgrot_r(1,1,nrf), fsdrot_r, fsfrot_r, fsvrot_r, &
-               fsirot_r, fdlrot_r, flgrot_r(1,1,nrf), fdlcrot_r, &
-               csbrot_r(1,1,nrf), clbrot_r(1,1,nrf), &
+               pm%fsgrot_r(1,1,nrf), fsdrot_r, fsfrot_r, fsvrot_r, &
+               fsirot_r, fdlrot_r, pm%flgrot_r(1,1,nrf), fdlcrot_r, &
+               pm%csbrot_r(1,1,nrf), pm%clbrot_r(1,1,nrf), &
                parrot_r, csdrot_r, csfrot_r, &
                fsdbrot_r, fsfbrot_r, csdbrot_r, csfbrot_r, &
                fssbrot_r, fsscbrot_r, tbndrol_r, ea55rol_r, &
@@ -3350,9 +3350,9 @@ integer :: iswath !<
           do il=il1,il2
             !--- assign "ROL_R" variables as needed.
             fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
-            fssrol_r(il,nrf)  = fssfact
+            pm%fssrol_r(il,nrf)  = fssfact
             csdf              = csdrol_r(il) + csfrol_r(il)
-            fsscrol_r(il,nrf) = max(csdf, zero)
+            pm%fsscrol_r(il,nrf) = max(csdf, zero)
           end do  ! il
 
         end do
@@ -3466,14 +3466,14 @@ integer :: iswath !<
 ! accumulate radiative flux profiles
       do l = 1, ilev+2
          do il = il1, il2
-            fsaurow(il,l) = fsaurow(il,l) + pm%fsaurol(il,l)*saverad
-            fsadrow(il,l) = fsadrow(il,l) + pm%fsadrol(il,l)*saverad
-            flaurow(il,l) = flaurow(il,l) + pm%flaurol(il,l)*saverad
-            fladrow(il,l) = fladrow(il,l) + pm%fladrol(il,l)*saverad
-            fscurow(il,l) = fscurow(il,l) + pm%fscurol(il,l)*saverad
-            fscdrow(il,l) = fscdrow(il,l) + pm%fscdrol(il,l)*saverad
-            flcurow(il,l) = flcurow(il,l) + pm%flcurol(il,l)*saverad
-            flcdrow(il,l) = flcdrow(il,l) + pm%flcdrol(il,l)*saverad
+            pm%fsaurow(il,l) = pm%fsaurow(il,l) + pm%fsaurol(il,l)*saverad
+            pm%fsadrow(il,l) = pm%fsadrow(il,l) + pm%fsadrol(il,l)*saverad
+            pm%flaurow(il,l) = pm%flaurow(il,l) + pm%flaurol(il,l)*saverad
+            pm%fladrow(il,l) = pm%fladrow(il,l) + pm%fladrol(il,l)*saverad
+            pm%fscurow(il,l) = pm%fscurow(il,l) + pm%fscurol(il,l)*saverad
+            pm%fscdrow(il,l) = pm%fscdrow(il,l) + pm%fscdrol(il,l)*saverad
+            pm%flcurow(il,l) = pm%flcurow(il,l) + pm%flcurol(il,l)*saverad
+            pm%flcdrow(il,l) = pm%flcdrow(il,l) + pm%flcdrol(il,l)*saverad
          end do ! il
       end do ! l
 #endif
@@ -3566,10 +3566,10 @@ integer :: iswath !<
       pm%tbndrow(il,l) = pm%tbndrow(il,l) + pm%tbndrol(il,l)*saverad
       pm%ea55row(il,l) = pm%ea55row(il,l) + pm%ea55rol(il,l)*saverad
 #if (defined (tprhsc) || defined (radforce))
-            ttpsrow(il,l) = ttpsrow(il,l)+pm%hrsrow(il,l)*saverad
-            ttplrow(il,l) = ttplrow(il,l)+pm%hrlrow(il,l)*saverad
-            ttscrow(il,l) = ttscrow(il,l)+pm%hrscrow(il,l)*saverad
-            ttlcrow(il,l) = ttlcrow(il,l)+pm%hrlcrow(il,l)*saverad
+            pm%ttpsrow(il,l) = pm%ttpsrow(il,l)+pm%hrsrow(il,l)*saverad
+            pm%ttplrow(il,l) = pm%ttplrow(il,l)+pm%hrlrow(il,l)*saverad
+            pm%ttscrow(il,l) = pm%ttscrow(il,l)+pm%hrscrow(il,l)*saverad
+            pm%ttlcrow(il,l) = pm%ttlcrow(il,l)+pm%hrlcrow(il,l)*saverad
 #endif
       pm%ttpsrol(il,l) = pm%hrsrow(il,l)
       pm%ttplrol(il,l) = pm%hrlrow(il,l)
@@ -3583,44 +3583,44 @@ integer :: iswath !<
         !--- adjusted radiative forcing
         do nrf=1,nrfp
           do il=il1,il2
-            ll=max(kthrol(il),1)
+            ll=max(pm%kthrol(il),1)
             !--- update t_*-t_o above the tropopause
             !--- note: stratosphere in levels 1:kthrol(il)
-            rdtrol_r(il,1:ll,nrf) = &
-          (hrsrow_r(il,1:ll,nrf) + hrlrow_r(il,1:ll,nrf) &
+            pm%rdtrol_r(il,1:ll,nrf) = &
+          (pm%hrsrow_r(il,1:ll,nrf) + pm%hrlrow_r(il,1:ll,nrf) &
          - pm%hrsrow  (il,1:ll)     - pm%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-            ll=min(kthrol(il)+1,ilev)
-            rdtrol_r(il,ll:ilev,nrf) = 0.0
+            ll=min(pm%kthrol(il)+1,ilev)
+            pm%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do
       else
         !--- instantaneous radiative forcing
         !--- zero out array holding t_* - t_o
-        rdtrol_r(:,:,:)=0.0
+        pm%rdtrol_r(:,:,:)=0.0
       end if
 
       do nrf=1,nrfp
 ! accumulate radiative flux profiles from secondary radiation calls
          do l=1,ilev+2
           do il=il1,il2
-            fsaurow_r(il,l,nrf) = fsaurow_r(il,l,nrf) &
-                           + fsaurol_r(il,l,nrf)*saverad
-            fsadrow_r(il,l,nrf) = fsadrow_r(il,l,nrf) &
-                           + fsadrol_r(il,l,nrf)*saverad
-            flaurow_r(il,l,nrf) = flaurow_r(il,l,nrf) &
-                           + flaurol_r(il,l,nrf)*saverad
-            fladrow_r(il,l,nrf) = fladrow_r(il,l,nrf) &
-                           + fladrol_r(il,l,nrf)*saverad
-            fscurow_r(il,l,nrf) = fscurow_r(il,l,nrf) &
-                           + fscurol_r(il,l,nrf)*saverad
-            fscdrow_r(il,l,nrf) = fscdrow_r(il,l,nrf) &
-                           + fscdrol_r(il,l,nrf)*saverad
-            flcurow_r(il,l,nrf) = flcurow_r(il,l,nrf) &
-                           + flcurol_r(il,l,nrf)*saverad
-            flcdrow_r(il,l,nrf) = flcdrow_r(il,l,nrf) &
-                           + flcdrol_r(il,l,nrf)*saverad
+            pm%fsaurow_r(il,l,nrf) = pm%fsaurow_r(il,l,nrf) &
+                           + pm%fsaurol_r(il,l,nrf)*saverad
+            pm%fsadrow_r(il,l,nrf) = pm%fsadrow_r(il,l,nrf) &
+                           + pm%fsadrol_r(il,l,nrf)*saverad
+            pm%flaurow_r(il,l,nrf) = pm%flaurow_r(il,l,nrf) &
+                           + pm%flaurol_r(il,l,nrf)*saverad
+            pm%fladrow_r(il,l,nrf) = pm%fladrow_r(il,l,nrf) &
+                           + pm%fladrol_r(il,l,nrf)*saverad
+            pm%fscurow_r(il,l,nrf) = pm%fscurow_r(il,l,nrf) &
+                           + pm%fscurol_r(il,l,nrf)*saverad
+            pm%fscdrow_r(il,l,nrf) = pm%fscdrow_r(il,l,nrf) &
+                           + pm%fscdrol_r(il,l,nrf)*saverad
+            pm%flcurow_r(il,l,nrf) = pm%flcurow_r(il,l,nrf) &
+                           + pm%flcurol_r(il,l,nrf)*saverad
+            pm%flcdrow_r(il,l,nrf) = pm%flcdrow_r(il,l,nrf) &
+                           + pm%flcdrol_r(il,l,nrf)*saverad
           end do ! il
          end do ! l
 
@@ -3628,42 +3628,42 @@ integer :: iswath !<
         do l=1,ilev
         do il=il1,il2
             !--- temperature anomaly
-            rdtrow_r(il,l,nrf) = rdtrow_r(il,l,nrf) + &
-                            rdtrol_r(il,l,nrf) * saverad
+            pm%rdtrow_r(il,l,nrf) = pm%rdtrow_r(il,l,nrf) + &
+                            pm%rdtrol_r(il,l,nrf) * saverad
         end do
         end do
       end do
 #endif
 #if (defined(xtrals) && (defined(use_cosp) || defined(use_mcica)))
       do il = il1, il2
-         reliqrow(il)  = reliqrow(il) &
-                  + (reliqrol(il)*cldliqrol(il))*saverad
+         pm%reliqrow(il)  = pm%reliqrow(il) &
+                  + (pm%reliqrol(il)*pm%cldliqrol(il))*saverad
 
-         reicerow(il)  = reicerow(il) &
-                  + (reicerol(il)*cldicerol(il))*saverad
+         pm%reicerow(il)  = pm%reicerow(il) &
+                  + (pm%reicerol(il)*pm%cldicerol(il))*saverad
 
-         ctlncrow(il)  = ctlncrow(il) &
-                  + (ctlncrol(il)*cldliqrol(il))*saverad
+         pm%ctlncrow(il)  = pm%ctlncrow(il) &
+                  + (pm%ctlncrol(il)*pm%cldliqrol(il))*saverad
 
-         cllncrow(il)  = cllncrow(il) &
-                  + (cllncrol(il)*cldliqrol(il))*saverad
+         pm%cllncrow(il)  = pm%cllncrow(il) &
+                  + (pm%cllncrol(il)*pm%cldliqrol(il))*saverad
 
-         cldliqrow(il) = cldliqrow(il) + cldliqrol(il)*saverad
-         cldicerow(il) = cldicerow(il) + cldicerol(il)*saverad
+         pm%cldliqrow(il) = pm%cldliqrow(il) + pm%cldliqrol(il)*saverad
+         pm%cldicerow(il) = pm%cldicerow(il) + pm%cldicerol(il)*saverad
       end do ! il
 
       do l = 1, ilev
          do il = il1, il2
-            rliqrow(il,l) = rliqrow(il,l) &
-                     + (rliqrol(il,l)*cliqrol(il,l))*saverad
-            ricerow(il,l) = ricerow(il,l) &
-                     + (ricerol(il,l)*cicerol(il,l))*saverad
+            pm%rliqrow(il,l) = pm%rliqrow(il,l) &
+                     + (pm%rliqrol(il,l)*pm%cliqrol(il,l))*saverad
+            pm%ricerow(il,l) = pm%ricerow(il,l) &
+                     + (pm%ricerol(il,l)*pm%cicerol(il,l))*saverad
 
-            rlncrow(il,l) = rlncrow(il,l) &
-                     + (rlncrol(il,l)*cliqrol(il,l))*saverad
+            pm%rlncrow(il,l) = pm%rlncrow(il,l) &
+                     + (pm%rlncrol(il,l)*pm%cliqrol(il,l))*saverad
 
-            cliqrow(il,l) = cliqrow(il,l) + cliqrol(il,l)*saverad
-            cicerow(il,l) = cicerow(il,l) + cicerol(il,l)*saverad
+            pm%cliqrow(il,l) = pm%cliqrow(il,l) + pm%cliqrol(il,l)*saverad
+            pm%cicerow(il,l) = pm%cicerow(il,l) + pm%cicerol(il,l)*saverad
          end do ! il
       end do ! l
 #endif
@@ -3901,7 +3901,7 @@ integer :: iswath !<
                   pm%wetfrow,  pm%wetsrow,  pm%lghtrow, &
                   pm%cfgprol,  pm%cfrvrol,  pm%cfrhrol,  pm%cfrdrol, &
 #if (defined(pla) && defined(pfrc))
-                  pm%refrow, pm%refrot, pm%bcsnrow, pm%bcsnrot, bcdpfrow, &
+                  pm%refrow, pm%refrot, pm%bcsnrow, pm%bcsnrot, pm%bcdpfrow, &
 #else
                   pm%refrow, pm%refrot, pm%bcsnrow, pm%bcsnrot, pm%depbrow, &
 #endif
@@ -4178,11 +4178,11 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-        cndrow (il,l) = cndrow (il,l) + cndrol (il,l)*saverad
-        deprow (il,l) = deprow (il,l) + deprol (il,l)*saverad
+        pm%cndrow (il,l) = pm%cndrow (il,l) + cndrol (il,l)*saverad
+        pm%deprow (il,l) = pm%deprow (il,l) + deprol (il,l)*saverad
         viterm        = pressg(il)*dshj(il,l)/grav
-        vcndrow(il)   = vcndrow(il) + viterm*cndrol (il,l)*saverad
-        vdeprow(il)   = vdeprow(il) + viterm*deprol (il,l)*saverad
+        pm%vcndrow(il)   = pm%vcndrow(il) + viterm*cndrol (il,l)*saverad
+        pm%vdeprow(il)   = pm%vdeprow(il) + viterm*deprol (il,l)*saverad
       end do
       end do
 #endif
@@ -4195,18 +4195,18 @@ integer :: iswath !<
       dtodt         = (throw(il,l+1)-txrow(il,l))*rcdt
       dqodt         = ( qrow(il,l+1)-qxrow(il,l))*rcdt
 #if defined (tprhsc)
-             ttpvrow(il,l) = ttpvrow(il,l) + dtodt*saverad
+             pm%ttpvrow(il,l) = pm%ttpvrow(il,l) + dtodt*saverad
 #endif
 #if defined (qprhsc)
-             qtpvrow(il,l) = qtpvrow(il,l) + dqodt*saverad
+             pm%qtpvrow(il,l) = pm%qtpvrow(il,l) + dqodt*saverad
 #endif
 #if defined (uprhsc)
              duodt         = ( urow(il,l)-uxrow(il,l))*rcdt
-             utpvrow(il,l) = utpvrow(il,l) + duodt*saverad
+             pm%utpvrow(il,l) = pm%utpvrow(il,l) + duodt*saverad
 #endif
 #if defined (vprhsc)
              dvodt         = ( vrow(il,l)-vxrow(il,l))*rcdt
-             vtpvrow(il,l) = vtpvrow(il,l) + dvodt*saverad
+             pm%vtpvrow(il,l) = pm%vtpvrow(il,l) + dvodt*saverad
 #endif
       pm%ttpvrol(il,l) = dtodt
       pm%qtpvrol(il,l) = dqodt
@@ -4218,7 +4218,7 @@ integer :: iswath !<
           do l=1,ilev
           do il=il1,il2
             dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
-            xtpvrow(il,l,n) = xtpvrow(il,l,n) + dxodt*saverad
+            pm%xtpvrow(il,l,n) = pm%xtpvrow(il,l,n) + dxodt*saverad
   end do
   end do
   end do ! loop 521
@@ -4234,17 +4234,17 @@ integer :: iswath !<
 !
         zfsh(il1:il2)=0.
         leva=22
-        call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
-                pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &
-                qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
-                qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                qdcbrow,onvbrow,onmbrow,oncbrow,osvbrow, &
-                osmbrow,oscbrow,ogvbrow,ogmbrow,ogcbrow, &
-                devbrow,pdevrow,dembrow,decbrow,divbrow, &
-                pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
-                rembrow,recbrow,rivbrow,privrow,rimbrow, &
-                ricbrow, &
+        call pamdriv(pm%oednrow,pm%oercrow,pm%oidnrow,pm%oircrow,pm%svvbrow, &
+                pm%psvvrow,pm%svmbrow,pm%svcbrow,pm%pnvbrow,pm%pnmbrow, &
+                pm%pncbrow,pm%psvbrow,pm%psmbrow,pm%pscbrow,pm%qnvbrow, &
+                pm%qnmbrow,pm%qncbrow,pm%qsvbrow,pm%qsmbrow,pm%qscbrow, &
+                pm%qgvbrow,pm%qgmbrow,pm%qgcbrow,pm%qdvbrow,pm%qdmbrow, &
+                pm%qdcbrow,pm%onvbrow,pm%onmbrow,pm%oncbrow,pm%osvbrow, &
+                pm%osmbrow,pm%oscbrow,pm%ogvbrow,pm%ogmbrow,pm%ogcbrow, &
+                pm%devbrow,pm%pdevrow,pm%dembrow,pm%decbrow,pm%divbrow, &
+                pm%pdivrow,pm%dimbrow,pm%dicbrow,pm%revbrow,pm%prevrow, &
+                pm%rembrow,pm%recbrow,pm%rivbrow,pm%privrow,pm%rimbrow, &
+                pm%ricbrow, &
                 xrow,pm%sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
                 il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                 ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
@@ -4259,46 +4259,46 @@ integer :: iswath !<
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                 dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
-                co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
-                cornrow,cormrow,rsn1row,rsm1row, &
-                vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
-                vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
-                vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
-                ssunrow,scndrow,sgsprow,defxrow,defnrow, &
-                acasrow,acoarow,acbcrow,acssrow,acmdrow, &
+                co2_ppm,kount,tmin,pm%zcdnrow,pm%bcicrow,depbrol, &
+                pm%cornrow,pm%cormrow,pm%rsn1row,pm%rsm1row, &
+                pm%vrn1row,pm%vrm1row,pm%rsn2row,pm%rsm2row,pm%vrn2row, &
+                pm%vrm2row,pm%rsn3row,pm%rsm3row,pm%vrn3row,pm%vrm3row, &
+                pm%vncnrow,pm%vasnrow,pm%vscdrow,pm%vgsprow,pm%sncnrow, &
+                pm%ssunrow,pm%scndrow,pm%sgsprow,pm%defxrow,pm%defnrow, &
+                pm%acasrow,pm%acoarow,pm%acbcrow,pm%acssrow,pm%acmdrow, &
                 pm%ntrow,pm%n20row,pm%n50row,pm%n100row,pm%n200row, &
-                wtrow,w20row,w50row,w100row,w200row,ccnrow, &
-                ccnerow,cc02row,cc04row,cc08row,cc16row, &
-                rcrirow,supsrow,voaerow,vbcerow,vaserow, &
-                vmderow,vsserow,voawrow,vbcwrow,vaswrow, &
-                vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
-                vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
-                vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                vas3row,henrrow,o3frrow,h2o2frrow,wparrow, &
-                vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                dncorow,pm%duwdrow,pm%dustrow,pm%duthrow,pm%fallrow, &
-                pm%fa10row,pm%fa2row ,pm%fa1row ,pm%usmkrow,defarow, &
-                defcrow,sicn_crt,saverad,isvdust,leva)
+                pm%wtrow,pm%w20row,pm%w50row,pm%w100row,pm%w200row,pm%ccnrow, &
+                pm%ccnerow,pm%cc02row,pm%cc04row,pm%cc08row,pm%cc16row, &
+                pm%rcrirow,pm%supsrow,pm%voaerow,pm%vbcerow,pm%vaserow, &
+                pm%vmderow,pm%vsserow,pm%voawrow,pm%vbcwrow,pm%vaswrow, &
+                pm%vmdwrow,pm%vsswrow,pm%voadrow,pm%vbcdrow,pm%vasdrow, &
+                pm%vmddrow,pm%vssdrow,pm%voagrow,pm%vbcgrow,pm%vasgrow, &
+                pm%vmdgrow,pm%vssgrow,pm%vasirow,pm%vas1row,pm%vas2row, &
+                pm%vas3row,pm%henrrow,pm%o3frrow,pm%h2o2frrow,pm%wparrow, &
+                pm%vccnrow,pm%vcnerow,pm%dmacrow,pm%dmcorow,pm%dnacrow, &
+                pm%dncorow,pm%duwdrow,pm%dustrow,pm%duthrow,pm%fallrow, &
+                pm%fa10row,pm%fa2row ,pm%fa1row ,pm%usmkrow,pm%defarow, &
+                pm%defcrow,sicn_crt,saverad,isvdust,leva)
 !
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.
 !
       call pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
               ilev,dp,throw,rhc,ph,pm%cldtrol,cszrow, &
-              ssldrow,ressrow,vessrow,dsldrow,redsrow, &
-              vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
-              reocrow,veocrow,amldrow,reamrow,veamrow, &
-              fr1row,fr2row,sulirow,rsuirow,vsuirow, &
-              f1surow,f2surow,bclirow,rbcirow,vbcirow, &
-              f1bcrow,f2bcrow,oclirow,rocirow,vocirow, &
-              f1ocrow,f2ocrow,sdvlrow,sdnurow,sdmarow, &
-              sdacrow,sdcorow,sssnrow,smdnrow,sianrow, &
-              sssmrow,smdmrow,sewmrow,ssumrow,socmrow, &
-              sbcmrow,siwmrow,tnssrow,tnmdrow,tniarow, &
-              tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
-              snssrow,snmdrow,sniarow,smssrow,smmdrow, &
-              smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-              pm25row,pm10row,dm25row,dm10row,saverad,iradforce)
+              pm%ssldrow,pm%ressrow,pm%vessrow,pm%dsldrow,pm%redsrow, &
+              pm%vedsrow,pm%bcldrow,pm%rebcrow,pm%vebcrow,pm%ocldrow, &
+              pm%reocrow,pm%veocrow,pm%amldrow,pm%reamrow,pm%veamrow, &
+              pm%fr1row,pm%fr2row,pm%sulirow,pm%rsuirow,pm%vsuirow, &
+              pm%f1surow,pm%f2surow,pm%bclirow,pm%rbcirow,pm%vbcirow, &
+              pm%f1bcrow,pm%f2bcrow,pm%oclirow,pm%rocirow,pm%vocirow, &
+              pm%f1ocrow,pm%f2ocrow,pm%sdvlrow,pm%sdnurow,pm%sdmarow, &
+              pm%sdacrow,pm%sdcorow,pm%sssnrow,pm%smdnrow,pm%sianrow, &
+              pm%sssmrow,pm%smdmrow,pm%sewmrow,pm%ssumrow,pm%socmrow, &
+              pm%sbcmrow,pm%siwmrow,pm%tnssrow,pm%tnmdrow,pm%tniarow, &
+              pm%tmssrow,pm%tmmdrow,pm%tmocrow,pm%tmbcrow,pm%tmsprow, &
+              pm%snssrow,pm%snmdrow,pm%sniarow,pm%smssrow,pm%smmdrow, &
+              pm%smocrow,pm%smbcrow,pm%smsprow,pm%siwhrow,pm%sewhrow, &
+              pm%pm25row,pm%pm10row,pm%dm25row,pm%dm10row,saverad,iradforce)
 #endif
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.
@@ -4432,7 +4432,7 @@ integer :: iswath !<
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
 #if defined (tprhsc)
-          ttpkrow(il,l) = ttpkrow(il,l) + dtodt*saverad
+          pm%ttpkrow(il,l) = pm%ttpkrow(il,l) + dtodt*saverad
 #endif
     end do
   end do ! loop 975
@@ -4450,7 +4450,7 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-          ttprow(il,l) = ttprow(il,l) + ttg(il,l)*saverad
+          pm%ttprow(il,l) = pm%ttprow(il,l) + ttg(il,l)*saverad
   end do
   end do ! loop 992
 #endif
@@ -4460,7 +4460,7 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-          qtprow(il,l) = qtprow(il,l) + qtg(il,l)*saverad
+          pm%qtprow(il,l) = pm%qtprow(il,l) + qtg(il,l)*saverad
   end do
   end do ! loop 993
 #endif
@@ -4470,7 +4470,7 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-          utprow(il,l) = utprow(il,l) + utg(il,l)*saverad
+          pm%utprow(il,l) = pm%utprow(il,l) + utg(il,l)*saverad
   end do
   end do ! loop 994
 #endif
@@ -4480,7 +4480,7 @@ integer :: iswath !<
 !
       do l=1,ilev
       do il=il1,il2
-          vtprow(il,l) = vtprow(il,l) + vtg(il,l)*saverad
+          pm%vtprow(il,l) = pm%vtprow(il,l) + vtg(il,l)*saverad
   end do
   end do ! loop 995
 #endif
@@ -4491,7 +4491,7 @@ integer :: iswath !<
       do n=1,ntrac
       do l=1,ilev
         do il=il1,il2
-          xtprow(il,l,n) = xtprow(il,l,n) + xtg(il,l,n)*saverad
+          pm%xtprow(il,l,n) = pm%xtprow(il,l,n) + xtg(il,l,n)*saverad
         end do
       end do
       end do

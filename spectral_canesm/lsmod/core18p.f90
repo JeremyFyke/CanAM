@@ -222,6 +222,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
+  use phys_mpi_mod, only : pm => phys_mpi
 #if defined use_cosp
       use cosp_defs
 #endif
@@ -475,7 +476,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 #include "com15i.h"
 #include "com15pg.h"
 #include "compak12.h"
-#include "comrow12.h"
   !
   !     * i/o accumulation arrays.
   !
@@ -609,7 +609,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     wj(i)      = wjpak(ioff + i)
     dlon(i)    = dlonpak(ioff + i)
     radjn(i)   = radj(i)
-    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * flndrow(i)/(2.0 * real(lonsl))  ! m^2
+    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * pm%flndrow(i)/(2.0 * real(lonsl))  ! m^2
   end do
   !
   !     * zero out physics tendencies for resulting accumulation
@@ -677,7 +677,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     ag,bg, ah,bh, acg,bcg, ach,bch, pressg, &
                     ilev,ilev + 1,ilg,il1,il2,j,ptoit)
   !
-  call calcw (wg, ometrow, &
+  call calcw (wg, pm%ometrow, &
                   cg, ug, vg, tg, psdlg, psdpg, pressg, &
                   sgj, dsgj, dshj, dlnsgj, &
                   a1sgj, b1sgj, a2sgj, b2sgj, db, &
@@ -690,7 +690,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      qtpfrom(i) = qtpfrom(i) + &
+      pm%qtpfrom(i) = pm%qtpfrom(i) + &
                       pressg(i) * del(i,l)/grav * &
                       max(smin - esg(i,l),0.) * savemon * rcdt
     end do
@@ -700,7 +700,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     if (itradv(n) /= 0) then
       do l = 1,ilev
         do i = il1,il2
-          xtpfrom(i,n) = xtpfrom(i,n) + &
+          pm%xtpfrom(i,n) = pm%xtpfrom(i,n) + &
                               pressg(i) * del(i,l)/grav * &
                               max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
         end do
@@ -819,11 +819,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     do l = msg + 1,ilev
       do il = il1,il2
         qold  = qg(il,l)
-        afact = (1. - qsclm) * qsrcm * qwfmrol(il,l) + qsclm
+        afact = (1. - qsclm) * qsrcm * pm%qwfmrol(il,l) + qsclm
         qg(il,l) = qg(il,l) * (1. + (qsrcrm1 - 1.) * afact)
         dq    = qg(il,l) - qold
         const = del(il,l) * pressg(il) * fac
-        qtphrom(il) = qtphrom(il) + const * dq * savemon
+        pm%qtphrom(il) = pm%qtphrom(il) + const * dq * savemon
 #if defined qconsav
              dq2           = dq * dq
              qtphrow(il,1) = qtphrow(il,1) + const * dq * saverad
@@ -889,12 +889,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       do l = 1,ilev
         do il = il1,il2
           xold  = xg(il,l,n)
-          afact = (1. - xsclm(n)) * xsrcm(n) * xwfmrol(il,l,n) &
+          afact = (1. - xsclm(n)) * xsrcm(n) * pm%xwfmrol(il,l,n) &
                     + xsclm(n)
           xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
           dx    = xg(il,l,n) - xold
           const = del(il,l) * pressg(il) * fac
-          xtphrom(il,n)   = xtphrom(il,n)   + const * dx * savemon
+          pm%xtphrom(il,n)   = pm%xtphrom(il,n)   + const * dx * savemon
 #if defined xconsav
             dx2             = dx * dx
             xtphrow(il,1,n) = xtphrow(il,1,n) + const * dx * saverad
@@ -920,7 +920,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
   !
-  phierow = 0.
+  pm%phierow = 0.
   !
   !     * perform physics calculations.
   !
@@ -987,7 +987,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      qtptrom(i) = qtptrom(i) + &
+      pm%qtptrom(i) = pm%qtptrom(i) + &
                       pressg(i) * del(i,l)/grav * &
                       max(estg(i,l),0.) * savemon
     end do
@@ -1013,7 +1013,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     !
     do l = 1,ilev
       do il = il1,il2
-        xtptrom(il,n) = xtptrom(il,n) + &
+        pm%xtptrom(il,n) = pm%xtptrom(il,n) + &
                           pressg(il) * del(il,l)/grav * &
                           max(wtractg(il,l,n),0.) * savemon
       end do
@@ -1084,8 +1084,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = 1,ilev
     do il = il1,il2
-      qwfmrol(il,l) = qwf0rol(il,l)
-      qwf0rol(il,l) = abs(qtg(il,l))
+      pm%qwfmrol(il,l) = pm%qwf0rol(il,l)
+      pm%qwf0rol(il,l) = abs(qtg(il,l))
     end do
   end do
   !
@@ -1093,7 +1093,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        if (abs(xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
+        if (abs(pm%xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
       end do
     end do
   end do
@@ -1105,7 +1105,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        xwfmrol(il,l,n) = xwf0rol(il,l,n)
+        pm%xwfmrol(il,l,n) = pm%xwf0rol(il,l,n)
         !
         !         * for general tracers, the tendency used for conservation is
         !         * based on mmr, but for co2 in the context of the carbon
@@ -1117,7 +1117,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
           end if
 #endif
-        xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
+        pm%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
       end do
     end do
   end do
@@ -1136,8 +1136,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * finally, compute contributions to global integrals for this pass.
   !
-  call enerqx4(totenerj(1,4,j),qmomj(1,j),  qwf0rol,scalj(1,j), &
-                   tracolj (1,1,j),tmomj(1,1,j),xwf0rol,tscalj(1,1,j), &
+  call enerqx4(totenerj(1,4,j),qmomj(1,j),  pm%qwf0rol,scalj(1,j), &
+                   tracolj (1,1,j),tmomj(1,1,j),pm%xwf0rol,tscalj(1,1,j), &
                    xorow,itrac,ntrac,iten, &
                    qorow,pressg,iqen, &
                    dshj,il1,il2,ilg,ilev,lonsl, &
@@ -1154,8 +1154,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)
-    bwgk(j) = bwgk(j) + wx * bwgkrol(il) * farerot(il,iulak)
-    qfso(j) = qfso(j) + wx * qfsorol(il) * farerot(il,iowat)
+    bwgk(j) = bwgk(j) + wx * pm%bwgkrol(il) * pm%farerot(il,iulak)
+    qfso(j) = qfso(j) + wx * pm%qfsorol(il) * pm%farerot(il,iowat)
   end do
   !
   !     * do quadrature for xsfx and sampled xtvi
@@ -1163,8 +1163,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do il = 1,lonp
       wx      = 0.5 * wj(il)/real(lonsl)
-      xsfx(n,j) = xsfx(n,j) + wx * xsfxrow(il,n)
-      xtvi(n,j) = xtvi(n,j) + wx * xtviros(il,n)
+      xsfx(n,j) = xsfx(n,j) + wx * pm%xsfxrow(il,n)
+      xtvi(n,j) = xtvi(n,j) + wx * pm%xtviros(il,n)
     end do
   end do
   !

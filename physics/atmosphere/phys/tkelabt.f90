@@ -1,21 +1,26 @@
-      SUBROUTINE TKELABT(LTKET,ILEV,IM)
+subroutine tkelabt(ltket,ilev,im)
 
-C     * Sep 13/20 - M.Lazare. New routine for TKE.
-C 
-C     * DEFINES LEVEL INDEX VALUES FOR TKE TILED FIELD "XLMPAT".
-C 
-      IMPLICIT NONE
+  !     * sep 13/20 - m.lazare. new routine for tke.
+  !
+  !     * defines level index values for tke tiled field "XLMPAT".
+  !
+  implicit none
 
-      INTEGER ILEV,IM,L,M,MLTK
+  integer, intent(in) :: ilev !<
+  integer, intent(in) :: im !<
+  integer :: l !<
+  integer :: m !<
+  integer :: mltk !<
 
-      INTEGER LTKET(IM*ILEV)
-C-----------------------------------------------------------------------
-      MLTK=0
-      DO 100 L=1,ILEV
-      DO 100 M=1,IM
-        MLTK       = MLTK+1
-        LTKET(MLTK) = 1000*L + M 
-  100 CONTINUE
-  
-      RETURN
-      END
+  integer, intent(inout), dimension(im*ilev) :: ltket !<
+  !-----------------------------------------------------------------------
+  mltk=0
+  do l=1,ilev
+    do m=1,im
+      mltk        = mltk+1
+      ltket(mltk) = 1000*l + m
+    end do
+  end do ! loop 100
+
+  return
+end

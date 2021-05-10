@@ -63,10 +63,9 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !     *    zom/  : work arrays used for scaling zomin/zohin
   !     *    zoh     on stable side, as part of calculation.
-!     * logical switch
+  !     * logical switch
 
-      logical tke
-
+  logical :: tke
 
   !     * integer :: constants.
 

@@ -41,42 +41,42 @@
         dp(il1:il2,l)=pressg(il1:il2)*dshj(il1:il2,l)
       end do
       do l=1,ilev
-        zfs(il1:il2,l)=zf(il1:il2,l)+phisrow(il1:il2)/grav
+        zfs(il1:il2,l)=zf(il1:il2,l)+pm%phisrow(il1:il2)/grav
       end do
       zfs(il1:il2,ilev+1)=0.
 !
 !     * save altitude.
 !
       do l=2,ilev
-        altirow(il1:il2,l)=altirow(il1:il2,l) + &
+        pm%altirow(il1:il2,l)=pm%altirow(il1:il2,l) + &
                       0.5*(zfs(il1:il2,l)+zfs(il1:il2,l-1))*saverad
       end do
       l=1
-      altirow(il1:il2,l)=altirow(il1:il2,l) + (zfs(il1:il2,l) + &
+      pm%altirow(il1:il2,l)=pm%altirow(il1:il2,l) + (zfs(il1:il2,l) + &
                     0.5*(zfs(il1:il2,l)-zfs(il1:il2,l+1)))*saverad
 !
 !---------------------------------------------------------------------
 !     * natural emissions.
 !
       call xtevolc4(xemis,pressg,dshj,zf, &
-               escvrow,ehcvrow,esevrow,ehevrow,esvcrow, &
-               esverow,dsuem2,psuef2,iso2,saverad,isvchem,ipam, &
+               pm%escvrow,pm%ehcvrow,pm%esevrow,pm%ehevrow,pm%esvcrow, &
+               pm%esverow,dsuem2,psuef2,iso2,saverad,isvchem,ipam, &
                ilg,il1,il2,ilev,lev,ntrac,dtadv)
-      call xtesoa3(xemis,pressg,dshj,eostrow,ipam,ogpp, &
+      call xtesoa3(xemis,pressg,dshj,pm%eostrow,ipam,ogpp, &
               ioco,iocy,ilg,il1,il2,ilev,lev,ntrac,dtadv)
       call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,dtadv,kount, &
                 jl,lnz0row,fcanrow,icanp1,throw(1,2),gtrowbs, &
-                ustarbs,gtrot(1,iowat),pressg,dshj,dmsorow,edmsrow, &
-                shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
-                flndrow,fwatrow,fnrol, &
-                spotrow,st01row, &
-                st02row,st03row,st04row,st06row, &
-                st13row,st14row,st15row,st16row, &
-                st17row,suz0row,pdsfrow,isvdust, &
-                fallrow,fa10row,fa2row,fa1row, &
-                duwdrow,dustrow,duthrow,usmkrow, &
+                ustarbs,pm%gtrot(1,iowat),pressg,dshj,pm%dmsorow,pm%edmsrow, &
+                shj,pm%sicnrow,pm%edsorow,pm%edslrow,zspdso,zspdsbs, &
+                pm%flndrow,fwatrow,fnrol, &
+                pm%spotrow,pm%st01row, &
+                pm%st02row,pm%st03row,pm%st04row,pm%st06row, &
+                pm%st13row,pm%st14row,pm%st15row,pm%st16row, &
+                pm%st17row,pm%suz0row,pm%pdsfrow,isvdust, &
+                pm%fallrow,pm%fa10row,pm%fa2row,pm%fa1row, &
+                pm%duwdrow,pm%dustrow,pm%duthrow,pm%usmkrow, &
                 clayrow,sandrow,orgmrow,bsfrac,smfrac, &
-                esdrow,ignd,ipam,sicn_crt, &
+                pm%esdrow,ignd,ipam,sicn_crt, &
                 issa,issc,idua,iduc,idms,iso2,saverad,isvchem)
 !
 !     * anthropogenic and anthropogenically influenced emissions.
@@ -84,17 +84,17 @@
 #if defined emists
 #ifndef pla
       call xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
-              fbbcrow,fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
+              pm%fbbcrow,pm%fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
               levair,il1,il2,lev,ilg,ilev,ntrac)
 #else
       call xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
               dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
               dsuem4,psuef1,psuef2,psuef3,psuef4, &
-              sairrow,ssfcrow,sbiorow,sshirow, &
-              sstkrow,sfirrow,bairrow,bsfcrow,bbiorow, &
-              bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
-              obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
-              fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
+              pm%sairrow,pm%ssfcrow,pm%sbiorow,pm%sshirow, &
+              pm%sstkrow,pm%sfirrow,pm%bairrow,pm%bsfcrow,pm%bbiorow, &
+              pm%bshirow,pm%bstkrow,pm%bfirrow,pm%oairrow,pm%osfcrow, &
+              pm%obiorow,pm%oshirow,pm%ostkrow,pm%ofirrow,pm%fbbcrow, &
+              pm%fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
               levair,iso2,il1,il2,lev,ilg,ilev,ntrac)
 #endif
 #endif
@@ -108,18 +108,18 @@
 !
 #if defined xtrachem
 #if defined emists
-        eaisrow(il1:il2)=eaisrow(il1:il2)+sairrow(il1:il2)*saverad
-        esfsrow(il1:il2)=esfsrow(il1:il2)+ssfcrow(il1:il2)*saverad
-        estsrow(il1:il2)=estsrow(il1:il2)+sstkrow(il1:il2)*saverad
-        efisrow(il1:il2)=efisrow(il1:il2)+sfirrow(il1:il2)*saverad
-        eaibrow(il1:il2)=eaibrow(il1:il2)+bairrow(il1:il2)*saverad
-        esfbrow(il1:il2)=esfbrow(il1:il2)+bsfcrow(il1:il2)*saverad
-        estbrow(il1:il2)=estbrow(il1:il2)+bstkrow(il1:il2)*saverad
-        efibrow(il1:il2)=efibrow(il1:il2)+bfirrow(il1:il2)*saverad
-        eaiorow(il1:il2)=eaiorow(il1:il2)+oairrow(il1:il2)*saverad
-        esforow(il1:il2)=esforow(il1:il2)+osfcrow(il1:il2)*saverad
-        estorow(il1:il2)=estorow(il1:il2)+ostkrow(il1:il2)*saverad
-        efiorow(il1:il2)=efiorow(il1:il2)+ofirrow(il1:il2)*saverad
+        pm%eaisrow(il1:il2)=pm%eaisrow(il1:il2)+pm%sairrow(il1:il2)*saverad
+        pm%esfsrow(il1:il2)=pm%esfsrow(il1:il2)+pm%ssfcrow(il1:il2)*saverad
+        pm%estsrow(il1:il2)=pm%estsrow(il1:il2)+pm%sstkrow(il1:il2)*saverad
+        pm%efisrow(il1:il2)=pm%efisrow(il1:il2)+pm%sfirrow(il1:il2)*saverad
+        pm%eaibrow(il1:il2)=pm%eaibrow(il1:il2)+pm%bairrow(il1:il2)*saverad
+        pm%esfbrow(il1:il2)=pm%esfbrow(il1:il2)+pm%bsfcrow(il1:il2)*saverad
+        pm%estbrow(il1:il2)=pm%estbrow(il1:il2)+pm%bstkrow(il1:il2)*saverad
+        pm%efibrow(il1:il2)=pm%efibrow(il1:il2)+pm%bfirrow(il1:il2)*saverad
+        pm%eaiorow(il1:il2)=pm%eaiorow(il1:il2)+pm%oairrow(il1:il2)*saverad
+        pm%esforow(il1:il2)=pm%esforow(il1:il2)+pm%osfcrow(il1:il2)*saverad
+        pm%estorow(il1:il2)=pm%estorow(il1:il2)+pm%ostkrow(il1:il2)*saverad
+        pm%efiorow(il1:il2)=pm%efiorow(il1:il2)+pm%ofirrow(il1:il2)*saverad
 #endif
 #endif
 #endif

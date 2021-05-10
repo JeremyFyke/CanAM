@@ -12,11 +12,11 @@
 !---------------------------------------------------------------------
 !     * interpolate basic tracer emission arrays.
 !
-call intcac(eostrow,eostrol, &
+call intcac(pm%eostrow,pm%eostrol, &
                   il1,il2,ilg,ilev,delt,gmt,iday,mdayt)
 !
 #if defined transient_aerosol_emissions
-      call intprf(fbbcrow,fbbcrol,fairrow,fairrol, &
+      call intprf(pm%fbbcrow,pm%fbbcrol,pm%fairrow,pm%fairrol, &
              ilg,il1,il2,levwf,levair,delt,gmt,iday,mdayt)
 #endif
 !---------------------------------------------------------------------
@@ -34,14 +34,14 @@ call intcac(eostrow,eostrol, &
 #if defined emists
 !     * interpolate emissions.
 !
-      call inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
-               sbiorol,sshirow,sshirol,sstkrow,sstkrol, &
-               sfirrow,sfirrol,oairrow,oairrol,osfcrow, &
-               osfcrol,obiorow,obiorol,oshirow,oshirol, &
-               ostkrow,ostkrol,ofirrow,ofirrol,bairrow, &
-               bairrol,bsfcrow,bsfcrol,bbiorow,bbiorol, &
-               bshirow,bshirol,bstkrow,bstkrol,bfirrow, &
-               bfirrol,ilg,il1,il2,delt,gmt,iday,mdayt)
+      call inttemi2(pm%sairrow,pm%sairrol,pm%ssfcrow,pm%ssfcrol,pm%sbiorow, &
+               pm%sbiorol,pm%sshirow,pm%sshirol,pm%sstkrow,pm%sstkrol, &
+               pm%sfirrow,pm%sfirrol,pm%oairrow,pm%oairrol,pm%osfcrow, &
+               pm%osfcrol,pm%obiorow,pm%obiorol,pm%oshirow,pm%oshirol, &
+               pm%ostkrow,pm%ostkrol,pm%ofirrow,pm%ofirrol,pm%bairrow, &
+               pm%bairrol,pm%bsfcrow,pm%bsfcrol,pm%bbiorow,pm%bbiorol, &
+               pm%bshirow,pm%bshirol,pm%bstkrow,pm%bstkrol,pm%bfirrow, &
+               pm%bfirrol,ilg,il1,il2,delt,gmt,iday,mdayt)
 #endif
 #if defined emists
 #ifndef pla
@@ -49,28 +49,28 @@ call intcac(eostrow,eostrol, &
 !---------------------------------------------------------------------
 !     * fill 2d tracer emisssion arrays with interpolated results.
 !
-      x2demisa(il1:il2,iso2)=sairrow(il1:il2)
-      x2demiss(il1:il2,iso2)=ssfcrow(il1:il2)
-      x2demisk(il1:il2,iso2)=sstkrow(il1:il2)
-      x2demisf(il1:il2,iso2)=sfirrow(il1:il2)
+      x2demisa(il1:il2,iso2)=pm%sairrow(il1:il2)
+      x2demiss(il1:il2,iso2)=pm%ssfcrow(il1:il2)
+      x2demisk(il1:il2,iso2)=pm%sstkrow(il1:il2)
+      x2demisf(il1:il2,iso2)=pm%sfirrow(il1:il2)
 !
-      x2demisa(il1:il2,ioco)=.5*oairrow(il1:il2)
-      x2demiss(il1:il2,ioco)=.5*osfcrow(il1:il2)
-      x2demisk(il1:il2,ioco)=.5*ostkrow(il1:il2)
-      x2demisf(il1:il2,ioco)=.5*ofirrow(il1:il2)
-      x2demisa(il1:il2,iocy)=.5*oairrow(il1:il2)
-      x2demiss(il1:il2,iocy)=.5*osfcrow(il1:il2)
-      x2demisk(il1:il2,iocy)=.5*ostkrow(il1:il2)
-      x2demisf(il1:il2,iocy)=.5*ofirrow(il1:il2)
+      x2demisa(il1:il2,ioco)=.5*pm%oairrow(il1:il2)
+      x2demiss(il1:il2,ioco)=.5*pm%osfcrow(il1:il2)
+      x2demisk(il1:il2,ioco)=.5*pm%ostkrow(il1:il2)
+      x2demisf(il1:il2,ioco)=.5*pm%ofirrow(il1:il2)
+      x2demisa(il1:il2,iocy)=.5*pm%oairrow(il1:il2)
+      x2demiss(il1:il2,iocy)=.5*pm%osfcrow(il1:il2)
+      x2demisk(il1:il2,iocy)=.5*pm%ostkrow(il1:il2)
+      x2demisf(il1:il2,iocy)=.5*pm%ofirrow(il1:il2)
 !
-      x2demisa(il1:il2,ibco)=.8*bairrow(il1:il2)
-      x2demiss(il1:il2,ibco)=.8*bsfcrow(il1:il2)
-      x2demisk(il1:il2,ibco)=.8*bstkrow(il1:il2)
-      x2demisf(il1:il2,ibco)=.8*bfirrow(il1:il2)
-      x2demisa(il1:il2,ibcy)=.2*bairrow(il1:il2)
-      x2demiss(il1:il2,ibcy)=.2*bsfcrow(il1:il2)
-      x2demisk(il1:il2,ibcy)=.2*bstkrow(il1:il2)
-      x2demisf(il1:il2,ibcy)=.2*bfirrow(il1:il2)
+      x2demisa(il1:il2,ibco)=.8*pm%bairrow(il1:il2)
+      x2demiss(il1:il2,ibco)=.8*pm%bsfcrow(il1:il2)
+      x2demisk(il1:il2,ibco)=.8*pm%bstkrow(il1:il2)
+      x2demisf(il1:il2,ibco)=.8*pm%bfirrow(il1:il2)
+      x2demisa(il1:il2,ibcy)=.2*pm%bairrow(il1:il2)
+      x2demiss(il1:il2,ibcy)=.2*pm%bsfcrow(il1:il2)
+      x2demisk(il1:il2,ibcy)=.2*pm%bstkrow(il1:il2)
+      x2demisf(il1:il2,ibcy)=.2*pm%bfirrow(il1:il2)
 #endif
 #endif
 !> \file

@@ -563,7 +563,7 @@
 ../spectral_canesm/modl/trigpak.f90
 ../spectral_canesm/modl/hydlab.f90
 ../spectral_canesm/modl/rlncon5.f90
-../spectral_canesm/modl/oxilab.f
+../spectral_canesm/modl/oxilab.f90
 ../spectral_canesm/modl/ozilab2.f90
 ../spectral_canesm/modl/ingcm12.f90
 ../spectral_canesm/modl/idatec.f90

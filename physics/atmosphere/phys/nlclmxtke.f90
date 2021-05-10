@@ -92,7 +92,91 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: acor1
+  real :: acort
+  real :: alph
+  real :: aratio
+  real :: b
+  real :: buoy
+  real :: csigma
+  real :: cstar
+  real :: denf1
+  real :: denf2
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dt
+  real :: dz
+  real :: eps1
+  real :: eps2
+  real :: eta
+  real :: eta1
+  real :: expm1
+  real :: fac
+  real :: grav
+  real :: hs
+  real :: hv
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: iiwc
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ilwc
+  integer :: isavls
+  integer :: isubg
+  integer :: l
+  integer :: lev
+  integer :: msg
+  integer :: n
+  integer :: ntrac
+  real :: one
+  real :: pz3
+  real :: qcwcrit
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: qvnef
+  real :: rfx
+  real :: rgas
+  real :: rho
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: tauprp
+  real :: tfrez
+  real :: tice
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tv
+  real :: tvfa
+  real :: tvpot
+  real :: ustaref
+  real :: vptflx
+  real :: weigh
+  real :: xintef
+  real :: yfr
+  real :: ysec
+  real :: zepclc
+  real :: zero
+  real :: zsecfrl
   !
   real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$

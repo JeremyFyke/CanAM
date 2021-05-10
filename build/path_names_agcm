@@ -147,7 +147,7 @@
 ../physics/atmosphere/phys/cloud_props_3d.f90
 ../physics/atmosphere/phys/spwcon11.f90
 ../physics/atmosphere/phys/gwdfl10d.f90
-../physics/atmosphere/phys/oxp2e.f
+../physics/atmosphere/phys/oxp2e.f90
 ../physics/atmosphere/phys/ozon15.f90
 ../physics/atmosphere/phys/rdsdry.f90
 ../physics/atmosphere/phys/clouds18.f90

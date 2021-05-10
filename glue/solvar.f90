@@ -5,6 +5,7 @@
 !
 
 module solvar
+  implicit none
   integer, parameter :: sv_nts_max=5414
   integer, parameter :: sv_subands=12
   real, dimension(sv_subands,sv_nts_max) :: solvts

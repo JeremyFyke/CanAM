@@ -1112,7 +1112,8 @@ real,dimension(ilg) :: abstrol_r !<
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.
 
-  real rmos1,rmos2
+  real :: rmos1
+  real :: rmos2
   common /rmos/ rmos1, rmos2
   data rmos1/ 16.0/
   data rmos2/ 16.0/

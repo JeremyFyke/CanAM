@@ -163,9 +163,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer, dimension(13) :: nfdm !<
   integer*4 :: mynode !<
 
-  character(len=4) itrvarc
-  character(len=4) icoordc
-  character(len=4) moistc
+  character(len=4) :: itrvarc
+  character(len=4) :: icoordc
+  character(len=4) :: moistc
 
   common /proces/ idiv
   common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw

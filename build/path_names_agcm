@@ -127,7 +127,7 @@
 ../physics/atmosphere/mam_nonoro_gwd/hines_intgrl2.f90
 ../physics/atmosphere/mam_nonoro_gwd/mkgwintr2.f90
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.f90
-../physics/atmosphere/phys/tkelabt.f
+../physics/atmosphere/phys/tkelabt.f90
 ../physics/atmosphere/phys/datcldop3.f90
 ../physics/atmosphere/phys/intgtio2.f90
 ../physics/atmosphere/phys/tgcal2.f90
@@ -138,7 +138,7 @@
 ../physics/atmosphere/phys/rdswet.f90
 ../physics/atmosphere/phys/prep_cld_gen2.f90
 ../physics/atmosphere/phys/nlclmx8.f90
-../physics/atmosphere/phys/nlclmxtke.f
+../physics/atmosphere/phys/nlclmxtke.f90
 ../physics/atmosphere/phys/kf3.f90
 ../physics/atmosphere/phys/rd3.f90
 ../physics/atmosphere/phys/zcr.f90
@@ -148,7 +148,7 @@
 ../physics/atmosphere/phys/cloud_props_3d.f90
 ../physics/atmosphere/phys/spwcon11.f90
 ../physics/atmosphere/phys/gwdfl10d.f90
-../physics/atmosphere/phys/oxp2e.f
+../physics/atmosphere/phys/oxp2e.f90
 ../physics/atmosphere/phys/ozon15.f90
 ../physics/atmosphere/phys/rdsdry.f90
 ../physics/atmosphere/phys/clouds18.f90
@@ -184,7 +184,7 @@
 ../physics/atmosphere/phys/snow_albval.f90
 ../physics/atmosphere/phys/cld_generator3.f90
 ../physics/atmosphere/phys/vrtdf22.f90
-../physics/atmosphere/phys/vrtdftke.f
+../physics/atmosphere/phys/vrtdftke.f90
 ../physics/atmosphere/phys/vrossr.f90
 ../physics/atmosphere/phys/sdet4.f90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.f90
@@ -487,7 +487,7 @@
 ../spectral_canesm/io/wpkphs4.f90
 ../spectral_canesm/io/getvtau.f90
 ../spectral_canesm/io/get_strat_aerosol_optics.f90
-../spectral_canesm/io/expand_zonal_2D.f
+../spectral_canesm/io/expand_zonal_2D.f90
 ../spectral_canesm/io/getagbx.f90
 ../spectral_canesm/io/getcac2.f90
 ../spectral_canesm/io/getspn.f90
@@ -565,7 +565,7 @@
 ../spectral_canesm/modl/trigpak.f90
 ../spectral_canesm/modl/hydlab.f90
 ../spectral_canesm/modl/rlncon5.f90
-../spectral_canesm/modl/oxilab.f
+../spectral_canesm/modl/oxilab.f90
 ../spectral_canesm/modl/ozilab2.f90
 ../spectral_canesm/modl/ingcm12.f90
 ../spectral_canesm/modl/idatec.f90

@@ -5,6 +5,7 @@
 !
 
 module cf_sites_defs
+  implicit none
 
   !--- jason cole  ...22 march 2019
 

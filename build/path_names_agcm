@@ -137,7 +137,7 @@
 ../physics/atmosphere/phys/rdswet.f90
 ../physics/atmosphere/phys/prep_cld_gen2.f90
 ../physics/atmosphere/phys/nlclmx8.f90
-../physics/atmosphere/phys/nlclmxtke.f
+../physics/atmosphere/phys/nlclmxtke.f90
 ../physics/atmosphere/phys/kf3.f90
 ../physics/atmosphere/phys/rd3.f90
 ../physics/atmosphere/phys/zcr.f90

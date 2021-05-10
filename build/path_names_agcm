@@ -486,7 +486,7 @@
 ../spectral_canesm/io/wpkphs4.f90
 ../spectral_canesm/io/getvtau.f90
 ../spectral_canesm/io/get_strat_aerosol_optics.f90
-../spectral_canesm/io/expand_zonal_2D.f
+../spectral_canesm/io/expand_zonal_2D.f90
 ../spectral_canesm/io/getagbx.f90
 ../spectral_canesm/io/getcac2.f90
 ../spectral_canesm/io/getspn.f90

@@ -20,18 +20,15 @@ endif
 endif
 
 # Build the FFLAGS variable based on requested configurations
-FFLAGS_DEFAULT = -traceback -mkl -Duse_cancpl
+FFLAGS_DEFAULT  = -traceback -mkl -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -list -static-intel
+FFLAGS_DEFAULT += -assume buffered_stdout,protect_parens -convert big_endian -threads -DIntelFTN -mkl
 FFLAGS = $(FFLAGS_DEFAULT)
 FFLAGS_64BIT = -r8 -i8
 FFLAGS_OPENMP = -openmp
 
 # Set the options for various levels of optimizations
-FFLAGS_OPT  = -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -list -O2 -mp1 -static-intel
-FFLAGS_OPT += -assume buffered_stdout,protect_parens -convert big_endian -threads
-FFLAGS_OPT += -axSKYLAKE-AVX512 -align array64byte -DIntelFTN -mkl
-# For now the following is just set to the OPT flags, but this needs to be tested for reproducibility
-FFLAGS_REPRO = $(FFLAGS_OPT)
-
+FFLAGS_OPT  = -O2 -mp1 -axSKYLAKE-AVX512 -align array64byte
+FFLAGS_REPRO = -O2 - fp-model precise 
 FFLAGS_DEBUG = -O0 -g
 
 # Optimization flags

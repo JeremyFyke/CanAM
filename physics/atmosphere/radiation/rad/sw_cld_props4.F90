@@ -58,7 +58,7 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   !
   !     * input data.
   !
-  real, intent(in) , dimension(ilg,lay) :: dz !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: clw !< IN G/M^3\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: cic !< IN G/M^3\f$[units]\f$
@@ -78,12 +78,12 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
 
   real, intent(in) :: cut !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: mcica !< Variable description\f$[units]\f$
+  integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   integer, intent(in) :: lengath !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: ib !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

@@ -72,15 +72,15 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real :: fmm
   real :: fpp
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: km1
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: lp1
   real :: reflpp
   real :: tranpp
@@ -119,7 +119,7 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real*8 :: tmdr (ilg,4,lev)
   real*8 :: rmur(ilg,4,lev)
   real*8 :: rmuf(ilg,4,lev)
-  integer, intent(in), dimension(ilg, lay) :: nblk !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg, lay) :: nblk   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
   integer, intent(in), dimension(ilg) :: nct !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

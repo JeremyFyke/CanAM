@@ -49,16 +49,16 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iplus
   integer :: k
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lay1
   integer :: lay2
   integer, intent(in) :: lc
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: m
   integer :: n
   real :: x1

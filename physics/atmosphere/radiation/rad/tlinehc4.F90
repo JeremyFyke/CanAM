@@ -37,14 +37,14 @@ subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: lp1
   integer :: m
   integer :: n

@@ -53,9 +53,9 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: i
   integer :: ih
   integer :: ihh
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ir
   integer :: irec
   integer :: irr
@@ -63,7 +63,7 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: ivv
   integer :: j
   integer :: k
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   real :: sexta055
   real :: sexta086
   real :: sga055

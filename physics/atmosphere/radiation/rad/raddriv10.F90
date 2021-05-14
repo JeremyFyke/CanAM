@@ -160,7 +160,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: aodrmn
   real :: aodrmx
   real, dimension(4) :: band_gw
-  real, intent(in) :: cldwatmin
+  real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
   real :: cosd
   real :: cut
   real :: dfnet
@@ -177,47 +177,47 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, intent(in) :: iactive_rt
   integer :: ib
   integer, intent(in) :: idimr
-  integer, intent(in) :: iexplvol
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ig
   integer :: igh
   integer :: igtmp
   integer :: il
-  integer, intent(in) :: il1
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer :: il1g
-  integer, intent(in) :: il2
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: il2g
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: imam
   integer :: ind1
-  integer, intent(in) :: ipam
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iradforce
   integer, intent(in) :: irad_flux_profs
   integer :: isample
-  integer, intent(in) :: isvaod
+  integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itilerad
   integer, intent(in) :: ivers
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: jlat
   integer :: jyes
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kp1
   integer :: l
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lengath
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
   integer :: lev1
   integer :: m
   integer :: maxc
   integer :: maxng
   integer, intent(in) :: max_sam
-  integer, intent(in) :: mcica
+  integer, intent(in) :: mcica  !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   integer :: mcont
   integer :: nbl
   integer :: nbs
-  integer, intent(in) :: ntile
-  integer, intent(in) :: nxloc
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   real :: pfullp
   real :: pgw
   real :: pi
@@ -352,11 +352,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !
   !     * input arrays.
   !
-  real, intent(in), dimension(ilg,lev)       :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev)       :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in), dimension(ilg,lev)       :: tfull !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: dz !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lay)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lay)       :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(in), dimension(ilg,lay)       :: t !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,lay)       :: o3 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,lay)       :: q !< Variable description\f$[units]\f$
@@ -375,13 +375,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,nbs)       :: salb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,nbs)       :: csal !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg)           :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg)           :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)           :: o3top !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)           :: rmu !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)           :: em0 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)           :: cldt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg)           :: radj   !< Latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)           :: vtau !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)           :: trop !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,lay,nbs)   :: sw_ext_sa !< Variable description\f$[units]\f$
@@ -722,8 +722,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, dimension(nbl) :: kgl
   integer, dimension(nbl) :: kglgh
   !
-  logical, intent(in) :: lcsw
-  logical, intent(in) :: lclw
+  logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: gh
   logical :: radust
   !

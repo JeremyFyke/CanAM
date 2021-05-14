@@ -17,14 +17,14 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   real :: alf
   real, intent(in) :: cut
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: km1
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
   integer :: lp1
   integer, intent(inout) :: maxc
   real :: x
@@ -38,11 +38,11 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   !
   integer, intent(inout), dimension(ilg,lay) :: ncd !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilg,lay) :: ncu !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: nblk !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: nblk   !< Variable description\f$[unitless]\f$
   integer, intent(inout), dimension(ilg) :: nct !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(lay) :: ncum !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(lay) :: ncdm !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: levc !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: levc   !< Variable description\f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

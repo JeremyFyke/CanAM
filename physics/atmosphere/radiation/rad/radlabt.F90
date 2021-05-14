@@ -11,8 +11,8 @@ subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
   !
   implicit none
 
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
   integer, intent(in) :: im !< Variable description\f$[units]\f$
   integer :: l
   integer :: m

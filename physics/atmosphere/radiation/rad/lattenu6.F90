@@ -65,9 +65,9 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: isl
   integer :: ntl
   !

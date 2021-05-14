@@ -74,9 +74,9 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: isl
   integer, intent(in) :: lc
   integer :: n

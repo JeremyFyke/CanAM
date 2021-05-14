@@ -66,9 +66,9 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: im
   integer :: isl
   integer :: ntl

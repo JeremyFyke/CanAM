@@ -1474,14 +1474,14 @@ cccc     reduce nudging near the top
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            if(sh(l).le.shfullt_t.and.shdampt_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if(sh(l).le.shfullt_e.and.shdampt_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
             else
                fhprof_e(l)=1.
@@ -1500,14 +1500,14 @@ cccc     reduce nudging near the surface
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            if(sh(l).ge.shfullb_t.and.shdampb_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            if(sh(l).ge.shfullb_e.and.shdampb_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
@@ -1530,18 +1530,18 @@ cccc     reduce nudging near the top and near surface
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            if(sh(l).le.shfullt_t.and.shdampt_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
-            else if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            else if(sh(l).ge.shfullb_t.and.shdampb_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if(sh(l).le.shfullt_e.and.shdampt_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
-            else if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            else if(sh(l).ge.shfullb_e.and.shdampb_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.

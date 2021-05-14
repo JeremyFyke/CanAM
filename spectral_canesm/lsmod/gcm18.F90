@@ -2024,14 +2024,14 @@ type(physici_signature_type) :: physici_exit_checkpoint
             else
                fgprof_c(l)=1.
             end if
-            if (sh(l)<=shfullt_t.and.sgdampt_t<1.0) then
+            if (sh(l)<=shfullt_t.and.shdampt_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
             else
                fhprof_t(l)=1.
             end if
          end do
          do l=levs,1,-1
-            if (sh(l)<=shfullt_e.and.sgdampt_e<1.0) then
+            if (sh(l)<=shfullt_e.and.shdampt_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
             else
                fhprof_e(l)=1.
@@ -2050,14 +2050,14 @@ type(physici_signature_type) :: physici_exit_checkpoint
             else
                fgprof_c(l)=1.
             end if
-            if (sh(l)>=shfullb_t.and.sgdampb_t<1.0) then
+            if (sh(l)>=shfullb_t.and.shdampb_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             end if
          end do
          do l=levs,1,-1
-            if (sh(l)>=shfullb_e.and.sgdampb_e<1.0) then
+            if (sh(l)>=shfullb_e.and.shdampb_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
@@ -2080,18 +2080,18 @@ type(physici_signature_type) :: physici_exit_checkpoint
             else
                fgprof_c(l)=1.
             end if
-            if (sh(l)<=shfullt_t.and.sgdampt_t<1.0) then
+            if (sh(l)<=shfullt_t.and.shdampt_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
-            else if (sh(l)>=shfullb_t.and.sgdampb_t<1.0) then
+            else if (sh(l)>=shfullb_t.and.shdampb_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             end if
          end do
          do l=levs,1,-1
-            if (sh(l)<=shfullt_e.and.sgdampt_e<1.0) then
+            if (sh(l)<=shfullt_e.and.shdampt_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
-            else if (sh(l)>=shfullb_e.and.sgdampb_e<1.0) then
+            else if (sh(l)>=shfullb_e.and.shdampb_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
@@ -6098,7 +6098,7 @@ end if
         tnd_sbes=rlx_sbes*tnd_sbes+rlc_sbes*tnc_sbes ! model ice  /obs water
       end if ! relax_ocn_bc
 
-      if (relax_ocn==1 .or. ocn_relax_bc==1) then
+      if (relax_ocn==1 .or. relax_ocn_bc==1) then
 !     add all components to begpal just before pass to ocean
         do i=1,ip0j
           if (farepat(i,1)<1.) then

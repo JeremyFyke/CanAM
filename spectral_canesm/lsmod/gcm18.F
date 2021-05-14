@@ -5665,7 +5665,7 @@ c     add climatological heat tendencies
         TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
       endif ! relax_ocn_bc
 
-      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
+      if(relax_ocn.eq.1 .or. relax_ocn_bc.eq.1)then
 c     add all components to begpal just before pass to ocean
         do i=1,ip0j
           if(FAREPAT(I,1).lt.1.) then

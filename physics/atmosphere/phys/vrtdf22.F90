@@ -295,7 +295,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg) :: cdmagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: qfsagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hfsagg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: crh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zspd !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
@@ -308,15 +308,15 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg,ilev) :: vtendcv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
 
@@ -424,22 +424,22 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     * scalars passed in call:
   !
   real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
-  real, intent(in)      :: savebeg !< Variable description\f$[units]\f$
-  real, intent(in)      :: saverad !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilwc !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iiwc !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in)   :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)   :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ntile !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilev !< Variable description\f$[units]\f$
-  integer, intent(in)   :: lev !< Variable description\f$[units]\f$
-  integer, intent(in)   :: levs !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ntrac !< Variable description\f$[units]\f$
+  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
+  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: ilwc   !< Tracer index for cloud liquid water \f$[unitless]\f$
+  integer, intent(in)   :: iiwc   !< Tracer index for cloud ice water \f$[unitless]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: iowat !< Variable description\f$[units]\f$
   integer, intent(in)   :: iosic !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ipam !< Variable description\f$[units]\f$
-  integer, intent(in)   :: isavls !< Variable description\f$[units]\f$
+  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

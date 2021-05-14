@@ -24,11 +24,11 @@ subroutine oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
   !
   !     * input
   !
-  integer, intent(in) :: levox  !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilev   !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1    !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2    !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg    !< Variable description\f$[units]\f$
+  integer, intent(in) :: levox    !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev     !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: il1      !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2      !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg      !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ioxtyp !< Variable description\f$[units]\f$
   !
   real, intent(in) , dimension(ilg,levox) :: ohrow      !< Variable description\f$[units]\f$
@@ -38,8 +38,8 @@ subroutine oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
   real, intent(in) , dimension(ilg,levox) :: hno3row    !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,levox) :: nh3row     !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,levox) :: nh4row     !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg) :: pressg           !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,ilev) :: shj         !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: pressg             !< Surface pressure \f$[Pa]\f$
+  real, intent(in) , dimension(ilg,ilev) :: shj           !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

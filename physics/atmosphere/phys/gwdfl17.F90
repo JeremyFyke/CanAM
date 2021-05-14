@@ -384,18 +384,18 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   integer, intent(inout) :: ifizgwd
   integer :: igam
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: imcons
   integer :: ipsi
   integer, intent(inout) :: itune
   integer :: iwflg
   integer :: j
   integer :: k
-  integer, intent(inout) :: kount
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer :: lb
   integer :: lengw
@@ -412,8 +412,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: ratio
   real :: rfct
   real :: rft
-  real, intent(inout) :: rgas
-  real, intent(inout) :: rgocp
+  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: rmm
   real :: rmp
   real :: rog
@@ -462,10 +462,10 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, intent(inout), dimension(ilg,ilev) :: vrow
   real, intent(inout), dimension(ilg,ilev) :: tsg
   real, intent(inout), dimension(ilg,ilev) :: tsgb
-  real, intent(inout), dimension(ilg,ilev) :: sgj
-  real, intent(inout), dimension(ilg,ilev) :: sgbj
-  real, intent(inout), dimension(ilg,ilev) :: dsgj
-  real, intent(inout), dimension(ilg) :: pressg
+  real, intent(inout), dimension(ilg,ilev) :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,ilev) :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsgj  !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(inout), dimension(ilg) :: pressg  !< Surface pressure \f$[Pa]\f$
 
 
   real, intent(inout), dimension(ilg,ilev) :: ftox
@@ -501,7 +501,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, intent(in), dimension(ilg) :: gam !< Variable description\f$[units]\f$
   real, dimension(ilg) :: psim !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: delta !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: delta   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in), dimension(ilg) :: sigx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: psim_east !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: phie !< Variable description\f$[units]\f$
@@ -678,7 +678,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, intent(inout), dimension(ilg,ilev) :: unotnd
   real, intent(inout), dimension(ilg,ilev) :: vnotnd
   !
-  logical, intent(inout) :: lmam
+  logical, intent(inout) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
 
   !     work arrays for winds on base levels
   real, dimension(ilg,ilev) :: u

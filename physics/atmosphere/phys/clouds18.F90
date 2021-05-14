@@ -55,15 +55,15 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real :: cut
   real :: cvol
   real :: grav
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ipam
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer :: j
   integer :: jp1
   integer :: k
-  integer, intent(inout) :: lay
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
   integer :: lev1
   real :: one
   real :: p
@@ -105,8 +105,8 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
 
   !     * input arrays...
 
-  real, intent(in), dimension(ilg,lay) :: shj !< Variable description \f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dz !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lay) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(in), dimension(ilg,lay) :: qlwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: qiwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: t !< Variable description \f$[units]\f$

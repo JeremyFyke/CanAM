@@ -163,12 +163,6 @@ module relax_parm_defs
   real :: taui_tg1
   real :: taui_wg1
 
-  real :: sgdampt_t ! These vars were added to allow for compilation with implicit none, but aren't initialized anywhere
-  real :: sgdampt_e ! They are _used_ in if conditions in gcm18.f90, but should it be?
-  real :: sgdampb_e
-  real :: sgdampb_t
-  real :: ocn_relax_bc
-
   !===============================================================
 
   real :: relax_p !<

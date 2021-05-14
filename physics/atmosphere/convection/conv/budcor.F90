@@ -20,10 +20,10 @@ subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
   !-----------------------------------------------------------------------
   !
   implicit none
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg,ntrac) :: xsrc1 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xsrc2 !< Variable description\f$[units]\f$

@@ -116,7 +116,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: autcf
   real, intent(in) :: b
   real :: beta
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: cso4
   real :: css
   real :: dbcdz
@@ -137,35 +137,35 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(in) :: eps1
   real, intent(in) :: eps2
   real, intent(in) :: gamma
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real :: hpot
-  integer, intent(in) :: ico2
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
+  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilgg
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer :: ldef
   integer, intent(in) :: msg
   integer :: n
   integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca  !< Variable description\f$[unitless]\f$
   real :: one
   real :: opem1
   real :: opem10
@@ -173,8 +173,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: pcdnc
   real :: plyh
   real :: plyl
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
   real :: rufac
   real :: so2t
@@ -213,7 +213,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8, intent(inout),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hmnf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
@@ -256,7 +256,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),   dimension(ilg,ilev)         :: qlct !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: afmax !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: dct !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: dzo !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: dzo   !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: qlwc !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: scdn !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: phsrow !< Variable description\f$[units]\f$
@@ -291,7 +291,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

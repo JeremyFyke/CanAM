@@ -47,7 +47,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real :: arg3
   real :: arg4
   real :: arg5
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dpldh
   real :: dpldl
   real :: dpst
@@ -55,25 +55,25 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real, intent(in) :: dt
   real :: dtdtmin
   real :: dxdtmin
-  real, intent(in) :: grav
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ihpo
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilgg
-  integer, intent(in) :: iso2
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: msg
   integer, intent(in) :: msgg
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: rrl
   real :: zero
   real :: zfh
@@ -84,7 +84,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * with rest of shallow).
   !
 
-  real*8, intent(in) , dimension(ilg,ilev) :: dz !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
@@ -99,7 +99,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dzo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dzo   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dct !< Variable description\f$[units]\f$

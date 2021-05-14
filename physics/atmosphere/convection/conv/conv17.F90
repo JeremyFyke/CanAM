@@ -281,55 +281,55 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real :: c0fac
   real :: capelmt
   real :: cldcvm
-  real, intent(in) :: cpres
-  real, intent(in) :: delt
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: depth
   real :: dqdtmin
   real :: dsdtmin
   real :: dxdtmin
   real :: eps1
   real :: eps2
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real :: hc
   real :: hf
   real :: hm
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
+  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
   integer :: ico2
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ifizcon
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: ifizcon  !< Switch to save convective tracer tendency terms (0 = don't save, 1 = save) \f$[unitless]\f$
   integer :: ihno3
-  integer, intent(in) :: ihpo
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ilgg
   integer :: inh3
   integer :: io3
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
+  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: iu
   integer :: iv
   integer, intent(in) :: jlat
   integer :: jno
   integer :: jyes
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer :: lengath
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
   integer :: lheat
   integer :: moiadj
   integer :: moiflx
@@ -337,11 +337,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   integer :: msgg
   integer :: n
   integer :: neqp
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer :: ntraca
   real :: qdifr
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real :: rgocp
   real :: ri1
   real :: ri2
@@ -351,7 +351,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real :: rw1
   real :: rw2
   real :: rw3
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: sdifr
   real :: slp
   real :: t2s
@@ -382,25 +382,25 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)  , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: shj !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)        :: sgj
-  real, intent(inout), dimension(ilg,ilev)        :: sgbj
+  real, intent(inout), dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pressg !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)  , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: shtj !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in)  , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
 
   integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ntrac)           :: itrcch !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
 
   !
   !     * physics tendencies (only if ifizcon/=0):

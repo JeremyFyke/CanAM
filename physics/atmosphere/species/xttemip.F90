@@ -26,17 +26,17 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real :: fact
   real :: grav
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer :: k
   integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: levair
-  integer, intent(in) :: levwf
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: levair  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: obbe
   real :: offe
   real, intent(in) :: psuef4
@@ -58,8 +58,8 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real, intent(in) :: psuef1 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef2 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev)  :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,levwf) :: fbbcrow !< Variable description\f$[units]\f$

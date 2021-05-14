@@ -29,17 +29,17 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   real :: fact
   real :: grav
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: levair
-  integer, intent(in) :: levwf
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: levair  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
   integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -53,8 +53,8 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   real :: zmin
   real, intent(in) :: ztmst
   !
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev)  :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,levwf) :: fbbcrow !< Variable description\f$[units]\f$

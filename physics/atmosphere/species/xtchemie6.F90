@@ -99,36 +99,36 @@ subroutine xtchemie6(xrow, &
   real :: eps2
   real :: factcon
   real :: grav
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer, intent(in) :: idms
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ihpo
+  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: idms  !< Tracer index for dimethyl sulfide \f$[unitless]\f$
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: ii
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: iso2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: itrac
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: jj
   integer :: jk
   integer :: jt
-  integer, intent(in) :: kount
-  integer, intent(in) :: lev
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
   integer :: lonsl
   integer :: neqp
   integer :: niter
   integer, intent(in) :: nlatj
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: one
   real :: pcons2
   real :: plarge
@@ -138,7 +138,7 @@ subroutine xtchemie6(xrow, &
   real :: rgasv
   real :: rgoasq
   real :: rgocp
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: slp
   real :: t
   real :: t1s
@@ -212,11 +212,11 @@ subroutine xtchemie6(xrow, &
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * species passed in vmr (dimensionless).
   !

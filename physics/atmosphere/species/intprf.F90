@@ -9,18 +9,18 @@ subroutine intprf(fbbcrow,fbbcrol,fairrow,fairrol, &
   !     * knut von salzen - jul 27,2009. new routine to do interpolation
   !     *                                of fbbc and fair, based on inthem.
   implicit none
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: fmsec
-  real, intent(in) :: gmt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer :: i
-  integer, intent(in) :: iday
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: levair
-  integer, intent(in) :: levwf
-  integer, intent(in) :: mday
+  integer, intent(in) :: levair  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   real :: sec0
   real :: secsm
   !

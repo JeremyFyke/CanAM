@@ -11,7 +11,7 @@ subroutine wildflab(lf,levwf)
   !
   implicit none
   integer :: l
-  integer, intent(in) :: levwf
+  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
   !
   integer, intent(inout), dimension(levwf) :: lf !< Variable description\f$[units]\f$
   !==================================================================

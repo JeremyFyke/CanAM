@@ -16,16 +16,16 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   real :: fact
   real :: grav
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer :: jt
   integer :: k
   integer :: l
-  integer, intent(in) :: levwf
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: pom2oc
   real, intent(in) :: psuef
   real :: rgas
@@ -47,8 +47,8 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !
   !     * i/o fields.
   !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$

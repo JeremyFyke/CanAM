@@ -39,7 +39,7 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   integer, intent(in) :: ipph_re !< Variable description\f$[units]\f$

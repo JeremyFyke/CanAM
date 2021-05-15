@@ -59,7 +59,7 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !     *          problems).
   !
   implicit none
-  integer, intent(in)  :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in)  :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
   integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$

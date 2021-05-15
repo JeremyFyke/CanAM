@@ -33,7 +33,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer :: k
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair  !< Variable description\f$[units]\f$
   integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$

@@ -29,7 +29,7 @@ subroutine calcanu2(anu, & ! output
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters

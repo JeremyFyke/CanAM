@@ -27,7 +27,7 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ilt
   integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rog
   !

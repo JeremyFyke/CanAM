@@ -79,7 +79,7 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: mtop !< Variable description\f$[units]\f$
 

@@ -64,7 +64,7 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer :: iv
   integer :: jk
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: p
   real :: rayon

@@ -63,7 +63,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   integer :: jp1
   integer :: k
   integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   real :: one
   real :: p

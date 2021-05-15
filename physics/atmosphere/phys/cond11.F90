@@ -322,7 +322,7 @@
   integer :: jk
   integer :: jkp
   integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: msg

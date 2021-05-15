@@ -53,7 +53,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   !     * input
 
   integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$

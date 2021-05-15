@@ -35,7 +35,7 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair  !< Variable description\f$[units]\f$
   integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
   integer :: n

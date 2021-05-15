@@ -44,7 +44,7 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
   !  subroutine arguements.
   !  ---------------------
   !
-  integer, intent(in)  :: lev   !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in)  :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
   integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$

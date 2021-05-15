@@ -99,7 +99,7 @@ subroutine swtran_mcica (refl, tran, itile, &
   integer :: km1
   integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: lp1
   integer :: m

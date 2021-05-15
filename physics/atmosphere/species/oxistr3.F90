@@ -91,7 +91,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   integer :: jno
   integer :: jyes
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: qmr

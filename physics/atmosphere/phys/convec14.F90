@@ -73,7 +73,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   integer :: l
   integer :: len
   integer :: lengath
-  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: nups
   real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: tt

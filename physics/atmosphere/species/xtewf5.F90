@@ -64,7 +64,7 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   integer :: jt
   integer :: k
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: pom2oc

@@ -24,7 +24,7 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   integer :: km1
   integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lp1
   integer, intent(inout) :: maxc
   real :: x

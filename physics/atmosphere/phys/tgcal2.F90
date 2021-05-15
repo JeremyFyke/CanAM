@@ -49,7 +49,7 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: is
   integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: nc4to8
 
   real, intent(inout), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$

@@ -206,7 +206,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lengath
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   integer :: m
   integer :: maxc

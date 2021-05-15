@@ -44,7 +44,7 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   integer :: km1
   integer :: kp1
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: m
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   real :: rtstand

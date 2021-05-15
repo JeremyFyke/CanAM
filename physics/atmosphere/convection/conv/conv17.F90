@@ -329,7 +329,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer :: lengath
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lheat
   integer :: moiadj
   integer :: moiflx

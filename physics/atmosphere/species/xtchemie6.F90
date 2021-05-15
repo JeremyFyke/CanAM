@@ -123,7 +123,7 @@ subroutine xtchemie6(xrow, &
   integer :: jk
   integer :: jt
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical layer interfaces plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lonsl
   integer :: neqp
   integer :: niter

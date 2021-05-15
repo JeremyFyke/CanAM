@@ -103,7 +103,7 @@ subroutine river_routing(fout,fout_land,velocity, &
 
   implicit none
 
-  integer, intent(in) :: isbeg
+  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: lonsl
   integer, intent(in) :: lon
   integer, intent(in) :: lat

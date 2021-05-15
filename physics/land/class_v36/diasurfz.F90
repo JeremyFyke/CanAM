@@ -99,8 +99,8 @@ subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
   real :: hi !<
   real :: rac3 !<
   integer :: j !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   real :: as !<
   real :: asx !<

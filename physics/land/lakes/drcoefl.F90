@@ -22,9 +22,9 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !
   ! ----* input fields *------------------------------------------------
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in),dimension(ilg) :: va !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: ta !< Variable description\f$[units]\f$

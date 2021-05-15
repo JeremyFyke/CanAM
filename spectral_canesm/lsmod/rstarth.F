@@ -23,12 +23,12 @@
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW, XMIN)
-C
-C     * Feb 04/2019 - S.Kharin.    - Use XC* records only in free-CO2 runs.
-C     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
-C     *                              but not used currently since CO2 is not a hybrid tracer).
-C     * Nov 03/2018 - J.Cole       - Remove radiative forcing flux variables since diagnostic
-C     * Nov 20/2018 - M.Lazare.    - Ensure ECO2PAK and ECO2PAL are defined for all cases.
+!
+!     * Feb 04/2019 - S.Kharin.    - Use XC* records only in free-CO2 runs.
+!     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
+!     *                              but not used currently since CO2 is not a hybrid tracer).
+!     * Nov 03/2018 - J.Cole       - Remove radiative forcing flux variables since diagnostic
+!     * Nov 20/2018 - M.Lazare.    - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR.
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
 C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
@@ -153,8 +153,8 @@ C     *                              "%df explvol" are missing and the
 C     *                              fields created in Section 0
 C     *                              of the model are used. In this way,
 C     *                              the model can be started from a
-C     *                              restart which has, or doesn't have,
-C     *                              the explosive volcanoes.   
+!     *                              restart which has, or doesn't have,
+!     *                              the explosive volcanoes.   
 C     *                            - update directives replaced by
 c     *                              cpp directives.
 C     * FEB 21/2009 - M.LAZARE.    PREVIOUS VERSION RSTARTEH FOR GCM15H:
@@ -395,52 +395,63 @@ C
 #endif
 
       common /ivrt / itke
-      data mx/imx/
 
-!     * Machine constants for packing routines.
-!     * "MACHINE" has a value of 1 for 64-bit machines (integer size)
-!     * and a value of 2 for 32-bit machines (integer size).
-!     * "INTSIZE" is the ratio of the floating-point word size to integer
-!     * size (i.e. is unity unless running real*8 on a 32-bit machine).
-      common /machtyp/ machine, intsize
+      DATA MX/IMX/
+C
+C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
+C     * "MACHINE" HAS A VALUE OF 1 FOR 64-BIT MACHINES (INTEGER SIZE)
+C     * AND A VALUE OF 2 FOR 32-BIT MACHINES (INTEGER SIZE).
+C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO
+C     * INTEGER SIZE (I.E. IS UNITY UNLESS RUNNING REAL*8 ON A 32-BIT
+C     * MACHINE).
+C
+      COMMON /MACHTYP/ MACHINE,INTSIZE
+C
+C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
+C     * AND CUMULATIVE SURFACE FLUX.
+C
+      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
+      REAL*8 XSFXW8(5)
+      REAL   XSFXW(10)
+      EQUIVALENCE (XSFXW8,XSFXW)
 
-!     * Tracer correction computed as difference between tracer burdens
-!     * and cumulative surface flux.
-      real*8 xsfxt(ntrac),xsfxtc(ntrac)
-      real*8 xtvit(ntrac),xtvit0(ntrac), xsfxcorr(ntrac)
-      common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
-      real*8 xsfxw8(5)
-      real :: xsfxw(10)
-      equivalence (xsfxw8,xsfxw)
-!-----------------------------------------------------------------------
+! Zonal mean data for the CMIP6 stratospheric aerosols.  Used to read and write
+! zonal mean data that had been expanded into all longitudes.
 
-      msg = ilev - levs
-      if (in == +1)  then  ! READ the restart file
+      REAL SA_DATA(IP0JZ,LEVSA)
+      
+C-----------------------------------------------------------------------
+      MSG=ILEV-LEVS
+      IF (IN.EQ.+1)                                              THEN
 
-!                         ========================
-!                         ========================
-!                         * BEGINNING OF THE JOB *
-!                         ========================
-!                         ========================
-!
-!         *************************************************************
-!         * READ IN THE SPECTRAL FIELDS *******************************
-!         *************************************************************
+C                         ========================
+C                         ========================
+C                         * BEGINNING OF THE JOB *
+C                         ========================
+C                         ========================
 
-        call setlab (ibuf,nc4to8("SPEC"),kount,-1,-1,la,1,lrlmt,0)
+C         *************************************************************
+C         * READ-IN THE SPECTRAL FIELDS *******************************
+C         *************************************************************
 
-        do l = 1, ilev
-          call getspn (lu,p(1,l),gll,latotal,lmtotal,la,lm,lsrtotal,
-     1                 nc4to8("SPEC"),kount,nc4to8("   P"),ls(l), ok)
-          if (.not.ok)  call xit('rstarth',-1)
-        enddo
+          CALL SETLAB (IBUF,NC4TO8("SPEC"),KOUNT,-1,-1,LA,1,LRLMT,0)
 
-        do l = 1, ilev
-          call getspn (lu,c(1,l),gll,latotal,lmtotal,la,lm,lsrtotal,
-     1                 nc4to8("SPEC"),kount,nc4to8("   C"),ls(l), ok)
-          if (.not.ok)  call xit('rstarth',-2)
-        enddo
-
+          DO 10 L=1,ILEV
+             CALL GETSPN (LU,P(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
+     1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   P"),LS(L),
+     2                    OK)
+             IF (.NOT.OK)  CALL XIT('RSTARTH',-1)
+   10     CONTINUE
+C
+          DO 20 L=1,ILEV
+             CALL GETSPN (LU,C(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
+     1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   C"),LS(L),
+     2                    OK)
+             IF (.NOT.OK)  CALL XIT('RSTARTH',-2)
+   20     CONTINUE
+C
           DO 30 L=1,ILEV
              CALL GETSPN (LU,T(1,L),GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
      1                    NC4TO8("SPEC"),KOUNT,NC4TO8("   T"),LH(L),
@@ -3756,7 +3767,7 @@ C
             
             IBUF(3) = NC4TO8("PRSP")
             CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+     1                   LEV,LSA,GLL,OK)
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
@@ -3764,7 +3775,7 @@ C
 
             IBUF(3) = NC4TO8("PRSL")
             CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+     1                   LEV,LSA,GLL,OK)
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
@@ -6263,7 +6274,7 @@ C
 ! Write zonal fields
           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
      1                KHEM,0)
-
+     
          DO IB = 1, NBS
 
             WRITE(VNAM,'(A3,I1)') "SWE",IB

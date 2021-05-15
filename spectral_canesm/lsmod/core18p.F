@@ -690,7 +690,7 @@ C
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
      A    KSTART,  KOUNT,    GMT,  MOIST,  
-     B     LEV,    IL1,    IL2, IL1Z, IL2Z,
+     B     LEV,    IL1,    IL2,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)

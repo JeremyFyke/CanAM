@@ -17,8 +17,8 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !     * of "ITRIC".
   !
   implicit none
-  integer, intent(in) :: ilev
-  integer, intent(in) :: itrac
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
@@ -28,8 +28,8 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   integer :: na
   integer :: nam
   integer, intent(in) :: nf
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca !< Variable description\f$[units]\f$
   integer :: nc4to8
 
   complex, intent(inout) :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$

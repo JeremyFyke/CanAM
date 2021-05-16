@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute Rayleigh scatter optical thickness for wavelength interval 1
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   !
@@ -35,9 +35,9 @@ subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   !
   real, dimension(6) :: ri0
   real, dimension(3) :: ri2
-  real, intent(inout), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taur !< Raylegh scattering optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg) :: rmu3 !< Factor related to solar zenth angle \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -73,14 +73,13 @@ subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Rayleigh scattering for each sub-band in bands1, visible region
+!! taur is the optical depth rayleigh scattering for a given layer
+!! for uvc (35700 - 50000 cm^-1), since the optical depth of o3 and 
+!! o2 are very large, rayleigh scattering effect is neglected, it 
+!! is shown even for 10% o3 amount of the standard atmo, the  
+!! Rayleigh scattering for uvc still can be neglected
+!! for par and uva, since their spectral ranges are very wide, small
+!! errors could occur for large zenith angle, slightly adjustment for  
+!! solar zenith is needed, as the rayleigh optical depth is related  
+!! solar zenith angle for multiple scattering process in swtran.

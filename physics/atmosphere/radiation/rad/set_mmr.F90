@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Set the atmospheric gas mixing ratios
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                    f113_ppm, f114_ppm)
@@ -17,13 +17,13 @@ subroutine set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
   !
   implicit none
   !
-  real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: ch4_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: n2o_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: f11_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: f12_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: f113_ppm !< Variable description\f$[units]\f$
-  real, intent(in) :: f114_ppm !< Variable description\f$[units]\f$\
+  real, intent(in) :: co2_ppm !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: ch4_ppm !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: n2o_ppm !< N2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: f11_ppm !< CFC11 mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: f12_ppm !< CFC12 mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: f113_ppm !< CFC113 mixing ratio \f$[gram/gram]\f$
+  real, intent(in) :: f114_ppm !< CFC114 mixing ratio \f$[gram/gram]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -80,14 +80,4 @@ subroutine set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Set the mixing ratios for well mixed atmospheric gases.

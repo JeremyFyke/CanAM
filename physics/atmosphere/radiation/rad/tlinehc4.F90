@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute optical thickness due to H2O and CO2 in 540-800 cm\f$^{-1}\f$
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
                     dp, dip, dir, dt, inptr, inpt, lev1, &
@@ -61,19 +61,35 @@ subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   real :: y21
   real :: y22
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,11) :: coef1u !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,5,7) :: coef1d !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,11) :: coef2u !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,5,7) :: coef2d !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
+  real, intent(in), dimension(5,11) :: coef1u !< Polynomial coefficients for H2O by alternate sorting
+                                              !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                              !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                              !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(5,5,7) :: coef1d !< Polynomial coefficients for H2O by direct mapping
+                                               !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                               !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                               !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(5,11) :: coef2u !< Polynomial coefficients for CO2 by alternate sorting
+                                              !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                              !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                              !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(5,5,7) :: coef2d !< Polynomial coefficients for CO2 by direct mapping
+                                               !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                               !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                               !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio  \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio  \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between adjancent standard pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dir !< Interpretation factor for H2O/CO2 ratio \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg,lay) :: inptr !< Index of the selected standard input H2O/CO2 ratio \f$[1]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -313,14 +329,21 @@ subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of optical depth for h2o and co2 (in 540-800 cm, line 
+!! contribution only), since this two gases are overlapped very strong,
+!! we can not use the alternate sorting method, but use the direct
+!! mapping method by sorting the two gases together. The pre-calculations
+!! are done for 5 h2o/co2 ratios of .06,  .24,  1., 4., 16, then using
+!! the interpolation to obtain results of other ratios. This method is
+!! much more expensive than alternate sorting, we only applied it to the 
+!! lower atmosphere with INPT > 11, above this level we still use alternate sorting      
+!! The absorption coefficients are calculated at the temperature T for the 18 (not for GH)
+!! pressure levels.
+!!\n
+!! First use the polynomial interpolation to get results at the
+!! temperature T based on the pre-calculated results at 5 temperatures. 
+!! Then, do the linear interoplation for between two pressure levels,
+!! X1 and X2 for h2o, Y1 and Y2 for co2, are the absoption coefficients 
+!! in unit cm^2/gram.
+!!\n
+!! The more details are in \cite Li2005a.

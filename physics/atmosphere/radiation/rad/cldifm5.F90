@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute parameters related to cloud overlap needed for radiative transfer
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
                    ncum, ncdm, levc, cut, maxc, &
@@ -24,25 +24,25 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   integer :: km1
   integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Level of the highest cloud level over longitude loop \f$[1]\f$
   integer :: lp1
   integer, intent(inout) :: maxc
   real :: x
   real :: y
   real :: z
   !
-  real, intent(inout), dimension(ilg,lay) :: cldmin !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: cldmax !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,10) :: a1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cldmin !< Minimum cloud fraction for each cloud block \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: cldmax !< Maximum cloud fraction for each cloud block \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Cloud layer fraction \f$[1]\f$
+  real, intent(inout), dimension(ilg,10) :: a1 !< Parameters for cloud overlap \f$[1]\f$
   !
-  integer, intent(inout), dimension(ilg,lay) :: ncd !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: ncu !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: nblk   !< Variable description\f$[unitless]\f$
-  integer, intent(inout), dimension(ilg) :: nct !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(lay) :: ncum !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(lay) :: ncdm !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: levc   !< Variable description\f$[unitless]\f$
+  integer, intent(inout), dimension(ilg,lay) :: ncd !< Maximum number ncd in longitude loop \f$[1]\f$
+  integer, intent(inout), dimension(ilg,lay) :: ncu !< Maximum number ncu in longitude loop \f$[1]\f$
+  integer, intent(inout), dimension(ilg,lay) :: nblk   !< Number of cloud blocks accounted from the surface \f$[1]\f$
+  integer, intent(inout), dimension(ilg) :: nct !< Level of the highest cloud level at local column \f$[1]\f$
+  integer, intent(inout), dimension(lay) :: ncum !< Maximum number ncu in longitude loop \f$[1]\f$
+  integer, intent(inout), dimension(lay) :: ncdm !< Maximum number ncd in longitude loop \f$[1]\f$
+  integer, intent(inout), dimension(ilg,lay) :: levc   !< Level of the highest cloud level over longitude loop \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -223,14 +223,12 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Determing the cloud overlap information, this code is is used for 
+!! the system of three cloud blocks, representing high, middle and
+!! low clouds. The maximum/minimum cloud fractions, the layer number 
+!! in a cloud block are calculated. For cloud overlap, we used the
+!! maximum overlap scheme by solving the cloud mutual relation
+!! between four sub-columns, the physics is shown in \cite Li2005.
+!!\n
+!! When switched to McICA, most of the cloud info are not used
+!! anymore.     

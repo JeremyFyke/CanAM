@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute the downward solar flux from model top to 1 hPa for optically thick atmospheres
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine strandngh4 (trant, itile, &
                        gwgh, atten, taua, tauoma, taucs, &
@@ -95,24 +95,27 @@ subroutine strandngh4 (trant, itile, &
   integer :: ntl
   real :: tau
   !
-  real, intent(in), dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taucs !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: atten !< Attenuated downward solar flux from
+                                            !! top of atmosphere to model top \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg,lay) :: taua !< Gas plus aerosol optical thickness \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: tauoma !< Gaseous plus aerosol optical depth times aerosol
+                                                 !! single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taucs !< Cloud optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomc !< Cloud optical depth times cloud single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Cloud fraction \f$[1]\f$
+  real, intent(in), dimension(ilg) :: rmu !< 1/(cosine of solar zenith angle) \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring
+                                              !! standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Downward solar flux for each tile \f$[W/m^2]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Index of surface tile \f$[1]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Index of standard input pressures for each model layer \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -345,14 +348,8 @@ subroutine strandngh4 (trant, itile, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!>  Calculation of the downward solar flux under the condition that the
+!! extinction coefficient of gas is very large (GH condition), the
+!! scattering effects can be neglected, thus no upward flux. Since
+!! the cloud optical depth is much smaller than the gaseous optical depth, 
+!! the cloud effect is very small and be treated simply by beer's law 

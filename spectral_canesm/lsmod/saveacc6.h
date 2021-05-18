@@ -1,4018 +1,4018 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C     * Mar 23/2019 - J. Cole     - Save site data for CFMIP/CMIP6
-C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
-C     * Nov 07/2018 - M.Lazare.   - Added GSNO and FNLA.
-C     *                           - Added 3HR save fields.
-C     *                           - Now save all tiled fields, SIC and SICN
-C     *                             at (LSGG.OR.LSBEG) frequency.
-C     * Aug 14/2018 - M.Lazare.   - Remove GTPAL.
-C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
-C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
-C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
-C     *                             and BWG removed.
-C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     * Apr 19/2018 - M.Lazare.    - Add FCOO and ECO2.
-C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
-C     * Aug 10/2017 - M.Lazare.    Add lakes saving.
-C     * Aug 07/2017 - M.Lazare.    Initial Git verison.
-C     * Aug 10/2017 - M.Lazare.    - Add saving of {FNPAT,TNPAT,RHONPAT,BCSNPAT,REFPAT}
-C     *                              under cpp control of saving tiled
-C     *                              fields.
-C     *                            - {PHLPAK,PHSPAK,PHDPAK) are not
-C     *                              accumulated for now, so zeroing
-C     *                              removed.
-C     *                            - Add lakes fields.
-C     * Aug 07/2017 - M.Lazare.    - Initial Git version.
-C     * Mar 14/2015 - M.Lazare/    New version for gcm18:
-C     *               K.Vonsalzen/ - Add (for NEMO/CICE support):
-C     *               J.Cole.        HFLIPAL,BEGIPAL,BEGOPAL,BWGOPAL,
-C     *                              HSEAPAL,OBEGPAL,OBWGPAL,RAINSPAL,SNOWSPAL.
-C     *                            - Bugfixes for ISCCP fields and additions
-C     *                              for CALIPSO and MODIS.
-C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEACC5 FOR GCM17:
-C     *               K.Vonsalzen/
-C     *               J.Cole.
-C     *                            - Extra diagnostic microphysics
-C     *                              fields added:
-C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-C     *                            - Added: GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-C     *                            - Many new aerosol diagnostic fields
-C     *                              for PAM, including those for cpp options:
-C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-C     *                            - The following fields were removed
-C     *                              from the "aodpth" cpp option:
-C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-C     *                              (both PAK and PAL).
-C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION SAVEACC4 FOR GCM16:
-C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-C     *                              SAVE THE APPROPRIATE OUTPUT.
-C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-C     *                              UNDER CONTROL OF "XTRADUST" AND
-C     *                              "AODPTH".
-C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-C     *                              FIELDS {FSAN,FLAN}.
-C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-C     * MAY 04/2010 - M.LAZARE.    PREVIOUS VERSION SAVEACC3I FOR GCM15I:
-C     *                            - ADD/REMOVE FIELDS (SEE OTHER
-C     *                              COMMON DECKS FOR DETAILS).
-C     *                            - UPDATE DIRECTIVES TURNED INTO
-C     *                              CPP DIRECTIVES.
-C     * FEB 20/2009 - K.VONSALZEN/ PREVIOUS VERSION SAVEACC3H FOR GCM15H:
-C     *               M.LAZARE.    - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-C     *                              EBFF,EOBB,EBBB.
-C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-C     *                              CONSERVATION: QTPT,XTPT.
-C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELD
-C     *                              (USING OPTICAL DEPTH CUTOFF): CLDO.
-C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION SAVEACC3G FOR GCM15G:
-C     *               M.LAZARE/    - ADD NEW RADIATIVE FORCING ARRAYS
-C     *               X.MA/          (UNDER CONTROL OF "%DF RADFORCE").
-C     *               K.VONSALZEN. - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-C     *                              TDEM->EDSO (UNDER CONTROL OF
-C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-C     *                              AND INSTANTANEOUS CLWT,CIDT.
-C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM.
-C     * JAN 11/2006 - J.COLE/      PREVIOUS VERSION SAVEACC3F FOR GCM15F:
-C     *               M.LAZARE.    ADD ISCCP SIMULATOR FIELDS FROM JASON.
-C     * NOV 26/2006 - M.LAZARE.    TWO EXTRA NEW FIELDS ("DMC" AND "SMC")
-C     *                            UNDER CONTROL OF "%IF DEF,XTRACONV".
-C     * SEP 11/2006 - M.LAZARE.    - CALLS "NAME2" INSTEAD OF "NAME".
-C     *                            - SAVED NAME OF CSCBPAK NOW CONSISTENT
-C     *                              (IE "CSCB") INSTEAD OF "SDCB".
-C     * DEC 15/2005 - M.LAZARE/    PREVIOUS VERSION FOR GCM15D/E:
-C     *               K.VONSALZEN. - ADD MONTHLY ACCUMULATION FIELDS (IE
-C     *                              PAM/ROM) FOR PWAT,QTPH,QTPF,XTVI,XTPH,
-C     *                              XTPF, FOR NEW MOISTURE/TRACER
-C     *                              CONSERVATION DIAGNOSTICS.
-C     *                            - BUGFIXES FOR XADDPAK AND QTPHPAK SAVINGS.
-C
+!     * mar 23/2019 - j. cole     - save site data for cfmip/cmip6
+!     * nov 02/2018 - j. cole     - add radiative flux profiles
+!     * nov 20/2018 - m.lazare.   - ensure eco2pak and eco2pal are defined for all cases.
+!     * nov 07/2018 - m.lazare.   - added gsno and fnla.
+!     *                           - added 3hr save fields.
+!     *                           - now save all tiled fields, sic and sicn
+!     *                             at (lsgg.or.lsbeg) frequency.
+!     * aug 14/2018 - m.lazare.   - remove gtpal.
+!     * aug 14/2018 - m.lazare.   - remove {gtm,sicp,sicm,sicnp,sicm}.
+!     * jul 30/2018 - m.lazare.   - unused {fmi,gc} removed.
+!     * mar 09/2018 - m.lazare.   - beg changed from pak to pal
+!     *                             and bwg removed.
+!     * mar 04/2018 - m.lazare.   remove unused iocean=0 section.
+!     * feb 27/2018 - m.lazare.   - qfsl and begl changed from pak/row to
+!     *                             pal/rol.
+!     *                           - added {begk,bwgk,bwgl,qfso}.
+!     * apr 19/2018 - m.lazare.    - add fcoo and eco2.
+!     * feb 06/2018 - m.lazare.    - add {ftox,ftoy} and {tdox,tdoy}.
+!     * aug 10/2017 - m.lazare.    add lakes saving.
+!     * aug 07/2017 - m.lazare.    initial git verison.
+!     * aug 10/2017 - m.lazare.    - add saving of {fnpat,tnpat,rhonpat,bcsnpat,refpat}
+!     *                              under cpp control of saving tiled
+!     *                              fields.
+!     *                            - {phlpak,phspak,phdpak) are not
+!     *                              accumulated for now, so zeroing
+!     *                              removed.
+!     *                            - add lakes fields.
+!     * aug 07/2017 - m.lazare.    - initial git version.
+!     * mar 14/2015 - m.lazare/    new version for gcm18:
+!     *               k.vonsalzen/ - add (for nemo/cice support):
+!     *               j.cole.        hflipal,begipal,begopal,bwgopal,
+!     *                              hseapal,obegpal,obwgpal,rainspal,snowspal.
+!     *                            - bugfixes for isccp fields and additions
+!     *                              for calipso and modis.
+!     * jul 10/2013 - m.lazare/    previous version saveacc5 for gcm17:
+!     *               k.vonsalzen/
+!     *               j.cole.
+!     *                            - extra diagnostic microphysics
+!     *                              fields added:
+!     *                              {sedi,rliq,rice,rlnc,cliq,cice,
+!     *                               vsedi,reliq,reice,cldliq,cldice,ctlnc,cllnc}.
+!     *                            - added: gflx,ga,hbl,pet,ilmo,rofb,rofs,ue,wtab.
+!     *                            - many new aerosol diagnostic fields
+!     *                              for pam, including those for cpp options:
+!     *                              "pfrc", "xtrapla1" and "xtrapla2".
+!     *                            - the following fields were removed
+!     *                              from the "aodpth" cpp option:
+!     *                              {sab1,sab2,sab3,sab4,sab5,sabt} and
+!     *                              {sas1,sas2,sas3,sas4,sas5,sast},
+!     *                              (both pak and pal).
+!     * may 07/2012 - m.lazare/    previous version saveacc4 for gcm16:
+!     *               k.vonsalzen/ - modify fields to support a newer
+!     *               j.cole/        version of cosp which includes
+!     *               y.peng.        the modis, misr and ceres and
+!     *                              save the appropriate output.
+!     *                            - remove {fsa,fla,fstc,fltc} and
+!     *                              replace by {fsr,olr,fsrc,olrc}.
+!     *                            - new conditional diagnostic output
+!     *                              under control of "XTRADUST" and
+!     *                              "AODPTH".
+!     *                            - additional mam radiation output
+!     *                              fields {fsan,flan}.
+!     *                            - additional correlated-k output
+!     *                              fields: "FLG", "FDLC" and "FLAM".
+!     * may 04/2010 - m.lazare.    previous version saveacc3i for gcm15i:
+!     *                            - add/remove fields (see other
+!     *                              common decks for details).
+!     *                            - update directives turned into
+!     *                              cpp directives.
+!     * feb 20/2009 - k.vonsalzen/ previous version saveacc3h for gcm15h:
+!     *               m.lazare.    - add new fields for emissions: eoff,
+!     *                              ebff,eobb,ebbb.
+!     *                            - add new fields for diagnostics of
+!     *                              conservation: qtpt,xtpt.
+!     *                            - add new field for chemistry: sfrc.
+!     *                            - add new diagnostic cloud field
+!     *                              (using optical depth cutoff): cldo.
+!     * apr 21/2008 - l.solheim/   previous version saveacc3g for gcm15g:
+!     *               m.lazare/    - add new radiative forcing arrays
+!     *               x.ma/          (under control of "%DF RADFORCE").
+!     *               k.vonsalzen. - new diagnostic fields: wdd4,wds4,edsl,
+!     *                              esbf,esff,esvc,esve,eswf along with
+!     *                              tdem->edso (under control of
+!     *                              "XTRACHEM"), as well as almx,almc
+!     *                              and instantaneous clwt,cidt.
+!     *                            - remove unused: qtpn,utpm,vtpm,tsem.
+!     * jan 11/2006 - j.cole/      previous version saveacc3f for gcm15f:
+!     *               m.lazare.    add isccp simulator fields from jason.
+!     * nov 26/2006 - m.lazare.    two extra new fields ("DMC" and "SMC")
+!     *                            under control of "%IF DEF,XTRACONV".
+!     * sep 11/2006 - m.lazare.    - calls "NAME2" instead of "NAME".
+!     *                            - saved name of cscbpak now consistent
+!     *                              (ie "CSCB") instead of "SDCB".
+!     * dec 15/2005 - m.lazare/    previous version for gcm15d/e:
+!     *               k.vonsalzen. - add monthly accumulation fields (ie
+!     *                              pam/rom) for pwat,qtph,qtpf,xtvi,xtph,
+!     *                              xtpf, for new moisture/tracer
+!     *                              conservation diagnostics.
+!     *                            - bugfixes for xaddpak and qtphpak savings.
+!
 #if defined isavdts
-C     * IF AT A NEW DAY BOUNDARY (NSECS=0), REDEFINE "IMDH" TO BE
-C     * IN FORMAT "MMDD24"(WHERE "DD" IS THE PREVIOUS DAY), USING
-C     * INFORMATION FROM PREVIOUS STEPS' "IMDH" (STORED IN "IMDHO"
-C     * DEFINED JUST BEFORE CALL TO GCMTYM2). THIS WILL BE APPLIED
-C     * IN THE ENSUING ROUTINES THROUGH THE "KEEPTIM" COMMON BLOCK
-C     * AND "IMDH" WILL BE RESET BACK AT THE END OF THIS COMMON DECK.
-C
-      IF(NSECS.EQ.0)                                  THEN
-         IMDHN=IMDH
-         IMDO=IMDHO/100
-         IMDH=IMDO*100 + 24
-      ENDIF
+!     * if at a new day boundary (nsecs=0), redefine "IMDH" to be
+!     * in format "MMDD24"(where "DD" is the previous day), using
+!     * INFORMATION FROM PREVIOUS STEPS' "IMDH" (STORED IN "IMDHO"
+!     * defined just before call to gcmtym2). this will be applied
+!     * in the ensuing routines through the "KEEPTIM" common block
+!     * and "IMDH" will be reset back at the end of this common deck.
+!
+      if (nsecs==0) then
+         imdhn=imdh
+         imdo=imdho/100
+         imdh=imdo*100 + 24
+      end if
 #endif
 #if defined (agcm_ctem)
-C
-C     * DEFINE TIME LABEL FOR CTEM RESTART AND OUTPUT FILES.
-C     * SAVE CTEM OUTPUT.
-C
-      IYMD = IYEARO*10000+IMDHO/100
-      IF (LSDAY)                                                 THEN
+!
+!     * define time label for ctem restart and output files.
+!     * save ctem output.
+!
+      iymd = iyearo*10000+imdho/100
+      if (lsday) then
 #include "save_ctem.h"
-      ENDIF
+      end if
 #endif
 
-C     * SAVE SCREEN LEVEL FIELDS ON FILE NUPR EVERY ISDAY STEPS.
+!     * save screen level fields on file nupr every isday steps.
 
-      IF (LSDAY)                                                 THEN
-          K=KOUNT
-          CALL PUTGG(SRHNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SRHN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(SRHXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SRHX")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(STMXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("STMX")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(STMNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("STMN")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG( SWXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SWX")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(SWXUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SWXU")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(SWXVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SWXV")
-     1                       , 1,GLL,WRKS)
-      ENDIF
+if (lsday) then
+  k=kount
+  call putgg(srhnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHN") &
+                     , 1,gll,wrks)
+  call putgg(srhxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHX") &
+                     , 1,gll,wrks)
+  call putgg(stmxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("STMX") &
+                     ,1,gll,wrks)
+  call putgg(stmnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("STMN") &
+                     ,1,gll,wrks)
+  call putgg(swxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" SWX") &
+                     , 1,gll,wrks)
+  call putgg(swxupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWXU") &
+                     , 1,gll,wrks)
+  call putgg(swxvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWXV") &
+                     , 1,gll,wrks)
+end if
 
-C     * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
+!     * save selected fields on file nu3hr every is3hr (3-hour) steps.
 
-      IF (LS3HR) THEN
-         K=KOUNT
-         CALL PUTGG(CLDT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CLDT"),1,GLL,WRKS)
-         CALL PUTGG( HFL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" HFL"),1,GLL,WRKS)
-         CALL PUTGG( HFS3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" HFS"),1,GLL,WRKS)
-         CALL PUTGG( ROF3HPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" ROF"),1,GLL,WRKS)
-         CALL PUTGG( WGL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" WGL"),1,GLL,WRKS)
-         CALL PUTGG( WGF3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" WGF"),1,GLL,WRKS)
-         CALL PUTGG( PCP3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" PCP"),1,GLL,WRKS)
-         CALL PUTGG(PCPC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCPC"),1,GLL,WRKS)
-         CALL PUTGG(PCPL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCPL"),1,GLL,WRKS)
-         CALL PUTGG(PCPS3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCPS"),1,GLL,WRKS)
-         CALL PUTGG(PCPN3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCPN"),1,GLL,WRKS)
-         CALL PUTGG( FDL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FDL"),1,GLL,WRKS)
-         CALL PUTGG(FDLC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FDLC"),1,GLL,WRKS)
-         CALL PUTGG( FLG3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FLG"),1,GLL,WRKS)
-         CALL PUTGG( FSS3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FSS"),1,GLL,WRKS)
-         CALL PUTGG(FSSC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSSC"),1,GLL,WRKS)
-         CALL PUTGG( FSD3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FSD"),1,GLL,WRKS)
-         CALL PUTGG( FSG3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FSG"),1,GLL,WRKS)
-         CALL PUTGG(FSGC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSGC"),1,GLL,WRKS)
-         CALL PUTGG(  SQ3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("  SQ"),1,GLL,WRKS)
-         CALL PUTGG(  ST3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" STA"),1,GLL,WRKS)
-         CALL PUTGG(  SU3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" SUA"),1,GLL,WRKS)
-         CALL PUTGG(  SV3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" SVA"),1,GLL,WRKS)
-         CALL PUTGG( OLR3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" OLR"),1,GLL,WRKS)
-         CALL PUTGG( FSR3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FSR"),1,GLL,WRKS)
-         CALL PUTGG(OLRC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("OLRC"),1,GLL,WRKS)
-         CALL PUTGG(FSRC3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSRC"),1,GLL,WRKS)
-         CALL PUTGG(FSO3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" FSO"),1,GLL,WRKS)
-         CALL PUTGG(PWAT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PWAT"),1,GLL,WRKS)
-         CALL PUTGG(CLWT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CLWT"),1,GLL,WRKS)
-         CALL PUTGG(CICT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CICT"),1,GLL,WRKS)
-         CALL PUTGG(PMSL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PMSL"),1,GLL,WRKS)
+if (ls3hr) then
+  k=kount
+  call putgg(cldt3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CLDT"),1,gll,wrks)
+  call putgg(hfl3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" HFL"),1,gll,wrks)
+  call putgg(hfs3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" HFS"),1,gll,wrks)
+  call putgg(rof3hpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" ROF"),1,gll,wrks)
+  call putgg(wgl3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" WGL"),1,gll,wrks)
+  call putgg(wgf3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" WGF"),1,gll,wrks)
+  call putgg(pcp3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" PCP"),1,gll,wrks)
+  call putgg(pcpc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCPC"),1,gll,wrks)
+  call putgg(pcpl3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCPL"),1,gll,wrks)
+  call putgg(pcps3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCPS"),1,gll,wrks)
+  call putgg(pcpn3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCPN"),1,gll,wrks)
+  call putgg(fdl3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FDL"),1,gll,wrks)
+  call putgg(fdlc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FDLC"),1,gll,wrks)
+  call putgg(flg3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FLG"),1,gll,wrks)
+  call putgg(fss3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FSS"),1,gll,wrks)
+  call putgg(fssc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSSC"),1,gll,wrks)
+  call putgg(fsd3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FSD"),1,gll,wrks)
+  call putgg(fsg3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FSG"),1,gll,wrks)
+  call putgg(fsgc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSGC"),1,gll,wrks)
+  call putgg(sq3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("  SQ"),1,gll,wrks)
+  call putgg(st3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" STA"),1,gll,wrks)
+  call putgg(su3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" SUA"),1,gll,wrks)
+  call putgg(sv3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" SVA"),1,gll,wrks)
+  call putgg(olr3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" OLR"),1,gll,wrks)
+  call putgg(fsr3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FSR"),1,gll,wrks)
+  call putgg(olrc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("OLRC"),1,gll,wrks)
+  call putgg(fsrc3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSRC"),1,gll,wrks)
+  call putgg(fso3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" FSO"),1,gll,wrks)
+  call putgg(pwat3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PWAT"),1,gll,wrks)
+  call putgg(clwt3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CLWT"),1,gll,wrks)
+  call putgg(cict3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CICT"),1,gll,wrks)
+  call putgg(pmsl3hpak,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PMSL"),1,gll,wrks)
 
-         DO M=1,IM
-           CALL PUTGG(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                  NC4TO8(" GTT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(FAREPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                  NC4TO8("FARE"),M,GLL,WRKS)
-         ENDDO
-C
-         CALL PKZEROS2(CLDT3HPAK,IJPAK,   1)
-         CALL PKZEROS2( HFL3HPAK,IJPAK,   1)
-         CALL PKZEROS2( HFS3HPAK,IJPAK,   1)
-         CALL PKZEROS2( ROF3HPAL,IJPAK,   1)
-         CALL PKZEROS2( PCP3HPAK,IJPAK,   1)
-         CALL PKZEROS2(PCPC3HPAK,IJPAK,   1)
-         CALL PKZEROS2(PCPL3HPAK,IJPAK,   1)
-         CALL PKZEROS2(PCPS3HPAK,IJPAK,   1)
-         CALL PKZEROS2(PCPN3HPAK,IJPAK,   1)
-         CALL PKZEROS2( FDL3HPAK,IJPAK,   1)
-         CALL PKZEROS2(FDLC3HPAK,IJPAK,   1)
-         CALL PKZEROS2( FLG3HPAK,IJPAK,   1)
-         CALL PKZEROS2( FSS3HPAK,IJPAK,   1)
-         CALL PKZEROS2(FSSC3HPAK,IJPAK,   1)
-         CALL PKZEROS2( FSD3HPAK,IJPAK,   1)
-         CALL PKZEROS2( FSG3HPAK,IJPAK,   1)
-         CALL PKZEROS2(FSGC3HPAK,IJPAK,   1)
+  do m=1,im
+    call putgg(gtpat  (1,m),lon1,ilat,khem,npgg,k,nu3hr, &
+                      nc4to8(" GTT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(farepat(1,m),lon1,ilat,khem,npgg,k,nu3hr, &
+                      nc4to8("FARE"),m,gll,wrks)
+  end do
+  !
+  call pkzeros2(cldt3hpak,ijpak,   1)
+  call pkzeros2(hfl3hpak,ijpak,   1)
+  call pkzeros2(hfs3hpak,ijpak,   1)
+  call pkzeros2(rof3hpal,ijpak,   1)
+  call pkzeros2(pcp3hpak,ijpak,   1)
+  call pkzeros2(pcpc3hpak,ijpak,   1)
+  call pkzeros2(pcpl3hpak,ijpak,   1)
+  call pkzeros2(pcps3hpak,ijpak,   1)
+  call pkzeros2(pcpn3hpak,ijpak,   1)
+  call pkzeros2(fdl3hpak,ijpak,   1)
+  call pkzeros2(fdlc3hpak,ijpak,   1)
+  call pkzeros2(flg3hpak,ijpak,   1)
+  call pkzeros2(fss3hpak,ijpak,   1)
+  call pkzeros2(fssc3hpak,ijpak,   1)
+  call pkzeros2(fsd3hpak,ijpak,   1)
+  call pkzeros2(fsg3hpak,ijpak,   1)
+  call pkzeros2(fsgc3hpak,ijpak,   1)
 
-         CALL PKZEROS2(OLR3HPAK,IJPAK,    1)
-         CALL PKZEROS2(FSR3HPAK,IJPAK,    1)
-         CALL PKZEROS2(OLRC3HPAK,IJPAK,   1)
-         CALL PKZEROS2(FSRC3HPAK,IJPAK,   1)
-         CALL PKZEROS2(FSO3HPAK,IJPAK,    1)
-         CALL PKZEROS2(PWAT3HPAK,IJPAK,   1)
-         CALL PKZEROS2(CLWT3HPAK,IJPAK,   1)
-         CALL PKZEROS2(CICT3HPAK,IJPAK,   1)
-         CALL PKZEROS2(PMSL3HPAK,IJPAK,   1)
-         CALL PKZEROS2(ST3HPAK,IJPAK,     1)
-         CALL PKZEROS2(SU3HPAK,IJPAK,     1)
-         CALL PKZEROS2(SV3HPAK,IJPAK,     1)
+  call pkzeros2(olr3hpak,ijpak,    1)
+  call pkzeros2(fsr3hpak,ijpak,    1)
+  call pkzeros2(olrc3hpak,ijpak,   1)
+  call pkzeros2(fsrc3hpak,ijpak,   1)
+  call pkzeros2(fso3hpak,ijpak,    1)
+  call pkzeros2(pwat3hpak,ijpak,   1)
+  call pkzeros2(clwt3hpak,ijpak,   1)
+  call pkzeros2(cict3hpak,ijpak,   1)
+  call pkzeros2(pmsl3hpak,ijpak,   1)
+  call pkzeros2(st3hpak,ijpak,     1)
+  call pkzeros2(su3hpak,ijpak,     1)
+  call pkzeros2(sv3hpak,ijpak,     1)
 
-C
-C Sampled fields
-C
-         CALL PUTGG(STPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("  ST"),1,GLL,WRKS)
-         CALL PUTGG(SUPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("  SU"),1,GLL,WRKS)
-         CALL PUTGG(SVPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("  SV"),1,GLL,WRKS)
-         CALL PUTGG(SWPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" SWI"),1,GLL,WRKS)
-         CALL PUTGG(SRHPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("SRHI"),1,GLL,WRKS)
-         CALL PUTGG(PCPPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCPI"),1,GLL,WRKS)
-         CALL PUTGG(PCPNPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCNI"),1,GLL,WRKS)
-         CALL PUTGG(PCPCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PCCI"),1,GLL,WRKS)
-         CALL PUTGG(QFSIPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("QFSI"),1,GLL,WRKS)
-         CALL PUTGG(QFNPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("QFNI"),1,GLL,WRKS)
-         CALL PUTGG(QFVFPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("QFVI"),1,GLL,WRKS)
-         CALL PUTGG(UFSINSTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("UFSI"),1,GLL,WRKS)
-         CALL PUTGG(VFSINSTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("VFSI"),1,GLL,WRKS)
-         CALL PUTGG(HFLIPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("HFLI"),1,GLL,WRKS)
-         CALL PUTGG(HFSIPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("HFSI"),1,GLL,WRKS)
-         CALL PUTGG(FDLPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FDLI"),1,GLL,WRKS)
-         CALL PUTGG(FLGPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FLGI"),1,GLL,WRKS)
-         CALL PUTGG(FSSPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSSI"),1,GLL,WRKS)
-         CALL PUTGG(FSGPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSGI"),1,GLL,WRKS)
-         CALL PUTGG(FSSCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSCI"),1,GLL,WRKS)
-         CALL PUTGG(FSGCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FGCI"),1,GLL,WRKS)
-         CALL PUTGG(FDLCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FLCI"),1,GLL,WRKS)
-         CALL PUTGG(FSOPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSOI"),1,GLL,WRKS)
-         CALL PUTGG(FSRPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FSRI"),1,GLL,WRKS)
-         CALL PUTGG(OLRPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("OLRI"),1,GLL,WRKS)
-         CALL PUTGG(OLRCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("OLCI"),1,GLL,WRKS)
-         CALL PUTGG(FSRCPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("FRCI"),1,GLL,WRKS)
-         CALL PUTGG(PWATIPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PWTI"),1,GLL,WRKS)
-         CALL PUTGG(CLDTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CLTI"),1,GLL,WRKS)
-         CALL PUTGG(CLWTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CLWI"),1,GLL,WRKS)
-         CALL PUTGG(CICTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CICI"),1,GLL,WRKS)
-         CALL PUTGG(BALTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("BLTI"),1,GLL,WRKS)
-         CALL PUTGG(CDCBPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CDCI"),1,GLL,WRKS)
-         CALL PUTGG(CSCBPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CSCI"),1,GLL,WRKS)
-         CALL PUTGG(PMSLIPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("PSMI"),1,GLL,WRKS)
-         CALL PUTGG(GTPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8(" GTI"),1,GLL,WRKS)
+  !
+  ! sampled fields
+  !
+  call putgg(stpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("  ST"),1,gll,wrks)
+  call putgg(supal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("  SU"),1,gll,wrks)
+  call putgg(svpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("  SV"),1,gll,wrks)
+  call putgg(swpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" SWI"),1,gll,wrks)
+  call putgg(srhpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("SRHI"),1,gll,wrks)
+  call putgg(pcppal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCPI"),1,gll,wrks)
+  call putgg(pcpnpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCNI"),1,gll,wrks)
+  call putgg(pcpcpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PCCI"),1,gll,wrks)
+  call putgg(qfsipal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("QFSI"),1,gll,wrks)
+  call putgg(qfnpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("QFNI"),1,gll,wrks)
+  call putgg(qfvfpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("QFVI"),1,gll,wrks)
+  call putgg(ufsinstpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("UFSI"),1,gll,wrks)
+  call putgg(vfsinstpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("VFSI"),1,gll,wrks)
+  call putgg(hflipal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("HFLI"),1,gll,wrks)
+  call putgg(hfsipal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("HFSI"),1,gll,wrks)
+  call putgg(fdlpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FDLI"),1,gll,wrks)
+  call putgg(flgpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FLGI"),1,gll,wrks)
+  call putgg(fsspal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSSI"),1,gll,wrks)
+  call putgg(fsgpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSGI"),1,gll,wrks)
+  call putgg(fsscpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSCI"),1,gll,wrks)
+  call putgg(fsgcpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FGCI"),1,gll,wrks)
+  call putgg(fdlcpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FLCI"),1,gll,wrks)
+  call putgg(fsopal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSOI"),1,gll,wrks)
+  call putgg(fsrpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FSRI"),1,gll,wrks)
+  call putgg(olrpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("OLRI"),1,gll,wrks)
+  call putgg(olrcpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("OLCI"),1,gll,wrks)
+  call putgg(fsrcpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("FRCI"),1,gll,wrks)
+  call putgg(pwatipal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PWTI"),1,gll,wrks)
+  call putgg(cldtpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CLTI"),1,gll,wrks)
+  call putgg(clwtpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CLWI"),1,gll,wrks)
+  call putgg(cictpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CICI"),1,gll,wrks)
+  call putgg(baltpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("BLTI"),1,gll,wrks)
+  call putgg(cdcbpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CDCI"),1,gll,wrks)
+  call putgg(cscbpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("CSCI"),1,gll,wrks)
+  call putgg(pmslipal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8("PSMI"),1,gll,wrks)
+  call putgg(gtpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                    nc4to8(" GTI"),1,gll,wrks)
 
 #if defined (agcm_ctem)
-         CALL PUTGG(CFGPPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CFGP"),1,GLL,WRKS)
-         CALL PUTGG(CFRVPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CFRV"),1,GLL,WRKS)
-         CALL PUTGG(CFRHPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CFRH"),1,GLL,WRKS)
-         CALL PUTGG(CFRDPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CFRD"),1,GLL,WRKS)
+         call putgg(cfgppal,lon1,ilat,khem,npgg,k,nu3hr, &
+                 nc4to8("CFGP"),1,gll,wrks)
+         call putgg(cfrvpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                 nc4to8("CFRV"),1,gll,wrks)
+         call putgg(cfrhpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                 nc4to8("CFRH"),1,gll,wrks)
+         call putgg(cfrdpal,lon1,ilat,khem,npgg,k,nu3hr, &
+                 nc4to8("CFRD"),1,gll,wrks)
 #endif
 
-      ENDIF ! LS3HR
-C
-      IF (LSBEG) THEN
-C
-C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF REQUESTED.
-C
-         K=KOUNT
-         CALL PUTGG(ECO2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ECO2")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(FCOOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FCOO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(QFSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(QFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(BEGKPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGK")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(BEGLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(BWGKPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGK")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(BWGLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGL")
-     1                       ,1,GLL,WRKS)
-         CALL PKZEROS2(QFSLPAL,IJPAK,   1)
-C        CALL PKZEROS2(QFSOPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
-         CALL PKZEROS2(BEGKPAL,IJPAK,   1)
-         CALL PKZEROS2(BEGLPAL,IJPAK,   1)
-C        CALL PKZEROS2(BWGKPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
-C        CALL PKZEROS2(BWGLPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
-C
-         DO N=1,NTRAC
-           IF(ITRSRF(N).NE.0) THEN
-             CALL NAME2(NAM,'XS',N)
-             CALL PUTGG(XSFXPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,NAM,
-     1                    1,GLL,WRKS)
-           ENDIF
-         ENDDO
-      ENDIF
-      IF (LSBEG.OR.LSGG) THEN
-C
-C        * SAVE SEA-ICE AND TILED FIELDS ON FILE NUPR EVERY (ISBEG.OR.ISGG) STEPS.
-C
-         K = KOUNT
-         CALL PUTGG(SICNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( SICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SIC")
-     1                       ,1,GLL,WRKS)
-C
-         DO M=1,IM
-           CALL PUTGG(FAREPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("FARE"),M,GLL,WRKS)
-         ENDDO
+end if ! ls3hr
+!
+if (lsbeg) then
+  !
+  !        * save i/o grids on file nupr every isbeg steps, if requested.
+  !
+  k=kount
+  call putgg(eco2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ECO2") &
+                    ,1,gll,wrks)
+  call putgg(fcoopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FCOO") &
+                    ,1,gll,wrks)
+  call putgg(qfslpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("QFSL") &
+                    ,1,gll,wrks)
+  call putgg(qfsopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("QFSO") &
+                    ,1,gll,wrks)
+  call putgg(begkpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BEGK") &
+                    ,1,gll,wrks)
+  call putgg(beglpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BEGL") &
+                    ,1,gll,wrks)
+  call putgg(bwgkpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BWGK") &
+                    ,1,gll,wrks)
+  call putgg(bwglpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BWGL") &
+                    ,1,gll,wrks)
+  call pkzeros2(qfslpal,ijpak,   1)
+  !        call pkzeros2(qfsopal,ijpak,   1)    ! zeroed out after normalizing bwgo
+  call pkzeros2(begkpal,ijpak,   1)
+  call pkzeros2(beglpal,ijpak,   1)
+  !        call pkzeros2(bwgkpal,ijpak,   1)    ! zeroed out after normalizing bwgo
+  !        call pkzeros2(bwglpal,ijpak,   1)    ! zeroed out after normalizing bwgo
+  !
+  do n=1,ntrac
+    if (itrsrf(n)/=0) then
+      call name2(nam,'XS',n)
+      call putgg(xsfxpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam, &
+                        1,gll,wrks)
+    end if
+  end do
+end if
+if (lsbeg.or.lsgg) then
+  !
+  !        * save sea-ice and tiled fields on file nupr every (isbeg.or.isgg) steps.
+  !
+  k = kount
+  call putgg(sicnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SICN") &
+                    ,1,gll,wrks)
+  call putgg(sicpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" SIC") &
+                    ,1,gll,wrks)
+  !
+  do m=1,im
+    call putgg(farepat(1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("FARE"),m,gll,wrks)
+  end do
 
-         DO M=1,IM
-           CALL PUTGG(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" GTT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(SNOPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("SNOT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" ANT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(FNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" FNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(TNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" TNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(RHONPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("RHNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(BCSNPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("BCNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGG(REFPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("REFT"),M,GLL,WRKS)
-         ENDDO
-      ENDIF
-      IF (LSGG) THEN
-C
-C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
-C
-         K=KOUNT
-         CALL PUTGG(TBASPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TBAS")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  GTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( GTAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTA")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( SNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SNO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(WSNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WSNO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(ZPNDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ZPND")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( REFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" REF")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(BCSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BCSN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(DEPBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DEPB")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  ANPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  AN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(RHONPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("RHON")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  TVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  TNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  TTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( WVLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( WVFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVF")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  MVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  MV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( TFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( QFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(CHFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CHFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(CQFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CQFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(CBMFPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CBML")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(PBLTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( TCVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TCV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(PBLHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLH")
-     1                       ,1,GLL,WRKS)
+  do m=1,im
+    call putgg(gtpat  (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" GTT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(snopat (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SNOT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(anpat  (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" ANT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(fnpat  (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" FNT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(tnpat  (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" TNT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(rhonpat(1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RHNT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(bcsnpat(1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("BCNT"),m,gll,wrks)
+  end do
+  do m=1,im
+    call putgg(refpat (1,m),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("REFT"),m,gll,wrks)
+  end do
+end if
+if (lsgg) then
+  !
+  !        * save i/o grids on file nupr every isgg steps, if requested.
+  !
+  k=kount
+  call putgg(tbaspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("TBAS") &
+                    ,1,gll,wrks)
+  call putgg(gtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  GT") &
+                    ,1,gll,wrks)
+  call putgg(gtapak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" GTA") &
+                    ,1,gll,wrks)
+  call putgg(snopak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" SNO") &
+                    ,1,gll,wrks)
+  call putgg(wsnopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WSNO") &
+                    ,1,gll,wrks)
+  call putgg(zpndpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ZPND") &
+                    ,1,gll,wrks)
+  call putgg(refpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" REF") &
+                    ,1,gll,wrks)
+  call putgg(bcsnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("BCSN") &
+                    ,1,gll,wrks)
+  call putgg(depbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEPB") &
+                    ,1,gll,wrks)
+  call putgg(anpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  AN") &
+                    ,1,gll,wrks)
+  call putgg(rhonpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("RHON") &
+                    ,1,gll,wrks)
+  call putgg(tvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  TV") &
+                    ,1,gll,wrks)
+  call putgg(tnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  TN") &
+                    ,1,gll,wrks)
+  call putgg(ttpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  TT") &
+                    ,1,gll,wrks)
+  call putgg(wvlpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" WVL") &
+                    ,1,gll,wrks)
+  call putgg(wvfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" WVF") &
+                    ,1,gll,wrks)
+  call putgg(mvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  MV") &
+                    ,1,gll,wrks)
+  call putgg(tfxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" TFX") &
+                    ,1,gll,wrks)
+  call putgg(qfxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFX") &
+                    ,1,gll,wrks)
+  call putgg(chfxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CHFX") &
+                    ,1,gll,wrks)
+  call putgg(cqfxpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CQFX") &
+                    ,1,gll,wrks)
+  call putgg(cbmfpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("CBML") &
+                    ,1,gll,wrks)
+  call putgg(pbltpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PBLT") &
+                    ,1,gll,wrks)
+  call putgg(tcvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" TCV") &
+                    ,1,gll,wrks)
+  call putgg(pblhpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PBLH") &
+                    ,1,gll,wrks)
 #if (defined(pla) && defined(pam))
 #if defined (xtrapla2)
-          IF ( ISDIAG > 1 ) THEN
-           DO ISF=1,ISDIAG
-            CALL NAME2(NAM,'SI',ISF)
-            CALL PUTGG(SDVLPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-           ENDDO
-          ENDIF
+          if (isdiag > 1) then
+           do isf=1,isdiag
+            call name2(nam,'SI',isf)
+            call putgg(sdvlpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+           end do
+          end if
 #endif
 #endif
 #if defined (aodpth)
-C         CALL PUTGG(ODSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODST")
-C     1                       ,1,GLL,WRKS)
-C         CALL PUTGG(ABSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABST")
-C     1                       ,1,GLL,WRKS)
-C         CALL PUTGG(ODSVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODSV")
-C     1                       ,1,GLL,WRKS)
-C         CALL PUTGG(OFSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFST")
-C     1                       ,1,GLL,WRKS)
+!         call putgg(odstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODST")
+!     1                       ,1,gll,wrks)
+!         call putgg(abstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABST")
+!     1                       ,1,gll,wrks)
+!         call putgg(odsvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODSV")
+!     1                       ,1,gll,wrks)
+!         call putgg(ofstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFST")
+!     1                       ,1,gll,wrks)
 #endif
-C        DO L=1,NBS
-C           CALL PUTGG(SALBPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-C    1                                NC4TO8("SALB"),L,GLL,WRKS)
-C        ENDDO
+  !        do l=1,nbs
+  !           call putgg(salbpal(1,l),lon1,ilat,khem,npgg,k,nupr,
+  !    1                                nc4to8("SALB"),l,gll,wrks)
+  !        end do
 
-         DO L=1,IGND
-            CALL PUTGG(  TGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("  TG"),LG(L),GLL,WRKS)
-            CALL PUTGG( WGLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" WGL"),LG(L),GLL,WRKS)
-            CALL PUTGG( WGFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" WGF"),LG(L),GLL,WRKS)
-         ENDDO
-C
+  do l=1,ignd
+    call putgg(tgpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("  TG"),lg(l),gll,wrks)
+    call putgg(wglpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" WGL"),lg(l),gll,wrks)
+    call putgg(wgfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" WGF"),lg(l),gll,wrks)
+  end do
+  !
 #if defined xtrals
-         DO L=1,ILEV
-            CALL PUTGG(RAINPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("RAIN"),LH(L),GLL,WRKS)
-            CALL PUTGG(SNOWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("SNOW"),LH(L),GLL,WRKS)
-         ENDDO
+         do l=1,ilev
+            call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("RAIN"),lh(l),gll,wrks)
+            call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("SNOW"),lh(l),gll,wrks)
+         end do
 #endif
-C
+  !
 #if (defined(pla) && defined(pam))
 #if defined (xtraplafrc)
-          DO L=1,ILEV
-             CALL PUTGG(AMLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("AMLD"),LH(L),GLL,WRKS)
-             CALL PUTGG(REAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REAM"),LH(L),GLL,WRKS)
-             CALL PUTGG(VEAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEAM"),LH(L),GLL,WRKS)
-             CALL PUTGG(FR1PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" FR1"),LH(L),GLL,WRKS)
-             CALL PUTGG(FR2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" FR2"),LH(L),GLL,WRKS)
-             CALL PUTGG(SSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("SSLD"),LH(L),GLL,WRKS)
-             CALL PUTGG(RESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("RESS"),LH(L),GLL,WRKS)
-             CALL PUTGG(VESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VESS"),LH(L),GLL,WRKS)
-             CALL PUTGG(DSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("DSLD"),LH(L),GLL,WRKS)
-             CALL PUTGG(REDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REDS"),LH(L),GLL,WRKS)
-             CALL PUTGG(VEDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEDS"),LH(L),GLL,WRKS)
-             CALL PUTGG(BCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("BCLD"),LH(L),GLL,WRKS)
-             CALL PUTGG(REBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REBC"),LH(L),GLL,WRKS)
-             CALL PUTGG(VEBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEBC"),LH(L),GLL,WRKS)
-             CALL PUTGG(OCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("OCLD"),LH(L),GLL,WRKS)
-             CALL PUTGG(REOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REOC"),LH(L),GLL,WRKS)
-             CALL PUTGG(VEOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEOC"),LH(L),GLL,WRKS)
-             CALL PUTGG(BCICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("BCIC"),LH(L),GLL,WRKS)
-          ENDDO
+          do l=1,ilev
+             call putgg(amldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("AMLD"),lh(l),gll,wrks)
+             call putgg(reampak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("REAM"),lh(l),gll,wrks)
+             call putgg(veampak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("VEAM"),lh(l),gll,wrks)
+             call putgg(fr1pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8(" FR1"),lh(l),gll,wrks)
+             call putgg(fr2pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8(" FR2"),lh(l),gll,wrks)
+             call putgg(ssldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("SSLD"),lh(l),gll,wrks)
+             call putgg(resspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("RESS"),lh(l),gll,wrks)
+             call putgg(vesspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("VESS"),lh(l),gll,wrks)
+             call putgg(dsldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("DSLD"),lh(l),gll,wrks)
+             call putgg(redspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("REDS"),lh(l),gll,wrks)
+             call putgg(vedspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("VEDS"),lh(l),gll,wrks)
+             call putgg(bcldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("BCLD"),lh(l),gll,wrks)
+             call putgg(rebcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("REBC"),lh(l),gll,wrks)
+             call putgg(vebcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("VEBC"),lh(l),gll,wrks)
+             call putgg(ocldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("OCLD"),lh(l),gll,wrks)
+             call putgg(reocpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("REOC"),lh(l),gll,wrks)
+             call putgg(veocpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("VEOC"),lh(l),gll,wrks)
+             call putgg(bcicpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("BCIC"),lh(l),gll,wrks)
+          end do
 #endif
 #if (defined(xtraplafrc) || defined(xtrapla1))
-          DO L=1,ILEV
-             CALL PUTGG(ZCDNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ZCDN"),LH(L),GLL,WRKS)
-          ENDDO
+          do l=1,ilev
+             call putgg(zcdnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ZCDN"),lh(l),gll,wrks)
+          end do
 #endif
 #endif
-C
-C     * SAVE SAMPLED BURDENS
-C
-          DO N=1,NTRAC
-            CALL NAME2(NAM,'VS',N)
-            CALL PUTGG(XTVIPAS(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NAM,1,GLL,WRKS)
-          ENDDO
-      ENDIF
+  !
+  !     * save sampled burdens
+  !
+  do n=1,ntrac
+    call name2(nam,'VS',n)
+    call putgg(xtvipas(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                       nam,1,gll,wrks)
+  end do
+end if
 
-C     * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISHF STEPS.
+!     * save high-frequency fields on file nupr every ishf steps.
 
-      IF (LSHF)                                                  THEN
-          K=KOUNT
-          CALL PUTGG(PCHFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PCHF")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(PLHFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PLHF")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(PSHFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PSHF")
-     1                        ,1,GLL,WRKS)
-          CALL PKZEROS2(PCHFPAK,IJPAK,   1)
-          CALL PKZEROS2(PLHFPAK,IJPAK,   1)
-          CALL PKZEROS2(PSHFPAK,IJPAK,   1)
-      ENDIF
+if (lshf) then
+  k=kount
+  call putgg(pchfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PCHF") &
+                     ,1,gll,wrks)
+  call putgg(plhfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PLHF") &
+                     ,1,gll,wrks)
+  call putgg(pshfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PSHF") &
+                     ,1,gll,wrks)
+  call pkzeros2(pchfpak,ijpak,   1)
+  call pkzeros2(plhfpak,ijpak,   1)
+  call pkzeros2(pshfpak,ijpak,   1)
+end if
 
-C     * SAVE MONTHLY-SAVED FIELDS ON FILE NUPR EVERY ISMON STEPS.
+!     * save monthly-saved fields on file nupr every ismon steps.
 
-      IF (IDAY.EQ.LDAY .AND. NSECS.EQ.0)                            THEN
-          K=KOUNT
-          CALL PUTGG(PWATPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PWM")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(QTPHPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QHM")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(QTPFPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFM")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(QTPTPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QTM")
-     1                       ,1,GLL,WRKS)
-          CALL PKZEROS2(PWATPAM,IJPAK,   1)
-          CALL PKZEROS2(QTPHPAM,IJPAK,   1)
-          CALL PKZEROS2(QTPFPAM,IJPAK,   1)
-          CALL PKZEROS2(QTPTPAM,IJPAK,   1)
-C
-          DO N=1,NTRAC
-            CALL NAME2(NAM,'VM',N)
-            CALL PUTGG(XTVIPAM(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'VH',N)
-            CALL PUTGG(XTPHPAM(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'VF',N)
-            CALL PUTGG(XTPFPAM(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'VT',N)
-            CALL PUTGG(XTPTPAM(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NAM,1,GLL,WRKS)
-            CALL PKZEROS2(XTVIPAM(1,N),IJPAK,   1)
-            CALL PKZEROS2(XTPHPAM(1,N),IJPAK,   1)
-            CALL PKZEROS2(XTPFPAM(1,N),IJPAK,   1)
-            CALL PKZEROS2(XTPTPAM(1,N),IJPAK,   1)
-          ENDDO
-      ENDIF
-C
-C     * SAVE ACCUMULATED FIELDS ON FILE NUPR EVERY ISRAD STEPS, IF
-C     * REQUESTED.
-C
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          CALL PUTGG(  DRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  DR")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSO")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSG")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSD")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSV")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSS")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSDCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSDC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSSCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSSC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FDLCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FDLC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( OLRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" OLR")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(OLRCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OLRC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FLAMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLAM")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FLANPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLAN")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FDLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FDL")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FLGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FLG")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSLOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSLO")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(CLDTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CLDT")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(CLDOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CLDO")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(CLDAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CLDA")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( FSRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FSR")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSRCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSRC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSAMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSAM")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSANPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSAN")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FSGCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FLGCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGC")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(PWATPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PWAT")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(  FNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  FN")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(FNLAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FNLA")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(GSNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("GSNO")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(SMLTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SMLT")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(CLWTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CLWT")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(CICTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CICT")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( HFLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" HFL")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( HFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" HFS")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( PCPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PCP")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(PCPCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PCPC")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(PCPSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PCPS")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(PIVFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PIVF")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(PCPNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PCPN")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(PIVLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PIVL")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( PINPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PIN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( PIGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PIG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( QFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFS")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( BEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( UFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" UFS")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG( VFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" VFS")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGG(  STPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  ST")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(  SQPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  SQ")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(  SUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  SU")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(  SVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  SV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( SRHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SRH")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( SWAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SWA")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FSGVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FSGGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FLGVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FLGGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFSVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFSV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFSGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFSG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFSN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HMFVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HMFV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HMFNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HMFN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFCVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFCV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFCNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFCN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( QFGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( QFNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(QFVLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFVL")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(QFVFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFVF")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FSGNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(FLGNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( ROFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" ROF")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(ROFVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROFV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(ROFNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROFN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(ROFOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROFO")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(ROVGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROVG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(WTRVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WTRV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(WTRNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WTRN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(WTRGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WTRG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFLVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFLV")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFLNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFLN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(HFLGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFLG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(  ZNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  ZN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( PSAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PSA")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( FVNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FVN")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG( FVGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FVG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(SKYGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SKYG")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGG(SKYNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SKYN")
-     1                       , 1,GLL,WRKS)
-         CALL PUTGG(  GAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GA")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( HBLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" HBL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(ILMOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ILMO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG( PETPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PET")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(ROFBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROFB")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(ROFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ROFS")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(  UEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  UE")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(WTABPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WTAB")
-     1                       ,1,GLL,WRKS)
+if (iday==lday .and. nsecs==0) then
+  k=kount
+  call putgg(pwatpam,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PWM") &
+                     ,1,gll,wrks)
+  call putgg(qtphpam,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QHM") &
+                     ,1,gll,wrks)
+  call putgg(qtpfpam,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFM") &
+                     ,1,gll,wrks)
+  call putgg(qtptpam,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QTM") &
+                     ,1,gll,wrks)
+  call pkzeros2(pwatpam,ijpak,   1)
+  call pkzeros2(qtphpam,ijpak,   1)
+  call pkzeros2(qtpfpam,ijpak,   1)
+  call pkzeros2(qtptpam,ijpak,   1)
+  !
+  do n=1,ntrac
+    call name2(nam,'VM',n)
+    call putgg(xtvipam(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                       nam,1,gll,wrks)
+    call name2(nam,'VH',n)
+    call putgg(xtphpam(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                       nam,1,gll,wrks)
+    call name2(nam,'VF',n)
+    call putgg(xtpfpam(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                       nam,1,gll,wrks)
+    call name2(nam,'VT',n)
+    call putgg(xtptpam(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                       nam,1,gll,wrks)
+    call pkzeros2(xtvipam(1,n),ijpak,   1)
+    call pkzeros2(xtphpam(1,n),ijpak,   1)
+    call pkzeros2(xtpfpam(1,n),ijpak,   1)
+    call pkzeros2(xtptpam(1,n),ijpak,   1)
+  end do
+end if
+!
+!     * save accumulated fields on file nupr every israd steps, if
+!     * requested.
+!
+if (lsrad) then
+  k = kount
+  call putgg(drpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  DR") &
+                     ,1,gll,wrks)
+  call putgg(fsopak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSO") &
+                     ,1,gll,wrks)
+  call putgg(fsgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSG") &
+                     ,1,gll,wrks)
+  call putgg(fsdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSD") &
+                     ,1,gll,wrks)
+  call putgg(fsvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSV") &
+                     ,1,gll,wrks)
+  call putgg(fsspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSS") &
+                     ,1,gll,wrks)
+  call putgg(fsdcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSDC") &
+                     ,1,gll,wrks)
+  call putgg(fsscpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSSC") &
+                     ,1,gll,wrks)
+  call putgg(fdlcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FDLC") &
+                     ,1,gll,wrks)
+  call putgg(olrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" OLR") &
+                     ,1,gll,wrks)
+  call putgg(olrcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OLRC") &
+                     ,1,gll,wrks)
+  call putgg(flampak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLAM") &
+                     ,1,gll,wrks)
+  call putgg(flanpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLAN") &
+                     ,1,gll,wrks)
+  call putgg(fdlpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FDL") &
+                     ,1,gll,wrks)
+  call putgg(flgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FLG") &
+                     ,1,gll,wrks)
+  call putgg(fslopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSLO") &
+                     ,1,gll,wrks)
+  call putgg(cldtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CLDT") &
+                     ,1,gll,wrks)
+  call putgg(cldopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CLDO") &
+                     ,1,gll,wrks)
+  call putgg(cldapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CLDA") &
+                     ,1,gll,wrks)
+  call putgg(fsrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FSR") &
+                     ,1,gll,wrks)
+  call putgg(fsrcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSRC") &
+                     ,1,gll,wrks)
+  call putgg(fsampak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSAM") &
+                     ,1,gll,wrks)
+  call putgg(fsanpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSAN") &
+                     ,1,gll,wrks)
+  call putgg(fsgcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGC") &
+                     ,1,gll,wrks)
+  call putgg(flgcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLGC") &
+                     ,1,gll,wrks)
+  call putgg(pwatpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PWAT") &
+                     ,1,gll,wrks)
+  call putgg(fnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  FN") &
+                     ,1,gll,wrks)
+  call putgg(fnlapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FNLA") &
+                     ,1,gll,wrks)
+  call putgg(gsnopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("GSNO") &
+                     ,1,gll,wrks)
+  call putgg(smltpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SMLT") &
+                     ,1,gll,wrks)
+  call putgg(clwtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CLWT") &
+                     ,1,gll,wrks)
+  call putgg(cictpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CICT") &
+                     ,1,gll,wrks)
+  call putgg(hflpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" HFL") &
+                     ,1,gll,wrks)
+  call putgg(hfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" HFS") &
+                     ,1,gll,wrks)
+  call putgg(pcppak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PCP") &
+                     ,1,gll,wrks)
+  call putgg(pcpcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PCPC") &
+                     , 1,gll,wrks)
+  call putgg(pcpspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PCPS") &
+                     ,1,gll,wrks)
+  call putgg(pivfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PIVF") &
+                     , 1,gll,wrks)
+  call putgg(pcpnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PCPN") &
+                     ,1,gll,wrks)
+  call putgg(pivlpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("PIVL") &
+                     , 1,gll,wrks)
+  call putgg(pinpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PIN") &
+                     , 1,gll,wrks)
+  call putgg(pigpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PIG") &
+                     , 1,gll,wrks)
+  call putgg(qfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFS") &
+                     ,1,gll,wrks)
+  call putgg(begpal,lon1,ilat,khem,npgg,k,nupr,nc4to8(" BEG") &
+                     ,1,gll,wrks)
+  call putgg(ufspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" UFS") &
+                     ,1,gll,wrks)
+  call putgg(vfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" VFS") &
+                     ,1,gll,wrks)
+  call putgg(stpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  ST") &
+                     , 1,gll,wrks)
+  call putgg(sqpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  SQ") &
+                     , 1,gll,wrks)
+  call putgg(supak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  SU") &
+                     , 1,gll,wrks)
+  call putgg(svpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  SV") &
+                     , 1,gll,wrks)
+  call putgg(srhpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" SRH") &
+                     , 1,gll,wrks)
+  call putgg(swapak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" SWA") &
+                     , 1,gll,wrks)
+  call putgg(fsgvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGV") &
+                     , 1,gll,wrks)
+  call putgg(fsggpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGG") &
+                     , 1,gll,wrks)
+  call putgg(flgvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLGV") &
+                     , 1,gll,wrks)
+  call putgg(flggpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLGG") &
+                     , 1,gll,wrks)
+  call putgg(hfsvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFSV") &
+                     , 1,gll,wrks)
+  call putgg(hfsgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFSG") &
+                     , 1,gll,wrks)
+  call putgg(hfsnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFSN") &
+                     , 1,gll,wrks)
+  call putgg(hmfvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HMFV") &
+                     , 1,gll,wrks)
+  call putgg(hmfnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HMFN") &
+                     , 1,gll,wrks)
+  call putgg(hfcvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFCV") &
+                     , 1,gll,wrks)
+  call putgg(hfcnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFCN") &
+                     , 1,gll,wrks)
+  call putgg(qfgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFG") &
+                     , 1,gll,wrks)
+  call putgg(qfnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFN") &
+                     , 1,gll,wrks)
+  call putgg(qfvlpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("QFVL") &
+                     , 1,gll,wrks)
+  call putgg(qfvfpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("QFVF") &
+                     , 1,gll,wrks)
+  call putgg(fsgnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGN") &
+                     , 1,gll,wrks)
+  call putgg(flgnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLGN") &
+                     , 1,gll,wrks)
+  call putgg(rofpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ROF") &
+                     , 1,gll,wrks)
+  call putgg(rofvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROFV") &
+                     , 1,gll,wrks)
+  call putgg(rofnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROFN") &
+                     , 1,gll,wrks)
+  call putgg(rofopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROFO") &
+                     , 1,gll,wrks)
+  call putgg(rovgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROVG") &
+                     , 1,gll,wrks)
+  call putgg(wtrvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WTRV") &
+                     , 1,gll,wrks)
+  call putgg(wtrnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WTRN") &
+                     , 1,gll,wrks)
+  call putgg(wtrgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WTRG") &
+                     , 1,gll,wrks)
+  call putgg(hflvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFLV") &
+                     , 1,gll,wrks)
+  call putgg(hflnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFLN") &
+                     , 1,gll,wrks)
+  call putgg(hflgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFLG") &
+                     , 1,gll,wrks)
+  call putgg(znpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  ZN") &
+                     , 1,gll,wrks)
+  call putgg(psapak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PSA") &
+                     , 1,gll,wrks)
+  call putgg(fvnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FVN") &
+                     , 1,gll,wrks)
+  call putgg(fvgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FVG") &
+                     , 1,gll,wrks)
+  call putgg(skygpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SKYG") &
+                     , 1,gll,wrks)
+  call putgg(skynpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SKYN") &
+                     , 1,gll,wrks)
+  call putgg(gapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  GA") &
+                    ,1,gll,wrks)
+  call putgg(hblpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" HBL") &
+                    ,1,gll,wrks)
+  call putgg(ilmopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ILMO") &
+                    ,1,gll,wrks)
+  call putgg(petpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" PET") &
+                    ,1,gll,wrks)
+  call putgg(rofbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROFB") &
+                    ,1,gll,wrks)
+  call putgg(rofspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ROFS") &
+                    ,1,gll,wrks)
+  call putgg(uepak,lon1,ilat,khem,npgg,k,nupr,nc4to8("  UE") &
+                    ,1,gll,wrks)
+  call putgg(wtabpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WTAB") &
+                    ,1,gll,wrks)
 
-          DO 530 L=1,IGND
-              CALL PUTGG(HFCGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HFCG"),LG(L),GLL,WRKS)
-              CALL PUTGG(GFLXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("GFLX"),LG(L),GLL,WRKS)
-              CALL PUTGG(QFVGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("QFVG"),LG(L),GLL,WRKS)
-              CALL PUTGG(HMFGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HMFG"),LG(L),GLL,WRKS)
-  530     CONTINUE
-C
-          CALL PKZEROS2(  DRPAK,IJPAK,   1)
-          CALL PKZEROS2( FSOPAK,IJPAK,   1)
-          CALL PKZEROS2( FSGPAK,IJPAK,   1)
-          CALL PKZEROS2( FSDPAK,IJPAK,   1)
-          CALL PKZEROS2( FSVPAK,IJPAK,   1)
-          CALL PKZEROS2( FSSPAK,IJPAK,   1)
-          CALL PKZEROS2(FSDCPAK,IJPAK,   1)
-          CALL PKZEROS2(FSSCPAK,IJPAK,   1)
-          CALL PKZEROS2(FDLCPAK,IJPAK,   1)
-          CALL PKZEROS2( OLRPAK,IJPAK,   1)
-          CALL PKZEROS2(OLRCPAK,IJPAK,   1)
-          CALL PKZEROS2(FLAMPAK,IJPAK,   1)
-          CALL PKZEROS2(FLANPAK,IJPAK,   1)
-          CALL PKZEROS2( FDLPAK,IJPAK,   1)
-          CALL PKZEROS2( FLGPAK,IJPAK,   1)
-          CALL PKZEROS2(FSLOPAK,IJPAK,   1)
-          CALL PKZEROS2(CLDTPAK,IJPAK,   1)
-          CALL PKZEROS2(CLDOPAK,IJPAK,   1)
-          CALL PKZEROS2(CLDAPAK,IJPAK,   1)
-          CALL PKZEROS2( FSRPAK,IJPAK,   1)
-          CALL PKZEROS2(FSRCPAK,IJPAK,   1)
-          CALL PKZEROS2(FSAMPAK,IJPAK,   1)
-          CALL PKZEROS2(FSANPAK,IJPAK,   1)
-          CALL PKZEROS2(FSGCPAK,IJPAK,   1)
-          CALL PKZEROS2(FLGCPAK,IJPAK,   1)
-          CALL PKZEROS2(PWATPAK,IJPAK,   1)
-          CALL PKZEROS2(SMLTPAK,IJPAK,   1)
-          CALL PKZEROS2(  FNPAK,IJPAK,   1)
-          CALL PKZEROS2(FNLAPAK,IJPAK,   1)
-          CALL PKZEROS2(GSNOPAK,IJPAK,   1)
-          CALL PKZEROS2(CLWTPAK,IJPAK,   1)
-          CALL PKZEROS2(CICTPAK,IJPAK,   1)
-          CALL PKZEROS2( HFLPAK,IJPAK,   1)
-          CALL PKZEROS2( HFSPAK,IJPAK,   1)
-          CALL PKZEROS2( QFSPAK,IJPAK,   1)
-          CALL PKZEROS2( PCPPAK,IJPAK,   1)
-          CALL PKZEROS2(PCPCPAK,IJPAK,   1)
-          CALL PKZEROS2(PCPNPAK,IJPAK,   1)
-          CALL PKZEROS2(PCPSPAK,IJPAK,   1)
-          CALL PKZEROS2(PIVFPAK,IJPAK,   1)
-          CALL PKZEROS2(PIVLPAK,IJPAK,   1)
-          CALL PKZEROS2( PINPAK,IJPAK,   1)
-          CALL PKZEROS2( PIGPAK,IJPAK,   1)
-          CALL PKZEROS2( UFSPAK,IJPAK,   1)
-          CALL PKZEROS2( VFSPAK,IJPAK,   1)
-          CALL PKZEROS2( BEGPAL,IJPAK,   1)
-          CALL PKZEROS2(  STPAK,IJPAK,   1)
-          CALL PKZEROS2(  SQPAK,IJPAK,   1)
-          CALL PKZEROS2(  SUPAK,IJPAK,   1)
-          CALL PKZEROS2(  SVPAK,IJPAK,   1)
-          CALL PKZEROS2( SRHPAK,IJPAK,   1)
-          CALL PKZEROS2( SWAPAK,IJPAK,   1)
-          CALL PKZEROS2(FSGVPAK,IJPAK,   1)
-          CALL PKZEROS2(FSGGPAK,IJPAK,   1)
-          CALL PKZEROS2(FLGVPAK,IJPAK,   1)
-          CALL PKZEROS2(FLGGPAK,IJPAK,   1)
-          CALL PKZEROS2(HFSVPAK,IJPAK,   1)
-          CALL PKZEROS2(HFSGPAK,IJPAK,   1)
-          CALL PKZEROS2(HFSNPAK,IJPAK,   1)
-          CALL PKZEROS2(HMFVPAK,IJPAK,   1)
-          CALL PKZEROS2(HMFNPAK,IJPAK,   1)
-          CALL PKZEROS2(HFCGPAK,IJPAK,IGND)
-          CALL PKZEROS2(HFCVPAK,IJPAK,   1)
-          CALL PKZEROS2(HFCNPAK,IJPAK,   1)
-          CALL PKZEROS2( QFGPAK,IJPAK,   1)
-          CALL PKZEROS2( QFNPAK,IJPAK,   1)
-          CALL PKZEROS2(QFVGPAK,IJPAK,IGND)
-          CALL PKZEROS2(QFVLPAK,IJPAK,   1)
-          CALL PKZEROS2(QFVFPAK,IJPAK,   1)
-          CALL PKZEROS2(FSGNPAK,IJPAK,   1)
-          CALL PKZEROS2(FLGNPAK,IJPAK,   1)
-          CALL PKZEROS2( ROFPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFVPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFNPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFOPAK,IJPAK,   1)
-          CALL PKZEROS2(ROVGPAK,IJPAK,   1)
-          CALL PKZEROS2(WTRVPAK,IJPAK,   1)
-          CALL PKZEROS2(WTRNPAK,IJPAK,   1)
-          CALL PKZEROS2(WTRGPAK,IJPAK,   1)
-          CALL PKZEROS2(HFLVPAK,IJPAK,   1)
-          CALL PKZEROS2(HFLNPAK,IJPAK,   1)
-          CALL PKZEROS2(HFLGPAK,IJPAK,   1)
-          CALL PKZEROS2(  ZNPAK,IJPAK,   1)
-          CALL PKZEROS2( PSAPAK,IJPAK,   1)
-          CALL PKZEROS2( FVNPAK,IJPAK,   1)
-          CALL PKZEROS2( FVGPAK,IJPAK,   1)
-          CALL PKZEROS2(SKYGPAK,IJPAK,   1)
-          CALL PKZEROS2(SKYNPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFBPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFSPAK,IJPAK,   1)
-          CALL PKZEROS2(HMFGPAK,IJPAK,IGND)
-          CALL PKZEROS2(  GAPAK,IJPAK,   1)
-          CALL PKZEROS2(GFLXPAK,IJPAK,   1)
-          CALL PKZEROS2( PETPAK,IJPAK,   1)
-          CALL PKZEROS2(  UEPAK,IJPAK,   1)
-C
-          DO 534 N=1,NTRAC
-              CALL NAME2(NAM,'XF',N)
-              CALL PUTGG(XFSPAK (1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NAM,1,GLL,WRKS)
-              CALL NAME2(NAM,'XK',N)
-              CALL PUTGG(XSRFPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NAM,1,GLL,WRKS)
-              CALL NAME2(NAM,'VI',N)
-              CALL PUTGG(XTVIPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NAM,1,GLL,WRKS)
-C
-              CALL PKZEROS2(XFSPAK (1,N),IJPAK,   1)
-              CALL PKZEROS2(XSRFPAK(1,N),IJPAK,   1)
-              CALL PKZEROS2(XTVIPAK(1,N),IJPAK,   1)
-  534     CONTINUE
-          DO L=1,ILEV
-             CALL PUTGG(ALTIPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ALTI"),LH(L),GLL,WRKS)
-             CALL PUTGG(TBNDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("TBND"),LH(L),GLL,WRKS)
-             CALL PUTGG(EA55PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("EA55"),LH(L),GLL,WRKS)
-             CALL PUTGG(RKMPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" RKM"),LH(L),GLL,WRKS)
-             CALL PUTGG(RKHPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" RKH"),LH(L),GLL,WRKS)
-             CALL PUTGG(RKQPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" RKQ"),LH(L),GLL,WRKS)
-          ENDDO
+  do l=1,ignd
+    call putgg(hfcgpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                         nc4to8("HFCG"),lg(l),gll,wrks)
+    call putgg(gflxpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                         nc4to8("GFLX"),lg(l),gll,wrks)
+    call putgg(qfvgpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                         nc4to8("QFVG"),lg(l),gll,wrks)
+    call putgg(hmfgpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                         nc4to8("HMFG"),lg(l),gll,wrks)
+  end do ! loop 530
+  !
+  call pkzeros2(drpak,ijpak,   1)
+  call pkzeros2(fsopak,ijpak,   1)
+  call pkzeros2(fsgpak,ijpak,   1)
+  call pkzeros2(fsdpak,ijpak,   1)
+  call pkzeros2(fsvpak,ijpak,   1)
+  call pkzeros2(fsspak,ijpak,   1)
+  call pkzeros2(fsdcpak,ijpak,   1)
+  call pkzeros2(fsscpak,ijpak,   1)
+  call pkzeros2(fdlcpak,ijpak,   1)
+  call pkzeros2(olrpak,ijpak,   1)
+  call pkzeros2(olrcpak,ijpak,   1)
+  call pkzeros2(flampak,ijpak,   1)
+  call pkzeros2(flanpak,ijpak,   1)
+  call pkzeros2(fdlpak,ijpak,   1)
+  call pkzeros2(flgpak,ijpak,   1)
+  call pkzeros2(fslopak,ijpak,   1)
+  call pkzeros2(cldtpak,ijpak,   1)
+  call pkzeros2(cldopak,ijpak,   1)
+  call pkzeros2(cldapak,ijpak,   1)
+  call pkzeros2(fsrpak,ijpak,   1)
+  call pkzeros2(fsrcpak,ijpak,   1)
+  call pkzeros2(fsampak,ijpak,   1)
+  call pkzeros2(fsanpak,ijpak,   1)
+  call pkzeros2(fsgcpak,ijpak,   1)
+  call pkzeros2(flgcpak,ijpak,   1)
+  call pkzeros2(pwatpak,ijpak,   1)
+  call pkzeros2(smltpak,ijpak,   1)
+  call pkzeros2(fnpak,ijpak,   1)
+  call pkzeros2(fnlapak,ijpak,   1)
+  call pkzeros2(gsnopak,ijpak,   1)
+  call pkzeros2(clwtpak,ijpak,   1)
+  call pkzeros2(cictpak,ijpak,   1)
+  call pkzeros2(hflpak,ijpak,   1)
+  call pkzeros2(hfspak,ijpak,   1)
+  call pkzeros2(qfspak,ijpak,   1)
+  call pkzeros2(pcppak,ijpak,   1)
+  call pkzeros2(pcpcpak,ijpak,   1)
+  call pkzeros2(pcpnpak,ijpak,   1)
+  call pkzeros2(pcpspak,ijpak,   1)
+  call pkzeros2(pivfpak,ijpak,   1)
+  call pkzeros2(pivlpak,ijpak,   1)
+  call pkzeros2(pinpak,ijpak,   1)
+  call pkzeros2(pigpak,ijpak,   1)
+  call pkzeros2(ufspak,ijpak,   1)
+  call pkzeros2(vfspak,ijpak,   1)
+  call pkzeros2(begpal,ijpak,   1)
+  call pkzeros2(stpak,ijpak,   1)
+  call pkzeros2(sqpak,ijpak,   1)
+  call pkzeros2(supak,ijpak,   1)
+  call pkzeros2(svpak,ijpak,   1)
+  call pkzeros2(srhpak,ijpak,   1)
+  call pkzeros2(swapak,ijpak,   1)
+  call pkzeros2(fsgvpak,ijpak,   1)
+  call pkzeros2(fsggpak,ijpak,   1)
+  call pkzeros2(flgvpak,ijpak,   1)
+  call pkzeros2(flggpak,ijpak,   1)
+  call pkzeros2(hfsvpak,ijpak,   1)
+  call pkzeros2(hfsgpak,ijpak,   1)
+  call pkzeros2(hfsnpak,ijpak,   1)
+  call pkzeros2(hmfvpak,ijpak,   1)
+  call pkzeros2(hmfnpak,ijpak,   1)
+  call pkzeros2(hfcgpak,ijpak,ignd)
+  call pkzeros2(hfcvpak,ijpak,   1)
+  call pkzeros2(hfcnpak,ijpak,   1)
+  call pkzeros2(qfgpak,ijpak,   1)
+  call pkzeros2(qfnpak,ijpak,   1)
+  call pkzeros2(qfvgpak,ijpak,ignd)
+  call pkzeros2(qfvlpak,ijpak,   1)
+  call pkzeros2(qfvfpak,ijpak,   1)
+  call pkzeros2(fsgnpak,ijpak,   1)
+  call pkzeros2(flgnpak,ijpak,   1)
+  call pkzeros2(rofpak,ijpak,   1)
+  call pkzeros2(rofvpak,ijpak,   1)
+  call pkzeros2(rofnpak,ijpak,   1)
+  call pkzeros2(rofopak,ijpak,   1)
+  call pkzeros2(rovgpak,ijpak,   1)
+  call pkzeros2(wtrvpak,ijpak,   1)
+  call pkzeros2(wtrnpak,ijpak,   1)
+  call pkzeros2(wtrgpak,ijpak,   1)
+  call pkzeros2(hflvpak,ijpak,   1)
+  call pkzeros2(hflnpak,ijpak,   1)
+  call pkzeros2(hflgpak,ijpak,   1)
+  call pkzeros2(znpak,ijpak,   1)
+  call pkzeros2(psapak,ijpak,   1)
+  call pkzeros2(fvnpak,ijpak,   1)
+  call pkzeros2(fvgpak,ijpak,   1)
+  call pkzeros2(skygpak,ijpak,   1)
+  call pkzeros2(skynpak,ijpak,   1)
+  call pkzeros2(rofbpak,ijpak,   1)
+  call pkzeros2(rofspak,ijpak,   1)
+  call pkzeros2(hmfgpak,ijpak,ignd)
+  call pkzeros2(gapak,ijpak,   1)
+  call pkzeros2(gflxpak,ijpak,   1)
+  call pkzeros2(petpak,ijpak,   1)
+  call pkzeros2(uepak,ijpak,   1)
+  !
+  do n=1,ntrac
+    call name2(nam,'XF',n)
+    call putgg(xfspak (1,n),lon1,ilat,khem,npgg,k,nupr, &
+                         nam,1,gll,wrks)
+    call name2(nam,'XK',n)
+    call putgg(xsrfpak(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                         nam,1,gll,wrks)
+    call name2(nam,'VI',n)
+    call putgg(xtvipak(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                         nam,1,gll,wrks)
+    !
+    call pkzeros2(xfspak (1,n),ijpak,   1)
+    call pkzeros2(xsrfpak(1,n),ijpak,   1)
+    call pkzeros2(xtvipak(1,n),ijpak,   1)
+  end do ! loop 534
+  do l=1,ilev
+    call putgg(altipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("ALTI"),lh(l),gll,wrks)
+    call putgg(tbndpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("TBND"),lh(l),gll,wrks)
+    call putgg(ea55pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("EA55"),lh(l),gll,wrks)
+    call putgg(rkmpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8(" RKM"),lh(l),gll,wrks)
+    call putgg(rkhpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8(" RKH"),lh(l),gll,wrks)
+    call putgg(rkqpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8(" RKQ"),lh(l),gll,wrks)
+  end do
 
-          CALL PKZEROS2(ALTIPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TBNDPAK,IJPAK,ILEV)
-          CALL PKZEROS2(EA55PAK,IJPAK,ILEV)
-          CALL PKZEROS2( RKMPAK,IJPAK,ILEV)
-          CALL PKZEROS2( RKHPAK,IJPAK,ILEV)
-          CALL PKZEROS2( RKQPAK,IJPAK,ILEV)
-C
-C         * GENERAL LAKE FIELDS.
-C
-          CALL PUTGG(LDMXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LDMX"),1,GLL,WRKS)
-          CALL PUTGG(LRIMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LRIM"),1,GLL,WRKS)
-          CALL PUTGG(LRINPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LRIN"),1,GLL,WRKS)
-          CALL PUTGG(LUIMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LUIM"),1,GLL,WRKS)
-          CALL PUTGG(LUINPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LUIN"),1,GLL,WRKS)
-          CALL PUTGG(LZICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LZIC"),1,GLL,WRKS)
+  call pkzeros2(altipak,ijpak,ilev)
+  call pkzeros2(tbndpak,ijpak,ilev)
+  call pkzeros2(ea55pak,ijpak,ilev)
+  call pkzeros2(rkmpak,ijpak,ilev)
+  call pkzeros2(rkhpak,ijpak,ilev)
+  call pkzeros2(rkqpak,ijpak,ilev)
+  !
+  !         * general lake fields.
+  !
+  call putgg(ldmxpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LDMX"),1,gll,wrks)
+  call putgg(lrimpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LRIM"),1,gll,wrks)
+  call putgg(lrinpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LRIN"),1,gll,wrks)
+  call putgg(luimpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LUIM"),1,gll,wrks)
+  call putgg(luinpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LUIN"),1,gll,wrks)
+  call putgg(lzicpak,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("LZIC"),1,gll,wrks)
 #if defined (cslm)
-C
-C         * SAMPLED FIELDS.
-C
-          CALL PUTGG(DELUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("DELU"),1,GLL,WRKS)
-          CALL PUTGG(DTMPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("DTMP"),1,GLL,WRKS)
-          CALL PUTGG(EXPWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("EXPW"),1,GLL,WRKS)
-          CALL PUTGG(GREDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("GRED"),1,GLL,WRKS)
-          CALL PUTGG(RHOMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("RHOM"),1,GLL,WRKS)
-          CALL PUTGG(T0LKPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("T0LK"),1,GLL,WRKS)
-          CALL PUTGG(TKELPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("TKEL"),1,GLL,WRKS)
-          DO L=1,100
-           CALL PUTGG(TLAKPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("TLAK"),L,GLL,WRKS)
-          ENDDO
-C
-C         * ACCUMULATED FIELDS.
-C
-          CALL PUTGG(FLGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(FNLPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FNL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(FSGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(HFCLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFCL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(HFLLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFLL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(HFSLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFSL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(HMFLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HMFL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(PILPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PIL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGG(QFLPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFL")
-     1                        ,1,GLL,WRKS)
-C
-          FLGLPAK=0.
-          FNLPAK =0.
-          FSGLPAK=0.
-          HFCLPAK=0.
-          HFLLPAK=0.
-          HFSLPAK=0.
-          HMFLPAK=0.
-          PILPAK =0.
-          QFLPAK =0.
+!
+!         * sampled fields.
+!
+          call putgg(delupak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("DELU"),1,gll,wrks)
+          call putgg(dtmppak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("DTMP"),1,gll,wrks)
+          call putgg(expwpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("EXPW"),1,gll,wrks)
+          call putgg(gredpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("GRED"),1,gll,wrks)
+          call putgg(rhompak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("RHOM"),1,gll,wrks)
+          call putgg(t0lkpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("T0LK"),1,gll,wrks)
+          call putgg(tkelpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("TKEL"),1,gll,wrks)
+          do l=1,100
+           call putgg(tlakpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                   nc4to8("TLAK"),l,gll,wrks)
+          end do
+!
+!         * accumulated fields.
+!
+          call putgg(flglpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FLGL") &
+                         ,1,gll,wrks)
+          call putgg(fnlpak, lon1,ilat,khem,npgg,k,nupr,nc4to8(" FNL") &
+                         ,1,gll,wrks)
+          call putgg(fsglpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGL") &
+                         ,1,gll,wrks)
+          call putgg(hfclpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFCL") &
+                         ,1,gll,wrks)
+          call putgg(hfllpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFLL") &
+                         ,1,gll,wrks)
+          call putgg(hfslpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HFSL") &
+                         ,1,gll,wrks)
+          call putgg(hmflpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("HMFL") &
+                         ,1,gll,wrks)
+          call putgg(pilpak, lon1,ilat,khem,npgg,k,nupr,nc4to8(" PIL") &
+                         ,1,gll,wrks)
+          call putgg(qflpak, lon1,ilat,khem,npgg,k,nupr,nc4to8(" QFL") &
+                         ,1,gll,wrks)
+!
+          flglpak=0.
+          fnlpak =0.
+          fsglpak=0.
+          hfclpak=0.
+          hfllpak=0.
+          hfslpak=0.
+          hmflpak=0.
+          pilpak =0.
+          qflpak =0.
 #endif
 #if defined (flake)
-C
-C        * SAMPLED FIELDS.
-C
-          CALL PUTGG(LSHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LSHP"),1,GLL,WRKS)
-          CALL PUTGG(LTAVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LTAV"),1,GLL,WRKS)
-          CALL PUTGG(LTICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LTIC"),1,GLL,WRKS)
-          CALL PUTGG(LTMXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LTMX"),1,GLL,WRKS)
-          CALL PUTGG(LTSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LTSN"),1,GLL,WRKS)
-          CALL PUTGG(LTWBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LTWB"),1,GLL,WRKS)
-          CALL PUTGG(LZSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("LZSN"),1,GLL,WRKS)
+!
+!        * sampled fields.
+!
+          call putgg(lshppak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LSHP"),1,gll,wrks)
+          call putgg(ltavpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LTAV"),1,gll,wrks)
+          call putgg(lticpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LTIC"),1,gll,wrks)
+          call putgg(ltmxpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LTMX"),1,gll,wrks)
+          call putgg(ltsnpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LTSN"),1,gll,wrks)
+          call putgg(ltwbpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LTWB"),1,gll,wrks)
+          call putgg(lzsnpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("LZSN"),1,gll,wrks)
 #endif
 #if defined xtraconv
-C
-          CALL PUTGG(CAPEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CAPE")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(CINHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CINH")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( BCDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BCD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( BCSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BCS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( TCDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TCD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( TCSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TCS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(CDCBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CDCB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(CSCBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CSCB")
-     1                         ,1,GLL,WRKS)
-C
-          DO 535 L=1,ILEV
-              CALL PUTGG( DMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" DMC"),LH(L),GLL,WRKS)
-              CALL PUTGG( SMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" SMC"),LH(L),GLL,WRKS)
-              CALL PUTGG(DMCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("DMCD"),LH(L),GLL,WRKS)
-              CALL PUTGG(DMCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("DMCU"),LH(L),GLL,WRKS)
-  535     CONTINUE
-C
-          CALL PKZEROS2(CAPEPAK,IJPAK,   1)
-          CALL PKZEROS2(CINHPAK,IJPAK,   1)
-          CALL PKZEROS2( BCDPAK,IJPAK,   1)
-          CALL PKZEROS2( BCSPAK,IJPAK,   1)
-          CALL PKZEROS2( TCDPAK,IJPAK,   1)
-          CALL PKZEROS2( TCSPAK,IJPAK,   1)
-          CALL PKZEROS2(CDCBPAK,IJPAK,   1)
-          CALL PKZEROS2(CSCBPAK,IJPAK,   1)
-          CALL PKZEROS2( DMCPAK,IJPAK,ILEV)
-          CALL PKZEROS2( SMCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(DMCDPAK,IJPAK,ILEV)
-          CALL PKZEROS2(DMCUPAK,IJPAK,ILEV)
+!
+          call putgg(capepak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CAPE") &
+                          ,1,gll,wrks)
+          call putgg(cinhpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CINH") &
+                          ,1,gll,wrks)
+          call putgg(bcdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" BCD") &
+                          ,1,gll,wrks)
+          call putgg(bcspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" BCS") &
+                          ,1,gll,wrks)
+          call putgg(tcdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" TCD") &
+                          ,1,gll,wrks)
+          call putgg(tcspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" TCS") &
+                          ,1,gll,wrks)
+          call putgg(cdcbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CDCB") &
+                          ,1,gll,wrks)
+          call putgg(cscbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CSCB") &
+                          ,1,gll,wrks)
+!
+          do l=1,ilev
+              call putgg(dmcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" DMC"),lh(l),gll,wrks)
+              call putgg(smcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" SMC"),lh(l),gll,wrks)
+              call putgg(dmcdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("DMCD"),lh(l),gll,wrks)
+              call putgg(dmcupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("DMCU"),lh(l),gll,wrks)
+  end do ! loop 535
+!
+          call pkzeros2(capepak,ijpak,   1)
+          call pkzeros2(cinhpak,ijpak,   1)
+          call pkzeros2(bcdpak,ijpak,   1)
+          call pkzeros2(bcspak,ijpak,   1)
+          call pkzeros2(tcdpak,ijpak,   1)
+          call pkzeros2(tcspak,ijpak,   1)
+          call pkzeros2(cdcbpak,ijpak,   1)
+          call pkzeros2(cscbpak,ijpak,   1)
+          call pkzeros2(dmcpak,ijpak,ilev)
+          call pkzeros2(smcpak,ijpak,ilev)
+          call pkzeros2(dmcdpak,ijpak,ilev)
+          call pkzeros2(dmcupak,ijpak,ilev)
 #endif
 #if defined xtrachem
-          CALL PUTGG( DD4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DD4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(DOX4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DOX4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(DOXDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DOXD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESDPAK ,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" ESD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESFS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EAISPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EAIS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESTSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESTS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EFISPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EFIS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESFBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESFB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EAIBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EAIB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESTBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESTB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EFIBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EFIB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESFOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESFO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EAIOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EAIO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESTOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESTO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EFIOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EFIO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EDSLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EDSL")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EDSOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EDSO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESVCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESVC")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ESVEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ESVE")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(NOXDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("NOXD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDD4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDD4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDL4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDL4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDS4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDS4")
-     1                         ,1,GLL,WRKS)
-C
-          CALL PKZEROS2( DD4PAK,IJPAK,   1)
-          CALL PKZEROS2(DOX4PAK,IJPAK,   1)
-          CALL PKZEROS2(DOXDPAK,IJPAK,   1)
-          CALL PKZEROS2(ESDPAK, IJPAK,   1)
-          CALL PKZEROS2(ESFSPAK,IJPAK,   1)
-          CALL PKZEROS2(EAISPAK,IJPAK,   1)
-          CALL PKZEROS2(ESTSPAK,IJPAK,   1)
-          CALL PKZEROS2(EFISPAK,IJPAK,   1)
-          CALL PKZEROS2(ESFBPAK,IJPAK,   1)
-          CALL PKZEROS2(EAIBPAK,IJPAK,   1)
-          CALL PKZEROS2(ESTBPAK,IJPAK,   1)
-          CALL PKZEROS2(EFIBPAK,IJPAK,   1)
-          CALL PKZEROS2(ESFOPAK,IJPAK,   1)
-          CALL PKZEROS2(EAIOPAK,IJPAK,   1)
-          CALL PKZEROS2(ESTOPAK,IJPAK,   1)
-          CALL PKZEROS2(EFIOPAK,IJPAK,   1)
-          CALL PKZEROS2(EDSLPAK,IJPAK,   1)
-          CALL PKZEROS2(EDSOPAK,IJPAK,   1)
-          CALL PKZEROS2(ESVCPAK,IJPAK,   1)
-          CALL PKZEROS2(ESVEPAK,IJPAK,   1)
-          CALL PKZEROS2(NOXDPAK,IJPAK,   1)
-          CALL PKZEROS2(WDD4PAK,IJPAK,   1)
-          CALL PKZEROS2(WDL4PAK,IJPAK,   1)
-          CALL PKZEROS2(WDS4PAK,IJPAK,   1)
+          call putgg(dd4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DD4") &
+                          ,1,gll,wrks)
+          call putgg(dox4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DOX4") &
+                          ,1,gll,wrks)
+          call putgg(doxdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DOXD") &
+                          ,1,gll,wrks)
+          call putgg(esdpak ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ESD") &
+                          ,1,gll,wrks)
+          call putgg(esfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESFS") &
+                          ,1,gll,wrks)
+          call putgg(eaispak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EAIS") &
+                          ,1,gll,wrks)
+          call putgg(estspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESTS") &
+                          ,1,gll,wrks)
+          call putgg(efispak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EFIS") &
+                          ,1,gll,wrks)
+          call putgg(esfbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESFB") &
+                          ,1,gll,wrks)
+          call putgg(eaibpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EAIB") &
+                          ,1,gll,wrks)
+          call putgg(estbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESTB") &
+                          ,1,gll,wrks)
+          call putgg(efibpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EFIB") &
+                          ,1,gll,wrks)
+          call putgg(esfopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESFO") &
+                          ,1,gll,wrks)
+          call putgg(eaiopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EAIO") &
+                          ,1,gll,wrks)
+          call putgg(estopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESTO") &
+                          ,1,gll,wrks)
+          call putgg(efiopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EFIO") &
+                          ,1,gll,wrks)
+          call putgg(edslpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EDSL") &
+                          ,1,gll,wrks)
+          call putgg(edsopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EDSO") &
+                          ,1,gll,wrks)
+          call putgg(esvcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESVC") &
+                          ,1,gll,wrks)
+          call putgg(esvepak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESVE") &
+                          ,1,gll,wrks)
+          call putgg(noxdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("NOXD") &
+                          ,1,gll,wrks)
+          call putgg(wdd4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD4") &
+                          ,1,gll,wrks)
+          call putgg(wdl4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL4") &
+                          ,1,gll,wrks)
+          call putgg(wds4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS4") &
+                          ,1,gll,wrks)
+!
+          call pkzeros2(dd4pak,ijpak,   1)
+          call pkzeros2(dox4pak,ijpak,   1)
+          call pkzeros2(doxdpak,ijpak,   1)
+          call pkzeros2(esdpak, ijpak,   1)
+          call pkzeros2(esfspak,ijpak,   1)
+          call pkzeros2(eaispak,ijpak,   1)
+          call pkzeros2(estspak,ijpak,   1)
+          call pkzeros2(efispak,ijpak,   1)
+          call pkzeros2(esfbpak,ijpak,   1)
+          call pkzeros2(eaibpak,ijpak,   1)
+          call pkzeros2(estbpak,ijpak,   1)
+          call pkzeros2(efibpak,ijpak,   1)
+          call pkzeros2(esfopak,ijpak,   1)
+          call pkzeros2(eaiopak,ijpak,   1)
+          call pkzeros2(estopak,ijpak,   1)
+          call pkzeros2(efiopak,ijpak,   1)
+          call pkzeros2(edslpak,ijpak,   1)
+          call pkzeros2(edsopak,ijpak,   1)
+          call pkzeros2(esvcpak,ijpak,   1)
+          call pkzeros2(esvepak,ijpak,   1)
+          call pkzeros2(noxdpak,ijpak,   1)
+          call pkzeros2(wdd4pak,ijpak,   1)
+          call pkzeros2(wdl4pak,ijpak,   1)
+          call pkzeros2(wds4pak,ijpak,   1)
 #ifndef pla
-          CALL PUTGG(SLO3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLO3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SLHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLHP")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SSO3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SSO3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SSHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SSHP")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDS6PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDS6")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SDO3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SDO3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SDHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SDHP")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( DD6PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DD6")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDL6PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDL6")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDD6PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDD6")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( DDDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DDD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( DDBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DDB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( DDOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DDO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( DDSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" DDS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDLDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDLD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDLBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDLB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDLOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDLO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDLSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDLS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDDDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDDD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDDBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDDB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDDOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDDO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDDSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDDS")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDSDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDSD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDSBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDSB")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDSOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDSO")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(WDSSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WDSS")
-     1                         ,1,GLL,WRKS)
-C
-          DO 540 L=1,ILEV
-              CALL PUTGG( PHLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                  NC4TO8(" PHL"),LH(L),GLL,WRKS)
-              CALL PUTGG( PHSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                  NC4TO8(" PHS"),LH(L),GLL,WRKS)
-              CALL PUTGG( PHDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                  NC4TO8(" PHD"),LH(L),GLL,WRKS)
-  540     CONTINUE
-C
-          CALL PKZEROS2(SLO3PAK,IJPAK,   1)
-          CALL PKZEROS2(SLHPPAK,IJPAK,   1)
-          CALL PKZEROS2(SSO3PAK,IJPAK,   1)
-          CALL PKZEROS2(SSHPPAK,IJPAK,   1)
-          CALL PKZEROS2(WDS6PAK,IJPAK,   1)
-          CALL PKZEROS2(SDO3PAK,IJPAK,   1)
-          CALL PKZEROS2(SDHPPAK,IJPAK,   1)
-          CALL PKZEROS2( DD6PAK,IJPAK,   1)
-          CALL PKZEROS2(WDL6PAK,IJPAK,   1)
-          CALL PKZEROS2(WDD6PAK,IJPAK,   1)
-          CALL PKZEROS2(DDDPAK ,IJPAK,   1)
-          CALL PKZEROS2(DDBPAK ,IJPAK,   1)
-          CALL PKZEROS2(DDOPAK ,IJPAK,   1)
-          CALL PKZEROS2(DDSPAK ,IJPAK,   1)
-          CALL PKZEROS2(WDLDPAK,IJPAK,   1)
-          CALL PKZEROS2(WDLBPAK,IJPAK,   1)
-          CALL PKZEROS2(WDLOPAK,IJPAK,   1)
-          CALL PKZEROS2(WDLSPAK,IJPAK,   1)
-          CALL PKZEROS2(WDDDPAK,IJPAK,   1)
-          CALL PKZEROS2(WDDBPAK,IJPAK,   1)
-          CALL PKZEROS2(WDDOPAK,IJPAK,   1)
-          CALL PKZEROS2(WDDSPAK,IJPAK,   1)
-          CALL PKZEROS2(WDSDPAK,IJPAK,   1)
-          CALL PKZEROS2(WDSBPAK,IJPAK,   1)
-          CALL PKZEROS2(WDSOPAK,IJPAK,   1)
-          CALL PKZEROS2(WDSSPAK,IJPAK,   1)
+          call putgg(slo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLO3") &
+                          ,1,gll,wrks)
+          call putgg(slhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLHP") &
+                          ,1,gll,wrks)
+          call putgg(sso3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSO3") &
+                          ,1,gll,wrks)
+          call putgg(sshppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSHP") &
+                          ,1,gll,wrks)
+          call putgg(wds6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS6") &
+                          ,1,gll,wrks)
+          call putgg(sdo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDO3") &
+                          ,1,gll,wrks)
+          call putgg(sdhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDHP") &
+                          ,1,gll,wrks)
+          call putgg(dd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DD6") &
+                          ,1,gll,wrks)
+          call putgg(wdl6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL6") &
+                          ,1,gll,wrks)
+          call putgg(wdd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD6") &
+                          ,1,gll,wrks)
+          call putgg(dddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDD") &
+                          ,1,gll,wrks)
+          call putgg(ddbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDB") &
+                          ,1,gll,wrks)
+          call putgg(ddopak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDO") &
+                          ,1,gll,wrks)
+          call putgg(ddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDS") &
+                          ,1,gll,wrks)
+          call putgg(wdldpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLD") &
+                          ,1,gll,wrks)
+          call putgg(wdlbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLB") &
+                          ,1,gll,wrks)
+          call putgg(wdlopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLO") &
+                          ,1,gll,wrks)
+          call putgg(wdlspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLS") &
+                          ,1,gll,wrks)
+          call putgg(wdddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDD") &
+                          ,1,gll,wrks)
+          call putgg(wddbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDB") &
+                          ,1,gll,wrks)
+          call putgg(wddopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDO") &
+                          ,1,gll,wrks)
+          call putgg(wddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDS") &
+                          ,1,gll,wrks)
+          call putgg(wdsdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSD") &
+                          ,1,gll,wrks)
+          call putgg(wdsbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSB") &
+                          ,1,gll,wrks)
+          call putgg(wdsopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSO") &
+                          ,1,gll,wrks)
+          call putgg(wdsspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSS") &
+                          ,1,gll,wrks)
+!
+          do l=1,ilev
+              call putgg(phlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                   nc4to8(" PHL"),lh(l),gll,wrks)
+              call putgg(phspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                   nc4to8(" PHS"),lh(l),gll,wrks)
+              call putgg(phdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                   nc4to8(" PHD"),lh(l),gll,wrks)
+  end do ! loop 540
+!
+          call pkzeros2(slo3pak,ijpak,   1)
+          call pkzeros2(slhppak,ijpak,   1)
+          call pkzeros2(sso3pak,ijpak,   1)
+          call pkzeros2(sshppak,ijpak,   1)
+          call pkzeros2(wds6pak,ijpak,   1)
+          call pkzeros2(sdo3pak,ijpak,   1)
+          call pkzeros2(sdhppak,ijpak,   1)
+          call pkzeros2(dd6pak,ijpak,   1)
+          call pkzeros2(wdl6pak,ijpak,   1)
+          call pkzeros2(wdd6pak,ijpak,   1)
+          call pkzeros2(dddpak ,ijpak,   1)
+          call pkzeros2(ddbpak ,ijpak,   1)
+          call pkzeros2(ddopak ,ijpak,   1)
+          call pkzeros2(ddspak ,ijpak,   1)
+          call pkzeros2(wdldpak,ijpak,   1)
+          call pkzeros2(wdlbpak,ijpak,   1)
+          call pkzeros2(wdlopak,ijpak,   1)
+          call pkzeros2(wdlspak,ijpak,   1)
+          call pkzeros2(wdddpak,ijpak,   1)
+          call pkzeros2(wddbpak,ijpak,   1)
+          call pkzeros2(wddopak,ijpak,   1)
+          call pkzeros2(wddspak,ijpak,   1)
+          call pkzeros2(wdsdpak,ijpak,   1)
+          call pkzeros2(wdsbpak,ijpak,   1)
+          call pkzeros2(wdsopak,ijpak,   1)
+          call pkzeros2(wdsspak,ijpak,   1)
 #endif
 #endif
 #if defined (xtradust)
-          CALL PUTGG(DUWDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DUWD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(DUSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DUST")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(DUTHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DUTH")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(USMKPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("USMK")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(FALLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FALL")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(FA10PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FA10")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( FA2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FA2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG( FA1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FA1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(GUSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("GUST")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ZSPDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ZSPD")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(VGFRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VGFR")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(SMFRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SMFR")
-     1                         ,1,GLL,WRKS)
-C
-          CALL PKZEROS2(DUWDPAK,IJPAK,   1)
-          CALL PKZEROS2(DUSTPAK,IJPAK,   1)
-          CALL PKZEROS2(DUTHPAK,IJPAK,   1)
-          CALL PKZEROS2(USMKPAK,IJPAK,   1)
-          CALL PKZEROS2(FALLPAK,IJPAK,   1)
-          CALL PKZEROS2(FA10PAK,IJPAK,   1)
-          CALL PKZEROS2( FA2PAK,IJPAK,   1)
-          CALL PKZEROS2( FA1PAK,IJPAK,   1)
-          CALL PKZEROS2(GUSTPAK,IJPAK,   1)
-          CALL PKZEROS2(ZSPDPAK,IJPAK,   1)
-          CALL PKZEROS2(VGFRPAK,IJPAK,   1)
-          CALL PKZEROS2(SMFRPAK,IJPAK,   1)
+          call putgg(duwdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUWD") &
+                          ,1,gll,wrks)
+          call putgg(dustpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUST") &
+                          ,1,gll,wrks)
+          call putgg(duthpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUTH") &
+                          ,1,gll,wrks)
+          call putgg(usmkpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("USMK") &
+                          ,1,gll,wrks)
+          call putgg(fallpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FALL") &
+                          ,1,gll,wrks)
+          call putgg(fa10pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("FA10") &
+                          ,1,gll,wrks)
+          call putgg(fa2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FA2") &
+                          ,1,gll,wrks)
+          call putgg(fa1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" FA1") &
+                          ,1,gll,wrks)
+          call putgg(gustpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("GUST") &
+                          ,1,gll,wrks)
+          call putgg(zspdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ZSPD") &
+                          ,1,gll,wrks)
+          call putgg(vgfrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VGFR") &
+                          ,1,gll,wrks)
+          call putgg(smfrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SMFR") &
+                          ,1,gll,wrks)
+!
+          call pkzeros2(duwdpak,ijpak,   1)
+          call pkzeros2(dustpak,ijpak,   1)
+          call pkzeros2(duthpak,ijpak,   1)
+          call pkzeros2(usmkpak,ijpak,   1)
+          call pkzeros2(fallpak,ijpak,   1)
+          call pkzeros2(fa10pak,ijpak,   1)
+          call pkzeros2(fa2pak,ijpak,   1)
+          call pkzeros2(fa1pak,ijpak,   1)
+          call pkzeros2(gustpak,ijpak,   1)
+          call pkzeros2(zspdpak,ijpak,   1)
+          call pkzeros2(vgfrpak,ijpak,   1)
+          call pkzeros2(smfrpak,ijpak,   1)
 #endif
 #if (defined(pla) && defined(pam))
 #if defined (xtrapla1)
-          DO L=1,ILEV
-              CALL PUTGG(SNCNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SNCN"),LH(L),GLL,WRKS)
-              CALL PUTGG(SSUNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SSUN"),LH(L),GLL,WRKS)
-              CALL PUTGG(SCNDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SCND"),LH(L),GLL,WRKS)
-              CALL PUTGG(SGSPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SGSP"),LH(L),GLL,WRKS)
-              CALL PUTGG(CCNPAK(1,L) ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" CCN"),LH(L),GLL,WRKS)
-              CALL PUTGG(CC02PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CC02"),LH(L),GLL,WRKS)
-              CALL PUTGG(CC04PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CC04"),LH(L),GLL,WRKS)
-              CALL PUTGG(CC08PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CC08"),LH(L),GLL,WRKS)
-              CALL PUTGG(CC16PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CC16"),LH(L),GLL,WRKS)
-              CALL PUTGG(CCNEPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CCNE"),LH(L),GLL,WRKS)
-              CALL PUTGG(ACASPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("ACAS"),LH(L),GLL,WRKS)
-              CALL PUTGG(ACOAPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("ACOA"),LH(L),GLL,WRKS)
-              CALL PUTGG(ACBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("ACBC"),LH(L),GLL,WRKS)
-              CALL PUTGG(ACSSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("ACSS"),LH(L),GLL,WRKS)
-              CALL PUTGG(ACMDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("ACMD"),LH(L),GLL,WRKS)
-              CALL PUTGG(NTPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" N00"),LH(L),GLL,WRKS)
-              CALL PUTGG(N20PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" N20"),LH(L),GLL,WRKS)
-              CALL PUTGG(N50PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" N50"),LH(L),GLL,WRKS)
-              CALL PUTGG(N100PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("N100"),LH(L),GLL,WRKS)
-              CALL PUTGG(N200PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("N200"),LH(L),GLL,WRKS)
-              CALL PUTGG(WTPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" W00"),LH(L),GLL,WRKS)
-              CALL PUTGG(W20PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" W20"),LH(L),GLL,WRKS)
-              CALL PUTGG(W50PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" W50"),LH(L),GLL,WRKS)
-              CALL PUTGG(W100PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("W100"),LH(L),GLL,WRKS)
-              CALL PUTGG(W200PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("W200"),LH(L),GLL,WRKS)
-              CALL PUTGG(RCRIPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RCRI"),LH(L),GLL,WRKS)
-              CALL PUTGG(SUPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SUPS"),LH(L),GLL,WRKS)
-              CALL PUTGG(HENRPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("HENR"),LH(L),GLL,WRKS)
-              CALL PUTGG(O3FRPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("O3FR"),LH(L),GLL,WRKS)
-              CALL PUTGG(H2O2FRPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("HPFR"),LH(L),GLL,WRKS)
-              CALL PUTGG(WPARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("WPAR"),LH(L),GLL,WRKS)
-              CALL PUTGG(PM25PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("PM25"),LH(L),GLL,WRKS)
-              CALL PUTGG(PM10PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("PM10"),LH(L),GLL,WRKS)
-              CALL PUTGG(DM25PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("DM25"),LH(L),GLL,WRKS)
-              CALL PUTGG(DM10PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("DM10"),LH(L),GLL,WRKS)
-          ENDDO
-          CALL PUTGG(VNCNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VNCN"),1,GLL,WRKS)
-          CALL PUTGG(VASNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASN"),1,GLL,WRKS)
-          CALL PUTGG(VSCDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSCD"),1,GLL,WRKS)
-          CALL PUTGG(VGSPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VGSP"),1,GLL,WRKS)
-          CALL PUTGG(VOAEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VOAE"),1,GLL,WRKS)
-          CALL PUTGG(VBCEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VBCE"),1,GLL,WRKS)
-          CALL PUTGG(VASEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASE"),1,GLL,WRKS)
-          CALL PUTGG(VMDEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMDE"),1,GLL,WRKS)
-          CALL PUTGG(VSSEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSSE"),1,GLL,WRKS)
-          CALL PUTGG(VOAWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VOAW"),1,GLL,WRKS)
-          CALL PUTGG(VBCWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VBCW"),1,GLL,WRKS)
-          CALL PUTGG(VASWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASW"),1,GLL,WRKS)
-          CALL PUTGG(VMDWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMDW"),1,GLL,WRKS)
-          CALL PUTGG(VSSWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSSW"),1,GLL,WRKS)
-          CALL PUTGG(VOADPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VOAD"),1,GLL,WRKS)
-          CALL PUTGG(VBCDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VBCD"),1,GLL,WRKS)
-          CALL PUTGG(VASDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASD"),1,GLL,WRKS)
-          CALL PUTGG(VMDDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMDD"),1,GLL,WRKS)
-          CALL PUTGG(VSSDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSSD"),1,GLL,WRKS)
-          CALL PUTGG(VOAGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VOAG"),1,GLL,WRKS)
-          CALL PUTGG(VBCGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VBCG"),1,GLL,WRKS)
-          CALL PUTGG(VASGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASG"),1,GLL,WRKS)
-          CALL PUTGG(VMDGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMDG"),1,GLL,WRKS)
-          CALL PUTGG(VSSGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSSG"),1,GLL,WRKS)
-          CALL PUTGG(VOACPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VOAC"),1,GLL,WRKS)
-          CALL PUTGG(VBCCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VBCC"),1,GLL,WRKS)
-          CALL PUTGG(VASCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASC"),1,GLL,WRKS)
-          CALL PUTGG(VMDCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMDC"),1,GLL,WRKS)
-          CALL PUTGG(VSSCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSSC"),1,GLL,WRKS)
-          CALL PUTGG(VASIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VASI"),1,GLL,WRKS)
-          CALL PUTGG(VAS1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VAS1"),1,GLL,WRKS)
-          CALL PUTGG(VAS2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VAS2"),1,GLL,WRKS)
-          CALL PUTGG(VAS3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VAS3"),1,GLL,WRKS)
-          CALL PUTGG(VCCNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VCCN"),1,GLL,WRKS)
-          CALL PUTGG(VCNEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VCNE"),1,GLL,WRKS)
-C
-C          CALL PKZEROS2(SNCNPAK,IJPAK,ILEV)
-C          CALL PKZEROS2(SSUNPAK,IJPAK,ILEV)
-C          CALL PKZEROS2(SCNDPAK,IJPAK,ILEV)
-C          CALL PKZEROS2(SGSPPAK,IJPAK,ILEV)
-          CALL PKZEROS2(CC02PAK,IJPAK,ILEV)
-          CALL PKZEROS2(CC04PAK,IJPAK,ILEV)
-          CALL PKZEROS2(CC08PAK,IJPAK,ILEV)
-          CALL PKZEROS2(CC16PAK,IJPAK,ILEV)
-          CALL PKZEROS2(ACASPAK,IJPAK,ILEV)
-          CALL PKZEROS2(ACOAPAK,IJPAK,ILEV)
-          CALL PKZEROS2(ACBCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(ACSSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(ACMDPAK,IJPAK,ILEV)
-          CALL PKZEROS2(NTPAK,IJPAK,ILEV  )
-          CALL PKZEROS2(N20PAK,IJPAK,ILEV )
-          CALL PKZEROS2(N50PAK,IJPAK,ILEV )
-          CALL PKZEROS2(N100PAK,IJPAK,ILEV)
-          CALL PKZEROS2(N200PAK,IJPAK,ILEV)
-          CALL PKZEROS2(WTPAK,IJPAK,ILEV  )
-          CALL PKZEROS2(W20PAK,IJPAK,ILEV )
-          CALL PKZEROS2(W50PAK,IJPAK,ILEV )
-          CALL PKZEROS2(W100PAK,IJPAK,ILEV)
-          CALL PKZEROS2(W200PAK,IJPAK,ILEV)
-          CALL PKZEROS2(PM25PAK,IJPAK,ILEV)
-          CALL PKZEROS2(PM10PAK,IJPAK,ILEV)
-          CALL PKZEROS2(DM25PAK,IJPAK,ILEV)
-          CALL PKZEROS2(DM10PAK,IJPAK,ILEV)
-          CALL PKZEROS2(VNCNPAK,IJPAK,   1)
-          CALL PKZEROS2(VASNPAK,IJPAK,   1)
-          CALL PKZEROS2(VSCDPAK,IJPAK,   1)
-          CALL PKZEROS2(VGSPPAK,IJPAK,   1)
-          CALL PKZEROS2(VOAEPAK,IJPAK,   1)
-          CALL PKZEROS2(VBCEPAK,IJPAK,   1)
-          CALL PKZEROS2(VASEPAK,IJPAK,   1)
-          CALL PKZEROS2(VMDEPAK,IJPAK,   1)
-          CALL PKZEROS2(VSSEPAK,IJPAK,   1)
-          CALL PKZEROS2(VOAWPAK,IJPAK,   1)
-          CALL PKZEROS2(VBCWPAK,IJPAK,   1)
-          CALL PKZEROS2(VASWPAK,IJPAK,   1)
-          CALL PKZEROS2(VMDWPAK,IJPAK,   1)
-          CALL PKZEROS2(VSSWPAK,IJPAK,   1)
-          CALL PKZEROS2(VOADPAK,IJPAK,   1)
-          CALL PKZEROS2(VBCDPAK,IJPAK,   1)
-          CALL PKZEROS2(VASDPAK,IJPAK,   1)
-          CALL PKZEROS2(VMDDPAK,IJPAK,   1)
-          CALL PKZEROS2(VSSDPAK,IJPAK,   1)
-          CALL PKZEROS2(VOAGPAK,IJPAK,   1)
-          CALL PKZEROS2(VBCGPAK,IJPAK,   1)
-          CALL PKZEROS2(VASGPAK,IJPAK,   1)
-          CALL PKZEROS2(VMDGPAK,IJPAK,   1)
-          CALL PKZEROS2(VSSGPAK,IJPAK,   1)
-          CALL PKZEROS2(VOACPAK,IJPAK,   1)
-          CALL PKZEROS2(VBCCPAK,IJPAK,   1)
-          CALL PKZEROS2(VASCPAK,IJPAK,   1)
-          CALL PKZEROS2(VMDCPAK,IJPAK,   1)
-          CALL PKZEROS2(VSSCPAK,IJPAK,   1)
-          CALL PKZEROS2(VASIPAK,IJPAK,   1)
-          CALL PKZEROS2(VAS1PAK,IJPAK,   1)
-          CALL PKZEROS2(VAS2PAK,IJPAK,   1)
-          CALL PKZEROS2(VAS3PAK,IJPAK,   1)
-C          CALL PKZEROS2(VCCNPAK,IJPAK,   1)
-C          CALL PKZEROS2(VCNEPAK,IJPAK,   1)
+          do l=1,ilev
+              call putgg(sncnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SNCN"),lh(l),gll,wrks)
+              call putgg(ssunpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SSUN"),lh(l),gll,wrks)
+              call putgg(scndpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SCND"),lh(l),gll,wrks)
+              call putgg(sgsppak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SGSP"),lh(l),gll,wrks)
+              call putgg(ccnpak(1,l) ,lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" CCN"),lh(l),gll,wrks)
+              call putgg(cc02pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CC02"),lh(l),gll,wrks)
+              call putgg(cc04pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CC04"),lh(l),gll,wrks)
+              call putgg(cc08pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CC08"),lh(l),gll,wrks)
+              call putgg(cc16pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CC16"),lh(l),gll,wrks)
+              call putgg(ccnepak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CCNE"),lh(l),gll,wrks)
+              call putgg(acaspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("ACAS"),lh(l),gll,wrks)
+              call putgg(acoapak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("ACOA"),lh(l),gll,wrks)
+              call putgg(acbcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("ACBC"),lh(l),gll,wrks)
+              call putgg(acsspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("ACSS"),lh(l),gll,wrks)
+              call putgg(acmdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("ACMD"),lh(l),gll,wrks)
+              call putgg(ntpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" N00"),lh(l),gll,wrks)
+              call putgg(n20pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" N20"),lh(l),gll,wrks)
+              call putgg(n50pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" N50"),lh(l),gll,wrks)
+              call putgg(n100pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("N100"),lh(l),gll,wrks)
+              call putgg(n200pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("N200"),lh(l),gll,wrks)
+              call putgg(wtpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" W00"),lh(l),gll,wrks)
+              call putgg(w20pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" W20"),lh(l),gll,wrks)
+              call putgg(w50pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" W50"),lh(l),gll,wrks)
+              call putgg(w100pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("W100"),lh(l),gll,wrks)
+              call putgg(w200pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("W200"),lh(l),gll,wrks)
+              call putgg(rcripak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RCRI"),lh(l),gll,wrks)
+              call putgg(supspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SUPS"),lh(l),gll,wrks)
+              call putgg(henrpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("HENR"),lh(l),gll,wrks)
+              call putgg(o3frpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("O3FR"),lh(l),gll,wrks)
+              call putgg(h2o2frpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("HPFR"),lh(l),gll,wrks)
+              call putgg(wparpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("WPAR"),lh(l),gll,wrks)
+              call putgg(pm25pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("PM25"),lh(l),gll,wrks)
+              call putgg(pm10pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("PM10"),lh(l),gll,wrks)
+              call putgg(dm25pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("DM25"),lh(l),gll,wrks)
+              call putgg(dm10pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("DM10"),lh(l),gll,wrks)
+          end do
+          call putgg(vncnpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VNCN"),1,gll,wrks)
+          call putgg(vasnpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASN"),1,gll,wrks)
+          call putgg(vscdpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSCD"),1,gll,wrks)
+          call putgg(vgsppak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VGSP"),1,gll,wrks)
+          call putgg(voaepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VOAE"),1,gll,wrks)
+          call putgg(vbcepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VBCE"),1,gll,wrks)
+          call putgg(vasepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASE"),1,gll,wrks)
+          call putgg(vmdepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMDE"),1,gll,wrks)
+          call putgg(vssepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSSE"),1,gll,wrks)
+          call putgg(voawpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VOAW"),1,gll,wrks)
+          call putgg(vbcwpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VBCW"),1,gll,wrks)
+          call putgg(vaswpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASW"),1,gll,wrks)
+          call putgg(vmdwpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMDW"),1,gll,wrks)
+          call putgg(vsswpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSSW"),1,gll,wrks)
+          call putgg(voadpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VOAD"),1,gll,wrks)
+          call putgg(vbcdpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VBCD"),1,gll,wrks)
+          call putgg(vasdpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASD"),1,gll,wrks)
+          call putgg(vmddpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMDD"),1,gll,wrks)
+          call putgg(vssdpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSSD"),1,gll,wrks)
+          call putgg(voagpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VOAG"),1,gll,wrks)
+          call putgg(vbcgpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VBCG"),1,gll,wrks)
+          call putgg(vasgpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASG"),1,gll,wrks)
+          call putgg(vmdgpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMDG"),1,gll,wrks)
+          call putgg(vssgpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSSG"),1,gll,wrks)
+          call putgg(voacpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VOAC"),1,gll,wrks)
+          call putgg(vbccpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VBCC"),1,gll,wrks)
+          call putgg(vascpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASC"),1,gll,wrks)
+          call putgg(vmdcpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMDC"),1,gll,wrks)
+          call putgg(vsscpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSSC"),1,gll,wrks)
+          call putgg(vasipak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VASI"),1,gll,wrks)
+          call putgg(vas1pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VAS1"),1,gll,wrks)
+          call putgg(vas2pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VAS2"),1,gll,wrks)
+          call putgg(vas3pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VAS3"),1,gll,wrks)
+          call putgg(vccnpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VCCN"),1,gll,wrks)
+          call putgg(vcnepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VCNE"),1,gll,wrks)
+!
+!          call pkzeros2(sncnpak,ijpak,ilev)
+!          call pkzeros2(ssunpak,ijpak,ilev)
+!          call pkzeros2(scndpak,ijpak,ilev)
+!          call pkzeros2(sgsppak,ijpak,ilev)
+          call pkzeros2(cc02pak,ijpak,ilev)
+          call pkzeros2(cc04pak,ijpak,ilev)
+          call pkzeros2(cc08pak,ijpak,ilev)
+          call pkzeros2(cc16pak,ijpak,ilev)
+          call pkzeros2(acaspak,ijpak,ilev)
+          call pkzeros2(acoapak,ijpak,ilev)
+          call pkzeros2(acbcpak,ijpak,ilev)
+          call pkzeros2(acsspak,ijpak,ilev)
+          call pkzeros2(acmdpak,ijpak,ilev)
+          call pkzeros2(ntpak,ijpak,ilev)
+          call pkzeros2(n20pak,ijpak,ilev)
+          call pkzeros2(n50pak,ijpak,ilev)
+          call pkzeros2(n100pak,ijpak,ilev)
+          call pkzeros2(n200pak,ijpak,ilev)
+          call pkzeros2(wtpak,ijpak,ilev)
+          call pkzeros2(w20pak,ijpak,ilev)
+          call pkzeros2(w50pak,ijpak,ilev)
+          call pkzeros2(w100pak,ijpak,ilev)
+          call pkzeros2(w200pak,ijpak,ilev)
+          call pkzeros2(pm25pak,ijpak,ilev)
+          call pkzeros2(pm10pak,ijpak,ilev)
+          call pkzeros2(dm25pak,ijpak,ilev)
+          call pkzeros2(dm10pak,ijpak,ilev)
+          call pkzeros2(vncnpak,ijpak,   1)
+          call pkzeros2(vasnpak,ijpak,   1)
+          call pkzeros2(vscdpak,ijpak,   1)
+          call pkzeros2(vgsppak,ijpak,   1)
+          call pkzeros2(voaepak,ijpak,   1)
+          call pkzeros2(vbcepak,ijpak,   1)
+          call pkzeros2(vasepak,ijpak,   1)
+          call pkzeros2(vmdepak,ijpak,   1)
+          call pkzeros2(vssepak,ijpak,   1)
+          call pkzeros2(voawpak,ijpak,   1)
+          call pkzeros2(vbcwpak,ijpak,   1)
+          call pkzeros2(vaswpak,ijpak,   1)
+          call pkzeros2(vmdwpak,ijpak,   1)
+          call pkzeros2(vsswpak,ijpak,   1)
+          call pkzeros2(voadpak,ijpak,   1)
+          call pkzeros2(vbcdpak,ijpak,   1)
+          call pkzeros2(vasdpak,ijpak,   1)
+          call pkzeros2(vmddpak,ijpak,   1)
+          call pkzeros2(vssdpak,ijpak,   1)
+          call pkzeros2(voagpak,ijpak,   1)
+          call pkzeros2(vbcgpak,ijpak,   1)
+          call pkzeros2(vasgpak,ijpak,   1)
+          call pkzeros2(vmdgpak,ijpak,   1)
+          call pkzeros2(vssgpak,ijpak,   1)
+          call pkzeros2(voacpak,ijpak,   1)
+          call pkzeros2(vbccpak,ijpak,   1)
+          call pkzeros2(vascpak,ijpak,   1)
+          call pkzeros2(vmdcpak,ijpak,   1)
+          call pkzeros2(vsscpak,ijpak,   1)
+          call pkzeros2(vasipak,ijpak,   1)
+          call pkzeros2(vas1pak,ijpak,   1)
+          call pkzeros2(vas2pak,ijpak,   1)
+          call pkzeros2(vas3pak,ijpak,   1)
+!          call pkzeros2(vccnpak,ijpak,   1)
+!          call pkzeros2(vcnepak,ijpak,   1)
 #endif
 #if defined (xtrapla2)
-          DO L=1,ILEV
-              CALL PUTGG(CORNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CORN"),LH(L),GLL,WRKS)
-              CALL PUTGG(CORMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CORM"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSN1PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSN1"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSM1PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSM1"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSN2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSN2"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSM2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSM2"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSN3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSN3"),LH(L),GLL,WRKS)
-              CALL PUTGG(RSM3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RSM3"),LH(L),GLL,WRKS)
-              IF ( ISDNUM > 1 ) THEN
-               DO ISF=1,ISDNUM
-                CALL NAME2(NAM,'SN',ISF)
-                CALL PUTGG(SDNUPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'SM',ISF)
-                CALL PUTGG(SDMAPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'SA',ISF)
-                CALL PUTGG(SDACPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'SC',ISF)
-                CALL PUTGG(SDCOPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'N1',ISF)
-                CALL PUTGG(SSSNPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'N2',ISF)
-                CALL PUTGG(SMDNPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'N3',ISF)
-                CALL PUTGG(SIANPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M1',ISF)
-                CALL PUTGG(SSSMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M2',ISF)
-                CALL PUTGG(SMDMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M3',ISF)
-                CALL PUTGG(SEWMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M4',ISF)
-                CALL PUTGG(SSUMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M5',ISF)
-                CALL PUTGG(SOCMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M6',ISF)
-                CALL PUTGG(SBCMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-                CALL NAME2(NAM,'M7',ISF)
-                CALL PUTGG(SIWMPAK(1,L,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,LH(L),GLL,WRKS)
-               ENDDO
-              ENDIF
-          ENDDO
-          CALL PUTGG(VRN1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRN1"),1,GLL,WRKS)
-          CALL PUTGG(VRM1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRM1"),1,GLL,WRKS)
-          CALL PUTGG(VRN2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRN2"),1,GLL,WRKS)
-          CALL PUTGG(VRM2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRM2"),1,GLL,WRKS)
-          CALL PUTGG(VRN3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRN3"),1,GLL,WRKS)
-          CALL PUTGG(VRM3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRM3"),1,GLL,WRKS)
-          CALL PUTGG(DEFAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DEFA")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(DEFCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DEFC")
-     1                         ,1,GLL,WRKS)
-          DO ISF=1,ISDUST
-            CALL NAME2(NAM,'MA',ISF)
-            CALL PUTGG(DMACPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'MC',ISF)
-            CALL PUTGG(DMCOPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'NA',ISF)
-            CALL PUTGG(DNACPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'NC',ISF)
-            CALL PUTGG(DNCOPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-          ENDDO
-          IF ( ISDIAG > 1 ) THEN
-           DO ISF=1,ISDIAG
-            CALL NAME2(NAM,'EF',ISF)
-            CALL PUTGG(DEFXPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-            CALL NAME2(NAM,'EN',ISF)
-            CALL PUTGG(DEFNPAK(1,ISF),LON1,ILAT,KHEM,NPGG,K,
-     1                                         NUPR,NAM,1,GLL,WRKS)
-           ENDDO
-          ENDIF
-C
-          CALL PKZEROS2(CORNPAK,IJPAK,ILEV)
-          CALL PKZEROS2(CORMPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSN1PAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSM1PAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSN2PAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSM2PAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSN3PAK,IJPAK,ILEV)
-          CALL PKZEROS2(RSM3PAK,IJPAK,ILEV)
-          DO ISF=1,ISDNUM
-            CALL PKZEROS2(SDNUPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SDMAPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SDACPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SDCOPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SSSNPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SMDNPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SIANPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SSSMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SMDMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SEWMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SSUMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SOCMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SBCMPAK(1,1,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(SIWMPAK(1,1,ISF),IJPAK,ILEV)
-          ENDDO
-!          DO ISF=1,ISDIAG
-!            CALL PKZEROS2(SDVLPAK(1,ISF),IJPAK,   1)
-!          ENDDO
-          CALL PKZEROS2(VRN1PAK,IJPAK,   1)
-          CALL PKZEROS2(VRM1PAK,IJPAK,   1)
-          CALL PKZEROS2(VRN2PAK,IJPAK,   1)
-          CALL PKZEROS2(VRM2PAK,IJPAK,   1)
-          CALL PKZEROS2(VRN3PAK,IJPAK,   1)
-          CALL PKZEROS2(VRM3PAK,IJPAK,   1)
-          CALL PKZEROS2(DEFAPAK,IJPAK,   1)
-          CALL PKZEROS2(DEFCPAK,IJPAK,   1)
-          DO ISF=1,ISDUST
-            CALL PKZEROS2(DMACPAK(1,ISF),IJPAK,   1)
-            CALL PKZEROS2(DMCOPAK(1,ISF),IJPAK,   1)
-            CALL PKZEROS2(DNACPAK(1,ISF),IJPAK,   1)
-            CALL PKZEROS2(DNCOPAK(1,ISF),IJPAK,   1)
-          ENDDO
-          DO ISF=1,ISDIAG
-            CALL PKZEROS2(DEFXPAK(1,ISF),IJPAK,   1)
-            CALL PKZEROS2(DEFNPAK(1,ISF),IJPAK,   1)
-          ENDDO
+          do l=1,ilev
+              call putgg(cornpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CORN"),lh(l),gll,wrks)
+              call putgg(cormpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CORM"),lh(l),gll,wrks)
+              call putgg(rsn1pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSN1"),lh(l),gll,wrks)
+              call putgg(rsm1pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSM1"),lh(l),gll,wrks)
+              call putgg(rsn2pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSN2"),lh(l),gll,wrks)
+              call putgg(rsm2pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSM2"),lh(l),gll,wrks)
+              call putgg(rsn3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSN3"),lh(l),gll,wrks)
+              call putgg(rsm3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RSM3"),lh(l),gll,wrks)
+              if (isdnum > 1) then
+               do isf=1,isdnum
+                call name2(nam,'SN',isf)
+                call putgg(sdnupak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'SM',isf)
+                call putgg(sdmapak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'SA',isf)
+                call putgg(sdacpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'SC',isf)
+                call putgg(sdcopak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'N1',isf)
+                call putgg(sssnpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'N2',isf)
+                call putgg(smdnpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'N3',isf)
+                call putgg(sianpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M1',isf)
+                call putgg(sssmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M2',isf)
+                call putgg(smdmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M3',isf)
+                call putgg(sewmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M4',isf)
+                call putgg(ssumpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M5',isf)
+                call putgg(socmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M6',isf)
+                call putgg(sbcmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+                call name2(nam,'M7',isf)
+                call putgg(siwmpak(1,l,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,lh(l),gll,wrks)
+               end do
+              end if
+          end do
+          call putgg(vrn1pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRN1"),1,gll,wrks)
+          call putgg(vrm1pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRM1"),1,gll,wrks)
+          call putgg(vrn2pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRN2"),1,gll,wrks)
+          call putgg(vrm2pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRM2"),1,gll,wrks)
+          call putgg(vrn3pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRN3"),1,gll,wrks)
+          call putgg(vrm3pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRM3"),1,gll,wrks)
+          call putgg(defapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFA") &
+                          ,1,gll,wrks)
+          call putgg(defcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFC") &
+                          ,1,gll,wrks)
+          do isf=1,isdust
+            call name2(nam,'MA',isf)
+            call putgg(dmacpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'MC',isf)
+            call putgg(dmcopak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'NA',isf)
+            call putgg(dnacpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'NC',isf)
+            call putgg(dncopak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+          end do
+          if (isdiag > 1) then
+           do isf=1,isdiag
+            call name2(nam,'EF',isf)
+            call putgg(defxpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'EN',isf)
+            call putgg(defnpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+           end do
+          end if
+!
+          call pkzeros2(cornpak,ijpak,ilev)
+          call pkzeros2(cormpak,ijpak,ilev)
+          call pkzeros2(rsn1pak,ijpak,ilev)
+          call pkzeros2(rsm1pak,ijpak,ilev)
+          call pkzeros2(rsn2pak,ijpak,ilev)
+          call pkzeros2(rsm2pak,ijpak,ilev)
+          call pkzeros2(rsn3pak,ijpak,ilev)
+          call pkzeros2(rsm3pak,ijpak,ilev)
+          do isf=1,isdnum
+            call pkzeros2(sdnupak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sdmapak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sdacpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sdcopak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sssnpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(smdnpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sianpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sssmpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(smdmpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sewmpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(ssumpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(socmpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(sbcmpak(1,1,isf),ijpak,ilev)
+            call pkzeros2(siwmpak(1,1,isf),ijpak,ilev)
+          end do
+!          do isf=1,isdiag
+!            call pkzeros2(sdvlpak(1,isf),ijpak,   1)
+!          end do
+          call pkzeros2(vrn1pak,ijpak,   1)
+          call pkzeros2(vrm1pak,ijpak,   1)
+          call pkzeros2(vrn2pak,ijpak,   1)
+          call pkzeros2(vrm2pak,ijpak,   1)
+          call pkzeros2(vrn3pak,ijpak,   1)
+          call pkzeros2(vrm3pak,ijpak,   1)
+          call pkzeros2(defapak,ijpak,   1)
+          call pkzeros2(defcpak,ijpak,   1)
+          do isf=1,isdust
+            call pkzeros2(dmacpak(1,isf),ijpak,   1)
+            call pkzeros2(dmcopak(1,isf),ijpak,   1)
+            call pkzeros2(dnacpak(1,isf),ijpak,   1)
+            call pkzeros2(dncopak(1,isf),ijpak,   1)
+          end do
+          do isf=1,isdiag
+            call pkzeros2(defxpak(1,isf),ijpak,   1)
+            call pkzeros2(defnpak(1,isf),ijpak,   1)
+          end do
 #endif
 #endif
 #if defined xtrals
-C
-          DO L=1,ILEV
-              CALL PUTGG(AGGPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" AGG"),LH(L),GLL,WRKS)
-              CALL PUTGG(AUTPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" AUT"),LH(L),GLL,WRKS)
-              CALL PUTGG(CNDPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" CND"),LH(L),GLL,WRKS)
-              CALL PUTGG(DEPPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" DEP"),LH(L),GLL,WRKS)
-              CALL PUTGG(EVPPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" EVP"),LH(L),GLL,WRKS)
-              CALL PUTGG(FRHPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" FRH"),LH(L),GLL,WRKS)
-              CALL PUTGG(FRKPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" FRK"),LH(L),GLL,WRKS)
-              CALL PUTGG(FRSPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" FRS"),LH(L),GLL,WRKS)
-              CALL PUTGG(MLTIPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("MLTI"),LH(L),GLL,WRKS)
-              CALL PUTGG(MLTSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("MLTS"),LH(L),GLL,WRKS)
-              CALL PUTGG(RACLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RACL"),LH(L),GLL,WRKS)
-              CALL PUTGG(SACIPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SACI"),LH(L),GLL,WRKS)
-              CALL PUTGG(SACLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SACL"),LH(L),GLL,WRKS)
-              CALL PUTGG(SUBPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" SUB"),LH(L),GLL,WRKS)
-              CALL PUTGG(SEDIPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("SEDI"),LH(L),GLL,WRKS)
-              CALL PUTGG(RLIQPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RLIQ"),LH(L),GLL,WRKS)
-              CALL PUTGG(RICEPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("RICE"),LH(L),GLL,WRKS)
-              CALL PUTGG(CLIQPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CLIQ"),LH(L),GLL,WRKS)
-              CALL PUTGG(CICEPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8("CICE"),LH(L),GLL,WRKS)
-              CALL PUTGG(RLNCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" LNC"),LH(L),GLL,WRKS)
-          ENDDO
-C
-          CALL PUTGG(VAGGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VAGG"),1,GLL,WRKS)
-          CALL PUTGG(VAUTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VAUT"),1,GLL,WRKS)
-          CALL PUTGG(VCNDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VCND"),1,GLL,WRKS)
-          CALL PUTGG(VDEPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VDEP"),1,GLL,WRKS)
-          CALL PUTGG(VEVPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VEVP"),1,GLL,WRKS)
-          CALL PUTGG(VFRHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VFRH"),1,GLL,WRKS)
-          CALL PUTGG(VFRKPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VFRK"),1,GLL,WRKS)
-          CALL PUTGG(VFRSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VFRS"),1,GLL,WRKS)
-          CALL PUTGG(VMLIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMLI"),1,GLL,WRKS)
-          CALL PUTGG(VMLSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VMLS"),1,GLL,WRKS)
-          CALL PUTGG(VRCLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VRCL"),1,GLL,WRKS)
-          CALL PUTGG(VSCIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSCI"),1,GLL,WRKS)
-          CALL PUTGG(VSCLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSCL"),1,GLL,WRKS)
-          CALL PUTGG(VSUBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSUB"),1,GLL,WRKS)
-          CALL PUTGG(VSEDIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("VSED"),1,GLL,WRKS)
-          CALL PUTGG(RELIQPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("RELL"),1,GLL,WRKS)
-          CALL PUTGG(REICEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("RELI"),1,GLL,WRKS)
-          CALL PUTGG(CLDLIQPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("CLDL"),1,GLL,WRKS)
-          CALL PUTGG(CLDICEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("CLDI"),1,GLL,WRKS)
-          CALL PUTGG(CTLNCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("CTLN"),1,GLL,WRKS)
-          CALL PUTGG(CLLNCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("CLLN"),1,GLL,WRKS)
-C
-          CALL PKZEROS2(AGGPAK, IJPAK,ILEV)
-          CALL PKZEROS2(AUTPAK, IJPAK,ILEV)
-          CALL PKZEROS2(CNDPAK, IJPAK,ILEV)
-          CALL PKZEROS2(DEPPAK, IJPAK,ILEV)
-          CALL PKZEROS2(EVPPAK, IJPAK,ILEV)
-          CALL PKZEROS2(FRHPAK, IJPAK,ILEV)
-          CALL PKZEROS2(FRKPAK, IJPAK,ILEV)
-          CALL PKZEROS2(FRSPAK, IJPAK,ILEV)
-          CALL PKZEROS2(MLTIPAK,IJPAK,ILEV)
-          CALL PKZEROS2(MLTSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RACLPAK,IJPAK,ILEV)
-          CALL PKZEROS2(SACIPAK,IJPAK,ILEV)
-          CALL PKZEROS2(SACLPAK,IJPAK,ILEV)
-          CALL PKZEROS2(SUBPAK, IJPAK,ILEV)
-          CALL PKZEROS2(SEDIPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RLIQPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RICEPAK,IJPAK,ILEV)
-          CALL PKZEROS2(CLIQPAK,IJPAK,ILEV)
-          CALL PKZEROS2(CICEPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RLNCPAK,IJPAK,ILEV)
-C
-          CALL PKZEROS2(VAGGPAK,IJPAK,   1)
-          CALL PKZEROS2(VAUTPAK,IJPAK,   1)
-          CALL PKZEROS2(VCNDPAK,IJPAK,   1)
-          CALL PKZEROS2(VDEPPAK,IJPAK,   1)
-          CALL PKZEROS2(VEVPPAK,IJPAK,   1)
-          CALL PKZEROS2(VFRHPAK,IJPAK,   1)
-          CALL PKZEROS2(VFRKPAK,IJPAK,   1)
-          CALL PKZEROS2(VFRSPAK,IJPAK,   1)
-          CALL PKZEROS2(VMLIPAK,IJPAK,   1)
-          CALL PKZEROS2(VMLSPAK,IJPAK,   1)
-          CALL PKZEROS2(VRCLPAK,IJPAK,   1)
-          CALL PKZEROS2(VSCIPAK,IJPAK,   1)
-          CALL PKZEROS2(VSCLPAK,IJPAK,   1)
-          CALL PKZEROS2(VSUBPAK,IJPAK,   1)
-          CALL PKZEROS2(VSEDIPAK,IJPAK,  1)
-          CALL PKZEROS2(RELIQPAK,IJPAK,  1)
-          CALL PKZEROS2(REICEPAK,IJPAK,  1)
-          CALL PKZEROS2(CLDLIQPAK,IJPAK, 1)
-          CALL PKZEROS2(CLDICEPAK,IJPAK, 1)
-          CALL PKZEROS2(CTLNCPAK,IJPAK,  1)
-          CALL PKZEROS2(CLLNCPAK,IJPAK,  1)
+!
+          do l=1,ilev
+              call putgg(aggpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" AGG"),lh(l),gll,wrks)
+              call putgg(autpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" AUT"),lh(l),gll,wrks)
+              call putgg(cndpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" CND"),lh(l),gll,wrks)
+              call putgg(deppak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" DEP"),lh(l),gll,wrks)
+              call putgg(evppak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" EVP"),lh(l),gll,wrks)
+              call putgg(frhpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" FRH"),lh(l),gll,wrks)
+              call putgg(frkpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" FRK"),lh(l),gll,wrks)
+              call putgg(frspak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" FRS"),lh(l),gll,wrks)
+              call putgg(mltipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("MLTI"),lh(l),gll,wrks)
+              call putgg(mltspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("MLTS"),lh(l),gll,wrks)
+              call putgg(raclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RACL"),lh(l),gll,wrks)
+              call putgg(sacipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SACI"),lh(l),gll,wrks)
+              call putgg(saclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SACL"),lh(l),gll,wrks)
+              call putgg(subpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" SUB"),lh(l),gll,wrks)
+              call putgg(sedipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SEDI"),lh(l),gll,wrks)
+              call putgg(rliqpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RLIQ"),lh(l),gll,wrks)
+              call putgg(ricepak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RICE"),lh(l),gll,wrks)
+              call putgg(cliqpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CLIQ"),lh(l),gll,wrks)
+              call putgg(cicepak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("CICE"),lh(l),gll,wrks)
+              call putgg(rlncpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8(" LNC"),lh(l),gll,wrks)
+          end do
+!
+          call putgg(vaggpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VAGG"),1,gll,wrks)
+          call putgg(vautpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VAUT"),1,gll,wrks)
+          call putgg(vcndpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VCND"),1,gll,wrks)
+          call putgg(vdeppak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VDEP"),1,gll,wrks)
+          call putgg(vevppak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VEVP"),1,gll,wrks)
+          call putgg(vfrhpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VFRH"),1,gll,wrks)
+          call putgg(vfrkpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VFRK"),1,gll,wrks)
+          call putgg(vfrspak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VFRS"),1,gll,wrks)
+          call putgg(vmlipak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMLI"),1,gll,wrks)
+          call putgg(vmlspak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VMLS"),1,gll,wrks)
+          call putgg(vrclpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VRCL"),1,gll,wrks)
+          call putgg(vscipak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSCI"),1,gll,wrks)
+          call putgg(vsclpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSCL"),1,gll,wrks)
+          call putgg(vsubpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSUB"),1,gll,wrks)
+          call putgg(vsedipak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("VSED"),1,gll,wrks)
+          call putgg(reliqpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("RELL"),1,gll,wrks)
+          call putgg(reicepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("RELI"),1,gll,wrks)
+          call putgg(cldliqpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("CLDL"),1,gll,wrks)
+          call putgg(cldicepak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("CLDI"),1,gll,wrks)
+          call putgg(ctlncpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("CTLN"),1,gll,wrks)
+          call putgg(cllncpak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("CLLN"),1,gll,wrks)
+!
+          call pkzeros2(aggpak, ijpak,ilev)
+          call pkzeros2(autpak, ijpak,ilev)
+          call pkzeros2(cndpak, ijpak,ilev)
+          call pkzeros2(deppak, ijpak,ilev)
+          call pkzeros2(evppak, ijpak,ilev)
+          call pkzeros2(frhpak, ijpak,ilev)
+          call pkzeros2(frkpak, ijpak,ilev)
+          call pkzeros2(frspak, ijpak,ilev)
+          call pkzeros2(mltipak,ijpak,ilev)
+          call pkzeros2(mltspak,ijpak,ilev)
+          call pkzeros2(raclpak,ijpak,ilev)
+          call pkzeros2(sacipak,ijpak,ilev)
+          call pkzeros2(saclpak,ijpak,ilev)
+          call pkzeros2(subpak, ijpak,ilev)
+          call pkzeros2(sedipak,ijpak,ilev)
+          call pkzeros2(rliqpak,ijpak,ilev)
+          call pkzeros2(ricepak,ijpak,ilev)
+          call pkzeros2(cliqpak,ijpak,ilev)
+          call pkzeros2(cicepak,ijpak,ilev)
+          call pkzeros2(rlncpak,ijpak,ilev)
+!
+          call pkzeros2(vaggpak,ijpak,   1)
+          call pkzeros2(vautpak,ijpak,   1)
+          call pkzeros2(vcndpak,ijpak,   1)
+          call pkzeros2(vdeppak,ijpak,   1)
+          call pkzeros2(vevppak,ijpak,   1)
+          call pkzeros2(vfrhpak,ijpak,   1)
+          call pkzeros2(vfrkpak,ijpak,   1)
+          call pkzeros2(vfrspak,ijpak,   1)
+          call pkzeros2(vmlipak,ijpak,   1)
+          call pkzeros2(vmlspak,ijpak,   1)
+          call pkzeros2(vrclpak,ijpak,   1)
+          call pkzeros2(vscipak,ijpak,   1)
+          call pkzeros2(vsclpak,ijpak,   1)
+          call pkzeros2(vsubpak,ijpak,   1)
+          call pkzeros2(vsedipak,ijpak,  1)
+          call pkzeros2(reliqpak,ijpak,  1)
+          call pkzeros2(reicepak,ijpak,  1)
+          call pkzeros2(cldliqpak,ijpak, 1)
+          call pkzeros2(cldicepak,ijpak, 1)
+          call pkzeros2(ctlncpak,ijpak,  1)
+          call pkzeros2(cllncpak,ijpak,  1)
 #endif
-C
+  !
 #if defined use_cosp
-! COSP INPUT FOR CLOUDSAT SIMULATOR
-          IF (Lradar_sim) THEN
-           DO L=1,ILEV
-             CALL PUTGG(RMIXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("RMIX"),LH(L),GLL,WRKS)
-             CALL PUTGG(SMIXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("SMIX"),LH(L),GLL,WRKS)
-             CALL PUTGG(RREFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("RREF"),LH(L),GLL,WRKS)
-             CALL PUTGG(SREFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("SREF"),LH(L),GLL,WRKS)
-           END DO
-          ENDIF
-          CALL PKZEROS2(RMIXPAK,IJPAK,ILEV)
-          CALL PKZEROS2(SMIXPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RREFPAK,IJPAK,ILEV)
-          CALL PKZEROS2(SREFPAK,IJPAK,ILEV)
+! cosp input for cloudsat simulator
+          if (lradar_sim) then
+           do l=1,ilev
+             call putgg(rmixpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("RMIX"),lh(l),gll,wrks)
+             call putgg(smixpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("SMIX"),lh(l),gll,wrks)
+             call putgg(rrefpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("RREF"),lh(l),gll,wrks)
+             call putgg(srefpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("SREF"),lh(l),gll,wrks)
+           end do
+          end if
+          call pkzeros2(rmixpak,ijpak,ilev)
+          call pkzeros2(smixpak,ijpak,ilev)
+          call pkzeros2(rrefpak,ijpak,ilev)
+          call pkzeros2(srefpak,ijpak,ilev)
 
-! COSP OUTPUT
-! Save fields from the module cosp_defs and zero as needed
+! cosp output
+! save fields from the module cosp_defs and zero as needed
 
-! ISCCP
+! isccp
 
-! Total cloud from ISCCP
-          IF (Lalbisccp) THEN
-             CALL PUTGG(o_albisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ICCA"),1,GLL,WRKS)
-             CALL PKZEROS2(o_albisccp,IJPAK,1)
-          END IF
+! total cloud from isccp
+          if (lalbisccp) then
+             call putgg(o_albisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ICCA"),1,gll,wrks)
+             call pkzeros2(o_albisccp,ijpak,1)
+          end if
 
-          IF (Lcltisccp) THEN
-             CALL PUTGG(o_cltisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ICCF"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltisccp,IJPAK,1)
-          END IF
+          if (lcltisccp) then
+             call putgg(o_cltisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ICCF"),1,gll,wrks)
+             call pkzeros2(o_cltisccp,ijpak,1)
+          end if
 
-          IF (Ltauisccp) THEN
-             CALL PUTGG(o_tauisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ICCT"),1,GLL,WRKS)
-             CALL PKZEROS2(o_tauisccp,IJPAK,1)
-          END IF
+          if (ltauisccp) then
+             call putgg(o_tauisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ICCT"),1,gll,wrks)
+             call pkzeros2(o_tauisccp,ijpak,1)
+          end if
 
-          IF (Lpctisccp) THEN
-             CALL PUTGG(o_pctisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ICCP"),1,GLL,WRKS)
-             CALL PKZEROS2(o_pctisccp,IJPAK,1)
-          END IF
+          if (lpctisccp) then
+             call putgg(o_pctisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ICCP"),1,gll,wrks)
+             call pkzeros2(o_pctisccp,ijpak,1)
+          end if
 
-          IF (Lmeantbisccp) THEN
-             CALL PUTGG(o_meantbisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" ITB"),1,GLL,WRKS)
-             CALL PKZEROS2(o_meantbisccp,IJPAK,1)
-          END IF
+          if (lmeantbisccp) then
+             call putgg(o_meantbisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8(" ITB"),1,gll,wrks)
+             call pkzeros2(o_meantbisccp,ijpak,1)
+          end if
 
-          IF (Lmeantbclrisccp) THEN
-             CALL PUTGG(o_meantbclrisccp,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ITBC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_meantbclrisccp,IJPAK,1)
-          END IF
+          if (lmeantbclrisccp) then
+             call putgg(o_meantbclrisccp,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("ITBC"),1,gll,wrks)
+             call pkzeros2(o_meantbclrisccp,ijpak,1)
+          end if
 
-          IF (Lisccp_sim) THEN
-             CALL PUTGG(o_sunl,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("SUNL"),1,GLL,WRKS)
-             CALL PKZEROS2(o_sunl,IJPAK,1)
-          END IF
+          if (lisccp_sim) then
+             call putgg(o_sunl,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("SUNL"),1,gll,wrks)
+             call pkzeros2(o_sunl,ijpak,1)
+          end if
 
-          IF (Lclisccp) THEN
-             N = 1
-             DO IP = 1,  7      !NPTOP
-                DO IT = 1, 7    !NTAUCLD
-                   CALL PUTGG(o_clisccp(1,IT,IP),LON1,ILAT,KHEM,NPGG,
-     1                          K,NUPR,NC4TO8("ICTP"),N,GLL,WRKS)
-                   CALL PKZEROS2(o_clisccp(1,IT,IP),IJPAK,1)
-                   N = N + 1
-                END DO ! IT
-             END DO ! IP
-          END IF
+          if (lclisccp) then
+             n = 1
+             do ip = 1,  7      ! nptop
+                do it = 1, 7    ! ntaucld
+                   call putgg(o_clisccp(1,it,ip),lon1,ilat,khem,npgg, &
+                           k,nupr,nc4to8("ICTP"),n,gll,wrks)
+                   call pkzeros2(o_clisccp(1,it,ip),ijpak,1)
+                   n = n + 1
+                end do ! it
+             end do ! ip
+          end if
 
-          IF (Lfracout) THEN
-! Array too large to be saved globally
+          if (lfracout) then
+! array too large to be saved globally
              o_frac_out = 0.0
-          END IF
+          end if
 
-! CALIPSO fields
-          IF (Lclhcalipso) THEN
-             CALL PUTGG(o_clhcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLHC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clhcalipso,IJPAK,1)
+! calipso fields
+          if (lclhcalipso) then
+             call putgg(o_clhcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLHC"),1,gll,wrks)
+             call pkzeros2(o_clhcalipso,ijpak,1)
 
-             CALL PUTGG(ocnt_clhcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLHM"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clhcalipso,IJPAK,1)
-          END IF
+             call putgg(ocnt_clhcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLHM"),1,gll,wrks)
+             call pkzeros2(ocnt_clhcalipso,ijpak,1)
+          end if
 
-          IF (Lclmcalipso) THEN
-             CALL PUTGG(o_clmcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLMC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clmcalipso,IJPAK,1)
+          if (lclmcalipso) then
+             call putgg(o_clmcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLMC"),1,gll,wrks)
+             call pkzeros2(o_clmcalipso,ijpak,1)
 
-             CALL PUTGG(ocnt_clmcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLMM"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clmcalipso,IJPAK,1)
-          END IF
+             call putgg(ocnt_clmcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLMM"),1,gll,wrks)
+             call pkzeros2(ocnt_clmcalipso,ijpak,1)
+          end if
 
-          IF (Lcllcalipso) THEN
-             CALL PUTGG(o_cllcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLLC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cllcalipso,IJPAK,1)
+          if (lcllcalipso) then
+             call putgg(o_cllcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLLC"),1,gll,wrks)
+             call pkzeros2(o_cllcalipso,ijpak,1)
 
-             CALL PUTGG(ocnt_cllcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLLM"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cllcalipso,IJPAK,1)
-          END IF
+             call putgg(ocnt_cllcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLLM"),1,gll,wrks)
+             call pkzeros2(ocnt_cllcalipso,ijpak,1)
+          end if
 
-          IF (Lcltcalipso) THEN
-             CALL PUTGG(o_cltcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLTC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltcalipso,IJPAK,1)
+          if (lcltcalipso) then
+             call putgg(o_cltcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLTC"),1,gll,wrks)
+             call pkzeros2(o_cltcalipso,ijpak,1)
 
-             CALL PUTGG(ocnt_cltcalipso,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CLTM"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cltcalipso,IJPAK,1)
-          END IF
+             call putgg(ocnt_cltcalipso,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CLTM"),1,gll,wrks)
+             call pkzeros2(ocnt_cltcalipso,ijpak,1)
+          end if
 
-          IF (Lclhcalipsoliq) THEN
-             CALL PUTGG(o_clhcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL1C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clhcalipsoliq,IJPAK,1)
+          if (lclhcalipsoliq) then
+             call putgg(o_clhcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL1C"),1,gll,wrks)
+             call pkzeros2(o_clhcalipsoliq,ijpak,1)
 
-             CALL PUTGG(ocnt_clhcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL1M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clhcalipsoliq,IJPAK,1)
-          END IF
+             call putgg(ocnt_clhcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL1M"),1,gll,wrks)
+             call pkzeros2(ocnt_clhcalipsoliq,ijpak,1)
+          end if
 
-          IF (Lclmcalipsoliq) THEN
-             CALL PUTGG(o_clmcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL2C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clmcalipsoliq,IJPAK,1)
+          if (lclmcalipsoliq) then
+             call putgg(o_clmcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL2C"),1,gll,wrks)
+             call pkzeros2(o_clmcalipsoliq,ijpak,1)
 
-             CALL PUTGG(ocnt_clmcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL2M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clmcalipsoliq,IJPAK,1)
-          END IF
+             call putgg(ocnt_clmcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL2M"),1,gll,wrks)
+             call pkzeros2(ocnt_clmcalipsoliq,ijpak,1)
+          end if
 
-          IF (Lcllcalipsoliq) THEN
-             CALL PUTGG(o_cllcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL3C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cllcalipsoliq,IJPAK,1)
+          if (lcllcalipsoliq) then
+             call putgg(o_cllcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL3C"),1,gll,wrks)
+             call pkzeros2(o_cllcalipsoliq,ijpak,1)
 
-             CALL PUTGG(ocnt_cllcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL3M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cllcalipsoliq,IJPAK,1)
-          END IF
+             call putgg(ocnt_cllcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL3M"),1,gll,wrks)
+             call pkzeros2(ocnt_cllcalipsoliq,ijpak,1)
+          end if
 
-          IF (Lcltcalipsoliq) THEN
-             CALL PUTGG(o_cltcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL4C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltcalipsoliq,IJPAK,1)
+          if (lcltcalipsoliq) then
+             call putgg(o_cltcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL4C"),1,gll,wrks)
+             call pkzeros2(o_cltcalipsoliq,ijpak,1)
 
-             CALL PUTGG(ocnt_cltcalipsoliq,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CL4M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cltcalipsoliq,IJPAK,1)
-          END IF
+             call putgg(ocnt_cltcalipsoliq,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CL4M"),1,gll,wrks)
+             call pkzeros2(ocnt_cltcalipsoliq,ijpak,1)
+          end if
 
-          IF (Lclhcalipsoice) THEN
-             CALL PUTGG(o_clhcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI1C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clhcalipsoice,IJPAK,1)
+          if (lclhcalipsoice) then
+             call putgg(o_clhcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI1C"),1,gll,wrks)
+             call pkzeros2(o_clhcalipsoice,ijpak,1)
 
-             CALL PUTGG(ocnt_clhcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI1M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clhcalipsoice,IJPAK,1)
-          END IF
+             call putgg(ocnt_clhcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI1M"),1,gll,wrks)
+             call pkzeros2(ocnt_clhcalipsoice,ijpak,1)
+          end if
 
-          IF (Lclmcalipsoice) THEN
-             CALL PUTGG(o_clmcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI2C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clmcalipsoice,IJPAK,1)
+          if (lclmcalipsoice) then
+             call putgg(o_clmcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI2C"),1,gll,wrks)
+             call pkzeros2(o_clmcalipsoice,ijpak,1)
 
-             CALL PUTGG(ocnt_clmcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI2M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clmcalipsoice,IJPAK,1)
-          END IF
+             call putgg(ocnt_clmcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI2M"),1,gll,wrks)
+             call pkzeros2(ocnt_clmcalipsoice,ijpak,1)
+          end if
 
-          IF (Lcllcalipsoice) THEN
-             CALL PUTGG(o_cllcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI3C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cllcalipsoice,IJPAK,1)
+          if (lcllcalipsoice) then
+             call putgg(o_cllcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI3C"),1,gll,wrks)
+             call pkzeros2(o_cllcalipsoice,ijpak,1)
 
-             CALL PUTGG(ocnt_cllcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI3M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cllcalipsoice,IJPAK,1)
-          END IF
+             call putgg(ocnt_cllcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI3M"),1,gll,wrks)
+             call pkzeros2(ocnt_cllcalipsoice,ijpak,1)
+          end if
 
-          IF (Lcltcalipsoice) THEN
-             CALL PUTGG(o_cltcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI4C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltcalipsoice,IJPAK,1)
+          if (lcltcalipsoice) then
+             call putgg(o_cltcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI4C"),1,gll,wrks)
+             call pkzeros2(o_cltcalipsoice,ijpak,1)
 
-             CALL PUTGG(ocnt_cltcalipsoice,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CI4M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cltcalipsoice,IJPAK,1)
-          END IF
+             call putgg(ocnt_cltcalipsoice,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CI4M"),1,gll,wrks)
+             call pkzeros2(ocnt_cltcalipsoice,ijpak,1)
+          end if
 
 
-          IF (Lclhcalipsoun) THEN
-             CALL PUTGG(o_clhcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU1C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clhcalipsoun,IJPAK,1)
+          if (lclhcalipsoun) then
+             call putgg(o_clhcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU1C"),1,gll,wrks)
+             call pkzeros2(o_clhcalipsoun,ijpak,1)
 
-             CALL PUTGG(ocnt_clhcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU1M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clhcalipsoun,IJPAK,1)
-          END IF
+             call putgg(ocnt_clhcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU1M"),1,gll,wrks)
+             call pkzeros2(ocnt_clhcalipsoun,ijpak,1)
+          end if
 
-          IF (Lclmcalipsoun) THEN
-             CALL PUTGG(o_clmcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU2C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_clmcalipsoun,IJPAK,1)
+          if (lclmcalipsoun) then
+             call putgg(o_clmcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU2C"),1,gll,wrks)
+             call pkzeros2(o_clmcalipsoun,ijpak,1)
 
-             CALL PUTGG(ocnt_clmcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU2M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_clmcalipsoun,IJPAK,1)
-          END IF
+             call putgg(ocnt_clmcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU2M"),1,gll,wrks)
+             call pkzeros2(ocnt_clmcalipsoun,ijpak,1)
+          end if
 
-          IF (Lcllcalipsoun) THEN
-             CALL PUTGG(o_cllcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU3C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cllcalipsoun,IJPAK,1)
+          if (lcllcalipsoun) then
+             call putgg(o_cllcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU3C"),1,gll,wrks)
+             call pkzeros2(o_cllcalipsoun,ijpak,1)
 
-             CALL PUTGG(ocnt_cllcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU3M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cllcalipsoun,IJPAK,1)
-          END IF
+             call putgg(ocnt_cllcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU3M"),1,gll,wrks)
+             call pkzeros2(ocnt_cllcalipsoun,ijpak,1)
+          end if
 
-          IF (Lcltcalipsoun) THEN
-             CALL PUTGG(o_cltcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU4C"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltcalipsoun,IJPAK,1)
+          if (lcltcalipsoun) then
+             call putgg(o_cltcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU4C"),1,gll,wrks)
+             call pkzeros2(o_cltcalipsoun,ijpak,1)
 
-             CALL PUTGG(ocnt_cltcalipsoun,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CU4M"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cltcalipsoun,IJPAK,1)
-          END IF
+             call putgg(ocnt_cltcalipsoun,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CU4M"),1,gll,wrks)
+             call pkzeros2(ocnt_cltcalipsoun,ijpak,1)
+          end if
 
-! Need to handle potential of different vertical methods
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (Lclcalipso) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipso(1,L),LON1,ILAT,KHEM,NPGG,K,
-     1                          NUPR,NC4TO8("CLCP"),LLIDAR(L),GLL,WRKS)
+! need to handle potential of different vertical methods
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (lclcalipso) then
+                do l=1,nlr
+                   call putgg(o_clcalipso(1,l),lon1,ilat,khem,npgg,k, &
+                           nupr,nc4to8("CLCP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipso(1,L),LON1,ILAT,KHEM,NPGG
-     1                          ,K,NUPR,NC4TO8("CLCM"),LLIDAR(L),GLL,
-     2                          WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipso,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipso,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipso(1,l),lon1,ilat,khem,npgg &
+                           ,k,nupr,nc4to8("CLCM"),llidar(l),gll, &
+                           wrks)
+                end do
+                call pkzeros2(o_clcalipso,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipso,ijpak,nlr)
+             end if
 
-             IF (Lclcalipsoliq) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoliq(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CLPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoliq) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoliq(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CLPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoliq(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CLPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoliq,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoliq,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoliq(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CLPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoliq,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoliq,ijpak,nlr)
+             end if
 
-             IF (Lclcalipsoice) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoice(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CIPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoice) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoice(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CIPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoice(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CIPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoice,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoice,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoice(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CIPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoice,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoice,ijpak,nlr)
+             end if
 
-             IF (Lclcalipsoun) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoun(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CUPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoun) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoun(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CUPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoun(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CUPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoun,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoun,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoun(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CUPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoun,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoun,ijpak,nlr)
+             end if
 
-          ELSE                  ! Output on GCM layers
-             IF (Lclcalipso) THEN
-                DO L=1,ILEV
-                   CALL PUTGG(o_clcalipso(1,L),LON1,ILAT,KHEM,NPGG,K,
-     1                           NUPR,NC4TO8("CLCP"),LLIDAR(L),GLL,WRKS)
-                   CALL PUTGG(ocnt_clcalipso(1,L),LON1,ILAT,KHEM,NPGG
-     1                          ,K,NUPR,NC4TO8("CLCM"),LLIDAR(L),GLL,
-     2                          WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipso,IJPAK,ILEV)
-                CALL PKZEROS2(ocnt_clcalipso,IJPAK,ILEV)
-             END IF
+          else                  ! output on gcm layers
+             if (lclcalipso) then
+                do l=1,ilev
+                   call putgg(o_clcalipso(1,l),lon1,ilat,khem,npgg,k, &
+                            nupr,nc4to8("CLCP"),llidar(l),gll,wrks)
+                   call putgg(ocnt_clcalipso(1,l),lon1,ilat,khem,npgg &
+                           ,k,nupr,nc4to8("CLCM"),llidar(l),gll, &
+                           wrks)
+                end do
+                call pkzeros2(o_clcalipso,ijpak,ilev)
+                call pkzeros2(ocnt_clcalipso,ijpak,ilev)
+             end if
 
-             IF (Lclcalipsoliq) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoliq(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CLPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoliq) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoliq(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CLPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoliq(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CLPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoliq,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoliq,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoliq(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CLPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoliq,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoliq,ijpak,nlr)
+             end if
 
-             IF (Lclcalipsoice) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoice(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CIPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoice) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoice(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CIPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoice(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CIPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoice,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoice,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoice(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CIPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoice,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoice,ijpak,nlr)
+             end if
 
-             IF (Lclcalipsoun) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipsoun(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CUPP"),LLIDAR(L),GLL,WRKS)
+             if (lclcalipsoun) then
+                do l=1,nlr
+                   call putgg(o_clcalipsoun(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CUPP"),llidar(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsoun(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CUPM"),LLIDAR(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsoun,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipsoun,IJPAK,NLR)
-             END IF
+                   call putgg(ocnt_clcalipsoun(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CUPM"),llidar(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsoun,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipsoun,ijpak,nlr)
+             end if
 
-          END IF
+          end if
 
-             IF (Lclcalipsotmp) THEN
-                DO L=1,LIDAR_NTEMP
-                   CALL PUTGG(o_clcalipsotmp(1,L),LON1,ILAT,KHEM,NPGG,
-     1                          K,NUPR,NC4TO8("CT1P"),LLIDARTEMP(L),GLL,
-     2                          WRKS)
+             if (lclcalipsotmp) then
+                do l=1,lidar_ntemp
+                   call putgg(o_clcalipsotmp(1,l),lon1,ilat,khem,npgg, &
+                           k,nupr,nc4to8("CT1P"),llidartemp(l),gll, &
+                           wrks)
 
-                   CALL PUTGG(ocnt_clcalipsotmp(1,L),LON1,ILAT,KHEM,
-     1                         NPGG,K,NUPR,NC4TO8("CT1M"),LLIDARTEMP(L),
-     2                          GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsotmp,IJPAK,LIDAR_NTEMP)
-                CALL PKZEROS2(ocnt_clcalipsotmp,IJPAK,LIDAR_NTEMP)
-             END IF
+                   call putgg(ocnt_clcalipsotmp(1,l),lon1,ilat,khem, &
+                          npgg,k,nupr,nc4to8("CT1M"),llidartemp(l), &
+                           gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsotmp,ijpak,lidar_ntemp)
+                call pkzeros2(ocnt_clcalipsotmp,ijpak,lidar_ntemp)
+             end if
 
-             IF (Lclcalipsotmpliq) THEN
-                DO L=1,LIDAR_NTEMP
-                   CALL PUTGG(o_clcalipsotmpliq(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CT2P"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
+             if (lclcalipsotmpliq) then
+                do l=1,lidar_ntemp
+                   call putgg(o_clcalipsotmpliq(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CT2P"), &
+                           llidartemp(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsotmpliq(1,L),LON1,ILAT,
-     1                          KHEM,NPGG,K,NUPR,NC4TO8("CT2M"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsotmpliq,IJPAK,LIDAR_NTEMP)
-                CALL PKZEROS2(ocnt_clcalipsotmpliq,IJPAK,LIDAR_NTEMP)
-             END IF
+                   call putgg(ocnt_clcalipsotmpliq(1,l),lon1,ilat, &
+                           khem,npgg,k,nupr,nc4to8("CT2M"), &
+                           llidartemp(l),gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsotmpliq,ijpak,lidar_ntemp)
+                call pkzeros2(ocnt_clcalipsotmpliq,ijpak,lidar_ntemp)
+             end if
 
-             IF (Lclcalipsotmpice) THEN
-                DO L=1,LIDAR_NTEMP
-                   CALL PUTGG(o_clcalipsotmpice(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CT3P"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
+             if (lclcalipsotmpice) then
+                do l=1,lidar_ntemp
+                   call putgg(o_clcalipsotmpice(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CT3P"), &
+                           llidartemp(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsotmpice(1,L),LON1,ILAT,
-     1                          KHEM,NPGG,K,NUPR,NC4TO8("CT3M"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsotmpice,IJPAK,LIDAR_NTEMP)
-                CALL PKZEROS2(ocnt_clcalipsotmpice,IJPAK,LIDAR_NTEMP)
-             END IF
+                   call putgg(ocnt_clcalipsotmpice(1,l),lon1,ilat, &
+                           khem,npgg,k,nupr,nc4to8("CT3M"), &
+                           llidartemp(l),gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsotmpice,ijpak,lidar_ntemp)
+                call pkzeros2(ocnt_clcalipsotmpice,ijpak,lidar_ntemp)
+             end if
 
-             IF (Lclcalipsotmpun) THEN
-                DO L=1,LIDAR_NTEMP
-                   CALL PUTGG(o_clcalipsotmpun(1,L),LON1,ILAT,KHEM,
-     1                          NPGG,K,NUPR,NC4TO8("CT4P"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
+             if (lclcalipsotmpun) then
+                do l=1,lidar_ntemp
+                   call putgg(o_clcalipsotmpun(1,l),lon1,ilat,khem, &
+                           npgg,k,nupr,nc4to8("CT4P"), &
+                           llidartemp(l),gll,wrks)
 
-                   CALL PUTGG(ocnt_clcalipsotmpun(1,L),LON1,ILAT,
-     1                          KHEM,NPGG,K,NUPR,NC4TO8("CT4M"),
-     2                          LLIDARTEMP(L),GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipsotmpun,IJPAK,LIDAR_NTEMP)
-                CALL PKZEROS2(ocnt_clcalipsotmpun,IJPAK,LIDAR_NTEMP)
-             END IF
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (LcfadLidarsr532) THEN
-                DO N = 1, SR_BINS
-                   CALL NAME2(NAM,'SR',N)
-                   DO L=1,NLR
-                      CALL PUTGG(o_cfad_lidarsr532(1,L,N),LON1,ILAT,
-     1                          KHEM,NPGG,K,NUPR,NAM,LLIDAR(L),GLL,WRKS)
-                   END DO
-                   CALL PKZEROS2(o_cfad_lidarsr532(1,1,N),IJPAK,NLR)
-                END DO
-             END IF
-          ELSE                  ! Output on GCM layers
-             IF (LcfadLidarsr532) THEN
-                DO N = 1, SR_BINS
-                   CALL NAME2(NAM,'SR',N)
-                   DO L=1,ILEV
-                      CALL PUTGG(o_cfad_lidarsr532(1,L,N),LON1,ILAT,
-     1                          KHEM,NPGG,K,NUPR,NAM,LLIDAR(L),GLL,WRKS)
-                   END DO
-                   CALL PKZEROS2(o_cfad_lidarsr532(1,1,N),IJPAK,ILEV)
-                END DO
-             END IF
-          END IF
+                   call putgg(ocnt_clcalipsotmpun(1,l),lon1,ilat, &
+                           khem,npgg,k,nupr,nc4to8("CT4M"), &
+                           llidartemp(l),gll,wrks)
+                end do
+                call pkzeros2(o_clcalipsotmpun,ijpak,lidar_ntemp)
+                call pkzeros2(ocnt_clcalipsotmpun,ijpak,lidar_ntemp)
+             end if
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (lcfadlidarsr532) then
+                do n = 1, sr_bins
+                   call name2(nam,'SR',n)
+                   do l=1,nlr
+                      call putgg(o_cfad_lidarsr532(1,l,n),lon1,ilat, &
+                           khem,npgg,k,nupr,nam,llidar(l),gll,wrks)
+                   end do
+                   call pkzeros2(o_cfad_lidarsr532(1,1,n),ijpak,nlr)
+                end do
+             end if
+          else                  ! output on gcm layers
+             if (lcfadlidarsr532) then
+                do n = 1, sr_bins
+                   call name2(nam,'SR',n)
+                   do l=1,ilev
+                      call putgg(o_cfad_lidarsr532(1,l,n),lon1,ilat, &
+                           khem,npgg,k,nupr,nam,llidar(l),gll,wrks)
+                   end do
+                   call pkzeros2(o_cfad_lidarsr532(1,1,n),ijpak,ilev)
+                end do
+             end if
+          end if
 
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (LlidarBetaMol532) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_beta_mol532(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("LDBS"),LLIDAR(L),GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_beta_mol532,IJPAK,NLR)
-             END IF
-          ELSE                  ! Output on GCM layers
-             IF (LlidarBetaMol532) THEN
-                DO L=1,ILEV
-                   CALL PUTGG(o_beta_mol532(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("LDBS"),LLIDAR(L),GLL,WRKS)
-                END DO
-                CALL PKZEROS2(o_beta_mol532,IJPAK,ILEV)
-             END IF
-          END IF
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (llidarbetamol532) then
+                do l=1,nlr
+                   call putgg(o_beta_mol532(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("LDBS"),llidar(l),gll,wrks)
+                end do
+                call pkzeros2(o_beta_mol532,ijpak,nlr)
+             end if
+          else                  ! output on gcm layers
+             if (llidarbetamol532) then
+                do l=1,ilev
+                   call putgg(o_beta_mol532(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("LDBS"),llidar(l),gll,wrks)
+                end do
+                call pkzeros2(o_beta_mol532,ijpak,ilev)
+             end if
+          end if
 
-          IF (Latb532) THEN
-! Array too large to be saved globally
+          if (latb532) then
+! array too large to be saved globally
              o_atb532 = 0.0
-          END IF
+          end if
 
-! CloudSat fields
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (LcfadDbze94) THEN
-                DO N = 1, DBZE_BINS
-                   CALL NAME2(NAM,'ZE',N)
-                   DO L=1,NLR
-                      CALL PUTGG(o_cfad_dbze94(1,L,N),LON1,ILAT,KHEM,
-     1                              NPGG,K,NUPR,NAM,LRADAR(L),GLL,WRKS)
-                   END DO
-                   CALL PKZEROS2(o_cfad_dbze94(1,1,N),IJPAK,NLR)
-                END DO
-             END IF
-          ELSE                  ! Output on GCM layers
-             IF (LcfadDbze94) THEN
-                DO N = 1, DBZE_BINS
-                   CALL NAME2(NAM,'ZE',N)
-                   DO L=1,ILEV
-                      CALL PUTGG(o_cfad_dbze94(1,L,N),LON1,ILAT,KHEM,
-     1                             NPGG,K,NUPR,NAM,LRADAR(L),GLL,WRKS)
-                   END DO
-                   CALL PKZEROS2(o_cfad_dbze94(1,1,N),IJPAK,ILEV)
-                END DO
-             END IF
-          END IF
+! cloudsat fields
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (lcfaddbze94) then
+                do n = 1, dbze_bins
+                   call name2(nam,'ZE',n)
+                   do l=1,nlr
+                      call putgg(o_cfad_dbze94(1,l,n),lon1,ilat,khem, &
+                               npgg,k,nupr,nam,lradar(l),gll,wrks)
+                   end do
+                   call pkzeros2(o_cfad_dbze94(1,1,n),ijpak,nlr)
+                end do
+             end if
+          else                  ! output on gcm layers
+             if (lcfaddbze94) then
+                do n = 1, dbze_bins
+                   call name2(nam,'ZE',n)
+                   do l=1,ilev
+                      call putgg(o_cfad_dbze94(1,l,n),lon1,ilat,khem, &
+                              npgg,k,nupr,nam,lradar(l),gll,wrks)
+                   end do
+                   call pkzeros2(o_cfad_dbze94(1,1,n),ijpak,ilev)
+                end do
+             end if
+          end if
 
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (Ldbze94) THEN
-! Array too large to save globally
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (ldbze94) then
+! array too large to save globally
                 o_dbze94 = 0.0
-             END IF
-          ELSE                  ! Output on GCM layers
-             IF (Ldbze94) THEN
-! Array too large to save globally
+             end if
+          else                  ! output on gcm layers
+             if (ldbze94) then
+! array too large to save globally
                 o_dbze94 = 0.0
-             END IF
-          END IF
-
-! CloudSat+CALIPSO fields
-          IF (Lcltlidarradar) THEN
-             CALL PUTGG(o_cltlidarradar,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CCTC"),1,GLL,WRKS)
-             CALL PKZEROS2(o_cltlidarradar,IJPAK,1)
-
-             CALL PUTGG(ocnt_cltlidarradar,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("CCTM"),1,GLL,WRKS)
-             CALL PKZEROS2(ocnt_cltlidarradar,IJPAK,1)
-          END IF
-
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (Lclcalipso2) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_clcalipso2(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CCCP"),LLIDAR(L),GLL,WRKS)
-
-                   CALL PUTGG(ocnt_clcalipso2(1,L),LON1,ILAT,KHEM,
-     1                         NPGG,K,NUPR,NC4TO8("CCCM"),LLIDAR(L),GLL,
-     2                         WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipso2,IJPAK,NLR)
-                CALL PKZEROS2(ocnt_clcalipso2,IJPAK,NLR)
-             END IF
-          ELSE                  ! Output on GCM layers
-             IF (Lclcalipso2) THEN
-                DO L=1,ILEV
-                   CALL PUTGG(o_clcalipso2(1,L),LON1,ILAT,KHEM,NPGG,
-     1                         K,NUPR,NC4TO8("CCCP"),LLIDAR(L),GLL,WRKS)
-
-                   CALL PUTGG(ocnt_clcalipso2(1,L),LON1,ILAT,KHEM,
-     1                         NPGG,K,NUPR,NC4TO8("CCCM"),LLIDAR(L),GLL,
-     2                         WRKS)
-                END DO
-                CALL PKZEROS2(o_clcalipso2,IJPAK,ILEV)
-                CALL PKZEROS2(ocnt_clcalipso2,IJPAK,ILEV)
-             END IF
-          END IF
-! COSP height mask
-          IF (use_vgrid) THEN   ! Interpolate to specific heights
-             IF (LcfadDbze94 .OR. LcfadLidarsr532) THEN
-                DO L=1,NLR
-                   CALL PUTGG(o_cosp_height_mask(1,L),LON1,ILAT,KHEM,
-     1                         NPGG,K,NUPR,NC4TO8("CHMK"),LLIDAR(L),GLL,
-     1                         WRKS)
-                END DO
-                CALL PKZEROS2(o_cosp_height_mask,IJPAK,NLR)
-             END IF
-          ELSE ! Output on GCM layers
-             IF (LcfadDbze94 .OR. LcfadLidarsr532) THEN
-                DO L=1,ILEV
-                   CALL PUTGG(o_cosp_height_mask(1,L),LON1,ILAT,KHEM,
-     1                         NPGG,K,NUPR,NC4TO8("CHMK"),LLIDAR(L),GLL,
-     1                         WRKS)
-                END DO
-                CALL PKZEROS2(o_cosp_height_mask,IJPAK,ILEV)
-             END IF
-          ENDIF
-! PARASOL
-          IF (LparasolRefl) THEN
-             DO N = 1, PARASOL_NREFL
-                CALL NAME2(NAM,'PL',N)
-                CALL PUTGG(o_parasol_refl(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NAM,1,GLL,WRKS)
-
-                CALL NAME2(NAM,'ML',N)
-                CALL PUTGG(ocnt_parasol_refl(1,N),LON1,ILAT,KHEM,NPGG
-     1                       ,K,NUPR,NAM,1,GLL,WRKS)
-             END DO
-             CALL PKZEROS2(o_parasol_refl,IJPAK,PARASOL_NREFL)
-             CALL PKZEROS2(ocnt_parasol_refl,IJPAK,PARASOL_NREFL)
-          END IF
-
-          IF (Lceres_sim) THEN
-             DO N = 1, NCERES
-                CALL PUTGG(o_ceres_cf(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCCF"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_cnt(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCNT"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_ctp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCTP"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_tau(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCCT"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_lntau(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCLT"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_cfl(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCFL"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_cfi(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCFI"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_lwp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CLWP"),N,GLL,WRKS)
+             end if
+          end if
+
+! cloudsat+calipso fields
+          if (lcltlidarradar) then
+             call putgg(o_cltlidarradar,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CCTC"),1,gll,wrks)
+             call pkzeros2(o_cltlidarradar,ijpak,1)
+
+             call putgg(ocnt_cltlidarradar,lon1,ilat,khem,npgg,k,nupr, &
+                     nc4to8("CCTM"),1,gll,wrks)
+             call pkzeros2(ocnt_cltlidarradar,ijpak,1)
+          end if
+
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (lclcalipso2) then
+                do l=1,nlr
+                   call putgg(o_clcalipso2(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CCCP"),llidar(l),gll,wrks)
+
+                   call putgg(ocnt_clcalipso2(1,l),lon1,ilat,khem, &
+                          npgg,k,nupr,nc4to8("CCCM"),llidar(l),gll, &
+                          wrks)
+                end do
+                call pkzeros2(o_clcalipso2,ijpak,nlr)
+                call pkzeros2(ocnt_clcalipso2,ijpak,nlr)
+             end if
+          else                  ! output on gcm layers
+             if (lclcalipso2) then
+                do l=1,ilev
+                   call putgg(o_clcalipso2(1,l),lon1,ilat,khem,npgg, &
+                          k,nupr,nc4to8("CCCP"),llidar(l),gll,wrks)
+
+                   call putgg(ocnt_clcalipso2(1,l),lon1,ilat,khem, &
+                          npgg,k,nupr,nc4to8("CCCM"),llidar(l),gll, &
+                          wrks)
+                end do
+                call pkzeros2(o_clcalipso2,ijpak,ilev)
+                call pkzeros2(ocnt_clcalipso2,ijpak,ilev)
+             end if
+          end if
+! cosp height mask
+          if (use_vgrid) then   ! interpolate to specific heights
+             if (lcfaddbze94 .or. lcfadlidarsr532) then
+                do l=1,nlr
+                   call putgg(o_cosp_height_mask(1,l),lon1,ilat,khem, &
+                          npgg,k,nupr,nc4to8("CHMK"),llidar(l),gll, &
+                          wrks)
+                end do
+                call pkzeros2(o_cosp_height_mask,ijpak,nlr)
+             end if
+          else ! output on gcm layers
+             if (lcfaddbze94 .or. lcfadlidarsr532) then
+                do l=1,ilev
+                   call putgg(o_cosp_height_mask(1,l),lon1,ilat,khem, &
+                          npgg,k,nupr,nc4to8("CHMK"),llidar(l),gll, &
+                          wrks)
+                end do
+                call pkzeros2(o_cosp_height_mask,ijpak,ilev)
+             end if
+          end if
+! parasol
+          if (lparasolrefl) then
+             do n = 1, parasol_nrefl
+                call name2(nam,'PL',n)
+                call putgg(o_parasol_refl(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nam,1,gll,wrks)
+
+                call name2(nam,'ML',n)
+                call putgg(ocnt_parasol_refl(1,n),lon1,ilat,khem,npgg &
+                        ,k,nupr,nam,1,gll,wrks)
+             end do
+             call pkzeros2(o_parasol_refl,ijpak,parasol_nrefl)
+             call pkzeros2(ocnt_parasol_refl,ijpak,parasol_nrefl)
+          end if
+
+          if (lceres_sim) then
+             do n = 1, nceres
+                call putgg(o_ceres_cf(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCCF"),n,gll,wrks)
+
+                call putgg(o_ceres_cnt(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCNT"),n,gll,wrks)
+
+                call putgg(o_ceres_ctp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCTP"),n,gll,wrks)
+
+                call putgg(o_ceres_tau(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCCT"),n,gll,wrks)
+
+                call putgg(o_ceres_lntau(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCLT"),n,gll,wrks)
+
+                call putgg(o_ceres_cfl(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCFL"),n,gll,wrks)
+
+                call putgg(o_ceres_cfi(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCFI"),n,gll,wrks)
+
+                call putgg(o_ceres_lwp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CLWP"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_iwp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CIWP"),N,GLL,WRKS)
+                call putgg(o_ceres_iwp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CIWP"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_cntl(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CNLC"),N,GLL,WRKS)
+                call putgg(o_ceres_cntl(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CNLC"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_cnti(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CNIC"),N,GLL,WRKS)
+                call putgg(o_ceres_cnti(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CNIC"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_rel(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CREL"),N,GLL,WRKS)
-
-                CALL PUTGG(o_ceres_cdnc(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCDD"),N,GLL,WRKS)
+                call putgg(o_ceres_rel(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CREL"),n,gll,wrks)
+
+                call putgg(o_ceres_cdnc(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCDD"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_clm(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CCFM"),N,GLL,WRKS)
+                call putgg(o_ceres_clm(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CCFM"),n,gll,wrks)
 
-                CALL PUTGG(o_ceres_cntlm(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CNLM"),N,GLL,WRKS)
-             END DO
-
-             CALL PKZEROS2(o_ceres_cf,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cnt,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_ctp,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_tau,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_lntau,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_lwp,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_iwp,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cfl,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cfi,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cntl,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cnti,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_rel,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cdnc,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_clm,IJPAK,NCERES)
-             CALL PKZEROS2(o_ceres_cntlm,IJPAK,NCERES)
-
-          END IF
-
-          IF (Lceres_sim .AND. Lswath) THEN
-             DO N = 1, NCERES
-                CALL PUTGG(os_ceres_cf(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS01"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cnt(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS02"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_ctp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS03"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_tau(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS04"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_lntau(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS05"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cfl(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS06"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cfi(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS07"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_lwp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS08"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_iwp(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS09"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cntl(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS10"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cnti(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS11"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_rel(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS12"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cdnc(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS13"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_clm(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS14"),N,GLL,WRKS)
-
-                CALL PUTGG(os_ceres_cntlm(1,N),LON1,ILAT,KHEM,NPGG,K,
-     1                       NUPR,NC4TO8("CS15"),N,GLL,WRKS)
-
-             END DO
-
-             CALL PKZEROS2(os_ceres_cf,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cnt,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_ctp,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_tau,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_lntau,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_lwp,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_iwp,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cfl,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cfi,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cntl,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cnti,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_rel,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cdnc,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_clm,IJPAK,NCERES)
-             CALL PKZEROS2(os_ceres_cntlm,IJPAK,NCERES)
-
-          END IF
-
-! MISR
-          IF (LclMISR) THEN
-             CALL PUTGG(o_MISR_cldarea,LON1,ILAT,KHEM,NPGG,K,
-     1                    NUPR,NC4TO8("MSTC"),1,GLL,WRKS)
-             CALL PUTGG(o_MISR_mean_ztop,LON1,ILAT,KHEM,NPGG,K,
-     1                   NUPR,NC4TO8("MSMZ"),1,GLL,WRKS)
-
-             CALL PKZEROS2(o_MISR_cldarea,IJPAK,1)
-             CALL PKZEROS2(o_MISR_mean_ztop,IJPAK,1)
-
-             NBOX = 16
-             DO IBOX = 1, NBOX
-             CALL PUTGG(o_dist_model_layertops(1,IBOX),LON1,ILAT,KHEM,
-     1                    NPGG,K,NUPR,NC4TO8("MSDT"),IBOX,GLL,WRKS)
-             END DO ! IBOX
-             CALL PKZEROS2(o_dist_model_layertops,IJPAK,NBOX)
-
-             NBOX = 7*16
-             DO IBOX = 1, NBOX
-                CALL PUTGG(o_fq_MISR_TAU_v_CTH(1,IBOX),LON1,ILAT,KHEM,
-     1                       NPGG,K,NUPR,NC4TO8("MSTZ"),IBOX,GLL,WRKS)
-             END DO ! IBOX
-             CALL PKZEROS2(o_fq_MISR_TAU_v_CTH,IJPAK,NBOX)
-
-          END IF ! LclMISR
-
-! MODIS
-          IF (Lcltmodis) THEN
-          CALL PUTGG(o_MODIS_Cloud_Fraction_Total_Mean,LON1,ILAT,KHEM,
-     1                 NPGG,K,NUPR,NC4TO8("MDTC"),1,GLL,WRKS)
-          CALL PKZEROS2(o_MODIS_Cloud_Fraction_Total_Mean,IJPAK,1)
-          END IF
-
-          IF (Lclwmodis) THEN
-          CALL PUTGG(o_MODIS_Cloud_Fraction_Water_Mean,LON1,ILAT,KHEM,
-     1                 NPGG,K,NUPR,NC4TO8("MDWC"),1,GLL,WRKS)
-          CALL PKZEROS2(o_MODIS_Cloud_Fraction_Water_Mean,IJPAK,1)
-          END IF
-
-          IF (Lclimodis) THEN
-            CALL PUTGG(o_MODIS_Cloud_Fraction_Ice_Mean,LON1,ILAT,KHEM,
-     1                  NPGG,K,NUPR,NC4TO8("MDIC"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Cloud_Fraction_Ice_Mean,IJPAK,1)
-          END IF
-
-          IF (Lclhmodis) THEN
-           CALL PUTGG(o_MODIS_Cloud_Fraction_High_Mean,LON1,ILAT,KHEM,
-     1                 NPGG,K,NUPR,NC4TO8("MDHC"),1,GLL,WRKS)
-           CALL PKZEROS2(o_MODIS_Cloud_Fraction_High_Mean,IJPAK,1)
-          END IF
-
-          IF (Lclmmodis) THEN
-            CALL PUTGG(o_MODIS_Cloud_Fraction_Mid_Mean,LON1,ILAT,KHEM,
-     1                   NPGG,K,NUPR,NC4TO8("MDMC"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Cloud_Fraction_Mid_Mean,IJPAK,1)
-          END IF
-
-          IF (Lcllmodis) THEN
-            CALL PUTGG(o_MODIS_Cloud_Fraction_Low_Mean,LON1,ILAT,KHEM,
-     1                   NPGG,K,NUPR,NC4TO8("MDLC"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Cloud_Fraction_Low_Mean,IJPAK,1)
-          END IF
-
-          IF (Ltautmodis) THEN
-            CALL PUTGG(o_MODIS_Optical_Thickness_Total_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDTT"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Optical_Thickness_Total_Mean,IJPAK,1)
-          END IF
-
-          IF (Ltauwmodis) THEN
-            CALL PUTGG(o_MODIS_Optical_Thickness_Water_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDWT"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Optical_Thickness_Water_Mean,IJPAK,1)
-          END IF
-
-          IF (Ltauimodis) THEN
-             CALL PUTGG(o_MODIS_Optical_Thickness_Ice_Mean,LON1,ILAT,
-     1                    KHEM,NPGG,K,NUPR,NC4TO8("MDIT"),1,GLL,WRKS)
-             CALL PKZEROS2(o_MODIS_Optical_Thickness_Ice_Mean,IJPAK,1)
-          END IF
-
-          IF (Ltautlogmodis) THEN
-          CALL PUTGG(o_MODIS_Optical_Thickness_Total_LogMean,LON1,
-     1                 ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDGT"),1,GLL,WRKS)
-          CALL PKZEROS2(o_MODIS_Optical_Thickness_Total_LogMean,IJPAK,1)
-          END IF
-
-          IF (Ltauwlogmodis) THEN
-          CALL PUTGG(o_MODIS_Optical_Thickness_Water_LogMean,LON1,
-     1                ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDGW"),1,GLL,WRKS)
-          CALL PKZEROS2(o_MODIS_Optical_Thickness_Water_LogMean,IJPAK,1)
-          END IF
-
-          IF (Ltauilogmodis) THEN
-           CALL PUTGG(o_MODIS_Optical_Thickness_Ice_LogMean,LON1,ILAT,
-     1                  KHEM,NPGG,K,NUPR,NC4TO8("MDGI"),1,GLL,WRKS)
-           CALL PKZEROS2(o_MODIS_Optical_Thickness_Ice_LogMean,IJPAK,1)
-          END IF
-
-          IF (Lreffclwmodis) THEN
-          CALL PUTGG(o_MODIS_Cloud_Particle_Size_Water_Mean,LON1,ILAT,
-     1                 KHEM,NPGG,K,NUPR,NC4TO8("MDRE"),1,GLL,WRKS)
-          CALL PKZEROS2(o_MODIS_Cloud_Particle_Size_Water_Mean,IJPAK,1)
-          END IF
-
-          IF (Lreffclimodis) THEN
-            CALL PUTGG(o_MODIS_Cloud_Particle_Size_Ice_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDRI"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Cloud_Particle_Size_Ice_Mean,IJPAK,1)
-          END IF
-
-          IF (Lpctmodis) THEN
-           CALL PUTGG(o_MODIS_Cloud_Top_Pressure_Total_Mean,LON1,ILAT,
-     1                  KHEM,NPGG,K,NUPR,NC4TO8("MDPT"),1,GLL,WRKS)
-           CALL PKZEROS2(o_MODIS_Cloud_Top_Pressure_Total_Mean,IJPAK,1)
-          END IF
-
-          IF (Llwpmodis) THEN
-            CALL PUTGG(o_MODIS_Liquid_Water_Path_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDWP"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Liquid_Water_Path_Mean,IJPAK,1)
-          END IF
-
-          IF (Liwpmodis) THEN
-            CALL PUTGG(o_MODIS_Ice_Water_Path_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDIP"),1,GLL,WRKS)
-            CALL PKZEROS2(o_MODIS_Ice_Water_Path_Mean,IJPAK,1)
-          END IF
-
-          IF (Llcdncmodis) THEN
-            CALL PUTGG(o_MODIS_Liq_CDNC_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MLN1"),1,GLL,WRKS)
-            CALL PUTGG(o_MODIS_Liq_CDNC_GCM_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MLN2"),1,GLL,WRKS)
-            CALL PUTGG(o_MODIS_Cloud_Fraction_Warm_Mean,LON1,ILAT,
-     1                   KHEM,NPGG,K,NUPR,NC4TO8("MDLQ"),1,GLL,WRKS)
-
-            CALL PKZEROS2(o_MODIS_Liq_CDNC_Mean,IJPAK,1)
-            CALL PKZEROS2(o_MODIS_Liq_CDNC_GCM_Mean,IJPAK,1)
-            CALL PKZEROS2(o_MODIS_Cloud_Fraction_Warm_Mean,IJPAK,1)
-          END IF
-
-          IF (Lclmodis) THEN
-           NBOX = (a_numModisTauBins+1)*a_numModisPressureBins
-           DO IBOX = 1, NBOX
-           CALL PUTGG(o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(
-     1                                                           1,IBOX)
-     2         ,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDTP"),IBOX,GLL,WRKS)
-           END DO ! IBOX
-           CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure
-     1                   ,IJPAK,NBOX)
-          END IF
-
-          IF (Lcrimodis) THEN
-           NBOX = (a_numModisTauBins+1)*a_numModisReffIceBins
-           DO IBOX = 1, NBOX
-           CALL PUTGG(o_MODIS_Optical_Thickness_vs_reffICE(1,IBOX),
-     2          LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDTI"),IBOX,GLL,WRKS)
-           END DO ! IBOX
-           CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_reffICE,
-     1                   IJPAK,NBOX)
-          END IF
-
-          IF (Lcrlmodis) THEN
-           NBOX = (a_numModisTauBins+1)*a_numModisReffLiqBins
-           DO IBOX = 1, NBOX
-           CALL PUTGG(o_MODIS_Optical_Thickness_vs_reffLiq(1,IBOX),
-     2          LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDTL"),IBOX,GLL,WRKS)
-           END DO ! IBOX
-           CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_reffLiq,
-     1                   IJPAK,NBOX)
-          END IF
+                call putgg(o_ceres_cntlm(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CNLM"),n,gll,wrks)
+             end do
+
+             call pkzeros2(o_ceres_cf,ijpak,nceres)
+             call pkzeros2(o_ceres_cnt,ijpak,nceres)
+             call pkzeros2(o_ceres_ctp,ijpak,nceres)
+             call pkzeros2(o_ceres_tau,ijpak,nceres)
+             call pkzeros2(o_ceres_lntau,ijpak,nceres)
+             call pkzeros2(o_ceres_lwp,ijpak,nceres)
+             call pkzeros2(o_ceres_iwp,ijpak,nceres)
+             call pkzeros2(o_ceres_cfl,ijpak,nceres)
+             call pkzeros2(o_ceres_cfi,ijpak,nceres)
+             call pkzeros2(o_ceres_cntl,ijpak,nceres)
+             call pkzeros2(o_ceres_cnti,ijpak,nceres)
+             call pkzeros2(o_ceres_rel,ijpak,nceres)
+             call pkzeros2(o_ceres_cdnc,ijpak,nceres)
+             call pkzeros2(o_ceres_clm,ijpak,nceres)
+             call pkzeros2(o_ceres_cntlm,ijpak,nceres)
+
+          end if
+
+          if (lceres_sim .and. lswath) then
+             do n = 1, nceres
+                call putgg(os_ceres_cf(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS01"),n,gll,wrks)
+
+                call putgg(os_ceres_cnt(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS02"),n,gll,wrks)
+
+                call putgg(os_ceres_ctp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS03"),n,gll,wrks)
+
+                call putgg(os_ceres_tau(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS04"),n,gll,wrks)
+
+                call putgg(os_ceres_lntau(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS05"),n,gll,wrks)
+
+                call putgg(os_ceres_cfl(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS06"),n,gll,wrks)
+
+                call putgg(os_ceres_cfi(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS07"),n,gll,wrks)
+
+                call putgg(os_ceres_lwp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS08"),n,gll,wrks)
+
+                call putgg(os_ceres_iwp(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS09"),n,gll,wrks)
+
+                call putgg(os_ceres_cntl(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS10"),n,gll,wrks)
+
+                call putgg(os_ceres_cnti(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS11"),n,gll,wrks)
+
+                call putgg(os_ceres_rel(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS12"),n,gll,wrks)
+
+                call putgg(os_ceres_cdnc(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS13"),n,gll,wrks)
+
+                call putgg(os_ceres_clm(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS14"),n,gll,wrks)
+
+                call putgg(os_ceres_cntlm(1,n),lon1,ilat,khem,npgg,k, &
+                        nupr,nc4to8("CS15"),n,gll,wrks)
+
+             end do
+
+             call pkzeros2(os_ceres_cf,ijpak,nceres)
+             call pkzeros2(os_ceres_cnt,ijpak,nceres)
+             call pkzeros2(os_ceres_ctp,ijpak,nceres)
+             call pkzeros2(os_ceres_tau,ijpak,nceres)
+             call pkzeros2(os_ceres_lntau,ijpak,nceres)
+             call pkzeros2(os_ceres_lwp,ijpak,nceres)
+             call pkzeros2(os_ceres_iwp,ijpak,nceres)
+             call pkzeros2(os_ceres_cfl,ijpak,nceres)
+             call pkzeros2(os_ceres_cfi,ijpak,nceres)
+             call pkzeros2(os_ceres_cntl,ijpak,nceres)
+             call pkzeros2(os_ceres_cnti,ijpak,nceres)
+             call pkzeros2(os_ceres_rel,ijpak,nceres)
+             call pkzeros2(os_ceres_cdnc,ijpak,nceres)
+             call pkzeros2(os_ceres_clm,ijpak,nceres)
+             call pkzeros2(os_ceres_cntlm,ijpak,nceres)
+
+          end if
+
+! misr
+          if (lclmisr) then
+             call putgg(o_misr_cldarea,lon1,ilat,khem,npgg,k, &
+                     nupr,nc4to8("MSTC"),1,gll,wrks)
+             call putgg(o_misr_mean_ztop,lon1,ilat,khem,npgg,k, &
+                    nupr,nc4to8("MSMZ"),1,gll,wrks)
+
+             call pkzeros2(o_misr_cldarea,ijpak,1)
+             call pkzeros2(o_misr_mean_ztop,ijpak,1)
+
+             nbox = 16
+             do ibox = 1, nbox
+             call putgg(o_dist_model_layertops(1,ibox),lon1,ilat,khem, &
+                     npgg,k,nupr,nc4to8("MSDT"),ibox,gll,wrks)
+             end do ! ibox
+             call pkzeros2(o_dist_model_layertops,ijpak,nbox)
+
+             nbox = 7*16
+             do ibox = 1, nbox
+                call putgg(o_fq_misr_tau_v_cth(1,ibox),lon1,ilat,khem, &
+                        npgg,k,nupr,nc4to8("MSTZ"),ibox,gll,wrks)
+             end do ! ibox
+             call pkzeros2(o_fq_misr_tau_v_cth,ijpak,nbox)
+
+          end if ! lclmisr
+
+! modis
+          if (lcltmodis) then
+          call putgg(o_modis_cloud_fraction_total_mean,lon1,ilat,khem, &
+                  npgg,k,nupr,nc4to8("MDTC"),1,gll,wrks)
+          call pkzeros2(o_modis_cloud_fraction_total_mean,ijpak,1)
+          end if
+
+          if (lclwmodis) then
+          call putgg(o_modis_cloud_fraction_water_mean,lon1,ilat,khem, &
+                  npgg,k,nupr,nc4to8("MDWC"),1,gll,wrks)
+          call pkzeros2(o_modis_cloud_fraction_water_mean,ijpak,1)
+          end if
+
+          if (lclimodis) then
+            call putgg(o_modis_cloud_fraction_ice_mean,lon1,ilat,khem, &
+                   npgg,k,nupr,nc4to8("MDIC"),1,gll,wrks)
+            call pkzeros2(o_modis_cloud_fraction_ice_mean,ijpak,1)
+          end if
+
+          if (lclhmodis) then
+           call putgg(o_modis_cloud_fraction_high_mean,lon1,ilat,khem, &
+                  npgg,k,nupr,nc4to8("MDHC"),1,gll,wrks)
+           call pkzeros2(o_modis_cloud_fraction_high_mean,ijpak,1)
+          end if
+
+          if (lclmmodis) then
+            call putgg(o_modis_cloud_fraction_mid_mean,lon1,ilat,khem, &
+                    npgg,k,nupr,nc4to8("MDMC"),1,gll,wrks)
+            call pkzeros2(o_modis_cloud_fraction_mid_mean,ijpak,1)
+          end if
+
+          if (lcllmodis) then
+            call putgg(o_modis_cloud_fraction_low_mean,lon1,ilat,khem, &
+                    npgg,k,nupr,nc4to8("MDLC"),1,gll,wrks)
+            call pkzeros2(o_modis_cloud_fraction_low_mean,ijpak,1)
+          end if
+
+          if (ltautmodis) then
+            call putgg(o_modis_optical_thickness_total_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDTT"),1,gll,wrks)
+            call pkzeros2(o_modis_optical_thickness_total_mean,ijpak,1)
+          end if
+
+          if (ltauwmodis) then
+            call putgg(o_modis_optical_thickness_water_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDWT"),1,gll,wrks)
+            call pkzeros2(o_modis_optical_thickness_water_mean,ijpak,1)
+          end if
+
+          if (ltauimodis) then
+             call putgg(o_modis_optical_thickness_ice_mean,lon1,ilat, &
+                     khem,npgg,k,nupr,nc4to8("MDIT"),1,gll,wrks)
+             call pkzeros2(o_modis_optical_thickness_ice_mean,ijpak,1)
+          end if
+
+          if (ltautlogmodis) then
+          call putgg(o_modis_optical_thickness_total_logmean,lon1, &
+                  ilat,khem,npgg,k,nupr,nc4to8("MDGT"),1,gll,wrks)
+          call pkzeros2(o_modis_optical_thickness_total_logmean,ijpak,1)
+          end if
+
+          if (ltauwlogmodis) then
+          call putgg(o_modis_optical_thickness_water_logmean,lon1, &
+                 ilat,khem,npgg,k,nupr,nc4to8("MDGW"),1,gll,wrks)
+          call pkzeros2(o_modis_optical_thickness_water_logmean,ijpak,1)
+          end if
+
+          if (ltauilogmodis) then
+           call putgg(o_modis_optical_thickness_ice_logmean,lon1,ilat, &
+                   khem,npgg,k,nupr,nc4to8("MDGI"),1,gll,wrks)
+           call pkzeros2(o_modis_optical_thickness_ice_logmean,ijpak,1)
+          end if
+
+          if (lreffclwmodis) then
+          call putgg(o_modis_cloud_particle_size_water_mean,lon1,ilat, &
+                  khem,npgg,k,nupr,nc4to8("MDRE"),1,gll,wrks)
+          call pkzeros2(o_modis_cloud_particle_size_water_mean,ijpak,1)
+          end if
+
+          if (lreffclimodis) then
+            call putgg(o_modis_cloud_particle_size_ice_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDRI"),1,gll,wrks)
+            call pkzeros2(o_modis_cloud_particle_size_ice_mean,ijpak,1)
+          end if
+
+          if (lpctmodis) then
+           call putgg(o_modis_cloud_top_pressure_total_mean,lon1,ilat, &
+                   khem,npgg,k,nupr,nc4to8("MDPT"),1,gll,wrks)
+           call pkzeros2(o_modis_cloud_top_pressure_total_mean,ijpak,1)
+          end if
+
+          if (llwpmodis) then
+            call putgg(o_modis_liquid_water_path_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDWP"),1,gll,wrks)
+            call pkzeros2(o_modis_liquid_water_path_mean,ijpak,1)
+          end if
+
+          if (liwpmodis) then
+            call putgg(o_modis_ice_water_path_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDIP"),1,gll,wrks)
+            call pkzeros2(o_modis_ice_water_path_mean,ijpak,1)
+          end if
+
+          if (llcdncmodis) then
+            call putgg(o_modis_liq_cdnc_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MLN1"),1,gll,wrks)
+            call putgg(o_modis_liq_cdnc_gcm_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MLN2"),1,gll,wrks)
+            call putgg(o_modis_cloud_fraction_warm_mean,lon1,ilat, &
+                    khem,npgg,k,nupr,nc4to8("MDLQ"),1,gll,wrks)
+
+            call pkzeros2(o_modis_liq_cdnc_mean,ijpak,1)
+            call pkzeros2(o_modis_liq_cdnc_gcm_mean,ijpak,1)
+            call pkzeros2(o_modis_cloud_fraction_warm_mean,ijpak,1)
+          end if
+
+          if (lclmodis) then
+           nbox = (a_nummodistaubins+1)*a_nummodispressurebins
+           do ibox = 1, nbox
+           call putgg(o_modis_optical_thickness_vs_cloud_top_pressure( &
+                                                            1,ibox) &
+          ,lon1,ilat,khem,npgg,k,nupr,nc4to8("MDTP"),ibox,gll,wrks)
+           end do ! ibox
+           call pkzeros2(o_modis_optical_thickness_vs_cloud_top_pressure &
+                    ,ijpak,nbox)
+          end if
+
+          if (lcrimodis) then
+           nbox = (a_nummodistaubins+1)*a_nummodisrefficebins
+           do ibox = 1, nbox
+           call putgg(o_modis_optical_thickness_vs_reffice(1,ibox), &
+           lon1,ilat,khem,npgg,k,nupr,nc4to8("MDTI"),ibox,gll,wrks)
+           end do ! ibox
+           call pkzeros2(o_modis_optical_thickness_vs_reffice, &
+                    ijpak,nbox)
+          end if
+
+          if (lcrlmodis) then
+           nbox = (a_nummodistaubins+1)*a_nummodisreffliqbins
+           do ibox = 1, nbox
+           call putgg(o_modis_optical_thickness_vs_reffliq(1,ibox), &
+           lon1,ilat,khem,npgg,k,nupr,nc4to8("MDTL"),ibox,gll,wrks)
+           end do ! ibox
+           call pkzeros2(o_modis_optical_thickness_vs_reffliq, &
+                    ijpak,nbox)
+          end if
 
 #endif
 #if defined (aodpth)
-C
-          CALL PUTGG(EXB1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXB1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXB2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXB2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXB3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXB3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXB4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXB4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXB5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXB5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXBTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXBT")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODB1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODB1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODB2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODB2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODB3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODB3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODB4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODB4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODB5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODB5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODBTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODBT")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODBVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODBV")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFB1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFB1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFB2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFB2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFB3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFB3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFB4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFB4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFB5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFB5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFBTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFBT")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABB1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABB1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABB2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABB2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABB3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABB3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABB4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABB4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABB5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABB5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABBTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABBT")
-     1                         ,1,GLL,WRKS)
-C
-          CALL PUTGG(EXS1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXS1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXS2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXS2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXS3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXS3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXS4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXS4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXS5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXS5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(EXSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("EXST")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODS1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODS1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODS2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODS2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODS3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODS3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODS4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODS4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODS5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODS5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODST")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ODSVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODSV")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFS1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFS1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFS2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFS2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFS3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFS3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFS4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFS4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFS5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFS5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(OFSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFST")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABS1PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABS1")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABS2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABS2")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABS3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABS3")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABS4PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABS4")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABS5PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABS5")
-     1                         ,1,GLL,WRKS)
-          CALL PUTGG(ABSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABST")
-     1                         ,1,GLL,WRKS)
-C
-          CALL PKZEROS2(EXB1PAK,IJPAK,   1)
-          CALL PKZEROS2(EXB2PAK,IJPAK,   1)
-          CALL PKZEROS2(EXB3PAK,IJPAK,   1)
-          CALL PKZEROS2(EXB4PAK,IJPAK,   1)
-          CALL PKZEROS2(EXB5PAK,IJPAK,   1)
-          CALL PKZEROS2(EXBTPAK,IJPAK,   1)
-          CALL PKZEROS2(ODB1PAK,IJPAK,   1)
-          CALL PKZEROS2(ODB2PAK,IJPAK,   1)
-          CALL PKZEROS2(ODB3PAK,IJPAK,   1)
-          CALL PKZEROS2(ODB4PAK,IJPAK,   1)
-          CALL PKZEROS2(ODB5PAK,IJPAK,   1)
-          CALL PKZEROS2(ODBTPAK,IJPAK,   1)
-          CALL PKZEROS2(ODBVPAK,IJPAK,   1)
-          CALL PKZEROS2(OFB1PAK,IJPAK,   1)
-          CALL PKZEROS2(OFB2PAK,IJPAK,   1)
-          CALL PKZEROS2(OFB3PAK,IJPAK,   1)
-          CALL PKZEROS2(OFB4PAK,IJPAK,   1)
-          CALL PKZEROS2(OFB5PAK,IJPAK,   1)
-          CALL PKZEROS2(OFBTPAK,IJPAK,   1)
-          CALL PKZEROS2(ABB1PAK,IJPAK,   1)
-          CALL PKZEROS2(ABB2PAK,IJPAK,   1)
-          CALL PKZEROS2(ABB3PAK,IJPAK,   1)
-          CALL PKZEROS2(ABB4PAK,IJPAK,   1)
-          CALL PKZEROS2(ABB5PAK,IJPAK,   1)
-          CALL PKZEROS2(ABBTPAK,IJPAK,   1)
-C
-          CALL PKZEROS2(EXS1PAK,IJPAK,   1)
-          CALL PKZEROS2(EXS2PAK,IJPAK,   1)
-          CALL PKZEROS2(EXS3PAK,IJPAK,   1)
-          CALL PKZEROS2(EXS4PAK,IJPAK,   1)
-          CALL PKZEROS2(EXS5PAK,IJPAK,   1)
-          CALL PKZEROS2(EXSTPAK,IJPAK,   1)
-          CALL PKZEROS2(ODS1PAK,IJPAK,   1)
-          CALL PKZEROS2(ODS2PAK,IJPAK,   1)
-          CALL PKZEROS2(ODS3PAK,IJPAK,   1)
-          CALL PKZEROS2(ODS4PAK,IJPAK,   1)
-          CALL PKZEROS2(ODS5PAK,IJPAK,   1)
-          CALL PKZEROS2(ODSTPAK,IJPAK,   1)
-          CALL PKZEROS2(ODSVPAK,IJPAK,   1)
-          CALL PKZEROS2(OFS1PAK,IJPAK,   1)
-          CALL PKZEROS2(OFS2PAK,IJPAK,   1)
-          CALL PKZEROS2(OFS3PAK,IJPAK,   1)
-          CALL PKZEROS2(OFS4PAK,IJPAK,   1)
-          CALL PKZEROS2(OFS5PAK,IJPAK,   1)
-          CALL PKZEROS2(OFSTPAK,IJPAK,   1)
-          CALL PKZEROS2(ABS1PAK,IJPAK,   1)
-          CALL PKZEROS2(ABS2PAK,IJPAK,   1)
-          CALL PKZEROS2(ABS3PAK,IJPAK,   1)
-          CALL PKZEROS2(ABS4PAK,IJPAK,   1)
-          CALL PKZEROS2(ABS5PAK,IJPAK,   1)
-          CALL PKZEROS2(ABSTPAK,IJPAK,   1)
+!
+          call putgg(exb1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXB1") &
+                          ,1,gll,wrks)
+          call putgg(exb2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXB2") &
+                          ,1,gll,wrks)
+          call putgg(exb3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXB3") &
+                          ,1,gll,wrks)
+          call putgg(exb4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXB4") &
+                          ,1,gll,wrks)
+          call putgg(exb5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXB5") &
+                          ,1,gll,wrks)
+          call putgg(exbtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXBT") &
+                          ,1,gll,wrks)
+          call putgg(odb1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODB1") &
+                          ,1,gll,wrks)
+          call putgg(odb2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODB2") &
+                          ,1,gll,wrks)
+          call putgg(odb3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODB3") &
+                          ,1,gll,wrks)
+          call putgg(odb4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODB4") &
+                          ,1,gll,wrks)
+          call putgg(odb5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODB5") &
+                          ,1,gll,wrks)
+          call putgg(odbtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODBT") &
+                          ,1,gll,wrks)
+          call putgg(odbvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODBV") &
+                          ,1,gll,wrks)
+          call putgg(ofb1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFB1") &
+                          ,1,gll,wrks)
+          call putgg(ofb2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFB2") &
+                          ,1,gll,wrks)
+          call putgg(ofb3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFB3") &
+                          ,1,gll,wrks)
+          call putgg(ofb4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFB4") &
+                          ,1,gll,wrks)
+          call putgg(ofb5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFB5") &
+                          ,1,gll,wrks)
+          call putgg(ofbtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFBT") &
+                          ,1,gll,wrks)
+          call putgg(abb1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABB1") &
+                          ,1,gll,wrks)
+          call putgg(abb2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABB2") &
+                          ,1,gll,wrks)
+          call putgg(abb3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABB3") &
+                          ,1,gll,wrks)
+          call putgg(abb4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABB4") &
+                          ,1,gll,wrks)
+          call putgg(abb5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABB5") &
+                          ,1,gll,wrks)
+          call putgg(abbtpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABBT") &
+                          ,1,gll,wrks)
+!
+          call putgg(exs1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXS1") &
+                          ,1,gll,wrks)
+          call putgg(exs2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXS2") &
+                          ,1,gll,wrks)
+          call putgg(exs3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXS3") &
+                          ,1,gll,wrks)
+          call putgg(exs4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXS4") &
+                          ,1,gll,wrks)
+          call putgg(exs5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXS5") &
+                          ,1,gll,wrks)
+          call putgg(exstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EXST") &
+                          ,1,gll,wrks)
+          call putgg(ods1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODS1") &
+                          ,1,gll,wrks)
+          call putgg(ods2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODS2") &
+                          ,1,gll,wrks)
+          call putgg(ods3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODS3") &
+                          ,1,gll,wrks)
+          call putgg(ods4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODS4") &
+                          ,1,gll,wrks)
+          call putgg(ods5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODS5") &
+                          ,1,gll,wrks)
+          call putgg(odstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODST") &
+                          ,1,gll,wrks)
+          call putgg(odsvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ODSV") &
+                          ,1,gll,wrks)
+          call putgg(ofs1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFS1") &
+                          ,1,gll,wrks)
+          call putgg(ofs2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFS2") &
+                          ,1,gll,wrks)
+          call putgg(ofs3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFS3") &
+                          ,1,gll,wrks)
+          call putgg(ofs4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFS4") &
+                          ,1,gll,wrks)
+          call putgg(ofs5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFS5") &
+                          ,1,gll,wrks)
+          call putgg(ofstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFST") &
+                          ,1,gll,wrks)
+          call putgg(abs1pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABS1") &
+                          ,1,gll,wrks)
+          call putgg(abs2pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABS2") &
+                          ,1,gll,wrks)
+          call putgg(abs3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABS3") &
+                          ,1,gll,wrks)
+          call putgg(abs4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABS4") &
+                          ,1,gll,wrks)
+          call putgg(abs5pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABS5") &
+                          ,1,gll,wrks)
+          call putgg(abstpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ABST") &
+                          ,1,gll,wrks)
+!
+          call pkzeros2(exb1pak,ijpak,   1)
+          call pkzeros2(exb2pak,ijpak,   1)
+          call pkzeros2(exb3pak,ijpak,   1)
+          call pkzeros2(exb4pak,ijpak,   1)
+          call pkzeros2(exb5pak,ijpak,   1)
+          call pkzeros2(exbtpak,ijpak,   1)
+          call pkzeros2(odb1pak,ijpak,   1)
+          call pkzeros2(odb2pak,ijpak,   1)
+          call pkzeros2(odb3pak,ijpak,   1)
+          call pkzeros2(odb4pak,ijpak,   1)
+          call pkzeros2(odb5pak,ijpak,   1)
+          call pkzeros2(odbtpak,ijpak,   1)
+          call pkzeros2(odbvpak,ijpak,   1)
+          call pkzeros2(ofb1pak,ijpak,   1)
+          call pkzeros2(ofb2pak,ijpak,   1)
+          call pkzeros2(ofb3pak,ijpak,   1)
+          call pkzeros2(ofb4pak,ijpak,   1)
+          call pkzeros2(ofb5pak,ijpak,   1)
+          call pkzeros2(ofbtpak,ijpak,   1)
+          call pkzeros2(abb1pak,ijpak,   1)
+          call pkzeros2(abb2pak,ijpak,   1)
+          call pkzeros2(abb3pak,ijpak,   1)
+          call pkzeros2(abb4pak,ijpak,   1)
+          call pkzeros2(abb5pak,ijpak,   1)
+          call pkzeros2(abbtpak,ijpak,   1)
+!
+          call pkzeros2(exs1pak,ijpak,   1)
+          call pkzeros2(exs2pak,ijpak,   1)
+          call pkzeros2(exs3pak,ijpak,   1)
+          call pkzeros2(exs4pak,ijpak,   1)
+          call pkzeros2(exs5pak,ijpak,   1)
+          call pkzeros2(exstpak,ijpak,   1)
+          call pkzeros2(ods1pak,ijpak,   1)
+          call pkzeros2(ods2pak,ijpak,   1)
+          call pkzeros2(ods3pak,ijpak,   1)
+          call pkzeros2(ods4pak,ijpak,   1)
+          call pkzeros2(ods5pak,ijpak,   1)
+          call pkzeros2(odstpak,ijpak,   1)
+          call pkzeros2(odsvpak,ijpak,   1)
+          call pkzeros2(ofs1pak,ijpak,   1)
+          call pkzeros2(ofs2pak,ijpak,   1)
+          call pkzeros2(ofs3pak,ijpak,   1)
+          call pkzeros2(ofs4pak,ijpak,   1)
+          call pkzeros2(ofs5pak,ijpak,   1)
+          call pkzeros2(ofstpak,ijpak,   1)
+          call pkzeros2(abs1pak,ijpak,   1)
+          call pkzeros2(abs2pak,ijpak,   1)
+          call pkzeros2(abs3pak,ijpak,   1)
+          call pkzeros2(abs4pak,ijpak,   1)
+          call pkzeros2(abs5pak,ijpak,   1)
+          call pkzeros2(abstpak,ijpak,   1)
 #endif
 #if defined (explvol)
-      IF (IVTAU .EQ. 2) THEN
-         CALL PUTGG( W055_VTAU_SA_PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("W055"),1,GLL,WRKS)
-         CALL PUTGG( W110_VTAU_SA_PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("W110"),1,GLL,WRKS)
+      if (ivtau == 2) then
+         call putgg(w055_vtau_sa_pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("W055"),1,gll,wrks)
+         call putgg(w110_vtau_sa_pak,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("W110"),1,gll,wrks)
 
-         CALL PKZEROS2( W055_VTAU_SA_PAK,IJPAK,   1)
-         CALL PKZEROS2( W110_VTAU_SA_PAK,IJPAK,   1)
+         call pkzeros2(w055_vtau_sa_pak,ijpak,   1)
+         call pkzeros2(w110_vtau_sa_pak,ijpak,   1)
 
-          DO L=1,ILEV
-             CALL PUTGG(W055_EXT_GCM_SA_PAK(1,L),LON1,ILAT,KHEM,NPGG,
-     1                    K,NUPR,NC4TO8("EV55"),LH(L),GLL,WRKS)
-             CALL PUTGG(W110_EXT_GCM_SA_PAK(1,L),LON1,ILAT,KHEM,NPGG,
-     1                    K,NUPR,NC4TO8("EV11"),LH(L),GLL,WRKS)
-          ENDDO
-          CALL PKZEROS2(W055_EXT_GCM_SA_PAK,IJPAK,ILEV)
-	  CALL PKZEROS2(W110_EXT_GCM_SA_PAK,IJPAK,ILEV)
-      END IF ! IVTAU
+          do l=1,ilev
+             call putgg(w055_ext_gcm_sa_pak(1,l),lon1,ilat,khem,npgg, &
+                     k,nupr,nc4to8("EV55"),lh(l),gll,wrks)
+             call putgg(w110_ext_gcm_sa_pak(1,l),lon1,ilat,khem,npgg, &
+                     k,nupr,nc4to8("EV11"),lh(l),gll,wrks)
+          end do
+          call pkzeros2(w055_ext_gcm_sa_pak,ijpak,ilev)
+          call pkzeros2(w110_ext_gcm_sa_pak,ijpak,ilev)
+      end if ! ivtau
 #endif
-      ENDIF
-C
-C     * SAVE GWD DIAGNOSTIC FIELDS UNDER CONTROL OF SWITCH.
-C
-      IF (LSINST_EXTRAGWD) THEN
-        KK = KOUNT_INST_EXTRAGWD
-        DO L=1,ILEV
-          CALL PUTGG( FTOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR,
-     1                                 NC4TO8("FTOX"),LHB(L),GLL,WRKS)
-        ENDDO
-        DO L=1,ILEV
-          CALL PUTGG( FTOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR,
-     1                                 NC4TO8("FTOY"),LHB(L),GLL,WRKS)
-        ENDDO
-        DO L=1,ILEV
-          CALL PUTGG( TDOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR,
-     1                                 NC4TO8("TDOX"),LH(L),GLL,WRKS)
-        ENDDO
-        DO L=1,ILEV
-          CALL PUTGG( TDOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR,
-     1                                 NC4TO8("TDOY"),LH(L),GLL,WRKS)
-        ENDDO
-      ENDIF
+end if
+!
+!     * save gwd diagnostic fields under control of switch.
+!
+if (lsinst_extragwd) then
+  kk = kount_inst_extragwd
+  do l=1,ilev
+    call putgg(ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
+                     nc4to8("FTOX"),lhb(l),gll,wrks)
+  end do
+  do l=1,ilev
+    call putgg(ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
+                     nc4to8("FTOY"),lhb(l),gll,wrks)
+  end do
+  do l=1,ilev
+    call putgg(tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
+                     nc4to8("TDOX"),lh(l),gll,wrks)
+  end do
+  do l=1,ilev
+    call putgg(tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
+                     nc4to8("TDOY"),lh(l),gll,wrks)
+  end do
+end if
 
 #if defined rad_flux_profs
-C     * SAVE LW/SW ALL-SKY/CLEAR-SKY UP/DOWN RADIATIVE FLUXES AT EVERY MODEL
-C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
-      IF (LSRAD) THEN
-       K = KOUNT
+!     * save lw/sw all-sky/clear-sky up/down radiative fluxes at every model
+!     * level, every israd steps then reset accumulated field to zero
+      if (lsrad) then
+       k = kount
 
-        DO L=1,ILEV+2
+        do l=1,ilev+2
 
-          !--- Upward all-sky shortwave flux
-          CALL PUTGG(FSAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FSAU"),LR(L),GLL,WRKS)
-          !--- Downward all-sky shortwave flux
-          CALL PUTGG(FSADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FSAD"),LR(L),GLL,WRKS)
-          !--- Upward all-sky longwave flux
-          CALL PUTGG(FLAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FLAU"),LR(L),GLL,WRKS)
-          !--- Downward all-sky longwave flux
-          CALL PUTGG(FLADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FLAD"),LR(L),GLL,WRKS)
+          !--- upward all-sky shortwave flux
+          call putgg(fsaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FSAU"),lr(l),gll,wrks)
+          !--- downward all-sky shortwave flux
+          call putgg(fsadpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FSAD"),lr(l),gll,wrks)
+          !--- upward all-sky longwave flux
+          call putgg(flaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FLAU"),lr(l),gll,wrks)
+          !--- downward all-sky longwave flux
+          call putgg(fladpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FLAD"),lr(l),gll,wrks)
 
 
-          !--- Upward clear-sky shortwave flux
-          CALL PUTGG(FSCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FSCU"),LR(L),GLL,WRKS)
-          !--- Downward clear-sky shortwave flux
-          CALL PUTGG(FSCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FSCD"),LR(L),GLL,WRKS)
-          !--- Upward clear-sky longwave flux
-          CALL PUTGG(FLCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FLCU"),LR(L),GLL,WRKS)
-          !--- Downward clear-sky longwave flux
-          CALL PUTGG(FLCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("FLCD"),LR(L),GLL,WRKS)
+          !--- upward clear-sky shortwave flux
+          call putgg(fscupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FSCU"),lr(l),gll,wrks)
+          !--- downward clear-sky shortwave flux
+          call putgg(fscdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FSCD"),lr(l),gll,wrks)
+          !--- upward clear-sky longwave flux
+          call putgg(flcupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FLCU"),lr(l),gll,wrks)
+          !--- downward clear-sky longwave flux
+          call putgg(flcdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                           nc4to8("FLCD"),lr(l),gll,wrks)
 
-       END DO ! L
+       end do ! l
 
-       CALL PKZEROS2(FSAUPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FSADPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FLAUPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FLADPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FSCUPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FSCDPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FLCUPAK,IJPAK,ILEV+2)
-       CALL PKZEROS2(FLCDPAK,IJPAK,ILEV+2)
+       call pkzeros2(fsaupak,ijpak,ilev+2)
+       call pkzeros2(fsadpak,ijpak,ilev+2)
+       call pkzeros2(flaupak,ijpak,ilev+2)
+       call pkzeros2(fladpak,ijpak,ilev+2)
+       call pkzeros2(fscupak,ijpak,ilev+2)
+       call pkzeros2(fscdpak,ijpak,ilev+2)
+       call pkzeros2(flcupak,ijpak,ilev+2)
+       call pkzeros2(flcdpak,ijpak,ilev+2)
 
-      ENDIF ! LSRAD
+      end if ! lsrad
 #endif
 
 #if defined radforce
-C
-C     * SAVE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT EVERY MODEL
-C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
+!
+!     * save lw/sw all-sky/clear-sky radiative fluxes at every model
+!     * level, every israd steps then reset accumulated field to zero
 
-      IF (LSRAD) THEN
-        K = KOUNT
+      if (lsrad) then
+        k = kount
 
-C
-C.......Save perturbation temperature and fluxes from the diagnostics radiation calls
-C
-        DO NRF=1,NRFP
+!
+!.......save perturbation temperature and fluxes from the diagnostics radiation calls
+!
+        do nrf=1,nrfp
 
-          WRITE(RFP_ID,'(I2.2)') NRF
+          write(rfp_id,'(I2.2)') nrf
 
-c.........T_* - T_o at all model levels
-          DO L=1,ILEV
-            !--- T_* - T_o
-            RFNAME="DT"//RFP_ID(1:2)
-            CALL PUTGG(RDTPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                   K,NUPR,NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
-          ENDDO
+!.........t_* - t_o at all model levels
+          do l=1,ilev
+            !--- t_* - t_o
+            rfname="DT"//rfp_id(1:2)
+            call putgg(rdtpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                    k,nupr,nc4to8(rfname(1:4)),lh(l),gll,wrks)
+          end do
 
-          WRITE(RFP_ID,'(I1.1)') NRF
+          write(rfp_id,'(I1.1)') nrf
 
-          DO L=1,ILEV+2
+          do l=1,ilev+2
 
-            !--- Upward all-sky shortwave flux
-            RFNAME="SAU"//RFP_ID(1:1)
-            CALL PUTGG(FSAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- upward all-sky shortwave flux
+            rfname="SAU"//rfp_id(1:1)
+            call putgg(fsaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Downward all-sky shortwave flux
-            RFNAME="SAD"//RFP_ID(1:1)
-            CALL PUTGG(FSADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- downward all-sky shortwave flux
+            rfname="SAD"//rfp_id(1:1)
+            call putgg(fsadpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Upward all-sky longwave flux
-            RFNAME="LAU"//RFP_ID(1:1)
-            CALL PUTGG(FLAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- upward all-sky longwave flux
+            rfname="LAU"//rfp_id(1:1)
+            call putgg(flaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Downward all-sky longwave flux
-            RFNAME="LAD"//RFP_ID(1:1)
-            CALL PUTGG(FLADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- downward all-sky longwave flux
+            rfname="LAD"//rfp_id(1:1)
+            call putgg(fladpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
 
-            !--- Upward clear-sky shortwave flux
-            RFNAME="SCU"//RFP_ID(1:1)
-            CALL PUTGG(FSCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- upward clear-sky shortwave flux
+            rfname="SCU"//rfp_id(1:1)
+            call putgg(fscupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Downward clear-sky shortwave flux
-            RFNAME="SCD"//RFP_ID(1:1)
-            CALL PUTGG(FSCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- downward clear-sky shortwave flux
+            rfname="SCD"//rfp_id(1:1)
+            call putgg(fscdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Upward clear-sky longwave flux
-            RFNAME="LCU"//RFP_ID(1:1)
-            CALL PUTGG(FLCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- upward clear-sky longwave flux
+            rfname="LCU"//rfp_id(1:1)
+            call putgg(flcupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
 
-            !--- Downward clear-sky longwave flux
-            RFNAME="LCD"//RFP_ID(1:1)
-            CALL PUTGG(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
-     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-         END DO ! L
+            !--- downward clear-sky longwave flux
+            rfname="LCD"//rfp_id(1:1)
+            call putgg(flcdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
+                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+         end do ! l
 
-         RDTPAM_R(:,:,NRF) = RDTPAK_R(:,:,NRF)
-         CALL PKZEROS2(RDTPAK_R(1,1,NRF),IJPAK,ILEV)
-         CALL PKZEROS2(FSAUPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FSADPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FLAUPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FLADPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FSCUPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FSCDPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FLCUPAK_R(1,1,NRF),IJPAK,ILEV+2)
-         CALL PKZEROS2(FLCDPAK_R(1,1,NRF),IJPAK,ILEV+2)
-       END DO ! NRF
+         rdtpam_r(:,:,nrf) = rdtpak_r(:,:,nrf)
+         call pkzeros2(rdtpak_r(1,1,nrf),ijpak,ilev)
+         call pkzeros2(fsaupak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(fsadpak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(flaupak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(fladpak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(fscupak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(fscdpak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(flcupak_r(1,1,nrf),ijpak,ilev+2)
+         call pkzeros2(flcdpak_r(1,1,nrf),ijpak,ilev+2)
+       end do ! nrf
 
-      ENDIF
+      end if
 #endif
 #if defined tprhs
 
-C     * SAVE PHYSICS TEMPERATURE TENDENCY EVERY ISRAD STEPS AND
-C     * RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics temperature tendency every israd steps and
+!     * reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 565 L=1,ILEV
-              CALL PUTGG(TTPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8(" TTP"),LH(L),GLL,WRKS)
-  565     CONTINUE
-          CALL PKZEROS2( TTPPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(ttppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8(" TTP"),lh(l),gll,wrks)
+  end do ! loop 565
+          call pkzeros2(ttppak,ijpak,ilev)
+      end if
 #endif
 #if defined qprhs
 
-C     * SAVE PHYSICS MOISTURE TENDENCY EVERY ISRAD STEPS AND
-C     * RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics moisture tendency every israd steps and
+!     * reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 566 L=1,ILEV
-              CALL PUTGG(QTPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8(" QTP"),LH(L),GLL,WRKS)
-  566     CONTINUE
-          CALL PKZEROS2( QTPPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(qtppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8(" QTP"),lh(l),gll,wrks)
+  end do ! loop 566
+          call pkzeros2(qtppak,ijpak,ilev)
+      end if
 #endif
 #if defined uprhs
 
-C     * SAVE PHYSICS U-WIND TENDENCY EVERY ISRAD STEPS AND
-C     * RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics u-wind tendency every israd steps and
+!     * reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 567 L=1,ILEV
-              CALL PUTGG(UTPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8(" UTP"),LS(L),GLL,WRKS)
-  567     CONTINUE
-          CALL PKZEROS2( UTPPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(utppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8(" UTP"),ls(l),gll,wrks)
+  end do ! loop 567
+          call pkzeros2(utppak,ijpak,ilev)
+      end if
 #endif
 #if defined vprhs
 
-C     * SAVE PHYSICS V-WIND TENDENCY EVERY ISRAD STEPS AND
-C     * RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics v-wind tendency every israd steps and
+!     * reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 568 L=1,ILEV
-              CALL PUTGG(VTPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8(" VTP"),LS(L),GLL,WRKS)
-  568     CONTINUE
-          CALL PKZEROS2( VTPPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(vtppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8(" VTP"),ls(l),gll,wrks)
+  end do ! loop 568
+          call pkzeros2(vtppak,ijpak,ilev)
+      end if
 #endif
 #if defined qconsav
 
-C     * SAVE PHYSICS MOISTURE CORRECTION TENDENCY EVERY ISRAD STEPS AND
-C     * RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics moisture correction tendency every israd steps and
+!     * reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          CALL PUTGG(QADDPAK(1,1),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                        NC4TO8("QADD"),1,GLL,WRKS)
-          CALL PUTGG(QADDPAK(1,2),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                        NC4TO8("QADD"),2,GLL,WRKS)
-          CALL PUTGG(QTPHPAK(1,1),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                        NC4TO8("QTPH"),1,GLL,WRKS)
-          CALL PUTGG(QTPHPAK(1,2),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                        NC4TO8("QTPH"),2,GLL,WRKS)
-          DO 569 L=1,ILEV
-              CALL PUTGG(QTPFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("QTPF"),LH(L),GLL,WRKS)
-  569     CONTINUE
-          CALL PKZEROS2(QADDPAK,IJPAK,   2)
-          CALL PKZEROS2(QTPHPAK,IJPAK,   2)
-          CALL PKZEROS2(QTPFPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          call putgg(qaddpak(1,1),lon1,ilat,khem,npgg,k,nutd, &
+                         nc4to8("QADD"),1,gll,wrks)
+          call putgg(qaddpak(1,2),lon1,ilat,khem,npgg,k,nutd, &
+                         nc4to8("QADD"),2,gll,wrks)
+          call putgg(qtphpak(1,1),lon1,ilat,khem,npgg,k,nutd, &
+                         nc4to8("QTPH"),1,gll,wrks)
+          call putgg(qtphpak(1,2),lon1,ilat,khem,npgg,k,nutd, &
+                         nc4to8("QTPH"),2,gll,wrks)
+          do l=1,ilev
+              call putgg(qtpfpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("QTPF"),lh(l),gll,wrks)
+  end do ! loop 569
+          call pkzeros2(qaddpak,ijpak,   2)
+          call pkzeros2(qtphpak,ijpak,   2)
+          call pkzeros2(qtpfpak,ijpak,ilev)
+      end if
 #endif
 #if defined tprhsc
 
-C     * SAVE PHYSICS COMPONENT TEMPERATURE TENDENCIES EVERY ISRAD STEPS
-C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics component temperature tendencies every israd steps
+!     * and reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 570 L=1,ILEV
-              CALL PUTGG(TTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPV"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPM"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPC"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPP"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPKPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPK"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPN"),LH(L),GLL,WRKS)
-  570     CONTINUE
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(ttpvpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPV"),lh(l),gll,wrks)
+              call putgg(ttpmpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPM"),lh(l),gll,wrks)
+              call putgg(ttpcpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPC"),lh(l),gll,wrks)
+              call putgg(ttpppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPP"),lh(l),gll,wrks)
+              call putgg(ttpkpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPK"),lh(l),gll,wrks)
+              call putgg(ttpnpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPN"),lh(l),gll,wrks)
+  end do ! loop 570
 
-          CALL PKZEROS2(TTPVPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPMPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPPPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPKPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPNPAK,IJPAK,ILEV)
-       END IF
+          call pkzeros2(ttpvpak,ijpak,ilev)
+          call pkzeros2(ttpmpak,ijpak,ilev)
+          call pkzeros2(ttpcpak,ijpak,ilev)
+          call pkzeros2(ttpppak,ijpak,ilev)
+          call pkzeros2(ttpkpak,ijpak,ilev)
+          call pkzeros2(ttpnpak,ijpak,ilev)
+       end if
 #endif
 #if (defined (tprhsc) || defined (radforce))
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
+      if (lsrad) then
+          k = kount
 
-          DO L=1,ILEV
-              CALL PUTGG(TTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPS"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTPLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPL"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTSC"),LH(L),GLL,WRKS)
-              CALL PUTGG(TTLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTLC"),LH(L),GLL,WRKS)
-          END DO ! L
+          do l=1,ilev
+              call putgg(ttpspak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPS"),lh(l),gll,wrks)
+              call putgg(ttplpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTPL"),lh(l),gll,wrks)
+              call putgg(ttscpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTSC"),lh(l),gll,wrks)
+              call putgg(ttlcpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("TTLC"),lh(l),gll,wrks)
+          end do ! l
 
-          CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
-       END IF
+          call pkzeros2(ttpspak,ijpak,ilev)
+          call pkzeros2(ttplpak,ijpak,ilev)
+          call pkzeros2(ttscpak,ijpak,ilev)
+          call pkzeros2(ttscpak,ijpak,ilev)
+       end if
 #endif
 
 #if defined (radforce)
-C     * SAVE THE HEATING RATE DIAGNOSTIC CALCULATIONS WHICH WILL ALLOW ATTRIBUTION
-C     * OF HEATING RATES TO DIFFERENT COMPONENTS.
-C     * SINCE IT IS REQUESTED FOR VOLMIP ALSO SAVE THE FLUXES AT THE SURFACE AND
-C     * TOA.
-       IF (LSGG)                                                 THEN
-          K = KOUNT
+!     * save the heating rate diagnostic calculations which will allow attribution
+!     * of heating rates to different components.
+!     * since it is requested for volmip also save the fluxes at the surface and
+!     * toa.
+       if (lsgg) then
+          k = kount
 
-C     * THE UNPERTURBED HEATING RATES AND FLUX CALCULATIONS ARE SAVED HERE.
-C     * THIS IS A BIT WASTEFUL SINCE THE HEATING RATE IS SAVED TO THE FILE AT
-C     * LSGG FREQUENCY.
-C     * BUT THIS IS REQUIRED SINCE THEY NEED TO BE SAMPLED AT EXACTLY THE SAME
-C     * FREQUENCY FOR THE INSTANTANEOUS CALCULATIONS.
+!     * the unperturbed heating rates and flux calculations are saved here.
+!     * this is a bit wasteful since the heating rate is saved to the file at
+!     * lsgg frequency.
+!     * but this is required since they need to be sampled at exactly the same
+!     * frequency for the instantaneous calculations.
 
-           DO L=1,ILEV
+           do l=1,ilev
 
-            CALL PUTGG( HRLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HRLR"),LH(L),GLL,WRKS)
-            CALL PUTGG( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HRSR"),LH(L),GLL,WRKS)
-            CALL PUTGG(HRLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HLCR"),LH(L),GLL,WRKS)
-            CALL PUTGG(HRSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HSCR"),LH(L),GLL,WRKS)
+            call putgg(hrlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("HRLR"),lh(l),gll,wrks)
+            call putgg(hrspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("HRSR"),lh(l),gll,wrks)
+            call putgg(hrlcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("HLCR"),lh(l),gll,wrks)
+            call putgg(hrscpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("HSCR"),lh(l),gll,wrks)
 
-          END DO ! L
+          end do ! l
 
-          CALL PUTGG(FSRPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSRR"),1,GLL,WRKS)
-          CALL PUTGG(FSRCPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FRCR"),1,GLL,WRKS)
-          CALL PUTGG(FSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSOR"),1,GLL,WRKS)
-          CALL PUTGG(OLRPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("OLRR"),1,GLL,WRKS)
-          CALL PUTGG(OLRCPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("OLCR"),1,GLL,WRKS)
-          CALL PUTGG(FSLOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSLR"),1,GLL,WRKS)
-          CALL PUTGG(FSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSGR"),1,GLL,WRKS)
-          CALL PUTGG(CSBPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FCSR"),1,GLL,WRKS)
-          CALL PUTGG(FLGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FLGR"),1,GLL,WRKS)
-          CALL PUTGG(CLBPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FCLR"),1,GLL,WRKS)
-          CALL PUTGG(FSSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSSR"),1,GLL,WRKS)
-          CALL PUTGG(FDLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FDLR"),1,GLL,WRKS)
-          CALL PUTGG(FSSCPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FSCR"),1,GLL,WRKS)
-          CALL PUTGG(FDLCPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                 NC4TO8("FLCR"),1,GLL,WRKS)
+          call putgg(fsrpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSRR"),1,gll,wrks)
+          call putgg(fsrcpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FRCR"),1,gll,wrks)
+          call putgg(fsopal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSOR"),1,gll,wrks)
+          call putgg(olrpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("OLRR"),1,gll,wrks)
+          call putgg(olrcpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("OLCR"),1,gll,wrks)
+          call putgg(fslopal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSLR"),1,gll,wrks)
+          call putgg(fsgpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSGR"),1,gll,wrks)
+          call putgg(csbpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FCSR"),1,gll,wrks)
+          call putgg(flgpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FLGR"),1,gll,wrks)
+          call putgg(clbpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FCLR"),1,gll,wrks)
+          call putgg(fsspal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSSR"),1,gll,wrks)
+          call putgg(fdlpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FDLR"),1,gll,wrks)
+          call putgg(fsscpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FSCR"),1,gll,wrks)
+          call putgg(fdlcpal,lon1,ilat,khem,npgg,k,nupr, &
+                  nc4to8("FLCR"),1,gll,wrks)
 
-          DO NRF=1,NRFP
+          do nrf=1,nrfp
 
-           WRITE(RFP_ID,'(I1.1)') NRF
+           write(rfp_id,'(I1.1)') nrf
 
-           DO L=1,ILEV
+           do l=1,ilev
 
-            RFNAME="HRS"//RFP_ID(1:1)
-            CALL PUTGG(HRSPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+            rfname="HRS"//rfp_id(1:1)
+            call putgg(hrspak_r(1,l,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8(rfname(1:4)),lh(l),gll,wrks)
 
-            RFNAME="HRL"//RFP_ID(1:1)
-            CALL PUTGG(HRLPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+            rfname="HRL"//rfp_id(1:1)
+            call putgg(hrlpak_r(1,l,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8(rfname(1:4)),lh(l),gll,wrks)
 
-            RFNAME="HSC"//RFP_ID(1:1)
-            CALL PUTGG(HRSCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+            rfname="HSC"//rfp_id(1:1)
+            call putgg(hrscpak_r(1,l,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8(rfname(1:4)),lh(l),gll,wrks)
 
-            RFNAME="HLC"//RFP_ID(1:1)
-            CALL PUTGG(HRLCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+            rfname="HLC"//rfp_id(1:1)
+            call putgg(hrlcpak_r(1,l,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8(rfname(1:4)),lh(l),gll,wrks)
 
-         ENDDO ! L
+         end do ! l
 
-         RFNAME="FSR"//RFP_ID(1:1)
-         CALL PUTGG(FSRPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FRC"//RFP_ID(1:1)
-         CALL PUTGG(FSRCPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FSO"//RFP_ID(1:1)
-         CALL PUTGG(FSOPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="OLR"//RFP_ID(1:1)
-         CALL PUTGG(OLRPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="OLC"//RFP_ID(1:1)
-         CALL PUTGG(OLRCPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FSL"//RFP_ID(1:1)
-         CALL PUTGG(FSLOPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
+         rfname="FSR"//rfp_id(1:1)
+         call putgg(fsrpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FRC"//rfp_id(1:1)
+         call putgg(fsrcpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FSO"//rfp_id(1:1)
+         call putgg(fsopal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="OLR"//rfp_id(1:1)
+         call putgg(olrpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="OLC"//rfp_id(1:1)
+         call putgg(olrcpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FSL"//rfp_id(1:1)
+         call putgg(fslopal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
 
-         RFNAME="FSG"//RFP_ID(1:1)
-         CALL PUTGG(FSGPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FCS"//RFP_ID(1:1)
-         CALL PUTGG(CSBPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FLG"//RFP_ID(1:1)
-         CALL PUTGG(FLGPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FCL"//RFP_ID(1:1)
-         CALL PUTGG(CLBPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
+         rfname="FSG"//rfp_id(1:1)
+         call putgg(fsgpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FCS"//rfp_id(1:1)
+         call putgg(csbpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FLG"//rfp_id(1:1)
+         call putgg(flgpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FCL"//rfp_id(1:1)
+         call putgg(clbpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
 
-         RFNAME="FSS"//RFP_ID(1:1)
-         CALL PUTGG(FSSPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FDL"//RFP_ID(1:1)
-         CALL PUTGG(FDLPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FSC"//RFP_ID(1:1)
-         CALL PUTGG(FSSCPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-         RFNAME="FLC"//RFP_ID(1:1)
-         CALL PUTGG(FDLCPAL_R(1,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NC4TO8(RFNAME(1:4)),1,GLL,WRKS)
-       ENDDO ! NRFP
+         rfname="FSS"//rfp_id(1:1)
+         call putgg(fsspal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FDL"//rfp_id(1:1)
+         call putgg(fdlpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FSC"//rfp_id(1:1)
+         call putgg(fsscpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+         rfname="FLC"//rfp_id(1:1)
+         call putgg(fdlcpal_r(1,nrf),lon1,ilat,khem,npgg,k,nupr, &
+                 nc4to8(rfname(1:4)),1,gll,wrks)
+       end do ! nrfp
 
-       HRSPAK_R(:,:,:)  = 0.0
-       HRLPAK_R(:,:,:)  = 0.0
-       HRSCPAK_R(:,:,:) = 0.0
-       HRLCPAK_R(:,:,:) = 0.0
+       hrspak_r(:,:,:)  = 0.0
+       hrlpak_r(:,:,:)  = 0.0
+       hrscpak_r(:,:,:) = 0.0
+       hrlcpak_r(:,:,:) = 0.0
 
-      ENDIF
+      end if
 #endif
 
 #if defined qprhsc
 
-C     * SAVE PHYSICS COMPONENT SPEC. HUM. TENDENCIES EVERY ISRAD STEPS
-C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics component spec. hum. tendencies every israd steps
+!     * and reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 571 L=1,ILEV
-              CALL PUTGG(QTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("QTPV"),LH(L),GLL,WRKS)
-              CALL PUTGG(QTPMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("QTPM"),LH(L),GLL,WRKS)
-              CALL PUTGG(QTPCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("QTPC"),LH(L),GLL,WRKS)
-              CALL PUTGG(QTPPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("QTPP"),LH(L),GLL,WRKS)
-  571     CONTINUE
-          CALL PKZEROS2(QTPVPAK,IJPAK,ILEV)
-          CALL PKZEROS2(QTPMPAK,IJPAK,ILEV)
-          CALL PKZEROS2(QTPCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(QTPPPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(qtpvpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("QTPV"),lh(l),gll,wrks)
+              call putgg(qtpmpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("QTPM"),lh(l),gll,wrks)
+              call putgg(qtpcpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("QTPC"),lh(l),gll,wrks)
+              call putgg(qtpppak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("QTPP"),lh(l),gll,wrks)
+  end do ! loop 571
+          call pkzeros2(qtpvpak,ijpak,ilev)
+          call pkzeros2(qtpmpak,ijpak,ilev)
+          call pkzeros2(qtpcpak,ijpak,ilev)
+          call pkzeros2(qtpppak,ijpak,ilev)
+      end if
 #endif
 #if defined uprhsc
 
-C     * SAVE PHYSICS COMPONENT U-WIND TENDENCIES EVERY ISRAD STEPS
-C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics component u-wind tendencies every israd steps
+!     * and reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 572 L=1,ILEV
-              CALL PUTGG(UTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("UTPV"),LH(L),GLL,WRKS)
-              CALL PUTGG(UTPGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("UTPG"),LH(L),GLL,WRKS)
-              CALL PUTGG(UTPCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("UTPC"),LH(L),GLL,WRKS)
-              CALL PUTGG(UTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("UTPS"),LH(L),GLL,WRKS)
-              CALL PUTGG(UTPNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("UTPN"),LH(L),GLL,WRKS)
-  572     CONTINUE
-          CALL PKZEROS2(UTPVPAK,IJPAK,ILEV)
-          CALL PKZEROS2(UTPGPAK,IJPAK,ILEV)
-          CALL PKZEROS2(UTPCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(UTPSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(UTPNPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(utpvpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("UTPV"),lh(l),gll,wrks)
+              call putgg(utpgpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("UTPG"),lh(l),gll,wrks)
+              call putgg(utpcpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("UTPC"),lh(l),gll,wrks)
+              call putgg(utpspak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("UTPS"),lh(l),gll,wrks)
+              call putgg(utpnpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("UTPN"),lh(l),gll,wrks)
+  end do ! loop 572
+          call pkzeros2(utpvpak,ijpak,ilev)
+          call pkzeros2(utpgpak,ijpak,ilev)
+          call pkzeros2(utpcpak,ijpak,ilev)
+          call pkzeros2(utpspak,ijpak,ilev)
+          call pkzeros2(utpnpak,ijpak,ilev)
+      end if
 #endif
 #if defined vprhsc
 
-C     * SAVE PHYSICS COMPONENT V-WIND TENDENCIES EVERY ISRAD STEPS
-C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!     * save physics component v-wind tendencies every israd steps
+!     * and reset accumulated field to zero after saving.
 
-      IF (LSRAD)                                                 THEN
-          K = KOUNT
-          DO 573 L=1,ILEV
-              CALL PUTGG(VTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("VTPV"),LH(L),GLL,WRKS)
-              CALL PUTGG(VTPGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("VTPG"),LH(L),GLL,WRKS)
-              CALL PUTGG(VTPCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("VTPC"),LH(L),GLL,WRKS)
-              CALL PUTGG(VTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("VTPS"),LH(L),GLL,WRKS)
-              CALL PUTGG(VTPNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("VTPN"),LH(L),GLL,WRKS)
-  573     CONTINUE
-          CALL PKZEROS2(VTPVPAK,IJPAK,ILEV)
-          CALL PKZEROS2(VTPGPAK,IJPAK,ILEV)
-          CALL PKZEROS2(VTPCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(VTPSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(VTPNPAK,IJPAK,ILEV)
-      ENDIF
+      if (lsrad) then
+          k = kount
+          do l=1,ilev
+              call putgg(vtpvpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("VTPV"),lh(l),gll,wrks)
+              call putgg(vtpgpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("VTPG"),lh(l),gll,wrks)
+              call putgg(vtpcpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("VTPC"),lh(l),gll,wrks)
+              call putgg(vtpspak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("VTPS"),lh(l),gll,wrks)
+              call putgg(vtpnpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
+                                 nc4to8("VTPN"),lh(l),gll,wrks)
+  end do ! loop 573
+          call pkzeros2(vtpvpak,ijpak,ilev)
+          call pkzeros2(vtpgpak,ijpak,ilev)
+          call pkzeros2(vtpcpak,ijpak,ilev)
+          call pkzeros2(vtpspak,ijpak,ilev)
+          call pkzeros2(vtpnpak,ijpak,ilev)
+      end if
 #endif
 
-C       * SAVE PHYSICS COMPONENT TRACER TENDENCIES EVERY ISRAD STEPS
-C       * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
+!       * save physics component tracer tendencies every israd steps
+!       * and reset accumulated field to zero after saving.
 
-        IF (LSRAD)                                                THEN
-          K = KOUNT
-          DO 575 N=1,NTRAC
+if (lsrad) then
+  k = kount
+  do n=1,ntrac
 #if defined xconsav
 
-              CALL NAME2(NAM,'PA',N)
-              CALL PUTGG(XADDPAK(1,1,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,1,GLL,WRKS)
-              CALL PUTGG(XADDPAK(1,2,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,2,GLL,WRKS)
+              call name2(nam,'PA',n)
+              call putgg(xaddpak(1,1,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,1,gll,wrks)
+              call putgg(xaddpak(1,2,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,2,gll,wrks)
 
-              CALL NAME2(NAM,'PH',N)
-              CALL PUTGG(XTPHPAK(1,1,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,1,GLL,WRKS)
-              CALL PUTGG(XTPHPAK(1,2,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,2,GLL,WRKS)
+              call name2(nam,'PH',n)
+              call putgg(xtphpak(1,1,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,1,gll,wrks)
+              call putgg(xtphpak(1,2,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,2,gll,wrks)
 #endif
-            DO 574 L=1,ILEV
+    do l=1,ilev
 #if defined xprhs
 
-              CALL NAME2(NAM,'PT',N)
-              CALL PUTGG(XTPPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PT',n)
+              call putgg(xtppak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined xconsav
 
-              CALL NAME2(NAM,'PF',N)
-              CALL PUTGG(XTPFPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PF',n)
+              call putgg(xtpfpak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined xprhsc
 
-              CALL NAME2(NAM,'PM',N)
-              CALL PUTGG(XTPMPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PM',n)
+              call putgg(xtpmpak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 
-              CALL NAME2(NAM,'PC',N)
-              CALL PUTGG(XTPCPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PC',n)
+              call putgg(xtpcpak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 
-              CALL NAME2(NAM,'PP',N)
-              CALL PUTGG(XTPPPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PP',n)
+              call putgg(xtpppak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 
-              CALL NAME2(NAM,'PV',N)
-              CALL PUTGG(XTPVPAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'PV',n)
+              call putgg(xtpvpak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x01
 
-              CALL NAME2(NAM,'X1',N)
-              CALL PUTGG(X01PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X1',n)
+              call putgg(x01pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x02
 
-              CALL NAME2(NAM,'X2',N)
-              CALL PUTGG(X02PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X2',n)
+              call putgg(x02pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x03
 
-              CALL NAME2(NAM,'X3',N)
-              CALL PUTGG(X03PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X3',n)
+              call putgg(x03pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x04
 
-              CALL NAME2(NAM,'X4',N)
-              CALL PUTGG(X04PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X4',n)
+              call putgg(x04pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x05
 
-              CALL NAME2(NAM,'X5',N)
-              CALL PUTGG(X05PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X5',n)
+              call putgg(x05pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x06
 
-              CALL NAME2(NAM,'X6',N)
-              CALL PUTGG(X06PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X6',n)
+              call putgg(x06pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x07
 
-              CALL NAME2(NAM,'X7',N)
-              CALL PUTGG(X07PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X7',n)
+              call putgg(x07pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x08
 
-              CALL NAME2(NAM,'X8',N)
-              CALL PUTGG(X08PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X8',n)
+              call putgg(x08pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
 #if defined x09
 
-              CALL NAME2(NAM,'X9',N)
-              CALL PUTGG(X09PAK(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                     NAM,LH(L),GLL,WRKS)
+              call name2(nam,'X9',n)
+              call putgg(x09pak(1,l,n),lon1,ilat,khem,npgg,k,nutd, &
+                      nam,lh(l),gll,wrks)
 #endif
-  574       CONTINUE
+    end do ! loop 574
 
 #if defined xprhs
-            CALL PKZEROS2(XTPPAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(xtppak(1,1,n),ijpak,ilev)
 #endif
 #if defined xconsav
-            CALL PKZEROS2(XADDPAK(1,1,N),IJPAK,   2)
-            CALL PKZEROS2(XTPHPAK(1,1,N),IJPAK,   2)
-            CALL PKZEROS2(XTPFPAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(xaddpak(1,1,n),ijpak,   2)
+            call pkzeros2(xtphpak(1,1,n),ijpak,   2)
+            call pkzeros2(xtpfpak(1,1,n),ijpak,ilev)
 #endif
 #if defined xprhsc
-            CALL PKZEROS2(XTPVPAK(1,1,N),IJPAK,ILEV)
-            CALL PKZEROS2(XTPMPAK(1,1,N),IJPAK,ILEV)
-            CALL PKZEROS2(XTPCPAK(1,1,N),IJPAK,ILEV)
-            CALL PKZEROS2(XTPPPAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(xtpvpak(1,1,n),ijpak,ilev)
+            call pkzeros2(xtpmpak(1,1,n),ijpak,ilev)
+            call pkzeros2(xtpcpak(1,1,n),ijpak,ilev)
+            call pkzeros2(xtpppak(1,1,n),ijpak,ilev)
 #endif
 #if defined x01
-            CALL PKZEROS2( X01PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x01pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x02
-            CALL PKZEROS2( X02PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x02pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x03
-            CALL PKZEROS2( X03PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x03pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x04
-            CALL PKZEROS2( X04PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x04pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x05
-            CALL PKZEROS2( X05PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x05pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x06
-            CALL PKZEROS2( X06PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x06pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x07
-            CALL PKZEROS2( X07PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x07pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x08
-            CALL PKZEROS2( X08PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x08pak(1,1,n),ijpak,ilev)
 #endif
 #if defined x09
-            CALL PKZEROS2( X09PAK(1,1,N),IJPAK,ILEV)
+            call pkzeros2(x09pak(1,1,n),ijpak,ilev)
 #endif
-  575     CONTINUE
-        ENDIF
-C
+  end do ! loop 575
+end if
+!
 #if defined isavdts
-      IF(NSECS.EQ.0)                                  THEN
-C
-C        * RE-SET "IMDH" BACK TO CURRENT VALUE.
-C
-         IMDH=IMDHN
-      ENDIF
+      if (nsecs==0) then
+!
+!        * re-set "IMDH" back to current value.
+!
+         imdh=imdhn
+      end if
 #endif
 #ifdef cf_sites
-      IF (LSST) THEN
-! SAVE THE DATA FROM A SELECT NUMBER OF POINTS TO FILE NUSITE
-         K=KOUNT
-
-! WRITE FIELDS TO A FILE
-
-! APPROACH IS TO GATHER THE FIELDS FOR EACH LEVEL AND THEN EXTRACT
-! THE DATA FROM THE FIELDS.  THE VARIABLE STNPAK CONTAINS AN INTEGER
-! WHICH ASSOCIATES A POINT WITH A STATION NUMBER.
-
-! GO THROUGH AND WRITE OUT THE FIELDS TO NUSITE
-
-! GCM LONGITUDES
-         VAR_NAME = "GLON"
-         NNAME = NC4TO8(VAR_NAME)
-         L = 1
-         CALL WRITE_STATION_INFO(DLONPAK,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! GCM LONGITUDES
-         VAR_NAME = "GLAT"
-         NNAME = NC4TO8(VAR_NAME)
-         L = 1
-         CALL WRITE_STATION_INFO(DLATPAK,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2D FIELDS
-         L = 1
-
-! 2m TEMPERATURE
-        VAR_NAME ="  ST"
-        NNAME = NC4TO8(VAR_NAME)
-        CALL WRITE_STATION_INFO(STPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                          LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SKIN TEMPERATURE
-         VAR_NAME ="  GT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(GTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! MEAN SEA LEVEL PRESSURE
-         VAR_NAME ="PMSL"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(PMSLIPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SURFACE PRESSURE (TO ADD)
-          VAR_NAME ="  PS"
-          NNAME = NC4TO8(VAR_NAME)
-          CALL WRITE_STATION_INFO(PSPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                            LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2M EAST WIND SPEED
-         VAR_NAME ="  SU"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SUPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2M NORTH WIND SPEED
-         VAR_NAME ="  SV"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SVPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2M WIND SPEED
-         VAR_NAME ="  WS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SWPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2M RELATIVE HUMIDITY
-         VAR_NAME =" SRH"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SRHPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 2M SPECIFIC HUMIDITY
-         VAR_NAME ="  SQ"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SQPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! TOTAL PRECIPITATION
-         VAR_NAME =" PCP"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(PCPPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SNOW
-         VAR_NAME ="PCPN"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(PCPNPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CONVECTIVE PRECIPITATION
-         VAR_NAME ="PCPC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(PCPCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SURFACE EVAPORATION
-         VAR_NAME =" QFS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QFSIPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SURFACE SUBLIMATION
-         VAR_NAME =" QFN"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QFNPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-         VAR_NAME ="QFVF"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QFVFPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! DOWNWARD EASTWARD WINDSTRESS
-         VAR_NAME =" UFS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(UFSPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! DOWNWARD NORTHWARD WINDSTRESS
-         VAR_NAME =" VFS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(VFSPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! LATENT HEAT FLUX
-         VAR_NAME =" HFL"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(HFLPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SENSIBLE HEAT FLUX
-         VAR_NAME =" HFS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(HFSPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! LW DOWNWARD AT SURFACE
-         VAR_NAME =" FDL"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FDLPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! NET LW DOWNWARD AT SURFACE
-         VAR_NAME =" FLG"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FLGPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SW DOWNWARD AT SURFACE
-         VAR_NAME =" FSS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSSPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! NET SW DOWNWARD AT SURFACE
-         VAR_NAME =" FSG"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSGPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CLEAR-SKY SW DOWNWARD AT SURFACE
-         VAR_NAME ="FSSC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSSCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CLEAR-SKY NET SW DOWNWARD AT SURFACE
-         VAR_NAME ="FSGC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSGCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CLEAR-SKY LW DOWNWARD AT SURFACE
-         VAR_NAME ="FDLC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FDLCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SW DOWNWARD AT TOA
-         VAR_NAME =" FSO"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSOPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! SW UPWARD AT TOA
-         VAR_NAME =" FSR"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSRPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! LW UPWARD AT TOA
-         VAR_NAME =" OLR"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(OLRPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CLEAR-SKY LW UPWARD AT TOA
-         VAR_NAME ="OLRC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(OLRCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! CLEAR-SKY SW UPWARD AT TOA
-         VAR_NAME ="FSRC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(SRCPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! PRECIPITABLE WATER
-         VAR_NAME ="PWAT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(PWATPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! TOTAL CLOUD FRACTION
-         VAR_NAME ="CLDT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CLDTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! LIQUID CLOUD WATER PATH (GRID-MEAN)
-         VAR_NAME ="CLWT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CLWTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! ICE CLOUD WATER PATH (GRID-MEAN)
-         VAR_NAME ="CICT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CICTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! NET RADIATIVE FLUX (SW+LW) AT TOA
-         VAR_NAME ="BALT"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(BALTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! PRESSURE AT CONVECTION BASE
-         VAR_NAME =" BCD"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(BCDPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! PRESSURE AT CONVECTION TOP
-         VAR_NAME =" TCD"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TCDPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! FRACTION OF TIME CONVECTION OCCURS
-         VAR_NAME ="CDCB"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CDCBPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! FRACTION OF TIME SHALLOW CONVECTION OCCURS
-         VAR_NAME ="CSCB"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CSCBPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NUM_SITES,NUSITE)
-
-! 3D FIELDS
-      DO L = 1, ILEV
-
-! CLOUD AMOUNT
-         VAR_NAME =" CLD"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CLDPAK(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! LIQUID CLOUD WATER (GRID MEAN)
-         VAR_NAME =" CLW"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CLWPAK(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! ICE CLOUD WATER (GRID MEAN)
-         VAR_NAME =" CIC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CICPAK(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! NET CONVECTIVE MASS FLUX
-         VAR_NAME =" DMC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(DMCPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE
-         VAR_NAME ="   T"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TAPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! EASTWARD WIND
-         VAR_NAME ="   U"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(UAPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! NORTHWARD WIND
-         VAR_NAME ="   V"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(VAPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! SPECIFIC HUMIDITY
-         VAR_NAME ="   Q"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QAPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! RELATIVE HUMIDITY
-         VAR_NAME ="  RH"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(RHPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! OMEGA
-         VAR_NAME ="OMET"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(OMETPAK(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! GEOPOTENTIAL HEIGHT
-         VAR_NAME ="  ZG"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(ZGPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! EDDY VISCOSITY COEFFICIENT FOR MOMENTUM
-         VAR_NAME =" RKM"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(RKMPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! EDDY VISCOSITY COEFFICIENT FOR TEMPERATURE
-         VAR_NAME =" RKH"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(RKHPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY LW HEATING
-         VAR_NAME ="TTLC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTLCPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY SW HEATING
-         VAR_NAME ="TTSC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTSCPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! STRATIFORM LIQUID CLOUD EFFECTIVE RADIUS
-         VAR_NAME ="RLIQ"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(RLIQPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="CLIQ"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CLIQPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! STRATIFORM ICE CLOUD EFFECTIVE RADIUS
-         VAR_NAME ="RICE"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(RICEPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="CICE"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(CICEPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE TENDENCY DUE TO PHYSICS
-         VAR_NAME =" TTP"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE TENDENCY DUE TO STRAT. CLOUD AND PBL MIXING
-         VAR_NAME ="TTPP"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPPPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="TTPV"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPVPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE TENDENCY DUE TO LW HEATING
-         VAR_NAME ="TTPL"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPLPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE TENDENCY DUE TO SW HEATING
-         VAR_NAME ="TTPS"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPSPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! TEMPERATURE TENDENCY DUE TO CONVECTION
-         VAR_NAME ="TTPC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPCPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="TTPM"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(TTPMPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! SPECIFIC HUMIDITY TENDENCY DUE TO CONVECTION
-         VAR_NAME ="QTPC"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QTPCPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="QTPM"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QTPMPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! SPECIFIC HUMIDITY TENDENCY DUE TO STRAT. CLOUD AND PBL MIXING
-         VAR_NAME ="QTPP"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QTPPPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-         VAR_NAME ="QTPV"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QTPVPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-
-! SPECIFIC HUMIDITY TENDENCY DUE TO PHYSICS
-         VAR_NAME =" QTP"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(QTPPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
-       END DO  ! L
-
-! 3D RADIATIVE FLUX FIELDS
-      DO L = 1, ILEV+2
-! LW UPWARD
-         VAR_NAME ="FLAU"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FLAUPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-! SW UPWARD
-         VAR_NAME ="FSAU"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSAUPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY LW UPWARD
-         VAR_NAME ="FLCU"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FLCUPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY SW UPWARD
-         VAR_NAME ="FSCU"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSCUPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY LW DOWNWARD
-         VAR_NAME ="FLCD"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FLCDPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-! CLEAR-SKY SW DOWNWARD
-         VAR_NAME ="FSCD"
-         NNAME = NC4TO8(VAR_NAME)
-         CALL WRITE_STATION_INFO(FSCDPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
-
-       END DO ! L
-
-      ENDIF !LSST
+      if (lsst) then
+! save the data from a select number of points to file nusite
+         k=kount
+
+! write fields to a file
+
+! approach is to gather the fields for each level and then extract
+! the data from the fields.  the variable stnpak contains an integer
+! which associates a point with a station number.
+
+! go through and write out the fields to nusite
+
+! gcm longitudes
+         var_name = "GLON"
+         nname = nc4to8(var_name)
+         l = 1
+         call write_station_info(dlonpak,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! gcm longitudes
+         var_name = "GLAT"
+         nname = nc4to8(var_name)
+         l = 1
+         call write_station_info(dlatpak,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2d fields
+         l = 1
+
+! 2m temperature
+        var_name ="  ST"
+        nname = nc4to8(var_name)
+        call write_station_info(stpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! skin temperature
+         var_name ="  GT"
+         nname = nc4to8(var_name)
+         call write_station_info(gtpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! mean sea level pressure
+         var_name ="PMSL"
+         nname = nc4to8(var_name)
+         call write_station_info(pmslipal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! surface pressure (to add)
+          var_name ="  PS"
+          nname = nc4to8(var_name)
+          call write_station_info(pspal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2m east wind speed
+         var_name ="  SU"
+         nname = nc4to8(var_name)
+         call write_station_info(supal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2m north wind speed
+         var_name ="  SV"
+         nname = nc4to8(var_name)
+         call write_station_info(svpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2m wind speed
+         var_name ="  WS"
+         nname = nc4to8(var_name)
+         call write_station_info(swpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2m relative humidity
+         var_name =" SRH"
+         nname = nc4to8(var_name)
+         call write_station_info(srhpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 2m specific humidity
+         var_name ="  SQ"
+         nname = nc4to8(var_name)
+         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! total precipitation
+         var_name =" PCP"
+         nname = nc4to8(var_name)
+         call write_station_info(pcppal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! snow
+         var_name ="PCPN"
+         nname = nc4to8(var_name)
+         call write_station_info(pcpnpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! convective precipitation
+         var_name ="PCPC"
+         nname = nc4to8(var_name)
+         call write_station_info(pcpcpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! surface evaporation
+         var_name =" QFS"
+         nname = nc4to8(var_name)
+         call write_station_info(qfsipal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! surface sublimation
+         var_name =" QFN"
+         nname = nc4to8(var_name)
+         call write_station_info(qfnpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+         var_name ="QFVF"
+         nname = nc4to8(var_name)
+         call write_station_info(qfvfpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! downward eastward windstress
+         var_name =" UFS"
+         nname = nc4to8(var_name)
+         call write_station_info(ufspal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! downward northward windstress
+         var_name =" VFS"
+         nname = nc4to8(var_name)
+         call write_station_info(vfspal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! latent heat flux
+         var_name =" HFL"
+         nname = nc4to8(var_name)
+         call write_station_info(hflpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! sensible heat flux
+         var_name =" HFS"
+         nname = nc4to8(var_name)
+         call write_station_info(hfspal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! lw downward at surface
+         var_name =" FDL"
+         nname = nc4to8(var_name)
+         call write_station_info(fdlpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! net lw downward at surface
+         var_name =" FLG"
+         nname = nc4to8(var_name)
+         call write_station_info(flgpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! sw downward at surface
+         var_name =" FSS"
+         nname = nc4to8(var_name)
+         call write_station_info(fsspal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! net sw downward at surface
+         var_name =" FSG"
+         nname = nc4to8(var_name)
+         call write_station_info(fsgpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! clear-sky sw downward at surface
+         var_name ="FSSC"
+         nname = nc4to8(var_name)
+         call write_station_info(fsscpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! clear-sky net sw downward at surface
+         var_name ="FSGC"
+         nname = nc4to8(var_name)
+         call write_station_info(fsgcpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! clear-sky lw downward at surface
+         var_name ="FDLC"
+         nname = nc4to8(var_name)
+         call write_station_info(fdlcpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! sw downward at toa
+         var_name =" FSO"
+         nname = nc4to8(var_name)
+         call write_station_info(fsopal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! sw upward at toa
+         var_name =" FSR"
+         nname = nc4to8(var_name)
+         call write_station_info(fsrpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! lw upward at toa
+         var_name =" OLR"
+         nname = nc4to8(var_name)
+         call write_station_info(olrpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! clear-sky lw upward at toa
+         var_name ="OLRC"
+         nname = nc4to8(var_name)
+         call write_station_info(olrcpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! clear-sky sw upward at toa
+         var_name ="FSRC"
+         nname = nc4to8(var_name)
+         call write_station_info(srcpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! precipitable water
+         var_name ="PWAT"
+         nname = nc4to8(var_name)
+         call write_station_info(pwatpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! total cloud fraction
+         var_name ="CLDT"
+         nname = nc4to8(var_name)
+         call write_station_info(cldtpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! liquid cloud water path (grid-mean)
+         var_name ="CLWT"
+         nname = nc4to8(var_name)
+         call write_station_info(clwtpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! ice cloud water path (grid-mean)
+         var_name ="CICT"
+         nname = nc4to8(var_name)
+         call write_station_info(cictpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! net radiative flux (sw+lw) at toa
+         var_name ="BALT"
+         nname = nc4to8(var_name)
+         call write_station_info(baltpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! pressure at convection base
+         var_name =" BCD"
+         nname = nc4to8(var_name)
+         call write_station_info(bcdpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! pressure at convection top
+         var_name =" TCD"
+         nname = nc4to8(var_name)
+         call write_station_info(tcdpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! fraction of time convection occurs
+         var_name ="CDCB"
+         nname = nc4to8(var_name)
+         call write_station_info(cdcbpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! fraction of time shallow convection occurs
+         var_name ="CSCB"
+         nname = nc4to8(var_name)
+         call write_station_info(cscbpal,cf_site_ind,nname,kount, & ! input
+ lon1,ilat,l,num_sites,nusite)
+
+! 3d fields
+      do l = 1, ilev
+
+! cloud amount
+         var_name =" CLD"
+         nname = nc4to8(var_name)
+         call write_station_info(cldpak(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! liquid cloud water (grid mean)
+         var_name =" CLW"
+         nname = nc4to8(var_name)
+         call write_station_info(clwpak(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! ice cloud water (grid mean)
+         var_name =" CIC"
+         nname = nc4to8(var_name)
+         call write_station_info(cicpak(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! net convective mass flux
+         var_name =" DMC"
+         nname = nc4to8(var_name)
+         call write_station_info(dmcpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature
+         var_name ="   T"
+         nname = nc4to8(var_name)
+         call write_station_info(tapal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! eastward wind
+         var_name ="   U"
+         nname = nc4to8(var_name)
+         call write_station_info(uapal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! northward wind
+         var_name ="   V"
+         nname = nc4to8(var_name)
+         call write_station_info(vapal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! specific humidity
+         var_name ="   Q"
+         nname = nc4to8(var_name)
+         call write_station_info(qapal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! relative humidity
+         var_name ="  RH"
+         nname = nc4to8(var_name)
+         call write_station_info(rhpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! omega
+         var_name ="OMET"
+         nname = nc4to8(var_name)
+         call write_station_info(ometpak(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! geopotential height
+         var_name ="  ZG"
+         nname = nc4to8(var_name)
+         call write_station_info(zgpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! eddy viscosity coefficient for momentum
+         var_name =" RKM"
+         nname = nc4to8(var_name)
+         call write_station_info(rkmpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! eddy viscosity coefficient for temperature
+         var_name =" RKH"
+         nname = nc4to8(var_name)
+         call write_station_info(rkhpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! clear-sky lw heating
+         var_name ="TTLC"
+         nname = nc4to8(var_name)
+         call write_station_info(ttlcpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! clear-sky sw heating
+         var_name ="TTSC"
+         nname = nc4to8(var_name)
+         call write_station_info(ttscpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! stratiform liquid cloud effective radius
+         var_name ="RLIQ"
+         nname = nc4to8(var_name)
+         call write_station_info(rliqpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="CLIQ"
+         nname = nc4to8(var_name)
+         call write_station_info(cliqpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! stratiform ice cloud effective radius
+         var_name ="RICE"
+         nname = nc4to8(var_name)
+         call write_station_info(ricepal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="CICE"
+         nname = nc4to8(var_name)
+         call write_station_info(cicepal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature tendency due to physics
+         var_name =" TTP"
+         nname = nc4to8(var_name)
+         call write_station_info(ttppal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature tendency due to strat. cloud and pbl mixing
+         var_name ="TTPP"
+         nname = nc4to8(var_name)
+         call write_station_info(ttpppal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="TTPV"
+         nname = nc4to8(var_name)
+         call write_station_info(ttpvpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature tendency due to lw heating
+         var_name ="TTPL"
+         nname = nc4to8(var_name)
+         call write_station_info(ttplpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature tendency due to sw heating
+         var_name ="TTPS"
+         nname = nc4to8(var_name)
+         call write_station_info(ttpspal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! temperature tendency due to convection
+         var_name ="TTPC"
+         nname = nc4to8(var_name)
+         call write_station_info(ttpcpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="TTPM"
+         nname = nc4to8(var_name)
+         call write_station_info(ttpmpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! specific humidity tendency due to convection
+         var_name ="QTPC"
+         nname = nc4to8(var_name)
+         call write_station_info(qtpcpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="QTPM"
+         nname = nc4to8(var_name)
+         call write_station_info(qtpmpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! specific humidity tendency due to strat. cloud and pbl mixing
+         var_name ="QTPP"
+         nname = nc4to8(var_name)
+         call write_station_info(qtpppal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+         var_name ="QTPV"
+         nname = nc4to8(var_name)
+         call write_station_info(qtpvpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+
+! specific humidity tendency due to physics
+         var_name =" QTP"
+         nname = nc4to8(var_name)
+         call write_station_info(qtppal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lh(l),num_sites,nusite)
+       end do  ! l
+
+! 3d radiative flux fields
+      do l = 1, ilev+2
+! lw upward
+         var_name ="FLAU"
+         nname = nc4to8(var_name)
+         call write_station_info(flaupal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+! sw upward
+         var_name ="FSAU"
+         nname = nc4to8(var_name)
+         call write_station_info(fsaupal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+! clear-sky lw upward
+         var_name ="FLCU"
+         nname = nc4to8(var_name)
+         call write_station_info(flcupal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+! clear-sky sw upward
+         var_name ="FSCU"
+         nname = nc4to8(var_name)
+         call write_station_info(fscupal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+! clear-sky lw downward
+         var_name ="FLCD"
+         nname = nc4to8(var_name)
+         call write_station_info(flcdpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+! clear-sky sw downward
+         var_name ="FSCD"
+         nname = nc4to8(var_name)
+         call write_station_info(fscdpal(1,l),cf_site_ind,nname,kount, & ! input
+ lon1,ilat,lr(l),num_sites,nusite)
+
+       end do ! l
+
+      end if ! lsst
 
 #endif ! cf_sites
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

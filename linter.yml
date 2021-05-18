@@ -1,0 +1,21 @@
+# Directories and files to ignore
+ignore:
+  directories:
+    - ./physics/atmosphere/clouds/isccp_simulator
+    - ./physics/ocean
+    - ./external
+    - ./build
+  files:
+    - ./spectral_canesm/lsmod/cosp5.F
+    - ./spectral_canesm/lsmod/gcm18_init_with_dp.f90
+    - ./spectral_canesm/lsmod/gcm18_init.f90
+
+# Rules for various checks
+rules:
+  explicit_typing: error # implicit typing definitions (e.g. implicit real (a-z))
+  intent: error          # intent on all variables
+  goto: ignore           # go to statements and arithmetic if's
+  single_var: warning    # single variable declaration per statement
+  decl_separation: error # all variable declarations require ::
+  fixed_form: error      # no fixed form Fortran
+  hollerith_var: error   # scan for hollerith variables

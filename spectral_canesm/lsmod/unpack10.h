@@ -1,2429 +1,2430 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFF in *_EXT_GCM_SA_* fields
-C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
-C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
-C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
-C     *                           - Added 3HR save fields.
-C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS/XTVIROS for sample burdens.
-C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
-C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
-C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-C     *                           - Removed non-transient aerosol emission cpp blocks.
-C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     * Nov 01/2017 - J. Cole.     - Update for CMIP6 stratospheric aerosols
-C     * Aug 09/2017 - M.Lazare.    - Add FNPAT/FNROT.
-C     *                            - FLAK->{FLKR,FLKU}.
-C     *                            - LICN->GICN.
-C     *                            - Add lakes arrays.
-C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
-C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
-C     *                            - Unused {CSTROL,CLTROL} removed.
-C     *                            - Add (for NEMO/CICE support):
-C     *                              HSEAROL,RAINSROL,SNOWSROL
-C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
-C     *                              BEGIROL,HFLIROL,
-C     *                              HSEAROL,RAINSROL,SNOWSROL.
-C     *                            - Remove: FTILPAK/FTILROW.
-C     *                            - Add (for harmonization of field
-C     *                              capacity and wilting point between
-C     *                              CTEM and CLASS):
-C     *                              THLWPAT/THLWROT.
-C     *                            - Add (for soil colour index look-up
-C     *                              for land surface albedo):
-C     *                              ALGDVPAT/ALGDVROT, ALGDNPAT/ALGDNROT,
-C     *                              ALGWVPAT/ALGWVROT, ALGWNPAT/ALGWNROT,
-C     *                              SOCIPAT/SOCIROT.
-C     *                            - Add (for fractional land/water/ice):
-C     *                              SALBPAT/SALBROT, CSALPAT/CSALROT,
-C     *                              EMISPAK/EMISROW, EMISPAT/EMISROT,
-C     *                              WRKAPAL/WRKAROL, WRKBPAL/WRKBROL,
-C     *                              SNOPAKO/SNOROWO.
-C     *                            - Add (for PLA):
-C     *                              PSVVPAK/PSVVROW, PDEVPAK/PDEVROW,
-C     *                              PDIVPAK/PDIVROW, PREVPAK/PREVROW,
-C     *                              PRIVPAK/PRIVROW.
-C     *                            - Bugfixes for ISCCP fields and additions
-C     *                              for CALIPSO and MODIS.
-C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-C     *                            - FLAKPAK,FLNDPAK,GTPAT,LICNPAK added.
-C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-C     *                                      WTAB,ROFS,ROFB) "PAT"/"ROT" arrays.
-C     * Jul 10/2013 - M.Lazare/    Previous version unpack9 for gcm17:
-C     *               K.Vonsalzen/ - FSF added as prognostic field
-C     *               J.Cole/        rather than residual.
-C     *                            - Extra diagnostic microphysics
-C     *                              fields added:
-C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-C     *                            - New emission fields:
-C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
-C     *                              required altitude field ALTI.
-C     *                            - Many new aerosol diagnostic fields
-C     *                              for PAM, including those for cpp options:
-C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-C     *                            - The following fields were removed
-C     *                              from the "aodpth" cpp option:
-C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-C     *                              (both PAK and PAL).
-C     *                            - Due to the implementation of the mosaic
-C     *                              for CLASS_v3.6, prognostic fields
-C     *                              were changed from PAK/ROW to PAT/ROT,
-C     *                              with an extra "IM" dimension (for
-C     *                              the number of mosaic tiles).
-C     *                            - The instantaneous band-mean values for
-C     *                              solar fields are now prognostic
-C     *                              as well: {FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
-C     *                            - Removed "histemi" fields.
-C     *                            - "xtraconv" cpp option moved to before
-C     *                              "xtrachem", to be consistent with others.
-C     * NB: The following are intermediate revisions to frozen gcm16 code
-C     *     (upwardly compatible) to support the new CLASS version in development:
-C     * Oct 18/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
-C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR but only for
-C     *                              KOUNT.GT.KSTART.
-C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-C     * Jul 13/2011 - E.Chan.      - Add FARE, THLQ, THIC. Change selected
-C     *                              ROW variables to tile versions (ROT).
-C     *                            - Add selected ROT variables in
-C     *                              addition to their ROW counterparts.
-C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
-C     * MAY 03/2012 - M.LAZARE/    PREVIOUS VERSION UNPACK8 FOR GCM16:
-C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-C     *                              SAVE THE APPROPRIATE OUTPUT.
-C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-C     *                              UNDER CONTROL OF "XTRADUST" AND
-C     *                              "AODPTH".
-C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-C     *                              FIELDS {FSAN,FLAN}.
-C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
-C     *                              RADIATIVE FORCING TERM INSTEAD
-C     *                              OF "FDLROL_R-SIGMA*T**4".
-C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
-C     *                              GENERATOR SEED NOW CALCULATED
-C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
-C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION UNPACK7I FOR GCM15I:
-C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
-C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
-C     *                              FOR COSP INPUT, MANY FIELDS FOR
-C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
-C     *                              FIELDS.
-C     *                            - ADD NEW DIAGNOSTIC FIELDS:
-C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
-C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
-C     *                              AND REMOVE: SWMX.
-C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
-C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
-C     *                              LHRD,LHRS,SHRD,SHRS.
-C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
-C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
-C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
-C     *                              PHIS,PMSL,XSRF.
-C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-C     *                              CONVERTED TO CPP:
-C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
-C     *                              FURTHER CHOICE OF CPP DIRECTIVES
-C     *                              "HISTEMI" FOR HISTORICAL OR
-C     *                              "EMISTS" FOR FUTURE EMISSIONS.
-C     *                              THE "HISTEMI" FIELDS ARE THE
-C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
-C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
-C     *                              AND PAL/ROL SINCE INTERPOLATED):
-C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
-C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
-C     *                              INDICATES THE SPECIES ("B" FOR BLACK
-C     *                              CARBON, "O" FOR ORGANIC CARBON AND
-C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
-C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
-C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
-C     *                              AND "FIR" FOR FIRE, EACH HAVING
-C     *                              DIFFERENT EMISSION HEIGHTS.
-C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
-C     *                              FIELDS HAVE BEEN ADDED:
-C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
-C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
-C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
-C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
-C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
-C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
-C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
-C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
-C     *                              CDPH,CLPH,CSPH.
-C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
-C     *                              ADDED FOR AIRCRAFT EMISSIONS
-C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
-C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
-C     *                            - UPDATE DIRECTIVES TURNED INTO
-C     *                              CPP DIRECTIVES.
-C     * FEB 19/2009 - M.LAZARE.    PREVIOUS VERSION UNPACK7H FOR GCM15H:
-C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-C     *                              EBFF,EOBB,EBBB.
-C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-C     *                              CONSERVATION: QTPT,XTPT.
-C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
-C     *                              (USING OPTICAL DEPTH CUTOFF):
-C     *                              CLDO (BOTH PAK AND PAL).
-C     *                            - REORGANIZE EMISSION FORCING FIELDS
-C     *                              DEPENDANT WHETHER ARE UNDER
-C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
-C     *                              OR NOT.
-C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
-C     *                              VTAU AND TROP UNDER CONTROL OF
-C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-C     *                              AND PAL.
-C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION UNPACK7G FOR GCM15G:
-C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-C     *                              TDEM->EDSO (UNDER CONTROL OF
-C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-C     *                              AND INSTANTANEOUS CLWT,CIDT.
-C     *                            - NEW AEROCOM FORCING FIELDS:
-C     *                              EBWA,EOWA,ESWA,EOST (EACH WITH ACCUMULATED
-C     *                              AND TARGET),ESCV,EHCV,ESEV,EHEV,
-C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
-C     *                              ESOT,ESPT,ESRT.
-C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
-C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
-C     * JAN 11/2006 - J.COLE/      PREVIOUS VERSION UNPACK7F FOR GCM15F:
-C     *               M.LAZARE.    - ADD ISCCP SIMULATOR FIELDS FROM JASON.
-C     * NOV 26/2006 - M.LAZARE.    NEW VERSION FOR GCM15F:
-C     *                            - TWO EXTRA NEW FIELDS ("DMC" AND "SMC")
-C     *                              UNDER CONTROL OF "%IF DEF,XTRACONV".
-C     * MAY 07/2006 - M.LAZARE.    PREVIOUS VERSION UNPACK7E FOR GCM15E.
-C========================================================================
-C     * GENERAL PHYSICS ARRAYS.
-C
-      DO L=1,ILEV
-        DO I=IL1,IL2
-          ALMXROW(I,L)  = ALMXPAK(IOFF+I,L)
-          ALMCROW(I,L)  = ALMCPAK(IOFF+I,L)
-          CICROW (I,L)  = CICPAK (IOFF+I,L)
-          CLCVROW(I,L)  = CLCVPAK(IOFF+I,L)
-          CLDROW (I,L)  = CLDPAK (IOFF+I,L)
-          CLWROW (I,L)  = CLWPAK (IOFF+I,L)
-          CVARROW(I,L)  = CVARPAK(IOFF+I,L)
-          CVMCROW(I,L)  = CVMCPAK(IOFF+I,L)
-          CVSGROW(I,L)  = CVSGPAK(IOFF+I,L)
-          HRLROW (I,L)  = HRLPAK (IOFF+I,L)
-          HRSROW (I,L)  = HRSPAK (IOFF+I,L)
-          HRLCROW (I,L) = HRLCPAK (IOFF+I,L)
-          HRSCROW (I,L) = HRSCPAK (IOFF+I,L)
-          OMETROW(I,L)  = OMETPAK(IOFF+I,L)
-          QWF0ROL(I,L)  = QWF0PAL(IOFF+I,L)
-          QWFMROL(I,L)  = QWFMPAL(IOFF+I,L)
-          RHROW  (I,L)  = RHPAK  (IOFF+I,L)
-          SCDNROW(I,L)  = SCDNPAK(IOFF+I,L)
-          SCLFROW(I,L)  = SCLFPAK(IOFF+I,L)
-          SLWCROW(I,L)  = SLWCPAK(IOFF+I,L)
-          TACNROW(I,L)  = TACNPAK(IOFF+I,L)
-          ZDETROW(I,L)  = ZDETPAK(IOFF+I,L)
-        ENDDO
-      ENDDO
-C
-      DO N=1,NTRAC
-        DO L=1,ILEV
-          DO I=IL1,IL2
-            SFRCROL(I,L,N) = SFRCPAL(IOFF+I,L,N)
-          ENDDO
-        ENDDO
-      ENDDO
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        ALTIROW(I,L)   = ALTIPAK(IOFF+I,L)
-      ENDDO
-      ENDDO
-C
-      DO L=1,LEVOZ
-        DO I=IL1,IL2
-          OZROL  (I,L) = OZPAL  (IOFF+I,L)
-          OZROW  (I,L) = OZPAK  (IOFF+I,L)
-        ENDDO
-      ENDDO
-C
-      DO L=1,LEVOZC
-        DO I=IL1,IL2
-          O3CROL (I,L) = O3CPAL (IOFF+I,L)
-          O3CROW (I,L) = O3CPAK (IOFF+I,L)
-        ENDDO
-      ENDDO
-C
-      CSALROL(IL1:IL2,1:NBS)     =CSALPAL(IOFF+IL1:IOFF+IL2,1:NBS)
-      CSALROT(IL1:IL2,1:IM,1:NBS)=CSALPAT(IOFF+IL1:IOFF+IL2,1:IM,1:NBS)
-      SALBROL(IL1:IL2,1:NBS)     =SALBPAL(IOFF+IL1:IOFF+IL2,1:NBS)
-      SALBROT(IL1:IL2,1:IM,1:NBS)=SALBPAT(IOFF+IL1:IOFF+IL2,1:IM,1:NBS)
-      CSDROL(IL1:IL2) = CSDPAL(IOFF+IL1:IOFF+IL2)
-      CSFROL(IL1:IL2) = CSFPAL(IOFF+IL1:IOFF+IL2)
-C
-      DO I=IL1,IL2
-        ALPHROW(I) = ALPHPAK(IOFF+I)
-        BEGIROL(I) = BEGIPAL(IOFF+I)
-        BEGKROL(I) = BEGKPAL(IOFF+I)
-        BEGLROL(I) = BEGLPAL(IOFF+I)
-        BEGOROL(I) = BEGOPAL(IOFF+I)
-        BEGROL (I) = BEGPAL (IOFF+I)
-        BWGIROL(I) = BWGIPAL(IOFF+I)
-        BWGKROL(I) = BWGKPAL(IOFF+I)
-        BWGLROL(I) = BWGLPAL(IOFF+I)
-        BWGOROL(I) = BWGOPAL(IOFF+I)
-        BWGROL (I) = BWGPAL (IOFF+I)
-        CBMFROL(I) = CBMFPAL(IOFF+I)
-        CHFXROW(I) = CHFXPAK(IOFF+I)
-        CICTROW(I) = CICTPAK(IOFF+I)
-        CLBROL (I) = CLBPAL (IOFF+I)
-        CLDTROW(I) = CLDTPAK(IOFF+I)
-        CLDOROW(I) = CLDOPAK(IOFF+I)
-        CLDOROL(I) = CLDOPAL(IOFF+I)
-        CLDAROW(I) = CLDAPAK(IOFF+I)
-        CLDAROL(I) = CLDAPAL(IOFF+I)
-        CLWTROW(I) = CLWTPAK(IOFF+I)
-        CQFXROW(I) = CQFXPAK(IOFF+I)
-        CSBROL (I) = CSBPAL (IOFF+I)
-        CSZROL (I) = CSZPAL (IOFF+I)
-        DELTROW(I) = DELTPAK(IOFF+I)
-        DMSOROL(I) = DMSOPAL(IOFF+I)
-        DMSOROW(I) = DMSOPAK(IOFF+I)
-        EDMSROL(I) = EDMSPAL(IOFF+I)
-        EDMSROW(I) = EDMSPAK(IOFF+I)
-        EMISROW(I) = EMISPAK(IOFF+I)
-        ENVROW (I) = ENVPAK (IOFF+I)
-        FDLCROW(I) = FDLCPAK(IOFF+I)
-        FDLROW (I) = FDLPAK (IOFF+I)
-        FLAMROL(I) = FLAMPAL(IOFF+I)
-        FLAMROW(I) = FLAMPAK(IOFF+I)
-        FLANROW(I) = FLANPAK(IOFF+I)
-        FLANROL(I) = FLANPAL(IOFF+I)
-        FLGCROW(I) = FLGCPAK(IOFF+I)
-        FLGROW (I) = FLGPAK (IOFF+I)
-        FLKRROW(I) = FLKRPAK(IOFF+I)
-        FLKUROW(I) = FLKUPAK(IOFF+I)
-        FLNDROW(I) = FLNDPAK(IOFF+I)
-        FSAMROL(I) = FSAMPAL(IOFF+I)
-        FSAMROW(I) = FSAMPAK(IOFF+I)
-        FSANROL(I) = FSANPAL(IOFF+I)
-        FSANROW(I) = FSANPAK(IOFF+I)
-        FSDCROW(I) = FSDCPAK(IOFF+I)
-        FSDROL (I) = FSDPAL (IOFF+I)
-        FSDROW (I) = FSDPAK (IOFF+I)
-        FSFROL (I) = FSFPAL (IOFF+I)
-        FSGCROW(I) = FSGCPAK(IOFF+I)
-        FSGIROL(I) = FSGIPAL(IOFF+I)
-        FSGOROL(I) = FSGOPAL(IOFF+I)
-        FSGROW (I) = FSGPAK (IOFF+I)
-        FSIROL (I) = FSIPAL (IOFF+I)
-        FSLOROL(I) = FSLOPAL(IOFF+I)
-        FSLOROW(I) = FSLOPAK(IOFF+I)
-        FSOROW (I) = FSOPAK (IOFF+I)
-        FSRCROW(I) = FSRCPAK(IOFF+I)
-        FSRROW (I) = FSRPAK (IOFF+I)
-        FSSCROW(I) = FSSCPAK(IOFF+I)
-        FSSROW (I) = FSSPAK (IOFF+I)
-        FSVROL (I) = FSVPAL (IOFF+I)
-        FSVROW (I) = FSVPAK (IOFF+I)
-        GAMROW (I) = GAMPAK (IOFF+I)
-        GICNROW(I) = GICNPAK(IOFF+I)
-        GTAROW (I) = GTAPAK (IOFF+I)
-        GTROW  (I) = GTPAK  (IOFF+I)
-        HFLROW (I) = HFLPAK (IOFF+I)
-        HFSROW (I) = HFSPAK (IOFF+I)
-        HSEAROL(I) = HSEAPAL(IOFF+I)
-        OFSGROL(I) = OFSGPAL(IOFF+I)
-        OLRROW (I) = OLRPAK (IOFF+I)
-        OLRCROW(I) = OLRCPAK(IOFF+I)
-        PARROL (I) = PARPAL (IOFF+I)
-        PBLHROW(I) = PBLHPAK(IOFF+I)
-        PBLTROW(I) = PBLTPAK(IOFF+I)
-        PCHFROW(I) = PCHFPAK(IOFF+I)
-        PCPCROW(I) = PCPCPAK(IOFF+I)
-        PCPROW (I) = PCPPAK (IOFF+I)
-        PCPSROW(I) = PCPSPAK(IOFF+I)
-        PHISROW(I) = PHISPAK(IOFF+I)
-        PLHFROW(I) = PLHFPAK(IOFF+I)
-        PMSLROL(I) = PMSLPAL(IOFF+I)
-        PSAROW (I) = PSAPAK (IOFF+I)
-        PSHFROW(I) = PSHFPAK(IOFF+I)
-        PSIROW (I) = PSIPAK (IOFF+I)
-        PWATROW(I) = PWATPAK(IOFF+I)
-        PWATROM(I) = PWATPAM(IOFF+I)
-        QFSROW (I) = QFSPAK (IOFF+I)
-        QFSLROL(I) = QFSLPAL(IOFF+I)
-        QFSOROL(I) = QFSOPAL(IOFF+I)
-        QFXROW (I) = QFXPAK (IOFF+I)
-        QTPHROM(I) = QTPHPAM(IOFF+I)
-        QTPFROM(I) = QTPFPAM(IOFF+I)
-        QTPTROM(I) = QTPTPAM(IOFF+I)
-        RAINSROL(I)= RAINSPAL(IOFF+I)
-        SICNROW(I) = SICNPAK(IOFF+I)
-        SICROW (I) = SICPAK (IOFF+I)
-        SIGXROW(I) = SIGXPAK(IOFF+I)
-        SLIMROL(I) = SLIMPAL(IOFF+I)
-        SLIMRlw(I) = SLIMPlw(IOFF+I)
-        SLIMRsh(I) = SLIMPsh(IOFF+I)
-        SLIMRlh(I) = SLIMPlh(IOFF+I)
-        SNOROW (I) = SNOPAK (IOFF+I)
-        SNOWSROL(I)= SNOWSPAL(IOFF+I)
-        SQROW  (I) = SQPAK  (IOFF+I)
-        SRHROW (I) = SRHPAK (IOFF+I)
-        SRHNROW(I) = SRHNPAK(IOFF+I)
-        SRHXROW(I) = SRHXPAK(IOFF+I)
-        STMNROW(I) = STMNPAK(IOFF+I)
-        STMXROW(I) = STMXPAK(IOFF+I)
-        STROW  (I) = STPAK  (IOFF+I)
-        SUROW  (I) = SUPAK  (IOFF+I)
-        SVROW  (I) = SVPAK  (IOFF+I)
-        SWAROW (I) = SWAPAK (IOFF+I)
-        SWAROL (I) = SWAPAL (IOFF+I)
-        SWXROW (I) = SWXPAK (IOFF+I)
-        SWXUROW(I) = SWXUPAK(IOFF+I)
-        SWXVROW(I) = SWXVPAK(IOFF+I)
-        TCVROW (I) = TCVPAK (IOFF+I)
-        TFXROW (I) = TFXPAK (IOFF+I)
-        UFSROL (I) = UFSPAL (IOFF+I)
-        UFSROW (I) = UFSPAK (IOFF+I)
-        UFSIROL(I) = UFSIPAL(IOFF+I)
-        UFSOROL(I) = UFSOPAL(IOFF+I)
-        VFSROL (I) = VFSPAL (IOFF+I)
-        VFSROW (I) = VFSPAK (IOFF+I)
-        VFSIROL(I) = VFSIPAL(IOFF+I)
-        VFSOROL(I) = VFSOPAL(IOFF+I)
-      ENDDO
-      SNOROT(IL1:IL2,:)=SNOPAT(IOFF+IL1:IOFF+IL2,:)
-      GTROT (IL1:IL2,:)=GTPAT (IOFF+IL1:IOFF+IL2,:)
-      GTROX (IL1:IL2,:)=GTPAX (IOFF+IL1:IOFF+IL2,:)
-      EMISROT(IL1:IL2,:)=EMISPAT(IOFF+IL1:IOFF+IL2,:)
-      XLMROT(IL1:IL2,:,:)=XLMPAT(IOFF+IL1:IOFF+IL2,:,:)
-C
-      DO L = 1, NBS
-         DO I = IL1, IL2
-            FSDBROL (I,L)  = FSDBPAL (IOFF+I,L)
-            FSFBROL (I,L)  = FSFBPAL (IOFF+I,L)
-            CSDBROL (I,L)  = CSDBPAL (IOFF+I,L)
-            CSFBROL (I,L)  = CSFBPAL (IOFF+I,L)
-            FSSBROL (I,L)  = FSSBPAL (IOFF+I,L)
-            FSSCBROL (I,L) = FSSCBPAL (IOFF+I,L)
-            WRKAROL (I,L)  = WRKAPAL (IOFF+I,L)
-            WRKBROL (I,L)  = WRKBPAL (IOFF+I,L)
-         END DO
-      END DO
-      CLBROT (IL1:IL2,:)=CLBPAT (IOFF+IL1:IOFF+IL2,:)
-      CSBROT (IL1:IL2,:)=CSBPAT (IOFF+IL1:IOFF+IL2,:)
-      CSDROT (IL1:IL2,:)=CSDPAT (IOFF+IL1:IOFF+IL2,:)
-      CSFROT (IL1:IL2,:)=CSFPAT (IOFF+IL1:IOFF+IL2,:)
-      FDLROT (IL1:IL2,:)=FDLPAT (IOFF+IL1:IOFF+IL2,:)
-      FDLCROT(IL1:IL2,:)=FDLCPAT(IOFF+IL1:IOFF+IL2,:)
-      FLGROT (IL1:IL2,:)=FLGPAT (IOFF+IL1:IOFF+IL2,:)
-      FSDROT (IL1:IL2,:)=FSDPAT (IOFF+IL1:IOFF+IL2,:)
-      FSFROT (IL1:IL2,:)=FSFPAT (IOFF+IL1:IOFF+IL2,:)
-      FSGROT (IL1:IL2,:)=FSGPAT (IOFF+IL1:IOFF+IL2,:)
-      FSIROT (IL1:IL2,:)=FSIPAT (IOFF+IL1:IOFF+IL2,:)
-      FSVROT (IL1:IL2,:)=FSVPAT (IOFF+IL1:IOFF+IL2,:)
-      PARROT (IL1:IL2,:)=PARPAT (IOFF+IL1:IOFF+IL2,:)
-C
-      DO L = 1, NBS
-      DO M = 1, IM
-      DO I = IL1, IL2
-        FSDBROT (I,M,L)  = FSDBPAT (IOFF+I,M,L)
-        FSFBROT (I,M,L)  = FSFBPAT (IOFF+I,M,L)
-        CSDBROT (I,M,L)  = CSDBPAT (IOFF+I,M,L)
-        CSFBROT (I,M,L)  = CSFBPAT (IOFF+I,M,L)
-        FSSBROT (I,M,L)  = FSSBPAT (IOFF+I,M,L)
-        FSSCBROT(I,M,L)  = FSSCBPAT(IOFF+I,M,L)
-      END DO
-      END DO
-      END DO
-C
-C
-C     * LAND SURFACE ARRAYS.
-C
-      ALICROT(IL1:IL2,:,:)=ALICPAT(IOFF+IL1:IOFF+IL2,:,:)
-      ALVCROT(IL1:IL2,:,:)=ALVCPAT(IOFF+IL1:IOFF+IL2,:,:)
-      FCANROT(IL1:IL2,:,:)=FCANPAT(IOFF+IL1:IOFF+IL2,:,:)
-      LNZ0ROT(IL1:IL2,:,:)=LNZ0PAT(IOFF+IL1:IOFF+IL2,:,:)
-      CMASROT(IL1:IL2,:,:)=CMASPAT(IOFF+IL1:IOFF+IL2,:,:)
-      LAMNROT(IL1:IL2,:,:)=LAMNPAT(IOFF+IL1:IOFF+IL2,:,:)
-      LAMXROT(IL1:IL2,:,:)=LAMXPAT(IOFF+IL1:IOFF+IL2,:,:)
-      ROOTROT(IL1:IL2,:,:)=ROOTPAT(IOFF+IL1:IOFF+IL2,:,:)
+!     * apr 20/2019 - s.kharin    - fix bug ioffz->ioff in *_ext_gcm_sa_* fields
+!     * mar 16/2019 - j. cole     - add  3-hour 2d fields (cf3hr,e3hr)
+!     * nov 29/2018 - j. cole     - add/adjust tendencies
+!     * nov 02/2018 - j. cole     - add radiative flux profiles
+!     * nov 03/2018 - m.lazare.   - added gsno and fnla.
+!     *                           - added 3hr save fields.
+!     * oct 01/2018 - s.kharin.   - add xtvipas/xtviros for sample burdens.
+!     * aug 23/2018 - vivek arora - remove pfhc and pexf
+!     * aug 14/2018 - m.lazare.     remove maskpak,gtpal.
+!     * aug 14/2018 - m.lazare.     remove {gtm,sicp,sicm,sicnp,sicm}.
+!     * aug 01/2018 - m.lazare.     remove {obeg,obwg,res,gc}.
+!     * jul 30/2018 - m.lazare.   - unused fmirow removed.
+!     *                           - removed non-transient aerosol emission cpp blocks.
+!     * mar 09/2018 - m.lazare.   - beg  and bwg  changed from pak/row to
+!     *                             pal/rol.
+!     * feb 27/2018 - m.lazare.   - qfsl and begl changed from pak/row to
+!     *                             pal/rol.
+!     *                           - added {begk,bwgk,bwgl,qfso}.
+!     * nov 01/2017 - j. cole.     - update for cmip6 stratospheric aerosols
+!     * aug 09/2017 - m.lazare.    - add fnpat/fnrot.
+!     *                            - flak->{flkr,flku}.
+!     *                            - licn->gicn.
+!     *                            - add lakes arrays.
+!     * aug 07/2017 - m.lazare.    - initial git verison.
+!     * mar 26/2015 - m.lazare.    final version for gcm18:
+!     *                            - unused {cstrol,cltrol} removed.
+!     *                            - add (for nemo/cice support):
+!     *                              hsearol,rainsrol,snowsrol
+!     *                              obegrol,obwgrol,begorol,bwgorol,
+!     *                              begirol,hflirol,
+!     *                              hsearol,rainsrol,snowsrol.
+!     *                            - remove: ftilpak/ftilrow.
+!     *                            - add (for harmonization of field
+!     *                              capacity and wilting point between
+!     *                              ctem and class):
+!     *                              thlwpat/thlwrot.
+!     *                            - add (for soil colour index look-up
+!     *                              for land surface albedo):
+!     *                              algdvpat/algdvrot, algdnpat/algdnrot,
+!     *                              algwvpat/algwvrot, algwnpat/algwnrot,
+!     *                              socipat/socirot.
+!     *                            - add (for fractional land/water/ice):
+!     *                              salbpat/salbrot, csalpat/csalrot,
+!     *                              emispak/emisrow, emispat/emisrot,
+!     *                              wrkapal/wrkarol, wrkbpal/wrkbrol,
+!     *                              snopako/snorowo.
+!     *                            - add (for pla):
+!     *                              psvvpak/psvvrow, pdevpak/pdevrow,
+!     *                              pdivpak/pdivrow, prevpak/prevrow,
+!     *                              privpak/privrow.
+!     *                            - bugfixes for isccp fields and additions
+!     *                              for calipso and modis.
+!     * feb 04/2014 - m.lazare.    interim version for gcm18:
+!     *                            - flakpak,flndpak,gtpat,licnpak added.
+!     * nov 19/2013 - m.lazare.    cosmetic: remove {gflx,ga,hbl,ilmo,pet,ue,
+!     *                                      wtab,rofs,rofb) "PAT"/"ROT" arrays.
+!     * jul 10/2013 - m.lazare/    previous version unpack9 for gcm17:
+!     *               k.vonsalzen/ - fsf added as prognostic field
+!     *               j.cole/        rather than residual.
+!     *                            - extra diagnostic microphysics
+!     *                              fields added:
+!     *                              {sedi,rliq,rice,rlnc,cliq,cice,
+!     *                               vsedi,reliq,reice,cldliq,cldice,ctlnc,cllnc}.
+!     *                            - new emission fields:
+!     *                              {sbio,sshi,obio,oshi,bbio,bshi} and
+!     *                              required altitude field alti.
+!     *                            - many new aerosol diagnostic fields
+!     *                              for pam, including those for cpp options:
+!     *                              "pfrc", "xtrapla1" and "xtrapla2".
+!     *                            - the following fields were removed
+!     *                              from the "aodpth" cpp option:
+!     *                              {sab1,sab2,sab3,sab4,sab5,sabt} and
+!     *                              {sas1,sas2,sas3,sas4,sas5,sast},
+!     *                              (both pak and pal).
+!     *                            - due to the implementation of the mosaic
+!     *                              for class_v3.6, prognostic fields
+!     *                              were changed from pak/row to pat/rot,
+!     *                              with an extra "IM" dimension (for
+!     *                              the number of mosaic tiles).
+!     *                            - the instantaneous band-mean values for
+!     *                              solar fields are now prognostic
+!     *                              as well: {fsdb,fsfb,csdb,csfb,fssb,fsscb}.
+!     *                            - removed "histemi" fields.
+!     *                            - "xtraconv" cpp option moved to before
+!     *                              "xtrachem", to be consistent with others.
+!     * nb: the following are intermediate revisions to frozen gcm16 code
+!     *     (upwardly compatible) to support the new class version in development:
+!     * oct 18/2011 - m.lazare.    - add thr,thm,bi,psis,grks,thra,hcps,tcs,thfc,
+!     *                              psiw,algd,algw,zbtw,isnd,igdr but only for
+!     *                              kount>kstart.
+!     * oct 07/2011 - m.lazare.    - add gflx,ga,hbl,pet,ilmo,rofb,rofs,ue,wtab.
+!     * jul 13/2011 - e.chan.      - add fare, thlq, thic. change selected
+!     *                              row variables to tile versions (rot).
+!     *                            - add selected rot variables in
+!     *                              addition to their row counterparts.
+!     *                            - add tpnd, zpnd, tav, qav, wsno, tsfs.
+!     * may 03/2012 - m.lazare/    previous version unpack8 for gcm16:
+!     *               k.vonsalzen/ - modify fields to support a newer
+!     *               j.cole/        version of cosp which includes
+!     *               y.peng.        the modis, misr and ceres and
+!     *                              save the appropriate output.
+!     *                            - remove {fsa,fla,fstc,fltc} and
+!     *                              replace by {fsr,olr,fsrc,olrc}.
+!     *                            - new conditional diagnostic output
+!     *                              under control of "XTRADUST" and
+!     *                              "AODPTH".
+!     *                            - additional mam radiation output
+!     *                              fields {fsan,flan}.
+!     *                            - additional correlated-k output
+!     *                              fields: "FLG", "FDLC" and "FLAM".
+!     *                            - "FLGROL_R" is actual calculated
+!     *                              radiative forcing term instead
+!     *                              of "FDLROL_R-SIGMA*T**4".
+!     *                            - include "ISEED" for random number
+!     *                              generator seed now calculated
+!     *                              in model driver instead of physics.
+!     * may 02/2010 - m.lazare/    previous version unpack7i for gcm15i:
+!     *               k.vonsalzen/ - add fsopal/fsorol ("FSOL").
+!     *               j.cole.      - add fields {rmix,smix,rref,sref}
+!     *                              for cosp input, many fields for
+!     *                              cosp output (with different options)
+!     *                              and remove previous direct isccp
+!     *                              fields.
+!     *                            - add new diagnostic fields:
+!     *                              swa (pak/row and pal/rol),swx,swxu,
+!     *                              swxv,srh,srhn,srhx,fsdc,fssc,fdlc
+!     *                              and remove: swmx.
+!     *                            - for convection, add: dmcd,dmcu and
+!     *                              remove: acmt,dcmt,scmt,pcps,clds,
+!     *                              lhrd,lhrs,shrd,shrs.
+!     *                            - add fields for ctem under control
+!     *                              of new cpp directive: "COUPLER_CTEM".
+!     *                            - add new fields for coupler: ofsg,
+!     *                              phis,pmsl,xsrf.
+!     *                            - previous update direcive "HISTEMI"
+!     *                              converted to cpp:
+!     *                              "TRANSIENT_AEROSOL_EMISSIONS" with
+!     *                              further choice of cpp directives
+!     *                              "HISTEMI" for historical or
+!     *                              "EMISTS" for future emissions.
+!     *                              the "HISTEMI" fields are the
+!     *                              same as previously. for "EMISTS",
+!     *                              the following are added (both pak/row
+!     *                              and pal/rol since interpolated):
+!     *                              sair,ssfc,sstk,sfir,oair,osfc,ostk,ofir,
+!     *                              bair,bsfc,bstk,bfir. the first letter
+!     *                              indicates the species ("B" for black
+!     *                              carbon, "O" for organic carbon and
+!     *                              "S" for sulfur), while for each of
+!     *                              these, there are "AIR" for aircraft,
+!     *                              "SFC" for surface, "STK" for stack
+!     *                              and "FIR" for fire, each having
+!     *                              different emission heights.
+!     *                            - for the chemistry, the following
+!     *                              fields have been added:
+!     *                              ddd,ddb,ddo,dds,wdld,wdlb,wdlo,wdls,
+!     *                              wddd,wddb,wddo,wdds,wdsd,wdsb,wdso,
+!     *                              wdss,esd,esfs,eais,ests,efis,esfb,
+!     *                              eaib,estb,efib,esfo,eaio,esto,efio
+!     *                              and the following have been removed:
+!     *                              asfs,ashp,aso3,awds,dafx,dcfx,dda,ddc,
+!     *                              esbt,esff,eoff,ebff,eobb,ebbb,eswf,
+!     *                              sfd,sfs,wdda,wddc,wdla,wdlc,wdsa,wdsc,
+!     *                              cdph,clph,csph.
+!     *                            - fairpak/fairrow and fairpal/fairrol
+!     *                              added for aircraft emissions
+!     *                            - o3cpak/o3crow and o3cpal/o3crol
+!     *                              added for chemical ozone interpolation.
+!     *                            - update directives turned into
+!     *                              cpp directives.
+!     * feb 19/2009 - m.lazare.    previous version unpack7h for gcm15h:
+!     *                            - add new fields for emissions: eoff,
+!     *                              ebff,eobb,ebbb.
+!     *                            - add new fields for diagnostics of
+!     *                              conservation: qtpt,xtpt.
+!     *                            - add new field for chemistry: sfrc.
+!     *                            - add new diagnostic cloud fields
+!     *                              (using optical depth cutoff):
+!     *                              cldo (both pak and pal).
+!     *                            - reorganize emission forcing fields
+!     *                              dependant whether are under
+!     *                              historical emissions (%df histemi)
+!     *                              or not.
+!     *                            - add fields for explosive volcanoes:
+!     *                              vtau and trop under control of
+!     *                              "%DF EXPLVOL". each have both pak
+!     *                              and pal.
+!     * apr 21/2008 - l.solheim/   previous version unpack7g for gcm15g:
+!     *               m.lazare/    -  add new radiative forcing arrays
+!     *               k.vonsalzen/    (under control of "%DF RADFORCE").
+!     *               x.ma.        - new diagnostic fields: wdd4,wds4,edsl,
+!     *                              esbf,esff,esvc,esve,eswf along with
+!     *                              tdem->edso (under control of
+!     *                              "XTRACHEM"), as well as almx,almc
+!     *                              and instantaneous clwt,cidt.
+!     *                            - new aerocom forcing fields:
+!     *                              ebwa,eowa,eswa,eost (each with accumulated
+!     *                              and target),escv,ehcv,esev,ehev,
+!     *                              ebbt,eobt,ebft,eoft,esdt,esit,esst,
+!     *                              esot,espt,esrt.
+!     *                            - remove unused: qtpn,utpm,vtpm,tsem,ebc,
+!     *                              eoc,eocf,eso2,evol,hvol.
+!     * jan 11/2006 - j.cole/      previous version unpack7f for gcm15f:
+!     *               m.lazare.    - add isccp simulator fields from jason.
+!     * nov 26/2006 - m.lazare.    new version for gcm15f:
+!     *                            - two extra new fields ("DMC" and "SMC")
+!     *                              under control of "%IF DEF,XTRACONV".
+!     * may 07/2006 - m.lazare.    previous version unpack7e for gcm15e.
+!========================================================================
+!     * general physics arrays.
+!
+do l=1,ilev
+  do i=il1,il2
+    almxrow(i,l)  = almxpak(ioff+i,l)
+    almcrow(i,l)  = almcpak(ioff+i,l)
+    cicrow (i,l)  = cicpak (ioff+i,l)
+    clcvrow(i,l)  = clcvpak(ioff+i,l)
+    cldrow (i,l)  = cldpak (ioff+i,l)
+    clwrow (i,l)  = clwpak (ioff+i,l)
+    cvarrow(i,l)  = cvarpak(ioff+i,l)
+    cvmcrow(i,l)  = cvmcpak(ioff+i,l)
+    cvsgrow(i,l)  = cvsgpak(ioff+i,l)
+    hrlrow (i,l)  = hrlpak (ioff+i,l)
+    hrsrow (i,l)  = hrspak (ioff+i,l)
+    hrlcrow (i,l) = hrlcpak (ioff+i,l)
+    hrscrow (i,l) = hrscpak (ioff+i,l)
+    ometrow(i,l)  = ometpak(ioff+i,l)
+    qwf0rol(i,l)  = qwf0pal(ioff+i,l)
+    qwfmrol(i,l)  = qwfmpal(ioff+i,l)
+    rhrow  (i,l)  = rhpak  (ioff+i,l)
+    scdnrow(i,l)  = scdnpak(ioff+i,l)
+    sclfrow(i,l)  = sclfpak(ioff+i,l)
+    slwcrow(i,l)  = slwcpak(ioff+i,l)
+    tacnrow(i,l)  = tacnpak(ioff+i,l)
+    zdetrow(i,l)  = zdetpak(ioff+i,l)
+  end do
+end do
+!
+do n=1,ntrac
+  do l=1,ilev
+    do i=il1,il2
+      sfrcrol(i,l,n) = sfrcpal(ioff+i,l,n)
+    end do
+  end do
+end do
+do l=1,ilev
+  do i=il1,il2
+    altirow(i,l)   = altipak(ioff+i,l)
+  end do
+end do
+!
+do l=1,levoz
+  do i=il1,il2
+    ozrol  (i,l) = ozpal  (ioff+i,l)
+    ozrow  (i,l) = ozpak  (ioff+i,l)
+  end do
+end do
+!
+do l=1,levozc
+  do i=il1,il2
+    o3crol (i,l) = o3cpal (ioff+i,l)
+    o3crow (i,l) = o3cpak (ioff+i,l)
+  end do
+end do
+!
+csalrol(il1:il2,1:nbs)     =csalpal(ioff+il1:ioff+il2,1:nbs)
+csalrot(il1:il2,1:im,1:nbs)=csalpat(ioff+il1:ioff+il2,1:im,1:nbs)
+salbrol(il1:il2,1:nbs)     =salbpal(ioff+il1:ioff+il2,1:nbs)
+salbrot(il1:il2,1:im,1:nbs)=salbpat(ioff+il1:ioff+il2,1:im,1:nbs)
+csdrol(il1:il2) = csdpal(ioff+il1:ioff+il2)
+csfrol(il1:il2) = csfpal(ioff+il1:ioff+il2)
+!
+do i=il1,il2
+  alphrow(i) = alphpak(ioff+i)
+  begirol(i) = begipal(ioff+i)
+  begkrol(i) = begkpal(ioff+i)
+  beglrol(i) = beglpal(ioff+i)
+  begorol(i) = begopal(ioff+i)
+  begrol (i) = begpal (ioff+i)
+  bwgirol(i) = bwgipal(ioff+i)
+  bwgkrol(i) = bwgkpal(ioff+i)
+  bwglrol(i) = bwglpal(ioff+i)
+  bwgorol(i) = bwgopal(ioff+i)
+  bwgrol (i) = bwgpal (ioff+i)
+  cbmfrol(i) = cbmfpal(ioff+i)
+  chfxrow(i) = chfxpak(ioff+i)
+  cictrow(i) = cictpak(ioff+i)
+  clbrol (i) = clbpal (ioff+i)
+  cldtrow(i) = cldtpak(ioff+i)
+  cldorow(i) = cldopak(ioff+i)
+  cldorol(i) = cldopal(ioff+i)
+  cldarow(i) = cldapak(ioff+i)
+  cldarol(i) = cldapal(ioff+i)
+  clwtrow(i) = clwtpak(ioff+i)
+  cqfxrow(i) = cqfxpak(ioff+i)
+  csbrol (i) = csbpal (ioff+i)
+  cszrol (i) = cszpal (ioff+i)
+  deltrow(i) = deltpak(ioff+i)
+  dmsorol(i) = dmsopal(ioff+i)
+  dmsorow(i) = dmsopak(ioff+i)
+  edmsrol(i) = edmspal(ioff+i)
+  edmsrow(i) = edmspak(ioff+i)
+  emisrow(i) = emispak(ioff+i)
+  envrow (i) = envpak (ioff+i)
+  fdlcrow(i) = fdlcpak(ioff+i)
+  fdlrow (i) = fdlpak (ioff+i)
+  flamrol(i) = flampal(ioff+i)
+  flamrow(i) = flampak(ioff+i)
+  flanrow(i) = flanpak(ioff+i)
+  flanrol(i) = flanpal(ioff+i)
+  flgcrow(i) = flgcpak(ioff+i)
+  flgrow (i) = flgpak (ioff+i)
+  flkrrow(i) = flkrpak(ioff+i)
+  flkurow(i) = flkupak(ioff+i)
+  flndrow(i) = flndpak(ioff+i)
+  fsamrol(i) = fsampal(ioff+i)
+  fsamrow(i) = fsampak(ioff+i)
+  fsanrol(i) = fsanpal(ioff+i)
+  fsanrow(i) = fsanpak(ioff+i)
+  fsdcrow(i) = fsdcpak(ioff+i)
+  fsdrol (i) = fsdpal (ioff+i)
+  fsdrow (i) = fsdpak (ioff+i)
+  fsfrol (i) = fsfpal (ioff+i)
+  fsgcrow(i) = fsgcpak(ioff+i)
+  fsgirol(i) = fsgipal(ioff+i)
+  fsgorol(i) = fsgopal(ioff+i)
+  fsgrow (i) = fsgpak (ioff+i)
+  fsirol (i) = fsipal (ioff+i)
+  fslorol(i) = fslopal(ioff+i)
+  fslorow(i) = fslopak(ioff+i)
+  fsorow (i) = fsopak (ioff+i)
+  fsrcrow(i) = fsrcpak(ioff+i)
+  fsrrow (i) = fsrpak (ioff+i)
+  fsscrow(i) = fsscpak(ioff+i)
+  fssrow (i) = fsspak (ioff+i)
+  fsvrol (i) = fsvpal (ioff+i)
+  fsvrow (i) = fsvpak (ioff+i)
+  gamrow (i) = gampak (ioff+i)
+  gicnrow(i) = gicnpak(ioff+i)
+  gtarow (i) = gtapak (ioff+i)
+  gtrow  (i) = gtpak  (ioff+i)
+  hflrow (i) = hflpak (ioff+i)
+  hfsrow (i) = hfspak (ioff+i)
+  hsearol(i) = hseapal(ioff+i)
+  ofsgrol(i) = ofsgpal(ioff+i)
+  olrrow (i) = olrpak (ioff+i)
+  olrcrow(i) = olrcpak(ioff+i)
+  parrol (i) = parpal (ioff+i)
+  pblhrow(i) = pblhpak(ioff+i)
+  pbltrow(i) = pbltpak(ioff+i)
+  pchfrow(i) = pchfpak(ioff+i)
+  pcpcrow(i) = pcpcpak(ioff+i)
+  pcprow (i) = pcppak (ioff+i)
+  pcpsrow(i) = pcpspak(ioff+i)
+  phisrow(i) = phispak(ioff+i)
+  plhfrow(i) = plhfpak(ioff+i)
+  pmslrol(i) = pmslpal(ioff+i)
+  psarow (i) = psapak (ioff+i)
+  pshfrow(i) = pshfpak(ioff+i)
+  psirow (i) = psipak (ioff+i)
+  pwatrow(i) = pwatpak(ioff+i)
+  pwatrom(i) = pwatpam(ioff+i)
+  qfsrow (i) = qfspak (ioff+i)
+  qfslrol(i) = qfslpal(ioff+i)
+  qfsorol(i) = qfsopal(ioff+i)
+  qfxrow (i) = qfxpak (ioff+i)
+  qtphrom(i) = qtphpam(ioff+i)
+  qtpfrom(i) = qtpfpam(ioff+i)
+  qtptrom(i) = qtptpam(ioff+i)
+  rainsrol(i)= rainspal(ioff+i)
+  sicnrow(i) = sicnpak(ioff+i)
+  sicrow (i) = sicpak (ioff+i)
+  sigxrow(i) = sigxpak(ioff+i)
+  slimrol(i) = slimpal(ioff+i)
+  slimrlw(i) = slimplw(ioff+i)
+  slimrsh(i) = slimpsh(ioff+i)
+  slimrlh(i) = slimplh(ioff+i)
+  snorow (i) = snopak (ioff+i)
+  snowsrol(i)= snowspal(ioff+i)
+  sqrow  (i) = sqpak  (ioff+i)
+  srhrow (i) = srhpak (ioff+i)
+  srhnrow(i) = srhnpak(ioff+i)
+  srhxrow(i) = srhxpak(ioff+i)
+  stmnrow(i) = stmnpak(ioff+i)
+  stmxrow(i) = stmxpak(ioff+i)
+  strow  (i) = stpak  (ioff+i)
+  surow  (i) = supak  (ioff+i)
+  svrow  (i) = svpak  (ioff+i)
+  swarow (i) = swapak (ioff+i)
+  swarol (i) = swapal (ioff+i)
+  swxrow (i) = swxpak (ioff+i)
+  swxurow(i) = swxupak(ioff+i)
+  swxvrow(i) = swxvpak(ioff+i)
+  tcvrow (i) = tcvpak (ioff+i)
+  tfxrow (i) = tfxpak (ioff+i)
+  ufsrol (i) = ufspal (ioff+i)
+  ufsrow (i) = ufspak (ioff+i)
+  ufsirol(i) = ufsipal(ioff+i)
+  ufsorol(i) = ufsopal(ioff+i)
+  vfsrol (i) = vfspal (ioff+i)
+  vfsrow (i) = vfspak (ioff+i)
+  vfsirol(i) = vfsipal(ioff+i)
+  vfsorol(i) = vfsopal(ioff+i)
+end do
+snorot(il1:il2,:)=snopat(ioff+il1:ioff+il2,:)
+gtrot (il1:il2,:)=gtpat (ioff+il1:ioff+il2,:)
+gtrox (il1:il2,:)=gtpax (ioff+il1:ioff+il2,:)
+emisrot(il1:il2,:)=emispat(ioff+il1:ioff+il2,:)
+xlmrot(il1:il2,:,:)=xlmpat(ioff+il1:ioff+il2,:,:)
+!
+do l = 1, nbs
+  do i = il1, il2
+    fsdbrol (i,l)  = fsdbpal (ioff+i,l)
+    fsfbrol (i,l)  = fsfbpal (ioff+i,l)
+    csdbrol (i,l)  = csdbpal (ioff+i,l)
+    csfbrol (i,l)  = csfbpal (ioff+i,l)
+    fssbrol (i,l)  = fssbpal (ioff+i,l)
+    fsscbrol (i,l) = fsscbpal (ioff+i,l)
+    wrkarol (i,l)  = wrkapal (ioff+i,l)
+    wrkbrol (i,l)  = wrkbpal (ioff+i,l)
+  end do
+end do
+clbrot (il1:il2,:)=clbpat (ioff+il1:ioff+il2,:)
+csbrot (il1:il2,:)=csbpat (ioff+il1:ioff+il2,:)
+csdrot (il1:il2,:)=csdpat (ioff+il1:ioff+il2,:)
+csfrot (il1:il2,:)=csfpat (ioff+il1:ioff+il2,:)
+fdlrot (il1:il2,:)=fdlpat (ioff+il1:ioff+il2,:)
+fdlcrot(il1:il2,:)=fdlcpat(ioff+il1:ioff+il2,:)
+flgrot (il1:il2,:)=flgpat (ioff+il1:ioff+il2,:)
+fsdrot (il1:il2,:)=fsdpat (ioff+il1:ioff+il2,:)
+fsfrot (il1:il2,:)=fsfpat (ioff+il1:ioff+il2,:)
+fsgrot (il1:il2,:)=fsgpat (ioff+il1:ioff+il2,:)
+fsirot (il1:il2,:)=fsipat (ioff+il1:ioff+il2,:)
+fsvrot (il1:il2,:)=fsvpat (ioff+il1:ioff+il2,:)
+parrot (il1:il2,:)=parpat (ioff+il1:ioff+il2,:)
+!
+do l = 1, nbs
+  do m = 1, im
+    do i = il1, il2
+      fsdbrot (i,m,l)  = fsdbpat (ioff+i,m,l)
+      fsfbrot (i,m,l)  = fsfbpat (ioff+i,m,l)
+      csdbrot (i,m,l)  = csdbpat (ioff+i,m,l)
+      csfbrot (i,m,l)  = csfbpat (ioff+i,m,l)
+      fssbrot (i,m,l)  = fssbpat (ioff+i,m,l)
+      fsscbrot(i,m,l)  = fsscbpat(ioff+i,m,l)
+    end do
+  end do
+end do
+!
+!
+!     * land surface arrays.
+!
+alicrot(il1:il2,:,:)=alicpat(ioff+il1:ioff+il2,:,:)
+alvcrot(il1:il2,:,:)=alvcpat(ioff+il1:ioff+il2,:,:)
+fcanrot(il1:il2,:,:)=fcanpat(ioff+il1:ioff+il2,:,:)
+lnz0rot(il1:il2,:,:)=lnz0pat(ioff+il1:ioff+il2,:,:)
+cmasrot(il1:il2,:,:)=cmaspat(ioff+il1:ioff+il2,:,:)
+lamnrot(il1:il2,:,:)=lamnpat(ioff+il1:ioff+il2,:,:)
+lamxrot(il1:il2,:,:)=lamxpat(ioff+il1:ioff+il2,:,:)
+rootrot(il1:il2,:,:)=rootpat(ioff+il1:ioff+il2,:,:)
 
-      GFLXROW(IL1:IL2,:)  =GFLXPAK (IOFF+IL1:IOFF+IL2,:)
-C
-      DO L=1,IGND
-        DO I=IL1,IL2
-          HFCGROW(I,L) = HFCGPAK(IOFF+I,L)
-          HMFGROW(I,L) = HMFGPAK(IOFF+I,L)
-          QFVGROW(I,L) = QFVGPAK(IOFF+I,L)
-          TGROW  (I,L) = TGPAK  (IOFF+I,L)
-          WGFROW (I,L) = WGFPAK (IOFF+I,L)
-          WGLROW (I,L) = WGLPAK (IOFF+I,L)
-        ENDDO
-      ENDDO
-      SANDROT(IL1:IL2,:,:)=SANDPAT(IOFF+IL1:IOFF+IL2,:,:)
-      CLAYROT(IL1:IL2,:,:)=CLAYPAT(IOFF+IL1:IOFF+IL2,:,:)
-      ORGMROT(IL1:IL2,:,:)=ORGMPAT(IOFF+IL1:IOFF+IL2,:,:)
-      TGROT  (IL1:IL2,:,:)=TGPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      THLQROT(IL1:IL2,:,:)=THLQPAT(IOFF+IL1:IOFF+IL2,:,:)
-      THICROT(IL1:IL2,:,:)=THICPAT(IOFF+IL1:IOFF+IL2,:,:)
-      IF(KOUNT.GT.KSTART) THEN
-        DLZWROT(IL1:IL2,:,:)=DLZWPAT(IOFF+IL1:IOFF+IL2,:,:)
-        PORGROT(IL1:IL2,:,:)=PORGPAT(IOFF+IL1:IOFF+IL2,:,:)
-        THFCROT(IL1:IL2,:,:)=THFCPAT(IOFF+IL1:IOFF+IL2,:,:)
-        THLWROT(IL1:IL2,:,:)=THLWPAT(IOFF+IL1:IOFF+IL2,:,:)
-        THRROT (IL1:IL2,:,:)=THRPAT (IOFF+IL1:IOFF+IL2,:,:)
-        THMROT (IL1:IL2,:,:)=THMPAT (IOFF+IL1:IOFF+IL2,:,:)
-        BIROT  (IL1:IL2,:,:)=BIPAT (IOFF+IL1:IOFF+IL2,:,:)
-        PSISROT(IL1:IL2,:,:)=PSISPAT(IOFF+IL1:IOFF+IL2,:,:)
-        GRKSROT(IL1:IL2,:,:)=GRKSPAT(IOFF+IL1:IOFF+IL2,:,:)
-        THRAROT(IL1:IL2,:,:)=THRAPAT(IOFF+IL1:IOFF+IL2,:,:)
-        HCPSROT(IL1:IL2,:,:)=HCPSPAT(IOFF+IL1:IOFF+IL2,:,:)
-        TCSROT (IL1:IL2,:,:)=TCSPAT (IOFF+IL1:IOFF+IL2,:,:)
-        PSIWROT(IL1:IL2,:,:)=PSIWPAT(IOFF+IL1:IOFF+IL2,:,:)
-        ZBTWROT(IL1:IL2,:,:)=ZBTWPAT(IOFF+IL1:IOFF+IL2,:,:)
-        ISNDROT(IL1:IL2,:,:)=ISNDPAT(IOFF+IL1:IOFF+IL2,:,:)
-C
-        ALGDVROT(IL1:IL2,:) =ALGDVPAT(IOFF+IL1:IOFF+IL2,:)
-        ALGDNROT(IL1:IL2,:) =ALGDNPAT(IOFF+IL1:IOFF+IL2,:)
-        ALGWVROT(IL1:IL2,:) =ALGWVPAT(IOFF+IL1:IOFF+IL2,:)
-        ALGWNROT(IL1:IL2,:) =ALGWNPAT(IOFF+IL1:IOFF+IL2,:)
-        IGDRROT(IL1:IL2,:)  =IGDRPAT(IOFF+IL1:IOFF+IL2,:)
-      ENDIF
-C
-C     * TKE fields.
-C
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        TKEMROW (I,L) = TKEMPAK (IOFF+I,L)
-        XLMROW  (I,L) = XLMPAK  (IOFF+I,L)
-        SVARROW (I,L) = SVARPAK (IOFF+I,L)
-      ENDDO
-      ENDDO
-C
-      DO I=IL1,IL2
-        ANROW  (I) = ANPAK  (IOFF+I)
-        DRROW  (I) = DRPAK  (IOFF+I)
-        FLGGROW(I) = FLGGPAK(IOFF+I)
-        FLGNROW(I) = FLGNPAK(IOFF+I)
-        FLGVROW(I) = FLGVPAK(IOFF+I)
-        FNLAROW(I) = FNLAPAK(IOFF+I)
-        FNROW  (I) = FNPAK  (IOFF+I)
-        FSGGROW(I) = FSGGPAK(IOFF+I)
-        FSGNROW(I) = FSGNPAK(IOFF+I)
-        FSGVROW(I) = FSGVPAK(IOFF+I)
-        FVGROW (I) = FVGPAK (IOFF+I)
-        FVNROW (I) = FVNPAK (IOFF+I)
-        GSNOROW(I) = GSNOPAK(IOFF+I)
-        HFCNROW(I) = HFCNPAK(IOFF+I)
-        HFCVROW(I) = HFCVPAK(IOFF+I)
-        HFLGROW(I) = HFLGPAK(IOFF+I)
-        HFLNROW(I) = HFLNPAK(IOFF+I)
-        HFLVROW(I) = HFLVPAK(IOFF+I)
-        HFSGROW(I) = HFSGPAK(IOFF+I)
-        HFSNROW(I) = HFSNPAK(IOFF+I)
-        HFSVROW(I) = HFSVPAK(IOFF+I)
-        HMFNROW(I) = HMFNPAK(IOFF+I)
-        HMFVROW(I) = HMFVPAK(IOFF+I)
-        MVROW  (I) = MVPAK  (IOFF+I)
-        PCPNROW(I) = PCPNPAK(IOFF+I)
-        PIGROW (I) = PIGPAK (IOFF+I)
-        PINROW (I) = PINPAK (IOFF+I)
-        PIVFROW(I) = PIVFPAK(IOFF+I)
-        PIVLROW(I) = PIVLPAK(IOFF+I)
-        QFGROW (I) = QFGPAK (IOFF+I)
-        QFNROW (I) = QFNPAK (IOFF+I)
-        QFVFROW(I) = QFVFPAK(IOFF+I)
-        QFVLROW(I) = QFVLPAK(IOFF+I)
-        RHONROW(I) = RHONPAK(IOFF+I)
-        ROFNROW(I) = ROFNPAK(IOFF+I)
-        ROFOROL(I) = ROFOPAL(IOFF+I)
-        ROFOROW(I) = ROFOPAK(IOFF+I)
-        ROFROL (I) = ROFPAL (IOFF+I)
-        ROFROW (I) = ROFPAK (IOFF+I)
-        ROFVROW(I) = ROFVPAK(IOFF+I)
-        ROVGROW(I) = ROVGPAK(IOFF+I)
-        SKYGROW(I) = SKYGPAK(IOFF+I)
-        SKYNROW(I) = SKYNPAK(IOFF+I)
-        SMLTROW(I) = SMLTPAK(IOFF+I)
-        TBASROW(I) = TBASPAK(IOFF+I)
-        TNROW  (I) = TNPAK  (IOFF+I)
-        TTROW  (I) = TTPAK  (IOFF+I)
-        TVROW  (I) = TVPAK  (IOFF+I)
-        WTRGROW(I) = WTRGPAK(IOFF+I)
-        WTRNROW(I) = WTRNPAK(IOFF+I)
-        WTRVROW(I) = WTRVPAK(IOFF+I)
-        WVFROW (I) = WVFPAK (IOFF+I)
-        WVLROW (I) = WVLPAK (IOFF+I)
-        ZNROW  (I) = ZNPAK  (IOFF+I)
-        GAROW  (I) = GAPAK  (IOFF+I)
-        HBLROW (I) = HBLPAK (IOFF+I)
-        ILMOROW(I) = ILMOPAK(IOFF+I)
-        PETROW(I)  = PETPAK (IOFF+I)
-        ROFBROW(I) = ROFBPAK(IOFF+I)
-        ROFSROW(I) = ROFSPAK(IOFF+I)
-        UEROW  (I) = UEPAK  (IOFF+I)
-        WSNOROW(I) = WSNOPAK(IOFF+I)
-        WTABROW(I) = WTABPAK(IOFF+I)
-        ZPNDROW(I) = ZPNDPAK(IOFF+I)
-        REFROW (I) = REFPAK (IOFF+I)
-        BCSNROW(I) = BCSNPAK(IOFF+I)
-        DEPBROW(I) = DEPBPAK(IOFF+I)
-      ENDDO
-C
-      CLDT3HROW(IL1:IL2)=CLDT3HPAK(IOFF+IL1:IOFF+IL2)
-      HFL3HROW (IL1:IL2)=HFL3HPAK (IOFF+IL1:IOFF+IL2)
-      HFS3HROW (IL1:IL2)=HFS3HPAK (IOFF+IL1:IOFF+IL2)
-      ROF3HROL (IL1:IL2)=ROF3HPAL (IOFF+IL1:IOFF+IL2)
-      WGL3HROW (IL1:IL2)=WGL3HPAK (IOFF+IL1:IOFF+IL2)
-      WGF3HROW (IL1:IL2)=WGF3HPAK (IOFF+IL1:IOFF+IL2)
-      PCP3HROW (IL1:IL2)=PCP3HPAK (IOFF+IL1:IOFF+IL2)
-      PCPC3HROW(IL1:IL2)=PCPC3HPAK(IOFF+IL1:IOFF+IL2)
-      PCPL3HROW(IL1:IL2)=PCPL3HPAK(IOFF+IL1:IOFF+IL2)
-      PCPS3HROW(IL1:IL2)=PCPS3HPAK(IOFF+IL1:IOFF+IL2)
-      PCPN3HROW(IL1:IL2)=PCPN3HPAK(IOFF+IL1:IOFF+IL2)
-      FDL3HROW (IL1:IL2)=FDL3HPAK (IOFF+IL1:IOFF+IL2)
-      FDLC3HROW(IL1:IL2)=FDLC3HPAK(IOFF+IL1:IOFF+IL2)
-      FLG3HROW (IL1:IL2)=FLG3HPAK (IOFF+IL1:IOFF+IL2)
-      FSS3HROW (IL1:IL2)=FSS3HPAK (IOFF+IL1:IOFF+IL2)
-      FSSC3HROW(IL1:IL2)=FSSC3HPAK(IOFF+IL1:IOFF+IL2)
-      FSD3HROW (IL1:IL2)=FSD3HPAK (IOFF+IL1:IOFF+IL2)
-      FSG3HROW (IL1:IL2)=FSG3HPAK (IOFF+IL1:IOFF+IL2)
-      FSGC3HROW(IL1:IL2)=FSGC3HPAK(IOFF+IL1:IOFF+IL2)
-      SQ3HROW  (IL1:IL2)=SQ3HPAK  (IOFF+IL1:IOFF+IL2)
-      ST3HROW  (IL1:IL2)=ST3HPAK  (IOFF+IL1:IOFF+IL2)
-      SU3HROW  (IL1:IL2)=SU3HPAK  (IOFF+IL1:IOFF+IL2)
-      SV3HROW  (IL1:IL2)=SV3HPAK  (IOFF+IL1:IOFF+IL2)
+gflxrow(il1:il2,:)  =gflxpak (ioff+il1:ioff+il2,:)
+!
+do l=1,ignd
+  do i=il1,il2
+    hfcgrow(i,l) = hfcgpak(ioff+i,l)
+    hmfgrow(i,l) = hmfgpak(ioff+i,l)
+    qfvgrow(i,l) = qfvgpak(ioff+i,l)
+    tgrow  (i,l) = tgpak  (ioff+i,l)
+    wgfrow (i,l) = wgfpak (ioff+i,l)
+    wglrow (i,l) = wglpak (ioff+i,l)
+  end do
+end do
+sandrot(il1:il2,:,:)=sandpat(ioff+il1:ioff+il2,:,:)
+clayrot(il1:il2,:,:)=claypat(ioff+il1:ioff+il2,:,:)
+orgmrot(il1:il2,:,:)=orgmpat(ioff+il1:ioff+il2,:,:)
+tgrot  (il1:il2,:,:)=tgpat  (ioff+il1:ioff+il2,:,:)
+thlqrot(il1:il2,:,:)=thlqpat(ioff+il1:ioff+il2,:,:)
+thicrot(il1:il2,:,:)=thicpat(ioff+il1:ioff+il2,:,:)
+if (kount>kstart) then
+  dlzwrot(il1:il2,:,:)=dlzwpat(ioff+il1:ioff+il2,:,:)
+  porgrot(il1:il2,:,:)=porgpat(ioff+il1:ioff+il2,:,:)
+  thfcrot(il1:il2,:,:)=thfcpat(ioff+il1:ioff+il2,:,:)
+  thlwrot(il1:il2,:,:)=thlwpat(ioff+il1:ioff+il2,:,:)
+  thrrot (il1:il2,:,:)=thrpat (ioff+il1:ioff+il2,:,:)
+  thmrot (il1:il2,:,:)=thmpat (ioff+il1:ioff+il2,:,:)
+  birot  (il1:il2,:,:)=bipat (ioff+il1:ioff+il2,:,:)
+  psisrot(il1:il2,:,:)=psispat(ioff+il1:ioff+il2,:,:)
+  grksrot(il1:il2,:,:)=grkspat(ioff+il1:ioff+il2,:,:)
+  thrarot(il1:il2,:,:)=thrapat(ioff+il1:ioff+il2,:,:)
+  hcpsrot(il1:il2,:,:)=hcpspat(ioff+il1:ioff+il2,:,:)
+  tcsrot (il1:il2,:,:)=tcspat (ioff+il1:ioff+il2,:,:)
+  psiwrot(il1:il2,:,:)=psiwpat(ioff+il1:ioff+il2,:,:)
+  zbtwrot(il1:il2,:,:)=zbtwpat(ioff+il1:ioff+il2,:,:)
+  isndrot(il1:il2,:,:)=isndpat(ioff+il1:ioff+il2,:,:)
+  !
+  algdvrot(il1:il2,:) =algdvpat(ioff+il1:ioff+il2,:)
+  algdnrot(il1:il2,:) =algdnpat(ioff+il1:ioff+il2,:)
+  algwvrot(il1:il2,:) =algwvpat(ioff+il1:ioff+il2,:)
+  algwnrot(il1:il2,:) =algwnpat(ioff+il1:ioff+il2,:)
+  igdrrot(il1:il2,:)  =igdrpat(ioff+il1:ioff+il2,:)
+end if
 
-      OLR3HROW(IL1:IL2)  = OLR3HPAK(IOFF+IL1:IOFF+IL2)
-      FSR3HROW(IL1:IL2)  = FSR3HPAK(IOFF+IL1:IOFF+IL2)
-      OLRC3HROW(IL1:IL2) = OLRC3HPAK(IOFF+IL1:IOFF+IL2)
-      FSRC3HROW(IL1:IL2) = FSRC3HPAK(IOFF+IL1:IOFF+IL2)
-      FSO3HROW(IL1:IL2)  = FSO3HPAK(IOFF+IL1:IOFF+IL2)
-      PWAT3HROW(IL1:IL2) = PWAT3HPAK(IOFF+IL1:IOFF+IL2)
-      CLWT3HROW(IL1:IL2) = CLWT3HPAK(IOFF+IL1:IOFF+IL2)
-      CICT3HROW(IL1:IL2) = CICT3HPAK(IOFF+IL1:IOFF+IL2)
-      PMSL3HROW(IL1:IL2) = PMSL3HPAK(IOFF+IL1:IOFF+IL2)
-C
-C  * INSTANTANEOUS VARIABLES FOR SAMPLING
-C
-      DO I=IL1,IL2
-         SWROL(I)    = SWPAL(IOFF+I)
-         SRHROL(I)     = SRHPAL(IOFF+I)
-         PCPROL(I)     = PCPPAL(IOFF+I)
-         PCPNROL(I)    = PCPNPAL(IOFF+I)
-         PCPCROL(I)    = PCPCPAL(IOFF+I)
-         QFSIROL(I)    = QFSIPAL(IOFF+I)
-         QFNROL(I)     = QFNPAL(IOFF+I)
-         QFVFROL(I)    = QFVFPAL(IOFF+I)
-         UFSINSTROL(I) = UFSINSTPAL(IOFF+I)
-         VFSINSTROL(I) = VFSINSTPAL(IOFF+I)
-         HFLIROL(I)    = HFLIPAL(IOFF+I)
-         HFSIROL(I)    = HFSIPAL(IOFF+I)
-         FDLROL(I)     = FDLPAL(IOFF+I)
-         FLGROL(I)     = FLGPAL(IOFF+I)
-         FSSROL(I)     = FSSPAL(IOFF+I)
-         FSGROL(I)     = FSGPAL(IOFF+I)
-         FSSCROL(I)    = FSSCPAL(IOFF+I)
-         FSGCROL(I)    = FSGCPAL(IOFF+I)
-         FDLCROL(I)    = FDLCPAL(IOFF+I)
-         FSOROL(I)     = FSOPAL(IOFF+I)
-         FSRROL(I)     = FSRPAL(IOFF+I)
-         OLRROL(I)     = OLRPAL(IOFF+I)
-         OLRCROL(I)    = OLRCPAL(IOFF+I)
-         FSRCROL(I)    = FSRCPAL(IOFF+I)
-         PWATIROL(I)   = PWATIPAL(IOFF+I)
-         CLDTROL(I)    = CLDTPAL(IOFF+I)
-         CLWTROL(I)    = CLWTPAL(IOFF+I)
-         CICTROL(I)    = CICTPAL(IOFF+I)
-         BALTROL(I)    = BALTPAL(IOFF+I)
-         PMSLIROL(I)   = PMSLIPAL(IOFF+I)
-         CDCBROL(I)    = CDCBPAL(IOFF+I)
-         CSCBROL(I)    = CSCBPAL(IOFF+I)
-         GTROL(I)      = GTPAL(IOFF+I)
-         TCDROL(I)     = TCDPAL(IOFF+I)
-         BCDROL(I)     = BCDPAL(IOFF+I)
-         PSROL(I)      = PSPAL(IOFF+I)
-         STROL(I)      = STPAL(IOFF+I)
-         SUROL(I)      = SUPAL(IOFF+I)
-         SVROL(I)      = SVPAL(IOFF+I)
-      END DO ! I
+!
+! * TKE fields
+!
+do l=1,ilev
+  do i=il1,il2
+    tkemrow (i,l) = tkempak (ioff+i,l)
+    xlmrow  (i,l) = xlmpak  (ioff+i,l)
+    svarrow (i,l) = svarpak (ioff+i,l)
+  end do
+end do
 
-      DO L = 1, ILEV
-         DO I = IL1, IL2
-           DMCROL(I,L)  = DMCPAL(I+IOFF,L)
-           TAROL(I,L)   = TAPAL(I+IOFF,L)
-           UAROL(I,L)   = UAPAL(I+IOFF,L)
-           VAROL(I,L)   = VAPAL(I+IOFF,L)
-           QAROL(I,L)   = QAPAL(I+IOFF,L)
-           RHROL(I,L)   = RHPAL(I+IOFF,L)
-           ZGROL(I,L)   = ZGPAL(I+IOFF,L)
-           RKHROL(I,L)  = RKHPAL(I+IOFF,L)
-           RKMROL(I,L)  = RKMPAL(I+IOFF,L)
-           RKQROL(I,L)  = RKQPAL(I+IOFF,L)
+do i=il1,il2
+  anrow  (i) = anpak  (ioff+i)
+  drrow  (i) = drpak  (ioff+i)
+  flggrow(i) = flggpak(ioff+i)
+  flgnrow(i) = flgnpak(ioff+i)
+  flgvrow(i) = flgvpak(ioff+i)
+  fnlarow(i) = fnlapak(ioff+i)
+  fnrow  (i) = fnpak  (ioff+i)
+  fsggrow(i) = fsggpak(ioff+i)
+  fsgnrow(i) = fsgnpak(ioff+i)
+  fsgvrow(i) = fsgvpak(ioff+i)
+  fvgrow (i) = fvgpak (ioff+i)
+  fvnrow (i) = fvnpak (ioff+i)
+  gsnorow(i) = gsnopak(ioff+i)
+  hfcnrow(i) = hfcnpak(ioff+i)
+  hfcvrow(i) = hfcvpak(ioff+i)
+  hflgrow(i) = hflgpak(ioff+i)
+  hflnrow(i) = hflnpak(ioff+i)
+  hflvrow(i) = hflvpak(ioff+i)
+  hfsgrow(i) = hfsgpak(ioff+i)
+  hfsnrow(i) = hfsnpak(ioff+i)
+  hfsvrow(i) = hfsvpak(ioff+i)
+  hmfnrow(i) = hmfnpak(ioff+i)
+  hmfvrow(i) = hmfvpak(ioff+i)
+  mvrow  (i) = mvpak  (ioff+i)
+  pcpnrow(i) = pcpnpak(ioff+i)
+  pigrow (i) = pigpak (ioff+i)
+  pinrow (i) = pinpak (ioff+i)
+  pivfrow(i) = pivfpak(ioff+i)
+  pivlrow(i) = pivlpak(ioff+i)
+  qfgrow (i) = qfgpak (ioff+i)
+  qfnrow (i) = qfnpak (ioff+i)
+  qfvfrow(i) = qfvfpak(ioff+i)
+  qfvlrow(i) = qfvlpak(ioff+i)
+  rhonrow(i) = rhonpak(ioff+i)
+  rofnrow(i) = rofnpak(ioff+i)
+  roforol(i) = rofopal(ioff+i)
+  roforow(i) = rofopak(ioff+i)
+  rofrol (i) = rofpal (ioff+i)
+  rofrow (i) = rofpak (ioff+i)
+  rofvrow(i) = rofvpak(ioff+i)
+  rovgrow(i) = rovgpak(ioff+i)
+  skygrow(i) = skygpak(ioff+i)
+  skynrow(i) = skynpak(ioff+i)
+  smltrow(i) = smltpak(ioff+i)
+  tbasrow(i) = tbaspak(ioff+i)
+  tnrow  (i) = tnpak  (ioff+i)
+  ttrow  (i) = ttpak  (ioff+i)
+  tvrow  (i) = tvpak  (ioff+i)
+  wtrgrow(i) = wtrgpak(ioff+i)
+  wtrnrow(i) = wtrnpak(ioff+i)
+  wtrvrow(i) = wtrvpak(ioff+i)
+  wvfrow (i) = wvfpak (ioff+i)
+  wvlrow (i) = wvlpak (ioff+i)
+  znrow  (i) = znpak  (ioff+i)
+  garow  (i) = gapak  (ioff+i)
+  hblrow (i) = hblpak (ioff+i)
+  ilmorow(i) = ilmopak(ioff+i)
+  petrow(i)  = petpak (ioff+i)
+  rofbrow(i) = rofbpak(ioff+i)
+  rofsrow(i) = rofspak(ioff+i)
+  uerow  (i) = uepak  (ioff+i)
+  wsnorow(i) = wsnopak(ioff+i)
+  wtabrow(i) = wtabpak(ioff+i)
+  zpndrow(i) = zpndpak(ioff+i)
+  refrow (i) = refpak (ioff+i)
+  bcsnrow(i) = bcsnpak(ioff+i)
+  depbrow(i) = depbpak(ioff+i)
+end do
+!
+cldt3hrow(il1:il2)=cldt3hpak(ioff+il1:ioff+il2)
+hfl3hrow (il1:il2)=hfl3hpak (ioff+il1:ioff+il2)
+hfs3hrow (il1:il2)=hfs3hpak (ioff+il1:ioff+il2)
+rof3hrol (il1:il2)=rof3hpal (ioff+il1:ioff+il2)
+wgl3hrow (il1:il2)=wgl3hpak (ioff+il1:ioff+il2)
+wgf3hrow (il1:il2)=wgf3hpak (ioff+il1:ioff+il2)
+pcp3hrow (il1:il2)=pcp3hpak (ioff+il1:ioff+il2)
+pcpc3hrow(il1:il2)=pcpc3hpak(ioff+il1:ioff+il2)
+pcpl3hrow(il1:il2)=pcpl3hpak(ioff+il1:ioff+il2)
+pcps3hrow(il1:il2)=pcps3hpak(ioff+il1:ioff+il2)
+pcpn3hrow(il1:il2)=pcpn3hpak(ioff+il1:ioff+il2)
+fdl3hrow (il1:il2)=fdl3hpak (ioff+il1:ioff+il2)
+fdlc3hrow(il1:il2)=fdlc3hpak(ioff+il1:ioff+il2)
+flg3hrow (il1:il2)=flg3hpak (ioff+il1:ioff+il2)
+fss3hrow (il1:il2)=fss3hpak (ioff+il1:ioff+il2)
+fssc3hrow(il1:il2)=fssc3hpak(ioff+il1:ioff+il2)
+fsd3hrow (il1:il2)=fsd3hpak (ioff+il1:ioff+il2)
+fsg3hrow (il1:il2)=fsg3hpak (ioff+il1:ioff+il2)
+fsgc3hrow(il1:il2)=fsgc3hpak(ioff+il1:ioff+il2)
+sq3hrow  (il1:il2)=sq3hpak  (ioff+il1:ioff+il2)
+st3hrow  (il1:il2)=st3hpak  (ioff+il1:ioff+il2)
+su3hrow  (il1:il2)=su3hpak  (ioff+il1:ioff+il2)
+sv3hrow  (il1:il2)=sv3hpak  (ioff+il1:ioff+il2)
 
-           TTPROL(I,L)  = TTPPAL(I+IOFF,L)
-           TTPPROL(I,L) = TTPPPAL(I+IOFF,L)
-           TTPVROL(I,L) = TTPVPAL(I+IOFF,L)
-           TTPLROL(I,L) = TTPLPAL(I+IOFF,L)
-           TTPSROL(I,L) = TTPSPAL(I+IOFF,L)
-           TTLCROL(I,L) = TTLCPAL(I+IOFF,L)
-           TTSCROL(I,L) = TTSCPAL(I+IOFF,L)
-           TTPCROL(I,L) = TTPCPAL(I+IOFF,L)
-           TTPMROL(I,L) = TTPMPAL(I+IOFF,L)
+olr3hrow(il1:il2)  = olr3hpak(ioff+il1:ioff+il2)
+fsr3hrow(il1:il2)  = fsr3hpak(ioff+il1:ioff+il2)
+olrc3hrow(il1:il2) = olrc3hpak(ioff+il1:ioff+il2)
+fsrc3hrow(il1:il2) = fsrc3hpak(ioff+il1:ioff+il2)
+fso3hrow(il1:il2)  = fso3hpak(ioff+il1:ioff+il2)
+pwat3hrow(il1:il2) = pwat3hpak(ioff+il1:ioff+il2)
+clwt3hrow(il1:il2) = clwt3hpak(ioff+il1:ioff+il2)
+cict3hrow(il1:il2) = cict3hpak(ioff+il1:ioff+il2)
+pmsl3hrow(il1:il2) = pmsl3hpak(ioff+il1:ioff+il2)
+!
+!  * instantaneous variables for sampling
+!
+do i=il1,il2
+  swrol(i)    = swpal(ioff+i)
+  srhrol(i)     = srhpal(ioff+i)
+  pcprol(i)     = pcppal(ioff+i)
+  pcpnrol(i)    = pcpnpal(ioff+i)
+  pcpcrol(i)    = pcpcpal(ioff+i)
+  qfsirol(i)    = qfsipal(ioff+i)
+  qfnrol(i)     = qfnpal(ioff+i)
+  qfvfrol(i)    = qfvfpal(ioff+i)
+  ufsinstrol(i) = ufsinstpal(ioff+i)
+  vfsinstrol(i) = vfsinstpal(ioff+i)
+  hflirol(i)    = hflipal(ioff+i)
+  hfsirol(i)    = hfsipal(ioff+i)
+  fdlrol(i)     = fdlpal(ioff+i)
+  flgrol(i)     = flgpal(ioff+i)
+  fssrol(i)     = fsspal(ioff+i)
+  fsgrol(i)     = fsgpal(ioff+i)
+  fsscrol(i)    = fsscpal(ioff+i)
+  fsgcrol(i)    = fsgcpal(ioff+i)
+  fdlcrol(i)    = fdlcpal(ioff+i)
+  fsorol(i)     = fsopal(ioff+i)
+  fsrrol(i)     = fsrpal(ioff+i)
+  olrrol(i)     = olrpal(ioff+i)
+  olrcrol(i)    = olrcpal(ioff+i)
+  fsrcrol(i)    = fsrcpal(ioff+i)
+  pwatirol(i)   = pwatipal(ioff+i)
+  cldtrol(i)    = cldtpal(ioff+i)
+  clwtrol(i)    = clwtpal(ioff+i)
+  cictrol(i)    = cictpal(ioff+i)
+  baltrol(i)    = baltpal(ioff+i)
+  pmslirol(i)   = pmslipal(ioff+i)
+  cdcbrol(i)    = cdcbpal(ioff+i)
+  cscbrol(i)    = cscbpal(ioff+i)
+  gtrol(i)      = gtpal(ioff+i)
+  tcdrol(i)     = tcdpal(ioff+i)
+  bcdrol(i)     = bcdpal(ioff+i)
+  psrol(i)      = pspal(ioff+i)
+  strol(i)      = stpal(ioff+i)
+  surol(i)      = supal(ioff+i)
+  svrol(i)      = svpal(ioff+i)
+end do ! i
 
-           QTPROL(I,L)  = QTPPAL(I+IOFF,L)
-           QTPPROL(I,L) = QTPPPAL(I+IOFF,L)
-           QTPVROL(I,L) = QTPVPAL(I+IOFF,L)
-           QTPCROL(I,L) = QTPCPAL(I+IOFF,L)
-           QTPMROL(I,L) = QTPMPAL(I+IOFF,L)
-        END DO ! I
-      END DO ! L
+do l = 1, ilev
+  do i = il1, il2
+    dmcrol(i,l)  = dmcpal(i+ioff,l)
+    tarol(i,l)   = tapal(i+ioff,l)
+    uarol(i,l)   = uapal(i+ioff,l)
+    varol(i,l)   = vapal(i+ioff,l)
+    qarol(i,l)   = qapal(i+ioff,l)
+    rhrol(i,l)   = rhpal(i+ioff,l)
+    zgrol(i,l)   = zgpal(i+ioff,l)
+    rkhrol(i,l)  = rkhpal(i+ioff,l)
+    rkmrol(i,l)  = rkmpal(i+ioff,l)
+    rkqrol(i,l)  = rkqpal(i+ioff,l)
 
-      ANROT(IL1:IL2,:)=ANPAT(IOFF+IL1:IOFF+IL2,:)
-      DPTHROT(IL1:IL2,:)=DPTHPAT(IOFF+IL1:IOFF+IL2,:)
-      DRNROT(IL1:IL2,:)=DRNPAT(IOFF+IL1:IOFF+IL2,:)
-      FNROT(IL1:IL2,:)=FNPAT(IOFF+IL1:IOFF+IL2,:)
-      MVROT(IL1:IL2,:)=MVPAT(IOFF+IL1:IOFF+IL2,:)
-      QAVROT(IL1:IL2,:)=QAVPAT(IOFF+IL1:IOFF+IL2,:)
-      RHONROT(IL1:IL2,:)=RHONPAT(IOFF+IL1:IOFF+IL2,:)
-      SOCIROT(IL1:IL2,:)=SOCIPAT(IOFF+IL1:IOFF+IL2,:)
-      TAVROT(IL1:IL2,:)=TAVPAT(IOFF+IL1:IOFF+IL2,:)
-      TBASROT(IL1:IL2,:)=TBASPAT(IOFF+IL1:IOFF+IL2,:)
-      TNROT(IL1:IL2,:)=TNPAT(IOFF+IL1:IOFF+IL2,:)
-      TPNDROT(IL1:IL2,:)=TPNDPAT(IOFF+IL1:IOFF+IL2,:)
-      TTROT(IL1:IL2,:)=TTPAT(IOFF+IL1:IOFF+IL2,:)
-      TVROT(IL1:IL2,:)=TVPAT(IOFF+IL1:IOFF+IL2,:)
-      WSNOROT(IL1:IL2,:)=WSNOPAT(IOFF+IL1:IOFF+IL2,:)
-      WVFROT(IL1:IL2,:)=WVFPAT(IOFF+IL1:IOFF+IL2,:)
-      WVLROT(IL1:IL2,:)=WVLPAT(IOFF+IL1:IOFF+IL2,:)
-      ZPNDROT(IL1:IL2,:)=ZPNDPAT(IOFF+IL1:IOFF+IL2,:)
-      REFROT(IL1:IL2,:)=REFPAT(IOFF+IL1:IOFF+IL2,:)
-      BCSNROT(IL1:IL2,:)=BCSNPAT(IOFF+IL1:IOFF+IL2,:)
-C
-      FAREROT(IL1:IL2,:)=FAREPAT(IOFF+IL1:IOFF+IL2,:)
-      TSFSROT(IL1:IL2,:,:)=TSFSPAT(IOFF+IL1:IOFF+IL2,:,:)
+    ttprol(i,l)  = ttppal(i+ioff,l)
+    ttpprol(i,l) = ttpppal(i+ioff,l)
+    ttpvrol(i,l) = ttpvpal(i+ioff,l)
+    ttplrol(i,l) = ttplpal(i+ioff,l)
+    ttpsrol(i,l) = ttpspal(i+ioff,l)
+    ttlcrol(i,l) = ttlcpal(i+ioff,l)
+    ttscrol(i,l) = ttscpal(i+ioff,l)
+    ttpcrol(i,l) = ttpcpal(i+ioff,l)
+    ttpmrol(i,l) = ttpmpal(i+ioff,l)
+
+    qtprol(i,l)  = qtppal(i+ioff,l)
+    qtpprol(i,l) = qtpppal(i+ioff,l)
+    qtpvrol(i,l) = qtpvpal(i+ioff,l)
+    qtpcrol(i,l) = qtpcpal(i+ioff,l)
+    qtpmrol(i,l) = qtpmpal(i+ioff,l)
+  end do ! i
+end do ! l
+
+anrot(il1:il2,:)=anpat(ioff+il1:ioff+il2,:)
+dpthrot(il1:il2,:)=dpthpat(ioff+il1:ioff+il2,:)
+drnrot(il1:il2,:)=drnpat(ioff+il1:ioff+il2,:)
+fnrot(il1:il2,:)=fnpat(ioff+il1:ioff+il2,:)
+mvrot(il1:il2,:)=mvpat(ioff+il1:ioff+il2,:)
+qavrot(il1:il2,:)=qavpat(ioff+il1:ioff+il2,:)
+rhonrot(il1:il2,:)=rhonpat(ioff+il1:ioff+il2,:)
+socirot(il1:il2,:)=socipat(ioff+il1:ioff+il2,:)
+tavrot(il1:il2,:)=tavpat(ioff+il1:ioff+il2,:)
+tbasrot(il1:il2,:)=tbaspat(ioff+il1:ioff+il2,:)
+tnrot(il1:il2,:)=tnpat(ioff+il1:ioff+il2,:)
+tpndrot(il1:il2,:)=tpndpat(ioff+il1:ioff+il2,:)
+ttrot(il1:il2,:)=ttpat(ioff+il1:ioff+il2,:)
+tvrot(il1:il2,:)=tvpat(ioff+il1:ioff+il2,:)
+wsnorot(il1:il2,:)=wsnopat(ioff+il1:ioff+il2,:)
+wvfrot(il1:il2,:)=wvfpat(ioff+il1:ioff+il2,:)
+wvlrot(il1:il2,:)=wvlpat(ioff+il1:ioff+il2,:)
+zpndrot(il1:il2,:)=zpndpat(ioff+il1:ioff+il2,:)
+refrot(il1:il2,:)=refpat(ioff+il1:ioff+il2,:)
+bcsnrot(il1:il2,:)=bcsnpat(ioff+il1:ioff+il2,:)
+!
+farerot(il1:il2,:)=farepat(ioff+il1:ioff+il2,:)
+tsfsrot(il1:il2,:,:)=tsfspat(ioff+il1:ioff+il2,:,:)
 #if defined (agcm_ctem)
 
-      RMATCROT  (IL1:IL2,:,:,:) = RMATCPAT  (IOFF+IL1:IOFF+IL2,:,:,:)
-      RTCTMROT  (IL1:IL2,:,:,:) = RTCTMPAT  (IOFF+IL1:IOFF+IL2,:,:,:)
+      rmatcrot  (il1:il2,:,:,:) = rmatcpat  (ioff+il1:ioff+il2,:,:,:)
+      rtctmrot  (il1:il2,:,:,:) = rtctmpat  (ioff+il1:ioff+il2,:,:,:)
 
-      CFCANROT  (IL1:IL2,:,:) = CFCANPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      ZOLNCROT  (IL1:IL2,:,:) = ZOLNCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      AILCROT   (IL1:IL2,:,:) = AILCPAT   (IOFF+IL1:IOFF+IL2,:,:)
-      CMASCROT  (IL1:IL2,:,:) = CMASCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      CALVCROT  (IL1:IL2,:,:) = CALVCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      CALICROT  (IL1:IL2,:,:) = CALICPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      PAICROT   (IL1:IL2,:,:) = PAICPAT   (IOFF+IL1:IOFF+IL2,:,:)
-      SLAICROT  (IL1:IL2,:,:) = SLAICPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      FCANCROT  (IL1:IL2,:,:) = FCANCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      TODFCROT  (IL1:IL2,:,:) = TODFCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      AILCGROT  (IL1:IL2,:,:) = AILCGPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      SLAIROT   (IL1:IL2,:,:) = SLAIPAT   (IOFF+IL1:IOFF+IL2,:,:)
+      cfcanrot  (il1:il2,:,:) = cfcanpat  (ioff+il1:ioff+il2,:,:)
+      zolncrot  (il1:il2,:,:) = zolncpat  (ioff+il1:ioff+il2,:,:)
+      ailcrot   (il1:il2,:,:) = ailcpat   (ioff+il1:ioff+il2,:,:)
+      cmascrot  (il1:il2,:,:) = cmascpat  (ioff+il1:ioff+il2,:,:)
+      calvcrot  (il1:il2,:,:) = calvcpat  (ioff+il1:ioff+il2,:,:)
+      calicrot  (il1:il2,:,:) = calicpat  (ioff+il1:ioff+il2,:,:)
+      paicrot   (il1:il2,:,:) = paicpat   (ioff+il1:ioff+il2,:,:)
+      slaicrot  (il1:il2,:,:) = slaicpat  (ioff+il1:ioff+il2,:,:)
+      fcancrot  (il1:il2,:,:) = fcancpat  (ioff+il1:ioff+il2,:,:)
+      todfcrot  (il1:il2,:,:) = todfcpat  (ioff+il1:ioff+il2,:,:)
+      ailcgrot  (il1:il2,:,:) = ailcgpat  (ioff+il1:ioff+il2,:,:)
+      slairot   (il1:il2,:,:) = slaipat   (ioff+il1:ioff+il2,:,:)
 
-      FSNOWRTL  (IL1:IL2,:)     = FSNOWPTL  (IOFF+IL1:IOFF+IL2,:)
-      TCANORTL  (IL1:IL2,:)     = TCANOPTL  (IOFF+IL1:IOFF+IL2,:)
-      TCANSRTL  (IL1:IL2,:)     = TCANSPTL  (IOFF+IL1:IOFF+IL2,:)
-      TARTL     (IL1:IL2,:)     = TAPTL     (IOFF+IL1:IOFF+IL2,:)
-      CFLUXCSROT(IL1:IL2,:)     = CFLUXCSPAT(IOFF+IL1:IOFF+IL2,:)
-      CFLUXCGROT(IL1:IL2,:)     = CFLUXCGPAT(IOFF+IL1:IOFF+IL2,:)
-      CO2CG1ROT (IL1:IL2,:,:)   = CO2CG1PAT (IOFF+IL1:IOFF+IL2,:,:)
-      CO2CG2ROT (IL1:IL2,:,:)   = CO2CG2PAT (IOFF+IL1:IOFF+IL2,:,:)
-      CO2CS1ROT (IL1:IL2,:,:)   = CO2CS1PAT (IOFF+IL1:IOFF+IL2,:,:)
-      CO2CS2ROT (IL1:IL2,:,:)   = CO2CS2PAT (IOFF+IL1:IOFF+IL2,:,:)
-      ANCGRTL   (IL1:IL2,:,:)   = ANCGPTL   (IOFF+IL1:IOFF+IL2,:,:)
-      ANCSRTL   (IL1:IL2,:,:)   = ANCSPTL   (IOFF+IL1:IOFF+IL2,:,:)
-      RMLCGRTL  (IL1:IL2,:,:)   = RMLCGPTL  (IOFF+IL1:IOFF+IL2,:,:)
-      RMLCSRTL  (IL1:IL2,:,:)   = RMLCSPTL  (IOFF+IL1:IOFF+IL2,:,:)
+      fsnowrtl  (il1:il2,:)     = fsnowptl  (ioff+il1:ioff+il2,:)
+      tcanortl  (il1:il2,:)     = tcanoptl  (ioff+il1:ioff+il2,:)
+      tcansrtl  (il1:il2,:)     = tcansptl  (ioff+il1:ioff+il2,:)
+      tartl     (il1:il2,:)     = taptl     (ioff+il1:ioff+il2,:)
+      cfluxcsrot(il1:il2,:)     = cfluxcspat(ioff+il1:ioff+il2,:)
+      cfluxcgrot(il1:il2,:)     = cfluxcgpat(ioff+il1:ioff+il2,:)
+      co2cg1rot (il1:il2,:,:)   = co2cg1pat (ioff+il1:ioff+il2,:,:)
+      co2cg2rot (il1:il2,:,:)   = co2cg2pat (ioff+il1:ioff+il2,:,:)
+      co2cs1rot (il1:il2,:,:)   = co2cs1pat (ioff+il1:ioff+il2,:,:)
+      co2cs2rot (il1:il2,:,:)   = co2cs2pat (ioff+il1:ioff+il2,:,:)
+      ancgrtl   (il1:il2,:,:)   = ancgptl   (ioff+il1:ioff+il2,:,:)
+      ancsrtl   (il1:il2,:,:)   = ancsptl   (ioff+il1:ioff+il2,:,:)
+      rmlcgrtl  (il1:il2,:,:)   = rmlcgptl  (ioff+il1:ioff+il2,:,:)
+      rmlcsrtl  (il1:il2,:,:)   = rmlcsptl  (ioff+il1:ioff+il2,:,:)
 
-      TBARRTL   (IL1:IL2,:,:)   = TBARPTL   (IOFF+IL1:IOFF+IL2,:,:)
-      TBARCRTL  (IL1:IL2,:,:)   = TBARCPTL  (IOFF+IL1:IOFF+IL2,:,:)
-      TBARCSRTL (IL1:IL2,:,:)   = TBARCSPTL (IOFF+IL1:IOFF+IL2,:,:)
-      TBARGRTL  (IL1:IL2,:,:)   = TBARGPTL  (IOFF+IL1:IOFF+IL2,:,:)
-      TBARGSRTL (IL1:IL2,:,:)   = TBARGSPTL (IOFF+IL1:IOFF+IL2,:,:)
-      THLIQCRTL (IL1:IL2,:,:)   = THLIQCPTL (IOFF+IL1:IOFF+IL2,:,:)
-      THLIQGRTL (IL1:IL2,:,:)   = THLIQGPTL (IOFF+IL1:IOFF+IL2,:,:)
-      THICECRTL (IL1:IL2,:,:)   = THICECPTL (IOFF+IL1:IOFF+IL2,:,:)
-C
-C     * INVARIANT.
-C
-      WETFROW   (IL1:IL2)       = WETFPAK   (IOFF+IL1:IOFF+IL2)
-      WETSROW   (IL1:IL2)       = WETSPAK   (IOFF+IL1:IOFF+IL2)
-      LGHTROW   (IL1:IL2)       = LGHTPAK   (IOFF+IL1:IOFF+IL2)
-C
-C     * TIME VARYING.
-C
-      SOILCROT  (IL1:IL2,:,:)   = SOILCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      LITRCROT  (IL1:IL2,:,:)   = LITRCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      ROOTCROT  (IL1:IL2,:,:)   = ROOTCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      STEMCROT  (IL1:IL2,:,:)   = STEMCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      GLEAFCROT (IL1:IL2,:,:)   = GLEAFCPAT (IOFF+IL1:IOFF+IL2,:,:)
-      BLEAFCROT (IL1:IL2,:,:)   = BLEAFCPAT (IOFF+IL1:IOFF+IL2,:,:)
-      FALLHROT  (IL1:IL2,:,:)   = FALLHPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      POSPHROT  (IL1:IL2,:,:)   = POSPHPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      LEAFSROT  (IL1:IL2,:,:)   = LEAFSPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      GROWTROT  (IL1:IL2,:,:)   = GROWTPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      LASTRROT  (IL1:IL2,:,:)   = LASTRPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      LASTSROT  (IL1:IL2,:,:)   = LASTSPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      THISYLROT (IL1:IL2,:,:)   = THISYLPAT (IOFF+IL1:IOFF+IL2,:,:)
-      STEMHROT  (IL1:IL2,:,:)   = STEMHPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      ROOTHROT  (IL1:IL2,:,:)   = ROOTHPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      TEMPCROT  (IL1:IL2,:,:)   = TEMPCPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      AILCBROT  (IL1:IL2,:,:)   = AILCBPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      BMASVROT  (IL1:IL2,:,:)   = BMASVPAT  (IOFF+IL1:IOFF+IL2,:,:)
-      VEGHROT   (IL1:IL2,:,:)   = VEGHPAT   (IOFF+IL1:IOFF+IL2,:,:)
-      ROOTDROT  (IL1:IL2,:,:)   = ROOTDPAT  (IOFF+IL1:IOFF+IL2,:,:)
-C
-      PREFROT   (IL1:IL2,:,:)   = PREFPAT   (IOFF+IL1:IOFF+IL2,:,:)
-      NEWFROT   (IL1:IL2,:,:)   = NEWFPAT   (IOFF+IL1:IOFF+IL2,:,:)
-C
-      CVEGROT   (IL1:IL2,:)     = CVEGPAT   (IOFF+IL1:IOFF+IL2,:)
-      CDEBROT   (IL1:IL2,:)     = CDEBPAT   (IOFF+IL1:IOFF+IL2,:)
-      CHUMROT   (IL1:IL2,:)     = CHUMPAT   (IOFF+IL1:IOFF+IL2,:)
-      FCOLROT   (IL1:IL2,:)     = FCOLPAT   (IOFF+IL1:IOFF+IL2,:)
-C
-C     * CTEM DIAGNOSTIC OUTPUT FIELDS.
-C     * NOTE THAT SAMPLED FIELDS DON'T HAVE TO BE
-C     * UNPACKED SINCE THEY ARE ZEROED OUT IN
-C     * SFCPROC2 PRIOR TO ACCUMULATION OVER TILES!
-C
-      CFNPROW(IL1:IL2) = CFNPPAK(IOFF+IL1:IOFF+IL2)
-      CFNEROW(IL1:IL2) = CFNEPAK(IOFF+IL1:IOFF+IL2)
-      CFRVROW(IL1:IL2) = CFRVPAK(IOFF+IL1:IOFF+IL2)
-      CFGPROW(IL1:IL2) = CFGPPAK(IOFF+IL1:IOFF+IL2)
-      CFNBROW(IL1:IL2) = CFNBPAK(IOFF+IL1:IOFF+IL2)
-      CFFVROW(IL1:IL2) = CFFVPAK(IOFF+IL1:IOFF+IL2)
-      CFFDROW(IL1:IL2) = CFFDPAK(IOFF+IL1:IOFF+IL2)
-      CFLVROW(IL1:IL2) = CFLVPAK(IOFF+IL1:IOFF+IL2)
-      CFLDROW(IL1:IL2) = CFLDPAK(IOFF+IL1:IOFF+IL2)
-      CFLHROW(IL1:IL2) = CFLHPAK(IOFF+IL1:IOFF+IL2)
-      CBRNROW(IL1:IL2) = CBRNPAK(IOFF+IL1:IOFF+IL2)
-      CFRHROW(IL1:IL2) = CFRHPAK(IOFF+IL1:IOFF+IL2)
-      CFHTROW(IL1:IL2) = CFHTPAK(IOFF+IL1:IOFF+IL2)
-      CFLFROW(IL1:IL2) = CFLFPAK(IOFF+IL1:IOFF+IL2)
-      CFRDROW(IL1:IL2) = CFRDPAK(IOFF+IL1:IOFF+IL2)
-      CFRGROW(IL1:IL2) = CFRGPAK(IOFF+IL1:IOFF+IL2)
-      CFRMROW(IL1:IL2) = CFRMPAK(IOFF+IL1:IOFF+IL2)
-      CFNLROW(IL1:IL2) = CFNLPAK(IOFF+IL1:IOFF+IL2)
-      CFNSROW(IL1:IL2) = CFNSPAK(IOFF+IL1:IOFF+IL2)
-      CFNRROW(IL1:IL2) = CFNRPAK(IOFF+IL1:IOFF+IL2)
-      CH4HROW(IL1:IL2) = CH4HPAK(IOFF+IL1:IOFF+IL2)
-      CH4NROW(IL1:IL2) = CH4NPAK(IOFF+IL1:IOFF+IL2)
-      WFRAROW(IL1:IL2) = WFRAPAK(IOFF+IL1:IOFF+IL2)
-      CW1DROW(IL1:IL2) = CW1DPAK(IOFF+IL1:IOFF+IL2)
-      CW2DROW(IL1:IL2) = CW2DPAK(IOFF+IL1:IOFF+IL2)
-      FCOLROW(IL1:IL2) = FCOLPAK(IOFF+IL1:IOFF+IL2)
+      tbarrtl   (il1:il2,:,:)   = tbarptl   (ioff+il1:ioff+il2,:,:)
+      tbarcrtl  (il1:il2,:,:)   = tbarcptl  (ioff+il1:ioff+il2,:,:)
+      tbarcsrtl (il1:il2,:,:)   = tbarcsptl (ioff+il1:ioff+il2,:,:)
+      tbargrtl  (il1:il2,:,:)   = tbargptl  (ioff+il1:ioff+il2,:,:)
+      tbargsrtl (il1:il2,:,:)   = tbargsptl (ioff+il1:ioff+il2,:,:)
+      thliqcrtl (il1:il2,:,:)   = thliqcptl (ioff+il1:ioff+il2,:,:)
+      thliqgrtl (il1:il2,:,:)   = thliqgptl (ioff+il1:ioff+il2,:,:)
+      thicecrtl (il1:il2,:,:)   = thicecptl (ioff+il1:ioff+il2,:,:)
+!
+!     * invariant.
+!
+      wetfrow   (il1:il2)       = wetfpak   (ioff+il1:ioff+il2)
+      wetsrow   (il1:il2)       = wetspak   (ioff+il1:ioff+il2)
+      lghtrow   (il1:il2)       = lghtpak   (ioff+il1:ioff+il2)
+!
+!     * time varying.
+!
+      soilcrot  (il1:il2,:,:)   = soilcpat  (ioff+il1:ioff+il2,:,:)
+      litrcrot  (il1:il2,:,:)   = litrcpat  (ioff+il1:ioff+il2,:,:)
+      rootcrot  (il1:il2,:,:)   = rootcpat  (ioff+il1:ioff+il2,:,:)
+      stemcrot  (il1:il2,:,:)   = stemcpat  (ioff+il1:ioff+il2,:,:)
+      gleafcrot (il1:il2,:,:)   = gleafcpat (ioff+il1:ioff+il2,:,:)
+      bleafcrot (il1:il2,:,:)   = bleafcpat (ioff+il1:ioff+il2,:,:)
+      fallhrot  (il1:il2,:,:)   = fallhpat  (ioff+il1:ioff+il2,:,:)
+      posphrot  (il1:il2,:,:)   = posphpat  (ioff+il1:ioff+il2,:,:)
+      leafsrot  (il1:il2,:,:)   = leafspat  (ioff+il1:ioff+il2,:,:)
+      growtrot  (il1:il2,:,:)   = growtpat  (ioff+il1:ioff+il2,:,:)
+      lastrrot  (il1:il2,:,:)   = lastrpat  (ioff+il1:ioff+il2,:,:)
+      lastsrot  (il1:il2,:,:)   = lastspat  (ioff+il1:ioff+il2,:,:)
+      thisylrot (il1:il2,:,:)   = thisylpat (ioff+il1:ioff+il2,:,:)
+      stemhrot  (il1:il2,:,:)   = stemhpat  (ioff+il1:ioff+il2,:,:)
+      roothrot  (il1:il2,:,:)   = roothpat  (ioff+il1:ioff+il2,:,:)
+      tempcrot  (il1:il2,:,:)   = tempcpat  (ioff+il1:ioff+il2,:,:)
+      ailcbrot  (il1:il2,:,:)   = ailcbpat  (ioff+il1:ioff+il2,:,:)
+      bmasvrot  (il1:il2,:,:)   = bmasvpat  (ioff+il1:ioff+il2,:,:)
+      veghrot   (il1:il2,:,:)   = veghpat   (ioff+il1:ioff+il2,:,:)
+      rootdrot  (il1:il2,:,:)   = rootdpat  (ioff+il1:ioff+il2,:,:)
+!
+      prefrot   (il1:il2,:,:)   = prefpat   (ioff+il1:ioff+il2,:,:)
+      newfrot   (il1:il2,:,:)   = newfpat   (ioff+il1:ioff+il2,:,:)
+!
+      cvegrot   (il1:il2,:)     = cvegpat   (ioff+il1:ioff+il2,:)
+      cdebrot   (il1:il2,:)     = cdebpat   (ioff+il1:ioff+il2,:)
+      chumrot   (il1:il2,:)     = chumpat   (ioff+il1:ioff+il2,:)
+      fcolrot   (il1:il2,:)     = fcolpat   (ioff+il1:ioff+il2,:)
+!
+!     * ctem diagnostic output fields.
+!     * NOTE THAT SAMPLED FIELDS DON'T HAVE TO BE
+!     * unpacked since they are zeroed out in
+!     * sfcproc2 prior to accumulation over tiles !
+!
+      cfnprow(il1:il2) = cfnppak(ioff+il1:ioff+il2)
+      cfnerow(il1:il2) = cfnepak(ioff+il1:ioff+il2)
+      cfrvrow(il1:il2) = cfrvpak(ioff+il1:ioff+il2)
+      cfgprow(il1:il2) = cfgppak(ioff+il1:ioff+il2)
+      cfnbrow(il1:il2) = cfnbpak(ioff+il1:ioff+il2)
+      cffvrow(il1:il2) = cffvpak(ioff+il1:ioff+il2)
+      cffdrow(il1:il2) = cffdpak(ioff+il1:ioff+il2)
+      cflvrow(il1:il2) = cflvpak(ioff+il1:ioff+il2)
+      cfldrow(il1:il2) = cfldpak(ioff+il1:ioff+il2)
+      cflhrow(il1:il2) = cflhpak(ioff+il1:ioff+il2)
+      cbrnrow(il1:il2) = cbrnpak(ioff+il1:ioff+il2)
+      cfrhrow(il1:il2) = cfrhpak(ioff+il1:ioff+il2)
+      cfhtrow(il1:il2) = cfhtpak(ioff+il1:ioff+il2)
+      cflfrow(il1:il2) = cflfpak(ioff+il1:ioff+il2)
+      cfrdrow(il1:il2) = cfrdpak(ioff+il1:ioff+il2)
+      cfrgrow(il1:il2) = cfrgpak(ioff+il1:ioff+il2)
+      cfrmrow(il1:il2) = cfrmpak(ioff+il1:ioff+il2)
+      cfnlrow(il1:il2) = cfnlpak(ioff+il1:ioff+il2)
+      cfnsrow(il1:il2) = cfnspak(ioff+il1:ioff+il2)
+      cfnrrow(il1:il2) = cfnrpak(ioff+il1:ioff+il2)
+      ch4hrow(il1:il2) = ch4hpak(ioff+il1:ioff+il2)
+      ch4nrow(il1:il2) = ch4npak(ioff+il1:ioff+il2)
+      wfrarow(il1:il2) = wfrapak(ioff+il1:ioff+il2)
+      cw1drow(il1:il2) = cw1dpak(ioff+il1:ioff+il2)
+      cw2drow(il1:il2) = cw2dpak(ioff+il1:ioff+il2)
+      fcolrow(il1:il2) = fcolpak(ioff+il1:ioff+il2)
 
-C
-C Instantaneous output (used for subdaily output)
-C
-      CFGPROL(IL1:IL2) = CFGPPAL(IOFF+IL1:IOFF+IL2)
-      CFRVROL(IL1:IL2) = CFRVPAL(IOFF+IL1:IOFF+IL2)
-      CFRHROL(IL1:IL2) = CFRHPAL(IOFF+IL1:IOFF+IL2)
-      CFRDROL(IL1:IL2) = CFRDPAL(IOFF+IL1:IOFF+IL2)
+!
+! instantaneous output (used for subdaily output)
+!
+      cfgprol(il1:il2) = cfgppal(ioff+il1:ioff+il2)
+      cfrvrol(il1:il2) = cfrvpal(ioff+il1:ioff+il2)
+      cfrhrol(il1:il2) = cfrhpal(ioff+il1:ioff+il2)
+      cfrdrol(il1:il2) = cfrdpal(ioff+il1:ioff+il2)
 
 #endif
 #if defined explvol
-C
-C     * EXPLOSIVE VOLCANO FIELDS.
-C
-      VTAUROW(IL1:IL2) = VTAUPAK(IOFF+IL1:IOFF+IL2)
-      VTAUROL(IL1:IL2) = VTAUPAL(IOFF+IL1:IOFF+IL2)
-      TROPROW(IL1:IL2) = TROPPAK(IOFF+IL1:IOFF+IL2)
-      TROPROL(IL1:IL2) = TROPPAL(IOFF+IL1:IOFF+IL2)
+!
+!     * explosive volcano fields.
+!
+      vtaurow(il1:il2) = vtaupak(ioff+il1:ioff+il2)
+      vtaurol(il1:il2) = vtaupal(ioff+il1:ioff+il2)
+      troprow(il1:il2) = troppak(ioff+il1:ioff+il2)
+      troprol(il1:il2) = troppal(ioff+il1:ioff+il2)
 
-      DO IB = 1, NBS
-         DO L = 1, LEVSA
-            DO I = IL1, IL2
-               SW_EXT_SA_ROW(I,L,IB) = SW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB)
-               SW_EXT_SA_ROL(I,L,IB) = SW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB)
-               SW_SSA_SA_ROW(I,L,IB) = SW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB)
-               SW_SSA_SA_ROL(I,L,IB) = SW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB)
-               SW_G_SA_ROW(I,L,IB)   = SW_G_SA_PAK(IOFFZ+IL1Z,L,IB)
-               SW_G_SA_ROL(I,L,IB)   = SW_G_SA_PAL(IOFFZ+IL1Z,L,IB)
-            END DO ! I
-         END DO ! L
-      END DO ! IB
+      do ib = 1, nbs
+         do l = 1, levsa
+	   do i = il1, il2
+	      sw_ext_sa_row(i,l,ib) = sw_ext_sa_pak(ioffz+il1z,l,ib)
+	      sw_ext_sa_rol(i,l,ib) = sw_ext_sa_pal(ioffz+il1z,l,ib)
+	      sw_ssa_sa_row(i,l,ib) = sw_ssa_sa_pak(ioffz+il1z,l,ib)
+	      sw_ssa_sa_rol(i,l,ib) = sw_ssa_sa_pal(ioffz+il1z,l,ib)
+	      sw_g_sa_row(i,l,ib)   = sw_g_sa_pak(ioffz+il1z,l,ib)
+	      sw_g_sa_rol(i,l,ib)   = sw_g_sa_pal(ioffz+il1z,l,ib)
+            end do ! i
+         end do ! l
+      end do ! ib
 
-      DO IB = 1, NBL
-         DO L = 1, LEVSA
-            DO I = IL1, IL2
-               LW_EXT_SA_ROW(I,L,IB) = LW_EXT_SA_PAK(IOFFZ+IL1Z,L,IB)
-               LW_EXT_SA_ROL(I,L,IB) = LW_EXT_SA_PAL(IOFFZ+IL1Z,L,IB)
-               LW_SSA_SA_ROW(I,L,IB) = LW_SSA_SA_PAK(IOFFZ+IL1Z,L,IB)
-               LW_SSA_SA_ROL(I,L,IB) = LW_SSA_SA_PAL(IOFFZ+IL1Z,L,IB)
-               LW_G_SA_ROW(I,L,IB)   = LW_G_SA_PAK(IOFFZ+IL1Z,L,IB)
-               LW_G_SA_ROL(I,L,IB)   = LW_G_SA_PAL(IOFFZ+IL1Z,L,IB)
-            END DO ! I
-         END DO ! L
-      END DO ! IB
+      do ib = 1, nbl
+         do l = 1, levsa
+	    do i = il1, il2
+	      lw_ext_sa_row(i,l,ib) = lw_ext_sa_pak(ioffz+il1z,l,ib)
+	      lw_ext_sa_rol(i,l,ib) = lw_ext_sa_pal(ioffz+il1z,l,ib)
+	      lw_ssa_sa_row(i,l,ib) = lw_ssa_sa_pak(ioffz+il1z,l,ib)
+	      lw_ssa_sa_rol(i,l,ib) = lw_ssa_sa_pal(ioffz+il1z,l,ib)
+	      lw_g_sa_row(i,l,ib)   = lw_g_sa_pak(ioffz+il1z,l,ib)
+	      lw_g_sa_rol(i,l,ib)   = lw_g_sa_pal(ioffz+il1z,l,ib)
+            end do ! i
+         end do ! l
+      end do ! ib
 
-      DO L = 1, LEVSA
-         DO I = IL1, IL2
-            W055_EXT_SA_ROW(I,L) = W055_EXT_SA_PAK(IOFFZ+IL1Z,L)
-            W055_EXT_SA_ROL(I,L) = W055_EXT_SA_PAL(IOFFZ+IL1Z,L)
-            W110_EXT_SA_ROW(I,L) = W110_EXT_SA_PAK(IOFFZ+IL1Z,L)
-            W110_EXT_SA_ROL(I,L) = W110_EXT_SA_PAL(IOFFZ+IL1Z,L)
-            PRESSURE_SA_ROW(I,L) = PRESSURE_SA_PAK(IOFFZ+IL1Z,L)
-            PRESSURE_SA_ROL(I,L) = PRESSURE_SA_PAL(IOFFZ+IL1Z,L)
-         END DO ! I
-      END DO ! L
+      do l = 1, levsa
+	 do i = il1, il2
+	    w055_ext_sa_row(i,l) = w055_ext_sa_pak(ioffz+il1z,l)
+	    w055_ext_sa_rol(i,l) = w055_ext_sa_pal(ioffz+il1z,l)
+	    w110_ext_sa_row(i,l) = w110_ext_sa_pak(ioffz+il1z,l)
+	    w110_ext_sa_rol(i,l) = w110_ext_sa_pal(ioffz+il1z,l)
+	    pressure_sa_row(i,l) = pressure_sa_pak(ioffz+il1z,l)
+	    pressure_sa_rol(i,l) = pressure_sa_pal(ioffz+il1z,l)
+         end do ! i
+      end do ! l
 
-      DO I = IL1, IL2
-         W055_VTAU_SA_ROW(I) = W055_VTAU_SA_PAK(IOFF+I)
-         W055_VTAU_SA_ROL(I) = W055_VTAU_SA_PAL(IOFF+I)
-         W110_VTAU_SA_ROW(I) = W110_VTAU_SA_PAK(IOFF+I)
-         W110_VTAU_SA_ROL(I) = W110_VTAU_SA_PAL(IOFF+I)
-      END DO ! I
+      do i = il1, il2
+         w055_vtau_sa_row(i) = w055_vtau_sa_pak(ioff+i)
+         w055_vtau_sa_rol(i) = w055_vtau_sa_pal(ioff+i)
+         w110_vtau_sa_row(i) = w110_vtau_sa_pak(ioff+i)
+         w110_vtau_sa_rol(i) = w110_vtau_sa_pal(ioff+i)
+      end do ! i
 
-      DO L = 1, ILEV
-         DO I = IL1, IL2
-            W055_EXT_GCM_SA_ROW(I,L) = W055_EXT_GCM_SA_PAK(IOFF+I,L)
-            W055_EXT_GCM_SA_ROL(I,L) = W055_EXT_GCM_SA_PAL(IOFF+I,L)
-            W110_EXT_GCM_SA_ROW(I,L) = W110_EXT_GCM_SA_PAK(IOFF+I,L)
-            W110_EXT_GCM_SA_ROL(I,L) = W110_EXT_GCM_SA_PAL(IOFF+I,L)
-         END DO ! I
-      END DO ! L
+      do l = 1, ilev
+         do i = il1, il2
+            w055_ext_gcm_sa_row(i,l) = w055_ext_gcm_sa_pak(ioff+i,l)
+            w055_ext_gcm_sa_rol(i,l) = w055_ext_gcm_sa_pal(ioff+i,l)
+            w110_ext_gcm_sa_row(i,l) = w110_ext_gcm_sa_pak(ioff+i,l)
+            w110_ext_gcm_sa_rol(i,l) = w110_ext_gcm_sa_pal(ioff+i,l)
+         end do ! i
+      end do ! l
 
 #endif
-C
-C     * LAKES FIELDS.
-C
-      DO I=IL1,IL2
-        BLAKROW(I) = BLAKPAK(IOFF+I)
-        HLAKROW(I) = HLAKPAK(IOFF+I)
-        LDMXROW(I) = LDMXPAK(IOFF+I)
-        LLAKROW(I) = LLAKPAK(IOFF+I)
-        LRIMROW(I) = LRIMPAK(IOFF+I)
-        LRINROW(I) = LRINPAK(IOFF+I)
-        LUIMROW(I) = LUIMPAK(IOFF+I)
-        LUINROW(I) = LUINPAK(IOFF+I)
-        LZICROW(I) = LZICPAK(IOFF+I)
+!
+!     * lakes fields.
+!
+do i=il1,il2
+  blakrow(i) = blakpak(ioff+i)
+  hlakrow(i) = hlakpak(ioff+i)
+  ldmxrow(i) = ldmxpak(ioff+i)
+  llakrow(i) = llakpak(ioff+i)
+  lrimrow(i) = lrimpak(ioff+i)
+  lrinrow(i) = lrinpak(ioff+i)
+  luimrow(i) = luimpak(ioff+i)
+  luinrow(i) = luinpak(ioff+i)
+  lzicrow(i) = lzicpak(ioff+i)
 #if defined (cslm)
-        DELUROW(I) = DELUPAK(IOFF+I)
-        DTMPROW(I) = DTMPPAK(IOFF+I)
-        EXPWROW(I) = EXPWPAK(IOFF+I)
-        GREDROW(I) = GREDPAK(IOFF+I)
-        NLKLROW(I) = NLKLPAK(IOFF+I)
-        RHOMROW(I) = RHOMPAK(IOFF+I)
-        T0LKROW(I) = T0LKPAK(IOFF+I)
-        TKELROW(I) = TKELPAK(IOFF+I)
-        FLGLROW(I) = FLGLPAK(IOFF+I)
-        FNLROW (I) = FNLPAK (IOFF+I)
-        FSGLROW(I) = FSGLPAK(IOFF+I)
-        HFCLROW(I) = HFCLPAK(IOFF+I)
-        HFLLROW(I) = HFLLPAK(IOFF+I)
-        HFSLROW(I) = HFSLPAK(IOFF+I)
-        HMFLROW(I) = HMFLPAK(IOFF+I)
-        PILROW (I) = PILPAK (IOFF+I)
-        QFLROW (I) = QFLPAK (IOFF+I)
-C
-        DO L=1,NLKLM
-          TLAKROW(I,L) = TLAKPAK(IOFF+I,L)
-        ENDDO
+        delurow(i) = delupak(ioff+i)
+        dtmprow(i) = dtmppak(ioff+i)
+        expwrow(i) = expwpak(ioff+i)
+        gredrow(i) = gredpak(ioff+i)
+        nlklrow(i) = nlklpak(ioff+i)
+        rhomrow(i) = rhompak(ioff+i)
+        t0lkrow(i) = t0lkpak(ioff+i)
+        tkelrow(i) = tkelpak(ioff+i)
+        flglrow(i) = flglpak(ioff+i)
+        fnlrow (i) = fnlpak (ioff+i)
+        fsglrow(i) = fsglpak(ioff+i)
+        hfclrow(i) = hfclpak(ioff+i)
+        hfllrow(i) = hfllpak(ioff+i)
+        hfslrow(i) = hfslpak(ioff+i)
+        hmflrow(i) = hmflpak(ioff+i)
+        pilrow (i) = pilpak (ioff+i)
+        qflrow (i) = qflpak (ioff+i)
+!
+        do l=1,nlklm
+          tlakrow(i,l) = tlakpak(ioff+i,l)
+        end do
 #endif
 #if defined (flake)
-        LSHPROW(I) = LSHPPAK(IOFF+I)
-        LTAVROW(I) = LTAVPAK(IOFF+I)
-        LTICROW(I) = LTICPAK(IOFF+I)
-        LTMXROW(I) = LTMXPAK(IOFF+I)
-        LTSNROW(I) = LTSNPAK(IOFF+I)
-        LTWBROW(I) = LTWBPAK(IOFF+I)
-        LZSNROW(I) = LZSNPAK(IOFF+I)
+        lshprow(i) = lshppak(ioff+i)
+        ltavrow(i) = ltavpak(ioff+i)
+        lticrow(i) = lticpak(ioff+i)
+        ltmxrow(i) = ltmxpak(ioff+i)
+        ltsnrow(i) = ltsnpak(ioff+i)
+        ltwbrow(i) = ltwbpak(ioff+i)
+        lzsnrow(i) = lzsnpak(ioff+i)
 #endif
-      ENDDO
-C
-C     * EMISSION FIELDS.
-C
-      DO I=IL1,IL2
-        EOSTROW(I) = EOSTPAK(IOFF+I)
-        EOSTROL(I) = EOSTPAL(IOFF+I)
-C
-        ESCVROW(I) = ESCVPAK(IOFF+I)
-        EHCVROW(I) = EHCVPAK(IOFF+I)
-        ESEVROW(I) = ESEVPAK(IOFF+I)
-        EHEVROW(I) = EHEVPAK(IOFF+I)
-      ENDDO
+end do
+!
+!     * emission fields.
+!
+do i=il1,il2
+  eostrow(i) = eostpak(ioff+i)
+  eostrol(i) = eostpal(ioff+i)
+  !
+  escvrow(i) = escvpak(ioff+i)
+  ehcvrow(i) = ehcvpak(ioff+i)
+  esevrow(i) = esevpak(ioff+i)
+  ehevrow(i) = ehevpak(ioff+i)
+end do
 #if defined transient_aerosol_emissions
-      DO L=1,LEVWF
-      DO I=IL1,IL2
-        FBBCROW(I,L) = FBBCPAK(IOFF+I,L)
-        FBBCROL(I,L) = FBBCPAL(IOFF+I,L)
-      ENDDO
-      ENDDO
-      DO L=1,LEVAIR
-      DO I=IL1,IL2
-        FAIRROW(I,L) = FAIRPAK(IOFF+I,L)
-        FAIRROL(I,L) = FAIRPAL(IOFF+I,L)
-      ENDDO
-      ENDDO
+      do l=1,levwf
+      do i=il1,il2
+        fbbcrow(i,l) = fbbcpak(ioff+i,l)
+        fbbcrol(i,l) = fbbcpal(ioff+i,l)
+      end do
+      end do
+      do l=1,levair
+      do i=il1,il2
+        fairrow(i,l) = fairpak(ioff+i,l)
+        fairrol(i,l) = fairpal(ioff+i,l)
+      end do
+      end do
 #if defined emists
-      DO I=IL1,IL2
-        SAIRROW(I) = SAIRPAK(IOFF+I)
-        SSFCROW(I) = SSFCPAK(IOFF+I)
-        SBIOROW(I) = SBIOPAK(IOFF+I)
-        SSHIROW(I) = SSHIPAK(IOFF+I)
-        SSTKROW(I) = SSTKPAK(IOFF+I)
-        SFIRROW(I) = SFIRPAK(IOFF+I)
-        SAIRROL(I) = SAIRPAL(IOFF+I)
-        SSFCROL(I) = SSFCPAL(IOFF+I)
-        SBIOROL(I) = SBIOPAL(IOFF+I)
-        SSHIROL(I) = SSHIPAL(IOFF+I)
-        SSTKROL(I) = SSTKPAL(IOFF+I)
-        SFIRROL(I) = SFIRPAL(IOFF+I)
-        OAIRROW(I) = OAIRPAK(IOFF+I)
-        OSFCROW(I) = OSFCPAK(IOFF+I)
-        OBIOROW(I) = OBIOPAK(IOFF+I)
-        OSHIROW(I) = OSHIPAK(IOFF+I)
-        OSTKROW(I) = OSTKPAK(IOFF+I)
-        OFIRROW(I) = OFIRPAK(IOFF+I)
-        OAIRROL(I) = OAIRPAL(IOFF+I)
-        OSFCROL(I) = OSFCPAL(IOFF+I)
-        OBIOROL(I) = OBIOPAL(IOFF+I)
-        OSHIROL(I) = OSHIPAL(IOFF+I)
-        OSTKROL(I) = OSTKPAL(IOFF+I)
-        OFIRROL(I) = OFIRPAL(IOFF+I)
-        BAIRROW(I) = BAIRPAK(IOFF+I)
-        BSFCROW(I) = BSFCPAK(IOFF+I)
-        BBIOROW(I) = BBIOPAK(IOFF+I)
-        BSHIROW(I) = BSHIPAK(IOFF+I)
-        BSTKROW(I) = BSTKPAK(IOFF+I)
-        BFIRROW(I) = BFIRPAK(IOFF+I)
-        BAIRROL(I) = BAIRPAL(IOFF+I)
-        BSFCROL(I) = BSFCPAL(IOFF+I)
-        BBIOROL(I) = BBIOPAL(IOFF+I)
-        BSHIROL(I) = BSHIPAL(IOFF+I)
-        BSTKROL(I) = BSTKPAL(IOFF+I)
-        BFIRROL(I) = BFIRPAL(IOFF+I)
-      ENDDO
+      do i=il1,il2
+        sairrow(i) = sairpak(ioff+i)
+        ssfcrow(i) = ssfcpak(ioff+i)
+        sbiorow(i) = sbiopak(ioff+i)
+        sshirow(i) = sshipak(ioff+i)
+        sstkrow(i) = sstkpak(ioff+i)
+        sfirrow(i) = sfirpak(ioff+i)
+        sairrol(i) = sairpal(ioff+i)
+        ssfcrol(i) = ssfcpal(ioff+i)
+        sbiorol(i) = sbiopal(ioff+i)
+        sshirol(i) = sshipal(ioff+i)
+        sstkrol(i) = sstkpal(ioff+i)
+        sfirrol(i) = sfirpal(ioff+i)
+        oairrow(i) = oairpak(ioff+i)
+        osfcrow(i) = osfcpak(ioff+i)
+        obiorow(i) = obiopak(ioff+i)
+        oshirow(i) = oshipak(ioff+i)
+        ostkrow(i) = ostkpak(ioff+i)
+        ofirrow(i) = ofirpak(ioff+i)
+        oairrol(i) = oairpal(ioff+i)
+        osfcrol(i) = osfcpal(ioff+i)
+        obiorol(i) = obiopal(ioff+i)
+        oshirol(i) = oshipal(ioff+i)
+        ostkrol(i) = ostkpal(ioff+i)
+        ofirrol(i) = ofirpal(ioff+i)
+        bairrow(i) = bairpak(ioff+i)
+        bsfcrow(i) = bsfcpak(ioff+i)
+        bbiorow(i) = bbiopak(ioff+i)
+        bshirow(i) = bshipak(ioff+i)
+        bstkrow(i) = bstkpak(ioff+i)
+        bfirrow(i) = bfirpak(ioff+i)
+        bairrol(i) = bairpal(ioff+i)
+        bsfcrol(i) = bsfcpal(ioff+i)
+        bbiorol(i) = bbiopal(ioff+i)
+        bshirol(i) = bshipal(ioff+i)
+        bstkrol(i) = bstkpal(ioff+i)
+        bfirrol(i) = bfirpal(ioff+i)
+      end do
 #endif
 #endif
 #if (defined(pla) && defined(pfrc))
-      DO I=IL1,IL2
-        BCDPFROW(I) = BCDPFPAK(IOFF+I)
-        BCDPFROL(I) = BCDPFPAL(IOFF+I)
-      ENDDO
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        AMLDFROW(I,L) = AMLDFPAK(IOFF+I,L)
-        AMLDFROL(I,L) = AMLDFPAL(IOFF+I,L)
-        REAMFROW(I,L) = REAMFPAK(IOFF+I,L)
-        REAMFROL(I,L) = REAMFPAL(IOFF+I,L)
-        VEAMFROW(I,L) = VEAMFPAK(IOFF+I,L)
-        VEAMFROL(I,L) = VEAMFPAL(IOFF+I,L)
-        FR1FROW (I,L) = FR1FPAK (IOFF+I,L)
-        FR1FROL (I,L) = FR1FPAL (IOFF+I,L)
-        FR2FROW (I,L) = FR2FPAK (IOFF+I,L)
-        FR2FROL (I,L) = FR2FPAL (IOFF+I,L)
-        SSLDFROW(I,L) = SSLDFPAK(IOFF+I,L)
-        SSLDFROL(I,L) = SSLDFPAL(IOFF+I,L)
-        RESSFROW(I,L) = RESSFPAK(IOFF+I,L)
-        RESSFROL(I,L) = RESSFPAL(IOFF+I,L)
-        VESSFROW(I,L) = VESSFPAK(IOFF+I,L)
-        VESSFROL(I,L) = VESSFPAL(IOFF+I,L)
-        DSLDFROW(I,L) = DSLDFPAK(IOFF+I,L)
-        DSLDFROL(I,L) = DSLDFPAL(IOFF+I,L)
-        REDSFROW(I,L) = REDSFPAK(IOFF+I,L)
-        REDSFROL(I,L) = REDSFPAL(IOFF+I,L)
-        VEDSFROW(I,L) = VEDSFPAK(IOFF+I,L)
-        VEDSFROL(I,L) = VEDSFPAL(IOFF+I,L)
-        BCLDFROW(I,L) = BCLDFPAK(IOFF+I,L)
-        BCLDFROL(I,L) = BCLDFPAL(IOFF+I,L)
-        REBCFROW(I,L) = REBCFPAK(IOFF+I,L)
-        REBCFROL(I,L) = REBCFPAL(IOFF+I,L)
-        VEBCFROW(I,L) = VEBCFPAK(IOFF+I,L)
-        VEBCFROL(I,L) = VEBCFPAL(IOFF+I,L)
-        OCLDFROW(I,L) = OCLDFPAK(IOFF+I,L)
-        OCLDFROL(I,L) = OCLDFPAL(IOFF+I,L)
-        REOCFROW(I,L) = REOCFPAK(IOFF+I,L)
-        REOCFROL(I,L) = REOCFPAL(IOFF+I,L)
-        VEOCFROW(I,L) = VEOCFPAK(IOFF+I,L)
-        VEOCFROL(I,L) = VEOCFPAL(IOFF+I,L)
-        ZCDNFROW(I,L) = ZCDNFPAK(IOFF+I,L)
-        ZCDNFROL(I,L) = ZCDNFPAL(IOFF+I,L)
-        BCICFROW(I,L) = BCICFPAK(IOFF+I,L)
-        BCICFROL(I,L) = BCICFPAL(IOFF+I,L)
-      ENDDO
-      ENDDO
+      do i=il1,il2
+        bcdpfrow(i) = bcdpfpak(ioff+i)
+        bcdpfrol(i) = bcdpfpal(ioff+i)
+      end do
+      do l=1,ilev
+      do i=il1,il2
+        amldfrow(i,l) = amldfpak(ioff+i,l)
+        amldfrol(i,l) = amldfpal(ioff+i,l)
+        reamfrow(i,l) = reamfpak(ioff+i,l)
+        reamfrol(i,l) = reamfpal(ioff+i,l)
+        veamfrow(i,l) = veamfpak(ioff+i,l)
+        veamfrol(i,l) = veamfpal(ioff+i,l)
+        fr1frow (i,l) = fr1fpak (ioff+i,l)
+        fr1frol (i,l) = fr1fpal (ioff+i,l)
+        fr2frow (i,l) = fr2fpak (ioff+i,l)
+        fr2frol (i,l) = fr2fpal (ioff+i,l)
+        ssldfrow(i,l) = ssldfpak(ioff+i,l)
+        ssldfrol(i,l) = ssldfpal(ioff+i,l)
+        ressfrow(i,l) = ressfpak(ioff+i,l)
+        ressfrol(i,l) = ressfpal(ioff+i,l)
+        vessfrow(i,l) = vessfpak(ioff+i,l)
+        vessfrol(i,l) = vessfpal(ioff+i,l)
+        dsldfrow(i,l) = dsldfpak(ioff+i,l)
+        dsldfrol(i,l) = dsldfpal(ioff+i,l)
+        redsfrow(i,l) = redsfpak(ioff+i,l)
+        redsfrol(i,l) = redsfpal(ioff+i,l)
+        vedsfrow(i,l) = vedsfpak(ioff+i,l)
+        vedsfrol(i,l) = vedsfpal(ioff+i,l)
+        bcldfrow(i,l) = bcldfpak(ioff+i,l)
+        bcldfrol(i,l) = bcldfpal(ioff+i,l)
+        rebcfrow(i,l) = rebcfpak(ioff+i,l)
+        rebcfrol(i,l) = rebcfpal(ioff+i,l)
+        vebcfrow(i,l) = vebcfpak(ioff+i,l)
+        vebcfrol(i,l) = vebcfpal(ioff+i,l)
+        ocldfrow(i,l) = ocldfpak(ioff+i,l)
+        ocldfrol(i,l) = ocldfpal(ioff+i,l)
+        reocfrow(i,l) = reocfpak(ioff+i,l)
+        reocfrol(i,l) = reocfpal(ioff+i,l)
+        veocfrow(i,l) = veocfpak(ioff+i,l)
+        veocfrol(i,l) = veocfpal(ioff+i,l)
+        zcdnfrow(i,l) = zcdnfpak(ioff+i,l)
+        zcdnfrol(i,l) = zcdnfpal(ioff+i,l)
+        bcicfrow(i,l) = bcicfpak(ioff+i,l)
+        bcicfrol(i,l) = bcicfpal(ioff+i,l)
+      end do
+      end do
 #endif
-C
-C     * TRACER ARRAYS.
-C
-      DO N=1,NTRAC
-        DO I=IL1,IL2
-          XFSROW (I,N) = XFSPAK (IOFF+I,N)
-          XSFXROL(I,N) = XSFXPAL(IOFF+I,N)
-          XSFXROW(I,N) = XSFXPAK(IOFF+I,N)
-          XSRFROW(I,N) = XSRFPAK(IOFF+I,N)
-          XSRFROL(I,N) = XSRFPAL(IOFF+I,N)
-          XTVIROS(I,N) = XTVIPAS(IOFF+I,N)
-          XTVIROW(I,N) = XTVIPAK(IOFF+I,N)
-          XTVIROM(I,N) = XTVIPAM(IOFF+I,N)
-          XTPFROM(I,N) = XTPFPAM(IOFF+I,N)
-          XTPHROM(I,N) = XTPHPAM(IOFF+I,N)
-          XTPTROM(I,N) = XTPTPAM(IOFF+I,N)
-        ENDDO
-        DO L=1,ILEV
-        DO I=IL1,IL2
-          XWF0ROL(I,L,N) = XWF0PAL(IOFF+I,L,N)
-          XWFMROL(I,L,N) = XWFMPAL(IOFF+I,L,N)
-        ENDDO
-        ENDDO
-      ENDDO
-C
-      DO L=1,LEVOX
-        DO I=IL1,IL2
-          H2O2ROL(I,L) = H2O2PAL(IOFF+I,L)
-          H2O2ROW(I,L) = H2O2PAK(IOFF+I,L)
-          HNO3ROL(I,L) = HNO3PAL(IOFF+I,L)
-          HNO3ROW(I,L) = HNO3PAK(IOFF+I,L)
-          NH3ROL (I,L) = NH3PAL (IOFF+I,L)
-          NH3ROW (I,L) = NH3PAK (IOFF+I,L)
-          NH4ROL (I,L) = NH4PAL (IOFF+I,L)
-          NH4ROW (I,L) = NH4PAK (IOFF+I,L)
-          NO3ROL (I,L) = NO3PAL (IOFF+I,L)
-          NO3ROW (I,L) = NO3PAK (IOFF+I,L)
-          O3ROL  (I,L) = O3PAL  (IOFF+I,L)
-          O3ROW  (I,L) = O3PAK  (IOFF+I,L)
-          OHROL  (I,L) = OHPAL  (IOFF+I,L)
-          OHROW  (I,L) = OHPAK  (IOFF+I,L)
-        ENDDO
-      ENDDO
-C
-      DO L=1,ILEV
-        DO I=IL1,IL2
-          TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
-          TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
-          EA55ROL(I,L) = EA55PAL(IOFF+I,L)
-          EA55ROW(I,L) = EA55PAK(IOFF+I,L)
-          RKMROW (I,L) = RKMPAK (IOFF+I,L)
-          RKHROW (I,L) = RKHPAK (IOFF+I,L)
-          RKQROW (I,L) = RKQPAK (IOFF+I,L)
-        ENDDO
-      ENDDO
-C
-      DO L = 1, 4
-         DO I=IL1,IL2
-            ISEEDROW(I,L) = ISEEDPAK(IOFF+I,L)
-         END DO ! I
-      END DO ! L
-C
-      DO I=IL1,IL2
-        SPOTROW(I) = SPOTPAK(IOFF+I)
-        ST01ROW(I) = ST01PAK(IOFF+I)
-        ST02ROW(I) = ST02PAK(IOFF+I)
-        ST03ROW(I) = ST03PAK(IOFF+I)
-        ST04ROW(I) = ST04PAK(IOFF+I)
-        ST06ROW(I) = ST06PAK(IOFF+I)
-        ST13ROW(I) = ST13PAK(IOFF+I)
-        ST14ROW(I) = ST14PAK(IOFF+I)
-        ST15ROW(I) = ST15PAK(IOFF+I)
-        ST16ROW(I) = ST16PAK(IOFF+I)
-        ST17ROW(I) = ST17PAK(IOFF+I)
-        SUZ0ROW(I) = SUZ0PAK(IOFF+I)
-        SUZ0ROL(I) = SUZ0PAL(IOFF+I)
-        PDSFROW(I) = PDSFPAK(IOFF+I)
-        PDSFROL(I) = PDSFPAL(IOFF+I)
-      ENDDO
-C
-C     * CONDITIONAL ARRAYS.
-C
+!
+!     * tracer arrays.
+!
+do n=1,ntrac
+  do i=il1,il2
+    xfsrow (i,n) = xfspak (ioff+i,n)
+    xsfxrol(i,n) = xsfxpal(ioff+i,n)
+    xsfxrow(i,n) = xsfxpak(ioff+i,n)
+    xsrfrow(i,n) = xsrfpak(ioff+i,n)
+    xsrfrol(i,n) = xsrfpal(ioff+i,n)
+    xtviros(i,n) = xtvipas(ioff+i,n)
+    xtvirow(i,n) = xtvipak(ioff+i,n)
+    xtvirom(i,n) = xtvipam(ioff+i,n)
+    xtpfrom(i,n) = xtpfpam(ioff+i,n)
+    xtphrom(i,n) = xtphpam(ioff+i,n)
+    xtptrom(i,n) = xtptpam(ioff+i,n)
+  end do
+  do l=1,ilev
+    do i=il1,il2
+      xwf0rol(i,l,n) = xwf0pal(ioff+i,l,n)
+      xwfmrol(i,l,n) = xwfmpal(ioff+i,l,n)
+    end do
+  end do
+end do
+!
+do l=1,levox
+  do i=il1,il2
+    h2o2rol(i,l) = h2o2pal(ioff+i,l)
+    h2o2row(i,l) = h2o2pak(ioff+i,l)
+    hno3rol(i,l) = hno3pal(ioff+i,l)
+    hno3row(i,l) = hno3pak(ioff+i,l)
+    nh3rol (i,l) = nh3pal (ioff+i,l)
+    nh3row (i,l) = nh3pak (ioff+i,l)
+    nh4rol (i,l) = nh4pal (ioff+i,l)
+    nh4row (i,l) = nh4pak (ioff+i,l)
+    no3rol (i,l) = no3pal (ioff+i,l)
+    no3row (i,l) = no3pak (ioff+i,l)
+    o3rol  (i,l) = o3pal  (ioff+i,l)
+    o3row  (i,l) = o3pak  (ioff+i,l)
+    ohrol  (i,l) = ohpal  (ioff+i,l)
+    ohrow  (i,l) = ohpak  (ioff+i,l)
+  end do
+end do 
+
+do l=1,ilev
+  do i=il1,il2
+    tbndrol(i,l) = tbndpal(ioff+i,l)
+    tbndrow(i,l) = tbndpak(ioff+i,l)
+    ea55rol(i,l) = ea55pal(ioff+i,l)
+    ea55row(i,l) = ea55pak(ioff+i,l)
+    rkmrow (i,l) = rkmpak (ioff+i,l)
+    rkhrow (i,l) = rkhpak (ioff+i,l)
+    rkqrow (i,l) = rkqpak (ioff+i,l)
+  end do
+end do
+!
+do l = 1, 4
+  do i=il1,il2
+    iseedrow(i,l) = iseedpak(ioff+i,l)
+  end do ! i
+end do ! l
+!
+do i=il1,il2
+  spotrow(i) = spotpak(ioff+i)
+  st01row(i) = st01pak(ioff+i)
+  st02row(i) = st02pak(ioff+i)
+  st03row(i) = st03pak(ioff+i)
+  st04row(i) = st04pak(ioff+i)
+  st06row(i) = st06pak(ioff+i)
+  st13row(i) = st13pak(ioff+i)
+  st14row(i) = st14pak(ioff+i)
+  st15row(i) = st15pak(ioff+i)
+  st16row(i) = st16pak(ioff+i)
+  st17row(i) = st17pak(ioff+i)
+  suz0row(i) = suz0pak(ioff+i)
+  suz0rol(i) = suz0pal(ioff+i)
+  pdsfrow(i) = pdsfpak(ioff+i)
+  pdsfrol(i) = pdsfpal(ioff+i)
+end do
+!
+!     * conditional arrays.
+!
 #if defined rad_flux_profs
-      DO L = 1, ILEV+2
-         DO I = IL1, IL2
-            FSAUROW(I,L) = FSAUPAK(IOFF+I,L)
-            FSADROW(I,L) = FSADPAK(IOFF+I,L)
-            FLAUROW(I,L) = FLAUPAK(IOFF+I,L)
-            FLADROW(I,L) = FLADPAK(IOFF+I,L)
-            FSCUROW(I,L) = FSCUPAK(IOFF+I,L)
-            FSCDROW(I,L) = FSCDPAK(IOFF+I,L)
-            FLCUROW(I,L) = FLCUPAK(IOFF+I,L)
-            FLCDROW(I,L) = FLCDPAK(IOFF+I,L)
-         END DO ! I
-      END DO ! L
+      do l = 1, ilev+2
+         do i = il1, il2
+            fsaurow(i,l) = fsaupak(ioff+i,l)
+            fsadrow(i,l) = fsadpak(ioff+i,l)
+            flaurow(i,l) = flaupak(ioff+i,l)
+            fladrow(i,l) = fladpak(ioff+i,l)
+            fscurow(i,l) = fscupak(ioff+i,l)
+            fscdrow(i,l) = fscdpak(ioff+i,l)
+            flcurow(i,l) = flcupak(ioff+i,l)
+            flcdrow(i,l) = flcdpak(ioff+i,l)
+         end do ! i
+      end do ! l
 #endif
-      DO L = 1, ILEV+2
-        DO I = IL1, IL2
-            FSAUROL(I,L) = FSAUPAL(IOFF+I,L)
-            FSADROL(I,L) = FSADPAL(IOFF+I,L)
-            FLAUROL(I,L) = FLAUPAL(IOFF+I,L)
-            FLADROL(I,L) = FLADPAL(IOFF+I,L)
-            FSCUROL(I,L) = FSCUPAL(IOFF+I,L)
-            FSCDROL(I,L) = FSCDPAL(IOFF+I,L)
-            FLCUROL(I,L) = FLCUPAL(IOFF+I,L)
-            FLCDROL(I,L) = FLCDPAL(IOFF+I,L)
-         END DO ! I
-      END DO ! L
+do l = 1, ilev+2
+  do i = il1, il2
+    fsaurol(i,l) = fsaupal(ioff+i,l)
+    fsadrol(i,l) = fsadpal(ioff+i,l)
+    flaurol(i,l) = flaupal(ioff+i,l)
+    fladrol(i,l) = fladpal(ioff+i,l)
+    fscurol(i,l) = fscupal(ioff+i,l)
+    fscdrol(i,l) = fscdpal(ioff+i,l)
+    flcurol(i,l) = flcupal(ioff+i,l)
+    flcdrol(i,l) = flcdpal(ioff+i,l)
+  end do ! i
+end do ! l
 
 #if defined radforce
 
-      !--- Upward and downward all-sky and clear-sky fluxes
-      FSAUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSAUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSADROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSADPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLAUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLAUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLADROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLADPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSCUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSCUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSCDROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSCDPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLCUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLCUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLCDROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLCDPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      !--- upward and downward all-sky and clear-sky fluxes
+      fsaurow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fsaupak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fsadrow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fsadpak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flaurow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flaupak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fladrow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fladpak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fscurow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fscupak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fscdrow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fscdpak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flcurow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flcupak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flcdrow_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flcdpak_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
 
-      FSAUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSAUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSADROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSADPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLAUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLAUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLADROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLADPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSCUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSCUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FSCDROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FSCDPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLCUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLCUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      FLCDROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          FLCDPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      fsaurol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fsaupal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fsadrol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fsadpal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flaurol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flaupal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fladrol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fladpal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fscurol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fscupal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      fscdrol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           fscdpal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flcurol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flcupal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
+      flcdrol_r(il1:il2,1:ilev+2,1:nrfp) = &
+           flcdpal_r(ioff+il1:ioff+il2,1:ilev+2,1:nrfp)
 
-      !--- temperature perturbation (T_* - T_o) for each perturbation
-      RDTROW_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          RDTPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
-      RDTROL_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          RDTPAL_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
-      RDTROM_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          RDTPAM_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+      !--- temperature perturbation (t_* - t_o) for each perturbation
+      rdtrow_r (il1:il2,1:ilev,1:nrfp) = &
+           rdtpak_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
+      rdtrol_r (il1:il2,1:ilev,1:nrfp) = &
+           rdtpal_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
+      rdtrom_r (il1:il2,1:ilev,1:nrfp) = &
+           rdtpam_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
 
       !--- heating rates for each perturbation
-      HRSROW_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          HRSPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
-      HRLROW_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          HRLPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+      hrsrow_r (il1:il2,1:ilev,1:nrfp) = &
+           hrspak_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
+      hrlrow_r (il1:il2,1:ilev,1:nrfp) = &
+           hrlpak_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
 
-      HRSCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          HRSCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
-      HRLCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
-     &          HRLCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+      hrscrow_r (il1:il2,1:ilev,1:nrfp) = &
+           hrscpak_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
+      hrlcrow_r (il1:il2,1:ilev,1:nrfp) = &
+           hrlcpak_r (ioff+il1:ioff+il2,1:ilev,1:nrfp)
 
       !--- surface fluxes from secondary radiation calls
-      CSBROL_R(IL1:IL2,1:NRFP)  = CSBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSGROL_R(IL1:IL2,1:NRFP)  = FSGPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSSROL_R(IL1:IL2,1:NRFP)  = FSSPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSSCROL_R(IL1:IL2,1:NRFP) = FSSCPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      CLBROL_R(IL1:IL2,1:NRFP)  = CLBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FLGROL_R(IL1:IL2,1:NRFP)  = FLGPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FDLROL_R(IL1:IL2,1:NRFP)  = FDLPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FDLCROL_R(IL1:IL2,1:NRFP) = FDLCPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSRROL_R(IL1:IL2,1:NRFP)  = FSRPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSRCROL_R(IL1:IL2,1:NRFP) = FSRCPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSOROL_R(IL1:IL2,1:NRFP)  = FSOPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      OLRROL_R(IL1:IL2,1:NRFP)  = OLRPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      OLRCROL_R(IL1:IL2,1:NRFP) = OLRCPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
-      FSLOROL_R(IL1:IL2,1:NRFP) = FSLOPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
+      csbrol_r(il1:il2,1:nrfp)  = csbpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fsgrol_r(il1:il2,1:nrfp)  = fsgpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fssrol_r(il1:il2,1:nrfp)  = fsspal_r(ioff+il1:ioff+il2,1:nrfp)
+      fsscrol_r(il1:il2,1:nrfp) = fsscpal_r(ioff+il1:ioff+il2,1:nrfp)
+      clbrol_r(il1:il2,1:nrfp)  = clbpal_r(ioff+il1:ioff+il2,1:nrfp)
+      flgrol_r(il1:il2,1:nrfp)  = flgpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fdlrol_r(il1:il2,1:nrfp)  = fdlpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fdlcrol_r(il1:il2,1:nrfp) = fdlcpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fsrrol_r(il1:il2,1:nrfp)  = fsrpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fsrcrol_r(il1:il2,1:nrfp) = fsrcpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fsorol_r(il1:il2,1:nrfp)  = fsopal_r(ioff+il1:ioff+il2,1:nrfp)
+      olrrol_r(il1:il2,1:nrfp)  = olrpal_r(ioff+il1:ioff+il2,1:nrfp)
+      olrcrol_r(il1:il2,1:nrfp) = olrcpal_r(ioff+il1:ioff+il2,1:nrfp)
+      fslorol_r(il1:il2,1:nrfp) = fslopal_r(ioff+il1:ioff+il2,1:nrfp)
 
-      DO M = 1, IM
-       CSBROT_R(IL1:IL2,M,1:NRFP) = CSBPAT_R(IOFF+IL1:IOFF+IL2,M,1:NRFP)
-       CLBROT_R(IL1:IL2,M,1:NRFP) = CLBPAT_R(IOFF+IL1:IOFF+IL2,M,1:NRFP)
-       FSGROT_R(IL1:IL2,M,1:NRFP) = FSGPAT_R(IOFF+IL1:IOFF+IL2,M,1:NRFP)
-       FLGROT_R(IL1:IL2,M,1:NRFP) = FLGPAT_R(IOFF+IL1:IOFF+IL2,M,1:NRFP)
-      END DO ! M
+      do m = 1, im
+       csbrot_r(il1:il2,m,1:nrfp) = csbpat_r(ioff+il1:ioff+il2,m,1:nrfp)
+       clbrot_r(il1:il2,m,1:nrfp) = clbpat_r(ioff+il1:ioff+il2,m,1:nrfp)
+       fsgrot_r(il1:il2,m,1:nrfp) = fsgpat_r(ioff+il1:ioff+il2,m,1:nrfp)
+       flgrot_r(il1:il2,m,1:nrfp) = flgpat_r(ioff+il1:ioff+il2,m,1:nrfp)
+      end do ! m
 
-      !--- Vertical level index of tropopause height
-      KTHROL(IL1:IL2) = KTHPAL(IOFF+IL1:IOFF+IL2)
+      !--- vertical level index of tropopause height
+      kthrol(il1:il2) = kthpal(ioff+il1:ioff+il2)
 #endif
 #if defined qconsav
-      DO I=IL1,IL2
-          QADDROW(I,1) = QADDPAK(IOFF+I,1)
-          QADDROW(I,2) = QADDPAK(IOFF+I,2)
-          QTPHROW(I,1) = QTPHPAK(IOFF+I,1)
-          QTPHROW(I,2) = QTPHPAK(IOFF+I,2)
-      ENDDO
+      do i=il1,il2
+          qaddrow(i,1) = qaddpak(ioff+i,1)
+          qaddrow(i,2) = qaddpak(ioff+i,2)
+          qtphrow(i,1) = qtphpak(ioff+i,1)
+          qtphrow(i,2) = qtphpak(ioff+i,2)
+      end do
 #endif
-C
-      DO L=1,ILEV
-        DO I=IL1,IL2
+!
+do l=1,ilev
+  do i=il1,il2
 #if defined tprhs
-          TTPROW (I,L) = TTPPAK (IOFF+I,L)
+          ttprow (i,l) = ttppak (ioff+i,l)
 #endif
 #if defined qprhs
-          QTPROW (I,L) = QTPPAK (IOFF+I,L)
+          qtprow (i,l) = qtppak (ioff+i,l)
 #endif
 #if defined uprhs
-          UTPROW (I,L) = UTPPAK (IOFF+I,L)
+          utprow (i,l) = utppak (ioff+i,l)
 #endif
 #if defined vrphs
-          VTPROW (I,L) = VTPPAK (IOFF+I,L)
+          vtprow (i,l) = vtppak (ioff+i,l)
 #endif
 #if defined qconsav
-          QTPFROW(I,L) = QTPFPAK(IOFF+I,L)
+          qtpfrow(i,l) = qtpfpak(ioff+i,l)
 #endif
 #if defined tprhsc
-          TTPCROW(I,L) = TTPCPAK(IOFF+I,L)
-          TTPKROW(I,L) = TTPKPAK(IOFF+I,L)
-          TTPMROW(I,L) = TTPMPAK(IOFF+I,L)
-          TTPNROW(I,L) = TTPNPAK(IOFF+I,L)
-          TTPPROW(I,L) = TTPPPAK(IOFF+I,L)
-          TTPVROW(I,L) = TTPVPAK(IOFF+I,L)
+          ttpcrow(i,l) = ttpcpak(ioff+i,l)
+          ttpkrow(i,l) = ttpkpak(ioff+i,l)
+          ttpmrow(i,l) = ttpmpak(ioff+i,l)
+          ttpnrow(i,l) = ttpnpak(ioff+i,l)
+          ttpprow(i,l) = ttpppak(ioff+i,l)
+          ttpvrow(i,l) = ttpvpak(ioff+i,l)
 #endif
 #if (defined (tprhsc) || defined (radforce))
-          TTPLROW(I,L) = TTPLPAK(IOFF+I,L)
-          TTPSROW(I,L) = TTPSPAK(IOFF+I,L)
-          TTSCROW(I,L) = TTSCPAK(IOFF+I,L)
-          TTLCROW(I,L) = TTLCPAK(IOFF+I,L)
+          ttplrow(i,l) = ttplpak(ioff+i,l)
+          ttpsrow(i,l) = ttpspak(ioff+i,l)
+          ttscrow(i,l) = ttscpak(ioff+i,l)
+          ttlcrow(i,l) = ttlcpak(ioff+i,l)
 #endif
 #if defined qprhsc
-          QTPCROW(I,L) = QTPCPAK(IOFF+I,L)
-          QTPMROW(I,L) = QTPMPAK(IOFF+I,L)
-          QTPPROW(I,L) = QTPPPAK(IOFF+I,L)
-          QTPVROW(I,L) = QTPVPAK(IOFF+I,L)
+          qtpcrow(i,l) = qtpcpak(ioff+i,l)
+          qtpmrow(i,l) = qtpmpak(ioff+i,l)
+          qtpprow(i,l) = qtpppak(ioff+i,l)
+          qtpvrow(i,l) = qtpvpak(ioff+i,l)
 #endif
 #if defined uprhsc
-          UTPCROW(I,L) = UTPCPAK(IOFF+I,L)
-          UTPGROW(I,L) = UTPGPAK(IOFF+I,L)
-          UTPNROW(I,L) = UTPNPAK(IOFF+I,L)
-          UTPSROW(I,L) = UTPSPAK(IOFF+I,L)
-          UTPVROW(I,L) = UTPVPAK(IOFF+I,L)
+          utpcrow(i,l) = utpcpak(ioff+i,l)
+          utpgrow(i,l) = utpgpak(ioff+i,l)
+          utpnrow(i,l) = utpnpak(ioff+i,l)
+          utpsrow(i,l) = utpspak(ioff+i,l)
+          utpvrow(i,l) = utpvpak(ioff+i,l)
 #endif
 #if defined vrphsc
-          VTPCROW(I,L) = VTPCPAK(IOFF+I,L)
-          VTPGROW(I,L) = VTPGPAK(IOFF+I,L)
-          VTPNROW(I,L) = VTPNPAK(IOFF+I,L)
-          VTPSROW(I,L) = VTPSPAK(IOFF+I,L)
-          VTPVROW(I,L) = VTPVPAK(IOFF+I,L)
+          vtpcrow(i,l) = vtpcpak(ioff+i,l)
+          vtpgrow(i,l) = vtpgpak(ioff+i,l)
+          vtpnrow(i,l) = vtpnpak(ioff+i,l)
+          vtpsrow(i,l) = vtpspak(ioff+i,l)
+          vtpvrow(i,l) = vtpvpak(ioff+i,l)
 #endif
-        ENDDO
-      ENDDO
-C
-      DO N=1,NTRAC
+  end do
+end do
+!
+do n=1,ntrac
 #if defined xconsav
-        DO I=IL1,IL2
-            XADDROW(I,1,N) = XADDPAK(IOFF+I,1,N)
-            XADDROW(I,2,N) = XADDPAK(IOFF+I,2,N)
-            XTPHROW(I,1,N) = XTPHPAK(IOFF+I,1,N)
-            XTPHROW(I,2,N) = XTPHPAK(IOFF+I,2,N)
-        ENDDO
+        do i=il1,il2
+            xaddrow(i,1,n) = xaddpak(ioff+i,1,n)
+            xaddrow(i,2,n) = xaddpak(ioff+i,2,n)
+            xtphrow(i,1,n) = xtphpak(ioff+i,1,n)
+            xtphrow(i,2,n) = xtphpak(ioff+i,2,n)
+        end do
 #endif
-        DO L=1,ILEV
-          DO I=IL1,IL2
+  do l=1,ilev
+    do i=il1,il2
 #if defined xprhs
-            XTPROW (I,L,N) = XTPPAK (IOFF+I,L,N)
+            xtprow (i,l,n) = xtppak (ioff+i,l,n)
 #endif
 #if defined xconsav
-            XTPFROW(I,L,N) = XTPFPAK(IOFF+I,L,N)
+            xtpfrow(i,l,n) = xtpfpak(ioff+i,l,n)
 #endif
 #if defined xprhsc
-            XTPCROW(I,L,N) = XTPCPAK(IOFF+I,L,N)
-            XTPMROW(I,L,N) = XTPMPAK(IOFF+I,L,N)
-            XTPPROW(I,L,N) = XTPPPAK(IOFF+I,L,N)
-            XTPVROW(I,L,N) = XTPVPAK(IOFF+I,L,N)
+            xtpcrow(i,l,n) = xtpcpak(ioff+i,l,n)
+            xtpmrow(i,l,n) = xtpmpak(ioff+i,l,n)
+            xtpprow(i,l,n) = xtpppak(ioff+i,l,n)
+            xtpvrow(i,l,n) = xtpvpak(ioff+i,l,n)
 #endif
 #if defined x01
-            X01ROW (I,L,N) = X01PAK (IOFF+I,L,N)
+            x01row (i,l,n) = x01pak (ioff+i,l,n)
 #endif
 #if defined x02
-            X02ROW (I,L,N) = X02PAK (IOFF+I,L,N)
+            x02row (i,l,n) = x02pak (ioff+i,l,n)
 #endif
 #if defined x03
-            X03ROW (I,L,N) = X03PAK (IOFF+I,L,N)
+            x03row (i,l,n) = x03pak (ioff+i,l,n)
 #endif
 #if defined x04
-            X04ROW (I,L,N) = X04PAK (IOFF+I,L,N)
+            x04row (i,l,n) = x04pak (ioff+i,l,n)
 #endif
 #if defined x05
-            X05ROW (I,L,N) = X05PAK (IOFF+I,L,N)
+            x05row (i,l,n) = x05pak (ioff+i,l,n)
 #endif
 #if defined x06
-            X06ROW (I,L,N) = X06PAK (IOFF+I,L,N)
+            x06row (i,l,n) = x06pak (ioff+i,l,n)
 #endif
 #if defined x07
-            X07ROW (I,L,N) = X07PAK (IOFF+I,L,N)
+            x07row (i,l,n) = x07pak (ioff+i,l,n)
 #endif
 #if defined x08
-            X08ROW (I,L,N) = X08PAK (IOFF+I,L,N)
+            x08row (i,l,n) = x08pak (ioff+i,l,n)
 #endif
 #if defined x09
-            X09ROW (I,L,N) = X09PAK (IOFF+I,L,N)
+            x09row (i,l,n) = x09pak (ioff+i,l,n)
 #endif
-          ENDDO
-        ENDDO
-      ENDDO
+    end do
+  end do
+end do
 #if defined xtraconv
-      DO I=IL1,IL2
-        BCDROW (I) = BCDPAK (IOFF+I)
-        BCSROW (I) = BCSPAK (IOFF+I)
-        CAPEROW(I) = CAPEPAK(IOFF+I)
-        CDCBROW(I) = CDCBPAK(IOFF+I)
-        CINHROW(I) = CINHPAK(IOFF+I)
-        CSCBROW(I) = CSCBPAK(IOFF+I)
-        TCDROW (I) = TCDPAK (IOFF+I)
-        TCSROW (I) = TCSPAK (IOFF+I)
-      ENDDO
-C
-      DO L=1,ILEV
-      DO I=IL1,IL2
-          DMCROW (I,L) = DMCPAK (IOFF+I,L)
-          SMCROW (I,L) = SMCPAK (IOFF+I,L)
-          DMCDROW(I,L) = DMCDPAK(IOFF+I,L)
-          DMCUROW(I,L) = DMCUPAK(IOFF+I,L)
-      ENDDO
-      ENDDO
+      do i=il1,il2
+        bcdrow (i) = bcdpak (ioff+i)
+        bcsrow (i) = bcspak (ioff+i)
+        caperow(i) = capepak(ioff+i)
+        cdcbrow(i) = cdcbpak(ioff+i)
+        cinhrow(i) = cinhpak(ioff+i)
+        cscbrow(i) = cscbpak(ioff+i)
+        tcdrow (i) = tcdpak (ioff+i)
+        tcsrow (i) = tcspak (ioff+i)
+      end do
+!
+      do l=1,ilev
+      do i=il1,il2
+          dmcrow (i,l) = dmcpak (ioff+i,l)
+          smcrow (i,l) = smcpak (ioff+i,l)
+          dmcdrow(i,l) = dmcdpak(ioff+i,l)
+          dmcurow(i,l) = dmcupak(ioff+i,l)
+      end do
+      end do
 #endif
 #if defined xtrachem
-      DO I=IL1,IL2
-        DD4ROW (I) = DD4PAK (IOFF+I)
-        DOX4ROW(I) = DOX4PAK(IOFF+I)
-        DOXDROW(I) = DOXDPAK(IOFF+I)
-        ESDROW (I) = ESDPAK (IOFF+I)
-        ESFSROW(I) = ESFSPAK(IOFF+I)
-        EAISROW(I) = EAISPAK(IOFF+I)
-        ESTSROW(I) = ESTSPAK(IOFF+I)
-        EFISROW(I) = EFISPAK(IOFF+I)
-        ESFBROW(I) = ESFBPAK(IOFF+I)
-        EAIBROW(I) = EAIBPAK(IOFF+I)
-        ESTBROW(I) = ESTBPAK(IOFF+I)
-        EFIBROW(I) = EFIBPAK(IOFF+I)
-        ESFOROW(I) = ESFOPAK(IOFF+I)
-        EAIOROW(I) = EAIOPAK(IOFF+I)
-        ESTOROW(I) = ESTOPAK(IOFF+I)
-        EFIOROW(I) = EFIOPAK(IOFF+I)
-        EDSLROW(I) = EDSLPAK(IOFF+I)
-        EDSOROW(I) = EDSOPAK(IOFF+I)
-        ESVCROW(I) = ESVCPAK(IOFF+I)
-        ESVEROW(I) = ESVEPAK(IOFF+I)
-        NOXDROW(I) = NOXDPAK(IOFF+I)
-        WDD4ROW(I) = WDD4PAK(IOFF+I)
-        WDL4ROW(I) = WDL4PAK(IOFF+I)
-        WDS4ROW(I) = WDS4PAK(IOFF+I)
-      ENDDO
+      do i=il1,il2
+        dd4row (i) = dd4pak (ioff+i)
+        dox4row(i) = dox4pak(ioff+i)
+        doxdrow(i) = doxdpak(ioff+i)
+        esdrow (i) = esdpak (ioff+i)
+        esfsrow(i) = esfspak(ioff+i)
+        eaisrow(i) = eaispak(ioff+i)
+        estsrow(i) = estspak(ioff+i)
+        efisrow(i) = efispak(ioff+i)
+        esfbrow(i) = esfbpak(ioff+i)
+        eaibrow(i) = eaibpak(ioff+i)
+        estbrow(i) = estbpak(ioff+i)
+        efibrow(i) = efibpak(ioff+i)
+        esforow(i) = esfopak(ioff+i)
+        eaiorow(i) = eaiopak(ioff+i)
+        estorow(i) = estopak(ioff+i)
+        efiorow(i) = efiopak(ioff+i)
+        edslrow(i) = edslpak(ioff+i)
+        edsorow(i) = edsopak(ioff+i)
+        esvcrow(i) = esvcpak(ioff+i)
+        esverow(i) = esvepak(ioff+i)
+        noxdrow(i) = noxdpak(ioff+i)
+        wdd4row(i) = wdd4pak(ioff+i)
+        wdl4row(i) = wdl4pak(ioff+i)
+        wds4row(i) = wds4pak(ioff+i)
+      end do
 #ifndef pla
-      DO I=IL1,IL2
-        DDDROW (I) = DDDPAK (IOFF+I)
-        DDBROW (I) = DDBPAK (IOFF+I)
-        DDOROW (I) = DDOPAK (IOFF+I)
-        DDSROW (I) = DDSPAK (IOFF+I)
-        WDLDROW(I) = WDLDPAK(IOFF+I)
-        WDLBROW(I) = WDLBPAK(IOFF+I)
-        WDLOROW(I) = WDLOPAK(IOFF+I)
-        WDLSROW(I) = WDLSPAK(IOFF+I)
-        WDDDROW(I) = WDDDPAK(IOFF+I)
-        WDDBROW(I) = WDDBPAK(IOFF+I)
-        WDDOROW(I) = WDDOPAK(IOFF+I)
-        WDDSROW(I) = WDDSPAK(IOFF+I)
-        WDSDROW(I) = WDSDPAK(IOFF+I)
-        WDSBROW(I) = WDSBPAK(IOFF+I)
-        WDSOROW(I) = WDSOPAK(IOFF+I)
-        WDSSROW(I) = WDSSPAK(IOFF+I)
-        DD6ROW (I) = DD6PAK (IOFF+I)
-        SDHPROW(I) = SDHPPAK(IOFF+I)
-        SDO3ROW(I) = SDO3PAK(IOFF+I)
-        SLHPROW(I) = SLHPPAK(IOFF+I)
-        SLO3ROW(I) = SLO3PAK(IOFF+I)
-        SSHPROW(I) = SSHPPAK(IOFF+I)
-        SSO3ROW(I) = SSO3PAK(IOFF+I)
-        WDD6ROW(I) = WDD6PAK(IOFF+I)
-        WDL6ROW(I) = WDL6PAK(IOFF+I)
-        WDS6ROW(I) = WDS6PAK(IOFF+I)
-      ENDDO
-C
-      DO L=1,ILEV
-        DO I=IL1,IL2
-           PHDROW (I,L) = PHDPAK (IOFF+I,L)
-           PHLROW (I,L) = PHLPAK (IOFF+I,L)
-           PHSROW (I,L) = PHSPAK (IOFF+I,L)
-        ENDDO
-      ENDDO
+      do i=il1,il2
+        dddrow (i) = dddpak (ioff+i)
+        ddbrow (i) = ddbpak (ioff+i)
+        ddorow (i) = ddopak (ioff+i)
+        ddsrow (i) = ddspak (ioff+i)
+        wdldrow(i) = wdldpak(ioff+i)
+        wdlbrow(i) = wdlbpak(ioff+i)
+        wdlorow(i) = wdlopak(ioff+i)
+        wdlsrow(i) = wdlspak(ioff+i)
+        wdddrow(i) = wdddpak(ioff+i)
+        wddbrow(i) = wddbpak(ioff+i)
+        wddorow(i) = wddopak(ioff+i)
+        wddsrow(i) = wddspak(ioff+i)
+        wdsdrow(i) = wdsdpak(ioff+i)
+        wdsbrow(i) = wdsbpak(ioff+i)
+        wdsorow(i) = wdsopak(ioff+i)
+        wdssrow(i) = wdsspak(ioff+i)
+        dd6row (i) = dd6pak (ioff+i)
+        sdhprow(i) = sdhppak(ioff+i)
+        sdo3row(i) = sdo3pak(ioff+i)
+        slhprow(i) = slhppak(ioff+i)
+        slo3row(i) = slo3pak(ioff+i)
+        sshprow(i) = sshppak(ioff+i)
+        sso3row(i) = sso3pak(ioff+i)
+        wdd6row(i) = wdd6pak(ioff+i)
+        wdl6row(i) = wdl6pak(ioff+i)
+        wds6row(i) = wds6pak(ioff+i)
+      end do
+!
+      do l=1,ilev
+        do i=il1,il2
+           phdrow (i,l) = phdpak (ioff+i,l)
+           phlrow (i,l) = phlpak (ioff+i,l)
+           phsrow (i,l) = phspak (ioff+i,l)
+        end do
+      end do
 #endif
 #endif
 #if defined (xtradust)
-      DO I=IL1,IL2
-        DUWDROW(I) = DUWDPAK(IOFF+I)
-        DUSTROW(I) = DUSTPAK(IOFF+I)
-        DUTHROW(I) = DUTHPAK(IOFF+I)
-        USMKROW(I) = USMKPAK(IOFF+I)
-        FALLROW(I) = FALLPAK(IOFF+I)
-        FA10ROW(I) = FA10PAK(IOFF+I)
-         FA2ROW(I) =  FA2PAK(IOFF+I)
-         FA1ROW(I) =  FA1PAK(IOFF+I)
-        GUSTROW(I) = GUSTPAK(IOFF+I)
-        ZSPDROW(I) = ZSPDPAK(IOFF+I)
-        VGFRROW(I) = VGFRPAK(IOFF+I)
-        SMFRROW(I) = SMFRPAK(IOFF+I)
-      ENDDO
+      do i=il1,il2
+        duwdrow(i) = duwdpak(ioff+i)
+        dustrow(i) = dustpak(ioff+i)
+        duthrow(i) = duthpak(ioff+i)
+        usmkrow(i) = usmkpak(ioff+i)
+        fallrow(i) = fallpak(ioff+i)
+        fa10row(i) = fa10pak(ioff+i)
+         fa2row(i) =  fa2pak(ioff+i)
+         fa1row(i) =  fa1pak(ioff+i)
+        gustrow(i) = gustpak(ioff+i)
+        zspdrow(i) = zspdpak(ioff+i)
+        vgfrrow(i) = vgfrpak(ioff+i)
+        smfrrow(i) = smfrpak(ioff+i)
+      end do
 #endif
 #if (defined(pla) && defined(pam))
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        SSLDROW(I,L)   = SSLDPAK(IOFF+I,L)
-        RESSROW(I,L)   = RESSPAK(IOFF+I,L)
-        VESSROW(I,L)   = VESSPAK(IOFF+I,L)
-        DSLDROW(I,L)   = DSLDPAK(IOFF+I,L)
-        REDSROW(I,L)   = REDSPAK(IOFF+I,L)
-        VEDSROW(I,L)   = VEDSPAK(IOFF+I,L)
-        BCLDROW(I,L)   = BCLDPAK(IOFF+I,L)
-        REBCROW(I,L)   = REBCPAK(IOFF+I,L)
-        VEBCROW(I,L)   = VEBCPAK(IOFF+I,L)
-        OCLDROW(I,L)   = OCLDPAK(IOFF+I,L)
-        REOCROW(I,L)   = REOCPAK(IOFF+I,L)
-        VEOCROW(I,L)   = VEOCPAK(IOFF+I,L)
-        AMLDROW(I,L)   = AMLDPAK(IOFF+I,L)
-        REAMROW(I,L)   = REAMPAK(IOFF+I,L)
-        VEAMROW(I,L)   = VEAMPAK(IOFF+I,L)
-        FR1ROW (I,L)   = FR1PAK (IOFF+I,L)
-        FR2ROW (I,L)   = FR2PAK (IOFF+I,L)
-        ZCDNROW(I,L)   = ZCDNPAK(IOFF+I,L)
-        BCICROW(I,L)   = BCICPAK(IOFF+I,L)
-        OEDNROW(I,L,:) = OEDNPAK(IOFF+I,L,:)
-        OERCROW(I,L,:) = OERCPAK(IOFF+I,L,:)
-        OIDNROW(I,L)   = OIDNPAK(IOFF+I,L)
-        OIRCROW(I,L)   = OIRCPAK(IOFF+I,L)
-        SVVBROW(I,L)   = SVVBPAK(IOFF+I,L)
-        PSVVROW(I,L)   = PSVVPAK(IOFF+I,L)
-        SVMBROW(I,L,:) = SVMBPAK(IOFF+I,L,:)
-        SVCBROW(I,L,:) = SVCBPAK(IOFF+I,L,:)
-        PNVBROW(I,L,:)  =PNVBPAK(IOFF+I,L,:)
-        PNMBROW(I,L,:,:)=PNMBPAK(IOFF+I,L,:,:)
-        PNCBROW(I,L,:,:)=PNCBPAK(IOFF+I,L,:,:)
-        PSVBROW(I,L,:,:)  =PSVBPAK(IOFF+I,L,:,:)
-        PSMBROW(I,L,:,:,:)=PSMBPAK(IOFF+I,L,:,:,:)
-        PSCBROW(I,L,:,:,:)=PSCBPAK(IOFF+I,L,:,:,:)
-        QNVBROW(I,L,:)  =QNVBPAK(IOFF+I,L,:)
-        QNMBROW(I,L,:,:)=QNMBPAK(IOFF+I,L,:,:)
-        QNCBROW(I,L,:,:)=QNCBPAK(IOFF+I,L,:,:)
-        QSVBROW(I,L,:,:)  =QSVBPAK(IOFF+I,L,:,:)
-        QSMBROW(I,L,:,:,:)=QSMBPAK(IOFF+I,L,:,:,:)
-        QSCBROW(I,L,:,:,:)=QSCBPAK(IOFF+I,L,:,:,:)
-        QGVBROW(I,L)   = QGVBPAK(IOFF+I,L)
-        QGMBROW(I,L,:) = QGMBPAK(IOFF+I,L,:)
-        QGCBROW(I,L,:) = QGCBPAK(IOFF+I,L,:)
-        QDVBROW(I,L)   = QDVBPAK(IOFF+I,L)
-        QDMBROW(I,L,:) = QDMBPAK(IOFF+I,L,:)
-        QDCBROW(I,L,:) = QDCBPAK(IOFF+I,L,:)
-        ONVBROW(I,L,:)  =ONVBPAK(IOFF+I,L,:)
-        ONMBROW(I,L,:,:)=ONMBPAK(IOFF+I,L,:,:)
-        ONCBROW(I,L,:,:)=ONCBPAK(IOFF+I,L,:,:)
-        OSVBROW(I,L,:,:)  =OSVBPAK(IOFF+I,L,:,:)
-        OSMBROW(I,L,:,:,:)=OSMBPAK(IOFF+I,L,:,:,:)
-        OSCBROW(I,L,:,:,:)=OSCBPAK(IOFF+I,L,:,:,:)
-        OGVBROW(I,L)   = OGVBPAK(IOFF+I,L)
-        OGMBROW(I,L,:) = OGMBPAK(IOFF+I,L,:)
-        OGCBROW(I,L,:) = OGCBPAK(IOFF+I,L,:)
-        DEVBROW(I,L,:) = DEVBPAK(IOFF+I,L,:)
-        PDEVROW(I,L,:) = PDEVPAK(IOFF+I,L,:)
-        DEMBROW(I,L,:,:)=DEMBPAK(IOFF+I,L,:,:)
-        DECBROW(I,L,:,:)=DECBPAK(IOFF+I,L,:,:)
-        DIVBROW(I,L)   = DIVBPAK(IOFF+I,L)
-        PDIVROW(I,L)   = PDIVPAK(IOFF+I,L)
-        DIMBROW(I,L,:) = DIMBPAK(IOFF+I,L,:)
-        DICBROW(I,L,:) = DICBPAK(IOFF+I,L,:)
-        REVBROW(I,L,:) = REVBPAK(IOFF+I,L,:)
-        PREVROW(I,L,:) = PREVPAK(IOFF+I,L,:)
-        REMBROW(I,L,:,:)=REMBPAK(IOFF+I,L,:,:)
-        RECBROW(I,L,:,:)=RECBPAK(IOFF+I,L,:,:)
-        RIVBROW(I,L)   = RIVBPAK(IOFF+I,L)
-        PRIVROW(I,L)   = PRIVPAK(IOFF+I,L)
-        RIMBROW(I,L,:) = RIMBPAK(IOFF+I,L,:)
-        RICBROW(I,L,:) = RICBPAK(IOFF+I,L,:)
-        SULIROW(I,L)   = SULIPAK(IOFF+I,L)
-        RSUIROW(I,L)   = RSUIPAK(IOFF+I,L)
-        VSUIROW(I,L)   = VSUIPAK(IOFF+I,L)
-        F1SUROW(I,L)   = F1SUPAK(IOFF+I,L)
-        F2SUROW(I,L)   = F2SUPAK(IOFF+I,L)
-        BCLIROW(I,L)   = BCLIPAK(IOFF+I,L)
-        RBCIROW(I,L)   = RBCIPAK(IOFF+I,L)
-        VBCIROW(I,L)   = VBCIPAK(IOFF+I,L)
-        F1BCROW(I,L)   = F1BCPAK(IOFF+I,L)
-        F2BCROW(I,L)   = F2BCPAK(IOFF+I,L)
-        OCLIROW(I,L)   = OCLIPAK(IOFF+I,L)
-        ROCIROW(I,L)   = ROCIPAK(IOFF+I,L)
-        VOCIROW(I,L)   = VOCIPAK(IOFF+I,L)
-        F1OCROW(I,L)   = F1OCPAK(IOFF+I,L)
-        F2OCROW(I,L)   = F2OCPAK(IOFF+I,L)
-      ENDDO
-      ENDDO
+      do l=1,ilev
+      do i=il1,il2
+        ssldrow(i,l)   = ssldpak(ioff+i,l)
+        ressrow(i,l)   = resspak(ioff+i,l)
+        vessrow(i,l)   = vesspak(ioff+i,l)
+        dsldrow(i,l)   = dsldpak(ioff+i,l)
+        redsrow(i,l)   = redspak(ioff+i,l)
+        vedsrow(i,l)   = vedspak(ioff+i,l)
+        bcldrow(i,l)   = bcldpak(ioff+i,l)
+        rebcrow(i,l)   = rebcpak(ioff+i,l)
+        vebcrow(i,l)   = vebcpak(ioff+i,l)
+        ocldrow(i,l)   = ocldpak(ioff+i,l)
+        reocrow(i,l)   = reocpak(ioff+i,l)
+        veocrow(i,l)   = veocpak(ioff+i,l)
+        amldrow(i,l)   = amldpak(ioff+i,l)
+        reamrow(i,l)   = reampak(ioff+i,l)
+        veamrow(i,l)   = veampak(ioff+i,l)
+        fr1row (i,l)   = fr1pak (ioff+i,l)
+        fr2row (i,l)   = fr2pak (ioff+i,l)
+        zcdnrow(i,l)   = zcdnpak(ioff+i,l)
+        bcicrow(i,l)   = bcicpak(ioff+i,l)
+        oednrow(i,l,:) = oednpak(ioff+i,l,:)
+        oercrow(i,l,:) = oercpak(ioff+i,l,:)
+        oidnrow(i,l)   = oidnpak(ioff+i,l)
+        oircrow(i,l)   = oircpak(ioff+i,l)
+        svvbrow(i,l)   = svvbpak(ioff+i,l)
+        psvvrow(i,l)   = psvvpak(ioff+i,l)
+        svmbrow(i,l,:) = svmbpak(ioff+i,l,:)
+        svcbrow(i,l,:) = svcbpak(ioff+i,l,:)
+        pnvbrow(i,l,:)  =pnvbpak(ioff+i,l,:)
+        pnmbrow(i,l,:,:)=pnmbpak(ioff+i,l,:,:)
+        pncbrow(i,l,:,:)=pncbpak(ioff+i,l,:,:)
+        psvbrow(i,l,:,:)  =psvbpak(ioff+i,l,:,:)
+        psmbrow(i,l,:,:,:)=psmbpak(ioff+i,l,:,:,:)
+        pscbrow(i,l,:,:,:)=pscbpak(ioff+i,l,:,:,:)
+        qnvbrow(i,l,:)  =qnvbpak(ioff+i,l,:)
+        qnmbrow(i,l,:,:)=qnmbpak(ioff+i,l,:,:)
+        qncbrow(i,l,:,:)=qncbpak(ioff+i,l,:,:)
+        qsvbrow(i,l,:,:)  =qsvbpak(ioff+i,l,:,:)
+        qsmbrow(i,l,:,:,:)=qsmbpak(ioff+i,l,:,:,:)
+        qscbrow(i,l,:,:,:)=qscbpak(ioff+i,l,:,:,:)
+        qgvbrow(i,l)   = qgvbpak(ioff+i,l)
+        qgmbrow(i,l,:) = qgmbpak(ioff+i,l,:)
+        qgcbrow(i,l,:) = qgcbpak(ioff+i,l,:)
+        qdvbrow(i,l)   = qdvbpak(ioff+i,l)
+        qdmbrow(i,l,:) = qdmbpak(ioff+i,l,:)
+        qdcbrow(i,l,:) = qdcbpak(ioff+i,l,:)
+        onvbrow(i,l,:)  =onvbpak(ioff+i,l,:)
+        onmbrow(i,l,:,:)=onmbpak(ioff+i,l,:,:)
+        oncbrow(i,l,:,:)=oncbpak(ioff+i,l,:,:)
+        osvbrow(i,l,:,:)  =osvbpak(ioff+i,l,:,:)
+        osmbrow(i,l,:,:,:)=osmbpak(ioff+i,l,:,:,:)
+        oscbrow(i,l,:,:,:)=oscbpak(ioff+i,l,:,:,:)
+        ogvbrow(i,l)   = ogvbpak(ioff+i,l)
+        ogmbrow(i,l,:) = ogmbpak(ioff+i,l,:)
+        ogcbrow(i,l,:) = ogcbpak(ioff+i,l,:)
+        devbrow(i,l,:) = devbpak(ioff+i,l,:)
+        pdevrow(i,l,:) = pdevpak(ioff+i,l,:)
+        dembrow(i,l,:,:)=dembpak(ioff+i,l,:,:)
+        decbrow(i,l,:,:)=decbpak(ioff+i,l,:,:)
+        divbrow(i,l)   = divbpak(ioff+i,l)
+        pdivrow(i,l)   = pdivpak(ioff+i,l)
+        dimbrow(i,l,:) = dimbpak(ioff+i,l,:)
+        dicbrow(i,l,:) = dicbpak(ioff+i,l,:)
+        revbrow(i,l,:) = revbpak(ioff+i,l,:)
+        prevrow(i,l,:) = prevpak(ioff+i,l,:)
+        rembrow(i,l,:,:)=rembpak(ioff+i,l,:,:)
+        recbrow(i,l,:,:)=recbpak(ioff+i,l,:,:)
+        rivbrow(i,l)   = rivbpak(ioff+i,l)
+        privrow(i,l)   = privpak(ioff+i,l)
+        rimbrow(i,l,:) = rimbpak(ioff+i,l,:)
+        ricbrow(i,l,:) = ricbpak(ioff+i,l,:)
+        sulirow(i,l)   = sulipak(ioff+i,l)
+        rsuirow(i,l)   = rsuipak(ioff+i,l)
+        vsuirow(i,l)   = vsuipak(ioff+i,l)
+        f1surow(i,l)   = f1supak(ioff+i,l)
+        f2surow(i,l)   = f2supak(ioff+i,l)
+        bclirow(i,l)   = bclipak(ioff+i,l)
+        rbcirow(i,l)   = rbcipak(ioff+i,l)
+        vbcirow(i,l)   = vbcipak(ioff+i,l)
+        f1bcrow(i,l)   = f1bcpak(ioff+i,l)
+        f2bcrow(i,l)   = f2bcpak(ioff+i,l)
+        oclirow(i,l)   = oclipak(ioff+i,l)
+        rocirow(i,l)   = rocipak(ioff+i,l)
+        vocirow(i,l)   = vocipak(ioff+i,l)
+        f1ocrow(i,l)   = f1ocpak(ioff+i,l)
+        f2ocrow(i,l)   = f2ocpak(ioff+i,l)
+      end do
+      end do
 #if defined (xtrapla1)
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        SNCNROW(I,L) = SNCNPAK(IOFF+I,L)
-        SSUNROW(I,L) = SSUNPAK(IOFF+I,L)
-        SCNDROW(I,L) = SCNDPAK(IOFF+I,L)
-        SGSPROW(I,L) = SGSPPAK(IOFF+I,L)
-        CCNROW (I,L) = CCNPAK (IOFF+I,L)
-        CC02ROW(I,L) = CC02PAK(IOFF+I,L)
-        CC04ROW(I,L) = CC04PAK(IOFF+I,L)
-        CC08ROW(I,L) = CC08PAK(IOFF+I,L)
-        CC16ROW(I,L) = CC16PAK(IOFF+I,L)
-        CCNEROW(I,L) = CCNEPAK(IOFF+I,L)
-        ACASROW(I,L) = ACASPAK(IOFF+I,L)
-        ACOAROW(I,L) = ACOAPAK(IOFF+I,L)
-        ACBCROW(I,L) = ACBCPAK(IOFF+I,L)
-        ACSSROW(I,L) = ACSSPAK(IOFF+I,L)
-        ACMDROW(I,L) = ACMDPAK(IOFF+I,L)
-        NTROW  (I,L) = NTPAK(IOFF+I,L)
-        N20ROW (I,L) = N20PAK(IOFF+I,L)
-        N50ROW (I,L) = N50PAK(IOFF+I,L)
-        N100ROW(I,L) = N100PAK(IOFF+I,L)
-        N200ROW(I,L) = N200PAK(IOFF+I,L)
-        WTROW  (I,L) = WTPAK(IOFF+I,L)
-        W20ROW (I,L) = W20PAK(IOFF+I,L)
-        W50ROW (I,L) = W50PAK(IOFF+I,L)
-        W100ROW(I,L) = W100PAK(IOFF+I,L)
-        W200ROW(I,L) = W200PAK(IOFF+I,L)
-        RCRIROW(I,L) = RCRIPAK(IOFF+I,L)
-        SUPSROW(I,L) = SUPSPAK(IOFF+I,L)
-        HENRROW(I,L) = HENRPAK(IOFF+I,L)
-        O3FRROW(I,L) = O3FRPAK(IOFF+I,L)
-        H2O2FRROW(I,L) = H2O2FRPAK(IOFF+I,L)
-        WPARROW(I,L) = WPARPAK(IOFF+I,L)
-        PM25ROW(I,L) = PM25PAK(IOFF+I,L)
-        PM10ROW(I,L) = PM10PAK(IOFF+I,L)
-        DM25ROW(I,L) = DM25PAK(IOFF+I,L)
-        DM10ROW(I,L) = DM10PAK(IOFF+I,L)
-      ENDDO
-      ENDDO
-      DO I=IL1,IL2
-        VNCNROW(I) = VNCNPAK(IOFF+I)
-        VASNROW(I) = VASNPAK(IOFF+I)
-        VSCDROW(I) = VSCDPAK(IOFF+I)
-        VGSPROW(I) = VGSPPAK(IOFF+I)
-        VOAEROW(I) = VOAEPAK(IOFF+I)
-        VBCEROW(I) = VBCEPAK(IOFF+I)
-        VASEROW(I) = VASEPAK(IOFF+I)
-        VMDEROW(I) = VMDEPAK(IOFF+I)
-        VSSEROW(I) = VSSEPAK(IOFF+I)
-        VOAWROW(I) = VOAWPAK(IOFF+I)
-        VBCWROW(I) = VBCWPAK(IOFF+I)
-        VASWROW(I) = VASWPAK(IOFF+I)
-        VMDWROW(I) = VMDWPAK(IOFF+I)
-        VSSWROW(I) = VSSWPAK(IOFF+I)
-        VOADROW(I) = VOADPAK(IOFF+I)
-        VBCDROW(I) = VBCDPAK(IOFF+I)
-        VASDROW(I) = VASDPAK(IOFF+I)
-        VMDDROW(I) = VMDDPAK(IOFF+I)
-        VSSDROW(I) = VSSDPAK(IOFF+I)
-        VOAGROW(I) = VOAGPAK(IOFF+I)
-        VBCGROW(I) = VBCGPAK(IOFF+I)
-        VASGROW(I) = VASGPAK(IOFF+I)
-        VMDGROW(I) = VMDGPAK(IOFF+I)
-        VSSGROW(I) = VSSGPAK(IOFF+I)
-        VOACROW(I) = VOACPAK(IOFF+I)
-        VBCCROW(I) = VBCCPAK(IOFF+I)
-        VASCROW(I) = VASCPAK(IOFF+I)
-        VMDCROW(I) = VMDCPAK(IOFF+I)
-        VSSCROW(I) = VSSCPAK(IOFF+I)
-        VASIROW(I) = VASIPAK(IOFF+I)
-        VAS1ROW(I) = VAS1PAK(IOFF+I)
-        VAS2ROW(I) = VAS2PAK(IOFF+I)
-        VAS3ROW(I) = VAS3PAK(IOFF+I)
-        VCCNROW(I) = VCCNPAK(IOFF+I)
-        VCNEROW(I) = VCNEPAK(IOFF+I)
-      ENDDO
+      do l=1,ilev
+      do i=il1,il2
+        sncnrow(i,l) = sncnpak(ioff+i,l)
+        ssunrow(i,l) = ssunpak(ioff+i,l)
+        scndrow(i,l) = scndpak(ioff+i,l)
+        sgsprow(i,l) = sgsppak(ioff+i,l)
+        ccnrow (i,l) = ccnpak (ioff+i,l)
+        cc02row(i,l) = cc02pak(ioff+i,l)
+        cc04row(i,l) = cc04pak(ioff+i,l)
+        cc08row(i,l) = cc08pak(ioff+i,l)
+        cc16row(i,l) = cc16pak(ioff+i,l)
+        ccnerow(i,l) = ccnepak(ioff+i,l)
+        acasrow(i,l) = acaspak(ioff+i,l)
+        acoarow(i,l) = acoapak(ioff+i,l)
+        acbcrow(i,l) = acbcpak(ioff+i,l)
+        acssrow(i,l) = acsspak(ioff+i,l)
+        acmdrow(i,l) = acmdpak(ioff+i,l)
+        ntrow  (i,l) = ntpak(ioff+i,l)
+        n20row (i,l) = n20pak(ioff+i,l)
+        n50row (i,l) = n50pak(ioff+i,l)
+        n100row(i,l) = n100pak(ioff+i,l)
+        n200row(i,l) = n200pak(ioff+i,l)
+        wtrow  (i,l) = wtpak(ioff+i,l)
+        w20row (i,l) = w20pak(ioff+i,l)
+        w50row (i,l) = w50pak(ioff+i,l)
+        w100row(i,l) = w100pak(ioff+i,l)
+        w200row(i,l) = w200pak(ioff+i,l)
+        rcrirow(i,l) = rcripak(ioff+i,l)
+        supsrow(i,l) = supspak(ioff+i,l)
+        henrrow(i,l) = henrpak(ioff+i,l)
+        o3frrow(i,l) = o3frpak(ioff+i,l)
+        h2o2frrow(i,l) = h2o2frpak(ioff+i,l)
+        wparrow(i,l) = wparpak(ioff+i,l)
+        pm25row(i,l) = pm25pak(ioff+i,l)
+        pm10row(i,l) = pm10pak(ioff+i,l)
+        dm25row(i,l) = dm25pak(ioff+i,l)
+        dm10row(i,l) = dm10pak(ioff+i,l)
+      end do
+      end do
+      do i=il1,il2
+        vncnrow(i) = vncnpak(ioff+i)
+        vasnrow(i) = vasnpak(ioff+i)
+        vscdrow(i) = vscdpak(ioff+i)
+        vgsprow(i) = vgsppak(ioff+i)
+        voaerow(i) = voaepak(ioff+i)
+        vbcerow(i) = vbcepak(ioff+i)
+        vaserow(i) = vasepak(ioff+i)
+        vmderow(i) = vmdepak(ioff+i)
+        vsserow(i) = vssepak(ioff+i)
+        voawrow(i) = voawpak(ioff+i)
+        vbcwrow(i) = vbcwpak(ioff+i)
+        vaswrow(i) = vaswpak(ioff+i)
+        vmdwrow(i) = vmdwpak(ioff+i)
+        vsswrow(i) = vsswpak(ioff+i)
+        voadrow(i) = voadpak(ioff+i)
+        vbcdrow(i) = vbcdpak(ioff+i)
+        vasdrow(i) = vasdpak(ioff+i)
+        vmddrow(i) = vmddpak(ioff+i)
+        vssdrow(i) = vssdpak(ioff+i)
+        voagrow(i) = voagpak(ioff+i)
+        vbcgrow(i) = vbcgpak(ioff+i)
+        vasgrow(i) = vasgpak(ioff+i)
+        vmdgrow(i) = vmdgpak(ioff+i)
+        vssgrow(i) = vssgpak(ioff+i)
+        voacrow(i) = voacpak(ioff+i)
+        vbccrow(i) = vbccpak(ioff+i)
+        vascrow(i) = vascpak(ioff+i)
+        vmdcrow(i) = vmdcpak(ioff+i)
+        vsscrow(i) = vsscpak(ioff+i)
+        vasirow(i) = vasipak(ioff+i)
+        vas1row(i) = vas1pak(ioff+i)
+        vas2row(i) = vas2pak(ioff+i)
+        vas3row(i) = vas3pak(ioff+i)
+        vccnrow(i) = vccnpak(ioff+i)
+        vcnerow(i) = vcnepak(ioff+i)
+      end do
 #endif
 #if defined (xtrapla2)
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        CORNROW(I,L) = CORNPAK(IOFF+I,L)
-        CORMROW(I,L) = CORMPAK(IOFF+I,L)
-        RSN1ROW(I,L) = RSN1PAK(IOFF+I,L)
-        RSM1ROW(I,L) = RSM1PAK(IOFF+I,L)
-        RSN2ROW(I,L) = RSN2PAK(IOFF+I,L)
-        RSM2ROW(I,L) = RSM2PAK(IOFF+I,L)
-        RSN3ROW(I,L) = RSN3PAK(IOFF+I,L)
-        RSM3ROW(I,L) = RSM3PAK(IOFF+I,L)
-        DO ISF=1,ISDNUM
-          SDNUROW(I,L,ISF) = SDNUPAK(IOFF+I,L,ISF)
-          SDMAROW(I,L,ISF) = SDMAPAK(IOFF+I,L,ISF)
-          SDACROW(I,L,ISF) = SDACPAK(IOFF+I,L,ISF)
-          SDCOROW(I,L,ISF) = SDCOPAK(IOFF+I,L,ISF)
-          SSSNROW(I,L,ISF) = SSSNPAK(IOFF+I,L,ISF)
-          SMDNROW(I,L,ISF) = SMDNPAK(IOFF+I,L,ISF)
-          SIANROW(I,L,ISF) = SIANPAK(IOFF+I,L,ISF)
-          SSSMROW(I,L,ISF) = SSSMPAK(IOFF+I,L,ISF)
-          SMDMROW(I,L,ISF) = SMDMPAK(IOFF+I,L,ISF)
-          SEWMROW(I,L,ISF) = SEWMPAK(IOFF+I,L,ISF)
-          SSUMROW(I,L,ISF) = SSUMPAK(IOFF+I,L,ISF)
-          SOCMROW(I,L,ISF) = SOCMPAK(IOFF+I,L,ISF)
-          SBCMROW(I,L,ISF) = SBCMPAK(IOFF+I,L,ISF)
-          SIWMROW(I,L,ISF) = SIWMPAK(IOFF+I,L,ISF)
-        ENDDO
-      ENDDO
-      ENDDO
-      DO I=IL1,IL2
-        DO ISF=1,ISDIAG
-          SDVLROW(I,ISF) = SDVLPAK(IOFF+I,ISF)
-        ENDDO
-        VRN1ROW(I) = VRN1PAK(IOFF+I)
-        VRM1ROW(I) = VRM1PAK(IOFF+I)
-        VRN2ROW(I) = VRN2PAK(IOFF+I)
-        VRM2ROW(I) = VRM2PAK(IOFF+I)
-        VRN3ROW(I) = VRN3PAK(IOFF+I)
-        VRM3ROW(I) = VRM3PAK(IOFF+I)
-      ENDDO
-      DO I=IL1,IL2
-        DEFAROW(I) = DEFAPAK(IOFF+I)
-        DEFCROW(I) = DEFCPAK(IOFF+I)
-        DO ISF=1,ISDUST
-          DMACROW(I,ISF) = DMACPAK(IOFF+I,ISF)
-          DMCOROW(I,ISF) = DMCOPAK(IOFF+I,ISF)
-          DNACROW(I,ISF) = DNACPAK(IOFF+I,ISF)
-          DNCOROW(I,ISF) = DNCOPAK(IOFF+I,ISF)
-        ENDDO
-        DO ISF=1,ISDIAG
-          DEFXROW(I,ISF) = DEFXPAK(IOFF+I,ISF)
-          DEFNROW(I,ISF) = DEFNPAK(IOFF+I,ISF)
-        ENDDO
-      ENDDO
-      DO I=IL1,IL2
-        TNSSROW(I) = TNSSPAK(IOFF+I)
-        TNMDROW(I) = TNMDPAK(IOFF+I)
-        TNIAROW(I) = TNIAPAK(IOFF+I)
-        TMSSROW(I) = TMSSPAK(IOFF+I)
-        TMMDROW(I) = TMMDPAK(IOFF+I)
-        TMOCROW(I) = TMOCPAK(IOFF+I)
-        TMBCROW(I) = TMBCPAK(IOFF+I)
-        TMSPROW(I) = TMSPPAK(IOFF+I)
-        DO N=1,ISDNUM
-          SNSSROW(I,N) = SNSSPAK(IOFF+I,N)
-          SNMDROW(I,N) = SNMDPAK(IOFF+I,N)
-          SNIAROW(I,N) = SNIAPAK(IOFF+I,N)
-          SMSSROW(I,N) = SMSSPAK(IOFF+I,N)
-          SMMDROW(I,N) = SMMDPAK(IOFF+I,N)
-          SMOCROW(I,N) = SMOCPAK(IOFF+I,N)
-          SMBCROW(I,N) = SMBCPAK(IOFF+I,N)
-          SMSPROW(I,N) = SMSPPAK(IOFF+I,N)
-          SIWHROW(I,N) = SIWHPAK(IOFF+I,N)
-          SEWHROW(I,N) = SEWHPAK(IOFF+I,N)
-        ENDDO
-      ENDDO
+      do l=1,ilev
+      do i=il1,il2
+        cornrow(i,l) = cornpak(ioff+i,l)
+        cormrow(i,l) = cormpak(ioff+i,l)
+        rsn1row(i,l) = rsn1pak(ioff+i,l)
+        rsm1row(i,l) = rsm1pak(ioff+i,l)
+        rsn2row(i,l) = rsn2pak(ioff+i,l)
+        rsm2row(i,l) = rsm2pak(ioff+i,l)
+        rsn3row(i,l) = rsn3pak(ioff+i,l)
+        rsm3row(i,l) = rsm3pak(ioff+i,l)
+        do isf=1,isdnum
+          sdnurow(i,l,isf) = sdnupak(ioff+i,l,isf)
+          sdmarow(i,l,isf) = sdmapak(ioff+i,l,isf)
+          sdacrow(i,l,isf) = sdacpak(ioff+i,l,isf)
+          sdcorow(i,l,isf) = sdcopak(ioff+i,l,isf)
+          sssnrow(i,l,isf) = sssnpak(ioff+i,l,isf)
+          smdnrow(i,l,isf) = smdnpak(ioff+i,l,isf)
+          sianrow(i,l,isf) = sianpak(ioff+i,l,isf)
+          sssmrow(i,l,isf) = sssmpak(ioff+i,l,isf)
+          smdmrow(i,l,isf) = smdmpak(ioff+i,l,isf)
+          sewmrow(i,l,isf) = sewmpak(ioff+i,l,isf)
+          ssumrow(i,l,isf) = ssumpak(ioff+i,l,isf)
+          socmrow(i,l,isf) = socmpak(ioff+i,l,isf)
+          sbcmrow(i,l,isf) = sbcmpak(ioff+i,l,isf)
+          siwmrow(i,l,isf) = siwmpak(ioff+i,l,isf)
+        end do
+      end do
+      end do
+      do i=il1,il2
+        do isf=1,isdiag
+          sdvlrow(i,isf) = sdvlpak(ioff+i,isf)
+        end do
+        vrn1row(i) = vrn1pak(ioff+i)
+        vrm1row(i) = vrm1pak(ioff+i)
+        vrn2row(i) = vrn2pak(ioff+i)
+        vrm2row(i) = vrm2pak(ioff+i)
+        vrn3row(i) = vrn3pak(ioff+i)
+        vrm3row(i) = vrm3pak(ioff+i)
+      end do
+      do i=il1,il2
+        defarow(i) = defapak(ioff+i)
+        defcrow(i) = defcpak(ioff+i)
+        do isf=1,isdust
+          dmacrow(i,isf) = dmacpak(ioff+i,isf)
+          dmcorow(i,isf) = dmcopak(ioff+i,isf)
+          dnacrow(i,isf) = dnacpak(ioff+i,isf)
+          dncorow(i,isf) = dncopak(ioff+i,isf)
+        end do
+        do isf=1,isdiag
+          defxrow(i,isf) = defxpak(ioff+i,isf)
+          defnrow(i,isf) = defnpak(ioff+i,isf)
+        end do
+      end do
+      do i=il1,il2
+        tnssrow(i) = tnsspak(ioff+i)
+        tnmdrow(i) = tnmdpak(ioff+i)
+        tniarow(i) = tniapak(ioff+i)
+        tmssrow(i) = tmsspak(ioff+i)
+        tmmdrow(i) = tmmdpak(ioff+i)
+        tmocrow(i) = tmocpak(ioff+i)
+        tmbcrow(i) = tmbcpak(ioff+i)
+        tmsprow(i) = tmsppak(ioff+i)
+        do n=1,isdnum
+          snssrow(i,n) = snsspak(ioff+i,n)
+          snmdrow(i,n) = snmdpak(ioff+i,n)
+          sniarow(i,n) = sniapak(ioff+i,n)
+          smssrow(i,n) = smsspak(ioff+i,n)
+          smmdrow(i,n) = smmdpak(ioff+i,n)
+          smocrow(i,n) = smocpak(ioff+i,n)
+          smbcrow(i,n) = smbcpak(ioff+i,n)
+          smsprow(i,n) = smsppak(ioff+i,n)
+          siwhrow(i,n) = siwhpak(ioff+i,n)
+          sewhrow(i,n) = sewhpak(ioff+i,n)
+        end do
+      end do
 #endif
 #endif
 #if defined xtrals
-      DO L=1,ILEV
-      DO I=IL1,IL2
-        AGGROW (I,L) = AGGPAK (IOFF+I,L)
-        AUTROW (I,L) = AUTPAK (IOFF+I,L)
-        CNDROW (I,L) = CNDPAK (IOFF+I,L)
-        DEPROW (I,L) = DEPPAK (IOFF+I,L)
-        EVPROW (I,L) = EVPPAK (IOFF+I,L)
-        FRHROW (I,L) = FRHPAK (IOFF+I,L)
-        FRKROW (I,L) = FRKPAK (IOFF+I,L)
-        FRSROW (I,L) = FRSPAK (IOFF+I,L)
-        MLTIROW(I,L) = MLTIPAK(IOFF+I,L)
-        MLTSROW(I,L) = MLTSPAK(IOFF+I,L)
-        RACLROW(I,L) = RACLPAK(IOFF+I,L)
-        RAINROW(I,L) = RAINPAK(IOFF+I,L)
-        SACIROW(I,L) = SACIPAK(IOFF+I,L)
-        SACLROW(I,L) = SACLPAK(IOFF+I,L)
-        SNOWROW(I,L) = SNOWPAK(IOFF+I,L)
-        SUBROW (I,L) = SUBPAK (IOFF+I,L)
-        SEDIROW(I,L) = SEDIPAK(IOFF+I,L)
-        RLIQROW(I,L) = RLIQPAK(IOFF+I,L)
-        RICEROW(I,L) = RICEPAK(IOFF+I,L)
-        CLIQROW(I,L) = CLIQPAK(IOFF+I,L)
-        CICEROW(I,L) = CICEPAK(IOFF+I,L)
-        RLNCROW(I,L) = RLNCPAK(IOFF+I,L)
+      do l=1,ilev
+      do i=il1,il2
+        aggrow (i,l) = aggpak (ioff+i,l)
+        autrow (i,l) = autpak (ioff+i,l)
+        cndrow (i,l) = cndpak (ioff+i,l)
+        deprow (i,l) = deppak (ioff+i,l)
+        evprow (i,l) = evppak (ioff+i,l)
+        frhrow (i,l) = frhpak (ioff+i,l)
+        frkrow (i,l) = frkpak (ioff+i,l)
+        frsrow (i,l) = frspak (ioff+i,l)
+        mltirow(i,l) = mltipak(ioff+i,l)
+        mltsrow(i,l) = mltspak(ioff+i,l)
+        raclrow(i,l) = raclpak(ioff+i,l)
+        rainrow(i,l) = rainpak(ioff+i,l)
+        sacirow(i,l) = sacipak(ioff+i,l)
+        saclrow(i,l) = saclpak(ioff+i,l)
+        snowrow(i,l) = snowpak(ioff+i,l)
+        subrow (i,l) = subpak (ioff+i,l)
+        sedirow(i,l) = sedipak(ioff+i,l)
+        rliqrow(i,l) = rliqpak(ioff+i,l)
+        ricerow(i,l) = ricepak(ioff+i,l)
+        cliqrow(i,l) = cliqpak(ioff+i,l)
+        cicerow(i,l) = cicepak(ioff+i,l)
+        rlncrow(i,l) = rlncpak(ioff+i,l)
 
-        RLIQROL(I,L) = RLIQPAL(IOFF+I,L)
-        RICEROL(I,L) = RICEPAL(IOFF+I,L)
-        CLIQROL(I,L) = CLIQPAL(IOFF+I,L)
-        CICEROL(I,L) = CICEPAL(IOFF+I,L)
-        RLNCROL(I,L) = RLNCPAL(IOFF+I,L)
+        rliqrol(i,l) = rliqpal(ioff+i,l)
+        ricerol(i,l) = ricepal(ioff+i,l)
+        cliqrol(i,l) = cliqpal(ioff+i,l)
+        cicerol(i,l) = cicepal(ioff+i,l)
+        rlncrol(i,l) = rlncpal(ioff+i,l)
 
-      ENDDO
-      ENDDO
-C
-      DO I=IL1,IL2
-        VAGGROW(I) = VAGGPAK(IOFF+I)
-        VAUTROW(I) = VAUTPAK(IOFF+I)
-        VCNDROW(I) = VCNDPAK(IOFF+I)
-        VDEPROW(I) = VDEPPAK(IOFF+I)
-        VEVPROW(I) = VEVPPAK(IOFF+I)
-        VFRHROW(I) = VFRHPAK(IOFF+I)
-        VFRKROW(I) = VFRKPAK(IOFF+I)
-        VFRSROW(I) = VFRSPAK(IOFF+I)
-        VMLIROW(I) = VMLIPAK(IOFF+I)
-        VMLSROW(I) = VMLSPAK(IOFF+I)
-        VRCLROW(I) = VRCLPAK(IOFF+I)
-        VSCIROW(I) = VSCIPAK(IOFF+I)
-        VSCLROW(I) = VSCLPAK(IOFF+I)
-        VSUBROW(I) = VSUBPAK(IOFF+I)
-        VSEDIROW(I)  = VSEDIPAK(IOFF+I)
-        RELIQROW(I)  = RELIQPAK(IOFF+I)
-        REICEROW(I)  = REICEPAK(IOFF+I)
-        CLDLIQROW(I) = CLDLIQPAK(IOFF+I)
-        CLDICEROW(I) = CLDICEPAK(IOFF+I)
-        CTLNCROW(I)  = CTLNCPAK(IOFF+I)
-        CLLNCROW(I)  = CLLNCPAK(IOFF+I)
+      end do
+      end do
+!
+      do i=il1,il2
+        vaggrow(i) = vaggpak(ioff+i)
+        vautrow(i) = vautpak(ioff+i)
+        vcndrow(i) = vcndpak(ioff+i)
+        vdeprow(i) = vdeppak(ioff+i)
+        vevprow(i) = vevppak(ioff+i)
+        vfrhrow(i) = vfrhpak(ioff+i)
+        vfrkrow(i) = vfrkpak(ioff+i)
+        vfrsrow(i) = vfrspak(ioff+i)
+        vmlirow(i) = vmlipak(ioff+i)
+        vmlsrow(i) = vmlspak(ioff+i)
+        vrclrow(i) = vrclpak(ioff+i)
+        vscirow(i) = vscipak(ioff+i)
+        vsclrow(i) = vsclpak(ioff+i)
+        vsubrow(i) = vsubpak(ioff+i)
+        vsedirow(i)  = vsedipak(ioff+i)
+        reliqrow(i)  = reliqpak(ioff+i)
+        reicerow(i)  = reicepak(ioff+i)
+        cldliqrow(i) = cldliqpak(ioff+i)
+        cldicerow(i) = cldicepak(ioff+i)
+        ctlncrow(i)  = ctlncpak(ioff+i)
+        cllncrow(i)  = cllncpak(ioff+i)
 
-        RELIQROL(I)  = RELIQPAL(IOFF+I)
-        REICEROL(I)  = REICEPAL(IOFF+I)
-        CLDLIQROL(I) = CLDLIQPAL(IOFF+I)
-        CLDICEROL(I) = CLDICEPAL(IOFF+I)
-        CTLNCROL(I)  = CTLNCPAL(IOFF+I)
-        CLLNCROL(I)  = CLLNCPAL(IOFF+I)
-      ENDDO
+        reliqrol(i)  = reliqpal(ioff+i)
+        reicerol(i)  = reicepal(ioff+i)
+        cldliqrol(i) = cldliqpal(ioff+i)
+        cldicerol(i) = cldicepal(ioff+i)
+        ctlncrol(i)  = ctlncpal(ioff+i)
+        cllncrol(i)  = cllncpal(ioff+i)
+      end do
 #endif
 #if defined (aodpth)
-       DO I=IL1,IL2
-C
-        EXB1ROW(I) = EXB1PAK(IOFF+I)
-        EXB2ROW(I) = EXB2PAK(IOFF+I)
-        EXB3ROW(I) = EXB3PAK(IOFF+I)
-        EXB4ROW(I) = EXB4PAK(IOFF+I)
-        EXB5ROW(I) = EXB5PAK(IOFF+I)
-        EXBTROW(I) = EXBTPAK(IOFF+I)
-        ODB1ROW(I) = ODB1PAK(IOFF+I)
-        ODB2ROW(I) = ODB2PAK(IOFF+I)
-        ODB3ROW(I) = ODB3PAK(IOFF+I)
-        ODB4ROW(I) = ODB4PAK(IOFF+I)
-        ODB5ROW(I) = ODB5PAK(IOFF+I)
-        ODBTROW(I) = ODBTPAK(IOFF+I)
-        ODBVROW(I) = ODBVPAK(IOFF+I)
-        OFB1ROW(I) = OFB1PAK(IOFF+I)
-        OFB2ROW(I) = OFB2PAK(IOFF+I)
-        OFB3ROW(I) = OFB3PAK(IOFF+I)
-        OFB4ROW(I) = OFB4PAK(IOFF+I)
-        OFB5ROW(I) = OFB5PAK(IOFF+I)
-        OFBTROW(I) = OFBTPAK(IOFF+I)
-        ABB1ROW(I) = ABB1PAK(IOFF+I)
-        ABB2ROW(I) = ABB2PAK(IOFF+I)
-        ABB3ROW(I) = ABB3PAK(IOFF+I)
-        ABB4ROW(I) = ABB4PAK(IOFF+I)
-        ABB5ROW(I) = ABB5PAK(IOFF+I)
-        ABBTROW(I) = ABBTPAK(IOFF+I)
-C
-        EXB1ROL(I) = EXB1PAL(IOFF+I)
-        EXB2ROL(I) = EXB2PAL(IOFF+I)
-        EXB3ROL(I) = EXB3PAL(IOFF+I)
-        EXB4ROL(I) = EXB4PAL(IOFF+I)
-        EXB5ROL(I) = EXB5PAL(IOFF+I)
-        EXBTROL(I) = EXBTPAL(IOFF+I)
-        ODB1ROL(I) = ODB1PAL(IOFF+I)
-        ODB2ROL(I) = ODB2PAL(IOFF+I)
-        ODB3ROL(I) = ODB3PAL(IOFF+I)
-        ODB4ROL(I) = ODB4PAL(IOFF+I)
-        ODB5ROL(I) = ODB5PAL(IOFF+I)
-        ODBTROL(I) = ODBTPAL(IOFF+I)
-        ODBVROL(I) = ODBVPAL(IOFF+I)
-        OFB1ROL(I) = OFB1PAL(IOFF+I)
-        OFB2ROL(I) = OFB2PAL(IOFF+I)
-        OFB3ROL(I) = OFB3PAL(IOFF+I)
-        OFB4ROL(I) = OFB4PAL(IOFF+I)
-        OFB5ROL(I) = OFB5PAL(IOFF+I)
-        OFBTROL(I) = OFBTPAL(IOFF+I)
-        ABB1ROL(I) = ABB1PAL(IOFF+I)
-        ABB2ROL(I) = ABB2PAL(IOFF+I)
-        ABB3ROL(I) = ABB3PAL(IOFF+I)
-        ABB4ROL(I) = ABB4PAL(IOFF+I)
-        ABB5ROL(I) = ABB5PAL(IOFF+I)
-        ABBTROL(I) = ABBTPAL(IOFF+I)
-C
-        EXS1ROW(I) = EXS1PAK(IOFF+I)
-        EXS2ROW(I) = EXS2PAK(IOFF+I)
-        EXS3ROW(I) = EXS3PAK(IOFF+I)
-        EXS4ROW(I) = EXS4PAK(IOFF+I)
-        EXS5ROW(I) = EXS5PAK(IOFF+I)
-        EXSTROW(I) = EXSTPAK(IOFF+I)
-        ODS1ROW(I) = ODS1PAK(IOFF+I)
-        ODS2ROW(I) = ODS2PAK(IOFF+I)
-        ODS3ROW(I) = ODS3PAK(IOFF+I)
-        ODS4ROW(I) = ODS4PAK(IOFF+I)
-        ODS5ROW(I) = ODS5PAK(IOFF+I)
-        ODSTROW(I) = ODSTPAK(IOFF+I)
-        ODSVROW(I) = ODSVPAK(IOFF+I)
-        OFS1ROW(I) = OFS1PAK(IOFF+I)
-        OFS2ROW(I) = OFS2PAK(IOFF+I)
-        OFS3ROW(I) = OFS3PAK(IOFF+I)
-        OFS4ROW(I) = OFS4PAK(IOFF+I)
-        OFS5ROW(I) = OFS5PAK(IOFF+I)
-        OFSTROW(I) = OFSTPAK(IOFF+I)
-        ABS1ROW(I) = ABS1PAK(IOFF+I)
-        ABS2ROW(I) = ABS2PAK(IOFF+I)
-        ABS3ROW(I) = ABS3PAK(IOFF+I)
-        ABS4ROW(I) = ABS4PAK(IOFF+I)
-        ABS5ROW(I) = ABS5PAK(IOFF+I)
-        ABSTROW(I) = ABSTPAK(IOFF+I)
-C
-        EXS1ROL(I) = EXS1PAL(IOFF+I)
-        EXS2ROL(I) = EXS2PAL(IOFF+I)
-        EXS3ROL(I) = EXS3PAL(IOFF+I)
-        EXS4ROL(I) = EXS4PAL(IOFF+I)
-        EXS5ROL(I) = EXS5PAL(IOFF+I)
-        EXSTROL(I) = EXSTPAL(IOFF+I)
-        ODS1ROL(I) = ODS1PAL(IOFF+I)
-        ODS2ROL(I) = ODS2PAL(IOFF+I)
-        ODS3ROL(I) = ODS3PAL(IOFF+I)
-        ODS4ROL(I) = ODS4PAL(IOFF+I)
-        ODS5ROL(I) = ODS5PAL(IOFF+I)
-        ODSTROL(I) = ODSTPAL(IOFF+I)
-        ODSVROL(I) = ODSVPAL(IOFF+I)
-        OFS1ROL(I) = OFS1PAL(IOFF+I)
-        OFS2ROL(I) = OFS2PAL(IOFF+I)
-        OFS3ROL(I) = OFS3PAL(IOFF+I)
-        OFS4ROL(I) = OFS4PAL(IOFF+I)
-        OFS5ROL(I) = OFS5PAL(IOFF+I)
-        OFSTROL(I) = OFSTPAL(IOFF+I)
-        ABS1ROL(I) = ABS1PAL(IOFF+I)
-        ABS2ROL(I) = ABS2PAL(IOFF+I)
-        ABS3ROL(I) = ABS3PAL(IOFF+I)
-        ABS4ROL(I) = ABS4PAL(IOFF+I)
-        ABS5ROL(I) = ABS5PAL(IOFF+I)
-        ABSTROL(I) = ABSTPAL(IOFF+I)
-C
-      ENDDO
+       do i=il1,il2
+!
+        exb1row(i) = exb1pak(ioff+i)
+        exb2row(i) = exb2pak(ioff+i)
+        exb3row(i) = exb3pak(ioff+i)
+        exb4row(i) = exb4pak(ioff+i)
+        exb5row(i) = exb5pak(ioff+i)
+        exbtrow(i) = exbtpak(ioff+i)
+        odb1row(i) = odb1pak(ioff+i)
+        odb2row(i) = odb2pak(ioff+i)
+        odb3row(i) = odb3pak(ioff+i)
+        odb4row(i) = odb4pak(ioff+i)
+        odb5row(i) = odb5pak(ioff+i)
+        odbtrow(i) = odbtpak(ioff+i)
+        odbvrow(i) = odbvpak(ioff+i)
+        ofb1row(i) = ofb1pak(ioff+i)
+        ofb2row(i) = ofb2pak(ioff+i)
+        ofb3row(i) = ofb3pak(ioff+i)
+        ofb4row(i) = ofb4pak(ioff+i)
+        ofb5row(i) = ofb5pak(ioff+i)
+        ofbtrow(i) = ofbtpak(ioff+i)
+        abb1row(i) = abb1pak(ioff+i)
+        abb2row(i) = abb2pak(ioff+i)
+        abb3row(i) = abb3pak(ioff+i)
+        abb4row(i) = abb4pak(ioff+i)
+        abb5row(i) = abb5pak(ioff+i)
+        abbtrow(i) = abbtpak(ioff+i)
+!
+        exb1rol(i) = exb1pal(ioff+i)
+        exb2rol(i) = exb2pal(ioff+i)
+        exb3rol(i) = exb3pal(ioff+i)
+        exb4rol(i) = exb4pal(ioff+i)
+        exb5rol(i) = exb5pal(ioff+i)
+        exbtrol(i) = exbtpal(ioff+i)
+        odb1rol(i) = odb1pal(ioff+i)
+        odb2rol(i) = odb2pal(ioff+i)
+        odb3rol(i) = odb3pal(ioff+i)
+        odb4rol(i) = odb4pal(ioff+i)
+        odb5rol(i) = odb5pal(ioff+i)
+        odbtrol(i) = odbtpal(ioff+i)
+        odbvrol(i) = odbvpal(ioff+i)
+        ofb1rol(i) = ofb1pal(ioff+i)
+        ofb2rol(i) = ofb2pal(ioff+i)
+        ofb3rol(i) = ofb3pal(ioff+i)
+        ofb4rol(i) = ofb4pal(ioff+i)
+        ofb5rol(i) = ofb5pal(ioff+i)
+        ofbtrol(i) = ofbtpal(ioff+i)
+        abb1rol(i) = abb1pal(ioff+i)
+        abb2rol(i) = abb2pal(ioff+i)
+        abb3rol(i) = abb3pal(ioff+i)
+        abb4rol(i) = abb4pal(ioff+i)
+        abb5rol(i) = abb5pal(ioff+i)
+        abbtrol(i) = abbtpal(ioff+i)
+!
+        exs1row(i) = exs1pak(ioff+i)
+        exs2row(i) = exs2pak(ioff+i)
+        exs3row(i) = exs3pak(ioff+i)
+        exs4row(i) = exs4pak(ioff+i)
+        exs5row(i) = exs5pak(ioff+i)
+        exstrow(i) = exstpak(ioff+i)
+        ods1row(i) = ods1pak(ioff+i)
+        ods2row(i) = ods2pak(ioff+i)
+        ods3row(i) = ods3pak(ioff+i)
+        ods4row(i) = ods4pak(ioff+i)
+        ods5row(i) = ods5pak(ioff+i)
+        odstrow(i) = odstpak(ioff+i)
+        odsvrow(i) = odsvpak(ioff+i)
+        ofs1row(i) = ofs1pak(ioff+i)
+        ofs2row(i) = ofs2pak(ioff+i)
+        ofs3row(i) = ofs3pak(ioff+i)
+        ofs4row(i) = ofs4pak(ioff+i)
+        ofs5row(i) = ofs5pak(ioff+i)
+        ofstrow(i) = ofstpak(ioff+i)
+        abs1row(i) = abs1pak(ioff+i)
+        abs2row(i) = abs2pak(ioff+i)
+        abs3row(i) = abs3pak(ioff+i)
+        abs4row(i) = abs4pak(ioff+i)
+        abs5row(i) = abs5pak(ioff+i)
+        abstrow(i) = abstpak(ioff+i)
+!
+        exs1rol(i) = exs1pal(ioff+i)
+        exs2rol(i) = exs2pal(ioff+i)
+        exs3rol(i) = exs3pal(ioff+i)
+        exs4rol(i) = exs4pal(ioff+i)
+        exs5rol(i) = exs5pal(ioff+i)
+        exstrol(i) = exstpal(ioff+i)
+        ods1rol(i) = ods1pal(ioff+i)
+        ods2rol(i) = ods2pal(ioff+i)
+        ods3rol(i) = ods3pal(ioff+i)
+        ods4rol(i) = ods4pal(ioff+i)
+        ods5rol(i) = ods5pal(ioff+i)
+        odstrol(i) = odstpal(ioff+i)
+        odsvrol(i) = odsvpal(ioff+i)
+        ofs1rol(i) = ofs1pal(ioff+i)
+        ofs2rol(i) = ofs2pal(ioff+i)
+        ofs3rol(i) = ofs3pal(ioff+i)
+        ofs4rol(i) = ofs4pal(ioff+i)
+        ofs5rol(i) = ofs5pal(ioff+i)
+        ofstrol(i) = ofstpal(ioff+i)
+        abs1rol(i) = abs1pal(ioff+i)
+        abs2rol(i) = abs2pal(ioff+i)
+        abs3rol(i) = abs3pal(ioff+i)
+        abs4rol(i) = abs4pal(ioff+i)
+        abs5rol(i) = abs5pal(ioff+i)
+        abstrol(i) = abstpal(ioff+i)
+!
+      end do
 #endif
 #if defined use_cosp
-! COSP INPUT
-      DO L = 1, ILEV
-         DO I = IL1, IL2
-            RMIXROW(I,L)  = RMIXPAK(IOFF+I,L)
-            SMIXROW(I,L)  = SMIXPAK(IOFF+I,L)
-            RREFROW(I,L)  = RREFPAK(IOFF+I,L)
-            SREFROW(I,L)  = SREFPAK(IOFF+I,L)
-         END DO ! I
-      END DO ! L
-
-
-! COSP OUTPUT
-      DO I = IL1, IL2
-
-! ISCCP fields
-         IF (Lalbisccp)
-     1        albisccp(I) = o_albisccp(IOFF+I)
-
-         IF (Ltauisccp)
-     1        tauisccp(I) = o_tauisccp(IOFF+I)
-
-         IF (Lpctisccp)
-     1        pctisccp(I) = o_pctisccp(IOFF+I)
-
-         IF (Lcltisccp)
-     1        cltisccp(I) = o_cltisccp(IOFF+I)
-
-
-         IF (Lmeantbisccp)
-     1        meantbisccp(I) = o_meantbisccp(IOFF+I)
-
-         IF (Lmeantbclrisccp)
-     1        meantbclrisccp(I) = o_meantbclrisccp(IOFF+I)
-
-         IF (Lisccp_sim)
-     1        sunl(I) = o_sunl(IOFF+I)
-
-! CALIPSO fields
-
-         IF (Lclhcalipso) THEN
-            clhcalipso(I)    = o_clhcalipso(IOFF+I)
-            cnt_clhcalipso(I) = ocnt_clhcalipso(IOFF+I)
-         END IF
-
-         IF (Lclmcalipso) THEN
-            clmcalipso(I)    = o_clmcalipso(IOFF+I)
-            cnt_clmcalipso(I) = ocnt_clmcalipso(IOFF+I)
-         END IF
-
-         IF (Lcllcalipso) THEN
-            cllcalipso(I)    = o_cllcalipso(IOFF+I)
-            cnt_cllcalipso(I) = ocnt_cllcalipso(IOFF+I)
-         END IF
-
-         IF (Lcltcalipso) THEN
-            cltcalipso(I)     = o_cltcalipso(IOFF+I)
-            cnt_cltcalipso(I) = ocnt_cltcalipso(IOFF+I)
-         END IF
-
-         IF (Lclhcalipsoliq) THEN
-            clhcalipsoliq(I)    = o_clhcalipsoliq(IOFF+I)
-            cnt_clhcalipsoliq(I) = ocnt_clhcalipsoliq(IOFF+I)
-         END IF
-
-         IF (Lclmcalipsoliq) THEN
-            clmcalipsoliq(I)    = o_clmcalipsoliq(IOFF+I)
-            cnt_clmcalipsoliq(I) = ocnt_clmcalipsoliq(IOFF+I)
-         END IF
-
-         IF (Lcllcalipsoliq) THEN
-            cllcalipsoliq(I)    = o_cllcalipsoliq(IOFF+I)
-            cnt_cllcalipsoliq(I) = ocnt_cllcalipsoliq(IOFF+I)
-         END IF
-
-         IF (Lcltcalipsoliq) THEN
-            cltcalipsoliq(I)     = o_cltcalipsoliq(IOFF+I)
-            cnt_cltcalipsoliq(I) = ocnt_cltcalipsoliq(IOFF+I)
-         END IF
-
-         IF (Lclhcalipsoice) THEN
-            clhcalipsoice(I)    = o_clhcalipsoice(IOFF+I)
-            cnt_clhcalipsoice(I) = ocnt_clhcalipsoice(IOFF+I)
-         END IF
-
-         IF (Lclmcalipsoice) THEN
-            clmcalipsoice(I)    = o_clmcalipsoice(IOFF+I)
-            cnt_clmcalipsoice(I) = ocnt_clmcalipsoice(IOFF+I)
-         END IF
-
-         IF (Lcllcalipsoice) THEN
-            cllcalipsoice(I)    = o_cllcalipsoice(IOFF+I)
-            cnt_cllcalipsoice(I) = ocnt_cllcalipsoice(IOFF+I)
-         END IF
-
-         IF (Lcltcalipsoice) THEN
-            cltcalipsoice(I)     = o_cltcalipsoice(IOFF+I)
-            cnt_cltcalipsoice(I) = ocnt_cltcalipsoice(IOFF+I)
-         END IF
-
-         IF (Lclhcalipsoun) THEN
-            clhcalipsoun(I)    = o_clhcalipsoun(IOFF+I)
-            cnt_clhcalipsoun(I) = ocnt_clhcalipsoun(IOFF+I)
-         END IF
-
-         IF (Lclmcalipsoun) THEN
-            clmcalipsoun(I)    = o_clmcalipsoun(IOFF+I)
-            cnt_clmcalipsoun(I) = ocnt_clmcalipsoun(IOFF+I)
-         END IF
-
-         IF (Lcllcalipsoun) THEN
-            cllcalipsoun(I)    = o_cllcalipsoun(IOFF+I)
-            cnt_cllcalipsoun(I) = ocnt_cllcalipsoun(IOFF+I)
-         END IF
-
-         IF (Lcltcalipsoun) THEN
-            cltcalipsoun(I)     = o_cltcalipsoun(IOFF+I)
-            cnt_cltcalipsoun(I) = ocnt_cltcalipsoun(IOFF+I)
-         END IF
-
-! CloudSat+CALIPSO fields
-         IF (Lcltlidarradar) THEN
-            cltlidarradar(I)    = o_cltlidarradar(IOFF+I)
-            cnt_cltlidarradar(I) = ocnt_cltlidarradar(IOFF+I)
-         END IF
-      END DO
-
-
-! Several special fields > 1D
-
-! ISCCP
-      IF (Lclisccp) THEN
-         DO IP = 1, 7           !NPTOP
-            DO IT = 1, 7        !NTAUCLD
-               DO I = IL1, IL2
-                  clisccp(I,IT,IP) = o_clisccp(IOFF+I,IT,IP)
-
-               END DO
-            END DO
-         END DO
-      END IF
-
-! PARASOL
-      IF (LparasolRefl) THEN
-         DO IP = 1, PARASOL_NREFL
-            DO I = IL1, IL2
-               parasol_refl(I,IP)     =  o_parasol_refl(IOFF+I,IP)
-               cnt_parasol_refl(I,IP) =  ocnt_parasol_refl(IOFF+I,IP)
-            END DO
-         END DO
-      END IF
-
-! 3D fields that might be interpolated to special levels or not
-      IF (use_vgrid) THEN       ! Interpolate to specific heights
-         DO N = 1, Nlr
-            DO I = IL1, IL2
-               IF (Lclcalipso) THEN
-                  clcalipso(I,N)     = o_clcalipso(IOFF+I,N)
-                  cnt_clcalipso(I,N) = ocnt_clcalipso(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsoliq) THEN
-                  clcalipsoliq(I,N)     = o_clcalipsoliq(IOFF+I,N)
-                  cnt_clcalipsoliq(I,N) = ocnt_clcalipsoliq(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsoice) THEN
-                  clcalipsoice(I,N)     = o_clcalipsoice(IOFF+I,N)
-                  cnt_clcalipsoice(I,N) = ocnt_clcalipsoice(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsoun) THEN
-                  clcalipsoun(I,N)     = o_clcalipsoun(IOFF+I,N)
-                  cnt_clcalipsoun(I,N) = ocnt_clcalipsoun(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipso2) THEN
-                  clcalipso2(I,N)     = o_clcalipso2(IOFF+I,N)
-                  cnt_clcalipso2(I,N) = ocnt_clcalipso2(IOFF+I,N)
-               END IF
-
-               IF (LcfadDbze94 .OR. LcfadLidarsr532) THEN
-                  cosp_height_mask(I,N) = o_cosp_height_mask(IOFF+I,N)
-               END IF
-            END DO
-         END DO
-      ELSE
-         DO N = 1, ILEV
-            DO I = IL1, IL2
-               IF (Lclcalipso) THEN
-                   clcalipso(I,N)     =  o_clcalipso(IOFF+I,N)
-                   cnt_clcalipso(I,N) = ocnt_clcalipso(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipso2) THEN
-                   clcalipso2(I,N)     = o_clcalipso2(IOFF+I,N)
-                   cnt_clcalipso2(I,N) = ocnt_clcalipso2(IOFF+I,N)
-               END IF
-
-               IF (LcfadDbze94 .OR. LcfadLidarsr532) THEN
-                  cosp_height_mask(I,N) = o_cosp_height_mask(IOFF+I,N)
-               END IF
-            END DO
-         END DO
-      END IF
-
-         DO N = 1, LIDAR_NTEMP
-            DO I = IL1, IL2
-               IF (Lclcalipsotmp) THEN
-                  clcalipsotmp(I,N)     = o_clcalipsotmp(IOFF+I,N)
-                  cnt_clcalipsotmp(I,N) = ocnt_clcalipsotmp(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsotmpliq) THEN
-                  clcalipsotmpliq(I,N)     = o_clcalipsotmpliq(IOFF+I,N)
-                  cnt_clcalipsotmpliq(I,N) =
-     1                                    ocnt_clcalipsotmpliq(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsotmpice) THEN
-                  clcalipsotmpice(I,N)     = o_clcalipsotmpice(IOFF+I,N)
-                  cnt_clcalipsotmpice(I,N) =
-     1                                    ocnt_clcalipsotmpice(IOFF+I,N)
-               END IF
-
-               IF (Lclcalipsotmpun) THEN
-                  clcalipsotmpun(I,N)     = o_clcalipsotmpun(IOFF+I,N)
-                  cnt_clcalipsotmpun(I,N) =
-     1                                    ocnt_clcalipsotmpun(IOFF+I,N)
-               END IF
-            END DO ! I
-         END DO ! N
-! CFADS (2D histograms)
-
-! CALIPSO
-
-      IF (use_vgrid) THEN       ! Interpolate to specific heights
-         IF (LcfadLidarsr532) THEN
-            DO isr = 1, SR_BINS
-               DO N = 1, Nlr
-                  DO I = IL1, IL2
-                     cfad_lidarsr532(I,N,isr) =
-     1                    o_cfad_lidarsr532(IOFF+I,N,isr)
-                  END DO
-               END DO
-            END DO
-         ENDIF
-      ELSE
-         IF (LcfadLidarsr532) THEN
-            DO isr = 1, SR_BINS
-               DO N = 1, ILEV
-                  DO I = IL1, IL2
-                     cfad_lidarsr532(I,N,isr) =
-     1                    o_cfad_lidarsr532(IOFF+I,N,isr)
-                  END DO
-               END DO
-            END DO
-         ENDIF
-      END IF
-
-! CloudSat
-
-      IF (use_vgrid) THEN       ! Interpolate to specific heights
-         IF (LcfadDbze94) THEN
-            DO ize = 1, DBZE_BINS
-               DO N = 1, Nlr
-                  DO I = IL1, IL2
-                     cfad_dbze94(I,N,ize)=
-     1                    o_cfad_dbze94(IOFF+I,N,ize)
-                  END DO
-               END DO
-            END DO
-         ENDIF
-      ELSE
-         IF (LcfadDbze94) THEN
-            DO ize = 1, DBZE_BINS
-               DO N = 1, ILEV
-                  DO I = IL1, IL2
-                     cfad_dbze94(I,N,ize) =
-     1                    o_cfad_dbze94(IOFF+I,N,ize)
-                  END DO
-               END DO
-            END DO
-         ENDIF
-      END IF
-C
-      IF (Lceres_sim) THEN
-         DO IP = 1, NCERES
-            DO I = IL1, IL2
-               ceres_cf(I,IP)    = o_ceres_cf(IOFF+I,IP)
-               ceres_cnt(I,IP)   = o_ceres_cnt(IOFF+I,IP)
-               ceres_ctp(I,IP)   = o_ceres_ctp(IOFF+I,IP)
-               ceres_tau(I,IP)   = o_ceres_tau(IOFF+I,IP)
-               ceres_lntau(I,IP) = o_ceres_lntau(IOFF+I,IP)
-               ceres_lwp(I,IP)   = o_ceres_lwp(IOFF+I,IP)
-               ceres_iwp(I,IP)   = o_ceres_iwp(IOFF+I,IP)
-               ceres_cfl(I,IP)   = o_ceres_cfl(IOFF+I,IP)
-               ceres_cfi(I,IP)   = o_ceres_cfi(IOFF+I,IP)
-               ceres_cntl(I,IP)  = o_ceres_cntl(IOFF+I,IP)
-               ceres_cnti(I,IP)  = o_ceres_cnti(IOFF+I,IP)
-               ceres_rel(I,IP)   = o_ceres_rel(IOFF+I,IP)
-               ceres_cdnc(I,IP)  = o_ceres_cdnc(IOFF+I,IP)
-               ceres_clm(I,IP)   = o_ceres_clm(IOFF+I,IP)
-               ceres_cntlm(I,IP) = o_ceres_cntlm(IOFF+I,IP)
-            END DO ! I
-         END DO ! IP
-      END IF
-      IF (Lceres_sim .AND. Lswath) THEN
-         DO IP = 1, NCERES
-            DO I = IL1, IL2
-               s_ceres_cf(I,IP)    = os_ceres_cf(IOFF+I,IP)
-               s_ceres_cnt(I,IP)   = os_ceres_cnt(IOFF+I,IP)
-               s_ceres_ctp(I,IP)   = os_ceres_ctp(IOFF+I,IP)
-               s_ceres_tau(I,IP)   = os_ceres_tau(IOFF+I,IP)
-               s_ceres_lntau(I,IP) = os_ceres_lntau(IOFF+I,IP)
-               s_ceres_lwp(I,IP)   = os_ceres_lwp(IOFF+I,IP)
-               s_ceres_iwp(I,IP)   = os_ceres_iwp(IOFF+I,IP)
-               s_ceres_cfl(I,IP)   = os_ceres_cfl(IOFF+I,IP)
-               s_ceres_cfi(I,IP)   = os_ceres_cfi(IOFF+I,IP)
-               s_ceres_cntl(I,IP)  = os_ceres_cntl(IOFF+I,IP)
-               s_ceres_cnti(I,IP)  = os_ceres_cnti(IOFF+I,IP)
-               s_ceres_rel(I,IP)   = os_ceres_rel(IOFF+I,IP)
-               s_ceres_cdnc(I,IP)  = os_ceres_cdnc(IOFF+I,IP)
-               s_ceres_clm(I,IP)   = os_ceres_clm(IOFF+I,IP)
-               s_ceres_cntlm(I,IP) = os_ceres_cntlm(IOFF+I,IP)
-            END DO ! I
-         END DO ! IP
-      END IF
-
-! MISR
-      IF (LclMISR) THEN
-         DO I = IL1, IL2
-            MISR_cldarea(I)   = o_MISR_cldarea(IOFF+I)
-            MISR_mean_ztop(I) = o_MISR_mean_ztop(IOFF+I)
-         END DO ! I
-
-         DO IP = 1,MISR_N_CTH
-            DO I = IL1, IL2
-               dist_model_layertops(I,IP) =
-     1                               o_dist_model_layertops(IOFF+I,IP)
-            END DO ! I
-         END DO ! IP
-
-         IBOX = 1
-         DO IP = 1,MISR_N_CTH
-            DO IT = 1, 7
-               DO I = IL1, IL2
-                  fq_MISR_TAU_v_CTH(I,IBOX) =
-     1                               o_fq_MISR_TAU_v_CTH(IOFF+I,IBOX)
-               END DO ! I
-               IBOX = IBOX + 1
-            END DO ! IT
-         END DO ! IP
-      ENDIF ! LclMISR
-
-! MODIS
-      IF (Lcltmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_Total_Mean(I) =
-     1                         o_MODIS_Cloud_Fraction_Total_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lclwmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_Water_Mean(I) =
-     1                        o_MODIS_Cloud_Fraction_Water_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lclimodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_Ice_Mean(I) =
-     1                          o_MODIS_Cloud_Fraction_Ice_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lclhmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_High_Mean(I) =
-     1                          o_MODIS_Cloud_Fraction_High_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lclmmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_Mid_Mean(I) =
-     1                          o_MODIS_Cloud_Fraction_Mid_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lcllmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Fraction_Low_Mean(I) =
-     1                          o_MODIS_Cloud_Fraction_Low_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltautmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Total_Mean(I) =
-     1                      o_MODIS_Optical_Thickness_Total_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltauwmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Water_Mean(I) =
-     1                      o_MODIS_Optical_Thickness_Water_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltauimodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Ice_Mean(I) =
-     1                        o_MODIS_Optical_Thickness_Ice_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltautlogmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Total_LogMean(I) =
-     1                  o_MODIS_Optical_Thickness_Total_LogMean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltauwlogmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Water_LogMean(I) =
-     1                  o_MODIS_Optical_Thickness_Water_LogMean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Ltauilogmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Optical_Thickness_Ice_LogMean(I) =
-     1                    o_MODIS_Optical_Thickness_Ice_LogMean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lreffclwmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Particle_Size_Water_Mean(I) =
-     1                    o_MODIS_Cloud_Particle_Size_Water_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lreffclimodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Particle_Size_Ice_Mean(I) =
-     1                     o_MODIS_Cloud_Particle_Size_Ice_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lpctmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Cloud_Top_Pressure_Total_Mean(I) =
-     1                     o_MODIS_Cloud_Top_Pressure_Total_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Llwpmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Liquid_Water_Path_Mean(I) =
-     1                            o_MODIS_Liquid_Water_Path_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Liwpmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Ice_Water_Path_Mean(I) =
-     1                             o_MODIS_Ice_Water_Path_Mean(IOFF+I)
-         END DO ! I
-      END IF
-
-      IF (Lclmodis) THEN
-         IBOX = 1
-         DO IP = 1, a_numModisPressureBins
-            DO IT = 1, a_numModisTauBins+1
-               DO I = IL1, IL2
-          MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(I,IBOX)=
-     1     o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(IOFF+I,IBOX)
-                END DO ! I
-                IBOX = IBOX + 1
-             END DO ! IT
-          END DO ! IP
-      END IF
-
-      IF (Lcrimodis) THEN
-         IBOX = 1
-         DO IP = 1, a_numModisReffIceBins
-            DO IT = 1, a_numModisTauBins+1
-               DO I = IL1, IL2
-                  MODIS_Optical_Thickness_vs_reffICE(I,IBOX)=
-     1                 o_MODIS_Optical_Thickness_vs_reffICE(IOFF+I,IBOX)
-                END DO ! I
-                IBOX = IBOX + 1
-             END DO ! IT
-          END DO ! IP
-      END IF
-
-      IF (Lcrlmodis) THEN
-         IBOX = 1
-         DO IP = 1, a_numModisReffLiqBins
-            DO IT = 1, a_numModisTauBins+1
-               DO I = IL1, IL2
-                  MODIS_Optical_Thickness_vs_reffLiq(I,IBOX)=
-     1                 o_MODIS_Optical_Thickness_vs_reffLiq(IOFF+I,IBOX)
-                END DO ! I
-                IBOX = IBOX + 1
-             END DO ! IT
-          END DO ! IP
-      END IF
-
-      IF (Llcdncmodis) THEN
-         DO I = IL1, IL2
-            MODIS_Liq_CDNC_Mean(I) =
-     1                             o_MODIS_Liq_CDNC_Mean(IOFF+I)
-            MODIS_Liq_CDNC_GCM_Mean(I) =
-     1                             o_MODIS_Liq_CDNC_GCM_Mean(IOFF+I)
-            MODIS_Cloud_Fraction_Warm_Mean(I) =
-     1                  o_MODIS_Cloud_Fraction_Warm_Mean(IOFF+I)
-         END DO ! I
-      END IF
+! cosp input
+      do l = 1, ilev
+         do i = il1, il2
+            rmixrow(i,l)  = rmixpak(ioff+i,l)
+            smixrow(i,l)  = smixpak(ioff+i,l)
+            rrefrow(i,l)  = rrefpak(ioff+i,l)
+            srefrow(i,l)  = srefpak(ioff+i,l)
+         end do ! i
+      end do ! l
+
+
+! cosp output
+      do i = il1, il2
+
+! isccp fields
+         if (lalbisccp) &
+         albisccp(i) = o_albisccp(ioff+i)
+
+         if (ltauisccp) &
+         tauisccp(i) = o_tauisccp(ioff+i)
+
+         if (lpctisccp) &
+         pctisccp(i) = o_pctisccp(ioff+i)
+
+         if (lcltisccp) &
+         cltisccp(i) = o_cltisccp(ioff+i)
+
+
+         if (lmeantbisccp) &
+         meantbisccp(i) = o_meantbisccp(ioff+i)
+
+         if (lmeantbclrisccp) &
+         meantbclrisccp(i) = o_meantbclrisccp(ioff+i)
+
+         if (lisccp_sim) &
+         sunl(i) = o_sunl(ioff+i)
+
+! calipso fields
+
+         if (lclhcalipso) then
+            clhcalipso(i)    = o_clhcalipso(ioff+i)
+            cnt_clhcalipso(i) = ocnt_clhcalipso(ioff+i)
+         end if
+
+         if (lclmcalipso) then
+            clmcalipso(i)    = o_clmcalipso(ioff+i)
+            cnt_clmcalipso(i) = ocnt_clmcalipso(ioff+i)
+         end if
+
+         if (lcllcalipso) then
+            cllcalipso(i)    = o_cllcalipso(ioff+i)
+            cnt_cllcalipso(i) = ocnt_cllcalipso(ioff+i)
+         end if
+
+         if (lcltcalipso) then
+            cltcalipso(i)     = o_cltcalipso(ioff+i)
+            cnt_cltcalipso(i) = ocnt_cltcalipso(ioff+i)
+         end if
+
+         if (lclhcalipsoliq) then
+            clhcalipsoliq(i)    = o_clhcalipsoliq(ioff+i)
+            cnt_clhcalipsoliq(i) = ocnt_clhcalipsoliq(ioff+i)
+         end if
+
+         if (lclmcalipsoliq) then
+            clmcalipsoliq(i)    = o_clmcalipsoliq(ioff+i)
+            cnt_clmcalipsoliq(i) = ocnt_clmcalipsoliq(ioff+i)
+         end if
+
+         if (lcllcalipsoliq) then
+            cllcalipsoliq(i)    = o_cllcalipsoliq(ioff+i)
+            cnt_cllcalipsoliq(i) = ocnt_cllcalipsoliq(ioff+i)
+         end if
+
+         if (lcltcalipsoliq) then
+            cltcalipsoliq(i)     = o_cltcalipsoliq(ioff+i)
+            cnt_cltcalipsoliq(i) = ocnt_cltcalipsoliq(ioff+i)
+         end if
+
+         if (lclhcalipsoice) then
+            clhcalipsoice(i)    = o_clhcalipsoice(ioff+i)
+            cnt_clhcalipsoice(i) = ocnt_clhcalipsoice(ioff+i)
+         end if
+
+         if (lclmcalipsoice) then
+            clmcalipsoice(i)    = o_clmcalipsoice(ioff+i)
+            cnt_clmcalipsoice(i) = ocnt_clmcalipsoice(ioff+i)
+         end if
+
+         if (lcllcalipsoice) then
+            cllcalipsoice(i)    = o_cllcalipsoice(ioff+i)
+            cnt_cllcalipsoice(i) = ocnt_cllcalipsoice(ioff+i)
+         end if
+
+         if (lcltcalipsoice) then
+            cltcalipsoice(i)     = o_cltcalipsoice(ioff+i)
+            cnt_cltcalipsoice(i) = ocnt_cltcalipsoice(ioff+i)
+         end if
+
+         if (lclhcalipsoun) then
+            clhcalipsoun(i)    = o_clhcalipsoun(ioff+i)
+            cnt_clhcalipsoun(i) = ocnt_clhcalipsoun(ioff+i)
+         end if
+
+         if (lclmcalipsoun) then
+            clmcalipsoun(i)    = o_clmcalipsoun(ioff+i)
+            cnt_clmcalipsoun(i) = ocnt_clmcalipsoun(ioff+i)
+         end if
+
+         if (lcllcalipsoun) then
+            cllcalipsoun(i)    = o_cllcalipsoun(ioff+i)
+            cnt_cllcalipsoun(i) = ocnt_cllcalipsoun(ioff+i)
+         end if
+
+         if (lcltcalipsoun) then
+            cltcalipsoun(i)     = o_cltcalipsoun(ioff+i)
+            cnt_cltcalipsoun(i) = ocnt_cltcalipsoun(ioff+i)
+         end if
+
+! cloudsat+calipso fields
+         if (lcltlidarradar) then
+            cltlidarradar(i)    = o_cltlidarradar(ioff+i)
+            cnt_cltlidarradar(i) = ocnt_cltlidarradar(ioff+i)
+         end if
+      end do
+
+
+! several special fields > 1d
+
+! isccp
+      if (lclisccp) then
+         do ip = 1, 7           ! nptop
+            do it = 1, 7        ! ntaucld
+               do i = il1, il2
+                  clisccp(i,it,ip) = o_clisccp(ioff+i,it,ip)
+
+               end do
+            end do
+         end do
+      end if
+
+! parasol
+      if (lparasolrefl) then
+         do ip = 1, parasol_nrefl
+            do i = il1, il2
+               parasol_refl(i,ip)     =  o_parasol_refl(ioff+i,ip)
+               cnt_parasol_refl(i,ip) =  ocnt_parasol_refl(ioff+i,ip)
+            end do
+         end do
+      end if
+
+! 3d fields that might be interpolated to special levels or not
+      if (use_vgrid) then       ! interpolate to specific heights
+         do n = 1, nlr
+            do i = il1, il2
+               if (lclcalipso) then
+                  clcalipso(i,n)     = o_clcalipso(ioff+i,n)
+                  cnt_clcalipso(i,n) = ocnt_clcalipso(ioff+i,n)
+               end if
+
+               if (lclcalipsoliq) then
+                  clcalipsoliq(i,n)     = o_clcalipsoliq(ioff+i,n)
+                  cnt_clcalipsoliq(i,n) = ocnt_clcalipsoliq(ioff+i,n)
+               end if
+
+               if (lclcalipsoice) then
+                  clcalipsoice(i,n)     = o_clcalipsoice(ioff+i,n)
+                  cnt_clcalipsoice(i,n) = ocnt_clcalipsoice(ioff+i,n)
+               end if
+
+               if (lclcalipsoun) then
+                  clcalipsoun(i,n)     = o_clcalipsoun(ioff+i,n)
+                  cnt_clcalipsoun(i,n) = ocnt_clcalipsoun(ioff+i,n)
+               end if
+
+               if (lclcalipso2) then
+                  clcalipso2(i,n)     = o_clcalipso2(ioff+i,n)
+                  cnt_clcalipso2(i,n) = ocnt_clcalipso2(ioff+i,n)
+               end if
+
+               if (lcfaddbze94 .or. lcfadlidarsr532) then
+                  cosp_height_mask(i,n) = o_cosp_height_mask(ioff+i,n)
+               end if
+            end do
+         end do
+      else
+         do n = 1, ilev
+            do i = il1, il2
+               if (lclcalipso) then
+                   clcalipso(i,n)     =  o_clcalipso(ioff+i,n)
+                   cnt_clcalipso(i,n) = ocnt_clcalipso(ioff+i,n)
+               end if
+
+               if (lclcalipso2) then
+                   clcalipso2(i,n)     = o_clcalipso2(ioff+i,n)
+                   cnt_clcalipso2(i,n) = ocnt_clcalipso2(ioff+i,n)
+               end if
+
+               if (lcfaddbze94 .or. lcfadlidarsr532) then
+                  cosp_height_mask(i,n) = o_cosp_height_mask(ioff+i,n)
+               end if
+            end do
+         end do
+      end if
+
+         do n = 1, lidar_ntemp
+            do i = il1, il2
+               if (lclcalipsotmp) then
+                  clcalipsotmp(i,n)     = o_clcalipsotmp(ioff+i,n)
+                  cnt_clcalipsotmp(i,n) = ocnt_clcalipsotmp(ioff+i,n)
+               end if
+
+               if (lclcalipsotmpliq) then
+                  clcalipsotmpliq(i,n)     = o_clcalipsotmpliq(ioff+i,n)
+                  cnt_clcalipsotmpliq(i,n) = &
+                                     ocnt_clcalipsotmpliq(ioff+i,n)
+               end if
+
+               if (lclcalipsotmpice) then
+                  clcalipsotmpice(i,n)     = o_clcalipsotmpice(ioff+i,n)
+                  cnt_clcalipsotmpice(i,n) = &
+                                     ocnt_clcalipsotmpice(ioff+i,n)
+               end if
+
+               if (lclcalipsotmpun) then
+                  clcalipsotmpun(i,n)     = o_clcalipsotmpun(ioff+i,n)
+                  cnt_clcalipsotmpun(i,n) = &
+                                     ocnt_clcalipsotmpun(ioff+i,n)
+               end if
+            end do ! i
+         end do ! n
+! cfads (2d histograms)
+
+! calipso
+
+      if (use_vgrid) then       ! interpolate to specific heights
+         if (lcfadlidarsr532) then
+            do isr = 1, sr_bins
+               do n = 1, nlr
+                  do i = il1, il2
+                     cfad_lidarsr532(i,n,isr) = &
+                     o_cfad_lidarsr532(ioff+i,n,isr)
+                  end do
+               end do
+            end do
+         end if
+      else
+         if (lcfadlidarsr532) then
+            do isr = 1, sr_bins
+               do n = 1, ilev
+                  do i = il1, il2
+                     cfad_lidarsr532(i,n,isr) = &
+                     o_cfad_lidarsr532(ioff+i,n,isr)
+                  end do
+               end do
+            end do
+         end if
+      end if
+
+! cloudsat
+
+      if (use_vgrid) then       ! interpolate to specific heights
+         if (lcfaddbze94) then
+            do ize = 1, dbze_bins
+               do n = 1, nlr
+                  do i = il1, il2
+                     cfad_dbze94(i,n,ize)= &
+                     o_cfad_dbze94(ioff+i,n,ize)
+                  end do
+               end do
+            end do
+         end if
+      else
+         if (lcfaddbze94) then
+            do ize = 1, dbze_bins
+               do n = 1, ilev
+                  do i = il1, il2
+                     cfad_dbze94(i,n,ize) = &
+                     o_cfad_dbze94(ioff+i,n,ize)
+                  end do
+               end do
+            end do
+         end if
+      end if
+!
+      if (lceres_sim) then
+         do ip = 1, nceres
+            do i = il1, il2
+               ceres_cf(i,ip)    = o_ceres_cf(ioff+i,ip)
+               ceres_cnt(i,ip)   = o_ceres_cnt(ioff+i,ip)
+               ceres_ctp(i,ip)   = o_ceres_ctp(ioff+i,ip)
+               ceres_tau(i,ip)   = o_ceres_tau(ioff+i,ip)
+               ceres_lntau(i,ip) = o_ceres_lntau(ioff+i,ip)
+               ceres_lwp(i,ip)   = o_ceres_lwp(ioff+i,ip)
+               ceres_iwp(i,ip)   = o_ceres_iwp(ioff+i,ip)
+               ceres_cfl(i,ip)   = o_ceres_cfl(ioff+i,ip)
+               ceres_cfi(i,ip)   = o_ceres_cfi(ioff+i,ip)
+               ceres_cntl(i,ip)  = o_ceres_cntl(ioff+i,ip)
+               ceres_cnti(i,ip)  = o_ceres_cnti(ioff+i,ip)
+               ceres_rel(i,ip)   = o_ceres_rel(ioff+i,ip)
+               ceres_cdnc(i,ip)  = o_ceres_cdnc(ioff+i,ip)
+               ceres_clm(i,ip)   = o_ceres_clm(ioff+i,ip)
+               ceres_cntlm(i,ip) = o_ceres_cntlm(ioff+i,ip)
+            end do ! i
+         end do ! ip
+      end if
+      if (lceres_sim .and. lswath) then
+         do ip = 1, nceres
+            do i = il1, il2
+               s_ceres_cf(i,ip)    = os_ceres_cf(ioff+i,ip)
+               s_ceres_cnt(i,ip)   = os_ceres_cnt(ioff+i,ip)
+               s_ceres_ctp(i,ip)   = os_ceres_ctp(ioff+i,ip)
+               s_ceres_tau(i,ip)   = os_ceres_tau(ioff+i,ip)
+               s_ceres_lntau(i,ip) = os_ceres_lntau(ioff+i,ip)
+               s_ceres_lwp(i,ip)   = os_ceres_lwp(ioff+i,ip)
+               s_ceres_iwp(i,ip)   = os_ceres_iwp(ioff+i,ip)
+               s_ceres_cfl(i,ip)   = os_ceres_cfl(ioff+i,ip)
+               s_ceres_cfi(i,ip)   = os_ceres_cfi(ioff+i,ip)
+               s_ceres_cntl(i,ip)  = os_ceres_cntl(ioff+i,ip)
+               s_ceres_cnti(i,ip)  = os_ceres_cnti(ioff+i,ip)
+               s_ceres_rel(i,ip)   = os_ceres_rel(ioff+i,ip)
+               s_ceres_cdnc(i,ip)  = os_ceres_cdnc(ioff+i,ip)
+               s_ceres_clm(i,ip)   = os_ceres_clm(ioff+i,ip)
+               s_ceres_cntlm(i,ip) = os_ceres_cntlm(ioff+i,ip)
+            end do ! i
+         end do ! ip
+      end if
+
+! misr
+      if (lclmisr) then
+         do i = il1, il2
+            misr_cldarea(i)   = o_misr_cldarea(ioff+i)
+            misr_mean_ztop(i) = o_misr_mean_ztop(ioff+i)
+         end do ! i
+
+         do ip = 1,misr_n_cth
+            do i = il1, il2
+               dist_model_layertops(i,ip) = &
+                                o_dist_model_layertops(ioff+i,ip)
+            end do ! i
+         end do ! ip
+
+         ibox = 1
+         do ip = 1,misr_n_cth
+            do it = 1, 7
+               do i = il1, il2
+                  fq_misr_tau_v_cth(i,ibox) = &
+                                o_fq_misr_tau_v_cth(ioff+i,ibox)
+               end do ! i
+               ibox = ibox + 1
+            end do ! it
+         end do ! ip
+      end if ! lclmisr
+
+! modis
+      if (lcltmodis) then
+         do i = il1, il2
+            modis_cloud_fraction_total_mean(i) = &
+                          o_modis_cloud_fraction_total_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lclwmodis) then
+         do i = il1, il2
+            modis_cloud_fraction_water_mean(i) = &
+                         o_modis_cloud_fraction_water_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lclimodis) then
+         do i = il1, il2
+            modis_cloud_fraction_ice_mean(i) = &
+                           o_modis_cloud_fraction_ice_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lclhmodis) then
+         do i = il1, il2
+            modis_cloud_fraction_high_mean(i) = &
+                           o_modis_cloud_fraction_high_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lclmmodis) then
+         do i = il1, il2
+            modis_cloud_fraction_mid_mean(i) = &
+                           o_modis_cloud_fraction_mid_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lcllmodis) then
+         do i = il1, il2
+            modis_cloud_fraction_low_mean(i) = &
+                           o_modis_cloud_fraction_low_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltautmodis) then
+         do i = il1, il2
+            modis_optical_thickness_total_mean(i) = &
+                       o_modis_optical_thickness_total_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltauwmodis) then
+         do i = il1, il2
+            modis_optical_thickness_water_mean(i) = &
+                       o_modis_optical_thickness_water_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltauimodis) then
+         do i = il1, il2
+            modis_optical_thickness_ice_mean(i) = &
+                         o_modis_optical_thickness_ice_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltautlogmodis) then
+         do i = il1, il2
+            modis_optical_thickness_total_logmean(i) = &
+                   o_modis_optical_thickness_total_logmean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltauwlogmodis) then
+         do i = il1, il2
+            modis_optical_thickness_water_logmean(i) = &
+                   o_modis_optical_thickness_water_logmean(ioff+i)
+         end do ! i
+      end if
+
+      if (ltauilogmodis) then
+         do i = il1, il2
+            modis_optical_thickness_ice_logmean(i) = &
+                     o_modis_optical_thickness_ice_logmean(ioff+i)
+         end do ! i
+      end if
+
+      if (lreffclwmodis) then
+         do i = il1, il2
+            modis_cloud_particle_size_water_mean(i) = &
+                     o_modis_cloud_particle_size_water_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lreffclimodis) then
+         do i = il1, il2
+            modis_cloud_particle_size_ice_mean(i) = &
+                      o_modis_cloud_particle_size_ice_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lpctmodis) then
+         do i = il1, il2
+            modis_cloud_top_pressure_total_mean(i) = &
+                      o_modis_cloud_top_pressure_total_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (llwpmodis) then
+         do i = il1, il2
+            modis_liquid_water_path_mean(i) = &
+                             o_modis_liquid_water_path_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (liwpmodis) then
+         do i = il1, il2
+            modis_ice_water_path_mean(i) = &
+                              o_modis_ice_water_path_mean(ioff+i)
+         end do ! i
+      end if
+
+      if (lclmodis) then
+         ibox = 1
+         do ip = 1, a_nummodispressurebins
+            do it = 1, a_nummodistaubins+1
+               do i = il1, il2
+          modis_optical_thickness_vs_cloud_top_pressure(i,ibox)= &
+      o_modis_optical_thickness_vs_cloud_top_pressure(ioff+i,ibox)
+                end do ! i
+                ibox = ibox + 1
+             end do ! it
+          end do ! ip
+      end if
+
+      if (lcrimodis) then
+         ibox = 1
+         do ip = 1, a_nummodisrefficebins
+            do it = 1, a_nummodistaubins+1
+               do i = il1, il2
+                  modis_optical_thickness_vs_reffice(i,ibox)= &
+                  o_modis_optical_thickness_vs_reffice(ioff+i,ibox)
+                end do ! i
+                ibox = ibox + 1
+             end do ! it
+          end do ! ip
+      end if
+
+      if (lcrlmodis) then
+         ibox = 1
+         do ip = 1, a_nummodisreffliqbins
+            do it = 1, a_nummodistaubins+1
+               do i = il1, il2
+                  modis_optical_thickness_vs_reffliq(i,ibox)= &
+                  o_modis_optical_thickness_vs_reffliq(ioff+i,ibox)
+                end do ! i
+                ibox = ibox + 1
+             end do ! it
+          end do ! ip
+      end if
+
+      if (llcdncmodis) then
+         do i = il1, il2
+            modis_liq_cdnc_mean(i) = &
+                              o_modis_liq_cdnc_mean(ioff+i)
+            modis_liq_cdnc_gcm_mean(i) = &
+                              o_modis_liq_cdnc_gcm_mean(ioff+i)
+            modis_cloud_fraction_warm_mean(i) = &
+                   o_modis_cloud_fraction_warm_mean(ioff+i)
+         end do ! i
+      end if
 #endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

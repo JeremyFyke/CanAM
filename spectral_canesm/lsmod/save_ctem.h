@@ -1,274 +1,274 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C     * Aug 23/2018 - V.Arora.   Additional CMIP6 output variables
-C                                added to output to tm file
-C
-C     * Jul 17/2018 - V.Arora.   No need to output CH4N
-C                                and CH4H from specified wetlands. 
-C                                Also don't output CW2D because
-C                                we don't use it. So the only wetland
-C                                CH4 emissions are now based on dynamic
-C                                wetlands and heterotrophic respiration 
-C                                and called CW1D.
-C
-C     * Feb 16/2016 - M.Lazare.  New routine (common deck) for gcm19.
-C     *                          Save fields for CTEM, analagous to
-C     *                          how save normal fields in AGCM.
-C=========================================================================
-C     * SAVE DAILY CTEM OUTPUT TO FILE NUTM (OUTCM).
+!     * aug 23/2018 - v.arora.   additional cmip6 output variables
+!                                added to output to tm file
+!
+!     * jul 17/2018 - v.arora.   no need to output ch4n
+!                                and ch4h from specified wetlands.
+!                                Also don't output CW2D because
+!                                we don't use it. So the only wetland
+!                                ch4 emissions are now based on dynamic
+!                                wetlands and heterotrophic respiration
+!                                and called cw1d.
+!
+!     * feb 16/2016 - m.lazare.  new routine (common deck) for gcm19.
+!     *                          save fields for ctem, analagous to
+!     *                          how save normal fields in agcm.
+!=========================================================================
+!     * save daily ctem output to file nutm (outcm).
 
-      K=IYMD
+k=iymd
 
-C          1. VEGETATION BIOMASS
-           CALL PUTGG(CVEGPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CVEG"),1,GLL,WRKS)
+!          1. vegetation biomass
+call putgg(cvegpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVEG"),1,gll,wrks)
 
-C          2. LITTER MASS
-           CALL PUTGG(CDEBPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CDEB"),1,GLL,WRKS)
+!          2. litter mass
+call putgg(cdebpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CDEB"),1,gll,wrks)
 
-C          3. SOIL C MASS
-           CALL PUTGG(CHUMPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CHUM"),1,GLL,WRKS)
+!          3. soil c mass
+call putgg(chumpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CHUM"),1,gll,wrks)
 
-C          4. LEAF AREA INDEX
-           CALL PUTGG(CLAIPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CLAI"),1,GLL,WRKS)
+!          4. leaf area index
+call putgg(claipak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CLAI"),1,gll,wrks)
 
-C          5. NET PRIMARY PRODUCTIVITY
-           CALL PUTGG(CFNPPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNP"),1,GLL,WRKS)
+!          5. net primary productivity
+call putgg(cfnppak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNP"),1,gll,wrks)
 
-C          6. NET ECOSYSTEM PRODUCTIVITY
-           CALL PUTGG(CFNEPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNE"),1,GLL,WRKS)
+!          6. net ecosystem productivity
+call putgg(cfnepak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNE"),1,gll,wrks)
 
-C          7. AUTOTROPHIC RESPIRATION
-           CALL PUTGG(CFRVPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFRV"),1,GLL,WRKS)
+!          7. autotrophic respiration
+call putgg(cfrvpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFRV"),1,gll,wrks)
 
-C          8. GROSS PRIMARY PRODUCTIVITY
-           CALL PUTGG(CFGPPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFGP"),1,GLL,WRKS)
+!          8. gross primary productivity
+call putgg(cfgppak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFGP"),1,gll,wrks)
 
-C          9. NET BIOME PRODUCTIVITY
-           CALL PUTGG(CFNBPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNB"),1,GLL,WRKS)
+!          9. net biome productivity
+call putgg(cfnbpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNB"),1,gll,wrks)
 
-C          10. FIRE LOSSES FROM VEGETATION
-           CALL PUTGG(CFFVPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFFV"),1,GLL,WRKS)
+!          10. fire losses from vegetation
+call putgg(cffvpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFFV"),1,gll,wrks)
 
-C          11. FIRE LOSSES FROM LITTER
-           CALL PUTGG(CFFDPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFFD"),1,GLL,WRKS)
+!          11. fire losses from litter
+call putgg(cffdpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFFD"),1,gll,wrks)
 
-C          12. LAND USE CHANGE COMBUSTION LOSSES FROM VEGETATION
-           CALL PUTGG(CFLVPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFLV"),1,GLL,WRKS)
+!          12. land use change combustion losses from vegetation
+call putgg(cflvpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFLV"),1,gll,wrks)
 
-C          13. LAND USE CHANGE LITTER INPUTS
-           CALL PUTGG(CFLDPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFLD"),1,GLL,WRKS)
+!          13. land use change litter inputs
+call putgg(cfldpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFLD"),1,gll,wrks)
 
-C          14. LAND USE CHANGE SOIL CARBON INPUTS
-           CALL PUTGG(CFLHPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFLH"),1,GLL,WRKS)
+!          14. land use change soil carbon inputs
+call putgg(cflhpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFLH"),1,gll,wrks)
 
-C          15. AREA BURNED
-           CALL PUTGG(CBRNPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CBRN"),1,GLL,WRKS)
+!          15. area burned
+call putgg(cbrnpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CBRN"),1,gll,wrks)
 
-C          16. RESPIRATION FROM SOIL C POOL
-           CALL PUTGG(CFRHPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFRH"),1,GLL,WRKS)
+!          16. respiration from soil c pool
+call putgg(cfrhpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFRH"),1,gll,wrks)
 
-C          17. HUMIFICATION TRANSFER FROM LITTER TO SOIL C POOL
-           CALL PUTGG(CFHTPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFHT"),1,GLL,WRKS)
+!          17. humification transfer from litter to soil c pool
+call putgg(cfhtpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFHT"),1,gll,wrks)
 
-C          18. LITTER FALL
-           CALL PUTGG(CFLFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFLF"),1,GLL,WRKS)
+!          18. litter fall
+call putgg(cflfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFLF"),1,gll,wrks)
 
-C          19. LITTER RESPIRATION
-           CALL PUTGG(CFRDPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFRD"),1,GLL,WRKS)
-C
-C          ADDITIONAL CMIP5 OUTPUT
-C
-C          20. GROWTH RESPIRATION
-           CALL PUTGG(CFRGPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFRG"),1,GLL,WRKS)
+!          19. litter respiration
+call putgg(cfrdpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFRD"),1,gll,wrks)
+!
+!          additional cmip5 output
+!
+!          20. growth respiration
+call putgg(cfrgpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFRG"),1,gll,wrks)
 
-C          21. MAINTENANCE RESPIRATION
-           CALL PUTGG(CFRMPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFRM"),1,GLL,WRKS)
+!          21. maintenance respiration
+call putgg(cfrmpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFRM"),1,gll,wrks)
 
-C          22. BIOMASS IN LEAVES 
-           CALL PUTGG(CVGLPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CVGL"),1,GLL,WRKS)
+!          22. biomass in leaves
+call putgg(cvglpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVGL"),1,gll,wrks)
 
-C          23. BIOMASS IN STEM
-           CALL PUTGG(CVGSPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CVGS"),1,GLL,WRKS)
+!          23. biomass in stem
+call putgg(cvgspak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVGS"),1,gll,wrks)
 
-C          24. BIOMASS IN ROOTS
-           CALL PUTGG(CVGRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CVGR"),1,GLL,WRKS)
+!          24. biomass in roots
+call putgg(cvgrpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVGR"),1,gll,wrks)
 
-C          25. NPP OF LEAVES
-           CALL PUTGG(CFNLPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNL"),1,GLL,WRKS)
+!          25. npp of leaves
+call putgg(cfnlpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNL"),1,gll,wrks)
 
-C          26. NPP OF STEM
-           CALL PUTGG(CFNSPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNS"),1,GLL,WRKS)
+!          26. npp of stem
+call putgg(cfnspak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNS"),1,gll,wrks)
 
-C          27. NPP OF ROOTS
-           CALL PUTGG(CFNRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CFNR"),1,GLL,WRKS)
+!          27. npp of roots
+call putgg(cfnrpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CFNR"),1,gll,wrks)
 
-C          28. CH4 WETLAND EMISSIONS, HETEROTROPHIC RESP. BASED
-C          CALL PUTGG(CH4HPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-C    &                  NC4TO8("CH4H"),1,GLL,WRKS)
+!          28. ch4 wetland emissions, heterotrophic resp. based
+!          call putgg(ch4hpak,lon1,ilat,khem,npgg,k,nutm,
+!    &                  nc4to8("CH4H"),1,gll,wrks)
 
-C          29. CH4 WETLAND EMISSIONS, NPP BASED
-C          CALL PUTGG(CH4NPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-C    &                  NC4TO8("CH4N"),1,GLL,WRKS)
+!          29. ch4 wetland emissions, npp based
+!          call putgg(ch4npak,lon1,ilat,khem,npgg,k,nutm,
+!    &                  nc4to8("CH4N"),1,gll,wrks)
 
-C          30. DYNAMIC WETLAND FRACTION
-           CALL PUTGG(WFRAPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("WFRA"),1,GLL,WRKS)
+!          30. dynamic wetland fraction
+call putgg(wfrapak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("WFRA"),1,gll,wrks)
 
-C          31. DYNAMIC CH4 WETLAND EMISSIONS, HETEROTROPHIC 
-           CALL PUTGG(CW1DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CW1D"),1,GLL,WRKS)
+!          31. dynamic ch4 wetland emissions, heterotrophic
+call putgg(cw1dpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CW1D"),1,gll,wrks)
 
-C          32. DYNAMIC CH4 WETLAND EMISSIONS, NPP 
-C          CALL PUTGG(CW2DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-C    &                  NC4TO8("CW2D"),1,GLL,WRKS)
+!          32. dynamic ch4 wetland emissions, npp
+!          call putgg(cw2dpak,lon1,ilat,khem,npgg,k,nutm,
+!    &                  nc4to8("CW2D"),1,gll,wrks)
 
-C          33. CARBON LAND FLUX
-           CALL PUTGG(FCOLPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("FCOL"),1,GLL,WRKS)
+!          33. carbon land flux
+call putgg(fcolpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("FCOL"),1,gll,wrks)
 
-C          34. CURRENT CTEM VEGETATION FRACTION (ICTEM LEVELS)
-           DO L=1,ICTEM
-             CALL PUTGG(CURFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                    NC4TO8("CURF"),LCTEM(L),GLL,WRKS)
-           ENDDO
+!          34. current ctem vegetation fraction (ictem levels)
+do l=1,ictem
+  call putgg(curfpak(1,l),lon1,ilat,khem,npgg,k,nutm, &
+                        nc4to8("CURF"),lctem(l),gll,wrks)
+end do
 
-C          Additional CTEM related CMIP6 output
+!          additional ctem related cmip6 output
 
-C          35. BRFRPAK   ! baresoilFrac
-           CALL PUTGG(BRFRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("BRFR"),1,GLL,WRKS)
+!          35. brfrpak   ! baresoilfrac
+call putgg(brfrpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("BRFR"),1,gll,wrks)
 
-C          36. C3CRPAK   ! cropFracC3
-           CALL PUTGG(C3CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C3CR"),1,GLL,WRKS)
+!          36. c3crpak   ! cropfracc3
+call putgg(c3crpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C3CR"),1,gll,wrks)
 
-C          37. C4CRPAK   ! cropFracC4
-           CALL PUTGG(C4CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C4CR"),1,GLL,WRKS)
+!          37. c4crpak   ! cropfracc4
+call putgg(c4crpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C4CR"),1,gll,wrks)
 
-C          38. CRPFPAK   ! cropFrac
-           CALL PUTGG(CRPFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CRPF"),1,GLL,WRKS)
+!          38. crpfpak   ! cropfrac
+call putgg(crpfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CRPF"),1,gll,wrks)
 
-C          39. C3GRPAK   ! grassFracC3
-           CALL PUTGG(C3GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C3GR"),1,GLL,WRKS)
+!          39. c3grpak   ! grassfracc3
+call putgg(c3grpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C3GR"),1,gll,wrks)
 
-C          40. C4GRPAK   ! grassFracC4
-           CALL PUTGG(C4GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C4GR"),1,GLL,WRKS)
+!          40. c4grpak   ! grassfracc4
+call putgg(c4grpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C4GR"),1,gll,wrks)
 
-C          41. GRSFPAK   ! grassFrac
-           CALL PUTGG(GRSFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("GRSF"),1,GLL,WRKS)
+!          41. grsfpak   ! grassfrac
+call putgg(grsfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("GRSF"),1,gll,wrks)
 
-C          42. BDTFPAK   ! treeFracBdlDcd
-           CALL PUTGG(BDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("BDTF"),1,GLL,WRKS)
+!          42. bdtfpak   ! treefracbdldcd
+call putgg(bdtfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("BDTF"),1,gll,wrks)
 
-C          43. BETFPAK   ! treeFracBdlEvg
-           CALL PUTGG(BETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("BETF"),1,GLL,WRKS)
+!          43. betfpak   ! treefracbdlevg
+call putgg(betfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("BETF"),1,gll,wrks)
 
-C          44. NDTFPAK   ! treeFracNdlDcd
-           CALL PUTGG(NDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("NDTF"),1,GLL,WRKS)
+!          44. ndtfpak   ! treefracndldcd
+call putgg(ndtfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("NDTF"),1,gll,wrks)
 
-C          45. NETFPAK   ! treeFracNdlEvg
-           CALL PUTGG(NETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("NETF"),1,GLL,WRKS)
+!          45. netfpak   ! treefracndlevg
+call putgg(netfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("NETF"),1,gll,wrks)
 
-C          46. TREEPAK   ! treeFrac
-           CALL PUTGG(TREEPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("TREE"),1,GLL,WRKS)
+!          46. treepak   ! treefrac
+call putgg(treepak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("TREE"),1,gll,wrks)
 
-C          47. VEGFPAK   ! vegFrac
-           CALL PUTGG(VEGFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("VEGF"),1,GLL,WRKS)
+!          47. vegfpak   ! vegfrac
+call putgg(vegfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("VEGF"),1,gll,wrks)
 
-C          48. C3PFPAK   ! c3PftFrac
-           CALL PUTGG(C3PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C3PF"),1,GLL,WRKS)
+!          48. c3pfpak   ! c3pftfrac
+call putgg(c3pfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C3PF"),1,gll,wrks)
 
-C          49. C4PFPAK   ! c4PftFrac
-           CALL PUTGG(C4PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("C4PF"),1,GLL,WRKS)
+!          49. c4pfpak   ! c4pftfrac
+call putgg(c4pfpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("C4PF"),1,gll,wrks)
 
-C          50. CLNDPAK   ! cLand
-           CALL PUTGG(CLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CLND"),1,GLL,WRKS)
+!          50. clndpak   ! cland
+call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CLND"),1,gll,wrks)
 
-C
-C     *    ZERO OUT ACCUMULATED FIELDS.
-C     *    NOTE THAT {CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF}
-C     *    ARE ONLY SAMPLED!
-C
-C     *    THE ADDITIONAL CMIP6 LAND COVER RELATED FRACTIONS
-C          AND OTHER VARIABLES (CLND)
-C     *    ARE ZEROED AS ROW VARIABLES IN SFCPROC2.DK SO LIKELY
-C     *    NOT NEEDED TO BE ZEROED HERE.
-C
-           CALL PKZEROS2(CFNPPAK,IJPAK,   1)
-           CALL PKZEROS2(CFNEPAK,IJPAK,   1)
-           CALL PKZEROS2(CFRVPAK,IJPAK,   1)
-           CALL PKZEROS2(CFGPPAK,IJPAK,   1)
-           CALL PKZEROS2(CFNBPAK,IJPAK,   1)
-           CALL PKZEROS2(CFFVPAK,IJPAK,   1)
-           CALL PKZEROS2(CFFDPAK,IJPAK,   1)
-           CALL PKZEROS2(CFLVPAK,IJPAK,   1)
-           CALL PKZEROS2(CFLDPAK,IJPAK,   1)
-           CALL PKZEROS2(CFLHPAK,IJPAK,   1)
-           CALL PKZEROS2(CBRNPAK,IJPAK,   1)
-           CALL PKZEROS2(CFRHPAK,IJPAK,   1)
-           CALL PKZEROS2(CFHTPAK,IJPAK,   1)
-           CALL PKZEROS2(CFLFPAK,IJPAK,   1)
-           CALL PKZEROS2(CFRDPAK,IJPAK,   1)
-           CALL PKZEROS2(CFRGPAK,IJPAK,   1)
-           CALL PKZEROS2(CFRMPAK,IJPAK,   1)
-           CALL PKZEROS2(CFNLPAK,IJPAK,   1)
-           CALL PKZEROS2(CFNSPAK,IJPAK,   1)
-           CALL PKZEROS2(CFNRPAK,IJPAK,   1)
-           CALL PKZEROS2(CH4HPAK,IJPAK,   1)
-           CALL PKZEROS2(CH4NPAK,IJPAK,   1)
-           CALL PKZEROS2(WFRAPAK,IJPAK,   1)
-           CALL PKZEROS2(CW1DPAK,IJPAK,   1)
-           CALL PKZEROS2(CW2DPAK,IJPAK,   1)
-           CALL PKZEROS2(FCOLPAK,IJPAK,   1)
+!
+!     *    zero out accumulated fields.
+!     *    note that {cveg,cdeb,chum,clai,cvgl,cvgs,cvgr,curf}
+!     *    are only sampled !
+!
+!     *    the additional cmip6 land cover related fractions
+!          and other variables (clnd)
+!     *    are zeroed as row variables in sfcproc2.dk so likely
+!     *    not needed to be zeroed here.
+!
+call pkzeros2(cfnppak,ijpak,   1)
+call pkzeros2(cfnepak,ijpak,   1)
+call pkzeros2(cfrvpak,ijpak,   1)
+call pkzeros2(cfgppak,ijpak,   1)
+call pkzeros2(cfnbpak,ijpak,   1)
+call pkzeros2(cffvpak,ijpak,   1)
+call pkzeros2(cffdpak,ijpak,   1)
+call pkzeros2(cflvpak,ijpak,   1)
+call pkzeros2(cfldpak,ijpak,   1)
+call pkzeros2(cflhpak,ijpak,   1)
+call pkzeros2(cbrnpak,ijpak,   1)
+call pkzeros2(cfrhpak,ijpak,   1)
+call pkzeros2(cfhtpak,ijpak,   1)
+call pkzeros2(cflfpak,ijpak,   1)
+call pkzeros2(cfrdpak,ijpak,   1)
+call pkzeros2(cfrgpak,ijpak,   1)
+call pkzeros2(cfrmpak,ijpak,   1)
+call pkzeros2(cfnlpak,ijpak,   1)
+call pkzeros2(cfnspak,ijpak,   1)
+call pkzeros2(cfnrpak,ijpak,   1)
+call pkzeros2(ch4hpak,ijpak,   1)
+call pkzeros2(ch4npak,ijpak,   1)
+call pkzeros2(wfrapak,ijpak,   1)
+call pkzeros2(cw1dpak,ijpak,   1)
+call pkzeros2(cw2dpak,ijpak,   1)
+call pkzeros2(fcolpak,ijpak,   1)
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

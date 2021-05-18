@@ -607,6 +607,7 @@ subroutine physici(jlat, &
   real, intent(in) :: dtadv
   real :: dtodt
   real :: evprol
+  real :: eplaunch
   real :: fac
   real :: facsf
   real :: fact1

@@ -1,82 +1,82 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * JUL 27/19 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
-C     * NOV 28/03 - M.LAZARE/ NEW VERSION FOR GCM13C, WITH GCMPARM
-C     *            L.SOLHEIM. VARIABLES REPLACED BY EXPLICIT PARAMETER 
-C     *                       STATEMENT VALUES.
-C     * MAY 26/03 - M.LAZARE. NEW COMMON DECK (COM13DB) CONTAINING DECLARATIONS
-C     *                       PERTAINING TO NON-LINEAR DYNAMICS.
-C     *                       LONGITUDE AND LEVEL ARE EXPLICITLY SPLIT
-C     *                       TO FACILITATE CONVERSION TO/FROM POINTERS.
-C======================================================================
-C     * GRID SLICE FIELDS.
+!
+!     * jul 27/19 - m.lazare. remove {com,csp,csn} parmsub variables.
+!     * nov 28/03 - m.lazare/ new version for gcm13c, with gcmparm
+!     *            l.solheim. variables replaced by explicit parameter
+!     *                       statement values.
+!     * may 26/03 - m.lazare. new common deck (com13db) containing declarations
+!     *                       pertaining to non-linear dynamics.
+!     *                       longitude and level are explicitly split
+!     *                       to facilitate conversion to/from pointers.
+!======================================================================
+!     * grid slice fields.
 
-C     * THE FOLLOWING FIELDS ARE MAPPED INTO THE "FOUR2" WORK ARRAY
-C     * IN MHANL7.
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+!     * the following fields are mapped into the "FOUR2" work array
+!     * in mhanl7.
+!==================================================================
+! physical (adjustable) parameters
+!
+! define and document here any adjustable parameters.
+! this should be variable described using the doxygen format above as
+! well as a description of its minimum/default/maximum.
+!
+! here is an example,
+!
+! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+!           !! It is compute differently when using bulk or PAM aerosols.
+!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!==================================================================
 
-      COMMON /GRD/ TVTG  (ILG_TD,ILEV)
-      COMMON /GRD/ SVTG  (ILG_TD,LEVS)
-      COMMON /GRD/ XVTG  (ILG_TD,ILEV,NTRACA)
-      COMMON /GRD/ UTMP  (ILG_TD,ILEV)
-      COMMON /GRD/ VTMP  (ILG_TD,ILEV)
+common /grd/ tvtg  (ilg_td,ilev)
+common /grd/ svtg  (ilg_td,levs)
+common /grd/ xvtg  (ilg_td,ilev,ntraca)
+common /grd/ utmp  (ilg_td,ilev)
+common /grd/ vtmp  (ilg_td,ilev)
 
-C     * THE FOLLOWING FIELDS ARE MAPPED INTO THE "FOUR3" WORK ARRAY
-C     * IN MHANL7.
+!     * the following fields are mapped into the "FOUR3" work array
+!     * in mhanl7.
 
-      COMMON /GRD/ TUTG  (ILG_TD,ILEV)
-      COMMON /GRD/ SUTG  (ILG_TD,LEVS)
-      COMMON /GRD/ XUTG  (ILG_TD,ILEV,NTRACA)
-      COMMON /GRD/ EG    (ILG_TD,ILEV)
+common /grd/ tutg  (ilg_td,ilev)
+common /grd/ sutg  (ilg_td,levs)
+common /grd/ xutg  (ilg_td,ilev,ntraca)
+common /grd/ eg    (ilg_td,ilev)
 
-C     * THE FOLLOWING FIELDS ARE MAPPED INTO THE "FOUR1" WORK ARRAY
-C     * IN MHANL7.
+!     * the following fields are mapped into the "FOUR1" work array
+!     * in mhanl7.
 
-      COMMON /GRD/ TTGD   (ILG_TD,ILEV)
-      COMMON /GRD/ ESTGD  (ILG_TD,LEVS)
-      COMMON /GRD/ TRACTGD(ILG_TD,ILEV,NTRACA)
-      COMMON /GRD/ VTGD   (ILG_TD,ILEV)
-      COMMON /GRD/ UTGD   (ILG_TD,ILEV)
-      COMMON /GRD/ PSTGD  (ILG_TD)
-C
-      COMMON /GRD/ PRESSGD(ILG_TD)
-      COMMON /GRD/ PGD    (ILG_TD,ILEV),CGD    (ILG_TD,ILEV)
-      COMMON /GRD/ TGD    (ILG_TD,ILEV),ESGD   (ILG_TD,LEVS)
-      COMMON /GRD/ TRACGD (ILG_TD,ILEV,NTRACA)
-      COMMON /GRD/ PSDPGD (ILG_TD)
-      COMMON /GRD/ UGD    (ILG_TD,ILEV),VGD    (ILG_TD,ILEV)
-      COMMON /GRD/ PSDLGD (ILG_TD)
-!$OMP THREADPRIVATE (/GRD/)
-C
-C     * THE FIELDS "DSGJ" AND "DSHJ" ARE USED IN BOTH THE PHYSICS
-C     * AND NON-LINEAR DYNAMICS.
-C
-      COMMON /GR1/ DSGJ (IDLM), DSHJ (IDLM), DLNSGJ(IDLM)
-      COMMON /GR1/ D1SGJ(IDLM), A1SGJ(IDLM), B1SGJ (IDLM)
-      COMMON /GR1/ D2SGJ(IDLM), A2SGJ(IDLM), B2SGJ (IDLM)
-!$OMP THREADPRIVATE (/GR1/)
-C=====================================================================
+common /grd/ ttgd   (ilg_td,ilev)
+common /grd/ estgd  (ilg_td,levs)
+common /grd/ tractgd(ilg_td,ilev,ntraca)
+common /grd/ vtgd   (ilg_td,ilev)
+common /grd/ utgd   (ilg_td,ilev)
+common /grd/ pstgd  (ilg_td)
+!
+common /grd/ pressgd(ilg_td)
+common /grd/ pgd    (ilg_td,ilev),cgd    (ilg_td,ilev)
+common /grd/ tgd    (ilg_td,ilev),esgd   (ilg_td,levs)
+common /grd/ tracgd (ilg_td,ilev,ntraca)
+common /grd/ psdpgd (ilg_td)
+common /grd/ ugd    (ilg_td,ilev),vgd    (ilg_td,ilev)
+common /grd/ psdlgd (ilg_td)
+!$omp threadprivate (/grd/)
+!
+!     * the fields "DSGJ" and "DSHJ" are used in both the physics
+!     * and non-linear dynamics.
+!
+common /gr1/ dsgj (idlm), dshj (idlm), dlnsgj(idlm)
+common /gr1/ d1sgj(idlm), a1sgj(idlm), b1sgj (idlm)
+common /gr1/ d2sgj(idlm), a2sgj(idlm), b2sgj (idlm)
+!$omp threadprivate (/gr1/)
+!=====================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

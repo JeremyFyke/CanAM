@@ -474,7 +474,7 @@ program gcm18
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm
 
-  use phys_parm_defs, only : pp_rdm_num_pert, chem_flag
+  use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
 #if defined relax
       use relax_parm_defs
 #endif
@@ -2235,9 +2235,9 @@ real, target  , dimension(205120) :: flatupak !<
   !   * ("ITRADV") and whether physics is done ("ITRPHS").
   if (mynode==0) then
     write(6,*) " "
-    write(6,*) "MARKER gcm18: calling init_phys_parm just before call"
-    write(6,*) "              to trinfo10: this order is required for chem"
-    write(6,*) "              option and does not interfere with default."
+    write(6,*) "gcm18: call init_phys_parm just before call to trinfo10:"
+    write(6,*) "       this order is required for the gaschem option and"
+    write(6,*) "       does not interfere with the default."
     write(6,*) " "
   endif
   call init_phys_parm(mynode)

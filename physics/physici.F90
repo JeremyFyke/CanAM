@@ -592,7 +592,7 @@ subroutine physici(jlat, &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol  &
-                             chem_flag
+                             switch_gas_chem
   !
   implicit none
   real :: aggrol

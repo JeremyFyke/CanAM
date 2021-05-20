@@ -60,7 +60,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !     * tracer specification routine for gcm15i.
   !
   use psizes_19
-  use phys_parm_defs, only: chem_flag
+  use phys_parm_defs, only: switch_gas_chem
 
   implicit none
 
@@ -193,8 +193,8 @@ integer, dimension(ntrac) :: iaindt !<
   !     * Each physical package (including generic tracers) must be included.
   namelist /indlist/ &
 #if (defined(pla) && defined(pam))
-            itlwc,itiwc,itdms,itso2,ithpo,ith2o, &
-            itso4,itbco,itbcy,itoco,itocy,itssa,itssc,itdua,itduc, &
+            ilwc,iiwc,idms,iso2,ihpo,ih2o, &
+            iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc, &
             ita01,ita02,ita03,ita04,ita05, &
             ita06,ita07,ita08,ita09,ita10, &
             ita11,ita12,ita13,ita14,ita15, &
@@ -205,10 +205,10 @@ integer, dimension(ntrac) :: iaindt !<
             ita36,ita37,ita38,ita39,ita40, &
             ita41,ita42,ita43,ita44,ita45, &
             ita46,ita47,ita48,ita49,ita50, &
-            itgs6,itgsp,itco2 &
+            itgs6,itgsp,ico2 &
 #elif defined (gaschem)
-            itlwc,itiwc,itbco,itbcy,itoco,itocy,itssa,itssc, &
-            itdua,itduc,itdms,itso2,itso4,ithpo,ith2o,itco2, &
+            ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
+            idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2, &
             itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,    &
             itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,    &
             itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,    &
@@ -217,8 +217,8 @@ integer, dimension(ntrac) :: iaindt !<
             itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,    &
             ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o,        &
 #else
-            itlwc,itiwc,itbco,itbcy,itoco,itocy,itssa,itssc, &
-            itdua,itduc,itdms,itso2,itso4,ithpo,ith2o,itco2
+            ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
+            idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
 
   namelist /namlist/chmnam
@@ -345,7 +345,7 @@ integer, dimension(ntrac) :: iaindt !<
   rewind(5) ; read(5,mwlist,    end=1015)
   rewind(5)
 
-  if (chem_flag) then
+  if (switch_gas_chem) then
   !   When running with chemistry, set molecular weights for gas tracers.
   !   The MW values are used to convert between mass and volume mixing ratios.
   !   Aerosol quantities are generally given as mass mixing ratios, but this

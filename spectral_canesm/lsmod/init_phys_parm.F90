@@ -52,7 +52,7 @@ subroutine init_phys_parm(mynode)
 
   !--- Set the default switches
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
-  chem_flag = .false.                  ! Default F: do not run chemistry
+  switch_gas_chem = .false.            ! Default F: do not run gas chemistry
 
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
@@ -96,6 +96,7 @@ subroutine init_phys_parm(mynode)
       write(6,*)' '
       ! make sure the switches namelist was actually found
       if ( phys_parm_err == 0 ) then
+        write(6,*) "init_phys_parm.F90: switches are"
         write(6,switches)
       else
         write(6,*) "WARNING: Unable to read switches namelist from", &

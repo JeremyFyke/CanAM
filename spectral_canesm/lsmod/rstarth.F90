@@ -226,7 +226,7 @@ subroutine rstarth( in,  lu, &
   !     * in = -1, write-out
   !
   use psizes_19
-  use phys_parm_defs, only: chem_flag
+  use phys_parm_defs, only: switch_gas_chem
 
 #if (defined(pla) && defined(pam))
       use compar

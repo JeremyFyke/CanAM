@@ -27,7 +27,7 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 
 ! For now "switches" are being added to this module.  To be updated later.
 logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
-logical :: chem_flag   !< Switch to run with trace gas chemistry \f$[T,F]\f$
+logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -63,7 +63,7 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_e_folding_strat_aerosol
 
 namelist /switches/ switch_decay_strat_aerosol  &
-                    chem_flag
+                    switch_gas_chem
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

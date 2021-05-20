@@ -591,7 +591,7 @@ subroutine physici(jlat, &
                              switch_decay_strat_aerosol, &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
-                             pp_e_folding_strat_aerosol  &
+                             pp_e_folding_strat_aerosol, &
                              switch_gas_chem
   !
   implicit none

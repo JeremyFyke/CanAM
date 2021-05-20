@@ -62,7 +62,7 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_ext_sa_background, &
                      pp_e_folding_strat_aerosol
 
-namelist /switches/ switch_decay_strat_aerosol  &
+namelist /switches/ switch_decay_strat_aerosol,  &
                     switch_gas_chem
 
 namelist /adjustable_parm/ ap_uicefac,     &

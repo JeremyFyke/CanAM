@@ -4,7 +4,7 @@
 !! @author Jason Cole
 !
 
-PROGRAM SCM_RT_DRIVER
+program scm_rt_driver
 
 !===============================================================================
 ! This code is the driver of calls to run the CCCma radiative transfer model in
@@ -23,65 +23,65 @@ PROGRAM SCM_RT_DRIVER
 ! The output will be a netCDF file.
 !===============================================================================
   
-  USE read_command_line_mod, only : read_command_line
+  use read_command_line_mod, only : read_command_line
   
-  USE read_runinfo_file_mod, only : read_runinfo_file
+  use read_runinfo_file_mod, only : read_runinfo_file
   
-  USE read_config_file_mod, only : cfg_values, &
+  use read_config_file_mod, only : cfg_values, &
                                    read_config_file
   
-  USE arrays_mod
+  use arrays_mod
   
-  USE read_input_mod, only : read_input_data
+  use read_input_mod, only : read_input_data
   
-  USE write_output_mod, only : write_output
+  use write_output_mod, only : write_output
   
-  USE manipulate_arrays_mod, only : alloc_dealloc_arrays, &
+  use manipulate_arrays_mod, only : alloc_dealloc_arrays, &
                                     zero_arrays
   
-  USE initialization_rt_mod, only : init_rng, &
+  use initialization_rt_mod, only : init_rng, &
                                     init_common_blocks
   
-  USE parameters_mod, only : MAXLEN_CHAR
+  use parameters_mod, only : maxlen_char
   
-  USE subgrid_clouds_mod, only : subgrid_clouds
+  use subgrid_clouds_mod, only : subgrid_clouds
   
-  USE rad_tran_calc_mod, only : rad_tran_calc
+  use rad_tran_calc_mod, only : rad_tran_calc
   
-  IMPLICIT NONE
+  implicit none
 
 ! Local variables
 
   type(cfg_values) :: &
   cfg_settings
 
-  CHARACTER(LEN=MAXLEN_CHAR) :: &
+  character(len=maxlen_char) :: &
   runinfo_filename,             &
   cfg_filename,                 &
   input_filename,               &
   output_dir,                   &
   output_filename
   
-  LOGICAL :: &
+  logical :: &
   allocate_arrays ! Indicate if arrays should allocated (true) or deallocated (false)
   
-!    INTEGER, INTENT(OUT) :: LCSW      !< Perform solar calculation, no=0, yes=1 [1] ! set in driver
-!    INTEGER, INTENT(OUT) :: LCLW      !< Perform thermal calculation, no=0, yes=1 [1] ! set in driver
-!    INTEGER, INTENT(OUT) :: JLAT      !< Point for printing diagnostic output [1]
-!    INTEGER, INTENT(OUT) :: KOUNT     !< CanAM timestep count [1]
+!    integer, intent(out) :: lcsw      !< Perform solar calculation, no=0, yes=1 [1] ! set in driver
+!    integer, intent(out) :: lclw      !< Perform thermal calculation, no=0, yes=1 [1] ! set in driver
+!    integer, intent(out) :: jlat      !< Point for printing diagnostic output [1]
+!    integer, intent(out) :: kount     !< CanAM timestep count [1]
   
 !===============================================================================
 ! Read in the command line information.
 !===============================================================================
 
-  CALL read_command_line(runinfo_filename)  
+  call read_command_line(runinfo_filename)  
   
 !===============================================================================
 ! Read the file with the run information.
 !===============================================================================
   
-  CALL read_runinfo_file(runinfo_filename, & ! INPUT
-                         cfg_filename,     & ! OUTPUT
+  call read_runinfo_file(runinfo_filename, & ! Input
+                         cfg_filename,     & ! Output
                          input_filename,   &
                          output_dir,       &
                          output_filename   )
@@ -90,30 +90,30 @@ PROGRAM SCM_RT_DRIVER
 ! Read the configuration file.
 !===============================================================================
 
-  CALL read_config_file(cfg_filename,    & ! INPUT
-                        cfg_settings     ) ! OUTPUT
+  call read_config_file(cfg_filename,    & ! Input
+                        cfg_settings     ) ! Output
 
 !===============================================================================
 ! Allocate arrays as needed and initialize all to zero.
 !===============================================================================
   allocate_arrays = .true.
   
-  CALL alloc_dealloc_arrays(allocate_arrays, & ! INPUT
+  call alloc_dealloc_arrays(allocate_arrays, & ! Input
                             cfg_settings     )
-  CALL zero_arrays()
+  call zero_arrays()
 
 !===============================================================================
 ! Initialize variables as needed.
 !===============================================================================
 
-  CALL init_rng(cfg_settings)
-  CALL init_common_blocks(cfg_settings) ! Need to also send in pressures to set lev1
+  call init_rng(cfg_settings)
+  call init_common_blocks(cfg_settings) ! Need to also send in pressures to set lev1
 
 !===============================================================================
 ! Read in the input.
 !===============================================================================
 
-  CALL read_input_data(input_filename, &
+  call read_input_data(input_filename, &
                        cfg_settings    )
 
 !===============================================================================
@@ -121,7 +121,7 @@ PROGRAM SCM_RT_DRIVER
 !===============================================================================
   if (cfg_settings%compute_subgrid_clouds) then
 
-    CALL subgrid_clouds(cfg_settings)
+    call subgrid_clouds(cfg_settings)
 
   end if 
   
@@ -129,13 +129,13 @@ PROGRAM SCM_RT_DRIVER
 ! Perform the radiative transfer calculations.
 !===============================================================================
 
-  CALL rad_tran_calc(cfg_settings)
+  call rad_tran_calc(cfg_settings)
   
 !===============================================================================
 ! Save the results to file(s).
 !===============================================================================
 
- CALL write_output(output_dir,      &
+ call write_output(output_dir,      &
                    output_filename, &
                    cfg_settings     )
 
@@ -144,10 +144,10 @@ PROGRAM SCM_RT_DRIVER
 !===============================================================================
   allocate_arrays = .false.
   
-  CALL alloc_dealloc_arrays(allocate_arrays, & ! INPUT
+  call alloc_dealloc_arrays(allocate_arrays, & ! INPUT
                             cfg_settings     )
 
-END PROGRAM scm_rt_driver
+end program scm_rt_driver
 
 !> \file
 !> This routine drives the CCCma atmiospheric radiative transfer code in an

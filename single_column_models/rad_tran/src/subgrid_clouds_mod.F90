@@ -5,21 +5,22 @@
 !! @author Jason Cole
 !
 
-MODULE subgrid_clouds_mod
+module subgrid_clouds_mod
+  implicit none
   
-CONTAINS
+contains
   
-  SUBROUTINE subgrid_clouds(cfg)
+  subroutine subgrid_clouds(cfg)
     
-    ! Generate the subgrid-scale cloud properties using the stochastic cloud 
+    ! generate the subgrid-scale cloud properties using the stochastic cloud 
     ! generator.
     
-    USE read_config_file_mod, only : cfg_values
+    use read_config_file_mod, only : cfg_values
 
-    USE parameters_mod, only : mtop, &
-                               R_ZERO
+    use parameters_mod, only : mtop, &
+                               r_zero
                                
-    USE arrays_mod, only : rlc_cf,    &
+    use arrays_mod, only : rlc_cf,    &
                            rlc_cw,    &
                            anu,       &
                            cldrow,    &  
@@ -39,23 +40,23 @@ CONTAINS
                            unotnd,    &
                            pressg
                            
-    IMPLICIT NONE
+    implicit none
     
-    ! INPUT
-    type(cfg_values), INTENT(IN) :: cfg
+    ! input
+    type(cfg_values), intent(in) :: cfg !, Configuration
     
-    ! LOCAL
-    INTEGER :: il1
-    INTEGER :: il2
-    INTEGER :: ilg
-    INTEGER :: ilev
-    INTEGER :: lev
-    INTEGER :: nxloc
-    INTEGER :: ipph
-    INTEGER :: ipph_re    
-    INTEGER :: ioverlap
+    ! local
+    integer :: il1
+    integer :: il2
+    integer :: ilg
+    integer :: ilev
+    integer :: lev
+    integer :: nxloc
+    integer :: ipph
+    integer :: ipph_re    
+    integer :: ioverlap
 
-    REAL, DIMENSION(cfg%ilg,cfg%ilev) :: sigma_qcw ! 1/sqrt(anu)
+    real, dimension(cfg%ilg,cfg%ilev) :: sigma_qcw ! 1/sqrt(anu)
     
     ! Copy to local arrays the information from cfg.  Probably unnecessary
     ! but if used repeatedly can make routines more conpact (use same names).
@@ -74,23 +75,23 @@ CONTAINS
     ! clouds, i.e., decorrelation lengths and horizontal
     ! inhomogeneity.
 
-    ! In CanAM this routine is needed to set various values based on the large
+    ! In canam this routine is needed to set various values based on the large
     ! scale values.  However, for the offline calculations we want to specify
     ! them so replace call to routine with calculation of sigma_qcw.
-    ! CALL PREP_CLD_GEN2(sigma_qcw, rlc_cf, rlc_cw, & ! OUTPUT
-    !                    anu,                       & ! INPUT
+    ! call prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
+    !                    anu,                       & ! input
     !                    il1, il2, ilg, ilev)
     
-    WHERE (anu <= R_ZERO)
-      sigma_qcw = R_ZERO
-    ELSEWHERE
-      sigma_qcw = 1.0/SQRT(anu)
-    END WHERE ! anu
+    where (anu <= r_zero)
+      sigma_qcw = r_zero
+    elsewhere
+      sigma_qcw = 1.0/sqrt(anu)
+    end where ! anu
     
     ! Call the stochastic cloud generator of Raisenen et al.
 
-     CALL CLD_GEN_DRIVER3(ncldy, clw_sub, cic_sub,             & ! OUTPUT
-                          rlc_cf, rlc_cw, sigma_qcw,           & ! INPUT
+     call cld_gen_driver3(ncldy, clw_sub, cic_sub,             & ! output
+                          rlc_cf, rlc_cw, sigma_qcw,           & ! input
                           ipph, ioverlap,                      &
                           cldrow, shj, shtj, clwrow, cicrow,   &
                           unotnd, pressg, iseedrow,            &
@@ -103,17 +104,17 @@ CONTAINS
 ! simulator and the mcica radiation code.  Will make it easier
 ! to keep track of what we are doing.
 
-     CALL CLD_PARTICLE_SIZE_CLD_GEN2(rel_sub, rei_sub,         & ! OUTPUT
-                                     cldcdd, radeqvw, radeqvi, & ! INPUT
+     call cld_particle_size_cld_gen2(rel_sub, rei_sub,         & ! output
+                                     cldcdd, radeqvw, radeqvi, & ! input
                                      clw_sub, cic_sub,         &
                                      il1, il2, ilg, ilev, lev, &
                                      nxloc, ipph_re)
     
-    RETURN
+    return
     
-  END SUBROUTINE subgrid_clouds
+  end subroutine subgrid_clouds
   
-END MODULE subgrid_clouds_mod
+end module subgrid_clouds_mod
 
 !> \file
 !> Routines to read in the inputs needed for the radiative transfer 

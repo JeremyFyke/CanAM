@@ -18,6 +18,7 @@ program main
   interface
      ! Interface for file3.f
      subroutine file3_ok()
+     implicit none
      end subroutine file3_ok
   end interface
 

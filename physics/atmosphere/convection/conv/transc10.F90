@@ -279,7 +279,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ilgg  !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
@@ -297,7 +297,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   integer :: n
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in) :: ntraca  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real :: qst
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rgasd

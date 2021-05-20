@@ -436,8 +436,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: iowat !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iosic !< Variable description\f$[units]\f$
+  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
+  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
   integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !==================================================================

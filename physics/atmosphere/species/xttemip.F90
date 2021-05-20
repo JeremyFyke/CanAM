@@ -34,8 +34,8 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   integer :: k
   integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: levair  !< Variable description\f$[units]\f$
-  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: obbe
   real :: offe

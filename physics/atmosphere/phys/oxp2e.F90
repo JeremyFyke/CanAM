@@ -24,7 +24,7 @@ subroutine oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
   !
   !     * input
   !
-  integer, intent(in) :: levox    !< Variable description\f$[units]\f$
+  integer, intent(in) :: levox      !< Number of vertical layers for oxidant input data \f$[unitless]\f$
   integer, intent(in) :: ilev     !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: il1      !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2      !< Index of last atmospheric column for calculations \f$[unitless]\f$

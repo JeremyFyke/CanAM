@@ -22,7 +22,7 @@ subroutine inthem2(ebocrow,ebocrol,ebbcrow,ebbcrol, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   real :: sec0
   real :: secsm

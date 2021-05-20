@@ -41,7 +41,7 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: levox  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levox      !< Number of vertical layers for oxidant input data \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: istepsm
   integer :: l

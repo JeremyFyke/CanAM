@@ -40,7 +40,7 @@ subroutine intwf(ebwarow,ebwarol,eowarow,eowarol,eswarow,eswarol, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
-  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   real :: sec0
   real :: secsl
 

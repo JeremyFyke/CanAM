@@ -24,7 +24,7 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   integer :: jt
   integer :: k
   integer :: l
-  integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: pom2oc
   real, intent(in) :: psuef

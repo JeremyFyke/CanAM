@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Calculate optical depth for one gas (line contribution only).
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
                    lc, iplus, il1, il2, ilg, lay)
@@ -64,15 +64,15 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   real :: x1
   real :: x2
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Gaseous optical depth \f$[1]\f$
+  real, intent(in), dimension(5,lc) :: coef1 !< Polynomial coefficients for temperature \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+  real, intent(in), dimension(ilg,lay) :: s !< Gaseous mixing ratio  \f$[g/g]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[g/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation factor for pressure \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature minus 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Index of the selected standard input pressure \f$[1]\f$
   !
-  logical, intent(in) :: gh !< Variable description\f$[units]\f$
+  logical, intent(in) :: gh !< Switch to use large gaseous optical depth group, if true \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -148,14 +148,36 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!> Calculate the optical depth for one gas due to line contribution only for a particular
+!! temperature and pressure.
+!!\n
+!! The absorption coefficients are computed by first using polynomial interpolation
+!! to get results at the temperature \f$ T \f$ based on the pre-calculated results at
+!! 5 temperatures.  We then linearly interpolate the resulting absorption coefficients
+!! X1 and X2 between two pressure levels, multiply by the gas mass path, and return the
+!! gas optical depth.
+!!\n
+!!\n
+!! The gas mass path is defined as follows:
+!!\n
+!! Note that the layer thickness \f$ DP \f$ is given by hydrostatic law,
+!!\n
 !! \f{equation}{
-!!  F_1=ma_1
+!!  DP = DIFP / G = RHO * DZ,
 !! \f}
+!!\n
+!! where \f$ DP \f$ is the airmass path, \f$ DIFP \f$ is the layer pressure difference (in hPa),
+!! \f$ G \f$ is the gravity constant in m/s^2, \f$ RHO \f$ is air density in kg/m^3, and
+!! \f$ DZ \f$ is layer thickness (in cm). If \f$ S \f$ is the gaseous mixing ratio,
+!! the considered gas to air is then
+!!\n
+!! \f{equation}{
+!!   S * DP = M_{gas} * DZ
+!! \f}
+!!\n
+!! which we call the gas mass path for a model layer.
+!!\n
+!! The absorption coefficients are computed by first using polynomial interpolation
+!! to get results at the temperature \f$ T \f$ based on the pre-calculated results at
+!! 5 temperatures.  We then linearly interpolate between two pressure levels,
+!! as X1 and X2 (where X1 and X2 are absorption coefficients in unit cm^2/g).

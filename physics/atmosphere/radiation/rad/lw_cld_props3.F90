@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute cloud optical properties at thermal wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
                          dz, cld, clw, cic, radeqvw, radeqvi, & ! input
@@ -37,29 +37,29 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !
   !     * output data.
   !
-  real, intent(out) , dimension(ilg,lay) :: cldg !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,lay) :: f2 !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: cldg !< Output cloud fraction in each model layer to be used in radiative transfer \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: omci !< Cloud single scattering albedo \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: gci !< Cloud asymmetry factor \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: f2 !< Delta-Edington scaling factor, GCI\f$^2\f$ \f$[1]\f$
   !
   !     * input data.
   !
-  real, intent(in) , dimension(ilg,lay) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: clw !< IN G/M^3\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: cic !< IN G/M^3\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: dz   !< Layer geometeric thickness \f$[m]\f$
+  real, intent(in) , dimension(ilg,lay) :: cld !< Input cloud fraction \f$[1]\f
+  real, intent(in) , dimension(ilg,lay) :: clw !< Cloud liquid water content \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: cic !< Cloud ice water content \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Liquid cloud effective radius \f$[um]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud effective radius \f$[um]\f$
 
-  real, intent(in) :: cut !< Variable description\f$[units]\f$
-  real, intent(in) :: uu3 !< Variable description\f$[units]\f$
+  real, intent(in) :: cut !< Minimum threshold for input cloud to be considered for radaitive transfer \f$[1]\f$
+  real, intent(in) :: uu3 !< Factor for perturbation method in longwave radiative transfer solution \f$[1]\f$
 
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: ib !< Variable description\f$[units]\f$
+  integer, intent(in) :: ib !< Longwave band number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

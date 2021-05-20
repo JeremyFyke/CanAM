@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute Rayleigh scatter optical thickness for wavelength intervals 2, 3 and 4
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   !
@@ -23,8 +23,8 @@ subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, dimension(3) :: ri
-  real, intent(inout), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taur !< Raylegh scattering optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -50,14 +50,5 @@ subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Compute the Rayleigh optical properties for solar wavelength intervals 2, 3 and 4,
+!! i.e., the intervals in the near infrared.

@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Data needed to compute absorption by gases at solar wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine ckdsw4
   !

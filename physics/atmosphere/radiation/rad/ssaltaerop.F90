@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Calculate sea salt aerosol optical properties for PAM aerosol code
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
                       exta086, ssa055, rhin, aload, re, ve, &
@@ -70,11 +70,11 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   real :: somga055
   real :: wtt
   !
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Longwave absorption coefficient for all aerosols \f$[m^2/gram]\f$
   real, dimension(nbs) :: sexta
   real, dimension(nbs) :: somga
   real, dimension(nbs) :: sga
@@ -83,18 +83,18 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(5) :: sg
   real, dimension(9) :: sabs
   real, dimension(nbl) :: sabsa
-  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Extinction coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta086 !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
   real, dimension(ilg,lay) :: ga055
   real, dimension(ilg,lay) :: rh
-  real, intent(inout), dimension(ilg,lay) :: re !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ve !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: re !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  real, intent(inout), dimension(ilg,lay) :: ve !< Effective variance of sea salt \f$[1]\f$
   real, dimension(ilg,lay) :: fr1
   real, dimension(ilg,lay) :: fr2
-  real, intent(in), dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: sload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: aload !< Aerosol loading of sea salt \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[\%]\f$
+  real, dimension(ilg,lay) :: sload !< Adjusted sea salt loading \f$[gram/gram]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -232,14 +232,8 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of optical properties for sea salt in continous mode (PAM)
+!! A library of optical properties are computed for 6 effective radii,
+!! which are linerly interpolated to any effective radius between them.
+!! For effective variance the 3-point Lagrangian interoplation  
+!! method is used. 

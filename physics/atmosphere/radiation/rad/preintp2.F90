@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Determine the parameters needed to interpolate in pressure for gas optical properties
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine preintp2(inpt, inptm, dip, dip0, p, il1, il2, ilg, lay)
   !
@@ -38,12 +38,14 @@ subroutine preintp2(inpt, inptm, dip, dip0, p, il1, il2, ilg, lay)
   real :: pm
   real :: x
   !
-  real, intent(inout), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dip0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: p !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dip !< Interpolation facter between two neighboring 
+                                                 !! standard input pressure levels \f$[1]\f$
+  real, intent(inout), dimension(ilg) :: dip0 !< As for DIP but between model top and top of atmosphere (0.005 hPa) \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: p !< Pressure at layer mid-point \f$[hPa]\f$
   real, dimension(28) :: standp
-  integer, intent(inout), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,lay) :: inptm !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inpt !< Index of standard input pressures for each model layer \f$[1]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inptm !< Index of standard input pressures for each model layer with pressure
+                                                      !! less than 1 hPa \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -141,14 +143,6 @@ subroutine preintp2(inpt, inptm, dip, dip0, p, il1, il2, ilg, lay)
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Determines nearest pressure interpretation points for each layer.
+!! INPT for 28 pressure level up to 0.001 mb which used in GH case
+!! INPTM for 18 pressure level up to 1 mb which used in non GH case 

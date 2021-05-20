@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Determine the parameters needed to interpolate in H2O/CO2 ratio for gas optical properties
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
   !
   !     * feb 09,2009 - j.li.     new version for gcm15h:
@@ -35,12 +35,12 @@ subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lp1
   !
-  real, intent(inout), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: rhc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dir !< Interpretation factor for H2O/CO2 ratio \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: rhc !< Ratio of H2O / CO2 \f$[1]\f$
   real, dimension(5) :: standr
-  integer, intent(inout), dimension(ilg,lay) :: inpr !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inpr !< Index of standard input H2O/CO2 ratio for each model layer \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -96,14 +96,8 @@ subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Determines the interpretion points for the ratio of H2O and CO2.  
+!! STAND shows 5 standard values of the ratios of H2O/CO2, the 
+!! absorption coeffients of the comined H2O and CO2 are
+!! pre-calculated for the 5 ratios, general results are the
+!! interpolations based on the 5 values.

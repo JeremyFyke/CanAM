@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute optical thickness due to water vapor continuum at thermal wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
                    mcont, gh, il1, il2, ilg, lay)
@@ -44,15 +44,23 @@ subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
   real :: y1
   real :: y2
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,lc) :: coef2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical, intent(in) :: gh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
+  real, intent(in), dimension(5,lc) :: coef1 !< Polynomial coefficients for h2o self continuum
+                                             !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                             !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                             !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(5,lc) :: coef2 !< Polynomial coefficients for h2o foreign continuum
+                                             !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
+                                             !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
+                                             !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
+
+  real, intent(in), dimension(ilg,lay) :: s !< H2O mixing ratio  \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between adjacent standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
+  logical, intent(in) :: gh !< If true, use optically thick gas group \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -138,14 +146,9 @@ subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!>  Water vapor continuum for 540-800 cm\f$^{-1}\f$. Different from tcontl,  
+!! variation of mass mixing ratio of H2O/CO2 is considered. 
+!! coef1 is the coefficient for self, coef2 is the coefficient for
+!! foreign, in COEF1(5,5,4) and COEF2(5,5,4), the first index is for
+!! the polynomial fit, the second is for the different H2O/CO2 rate,
+!! and the third is for vertical level.

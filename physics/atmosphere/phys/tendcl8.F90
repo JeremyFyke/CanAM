@@ -38,12 +38,12 @@ subroutine tendcl8 (estg,esg,rmrow, &
   real :: esold
   real :: humsp
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: m
   integer, intent(inout) :: moist
   integer :: msg

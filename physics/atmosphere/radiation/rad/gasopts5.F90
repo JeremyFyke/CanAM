@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute the gas optical thickness for solar wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
                      inpt, mcont, dip, dt, rmu3, lev1, gh, &
@@ -90,35 +90,35 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: init
   integer :: k
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lc
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: m
-  integer, intent(in) :: mcont
+  integer, intent(in) :: mcont!< Highest level for water vapor continuum calculation \f$[1]\f$
   integer :: mtl
   real :: x
   !
   real, parameter :: r_zero = 0.0
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Gaseous optical thickness \f$[1]\f$
   !
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg) :: rmu3 !< Adjust factor of solar zenith angle for O2 absorption coefficient \f$[cm^2/gram]\f$
   real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical, intent(in) :: gh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
+  logical, intent(in) :: gh !< If is true, use large gaseous optical depth group for calculations \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -315,14 +315,19 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of the optical depths due to nongray gaseous below 1 hPa,
+!! in each layer for a given band ib and cumulative probability gw.
+!!\n
+!! Note that relative solar energy in each solar band are
+!! - band 1:   622.8483 W/m2
+!! - band 1gh:   7.5917 W/m2
+!! - band 2:   430.0919 W/m2
+!! - band 2gh:   8.9036 W/m2
+!! - band 3:   238.6979 W/m2
+!! - band 3gh:   7.4453 W/m2
+!! - band 4:    33.4129 W/m2
+!! - band 4gh:   7.0384 W/m2
+!!\n
+!! This results in a total relative solar energy from 0.2 - 4 \f$\mu\f$m of
+!! 1356.0300 W/m2 and there is 11.9096 W/m2 for wavelengths greater than 4 \f$\mu\f$m,
+!! with a total of 1367.9396 W/m2.

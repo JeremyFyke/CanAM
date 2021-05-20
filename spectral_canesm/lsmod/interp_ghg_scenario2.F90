@@ -31,7 +31,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
 
   !--- input
   real*8, intent(in) :: at_time !< Variable description\f$[units]\f$
-  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

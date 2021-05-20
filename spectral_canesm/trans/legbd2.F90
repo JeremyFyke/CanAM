@@ -56,12 +56,12 @@ subroutine legbd2(spec,four1,four2,four3, &
   integer :: i
   integer :: ief
   integer :: iestf
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ipressf
   integer :: ipstf
   integer :: isutf
   integer :: isvtf
-  integer, intent(in) :: itrac
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: itractf
   integer :: ittf
   integer :: itutf
@@ -74,7 +74,7 @@ subroutine legbd2(spec,four1,four2,four3, &
   integer :: ixvtf
   integer :: lat
   integer :: lev
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: m
   integer :: n
   integer :: nilev
@@ -83,7 +83,7 @@ subroutine legbd2(spec,four1,four2,four3, &
   integer :: nlev2
   integer :: nlev3
   integer, intent(in) :: ntot
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * input fourier coefficients.
   !

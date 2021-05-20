@@ -52,7 +52,7 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   integer :: i
   integer, intent(in) :: ilat
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lon
   integer :: lon1
   integer, intent(in) :: nf

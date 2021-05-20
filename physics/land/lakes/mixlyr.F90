@@ -50,9 +50,9 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   !
   ! ----* input fields *------------------------------------------------
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in),dimension(ilg) :: ustar !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$

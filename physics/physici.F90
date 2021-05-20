@@ -604,10 +604,10 @@ subroutine physici(jlat, &
   real :: const
   real :: cpograv
   real :: csdf
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: deprol
   real :: dqodt
-  real, intent(in) :: dtadv
+  real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real :: dtodt
   real :: evprol
   real :: fac
@@ -620,7 +620,7 @@ subroutine physici(jlat, &
   real :: fsgcfact
   real :: fsgfact
   real :: fssfact
-  real, intent(in) :: gmt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: gust1
   real :: gust2
   real :: gustfac
@@ -634,11 +634,11 @@ subroutine physici(jlat, &
   integer, intent(in) :: icsw
   integer :: ictemmod
   integer :: idamp
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: idms
   integer :: idua
   integer :: iduc
-  integer, intent(in) :: iexplvol
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ifizcon
   integer :: ifizgwd
   integer, intent(in) :: igwd
@@ -647,8 +647,8 @@ subroutine physici(jlat, &
   integer :: ii
   integer :: iiwc
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: ilaun
   integer :: ilbad
   integer :: ilwc
@@ -667,13 +667,13 @@ subroutine physici(jlat, &
   integer :: irlic
   integer :: irlwt
   integer :: isavls
-  integer, intent(in) :: isbeg
-  integer, intent(in) :: isgg
-  integer, intent(in) :: ishf
-  integer, intent(in) :: ismon
+  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
+  integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
+  integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
+  integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
   integer :: iso2
   integer :: iso4
-  integer, intent(in) :: israd
+  integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer :: issa
   integer :: issc
   integer :: istagg
@@ -682,29 +682,29 @@ subroutine physici(jlat, &
   integer :: isvconv
   integer :: isvdust
   integer :: itilerad
-  integer, intent(in) :: itrac
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: itraflx
   integer :: itune
   integer :: iulak
   integer :: iunstagg
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: jk
   integer, intent(in) :: jlat
   integer :: jlatt
   integer :: jptbad
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kountt
   integer :: ksalb
-  integer, intent(in) :: kstart
+  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: lday
+  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer :: len
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   integer :: lptbad
   integer :: m
-  integer, intent(in) :: mday
-  integer, intent(in) :: mdayt
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer :: mltirol
   integer :: mltsrol
   integer, intent(in) :: moist
@@ -715,7 +715,7 @@ subroutine physici(jlat, &
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
   integer, intent(in) :: nhar
-  integer, intent(in) :: ntracp
+  integer, intent(in) :: ntracp  !< Variable description\f$[units]\f$
   real :: p
   real :: pbot1
   real :: pbot2
@@ -785,26 +785,26 @@ subroutine physici(jlat, &
   real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: pressg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * vertical levelling information.
   !
-  real, intent(in),   dimension(ilg,lev)          :: shtj !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgj !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: shj !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgbj !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dshj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,lev)          :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   !
   !     * other i/o arrays/variables passed through call.
   !
-  real, intent(in),   dimension(ilg)              :: radj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: radj   !< Latitude \f$[radians]\f$
   real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)              :: jl !<
-  integer, intent(in), dimension(ntracp)          :: iaind !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ntrac)            :: tmin !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracp)          :: iaind   !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
+  real, intent(in),   dimension(ntrac)            :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
   !
   !     * general internal work space.
   !
@@ -1394,7 +1394,7 @@ integer :: iswath !<
   integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
   integer, intent(in), dimension(ntrac) :: itrdry !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrsrf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: contrac !< Variable description\f$[units]\f$
@@ -1468,16 +1468,16 @@ integer :: iswath !<
   !
   common /salbcom/ ksalb
   !
-  logical, intent(in) :: lcsw !< Variable description\f$[units]\f$
-  logical, intent(in) :: lclw !< Variable description\f$[units]\f$
+  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
-  logical, intent(in) :: lscosp !< Variable description\f$[units]\f$
+  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lstag !< Variable description\f$[units]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
-  logical, intent(in) :: lmam !< Variable description\f$[units]\f$
+  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -16,11 +16,11 @@ subroutine monsav(ismon,iday,delt)
   !
   implicit none
 
-  integer, intent(inout) :: ismon !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ismon   !< Timestep interval to save monthly output \f$[unitless]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer :: mdum !<
   integer :: daysinmon !<
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   character*3 :: month !<
   !==================================================================
   ! physical (adjustable) parameters

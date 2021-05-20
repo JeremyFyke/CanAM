@@ -53,7 +53,7 @@ subroutine thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   integer :: k
   integer :: kk
   integer :: kmxm
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   real :: p
   real :: x
   real :: x1ch4l

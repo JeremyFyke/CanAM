@@ -25,7 +25,7 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   !     * level 2,q,d,p,c
 
   implicit none
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: k
   integer, intent(inout) :: kase
   integer :: l

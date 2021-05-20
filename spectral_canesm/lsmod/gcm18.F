@@ -1474,14 +1474,14 @@ cccc     reduce nudging near the top
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            if(sh(l).le.shfullt_t.and.shdampt_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if(sh(l).le.shfullt_e.and.shdampt_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
             else
                fhprof_e(l)=1.
@@ -1500,14 +1500,14 @@ cccc     reduce nudging near the surface
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            if(sh(l).ge.shfullb_t.and.shdampb_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            if(sh(l).ge.shfullb_e.and.shdampb_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
@@ -1530,18 +1530,18 @@ cccc     reduce nudging near the top and near surface
             else
                fgprof_c(l)=1.
             endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            if(sh(l).le.shfullt_t.and.shdampt_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
-            else if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            else if(sh(l).ge.shfullb_t.and.shdampb_t.lt.1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
             endif
          enddo
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if(sh(l).le.shfullt_e.and.shdampt_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
-            else if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            else if(sh(l).ge.shfullb_e.and.shdampb_e.lt.1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
@@ -5665,7 +5665,7 @@ c     add climatological heat tendencies
         TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
       endif ! relax_ocn_bc
 
-      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
+      if(relax_ocn.eq.1 .or. relax_ocn_bc.eq.1)then
 c     add all components to begpal just before pass to ocean
         do i=1,ip0j
           if(FAREPAT(I,1).lt.1.) then
@@ -5728,7 +5728,8 @@ C
      + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
      + real(OFSGPAL,kind=8),
      4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
-     + real(SWAPAL,kind=8),real(XSRFPAL,kind=8),real(SLIMPAL,kind=8),
+     + real(SWAPAL,kind=8),real(XSRFPAL(:,ICO2),kind=8),
+     + real(SLIMPAL,kind=8),
      X real(SLIMPlw,kind=8),real(SLIMPsh,kind=8),real(SLIMPlh,kind=8),
      + real(GTPAX(:,IOSIC),kind=8),
      5 real(HSEAPAL,kind=8),real(BEGOPAL,kind=8),real(BEGIPAL,kind=8),
@@ -5743,7 +5744,7 @@ C
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 ROFOPAL,RIVOGRD,
      3 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
-     4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
+     4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL(1,ICO2),SLIMPAL,
      X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
      5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,
      6 NTRAC,IJPAK,LON1,ILAT,nlat,mynode,

@@ -8,1412 +8,1412 @@ implicit none; private
 type, public :: phys_mpi_type
 !     * GENERAL PHYSICS ARRAYS.
 
-  real ALLOCABLE_ ::  ALMCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ALMXROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CICROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CLCVROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CLDROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CLWROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CSALROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CSALROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CVARROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CVMCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CVSGROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  H2O2ROL (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  H2O2ROW (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  HNO3ROL (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  HNO3ROW (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  HRLROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  HRSROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  HRLCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  HRSCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  NH3ROL  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  NH3ROW  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  NH4ROL  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  NH4ROW  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  NO3ROL  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  NO3ROW  (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  O3ROL   (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  O3ROW   (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  O3CROL  (ILG_DIM_,LEVOZC_DIM_)
-  real ALLOCABLE_ ::  O3CROW  (ILG_DIM_,LEVOZC_DIM_)
-  real ALLOCABLE_ ::  OHROL   (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  OHROW   (ILG_DIM_,LEVOX_DIM_)
-  real ALLOCABLE_ ::  OMETROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OZROL   (ILG_DIM_,LEVOZ_DIM_)
-  real ALLOCABLE_ ::  OZROW   (ILG_DIM_,LEVOZ_DIM_)
-  real ALLOCABLE_ ::  QWF0ROL (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QWFMROL (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RHROW   (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SALBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SALBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SCDNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SCLFROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SLWCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TACNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TBNDROL (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TBNDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  EA55ROL (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  EA55ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  WRKAROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  WRKBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  ZDETROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SFRCROL (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  ALTIROW (ILG_DIM_,ILEV_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CICROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLCVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLWROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  CSALROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  CSALROT
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CVARROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CVMCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CVSGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  H2O2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  H2O2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  HNO3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  HNO3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  HRLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  HRSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  HRLCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  HRSCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NH3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NH3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NH4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NH4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NO3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  NO3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  O3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  O3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOZC_DIM_) ::  O3CROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOZC_DIM_) ::  O3CROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  OHROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOX_DIM_) ::  OHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OMETROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOZ_DIM_) ::  OZROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVOZ_DIM_) ::  OZROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QWF0ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QWFMROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  SALBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  SALBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SCDNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SCLFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SLWCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TACNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TBNDROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TBNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  EA55ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  EA55ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  WRKAROL
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  WRKBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ZDETROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  SFRCROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALTIROW
 !
 !     * FTOXROW,FTOYROW - X,Y COMPONENTS OF ORO GW MOMENTUM FLUX.
 !     * TDOXROW,TDOYROW - X,Y COMPONENTS OF ORO GW TENDENCIES.
 !
-  real ALLOCABLE_ ::  FTOXROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FTOYROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TDOXROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TDOYROW (ILG_DIM_,ILEV_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FTOXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FTOYROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TDOXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TDOYROW
 
   ! FTNEROW,FTNWROW - EAST & WEST COMPONENTS OF NON-ORO GW MOMENTUM FLUX
   ! FTNYROW         - Y COMPONENTS OF NON-ORO GW MOMENTUM FLUX
   ! TDNXROW,TDNYROW - X,Y COMPONENTS OF NON-ORO GW TENDENCIES
   ! RHOGROW         - DENSITY AS SEEN IN NON-ORO SCHEME
 
-   real ALLOCABLE_ :: FTNEROW(ILG_DIM_,ILEV_DIM_)
-   real ALLOCABLE_ :: FTNWROW(ILG_DIM_,ILEV_DIM_)
-   real ALLOCABLE_ :: FTNYROW(ILG_DIM_,ILEV_DIM_)
-   real ALLOCABLE_ :: TDNXROW(ILG_DIM_,ILEV_DIM_)
-   real ALLOCABLE_ :: TDNYROW(ILG_DIM_,ILEV_DIM_)
-   real ALLOCABLE_ :: RHOGROW(ILG_DIM_,ILEV_DIM_)
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: FTNEROW
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: FTNWROW
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: FTNYROW
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: TDNXROW
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: TDNYROW
+   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: RHOGROW
 
 !
 !     * ARRAY FOR IN ANGLE FROM DUE EAST TO LOCAL ZONAL DIRECTION
 !     * HERE IN THE SPECTRAL MODEL THIS IS ALWAYS ZERO, AND SO NO PACK ARRAYS ARE NEEDED
 !     * THIS ROW ARRAY WILL BE ZEROED OUT IN THE CORE ROUTINE BEFORE PHYSICS IS CALLED.
 !
-  real ALLOCABLE_ ::  PHIEROW(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PHIEROW
 !
-  real ALLOCABLE_ ::  ALPHROW (ILG_DIM_)
-  real ALLOCABLE_ ::  BEGIROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BEGKROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BEGLROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BEGOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BEGROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  BWGIROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BWGKROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BWGLROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BWGOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  BWGROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  CBMFROL (ILG_DIM_)
-  real ALLOCABLE_ ::  CHFXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CICTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CLBROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  CLBROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  CLDTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CLDOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  CLDOROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CLDAROL (ILG_DIM_)
-  real ALLOCABLE_ ::  CLDAROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CLWTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CQFXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CSBROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  CSBROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  CSDROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  CSDROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  CSFROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  CSFROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  CSZROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  DELTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DMSOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  DMSOROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EDMSROL (ILG_DIM_)
-  real ALLOCABLE_ ::  EDMSROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EMISROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EMISROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  ENVROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FDLCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FDLCROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FDLROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FDLROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FLAMROL (ILG_DIM_)
-  real ALLOCABLE_ ::  FLAMROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FLANROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FLANROL (ILG_DIM_)
-  real ALLOCABLE_ ::  FLGCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FLGROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FLGROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FLKRROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FLKUROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FLNDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSAMROL (ILG_DIM_)
-  real ALLOCABLE_ ::  FSAMROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSANROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSANROL (ILG_DIM_)
-  real ALLOCABLE_ ::  FSDCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSDROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSDROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSDROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSFROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSFROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSGCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSGIROL(ILG_DIM_)
-  real ALLOCABLE_ ::  FSGOROL(ILG_DIM_)
-  real ALLOCABLE_ ::  FSGROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSGROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSIROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSIROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSLOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  FSLOROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSOROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSRROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSRCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSSCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSVROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSVROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FSVROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSDBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSDBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSFBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSFBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CSDBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CSDBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CSFBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  CSFBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSSBROL (ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSSBROT (ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSSCBROL(ILG_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  FSSCBROT(ILG_DIM_,IM_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  GAMROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  GICNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  GTAROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  GTROW   (ILG_DIM_)
-  real ALLOCABLE_ ::  GTROT   (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  GTROX   (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  HFLROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  HFSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  HSEAROL (ILG_DIM_)
-  real ALLOCABLE_ ::  OFSGROL (ILG_DIM_)
-  real ALLOCABLE_ ::  OLRROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  OLRCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PARROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  PARROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  PBLHROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PBLTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PCHFROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPSROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PHISROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PLHFROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PMSLROL (ILG_DIM_)
-  real ALLOCABLE_ ::  PSAROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  PSHFROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PSIROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  PWATROM (ILG_DIM_)
-  real ALLOCABLE_ ::  PWATROW (ILG_DIM_)
-  real ALLOCABLE_ ::  QFSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  QFSLROL (ILG_DIM_)
-  real ALLOCABLE_ ::  QFSOROL (ILG_DIM_)
-  real ALLOCABLE_ ::  QFXROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  QTPFROM (ILG_DIM_)
-  real ALLOCABLE_ ::  QTPHROM (ILG_DIM_)
-  real ALLOCABLE_ ::  QTPTROM (ILG_DIM_)
-  real ALLOCABLE_ ::  RAINSROL(ILG_DIM_)
-  real ALLOCABLE_ ::  SICNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  SICROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SIGXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  SLIMROL (ILG_DIM_)
-  real ALLOCABLE_ ::  SLIMRlw(ILG_DIM_)
-  real ALLOCABLE_ ::  SLIMRsh(ILG_DIM_)
-  real ALLOCABLE_ ::  SLIMRlh(ILG_DIM_)
-  real ALLOCABLE_ ::  SNOROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SNOROT  (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  SNOWSROL(ILG_DIM_)
-  real ALLOCABLE_ ::  SQROW   (ILG_DIM_)
-  real ALLOCABLE_ ::  SRHROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SRHNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  SRHXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  STMNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  STMXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  STROW   (ILG_DIM_)
-  real ALLOCABLE_ ::  SUROW   (ILG_DIM_)
-  real ALLOCABLE_ ::  SVROW   (ILG_DIM_)
-  real ALLOCABLE_ ::  SWAROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SWAROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  SWXROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SWXUROW (ILG_DIM_)
-  real ALLOCABLE_ ::  SWXVROW (ILG_DIM_)
-  real ALLOCABLE_ ::  TCVROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  TFXROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  UFSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  UFSROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  UFSIROL(ILG_DIM_)
-  real ALLOCABLE_ ::  UFSOROL(ILG_DIM_)
-  real ALLOCABLE_ ::  VFSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  VFSROL  (ILG_DIM_)
-  real ALLOCABLE_ ::  VFSIROL(ILG_DIM_)
-  real ALLOCABLE_ ::  VFSOROL(ILG_DIM_)
-  real ALLOCABLE_ ::  RKMROW (ILG_DIM_,ILEV_DIM_) ! Momentum eddy diffusivities
-  real ALLOCABLE_ ::  RKHROW (ILG_DIM_,ILEV_DIM_) ! Temperature eddy diffusivities
-  real ALLOCABLE_ ::  RKQROW (ILG_DIM_,ILEV_DIM_) ! Water vapour eddy diffusivities
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ALPHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BEGIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BEGKROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BEGLROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BEGOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BEGROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BWGIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BWGKROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BWGLROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BWGOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BWGROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CBMFROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CHFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CICTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  CLBROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDAROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLWTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CQFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  CSBROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSDROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  CSDROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  CSFROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSZROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DELTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DMSOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DMSOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EDMSROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EDMSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EMISROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  EMISROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ENVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDLCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FDLCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FDLROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLAMROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLAMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLANROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLANROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FLGROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLKRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLKUROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSAMROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSAMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSANROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSANROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSDCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSDROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FSDROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FSFROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGOROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FSGROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSIROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FSIROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSLOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSLOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSRCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSSCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSVROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FSVROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  FSDBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  FSDBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  FSFBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  FSFBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  CSDBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  CSDBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  CSFBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  CSFBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  FSSBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  FSSBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  FSSCBROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  FSSCBROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GAMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GICNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GTAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  GTROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  GTROX
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HSEAROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFSGROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLRCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PARROL
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  PARROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PBLHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PBLTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCHFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PHISROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PLHFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PMSLROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PSAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PSHFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PSIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PWATROM
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PWATROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFSLROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFSOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QTPFROM
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QTPHROM
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QTPTROM
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  RAINSROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SICNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SICROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SIGXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLIMROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLIMRlw
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLIMRsh
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLIMRlh
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SNOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  SNOROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SNOWSROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SQROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SRHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SRHNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SRHXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  STMNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  STMXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  STROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SUROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWAROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWXUROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWXVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TCVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UFSROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UFSIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UFSOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFSROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFSIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFSOROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKMROW  ! Momentum eddy diffusivities
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKHROW  ! Temperature eddy diffusivities
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKQROW  ! Water vapour eddy diffusivities
 
   ! TKE ADDITIONAL FIELDS.
 
-  real ALLOCABLE_ :: TKEMROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ :: XLMROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ :: SVARROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ :: XLMROT (ILG_DIM_,IM_DIM_,ILEV_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: TKEMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: XLMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: SVARROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,ILEV_DIM_) :: XLMROT
 
 !     INSTANTANEOUS VARIABLES FOR SAMPLING
 
-  real ALLOCABLE_ ::  SWROL(ILG_DIM_)      ! Wind speed
-  real ALLOCABLE_ ::  SRHROL(ILG_DIM_)     ! Near-surface Relative Humidity
-  real ALLOCABLE_ ::  PCPROL(ILG_DIM_)     ! Total precip
-  real ALLOCABLE_ ::  PCPNROL(ILG_DIM_)    ! Snow precip
-  real ALLOCABLE_ ::  PCPCROL(ILG_DIM_)    ! Convective precip
-  real ALLOCABLE_ ::  QFSIROL(ILG_DIM_)    ! Evaporation including Sublimation and Transpiration
-  real ALLOCABLE_ ::  QFNROL(ILG_DIM_)     ! Surface Snow and Ice Sublimation Flux
-  real ALLOCABLE_ ::  QFVFROL(ILG_DIM_)    !
-  real ALLOCABLE_ ::  UFSINSTROL(ILG_DIM_) ! Surface Downward Eastward Wind Stress
-  real ALLOCABLE_ ::  VFSINSTROL(ILG_DIM_) ! Surface Downward Northward Wind Stress
-  real ALLOCABLE_ ::  HFLIROL(ILG_DIM_)    ! Surface Upward Latent Heat Flux
-  real ALLOCABLE_ ::  HFSIROL(ILG_DIM_)    ! Surface Upward Sensible Heat Flux
-  real ALLOCABLE_ ::  FDLROL(ILG_DIM_)     ! Surface Downwelling Longwave Radiation
-  real ALLOCABLE_ ::  FLGROL(ILG_DIM_)     ! Net Longwave Radiation (subtract from FDL to get upward flux)
-  real ALLOCABLE_ ::  FSSROL(ILG_DIM_)     ! Surface Downwelling Shortwave Radiation
-  real ALLOCABLE_ ::  FSGROL(ILG_DIM_)     ! Net Shortwave Radiation (subtract from FSS to get upward flux)
-  real ALLOCABLE_ ::  FSSCROL(ILG_DIM_)    ! Surface Downwelling Clear-Sky Shortwave Radiation
-  real ALLOCABLE_ ::  FSGCROL(ILG_DIM_)    ! Surface Upwelling Clear-Sky Shortwave Radiation
-                                           ! (subtract from FSSC to get upward flux)
-  real ALLOCABLE_ ::  FDLCROL (ILG_DIM_)   ! Surface Downwelling Clear-Sky Longwave Radiation
-  real ALLOCABLE_ ::  FSOROL  (ILG_DIM_)   ! TOA Incident Shortwave Radiation
-  real ALLOCABLE_ ::  FSRROL  (ILG_DIM_)   ! Top-of-Atmosphere Outgoing Shortwave Radiation
-  real ALLOCABLE_ ::  OLRROL  (ILG_DIM_)   ! TOA Outgoing Longwave Radiation
-  real ALLOCABLE_ ::  OLRCROL (ILG_DIM_)   ! TOA Outgoing Clear-Sky Longwave Radiation
-  real ALLOCABLE_ ::  FSRCROL (ILG_DIM_)   ! TOA Outgoing Clear-Sky Shortwave Radiation
-  real ALLOCABLE_ ::  PWATIROL(ILG_DIM_)   ! Water Vapor Path
-  real ALLOCABLE_ ::  CLDTROL (ILG_DIM_)   ! Total Cloud Cover Percentage
-  real ALLOCABLE_ ::  CLWTROL (ILG_DIM_)   ! Condensed Water Path (liquid)
-  real ALLOCABLE_ ::  CICTROL(ILG_DIM_)    ! Condensed Water Path (ice)
-  real ALLOCABLE_ ::  BALTROL(ILG_DIM_)    ! Net Downward Radiative Flux at Top of Model
-  real ALLOCABLE_ ::  PMSLIROL(ILG_DIM_)   ! Sea Level Pressure
-  real ALLOCABLE_ ::  CDCBROL(ILG_DIM_)    ! Fraction of Time Convection Occurs in Cell
-  real ALLOCABLE_ ::  CSCBROL(ILG_DIM_)    ! Fraction of Time Shallow Convection Occurs
-  real ALLOCABLE_ ::  GTROL(ILG_DIM_)      ! Surface Temperature
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SWROL      ! Wind speed
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SRHROL     ! Near-surface Relative Humidity
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPROL     ! Total precip
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPNROL    ! Snow precip
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPCROL    ! Convective precip
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFSIROL    ! Evaporation including Sublimation and Transpiration
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFNROL     ! Surface Snow and Ice Sublimation Flux
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFVFROL    !
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UFSINSTROL ! Surface Downward Eastward Wind Stress
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFSINSTROL ! Surface Downward Northward Wind Stress
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLIROL    ! Surface Upward Latent Heat Flux
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSIROL    ! Surface Upward Sensible Heat Flux
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDLROL     ! Surface Downwelling Longwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGROL     ! Net Longwave Radiation (subtract from FDL to get upward flux)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSSROL     ! Surface Downwelling Shortwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGROL     ! Net Shortwave Radiation (subtract from FSS to get upward flux)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSSCROL    ! Surface Downwelling Clear-Sky Shortwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGCROL    ! Surface Upwelling Clear-Sky Shortwave Radiation
+                                                      ! (subtract from FSSC to get upward flux)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDLCROL    ! Surface Downwelling Clear-Sky Longwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSOROL     ! TOA Incident Shortwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSRROL     ! Top-of-Atmosphere Outgoing Shortwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLRROL     ! TOA Outgoing Longwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLRCROL    ! TOA Outgoing Clear-Sky Longwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSRCROL    ! TOA Outgoing Clear-Sky Shortwave Radiation
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PWATIROL   ! Water Vapor Path
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDTROL    ! Total Cloud Cover Percentage
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLWTROL    ! Condensed Water Path (liquid)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CICTROL    ! Condensed Water Path (ice)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BALTROL    ! Net Downward Radiative Flux at Top of Model
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PMSLIROL   ! Sea Level Pressure
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CDCBROL    ! Fraction of Time Convection Occurs in Cell
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSCBROL    ! Fraction of Time Shallow Convection Occurs
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GTROL      ! Surface Temperature
 
-  real ALLOCABLE_ ::  TCDROL(ILG_DIM_)     ! Pressure at top of convection
-  real ALLOCABLE_ ::  BCDROL(ILG_DIM_)     ! Pressure at bottom of convection
-  real ALLOCABLE_ ::  PSROL(ILG_DIM_)      ! Surface pressure
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TCDROL     ! Pressure at top of convection
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BCDROL     ! Pressure at bottom of convection
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PSROL      ! Surface pressure
 
-  real ALLOCABLE_ ::  STROL  (ILG_DIM_)    ! Near surface temperature
-  real ALLOCABLE_ ::  SUROL  (ILG_DIM_)    ! Near surface east wind
-  real ALLOCABLE_ ::  SVROL  (ILG_DIM_)    ! Near surface north wind
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  STROL      ! Near surface temperature
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SUROL      ! Near surface east wind
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SVROL      ! Near surface north wind
 
 ! INSTANTANEOUS 3D FIELDS
-  real ALLOCABLE_ ::  DMCROL(ILG_DIM_,ILEV_DIM_) ! Net convective mass flux
-  real ALLOCABLE_ ::  TAROL(ILG_DIM_,ILEV_DIM_)  ! Temperature (from physics)
-  real ALLOCABLE_ ::  UAROL(ILG_DIM_,ILEV_DIM_)  ! Eastward wind (from physics)
-  real ALLOCABLE_ ::  VAROL(ILG_DIM_,ILEV_DIM_)  ! Northward wind (from physics)
-  real ALLOCABLE_ ::  QAROL(ILG_DIM_,ILEV_DIM_)  ! Specific humidity (from physics)
-  real ALLOCABLE_ ::  RHROL(ILG_DIM_,ILEV_DIM_)  ! Relative humidity (from physics)
-  real ALLOCABLE_ ::  ZGROL(ILG_DIM_,ILEV_DIM_)  ! Geopotential height (from physics)
-  real ALLOCABLE_ ::  RKHROL(ILG_DIM_,ILEV_DIM_)  ! Eddy coefficient for temperature
-  real ALLOCABLE_ ::  RKMROL(ILG_DIM_,ILEV_DIM_)  ! Eddy coefficient for momentum
-  real ALLOCABLE_ ::  RKQROL(ILG_DIM_,ILEV_DIM_)  ! Water vapour eddy diffusivities
-  real ALLOCABLE_ ::  TTLCROL(ILG_DIM_,ILEV_DIM_) ! Clear-sky LW heating rate
-  real ALLOCABLE_ ::  TTSCROL(ILG_DIM_,ILEV_DIM_) ! Clear-sky SW heating rate
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DMCROL  ! Net convective mass flux
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TAROL   ! Temperature (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UAROL   ! Eastward wind (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VAROL   ! Northward wind (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QAROL   ! Specific humidity (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RHROL   ! Relative humidity (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ZGROL   ! Geopotential height (from physics)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKHROL  ! Eddy coefficient for temperature
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKMROL  ! Eddy coefficient for momentum
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RKQROL  ! Water vapour eddy diffusivities
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTLCROL ! Clear-sky LW heating rate
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTSCROL ! Clear-sky SW heating rate
 
-  real ALLOCABLE_ ::  TTPROL(ILG_DIM_,ILEV_DIM_)  ! Temperature tendency from model physics
-  real ALLOCABLE_ ::  TTPPROL(ILG_DIM_,ILEV_DIM_)  !
-  real ALLOCABLE_ ::  TTPVROL(ILG_DIM_,ILEV_DIM_)  !
-  real ALLOCABLE_ ::  TTPLROL(ILG_DIM_,ILEV_DIM_)  ! Temperature tendency from LW heating
-  real ALLOCABLE_ ::  TTPSROL(ILG_DIM_,ILEV_DIM_)  ! Temperature tendency from SW heating
-  real ALLOCABLE_ ::  TTPCROL(ILG_DIM_,ILEV_DIM_)  ! Temperature tendency from convection
-  real ALLOCABLE_ ::  TTPMROL(ILG_DIM_,ILEV_DIM_)  ! Temperature tendency from convection
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPROL  ! Temperature tendency from model physics
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPPROL  !
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPVROL  !
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPLROL  ! Temperature tendency from LW heating
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPSROL  ! Temperature tendency from SW heating
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPCROL  ! Temperature tendency from convection
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPMROL  ! Temperature tendency from convection
 
-  real ALLOCABLE_ ::  QTPCROL(ILG_DIM_,ILEV_DIM_)  ! Specific humidity tendency from convection
-  real ALLOCABLE_ ::  QTPMROL(ILG_DIM_,ILEV_DIM_)  ! Specific humidity tendency from convection
-  real ALLOCABLE_ ::  QTPPROL(ILG_DIM_,ILEV_DIM_)  !
-  real ALLOCABLE_ ::  QTPVROL(ILG_DIM_,ILEV_DIM_)  !
-  real ALLOCABLE_ ::  QTPROL(ILG_DIM_,ILEV_DIM_)  ! Specific humidity tendency from model physics
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPCROL  ! Specific humidity tendency from convection
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPMROL  ! Specific humidity tendency from convection
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPPROL  !
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPVROL  !
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPROL  ! Specific humidity tendency from model physics
 
 !
 !     * 3-HOUR SAVE FIELDS.
 !
-  real ALLOCABLE_ ::  CLDT3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFL3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  HFS3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  ROF3HROL (ILG_DIM_)
-  real ALLOCABLE_ ::  WGL3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  WGF3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PCP3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPC3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PCPL3HROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPS3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PCPN3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FDL3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FDLC3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FLG3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSS3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSSC3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FSD3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSG3HROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSGC3HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SQ3HROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  ST3HROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SU3HROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  SV3HROW  (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDT3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFL3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFS3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROF3HROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WGL3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WGF3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCP3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPC3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPL3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPS3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPN3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDL3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FDLC3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLG3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSS3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSSC3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSD3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSG3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGC3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SQ3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SU3HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SV3HROW
 
-  real ALLOCABLE_ ::  OLR3HROW(ILG_DIM_) ! All-sky outgoing thermal TOA
-  real ALLOCABLE_ ::  FSR3HROW(ILG_DIM_) ! All-sky outgoing solar TOA
-  real ALLOCABLE_ ::  OLRC3HROW(ILG_DIM_) ! Clear-sky outgoing thermal TOA
-  real ALLOCABLE_ ::  FSRC3HROW(ILG_DIM_) ! Clear-sky outgoing solar TOA
-  real ALLOCABLE_ ::  FSO3HROW(ILG_DIM_) ! Incident solar at TOA
-  real ALLOCABLE_ ::  PWAT3HROW(ILG_DIM_) ! Precipitable water
-  real ALLOCABLE_ ::  CLWT3HROW(ILG_DIM_) ! Vertically integrated non-precipitating liquid water
-  real ALLOCABLE_ ::  CICT3HROW(ILG_DIM_) ! Vertically integrated non-precipitating ice water
-  real ALLOCABLE_ ::  PMSL3HROW(ILG_DIM_) ! Sea-level pressure
-  integer ALLOCABLE_ ::  ISEEDROW(ILG_DIM_,FOUR_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLR3HROW ! All-sky outgoing thermal TOA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSR3HROW ! All-sky outgoing solar TOA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OLRC3HROW ! Clear-sky outgoing thermal TOA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSRC3HROW ! Clear-sky outgoing solar TOA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSO3HROW ! Incident solar at TOA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PWAT3HROW ! Precipitable water
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLWT3HROW ! Vertically integrated non-precipitating liquid water
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CICT3HROW ! Vertically integrated non-precipitating ice water
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PMSL3HROW ! Sea-level pressure
+  integer ALLOCABLE_, dimension(ILG_DIM_,FOUR_DIM_) ::  ISEEDROW
 !     * LAKES.
-  real ALLOCABLE_ ::  BLAKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HLAKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LDMXROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LLAKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LRIMROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LRINROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LUIMROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LUINROW(ILG_DIM_)
-  real ALLOCABLE_ ::  LZICROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DELUROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DTMPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXPWROW(ILG_DIM_)
-  real ALLOCABLE_ ::  GREDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  NLKLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  RHOMROW(ILG_DIM_)
-  real ALLOCABLE_ ::  T0LKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  TKELROW(ILG_DIM_)
-  real ALLOCABLE_ ::  TLAKROW(ILG_DIM_,NLKLM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BLAKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HLAKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LDMXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LLAKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LRIMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LRINROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LUIMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LUINROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LZICROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DELUROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DTMPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXPWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GREDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  NLKLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  RHOMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  T0LKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TKELROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NLKLM_DIM_) ::  TLAKROW
 !
-  real ALLOCABLE_ ::  FLGLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FNLROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FSGLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFCLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFLLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFSLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HMFLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PILROW (ILG_DIM_)
-  real ALLOCABLE_ ::  QFLROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LSHPROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LTAVROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LTICROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LTMXROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LTSNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LTWBROW (ILG_DIM_)
-  real ALLOCABLE_ ::  LZSNROW (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FNLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFCLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HMFLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PILROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LSHPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LTAVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LTICROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LTMXROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LTSNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LTWBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LZSNROW
 !
 !     * EMISSIONS.
 !
-  real ALLOCABLE_ ::  EOSTROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EOSTROL (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EOSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EOSTROL
 !
-  real ALLOCABLE_ ::  ESCVROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EHCVROW (ILG_DIM_)
-  real ALLOCABLE_ ::  ESEVROW (ILG_DIM_)
-  real ALLOCABLE_ ::  EHEVROW (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESCVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EHCVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESEVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EHEVROW
 !
-  real ALLOCABLE_ ::  FBBCROW (ILG_DIM_,LEVWF_DIM_)
-  real ALLOCABLE_ ::  FBBCROL (ILG_DIM_,LEVWF_DIM_)
-  real ALLOCABLE_ ::  FAIRROW (ILG_DIM_,LEVAIR_DIM_)
-  real ALLOCABLE_ ::  FAIRROL (ILG_DIM_,LEVAIR_DIM_)
-  real ALLOCABLE_ ::   SAIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SSFCROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SBIOROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SSHIROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SSTKROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SFIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   SAIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   SSFCROL(ILG_DIM_)
-  real ALLOCABLE_ ::   SBIOROL(ILG_DIM_)
-  real ALLOCABLE_ ::   SSHIROL(ILG_DIM_)
-  real ALLOCABLE_ ::   SSTKROL(ILG_DIM_)
-  real ALLOCABLE_ ::   SFIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OAIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OSFCROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OBIOROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OSHIROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OSTKROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OFIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   OAIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OSFCROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OBIOROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OSHIROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OSTKROL(ILG_DIM_)
-  real ALLOCABLE_ ::   OFIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BAIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BSFCROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BBIOROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BSHIROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BSTKROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BFIRROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BAIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BSFCROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BBIOROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BSHIROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BSTKROL(ILG_DIM_)
-  real ALLOCABLE_ ::   BFIRROL(ILG_DIM_)
-  real ALLOCABLE_ ::   AMLDFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   AMLDFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REAMFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REAMFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEAMFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEAMFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   FR1FROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   FR1FROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   FR2FROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   FR2FROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   SSLDFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   SSLDFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   RESSFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   RESSFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VESSFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VESSFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   DSLDFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   DSLDFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REDSFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REDSFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEDSFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEDSFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   BCLDFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   BCLDFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REBCFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REBCFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEBCFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEBCFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   OCLDFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   OCLDFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REOCFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   REOCFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEOCFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   VEOCFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   ZCDNFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   ZCDNFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   BCICFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   BCICFROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::   BCDPFROW(ILG_DIM_)
-  real ALLOCABLE_ ::   BCDPFROL(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVWF_DIM_) ::  FBBCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVWF_DIM_) ::  FBBCROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVAIR_DIM_) ::  FAIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVAIR_DIM_) ::  FAIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SAIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSFCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SBIOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSHIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSTKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SFIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SAIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSFCROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SBIOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSHIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SSTKROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   SFIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OAIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSFCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OBIOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSHIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSTKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OFIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OAIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSFCROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OBIOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSHIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OSTKROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   OFIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BAIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSFCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BBIOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSHIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSTKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BFIRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BAIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSFCROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BBIOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSHIROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BSTKROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BFIRROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   AMLDFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   AMLDFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REAMFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REAMFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEAMFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEAMFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   FR1FROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   FR1FROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   FR2FROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   FR2FROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   SSLDFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   SSLDFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   RESSFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   RESSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VESSFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VESSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   DSLDFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   DSLDFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REDSFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REDSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEDSFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEDSFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   BCLDFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   BCLDFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REBCFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REBCFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEBCFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEBCFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   OCLDFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   OCLDFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REOCFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   REOCFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEOCFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   VEOCFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   ZCDNFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   ZCDNFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   BCICFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::   BCICFROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BCDPFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::   BCDPFROL
 !
 !     * GENERAL TRACER ARRAYS.
 !
-  real ALLOCABLE_ ::  XFSROW  (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XSFXROL (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XSFXROW (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XSRFROL (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XSRFROW (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPFROM (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPHROM (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPTROM (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTVIROS (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTVIROW (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTVIROM (ILG_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XWF0ROL (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XWFMROL (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XSFXROL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XSFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XSRFROL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XSRFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTPFROM
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTPHROM
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTPTROM
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTVIROS
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTVIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTRAC_DIM_) ::  XTVIROM
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XWF0ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XWFMROL
 !
 !     * LAND SURFACE SCHEME ARRAYS.
 !
-  real ALLOCABLE_ ::  ALICROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  ALVCROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  CLAYROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  CMASROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  DZGROW (ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  FCANROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  GFLXROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  HFCGROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  HMFGROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  LAMNROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  LAMXROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  LNZ0ROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  ORGMROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  PORGROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  FCAPROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  DLZWROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  PORGROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THFCROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THLWROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THRROT (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THMROT (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  BIROT  (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  PSISROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  GRKSROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THRAROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  HCPSROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TCSROT (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  PSIWROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  ZBTWROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  integer ALLOCABLE_ ::  ISNDROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  QFVGROW(ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  ROOTROT(ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  SANDROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TGROW  (ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TGROT  (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THICROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THLQROT(ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  WGFROW (ILG_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  WGLROW (ILG_DIM_,IGND_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  ALICROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  ALVCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  CLAYROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  CMASROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  DZGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  FCANROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  GFLXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  HFCGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  HMFGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  LAMNROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  LAMXROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  LNZ0ROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  ORGMROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  PORGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  FCAPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  DLZWROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  PORGROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THFCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THLWROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THRROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THMROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  BIROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  PSISROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  GRKSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THRAROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  HCPSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TCSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  PSIWROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  ZBTWROT
+  integer ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  ISNDROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  QFVGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  ROOTROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  SANDROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  TGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TGROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THICROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THLQROT
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  WGFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  WGLROW
 !
-  real ALLOCABLE_ ::  ANROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  ANROT  (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  DPTHROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ALGDVROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ALGDNROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ALGWVROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ALGWNROT(ILG_DIM_,NTLD_DIM_)
-  integer ALLOCABLE_ ::  IGDRROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  DPTHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DRNROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  DRROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FLGGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FLGNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FLGVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FNLAROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FNROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  FNROT  (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  FSGGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FSGNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FSGVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FVGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  FVNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  GAROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  GSNOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HBLROW (ILG_DIM_)
-  real ALLOCABLE_ ::  HFCNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFCVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFLGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFLNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFLVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFSGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFSNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HFSVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HMFNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  HMFVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ILMOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  MVROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  MVROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  PCPNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PETROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PIGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PINROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PIVFROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PIVLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  QFGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  QFNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  QFVFROW(ILG_DIM_)
-  real ALLOCABLE_ ::  QFVLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  RHONROW(ILG_DIM_)
-  real ALLOCABLE_ ::  RHONROT(ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  ROFBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  REFROT (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  REFROW(ILG_DIM_)
-  real ALLOCABLE_ ::  BCSNROT(ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  BCSNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ROFNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ROFOROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ROFOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ROFROL (ILG_DIM_)
-  real ALLOCABLE_ ::  ROFROW (ILG_DIM_)
-  real ALLOCABLE_ ::  ROFSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ROFVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ROVGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SKYGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SKYNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SMLTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SOCIROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TBASROW(ILG_DIM_)
-  real ALLOCABLE_ ::  TBASROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TNROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  TNROT  (ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  TTROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  TTROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TVROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  TVROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  UEROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  WTABROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WTRGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WTRNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WTRVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WVFROW (ILG_DIM_)
-  real ALLOCABLE_ ::  WVFROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  WVLROW (ILG_DIM_)
-  real ALLOCABLE_ ::  WVLROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ZNROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  DEPBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  TPNDROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  ZPNDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ZPNDROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TAVROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  QAVROT (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  WSNOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WSNOROT(ILG_DIM_,IM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ANROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  ANROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  DPTHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  ALGDVROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  ALGDNROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  ALGWVROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  ALGWNROT
+  integer ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  IGDRROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DPTHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  DRNROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FLGVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FNLAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FNROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FSGVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FVGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FVNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GSNOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HBLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFCNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFCVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFLVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HFSVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HMFNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  HMFVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ILMOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  MVROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  MVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PCPNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PETROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PIGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PINROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PIVFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PIVLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFVFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  QFVLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  RHONROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  RHONROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  REFROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  REFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  BCSNROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BCSNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFOROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROFVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ROVGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SKYGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SKYNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SMLTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  SOCIROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TBASROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TBASROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  TNROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TTROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TVROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  UEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WTABROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WTRGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WTRNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WTRVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WVFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  WVFROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WVLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  WVLROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ZNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DEPBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TPNDROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ZPNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  ZPNDROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TAVROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  QAVROT
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WSNOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  WSNOROT
 
-  real ALLOCABLE_ ::  FAREROT(ILG_DIM_,IM_DIM_)
-  real ALLOCABLE_ ::  TSFSROT(ILG_DIM_,NTLD_DIM_,FOUR_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_) ::  FAREROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,FOUR_DIM_) ::  TSFSROT
 !
 !     * CTEM RELATED VARIABLES
 !
-  real ALLOCABLE_ ::  CFCANROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  CALVCROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  CALICROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  CFCANROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  CALVCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  CALICROT
 
-  real ALLOCABLE_ ::  ZOLNCROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  CMASCROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  RMATCROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_,  IGND_DIM_)
-  real ALLOCABLE_ ::  RTCTMROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_, IGND_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  ZOLNCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  CMASCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_,  IGND_DIM_) ::  RMATCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_, IGND_DIM_) ::  RTCTMROT
 
-  real ALLOCABLE_ ::  AILCROT   (ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  PAICROT   (ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
-  real ALLOCABLE_ ::  SLAICROT  (ILG_DIM_,NTLD_DIM_,ICAN_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  AILCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  PAICROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  SLAICROT
 
-  real ALLOCABLE_ ::  FCANCROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  TODFCROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  AILCGROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  SLAIROT   (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  CO2CG1ROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  CO2CG2ROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  CO2CS1ROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  CO2CS2ROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  ANCGRTL   (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  ANCSRTL   (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  RMLCGRTL  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  RMLCSRTL  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  FCANCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  TODFCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  AILCGROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  SLAIROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  CO2CG1ROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  CO2CG2ROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  CO2CS1ROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  CO2CS2ROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  ANCGRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  ANCSRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  RMLCGRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  RMLCSRTL
 
-  real ALLOCABLE_ ::  FSNOWRTL  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TCANORTL  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TCANSRTL  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  TARTL     (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  CFLUXCSROT(ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  CFLUXCGROT(ILG_DIM_,NTLD_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  FSNOWRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TCANORTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TCANSRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  TARTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  CFLUXCSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  CFLUXCGROT
 
-  real ALLOCABLE_ ::  TBARRTL   (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TBARCRTL  (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TBARCSRTL (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TBARGRTL  (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  TBARGSRTL (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THLIQCRTL (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THLIQGRTL (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
-  real ALLOCABLE_ ::  THICECRTL (ILG_DIM_,NTLD_DIM_,IGND_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TBARRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TBARCRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TBARCSRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TBARGRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  TBARGSRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THLIQCRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THLIQGRTL
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  THICECRTL
 !
 !     * INVARIANT.
 !
-  real ALLOCABLE_ ::  WETFROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  WETSROW  (ILG_DIM_)
-  real ALLOCABLE_ ::  LGHTROW  (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WETFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WETSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  LGHTROW
 !
 !     * TIME VARYING.
 !
-  real ALLOCABLE_ ::  SOILCROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  LITRCROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_PLUS_ONE)
-  real ALLOCABLE_ ::  ROOTCROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  STEMCROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  GLEAFCROT(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  BLEAFCROT(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  FALLHROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  POSPHROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  LEAFSROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  GROWTROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  LASTRROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  LASTSROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  THISYLROT(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  STEMHROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  ROOTHROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  TEMPCROT (ILG_DIM_,NTLD_DIM_,TWO_DIM_)
-  real ALLOCABLE_ ::  AILCBROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  BMASVROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  VEGHROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  ROOTDROT (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_PLUS_ONE) ::  SOILCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_PLUS_ONE) ::  LITRCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  ROOTCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  STEMCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  GLEAFCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  BLEAFCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  FALLHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  POSPHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  LEAFSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  GROWTROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  LASTRROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  LASTSROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  THISYLROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  STEMHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  ROOTHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,TWO_DIM_) ::  TEMPCROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  AILCBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  BMASVROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  VEGHROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  ROOTDROT
 !
-  real ALLOCABLE_ ::  PREFROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
-  real ALLOCABLE_ ::  NEWFROT  (ILG_DIM_,NTLD_DIM_,ICTEM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  PREFROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICTEM_DIM_) ::  NEWFROT
 !
-  real ALLOCABLE_ ::  CVEGROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  CDEBROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  CHUMROT  (ILG_DIM_,NTLD_DIM_)
-  real ALLOCABLE_ ::  FCOLROT  (ILG_DIM_,NTLD_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  CVEGROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  CDEBROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  CHUMROT
+  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_) ::  FCOLROT
 !
 !     * CTEM DIAGNOSTIC OUTPUT FIELDS.
 !
-  real ALLOCABLE_ ::  CVEGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CDEBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CHUMROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CLAIROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNEROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFRVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFGPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFFVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFFDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFLVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFLDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFLHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CBRNROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFRHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFHTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFLFROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFRDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFRGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFRMROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CVGLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CVGSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CVGRROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CFNRROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CH4HROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CH4NROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WFRAROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CW1DROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CW2DROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FCOLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CURFROW(ILG_DIM_,ICTEM_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CVEGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CDEBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CHUMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLAIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFGPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFFVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFFDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFLVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFLHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CBRNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFHTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFLFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRMROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CVGLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CVGSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CVGRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFNRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CH4HROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CH4NROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WFRAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CW1DROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CW2DROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FCOLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ICTEM_DIM_) ::  CURFROW
 
 !     Additional CTEM related CMIP6 output
 
-  real ALLOCABLE_ ::  BRFRROW(ILG_DIM_)   ! baresoilFrac
-  real ALLOCABLE_ ::  C3CRROW(ILG_DIM_)   ! cropFracC3
-  real ALLOCABLE_ ::  C4CRROW(ILG_DIM_)   ! cropFracC4
-  real ALLOCABLE_ ::  CRPFROW(ILG_DIM_)   ! cropFrac
-  real ALLOCABLE_ ::  C3GRROW(ILG_DIM_)   ! grassFracC3
-  real ALLOCABLE_ ::  C4GRROW(ILG_DIM_)   ! grassFracC4
-  real ALLOCABLE_ ::  GRSFROW(ILG_DIM_)   ! grassFrac
-  real ALLOCABLE_ ::  BDTFROW(ILG_DIM_)   ! treeFracBdlDcd
-  real ALLOCABLE_ ::  BETFROW(ILG_DIM_)   ! treeFracBdlEvg
-  integer ALLOCABLE_ ::  NDTFROW(ILG_DIM_)   ! treeFracNdlDcd
-  integer ALLOCABLE_ ::  NETFROW(ILG_DIM_)   ! treeFracNdlEvg
-  real ALLOCABLE_ ::  TREEROW(ILG_DIM_)   ! treeFrac
-  real ALLOCABLE_ ::  VEGFROW(ILG_DIM_)   ! vegFrac
-  real ALLOCABLE_ ::  C3PFROW(ILG_DIM_)   ! c3PftFrac
-  real ALLOCABLE_ ::  C4PFROW(ILG_DIM_)   ! c4PftFrac
-  real ALLOCABLE_ ::  CLNDROW(ILG_DIM_)   ! cLand
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BRFRROW   ! baresoilFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C3CRROW   ! cropFracC3
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C4CRROW   ! cropFracC4
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CRPFROW   ! cropFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C3GRROW   ! grassFracC3
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C4GRROW   ! grassFracC4
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GRSFROW   ! grassFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BDTFROW   ! treeFracBdlDcd
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BETFROW   ! treeFracBdlEvg
+  integer ALLOCABLE_, dimension(ILG_DIM_) ::  NDTFROW   ! treeFracNdlDcd
+  integer ALLOCABLE_, dimension(ILG_DIM_) ::  NETFROW   ! treeFracNdlEvg
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TREEROW   ! treeFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VEGFROW   ! vegFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C3PFROW   ! c3PftFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  C4PFROW   ! c4PftFrac
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLNDROW   ! cLand
 
 !
 ! Instantaneous output (used for subdaily output)
 !
-  real ALLOCABLE_ ::  CFGPROL (ILG_DIM_) ! GPP
-  real ALLOCABLE_ ::  CFRVROL (ILG_DIM_) ! RA
-  real ALLOCABLE_ ::  CFRHROL (ILG_DIM_) ! RH
-  real ALLOCABLE_ ::  CFRDROL (ILG_DIM_) ! RH
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFGPROL  ! GPP
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRVROL  ! RA
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRHROL  ! RH
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CFRDROL  ! RH
 
 !
-  real ALLOCABLE_ ::  VTAUROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VTAUROL(ILG_DIM_)
-  real ALLOCABLE_ ::  SW_EXT_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SW_EXT_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SW_SSA_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SW_SSA_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SW_G_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  SW_G_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBS_DIM_)
-  real ALLOCABLE_ ::  LW_EXT_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  LW_EXT_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  LW_SSA_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  LW_SSA_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  LW_G_SA_ROW(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  LW_G_SA_ROL(ILG_DIM_,LEVSA_DIM_,NBL_DIM_)
-  real ALLOCABLE_ ::  W055_EXT_SA_ROW(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  W055_EXT_SA_ROL(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  W055_VTAU_SA_ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  W055_VTAU_SA_ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  W055_EXT_GCM_SA_ROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W055_EXT_GCM_SA_ROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W110_EXT_SA_ROW(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  W110_EXT_SA_ROL(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  W110_VTAU_SA_ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  W110_VTAU_SA_ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  W110_EXT_GCM_SA_ROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W110_EXT_GCM_SA_ROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PRESSURE_SA_ROW(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  PRESSURE_SA_ROL(ILG_DIM_,LEVSA_DIM_)
-  real ALLOCABLE_ ::  TROPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  TROPROL(ILG_DIM_)
-  real ALLOCABLE_ ::  SPOTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST01ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST02ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST03ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST04ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST06ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST13ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST14ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST15ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST16ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ST17ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SUZ0ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SUZ0ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  PDSFROW(ILG_DIM_)
-  real ALLOCABLE_ ::  PDSFROL(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VTAUROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VTAUROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_EXT_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_EXT_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_SSA_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_SSA_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_G_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBS_DIM_) ::  SW_G_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_EXT_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_EXT_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_SSA_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_SSA_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_G_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_,NBL_DIM_) ::  LW_G_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  W055_EXT_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  W055_EXT_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  W055_VTAU_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  W055_VTAU_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W055_EXT_GCM_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W055_EXT_GCM_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  W110_EXT_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  W110_EXT_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  W110_VTAU_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  W110_VTAU_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W110_EXT_GCM_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W110_EXT_GCM_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  PRESSURE_SA_ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,LEVSA_DIM_) ::  PRESSURE_SA_ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TROPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TROPROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SPOTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST01ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST02ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST03ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST04ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST06ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST13ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST14ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST15ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST16ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ST17ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SUZ0ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SUZ0ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PDSFROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  PDSFROL
 
 ! Note that for vertical profiles
 ! Level 1 is the top of atmosphere
 ! Level 2 is the top of the model
 ! Level ILEV_DIM_PLUS_TWO is the surface
-  real ALLOCABLE_ ::  FSAUROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSADROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLAUROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FLADROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FSCUROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSCDROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLCUROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FLCDROW (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FSAUROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSADROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLAUROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FLADROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FSCUROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSCDROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLCUROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FLCDROL (ILG_DIM_,ILEV_DIM_PLUS_TWO) ! Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurow  ! Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrow  ! Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurow  ! Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrow  ! Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurow  ! Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrow  ! Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurow  ! Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrow  ! Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurol  ! Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrol  ! Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurol  ! Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrol  ! Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurol  ! Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrol  ! Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurol  ! Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrol  ! Downward clear-sky longwave flux profile
 
 
-  real ALLOCABLE_ ::  FSAUROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSADROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLAUROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FLADROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FSCUROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSCDROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLCUROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FLCDROW_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FSAUROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSADROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLAUROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FLADROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward all-sky longwave flux profile
-  real ALLOCABLE_ ::  FSCUROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FSCDROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_ ::  FLCUROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_ ::  FLCDROL_R (ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ! Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fsaurow_r  ! Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fsadrow_r  ! Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flaurow_r  ! Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fladrow_r  ! Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fscurow_r  ! Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fscdrow_r  ! Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flcurow_r  ! Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flcdrow_r  ! Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fsaurol_r  ! Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fsadrol_r  ! Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flaurol_r  ! Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fladrol_r  ! Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fscurol_r  ! Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fscdrol_r  ! Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flcurol_r  ! Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  flcdrol_r  ! Downward clear-sky longwave flux profile
 !
-  real ALLOCABLE_ ::  RDTROW_R  (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  RDTROL_R  (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  RDTROM_R  (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  HRSROW_R  (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  HRLROW_R  (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  HRSCROW_R (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  HRLCROW_R (ILG_DIM_,ILEV_DIM_,NRFP_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  RDTROW_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  RDTROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  RDTROM_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  HRSROW_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  HRLROW_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  HRSCROW_R
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRFP_DIM_) ::  HRLCROW_R
 
-  real ALLOCABLE_ ::  FSGROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  CSBROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSSROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSSCROL_R (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  CLBROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FLGROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FDLROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FDLCROL_R (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSRROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSRCROL_R (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSOROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  OLRROL_R  (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  OLRCROL_R (ILG_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSLOROL_R (ILG_DIM_,NRFP_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSGROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  CSBROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSSROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSSCROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  CLBROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FLGROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FDLROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FDLCROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSRROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSRCROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSOROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  OLRROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  OLRCROL_R
+  real ALLOCABLE_, dimension(ILG_DIM_,NRFP_DIM_) ::  FSLOROL_R
 
-  real ALLOCABLE_ ::  CSBROT_R  (ILG_DIM_,IM_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  CLBROT_R  (ILG_DIM_,IM_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FSGROT_R  (ILG_DIM_,IM_DIM_,NRFP_DIM_)
-  real ALLOCABLE_ ::  FLGROT_R  (ILG_DIM_,IM_DIM_,NRFP_DIM_)
-  integer ALLOCABLE_ ::  KTHROL    (ILG_DIM_)
-  real ALLOCABLE_ ::  TTPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QTPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QADDROW(ILG_DIM_,TWO_DIM_)
-  real ALLOCABLE_ ::  QTPHROW(ILG_DIM_,TWO_DIM_)
-  real ALLOCABLE_ ::  QTPFROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPKROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPMROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPNROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPPROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPVROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPLROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTPSROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTSCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TTLCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QTPCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QTPMROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QTPPROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QTPVROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPGROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPNROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPSROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  UTPVROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPGROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPNROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPSROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VTPVROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  XADDROW(ILG_DIM_,TWO_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPHROW(ILG_DIM_,TWO_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPFROW(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPCROW(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPMROW(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPPROW(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  XTPVROW(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  BCDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  BCSROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CAPEROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CDCBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CINHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CSCBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DMCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DMCDROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DMCUROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SMCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  TCDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  TCSROW (ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NRFP_DIM_) ::  CSBROT_R
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NRFP_DIM_) ::  CLBROT_R
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NRFP_DIM_) ::  FSGROT_R
+  real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NRFP_DIM_) ::  FLGROT_R
+  integer ALLOCABLE_, dimension(ILG_DIM_) ::  KTHROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,TWO_DIM_) ::  QADDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,TWO_DIM_) ::  QTPHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPKROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTPSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTSCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  TTLCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QTPVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  UTPVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VTPVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,TWO_DIM_,NTRAC_DIM_) ::  XADDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,TWO_DIM_,NTRAC_DIM_) ::  XTPHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPFROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  XTPVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BCDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  BCSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CAPEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CDCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CINHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CSCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DMCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DMCDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DMCUROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SMCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TCDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TCSROW
 !
-  real ALLOCABLE_ ::  DD4ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DOX4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DOXDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  ESFSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EAISROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESTSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EFISROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESFBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EAIBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESTBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EFIBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESFOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EAIOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESTOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EFIOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EDSLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EDSOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESVCROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ESVEROW(ILG_DIM_)
-  real ALLOCABLE_ ::  NOXDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDD4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDL4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDS4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DDDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DDBROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DDOROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DDSROW (ILG_DIM_)
-  real ALLOCABLE_ ::  WDLDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDLBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDLOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDLSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDDDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDDBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDDOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDDSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDSDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDSBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDSOROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDSSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DD6ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  PHDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PHLROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PHSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SDHPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SDO3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SLHPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SLO3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SSHPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SSO3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDD6ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDL6ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  WDS6ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SSLDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RESSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VESSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DSLDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  REDSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VEDSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  BCLDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  REBCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VEBCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OCLDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  REOCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VEOCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  AMLDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  REAMROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VEAMROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FR1ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FR2ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ZCDNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  BCICROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OEDNROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  OERCROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  OIDNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OIRCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SVVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PSVVROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SVMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  SVCBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  PNVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_)
-  real ALLOCABLE_ ::  PNMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  PNCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  PSVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_)
-  real ALLOCABLE_ ::  PSMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  PSCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QNVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_)
-  real ALLOCABLE_ ::  QNMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QNCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QSVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_)
-  real ALLOCABLE_ ::  QSMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QSCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QGVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QGMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QGCBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QDVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  QDMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  QDCBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  ONVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_)
-  real ALLOCABLE_ ::  ONMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  ONCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  OSVBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_)
-  real ALLOCABLE_ ::  OSMBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  OSCBROW (ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  OGVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OGMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  OGCBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  DEVBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  PDEVROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  DEMBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  DECBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  DIVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PDIVROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DIMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  DICBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  REVBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  PREVROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_)
-  real ALLOCABLE_ ::  REMBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  RECBROW (ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  RIVBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PRIVROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RIMBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  RICBROW (ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_)
-  real ALLOCABLE_ ::  SULIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSUIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VSUIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F1SUROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F2SUROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  BCLIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RBCIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VBCIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F1BCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F2BCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  OCLIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ROCIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VOCIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F1OCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  F2OCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SNCNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SSUNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SCNDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SGSPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CCNROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CC02ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CC04ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CC08ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CC16ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CCNEROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ACASROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ACOAROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ACBCROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ACSSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  ACMDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  NTROW   (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  N20ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  N50ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  N100ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  N200ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  WTROW   (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W20ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W50ROW  (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W100ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  W200ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RCRIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SUPSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  HENRROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  O3FRROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  H2O2FRROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  WPARROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PM25ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  PM10ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DM25ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DM10ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  VNCNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSCDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VGSPROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VOAEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VBCEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VMDEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSSEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VOAWROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VBCWROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASWROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VMDWROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSSWROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VOADROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VBCDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VMDDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSSDROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VOAGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VBCGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VMDGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSSGROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VOACROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VBCCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VMDCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VSSCROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VASIROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VAS1ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VAS2ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VAS3ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VCCNROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VCNEROW (ILG_DIM_)
-  real ALLOCABLE_ ::  CORNROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CORMROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSN1ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSM1ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSN2ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSM2ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSN3ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RSM3ROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SDNUROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SDMAROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SDACROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SDCOROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SSSNROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SMDNROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SIANROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SSSMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SMDMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SEWMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SSUMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SOCMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SBCMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SIWMROW (ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_)
-  real ALLOCABLE_ ::  SDVLROW (ILG_DIM_,ISDIAG_DIM_)
-  real ALLOCABLE_ ::  VRN1ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VRM1ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VRN2ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VRM2ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VRN3ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  VRM3ROW (ILG_DIM_)
-  real ALLOCABLE_ ::  DEFAROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DEFCROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DMACROW(ILG_DIM_,ISDUST_DIM_)
-  real ALLOCABLE_ ::  DMCOROW(ILG_DIM_,ISDUST_DIM_)
-  real ALLOCABLE_ ::  DNACROW(ILG_DIM_,ISDUST_DIM_)
-  real ALLOCABLE_ ::  DNCOROW(ILG_DIM_,ISDUST_DIM_)
-  real ALLOCABLE_ ::  DEFXROW(ILG_DIM_,ISDIAG_DIM_)
-  real ALLOCABLE_ ::  DEFNROW(ILG_DIM_,ISDIAG_DIM_)
-  real ALLOCABLE_ ::  TNSSROW(ILG_DIM_)           ! total number for sea salt
-  real ALLOCABLE_ ::  TNMDROW(ILG_DIM_)           ! total number for mineral dust
-  real ALLOCABLE_ ::  TNIAROW(ILG_DIM_)           ! total number for internally mixed aerosol
-  real ALLOCABLE_ ::  TMSSROW(ILG_DIM_)           ! total number for sea salt
-  real ALLOCABLE_ ::  TMMDROW(ILG_DIM_)           ! total mass for mineral dust
-  real ALLOCABLE_ ::  TMOCROW(ILG_DIM_)           ! total mass for organic carbon
-  real ALLOCABLE_ ::  TMBCROW(ILG_DIM_)           ! total mass for black carbon
-  real ALLOCABLE_ ::  TMSPROW(ILG_DIM_)           ! total mass for annonia sulphate
-  real ALLOCABLE_ ::  SNSSROW(ILG_DIM_,ISDNUM_DIM_)    ! number size distribution for sea salt
-  real ALLOCABLE_ ::  SNMDROW(ILG_DIM_,ISDNUM_DIM_)    ! number size distribution for mineral
-  real ALLOCABLE_ ::  SNIAROW(ILG_DIM_,ISDNUM_DIM_)    ! number size distribution for internally mixed aerosol
-  real ALLOCABLE_ ::  SMSSROW(ILG_DIM_,ISDNUM_DIM_)    ! mass size distribution for sea salt
-  real ALLOCABLE_ ::  SMMDROW(ILG_DIM_,ISDNUM_DIM_)    ! mass size distribution for mineral dust
-  real ALLOCABLE_ ::  SMOCROW(ILG_DIM_,ISDNUM_DIM_)    ! mass size distribution for organic carbon
-  real ALLOCABLE_ ::  SMBCROW(ILG_DIM_,ISDNUM_DIM_)    ! mass size distribution for black carbon
-  real ALLOCABLE_ ::  SMSPROW(ILG_DIM_,ISDNUM_DIM_)    ! mass size distribution for annonia sulphate
-  real ALLOCABLE_ ::  SIWHROW(ILG_DIM_,ISDNUM_DIM_)    ! water for internally mixed aerosols
-  real ALLOCABLE_ ::  SEWHROW(ILG_DIM_,ISDNUM_DIM_)    ! water for externally mixed aerosols
-  real ALLOCABLE_ ::  AGGROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  AUTROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CNDROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  DEPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  EVPROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FRHROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FRKROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  FRSROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  MLTIROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  MLTSROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RACLROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RAINROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SACIROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SACLROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SNOWROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SUBROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  SEDIROW (ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RLIQROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RICEROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RLNCROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CLIQROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CICEROW(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RLIQROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RICEROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  RLNCROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CLIQROL(ILG_DIM_,ILEV_DIM_)
-  real ALLOCABLE_ ::  CICEROL(ILG_DIM_,ILEV_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DD4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DOX4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DOXDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESFSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EAISROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESTSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EFISROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESFBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EAIBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESTBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EFIBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESFOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EAIOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESTOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EFIOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EDSLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EDSOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESVCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ESVEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  NOXDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDD4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDL4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDS4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DDDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DDBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DDOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DDSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDLBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDLOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDLSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDDDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDDBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDDOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDDSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDSDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDSBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDSOROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDSSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DD6ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PHDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PHLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PHSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SDHPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SDO3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLHPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SLO3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SSHPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SSO3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDD6ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDL6ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  WDS6ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SSLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RESSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VESSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DSLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  REDSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VEDSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  BCLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  REBCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VEBCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OCLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  REOCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VEOCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  AMLDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  REAMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VEAMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FR1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FR2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ZCDNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  BCICROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  OEDNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  OERCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OIDNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OIRCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SVVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PSVVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  SVMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  SVCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_) ::  PNVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  PNMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  PNCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_) ::  PSVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  PSMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  PSCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_) ::  QNVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  QNMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  QNCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_) ::  QSVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  QSMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  QSCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QGVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  QGMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  QGCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  QDVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  QDMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  QDCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_) ::  ONVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  ONMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,NRMFLD_DIM_) ::  ONCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_) ::  OSVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  OSMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISAINTT_DIM_,KINTT_DIM_,NRMFLD_DIM_) ::  OSCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OGVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  OGMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  OGCBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  DEVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  PDEVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_) ::  DEMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_) ::  DECBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DIVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PDIVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  DIMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  DICBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  REVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_) ::  PREVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_) ::  REMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,KEXTT_DIM_,NRMFLD_DIM_) ::  RECBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RIVBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PRIVROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  RIMBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NRMFLD_DIM_) ::  RICBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SULIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSUIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VSUIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F1SUROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F2SUROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  BCLIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RBCIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VBCIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F1BCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F2BCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  OCLIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ROCIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  VOCIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F1OCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  F2OCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SNCNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SSUNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SCNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SGSPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CCNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CC02ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CC04ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CC08ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CC16ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CCNEROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ACASROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ACOAROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ACBCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ACSSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ACMDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  NTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  N20ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  N50ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  N100ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  N200ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  WTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W20ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W50ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W100ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  W200ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RCRIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SUPSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  HENRROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  O3FRROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  H2O2FRROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  WPARROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PM25ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  PM10ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DM25ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DM10ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VNCNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSCDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VGSPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VOAEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VBCEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMDEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSSEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VOAWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VBCWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMDWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSSWROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VOADROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VBCDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMDDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSSDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VOAGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VBCGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMDGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSSGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VOACROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VBCCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMDCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSSCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VASIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VAS1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VAS2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VAS3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VCCNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VCNEROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CORNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CORMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSN1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSM1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSN2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSM2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSN3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RSM3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SDNUROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SDMAROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SDACROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SDCOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SSSNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SMDNROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SIANROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SSSMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SMDMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SEWMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SSUMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SOCMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SBCMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,ISDNUM_DIM_) ::  SIWMROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDIAG_DIM_) ::  SDVLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRN1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRM1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRN2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRM2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRN3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRM3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DEFAROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DEFCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDUST_DIM_) ::  DMACROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDUST_DIM_) ::  DMCOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDUST_DIM_) ::  DNACROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDUST_DIM_) ::  DNCOROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDIAG_DIM_) ::  DEFXROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDIAG_DIM_) ::  DEFNROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TNSSROW           ! total number for sea salt
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TNMDROW           ! total number for mineral dust
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TNIAROW           ! total number for internally mixed aerosol
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TMSSROW           ! total number for sea salt
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TMMDROW           ! total mass for mineral dust
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TMOCROW           ! total mass for organic carbon
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TMBCROW           ! total mass for black carbon
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  TMSPROW           ! total mass for annonia sulphate
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SNSSROW    ! number size distribution for sea salt
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SNMDROW    ! number size distribution for mineral
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SNIAROW    ! number size distribution for internally mixed aerosol
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SMSSROW    ! mass size distribution for sea salt
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SMMDROW    ! mass size distribution for mineral dust
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SMOCROW    ! mass size distribution for organic carbon
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SMBCROW    ! mass size distribution for black carbon
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SMSPROW    ! mass size distribution for annonia sulphate
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SIWHROW    ! water for internally mixed aerosols
+  real ALLOCABLE_, dimension(ILG_DIM_,ISDNUM_DIM_) ::  SEWHROW    ! water for externally mixed aerosols
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  AGGROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  AUTROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  DEPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  EVPROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FRHROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FRKROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  FRSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  MLTIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  MLTSROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RACLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RAINROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SACIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SACLROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SNOWROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SUBROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SEDIROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RLIQROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RICEROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RLNCROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLIQROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CICEROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RLIQROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RICEROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RLNCROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLIQROL
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CICEROL
 !
-  real ALLOCABLE_ ::  VAGGROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VAUTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VCNDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VDEPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VEVPROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VFRHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VFRKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VFRSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VMLIROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VMLSROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VRCLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VSCIROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VSCLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VSUBROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VSEDIROW(ILG_DIM_)
-  real ALLOCABLE_ ::  RELIQROW(ILG_DIM_)
-  real ALLOCABLE_ ::  REICEROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CLDLIQROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CLDICEROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CTLNCROW(ILG_DIM_)
-  real ALLOCABLE_ ::  CLLNCROW(ILG_DIM_)
-  real ALLOCABLE_ ::  RELIQROL(ILG_DIM_)
-  real ALLOCABLE_ ::  REICEROL(ILG_DIM_)
-  real ALLOCABLE_ ::  CLDLIQROL(ILG_DIM_)
-  real ALLOCABLE_ ::  CLDICEROL(ILG_DIM_)
-  real ALLOCABLE_ ::  CTLNCROL(ILG_DIM_)
-  real ALLOCABLE_ ::  CLLNCROL(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VAGGROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VAUTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VCNDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VDEPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VEVPROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFRHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFRKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VFRSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMLIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VMLSROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VRCLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSCIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSCLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSUBROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VSEDIROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  RELIQROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  REICEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDLIQROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDICEROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CTLNCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLLNCROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  RELIQROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  REICEROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDLIQROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLDICEROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CTLNCROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  CLLNCROL
 
 !
-  real ALLOCABLE_ ::  EXB1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXBTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODBTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODBVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFBTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABBTROW(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXBTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODBTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODBVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFBTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABBTROW
 !
-  real ALLOCABLE_ ::  EXB1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXB5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXBTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODB5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODBTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODBVROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFB5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFBTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABB5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABBTROL(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXB5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXBTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODB5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODBTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODBVROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFB5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFBTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABB5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABBTROL
 !
-  real ALLOCABLE_ ::  EXS1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  EXSTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODSTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ODSVROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  OFSTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS3ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS4ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS5ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ABSTROW(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODSVROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS3ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS4ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS5ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABSTROW
 !
-  real ALLOCABLE_ ::  EXS1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXS5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  EXSTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODS5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODSTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ODSVROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFS5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  OFSTROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS1ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS2ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS3ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS4ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABS5ROL(ILG_DIM_)
-  real ALLOCABLE_ ::  ABSTROL(ILG_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXS5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  EXSTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODS5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODSTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ODSVROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFS5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  OFSTROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS1ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS2ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS3ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS4ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABS5ROL
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ABSTROL
 !
 ! COSP INPUT
-  real ALLOCABLE_ ::  RMIXROW(ILG_DIM_,ILEV_DIM_) ! RAIN MIXING RATIO
-  real ALLOCABLE_ ::  SMIXROW(ILG_DIM_,ILEV_DIM_) ! SNOW MIXING RATIO
-  real ALLOCABLE_ ::  RREFROW(ILG_DIM_,ILEV_DIM_) ! RAIN EFFECTIVE PARTICLE RADIUS
-  real ALLOCABLE_ ::  SREFROW(ILG_DIM_,ILEV_DIM_) ! SNOW EFFECTIVE PARTICLE RADIUS
-  real ALLOCABLE_ ::  DUWDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DUSTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  DUTHROW(ILG_DIM_)
-  real ALLOCABLE_ ::  USMKROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FALLROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FA10ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FA2ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  FA1ROW(ILG_DIM_)
-  real ALLOCABLE_ ::  GUSTROW(ILG_DIM_)
-  real ALLOCABLE_ ::  ZSPDROW(ILG_DIM_)
-  real ALLOCABLE_ ::  VGFRROW(ILG_DIM_)
-  real ALLOCABLE_ ::  SMFRROW(ILG_DIM_)
-  real ALLOCABLE_ ::  X01ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X02ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X03ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X04ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X05ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X06ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X07ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X08ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
-  real ALLOCABLE_ ::  X09ROW (ILG_DIM_,ILEV_DIM_,NTRAC_DIM_)
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RMIXROW ! RAIN MIXING RATIO
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SMIXROW ! SNOW MIXING RATIO
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  RREFROW ! RAIN EFFECTIVE PARTICLE RADIUS
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  SREFROW ! SNOW EFFECTIVE PARTICLE RADIUS
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DUWDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DUSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  DUTHROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  USMKROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FALLROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FA10ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FA2ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  FA1ROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  GUSTROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  ZSPDROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  VGFRROW
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  SMFRROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X01ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X02ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X03ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X04ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X05ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X06ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X07ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X08ROW
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X09ROW
 
   type(phys_mpi_config_type), pointer :: config => NULL()
   type(phys_mpi_dims_type), pointer   :: dims   => NULL()
@@ -1475,32 +1475,32 @@ end type phys_mpi_config_type
 
 !> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
 type, public :: phys_mpi_dims_type
-  integer :: NRFP
-  integer :: ILEV
-  integer :: ILG
-  integer :: ILGZ
-  integer :: IM
-  integer :: NRMFLD
-  integer :: LEVSA
-  integer :: NBS
-  integer :: NTRAC
-  integer :: NTLD
-  integer :: ICTEM
-  integer :: ICAN
-  integer :: IGND
-  integer :: ISAINTT
-  integer :: KEXTT
-  integer :: ISDUST
-  integer :: ISDIAG
-  integer :: ISDNUM
-  integer :: KINTT
-  integer :: LEVOX
-  integer :: LEVOZ
-  integer :: LEVOZC
-  integer :: LEVWF
-  integer :: LEVAIR
-  integer :: NLKLM
-  integer :: NBL
+  integer :: nrfp
+  integer :: ilev
+  integer :: ilg
+  integer :: ilgz
+  integer :: im
+  integer :: nrmfld
+  integer :: levsa
+  integer :: nbs
+  integer :: ntrac
+  integer :: ntld
+  integer :: ictem
+  integer :: ican
+  integer :: ignd
+  integer :: isaintt
+  integer :: kextt
+  integer :: isdust
+  integer :: isdiag
+  integer :: isdnum
+  integer :: kintt
+  integer :: levox
+  integer :: levoz
+  integer :: levozc
+  integer :: levwf
+  integer :: levair
+  integer :: nlklm
+  integer :: nbl
 
   contains
 
@@ -1518,64 +1518,64 @@ subroutine initialize_phys_mpi_dims( self, nml_unit )
   integer,                   intent(in)    :: nml_unit !< File unit of an already opened namelist
 
   ! Local variables that MAY be readin by a namelist otherwise these are the default values
-  integer :: NRFP
-  integer :: ILEV
-  integer :: ILG
-  integer :: ILGZ
-  integer :: IM
-  integer :: NRMFLD
-  integer :: LEVSA
-  integer :: NBS
-  integer :: NTRAC
-  integer :: NTLD
-  integer :: ICTEM
-  integer :: ICAN
-  integer :: IGND
-  integer :: ISAINTT
-  integer :: KEXTT
-  integer :: ISDUST
-  integer :: ISDIAG
-  integer :: ISDNUM
-  integer :: KINTT
-  integer :: LEVOZ
-  integer :: LEVOZC
-  integer :: LEVWF
-  integer :: LEVAIR
-  integer :: NLKLM
-  integer :: NBL
+  integer :: nrfp
+  integer :: ilev
+  integer :: ilg
+  integer :: ilgz
+  integer :: im
+  integer :: nrmfld
+  integer :: levsa
+  integer :: nbs
+  integer :: ntrac
+  integer :: ntld
+  integer :: ictem
+  integer :: ican
+  integer :: ignd
+  integer :: isaintt
+  integer :: kextt
+  integer :: isdust
+  integer :: isdiag
+  integer :: isdnum
+  integer :: kintt
+  integer :: levoz
+  integer :: levozc
+  integer :: levwf
+  integer :: levair
+  integer :: nlklm
+  integer :: nbl
 
-  namelist /phys_mpi_dims/ NRFP, ILEV, ILG, ILGZ, IM, NRMFLD, LEVSA, NBS, NTRAC, NTLD, ICTEM, ICAN, IGND, ISAINTT, &
-                        KEXTT, ISDUST, ISDIAG, ISDNUM, KINTT, ILEV, LEVOZ, LEVOZC, LEVWF, LEVAIR, NLKLM, NBL
+  namelist /phys_mpi_dims/ nrfp, ilev, ilg, ilgz, im, nrmfld, levsa, nbs, ntrac, ntld, ictem, ican, ignd, isaintt, &
+                        kextt, isdust, isdiag, isdnum, kintt, ilev, levoz, levozc, levwf, levair, nlklm, nbl
 
   rewind(nml_unit)
   read(nml_unit, phys_mpi_dims)
 
-  self%NRFP    = NRFP
-  self%ILEV    = ILEV
-  self%ILG     = ILG
-  self%ILGZ    = ILGZ
-  self%IM      = IM
-  self%NRMFLD  = NRMFLD
-  self%LEVSA   = LEVSA
-  self%NBS     = NBS
-  self%NTRAC   = NTRAC
-  self%NTLD    = NTLD
-  self%ICTEM   = ICTEM
-  self%ICAN    = ICAN
-  self%IGND    = IGND
-  self%ISAINTT = ISAINTT
-  self%KEXTT   = KEXTT
-  self%ISDUST  = ISDUST
-  self%ISDIAG  = ISDIAG
-  self%ISDNUM  = ISDNUM
-  self%KINTT   = KINTT
-  self%ILEV   = ILEV
-  self%LEVOZ   = LEVOZ
-  self%LEVOZC  = LEVOZC
-  self%LEVWF   = LEVWF
-  self%LEVAIR  = LEVAIR
-  self%NLKLM   = NLKLM
-  self%NBL     = NBL
+  self%nrfp    = nrfp
+  self%ilev    = ilev
+  self%ilg     = ilg
+  self%ilgz    = ilgz
+  self%im      = im
+  self%nrmfld  = nrmfld
+  self%levsa   = levsa
+  self%nbs     = nbs
+  self%ntrac   = ntrac
+  self%ntld    = ntld
+  self%ictem   = ictem
+  self%ican    = ican
+  self%ignd    = ignd
+  self%isaintt = isaintt
+  self%kextt   = kextt
+  self%isdust  = isdust
+  self%isdiag  = isdiag
+  self%isdnum  = isdnum
+  self%kintt   = kintt
+  self%ilev   = ilev
+  self%levoz   = levoz
+  self%levozc  = levozc
+  self%levwf   = levwf
+  self%levair  = levair
+  self%nlklm   = nlklm
+  self%nbl     = nbl
 
 end subroutine initialize_phys_mpi_dims
 
@@ -1700,1447 +1700,1447 @@ subroutine allocate( self )
   class(phys_mpi_type), intent(inout) :: self !< The phys_mpi type to be all allocated
 
   type(phys_mpi_dims_type), pointer :: dims
-  integer :: NRFP, ILEV, ILG, ILGZ, IM, NRMFLD, LEVSA, NBS, NTRAC, NTLD, ICTEM, ICAN, IGND, ISAINTT, KEXTT, ISDUST, &
-             ISDIAG, ISDNUM, KINTT, LEVOZ, LEVOZC, LEVWF, LEVAIR, NLKLM, NBL, LEVOX
+  integer :: nrfp, ilev, ilg, ilgz, im, nrmfld, levsa, nbs, ntrac, ntld, ictem, ican, ignd, isaintt, kextt, isdust, &
+             isdiag, isdnum, kintt, levoz, levozc, levwf, levair, nlklm, nbl, levox
   dims => self%dims
 
-  NRFP = dims%NRFP; ILEV = dims%ILEV; ILG  = dims%ILG; ILGZ = dims%ILGZ; IM = dims%IM;
-  NRMFLD = dims%NRMFLD; LEVSA  = dims%LEVSA; NBS = dims%NBS; NTRAC = dims%NTRAC; NTLD = dims%NTLD; ICTEM = dims%ICTEM;
-  ICAN = dims%ICAN; IGND = dims%IGND; ISAINTT = dims%ISAINTT; KEXTT = dims%KEXTT; ISDUST = dims%ISDUST;
-  ISDIAG = dims%ISDIAG; ISDNUM = dims%ISDNUM; KINTT = dims%KINTT; ILEV = dims%ILEV; LEVOZ = dims%LEVOZ;
-  LEVOZC = dims%LEVOZC; LEVWF = dims%LEVWF; LEVAIR = dims%LEVAIR; NLKLM = dims%NLKLM; NBL = dims%NBL; LEVOX = dims%LEVOX
+  nrfp = dims%nrfp; ilev = dims%ilev; ilg  = dims%ilg; ilgz = dims%ilgz; im = dims%im;
+  nrmfld = dims%nrmfld; levsa  = dims%levsa; nbs = dims%nbs; ntrac = dims%ntrac; ntld = dims%ntld; ictem = dims%ictem;
+  ican = dims%ican; ignd = dims%ignd; isaintt = dims%isaintt; kextt = dims%kextt; isdust = dims%isdust;
+  isdiag = dims%isdiag; isdnum = dims%isdnum; kintt = dims%kintt; ilev = dims%ilev; levoz = dims%levoz;
+  levozc = dims%levozc; levwf = dims%levwf; levair = dims%levair; nlklm = dims%nlklm; nbl = dims%nbl; levox = dims%levox
 
 #ifdef DYNAMIC_ALLOCATION
-  ALLOC_( self%ALMCROW (ILG,ILEV))
-  ALLOC_( self%ALMXROW (ILG,ILEV))
-  ALLOC_( self%CICROW  (ILG,ILEV))
-  ALLOC_( self%CLCVROW (ILG,ILEV))
-  ALLOC_( self%CLDROW  (ILG,ILEV))
-  ALLOC_( self%CLWROW  (ILG,ILEV))
-  ALLOC_( self%CSALROL (ILG,NBS))
-  ALLOC_( self%CSALROT (ILG,IM,NBS))
-  ALLOC_( self%CVARROW (ILG,ILEV))
-  ALLOC_( self%CVMCROW (ILG,ILEV))
-  ALLOC_( self%CVSGROW (ILG,ILEV))
-  ALLOC_( self%H2O2ROL (ILG,LEVOX))
-  ALLOC_( self%H2O2ROW (ILG,LEVOX))
-  ALLOC_( self%HNO3ROL (ILG,LEVOX))
-  ALLOC_( self%HNO3ROW (ILG,LEVOX))
-  ALLOC_( self%HRLROW  (ILG,ILEV))
-  ALLOC_( self%HRSROW  (ILG,ILEV))
-  ALLOC_( self%HRLCROW (ILG,ILEV))
-  ALLOC_( self%HRSCROW (ILG,ILEV))
-  ALLOC_( self%NH3ROL  (ILG,LEVOX))
-  ALLOC_( self%NH3ROW  (ILG,LEVOX))
-  ALLOC_( self%NH4ROL  (ILG,LEVOX))
-  ALLOC_( self%NH4ROW  (ILG,LEVOX))
-  ALLOC_( self%NO3ROL  (ILG,LEVOX))
-  ALLOC_( self%NO3ROW  (ILG,LEVOX))
-  ALLOC_( self%O3ROL   (ILG,LEVOX))
-  ALLOC_( self%O3ROW   (ILG,LEVOX))
-  ALLOC_( self%O3CROL  (ILG,LEVOZC))
-  ALLOC_( self%O3CROW  (ILG,LEVOZC))
-  ALLOC_( self%OHROL   (ILG,LEVOX))
-  ALLOC_( self%OHROW   (ILG,LEVOX))
-  ALLOC_( self%OMETROW (ILG,ILEV))
-  ALLOC_( self%OZROL   (ILG,LEVOZ))
-  ALLOC_( self%OZROW   (ILG,LEVOZ))
-  ALLOC_( self%QWF0ROL (ILG,ILEV))
-  ALLOC_( self%QWFMROL (ILG,ILEV))
-  ALLOC_( self%RHROW   (ILG,ILEV))
-  ALLOC_( self%SALBROL (ILG,NBS))
-  ALLOC_( self%SALBROT (ILG,IM,NBS))
-  ALLOC_( self%SCDNROW (ILG,ILEV))
-  ALLOC_( self%SCLFROW (ILG,ILEV))
-  ALLOC_( self%SLWCROW (ILG,ILEV))
-  ALLOC_( self%TACNROW (ILG,ILEV))
-  ALLOC_( self%TBNDROL (ILG,ILEV))
-  ALLOC_( self%TBNDROW (ILG,ILEV))
-  ALLOC_( self%EA55ROL (ILG,ILEV))
-  ALLOC_( self%EA55ROW (ILG,ILEV))
-  ALLOC_( self%WRKAROL (ILG,NBS))
-  ALLOC_( self%WRKBROL (ILG,NBS))
-  ALLOC_( self%ZDETROW (ILG,ILEV))
-  ALLOC_( self%SFRCROL (ILG,ILEV,NTRAC))
-  ALLOC_( self%ALTIROW (ILG,ILEV))
-  ALLOC_( self%FTOXROW (ILG,ILEV))
-  ALLOC_( self%FTOYROW (ILG,ILEV))
-  ALLOC_( self%TDOXROW (ILG,ILEV))
-  ALLOC_( self%TDOYROW (ILG,ILEV))
+  ALLOC_( self%almcrow (ilg,ilev))
+  ALLOC_( self%almxrow (ilg,ilev))
+  ALLOC_( self%cicrow  (ilg,ilev))
+  ALLOC_( self%clcvrow (ilg,ilev))
+  ALLOC_( self%cldrow  (ilg,ilev))
+  ALLOC_( self%clwrow  (ilg,ilev))
+  ALLOC_( self%csalrol (ilg,nbs))
+  ALLOC_( self%csalrot (ilg,im,nbs))
+  ALLOC_( self%cvarrow (ilg,ilev))
+  ALLOC_( self%cvmcrow (ilg,ilev))
+  ALLOC_( self%cvsgrow (ilg,ilev))
+  ALLOC_( self%h2o2rol (ilg,levox))
+  ALLOC_( self%h2o2row (ilg,levox))
+  ALLOC_( self%hno3rol (ilg,levox))
+  ALLOC_( self%hno3row (ilg,levox))
+  ALLOC_( self%hrlrow  (ilg,ilev))
+  ALLOC_( self%hrsrow  (ilg,ilev))
+  ALLOC_( self%hrlcrow (ilg,ilev))
+  ALLOC_( self%hrscrow (ilg,ilev))
+  ALLOC_( self%nh3rol  (ilg,levox))
+  ALLOC_( self%nh3row  (ilg,levox))
+  ALLOC_( self%nh4rol  (ilg,levox))
+  ALLOC_( self%nh4row  (ilg,levox))
+  ALLOC_( self%no3rol  (ilg,levox))
+  ALLOC_( self%no3row  (ilg,levox))
+  ALLOC_( self%o3rol   (ilg,levox))
+  ALLOC_( self%o3row   (ilg,levox))
+  ALLOC_( self%o3crol  (ilg,levozc))
+  ALLOC_( self%o3crow  (ilg,levozc))
+  ALLOC_( self%ohrol   (ilg,levox))
+  ALLOC_( self%ohrow   (ilg,levox))
+  ALLOC_( self%ometrow (ilg,ilev))
+  ALLOC_( self%ozrol   (ilg,levoz))
+  ALLOC_( self%ozrow   (ilg,levoz))
+  ALLOC_( self%qwf0rol (ilg,ilev))
+  ALLOC_( self%qwfmrol (ilg,ilev))
+  ALLOC_( self%rhrow   (ilg,ilev))
+  ALLOC_( self%salbrol (ilg,nbs))
+  ALLOC_( self%salbrot (ilg,im,nbs))
+  ALLOC_( self%scdnrow (ilg,ilev))
+  ALLOC_( self%sclfrow (ilg,ilev))
+  ALLOC_( self%slwcrow (ilg,ilev))
+  ALLOC_( self%tacnrow (ilg,ilev))
+  ALLOC_( self%tbndrol (ilg,ilev))
+  ALLOC_( self%tbndrow (ilg,ilev))
+  ALLOC_( self%ea55rol (ilg,ilev))
+  ALLOC_( self%ea55row (ilg,ilev))
+  ALLOC_( self%wrkarol (ilg,nbs))
+  ALLOC_( self%wrkbrol (ilg,nbs))
+  ALLOC_( self%zdetrow (ilg,ilev))
+  ALLOC_( self%sfrcrol (ilg,ilev,ntrac))
+  ALLOC_( self%altirow (ilg,ilev))
+  ALLOC_( self%ftoxrow (ilg,ilev))
+  ALLOC_( self%ftoyrow (ilg,ilev))
+  ALLOC_( self%tdoxrow (ilg,ilev))
+  ALLOC_( self%tdoyrow (ilg,ilev))
 
-  ALLOC_(self%FTNEROW(ILG,ILEV))
-  ALLOC_(self%FTNWROW(ILG,ILEV))
-  ALLOC_(self%FTNYROW(ILG,ILEV))
-  ALLOC_(self%TDNXROW(ILG,ILEV))
-  ALLOC_(self%TDNYROW(ILG,ILEV))
-  ALLOC_(self%RHOGROW(ILG,ILEV))
+  ALLOC_(self%ftnerow(ilg,ilev))
+  ALLOC_(self%ftnwrow(ilg,ilev))
+  ALLOC_(self%ftnyrow(ilg,ilev))
+  ALLOC_(self%tdnxrow(ilg,ilev))
+  ALLOC_(self%tdnyrow(ilg,ilev))
+  ALLOC_(self%rhogrow(ilg,ilev))
 
-  ALLOC_( self%PHIEROW(ILG))
-  ALLOC_( self%ALPHROW (ILG))
-  ALLOC_( self%BEGIROL (ILG))
-  ALLOC_( self%BEGKROL (ILG))
-  ALLOC_( self%BEGLROL (ILG))
-  ALLOC_( self%BEGOROL (ILG))
-  ALLOC_( self%BEGROL  (ILG))
-  ALLOC_( self%BWGIROL (ILG))
-  ALLOC_( self%BWGKROL (ILG))
-  ALLOC_( self%BWGLROL (ILG))
-  ALLOC_( self%BWGOROL (ILG))
-  ALLOC_( self%BWGROL  (ILG))
-  ALLOC_( self%CBMFROL (ILG))
-  ALLOC_( self%CHFXROW (ILG))
-  ALLOC_( self%CICTROW (ILG))
-  ALLOC_( self%CLBROL  (ILG))
-  ALLOC_( self%CLBROT (ILG,IM))
-  ALLOC_( self%CLDTROW (ILG))
-  ALLOC_( self%CLDOROL (ILG))
-  ALLOC_( self%CLDOROW (ILG))
-  ALLOC_( self%CLDAROL (ILG))
-  ALLOC_( self%CLDAROW (ILG))
-  ALLOC_( self%CLWTROW (ILG))
-  ALLOC_( self%CQFXROW (ILG))
-  ALLOC_( self%CSBROL  (ILG))
-  ALLOC_( self%CSBROT (ILG,IM))
-  ALLOC_( self%CSDROL  (ILG))
-  ALLOC_( self%CSDROT (ILG,IM))
-  ALLOC_( self%CSFROL  (ILG))
-  ALLOC_( self%CSFROT (ILG,IM))
-  ALLOC_( self%CSZROL  (ILG))
-  ALLOC_( self%DELTROW (ILG))
-  ALLOC_( self%DMSOROL (ILG))
-  ALLOC_( self%DMSOROW (ILG))
-  ALLOC_( self%EDMSROL (ILG))
-  ALLOC_( self%EDMSROW (ILG))
-  ALLOC_( self%EMISROW (ILG))
-  ALLOC_( self%EMISROT (ILG,IM))
-  ALLOC_( self%ENVROW  (ILG))
-  ALLOC_( self%FDLCROW (ILG))
-  ALLOC_( self%FDLCROT (ILG,IM))
-  ALLOC_( self%FDLROT (ILG,IM))
-  ALLOC_( self%FDLROW  (ILG))
-  ALLOC_( self%FLAMROL (ILG))
-  ALLOC_( self%FLAMROW (ILG))
-  ALLOC_( self%FLANROW (ILG))
-  ALLOC_( self%FLANROL (ILG))
-  ALLOC_( self%FLGCROW (ILG))
-  ALLOC_( self%FLGROW  (ILG))
-  ALLOC_( self%FLGROT (ILG,IM))
-  ALLOC_( self%FLKRROW (ILG))
-  ALLOC_( self%FLKUROW (ILG))
-  ALLOC_( self%FLNDROW (ILG))
-  ALLOC_( self%FSAMROL (ILG))
-  ALLOC_( self%FSAMROW (ILG))
-  ALLOC_( self%FSANROW (ILG))
-  ALLOC_( self%FSANROL (ILG))
-  ALLOC_( self%FSDCROW (ILG))
-  ALLOC_( self%FSDROL  (ILG))
-  ALLOC_( self%FSDROT (ILG,IM))
-  ALLOC_( self%FSDROW  (ILG))
-  ALLOC_( self%FSFROL  (ILG))
-  ALLOC_( self%FSFROT (ILG,IM))
-  ALLOC_( self%FSGCROW (ILG))
-  ALLOC_( self%FSGIROL(ILG))
-  ALLOC_( self%FSGOROL(ILG))
-  ALLOC_( self%FSGROT (ILG,IM))
-  ALLOC_( self%FSGROW  (ILG))
-  ALLOC_( self%FSIROL  (ILG))
-  ALLOC_( self%FSIROT (ILG,IM))
-  ALLOC_( self%FSLOROL (ILG))
-  ALLOC_( self%FSLOROW (ILG))
-  ALLOC_( self%FSOROW  (ILG))
-  ALLOC_( self%FSRROW  (ILG))
-  ALLOC_( self%FSRCROW (ILG))
-  ALLOC_( self%FSSCROW (ILG))
-  ALLOC_( self%FSSROW  (ILG))
-  ALLOC_( self%FSVROL  (ILG))
-  ALLOC_( self%FSVROW  (ILG))
-  ALLOC_( self%FSVROT (ILG,IM))
-  ALLOC_( self%FSDBROL (ILG,NBS))
-  ALLOC_( self%FSDBROT (ILG,IM,NBS))
-  ALLOC_( self%FSFBROL (ILG,NBS))
-  ALLOC_( self%FSFBROT (ILG,IM,NBS))
-  ALLOC_( self%CSDBROL (ILG,NBS))
-  ALLOC_( self%CSDBROT (ILG,IM,NBS))
-  ALLOC_( self%CSFBROL (ILG,NBS))
-  ALLOC_( self%CSFBROT (ILG,IM,NBS))
-  ALLOC_( self%FSSBROL (ILG,NBS))
-  ALLOC_( self%FSSBROT (ILG,IM,NBS))
-  ALLOC_( self%FSSCBROL(ILG,NBS))
-  ALLOC_( self%FSSCBROT(ILG,IM,NBS))
-  ALLOC_( self%GAMROW  (ILG))
-  ALLOC_( self%GICNROW (ILG))
-  ALLOC_( self%GTAROW  (ILG))
-  ALLOC_( self%GTROW   (ILG))
-  ALLOC_( self%GTROT   (ILG,IM))
-  ALLOC_( self%GTROX   (ILG,IM))
-  ALLOC_( self%HFLROW  (ILG))
-  ALLOC_( self%HFSROW  (ILG))
-  ALLOC_( self%HSEAROL (ILG))
-  ALLOC_( self%OFSGROL (ILG))
-  ALLOC_( self%OLRROW  (ILG))
-  ALLOC_( self%OLRCROW (ILG))
-  ALLOC_( self%PARROL  (ILG))
-  ALLOC_( self%PARROT (ILG,IM))
-  ALLOC_( self%PBLHROW (ILG))
-  ALLOC_( self%PBLTROW (ILG))
-  ALLOC_( self%PCHFROW (ILG))
-  ALLOC_( self%PCPCROW (ILG))
-  ALLOC_( self%PCPROW  (ILG))
-  ALLOC_( self%PCPSROW (ILG))
-  ALLOC_( self%PHISROW(ILG))
-  ALLOC_( self%PLHFROW (ILG))
-  ALLOC_( self%PMSLROL (ILG))
-  ALLOC_( self%PSAROW  (ILG))
-  ALLOC_( self%PSHFROW (ILG))
-  ALLOC_( self%PSIROW  (ILG))
-  ALLOC_( self%PWATROM (ILG))
-  ALLOC_( self%PWATROW (ILG))
-  ALLOC_( self%QFSROW  (ILG))
-  ALLOC_( self%QFSLROL (ILG))
-  ALLOC_( self%QFSOROL (ILG))
-  ALLOC_( self%QFXROW  (ILG))
-  ALLOC_( self%QTPFROM (ILG))
-  ALLOC_( self%QTPHROM (ILG))
-  ALLOC_( self%QTPTROM (ILG))
-  ALLOC_( self%RAINSROL(ILG))
-  ALLOC_( self%SICNROW (ILG))
-  ALLOC_( self%SICROW  (ILG))
-  ALLOC_( self%SIGXROW (ILG))
-  ALLOC_( self%SLIMROL (ILG))
-  ALLOC_( self%SLIMRlw(ILG))
-  ALLOC_( self%SLIMRsh(ILG))
-  ALLOC_( self%SLIMRlh(ILG))
-  ALLOC_( self%SNOROW  (ILG))
-  ALLOC_( self%SNOROT  (ILG,IM))
-  ALLOC_( self%SNOWSROL(ILG))
-  ALLOC_( self%SQROW   (ILG))
-  ALLOC_( self%SRHROW  (ILG))
-  ALLOC_( self%SRHNROW (ILG))
-  ALLOC_( self%SRHXROW (ILG))
-  ALLOC_( self%STMNROW (ILG))
-  ALLOC_( self%STMXROW (ILG))
-  ALLOC_( self%STROW   (ILG))
-  ALLOC_( self%SUROW   (ILG))
-  ALLOC_( self%SVROW   (ILG))
-  ALLOC_( self%SWAROW  (ILG))
-  ALLOC_( self%SWAROL  (ILG))
-  ALLOC_( self%SWXROW  (ILG))
-  ALLOC_( self%SWXUROW (ILG))
-  ALLOC_( self%SWXVROW (ILG))
-  ALLOC_( self%TCVROW  (ILG))
-  ALLOC_( self%TFXROW  (ILG))
-  ALLOC_( self%UFSROW  (ILG))
-  ALLOC_( self%UFSROL  (ILG))
-  ALLOC_( self%UFSIROL(ILG))
-  ALLOC_( self%UFSOROL(ILG))
-  ALLOC_( self%VFSROW  (ILG))
-  ALLOC_( self%VFSROL  (ILG))
-  ALLOC_( self%VFSIROL(ILG))
-  ALLOC_( self%VFSOROL(ILG))
-  ALLOC_( self%RKMROW (ILG,ILEV)) ! Momentum eddy diffusivities
-  ALLOC_( self%RKHROW (ILG,ILEV)) ! Temperature eddy diffusivities
-  ALLOC_( self%RKQROW (ILG,ILEV)) ! Water vapour eddy diffusivities
+  ALLOC_( self%phierow(ilg))
+  ALLOC_( self%alphrow (ilg))
+  ALLOC_( self%begirol (ilg))
+  ALLOC_( self%begkrol (ilg))
+  ALLOC_( self%beglrol (ilg))
+  ALLOC_( self%begorol (ilg))
+  ALLOC_( self%begrol  (ilg))
+  ALLOC_( self%bwgirol (ilg))
+  ALLOC_( self%bwgkrol (ilg))
+  ALLOC_( self%bwglrol (ilg))
+  ALLOC_( self%bwgorol (ilg))
+  ALLOC_( self%bwgrol  (ilg))
+  ALLOC_( self%cbmfrol (ilg))
+  ALLOC_( self%chfxrow (ilg))
+  ALLOC_( self%cictrow (ilg))
+  ALLOC_( self%clbrol  (ilg))
+  ALLOC_( self%clbrot (ilg,im))
+  ALLOC_( self%cldtrow (ilg))
+  ALLOC_( self%cldorol (ilg))
+  ALLOC_( self%cldorow (ilg))
+  ALLOC_( self%cldarol (ilg))
+  ALLOC_( self%cldarow (ilg))
+  ALLOC_( self%clwtrow (ilg))
+  ALLOC_( self%cqfxrow (ilg))
+  ALLOC_( self%csbrol  (ilg))
+  ALLOC_( self%csbrot (ilg,im))
+  ALLOC_( self%csdrol  (ilg))
+  ALLOC_( self%csdrot (ilg,im))
+  ALLOC_( self%csfrol  (ilg))
+  ALLOC_( self%csfrot (ilg,im))
+  ALLOC_( self%cszrol  (ilg))
+  ALLOC_( self%deltrow (ilg))
+  ALLOC_( self%dmsorol (ilg))
+  ALLOC_( self%dmsorow (ilg))
+  ALLOC_( self%edmsrol (ilg))
+  ALLOC_( self%edmsrow (ilg))
+  ALLOC_( self%emisrow (ilg))
+  ALLOC_( self%emisrot (ilg,im))
+  ALLOC_( self%envrow  (ilg))
+  ALLOC_( self%fdlcrow (ilg))
+  ALLOC_( self%fdlcrot (ilg,im))
+  ALLOC_( self%fdlrot (ilg,im))
+  ALLOC_( self%fdlrow  (ilg))
+  ALLOC_( self%flamrol (ilg))
+  ALLOC_( self%flamrow (ilg))
+  ALLOC_( self%flanrow (ilg))
+  ALLOC_( self%flanrol (ilg))
+  ALLOC_( self%flgcrow (ilg))
+  ALLOC_( self%flgrow  (ilg))
+  ALLOC_( self%flgrot (ilg,im))
+  ALLOC_( self%flkrrow (ilg))
+  ALLOC_( self%flkurow (ilg))
+  ALLOC_( self%flndrow (ilg))
+  ALLOC_( self%fsamrol (ilg))
+  ALLOC_( self%fsamrow (ilg))
+  ALLOC_( self%fsanrow (ilg))
+  ALLOC_( self%fsanrol (ilg))
+  ALLOC_( self%fsdcrow (ilg))
+  ALLOC_( self%fsdrol  (ilg))
+  ALLOC_( self%fsdrot (ilg,im))
+  ALLOC_( self%fsdrow  (ilg))
+  ALLOC_( self%fsfrol  (ilg))
+  ALLOC_( self%fsfrot (ilg,im))
+  ALLOC_( self%fsgcrow (ilg))
+  ALLOC_( self%fsgirol(ilg))
+  ALLOC_( self%fsgorol(ilg))
+  ALLOC_( self%fsgrot (ilg,im))
+  ALLOC_( self%fsgrow  (ilg))
+  ALLOC_( self%fsirol  (ilg))
+  ALLOC_( self%fsirot (ilg,im))
+  ALLOC_( self%fslorol (ilg))
+  ALLOC_( self%fslorow (ilg))
+  ALLOC_( self%fsorow  (ilg))
+  ALLOC_( self%fsrrow  (ilg))
+  ALLOC_( self%fsrcrow (ilg))
+  ALLOC_( self%fsscrow (ilg))
+  ALLOC_( self%fssrow  (ilg))
+  ALLOC_( self%fsvrol  (ilg))
+  ALLOC_( self%fsvrow  (ilg))
+  ALLOC_( self%fsvrot (ilg,im))
+  ALLOC_( self%fsdbrol (ilg,nbs))
+  ALLOC_( self%fsdbrot (ilg,im,nbs))
+  ALLOC_( self%fsfbrol (ilg,nbs))
+  ALLOC_( self%fsfbrot (ilg,im,nbs))
+  ALLOC_( self%csdbrol (ilg,nbs))
+  ALLOC_( self%csdbrot (ilg,im,nbs))
+  ALLOC_( self%csfbrol (ilg,nbs))
+  ALLOC_( self%csfbrot (ilg,im,nbs))
+  ALLOC_( self%fssbrol (ilg,nbs))
+  ALLOC_( self%fssbrot (ilg,im,nbs))
+  ALLOC_( self%fsscbrol(ilg,nbs))
+  ALLOC_( self%fsscbrot(ilg,im,nbs))
+  ALLOC_( self%gamrow  (ilg))
+  ALLOC_( self%gicnrow (ilg))
+  ALLOC_( self%gtarow  (ilg))
+  ALLOC_( self%gtrow   (ilg))
+  ALLOC_( self%gtrot   (ilg,im))
+  ALLOC_( self%gtrox   (ilg,im))
+  ALLOC_( self%hflrow  (ilg))
+  ALLOC_( self%hfsrow  (ilg))
+  ALLOC_( self%hsearol (ilg))
+  ALLOC_( self%ofsgrol (ilg))
+  ALLOC_( self%olrrow  (ilg))
+  ALLOC_( self%olrcrow (ilg))
+  ALLOC_( self%parrol  (ilg))
+  ALLOC_( self%parrot (ilg,im))
+  ALLOC_( self%pblhrow (ilg))
+  ALLOC_( self%pbltrow (ilg))
+  ALLOC_( self%pchfrow (ilg))
+  ALLOC_( self%pcpcrow (ilg))
+  ALLOC_( self%pcprow  (ilg))
+  ALLOC_( self%pcpsrow (ilg))
+  ALLOC_( self%phisrow(ilg))
+  ALLOC_( self%plhfrow (ilg))
+  ALLOC_( self%pmslrol (ilg))
+  ALLOC_( self%psarow  (ilg))
+  ALLOC_( self%pshfrow (ilg))
+  ALLOC_( self%psirow  (ilg))
+  ALLOC_( self%pwatrom (ilg))
+  ALLOC_( self%pwatrow (ilg))
+  ALLOC_( self%qfsrow  (ilg))
+  ALLOC_( self%qfslrol (ilg))
+  ALLOC_( self%qfsorol (ilg))
+  ALLOC_( self%qfxrow  (ilg))
+  ALLOC_( self%qtpfrom (ilg))
+  ALLOC_( self%qtphrom (ilg))
+  ALLOC_( self%qtptrom (ilg))
+  ALLOC_( self%rainsrol(ilg))
+  ALLOC_( self%sicnrow (ilg))
+  ALLOC_( self%sicrow  (ilg))
+  ALLOC_( self%sigxrow (ilg))
+  ALLOC_( self%slimrol (ilg))
+  ALLOC_( self%slimrlw(ilg))
+  ALLOC_( self%slimrsh(ilg))
+  ALLOC_( self%slimrlh(ilg))
+  ALLOC_( self%snorow  (ilg))
+  ALLOC_( self%snorot  (ilg,im))
+  ALLOC_( self%snowsrol(ilg))
+  ALLOC_( self%sqrow   (ilg))
+  ALLOC_( self%srhrow  (ilg))
+  ALLOC_( self%srhnrow (ilg))
+  ALLOC_( self%srhxrow (ilg))
+  ALLOC_( self%stmnrow (ilg))
+  ALLOC_( self%stmxrow (ilg))
+  ALLOC_( self%strow   (ilg))
+  ALLOC_( self%surow   (ilg))
+  ALLOC_( self%svrow   (ilg))
+  ALLOC_( self%swarow  (ilg))
+  ALLOC_( self%swarol  (ilg))
+  ALLOC_( self%swxrow  (ilg))
+  ALLOC_( self%swxurow (ilg))
+  ALLOC_( self%swxvrow (ilg))
+  ALLOC_( self%tcvrow  (ilg))
+  ALLOC_( self%tfxrow  (ilg))
+  ALLOC_( self%ufsrow  (ilg))
+  ALLOC_( self%ufsrol  (ilg))
+  ALLOC_( self%ufsirol(ilg))
+  ALLOC_( self%ufsorol(ilg))
+  ALLOC_( self%vfsrow  (ilg))
+  ALLOC_( self%vfsrol  (ilg))
+  ALLOC_( self%vfsirol(ilg))
+  ALLOC_( self%vfsorol(ilg))
+  ALLOC_( self%rkmrow (ilg,ilev)) ! momentum eddy diffusivities
+  ALLOC_( self%rkhrow (ilg,ilev)) ! temperature eddy diffusivities
+  ALLOC_( self%rkqrow (ilg,ilev)) ! water vapour eddy diffusivities
 
-  ALLOC_(TKEMROW(ILG,ILEV))
-  ALLOC_(XLMROW (ILG,ILEV))
-  ALLOC_(SVARROW(ILG,ILEV))
-  ALLOC_(XLMROT (ILG,IM,ILEV))
+  ALLOC_(tkemrow(ilg,ilev))
+  ALLOC_(xlmrow (ilg,ilev))
+  ALLOC_(svarrow(ilg,ilev))
+  ALLOC_(xlmrot (ilg,im,ilev))
 
-  ALLOC_( self%SWROL(ILG))      ! Wind speed
-  ALLOC_( self%SRHROL(ILG))     ! Near-surface Relative Humidity
-  ALLOC_( self%PCPROL(ILG))     ! Total precip
-  ALLOC_( self%PCPNROL(ILG))    ! Snow precip
-  ALLOC_( self%PCPCROL(ILG))    ! Convective precip
-  ALLOC_( self%QFSIROL(ILG))    ! Evaporation including Sublimation and Transpiration
-  ALLOC_( self%QFNROL(ILG))     ! Surface Snow and Ice Sublimation Flux
-  ALLOC_( self%QFVFROL(ILG))    !
-  ALLOC_( self%UFSINSTROL(ILG)) ! Surface Downward Eastward Wind Stress
-  ALLOC_( self%VFSINSTROL(ILG)) ! Surface Downward Northward Wind Stress
-  ALLOC_( self%HFLIROL(ILG))    ! Surface Upward Latent Heat Flux
-  ALLOC_( self%HFSIROL(ILG))    ! Surface Upward Sensible Heat Flux
-  ALLOC_( self%FDLROL(ILG))     ! Surface Downwelling Longwave Radiation
-  ALLOC_( self%FLGROL(ILG))     ! Net Longwave Radiation (subtract from FDL to get upward flux))
-  ALLOC_( self%FSSROL(ILG))     ! Surface Downwelling Shortwave Radiation
-  ALLOC_( self%FSGROL(ILG))     ! Net Shortwave Radiation (subtract from FSS to get upward flux))
-  ALLOC_( self%FSSCROL(ILG))    ! Surface Downwelling Clear-Sky Shortwave Radiation
-  ALLOC_( self%FSGCROL(ILG))    ! Surface Upwelling Clear-Sky Shortwave Radiation
-                                           ! (subtract from FSSC to get upward flux))
-  ALLOC_( self%FDLCROL (ILG))   ! Surface Downwelling Clear-Sky Longwave Radiation
-  ALLOC_( self%FSOROL  (ILG))   ! TOA Incident Shortwave Radiation
-  ALLOC_( self%FSRROL  (ILG))   ! Top-of-Atmosphere Outgoing Shortwave Radiation
-  ALLOC_( self%OLRROL  (ILG))   ! TOA Outgoing Longwave Radiation
-  ALLOC_( self%OLRCROL (ILG))   ! TOA Outgoing Clear-Sky Longwave Radiation
-  ALLOC_( self%FSRCROL (ILG))   ! TOA Outgoing Clear-Sky Shortwave Radiation
-  ALLOC_( self%PWATIROL(ILG))   ! Water Vapor Path
-  ALLOC_( self%CLDTROL (ILG))   ! Total Cloud Cover Percentage
-  ALLOC_( self%CLWTROL (ILG))   ! Condensed Water Path (liquid))
-  ALLOC_( self%CICTROL(ILG))    ! Condensed Water Path (ice))
-  ALLOC_( self%BALTROL(ILG))    ! Net Downward Radiative Flux at Top of Model
-  ALLOC_( self%PMSLIROL(ILG))   ! Sea Level Pressure
-  ALLOC_( self%CDCBROL(ILG))    ! Fraction of Time Convection Occurs in Cell
-  ALLOC_( self%CSCBROL(ILG))    ! Fraction of Time Shallow Convection Occurs
-  ALLOC_( self%GTROL(ILG))      ! Surface Temperature
-  ALLOC_( self%TCDROL(ILG))     ! Pressure at top of convection
-  ALLOC_( self%BCDROL(ILG))     ! Pressure at bottom of convection
-  ALLOC_( self%PSROL(ILG))      ! Surface pressure
-  ALLOC_( self%STROL  (ILG))    ! Near surface temperature
-  ALLOC_( self%SUROL  (ILG))    ! Near surface east wind
-  ALLOC_( self%SVROL  (ILG))    ! Near surface north wind
-  ALLOC_( self%DMCROL(ILG,ILEV)) ! Net convective mass flux
-  ALLOC_( self%TAROL(ILG,ILEV))  ! Temperature (from physics))
-  ALLOC_( self%UAROL(ILG,ILEV))  ! Eastward wind (from physics))
-  ALLOC_( self%VAROL(ILG,ILEV))  ! Northward wind (from physics))
-  ALLOC_( self%QAROL(ILG,ILEV))  ! Specific humidity (from physics))
-  ALLOC_( self%RHROL(ILG,ILEV))  ! Relative humidity (from physics))
-  ALLOC_( self%ZGROL(ILG,ILEV))  ! Geopotential height (from physics))
-  ALLOC_( self%RKHROL(ILG,ILEV))  ! Eddy coefficient for temperature
-  ALLOC_( self%RKMROL(ILG,ILEV))  ! Eddy coefficient for momentum
-  ALLOC_( self%RKQROL(ILG,ILEV))  ! Water vapour eddy diffusivities
-  ALLOC_( self%TTLCROL(ILG,ILEV)) ! Clear-sky LW heating rate
-  ALLOC_( self%TTSCROL(ILG,ILEV)) ! Clear-sky SW heating rate
-  ALLOC_( self%TTPROL(ILG,ILEV))  ! Temperature tendency from model physics
-  ALLOC_( self%TTPPROL(ILG,ILEV))  !
-  ALLOC_( self%TTPVROL(ILG,ILEV))  !
-  ALLOC_( self%TTPLROL(ILG,ILEV))  ! Temperature tendency from LW heating
-  ALLOC_( self%TTPSROL(ILG,ILEV))  ! Temperature tendency from SW heating
-  ALLOC_( self%TTPCROL(ILG,ILEV))  ! Temperature tendency from convection
-  ALLOC_( self%TTPMROL(ILG,ILEV))  ! Temperature tendency from convection
-  ALLOC_( self%QTPCROL(ILG,ILEV))  ! Specific humidity tendency from convection
-  ALLOC_( self%QTPMROL(ILG,ILEV))  ! Specific humidity tendency from convection
-  ALLOC_( self%QTPPROL(ILG,ILEV))  !
-  ALLOC_( self%QTPVROL(ILG,ILEV))  !
-  ALLOC_( self%QTPROL(ILG,ILEV))  ! Specific humidity tendency from model physics
-  ALLOC_( self%CLDT3HROW(ILG))
-  ALLOC_( self%HFL3HROW (ILG))
-  ALLOC_( self%HFS3HROW (ILG))
-  ALLOC_( self%ROF3HROL (ILG))
-  ALLOC_( self%WGL3HROW (ILG))
-  ALLOC_( self%WGF3HROW (ILG))
-  ALLOC_( self%PCP3HROW (ILG))
-  ALLOC_( self%PCPC3HROW(ILG))
-  ALLOC_( self%PCPL3HROW  (ILG))
-  ALLOC_( self%PCPS3HROW(ILG))
-  ALLOC_( self%PCPN3HROW(ILG))
-  ALLOC_( self%FDL3HROW (ILG))
-  ALLOC_( self%FDLC3HROW(ILG))
-  ALLOC_( self%FLG3HROW (ILG))
-  ALLOC_( self%FSS3HROW (ILG))
-  ALLOC_( self%FSSC3HROW(ILG))
-  ALLOC_( self%FSD3HROW (ILG))
-  ALLOC_( self%FSG3HROW (ILG))
-  ALLOC_( self%FSGC3HROW(ILG))
-  ALLOC_( self%SQ3HROW  (ILG))
-  ALLOC_( self%ST3HROW  (ILG))
-  ALLOC_( self%SU3HROW  (ILG))
-  ALLOC_( self%SV3HROW  (ILG))
-  ALLOC_( self%OLR3HROW  (ILG)) ! All-sky outgoing thermal TOA
-  ALLOC_( self%FSR3HROW  (ILG)) ! All-sky outgoing solar TOA
-  ALLOC_( self%OLRC3HROW (ILG)) ! Clear-sky outgoing thermal TOA
-  ALLOC_( self%FSRC3HROW (ILG)) ! Clear-sky outgoing solar TOA
-  ALLOC_( self%FSO3HROW  (ILG)) ! Incident solar at TOA
-  ALLOC_( self%PWAT3HROW (ILG)) ! Precipitable water
-  ALLOC_( self%CLWT3HROW (ILG)) ! Vertically integrated non-precipitating liquid water
-  ALLOC_( self%CICT3HROW (ILG)) ! Vertically integrated non-precipitating ice water
-  ALLOC_( self%PMSL3HROW (ILG)) ! Sea-level pressure
-  ALLOC_( self%ISEEDROW(ILG,4))
-  ALLOC_( self%BLAKROW(ILG))
-  ALLOC_( self%HLAKROW(ILG))
-  ALLOC_( self%LDMXROW(ILG))
-  ALLOC_( self%LLAKROW(ILG))
-  ALLOC_( self%LRIMROW(ILG))
-  ALLOC_( self%LRINROW(ILG))
-  ALLOC_( self%LUIMROW(ILG))
-  ALLOC_( self%LUINROW(ILG))
-  ALLOC_( self%LZICROW(ILG))
+  ALLOC_( self%swrol(ilg))      ! wind speed
+  ALLOC_( self%srhrol(ilg))     ! near-surface relative humidity
+  ALLOC_( self%pcprol(ilg))     ! total precip
+  ALLOC_( self%pcpnrol(ilg))    ! snow precip
+  ALLOC_( self%pcpcrol(ilg))    ! convective precip
+  ALLOC_( self%qfsirol(ilg))    ! evaporation including sublimation and transpiration
+  ALLOC_( self%qfnrol(ilg))     ! surface snow and ice sublimation flux
+  ALLOC_( self%qfvfrol(ilg))    !
+  ALLOC_( self%ufsinstrol(ilg)) ! surface downward eastward wind stress
+  ALLOC_( self%vfsinstrol(ilg)) ! surface downward northward wind stress
+  ALLOC_( self%hflirol(ilg))    ! surface upward latent heat flux
+  ALLOC_( self%hfsirol(ilg))    ! surface upward sensible heat flux
+  ALLOC_( self%fdlrol(ilg))     ! surface downwelling longwave radiation
+  ALLOC_( self%flgrol(ilg))     ! net longwave radiation (subtract from fdl to get upward flux))
+  ALLOC_( self%fssrol(ilg))     ! surface downwelling shortwave radiation
+  ALLOC_( self%fsgrol(ilg))     ! net shortwave radiation (subtract from fss to get upward flux))
+  ALLOC_( self%fsscrol(ilg))    ! surface downwelling clear-sky shortwave radiation
+  ALLOC_( self%fsgcrol(ilg))    ! surface upwelling clear-sky shortwave radiation
+                                           ! (subtract from fssc to get upward flux))
+  ALLOC_( self%fdlcrol (ilg))   ! surface downwelling clear-sky longwave radiation
+  ALLOC_( self%fsorol  (ilg))   ! toa incident shortwave radiation
+  ALLOC_( self%fsrrol  (ilg))   ! top-of-atmosphere outgoing shortwave radiation
+  ALLOC_( self%olrrol  (ilg))   ! toa outgoing longwave radiation
+  ALLOC_( self%olrcrol (ilg))   ! toa outgoing clear-sky longwave radiation
+  ALLOC_( self%fsrcrol (ilg))   ! toa outgoing clear-sky shortwave radiation
+  ALLOC_( self%pwatirol(ilg))   ! water vapor path
+  ALLOC_( self%cldtrol (ilg))   ! total cloud cover percentage
+  ALLOC_( self%clwtrol (ilg))   ! condensed water path (liquid))
+  ALLOC_( self%cictrol(ilg))    ! condensed water path (ice))
+  ALLOC_( self%baltrol(ilg))    ! net downward radiative flux at top of model
+  ALLOC_( self%pmslirol(ilg))   ! sea level pressure
+  ALLOC_( self%cdcbrol(ilg))    ! fraction of time convection occurs in cell
+  ALLOC_( self%cscbrol(ilg))    ! fraction of time shallow convection occurs
+  ALLOC_( self%gtrol(ilg))      ! surface temperature
+  ALLOC_( self%tcdrol(ilg))     ! pressure at top of convection
+  ALLOC_( self%bcdrol(ilg))     ! pressure at bottom of convection
+  ALLOC_( self%psrol(ilg))      ! surface pressure
+  ALLOC_( self%strol  (ilg))    ! near surface temperature
+  ALLOC_( self%surol  (ilg))    ! near surface east wind
+  ALLOC_( self%svrol  (ilg))    ! near surface north wind
+  ALLOC_( self%dmcrol(ilg,ilev)) ! net convective mass flux
+  ALLOC_( self%tarol(ilg,ilev))  ! temperature (from physics))
+  ALLOC_( self%uarol(ilg,ilev))  ! eastward wind (from physics))
+  ALLOC_( self%varol(ilg,ilev))  ! northward wind (from physics))
+  ALLOC_( self%qarol(ilg,ilev))  ! specific humidity (from physics))
+  ALLOC_( self%rhrol(ilg,ilev))  ! relative humidity (from physics))
+  ALLOC_( self%zgrol(ilg,ilev))  ! geopotential height (from physics))
+  ALLOC_( self%rkhrol(ilg,ilev))  ! eddy coefficient for temperature
+  ALLOC_( self%rkmrol(ilg,ilev))  ! eddy coefficient for momentum
+  ALLOC_( self%rkqrol(ilg,ilev))  ! water vapour eddy diffusivities
+  ALLOC_( self%ttlcrol(ilg,ilev)) ! clear-sky lw heating rate
+  ALLOC_( self%ttscrol(ilg,ilev)) ! clear-sky sw heating rate
+  ALLOC_( self%ttprol(ilg,ilev))  ! temperature tendency from model physics
+  ALLOC_( self%ttpprol(ilg,ilev))  !
+  ALLOC_( self%ttpvrol(ilg,ilev))  !
+  ALLOC_( self%ttplrol(ilg,ilev))  ! temperature tendency from lw heating
+  ALLOC_( self%ttpsrol(ilg,ilev))  ! temperature tendency from sw heating
+  ALLOC_( self%ttpcrol(ilg,ilev))  ! temperature tendency from convection
+  ALLOC_( self%ttpmrol(ilg,ilev))  ! temperature tendency from convection
+  ALLOC_( self%qtpcrol(ilg,ilev))  ! specific humidity tendency from convection
+  ALLOC_( self%qtpmrol(ilg,ilev))  ! specific humidity tendency from convection
+  ALLOC_( self%qtpprol(ilg,ilev))  !
+  ALLOC_( self%qtpvrol(ilg,ilev))  !
+  ALLOC_( self%qtprol(ilg,ilev))  ! specific humidity tendency from model physics
+  ALLOC_( self%cldt3hrow(ilg))
+  ALLOC_( self%hfl3hrow (ilg))
+  ALLOC_( self%hfs3hrow (ilg))
+  ALLOC_( self%rof3hrol (ilg))
+  ALLOC_( self%wgl3hrow (ilg))
+  ALLOC_( self%wgf3hrow (ilg))
+  ALLOC_( self%pcp3hrow (ilg))
+  ALLOC_( self%pcpc3hrow(ilg))
+  ALLOC_( self%pcpl3hrow  (ilg))
+  ALLOC_( self%pcps3hrow(ilg))
+  ALLOC_( self%pcpn3hrow(ilg))
+  ALLOC_( self%fdl3hrow (ilg))
+  ALLOC_( self%fdlc3hrow(ilg))
+  ALLOC_( self%flg3hrow (ilg))
+  ALLOC_( self%fss3hrow (ilg))
+  ALLOC_( self%fssc3hrow(ilg))
+  ALLOC_( self%fsd3hrow (ilg))
+  ALLOC_( self%fsg3hrow (ilg))
+  ALLOC_( self%fsgc3hrow(ilg))
+  ALLOC_( self%sq3hrow  (ilg))
+  ALLOC_( self%st3hrow  (ilg))
+  ALLOC_( self%su3hrow  (ilg))
+  ALLOC_( self%sv3hrow  (ilg))
+  ALLOC_( self%olr3hrow  (ilg)) ! all-sky outgoing thermal toa
+  ALLOC_( self%fsr3hrow  (ilg)) ! all-sky outgoing solar toa
+  ALLOC_( self%olrc3hrow (ilg)) ! clear-sky outgoing thermal toa
+  ALLOC_( self%fsrc3hrow (ilg)) ! clear-sky outgoing solar toa
+  ALLOC_( self%fso3hrow  (ilg)) ! incident solar at toa
+  ALLOC_( self%pwat3hrow (ilg)) ! precipitable water
+  ALLOC_( self%clwt3hrow (ilg)) ! vertically integrated non-precipitating liquid water
+  ALLOC_( self%cict3hrow (ilg)) ! vertically integrated non-precipitating ice water
+  ALLOC_( self%pmsl3hrow (ilg)) ! sea-level pressure
+  ALLOC_( self%iseedrow(ilg,4))
+  ALLOC_( self%blakrow(ilg))
+  ALLOC_( self%hlakrow(ilg))
+  ALLOC_( self%ldmxrow(ilg))
+  ALLOC_( self%llakrow(ilg))
+  ALLOC_( self%lrimrow(ilg))
+  ALLOC_( self%lrinrow(ilg))
+  ALLOC_( self%luimrow(ilg))
+  ALLOC_( self%luinrow(ilg))
+  ALLOC_( self%lzicrow(ilg))
   if (self%config%cslm) then
-    ALLOC_( self%DELUROW(ILG))
-    ALLOC_( self%DTMPROW(ILG))
-    ALLOC_( self%EXPWROW(ILG))
-    ALLOC_( self%GREDROW(ILG))
-    ALLOC_( self%NLKLROW(ILG))
-    ALLOC_( self%RHOMROW(ILG))
-    ALLOC_( self%T0LKROW(ILG))
-    ALLOC_( self%TKELROW(ILG))
-    ALLOC_( self%TLAKROW(ILG,NLKLM))
-    ALLOC_( self%FLGLROW(ILG))
-    ALLOC_( self%FNLROW (ILG))
-    ALLOC_( self%FSGLROW(ILG))
-    ALLOC_( self%HFCLROW(ILG))
-    ALLOC_( self%HFLLROW(ILG))
-    ALLOC_( self%HFSLROW(ILG))
-    ALLOC_( self%HMFLROW(ILG))
-    ALLOC_( self%PILROW (ILG))
-    ALLOC_( self%QFLROW (ILG))
+    ALLOC_( self%delurow(ilg))
+    ALLOC_( self%dtmprow(ilg))
+    ALLOC_( self%expwrow(ilg))
+    ALLOC_( self%gredrow(ilg))
+    ALLOC_( self%nlklrow(ilg))
+    ALLOC_( self%rhomrow(ilg))
+    ALLOC_( self%t0lkrow(ilg))
+    ALLOC_( self%tkelrow(ilg))
+    ALLOC_( self%tlakrow(ilg,nlklm))
+    ALLOC_( self%flglrow(ilg))
+    ALLOC_( self%fnlrow (ilg))
+    ALLOC_( self%fsglrow(ilg))
+    ALLOC_( self%hfclrow(ilg))
+    ALLOC_( self%hfllrow(ilg))
+    ALLOC_( self%hfslrow(ilg))
+    ALLOC_( self%hmflrow(ilg))
+    ALLOC_( self%pilrow (ilg))
+    ALLOC_( self%qflrow (ilg))
   endif
   if (self%config%flake) then
-    ALLOC_( self%LSHPROW (ILG))
-    ALLOC_( self%LTAVROW (ILG))
-    ALLOC_( self%LTICROW (ILG))
-    ALLOC_( self%LTMXROW (ILG))
-    ALLOC_( self%LTSNROW (ILG))
-    ALLOC_( self%LTWBROW (ILG))
-    ALLOC_( self%LZSNROW (ILG))
+    ALLOC_( self%lshprow (ilg))
+    ALLOC_( self%ltavrow (ilg))
+    ALLOC_( self%lticrow (ilg))
+    ALLOC_( self%ltmxrow (ilg))
+    ALLOC_( self%ltsnrow (ilg))
+    ALLOC_( self%ltwbrow (ilg))
+    ALLOC_( self%lzsnrow (ilg))
   endif
-  ALLOC_( self%EOSTROW (ILG))
-  ALLOC_( self%EOSTROL (ILG))
-  ALLOC_( self%ESCVROW (ILG))
-  ALLOC_( self%EHCVROW (ILG))
-  ALLOC_( self%ESEVROW (ILG))
-  ALLOC_( self%EHEVROW (ILG))
+  ALLOC_( self%eostrow (ilg))
+  ALLOC_( self%eostrol (ilg))
+  ALLOC_( self%escvrow (ilg))
+  ALLOC_( self%ehcvrow (ilg))
+  ALLOC_( self%esevrow (ilg))
+  ALLOC_( self%ehevrow (ilg))
   if (self%config%transient_aerosol_emissions) then
-    ALLOC_( self%FBBCROW (ILG,LEVWF))
-    ALLOC_( self%FBBCROL (ILG,LEVWF))
-    ALLOC_( self%FAIRROW (ILG,LEVAIR))
-    ALLOC_( self%FAIRROL (ILG,LEVAIR))
+    ALLOC_( self%fbbcrow (ilg,levwf))
+    ALLOC_( self%fbbcrol (ilg,levwf))
+    ALLOC_( self%fairrow (ilg,levair))
+    ALLOC_( self%fairrol (ilg,levair))
 
     if (self%config%emists) then
-      ALLOC_( self%SAIRROW(ILG))
-      ALLOC_( self%SSFCROW(ILG))
-      ALLOC_( self%SBIOROW(ILG))
-      ALLOC_( self%SSHIROW(ILG))
-      ALLOC_( self%SSTKROW(ILG))
-      ALLOC_( self%SFIRROW(ILG))
-      ALLOC_( self%SAIRROL(ILG))
-      ALLOC_( self%SSFCROL(ILG))
-      ALLOC_( self%SBIOROL(ILG))
-      ALLOC_( self%SSHIROL(ILG))
-      ALLOC_( self%SSTKROL(ILG))
-      ALLOC_( self%SFIRROL(ILG))
-      ALLOC_( self%OAIRROW(ILG))
-      ALLOC_( self%OSFCROW(ILG))
-      ALLOC_( self%OBIOROW(ILG))
-      ALLOC_( self%OSHIROW(ILG))
-      ALLOC_( self%OSTKROW(ILG))
-      ALLOC_( self%OFIRROW(ILG))
-      ALLOC_( self%OAIRROL(ILG))
-      ALLOC_( self%OSFCROL(ILG))
-      ALLOC_( self%OBIOROL(ILG))
-      ALLOC_( self%OSHIROL(ILG))
-      ALLOC_( self%OSTKROL(ILG))
-      ALLOC_( self%OFIRROL(ILG))
-      ALLOC_( self%BAIRROW(ILG))
-      ALLOC_( self%BSFCROW(ILG))
-      ALLOC_( self%BBIOROW(ILG))
-      ALLOC_( self%BSHIROW(ILG))
-      ALLOC_( self%BSTKROW(ILG))
-      ALLOC_( self%BFIRROW(ILG))
-      ALLOC_( self%BAIRROL(ILG))
-      ALLOC_( self%BSFCROL(ILG))
-      ALLOC_( self%BBIOROL(ILG))
-      ALLOC_( self%BSHIROL(ILG))
-      ALLOC_( self%BSTKROL(ILG))
-      ALLOC_( self%BFIRROL(ILG))
+      ALLOC_( self%sairrow(ilg))
+      ALLOC_( self%ssfcrow(ilg))
+      ALLOC_( self%sbiorow(ilg))
+      ALLOC_( self%sshirow(ilg))
+      ALLOC_( self%sstkrow(ilg))
+      ALLOC_( self%sfirrow(ilg))
+      ALLOC_( self%sairrol(ilg))
+      ALLOC_( self%ssfcrol(ilg))
+      ALLOC_( self%sbiorol(ilg))
+      ALLOC_( self%sshirol(ilg))
+      ALLOC_( self%sstkrol(ilg))
+      ALLOC_( self%sfirrol(ilg))
+      ALLOC_( self%oairrow(ilg))
+      ALLOC_( self%osfcrow(ilg))
+      ALLOC_( self%obiorow(ilg))
+      ALLOC_( self%oshirow(ilg))
+      ALLOC_( self%ostkrow(ilg))
+      ALLOC_( self%ofirrow(ilg))
+      ALLOC_( self%oairrol(ilg))
+      ALLOC_( self%osfcrol(ilg))
+      ALLOC_( self%obiorol(ilg))
+      ALLOC_( self%oshirol(ilg))
+      ALLOC_( self%ostkrol(ilg))
+      ALLOC_( self%ofirrol(ilg))
+      ALLOC_( self%bairrow(ilg))
+      ALLOC_( self%bsfcrow(ilg))
+      ALLOC_( self%bbiorow(ilg))
+      ALLOC_( self%bshirow(ilg))
+      ALLOC_( self%bstkrow(ilg))
+      ALLOC_( self%bfirrow(ilg))
+      ALLOC_( self%bairrol(ilg))
+      ALLOC_( self%bsfcrol(ilg))
+      ALLOC_( self%bbiorol(ilg))
+      ALLOC_( self%bshirol(ilg))
+      ALLOC_( self%bstkrol(ilg))
+      ALLOC_( self%bfirrol(ilg))
     endif
   endif
 
   if (self%config%pla .and. self%config%pfrc) then
-    ALLOC_( self%AMLDFROW(ILG,ILEV))
-    ALLOC_( self%AMLDFROL(ILG,ILEV))
-    ALLOC_( self%REAMFROW(ILG,ILEV))
-    ALLOC_( self%REAMFROL(ILG,ILEV))
-    ALLOC_( self%VEAMFROW(ILG,ILEV))
-    ALLOC_( self%VEAMFROL(ILG,ILEV))
-    ALLOC_( self%FR1FROW(ILG,ILEV))
-    ALLOC_( self%FR1FROL(ILG,ILEV))
-    ALLOC_( self%FR2FROW(ILG,ILEV))
-    ALLOC_( self%FR2FROL(ILG,ILEV))
-    ALLOC_( self%SSLDFROW(ILG,ILEV))
-    ALLOC_( self%SSLDFROL(ILG,ILEV))
-    ALLOC_( self%RESSFROW(ILG,ILEV))
-    ALLOC_( self%RESSFROL(ILG,ILEV))
-    ALLOC_( self%VESSFROW(ILG,ILEV))
-    ALLOC_( self%VESSFROL(ILG,ILEV))
-    ALLOC_( self%DSLDFROW(ILG,ILEV))
-    ALLOC_( self%DSLDFROL(ILG,ILEV))
-    ALLOC_( self%REDSFROW(ILG,ILEV))
-    ALLOC_( self%REDSFROL(ILG,ILEV))
-    ALLOC_( self%VEDSFROW(ILG,ILEV))
-    ALLOC_( self%VEDSFROL(ILG,ILEV))
-    ALLOC_( self%BCLDFROW(ILG,ILEV))
-    ALLOC_( self%BCLDFROL(ILG,ILEV))
-    ALLOC_( self%REBCFROW(ILG,ILEV))
-    ALLOC_( self%REBCFROL(ILG,ILEV))
-    ALLOC_( self%VEBCFROW(ILG,ILEV))
-    ALLOC_( self%VEBCFROL(ILG,ILEV))
-    ALLOC_( self%OCLDFROW(ILG,ILEV))
-    ALLOC_( self%OCLDFROL(ILG,ILEV))
-    ALLOC_( self%REOCFROW(ILG,ILEV))
-    ALLOC_( self%REOCFROL(ILG,ILEV))
-    ALLOC_( self%VEOCFROW(ILG,ILEV))
-    ALLOC_( self%VEOCFROL(ILG,ILEV))
-    ALLOC_( self%ZCDNFROW(ILG,ILEV))
-    ALLOC_( self%ZCDNFROL(ILG,ILEV))
-    ALLOC_( self%BCICFROW(ILG,ILEV))
-    ALLOC_( self%BCICFROL(ILG,ILEV))
-    ALLOC_( self%BCDPFROW(ILG))
-    ALLOC_( self%BCDPFROL(ILG))
+    ALLOC_( self%amldfrow(ilg,ilev))
+    ALLOC_( self%amldfrol(ilg,ilev))
+    ALLOC_( self%reamfrow(ilg,ilev))
+    ALLOC_( self%reamfrol(ilg,ilev))
+    ALLOC_( self%veamfrow(ilg,ilev))
+    ALLOC_( self%veamfrol(ilg,ilev))
+    ALLOC_( self%fr1frow(ilg,ilev))
+    ALLOC_( self%fr1frol(ilg,ilev))
+    ALLOC_( self%fr2frow(ilg,ilev))
+    ALLOC_( self%fr2frol(ilg,ilev))
+    ALLOC_( self%ssldfrow(ilg,ilev))
+    ALLOC_( self%ssldfrol(ilg,ilev))
+    ALLOC_( self%ressfrow(ilg,ilev))
+    ALLOC_( self%ressfrol(ilg,ilev))
+    ALLOC_( self%vessfrow(ilg,ilev))
+    ALLOC_( self%vessfrol(ilg,ilev))
+    ALLOC_( self%dsldfrow(ilg,ilev))
+    ALLOC_( self%dsldfrol(ilg,ilev))
+    ALLOC_( self%redsfrow(ilg,ilev))
+    ALLOC_( self%redsfrol(ilg,ilev))
+    ALLOC_( self%vedsfrow(ilg,ilev))
+    ALLOC_( self%vedsfrol(ilg,ilev))
+    ALLOC_( self%bcldfrow(ilg,ilev))
+    ALLOC_( self%bcldfrol(ilg,ilev))
+    ALLOC_( self%rebcfrow(ilg,ilev))
+    ALLOC_( self%rebcfrol(ilg,ilev))
+    ALLOC_( self%vebcfrow(ilg,ilev))
+    ALLOC_( self%vebcfrol(ilg,ilev))
+    ALLOC_( self%ocldfrow(ilg,ilev))
+    ALLOC_( self%ocldfrol(ilg,ilev))
+    ALLOC_( self%reocfrow(ilg,ilev))
+    ALLOC_( self%reocfrol(ilg,ilev))
+    ALLOC_( self%veocfrow(ilg,ilev))
+    ALLOC_( self%veocfrol(ilg,ilev))
+    ALLOC_( self%zcdnfrow(ilg,ilev))
+    ALLOC_( self%zcdnfrol(ilg,ilev))
+    ALLOC_( self%bcicfrow(ilg,ilev))
+    ALLOC_( self%bcicfrol(ilg,ilev))
+    ALLOC_( self%bcdpfrow(ilg))
+    ALLOC_( self%bcdpfrol(ilg))
   endif
 
-  ALLOC_( self%XFSROW  (ILG,NTRAC))
-  ALLOC_( self%XSFXROL (ILG,NTRAC))
-  ALLOC_( self%XSFXROW (ILG,NTRAC))
-  ALLOC_( self%XSRFROL (ILG,NTRAC))
-  ALLOC_( self%XSRFROW (ILG,NTRAC))
-  ALLOC_( self%XTPFROM (ILG,NTRAC))
-  ALLOC_( self%XTPHROM (ILG,NTRAC))
-  ALLOC_( self%XTPTROM (ILG,NTRAC))
-  ALLOC_( self%XTVIROS (ILG,NTRAC))
-  ALLOC_( self%XTVIROW (ILG,NTRAC))
-  ALLOC_( self%XTVIROM (ILG,NTRAC))
-  ALLOC_( self%XWF0ROL (ILG,ILEV,NTRAC))
-  ALLOC_( self%XWFMROL (ILG,ILEV,NTRAC))
-  ALLOC_( self%ALICROT(ILG,NTLD,ICAN+1))
-  ALLOC_( self%ALVCROT(ILG,NTLD,ICAN+1))
-  ALLOC_( self%CLAYROT(ILG,NTLD,IGND))
-  ALLOC_( self%CMASROT(ILG,NTLD,ICAN))
-  ALLOC_( self%DZGROW (ILG,IGND))
-  ALLOC_( self%FCANROT(ILG,NTLD,ICAN+1))
-  ALLOC_( self%GFLXROW(ILG,IGND))
-  ALLOC_( self%HFCGROW(ILG,IGND))
-  ALLOC_( self%HMFGROW(ILG,IGND))
-  ALLOC_( self%LAMNROT(ILG,NTLD,ICAN))
-  ALLOC_( self%LAMXROT(ILG,NTLD,ICAN))
-  ALLOC_( self%LNZ0ROT(ILG,NTLD,ICAN+1))
-  ALLOC_( self%ORGMROT(ILG,NTLD,IGND))
-  ALLOC_( self%PORGROW(ILG,IGND))
-  ALLOC_( self%FCAPROW(ILG,IGND))
-  ALLOC_( self%DLZWROT(ILG,NTLD,IGND))
-  ALLOC_( self%PORGROT(ILG,NTLD,IGND))
-  ALLOC_( self%THFCROT(ILG,NTLD,IGND))
-  ALLOC_( self%THLWROT(ILG,NTLD,IGND))
-  ALLOC_( self%THRROT (ILG,NTLD,IGND))
-  ALLOC_( self%THMROT (ILG,NTLD,IGND))
-  ALLOC_( self%BIROT  (ILG,NTLD,IGND))
-  ALLOC_( self%PSISROT(ILG,NTLD,IGND))
-  ALLOC_( self%GRKSROT(ILG,NTLD,IGND))
-  ALLOC_( self%THRAROT(ILG,NTLD,IGND))
-  ALLOC_( self%HCPSROT(ILG,NTLD,IGND))
-  ALLOC_( self%TCSROT (ILG,NTLD,IGND))
-  ALLOC_( self%PSIWROT(ILG,NTLD,IGND))
-  ALLOC_( self%ZBTWROT(ILG,NTLD,IGND))
-  ALLOC_( self%ISNDROT(ILG,NTLD,IGND))
-  ALLOC_( self%QFVGROW(ILG,IGND))
-  ALLOC_( self%ROOTROT(ILG,NTLD,ICAN))
-  ALLOC_( self%SANDROT(ILG,NTLD,IGND))
-  ALLOC_( self%TGROW  (ILG,IGND))
-  ALLOC_( self%TGROT  (ILG,NTLD,IGND))
-  ALLOC_( self%THICROT(ILG,NTLD,IGND))
-  ALLOC_( self%THLQROT(ILG,NTLD,IGND))
-  ALLOC_( self%WGFROW (ILG,IGND))
-  ALLOC_( self%WGLROW (ILG,IGND))
+  ALLOC_( self%xfsrow  (ilg,ntrac))
+  ALLOC_( self%xsfxrol (ilg,ntrac))
+  ALLOC_( self%xsfxrow (ilg,ntrac))
+  ALLOC_( self%xsrfrol (ilg,ntrac))
+  ALLOC_( self%xsrfrow (ilg,ntrac))
+  ALLOC_( self%xtpfrom (ilg,ntrac))
+  ALLOC_( self%xtphrom (ilg,ntrac))
+  ALLOC_( self%xtptrom (ilg,ntrac))
+  ALLOC_( self%xtviros (ilg,ntrac))
+  ALLOC_( self%xtvirow (ilg,ntrac))
+  ALLOC_( self%xtvirom (ilg,ntrac))
+  ALLOC_( self%xwf0rol (ilg,ilev,ntrac))
+  ALLOC_( self%xwfmrol (ilg,ilev,ntrac))
+  ALLOC_( self%alicrot(ilg,ntld,ican+1))
+  ALLOC_( self%alvcrot(ilg,ntld,ican+1))
+  ALLOC_( self%clayrot(ilg,ntld,ignd))
+  ALLOC_( self%cmasrot(ilg,ntld,ican))
+  ALLOC_( self%dzgrow (ilg,ignd))
+  ALLOC_( self%fcanrot(ilg,ntld,ican+1))
+  ALLOC_( self%gflxrow(ilg,ignd))
+  ALLOC_( self%hfcgrow(ilg,ignd))
+  ALLOC_( self%hmfgrow(ilg,ignd))
+  ALLOC_( self%lamnrot(ilg,ntld,ican))
+  ALLOC_( self%lamxrot(ilg,ntld,ican))
+  ALLOC_( self%lnz0rot(ilg,ntld,ican+1))
+  ALLOC_( self%orgmrot(ilg,ntld,ignd))
+  ALLOC_( self%porgrow(ilg,ignd))
+  ALLOC_( self%fcaprow(ilg,ignd))
+  ALLOC_( self%dlzwrot(ilg,ntld,ignd))
+  ALLOC_( self%porgrot(ilg,ntld,ignd))
+  ALLOC_( self%thfcrot(ilg,ntld,ignd))
+  ALLOC_( self%thlwrot(ilg,ntld,ignd))
+  ALLOC_( self%thrrot (ilg,ntld,ignd))
+  ALLOC_( self%thmrot (ilg,ntld,ignd))
+  ALLOC_( self%birot  (ilg,ntld,ignd))
+  ALLOC_( self%psisrot(ilg,ntld,ignd))
+  ALLOC_( self%grksrot(ilg,ntld,ignd))
+  ALLOC_( self%thrarot(ilg,ntld,ignd))
+  ALLOC_( self%hcpsrot(ilg,ntld,ignd))
+  ALLOC_( self%tcsrot (ilg,ntld,ignd))
+  ALLOC_( self%psiwrot(ilg,ntld,ignd))
+  ALLOC_( self%zbtwrot(ilg,ntld,ignd))
+  ALLOC_( self%isndrot(ilg,ntld,ignd))
+  ALLOC_( self%qfvgrow(ilg,ignd))
+  ALLOC_( self%rootrot(ilg,ntld,ican))
+  ALLOC_( self%sandrot(ilg,ntld,ignd))
+  ALLOC_( self%tgrow  (ilg,ignd))
+  ALLOC_( self%tgrot  (ilg,ntld,ignd))
+  ALLOC_( self%thicrot(ilg,ntld,ignd))
+  ALLOC_( self%thlqrot(ilg,ntld,ignd))
+  ALLOC_( self%wgfrow (ilg,ignd))
+  ALLOC_( self%wglrow (ilg,ignd))
 
-  ALLOC_( self%ANROW  (ILG))
-  ALLOC_( self%ANROT  (ILG,IM))
-  ALLOC_( self%DPTHROT(ILG,NTLD))
-  ALLOC_( self%ALGDVROT(ILG,NTLD))
-  ALLOC_( self%ALGDNROT(ILG,NTLD))
-  ALLOC_( self%ALGWVROT(ILG,NTLD))
-  ALLOC_( self%ALGWNROT(ILG,NTLD))
-  ALLOC_( self%IGDRROT(ILG,NTLD))
-  ALLOC_( self%DPTHROW(ILG))
-  ALLOC_( self%DRNROT (ILG,NTLD))
-  ALLOC_( self%DRROW  (ILG))
-  ALLOC_( self%FLGGROW(ILG))
-  ALLOC_( self%FLGNROW(ILG))
-  ALLOC_( self%FLGVROW(ILG))
-  ALLOC_( self%FNLAROW(ILG))
-  ALLOC_( self%FNROW  (ILG))
-  ALLOC_( self%FNROT  (ILG,IM))
-  ALLOC_( self%FSGGROW(ILG))
-  ALLOC_( self%FSGNROW(ILG))
-  ALLOC_( self%FSGVROW(ILG))
-  ALLOC_( self%FVGROW (ILG))
-  ALLOC_( self%FVNROW (ILG))
-  ALLOC_( self%GAROW  (ILG))
-  ALLOC_( self%GSNOROW(ILG))
-  ALLOC_( self%HBLROW (ILG))
-  ALLOC_( self%HFCNROW(ILG))
-  ALLOC_( self%HFCVROW(ILG))
-  ALLOC_( self%HFLGROW(ILG))
-  ALLOC_( self%HFLNROW(ILG))
-  ALLOC_( self%HFLVROW(ILG))
-  ALLOC_( self%HFSGROW(ILG))
-  ALLOC_( self%HFSNROW(ILG))
-  ALLOC_( self%HFSVROW(ILG))
-  ALLOC_( self%HMFNROW(ILG))
-  ALLOC_( self%HMFVROW(ILG))
-  ALLOC_( self%ILMOROW(ILG))
-  ALLOC_( self%MVROT  (ILG,NTLD))
-  ALLOC_( self%MVROW  (ILG))
-  ALLOC_( self%PCPNROW(ILG))
-  ALLOC_( self%PETROW (ILG))
-  ALLOC_( self%PIGROW (ILG))
-  ALLOC_( self%PINROW (ILG))
-  ALLOC_( self%PIVFROW(ILG))
-  ALLOC_( self%PIVLROW(ILG))
-  ALLOC_( self%QFGROW (ILG))
-  ALLOC_( self%QFNROW (ILG))
-  ALLOC_( self%QFVFROW(ILG))
-  ALLOC_( self%QFVLROW(ILG))
-  ALLOC_( self%RHONROW(ILG))
-  ALLOC_( self%RHONROT(ILG,IM))
-  ALLOC_( self%ROFBROW(ILG))
-  ALLOC_( self%REFROT (ILG,IM))
-  ALLOC_( self%REFROW(ILG))
-  ALLOC_( self%BCSNROT(ILG,IM))
-  ALLOC_( self%BCSNROW(ILG))
-  ALLOC_( self%ROFNROW(ILG))
-  ALLOC_( self%ROFOROL(ILG))
-  ALLOC_( self%ROFOROW(ILG))
-  ALLOC_( self%ROFROL (ILG))
-  ALLOC_( self%ROFROW (ILG))
-  ALLOC_( self%ROFSROW(ILG))
-  ALLOC_( self%ROFVROW(ILG))
-  ALLOC_( self%ROVGROW(ILG))
-  ALLOC_( self%SKYGROW(ILG))
-  ALLOC_( self%SKYNROW(ILG))
-  ALLOC_( self%SMLTROW(ILG))
-  ALLOC_( self%SOCIROT (ILG,NTLD))
-  ALLOC_( self%TBASROW(ILG))
-  ALLOC_( self%TBASROT(ILG,NTLD))
-  ALLOC_( self%TNROW  (ILG))
-  ALLOC_( self%TNROT  (ILG,IM))
-  ALLOC_( self%TTROW  (ILG))
-  ALLOC_( self%TTROT  (ILG,NTLD))
-  ALLOC_( self%TVROW  (ILG))
-  ALLOC_( self%TVROT  (ILG,NTLD))
-  ALLOC_( self%UEROW  (ILG))
-  ALLOC_( self%WTABROW(ILG))
-  ALLOC_( self%WTRGROW(ILG))
-  ALLOC_( self%WTRNROW(ILG))
-  ALLOC_( self%WTRVROW(ILG))
-  ALLOC_( self%WVFROW (ILG))
-  ALLOC_( self%WVFROT (ILG,NTLD))
-  ALLOC_( self%WVLROW (ILG))
-  ALLOC_( self%WVLROT (ILG,NTLD))
-  ALLOC_( self%ZNROW  (ILG))
-  ALLOC_( self%DEPBROW(ILG))
-  ALLOC_( self%TPNDROT(ILG,NTLD))
-  ALLOC_( self%ZPNDROW(ILG))
-  ALLOC_( self%ZPNDROT(ILG,NTLD))
-  ALLOC_( self%TAVROT (ILG,NTLD))
-  ALLOC_( self%QAVROT (ILG,NTLD))
-  ALLOC_( self%WSNOROW(ILG))
-  ALLOC_( self%WSNOROT(ILG,IM))
+  ALLOC_( self%anrow  (ilg))
+  ALLOC_( self%anrot  (ilg,im))
+  ALLOC_( self%dpthrot(ilg,ntld))
+  ALLOC_( self%algdvrot(ilg,ntld))
+  ALLOC_( self%algdnrot(ilg,ntld))
+  ALLOC_( self%algwvrot(ilg,ntld))
+  ALLOC_( self%algwnrot(ilg,ntld))
+  ALLOC_( self%igdrrot(ilg,ntld))
+  ALLOC_( self%dpthrow(ilg))
+  ALLOC_( self%drnrot (ilg,ntld))
+  ALLOC_( self%drrow  (ilg))
+  ALLOC_( self%flggrow(ilg))
+  ALLOC_( self%flgnrow(ilg))
+  ALLOC_( self%flgvrow(ilg))
+  ALLOC_( self%fnlarow(ilg))
+  ALLOC_( self%fnrow  (ilg))
+  ALLOC_( self%fnrot  (ilg,im))
+  ALLOC_( self%fsggrow(ilg))
+  ALLOC_( self%fsgnrow(ilg))
+  ALLOC_( self%fsgvrow(ilg))
+  ALLOC_( self%fvgrow (ilg))
+  ALLOC_( self%fvnrow (ilg))
+  ALLOC_( self%garow  (ilg))
+  ALLOC_( self%gsnorow(ilg))
+  ALLOC_( self%hblrow (ilg))
+  ALLOC_( self%hfcnrow(ilg))
+  ALLOC_( self%hfcvrow(ilg))
+  ALLOC_( self%hflgrow(ilg))
+  ALLOC_( self%hflnrow(ilg))
+  ALLOC_( self%hflvrow(ilg))
+  ALLOC_( self%hfsgrow(ilg))
+  ALLOC_( self%hfsnrow(ilg))
+  ALLOC_( self%hfsvrow(ilg))
+  ALLOC_( self%hmfnrow(ilg))
+  ALLOC_( self%hmfvrow(ilg))
+  ALLOC_( self%ilmorow(ilg))
+  ALLOC_( self%mvrot  (ilg,ntld))
+  ALLOC_( self%mvrow  (ilg))
+  ALLOC_( self%pcpnrow(ilg))
+  ALLOC_( self%petrow (ilg))
+  ALLOC_( self%pigrow (ilg))
+  ALLOC_( self%pinrow (ilg))
+  ALLOC_( self%pivfrow(ilg))
+  ALLOC_( self%pivlrow(ilg))
+  ALLOC_( self%qfgrow (ilg))
+  ALLOC_( self%qfnrow (ilg))
+  ALLOC_( self%qfvfrow(ilg))
+  ALLOC_( self%qfvlrow(ilg))
+  ALLOC_( self%rhonrow(ilg))
+  ALLOC_( self%rhonrot(ilg,im))
+  ALLOC_( self%rofbrow(ilg))
+  ALLOC_( self%refrot (ilg,im))
+  ALLOC_( self%refrow(ilg))
+  ALLOC_( self%bcsnrot(ilg,im))
+  ALLOC_( self%bcsnrow(ilg))
+  ALLOC_( self%rofnrow(ilg))
+  ALLOC_( self%roforol(ilg))
+  ALLOC_( self%roforow(ilg))
+  ALLOC_( self%rofrol (ilg))
+  ALLOC_( self%rofrow (ilg))
+  ALLOC_( self%rofsrow(ilg))
+  ALLOC_( self%rofvrow(ilg))
+  ALLOC_( self%rovgrow(ilg))
+  ALLOC_( self%skygrow(ilg))
+  ALLOC_( self%skynrow(ilg))
+  ALLOC_( self%smltrow(ilg))
+  ALLOC_( self%socirot (ilg,ntld))
+  ALLOC_( self%tbasrow(ilg))
+  ALLOC_( self%tbasrot(ilg,ntld))
+  ALLOC_( self%tnrow  (ilg))
+  ALLOC_( self%tnrot  (ilg,im))
+  ALLOC_( self%ttrow  (ilg))
+  ALLOC_( self%ttrot  (ilg,ntld))
+  ALLOC_( self%tvrow  (ilg))
+  ALLOC_( self%tvrot  (ilg,ntld))
+  ALLOC_( self%uerow  (ilg))
+  ALLOC_( self%wtabrow(ilg))
+  ALLOC_( self%wtrgrow(ilg))
+  ALLOC_( self%wtrnrow(ilg))
+  ALLOC_( self%wtrvrow(ilg))
+  ALLOC_( self%wvfrow (ilg))
+  ALLOC_( self%wvfrot (ilg,ntld))
+  ALLOC_( self%wvlrow (ilg))
+  ALLOC_( self%wvlrot (ilg,ntld))
+  ALLOC_( self%znrow  (ilg))
+  ALLOC_( self%depbrow(ilg))
+  ALLOC_( self%tpndrot(ilg,ntld))
+  ALLOC_( self%zpndrow(ilg))
+  ALLOC_( self%zpndrot(ilg,ntld))
+  ALLOC_( self%tavrot (ilg,ntld))
+  ALLOC_( self%qavrot (ilg,ntld))
+  ALLOC_( self%wsnorow(ilg))
+  ALLOC_( self%wsnorot(ilg,im))
 
-  ALLOC_( self%FAREROT(ILG,IM))
-  ALLOC_( self%TSFSROT(ILG,NTLD,4))
+  ALLOC_( self%farerot(ilg,im))
+  ALLOC_( self%tsfsrot(ilg,ntld,4))
   if (self%config%agcm_ctem)  then
-    ALLOC_( self%CFCANROT  (ILG,NTLD,ICAN+1))
-    ALLOC_( self%CALVCROT  (ILG,NTLD,ICAN+1))
-    ALLOC_( self%CALICROT  (ILG,NTLD,ICAN+1))
+    ALLOC_( self%cfcanrot  (ilg,ntld,ican+1))
+    ALLOC_( self%calvcrot  (ilg,ntld,ican+1))
+    ALLOC_( self%calicrot  (ilg,ntld,ican+1))
 
-    ALLOC_( self%ZOLNCROT  (ILG,NTLD,ICAN))
-    ALLOC_( self%CMASCROT  (ILG,NTLD,ICAN))
-    ALLOC_( self%RMATCROT  (ILG,NTLD,ICAN,  IGND))
-    ALLOC_( self%RTCTMROT  (ILG,NTLD,ICTEM, IGND))
+    ALLOC_( self%zolncrot  (ilg,ntld,ican))
+    ALLOC_( self%cmascrot  (ilg,ntld,ican))
+    ALLOC_( self%rmatcrot  (ilg,ntld,ican,  ignd))
+    ALLOC_( self%rtctmrot  (ilg,ntld,ictem, ignd))
 
-    ALLOC_( self%AILCROT   (ILG,NTLD,ICAN))
-    ALLOC_( self%PAICROT   (ILG,NTLD,ICAN))
-    ALLOC_( self%SLAICROT  (ILG,NTLD,ICAN))
+    ALLOC_( self%ailcrot   (ilg,ntld,ican))
+    ALLOC_( self%paicrot   (ilg,ntld,ican))
+    ALLOC_( self%slaicrot  (ilg,ntld,ican))
 
-    ALLOC_( self%FCANCROT  (ILG,NTLD,ICTEM))
-    ALLOC_( self%TODFCROT  (ILG,NTLD,ICTEM))
-    ALLOC_( self%AILCGROT  (ILG,NTLD,ICTEM))
-    ALLOC_( self%SLAIROT   (ILG,NTLD,ICTEM))
-    ALLOC_( self%CO2CG1ROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%CO2CG2ROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%CO2CS1ROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%CO2CS2ROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%ANCGRTL   (ILG,NTLD,ICTEM))
-    ALLOC_( self%ANCSRTL   (ILG,NTLD,ICTEM))
-    ALLOC_( self%RMLCGRTL  (ILG,NTLD,ICTEM))
-    ALLOC_( self%RMLCSRTL  (ILG,NTLD,ICTEM))
+    ALLOC_( self%fcancrot  (ilg,ntld,ictem))
+    ALLOC_( self%todfcrot  (ilg,ntld,ictem))
+    ALLOC_( self%ailcgrot  (ilg,ntld,ictem))
+    ALLOC_( self%slairot   (ilg,ntld,ictem))
+    ALLOC_( self%co2cg1rot (ilg,ntld,ictem))
+    ALLOC_( self%co2cg2rot (ilg,ntld,ictem))
+    ALLOC_( self%co2cs1rot (ilg,ntld,ictem))
+    ALLOC_( self%co2cs2rot (ilg,ntld,ictem))
+    ALLOC_( self%ancgrtl   (ilg,ntld,ictem))
+    ALLOC_( self%ancsrtl   (ilg,ntld,ictem))
+    ALLOC_( self%rmlcgrtl  (ilg,ntld,ictem))
+    ALLOC_( self%rmlcsrtl  (ilg,ntld,ictem))
 
-    ALLOC_( self%FSNOWRTL  (ILG,NTLD))
-    ALLOC_( self%TCANORTL  (ILG,NTLD))
-    ALLOC_( self%TCANSRTL  (ILG,NTLD))
-    ALLOC_( self%TARTL     (ILG,NTLD))
-    ALLOC_( self%CFLUXCSROT(ILG,NTLD))
-    ALLOC_( self%CFLUXCGROT(ILG,NTLD))
+    ALLOC_( self%fsnowrtl  (ilg,ntld))
+    ALLOC_( self%tcanortl  (ilg,ntld))
+    ALLOC_( self%tcansrtl  (ilg,ntld))
+    ALLOC_( self%tartl     (ilg,ntld))
+    ALLOC_( self%cfluxcsrot(ilg,ntld))
+    ALLOC_( self%cfluxcgrot(ilg,ntld))
 
-    ALLOC_( self%TBARRTL   (ILG,NTLD,IGND))
-    ALLOC_( self%TBARCRTL  (ILG,NTLD,IGND))
-    ALLOC_( self%TBARCSRTL (ILG,NTLD,IGND))
-    ALLOC_( self%TBARGRTL  (ILG,NTLD,IGND))
-    ALLOC_( self%TBARGSRTL (ILG,NTLD,IGND))
-    ALLOC_( self%THLIQCRTL (ILG,NTLD,IGND))
-    ALLOC_( self%THLIQGRTL (ILG,NTLD,IGND))
-    ALLOC_( self%THICECRTL (ILG,NTLD,IGND))
-    ALLOC_( self%WETFROW  (ILG))
-    ALLOC_( self%WETSROW  (ILG))
-    ALLOC_( self%LGHTROW  (ILG))
-    ALLOC_( self%SOILCROT (ILG,NTLD,ICTEM+1))
-    ALLOC_( self%LITRCROT (ILG,NTLD,ICTEM+1))
-    ALLOC_( self%ROOTCROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%STEMCROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%GLEAFCROT(ILG,NTLD,ICTEM))
-    ALLOC_( self%BLEAFCROT(ILG,NTLD,ICTEM))
-    ALLOC_( self%FALLHROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%POSPHROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%LEAFSROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%GROWTROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%LASTRROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%LASTSROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%THISYLROT(ILG,NTLD,ICTEM))
-    ALLOC_( self%STEMHROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%ROOTHROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%TEMPCROT (ILG,NTLD,2))
-    ALLOC_( self%AILCBROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%BMASVROT (ILG,NTLD,ICTEM))
-    ALLOC_( self%VEGHROT  (ILG,NTLD,ICTEM))
-    ALLOC_( self%ROOTDROT (ILG,NTLD,ICTEM))
+    ALLOC_( self%tbarrtl   (ilg,ntld,ignd))
+    ALLOC_( self%tbarcrtl  (ilg,ntld,ignd))
+    ALLOC_( self%tbarcsrtl (ilg,ntld,ignd))
+    ALLOC_( self%tbargrtl  (ilg,ntld,ignd))
+    ALLOC_( self%tbargsrtl (ilg,ntld,ignd))
+    ALLOC_( self%thliqcrtl (ilg,ntld,ignd))
+    ALLOC_( self%thliqgrtl (ilg,ntld,ignd))
+    ALLOC_( self%thicecrtl (ilg,ntld,ignd))
+    ALLOC_( self%wetfrow  (ilg))
+    ALLOC_( self%wetsrow  (ilg))
+    ALLOC_( self%lghtrow  (ilg))
+    ALLOC_( self%soilcrot (ilg,ntld,ictem+1))
+    ALLOC_( self%litrcrot (ilg,ntld,ictem+1))
+    ALLOC_( self%rootcrot (ilg,ntld,ictem))
+    ALLOC_( self%stemcrot (ilg,ntld,ictem))
+    ALLOC_( self%gleafcrot(ilg,ntld,ictem))
+    ALLOC_( self%bleafcrot(ilg,ntld,ictem))
+    ALLOC_( self%fallhrot (ilg,ntld,ictem))
+    ALLOC_( self%posphrot (ilg,ntld,ictem))
+    ALLOC_( self%leafsrot (ilg,ntld,ictem))
+    ALLOC_( self%growtrot (ilg,ntld,ictem))
+    ALLOC_( self%lastrrot (ilg,ntld,ictem))
+    ALLOC_( self%lastsrot (ilg,ntld,ictem))
+    ALLOC_( self%thisylrot(ilg,ntld,ictem))
+    ALLOC_( self%stemhrot (ilg,ntld,ictem))
+    ALLOC_( self%roothrot (ilg,ntld,ictem))
+    ALLOC_( self%tempcrot (ilg,ntld,2))
+    ALLOC_( self%ailcbrot (ilg,ntld,ictem))
+    ALLOC_( self%bmasvrot (ilg,ntld,ictem))
+    ALLOC_( self%veghrot  (ilg,ntld,ictem))
+    ALLOC_( self%rootdrot (ilg,ntld,ictem))
 !
-    ALLOC_( self%PREFROT  (ILG,NTLD,ICTEM))
-    ALLOC_( self%NEWFROT  (ILG,NTLD,ICTEM))
+    ALLOC_( self%prefrot  (ilg,ntld,ictem))
+    ALLOC_( self%newfrot  (ilg,ntld,ictem))
 !
-    ALLOC_( self%CVEGROT  (ILG,NTLD))
-    ALLOC_( self%CDEBROT  (ILG,NTLD))
-    ALLOC_( self%CHUMROT  (ILG,NTLD))
-    ALLOC_( self%FCOLROT  (ILG,NTLD))
+    ALLOC_( self%cvegrot  (ilg,ntld))
+    ALLOC_( self%cdebrot  (ilg,ntld))
+    ALLOC_( self%chumrot  (ilg,ntld))
+    ALLOC_( self%fcolrot  (ilg,ntld))
 !
-!       * CTEM DIAGNOSTIC OUTPUT FIELDS.
+!       * ctem diagnostic output fields.
 !
-    ALLOC_( self%CVEGROW(ILG))
-    ALLOC_( self%CDEBROW(ILG))
-    ALLOC_( self%CHUMROW(ILG))
-    ALLOC_( self%CLAIROW(ILG))
-    ALLOC_( self%CFNPROW(ILG))
-    ALLOC_( self%CFNEROW(ILG))
-    ALLOC_( self%CFRVROW(ILG))
-    ALLOC_( self%CFGPROW(ILG))
-    ALLOC_( self%CFNBROW(ILG))
-    ALLOC_( self%CFFVROW(ILG))
-    ALLOC_( self%CFFDROW(ILG))
-    ALLOC_( self%CFLVROW(ILG))
-    ALLOC_( self%CFLDROW(ILG))
-    ALLOC_( self%CFLHROW(ILG))
-    ALLOC_( self%CBRNROW(ILG))
-    ALLOC_( self%CFRHROW(ILG))
-    ALLOC_( self%CFHTROW(ILG))
-    ALLOC_( self%CFLFROW(ILG))
-    ALLOC_( self%CFRDROW(ILG))
-    ALLOC_( self%CFRGROW(ILG))
-    ALLOC_( self%CFRMROW(ILG))
-    ALLOC_( self%CVGLROW(ILG))
-    ALLOC_( self%CVGSROW(ILG))
-    ALLOC_( self%CVGRROW(ILG))
-    ALLOC_( self%CFNLROW(ILG))
-    ALLOC_( self%CFNSROW(ILG))
-    ALLOC_( self%CFNRROW(ILG))
-    ALLOC_( self%CH4HROW(ILG))
-    ALLOC_( self%CH4NROW(ILG))
-    ALLOC_( self%WFRAROW(ILG))
-    ALLOC_( self%CW1DROW(ILG))
-    ALLOC_( self%CW2DROW(ILG))
-    ALLOC_( self%FCOLROW(ILG))
-    ALLOC_( self%CURFROW(ILG,ICTEM))
+    ALLOC_( self%cvegrow(ilg))
+    ALLOC_( self%cdebrow(ilg))
+    ALLOC_( self%chumrow(ilg))
+    ALLOC_( self%clairow(ilg))
+    ALLOC_( self%cfnprow(ilg))
+    ALLOC_( self%cfnerow(ilg))
+    ALLOC_( self%cfrvrow(ilg))
+    ALLOC_( self%cfgprow(ilg))
+    ALLOC_( self%cfnbrow(ilg))
+    ALLOC_( self%cffvrow(ilg))
+    ALLOC_( self%cffdrow(ilg))
+    ALLOC_( self%cflvrow(ilg))
+    ALLOC_( self%cfldrow(ilg))
+    ALLOC_( self%cflhrow(ilg))
+    ALLOC_( self%cbrnrow(ilg))
+    ALLOC_( self%cfrhrow(ilg))
+    ALLOC_( self%cfhtrow(ilg))
+    ALLOC_( self%cflfrow(ilg))
+    ALLOC_( self%cfrdrow(ilg))
+    ALLOC_( self%cfrgrow(ilg))
+    ALLOC_( self%cfrmrow(ilg))
+    ALLOC_( self%cvglrow(ilg))
+    ALLOC_( self%cvgsrow(ilg))
+    ALLOC_( self%cvgrrow(ilg))
+    ALLOC_( self%cfnlrow(ilg))
+    ALLOC_( self%cfnsrow(ilg))
+    ALLOC_( self%cfnrrow(ilg))
+    ALLOC_( self%ch4hrow(ilg))
+    ALLOC_( self%ch4nrow(ilg))
+    ALLOC_( self%wfrarow(ilg))
+    ALLOC_( self%cw1drow(ilg))
+    ALLOC_( self%cw2drow(ilg))
+    ALLOC_( self%fcolrow(ilg))
+    ALLOC_( self%curfrow(ilg,ictem))
 
-!       Additional CTEM related CMIP6 output
+!       additional ctem related cmip6 output
 
-    ALLOC_( self%BRFRROW(ILG))   ! baresoilFrac
-    ALLOC_( self%C3CRROW(ILG))   ! cropFracC3
-    ALLOC_( self%C4CRROW(ILG))   ! cropFracC4
-    ALLOC_( self%CRPFROW(ILG))   ! cropFrac
-    ALLOC_( self%C3GRROW(ILG))   ! grassFracC3
-    ALLOC_( self%C4GRROW(ILG))   ! grassFracC4
-    ALLOC_( self%GRSFROW(ILG))   ! grassFrac
-    ALLOC_( self%BDTFROW(ILG))   ! treeFracBdlDcd
-    ALLOC_( self%BETFROW(ILG))   ! treeFracBdlEvg
-    ALLOC_( self%NDTFROW(ILG))   ! treeFracNdlDcd
-    ALLOC_( self%NETFROW(ILG))   ! treeFracNdlEvg
-    ALLOC_( self%TREEROW(ILG))   ! treeFrac
-    ALLOC_( self%VEGFROW(ILG))   ! vegFrac
-    ALLOC_( self%C3PFROW(ILG))   ! c3PftFrac
-    ALLOC_( self%C4PFROW(ILG))   ! c4PftFrac
-    ALLOC_( self%CLNDROW(ILG))   ! cLand
+    ALLOC_( self%brfrrow(ilg))   ! baresoilfrac
+    ALLOC_( self%c3crrow(ilg))   ! cropfracc3
+    ALLOC_( self%c4crrow(ilg))   ! cropfracc4
+    ALLOC_( self%crpfrow(ilg))   ! cropfrac
+    ALLOC_( self%c3grrow(ilg))   ! grassfracc3
+    ALLOC_( self%c4grrow(ilg))   ! grassfracc4
+    ALLOC_( self%grsfrow(ilg))   ! grassfrac
+    ALLOC_( self%bdtfrow(ilg))   ! treefracbdldcd
+    ALLOC_( self%betfrow(ilg))   ! treefracbdlevg
+    ALLOC_( self%ndtfrow(ilg))   ! treefracndldcd
+    ALLOC_( self%netfrow(ilg))   ! treefracndlevg
+    ALLOC_( self%treerow(ilg))   ! treefrac
+    ALLOC_( self%vegfrow(ilg))   ! vegfrac
+    ALLOC_( self%c3pfrow(ilg))   ! c3pftfrac
+    ALLOC_( self%c4pfrow(ilg))   ! c4pftfrac
+    ALLOC_( self%clndrow(ilg))   ! cland
 
-    ALLOC_( self%CFGPROL (ILG)) ! GPP
-    ALLOC_( self%CFRVROL (ILG)) ! RA
-    ALLOC_( self%CFRHROL (ILG)) ! RH
-    ALLOC_( self%CFRDROL (ILG)) ! RH
+    ALLOC_( self%cfgprol (ilg)) ! gpp
+    ALLOC_( self%cfrvrol (ilg)) ! ra
+    ALLOC_( self%cfrhrol (ilg)) ! rh
+    ALLOC_( self%cfrdrol (ilg)) ! rh
   endif
 
 !
   if ( self%config%explvol )  then
-    ALLOC_( self%VTAUROW(ILG))
-    ALLOC_( self%VTAUROL(ILG))
-    ALLOC_( self%SW_EXT_SA_ROW(ILG,LEVSA,NBS))
-    ALLOC_( self%SW_EXT_SA_ROL(ILG,LEVSA,NBS))
-    ALLOC_( self%SW_SSA_SA_ROW(ILG,LEVSA,NBS))
-    ALLOC_( self%SW_SSA_SA_ROL(ILG,LEVSA,NBS))
-    ALLOC_( self%SW_G_SA_ROW(ILG,LEVSA,NBS))
-    ALLOC_( self%SW_G_SA_ROL(ILG,LEVSA,NBS))
-    ALLOC_( self%LW_EXT_SA_ROW(ILG,LEVSA,NBL))
-    ALLOC_( self%LW_EXT_SA_ROL(ILG,LEVSA,NBL))
-    ALLOC_( self%LW_SSA_SA_ROW(ILG,LEVSA,NBL))
-    ALLOC_( self%LW_SSA_SA_ROL(ILG,LEVSA,NBL))
-    ALLOC_( self%LW_G_SA_ROW(ILG,LEVSA,NBL))
-    ALLOC_( self%LW_G_SA_ROL(ILG,LEVSA,NBL))
-    ALLOC_( self%W055_EXT_SA_ROW(ILG,LEVSA))
-    ALLOC_( self%W055_EXT_SA_ROL(ILG,LEVSA))
-    ALLOC_( self%W055_VTAU_SA_ROW(ILG))
-    ALLOC_( self%W055_VTAU_SA_ROL(ILG))
-    ALLOC_( self%W055_EXT_GCM_SA_ROW(ILG,ILEV))
-    ALLOC_( self%W055_EXT_GCM_SA_ROL(ILG,ILEV))
-    ALLOC_( self%W110_EXT_SA_ROW(ILG,LEVSA))
-    ALLOC_( self%W110_EXT_SA_ROL(ILG,LEVSA))
-    ALLOC_( self%W110_VTAU_SA_ROW(ILG))
-    ALLOC_( self%W110_VTAU_SA_ROL(ILG))
-    ALLOC_( self%W110_EXT_GCM_SA_ROW(ILG,ILEV))
-    ALLOC_( self%W110_EXT_GCM_SA_ROL(ILG,ILEV))
-    ALLOC_( self%PRESSURE_SA_ROW(ILGZ,LEVSA))
-    ALLOC_( self%PRESSURE_SA_ROL(ILGZ,LEVSA))
-    ALLOC_( self%TROPROW(ILG))
-    ALLOC_( self%TROPROL(ILG))
+    ALLOC_( self%vtaurow(ilg))
+    ALLOC_( self%vtaurol(ilg))
+    ALLOC_( self%sw_ext_sa_row(ilg,levsa,nbs))
+    ALLOC_( self%sw_ext_sa_rol(ilg,levsa,nbs))
+    ALLOC_( self%sw_ssa_sa_row(ilg,levsa,nbs))
+    ALLOC_( self%sw_ssa_sa_rol(ilg,levsa,nbs))
+    ALLOC_( self%sw_g_sa_row(ilg,levsa,nbs))
+    ALLOC_( self%sw_g_sa_rol(ilg,levsa,nbs))
+    ALLOC_( self%lw_ext_sa_row(ilg,levsa,nbl))
+    ALLOC_( self%lw_ext_sa_rol(ilg,levsa,nbl))
+    ALLOC_( self%lw_ssa_sa_row(ilg,levsa,nbl))
+    ALLOC_( self%lw_ssa_sa_rol(ilg,levsa,nbl))
+    ALLOC_( self%lw_g_sa_row(ilg,levsa,nbl))
+    ALLOC_( self%lw_g_sa_rol(ilg,levsa,nbl))
+    ALLOC_( self%w055_ext_sa_row(ilg,levsa))
+    ALLOC_( self%w055_ext_sa_rol(ilg,levsa))
+    ALLOC_( self%w055_vtau_sa_row(ilg))
+    ALLOC_( self%w055_vtau_sa_rol(ilg))
+    ALLOC_( self%w055_ext_gcm_sa_row(ilg,ilev))
+    ALLOC_( self%w055_ext_gcm_sa_rol(ilg,ilev))
+    ALLOC_( self%w110_ext_sa_row(ilg,levsa))
+    ALLOC_( self%w110_ext_sa_rol(ilg,levsa))
+    ALLOC_( self%w110_vtau_sa_row(ilg))
+    ALLOC_( self%w110_vtau_sa_rol(ilg))
+    ALLOC_( self%w110_ext_gcm_sa_row(ilg,ilev))
+    ALLOC_( self%w110_ext_gcm_sa_rol(ilg,ilev))
+    ALLOC_( self%pressure_sa_row(ilgz,levsa))
+    ALLOC_( self%pressure_sa_rol(ilgz,levsa))
+    ALLOC_( self%troprow(ilg))
+    ALLOC_( self%troprol(ilg))
   endif
-  ALLOC_( self%SPOTROW(ILG))
-  ALLOC_( self%ST01ROW(ILG))
-  ALLOC_( self%ST02ROW(ILG))
-  ALLOC_( self%ST03ROW(ILG))
-  ALLOC_( self%ST04ROW(ILG))
-  ALLOC_( self%ST06ROW(ILG))
-  ALLOC_( self%ST13ROW(ILG))
-  ALLOC_( self%ST14ROW(ILG))
-  ALLOC_( self%ST15ROW(ILG))
-  ALLOC_( self%ST16ROW(ILG))
-  ALLOC_( self%ST17ROW(ILG))
-  ALLOC_( self%SUZ0ROW(ILG))
-  ALLOC_( self%SUZ0ROL(ILG))
-  ALLOC_( self%PDSFROW(ILG))
-  ALLOC_( self%PDSFROL(ILG))
+  ALLOC_( self%spotrow(ilg))
+  ALLOC_( self%st01row(ilg))
+  ALLOC_( self%st02row(ilg))
+  ALLOC_( self%st03row(ilg))
+  ALLOC_( self%st04row(ilg))
+  ALLOC_( self%st06row(ilg))
+  ALLOC_( self%st13row(ilg))
+  ALLOC_( self%st14row(ilg))
+  ALLOC_( self%st15row(ilg))
+  ALLOC_( self%st16row(ilg))
+  ALLOC_( self%st17row(ilg))
+  ALLOC_( self%suz0row(ilg))
+  ALLOC_( self%suz0rol(ilg))
+  ALLOC_( self%pdsfrow(ilg))
+  ALLOC_( self%pdsfrol(ilg))
 
   if (self%config%rad_flux_profs)  then
-    ! Note that for vertical profiles
-    ! Level 1 is the top of atmosphere
-    ! Level 2 is the top of the model
-    ! Level ILEV+2 is the surface
-    ALLOC_( self%FSAUROW (ILG,ILEV+2)) ! Upward all-sky shortwave flux profile
-    ALLOC_( self%FSADROW (ILG,ILEV+2)) ! Downward all-sky shortwave flux profile
-    ALLOC_( self%FLAUROW (ILG,ILEV+2)) ! Upward all-sky longwave flux profile
-    ALLOC_( self%FLADROW (ILG,ILEV+2)) ! Downward all-sky longwave flux profile
-    ALLOC_( self%FSCUROW (ILG,ILEV+2)) ! Upward clear-sky shortwave flux profile
-    ALLOC_( self%FSCDROW (ILG,ILEV+2)) ! Downward clear-sky shortwave flux profile
-    ALLOC_( self%FLCUROW (ILG,ILEV+2)) ! Upward clear-sky longwave flux profile
-    ALLOC_( self%FLCDROW (ILG,ILEV+2)) ! Downward clear-sky longwave flux profile
+    ! note that for vertical profiles
+    ! level 1 is the top of atmosphere
+    ! level 2 is the top of the model
+    ! level ilev+2 is the surface
+    ALLOC_( self%fsaurow (ilg,ilev+2)) ! upward all-sky shortwave flux profile
+    ALLOC_( self%fsadrow (ilg,ilev+2)) ! downward all-sky shortwave flux profile
+    ALLOC_( self%flaurow (ilg,ilev+2)) ! upward all-sky longwave flux profile
+    ALLOC_( self%fladrow (ilg,ilev+2)) ! downward all-sky longwave flux profile
+    ALLOC_( self%fscurow (ilg,ilev+2)) ! upward clear-sky shortwave flux profile
+    ALLOC_( self%fscdrow (ilg,ilev+2)) ! downward clear-sky shortwave flux profile
+    ALLOC_( self%flcurow (ilg,ilev+2)) ! upward clear-sky longwave flux profile
+    ALLOC_( self%flcdrow (ilg,ilev+2)) ! downward clear-sky longwave flux profile
   endif
-  ALLOC_( self%FSAUROL (ILG,ILEV+2)) ! Upward all-sky shortwave flux profile
-  ALLOC_( self%FSADROL (ILG,ILEV+2)) ! Downward all-sky shortwave flux profile
-  ALLOC_( self%FLAUROL (ILG,ILEV+2)) ! Upward all-sky longwave flux profile
-  ALLOC_( self%FLADROL (ILG,ILEV+2)) ! Downward all-sky longwave flux profile
-  ALLOC_( self%FSCUROL (ILG,ILEV+2)) ! Upward clear-sky shortwave flux profile
-  ALLOC_( self%FSCDROL (ILG,ILEV+2)) ! Downward clear-sky shortwave flux profile
-  ALLOC_( self%FLCUROL (ILG,ILEV+2)) ! Upward clear-sky longwave flux profile
-  ALLOC_( self%FLCDROL (ILG,ILEV+2)) ! Downward clear-sky longwave flux profile
+  ALLOC_( self%fsaurol (ilg,ilev+2)) ! upward all-sky shortwave flux profile
+  ALLOC_( self%fsadrol (ilg,ilev+2)) ! downward all-sky shortwave flux profile
+  ALLOC_( self%flaurol (ilg,ilev+2)) ! upward all-sky longwave flux profile
+  ALLOC_( self%fladrol (ilg,ilev+2)) ! downward all-sky longwave flux profile
+  ALLOC_( self%fscurol (ilg,ilev+2)) ! upward clear-sky shortwave flux profile
+  ALLOC_( self%fscdrol (ilg,ilev+2)) ! downward clear-sky shortwave flux profile
+  ALLOC_( self%flcurol (ilg,ilev+2)) ! upward clear-sky longwave flux profile
+  ALLOC_( self%flcdrol (ilg,ilev+2)) ! downward clear-sky longwave flux profile
 
   if (self%config%radforce)  then
-    ALLOC_( self%FSAUROW_R (ILG,ILEV+2,NRFP)) ! Upward all-sky shortwave flux profile
-    ALLOC_( self%FSADROW_R (ILG,ILEV+2,NRFP)) ! Downward all-sky shortwave flux profile
-    ALLOC_( self%FLAUROW_R (ILG,ILEV+2,NRFP)) ! Upward all-sky longwave flux profile
-    ALLOC_( self%FLADROW_R (ILG,ILEV+2,NRFP)) ! Downward all-sky longwave flux profile
-    ALLOC_( self%FSCUROW_R (ILG,ILEV+2,NRFP)) ! Upward clear-sky shortwave flux profile
-    ALLOC_( self%FSCDROW_R (ILG,ILEV+2,NRFP)) ! Downward clear-sky shortwave flux profile
-    ALLOC_( self%FLCUROW_R (ILG,ILEV+2,NRFP)) ! Upward clear-sky longwave flux profile
-    ALLOC_( self%FLCDROW_R (ILG,ILEV+2,NRFP)) ! Downward clear-sky longwave flux profile
-    ALLOC_( self%FSAUROL_R (ILG,ILEV+2,NRFP)) ! Upward all-sky shortwave flux profile
-    ALLOC_( self%FSADROL_R (ILG,ILEV+2,NRFP)) ! Downward all-sky shortwave flux profile
-    ALLOC_( self%FLAUROL_R (ILG,ILEV+2,NRFP)) ! Upward all-sky longwave flux profile
-    ALLOC_( self%FLADROL_R (ILG,ILEV+2,NRFP)) ! Downward all-sky longwave flux profile
-    ALLOC_( self%FSCUROL_R (ILG,ILEV+2,NRFP)) ! Upward clear-sky shortwave flux profile
-    ALLOC_( self%FSCDROL_R (ILG,ILEV+2,NRFP)) ! Downward clear-sky shortwave flux profile
-    ALLOC_( self%FLCUROL_R (ILG,ILEV+2,NRFP)) ! Upward clear-sky longwave flux profile
-    ALLOC_( self%FLCDROL_R (ILG,ILEV+2,NRFP)) ! Downward clear-sky longwave flux profile
+    ALLOC_( self%fsaurow_r (ilg,ilev+2,nrfp)) ! upward all-sky shortwave flux profile
+    ALLOC_( self%fsadrow_r (ilg,ilev+2,nrfp)) ! downward all-sky shortwave flux profile
+    ALLOC_( self%flaurow_r (ilg,ilev+2,nrfp)) ! upward all-sky longwave flux profile
+    ALLOC_( self%fladrow_r (ilg,ilev+2,nrfp)) ! downward all-sky longwave flux profile
+    ALLOC_( self%fscurow_r (ilg,ilev+2,nrfp)) ! upward clear-sky shortwave flux profile
+    ALLOC_( self%fscdrow_r (ilg,ilev+2,nrfp)) ! downward clear-sky shortwave flux profile
+    ALLOC_( self%flcurow_r (ilg,ilev+2,nrfp)) ! upward clear-sky longwave flux profile
+    ALLOC_( self%flcdrow_r (ilg,ilev+2,nrfp)) ! downward clear-sky longwave flux profile
+    ALLOC_( self%fsaurol_r (ilg,ilev+2,nrfp)) ! upward all-sky shortwave flux profile
+    ALLOC_( self%fsadrol_r (ilg,ilev+2,nrfp)) ! downward all-sky shortwave flux profile
+    ALLOC_( self%flaurol_r (ilg,ilev+2,nrfp)) ! upward all-sky longwave flux profile
+    ALLOC_( self%fladrol_r (ilg,ilev+2,nrfp)) ! downward all-sky longwave flux profile
+    ALLOC_( self%fscurol_r (ilg,ilev+2,nrfp)) ! upward clear-sky shortwave flux profile
+    ALLOC_( self%fscdrol_r (ilg,ilev+2,nrfp)) ! downward clear-sky shortwave flux profile
+    ALLOC_( self%flcurol_r (ilg,ilev+2,nrfp)) ! upward clear-sky longwave flux profile
+    ALLOC_( self%flcdrol_r (ilg,ilev+2,nrfp)) ! downward clear-sky longwave flux profile
 !
-    ALLOC_( self%RDTROW_R  (ILG,ILEV,NRFP))
-    ALLOC_( self%RDTROL_R  (ILG,ILEV,NRFP))
-    ALLOC_( self%RDTROM_R  (ILG,ILEV,NRFP))
-    ALLOC_( self%HRSROW_R  (ILG,ILEV,NRFP))
-    ALLOC_( self%HRLROW_R  (ILG,ILEV,NRFP))
-    ALLOC_( self%HRSCROW_R (ILG,ILEV,NRFP))
-    ALLOC_( self%HRLCROW_R (ILG,ILEV,NRFP))
+    ALLOC_( self%rdtrow_r  (ilg,ilev,nrfp))
+    ALLOC_( self%rdtrol_r  (ilg,ilev,nrfp))
+    ALLOC_( self%rdtrom_r  (ilg,ilev,nrfp))
+    ALLOC_( self%hrsrow_r  (ilg,ilev,nrfp))
+    ALLOC_( self%hrlrow_r  (ilg,ilev,nrfp))
+    ALLOC_( self%hrscrow_r (ilg,ilev,nrfp))
+    ALLOC_( self%hrlcrow_r (ilg,ilev,nrfp))
 
-    ALLOC_( self%FSGROL_R  (ILG,NRFP))
-    ALLOC_( self%CSBROL_R  (ILG,NRFP))
-    ALLOC_( self%FSSROL_R  (ILG,NRFP))
-    ALLOC_( self%FSSCROL_R (ILG,NRFP))
-    ALLOC_( self%CLBROL_R  (ILG,NRFP))
-    ALLOC_( self%FLGROL_R  (ILG,NRFP))
-    ALLOC_( self%FDLROL_R  (ILG,NRFP))
-    ALLOC_( self%FDLCROL_R (ILG,NRFP))
-    ALLOC_( self%FSRROL_R  (ILG,NRFP))
-    ALLOC_( self%FSRCROL_R (ILG,NRFP))
-    ALLOC_( self%FSOROL_R  (ILG,NRFP))
-    ALLOC_( self%OLRROL_R  (ILG,NRFP))
-    ALLOC_( self%OLRCROL_R (ILG,NRFP))
-    ALLOC_( self%FSLOROL_R (ILG,NRFP))
+    ALLOC_( self%fsgrol_r  (ilg,nrfp))
+    ALLOC_( self%csbrol_r  (ilg,nrfp))
+    ALLOC_( self%fssrol_r  (ilg,nrfp))
+    ALLOC_( self%fsscrol_r (ilg,nrfp))
+    ALLOC_( self%clbrol_r  (ilg,nrfp))
+    ALLOC_( self%flgrol_r  (ilg,nrfp))
+    ALLOC_( self%fdlrol_r  (ilg,nrfp))
+    ALLOC_( self%fdlcrol_r (ilg,nrfp))
+    ALLOC_( self%fsrrol_r  (ilg,nrfp))
+    ALLOC_( self%fsrcrol_r (ilg,nrfp))
+    ALLOC_( self%fsorol_r  (ilg,nrfp))
+    ALLOC_( self%olrrol_r  (ilg,nrfp))
+    ALLOC_( self%olrcrol_r (ilg,nrfp))
+    ALLOC_( self%fslorol_r (ilg,nrfp))
 
-    ALLOC_( self%CSBROT_R  (ILG,IM,NRFP))
-    ALLOC_( self%CLBROT_R  (ILG,IM,NRFP))
-    ALLOC_( self%FSGROT_R  (ILG,IM,NRFP))
-    ALLOC_( self%FLGROT_R  (ILG,IM,NRFP))
-    ALLOC_( self%KTHROL    (ILG))
+    ALLOC_( self%csbrot_r  (ilg,im,nrfp))
+    ALLOC_( self%clbrot_r  (ilg,im,nrfp))
+    ALLOC_( self%fsgrot_r  (ilg,im,nrfp))
+    ALLOC_( self%flgrot_r  (ilg,im,nrfp))
+    ALLOC_( self%kthrol    (ilg))
   endif
   if (self%config%tprhs) then
-    ALLOC_( self%TTPROW (ILG,ILEV))
+    ALLOC_( self%ttprow (ilg,ilev))
   endif
   if (self%config%qprhs) then
-    ALLOC_( self%QTPROW (ILG,ILEV))
+    ALLOC_( self%qtprow (ilg,ilev))
   endif
   if (self%config%uprhs) then
-    ALLOC_( self%UTPROW (ILG,ILEV))
+    ALLOC_( self%utprow (ilg,ilev))
   endif
   if (self%config%vprhs) then
-    ALLOC_( self%VTPROW (ILG,ILEV))
+    ALLOC_( self%vtprow (ilg,ilev))
   endif
   if (self%config%qconsav)  then
-    ALLOC_( self%QADDROW(ILG,2))
-    ALLOC_( self%QTPHROW(ILG,2))
-    ALLOC_( self%QTPFROW(ILG,ILEV))
+    ALLOC_( self%qaddrow(ilg,2))
+    ALLOC_( self%qtphrow(ilg,2))
+    ALLOC_( self%qtpfrow(ilg,ilev))
   endif
   if (self%config%tprhsc)  then
-    ALLOC_( self%TTPCROW(ILG,ILEV))
-    ALLOC_( self%TTPKROW(ILG,ILEV))
-    ALLOC_( self%TTPMROW(ILG,ILEV))
-    ALLOC_( self%TTPNROW(ILG,ILEV))
-    ALLOC_( self%TTPPROW(ILG,ILEV))
-    ALLOC_( self%TTPVROW(ILG,ILEV))
+    ALLOC_( self%ttpcrow(ilg,ilev))
+    ALLOC_( self%ttpkrow(ilg,ilev))
+    ALLOC_( self%ttpmrow(ilg,ilev))
+    ALLOC_( self%ttpnrow(ilg,ilev))
+    ALLOC_( self%ttpprow(ilg,ilev))
+    ALLOC_( self%ttpvrow(ilg,ilev))
   endif
   if (self%config%tprhsc .or. self%config%radforce)  then
-    ALLOC_( self%TTPLROW(ILG,ILEV))
-    ALLOC_( self%TTPSROW(ILG,ILEV))
-    ALLOC_( self%TTSCROW(ILG,ILEV))
-    ALLOC_( self%TTLCROW(ILG,ILEV))
+    ALLOC_( self%ttplrow(ilg,ilev))
+    ALLOC_( self%ttpsrow(ilg,ilev))
+    ALLOC_( self%ttscrow(ilg,ilev))
+    ALLOC_( self%ttlcrow(ilg,ilev))
   endif
   if (self%config%qprhsc)  then
-    ALLOC_( self%QTPCROW(ILG,ILEV))
-    ALLOC_( self%QTPMROW(ILG,ILEV))
-    ALLOC_( self%QTPPROW(ILG,ILEV))
-    ALLOC_( self%QTPVROW(ILG,ILEV))
+    ALLOC_( self%qtpcrow(ilg,ilev))
+    ALLOC_( self%qtpmrow(ilg,ilev))
+    ALLOC_( self%qtpprow(ilg,ilev))
+    ALLOC_( self%qtpvrow(ilg,ilev))
   endif
   if (self%config%uprhsc)  then
-    ALLOC_( self%UTPCROW(ILG,ILEV))
-    ALLOC_( self%UTPGROW(ILG,ILEV))
-    ALLOC_( self%UTPNROW(ILG,ILEV))
-    ALLOC_( self%UTPSROW(ILG,ILEV))
-    ALLOC_( self%UTPVROW(ILG,ILEV))
+    ALLOC_( self%utpcrow(ilg,ilev))
+    ALLOC_( self%utpgrow(ilg,ilev))
+    ALLOC_( self%utpnrow(ilg,ilev))
+    ALLOC_( self%utpsrow(ilg,ilev))
+    ALLOC_( self%utpvrow(ilg,ilev))
   endif
   if (self%config%vprhsc)  then
-    ALLOC_( self%VTPCROW(ILG,ILEV))
-    ALLOC_( self%VTPGROW(ILG,ILEV))
-    ALLOC_( self%VTPNROW(ILG,ILEV))
-    ALLOC_( self%VTPSROW(ILG,ILEV))
-    ALLOC_( self%VTPVROW(ILG,ILEV))
+    ALLOC_( self%vtpcrow(ilg,ilev))
+    ALLOC_( self%vtpgrow(ilg,ilev))
+    ALLOC_( self%vtpnrow(ilg,ilev))
+    ALLOC_( self%vtpsrow(ilg,ilev))
+    ALLOC_( self%vtpvrow(ilg,ilev))
   endif
   if (self%config%xconsav)  then
-    ALLOC_( self%XADDROW(ILG,2,NTRAC))
-    ALLOC_( self%XTPHROW(ILG,2,NTRAC))
-    ALLOC_( self%XTPFROW(ILG,ILEV,NTRAC))
+    ALLOC_( self%xaddrow(ilg,2,ntrac))
+    ALLOC_( self%xtphrow(ilg,2,ntrac))
+    ALLOC_( self%xtpfrow(ilg,ilev,ntrac))
   endif
   if (self%config%xprhs) then
-    ALLOC_( self%XTPROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%xtprow (ilg,ilev,ntrac))
   endif
   if (self%config%xprhsc)  then
-    ALLOC_( self%XTPCROW(ILG,ILEV,NTRAC))
-    ALLOC_( self%XTPMROW(ILG,ILEV,NTRAC))
-    ALLOC_( self%XTPPROW(ILG,ILEV,NTRAC))
-    ALLOC_( self%XTPVROW(ILG,ILEV,NTRAC))
+    ALLOC_( self%xtpcrow(ilg,ilev,ntrac))
+    ALLOC_( self%xtpmrow(ilg,ilev,ntrac))
+    ALLOC_( self%xtpprow(ilg,ilev,ntrac))
+    ALLOC_( self%xtpvrow(ilg,ilev,ntrac))
   endif
   if (self%config%xtraconv)  then
-    ALLOC_( self%BCDROW (ILG))
-    ALLOC_( self%BCSROW (ILG))
-    ALLOC_( self%CAPEROW(ILG))
-    ALLOC_( self%CDCBROW(ILG))
-    ALLOC_( self%CINHROW(ILG))
-    ALLOC_( self%CSCBROW(ILG))
-    ALLOC_( self%DMCROW (ILG,ILEV))
-    ALLOC_( self%DMCDROW(ILG,ILEV))
-    ALLOC_( self%DMCUROW(ILG,ILEV))
-    ALLOC_( self%SMCROW (ILG,ILEV))
-    ALLOC_( self%TCDROW (ILG))
-    ALLOC_( self%TCSROW (ILG))
+    ALLOC_( self%bcdrow (ilg))
+    ALLOC_( self%bcsrow (ilg))
+    ALLOC_( self%caperow(ilg))
+    ALLOC_( self%cdcbrow(ilg))
+    ALLOC_( self%cinhrow(ilg))
+    ALLOC_( self%cscbrow(ilg))
+    ALLOC_( self%dmcrow (ilg,ilev))
+    ALLOC_( self%dmcdrow(ilg,ilev))
+    ALLOC_( self%dmcurow(ilg,ilev))
+    ALLOC_( self%smcrow (ilg,ilev))
+    ALLOC_( self%tcdrow (ilg))
+    ALLOC_( self%tcsrow (ilg))
   endif
   if (self%config%xtrachem) then
-    ALLOC_( self%DD4ROW (ILG))
-    ALLOC_( self%DOX4ROW(ILG))
-    ALLOC_( self%DOXDROW(ILG))
-    ALLOC_( self%ESDROW (ILG))
-    ALLOC_( self%ESFSROW(ILG))
-    ALLOC_( self%EAISROW(ILG))
-    ALLOC_( self%ESTSROW(ILG))
-    ALLOC_( self%EFISROW(ILG))
-    ALLOC_( self%ESFBROW(ILG))
-    ALLOC_( self%EAIBROW(ILG))
-    ALLOC_( self%ESTBROW(ILG))
-    ALLOC_( self%EFIBROW(ILG))
-    ALLOC_( self%ESFOROW(ILG))
-    ALLOC_( self%EAIOROW(ILG))
-    ALLOC_( self%ESTOROW(ILG))
-    ALLOC_( self%EFIOROW(ILG))
-    ALLOC_( self%EDSLROW(ILG))
-    ALLOC_( self%EDSOROW(ILG))
-    ALLOC_( self%ESVCROW(ILG))
-    ALLOC_( self%ESVEROW(ILG))
-    ALLOC_( self%NOXDROW(ILG))
-    ALLOC_( self%WDD4ROW(ILG))
-    ALLOC_( self%WDL4ROW(ILG))
-    ALLOC_( self%WDS4ROW(ILG))
+    ALLOC_( self%dd4row (ilg))
+    ALLOC_( self%dox4row(ilg))
+    ALLOC_( self%doxdrow(ilg))
+    ALLOC_( self%esdrow (ilg))
+    ALLOC_( self%esfsrow(ilg))
+    ALLOC_( self%eaisrow(ilg))
+    ALLOC_( self%estsrow(ilg))
+    ALLOC_( self%efisrow(ilg))
+    ALLOC_( self%esfbrow(ilg))
+    ALLOC_( self%eaibrow(ilg))
+    ALLOC_( self%estbrow(ilg))
+    ALLOC_( self%efibrow(ilg))
+    ALLOC_( self%esforow(ilg))
+    ALLOC_( self%eaiorow(ilg))
+    ALLOC_( self%estorow(ilg))
+    ALLOC_( self%efiorow(ilg))
+    ALLOC_( self%edslrow(ilg))
+    ALLOC_( self%edsorow(ilg))
+    ALLOC_( self%esvcrow(ilg))
+    ALLOC_( self%esverow(ilg))
+    ALLOC_( self%noxdrow(ilg))
+    ALLOC_( self%wdd4row(ilg))
+    ALLOC_( self%wdl4row(ilg))
+    ALLOC_( self%wds4row(ilg))
     if (.not. self%config%pla)  then
-      ALLOC_( self%DDDROW (ILG))
-      ALLOC_( self%DDBROW (ILG))
-      ALLOC_( self%DDOROW (ILG))
-      ALLOC_( self%DDSROW (ILG))
-      ALLOC_( self%WDLDROW(ILG))
-      ALLOC_( self%WDLBROW(ILG))
-      ALLOC_( self%WDLOROW(ILG))
-      ALLOC_( self%WDLSROW(ILG))
-      ALLOC_( self%WDDDROW(ILG))
-      ALLOC_( self%WDDBROW(ILG))
-      ALLOC_( self%WDDOROW(ILG))
-      ALLOC_( self%WDDSROW(ILG))
-      ALLOC_( self%WDSDROW(ILG))
-      ALLOC_( self%WDSBROW(ILG))
-      ALLOC_( self%WDSOROW(ILG))
-      ALLOC_( self%WDSSROW(ILG))
-      ALLOC_( self%DD6ROW (ILG))
-      ALLOC_( self%PHDROW (ILG,ILEV))
-      ALLOC_( self%PHLROW (ILG,ILEV))
-      ALLOC_( self%PHSROW (ILG,ILEV))
-      ALLOC_( self%SDHPROW(ILG))
-      ALLOC_( self%SDO3ROW(ILG))
-      ALLOC_( self%SLHPROW(ILG))
-      ALLOC_( self%SLO3ROW(ILG))
-      ALLOC_( self%SSHPROW(ILG))
-      ALLOC_( self%SSO3ROW(ILG))
-      ALLOC_( self%WDD6ROW(ILG))
-      ALLOC_( self%WDL6ROW(ILG))
-      ALLOC_( self%WDS6ROW(ILG))
+      ALLOC_( self%dddrow (ilg))
+      ALLOC_( self%ddbrow (ilg))
+      ALLOC_( self%ddorow (ilg))
+      ALLOC_( self%ddsrow (ilg))
+      ALLOC_( self%wdldrow(ilg))
+      ALLOC_( self%wdlbrow(ilg))
+      ALLOC_( self%wdlorow(ilg))
+      ALLOC_( self%wdlsrow(ilg))
+      ALLOC_( self%wdddrow(ilg))
+      ALLOC_( self%wddbrow(ilg))
+      ALLOC_( self%wddorow(ilg))
+      ALLOC_( self%wddsrow(ilg))
+      ALLOC_( self%wdsdrow(ilg))
+      ALLOC_( self%wdsbrow(ilg))
+      ALLOC_( self%wdsorow(ilg))
+      ALLOC_( self%wdssrow(ilg))
+      ALLOC_( self%dd6row (ilg))
+      ALLOC_( self%phdrow (ilg,ilev))
+      ALLOC_( self%phlrow (ilg,ilev))
+      ALLOC_( self%phsrow (ilg,ilev))
+      ALLOC_( self%sdhprow(ilg))
+      ALLOC_( self%sdo3row(ilg))
+      ALLOC_( self%slhprow(ilg))
+      ALLOC_( self%slo3row(ilg))
+      ALLOC_( self%sshprow(ilg))
+      ALLOC_( self%sso3row(ilg))
+      ALLOC_( self%wdd6row(ilg))
+      ALLOC_( self%wdl6row(ilg))
+      ALLOC_( self%wds6row(ilg))
     endif
   endif
   if (self%config%pla .and. self%config%pam)  then
-    ALLOC_( self%SSLDROW (ILG,ILEV))
-    ALLOC_( self%RESSROW (ILG,ILEV))
-    ALLOC_( self%VESSROW (ILG,ILEV))
-    ALLOC_( self%DSLDROW (ILG,ILEV))
-    ALLOC_( self%REDSROW (ILG,ILEV))
-    ALLOC_( self%VEDSROW (ILG,ILEV))
-    ALLOC_( self%BCLDROW (ILG,ILEV))
-    ALLOC_( self%REBCROW (ILG,ILEV))
-    ALLOC_( self%VEBCROW (ILG,ILEV))
-    ALLOC_( self%OCLDROW (ILG,ILEV))
-    ALLOC_( self%REOCROW (ILG,ILEV))
-    ALLOC_( self%VEOCROW (ILG,ILEV))
-    ALLOC_( self%AMLDROW (ILG,ILEV))
-    ALLOC_( self%REAMROW (ILG,ILEV))
-    ALLOC_( self%VEAMROW (ILG,ILEV))
-    ALLOC_( self%FR1ROW  (ILG,ILEV))
-    ALLOC_( self%FR2ROW  (ILG,ILEV))
-    ALLOC_( self%ZCDNROW (ILG,ILEV))
-    ALLOC_( self%BCICROW (ILG,ILEV))
-    ALLOC_( self%OEDNROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%OERCROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%OIDNROW (ILG,ILEV))
-    ALLOC_( self%OIRCROW (ILG,ILEV))
-    ALLOC_( self%SVVBROW (ILG,ILEV))
-    ALLOC_( self%PSVVROW (ILG,ILEV))
-    ALLOC_( self%SVMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%SVCBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%PNVBROW (ILG,ILEV,ISAINTT))
-    ALLOC_( self%PNMBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%PNCBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%PSVBROW (ILG,ILEV,ISAINTT,KINTT))
-    ALLOC_( self%PSMBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%PSCBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%QNVBROW (ILG,ILEV,ISAINTT))
-    ALLOC_( self%QNMBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%QNCBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%QSVBROW (ILG,ILEV,ISAINTT,KINTT))
-    ALLOC_( self%QSMBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%QSCBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%QGVBROW (ILG,ILEV))
-    ALLOC_( self%QGMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%QGCBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%QDVBROW (ILG,ILEV))
-    ALLOC_( self%QDMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%QDCBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%ONVBROW (ILG,ILEV,ISAINTT))
-    ALLOC_( self%ONMBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%ONCBROW (ILG,ILEV,ISAINTT,NRMFLD))
-    ALLOC_( self%OSVBROW (ILG,ILEV,ISAINTT,KINTT))
-    ALLOC_( self%OSMBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%OSCBROW (ILG,ILEV,ISAINTT,KINTT,NRMFLD))
-    ALLOC_( self%OGVBROW (ILG,ILEV))
-    ALLOC_( self%OGMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%OGCBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%DEVBROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%PDEVROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%DEMBROW (ILG,ILEV,KEXTT,NRMFLD))
-    ALLOC_( self%DECBROW (ILG,ILEV,KEXTT,NRMFLD))
-    ALLOC_( self%DIVBROW (ILG,ILEV))
-    ALLOC_( self%PDIVROW (ILG,ILEV))
-    ALLOC_( self%DIMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%DICBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%REVBROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%PREVROW (ILG,ILEV,KEXTT))
-    ALLOC_( self%REMBROW (ILG,ILEV,KEXTT,NRMFLD))
-    ALLOC_( self%RECBROW (ILG,ILEV,KEXTT,NRMFLD))
-    ALLOC_( self%RIVBROW (ILG,ILEV))
-    ALLOC_( self%PRIVROW (ILG,ILEV))
-    ALLOC_( self%RIMBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%RICBROW (ILG,ILEV,NRMFLD))
-    ALLOC_( self%SULIROW (ILG,ILEV))
-    ALLOC_( self%RSUIROW (ILG,ILEV))
-    ALLOC_( self%VSUIROW (ILG,ILEV))
-    ALLOC_( self%F1SUROW (ILG,ILEV))
-    ALLOC_( self%F2SUROW (ILG,ILEV))
-    ALLOC_( self%BCLIROW (ILG,ILEV))
-    ALLOC_( self%RBCIROW (ILG,ILEV))
-    ALLOC_( self%VBCIROW (ILG,ILEV))
-    ALLOC_( self%F1BCROW (ILG,ILEV))
-    ALLOC_( self%F2BCROW (ILG,ILEV))
-    ALLOC_( self%OCLIROW (ILG,ILEV))
-    ALLOC_( self%ROCIROW (ILG,ILEV))
-    ALLOC_( self%VOCIROW (ILG,ILEV))
-    ALLOC_( self%F1OCROW (ILG,ILEV))
-    ALLOC_( self%F2OCROW (ILG,ILEV))
+    ALLOC_( self%ssldrow (ilg,ilev))
+    ALLOC_( self%ressrow (ilg,ilev))
+    ALLOC_( self%vessrow (ilg,ilev))
+    ALLOC_( self%dsldrow (ilg,ilev))
+    ALLOC_( self%redsrow (ilg,ilev))
+    ALLOC_( self%vedsrow (ilg,ilev))
+    ALLOC_( self%bcldrow (ilg,ilev))
+    ALLOC_( self%rebcrow (ilg,ilev))
+    ALLOC_( self%vebcrow (ilg,ilev))
+    ALLOC_( self%ocldrow (ilg,ilev))
+    ALLOC_( self%reocrow (ilg,ilev))
+    ALLOC_( self%veocrow (ilg,ilev))
+    ALLOC_( self%amldrow (ilg,ilev))
+    ALLOC_( self%reamrow (ilg,ilev))
+    ALLOC_( self%veamrow (ilg,ilev))
+    ALLOC_( self%fr1row  (ilg,ilev))
+    ALLOC_( self%fr2row  (ilg,ilev))
+    ALLOC_( self%zcdnrow (ilg,ilev))
+    ALLOC_( self%bcicrow (ilg,ilev))
+    ALLOC_( self%oednrow (ilg,ilev,kextt))
+    ALLOC_( self%oercrow (ilg,ilev,kextt))
+    ALLOC_( self%oidnrow (ilg,ilev))
+    ALLOC_( self%oircrow (ilg,ilev))
+    ALLOC_( self%svvbrow (ilg,ilev))
+    ALLOC_( self%psvvrow (ilg,ilev))
+    ALLOC_( self%svmbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%svcbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%pnvbrow (ilg,ilev,isaintt))
+    ALLOC_( self%pnmbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%pncbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%psvbrow (ilg,ilev,isaintt,kintt))
+    ALLOC_( self%psmbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%pscbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%qnvbrow (ilg,ilev,isaintt))
+    ALLOC_( self%qnmbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%qncbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%qsvbrow (ilg,ilev,isaintt,kintt))
+    ALLOC_( self%qsmbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%qscbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%qgvbrow (ilg,ilev))
+    ALLOC_( self%qgmbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%qgcbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%qdvbrow (ilg,ilev))
+    ALLOC_( self%qdmbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%qdcbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%onvbrow (ilg,ilev,isaintt))
+    ALLOC_( self%onmbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%oncbrow (ilg,ilev,isaintt,nrmfld))
+    ALLOC_( self%osvbrow (ilg,ilev,isaintt,kintt))
+    ALLOC_( self%osmbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%oscbrow (ilg,ilev,isaintt,kintt,nrmfld))
+    ALLOC_( self%ogvbrow (ilg,ilev))
+    ALLOC_( self%ogmbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%ogcbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%devbrow (ilg,ilev,kextt))
+    ALLOC_( self%pdevrow (ilg,ilev,kextt))
+    ALLOC_( self%dembrow (ilg,ilev,kextt,nrmfld))
+    ALLOC_( self%decbrow (ilg,ilev,kextt,nrmfld))
+    ALLOC_( self%divbrow (ilg,ilev))
+    ALLOC_( self%pdivrow (ilg,ilev))
+    ALLOC_( self%dimbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%dicbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%revbrow (ilg,ilev,kextt))
+    ALLOC_( self%prevrow (ilg,ilev,kextt))
+    ALLOC_( self%rembrow (ilg,ilev,kextt,nrmfld))
+    ALLOC_( self%recbrow (ilg,ilev,kextt,nrmfld))
+    ALLOC_( self%rivbrow (ilg,ilev))
+    ALLOC_( self%privrow (ilg,ilev))
+    ALLOC_( self%rimbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%ricbrow (ilg,ilev,nrmfld))
+    ALLOC_( self%sulirow (ilg,ilev))
+    ALLOC_( self%rsuirow (ilg,ilev))
+    ALLOC_( self%vsuirow (ilg,ilev))
+    ALLOC_( self%f1surow (ilg,ilev))
+    ALLOC_( self%f2surow (ilg,ilev))
+    ALLOC_( self%bclirow (ilg,ilev))
+    ALLOC_( self%rbcirow (ilg,ilev))
+    ALLOC_( self%vbcirow (ilg,ilev))
+    ALLOC_( self%f1bcrow (ilg,ilev))
+    ALLOC_( self%f2bcrow (ilg,ilev))
+    ALLOC_( self%oclirow (ilg,ilev))
+    ALLOC_( self%rocirow (ilg,ilev))
+    ALLOC_( self%vocirow (ilg,ilev))
+    ALLOC_( self%f1ocrow (ilg,ilev))
+    ALLOC_( self%f2ocrow (ilg,ilev))
     if (self%config%xtrapla1)  then
-      ALLOC_( self%SNCNROW (ILG,ILEV))
-      ALLOC_( self%SSUNROW (ILG,ILEV))
-      ALLOC_( self%SCNDROW (ILG,ILEV))
-      ALLOC_( self%SGSPROW (ILG,ILEV))
-      ALLOC_( self%CCNROW  (ILG,ILEV))
-      ALLOC_( self%CC02ROW (ILG,ILEV))
-      ALLOC_( self%CC04ROW (ILG,ILEV))
-      ALLOC_( self%CC08ROW (ILG,ILEV))
-      ALLOC_( self%CC16ROW (ILG,ILEV))
-      ALLOC_( self%CCNEROW (ILG,ILEV))
-      ALLOC_( self%ACASROW (ILG,ILEV))
-      ALLOC_( self%ACOAROW (ILG,ILEV))
-      ALLOC_( self%ACBCROW (ILG,ILEV))
-      ALLOC_( self%ACSSROW (ILG,ILEV))
-      ALLOC_( self%ACMDROW (ILG,ILEV))
-      ALLOC_( self%NTROW   (ILG,ILEV))
-      ALLOC_( self%N20ROW  (ILG,ILEV))
-      ALLOC_( self%N50ROW  (ILG,ILEV))
-      ALLOC_( self%N100ROW (ILG,ILEV))
-      ALLOC_( self%N200ROW (ILG,ILEV))
-      ALLOC_( self%WTROW   (ILG,ILEV))
-      ALLOC_( self%W20ROW  (ILG,ILEV))
-      ALLOC_( self%W50ROW  (ILG,ILEV))
-      ALLOC_( self%W100ROW (ILG,ILEV))
-      ALLOC_( self%W200ROW (ILG,ILEV))
-      ALLOC_( self%RCRIROW (ILG,ILEV))
-      ALLOC_( self%SUPSROW (ILG,ILEV))
-      ALLOC_( self%HENRROW (ILG,ILEV))
-      ALLOC_( self%O3FRROW (ILG,ILEV))
-      ALLOC_( self%H2O2FRROW(ILG,ILEV))
-      ALLOC_( self%WPARROW (ILG,ILEV))
-      ALLOC_( self%PM25ROW (ILG,ILEV))
-      ALLOC_( self%PM10ROW (ILG,ILEV))
-      ALLOC_( self%DM25ROW (ILG,ILEV))
-      ALLOC_( self%DM10ROW (ILG,ILEV))
-      ALLOC_( self%VNCNROW (ILG))
-      ALLOC_( self%VASNROW (ILG))
-      ALLOC_( self%VSCDROW (ILG))
-      ALLOC_( self%VGSPROW (ILG))
-      ALLOC_( self%VOAEROW (ILG))
-      ALLOC_( self%VBCEROW (ILG))
-      ALLOC_( self%VASEROW (ILG))
-      ALLOC_( self%VMDEROW (ILG))
-      ALLOC_( self%VSSEROW (ILG))
-      ALLOC_( self%VOAWROW (ILG))
-      ALLOC_( self%VBCWROW (ILG))
-      ALLOC_( self%VASWROW (ILG))
-      ALLOC_( self%VMDWROW (ILG))
-      ALLOC_( self%VSSWROW (ILG))
-      ALLOC_( self%VOADROW (ILG))
-      ALLOC_( self%VBCDROW (ILG))
-      ALLOC_( self%VASDROW (ILG))
-      ALLOC_( self%VMDDROW (ILG))
-      ALLOC_( self%VSSDROW (ILG))
-      ALLOC_( self%VOAGROW (ILG))
-      ALLOC_( self%VBCGROW (ILG))
-      ALLOC_( self%VASGROW (ILG))
-      ALLOC_( self%VMDGROW (ILG))
-      ALLOC_( self%VSSGROW (ILG))
-      ALLOC_( self%VOACROW (ILG))
-      ALLOC_( self%VBCCROW (ILG))
-      ALLOC_( self%VASCROW (ILG))
-      ALLOC_( self%VMDCROW (ILG))
-      ALLOC_( self%VSSCROW (ILG))
-      ALLOC_( self%VASIROW (ILG))
-      ALLOC_( self%VAS1ROW (ILG))
-      ALLOC_( self%VAS2ROW (ILG))
-      ALLOC_( self%VAS3ROW (ILG))
-      ALLOC_( self%VCCNROW (ILG))
-      ALLOC_( self%VCNEROW (ILG))
+      ALLOC_( self%sncnrow (ilg,ilev))
+      ALLOC_( self%ssunrow (ilg,ilev))
+      ALLOC_( self%scndrow (ilg,ilev))
+      ALLOC_( self%sgsprow (ilg,ilev))
+      ALLOC_( self%ccnrow  (ilg,ilev))
+      ALLOC_( self%cc02row (ilg,ilev))
+      ALLOC_( self%cc04row (ilg,ilev))
+      ALLOC_( self%cc08row (ilg,ilev))
+      ALLOC_( self%cc16row (ilg,ilev))
+      ALLOC_( self%ccnerow (ilg,ilev))
+      ALLOC_( self%acasrow (ilg,ilev))
+      ALLOC_( self%acoarow (ilg,ilev))
+      ALLOC_( self%acbcrow (ilg,ilev))
+      ALLOC_( self%acssrow (ilg,ilev))
+      ALLOC_( self%acmdrow (ilg,ilev))
+      ALLOC_( self%ntrow   (ilg,ilev))
+      ALLOC_( self%n20row  (ilg,ilev))
+      ALLOC_( self%n50row  (ilg,ilev))
+      ALLOC_( self%n100row (ilg,ilev))
+      ALLOC_( self%n200row (ilg,ilev))
+      ALLOC_( self%wtrow   (ilg,ilev))
+      ALLOC_( self%w20row  (ilg,ilev))
+      ALLOC_( self%w50row  (ilg,ilev))
+      ALLOC_( self%w100row (ilg,ilev))
+      ALLOC_( self%w200row (ilg,ilev))
+      ALLOC_( self%rcrirow (ilg,ilev))
+      ALLOC_( self%supsrow (ilg,ilev))
+      ALLOC_( self%henrrow (ilg,ilev))
+      ALLOC_( self%o3frrow (ilg,ilev))
+      ALLOC_( self%h2o2frrow(ilg,ilev))
+      ALLOC_( self%wparrow (ilg,ilev))
+      ALLOC_( self%pm25row (ilg,ilev))
+      ALLOC_( self%pm10row (ilg,ilev))
+      ALLOC_( self%dm25row (ilg,ilev))
+      ALLOC_( self%dm10row (ilg,ilev))
+      ALLOC_( self%vncnrow (ilg))
+      ALLOC_( self%vasnrow (ilg))
+      ALLOC_( self%vscdrow (ilg))
+      ALLOC_( self%vgsprow (ilg))
+      ALLOC_( self%voaerow (ilg))
+      ALLOC_( self%vbcerow (ilg))
+      ALLOC_( self%vaserow (ilg))
+      ALLOC_( self%vmderow (ilg))
+      ALLOC_( self%vsserow (ilg))
+      ALLOC_( self%voawrow (ilg))
+      ALLOC_( self%vbcwrow (ilg))
+      ALLOC_( self%vaswrow (ilg))
+      ALLOC_( self%vmdwrow (ilg))
+      ALLOC_( self%vsswrow (ilg))
+      ALLOC_( self%voadrow (ilg))
+      ALLOC_( self%vbcdrow (ilg))
+      ALLOC_( self%vasdrow (ilg))
+      ALLOC_( self%vmddrow (ilg))
+      ALLOC_( self%vssdrow (ilg))
+      ALLOC_( self%voagrow (ilg))
+      ALLOC_( self%vbcgrow (ilg))
+      ALLOC_( self%vasgrow (ilg))
+      ALLOC_( self%vmdgrow (ilg))
+      ALLOC_( self%vssgrow (ilg))
+      ALLOC_( self%voacrow (ilg))
+      ALLOC_( self%vbccrow (ilg))
+      ALLOC_( self%vascrow (ilg))
+      ALLOC_( self%vmdcrow (ilg))
+      ALLOC_( self%vsscrow (ilg))
+      ALLOC_( self%vasirow (ilg))
+      ALLOC_( self%vas1row (ilg))
+      ALLOC_( self%vas2row (ilg))
+      ALLOC_( self%vas3row (ilg))
+      ALLOC_( self%vccnrow (ilg))
+      ALLOC_( self%vcnerow (ilg))
     endif
     if (self%config%xtrapla2)  then
-      ALLOC_( self%CORNROW (ILG,ILEV))
-      ALLOC_( self%CORMROW (ILG,ILEV))
-      ALLOC_( self%RSN1ROW (ILG,ILEV))
-      ALLOC_( self%RSM1ROW (ILG,ILEV))
-      ALLOC_( self%RSN2ROW (ILG,ILEV))
-      ALLOC_( self%RSM2ROW (ILG,ILEV))
-      ALLOC_( self%RSN3ROW (ILG,ILEV))
-      ALLOC_( self%RSM3ROW (ILG,ILEV))
-      ALLOC_( self%SDNUROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SDMAROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SDACROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SDCOROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SSSNROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SMDNROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SIANROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SSSMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SMDMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SEWMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SSUMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SOCMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SBCMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SIWMROW (ILG,ILEV,ISDNUM))
-      ALLOC_( self%SDVLROW (ILG,ISDIAG))
-      ALLOC_( self%VRN1ROW (ILG))
-      ALLOC_( self%VRM1ROW (ILG))
-      ALLOC_( self%VRN2ROW (ILG))
-      ALLOC_( self%VRM2ROW (ILG))
-      ALLOC_( self%VRN3ROW (ILG))
-      ALLOC_( self%VRM3ROW (ILG))
-      ALLOC_( self%DEFAROW(ILG))
-      ALLOC_( self%DEFCROW(ILG))
-      ALLOC_( self%DMACROW(ILG,ISDUST))
-      ALLOC_( self%DMCOROW(ILG,ISDUST))
-      ALLOC_( self%DNACROW(ILG,ISDUST))
-      ALLOC_( self%DNCOROW(ILG,ISDUST))
-      ALLOC_( self%DEFXROW(ILG,ISDIAG))
-      ALLOC_( self%DEFNROW(ILG,ISDIAG))
-      ALLOC_( self%TNSSROW(ILG))           ! total number for sea salt
-      ALLOC_( self%TNMDROW(ILG))           ! total number for mineral dust
-      ALLOC_( self%TNIAROW(ILG))           ! total number for internally mixed aerosol
-      ALLOC_( self%TMSSROW(ILG))           ! total number for sea salt
-      ALLOC_( self%TMMDROW(ILG))           ! total mass for mineral dust
-      ALLOC_( self%TMOCROW(ILG))           ! total mass for organic carbon
-      ALLOC_( self%TMBCROW(ILG))           ! total mass for black carbon
-      ALLOC_( self%TMSPROW(ILG))           ! total mass for annonia sulphate
-      ALLOC_( self%SNSSROW(ILG,ISDNUM))    ! number size distribution for sea salt
-      ALLOC_( self%SNMDROW(ILG,ISDNUM))    ! number size distribution for mineral
-      ALLOC_( self%SNIAROW(ILG,ISDNUM))    ! number size distribution for internally mixed aerosol
-      ALLOC_( self%SMSSROW(ILG,ISDNUM))    ! mass size distribution for sea salt
-      ALLOC_( self%SMMDROW(ILG,ISDNUM))    ! mass size distribution for mineral dust
-      ALLOC_( self%SMOCROW(ILG,ISDNUM))    ! mass size distribution for organic carbon
-      ALLOC_( self%SMBCROW(ILG,ISDNUM))    ! mass size distribution for black carbon
-      ALLOC_( self%SMSPROW(ILG,ISDNUM))    ! mass size distribution for annonia sulphate
-      ALLOC_( self%SIWHROW(ILG,ISDNUM))    ! water for internally mixed aerosols
-      ALLOC_( self%SEWHROW(ILG,ISDNUM))    ! water for externally mixed aerosols
+      ALLOC_( self%cornrow (ilg,ilev))
+      ALLOC_( self%cormrow (ilg,ilev))
+      ALLOC_( self%rsn1row (ilg,ilev))
+      ALLOC_( self%rsm1row (ilg,ilev))
+      ALLOC_( self%rsn2row (ilg,ilev))
+      ALLOC_( self%rsm2row (ilg,ilev))
+      ALLOC_( self%rsn3row (ilg,ilev))
+      ALLOC_( self%rsm3row (ilg,ilev))
+      ALLOC_( self%sdnurow (ilg,ilev,isdnum))
+      ALLOC_( self%sdmarow (ilg,ilev,isdnum))
+      ALLOC_( self%sdacrow (ilg,ilev,isdnum))
+      ALLOC_( self%sdcorow (ilg,ilev,isdnum))
+      ALLOC_( self%sssnrow (ilg,ilev,isdnum))
+      ALLOC_( self%smdnrow (ilg,ilev,isdnum))
+      ALLOC_( self%sianrow (ilg,ilev,isdnum))
+      ALLOC_( self%sssmrow (ilg,ilev,isdnum))
+      ALLOC_( self%smdmrow (ilg,ilev,isdnum))
+      ALLOC_( self%sewmrow (ilg,ilev,isdnum))
+      ALLOC_( self%ssumrow (ilg,ilev,isdnum))
+      ALLOC_( self%socmrow (ilg,ilev,isdnum))
+      ALLOC_( self%sbcmrow (ilg,ilev,isdnum))
+      ALLOC_( self%siwmrow (ilg,ilev,isdnum))
+      ALLOC_( self%sdvlrow (ilg,isdiag))
+      ALLOC_( self%vrn1row (ilg))
+      ALLOC_( self%vrm1row (ilg))
+      ALLOC_( self%vrn2row (ilg))
+      ALLOC_( self%vrm2row (ilg))
+      ALLOC_( self%vrn3row (ilg))
+      ALLOC_( self%vrm3row (ilg))
+      ALLOC_( self%defarow(ilg))
+      ALLOC_( self%defcrow(ilg))
+      ALLOC_( self%dmacrow(ilg,isdust))
+      ALLOC_( self%dmcorow(ilg,isdust))
+      ALLOC_( self%dnacrow(ilg,isdust))
+      ALLOC_( self%dncorow(ilg,isdust))
+      ALLOC_( self%defxrow(ilg,isdiag))
+      ALLOC_( self%defnrow(ilg,isdiag))
+      ALLOC_( self%tnssrow(ilg))           ! total number for sea salt
+      ALLOC_( self%tnmdrow(ilg))           ! total number for mineral dust
+      ALLOC_( self%tniarow(ilg))           ! total number for internally mixed aerosol
+      ALLOC_( self%tmssrow(ilg))           ! total number for sea salt
+      ALLOC_( self%tmmdrow(ilg))           ! total mass for mineral dust
+      ALLOC_( self%tmocrow(ilg))           ! total mass for organic carbon
+      ALLOC_( self%tmbcrow(ilg))           ! total mass for black carbon
+      ALLOC_( self%tmsprow(ilg))           ! total mass for annonia sulphate
+      ALLOC_( self%snssrow(ilg,isdnum))    ! number size distribution for sea salt
+      ALLOC_( self%snmdrow(ilg,isdnum))    ! number size distribution for mineral
+      ALLOC_( self%sniarow(ilg,isdnum))    ! number size distribution for internally mixed aerosol
+      ALLOC_( self%smssrow(ilg,isdnum))    ! mass size distribution for sea salt
+      ALLOC_( self%smmdrow(ilg,isdnum))    ! mass size distribution for mineral dust
+      ALLOC_( self%smocrow(ilg,isdnum))    ! mass size distribution for organic carbon
+      ALLOC_( self%smbcrow(ilg,isdnum))    ! mass size distribution for black carbon
+      ALLOC_( self%smsprow(ilg,isdnum))    ! mass size distribution for annonia sulphate
+      ALLOC_( self%siwhrow(ilg,isdnum))    ! water for internally mixed aerosols
+      ALLOC_( self%sewhrow(ilg,isdnum))    ! water for externally mixed aerosols
     endif
   endif
   if (self%config%xtrals)  then
-    ALLOC_( self%AGGROW (ILG,ILEV))
-    ALLOC_( self%AUTROW (ILG,ILEV))
-    ALLOC_( self%CNDROW (ILG,ILEV))
-    ALLOC_( self%DEPROW (ILG,ILEV))
-    ALLOC_( self%EVPROW (ILG,ILEV))
-    ALLOC_( self%FRHROW (ILG,ILEV))
-    ALLOC_( self%FRKROW (ILG,ILEV))
-    ALLOC_( self%FRSROW (ILG,ILEV))
-    ALLOC_( self%MLTIROW(ILG,ILEV))
-    ALLOC_( self%MLTSROW(ILG,ILEV))
-    ALLOC_( self%RACLROW(ILG,ILEV))
-    ALLOC_( self%RAINROW(ILG,ILEV))
-    ALLOC_( self%SACIROW(ILG,ILEV))
-    ALLOC_( self%SACLROW(ILG,ILEV))
-    ALLOC_( self%SNOWROW(ILG,ILEV))
-    ALLOC_( self%SUBROW (ILG,ILEV))
-    ALLOC_( self%SEDIROW (ILG,ILEV))
-    ALLOC_( self%RLIQROW(ILG,ILEV))
-    ALLOC_( self%RICEROW(ILG,ILEV))
-    ALLOC_( self%RLNCROW(ILG,ILEV))
-    ALLOC_( self%CLIQROW(ILG,ILEV))
-    ALLOC_( self%CICEROW(ILG,ILEV))
-    ALLOC_( self%RLIQROL(ILG,ILEV))
-    ALLOC_( self%RICEROL(ILG,ILEV))
-    ALLOC_( self%RLNCROL(ILG,ILEV))
-    ALLOC_( self%CLIQROL(ILG,ILEV))
-    ALLOC_( self%CICEROL(ILG,ILEV))
+    ALLOC_( self%aggrow (ilg,ilev))
+    ALLOC_( self%autrow (ilg,ilev))
+    ALLOC_( self%cndrow (ilg,ilev))
+    ALLOC_( self%deprow (ilg,ilev))
+    ALLOC_( self%evprow (ilg,ilev))
+    ALLOC_( self%frhrow (ilg,ilev))
+    ALLOC_( self%frkrow (ilg,ilev))
+    ALLOC_( self%frsrow (ilg,ilev))
+    ALLOC_( self%mltirow(ilg,ilev))
+    ALLOC_( self%mltsrow(ilg,ilev))
+    ALLOC_( self%raclrow(ilg,ilev))
+    ALLOC_( self%rainrow(ilg,ilev))
+    ALLOC_( self%sacirow(ilg,ilev))
+    ALLOC_( self%saclrow(ilg,ilev))
+    ALLOC_( self%snowrow(ilg,ilev))
+    ALLOC_( self%subrow (ilg,ilev))
+    ALLOC_( self%sedirow (ilg,ilev))
+    ALLOC_( self%rliqrow(ilg,ilev))
+    ALLOC_( self%ricerow(ilg,ilev))
+    ALLOC_( self%rlncrow(ilg,ilev))
+    ALLOC_( self%cliqrow(ilg,ilev))
+    ALLOC_( self%cicerow(ilg,ilev))
+    ALLOC_( self%rliqrol(ilg,ilev))
+    ALLOC_( self%ricerol(ilg,ilev))
+    ALLOC_( self%rlncrol(ilg,ilev))
+    ALLOC_( self%cliqrol(ilg,ilev))
+    ALLOC_( self%cicerol(ilg,ilev))
 !
-    ALLOC_( self%VAGGROW(ILG))
-    ALLOC_( self%VAUTROW(ILG))
-    ALLOC_( self%VCNDROW(ILG))
-    ALLOC_( self%VDEPROW(ILG))
-    ALLOC_( self%VEVPROW(ILG))
-    ALLOC_( self%VFRHROW(ILG))
-    ALLOC_( self%VFRKROW(ILG))
-    ALLOC_( self%VFRSROW(ILG))
-    ALLOC_( self%VMLIROW(ILG))
-    ALLOC_( self%VMLSROW(ILG))
-    ALLOC_( self%VRCLROW(ILG))
-    ALLOC_( self%VSCIROW(ILG))
-    ALLOC_( self%VSCLROW(ILG))
-    ALLOC_( self%VSUBROW(ILG))
-    ALLOC_( self%VSEDIROW(ILG))
-    ALLOC_( self%RELIQROW(ILG))
-    ALLOC_( self%REICEROW(ILG))
-    ALLOC_( self%CLDLIQROW(ILG))
-    ALLOC_( self%CLDICEROW(ILG))
-    ALLOC_( self%CTLNCROW(ILG))
-    ALLOC_( self%CLLNCROW(ILG))
-    ALLOC_( self%RELIQROL(ILG))
-    ALLOC_( self%REICEROL(ILG))
-    ALLOC_( self%CLDLIQROL(ILG))
-    ALLOC_( self%CLDICEROL(ILG))
-    ALLOC_( self%CTLNCROL(ILG))
-    ALLOC_( self%CLLNCROL(ILG))
+    ALLOC_( self%vaggrow(ilg))
+    ALLOC_( self%vautrow(ilg))
+    ALLOC_( self%vcndrow(ilg))
+    ALLOC_( self%vdeprow(ilg))
+    ALLOC_( self%vevprow(ilg))
+    ALLOC_( self%vfrhrow(ilg))
+    ALLOC_( self%vfrkrow(ilg))
+    ALLOC_( self%vfrsrow(ilg))
+    ALLOC_( self%vmlirow(ilg))
+    ALLOC_( self%vmlsrow(ilg))
+    ALLOC_( self%vrclrow(ilg))
+    ALLOC_( self%vscirow(ilg))
+    ALLOC_( self%vsclrow(ilg))
+    ALLOC_( self%vsubrow(ilg))
+    ALLOC_( self%vsedirow(ilg))
+    ALLOC_( self%reliqrow(ilg))
+    ALLOC_( self%reicerow(ilg))
+    ALLOC_( self%cldliqrow(ilg))
+    ALLOC_( self%cldicerow(ilg))
+    ALLOC_( self%ctlncrow(ilg))
+    ALLOC_( self%cllncrow(ilg))
+    ALLOC_( self%reliqrol(ilg))
+    ALLOC_( self%reicerol(ilg))
+    ALLOC_( self%cldliqrol(ilg))
+    ALLOC_( self%cldicerol(ilg))
+    ALLOC_( self%ctlncrol(ilg))
+    ALLOC_( self%cllncrol(ilg))
   endif
   if (self%config%aodpth)  then
-    ALLOC_( self%EXB1ROW(ILG))
-    ALLOC_( self%EXB2ROW(ILG))
-    ALLOC_( self%EXB3ROW(ILG))
-    ALLOC_( self%EXB4ROW(ILG))
-    ALLOC_( self%EXB5ROW(ILG))
-    ALLOC_( self%EXBTROW(ILG))
-    ALLOC_( self%ODB1ROW(ILG))
-    ALLOC_( self%ODB2ROW(ILG))
-    ALLOC_( self%ODB3ROW(ILG))
-    ALLOC_( self%ODB4ROW(ILG))
-    ALLOC_( self%ODB5ROW(ILG))
-    ALLOC_( self%ODBTROW(ILG))
-    ALLOC_( self%ODBVROW(ILG))
-    ALLOC_( self%OFB1ROW(ILG))
-    ALLOC_( self%OFB2ROW(ILG))
-    ALLOC_( self%OFB3ROW(ILG))
-    ALLOC_( self%OFB4ROW(ILG))
-    ALLOC_( self%OFB5ROW(ILG))
-    ALLOC_( self%OFBTROW(ILG))
-    ALLOC_( self%ABB1ROW(ILG))
-    ALLOC_( self%ABB2ROW(ILG))
-    ALLOC_( self%ABB3ROW(ILG))
-    ALLOC_( self%ABB4ROW(ILG))
-    ALLOC_( self%ABB5ROW(ILG))
-    ALLOC_( self%ABBTROW(ILG))
+    ALLOC_( self%exb1row(ilg))
+    ALLOC_( self%exb2row(ilg))
+    ALLOC_( self%exb3row(ilg))
+    ALLOC_( self%exb4row(ilg))
+    ALLOC_( self%exb5row(ilg))
+    ALLOC_( self%exbtrow(ilg))
+    ALLOC_( self%odb1row(ilg))
+    ALLOC_( self%odb2row(ilg))
+    ALLOC_( self%odb3row(ilg))
+    ALLOC_( self%odb4row(ilg))
+    ALLOC_( self%odb5row(ilg))
+    ALLOC_( self%odbtrow(ilg))
+    ALLOC_( self%odbvrow(ilg))
+    ALLOC_( self%ofb1row(ilg))
+    ALLOC_( self%ofb2row(ilg))
+    ALLOC_( self%ofb3row(ilg))
+    ALLOC_( self%ofb4row(ilg))
+    ALLOC_( self%ofb5row(ilg))
+    ALLOC_( self%ofbtrow(ilg))
+    ALLOC_( self%abb1row(ilg))
+    ALLOC_( self%abb2row(ilg))
+    ALLOC_( self%abb3row(ilg))
+    ALLOC_( self%abb4row(ilg))
+    ALLOC_( self%abb5row(ilg))
+    ALLOC_( self%abbtrow(ilg))
 !
-    ALLOC_( self%EXB1ROL(ILG))
-    ALLOC_( self%EXB2ROL(ILG))
-    ALLOC_( self%EXB3ROL(ILG))
-    ALLOC_( self%EXB4ROL(ILG))
-    ALLOC_( self%EXB5ROL(ILG))
-    ALLOC_( self%EXBTROL(ILG))
-    ALLOC_( self%ODB1ROL(ILG))
-    ALLOC_( self%ODB2ROL(ILG))
-    ALLOC_( self%ODB3ROL(ILG))
-    ALLOC_( self%ODB4ROL(ILG))
-    ALLOC_( self%ODB5ROL(ILG))
-    ALLOC_( self%ODBTROL(ILG))
-    ALLOC_( self%ODBVROL(ILG))
-    ALLOC_( self%OFB1ROL(ILG))
-    ALLOC_( self%OFB2ROL(ILG))
-    ALLOC_( self%OFB3ROL(ILG))
-    ALLOC_( self%OFB4ROL(ILG))
-    ALLOC_( self%OFB5ROL(ILG))
-    ALLOC_( self%OFBTROL(ILG))
-    ALLOC_( self%ABB1ROL(ILG))
-    ALLOC_( self%ABB2ROL(ILG))
-    ALLOC_( self%ABB3ROL(ILG))
-    ALLOC_( self%ABB4ROL(ILG))
-    ALLOC_( self%ABB5ROL(ILG))
-    ALLOC_( self%ABBTROL(ILG))
+    ALLOC_( self%exb1rol(ilg))
+    ALLOC_( self%exb2rol(ilg))
+    ALLOC_( self%exb3rol(ilg))
+    ALLOC_( self%exb4rol(ilg))
+    ALLOC_( self%exb5rol(ilg))
+    ALLOC_( self%exbtrol(ilg))
+    ALLOC_( self%odb1rol(ilg))
+    ALLOC_( self%odb2rol(ilg))
+    ALLOC_( self%odb3rol(ilg))
+    ALLOC_( self%odb4rol(ilg))
+    ALLOC_( self%odb5rol(ilg))
+    ALLOC_( self%odbtrol(ilg))
+    ALLOC_( self%odbvrol(ilg))
+    ALLOC_( self%ofb1rol(ilg))
+    ALLOC_( self%ofb2rol(ilg))
+    ALLOC_( self%ofb3rol(ilg))
+    ALLOC_( self%ofb4rol(ilg))
+    ALLOC_( self%ofb5rol(ilg))
+    ALLOC_( self%ofbtrol(ilg))
+    ALLOC_( self%abb1rol(ilg))
+    ALLOC_( self%abb2rol(ilg))
+    ALLOC_( self%abb3rol(ilg))
+    ALLOC_( self%abb4rol(ilg))
+    ALLOC_( self%abb5rol(ilg))
+    ALLOC_( self%abbtrol(ilg))
 !
-    ALLOC_( self%EXS1ROW(ILG))
-    ALLOC_( self%EXS2ROW(ILG))
-    ALLOC_( self%EXS3ROW(ILG))
-    ALLOC_( self%EXS4ROW(ILG))
-    ALLOC_( self%EXS5ROW(ILG))
-    ALLOC_( self%EXSTROW(ILG))
-    ALLOC_( self%ODS1ROW(ILG))
-    ALLOC_( self%ODS2ROW(ILG))
-    ALLOC_( self%ODS3ROW(ILG))
-    ALLOC_( self%ODS4ROW(ILG))
-    ALLOC_( self%ODS5ROW(ILG))
-    ALLOC_( self%ODSTROW(ILG))
-    ALLOC_( self%ODSVROW(ILG))
-    ALLOC_( self%OFS1ROW(ILG))
-    ALLOC_( self%OFS2ROW(ILG))
-    ALLOC_( self%OFS3ROW(ILG))
-    ALLOC_( self%OFS4ROW(ILG))
-    ALLOC_( self%OFS5ROW(ILG))
-    ALLOC_( self%OFSTROW(ILG))
-    ALLOC_( self%ABS1ROW(ILG))
-    ALLOC_( self%ABS2ROW(ILG))
-    ALLOC_( self%ABS3ROW(ILG))
-    ALLOC_( self%ABS4ROW(ILG))
-    ALLOC_( self%ABS5ROW(ILG))
-    ALLOC_( self%ABSTROW(ILG))
+    ALLOC_( self%exs1row(ilg))
+    ALLOC_( self%exs2row(ilg))
+    ALLOC_( self%exs3row(ilg))
+    ALLOC_( self%exs4row(ilg))
+    ALLOC_( self%exs5row(ilg))
+    ALLOC_( self%exstrow(ilg))
+    ALLOC_( self%ods1row(ilg))
+    ALLOC_( self%ods2row(ilg))
+    ALLOC_( self%ods3row(ilg))
+    ALLOC_( self%ods4row(ilg))
+    ALLOC_( self%ods5row(ilg))
+    ALLOC_( self%odstrow(ilg))
+    ALLOC_( self%odsvrow(ilg))
+    ALLOC_( self%ofs1row(ilg))
+    ALLOC_( self%ofs2row(ilg))
+    ALLOC_( self%ofs3row(ilg))
+    ALLOC_( self%ofs4row(ilg))
+    ALLOC_( self%ofs5row(ilg))
+    ALLOC_( self%ofstrow(ilg))
+    ALLOC_( self%abs1row(ilg))
+    ALLOC_( self%abs2row(ilg))
+    ALLOC_( self%abs3row(ilg))
+    ALLOC_( self%abs4row(ilg))
+    ALLOC_( self%abs5row(ilg))
+    ALLOC_( self%abstrow(ilg))
 !
-    ALLOC_( self%EXS1ROL(ILG))
-    ALLOC_( self%EXS2ROL(ILG))
-    ALLOC_( self%EXS3ROL(ILG))
-    ALLOC_( self%EXS4ROL(ILG))
-    ALLOC_( self%EXS5ROL(ILG))
-    ALLOC_( self%EXSTROL(ILG))
-    ALLOC_( self%ODS1ROL(ILG))
-    ALLOC_( self%ODS2ROL(ILG))
-    ALLOC_( self%ODS3ROL(ILG))
-    ALLOC_( self%ODS4ROL(ILG))
-    ALLOC_( self%ODS5ROL(ILG))
-    ALLOC_( self%ODSTROL(ILG))
-    ALLOC_( self%ODSVROL(ILG))
-    ALLOC_( self%OFS1ROL(ILG))
-    ALLOC_( self%OFS2ROL(ILG))
-    ALLOC_( self%OFS3ROL(ILG))
-    ALLOC_( self%OFS4ROL(ILG))
-    ALLOC_( self%OFS5ROL(ILG))
-    ALLOC_( self%OFSTROL(ILG))
-    ALLOC_( self%ABS1ROL(ILG))
-    ALLOC_( self%ABS2ROL(ILG))
-    ALLOC_( self%ABS3ROL(ILG))
-    ALLOC_( self%ABS4ROL(ILG))
-    ALLOC_( self%ABS5ROL(ILG))
-    ALLOC_( self%ABSTROL(ILG))
+    ALLOC_( self%exs1rol(ilg))
+    ALLOC_( self%exs2rol(ilg))
+    ALLOC_( self%exs3rol(ilg))
+    ALLOC_( self%exs4rol(ilg))
+    ALLOC_( self%exs5rol(ilg))
+    ALLOC_( self%exstrol(ilg))
+    ALLOC_( self%ods1rol(ilg))
+    ALLOC_( self%ods2rol(ilg))
+    ALLOC_( self%ods3rol(ilg))
+    ALLOC_( self%ods4rol(ilg))
+    ALLOC_( self%ods5rol(ilg))
+    ALLOC_( self%odstrol(ilg))
+    ALLOC_( self%odsvrol(ilg))
+    ALLOC_( self%ofs1rol(ilg))
+    ALLOC_( self%ofs2rol(ilg))
+    ALLOC_( self%ofs3rol(ilg))
+    ALLOC_( self%ofs4rol(ilg))
+    ALLOC_( self%ofs5rol(ilg))
+    ALLOC_( self%ofstrol(ilg))
+    ALLOC_( self%abs1rol(ilg))
+    ALLOC_( self%abs2rol(ilg))
+    ALLOC_( self%abs3rol(ilg))
+    ALLOC_( self%abs4rol(ilg))
+    ALLOC_( self%abs5rol(ilg))
+    ALLOC_( self%abstrol(ilg))
     endif
   if (self%config%use_cosp)  then
-! COSP INPUT
-    ALLOC_( self%RMIXROW(ILG,ILEV)) ! RAIN MIXING RATIO
-    ALLOC_( self%SMIXROW(ILG,ILEV)) ! SNOW MIXING RATIO
-    ALLOC_( self%RREFROW(ILG,ILEV)) ! RAIN EFFECTIVE PARTICLE RADIUS
-    ALLOC_( self%SREFROW(ILG,ILEV)) ! SNOW EFFECTIVE PARTICLE RADIUS
+! cosp input
+    ALLOC_( self%rmixrow(ilg,ilev)) ! rain mixing ratio
+    ALLOC_( self%smixrow(ilg,ilev)) ! snow mixing ratio
+    ALLOC_( self%rrefrow(ilg,ilev)) ! rain effective particle radius
+    ALLOC_( self%srefrow(ilg,ilev)) ! snow effective particle radius
   endif
   if (self%config%xtradust)  then
-    ALLOC_( self%DUWDROW(ILG))
-    ALLOC_( self%DUSTROW(ILG))
-    ALLOC_( self%DUTHROW(ILG))
-    ALLOC_( self%USMKROW(ILG))
-    ALLOC_( self%FALLROW(ILG))
-    ALLOC_( self%FA10ROW(ILG))
-    ALLOC_( self%FA2ROW(ILG))
-    ALLOC_( self%FA1ROW(ILG))
-    ALLOC_( self%GUSTROW(ILG))
-    ALLOC_( self%ZSPDROW(ILG))
-    ALLOC_( self%VGFRROW(ILG))
-    ALLOC_( self%SMFRROW(ILG))
+    ALLOC_( self%duwdrow(ilg))
+    ALLOC_( self%dustrow(ilg))
+    ALLOC_( self%duthrow(ilg))
+    ALLOC_( self%usmkrow(ilg))
+    ALLOC_( self%fallrow(ilg))
+    ALLOC_( self%fa10row(ilg))
+    ALLOC_( self%fa2row(ilg))
+    ALLOC_( self%fa1row(ilg))
+    ALLOC_( self%gustrow(ilg))
+    ALLOC_( self%zspdrow(ilg))
+    ALLOC_( self%vgfrrow(ilg))
+    ALLOC_( self%smfrrow(ilg))
   endif
   if (self%config%x01) then
-    ALLOC_( self%X01ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x01row (ilg,ilev,ntrac))
   endif
   if (self%config%x02) then
-    ALLOC_( self%X02ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x02row (ilg,ilev,ntrac))
   endif
   if (self%config%x03) then
-    ALLOC_( self%X03ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x03row (ilg,ilev,ntrac))
   endif
   if (self%config%x04) then
-    ALLOC_( self%X04ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x04row (ilg,ilev,ntrac))
   endif
   if (self%config%x05) then
-    ALLOC_( self%X05ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x05row (ilg,ilev,ntrac))
   endif
   if (self%config%x06) then
-    ALLOC_( self%X06ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x06row (ilg,ilev,ntrac))
   endif
   if (self%config%x07) then
-    ALLOC_( self%X07ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x07row (ilg,ilev,ntrac))
   endif
   if (self%config%x08) then
-    ALLOC_( self%X08ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x08row (ilg,ilev,ntrac))
   endif
   if (self%config%x09) then
-    ALLOC_( self%X09ROW (ILG,ILEV,NTRAC))
+    ALLOC_( self%x09row (ilg,ilev,ntrac))
   endif
 #endif ! DYNAMIC_ALLOCATION
 

@@ -3,6 +3,12 @@
 !> Contains 'common row' arrays and sizes
 module phys_mpi_mod
 
+! Dimensions that are defined in other modules
+use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt
+use msizes,    only : lonsz
+use psizes_19, only : ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, levsa
+use rdmod,     only : nbs, nbl
+
 implicit none; private
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
 type, public :: phys_mpi_type
@@ -1475,32 +1481,44 @@ end type phys_mpi_config_type
 
 !> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
 type, public :: phys_mpi_dims_type
+
+  ! Defined in cppdef_sizes.h
   integer :: nrfp
+  integer :: ntld
   integer :: ilev
   integer :: ilg
-  integer :: ilgz
-  integer :: im
-  integer :: nrmfld
-  integer :: levsa
-  integer :: nbs
   integer :: ntrac
-  integer :: ntld
-  integer :: ictem
-  integer :: ican
-  integer :: ignd
-  integer :: isaintt
+  integer :: levoz
+  integer :: levox
+
+  ! Defined in compar
+  integer :: nrmfld
   integer :: kextt
   integer :: isdust
   integer :: isdiag
   integer :: isdnum
   integer :: kintt
-  integer :: levox
-  integer :: levoz
+
+  ! Defined in rdmod_mod
+  integer :: nbs
+  integer :: nbl
+
+  ! Defined in psizes
+  integer :: ictem
+  integer :: ican
+  integer :: ignd
   integer :: levozc
+  integer :: isaintt
   integer :: levwf
   integer :: levair
   integer :: nlklm
-  integer :: nbl
+
+  ! Derived from other variables
+  integer :: ilgz
+  integer :: im
+
+  ! Defined based on configuration
+  integer :: levsa
 
   contains
 
@@ -1513,69 +1531,61 @@ type(phys_mpi_type), public, target, save :: phys_mpi
 contains
 
 !> Read in dimensions associated with all arrays in phys_mpi
-subroutine initialize_phys_mpi_dims( self, nml_unit )
-  class(phys_mpi_dims_type), intent(inout) :: self     !< phys_mpi_dims type to be initialized
-  integer,                   intent(in)    :: nml_unit !< File unit of an already opened namelist
+subroutine initialize_phys_mpi_dims( self, config, nml_unit )
+  class(phys_mpi_dims_type),  intent(inout) :: self     !< phys_mpi_dims type to be initialized
+  type(phys_mpi_config_type), intent(in)    :: config   !< Initialized configuration type
+  integer,                    intent(in)    :: nml_unit !< File unit of an already opened namelist
 
-  ! Local variables that MAY be readin by a namelist otherwise these are the default values
-  integer :: nrfp
-  integer :: ilev
-  integer :: ilg
-  integer :: ilgz
-  integer :: im
-  integer :: nrmfld
-  integer :: levsa
-  integer :: nbs
-  integer :: ntrac
-  integer :: ntld
-  integer :: ictem
-  integer :: ican
-  integer :: ignd
-  integer :: isaintt
-  integer :: kextt
-  integer :: isdust
-  integer :: isdiag
-  integer :: isdnum
-  integer :: kintt
-  integer :: levoz
-  integer :: levozc
-  integer :: levwf
-  integer :: levair
-  integer :: nlklm
-  integer :: nbl
+  ! Defined in a namelist, set default values here (based on 5.1 piControl)
+  integer :: nrfp  = 1
+  integer :: ntld  = 1
+  integer :: ilev  = 49
+  integer :: ilg   = 131
+  integer :: ntrac = 16
+  integer :: levoz = 49
+  integer :: levox = 19
 
-  namelist /phys_mpi_dims/ nrfp, ilev, ilg, im, nrmfld, levsa, nbs, ntrac, ntld, ictem, ican, ignd, isaintt, &
-                        kextt, isdust, isdiag, isdnum, kintt, ilev, levoz, levozc, levwf, levair, nlklm, nbl
+  namelist /phys_mpi_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox
 
   rewind(nml_unit)
   read(nml_unit, phys_mpi_dims)
 
-  self%nrfp    = nrfp
-  self%ilev    = ilev
-  self%ilg     = ilg
-  self%im      = im
-  self%nrmfld  = nrmfld
-  self%levsa   = levsa
-  self%nbs     = nbs
-  self%ntrac   = ntrac
-  self%ntld    = ntld
-  self%ictem   = ictem
-  self%ican    = ican
-  self%ignd    = ignd
+  ! Set fields from namelist
+  self%nrfp = nrfp
+  self%ntld = ntld
+  self%ilev = ilev
+  self%ilg  = ilg
+  self%ntrac = ntrac
+  self%levoz = levoz
+  self%levox = levox
+
+  ! Set fields from compar
+  self%nrmfld = nrmfld
+  self%kextt  = kextt
+  self%isdust = isdust
+  self%isdiag = isdiag
+  self%isdnum = isdnum
+  self%kintt  = kintt
+
+  ! Set fields from rdmod
+  self%nbs = nbs
+  self%nbl = nbl
+
+  ! Set in psizes
+  self%ictem = ictem
+  self%ican  = ican
+  self%ignd  = ignd
+  self%levozc = levozc
   self%isaintt = isaintt
-  self%kextt   = kextt
-  self%isdust  = isdust
-  self%isdiag  = isdiag
-  self%isdnum  = isdnum
-  self%kintt   = kintt
-  self%ilev   = ilev
-  self%levoz   = levoz
-  self%levozc  = levozc
   self%levwf   = levwf
   self%levair  = levair
   self%nlklm   = nlklm
-  self%nbl     = nbl
+  self%levsa = levsa
 
+  ! Derived fom other variables
+  self%ilgz = lonsz + 1
+
+  ! Configuration dependent
 
 end subroutine initialize_phys_mpi_dims
 
@@ -1680,15 +1690,15 @@ end subroutine initialize_phys_mpi_config
 !> Main initializer for a new instance of phys_mpi
 subroutine initialize_phys_mpi(self, nml_unit)
   class(phys_mpi_type), intent(inout) :: self !< The instance of phys_mpi to be initialized
-  integer, optional,    intent(in   ) :: nml_unit !< File containing phys_mpi related namelists
+  integer,              intent(in   ) :: nml_unit !< File containing phys_mpi related namelists
 
   ! Read in runtime configurable parameters
   allocate(self%config)
-  if (present(nml_unit)) call self%config%initialize(nml_unit)
+  call self%config%initialize(nml_unit)
 
   ! Read in dimensions of various arrays in phys_mpi
   allocate(self%dims)
-  if (present(nml_unit)) call self%dims%initialize(nml_unit)
+  call self%dims%initialize(self%config,nml_unit)
 
   ! Allocate all arrays
   call self%allocate()
@@ -1702,19 +1712,18 @@ subroutine allocate( self )
   type(phys_mpi_dims_type),   pointer :: dims
   type(phys_mpi_config_type), pointer :: config
 
-  integer, pointer :: nrfp, ilev, ilg, ilgz, im, nrmfld, levsa, nbs, ntrac, ntld, ictem, ican, ignd, isaintt, &
-                     kextt, isdust, isdiag, isdnum, kintt, levoz, levozc, levwf, levair, nlklm, nbl, levox
+  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, nrmfld, kextt, isdust, isdiag, isdnum, &
+                      kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, ilgz, im, levsa
+
   dims => self%dims
   config => self%config
 
-  nrfp => dims%nrfp; ilev => dims%ilev; ilg => dims%ilg; ilgz => dims%ilgz;
-  im => dims%im; nrmfld => dims%nrmfld; levsa  => dims%levsa; nbs => dims%nbs;
-  ntrac => dims%ntrac; ntld => dims%ntld;
-  ictem => dims%ictem; ican => dims%ican; ignd => dims%ignd; isaintt => dims%isaintt;
-  kextt => dims%kextt; isdust => dims%isdust; isdiag => dims%isdiag; isdnum => dims%isdnum;
-  kintt => dims%kintt; ilev => dims%ilev; levoz => dims%levoz;
-  levozc => dims%levozc; levwf => dims%levwf; levair => dims%levair; nlklm => dims%nlklm;
-  nbl => dims%nbl; levox => dims%levox
+  nrfp => config%nrfp; ntld => config%ntld; ilev => config%ilev; ilg => config%ilg
+  ntrac => config%ntrac; levoz => config%levoz; levox => config%levox; nrmfld => config%nrmfld
+  kextt  => config%kextt; isdust => config%isdust; isdiag => config%isdiag; isdnum => config%isdnum
+  kintt  => config%kintt; nbs => config%nbs; nbl => config%nbl; ictem => config%ictem; ican => config%ican
+  ignd => config%ignd; levozc => config%levozc; isaint => config%isainttt; levwf => config%levwf
+  levair => config%levair; nlklm => config%nlklm; ilgz => config%ilgz; im => config%im; levsa => config%levsa
 
 #ifdef DYNAMIC_ALLOCATION
   allocate(self%almcrow (ilg,ilev))

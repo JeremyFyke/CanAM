@@ -1,6 +1,5 @@
-#undef DYNAMIC_ALLOCATION
-
 #ifdef DYNAMIC_ALLOCATION
+#include "cppdef_sizes.h"
 #define FOUR_DIM_ :
 #define TWO_DIM_  :
 #define ALLOC_ allocate
@@ -36,6 +35,7 @@
 #define NLKLM_DIM_  :
 #define NRFP_DIM_   :
 #define NBL_DIM_    :
+#define LEVOX_DIM_  :
 
 #else
 #include "cppdef_sizes.h"

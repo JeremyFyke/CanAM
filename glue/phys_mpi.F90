@@ -14,6 +14,8 @@ implicit none; private
 type, public :: phys_mpi_type
 !     * GENERAL PHYSICS ARRAYS.
 
+  logical, parameter :: is_dynamic = _IS_DYNAMIC
+
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMCROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMXROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CICROW
@@ -1700,8 +1702,8 @@ subroutine initialize_phys_mpi(self, nml_unit)
   allocate(self%dims)
   call self%dims%initialize(self%config,nml_unit)
 
-  ! Allocate all arrays
-  call self%allocate()
+  ! Allocate all arrays if compiled with dynamic allocation
+  if (self%is_dynamic) call self%allocate()
 
 end subroutine initialize_phys_mpi
 

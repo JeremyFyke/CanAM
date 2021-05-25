@@ -1,8 +1,8 @@
 #include "cppdef_config.h"
 #include "cppdef_sizes.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
@@ -10,28 +10,28 @@ module msizes
 
 #ifdef use_spectral
     ! number of smp nodes ...use MPI for NNODE>1
-    integer, parameter :: NNODEX = _PAR_NNODE_A
+    integer, parameter :: nnodex = _PAR_NNODE_A
 #endif
 
     !==================
     ! number of tracers
     !==================
-    integer, parameter :: NTRAC  = _PAR_NTRAC
-    integer, parameter :: NTRACA = _PAR_NTRACA
+    integer, parameter :: ntrac  = _PAR_NTRAC
+    integer, parameter :: ntraca = _PAR_NTRACA
 #ifdef use_spectral
-    integer, parameter :: NTRACN = _PAR_NTRACN
+    integer, parameter :: ntracn = _PAR_NTRACN
 #elif defined use_gem
-    integer, parameter :: NTRACNA = _PAR_NTRACNA
+    integer, parameter :: ntracna = _PAR_NTRACNA
 #endif
     !=========================================
     ! number of mosaic tiles per grid cell and
     ! total number of tiles.
     !=========================================
-    integer, parameter :: NTLD=_PAR_NTLD
-    integer, parameter :: NTLK=_PAR_NTLK
-    integer, parameter :: NTWT=_PAR_NTWT
-    integer, parameter :: IM = NTLD+NTLK+NTWT
-    integer, parameter :: NTLKD = MAX(NTLK,1) 
+    integer, parameter :: ntld=_PAR_NTLD
+    integer, parameter :: ntlk=_PAR_NTLK
+    integer, parameter :: ntwt=_PAR_NTWT
+    integer, parameter :: im = ntld+ntlk+ntwt
+    integer, parameter :: ntlkd = max(ntlk,1) 
 
     !===========================
     ! Physical dimension sizes
@@ -39,112 +39,112 @@ module msizes
 
     ! physics "chained latitude" dimension
     !   Spectral Model -> according to jobstring, gets set to the same as
-    !       ILG = LONP+1        for sublatitude case
-    !       ILG = ILGSL*NLATJ+1 for chained latitude case
+    !       ilg = lonp+1        for sublatitude case
+    !       ilg = ilgsl*nlatj+1 for chained latitude case
     !   GEM Model -> gets set via set_sizes to Grd_ni from GEM's 'grid' namelist
-    integer, parameter :: ILG = _PAR_ILG
+    integer, parameter :: ilg = _PAR_ILG
 
     ! physics tile gathered array dimensions
-    integer, parameter :: ILGL = ILG*NTLD
-    integer, parameter :: ILGK = ILG*NTLK
-    integer, parameter :: ILGW = ILG*NTWT
-    integer, parameter :: ILGM = MAX(ILGL,ILGK,ILGW)
+    integer, parameter :: ilgl = ilg*ntld
+    integer, parameter :: ilgk = ilg*ntlk
+    integer, parameter :: ilgw = ilg*ntwt
+    integer, parameter :: ilgm = max(ilgl,ilgk,ilgw)
 
     ! number of model levels
-    integer, parameter :: ILEV = _PAR_ILEV
+    integer, parameter :: ilev = _PAR_ILEV
 
 #ifdef use_gem
-    integer :: LONSL, NLATJ, LEVS, ICOORD, LAY, ILEVP1, PTOIT
-    common /ISIZES/ LONSL, NLATJ, LEVS, ICOORD, LAY, ILEVP1, PTOIT
+    integer :: lonsl, nlatj, levs, icoord, lay, ilevp1, ptoit
+    common /isizes/ lonsl, nlatj, levs, icoord, lay, ilevp1, ptoit
 
 #if defined (agcm_ctem)
-    integer, parameter :: LNDCVRMOD=_PAR_LNDCVRMOD
-    integer, parameter :: LNDCVR_OFFSET=_PAR_LNDCVR_OFFSET
+    integer, parameter :: lndcvrmod=_PAR_LNDCVRMOD
+    integer, parameter :: lndcvr_offset=_PAR_LNDCVR_OFFSET
 #endif
 
 #else if defined use_spectral
-    integer, parameter :: ILEVP1 = ILEV + 1
+    integer, parameter :: ilevp1 = ilev + 1
 
     ! number of moisture levels
-    integer, parameter :: LEVS = _PAR_LEVS
+    integer, parameter :: levs = _PAR_LEVS
 
     ! number of longitudes on the physics grid
-    integer, parameter :: LONSL   = _PAR_LONSL
-    integer, parameter :: ILGSL    = LONSL + 2
+    integer, parameter :: lonsl = _PAR_LONSL
+    integer, parameter :: ilgsl = lonsl + 2
 
     ! number of longitudes on the zonal gird (obviously 1)
-    integer, parameter :: LONSZ   = 1
+    integer, parameter :: lonsz = 1
 
     ! number of longitudes on the dynamics grid
-    integer, parameter :: LONSLD = _PAR_LONSLD
-    integer, parameter :: ILGSLD = LONSLD + 2
+    integer, parameter :: lonsld = _PAR_LONSLD
+    integer, parameter :: ilgsld = lonsld + 2
 
     ! number of gaussian latitudes on physics grid
-    integer, parameter :: NLAT = _PAR_NLAT
-    integer, parameter :: ILAT  = NLAT/NNODEX
+    integer, parameter :: nlat = _PAR_NLAT
+    integer, parameter :: ilat  = nlat/nnodex
 
     ! number of gaussian latitudes on dymanics grid
-    integer, parameter :: NLATD = _PAR_NLATD
-    integer, parameter :: ILATD = NLATD/NNODEX
+    integer, parameter :: nlatd = _PAR_NLATD
+    integer, parameter :: ilatd = nlatd/nnodex
 
     !-- Parameters related to using multi- or sub- latitudes
     ! nts per slice in physics
-    integer, parameter :: LONP = _PAR_LON
+    integer, parameter :: lonp = _PAR_LON
 
     ! nts per slice in dynamics
-    integer, parameter :: LOND = _PAR_LOND
+    integer, parameter :: lond = _PAR_LOND
 
     ! number of chained physics latitudes or 1 for sublatitude cases
-    integer, parameter :: NLATJ = MAX(LONP/LONSL,1)
+    integer, parameter :: nlatj = max(lonp/lonsl,1)
 
     ! number of chained dymanics latitudes or 1 for sublatitude cases
-    integer, parameter :: NLATJD = MAX(LOND/LONSLD,1)
+    integer, parameter :: nlatjd = max(lond/lonsld,1)
 
-    integer, parameter :: NLATJM = MAX(NLATJ,NLATJD)
+    integer, parameter :: nlatjm = max(nlatj,nlatjd)
 
     ! Zonal mean latitude dimension
-    integer, parameter :: ILGZ = LONSZ+1
+    integer, parameter :: ilgz = lonsz+1
 
     ! dynamics "chained latitude" dimension
-    ! ILGD = LOND+1          for sublatitude case
-    ! ILGD = ILGSLD*NLATJD+1 for chained latitude case
-    integer, parameter :: ILGD = _PAR_ILGD
+    ! ilgd = lond+1          for sublatitude case
+    ! ilgd = ilgsld*nlatjd+1 for chained latitude case
+    integer, parameter :: ilgd = _PAR_ILGD
 
     ! physics "chained latitude" dimension
-    integer, parameter :: ILG_TP = ILGSL*NLATJ+1
+    integer, parameter :: ilg_tp = ilgsl*nlatj+1
 
     ! dynamics "chained latitude" dimension
-    integer, parameter :: ILG_TD = ILGSLD*NLATJD+1
+    integer, parameter :: ilg_td = ilgsld*nlatjd+1
 
     ! used to dimension arrays in "GR1" common
-    integer, parameter :: IDLM = MAX(ILG*ILEV,ILGD*ILEV,ILG_TP*ILEV)
+    integer, parameter :: idlm = max(ilg*ilev,ilgd*ilev,ilg_tp*ilev)
 
     ! first dimension of physics "pak" arrays
-    integer, parameter :: IP0J = LONSL*ILAT+1
+    integer, parameter :: ip0j = lonsl*ilat+1
 
     ! first dimension of zonal "pak" arrays
-    integer, parameter :: IP0JZ = LONSZ*ILAT+1
+    integer, parameter :: ip0jz = lonsz*ilat+1
 
     ! first dimension of dynamics "pak" arrays 
-    integer, parameter :: DP0J = LONSLD*ILATD+1
+    integer, parameter :: dp0j = lonsld*ilatd+1
 
-    integer, parameter :: LON_TP = LONSL*NLATJ
+    integer, parameter :: lon_tp = lonsl*nlatj
 
-    integer, parameter :: LON_TD = LONSLD*NLATJD
+    integer, parameter :: lon_td = lonsld*nlatjd
 
     ! number of itterations in physics lattitude loop
-    integer, parameter :: NTASK_P = LONSL*ILAT/LONP
+    integer, parameter :: ntask_p = lonsl*ilat/lonp
 
     ! number of itterations in dynamics lattitude loop
-    integer, parameter :: NTASK_D = LONSLD*ILATD/LOND
+    integer, parameter :: ntask_d = lonsld*ilatd/lond
 
-    integer, parameter :: NTASK_M = MAX(NTASK_P,NTASK_D)
+    integer, parameter :: ntask_m = max(ntask_p,ntask_d)
 
     ! number of itterations in physics lattitude loop for sublatitude case
-    integer, parameter :: NTASK_TP = ILAT/NLATJ
+    integer, parameter :: ntask_tp = ilat/nlatj
 
     ! number of itterations in dynamics lattitude loop for sublatitude case
-    integer, parameter :: NTASK_TD = ILATD/NLATJD
+    integer, parameter :: ntask_td = ilatd/nlatjd
 
 
     !=====================
@@ -152,55 +152,54 @@ module msizes
     !=====================
 
     ! first dimension of complex (fourier) arrays
-    integer, parameter :: ILH  = ILGSL/2
-    integer, parameter :: ILHD = ILGSLD/2
+    integer, parameter :: ilh  = ilgsl/2
+    integer, parameter :: ilhd = ilgsld/2
 
     ! total spectral triangle sizes
-    integer, parameter :: LMTOTAL = _PAR_LMTOTAL
-    integer, parameter :: LATOTAL = (LMTOTAL+1)*LMTOTAL/2
-    integer, parameter :: IRAM    = LATOTAL+LMTOTAL
+    integer, parameter :: lmtotal = _PAR_LMTOTAL
+    integer, parameter :: latotal = (lmtotal+1)*lmtotal/2
+    integer, parameter :: iram    = latotal+lmtotal
 
     ! local (to each node) spectral sizes
-    integer, parameter :: LM   = LMTOTAL/NNODEX
-    integer, parameter :: LMP1 = LM + 1
-    integer, parameter :: LA   = LATOTAL/NNODEX
+    integer, parameter :: lm   = lmtotal/nnodex
+    integer, parameter :: lmp1 = lm + 1
+    integer, parameter :: la   = latotal/nnodex
 
     ! complex work space dimensions (local to each node)
-    integer, parameter :: RL = LA*ILEV
-    integer, parameter :: RS = LA*LEVS
+    integer, parameter :: rl = la*ilev
+    integer, parameter :: rs = la*levs
 
     ! length of idat data buffer in common/ICOM/
     integer, parameter :: &
-        IP0F = MAX(MAX(ILGSLD*NLATD,2*LATOTAL),20000) + 8
+        ip0f = max(max(ilgsld*nlatd,2*latotal),20000) + 8
 
     ! size of GLL work array
     integer, parameter :: &
-        NGLL = MAX(ILGSLD*NLATD,((ILEV+2)**2)*NLATD)
+        ngll = max(ilgsld*nlatd,((ilev+2)**2)*nlatd)
 
     !=================================
     ! ctem parameters from base file.
     !=================================
     !
-    !     LNDCVRMOD = 12345 means continuously update land cover
+    !     lndcvrmod = 12345 means continuously update land cover
     !                   from 1850 to 2100
     !               = 1990 or any other year means use land cover
     !                 for July of that year all the time.
     !
-    !     LNDCVR_OFFSET = offset to add to model year to get calendar
+    !     lndcvr_offset = offset to add to model year to get calendar
     !                     year to use for land cover when LNDCVRMOD = 12345
     !
-    !     INITPOOL  = -ve means, initialize pools from coupler restart file
+    !     initpool  = -ve means, initialize pools from coupler restart file
     !               = +ve means, initialize pools as below even if there are
     !                   values in the restart file.
     !               = 0 means, initialize pools from zero
     !               = 1850 or any other value means initialize pools from that year.
     !                 Of course, the relevant file must be present.
 
-    integer, parameter :: INITPOOL=_PAR_INITPOOL
-    integer, parameter :: LNDCVRMOD=_PAR_LNDCVRMOD
-    integer, parameter :: LNDCVR_OFFSET=_PAR_LNDCVR_OFFSET
+    integer, parameter :: initpool=_PAR_INITPOOL
+    integer, parameter :: lndcvrmod=_PAR_LNDCVRMOD
+    integer, parameter :: lndcvr_offset=_PAR_LNDCVR_OFFSET
 #endif
-
 end module msizes
 
 !> \file

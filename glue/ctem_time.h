@@ -1,23 +1,25 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-!     * MAY 05/2015 - M.Lazare.
+!     * may 05/2015 - m.lazare.
 
-!     * Define some timekeeping variable types for inter-communication
-!     * between CTEM routines in AGCM driver and those inside the
+!     * define some timekeeping variable types for inter-communication
+!     * between ctem routines in agcm driver and those inside the
 !     * surfaces processes driver.
 
-      real c_clim_time(3,1:2)
-      integer month,lndcvryr1,lndcvryr2
+real, dimension(3,1:2) :: c_clim_time !<
+integer :: month !<
+integer :: lndcvryr1 !<
+integer :: lndcvryr2 !<
 !
-      COMMON /CTEMT/ month,lndcvryr1,lndcvryr2,c_clim_time
+common /ctemt/ month,lndcvryr1,lndcvryr2,c_clim_time
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,98 +1,98 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * FEB 26/2009 - M.LAZARE/    NEW FOR GCM15H.
-C     *               K.VONSALZEN.
-C
-C     * DEFINES EMISSION FIELDS USED BY GCM15H.
-C
-C=========================================================================
-C     * Multi-month, single level: (read/interpolated by GETCHEM3/INTCHEM3)
-C     * -------------------------------------------------------------------
-C     * DMSO    KETTLE OCEANIC DMS CONCENTRATIONS (NANOMOL/LITRE)       
-C     * EDMS    LAND DMS FLUXES (KG/M2-S)                                
+!
+!     * feb 26/2009 - m.lazare/    new for gcm15h.
+!     *               k.vonsalzen.
+!
+!     * defines emission fields used by gcm15h.
+!
+!=========================================================================
+!     * multi-month, single level: (read/interpolated by getchem3/intchem3)
+!     * -------------------------------------------------------------------
+!     * dmso    kettle oceanic dms concentrations (nanomol/litre)
+!     * edms    land dms fluxes (kg/m2-s)
 
 
-C     * Multi-month, 6 "levels": (read/interpolated by GETWILDF/INTWF) 
-C     * --------------------------------------------------------------
-C     * EBWA    AEROCOM WILDFIRE BCC EMISSIONS (KG/M2-S) (1997-2002)      
-C     * EOWA    AEROCOM WILDFIRE POM EMISSIONS (KG/M2-S) (1997-2002)      
-C     * ESWA    AEROCOM WILDFIRE SO2 EMISSIONS (KG/M2-S) (1997-2002) 
+!     * multi-month, 6 "levels": (read/interpolated by getwildf/intwf)
+!     * --------------------------------------------------------------
+!     * ebwa    aerocom wildfire bcc emissions (kg/m2-s) (1997-2002)
+!     * eowa    aerocom wildfire pom emissions (kg/m2-s) (1997-2002)
+!     * eswa    aerocom wildfire so2 emissions (kg/m2-s) (1997-2002)
 
 
-C     * Annual Value, single level: (read by GETACE)
-C     * --------------------------------------------
-C     * EBBT    AEROCOM BIOFUEL BC EMISSIONS (KG/M2-S) (2000)             
-C     * EOBT    AEROCOM BIOFUEL POM EMISSIONS (KG/M2-S) (2000)            
-C     * EBFT    AEROCOM FOSSIL FUEL BC EMISSIONS (KG/M2-S) (2000)         
-C     * EOFT    AEROCOM FOSSIL FUEL POM EMISSIONS (KG/M2-S) (2000)        
-C     * ESDT    AEROCOM DOMESTIC SO2 EMISSIONS (KG/M2-S) (2000)           
-C     * ESIT    AEROCOM INDUSTRIAL SO2 EMISSIONS (KG/M2-S) (2000)         
-C     * ESST    AEROCOM SHIPPING SO2 EMISSIONS (KG/M2-S) (2000)           
-C     * ESOT    AEROCOM OFF-ROAD SO2 EMISSIONS (KG/M2-S) (2000)           
-C     * ESPT    AEROCOM POWER PLANT SO2 EMISSIONS (KG/M2-S) (2000)        
-C     * ESRT    AEROCOM ROAD SO2 EMISSIONS (KG/M2-S) (2000) 
+!     * annual value, single level: (read by getace)
+!     * --------------------------------------------
+!     * ebbt    aerocom biofuel bc emissions (kg/m2-s) (2000)
+!     * eobt    aerocom biofuel pom emissions (kg/m2-s) (2000)
+!     * ebft    aerocom fossil fuel bc emissions (kg/m2-s) (2000)
+!     * eoft    aerocom fossil fuel pom emissions (kg/m2-s) (2000)
+!     * esdt    aerocom domestic so2 emissions (kg/m2-s) (2000)
+!     * esit    aerocom industrial so2 emissions (kg/m2-s) (2000)
+!     * esst    aerocom shipping so2 emissions (kg/m2-s) (2000)
+!     * esot    aerocom off-road so2 emissions (kg/m2-s) (2000)
+!     * espt    aerocom power plant so2 emissions (kg/m2-s) (2000)
+!     * esrt    aerocom road so2 emissions (kg/m2-s) (2000)
 
 
-C     * Multi-month, single level: (read/interpolated by GETCAC/INTCAC)
-C     * -------------------------------------------------------------------
-C     * EOST    AEROCOM SECONDARY ORGANIC EMISSIONS (KG/M2-S) (2000) 
+!     * multi-month, single level: (read/interpolated by getcac/intcac)
+!     * -------------------------------------------------------------------
+!     * eost    aerocom secondary organic emissions (kg/m2-s) (2000)
 
 
-C     * Volcano fields (annual value, single level): (read by GETNAE)
-C     * -------------------------------------------------------------
-C     * ESCV    AEROCOM CONTINUOUS VOLCANO SO2 EMISSIONS (KG/M2-S)        
-C     * EHCV    AEROCOM CONTINUOUS VOLCANO HEIGHT (M)                     
-C     * ESEV    AEROCOM EXPLOSIVE  VOLCANO SO2 EMISSIONS (KG/M2-S)        
-C     * EHEV    AEROCOM EXPLOSIVE  VOLCANO HEIGHT (M)                     
+!     * volcano fields (annual value, single level): (read by getnae)
+!     * -------------------------------------------------------------
+!     * escv    aerocom continuous volcano so2 emissions (kg/m2-s)
+!     * ehcv    aerocom continuous volcano height (m)
+!     * esev    aerocom explosive  volcano so2 emissions (kg/m2-s)
+!     * ehev    aerocom explosive  volcano height (m)
 
-C     * Multi-month, single level: (read/interpolated by GETCH/INTHEM)
-C     * These are for "transient historic emissions" (1850-2000)
-C     * AND activated by "%df histemi"
-C     * --------------------------------------------------------------
-C     * EBOC    OPEN VEGETATION BURNING ORGANIC CARBON EMISSIONS (KG/M2-S)  
-C     * EBBC    OPEN VEGETATION BURNING BLACK   CARBON EMISSIONS (KG/M2-S)
-C     * EAOC    FOSSIL AND BIO FUEL ORGANIC CARBON EMISSIONS (KG/M2-S)
-C     * EABC    FOSSIL AND BIO FUEL BLACK CARBON EMISSIONS (KG/M2-S)
-C     * EASL    ANTHROPOGENIC SULPHUR EMISSIONS FOR LOW LEVEL (KG/M2-S)
-C     * EASH    ANTHROPOGENIC SULPHUR EMISSIONS FOR HIGH LEVEL (KG/M2-S)
+!     * multi-month, single level: (read/interpolated by getch/inthem)
+!     * these are for "transient historic emissions" (1850-2000)
+!     * and activated by "%df histemi"
+!     * --------------------------------------------------------------
+!     * eboc    open vegetation burning organic carbon emissions (kg/m2-s)
+!     * ebbc    open vegetation burning black   carbon emissions (kg/m2-s)
+!     * eaoc    fossil and bio fuel organic carbon emissions (kg/m2-s)
+!     * eabc    fossil and bio fuel black carbon emissions (kg/m2-s)
+!     * easl    anthropogenic sulphur emissions for low level (kg/m2-s)
+!     * eash    anthropogenic sulphur emissions for high level (kg/m2-s)
 
-C     * Multi-month, single level: (read/interpolated by GETCH/INTHEM)
-C     * These are for "transient historic emissions" (1850-2000)
-C     * AND activated by "%df emists", in KG/M2-S (S or C).
-C     * --------------------------------------------------------------
+!     * multi-month, single level: (read/interpolated by getch/inthem)
+!     * these are for "transient historic emissions" (1850-2000)
+!     * and activated by "%df emists", in kg/m2-s (s or c).
+!     * --------------------------------------------------------------
 
-C     * SAIR    AIRCRAFT EMISSIONS OF SULPHUR DIOXIDE
-C     * SSFC    ANTHROPOGENIC SURFACE EMISSIONS OF SULPHUR DIOXDE
-C     * SSTK    STACK EMISSIONS OF SULPHUR DIOXIDE
-C     * SFIR    FOREST FIRE EMISSIONS OF SULPHUR DIOXIDE
-C     * OAIR    AIRCRAFT EMISSIONS OF ORGANIC CARBON AEROSOL
-C     * OSFC    ANTHROPOGENIC SURFACE EMISSIONS OF ORGANIC CARBON AEROSOL
-C     * OSTK    STACK EMISSIONS OF ORGANIC CARBON AEROSOL
-C     * OFIR    FOREST FIRE EMISSIONS OF ORGANIC CARBON AEROSOL
-C     * BAIR    AIRCRAFT EMISSIONS OF BLACK CARBON AEROSOL
-C     * BSFC    ANTHROPOGENIC SURFACE EMISSIONS OF BLACK CARBON AEROSOL
-C     * BSTK    STACK EMISSIONS OF BLACK CARBON AEROSOL
-C     * BFIR    FOREST FIRE EMISSIONS OF BLACK CARBON AEROSOL
+!     * sair    aircraft emissions of sulphur dioxide
+!     * ssfc    anthropogenic surface emissions of sulphur dioxde
+!     * sstk    stack emissions of sulphur dioxide
+!     * sfir    forest fire emissions of sulphur dioxide
+!     * oair    aircraft emissions of organic carbon aerosol
+!     * osfc    anthropogenic surface emissions of organic carbon aerosol
+!     * ostk    stack emissions of organic carbon aerosol
+!     * ofir    forest fire emissions of organic carbon aerosol
+!     * bair    aircraft emissions of black carbon aerosol
+!     * bsfc    anthropogenic surface emissions of black carbon aerosol
+!     * bstk    stack emissions of black carbon aerosol
+!     * bfir    forest fire emissions of black carbon aerosol
 
-C     * The following are for "transient historic emissions" (1850-2000)
-C     * REGARDLESS of the "%df histemi" or "%df emists" settings
- 
-C     * Multi-month, LEVWF levels: (read/interpolated by GETWFH/INTPRF)
-C     * ---------------------------------------------------------------
-C     * FBBC    FRACTION OF EMISSION BY LEVEL FOR OPEN VEGETATION BURNING  (2000)
+!     * the following are for "transient historic emissions" (1850-2000)
+!     * regardless of the "%df histemi" or "%df emists" settings
 
-C     * Multi-month, LEVAIR levels: (read/interpolated by GETACH/INTPRF)
-C     * ---------------------------------------------------------------
-C     * FAIR   FRACTION OF EMISSION BY LEVEL FOR AIRCRAFT EMISSIONS
+!     * multi-month, levwf levels: (read/interpolated by getwfh/intprf)
+!     * ---------------------------------------------------------------
+!     * fbbc    fraction of emission by level for open vegetation burning  (2000)
+
+!     * multi-month, levair levels: (read/interpolated by getach/intprf)
+!     * ---------------------------------------------------------------
+!     * fair   fraction of emission by level for aircraft emissions
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

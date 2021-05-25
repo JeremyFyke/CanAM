@@ -1,335 +1,331 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * Nov 22/2018 - M.Lazare.    Put back in ICO2 redefinition for specifiec CO2.
-C     * Nov 05/2018 - M.Lazare.    Added 3HR save fields.
-C     * Aug 19/2018 - M.Lazare.    Remove ICO2 redefinition for specified CO2
-C     *                            since now done in revised RSTARTH.
-C     * Aug 14/2018 - M.Lazare.    Remove MASKPAK.
-C     * JUL 27/2019 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
-C     * Nov 08/2017 - M.Lazare.    Add CMPLX intinsic specification for "TRAC"
-C     *                            ICO2 redefinition for specified CO2.
-C     * Aug 10/2017 - M.Lazare.    - FLAK->{FLKR,FLKU}.
-C     *                            - LICN->GICN.     
-C     *                            - Add lakes arrays.              
-C     * Aug 07/2017 - M.Lazare.    Initial Git verison. 
-C     * Feb 04/2014 - M.Lazare.    New version for gcm18:
-C     *                            - Added FLND,FLAK,LICN to invariant section.
-C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEINP4 FOR GCM17:
-C     *               K.Vonsalzen. - "xtraplafrc" fields added.
-C     *                            - Removed DZG,PORG and added WSNO/ZPND
-C     *                              for new CLASS version.
-C     *                            - ODST and ABST are calculated as
-C     *                              instantaneous results in the radiation
-C     *                              so removed here and put in SAVEINP4
-C     *                              instead.
-C     * MAY 07/2012 - M.LAZARE.    PREVIOUS VERSION SAVEINP3 FOR GCM16:
-C     *                            - SAVE HRS AND HRL.
-C     * MAY 04/2010 - M.LAZARE.    PREVIOUS VERSION SAVEINP2I FOR GCM15I:
-C     *                            - "OMET" NOW SAVED SINCE IS TRUE
-C     *                              VERTICAL VELOCITY.
-C     *                            - "CLDS" REMOVED AND "ZDET","CLCV",
-C     *                              "SFRC" SAVING COMMENTED OUT TO
-C     *                              SAVE SPACE.
-C     *                            - IF RUNNING "SPECIFIED_CO2" EXPERIMENT
-C     *                              FOR CARBON CYCYLE, STORE THE MMR
-C     *                              VALUE OF CO2 INTO THE (0,0) COEFFICIENT
-C     *                              OF THE TRACER ARRAY (CARBON PORTION) AND
-C     *                              ZERO OUT THE OTHER COEFFICIENTS. THIS
-C     *                              WILL ALLOW ALL THE DIAGNOSTICS TO WORK
-C     *                              IN THE SAME MANNER WITH/WITHOUT THE
-C     *                              "SPECIFIED_CO2" SWITCH. 
-C     * MAR 24/2009 - M.LAZARE/    PREVIOUS VERSION SAVEINP2H FOR GCM15H:
-C     *               K.VONSALZEN. - NEW SAVED FIELDS "VTAU" AND "TROP",
-C     *                              UNDER CONTROL OF "%IF DEF,EXPLVOL".
-C     *                            - NEW SAVED FIELD "SFRCPAL" UNDER
-C     *                              CONTROL OF "%IF DEF,XTRACONV". 
-C     *                            - SAVE MASKPAK IN INVARIANT SECTION.
-C     *                            - SAVE DPTHPAK IN INVARIANT SECTION.
-C     * JAN 17/2008 - M.LAZARE/    PREVIOUS VERSION SAVEINP2G FOR GCM15G:
-C     *               K.VONSALZEN. - SAVES NEW ALMX,ALMC FIELDS.
-C     *                            - CODE RELATED TO S/L REMOVED.
-C     *                            - REMOVES SAVING OF: SCLF,SCDN,SLWC,
-C     *                              EBC,EOC,EOCF,EDMS,DMSO.
-C     * SEP 11/2006 - M.LAZARE.    PREVIOUS VERSION SAVEINP2F FOR GCM15F:
-C     *                            - CALLS "NAME2" INSTEAD OF "NAME".
-C     * DEC 15/2005 - M.LAZARE/    PREVIOUS VERSION SAVEINP2D FOR GCM15D/E:
-C     *               K.VONSALZEN. - ADD CVAR FOR NEW STATISTICAL
-C     *                              CLOUD SCHEME.
-C     *                            - ADD SCDN,SCLF,SLWC FOR SHALLOW-CLOUD
-C     *                              EFFECTS ON RADIATION.
-C     * FEB 15,2005 - M.LAZARE.    PREVIOUS VERSION FOR GCM15C:
-C     *                           - ADD MULTI-LEVEL DIAGNOSTIC TERMS
-C     *                             FOR LARGE-SCALE UNDER CONTROL
-C     *                             OF %IF DEF,XTRALS.
-C     *                            - REWIND NUINV AT KOUNT=0 SO
-C     *                              INVARIANT FIELDS SAVED ONLY ONCE.
-C     *                            - SAVE NEW INPUT FIELDS CHFX,CQFX.      
-C     * APR 01,2004 - J.SCINOCCA.  FINAL VERSION OF PREVIOUS SAVEINP2B:  
-C     *                            CALLS NEW PUTNATR3 IN SUPPORT OF
-C     *                            {ITRLVS,ITRLVF} SUBSET OF VERTICAL
-C     *                            DOMAIN FOR NON-ADVECTED TRACERS.
-C     * FEB 16,2004 - M.LAZARE.    "SALB" AND ""OMET" SAVING COMMENTED
-C     *                            OUT AND "ZDET","CLCV" SAVING NOW
-C     *                            OPTIONAL UNDER CONTROL OF "%IF DEF,
-C     *                            XTRACONV" (ALL THESE GENERALLY NOT
-C     *                            NEEDED).  
-C     * DEC 20,2003 - M.LAZARE/    NEW VERSION FOR GCM15B (SAVEINP2B):
-C     *               K.VONSALZEN. - SALBPAL ADDED AND ALSWPAL,ALLWPAL
-C     *                              REMOVED.
-C     *                            - ADD QWF0,QWFM,XWF0,XWFM FIELDS
-C     *                              FOR NEW CONSERVATION.
-C     *                            - ADD NEW FIELDS: TFX,QFX,CBMF,ZDET,
-C     *                              CLCV,OMET,CLDS,ETC. 
-C     *                            - NEW INPUT ARRAYS SAVED UNDER CONTROL
-C     *                              OF UPDATE DIRECTIVE "XTRASULF".
-C     * JAN 05/2004 - M.LAZARE.    PREVIOUS VERSION SAVEINPD FOR GCM13D.
-C===================================================================
-C     * SAVE INVARIANT FIELDS AT FIRST TIMESTEP.
-C
-      IF(KOUNT.EQ.KSTART)                                        THEN
-          K=0
-          REWIND NUINV
-          CALL PUTGG(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("DPTH"),1,GLL,WRKS)
-          CALL PUTGG(FLKRPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("FLKR"),1,GLL,WRKS)
-          CALL PUTGG(FLKUPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("FLKU"),1,GLL,WRKS)
-          CALL PUTGG(BLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("BLAK"),1,GLL,WRKS)
-          CALL PUTGG(HLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("HLAK"),1,GLL,WRKS)
-          CALL PUTGG(LLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("LLAK"),1,GLL,WRKS)
+!
+!     * nov 22/2018 - m.lazare.    put back in ico2 redefinition for specifiec co2.
+!     * nov 05/2018 - m.lazare.    added 3hr save fields.
+!     * aug 19/2018 - m.lazare.    remove ico2 redefinition for specified co2
+!     *                            since now done in revised rstarth.
+!     * aug 14/2018 - m.lazare.    remove maskpak.
+!     * jul 27/2019 - m.lazare.    remove {com,csp,csn} parmsub variables.
+!     * nov 08/2017 - m.lazare.    add cmplx intinsic specification for "TRAC"
+!     *                            ico2 redefinition for specified co2.
+!     * aug 10/2017 - m.lazare.    - flak->{flkr,flku}.
+!     *                            - licn->gicn.
+!     *                            - add lakes arrays.
+!     * aug 07/2017 - m.lazare.    initial git verison.
+!     * feb 04/2014 - m.lazare.    new version for gcm18:
+!     *                            - added flnd,flak,licn to invariant section.
+!     * jul 10/2013 - m.lazare/    previous version saveinp4 for gcm17:
+!     *               k.vonsalzen. - "xtraplafrc" fields added.
+!     *                            - removed dzg,porg and added wsno/zpnd
+!     *                              for new class version.
+!     *                            - odst and abst are calculated as
+!     *                              instantaneous results in the radiation
+!     *                              so removed here and put in saveinp4
+!     *                              instead.
+!     * may 07/2012 - m.lazare.    previous version saveinp3 for gcm16:
+!     *                            - save hrs and hrl.
+!     * may 04/2010 - m.lazare.    previous version saveinp2i for gcm15i:
+!     *                            - "OMET" now saved since is true
+!     *                              vertical velocity.
+!     *                            - "CLDS" removed and "ZDET","CLCV",
+!     *                              "SFRC" saving commented out to
+!     *                              save space.
+!     *                            - if running "SPECIFIED_CO2" experiment
+!     *                              for carbon cycyle, store the mmr
+!     *                              value of co2 into the (0,0) coefficient
+!     *                              of the tracer array (carbon portion) and
+!     *                              zero out the other coefficients. this
+!     *                              will allow all the diagnostics to work
+!     *                              in the same manner with/without the
+!     *                              "SPECIFIED_CO2" switch.
+!     * mar 24/2009 - m.lazare/    previous version saveinp2h for gcm15h:
+!     *               k.vonsalzen. - new saved fields "VTAU" and "TROP",
+!     *                              under control of "%IF DEF,EXPLVOL".
+!     *                            - new saved field "SFRCPAL" under
+!     *                              control of "%IF DEF,XTRACONV".
+!     *                            - save maskpak in invariant section.
+!     *                            - save dpthpak in invariant section.
+!     * jan 17/2008 - m.lazare/    previous version saveinp2g for gcm15g:
+!     *               k.vonsalzen. - saves new almx,almc fields.
+!     *                            - code related to s/l removed.
+!     *                            - removes saving of: sclf,scdn,slwc,
+!     *                              ebc,eoc,eocf,edms,dmso.
+!     * sep 11/2006 - m.lazare.    previous version saveinp2f for gcm15f:
+!     *                            - calls "NAME2" instead of "NAME".
+!     * dec 15/2005 - m.lazare/    previous version saveinp2d for gcm15d/e:
+!     *               k.vonsalzen. - add cvar for new statistical
+!     *                              cloud scheme.
+!     *                            - add scdn,sclf,slwc for shallow-cloud
+!     *                              effects on radiation.
+!     * feb 15,2005 - m.lazare.    previous version for gcm15c:
+!     *                           - add multi-level diagnostic terms
+!     *                             for large-scale under control
+!     *                             of %if def,xtrals.
+!     *                            - rewind nuinv at kount=0 so
+!     *                              invariant fields saved only once.
+!     *                            - save new input fields chfx,cqfx.
+!     * apr 01,2004 - j.scinocca.  final version of previous saveinp2b:
+!     *                            calls new putnatr3 in support of
+!     *                            {itrlvs,itrlvf} subset of vertical
+!     *                            domain for non-advected tracers.
+!     * feb 16,2004 - m.lazare.    "SALB" and ""omet" SAVING COMMENTED
+!     *                            out and "ZDET","CLCV" saving now
+!     *                            optional under control of "%IF DEF,
+!     *                            xtraconv" (ALL THESE GENERALLY NOT
+!     *                            needed).
+!     * dec 20,2003 - m.lazare/    new version for gcm15b (saveinp2b):
+!     *               k.vonsalzen. - salbpal added and alswpal,allwpal
+!     *                              removed.
+!     *                            - add qwf0,qwfm,xwf0,xwfm fields
+!     *                              for new conservation.
+!     *                            - add new fields: tfx,qfx,cbmf,zdet,
+!     *                              clcv,omet,clds,etc.
+!     *                            - new input arrays saved under control
+!     *                              of update directive "XTRASULF".
+!     * jan 05/2004 - m.lazare.    previous version saveinpd for gcm13d.
+!===================================================================
+!     * save invariant fields at first timestep.
+!
+if (kount==kstart) then
+  k=0
+  rewind nuinv
+  call putgg(dpthpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("DPTH"),1,gll,wrks)
+  call putgg(flkrpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("FLKR"),1,gll,wrks)
+  call putgg(flkupak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("FLKU"),1,gll,wrks)
+  call putgg(blakpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("BLAK"),1,gll,wrks)
+  call putgg(hlakpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("HLAK"),1,gll,wrks)
+  call putgg(llakpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("LLAK"),1,gll,wrks)
 #if defined (cslm)
-          CALL PUTGG(NLKLPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("NLAK"),1,GLL,WRKS)
+          call putgg(nlklpak,lon1,ilat,khem,npgg,k,nuinv, &
+                  nc4to8("NLAK"),1,gll,wrks)
 #endif
-          CALL PUTGG(FLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("FLND"),1,GLL,WRKS)
-          CALL PUTGG(GICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("GICN"),1,GLL,WRKS)
-      ENDIF
-C
-C     * SAVE SPECTRAL FIELDS EVERY ISSP TIMESTEPS.
-C
-      IF (LSSP)                                                  THEN
-        CALL PUTSTG9(NUPR,PS,P,C,T,ES,PHIS,
-     1               KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
-     2               LSRTOTAL,LATOTAL,LMTOTAL,GLL)
-      ENDIF
-C
-C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
-C
-      IF(NTRACA.GT.0) THEN
+  call putgg(flndpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("FLND"),1,gll,wrks)
+  call putgg(gicnpak,lon1,ilat,khem,npgg,k,nuinv, &
+                     nc4to8("GICN"),1,gll,wrks)
+end if
+!
+!     * save spectral fields every issp timesteps.
+!
+if (lssp) then
+  call putstg9(nupr,ps,p,c,t,es,phis, &
+                     kount,la,lrlmt,ilev,levspec,ls,lh, &
+                     lsrtotal,latotal,lmtotal,gll)
+end if
+!
+!     * save tracer fields every istr timesteps.
+!
+if (ntraca>0) then
 #if defined carbon
 #if defined specified_co2
-C
-C       * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
-C       * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
-C       * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
-C       * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
-C       * WITHOUT THE INVERSE CALCULATION.
-C
-        DO NA=1,NTRSPEC
-          N=INDXA(NA)
-          IF(N.EQ.ICO2)                                           THEN
-            IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-     1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-              REAL_ZERO = SQRT(2.)*RMCO2
-              REAL_REST = 0.
-            ELSE
-              PINV  = 1./XPOW(N)
-              XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-              REAL_ZERO = SQRT(2.)*XXREF
-              REAL_REST = XMIN(N)
-            ENDIF
-            DO L=1,ILEV
-              DO I=1,LA
-                MNK = (L-1)*LA+I
-                TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
-              ENDDO
-              IF(MYNODE.EQ.0)                                    THEN
-                MNK = (L-1)*LA+1
-                TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDDO
+!  * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+!  * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+!  * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+!  * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+!  * WITHOUT THE INVERSE CALCULATION.
+	do na = 1,ntrspec
+	  n=indxa(na)
+	  if(n == ico2) then
+	    if( itrvar == nc4to8("   Q") .or. (itrvar == nc4to8("QHYB") .and. xref(n) == 0.) ) then
+	      real_zero = sqrt(2.)*rmco2
+	      real_rest = 0.
+	    else
+	      pinv  = 1./xpow(n)
+	      xxref = xref(n)/((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
+	      real_zero = sqrt(2.)*xxref
+	      real_rest = xmin(n)
+            end if
+	    do l = 1,ilev
+	      do i = 1,la
+	        mnk = (l-1)*la+i
+	        trac(mnk,na) = cmplx(real_rest,0.)
+	      enddo
+	      if(mynode == 0) then
+	        mnk = (l-1)*la+1
+	        trac(mnk,na) = cmplx(real_zero,0.)
+	      end if
+	    end do
+	  end if
+	end do
 #endif
 #endif
-        CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
-     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
-     2                ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
-      ENDIF
-C
-C     * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
-C     * VIA UPDATES IF THIS IS NOT DESIRED.
-C
-      ISAVNA=1
-      IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
-         CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
-     1                 LH,KOUNT,LSTR,KHEM,NTRAC,
-     2                 ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
-      ENDIF
-C
-      IF (LS3HR) THEN
-C
-C        * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
-C
-         IF(ISAVDTS.NE.0)                   THEN
-            IBUF2=IYMDH
-         ELSE
-            IBUF2=KOUNT
-         ENDIF
-C
-         CALL SETLAB(IBUF,NC4TO8("SPEC"),IBUF2,-1,1,-1,1,LRLMT,0)
-         IBUF(3)=NC4TO8("LNSP")
-         CALL PUTSPN(NU3HR,PS,LA,
-     1               LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2               IBUF,MAXX,IPIO,OK)
-        
-      ENDIF
-C
-      IF (LSGG) THEN
-C
-C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
-C
-         K=KOUNT
+  call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
+                lsrtotal,latotal,lmtotal,gll, &
+                itrspec,ntrspec,ntrac,itrnam,indxa)
+end if
+
+!
+! * generally, we now save non-advected fields. change isavna
+! * via updates if this is not desired.
+!
+isavna=1
+if(ntracn > 0 .and. isavna /= 0) then
+   call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
+                 lh,kount,lstr,khem,ntrac, &
+                 itrnam,itrlvs,itrlvf,indxna,ntracn,gll,wrks)
+end if
+!
+if (ls3hr) then
+  !
+  !        * save selected fields on file nu3hr every is3hr (3-hour) steps.
+  !
+  if (isavdts/=0) then
+    ibuf2=iymdh
+  else
+    ibuf2=kount
+  end if
+  !
+  call setlab(ibuf,nc4to8("SPEC"),ibuf2,-1,1,-1,1,lrlmt,0)
+  ibuf(3)=nc4to8("LNSP")
+  call putspn(nu3hr,ps,la, &
+                     lsrtotal,latotal,lmtotal,gll, &
+                     ibuf,maxx,ipio,ok)
+
+end if
+!
+if (lsgg) then
+  !
+  !        * save i/o grids on file nupr every isgg steps, if requested.
+  !
+  k=kount
 #if defined explvol
-C
-         CALL PUTGG(VTAUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VTAU")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGG(TROPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TROP")
-     1                       ,1,GLL,WRKS)
+!
+         call putgg(vtaupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VTAU") &
+                        ,1,gll,wrks)
+         call putgg(troppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("TROP") &
+                        ,1,gll,wrks)
 #endif
-C
-         DO L=1,ILEV
-            CALL PUTGG( CLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" CLD"),LH(L),GLL,WRKS)
-            CALL PUTGG(TACNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("TACN"),LH(L),GLL,WRKS)
-            CALL PUTGG(  RHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("  RH"),LH(L),GLL,WRKS)
-            CALL PUTGG( CLWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" CLW"),LH(L),GLL,WRKS)
-            CALL PUTGG( CICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" CIC"),LH(L),GLL,WRKS)
-            CALL PUTGG(CVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("CVAR"),LH(L),GLL,WRKS)
-            CALL PUTGG(ALMXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("ALMX"),LH(L),GLL,WRKS)
-            CALL PUTGG(ALMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("ALMC"),LH(L),GLL,WRKS)
-            CALL PUTGG(OMETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("OMET"),LH(L),GLL,WRKS)
-            CALL PUTGG( HRLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
-            CALL PUTGG( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
+  !
+  do l=1,ilev
+    call putgg(cldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" CLD"),lh(l),gll,wrks)
+    call putgg(tacnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("TACN"),lh(l),gll,wrks)
+    call putgg(rhpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("  RH"),lh(l),gll,wrks)
+    call putgg(clwpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" CLW"),lh(l),gll,wrks)
+    call putgg(cicpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" CIC"),lh(l),gll,wrks)
+    call putgg(cvarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("CVAR"),lh(l),gll,wrks)
+    call putgg(almxpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("ALMX"),lh(l),gll,wrks)
+    call putgg(almcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("ALMC"),lh(l),gll,wrks)
+    call putgg(ometpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8("OMET"),lh(l),gll,wrks)
+    call putgg(hrlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" HRL"),lh(l),gll,wrks)
+    call putgg(hrspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                       nc4to8(" HRS"),lh(l),gll,wrks)
 #if defined qconsav
-            CALL PUTGG(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)
-            CALL PUTGG(QWFMPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("QWFM"),LH(L),GLL,WRKS)
+            call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("QWF0"),lh(l),gll,wrks)
+            call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("QWFM"),lh(l),gll,wrks)
 #endif
-         ENDDO
-C
-C        * TKE FIELDS.
-C
-         IF(ITKE.EQ.1) THEN
-           DO L=1,ILEV
-             CALL PUTGG(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
-             CALL PUTGG(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                               NC4TO8("SVAR"),LH(L),GLL,WRKS)
-           ENDDO
-         ENDIF
-C
+  end do
+  !
+  ! * tke fields.
+  !
+  if(itke == 1) then
+    do l=1,ilev
+      call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
+                              nc4to8(" XLM"),lh(l),gll,wrks)
+      call putgg(svarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                              nc4to8("SVAR"),lh(l),gll,wrks)
+    end do
+  end if
 #if defined xconsav
-         DO N=1,NTRAC
-            CALL NAME2(NAM,'W0',N)
-            DO L=1,ILEV
-               CALL PUTGG(XWF0PAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                     NAM,LH(L),GLL,WRKS)
-            ENDDO
-C
-            CALL NAME2(NAM,'WM',N)
-            DO L=1,ILEV
-               CALL PUTGG(XWFMPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                     NAM,LH(L),GLL,WRKS)
-            ENDDO
-         ENDDO 
+         do n=1,ntrac
+            call name2(nam,'W0',n)
+            do l=1,ilev
+               call putgg(xwf0pal(1,l,n),lon1,ilat,khem,npgg,k,nupr, &
+                                      nam,lh(l),gll,wrks)
+            end do
+!
+            call name2(nam,'WM',n)
+            do l=1,ilev
+               call putgg(xwfmpal(1,l,n),lon1,ilat,khem,npgg,k,nupr, &
+                                      nam,lh(l),gll,wrks)
+            end do
+         end do
 #endif
 #if defined xtraconv
 
-C        DO L=1,ILEV
-C           CALL PUTGG(ZDETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-C    1                                NC4TO8(" DET"),LH(L),GLL,WRKS)
-C           CALL PUTGG(CLCVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-C    1                                NC4TO8(" CCV"),LH(L),GLL,WRKS)
-C        ENDDO
-C        DO N=1,NTRAC
-C           CALL NAME2(NAM,'SF',N)
-C           DO L=1,ILEV
-C              CALL PUTGG(SFRCPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-C    1                                     NAM,LH(L),GLL,WRKS)
-C           ENDDO
-C        ENDDO
+!        do l=1,ilev
+!           call putgg(zdetpak(1,l),lon1,ilat,khem,npgg,k,nupr,
+!    1                                nc4to8(" DET"),lh(l),gll,wrks)
+!           call putgg(clcvpak(1,l),lon1,ilat,khem,npgg,k,nupr,
+!    1                                nc4to8(" CCV"),lh(l),gll,wrks)
+!        end do
+!        do n=1,ntrac
+!           CALL NAME2(NAM,'SF',N)
+!           do l=1,ilev
+!              call putgg(sfrcpal(1,l,n),lon1,ilat,khem,npgg,k,nupr,
+!    1                                     nam,lh(l),gll,wrks)
+!           end do
+!        end do
 #endif
 #if defined xtrasulf
 
-         DO L=1,ILEV
+         do l=1,ilev
 
-            CALL PUTGG(  OHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("  OH"),LH(L),GLL,WRKS)
+            call putgg(ohpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("  OH"),lh(l),gll,wrks)
 
-            CALL PUTGG(H2O2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("H2O2"),LH(L),GLL,WRKS)
+            call putgg(h2o2pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("H2O2"),lh(l),gll,wrks)
 
-            CALL PUTGG(  O3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("  O3"),LH(L),GLL,WRKS)
+            call putgg(o3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("  O3"),lh(l),gll,wrks)
 
-            CALL PUTGG( NO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" NO3"),LH(L),GLL,WRKS)
+            call putgg(no3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8(" NO3"),lh(l),gll,wrks)
 
-            CALL PUTGG(HNO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HNO3"),LH(L),GLL,WRKS)
+            call putgg(hno3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("HNO3"),lh(l),gll,wrks)
 
-            CALL PUTGG( NH3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" NH3"),LH(L),GLL,WRKS)
+            call putgg(nh3pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8(" NH3"),lh(l),gll,wrks)
 
-            CALL PUTGG( NH4PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" NH4"),LH(L),GLL,WRKS)
+            call putgg(nh4pak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8(" NH4"),lh(l),gll,wrks)
 
-            CALL PUTGG(SO4CPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("SO4C"),LH(L),GLL,WRKS)
-         ENDDO
+            call putgg(so4cpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                 nc4to8("SO4C"),lh(l),gll,wrks)
+         end do
 #endif
-      ENDIF
-C
-      IF (LSHF)                                             THEN
-C
-C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.                                                                                          C            
-        IF(ITKE.EQ.1) THEN
-          K=KOUNT
-          DO L=1,ILEV
-            CALL PUTGG(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                            NC4TO8("TKEM"),LH(L),GLL,WRKS)
-          ENDDO
-        ENDIF
-      ENDIF
+end if
+if (lshf) then
+  ! * save high-frequency fields on file nupr every isgg steps, if requested.
+  if(itke == 1) then
+    k=kount
+    do l=1,ilev
+      call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                            nc4to8("TKEM"),lh(l),gll,wrks)
+    end do
+  end if
+end if
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

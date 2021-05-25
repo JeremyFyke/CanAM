@@ -61,7 +61,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
 
   implicit none
   integer :: i
-  integer, intent(inout) :: iaindt
+  integer, intent(inout), dimension(ntrac) :: iaindt !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   integer :: iktric
   integer :: iktrwt
   integer :: iktulk
@@ -162,7 +162,58 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   common /non_oro/ilaun
 #if (defined(pla) && defined(pam))
       character*4 :: chtmp
-integer, dimension(ntrac) :: iaindt !<
+      integer :: ita01
+      integer :: ita02
+      integer :: ita03
+      integer :: ita04
+      integer :: ita05
+      integer :: ita06
+      integer :: ita07
+      integer :: ita08
+      integer :: ita09
+      integer :: ita10
+      integer :: ita11
+      integer :: ita12
+      integer :: ita13
+      integer :: ita14
+      integer :: ita15
+      integer :: ita16
+      integer :: ita17
+      integer :: ita18
+      integer :: ita19
+      integer :: ita20
+      integer :: ita21
+      integer :: ita22
+      integer :: ita23
+      integer :: ita24
+      integer :: ita25
+      integer :: ita26
+      integer :: ita27
+      integer :: ita28
+      integer :: ita29
+      integer :: ita30
+      integer :: ita31
+      integer :: ita32
+      integer :: ita33
+      integer :: ita34
+      integer :: ita35
+      integer :: ita36
+      integer :: ita37
+      integer :: ita38
+      integer :: ita39
+      integer :: ita40
+      integer :: ita41
+      integer :: ita42
+      integer :: ita43
+      integer :: ita44
+      integer :: ita45
+      integer :: ita46
+      integer :: ita47
+      integer :: ita48
+      integer :: ita49
+      integer :: ita50
+      integer :: itgs6
+      integer :: itgsp
 #endif
   !
   !     * specification of extra namelist "NLINFOLIST".

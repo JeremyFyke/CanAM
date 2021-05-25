@@ -764,6 +764,60 @@ subroutine physici(jlat, &
   real :: xprow
   real :: xsfxinj
   real :: zero
+#if defined(pla)
+  integer :: ia01
+  integer :: ia02
+  integer :: ia03
+  integer :: ia04
+  integer :: ia05
+  integer :: ia06
+  integer :: ia07
+  integer :: ia08
+  integer :: ia09
+  integer :: ia10
+  integer :: ia11
+  integer :: ia12
+  integer :: ia13
+  integer :: ia14
+  integer :: ia15
+  integer :: ia16
+  integer :: ia17
+  integer :: ia18
+  integer :: ia19
+  integer :: ia20
+  integer :: ia21
+  integer :: ia22
+  integer :: ia23
+  integer :: ia24
+  integer :: ia25
+  integer :: ia26
+  integer :: ia27
+  integer :: ia28
+  integer :: ia29
+  integer :: ia30
+  integer :: ia31
+  integer :: ia32
+  integer :: ia33
+  integer :: ia34
+  integer :: ia35
+  integer :: ia36
+  integer :: ia37
+  integer :: ia38
+  integer :: ia39
+  integer :: ia40
+  integer :: ia41
+  integer :: ia42
+  integer :: ia43
+  integer :: ia44
+  integer :: ia45
+  integer :: ia46
+  integer :: ia47
+  integer :: ia48
+  integer :: ia49
+  integer :: ia50
+  integer :: igs6
+  integer :: igsp
+#endif
   !
 #include "comrow12.h"
   !
@@ -945,38 +999,40 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: ogpp !<
   real,   dimension(ilg,ilev)         :: qtn !<
   real,   dimension(ilg,ilev)         :: hmn !<
-  real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
-      real,   dimension(ilg)              :: atau
-real,   dimension(ilg,ilev)         :: sgpp !<
-real,   dimension(ilg,ilev)         :: docem1 !<
-real,   dimension(ilg,ilev)         :: docem2 !<
-real,   dimension(ilg,ilev)         :: docem3 !<
-real,   dimension(ilg,ilev)         :: docem4 !<
-real,   dimension(ilg,ilev)         :: dbcem1 !<
-real,   dimension(ilg,ilev)         :: dbcem2 !<
-real,   dimension(ilg,ilev)         :: dbcem3 !<
-real,   dimension(ilg,ilev)         :: dbcem4 !<
-real,   dimension(ilg,ilev)         :: dsuem1 !<
-real,   dimension(ilg,ilev)         :: dsuem3 !<
-real,   dimension(ilg,ilev)         :: dsuem4 !<
-real,   dimension(ilg)              :: zfsh !<
-real,   dimension(ilg)              :: voabrd1 !<
-real,   dimension(ilg)              :: vbcbrd1 !<
-real,   dimension(ilg)              :: vasbrd1 !<
-real,   dimension(ilg)              :: vmdbrd1 !<
-real,   dimension(ilg)              :: vssbrd1 !<
-real,   dimension(ilg)              :: voabrd2 !<
-real,   dimension(ilg)              :: vbcbrd2 !<
-real,   dimension(ilg)              :: vasbrd2 !<
-real,   dimension(ilg)              :: vmdbrd2 !<
-real,   dimension(ilg)              :: vssbrd2 !<
+  real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
+  real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem2 !< Black carbon emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem2 !< Ammoniun sulphate emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
+  real,   dimension(ilg)              :: voabrd1 !< Load of organic aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd1 !< Load of black carbon aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd1 !< Load of ammonium sulphate aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd1 !< Load of mineral dust aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd1 !< Load of seai salt aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: voabrd2 !< Load of organic aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd2 !< Load of black carbon aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd2 !< Load of ammonium sulphate aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd2 !< Load of mineral dust aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd2 !< Load of seai salt aerosol mass after convection \f$[kg/m^2]\f$
 #endif
 #if defined (pla)
-integer, parameter :: idimr=17 !<
+  integer, parameter :: idimr=17 !<
+  integer :: leva
 #else
-integer, parameter :: idimr=9 !<
+  integer, parameter :: idimr=9 !<
 #endif
+!
   real,   dimension(ilg,ilev,idimr)   :: aerin !<
   real,   dimension(ilg,ilev)         :: ph !<
   real,   dimension(ilg,ilev)         :: zh !<

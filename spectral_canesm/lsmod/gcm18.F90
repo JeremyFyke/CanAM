@@ -852,7 +852,60 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-
+#if defined(pla)
+  integer :: ia01
+  integer :: ia02
+  integer :: ia03
+  integer :: ia04
+  integer :: ia05
+  integer :: ia06
+  integer :: ia07
+  integer :: ia08
+  integer :: ia09
+  integer :: ia10
+  integer :: ia11
+  integer :: ia12
+  integer :: ia13
+  integer :: ia14
+  integer :: ia15
+  integer :: ia16
+  integer :: ia17
+  integer :: ia18
+  integer :: ia19
+  integer :: ia20
+  integer :: ia21
+  integer :: ia22
+  integer :: ia23
+  integer :: ia24
+  integer :: ia25
+  integer :: ia26
+  integer :: ia27
+  integer :: ia28
+  integer :: ia29
+  integer :: ia30
+  integer :: ia31
+  integer :: ia32
+  integer :: ia33
+  integer :: ia34
+  integer :: ia35
+  integer :: ia36
+  integer :: ia37
+  integer :: ia38
+  integer :: ia39
+  integer :: ia40
+  integer :: ia41
+  integer :: ia42
+  integer :: ia43
+  integer :: ia44
+  integer :: ia45
+  integer :: ia46
+  integer :: ia47
+  integer :: ia48
+  integer :: ia49
+  integer :: ia50
+  integer :: igs6
+  integer :: igsp
+#endif
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1568,7 +1621,9 @@ integer :: llidartemp !<
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
-
+! init12.h variables (init12.h is included in gcm18_init.h)
+integer :: isi, isf, isg
+!
 !
 !     * common block to hold switches controlling bit-for-bit for development
 !     * testing against CMIP6. A value of unity means use code that should give
@@ -1616,6 +1671,16 @@ real, target  , dimension(205120) :: flonupak !<
 real, target  , dimension(205120) :: flatdpak !<
 real, target  , dimension(205120) :: flatupak !<
 #endif
+!
+! unit numbers for pla/pam
+!
+#if (defined(pla) && defined(pam))
+  integer :: nucoa
+  integer :: nuact
+  integer :: nurad1
+  integer :: nurad2
+#endif
+
 
   !======================================================================
 #include "comopen10.h"

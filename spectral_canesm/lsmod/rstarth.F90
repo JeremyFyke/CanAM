@@ -323,6 +323,69 @@ subroutine rstarth(      in,     lu, &
   real :: offset_co2_mmr_lowlev
   real :: offset_co2_mmr_lowlevp
   parameter (imx=2000)
+!
+#if defined(pla)
+  integer :: nax
+  integer :: nx
+  integer :: indt
+  integer :: ind
+  integer :: isi
+  integer :: k
+  integer :: nrmfldl
+  integer :: kx
+  integer :: ia01
+  integer :: ia02
+  integer :: ia03
+  integer :: ia04
+  integer :: ia05
+  integer :: ia06
+  integer :: ia07
+  integer :: ia08
+  integer :: ia09
+  integer :: ia10
+  integer :: ia11
+  integer :: ia12
+  integer :: ia13
+  integer :: ia14
+  integer :: ia15
+  integer :: ia16
+  integer :: ia17
+  integer :: ia18
+  integer :: ia19
+  integer :: ia20
+  integer :: ia21
+  integer :: ia22
+  integer :: ia23
+  integer :: ia24
+  integer :: ia25
+  integer :: ia26
+  integer :: ia27
+  integer :: ia28
+  integer :: ia29
+  integer :: ia30
+  integer :: ia31
+  integer :: ia32
+  integer :: ia33
+  integer :: ia34
+  integer :: ia35
+  integer :: ia36
+  integer :: ia37
+  integer :: ia38
+  integer :: ia39
+  integer :: ia40
+  integer :: ia41
+  integer :: ia42
+  integer :: ia43
+  integer :: ia44
+  integer :: ia45
+  integer :: ia46
+  integer :: ia47
+  integer :: ia48
+  integer :: ia49
+  integer :: ia50
+  integer :: igs6
+  integer :: igsp
+#endif
 
   real, dimension(imx) :: f !<
   !

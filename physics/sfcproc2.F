@@ -462,6 +462,8 @@ C     * GATHERED ARRAY SIZES.
 C
       INTEGER, PARAMETER :: ILGIM=ILG*IM
 C
+      LOGICAL CLASSIC
+C
 C     * SURFACE TYPE INFORMATION ARRAYS (FRACTIONS).
 C
       REAL, DIMENSION(ILG)  :: FLNDROW 		!<Variable description\f$[units]\f$
@@ -1425,6 +1427,17 @@ C***********************************************************************
 C     * LAND COMPONENT.
 C***********************************************************************
 
+      ! Temporary switch. Should probably replace with a cpp directive.
+      CLASSIC=.FALSE.
+
+      IF (CLASSIC) THEN
+
+        !call classic_interface()
+        print *,'call classic_interface not yet supported'
+        stop
+
+      ELSE
+
       CALL CLASS_CTEM(
      1 HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,
      2 HFSROT, CDMROT, QGROT,  QFSROT,
@@ -1531,6 +1544,8 @@ C
      + ASVDROT, ASIDROT, ZSNMIN, ZSNMAX1, ZSNMAX2, REFF0_LAND,
      + pregat ! used in lakes/oceans components ...
      + )
+
+      ENDIF
 C
 C***********************************************************************
 C     * END LAND COMPONENT.

@@ -609,6 +609,9 @@ subroutine physici(jlat, &
   real :: dqodt
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real :: dtodt
+  real :: dxodt
+  real :: duodt
+  real :: dvodt
   real :: evprol
   real :: fac
   real :: facsf
@@ -762,9 +765,7 @@ subroutine physici(jlat, &
   real :: vgrow
   real :: vsrow
   real :: x
-  real :: xcrow
   real :: xmmr
-  real :: xprow
   real :: xsfxinj
   real :: zero
   !

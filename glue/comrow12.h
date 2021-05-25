@@ -1106,6 +1106,115 @@ real :: n200row !<
   real :: zpndrot
   real :: zpndrow
   real :: zspdrow
+#if defined (cslm)
+  real :: fsaurow_r
+  real :: fsadrow_r
+  real :: flaurow_r
+  real :: fladrow_r
+  real :: fscurow_r
+  real :: fscdrow_r
+  real :: flcurow_r
+  real :: flcdrow_r
+  real :: fsaurol_r
+  real :: fsadrol_r
+  real :: flaurol_r
+  real :: fladrol_r
+  real :: fscurol_r
+  real :: fscdrol_r
+  real :: flcurol_r
+  real :: flcdrol_r
+  real :: rdtrow_r
+  real :: rdtrol_r
+  real :: rdtrom_r
+  real :: hrsrow_r
+  real :: hrlrow_r
+  real :: hrscrow_r
+  real :: hrlcrow_r
+  real :: fsgrol_r
+  real :: csbrol_r
+  real :: fssrol_r
+  real :: fsscrol_r
+  real :: clbrol_r
+  real :: flgrol_r
+  real :: fdlrol_r
+  real :: fdlcrol_r
+  real :: fsrrol_r
+  real :: fsrcrol_r
+  real :: fsorol_r
+  real :: olrrol_r
+  real :: olrcrol_r
+  real :: fslorol_r
+  real :: csbrot_r
+  real :: clbrot_r
+  real :: fsgrot_r
+  real :: flgrot_r
+  real :: kthrol
+#endif
+#if defined tprhs
+  real :: ttprow
+#endif
+#if defined qprhs
+  real :: qtprow
+#endif
+#if defined uprhs
+  real :: utprow
+#endif
+#if defined vprhs
+  real :: vtprow
+#endif
+#if defined qconsav
+  real :: qaddrow
+  real :: qtphrow
+  real :: qtpfrow
+#endif
+#if defined tprhsc
+  real :: ttpcrow
+  real :: ttpkrow
+  real :: ttpmrow
+  real :: ttpnrow
+  real :: ttpprow
+  real :: ttpvrow
+#endif
+#if (defined (tprhsc) || defined (radforce))
+  real :: ttplrow
+  real :: ttpsrow
+  real :: ttscrow
+  real :: ttlcrow
+#endif
+#if defined qprhsc
+  real :: qtpcrow
+  real :: qtpmrow
+  real :: qtpprow
+  real :: qtpvrow
+#endif
+#if defined uprhsc
+  real :: utpcrow
+  real :: utpgrow
+  real :: utpnrow
+  real :: utpsrow
+  real :: utpvrow
+#endif
+#if defined vprhsc
+  real :: vtpcrow
+  real :: vtpgrow
+  real :: vtpnrow
+  real :: vtpsrow
+  real :: vtpvrow
+#endif
+#if defined xconsav
+  real :: xaddrow
+  real :: xtphrow
+  real :: xtpfrow
+#endif
+#if defined xprhs
+  real :: xtprow
+#endif
+#if defined xprhsc
+  real :: xtpcrow
+  real :: xtpmrow
+  real :: xtpprow
+  real :: xtpvrow
+#endif
 
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)

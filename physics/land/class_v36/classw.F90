@@ -1,3 +1,11 @@
+module classw_mod
+
+implicit none; private
+
+public :: classw
+
+contains
+
 subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                         runoff, trunof, sno,    tsnow,  rhosno, albsno, &
                         wsnow,  zpond,  tpond,  growth, tbase,  gflux, &
@@ -1097,3 +1105,5 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !
   return
 end
+
+end module classw_mod

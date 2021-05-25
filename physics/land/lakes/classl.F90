@@ -78,6 +78,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !     *                          sfc energy balance computed over
   !     *                         skin of finite width
   !=======================================================================
+  use tsolve_mod, only : tsolve
   implicit none
   !
   ! ----* lake model variables *----------------------------------------

@@ -1,3 +1,10 @@
+module core18p_mod
+
+implicit none; private
+
+public :: core18p
+
+contains
 #include "cppdef_config.h"
 
 !> \file
@@ -18,7 +25,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
-                          fourp1,  nlevo, physici_entry_checkpoint, &
+                          fourp1,  nlevo, pm, physici_entry_checkpoint, &
                           physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -222,7 +229,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : pm => phys_mpi
+  use phys_mpi_mod, only : phys_mpi_type
+  use physici_mod, only : physici
 #if defined use_cosp
       use cosp_defs
 #endif
@@ -576,6 +584,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     ncs adding the below to get around old "equivalence"
   !     problem when using openmp (equivalence not allowed here)
   real :: tmp1d(ilgd * ilev) !<
+  type(phys_mpi_type), intent(inout) :: pm
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
 
@@ -939,7 +948,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     kstart,  kount,    gmt,  moist,                                   &
                     lev,    il1,    il2,                    itrac,itraflx,            &
                     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin,                              &
+                    iaind,ntracp,itrsrf,contrac,mw,tmin, pm,                          &
                     physici_entry_checkpoint, physici_exit_checkpoint)
   !======================================================================
   if (.not.speccor) then
@@ -1195,3 +1204,4 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+end module core18p_mod

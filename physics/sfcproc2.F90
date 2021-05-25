@@ -1,4 +1,15 @@
 #include "cppdef_config.h"
+module sfcproc2_mod
+
+use psizes_19
+use phys_parm_defs, only : ap_drngat
+use classw_mod, only : classw
+
+implicit none; private
+
+public :: sfcproc2
+
+contains
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -446,9 +457,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     *                             surface albedo.
   !     *                           - uses new psizes_15i module.
   !
-  use psizes_19
-  use phys_parm_defs, only : ap_drngat
-  !
   implicit none
   real :: barefrac
   real :: bsf
@@ -508,7 +516,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer, intent(in) :: ksalb
   integer, intent(in) :: kstart
   integer :: l
-  integer, intent(in) :: lnz0rot
+  integer, dimension(ilg,ntld,icanp1), intent(in) :: lnz0rot
   integer :: m
   integer, intent(in) :: mday
   integer :: n
@@ -1381,8 +1389,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: grsfrow !< grassFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bdtfrow !< treeFracBdlDcd\f$[units]\f$
   real, intent(inout), dimension(ilg) :: betfrow !< treeFracBdlEvg\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ndtfrow !< treeFracNdlDcd\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: netfrow !< treeFracNdlEvg\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ndtfrow !< treeFracNdlDcd\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: netfrow !< treeFracNdlEvg\f$[units]\f$
   real, intent(inout), dimension(ilg) :: treerow !< treeFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vegfrow !< vegFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: c3pfrow !< c3PftFrac\f$[units]\f$
@@ -4303,3 +4311,5 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module sfcproc2_mod

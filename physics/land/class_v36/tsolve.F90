@@ -1,3 +1,10 @@
+module tsolve_mod
+
+implicit none; private
+
+public :: tsolve
+
+contains
 subroutine tsolve(isnow,fi, &
                         qswnet,qlwout,qtrans,qsens,qevap,evap, &
                         tzero,qzero,gzero,qmelt,cdh,cdm,rib,cflux, &
@@ -675,3 +682,5 @@ subroutine tsolve(isnow,fi, &
   !
   return
 end
+
+end module tsolve_mod

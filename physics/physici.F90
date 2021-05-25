@@ -5,6 +5,13 @@
 !!
 !! @author Routine author name(s)
 !
+module physici_mod
+
+implicit none; private
+
+public :: physici
+
+contains
 
 subroutine physici(jlat, &
                          qg,     tg,     xg,     ug,     vg, pressg, wg, &
@@ -22,7 +29,7 @@ subroutine physici(jlat, &
                          lev,    il1,    il2, &
                          itrac,itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
+                         iaind,ntracp,itrsrf,contrac,mw,tmin, pm, physici_entry_checkpoint, &
                          physici_exit_checkpoint)
 
   !   * Apr 19/2021 - M. Lazare/
@@ -576,8 +583,9 @@ subroutine physici(jlat, &
   !
   use psizes_19
   use solvar, only : solv
+  use sfcproc2_mod, only : sfcproc2
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : pm => phys_mpi
+  use phys_mpi_mod, only : phys_mpi_type
 #if defined (mam)
       use mamrad_sizes
 #endif
@@ -1106,6 +1114,7 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
+  type(phys_mpi_type), intent(inout) :: pm
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
 !
@@ -4530,3 +4539,5 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module physici_mod

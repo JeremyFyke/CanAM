@@ -4,9 +4,9 @@
 module phys_mpi_mod
 
 ! Dimensions that are defined in other modules
-use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt
+use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
 use msizes,    only : lonsz
-use psizes_19, only : ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, levsa
+use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa
 use rdmod,     only : nbs, nbl
 
 implicit none; private
@@ -14,7 +14,7 @@ implicit none; private
 type, public :: phys_mpi_type
 !     * GENERAL PHYSICS ARRAYS.
 
-  logical, parameter :: is_dynamic = _IS_DYNAMIC
+  logical :: is_dynamic = IS_DYNAMIC
 
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMCROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  ALMXROW
@@ -535,7 +535,7 @@ type, public :: phys_mpi_type
   real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  HMFGROW
   real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  LAMNROT
   real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_) ::  LAMXROT
-  real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  LNZ0ROT
+  integer ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,ICAN_DIM_PLUS_ONE) ::  LNZ0ROT
   real ALLOCABLE_, dimension(ILG_DIM_,NTLD_DIM_,IGND_DIM_) ::  ORGMROT
   real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  PORGROW
   real ALLOCABLE_, dimension(ILG_DIM_,IGND_DIM_) ::  FCAPROW
@@ -857,22 +857,22 @@ type, public :: phys_mpi_type
 ! Level 1 is the top of atmosphere
 ! Level 2 is the top of the model
 ! Level ILEV_DIM_PLUS_TWO is the surface
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurow  ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrow  ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurow  ! Upward all-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrow  ! Downward all-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurow  ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrow  ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurow  ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrow  ! Downward clear-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurol  ! Upward all-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrol  ! Downward all-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurol  ! Upward all-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrol  ! Downward all-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurol  ! Upward clear-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrol  ! Downward clear-sky shortwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurol  ! Upward clear-sky longwave flux profile
-  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrol  ! Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurow  !< Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrow  !< Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurow  !< Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrow  !< Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurow  !< Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrow  !< Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurow  !< Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrow  !< Downward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsaurol  !< Upward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fsadrol  !< Downward all-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flaurol  !< Upward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fladrol  !< Downward all-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscurol  !< Upward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  fscdrol  !< Downward clear-sky shortwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcurol  !< Upward clear-sky longwave flux profile
+  real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO) ::  flcdrol  !< Downward clear-sky longwave flux profile
 
 
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_PLUS_TWO,NRFP_DIM_) ::  fsaurow_r  ! Upward all-sky shortwave flux profile
@@ -1492,6 +1492,8 @@ type, public :: phys_mpi_dims_type
   integer :: ntrac
   integer :: levoz
   integer :: levox
+  integer :: ntlk
+  integer :: ntwt
 
   ! Defined in compar
   integer :: nrmfld
@@ -1500,6 +1502,7 @@ type, public :: phys_mpi_dims_type
   integer :: isdiag
   integer :: isdnum
   integer :: kintt
+  integer :: isaintt
 
   ! Defined in rdmod_mod
   integer :: nbs
@@ -1510,7 +1513,6 @@ type, public :: phys_mpi_dims_type
   integer :: ican
   integer :: ignd
   integer :: levozc
-  integer :: isaintt
   integer :: levwf
   integer :: levair
   integer :: nlklm
@@ -1526,9 +1528,6 @@ type, public :: phys_mpi_dims_type
 
   procedure, private :: initialize => initialize_phys_mpi_dims
 end type phys_mpi_dims_type
-
-type(phys_mpi_type), public, target, save :: phys_mpi
-!$OMP THREADPRIVATE(phys_mpi)
 
 contains
 
@@ -1546,11 +1545,13 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
   integer :: ntrac = 16
   integer :: levoz = 49
   integer :: levox = 19
+  integer :: ntlk  = 3
+  integer :: ntwt  = 2
 
-  namelist /phys_mpi_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox
+  namelist /phys_mpi_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox, ntlk, ntwt
 
-  rewind(nml_unit)
-  read(nml_unit, phys_mpi_dims)
+  ! rewind(nml_unit)
+  ! read(nml_unit, phys_mpi_dims)
 
   ! Set fields from namelist
   self%nrfp = nrfp
@@ -1560,6 +1561,8 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
   self%ntrac = ntrac
   self%levoz = levoz
   self%levox = levox
+  self%ntlk = ntlk
+  self%ntwt = ntwt
 
   ! Set fields from compar
   self%nrmfld = nrmfld
@@ -1586,8 +1589,14 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
 
   ! Derived fom other variables
   self%ilgz = lonsz + 1
+  self%im = ntld + ntlk + ntwt
 
   ! Configuration dependent
+  if (config%explvol) then
+    self%levsa = 70
+  else
+    self%levsa = 1
+  endif
 
 end subroutine initialize_phys_mpi_dims
 
@@ -1644,8 +1653,8 @@ subroutine initialize_phys_mpi_config( self, nml_unit )
                           xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
 
 
-  rewind(nml_unit)
-  read(nml_unit,nml=phys_mpi_config)
+  ! rewind(nml_unit)
+  ! read(nml_unit,nml=phys_mpi_config)
 
   self%flake = flake
   self%cslm = cslm
@@ -1716,21 +1725,24 @@ subroutine allocate( self )
 
   integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, nrmfld, kextt, isdust, isdiag, isdnum, &
                       kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, ilgz, im, levsa
+  integer :: allocate_status
+
 
   dims => self%dims
   config => self%config
 
-  nrfp => config%nrfp; ntld => config%ntld; ilev => config%ilev; ilg => config%ilg
-  ntrac => config%ntrac; levoz => config%levoz; levox => config%levox; nrmfld => config%nrmfld
-  kextt  => config%kextt; isdust => config%isdust; isdiag => config%isdiag; isdnum => config%isdnum
-  kintt  => config%kintt; nbs => config%nbs; nbl => config%nbl; ictem => config%ictem; ican => config%ican
-  ignd => config%ignd; levozc => config%levozc; isaint => config%isainttt; levwf => config%levwf
-  levair => config%levair; nlklm => config%nlklm; ilgz => config%ilgz; im => config%im; levsa => config%levsa
+  nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg
+  ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;   nrmfld => dims%nrmfld
+  kextt  => dims%kextt; isdust => dims%isdust; isdiag => dims%isdiag; isdnum => dims%isdnum
+  kintt  => dims%kintt; nbs => dims%nbs;       nbl => dims%nbl;       ictem => dims%ictem;
+  ican => dims%ican;    ignd => dims%ignd;     levozc => dims%levozc; isaintt => dims%isaintt;
+  levwf => dims%levwf;  levair => dims%levair; nlklm => dims%nlklm;   ilgz => dims%ilgz;
+  im => dims%im;        levsa => dims%levsa
 
-#ifdef DYNAMIC_ALLOCATION
-  allocate(self%almcrow (ilg,ilev))
-  allocate(self%almxrow (ilg,ilev))
-  allocate(self%cicrow  (ilg,ilev))
+#ifdef _DYNAMIC_ALLOCATION
+  allocate(self%almcrow(ilg,ilev)); self%almcrow(:,:) = 0.
+  allocate(self%almxrow(ilg,ilev)); self%almxrow(:,:) = 0.
+  allocate(self%cicrow(ilg,ilev))
   allocate(self%clcvrow (ilg,ilev))
   allocate(self%cldrow  (ilg,ilev))
   allocate(self%clwrow  (ilg,ilev))
@@ -1786,6 +1798,18 @@ subroutine allocate( self )
   !
   allocate(self%ftoxrow (ilg,ilev),self%ftoyrow (ilg,ilev))
   allocate(self%tdoxrow (ilg,ilev),self%tdoyrow (ilg,ilev))
+!
+  ! FTNEROW,FTNWROW - EAST & WEST COMPONENTS OF NON-ORO GW MOMENTUM FLUX
+  ! FTNYROW         - Y COMPONENTS OF NON-ORO GW MOMENTUM FLUX
+  ! TDNXROW,TDNYROW - X,Y COMPONENTS OF NON-ORO GW TENDENCIES
+  ! RHOGROW         - DENSITY AS SEEN IN NON-ORO SCHEME
+
+  allocate(self%ftnerow(ilg,ilev))
+  allocate(self%ftnwrow(ilg,ilev))
+  allocate(self%ftnyrow(ilg,ilev))
+  allocate(self%tdnxrow(ilg,ilev))
+  allocate(self%tdnyrow(ilg,ilev))
+  allocate(self%rhogrow(ilg,ilev))
   !
   !     * array for in angle from due east to local zonal direction
   !     * here in the spectral model this is always zero, and so no pack arrays are needed

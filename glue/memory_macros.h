@@ -1,5 +1,5 @@
-#ifdef DYNAMIC_ALLOCATION
-#define _IS_DYNAMIC .true.
+#ifdef _DYNAMIC_ALLOCATION
+#define IS_DYNAMIC .true.
 #define FOUR_DIM_ :
 #define TWO_DIM_  :
 #define ALLOC_ allocate
@@ -39,7 +39,7 @@
 
 #else
 #include "cppdef_sizes.h"
-#define _IS_DYNAMIC .false.
+#define IS_DYNAMIC .false.
 #define FOUR_DIM_ 4
 #define TWO_DIM_ 2
 #define ALLOC_ !

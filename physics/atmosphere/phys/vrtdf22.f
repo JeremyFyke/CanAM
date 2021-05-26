@@ -239,6 +239,12 @@ C     *                E                B. . . . . . . . E . . . . . SH (5)
 C     *                E                B                E                     
 C     * SGB(5)=1. ////////////////////////////////////////////////// SHB(5)=1. 
 C     *                                                                       
+      use phys_parm_defs, only : ap_rkxmin,
+     &                           ap_rkmn,
+     &                           ap_rkhmin,
+     &                           ap_rkqmin,
+     &                           ap_xlmin,
+     &                           ap_almc_min
       IMPLICIT NONE
 C                       
 C     * I/O ARRAYS.                                                           
@@ -444,6 +450,8 @@ C     * SWITCH TO CONTROL TILING.
 C
       INTEGER ITILVRT
       DATA ITILVRT /1/
+
+      XLMIN = ap_xlmin
 C--------------------------------------------------------------------          
 C     * SET TILING LOOP INDEX BASED ON CHOICE OF "ITILVRT".
 C
@@ -790,7 +798,7 @@ C
                 ALMCX(I,L)=FLND(I)*600.+(1.-FLND(I))*100.
                 ALMCX(I,L)=MIN(ALMCX(I,L)*FAC,VKC*(Z(I,L)-ZF(I,LPBL)))
               ELSE
-                ALMCX(I,L)=MIN(600.*FAC,VKC*(Z(I,L)-ZF(I,LPBL)))
+                ALMCX(I,L)=MIN(ap_almc_min*FAC,VKC*(Z(I,L)-ZF(I,LPBL)))
               ENDIF
             END IF
             ALMXX(I,L)=XINGLH
@@ -886,10 +894,10 @@ C
 C                                                                          
 C     * SET A LOWER BOUND TO RK'S.                                         
 C
-      RKMN=0.1
-      RKHMN=0.1
-      RKQMN=0.1
-      RKXMIN(:)=0.1
+      RKMN=ap_rkmn
+      RKHMN=ap_rkhmin
+      RKQMN=ap_rkqmin
+      RKXMIN(:)=ap_rkxmin
 C                                                                         
       DO 330 L=1,ILEV                                                     
       DO 330 I=IL1,IL2                                                     

@@ -1,0 +1,8 @@
+C
+      MODULE FPDEF
+C
+      INTEGER, PARAMETER :: R8 = selected_real_kind(12) ! 8 byte real
+      INTEGER, PARAMETER :: R4 = selected_real_kind( 6) ! 4 byte real
+      LOGICAL :: KDBL
+C
+      END MODULE FPDEF

@@ -92,15 +92,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   !
   implicit none
   real :: a
-  real :: acor1
-  real :: acort
   real :: b
   real :: buoy
   real :: csigma
   real :: dpbl
-  real :: dq1
-  real :: dq2
-  real :: dqsum
   real :: drdqv
   real :: dst
   real, intent(inout) :: dt
@@ -108,7 +103,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   real :: eps1
   real :: eps2
   real :: expm1
-  real :: fac
   real, intent(inout) :: grav
   real, intent(inout) :: hs
   real, intent(inout) :: hv
@@ -136,7 +130,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   real :: qcwx
   real :: qiwc
   real :: qlwc
-  real :: qtnadj
   real :: qv
   real :: qve
   real :: qvn
@@ -156,13 +149,11 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   real :: tn
   real :: tpot
   real :: tpv
-  real :: tqflxt
   real :: tv
   real, intent(inout) :: tvfa
   real :: tvpot
   real :: ustar
   real :: vptflx
-  real :: weigh
   real :: wstar
   real :: yfr
   real :: ysec

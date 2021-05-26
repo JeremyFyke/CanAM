@@ -46,3 +46,5 @@ rules:
     level: error      
   hollerith_var:   # no hollerith (e.g. string = 5HHELLO) variables 
     level: error   
+    exceptions:
+        - ./glue/comrow12.h

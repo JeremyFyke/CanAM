@@ -173,7 +173,7 @@
     integer :: ier,cle,ni,nj,nk
     integer, external :: fnom,fstouv,fstlirx,fstfrm,fclos
 #else
-    logical ok
+    logical :: ok
     common /icom/ ibuf(8), idat(1)
     integer :: machine,intsize
     common /machtyp/ machine,intsize

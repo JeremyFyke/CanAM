@@ -111,7 +111,6 @@
 ../physics/land/river_routing/do_surface_routing.F90
 ../physics/land/river_routing/getlakes.F90
 ../physics/intemip2.h
-<<<<<<< HEAD
 ../physics/atmosphere/mam_nonoro_gwd/hines_wind.F90
 ../physics/atmosphere/mam_nonoro_gwd/gwdsat3.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_heat2.F90
@@ -187,7 +186,7 @@
 ../physics/atmosphere/phys/vrtdftke.F90
 ../physics/atmosphere/phys/vrossr.F90
 ../physics/atmosphere/phys/sdet4.F90
-../physics/atmosphere/phys/mvidx.f90
+../physics/atmosphere/phys/mvidx.F90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.F90
 ../physics/atmosphere/radiation/mam_rad/spheric1.F90
 ../physics/atmosphere/radiation/mam_rad/detint.F90
@@ -265,7 +264,6 @@
 ../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
 ../physics/atmosphere/clouds/isccp_simulator/betai.f
 ../physics/atmosphere/clouds/isccp_simulator/gcf.f
-<<<<<<< HEAD
 ../physics/atmosphere/convection/conv/parprp4.F90
 ../physics/atmosphere/convection/conv/tqtend2.F90
 ../physics/atmosphere/convection/conv/closur10.F90
@@ -507,7 +505,6 @@
 ../spectral_canesm/lsmod/tracer_corr_defs.F90
 ../spectral_canesm/lsmod/spec_bwd_xfer2.F90
 ../spectral_canesm/lsmod/getemip2.h
-<<<<<<< HEAD
 ../spectral_canesm/lsmod/trinfo10.F90
 ../spectral_canesm/lsmod/restart_ctem.F90
 ../spectral_canesm/lsmod/init_vtau_scenario.F90
@@ -534,7 +531,6 @@
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
 ../spectral_canesm/lsmod/compak12.h
 ../spectral_canesm/lsmod/com13dc.h
-<<<<<<< HEAD
 ../spectral_canesm/modl/bascalx.F90
 ../spectral_canesm/modl/sptemp.F90
 ../spectral_canesm/modl/gcmtym2x.F90

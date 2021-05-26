@@ -7,6 +7,7 @@
 !! @author Routine author name(s)
 !
 module msizes
+    implicit none
 
 #ifdef use_spectral
     ! number of smp nodes ...use MPI for NNODE>1

@@ -5,6 +5,7 @@ ignore:
     - ./physics/ocean
     - ./external
     - ./build
+    - ./gem
   files:
     - ./spectral_canesm/lsmod/cosp5.F
 

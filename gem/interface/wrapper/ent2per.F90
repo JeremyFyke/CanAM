@@ -397,10 +397,8 @@ subroutine ent2per (e,esiz,f,fsiz,d,dsiz,ni,nk,kount,trnch)
             f(n_sandrot + ikl(i,n,l,ntld))=-4.
             f(n_thlqrot + ikl(i,n,l,ntld))=0.
             f(n_thicrot + ikl(i,n,l,ntld))=1.
-            f(n_tgrot   + ikl(i,n,l,ntld))= &
-                                                min(f(n_tgrot + ikl(i,n,l,ntld)),tzeroc)
-          else if (sandx/=-3. and. f(n_dpthrot + ik(i,n)) &
-         <depthx) then
+            f(n_tgrot   + ikl(i,n,l,ntld))= min(f(n_tgrot + ikl(i,n,l,ntld)),tzeroc)
+          else if (sandx/=-3. .and. f(n_dpthrot + ik(i,n)) < depthx) then
             f(n_sandrot + ikl(i,n,l,ntld))=-3.
             f(n_thlqrot + ikl(i,n,l,ntld))=0.
             f(n_thicrot + ikl(i,n,l,ntld))=0.

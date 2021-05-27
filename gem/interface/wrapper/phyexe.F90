@@ -22,9 +22,9 @@
 
 #include "cppdef_config.h"
 
-subroutine phyexe (e   ,   d,    f,    v,
-  +              esiz,dsiz, fsiz, vsiz,
-  +              trnch, kount, ni, nk)
+subroutine phyexe (e   ,   d,    f,    v, &
+                 esiz,dsiz, fsiz, vsiz,   &
+                 trnch, kount, ni, nk)
   !
   use debaexe
   use phy_options
@@ -133,8 +133,8 @@ subroutine phyexe (e   ,   d,    f,    v,
   real :: cpres !<
   real :: rgasv !<
   real :: cpresv !<
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp,
-  +                    rgoasq, cpres, rgasv, cpresv
+  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
+                       rgoasq, cpres, rgasv, cpresv
 
   real :: pi !<
   real :: rvord !<
@@ -267,8 +267,8 @@ subroutine phyexe (e   ,   d,    f,    v,
   end if
 
   gtano=0.
-  call apply_clipping_gt_sic_sicn(gtrot(:,iowat),gtano,sicrow,
-  +  sicnrow,flndrow,ni,1,ni,45.0,271.2)
+  call apply_clipping_gt_sic_sicn(gtrot(:,iowat),gtano,sicrow, &
+     sicnrow,flndrow,ni,1,ni,45.0,271.2)
 
 
   ! sic_min and t_freeze will be in the gem_setting in the future
@@ -323,8 +323,8 @@ subroutine phyexe (e   ,   d,    f,    v,
   end do
 
   do n = 1,ntraca
-    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D',
-    *  indx,lght,soit)
+    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D', &
+       indx,lght,soit)
     do k = 1,nk-1
       do i = 1,ni
         tracg(i,k,n) = d(indx + ik(i,k))
@@ -514,23 +514,23 @@ subroutine phyexe (e   ,   d,    f,    v,
   !     perform physics calculations.
   !
 
-  call physici(trnch,
-  1      qg,  tempg,     xg,     ug,     vg, pressg, wg,
-  2   qorow,  xorow,
-  3     qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),
-  4     sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,
-  5    radj,   arearow, ilsl,     jl, deglon,
-  6 envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,
-  7  nazmth,   nhar,
-  8    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,
-  9    lmam,   lcsw,   lclw, lscosp,
-  a    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,
-  +    ivtau,
-  b    kstart,  kount,    gmt,  moist,
-  c      nk,      1, ni,    1, ni,
-  d   itrac,itraflx,
-  e  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,
-  f  iaind,ntracp,itrsrf,contrac,mw,tmin)
+  call physici(trnch,                                                   &
+         qg,  tempg,     xg,     ug,     vg, pressg, wg,                &
+      qorow,  xorow,                                                    &
+        qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
+        sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                    &
+       radj,   arearow, ilsl,     jl, deglon,                           &
+    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,    &
+     nazmth,   nhar,                                                    &
+       delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,            &
+       lmam,   lcsw,   lclw, lscosp,                                    &
+       icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
+       ivtau,                                                           &
+       kstart,  kount,    gmt,  moist,                                  &
+         nk,      1, ni,    1, ni,                                      &
+      itrac,itraflx,                                                    &
+     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
+     iaind,ntracp,itrsrf,contrac,mw,tmin)
   !======================================================================
   do k=1,nk-1
     do i=1,ni
@@ -588,8 +588,8 @@ subroutine phyexe (e   ,   d,    f,    v,
     end do
   end do
 
-  call phybusindx ('TR/'//trim(adv_tr3d_name_s(1))//':P','D',
-  *  indx,lght,soit)
+  call phybusindx ('TR/'//trim(adv_tr3d_name_s(1))//':P','D', &
+     indx,lght,soit)
   do k = 1,nk-1
     do i = 1,ni
       !       d(indx + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
@@ -598,8 +598,8 @@ subroutine phyexe (e   ,   d,    f,    v,
   end do
 
   do n = 1,ntraca
-    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D',
-    *     indx,lght,soit)
+    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D', &
+          indx,lght,soit)
     do k = 1,nk-1
       do i = 1,ni
         !       d(indx + ik(i,k))=d(indx + ik(i,k))+wtractg(i,k,n)*delt

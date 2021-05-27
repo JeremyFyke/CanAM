@@ -244,7 +244,7 @@ contains
     implicit none
     integer, intent(inout) :: ipid
     !.......perform consistency checks on parmsub parameters
-
+#ifdef use_spectral
     if (nnodex < 1)                 call xit("INPARMS", - 1)
 #if defined transient_ozone_concentrations
         !   * only randel and cmip6 ozone have transient data !
@@ -321,8 +321,8 @@ contains
 
     if (ipid  > maxlen)            call xit("INPARMS", - 18)
     !
+#endif
     return
-
   end subroutine inparms_16
 
 end module psizes_19

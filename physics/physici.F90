@@ -606,6 +606,7 @@ subroutine physici(jlat, &
   real :: dqodt
   real, intent(in) :: dtadv
   real :: dtodt
+  real :: dxodt
   real :: evprol
   real :: fac
   real :: facsf
@@ -759,9 +760,7 @@ subroutine physici(jlat, &
   real :: vgrow
   real :: vsrow
   real :: x
-  real :: xcrow
   real :: xmmr
-  real :: xprow
   real :: xsfxinj
   real :: zero
   !

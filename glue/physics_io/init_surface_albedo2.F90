@@ -138,11 +138,16 @@
     !***********************************************************************
     implicit none
     real :: albedo_table
+    integer :: i
+    integer :: ichksum
     integer :: nb
     integer :: nt 
     integer :: ns 
     integer :: nw
     integer :: nc
+    integer :: init_table
+    integer :: ksalb
+    integer :: lrec
   
     character(len=*), intent(in) :: F_path_S
     character(len=1024) :: fichier

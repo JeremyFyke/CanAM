@@ -1177,9 +1177,9 @@ real,   dimension(ilg,ilev)         :: vsrow !<
 real,   dimension(ilg,ilev)         :: vgrow !<
 real,   dimension(ilg,ilev)         :: vfrow !<
 #endif
-#if defined (xprhsc)
 real,   dimension(ilg,ilev,ntrac)   :: xcrow !<
 real,   dimension(ilg,ilev,ntrac)   :: xprow !<
+#if defined (xprhsc)
 real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
 #endif
 #if defined (xtrals)

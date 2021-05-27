@@ -319,6 +319,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: isavdts
   integer :: isbeg
   integer :: isen
+  integer :: isf
   integer :: isgg
   integer :: ishf
   integer :: ismon

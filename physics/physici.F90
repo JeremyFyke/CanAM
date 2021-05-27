@@ -595,31 +595,30 @@ subroutine physici(jlat, &
                              switch_zero_thermal_source
   !
   implicit none
-  real :: aggrol
   real :: air_mwg
-  real :: autrol
   real :: beta
-  real :: cndrol
   real :: co2_mwg
   real :: const
   real :: cpograv
   real :: csdf
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: deprol
   real :: dqodt
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real :: dtodt
-  real :: dxodt
   real :: duodt
+  real :: duodtg
+  real :: duodtn
+  real :: duodts
   real :: dvodt
-  real :: evprol
+  real :: dvodtg
+  real :: dvodtn
+  real :: dvodts
+  real :: dxodt
+
   real :: fac
   real :: facsf
   real :: fact1
   real :: fact2
-  real :: frhrol
-  real :: frkrol
-  real :: frsrol
   real :: fsgcfact
   real :: fsgfact
   real :: fssfact
@@ -695,6 +694,7 @@ subroutine physici(jlat, &
   integer, intent(in) :: jlat
   integer :: jlatt
   integer :: jptbad
+  integer :: k
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kountt
   integer :: ksalb
@@ -708,8 +708,6 @@ subroutine physici(jlat, &
   integer :: m
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
-  integer :: mltirol
-  integer :: mltsrol
   integer, intent(in) :: moist
   integer :: msg
   integer :: mtop
@@ -732,38 +730,25 @@ subroutine physici(jlat, &
   real :: qmr
   real :: qmra
   real :: qreff
-  real :: raclrol
-  real :: rainrol
   real :: rcdt
   real :: rden
   real :: rhoair
   real :: rnum
   real :: rog
-  real :: sacirol
-  real :: saclrol
   real :: save3hr
   real :: savebeg
   real :: savegg
   real :: savehf
   real :: savemon
   real :: saverad
-  real :: sedirol
   real :: sicn_crt
   real :: sigdiff1
   real :: sigdiff2
   real :: sigdiff3
-  real :: snowrol
-  real :: subrol
   real :: swmod
   real :: tauscal
   real :: tbad
   real :: ufac
-  real :: ufrow
-  real :: ugrow
-  real :: usrow
-  real :: vfrow
-  real :: vgrow
-  real :: vsrow
   real :: x
   real :: xmmr
   real :: xsfxinj
@@ -951,7 +936,60 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: hmn !<
   real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
-      real,   dimension(ilg)              :: atau
+  integer :: igs6
+  integer :: igsp
+  integer :: ia01
+  integer :: ia02
+  integer :: ia03
+  integer :: ia04
+  integer :: ia05
+  integer :: ia06
+  integer :: ia07
+  integer :: ia08
+  integer :: ia09
+  integer :: ia10
+  integer :: ia11
+  integer :: ia12
+  integer :: ia13
+  integer :: ia14
+  integer :: ia15
+  integer :: ia16
+  integer :: ia17
+  integer :: ia18
+  integer :: ia19
+  integer :: ia20
+  integer :: ia21
+  integer :: ia22
+  integer :: ia23
+  integer :: ia24
+  integer :: ia25
+  integer :: ia26
+  integer :: ia27
+  integer :: ia28
+  integer :: ia29
+  integer :: ia30
+  integer :: ia31
+  integer :: ia32
+  integer :: ia33
+  integer :: ia34
+  integer :: ia35
+  integer :: ia36
+  integer :: ia37
+  integer :: ia38
+  integer :: ia39
+  integer :: ia40
+  integer :: ia41
+  integer :: ia42
+  integer :: ia43
+  integer :: ia44
+  integer :: ia45
+  integer :: ia46
+  integer :: ia47
+  integer :: ia48
+  integer :: ia49
+  integer :: ia50
+  integer :: leva
+real,   dimension(ilg)              :: atau
 real,   dimension(ilg,ilev)         :: sgpp !<
 real,   dimension(ilg,ilev)         :: docem1 !<
 real,   dimension(ilg,ilev)         :: docem2 !<
@@ -1164,28 +1202,29 @@ real, dimension(ilg,ntrac) :: x2demisf !<
   real,   dimension(ilg,ilev)         :: qxrow !<
   real,   dimension(ilg,ilev)         :: qprow !<
   real,   dimension(ilg,ilev)         :: qcrow !<
+
+  real,   dimension(ilg,ilev)         :: usrow !<
+  real,   dimension(ilg,ilev)         :: ugrow !<
+  real,   dimension(ilg,ilev)         :: ufrow !<
+  real,   dimension(ilg,ilev)         :: vsrow !<
+  real,   dimension(ilg,ilev)         :: vgrow !<
+  real,   dimension(ilg,ilev)         :: vfrow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xcrow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xprow !<
 #if defined (uprhsc)
 real,   dimension(ilg,ilev)         :: uxrow !<
 real,   dimension(ilg,ilev)         :: ucrow !<
-real,   dimension(ilg,ilev)         :: usrow !<
-real,   dimension(ilg,ilev)         :: ugrow !<
-real,   dimension(ilg,ilev)         :: ufrow !<
 #endif
 #if defined (vprhsc)
 real,   dimension(ilg,ilev)         :: vxrow !<
 real,   dimension(ilg,ilev)         :: vcrow !<
-real,   dimension(ilg,ilev)         :: vsrow !<
-real,   dimension(ilg,ilev)         :: vgrow !<
-real,   dimension(ilg,ilev)         :: vfrow !<
 #endif
 #if defined (xprhsc)
-real,   dimension(ilg,ilev,ntrac)   :: xcrow !<
-real,   dimension(ilg,ilev,ntrac)   :: xprow !<
 real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
 #endif
-#if defined (xtrals)
 !
 !     * internal workspace for optional cloud microphysics output:
+!       (xtrals CPP definition)
 !
 real,   dimension(ilg,ilev)         :: aggrol !<
 real,   dimension(ilg,ilev)         :: autrol !<
@@ -1204,6 +1243,8 @@ real,   dimension(ilg,ilev)         :: saclrol !<
 real,   dimension(ilg,ilev)         :: snowrol !<
 real,   dimension(ilg,ilev)         :: subrol !<
 real,   dimension(ilg,ilev)         :: sedirol !<
+#if defined (xtrals)
+  real :: viterm
 #endif
   real,   dimension(ilg,ilev,nxloc) :: clw_sub !<
   real,   dimension(ilg,ilev,nxloc) :: cic_sub !<
@@ -1312,6 +1353,11 @@ integer :: llidartemp !<
 integer, dimension(ilg) :: iceres !<
 
 integer :: iswath !<
+integer :: nsubcol
+real    :: savecosp
+#endif
+#if defined (mam)
+real :: eplaunch
 #endif
   !----------------------------------------------------------------------
   !     * physical constants (set in spwcon10).

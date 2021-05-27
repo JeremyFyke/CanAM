@@ -13,7 +13,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !     * aug 10/2017 - m.lazare.    add support for lakes.
   !     * aug 07/2017 - m.lazare.    initial git version.
   !     * apr 03/2015 - m.lazare.    new version for gcm18:
-  !     *                            - itco2 always part of namelist.
+  !     *                            - ico2 always part of namelist.
   !     *                            - add support for tiles with namelists.
   !     * jul 13/2013 - k.vonsalzen. previous version trinfo9 for gcm17:
   !     *                            - add support for pam (different
@@ -145,7 +145,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: itradv !<
   integer :: itrphs !<
   integer :: itrsrf !<
-  integer :: itric !<
+  integer :: itric  !<
   integer :: itrwet !<
   integer :: itrcch !<
   integer :: itrdry !<
@@ -205,8 +205,8 @@ integer, dimension(ntrac) :: iaindt !<
             ita36,ita37,ita38,ita39,ita40, &
             ita41,ita42,ita43,ita44,ita45, &
             ita46,ita47,ita48,ita49,ita50, &
-            itgs6,itgsp,ico2 &
-#elif defined (gaschem)
+            itgs6,itgsp,ico2
+#elif defined gaschem
             ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
             idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2, &
             itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,    &
@@ -215,7 +215,7 @@ integer, dimension(ntrac) :: iaindt !<
             itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,    &
             ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,    &
             itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,    &
-            ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o,        &
+            ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
             ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
             idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2

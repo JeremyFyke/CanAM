@@ -1392,7 +1392,7 @@ integer :: iswath !<
                       itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
                       ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
                       itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                      itth1,itth2,itm2,itc2,itbga1,itshno,itsh2o
+                      ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
       common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
       common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2

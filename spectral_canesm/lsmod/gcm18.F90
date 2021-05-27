@@ -1259,32 +1259,32 @@ integer, dimension(levrf) :: lr !<
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ia01,ia02,ia03,ia04,ia05
-      common /itrind/ ia06,ia07,ia08,ia09,ia10
-      common /itrind/ ia11,ia12,ia13,ia14,ia15
-      common /itrind/ ia16,ia17,ia18,ia19,ia20
-      common /itrind/ ia21,ia22,ia23,ia24,ia25
-      common /itrind/ ia26,ia27,ia28,ia29,ia30
-      common /itrind/ ia31,ia32,ia33,ia34,ia35
-      common /itrind/ ia36,ia37,ia38,ia39,ia40
-      common /itrind/ ia41,ia42,ia43,ia44,ia45
-      common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp,ico2
+  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
+  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+  common /itrind/ ia01,ia02,ia03,ia04,ia05
+  common /itrind/ ia06,ia07,ia08,ia09,ia10
+  common /itrind/ ia11,ia12,ia13,ia14,ia15
+  common /itrind/ ia16,ia17,ia18,ia19,ia20
+  common /itrind/ ia21,ia22,ia23,ia24,ia25
+  common /itrind/ ia26,ia27,ia28,ia29,ia30
+  common /itrind/ ia31,ia32,ia33,ia34,ia35
+  common /itrind/ ia36,ia37,ia38,ia39,ia40
+  common /itrind/ ia41,ia42,ia43,ia44,ia45
+  common /itrind/ ia46,ia47,ia48,ia49,ia50
+  common /itrind/ igs6,igsp,ico2
 #elif defined (gaschem)
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
-                      itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
-                      itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
-                      itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
-                      ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
-                      itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                      itth1,itth2,itm2,itc2,itbga1,itshno,itsh2o
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
+                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
+                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
+                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
+                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
+                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
+                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic

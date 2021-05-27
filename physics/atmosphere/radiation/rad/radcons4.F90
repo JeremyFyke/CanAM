@@ -63,8 +63,8 @@ subroutine radcons4
   !     * in this case, the mixing ratio derivations below would
   !     * ** also ** have to be relocated to section 2 !
   !
-  !QMW solar_c  = pp_solar_const
-  solar_c  = 1361.0
+  solar_c  = pp_solar_const
+  !solar_c  = 1361.0
   co2_ppm  = 348.0   * 1.e-6
   ch4_ppm  = 1.650   * 1.e-6
   n2o_ppm  = 0.306   * 1.e-6

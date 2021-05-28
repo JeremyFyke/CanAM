@@ -1,126 +1,126 @@
 #include "cppdef_config.h"
 
 !>\file
-!>\brief Brief description of the routine purpose.
+!>\brief brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author routine author name(s)
 !
 
-C     * SECTION 1.   INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
-C     *              GET GRID PHYSICS FROM NUGG AND
-C     *              SPECTRAL FIELDS FROM NUSP.
+!     * section 1.   input for initial start of the model, i.e. kount=0.
+!     *              get grid physics from nugg and
+!     *              spectral fields from nusp.
 
-      CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,
-     1             SICNPAK,SICPAK,GTPAK,SNOPAK,
-     2             LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
-     3             ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     4             PHISPAK,
-     5             SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
-     6             FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
-     7             LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
-     8             HLAKPAK,LLAKPAK,BLAKPAK,
-     9             FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
-     A             LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
-     B             LON1,NLAT,IDAY,GLL)
-C
-      CALL GETNAE (NUCH,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
-     1             IJPAK,LON1,NLAT,GLL)
-      CALL GETDUE (NUCH,SPOTPAK,ST01PAK,ST02PAK,
-     1             ST03PAK,ST04PAK,ST06PAK,ST13PAK,
-     2             ST14PAK,ST15PAK,ST16PAK,ST17PAK,
-     3             IJPAK,LON1,NLAT,GLL)
-C
-C     * GET LDAY VALUE.
-C
-      CALL GETLDAY(LDAY,IDAY)
+      call getgg14(nugg,tgpat,thlqpat,thicpat, &
+                  sicnpak,sicpak,gtpak,snopak, &
+                  luinpak,luimpak,lrinpak,lrimpak, &
+                  envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
+                  phispak, &
+                  sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
+                  fcanpat,alvcpat,alicpat,lnz0pat, &
+                  lamxpat,lamnpat,cmaspat,rootpat, &
+                  hlakpak,llakpak,blakpak, &
+                  flkupak,flkrpak,gicnpak,flndpak, &
+                  lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
+                  lon1,nlat,iday,gll)
+!
+      call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
+                   ijpak,lon1,nlat,gll)
+      call getdue (nuch,spotpak,st01pak,st02pak, &
+                   st03pak,st04pak,st06pak,st13pak, &
+                   st14pak,st15pak,st16pak,st17pak, &
+                   ijpak,lon1,nlat,gll)
+!
+!     * get lday value.
+!
+      call getlday(lday,iday)
 
-      CALL GETSPEX (NUSP,PHIS,PS, T ,P,C,ES,LA,LM,ILEV,LEVSPEC,
-     1              LS,LH,IDIV,LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-C
-C     * INITIALIZE TRACER FIELDS ABOUT TO BE READ.
-C     * THEN READ FROM START FILE IF NOT USING SURFACE INPUT.
-C
-      CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
-      CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
-      IF(ITRINIT.NE.0)                                         THEN
-        IF(NTRACA.GT.0)                                        THEN
-          CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
-     1                 INDXA,ITRNAM,ITRIC,
-     2                 LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-        ENDIF
-C
-        IF(NTRACN.GT.0)                                        THEN
-          CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
-     1                     INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
-     2                     IP0J,LON1,NLAT,GLL)
-        ENDIF
-      ENDIF
-C
-      IF(NTRACN.GT.0)                                          THEN
-C
-C       * COPY INP TIME  LEVEL INTO INM TIME LEVEL
-C
-        DO II=1,IP0J*ILEV*NTRACN
-          TRACNA(II,INM)=TRACNA(II,INP)
-        ENDDO
-      ENDIF
-C
-C     * INITIALIZE GRID FIELDS.
-C
+      call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
+                    ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
+!
+!     * initialize tracer fields about to be read.
+!     * then read from start file if not using surface input.
+!
+      call putzero(trac,la*2*ilev*ntraca)
+      call putzero(tracna,ip0j*ilev*ntracn*2)
+      if(itrinit.ne.0)                                         then
+        if(ntraca.gt.0)                                        then
+          call getrac4(nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                       indxa,itrnam,itric, &
+                       latotal,lmtotal,lsrtotal,gll)
+        endif
+!
+        if(ntracn.gt.0)                                        then
+          call getracna3(nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+                          indxna,itrnam,itric,itrlvs,itrlvf, &
+                          ip0j,lon1,nlat,gll)
+        endif
+      endif
+!
+      if(ntracn.gt.0)                                          then
+!
+!       * copy inp time  level into inm time level
+!
+        do ii=1,ip0j*ilev*ntracn
+          tracna(ii,inm)=tracna(ii,inp)
+        enddo
+      endif
+!
+!     * initialize grid fields.
+!
 #include "init12.h"
-C
-C     * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
-C     * OF RUN.
-C
-        CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
+!
+!     * read specified chemistry forcing from a file at start
+!     * of run.
+!
+        call getmdayt(mdayt,mdayt1,iday,mon,mon1)
 #include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
-      CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
-     1             SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
-     2             VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
-     3             REOCFPAK,VEOCFPAK,ZCDNFPAK,BCICFPAK,BCDPFPAK,
-     4             AMLDFPAL,REAMFPAL,VEAMFPAL,FR1FPAL,FR2FPAL,
-     5             SSLDFPAL,RESSFPAL,VESSFPAL,DSLDFPAL,REDSFPAL,
-     6             VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
-     7             REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
-     8             LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     9             KOUNT,IJPAK,NUPF,LH,GLL)
+      call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
+                   ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
+                   vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
+                   reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
+                   amldfpal,reamfpal,veamfpal,fr1fpal,fr2fpal, &
+                   ssldfpal,ressfpal,vessfpal,dsldfpal,redsfpal, &
+                   vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
+                   reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
+                   lon1,nlat,ilev,incd,iday,mdayt,mdayt1, &
+                   kount,ijpak,nupf,lh,gll)
 #endif
 #endif
-C
+!
 #if defined transient_ozone_concentrations
-      CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
-     1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-     2              NUOZ_RAD,GLL)
-C
-c     CALL GETRANOZ(O3CPAK,O3CPAL,NC4TO8("  O3"),LOCHEM,LEVOZC,
-c    1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-c    2              NUOZ_CHEM,GLL)
-C
-C     * THESE ARE ZEROED OUT BECAUSE USING OXIDANT OZONE FOR "OZCHM".
-C
-      O3CPAK=0.
-      O3CPAL=0.
+      call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
+                    lon1,nlat,incd,irefyro,iday,kount,ijpak, &
+                    nuoz_rad,gll)
+!
+!     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc, &
+!                  lon1,nlat,incd,irefyro,iday,kount,ijpak, &
+!                  nuoz_chem,gll)
+!
+!     * these are zeroed out because using oxidant ozone for "ozchm".
+!
+      o3cpak=0.
+      o3cpal=0.
 #endif
-C
-C     * INITIALIZE T-1 SPECTRAL FIELDS.
-C
-      CALL CCOPY (LA*ILEV,  P ,1,  PM  ,1)
-      CALL CCOPY (LA*ILEV,  C ,1,  CM  ,1)
-      CALL CCOPY (LA*ILEV,  T ,1,  TM  ,1)
-      CALL CCOPY (LA*LEVS, ES ,1, ESM  ,1)
-      CALL CCOPY (LA     , PS ,1, PSM  ,1)
-      CALL CCOPY (LA*ILEV*NTRSPEC,TRAC,1,TRACM,1)
+!
+!     * initialize t-1 spectral fields.
+!
+      call ccopy (la*ilev,  p ,1,  pm  ,1)
+      call ccopy (la*ilev,  c ,1,  cm  ,1)
+      call ccopy (la*ilev,  t ,1,  tm  ,1)
+      call ccopy (la*levs, es ,1, esm  ,1)
+      call ccopy (la     , ps ,1, psm  ,1)
+      call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
+!> this is an example of adding text at the end of the routine.
+!! your detailed description of the routine can be put here, including scientific
 !! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! doxygen should be able to translate latex and it is possible to include
+!! references using "\cite", for example, \cite vonsalzen2013.
+!! equations can be included as well, as inline equations \f$ f=ma \f$,
 !! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! (note that html will not number the equation but it will in latex),
 !! \f{equation}{
-!!  F_1=ma_1
+!!  f_1=ma_1
 !! \f}

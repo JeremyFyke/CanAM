@@ -1,82 +1,85 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
-C     * DEC 23/2007 - M.LAZARE. NEW VERSION FOR GCM15G:
-C     *                         - "SL" AND "SLSAVE" CONDITIONAL
-C     *                            CODE REMOVED.
-C     * JUN 27/2006 - M.LAZARE. PREVIOUS VERSION COM15PF FOR GCM15F.
-C     *                         - NO REAL*8 FOR TRIG FUNCTIONS.
-C     * NOV 28/03 - M.LAZARE/ PREVIOUS VERSION COM13PC FOR GCM13C, WITH GCMPARM
-C     *            L.SOLHEIM. VARIABLES REPLACED BY EXPLICIT PARAMETER 
-C     *                       STATEMENT VALUES.
-C     * MAY 26/03 - M.LAZARE. NEW COMMON DECK (COM13PB) CONTAINING DECLARATIONS
-C     *                       PERTAINING ONLY TO PHYSICS OR S/L
-C     *                       PREPARATION PARALLEL SUBROUTINES.
-C     *                       LONGITUDE AND LEVEL ARE EXPLICITLY SPLIT
-C     *                       TO FACILITATE CONVERSION TO/FROM POINTERS.
-C     *                       NOTE THAT ALL THE COMMON BLOCKS HAVE
-C     *                       TO BE LOCAL (PRIVATE) TO EACH TASK.
-C==================================================================
-C     * GRID SLICE WORK FIELDS.
-C
-C     * FOR I/O PURPOSES, (U,V,T,ES,(TRAC))'TG MUST BE CONSECUTIVE.
-C     * THE FOLLOWING FIELDS ARE MAPPED INTO THE "FOUR1" WORK ARRAY
-C     * IN MHANLP4.
-C
-      COMMON /GR/ TTG   (ILG_TP,ILEV)
-      COMMON /GR/ ESTG  (ILG_TP,LEVS)
-      COMMON /GR/ TRACTG(ILG_TP,ILEV,NTRACA)
-      COMMON /GR/ VTG   (ILG_TP,ILEV)
-      COMMON /GR/ UTG   (ILG_TP,ILEV)
-      COMMON /GR/ PSTG  (ILG_TP)
-C
-      COMMON /GR/ PRESSG(ILG_TP)
-      COMMON /GR/ PG    (ILG_TP,ILEV),CG    (ILG_TP,ILEV)
-      COMMON /GR/ TG    (ILG_TP,ILEV),ESG   (ILG_TP,LEVS)
-      COMMON /GR/ TRACG (ILG_TP,ILEV,NTRACA)
-      COMMON /GR/ PSDPG (ILG_TP)
-      COMMON /GR/ UG    (ILG_TP,ILEV),VG    (ILG_TP,ILEV)
-      COMMON /GR/ PSDLG (ILG_TP)
-!$OMP THREADPRIVATE (/GR/)
-C
-C     * NOTE THAT /GR1/ CONTAINS FIELDS USED IN BOTH THE PHYSICS
-C     * AND DYNAMICS PARALLEL REGIONS.
-C
-      COMMON /GR1/ DSGJ (IDLM), DSHJ (IDLM), DLNSGJ(IDLM)
-      COMMON /GR1/ D1SGJ(IDLM), A1SGJ(IDLM), B1SGJ (IDLM)
-      COMMON /GR1/ D2SGJ(IDLM), A2SGJ(IDLM), B2SGJ (IDLM)
-!$OMP THREADPRIVATE (/GR1/)
-C==================================================================
-C     * /GR2/ CONTAINS WORK FIELDS ONLY FOR PHYSICS.
-C
-      COMMON /GR2/ SGJ (ILG,ILEV),  SHJ  (ILG,ILEV) 
-      COMMON /GR2/ SHTJ(ILG,ILEVP1), SGBJ (ILG,ILEV)
-!$OMP THREADPRIVATE (/GR2/)
-C==================================================================
-C     * ASSOCIATED "ROW" VECTORS FOR MULTI-LATITUDE FORMULATION
-C     * (BOTH PHYSICS AND S/L INIT).
-C     * *** NOTE THAT SINCE THESE ARE USED ON BOTH THE TRANSFORM
-C     *     AND GENERAL COMPUTATION "ROWS", THE LARGEST, NAMELY
-C     *     THE TRANSFORM, IS CHOSEN. 
-C
-      REAL*8  COSJ,WJ,RADJ
-      REAL    DLON
-      INTEGER JL, ILSL
+!
+!     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
+!     * dec 23/2007 - m.lazare. new version for gcm15g:
+!     *                         - "SL" and "SLSAVE" conditional
+!     *                            code removed.
+!     * jun 27/2006 - m.lazare. previous version com15pf for gcm15f.
+!     *                         - no real*8 :: for trig functions.
+!     * nov 28/03 - m.lazare/ previous version com13pc for gcm13c, with gcmparm
+!     *            l.solheim. variables replaced by explicit parameter
+!     *                       statement values.
+!     * may 26/03 - m.lazare. new common deck (com13pb) containing declarations
+!     *                       pertaining only to physics or s/l
+!     *                       preparation parallel subroutines.
+!     *                       longitude and level are explicitly split
+!     *                       to facilitate conversion to/from pointers.
+!     *                       note that all the common blocks have
+!     *                       to be local (private) to each task.
+!==================================================================
+!     * grid slice work fields.
+!
+!     * FOR I/O PURPOSES, (U,V,T,ES,(TRAC))'TG MUST BE CONSECUTIVE.
+!     * the following fields are mapped into the "FOUR1" work array
+!     * in mhanlp4.
+!
+common /gr/ ttg   (ilg_tp,ilev)
+common /gr/ estg  (ilg_tp,levs)
+common /gr/ tractg(ilg_tp,ilev,ntraca)
+common /gr/ vtg   (ilg_tp,ilev)
+common /gr/ utg   (ilg_tp,ilev)
+common /gr/ pstg  (ilg_tp)
+!
+common /gr/ pressg(ilg_tp)
+common /gr/ pg    (ilg_tp,ilev),cg    (ilg_tp,ilev)
+common /gr/ tg    (ilg_tp,ilev),esg   (ilg_tp,levs)
+common /gr/ tracg (ilg_tp,ilev,ntraca)
+common /gr/ psdpg (ilg_tp)
+common /gr/ ug    (ilg_tp,ilev),vg    (ilg_tp,ilev)
+common /gr/ psdlg (ilg_tp)
+!$omp threadprivate (/gr/)
+!
+!     * note that /gr1/ contains fields used in both the physics
+!     * and dynamics parallel regions.
+!
+common /gr1/ dsgj (idlm), dshj (idlm), dlnsgj(idlm)
+common /gr1/ d1sgj(idlm), a1sgj(idlm), b1sgj (idlm)
+common /gr1/ d2sgj(idlm), a2sgj(idlm), b2sgj (idlm)
+!$omp threadprivate (/gr1/)
+!==================================================================
+!     * /gr2/ contains work fields only for physics.
+!
+common /gr2/ sgj (ilg,ilev),  shj  (ilg,ilev)
+common /gr2/ shtj(ilg,ilevp1), sgbj (ilg,ilev)
+!$omp threadprivate (/gr2/)
+!==================================================================
+!     * associated "ROW" vectors for multi-latitude formulation
+!     * (both physics and s/l init).
+!     * *** note that since these are used on both the transform
+!     *     and general computation "ROWS", the largest, namely
+!     *     the transform, is chosen.
+!
+real*8  :: cosj !<
+real*8  :: wj !<
+real*8  :: radj !<
+real    :: dlon !<
+integer :: jl !<
+integer :: ilsl !<
 
-      COMMON /GAUSSJ/ COSJ(ILG_TP), WJ(ILG_TP)
-      COMMON /GAUSSJ/ RADJ(ILG_TP), DLON(ILG_TP)
-      COMMON /GAUSSJ/ JL(ILG_TP), ILSL(ILG_TP)
-!$OMP THREADPRIVATE (/GAUSSJ/)
-C======================================================================
+common /gaussj/ cosj(ilg_tp), wj(ilg_tp)
+common /gaussj/ radj(ilg_tp), dlon(ilg_tp)
+common /gaussj/ jl(ilg_tp), ilsl(ilg_tp)
+!$omp threadprivate (/gaussj/)
+!======================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

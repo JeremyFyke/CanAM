@@ -218,6 +218,12 @@ C     U.LOHMANN     MPI-HAMBURG  1995
 C                                                                        
 C     MODIFICATIONS.                                                     
 C
+      use phys_parm_defs, only : ap_uicefac,
+     &                           ap_facaut,
+     &                           ap_facacc,
+     &                           ap_cdnc_fac,
+     &                           ap_cdnc_exp,
+     &                           ap_cdnc_scale
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -396,9 +402,9 @@ C
       IF ( IPAM .NE. 1 ) THEN
         I2NDIE=1
         COAUT=3.
-        FACAUT=1.3E+09/1.08E+10
-        FACACC=15.
-        UICEFAC=4200.
+        FACAUT=ap_facaut
+        FACACC=ap_facacc
+        UICEFAC=ap_uicefac
       ELSE
         I2NDIE=1
         COAUT=3.
@@ -675,8 +681,8 @@ C
         DO 300 IL=IL1,IL2
           ZRHO0=P(IL,L)/(RGAS*TH(IL,L))
           CSO4=XROW(IL,L+1,ISO4)*SO4MASS*ZRHO0*1.E+09
-          PCDNC=100.*CSO4**0.2
-          PCDNC=PCDNC*0.6
+            PCDNC=ap_cdnc_fac*CSO4**ap_cdnc_exp
+            PCDNC=PCDNC*ap_cdnc_scale
           ZCDN(IL,L)=MAX(1.E+06*PCDNC,ZCDNMIN)
   300   CONTINUE
       ENDIF

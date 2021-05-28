@@ -29,9 +29,9 @@
      &                                    iday,
      &                                    ilat_in,
      &                                    nuan,
-     &                                    ijpak,
+     &                                    ijpakz,
      &                                    nlat,
-     &                                    nlon,
+     &                                    nlonz,
      &                                    levsa,
      &                                    nbs,
      &                                    nbl)
@@ -67,24 +67,24 @@ C                                  latitude resolved optical properties.
 
 ! OUTPUT DATA
 
-      REAL, INTENT(OUT) :: sw_ext_sa_pak(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ext_sa_pal(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ssa_sa_pak(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_ssa_sa_pal(ijpak,levsa,nbs)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_g_sa_pak(ijpak,levsa,nbs) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: sw_g_sa_pal(ijpak,levsa,nbs) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ext_sa_pak(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ext_sa_pal(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ssa_sa_pak(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_ssa_sa_pal(ijpak,levsa,nbl)!<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_g_sa_pak(ijpak,levsa,nbl) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: lw_g_sa_pal(ijpak,levsa,nbl) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w055_ext_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w055_ext_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w110_ext_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: w110_ext_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: pressure_sa_pak(ijpak,levsa) !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: pressure_sa_pal(ijpak,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ext_sa_pak(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ext_sa_pal(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ssa_sa_pak(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ssa_sa_pal(ijpakz,levsa,nbs)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_g_sa_pak(ijpakz,levsa,nbs) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_g_sa_pal(ijpakz,levsa,nbs) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ext_sa_pak(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ext_sa_pal(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ssa_sa_pak(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ssa_sa_pal(ijpakz,levsa,nbl)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_g_sa_pak(ijpakz,levsa,nbl) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_g_sa_pal(ijpakz,levsa,nbl) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w055_ext_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w055_ext_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w110_ext_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w110_ext_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: pressure_sa_pak(ijpakz,levsa) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: pressure_sa_pal(ijpakz,levsa) !<Variable description\f$[units]\f$
 
 ! INPUT DATA
 
@@ -96,9 +96,9 @@ C                                  latitude resolved optical properties.
       INTEGER, INTENT(IN) :: iday       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: ilat_in    !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nuan       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ijpak      !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: ijpakz     !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nlat       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: nlon       !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: nlonz      !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: levsa      !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nbs        !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nbl        !<Variable description\f$[units]\f$
@@ -128,9 +128,9 @@ C==================================================================
      & ib2n, 
      & curr_year,
      & i,
+     & ij,
      & iz,
      & ib,
-     & ilat,
      & iyear,
      & ivar,
      & imdh,
@@ -158,8 +158,8 @@ C==================================================================
      & g2
 
       REAL ::
-     & idata_pak(ijpak,levsa),
-     & idata_pal(ijpak,levsa)
+     & idata_pak(ijpakz,levsa),
+     & idata_pal(ijpakz,levsa)
 
       CHARACTER(LEN=4) :: 
      & name
@@ -299,9 +299,9 @@ C         * are read into a single variable here.
                  WRITE(name,101) sw_opt_vars(ivar),ib
                  CALL GET_ZONAL(idata_pak,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -309,9 +309,9 @@ C         * are read into a single variable here.
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -319,14 +319,26 @@ C         * are read into a single variable here.
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (3)
-                       sw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-3)
                  END SELECT
@@ -338,9 +350,9 @@ C         * are read into a single variable here.
                  WRITE(name,101) lw_opt_vars(ivar),ib
                  CALL GET_ZONAL(idata_pak,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -348,9 +360,9 @@ C         * are read into a single variable here.
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -358,14 +370,26 @@ C         * are read into a single variable here.
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-4)
                  END SELECT
@@ -378,9 +402,9 @@ C         * are read into a single variable here.
 
               CALL GET_ZONAL(idata_pak,
      &                       nlat,
-     &                       nlon,
+     &                       nlonz,
      &                       ilat_in,
-     &                       ijpak,
+     &                       ijpakz,
      &                       ib2n,
      &                       nuan,
      &                       levsa,
@@ -388,9 +412,9 @@ C         * are read into a single variable here.
 
               CALL GET_ZONAL(idata_pal,
      &                       nlat,
-     &                       nlon,
+     &                       nlonz,
      &                       ilat_in,
-     &                       ijpak,
+     &                       ijpakz,
      &                       ib2n,
      &                       nuan,
      &                       levsa,
@@ -398,14 +422,26 @@ C         * are read into a single variable here.
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pak(:,:) = idata_pak(:,:)
-                    w055_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pak(:,:) = idata_pak(:,:)
-                    w110_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pak(:,:) = idata_pak(:,:)
-                    pressure_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-3)
               END SELECT
@@ -429,9 +465,9 @@ C
                  WRITE(name,101) sw_opt_vars(ivar),ib
                  CALL GET_ZONAL(idata_pak,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2p,
      &                          nuan,
      &                          levsa,
@@ -439,9 +475,9 @@ C
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -449,14 +485,26 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                      DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                      END DO ! iz
                     CASE (3)
-                       sw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-5)
                  END SELECT
@@ -468,9 +516,9 @@ C
                  WRITE(name,101) lw_opt_vars(ivar),ib
                  CALL GET_ZONAL(idata_pak,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2p,
      &                          nuan,
      &                          levsa,
@@ -478,9 +526,9 @@ C
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -488,14 +536,26 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pak(ij,iz,ib) = idata_pak(ij,iz)
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-6)
                  END SELECT                 
@@ -508,9 +568,9 @@ C
 
               CALL GET_ZONAL(idata_pak,
      &                       nlat,
-     &                       nlon,
+     &                       nlonz,
      &                       ilat_in,
-     &                       ijpak,
+     &                       ijpakz,
      &                       ib2n,
      &                       nuan,
      &                       levsa,
@@ -518,9 +578,9 @@ C
 
               CALL GET_ZONAL(idata_pal,
      &                       nlat,
-     &                       nlon,
+     &                       nlonz,
      &                       ilat_in,
-     &                       ijpak,
+     &                       ijpakz,
      &                       ib2n,
      &                       nuan,
      &                       levsa,
@@ -528,14 +588,26 @@ C
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pak(:,:) = idata_pak(:,:)
-                    w055_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pak(:,:) = idata_pak(:,:)
-                    w110_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pak(:,:) = idata_pak(:,:)
-                    pressure_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         pressure_sa_pak(ij,iz) = idata_pak(ij,iz)
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-6)
               END SELECT
@@ -561,7 +633,7 @@ C
      &        ' using weights ',w1,w2
           ENDIF
 
-          ijpak_loc = ijpak-1
+          ijpak_loc = ijpakz-1
 
           DO ib = 1, nbs
              DO iz=1,levsa  
@@ -633,9 +705,9 @@ C
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -643,11 +715,23 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (3)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           sw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij                         
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-7)
                  END SELECT
@@ -661,9 +745,9 @@ C
 
                  CALL GET_ZONAL(idata_pal,
      &                          nlat,
-     &                          nlon,
+     &                          nlonz,
      &                          ilat_in,
-     &                          ijpak,
+     &                          ijpakz,
      &                          ib2n,
      &                          nuan,
      &                          levsa,
@@ -671,11 +755,23 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ext_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_ssa_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       DO iz = 1, levsa
+                         DO ij = 1, ijpakz
+                           lw_g_sa_pal(ij,iz,ib) = idata_pal(ij,iz)
+                         END DO ! ij
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-8)
                  END SELECT
@@ -688,9 +784,9 @@ C
 
               CALL GET_ZONAL(idata_pal,
      &                       nlat,
-     &                       nlon,
+     &                       nlonz,
      &                       ilat_in,
-     &                       ijpak,
+     &                       ijpakz,
      &                       ib2n,
      &                       nuan,
      &                       levsa,
@@ -698,11 +794,23 @@ C
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w055_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         w110_ext_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pal(:,:) = idata_pal(:,:)
+                    DO iz = 1, levsa
+                       DO ij = 1, ijpakz
+                         pressure_sa_pal(ij,iz) = idata_pal(ij,iz)
+                       END DO ! ij
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-8)
               END SELECT

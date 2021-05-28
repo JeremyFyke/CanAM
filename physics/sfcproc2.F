@@ -449,6 +449,7 @@ C     *                           - USES NEW PSIZES_15I MODULE.
 C
       USE PSIZES_19
 C
+      use phys_parm_defs, only : ap_drngat
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C*************************************************************************
@@ -1806,7 +1807,7 @@ C
            PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)                    
          ENDDO
 C
-         DRNGAT=0.1
+         DRNGAT = ap_drngat
 #if defined (agcm_ctem)
 C
 C        * PUT CTEM QUANTITIES INTO PROPER FORM (ALL LAND CELLS IN THE

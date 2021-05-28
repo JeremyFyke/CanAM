@@ -1,287 +1,341 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * OCT 01/2018 - S.KHARIN. Add XSFX/XTVI to AJUST.
-C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
-C     * FEB 27/2018 - M.LAZARE. Replace {NUPS,NSUPS} by {BWGK,QFSO} in
-C     *                         AJUST common block shared between
-C     *                         gcm18.dk and core18p.dk (hence don't have
-C     *                         to be passed in the call).
-C     * MAY 05/2010 - M.LAZARE. New version for gcm15i:
-C     *                         - Add "MW" array to "IXCONT" common
-C     *                           block (read-in as namelist).
-C     * FEB 23/2009 - M.LAZARE. PREVIOUS VERSION COM15H FOR GCM15H:
-C     *                         - REMOVE QCTOFF FROM CONSQ COMMON BLOCK.
-C     * DEC 23/2007 - M.LAZARE. PREVIOUS VERSION COM15G FOR GCM15G:
-C     *                         - "SL" AND "SLSAVE" CONDITIONAL
-C     *                            CODE REMOVED.
-C     *                         - UNUSED WORKSPACE POINTERS FOR
-C     *                           S/L AND PHYSICS REMOVED.
-C     * DEC 23/2006 - M.LAZARE. PREVIOUS VERSION COM15F FOR GCM15F.
-C     *                         - ADD IHFSAVE COMMON DECK.
-C     * JUL 02/2006 - M.LAZARE. - PARAMSD COMMON BLOCK (NATIVE REAL)
-C     *                           INSTEAD OF PARAMS (REAL*8 FOR NOW,
-C     *                           PHYSICS).
-C     *                         - UNUSED COMMON BLOCK "ECCENT" REMOVED.
-C     *                         - COMMON BLOCK "EPSICE" REMOVED SINCE
-C     *                           ONLY QMIN WAS USED AND IT IS NOW
-C     *                           PASSED DIRECTLY THROUGH ALL THE CALLS
-C     *                           TO THE CORE ROUTINES.
-C     * APR 01/2004 - J.SCINOCCA/ PREVIOUS VERSION COM13C FOR GCM15C/D/E.
-C     *               M.LAZARE. - "CONTRAC" ADDED TO "IXCONT" COMMON BLOCK.
-C     *                         - "ITRLVS" AND "ITRLVF" ADDED TO IXCONT.
-C     *                         - "FIZ" REMOVED.
-C     *                         - LC,LG,LO MOVED TO GCM DRIVER.
-C     *                         - "ISTR" ADDED TO "INTVLS" COMMON BLOCK.
-C     *                         - "IT" COMPONENT OF "SCPNT" COMMON BLOCK
-C     *                           REMOVED (UNUSED). SAME FOR ITS LENGTH.
-C     *                         - "CONSQ" COMMON BLOCK MODIFIED TO ADD
-C     *                           ADDITIONAL PARAMETERS FOR CONSERVATION.
-C     *                         - NTRACA USED INSTEAD OF NTRAC FOR CALCULATION
-C     *                           OF SPECTRAL ADVECTION AND SWAPPING ARRAYS.
-C     * NOV 28/2003 - M.LAZARE/  NEW VERSION FOR THE IBM (COM13B):
-C     *               L.SOLHEIM.
-C     *                       - SUBSTITUTE PARAMETER STATEMENT VARIABLES
-C     *                         INSTEAD OF GCMPARM VARIABLES.
-C     *                       - REVISE "GAUSS" COMMON BLOCK TO NOW CONTAIN
-C     *                         "A" FIELDS ("A" FOR "ALL" NODES) AND
-C     *                         REMOVE "X" WORKSPACE.
-C     *                       - ADD "SPEC1", "SPEC2", "SPEC3" WORKSPACE.
-C     *                       - "P2" REMOVED.
-C     *                       - CALL TO "COMPAK7A" REMOVED.
-C     *                       - ILAT->NLAT IN "SIZES" COMMON BLOCK.
-C     *                       - "ILG" -> "ILGSL" FOR S/L.
-C     *                       - "MULTI" CONDITIONAL CODE REMOVED.
-C     *                       - ALL "THREADPRIVATE" COMMON BLOCKS MOVED TO NEW
-C     *                         COM13PB OR COM13DB. CODE REORGANIZED.
-C     *                       - "TIMING" CODE REMOVED.
-C     *                       - TASKLOCAL'S CONVERTED TO THREADPRIVATE'S.
-C     *                       - DECLARATION OF SPTP,SPTP_P,SPTP_D,IPTN
-C     *                         MOVED TO GCM13B SINCE DMA MOVED OUTSIDE
-C     *                         OF CORE ROUTINES.
-C     *                       - OZZX,OZZXJ REMOVED.
-C     *                       - "LO" ADDED TO "LSCOM" COMMON BLOCK FOR
-C     *                         LEVEL INFORMATION OF INPUT OZONE FIELD.
-C     * OCT 02/01 - M.LAZARE. PREVIOUS COMMON DECK COM13A FOR MULTI-TASKED S/L
-C     *                       FOR GCM13A.
-C====================================================================
-C     * COMPLEX SPECTRAL ARRAYS.
-C
-      COMPLEX P,C,T,ES, PT,CT,TT,EST, PHIS,PRESS, PS,PST
-      COMPLEX TRAC,TRACT
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-      COMMON /SP/ PHIS (LA)
-      COMMON /SP/ TT   (RL),EST  (RS)
-      COMMON /SP/ TRACT(RL,NTRACA)
-      COMMON /SP/ PT   (RL),CT   (RL)
-      COMMON /SP/ PST  (LA)
-      COMMON /SP/ PRESS(LA)
-      COMMON /SP/ PS   (LA)
-      COMMON /SP/ P    (RL),C    (RL)
-      COMMON /SP/ T    (RL),ES   (RS)
-      COMMON /SP/ TRAC (RL,NTRACA)
-C====================================================================
-C     * ARRAYS USED TO HOLD INTERMEDIATE VALUES OF TRANSFORMS.
-C     * "SPEC1" IS FILLED PRIOR TO FORWARD LEGENDRE TRANSFORM LOOPS.
-C
-C     * "SPEC2" IS SIMILAR TO "SPEC1" BUT ONLY APPLIES TO {P,C} AS
-C     * PART OF THE TRANSFORM PROCESS.
-C
-C     * "WRKT" IS WORK SPACE USED IN SWAPPING ROUTINES.
-C
-      COMPLEX SPEC1(3*ILEV+LEVS+1
-     +              +NTRACA*ILEV
-     +              ,LA               )
-      COMPLEX SPEC2(2*ILEV,LA)
-      COMPLEX WRKT( (LA+1) * (3*ILEV+LEVS+2
-     +              +NTRACA*ILEV
-     +                             )   )
-C====================================================================
-C     * GAUSSIAN FIELDS (PHYSICS GRID).
-C
-C     * THESE ARE COMPLETE SETS.
-C
-      REAL*8 SLA,CLA,WLA,WOCSLA,RADLA
-      COMMON /GAUS/ SLA    (NLAT)
-      COMMON /GAUS/ CLA    (NLAT)
-      COMMON /GAUS/ WLA    (NLAT)
-      COMMON /GAUS/ WOCSLA (NLAT)
-      COMMON /GAUS/ RADLA  (NLAT)
-C
-      REAL*8 SLDA,CLDA,WLDA,WOCSLDA,RADLDA
-      COMMON /GAUS/ SLDA   (NLATD)
-      COMMON /GAUS/ CLDA   (NLATD)
-      COMMON /GAUS/ WLDA   (NLATD)
-      COMMON /GAUS/ WOCSLDA(NLATD)
-      COMMON /GAUS/ RADLDA (NLATD)
-C
-      REAL*8 SLX,CLX,WLX,WOCSLX,RADLX
-      COMMON /GAUS/ SLX    (NLAT)
-      COMMON /GAUS/ CLX    (NLAT)
-      COMMON /GAUS/ WLX    (NLAT)
-      COMMON /GAUS/ WOCSLX (NLAT)
-      COMMON /GAUS/ RADLX  (NLAT)
-C
-      REAL*8 SLDX,CLDX,WLDX,WOCSLDX,RADLDX
-      COMMON /GAUS/ SLDX   (NLATD)
-      COMMON /GAUS/ CLDX   (NLATD)
-      COMMON /GAUS/ WLDX   (NLATD)
-      COMMON /GAUS/ WOCSLDX(NLATD)
-      COMMON /GAUS/ RADLDX (NLATD)
-C
-C     * THESE ARE DEFINED LOCALLY ON EACH NODE.
-C
-      REAL*8 SL,CL,WL,WOCSL,RADL
-      COMMON /GAUS/ SL     (NLATJ,NTASK_TP)
-      COMMON /GAUS/ CL     (NLATJ,NTASK_TP)
-      COMMON /GAUS/ WL     (NLATJ,NTASK_TP)
-      COMMON /GAUS/ WOCSL  (NLATJ,NTASK_TP)
-      COMMON /GAUS/ RADL   (NLATJ,NTASK_TP)
-C
-      REAL*8 SLD,CLD,WLD,WOCSLD,RADLD
-      COMMON /GAUS/ SLD    (NLATJD,NTASK_TD)
-      COMMON /GAUS/ CLD    (NLATJD,NTASK_TD)
-      COMMON /GAUS/ WLD    (NLATJD,NTASK_TD)
-      COMMON /GAUS/ WOCSLD (NLATJD,NTASK_TD)
-      COMMON /GAUS/ RADLD  (NLATJD,NTASK_TD)
+!
+!     * oct 01/2018 - s.kharin. add xsfx/xtvi to ajust.
+!     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
+!     * feb 27/2018 - m.lazare. replace {nups,nsups} by {bwgk,qfso} in
+!     *                         ajust common block shared between
+!     *                         gcm18.dk and core18p.dk (hence don't have
+!     *                         to be passed in the call).
+!     * may 05/2010 - m.lazare. new version for gcm15i:
+!     *                         - add "MW" array to "IXCONT" common
+!     *                           block (read-in as namelist).
+!     * feb 23/2009 - m.lazare. previous version com15h for gcm15h:
+!     *                         - remove qctoff from consq common block.
+!     * dec 23/2007 - m.lazare. previous version com15g for gcm15g:
+!     *                         - "SL" and "SLSAVE" conditional
+!     *                            code removed.
+!     *                         - unused workspace pointers for
+!     *                           s/l and physics removed.
+!     * dec 23/2006 - m.lazare. previous version com15f for gcm15f.
+!     *                         - add ihfsave common deck.
+!     * jul 02/2006 - m.lazare. - paramsd common block (native real)
+!     *                           instead of params (real*8 :: for now,
+!     *                           physics).
+!     *                         - unused common block "ECCENT" removed.
+!     *                         - common block "EPSICE" removed since
+!     *                           only qmin was used and it is now
+!     *                           passed directly through all the calls
+!     *                           to the core routines.
+!     * apr 01/2004 - j.scinocca/ previous version com13c for gcm15c/d/e.
+!     *               m.lazare. - "CONTRAC" added to "IXCONT" common block.
+!     *                         - "ITRLVS" and "ITRLVF" added to ixcont.
+!     *                         - "FIZ" removed.
+!     *                         - lc,lg,lo moved to gcm driver.
+!     *                         - "ISTR" added to "INTVLS" common block.
+!     *                         - "IT" component of "SCPNT" common block
+!     *                           removed (unused). same for its length.
+!     *                         - "CONSQ" common block modified to add
+!     *                           additional parameters for conservation.
+!     *                         - ntraca used instead of ntrac for calculation
+!     *                           of spectral advection and swapping arrays.
+!     * nov 28/2003 - m.lazare/  new version for the ibm (com13b):
+!     *               l.solheim.
+!     *                       - substitute parameter statement variables
+!     *                         instead of gcmparm variables.
+!     *                       - revise "GAUSS" common block to now contain
+!     *                         "A" fields ("A" for "ALL" nodes) and
+!     *                         remove "X" workspace.
+!     *                       - add "SPEC1", "SPEC2", "SPEC3" workspace.
+!     *                       - "P2" removed.
+!     *                       - call to "COMPAK7A" removed.
+!     *                       - ilat->nlat in "SIZES" common block.
+!     *                       - "ILG" -> "ILGSL" for s/l.
+!     *                       - "MULTI" conditional code removed.
+!     *                       - all "THREADPRIVATE" common blocks moved to new
+!     *                         com13pb or com13db. code reorganized.
+!     *                       - "TIMING" code removed.
+!     *                       - TASKLOCAL'S CONVERTED TO THREADPRIVATE'S.
+!     *                       - declaration of sptp,sptp_p,sptp_d,iptn
+!     *                         moved to gcm13b since dma moved outside
+!     *                         of core routines.
+!     *                       - ozzx,ozzxj removed.
+!     *                       - "LO" added to "LSCOM" common block for
+!     *                         level information of input ozone field.
+!     * oct 02/01 - m.lazare. previous common deck com13a for multi-tasked s/l
+!     *                       for gcm13a.
+!====================================================================
+!     * complex :: spectral arrays.
+!
+complex :: p !<
+complex :: c !<
+complex :: t !<
+complex :: es !<
+complex :: pt !<
+complex :: ct !<
+complex :: tt !<
+complex :: est !<
+complex :: phis !<
+complex :: press !<
+complex :: ps !<
+complex :: pst !<
+complex :: trac !<
+complex :: tract !<
+!==================================================================
+! physical (adjustable) parameters
+!
+! define and document here any adjustable parameters.
+! this should be variable described using the doxygen format above as
+! well as a description of its minimum/default/maximum.
+!
+! here is an example,
+!
+! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+!           !! It is compute differently when using bulk or PAM aerosols.
+!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!==================================================================
+common /sp/ phis (la)
+common /sp/ tt   (rl),est  (rs)
+common /sp/ tract(rl,ntraca)
+common /sp/ pt   (rl),ct   (rl)
+common /sp/ pst  (la)
+common /sp/ press(la)
+common /sp/ ps   (la)
+common /sp/ p    (rl),c    (rl)
+common /sp/ t    (rl),es   (rs)
+common /sp/ trac (rl,ntraca)
+!====================================================================
+!     * arrays used to hold intermediate values of transforms.
+!     * "SPEC1" is filled prior to forward legendre transform loops.
+!
+!     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
+!     * part of the transform process.
+!
+!     * "WRKT" is work space used in swapping routines.
+!
+complex :: spec1(3 * ilev + levs + 1 + ntraca * ilev,la) !<
+complex :: spec2(2 * ilev,la) !<
+complex :: wrkt( (la + 1) * (3 * ilev + levs + 2 + ntraca * ilev)   ) !<
+!====================================================================
+!     * gaussian fields (physics grid).
+!
+!     * these are complete sets.
+!
+real*8 :: sla !<
+real*8 :: cla !<
+real*8 :: wla !<
+real*8 :: wocsla !<
+real*8 :: radla !<
+common /gaus/ sla    (nlat)
+common /gaus/ cla    (nlat)
+common /gaus/ wla    (nlat)
+common /gaus/ wocsla (nlat)
+common /gaus/ radla  (nlat)
+!
+real*8 :: slda !<
+real*8 :: clda !<
+real*8 :: wlda !<
+real*8 :: wocslda !<
+real*8 :: radlda !<
+common /gaus/ slda   (nlatd)
+common /gaus/ clda   (nlatd)
+common /gaus/ wlda   (nlatd)
+common /gaus/ wocslda(nlatd)
+common /gaus/ radlda (nlatd)
+!
+real*8 :: slx !<
+real*8 :: clx !<
+real*8 :: wlx !<
+real*8 :: wocslx !<
+real*8 :: radlx !<
+common /gaus/ slx    (nlat)
+common /gaus/ clx    (nlat)
+common /gaus/ wlx    (nlat)
+common /gaus/ wocslx (nlat)
+common /gaus/ radlx  (nlat)
+!
+real*8 :: sldx !<
+real*8 :: cldx !<
+real*8 :: wldx !<
+real*8 :: wocsldx !<
+real*8 :: radldx !<
+common /gaus/ sldx   (nlatd)
+common /gaus/ cldx   (nlatd)
+common /gaus/ wldx   (nlatd)
+common /gaus/ wocsldx(nlatd)
+common /gaus/ radldx (nlatd)
+!
+!     * these are defined locally on each node.
+!
+real*8 :: sl !<
+real*8 :: cl !<
+real*8 :: wl !<
+real*8 :: wocsl !<
+real*8 :: radl !<
+common /gaus/ sl     (nlatj,ntask_tp)
+common /gaus/ cl     (nlatj,ntask_tp)
+common /gaus/ wl     (nlatj,ntask_tp)
+common /gaus/ wocsl  (nlatj,ntask_tp)
+common /gaus/ radl   (nlatj,ntask_tp)
+!
+real*8 :: sld !<
+real*8 :: cld !<
+real*8 :: wld !<
+real*8 :: wocsld !<
+real*8 :: radld !<
+common /gaus/ sld    (nlatjd,ntask_td)
+common /gaus/ cld    (nlatjd,ntask_td)
+common /gaus/ wld    (nlatjd,ntask_td)
+common /gaus/ wocsld (nlatjd,ntask_td)
+common /gaus/ radld  (nlatjd,ntask_td)
 
-      REAL*8 RADBU,RADBD,RADBXU,RADBXD,RADBX
-      COMMON /GAUS/ RADBU (NLATJ,NTASK_TP)
-      COMMON /GAUS/ RADBD (NLATJ,NTASK_TP)
-      COMMON /GAUS/ RADBXU(NLAT)
-      COMMON /GAUS/ RADBXD(NLAT)
-      COMMON /GAUS/ RADBX (NLAT+1)
+real*8 :: radbu !<
+real*8 :: radbd !<
+real*8 :: radbxu !<
+real*8 :: radbxd !<
+real*8 :: radbx !<
+common /gaus/ radbu (nlatj,ntask_tp)
+common /gaus/ radbd (nlatj,ntask_tp)
+common /gaus/ radbxu(nlat)
+common /gaus/ radbxd(nlat)
+common /gaus/ radbx (nlat + 1)
 
-C====================================================================
-C     * TRANSFORMS AND IMPLICIT ARRAYS.  ALP=(LA+LM), AI=(NSMAX*ILEV)
-C
-      REAL*8 ALP,DALP,DELALP,EPSI
-      REAL*8 ALPD,DALPD,DELALPD
-      REAL*8 ALPX,DALPX,DELALPX
-      REAL*8 ALPDX,DALPDX,DELALPDX
-C
-      COMMON /ALPCOM/ ALP    (NLAT,IRAM)
-      COMMON /ALPCOM/ DALP   (NLAT,IRAM)
-      COMMON /ALPCOM/ DELALP (NLAT,IRAM)
-      COMMON /ALPCOM/ EPSI   (IRAM)
-C
-      COMMON /ALPCOMD/ALPD   (NLATD,IRAM)
-      COMMON /ALPCOMD/DALPD  (NLATD,IRAM)
-      COMMON /ALPCOMD/DELALPD(NLATD,IRAM)
-C
-      COMMON /ALPCOMX/ALPX   (NLAT,IRAM), DALPX(NLAT,IRAM)
-      COMMON /ALPCOMX/DELALPX(NLAT,IRAM)
-C
-      COMMON /ALPCOMDX/ALPDX   (NLATD,IRAM), DALPDX(NLATD,IRAM)
-      COMMON /ALPCOMDX/DELALPDX(NLATD,IRAM)
-C====================================================================
-C     * WATER BUDGET CONSERVATION FIELDS AGGREGATED-UP ARE DIMENSIONED BY THE
-C     * NUMBER OF PHYSICS TASKS.
-C
-      COMMON /AJUST/BWGK(NTASK_P),QFSO(NTASK_P),
-     1     XSFX(NTRAC,NTASK_P),XTVI(NTRAC,NTASK_P)
-C====================================================================
-C     * POINTERS TO SCRATCH ARRAYS USED IN VECTORIZATION.
-C     * NOW DEFINED IN THE COMMON BLOCK /SCPNT/
-C
-      COMMON /SCPNT/ID (60), IR (60), IE (60)
-      COMMON /SCPNT/IXD(60), IXP(60)
-C
-      COMMON /LENGTH_SC/ LEN_IR, LEN_IE, LEN_MAXD, LEN_MAXP
-C
-      COMMON /LSCOM/ LSRTOTAL(2,LMTOTAL+1), MINDEX(LM)
-      COMMON /LSCOM/ LSR(2,LM+1), LS(ILEV), LH(ILEV)
-C
-C     * VARIOUS FIELDS ASSOCIATED TO THE VERTICAL DICRETIZATION.
-C
-      COMMON /VERTCD/ SGB(ILEV),SHB(ILEV),SG(ILEV)  ,SH(ILEV)
-      COMMON /VERTCD/ ACG(ILEV),BCG(ILEV),ACH (ILEV),BCH (ILEV)
-      COMMON /VERTCD/ AG (ILEV),AH (ILEV),BG  (ILEV),BH  (ILEV)
-      COMMON /VERTCD/ DB (ILEV),D2B(ILEV)
-C=====================================================================
-C     * COMMON BLOCKS FOR MODEL PARAMETERS AND TRIGO. FUNC. FOR VFFT.
-C
-      LOGICAL LRCM
-      COMMON /FFTRIG/ IFAX(10),TRIGS(ILGSL)
-      COMMON/FFTRIGD/ IFAXD(10),TRIGSD(ILGSLD)
-      COMMON /PROCES/ IDIV
-      COMMON /PARAM2/ FP,  FC,  FT,   FS,  FX, FPS
-      COMMON /PARAHD/ DISP,DISC,DIST,DISES,DISX, SCRIT
-      COMMON /SIZES/  LONSLX,NLATX,ILEVX,LEVSX,LRLMT,ICOORD,LAY,
-     1                PTOIT,MOIST
-      COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW
-      COMMON /IHFSAVE/ISHF,ISMON,ISST
-      COMMON/IOPTION/ IOCEAN,ICEMOD,ITRAC
-      COMMON /PARAMS/ WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
-     1                RGASV,CPRESV
-      COMMON /PARAM1/ PI,     RVORD, TFREZ, HS,   HV,   DAYLNT
-      COMMON /TIMES/  DELT,IFDIFF,KSTART,KTOTAL,NEWRUN,
-     1                NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD
-      COMMON /MODEL/  LRCM
-C
-C     * COMMON BLOCK FOR MOISTURE CONSERVATION (SHARED WITH
-C     * PHYSIC_,RSTART_,INGCM_ AND ENERSV_).
-C
-      COMMON /CONSQ/ QSRCRAT,QSRCRM1,WPP,WP0,WPM,TFICQM,QSRC0,QSRCM,
-     1               QSCL0,QSCLM
-C
-C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
-C     * IN AMIP-LIKE RUNS.
-C
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C
-C     * CONTROL ARRAYS USED TO SELECTIVELY ADVECT, OPERATE
-C     * PHYSICS, SPECIFY SURFACE FLUXES, NAME AND INITIALIZE EACH TRACER.
-C
-      INTEGER ITRNAM,ITRADV,ITRPHS,ITRSRF,ITRIC,ITRWET,ITRCCH,ITRDRY
-      REAL CONTRAC,MW
-      COMMON /IXCONT/ ITRNAM (NTRAC), ITRADV(NTRAC), ITRPHS(NTRAC),
-     1                ITRSRF (NTRAC), ITRIC (NTRAC), ITRWET(NTRAC),
-     2                ITRCCH (NTRAC), ITRDRY(NTRAC),
-     3                ITRLVS (NTRAC), ITRLVF(NTRAC),
-     4                CONTRAC(NTRAC), MW    (NTRAC)
-C
-C     * INDXNA,INDXA - INDEX VALUES OF NONADVECTED/ADVECTED SPECTRAL TRACERS
-C
-      INTEGER INDXNA,INDXA
-      COMMON /INDEX/ INDXNA(NTRACN)
-      COMMON /INDEX/ INDXA (NTRACA)
-C
-C     * TRACNA - TWO TIME-LEVEL STORAGE OF NON-ADVECTED TRACERS ON THE GRID.
-C
-      COMMON /NAFLDS/TRACNA(IP0J*ILEV*NTRACN+1,2)
-C
-C     * COMMON BLOCK FOR TRACER CONSERVATION (ITRVAR.NE."   Q").
-C
-      COMMON /CONSTR/XSRCRAT(NTRAC),XSRCRM1(NTRAC),XPP(NTRAC),
-     1               XP0(NTRAC),XPM(NTRAC),TFICXM(NTRAC),
-     2               XREF(NTRAC),XPOW(NTRAC),XMIN(NTRAC),
-     3               TMIN(NTRAC),XSRC0(NTRAC),XSRCM(NTRAC),
-     4               XSCL0(NTRAC),XSCLM(NTRAC)
+!====================================================================
+!     * transforms and implicit arrays.  alp=(la+lm), ai=(nsmax*ilev)
+!
+real*8 :: alp !<
+real*8 :: dalp !<
+real*8 :: delalp !<
+real*8 :: epsi !<
+real*8 :: alpd !<
+real*8 :: dalpd !<
+real*8 :: delalpd !<
+real*8 :: alpx !<
+real*8 :: dalpx !<
+real*8 :: delalpx !<
+real*8 :: alpdx !<
+real*8 :: dalpdx !<
+real*8 :: delalpdx !<
+!
+common /alpcom/ alp    (nlat,iram)
+common /alpcom/ dalp   (nlat,iram)
+common /alpcom/ delalp (nlat,iram)
+common /alpcom/ epsi   (iram)
+!
+common /alpcomd/alpd   (nlatd,iram)
+common /alpcomd/dalpd  (nlatd,iram)
+common /alpcomd/delalpd(nlatd,iram)
+!
+common /alpcomx/alpx   (nlat,iram), dalpx(nlat,iram)
+common /alpcomx/delalpx(nlat,iram)
+!
+common /alpcomdx/alpdx   (nlatd,iram), dalpdx(nlatd,iram)
+common /alpcomdx/delalpdx(nlatd,iram)
+!====================================================================
+!     * water budget conservation fields aggregated-up are dimensioned by the
+!     * number of physics tasks.
+!
+common /ajust/bwgk(ntask_p),qfso(ntask_p), &
+      xsfx(ntrac,ntask_p),xtvi(ntrac,ntask_p)
+!====================================================================
+!     * pointers to scratch arrays used in vectorization.
+!     * now defined in the common block /scpnt/
+!
+common /scpnt/id (60), ir (60), ie (60)
+common /scpnt/ixd(60), ixp(60)
+!
+common /length_sc/ len_ir, len_ie, len_maxd, len_maxp
+!
+common /lscom/ lsrtotal(2,lmtotal + 1), mindex(lm)
+common /lscom/ lsr(2,lm + 1), ls(ilev), lh(ilev)
+!
+!     * various fields associated to the vertical dicretization.
+!
+common /vertcd/ sgb(ilev),shb(ilev),sg(ilev)  ,sh(ilev)
+common /vertcd/ acg(ilev),bcg(ilev),ach (ilev),bch (ilev)
+common /vertcd/ ag (ilev),ah (ilev),bg  (ilev),bh  (ilev)
+common /vertcd/ db (ilev),d2b(ilev)
+!=====================================================================
+!     * common blocks for model parameters and trigo. func. for vfft.
+!
+logical :: lrcm !<
+common /fftrig/ ifax(10),trigs(ilgsl)
+common/fftrigd/ ifaxd(10),trigsd(ilgsld)
+common /proces/ idiv
+common /param2/ fp,  fc,  ft,   fs,  fx, fps
+common /parahd/ disp,disc,dist,dises,disx, scrit
+common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
+                 ptoit,moist
+common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
+common /ihfsave/ishf,ismon,isst
+common/ioption/ iocean,icemod,itrac
+common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
+                 rgasv,cpresv
+common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
+common /times/  delt,ifdiff,kstart,ktotal,newrun, &
+                 ndays,nsecs,iday,lday,mday,mdayt,incd
+common /model/  lrcm
+!
+!     * common block for moisture conservation (shared with
+!     * physic_,rstart_,ingcm_ and enersv_).
+!
+common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
+                qscl0,qsclm
+!
+!     * common block for keeping track of "REAL" time, to be used
+!     * in amip-like runs.
+!
+common /keeptim/ iyear,imdh,myrssti,isavdts
+!
+!     * control arrays used to selectively advect, operate
+!     * physics, specify surface fluxes, name and initialize each tracer.
+!
+integer :: itrnam !<
+integer :: itradv !<
+integer :: itrphs !<
+integer :: itrsrf !<
+integer :: itric !<
+integer :: itrwet !<
+integer :: itrcch !<
+integer :: itrdry !<
+real :: contrac !<
+real :: mw !<
+common /ixcont/ itrnam (ntrac), itradv(ntrac), itrphs(ntrac), &
+                 itrsrf (ntrac), itric (ntrac), itrwet(ntrac), &
+                 itrcch (ntrac), itrdry(ntrac), &
+                 itrlvs (ntrac), itrlvf(ntrac), &
+                 contrac(ntrac), mw    (ntrac)
+!
+!     * indxna,indxa - index values of nonadvected/advected spectral tracers
+!
+integer :: indxna !<
+integer :: indxa !<
+common /index/ indxna(ntracn)
+common /index/ indxa (ntraca)
+!
+!     * tracna - two time-level storage of non-advected tracers on the grid.
+!
+common /naflds/tracna(ip0j * ilev * ntracn + 1,2)
+!
+!     * common block for tracer conservation (itrvar/="   Q").
+!
+common /constr/xsrcrat(ntrac),xsrcrm1(ntrac),xpp(ntrac), &
+                xp0(ntrac),xpm(ntrac),tficxm(ntrac), &
+                xref(ntrac),xpow(ntrac),xmin(ntrac), &
+                tmin(ntrac),xsrc0(ntrac),xsrcm(ntrac), &
+                xscl0(ntrac),xsclm(ntrac)
 
-      INTEGER PHYS_PARM_IU
-      COMMON /PHYSPARMIU/PHYS_PARM_IU
+integer :: phys_parm_iu !<
+common /physparmiu/phys_parm_iu
 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

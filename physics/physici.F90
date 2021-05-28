@@ -29,8 +29,8 @@ subroutine physici(jlat, &
                          lev,    il1,    il2, &
                          itrac,itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin, pm, physici_entry_checkpoint, &
-                         physici_exit_checkpoint)
+                         iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
+                         physici_exit_checkpoint, pm)
 
   !   * Apr 19/2021 - M. Lazare/
   !   *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
@@ -1114,9 +1114,9 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
-  type(phys_mpi_type), intent(inout) :: pm
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
+  type(phys_mpi_type), intent(inout) :: pm
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.

@@ -25,7 +25,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
-                          fourp1,  nlevo, pm, physici_entry_checkpoint, &
+                          fourp1,  nlevo, physici_entry_checkpoint, &
                           physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -229,7 +229,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type
+  use phys_mpi_mod, only : phys_mpi_type 
   use physici_mod, only : physici
 #if defined use_cosp
       use cosp_defs
@@ -239,6 +239,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 #endif
   !
   implicit none
+
+  type(phys_mpi_type) :: pm
+
   real :: a
   real :: a1sgj
   real :: a2sgj
@@ -584,7 +587,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     ncs adding the below to get around old "equivalence"
   !     problem when using openmp (equivalence not allowed here)
   real :: tmp1d(ilgd * ilev) !<
-  type(phys_mpi_type), intent(inout) :: pm
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
 
@@ -603,6 +605,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
+  call pm%initialize(5)
+  call pm%allocate()
   !
   !     * unpack pak arrays into row arrays.
   !
@@ -610,6 +614,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * calculate relevant arrays, to be passed to physics..
   !
+
+  ! Allocate arrays in phys_mpi (if not alreadydone)
+
   do i = il1,il2
     jl(i)      = nint(jlpak(ioff + i))
     ilsl(i)    = nint(ilslpak(ioff + i))
@@ -948,8 +955,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     kstart,  kount,    gmt,  moist,                                   &
                     lev,    il1,    il2,                    itrac,itraflx,            &
                     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin, pm,                          &
-                    physici_entry_checkpoint, physici_exit_checkpoint)
+                    iaind,ntracp,itrsrf,contrac,mw,tmin,                           &
+                    physici_entry_checkpoint, physici_exit_checkpoint, pm)
   !======================================================================
   if (.not.speccor) then
     !
@@ -1189,6 +1196,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                  sc(ixp(1)),sc(ixp(2))               )
 
   deallocate(sc)
+  call pm%deallocate()
 
   return
 end

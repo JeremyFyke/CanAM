@@ -480,7 +480,6 @@ program gcm18
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type
   use core18p_mod, only : core18p
   use tracer_corr_defs
   implicit none
@@ -1605,7 +1604,6 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 type(physici_signature_type) :: physici_entry_checkpoint
 type(physici_signature_type) :: physici_exit_checkpoint
-type(phys_mpi_type) :: phys_mpi
 
   !======================================================================
 #include "comopen10.h"
@@ -2773,7 +2771,6 @@ type(phys_mpi_type) :: phys_mpi
   call init_phys_parm(mynode)
   call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
-  call phys_mpi%initialize(5)
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").
@@ -4289,7 +4286,7 @@ end if
   !     * note that "STATIC" scheduling is used to ensure work is divided
   !     * equally among the openmp processors.
   !
-  !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot,phys_mpi)
+  !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
   do mm= 1, lm
     m   = mindex(mm)
     na  = lsrtotal(2,m)
@@ -5390,7 +5387,7 @@ end if
 #ifndef with_MPI_
                     fourp1, &
 #endif
-                    nlevop, phys_mpi, physici_entry_checkpoint, physici_exit_checkpoint)
+                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()

@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Longwave radiative transfer calculations for optically thick atmosphere
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine lwtragh4(fut, fdt, &
                     slwf, tauci, omci, taual, taug, bf, &
@@ -71,17 +71,17 @@ subroutine lwtragh4(fut, fdt, &
   real :: epsd
   real :: epsu
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: km1
   integer :: km2
   integer :: kp1
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: m
-  integer, intent(in) :: ntile
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   real :: rtaul1
   real :: ru
   real :: taul1
@@ -90,24 +90,24 @@ subroutine lwtragh4(fut, fdt, &
   !
   real, dimension(ilg,2,lev) :: fu
   real, dimension(ilg,2,lev) :: fd
-  real, intent(in), dimension(ilg) :: slwf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: slwf !< Input solar flux at model top level \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: omci !< Cloud single sacttering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taual !< Aerosol optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Gaseous optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each band at each level \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of log(BF) for two neighbor levels used in
+  real, intent(in), dimension(ilg,lay) :: cld !< Cloud fraction\f$[1]\f$
   real, dimension(ilg,2,lay) :: xu
   real, dimension(ilg,2,lay) :: xd
   real, dimension(ilg,2,lay) :: dtr
   real, dimension(ilg,2,lev) :: fx
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Tiled upward infrared flux \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Tiled downward infrared flux\f$[W/m^2]\f$
   real, dimension(ilg,ntile,2,lev) :: fyt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: em0t !< Tiled surface emisivity \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile) :: bst !< Tiled blackbody intensity integrated over each band at each level \f$[W/m^2/sr]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

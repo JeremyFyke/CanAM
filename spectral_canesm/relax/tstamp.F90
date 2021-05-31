@@ -5,12 +5,12 @@
 !
 subroutine tstamp(kount,delt,iyr,imn,idy,ihr,iymdh)
   implicit none
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   integer :: itspd
   integer :: itsph
   integer :: itspy
   integer, intent(inout) :: iymdh !< Variable description\f$[units]\f$
-  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer :: iyearst !<
   integer, intent(inout) :: iyr !< Variable description\f$[units]\f$
   integer, intent(inout) :: imn !< Variable description\f$[units]\f$

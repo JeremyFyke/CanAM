@@ -15,9 +15,9 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   implicit none
 
   !     * integer :: constants.
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: k
   integer :: i
   integer :: l
@@ -38,7 +38,7 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
 
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gcmin !< Variable description\f$[units]\f$
   real, intent(in) :: gcmax !< Variable description\f$[units]\f$
   real*8 :: kappa

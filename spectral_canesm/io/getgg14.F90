@@ -50,7 +50,7 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   implicit none
   integer, intent(in) :: ican
   integer, intent(in) :: icanp1
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ignd
   integer, intent(in) :: ijpak
   integer :: l

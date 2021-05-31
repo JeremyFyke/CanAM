@@ -24,23 +24,23 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   real :: bsj0chi
   real :: bsj1
   real :: chi
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dpeff
   real, intent(in) :: dt
   real :: factor
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: jlat
   integer, intent(in) :: msg
   integer :: n
   integer :: nbf
   real :: rc
-  real, intent(in) :: rgas
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rmax
   real :: rnu
   real :: shape

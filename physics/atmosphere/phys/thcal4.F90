@@ -42,11 +42,11 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   implicit none
   integer :: i
   integer, intent(inout) :: if
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: is
   integer :: l
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$

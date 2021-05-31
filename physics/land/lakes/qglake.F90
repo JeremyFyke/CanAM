@@ -23,9 +23,9 @@ subroutine qglake(qg, & ! output
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ps !< Variable description\f$[units]\f$
   !
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt  !< Variable description\f$[units]\f$
   real :: fracw !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: is !< Variable description\f$[units]\f$
   integer, intent(in) :: if !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$

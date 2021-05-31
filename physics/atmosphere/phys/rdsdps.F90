@@ -12,9 +12,9 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   implicit none
 
   real, intent(inout) :: reff0
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i
   !
   !     * input/output arrays.
@@ -28,7 +28,7 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
   real, parameter :: spcmin = 1.157407407e-8
   real, parameter :: tauinf = 1.e+20
-  real, intent(in)  :: delt !< Variable description\f$[units]\f$
+  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in)  :: zsnmin !< Variable description\f$[units]\f$
   real, intent(in)  :: zsnmax !< Variable description\f$[units]\f$
   real, intent(in)  :: gcmin !< Variable description\f$[units]\f$

@@ -28,7 +28,7 @@ subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   !
   real, intent(in) :: ptoit !< Variable description\f$[units]\f$
   real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer :: l !< Variable description\f$[units]\f$
   !
   !     * output fields:

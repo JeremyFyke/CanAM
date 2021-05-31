@@ -6,7 +6,7 @@ subroutine tkelabt(ltket,ilev,im)
   !
   implicit none
 
-  integer, intent(in) :: ilev !<
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: im !<
   integer :: l !<
   integer :: m !<

@@ -37,15 +37,15 @@ subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
   real, dimension(ilg,ilev,nxloc),intent(in) :: rel !< CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
   real, dimension(ilg,ilev,nxloc),intent(in) :: rei !< CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
 
-  real, dimension(ilg,ilev),intent(in) :: dz !< LAYER THICKNESS (M)\f$[units]\f$
+  real, dimension(ilg,ilev),intent(in) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
-  real, intent(in) :: cldwatmin !< THRESHOLD TO COMPUTE CLDT\f$[units]\f$
+  real, intent(in) :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
 
-  integer, intent(in) :: ilg !< NUMBER OF GCM COLUMNS\f$[units]\f$
-  integer, intent(in) :: il1 !< STARTING GCM COLUMN\f$[units]\f$
-  integer, intent(in) :: il2 !< ENDING GCM COLUMN\f$[units]\f$
-  integer, intent(in) :: ilev !< NUMBER OF VERTICAL LAYERS\f$[units]\f$
-  integer, intent(in) :: nxloc !< NUMBER OF SUBCOLUMNS\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

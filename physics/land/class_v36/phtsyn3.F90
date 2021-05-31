@@ -232,12 +232,12 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
 
 
 
-  integer, intent(in)       :: ilg !<
+  integer, intent(in)       :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)       :: ic !<
   integer       :: i !<
   integer       :: j !<
-  integer, intent(in)       :: il1 !<
-  integer, intent(in)       :: il2 !<
+  integer, intent(in)       :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)       :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer       :: it_count !<
   integer       :: reqiter !<
   integer, intent(in)       :: ig !<
@@ -276,7 +276,7 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real       :: q10_funcn !<
   real       :: tlow(kk) !<
   real       :: q10_func !<
-  real, intent(in)       :: pressg(ilg) !<
+  real, intent(in)       :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(inout)       :: rml_veg(ilg,icc) !<
   real, intent(inout)       :: an_veg(ilg,icc) !<
   real, intent(in)       :: qswv(ilg) !<

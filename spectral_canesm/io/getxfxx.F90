@@ -33,9 +33,9 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   integer, intent(in) :: nlon !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat !< Variable description\f$[units]\f$
   integer, intent(in) :: incd !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
-  integer, intent(inout) :: mday !< Variable description\f$[units]\f$
-  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: mday   !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: namts !< Variable description\f$[units]\f$
 
   integer :: imo

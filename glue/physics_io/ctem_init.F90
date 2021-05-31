@@ -34,7 +34,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   integer, dimension(12) :: mid_month_days
   !
   integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
-  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)
+  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
   !
   integer, intent(in) :: lndcvryr1

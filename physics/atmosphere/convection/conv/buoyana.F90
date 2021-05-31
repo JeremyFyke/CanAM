@@ -32,25 +32,25 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   real :: adef
   real :: atmp
   real, intent(in) :: b
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dxdg
   real :: dz
   real, intent(in) :: eps1
   real, intent(in) :: eps2
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: itrigg
   integer :: l
   integer :: ldef
   integer, intent(in) :: msg
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
-  real, intent(in) :: rgocp
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real, intent(in) :: rrl
   real :: tpv
   real :: tv
@@ -76,7 +76,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   real, intent(inout)  , dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
                                  !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
   real, intent(inout)  , dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
-  real, intent(in)  , dimension(ilg) :: pressg !< Grid slice of surface pressure \f$[Pa]\f$
+  real, intent(in)  , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)  , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
 
   integer, intent(inout), dimension(ilg) :: lcl !< The lifting condensation level for an ascending, undiluted parcel of air initiated

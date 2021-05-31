@@ -29,8 +29,8 @@ subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !
   implicit none
   integer :: i
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilh
   integer :: inc
   integer, intent(in) :: ir

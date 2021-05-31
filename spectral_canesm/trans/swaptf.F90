@@ -22,7 +22,7 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   implicit none
   real :: flt
   integer :: i
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: la
   real, intent(inout), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$

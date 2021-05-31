@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Longwave radiative transfer calculation accounting for subgrid-scale horizontal variability.
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
                    taug, bf, bs, urbf, dbf, em0, cld, cldm, anu, &
@@ -92,9 +92,9 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real :: fmbk
   real :: fwins
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: kk
   integer :: km1
@@ -106,9 +106,9 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   integer :: kxm
   integer :: l1
   integer :: l2
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer, intent(in) :: maxc
   integer :: nanu
   real :: p1
@@ -137,23 +137,31 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real :: z
   real :: zeta
   !
-  real, intent(inout), dimension(ilg,2,lev) :: fu !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,2,lev) :: fd !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: slwf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: bs !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: em0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cldm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: fu !< Upward infrared flux \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: fd !< Downward infrared flux \f$[W/m^2]\f$
+
+  real, intent(in), dimension(ilg,lay)      :: tauci !< Cloud optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: omci !< Cloud single sacttering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: gci !< Cloud symmetry factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: fl !< Cloud optical depth scaling factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: taual !< Aerosol optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: taug !< Gaseous optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lev)      :: bf !< Blackbody intensity integrated 
+                                                  !! over each band at each level \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg,lay)      :: urbf !< Diffuse factor times the difference of
+                                                    !! log(BF) for two neighbor levels used in
+                                                    !! exponential source function \f$[units]\f$
+  real, intent(in), dimension(ilg,lay)      :: dbf !< Difference of bf for two neighbor levels
+                                                   !! used in linear source function \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg,lay)      :: cld !< Maximum portion in each cloud block \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: cldm !< Maximum portion in each cloud block \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)      :: anu !< \f$\nu\f$ factor for horizontal variability \f$[1]\f$
+
+  real, intent(in), dimension(ilg)          :: em0 !< Surface emisivity \f$[1]\f$
+  real, intent(in), dimension(ilg)          :: bs !< Blackbody intensity integrated 
+                                                  !! over each band at each level \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg)          :: slwf !< Input solar flux at model top level \f$[W/m^2]\f$
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -185,11 +193,13 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real, dimension(ilg) :: term1
   real, dimension(ilg) :: s1
   real, dimension(ilg) :: t
-  integer, intent(in), dimension(ilg) :: nct
-  integer, intent(in), dimension(ilg,lay) :: ncd
-  integer, intent(in), dimension(ilg,lay) :: ncu
-  integer, intent(in), dimension(lay) :: ncum
-  integer, intent(in), dimension(lay) :: ncdm
+  integer, intent(in), dimension(ilg)     :: nct !< Level index for highest cloud top \f$[unitless]\f$
+  integer, intent(in), dimension(ilg,lay) :: ncd !< Level index inside cloud block, counted from top \f$[unitless]\f$
+  integer, intent(in), dimension(ilg,lay) :: ncu !< Level index inside cloud block, counted from bottom \f$[unitless]\f$
+  integer, intent(in), dimension(lay)     :: ncum !< Maxmimum loop number cloud vertical correlation 
+                                                  !! counting from lower level to higher level \f$[unitless]\f$
+  integer, intent(in), dimension(lay)     :: ncdm !< Maxmimum loop number cloud vertical correlation 
+                                                  !! counting from higher level to lower level \f$[unitless]\f$
   !
   data  ru / 1.6487213 /
   !
@@ -816,14 +826,11 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of longwave radiative transfer using absorption      
+!! approximation with scattering effect included by perturbation
+!! method \cite Li2002a \cite Li2002b. The cloud overlap is properly considered with random and 
+!! full overlap assumption. low, middle and high cloud blocks are
+!! random overlapped and inside each block the maximum overlap is
+!! assumed. The cloud subgrid variability is considered by assuming
+!! \f$\Gamma\f$ distribution, where \f$\nu\f$ is the parameter deteriming the
+!! variability.

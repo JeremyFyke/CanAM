@@ -516,7 +516,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer, intent(in) :: ksalb
   integer, intent(in) :: kstart
   integer :: l
-  integer, dimension(ilg,ntld,icanp1), intent(in) :: lnz0rot
+  real, dimension(ilg,ntld,icanp1), intent(in) :: lnz0rot
   integer :: m
   integer, intent(in) :: mday
   integer :: n

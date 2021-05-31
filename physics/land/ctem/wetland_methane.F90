@@ -22,11 +22,11 @@ subroutine wetland_methane (hetrores, il1, il2, ilg, ta, wetfrac, &
 
   implicit none
 
-  integer, intent(in) :: ilg !< ilg
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ignd !< no. of soil layers
 
-  integer, intent(in) :: il1 !< il1=1
-  integer, intent(in) :: il2 !< il2=ilg
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, dimension(ilg), intent(in) :: hetrores !< heterotrophic respiration from main ctem program calculated as sum of litres + socres
   real, dimension(ilg), intent(in) :: ta !< air temperature, k
   real, dimension(ilg), intent(in) :: wetfrac !< prescribed fraction of wetlands in a grid cell

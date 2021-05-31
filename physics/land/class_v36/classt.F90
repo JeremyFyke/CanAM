@@ -180,15 +180,15 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(inout) :: nlandi !<
   integer :: isnow !<
   integer, intent(in) :: n !<
-  integer, intent(in) :: nbs !<
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
   !
   integer, intent(in) :: itc !<
   integer, intent(in) :: itcg !<
   integer, intent(in) :: itg !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: ig !<
@@ -334,7 +334,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(in) :: rbcoef(ilg) !<
   real, intent(in) :: fsvf  (ilg) !<
   real, intent(in) :: fsvfs (ilg) !<
-  real, intent(in) :: pressg(ilg) !<
+  real, intent(in) :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: vmod  (ilg) !<
   real, intent(in) :: alvscn(ilg) !<
   real, intent(in) :: alircn(ilg) !<
@@ -379,7 +379,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(in) :: trsnowc(ilg) !<
   real, intent(in) :: rhosno(ilg) !<
   real, intent(in) :: wsnow (ilg) !<
-  real, intent(in) :: radj  (ilg) !<
+  real, intent(in) :: radj  (ilg)   !< Latitude \f$[radians]\f$
   real, intent(in) :: pcpr  (ilg) !<
   !
   real, intent(in) :: trsnowg(ilg,nbs) !<

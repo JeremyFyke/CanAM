@@ -34,7 +34,7 @@ subroutine init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau, &
   !--- output
   integer, intent(inout) :: irefyrv !< Variable description\f$[units]\f$
   integer, intent(inout) :: irefmnv !< Variable description\f$[units]\f$
-  integer, intent(inout) :: ivtau !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ivtau   !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(inout) :: ioffyrv !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

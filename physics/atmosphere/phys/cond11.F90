@@ -303,31 +303,31 @@
   integer, intent(inout) :: icosp
   integer, intent(inout) :: itke
   integer :: icvsg
-  integer, intent(inout) :: iiwc
+  integer, intent(inout) :: iiwc  !< Tracer index for cloud ice water \f$[unitless]\f$
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ilwc
-  integer, intent(inout) :: ipam
-  integer, intent(inout) :: isavls
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ilwc  !< Tracer index for cloud liquid water \f$[unitless]\f$
+  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(inout) :: iso4
-  integer, intent(inout) :: issa
-  integer, intent(inout) :: issc
+  integer, intent(inout) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(inout) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer :: isubg
   integer :: itotevp
   integer :: itotsub
   integer :: jk
   integer :: jkp
   integer :: l
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: msg
   integer :: nex
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: one
   real :: pcdnc
   real :: pi
@@ -473,12 +473,12 @@
   real, intent(inout), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !

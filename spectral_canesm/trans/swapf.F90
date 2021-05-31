@@ -71,13 +71,13 @@ subroutine swapf(spec1,spec2, &
   implicit none
   real :: fpsi
   real, intent(in) :: fvort
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: la
   integer :: lev
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: nlev1
   integer :: nlev2
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * output arrays:
   !

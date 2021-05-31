@@ -57,11 +57,11 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   integer, intent(in) :: nl !<
   integer, intent(in) :: nt !<
   integer, intent(in) :: nm !<
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ig !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
-  integer, intent(in) :: nbs !<
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer :: k !<
   integer :: l !<
   integer :: m !<

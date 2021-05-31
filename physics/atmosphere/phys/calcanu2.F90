@@ -25,12 +25,12 @@ subroutine calcanu2(anu, & ! output
   real, dimension(ilg,lay), intent(in) :: cld !< Cloud amount\f$[units]\f$
   real, dimension(ilg,lay), intent(in) :: qcwvar !< Variance of total cloud water\f$[units]\f$
 
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
-  integer, intent(in) :: lev !< Variable description\f$[units]\f$
-  integer, intent(in) :: mcica !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -29,7 +29,7 @@ subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
   integer, intent(in) :: nmk
   integer, intent(in) :: nl
   integer, intent(in) :: nm
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: l
   integer, intent(in) :: nlakmax

@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute Planck function for surface and atmosphere levels and layers
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
                    ib, itile, &
@@ -36,31 +36,35 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   real :: dt
   integer :: i
   integer, intent(in) :: ib
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
   integer :: km1
   integer :: kp1
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: m
-  integer, intent(in) :: ntile
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   real :: rtstand
   real :: u
   real :: xx0
   real :: xxt
   !
-  real, intent(inout), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: bf0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: urbf0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: tfull !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: gtt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each 
+                                                !! band at each level \f$[W/m^2/sr]\f$
+  real, intent(inout), dimension(ilg) :: bf0 !< BF at TOA \f$[W/m^2/sr]\f$
+  real, intent(inout), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of 
+                                                  !! log(BF) for two neighbor levels used in
+                                                  !! exponential source function \f$[units]\f$
+  real, intent(inout), dimension(ilg) :: urbf0 !< This is something \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dbf !< Difference of bf for two neighbor levels
+                                                 !! used in linear source function \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg,lev) :: tfull !< Temperature at each level \f$[K]\f$
+  real, intent(inout), dimension(ilg,ntile) :: bst !< Blackbody intensity integrated over each band for each tiled surface \f$[W/m^2/sr]\f$
+  real, intent(in), dimension(ilg,ntile) :: gtt !< Ground temperature for each tile \f$[K]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -152,14 +156,8 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of Planck function which is valid in the range 120 - 360 K.
+!! There are two types of solutions, linear and logrithm assumption
+!! for Planck to optical depth, DBF for linear and URBF for logrithm.
+!! The blackbody intensity is in unit W/m^2/sr, in later flux
+!! calculation, the angular integral results a factor of \f$\pi\f$.

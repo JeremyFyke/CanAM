@@ -40,20 +40,20 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real, intent(in) :: adef
   real :: atmp
   real, intent(in) :: b
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dxdg
   real, intent(in) :: eps1
   real, intent(in) :: eps2
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilgg
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: msg
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
   real :: tpv
   real :: tv
@@ -68,7 +68,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real*8, intent(inout),  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$

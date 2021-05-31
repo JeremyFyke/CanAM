@@ -36,11 +36,11 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   !     * qsrcrm1    correction apportee a la masse globale au temps t-1
   !
   implicit none
-  real, intent(inout) :: delt
+  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(inout) :: fs
   integer, intent(inout) :: itradv
   integer, intent(inout) :: itrvar
-  integer, intent(inout) :: kount
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: nc4to8
   real, intent(inout) :: qscl0
   real, intent(inout) :: qsclm

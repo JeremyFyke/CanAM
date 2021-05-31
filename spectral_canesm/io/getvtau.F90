@@ -34,12 +34,12 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   real :: day3
   integer :: i
   integer :: ibuf2
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer :: imdh
   integer :: isavdts
   integer :: iyear
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon1

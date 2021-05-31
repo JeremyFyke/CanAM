@@ -78,9 +78,9 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
   real, intent(in),dimension(ilg) :: cq1bi !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   ! ----* internal arrays *----------------------------------------------
   !

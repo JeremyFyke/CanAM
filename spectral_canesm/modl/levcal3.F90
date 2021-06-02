@@ -40,9 +40,9 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
 
   implicit none
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: jlat
   integer :: k
   integer, intent(inout) :: nk
@@ -51,12 +51,12 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
   real :: stoit
 
   real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk) :: sgbj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk) :: sgj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nk) :: dshj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,nk1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,nk) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,nk) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,nk) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,nk) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(nk) :: ag !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: bg !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: ah !< Variable description\f$[units]\f$

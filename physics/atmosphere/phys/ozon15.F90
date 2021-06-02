@@ -52,16 +52,16 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   real, intent(out) , dimension(ilg) :: o3top !< Variable description\f$[units]\f$
   !     * input
 
-  integer, intent(in) :: levoz !< Variable description\f$[units]\f$
-  integer, intent(in) :: lev !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: ioztyp !< Variable description\f$[units]\f$
+  integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioztyp   !< Switch to control the type of ozone input data \f$[unitless]\f$
   real, intent(in) , dimension(ilg,levoz) :: ozzxj !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
-  real, intent(in) :: shj(ilg,lev - 1) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in) , dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) :: shj(ilg,lev - 1)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -32,8 +32,8 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !
   integer, intent(in) :: ipcp !<
   integer, intent(in) :: nl !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !<
   !
   !     * output arrays.
@@ -52,7 +52,7 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !
   real, intent(in) :: ta    (nl) !<
   real, intent(in) :: qa    (nl) !<
-  real, intent(in) :: pressg(nl) !<
+  real, intent(in) :: pressg(nl)   !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: pcpr  (nl) !<
   real, intent(in) :: rrate (nl) !<
   real, intent(in) :: srate (nl) !<

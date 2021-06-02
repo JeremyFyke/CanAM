@@ -18,7 +18,7 @@ subroutine swapf1x(fout,fin,ilev,nlat,ilat,joff,ilh)
   implicit none
   integer :: i
   integer, intent(in) :: ilat
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilh
   integer :: j
   integer, intent(in) :: joff

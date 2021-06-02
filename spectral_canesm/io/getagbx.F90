@@ -21,7 +21,7 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   implicit none
   integer :: ibuf
   integer :: idat
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: ilat
   integer :: intsize
   integer :: machine

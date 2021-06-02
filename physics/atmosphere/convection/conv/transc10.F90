@@ -257,7 +257,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real :: asec
   real :: atempo
   real, intent(in) :: b
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: dt
   real, intent(in) :: eps1
   real, intent(in) :: eps2
@@ -266,44 +266,44 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real :: estref
   real :: etmp
   real :: gamma
-  real, intent(in) :: grav
-  integer, intent(in) :: ico2
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer :: idef
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(inout) :: ilgg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
   integer :: msggt
   integer :: n
   integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real :: qst
-  real, intent(in) :: rgas
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rgasd
-  real, intent(in) :: rgasv
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: tvfa
   real :: zero
   !
@@ -332,7 +332,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   !     * single-level i/o fields.
   !
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
@@ -363,7 +363,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !     * tracer switches to do physics and/or chemistry.
   !
   integer, intent(in), dimension(ntrac) :: itrphs
-  integer, intent(in), dimension(ntrac) :: itrcch
+  integer, intent(in), dimension(ntrac) :: itrcch  !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
   !
   !*******************************************************************
   !     * internal work fields (first set are promoted for consistency

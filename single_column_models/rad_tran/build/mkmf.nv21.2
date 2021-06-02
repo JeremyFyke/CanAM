@@ -1,0 +1,26 @@
+FC = nvfortran
+LD = nvfortran
+OPTIMIZATION_LVL ?= 0
+
+INCLUDE_FLAGS = -I${NV_OPTL_INCLUDE_DIRS}
+LDFLAGS = $(INCLUDE_FLAGS) -L${NV_OPTL_LIB_DIRS} ${NV_OPTL_LIBS}
+
+# create FFLAGS depending on debug/optimization settings
+FFLAGS_DEBUG = -g -O0 -traceback
+FFLAGS_OPT = 
+FFLAGS = -cpp
+ifeq ($(OPTIMIZATION_LVL),0)
+FFLAGS += $(FFLAGS_DEBUG)
+else 
+ifeq ($(OPTIMIZATION_LVL),1)
+FFLAGS += $(FFLAGS_OPT)
+endif
+endif
+ifeq ($(ACC),1)
+FFLAGS += -Minfo=accel -acc
+LDFLAGS += -acc
+endif
+
+# add include flags to FFLAGS and LDFLAGS
+FFLAGS += $(INCLUDE_FLAGS)
+LDFLAGS += $(INCLUDE_FLAGS)

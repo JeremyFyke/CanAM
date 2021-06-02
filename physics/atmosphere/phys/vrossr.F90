@@ -31,9 +31,9 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
   implicit none
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
   integer, intent(inout) :: m
   real :: x
@@ -43,7 +43,7 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
   real, intent(in), dimension(ilg,1) :: b !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,1) :: c !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,1) :: d !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,1) :: delta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,1) :: delta   !< Timestep for atmospheric model \f$[seconds]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -94,14 +94,14 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   integer, intent(in)  :: nl !<
   integer, intent(in)  :: nm !<
   integer, intent(in)  :: nt !<
-  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)  :: ig !<
   integer, intent(in)  :: ic !<
   integer, intent(in)  :: icp1 !<
   integer  :: k !<
   integer  :: l !<
   integer  :: m !<
-  integer, intent(in)  :: nbs !<
+  integer, intent(in)  :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !
   !     * land surface prognostic variables.
   !
@@ -293,7 +293,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)  :: dlonrow(nl) !<
   real, intent(in)  :: ggeorow(nl) !<
   real, intent(in)  :: gustrol (nl) !<
-  real, intent(in)  :: radj   (nl) !<
+  real, intent(in)  :: radj   (nl)  !<
   real, intent(in)  :: vmodl  (nl) !<
   real, intent(in)  :: depbrow(nl) !<
 
@@ -337,7 +337,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(inout)  :: dlongat(ilg) !<
   real, intent(inout)  :: ggeogat(ilg) !<
   real, intent(inout)  :: gustgat(ilg) !<
-  real, intent(inout)  :: radjgat(ilg) !<
+  real, intent(inout)  :: radjgat(ilg)   !< Latitude \f$[radians]\f$
   real, intent(inout)  :: vmodgat(ilg) !<
   real, intent(inout)  :: depbgat(ilg) !<
 

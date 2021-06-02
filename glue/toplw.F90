@@ -11,7 +11,7 @@ subroutine toplw(shb,ptoit,ilev)
   !     *                         above it.
   !
   implicit none
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: istep
   integer :: l
   integer :: lwtop

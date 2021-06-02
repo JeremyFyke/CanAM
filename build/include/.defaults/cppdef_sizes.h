@@ -24,3 +24,5 @@
 #define _PAR_NTLK                3
 #define _PAR_NTRACN              4
 #define _PAR_NTRACA              12
+#define _PAR_IOXTYP              1
+#define _PAR_LEVOX               19

@@ -47,8 +47,8 @@ subroutine flakeg (snogat,  gtgat,   angat,   rhongat, tngat, &
   integer, intent(in)  :: nmk !< Variable description\f$[units]\f$
   integer, intent(in)  :: nl !< Variable description\f$[units]\f$
   integer, intent(in)  :: nm !< Variable description\f$[units]\f$
-  integer, intent(in)  :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in)  :: nbs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)  :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer  :: k !< Variable description\f$[units]\f$
   integer  :: ib !< Variable description\f$[units]\f$
   !

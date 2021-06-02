@@ -253,8 +253,6 @@ subroutine rstarth( in,  lu, &
   integer :: iocy
   integer :: issa
   integer :: issc
-  integer :: ico2
-  integer :: idms
   integer :: idua
   integer :: iduc
   integer :: idms

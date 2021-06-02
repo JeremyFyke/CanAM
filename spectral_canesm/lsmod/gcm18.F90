@@ -555,7 +555,6 @@ program gcm18
   integer :: ihpo
   integer :: ih2o
   integer :: ico2
-#if defined gaschem
   ! Additional tracer index values for gas-phase chemistry tracers
   integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
   integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
@@ -564,7 +563,6 @@ program gcm18
   integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
   integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
   integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#endif
 
   integer :: i
   integer :: ibuf

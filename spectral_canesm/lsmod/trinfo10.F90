@@ -94,7 +94,6 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: ihpo
   integer :: ih2o
   integer :: ico2
-#if defined gaschem
   ! Additional tracer index values for gas-phase chemistry tracers
   integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
   integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
@@ -103,7 +102,6 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
   integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
   integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#endif
 
   integer :: itdum
   integer, intent(inout) :: itraflx
@@ -295,7 +293,7 @@ integer, dimension(ntrac) :: iaindt !<
 
   !--------------------------------------------------------------------
      if (mynode == 0) then
-        write(6,*) "MARKER trinfo10.F subroutine arguments"
+        write(6,*) "trinfo10.F90: subroutine arguments"
         write(6,*) "no. tracers, total and advected:", ntrac, ntraca
         write(6,*) " "
       endif
@@ -369,7 +367,7 @@ integer, dimension(ntrac) :: iaindt !<
 
 !     Write namelists out to log file (master node only)
   if (mynode == 0) then
-    write(6,*) "MARKER: trinfo10.F tracer namelists"
+    write(6,*) "trinfo10.F90: tracer namelists"
     write(6,ingen)
     write(6,nlinfolist)
     write(6,indlist)
@@ -425,9 +423,6 @@ integer, dimension(ntrac) :: iaindt !<
     if(itric (n) /= 0) itrinit = itrinit + 1
     if(itrsrf(n) == 1) itraflx = itraflx + 1
   enddo
-  write(6,*) "MARKER trinfo10.F: running sums over flags IC, SRF"
-  write(6,*) itrinit, itraflx
-  write(6,*) " "
 
 #if (defined(pla) && defined(pam))
 !

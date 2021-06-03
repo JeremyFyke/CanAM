@@ -452,6 +452,11 @@
 
 	tmin=0.
 
+      if(any(qg.lt.0.0)) then
+              write(*,*) "STOP due to negative HU"
+              stop
+      endif
+
           do k=1,nk-1
           do i=1,ni
           qaddrol(i,k)=max(qmin-qg(i,k),0.)
@@ -485,7 +490,7 @@
      A    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     
      +    ivtau, 
      B    kstart,  kount,    gmt,  moist, 
-     C      nk,      1, ni,    1, ni, 
+     C      nk,      1, ni,    
      D   itrac,itraflx,                                                 
      E  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         
      F  iaind,ntracp,itrsrf,contrac,mw,tmin)

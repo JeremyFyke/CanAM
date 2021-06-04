@@ -10,6 +10,100 @@ use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa
 use rdmod,     only : nbs, nbl
 
 implicit none; private
+type, public :: phys_mpi_options_type
+  logical :: flake
+  logical :: cslm
+  logical :: transient_aerosol_emissions
+  logical :: emists
+  logical :: agcm_ctem
+  logical :: explvol
+  logical :: radforce
+  logical :: tprhs
+  logical :: qprhs
+  logical :: uprhs
+  logical :: vprhs
+  logical :: qconsav
+  logical :: tprhsc
+  logical :: qprhsc
+  logical :: uprhsc
+  logical :: vprhsc
+  logical :: xconsav
+  logical :: xprhs
+  logical :: xprhsc
+  logical :: xtraconv
+  logical :: xtrachem
+  logical :: xtrapla1
+  logical :: xtrapla2
+  logical :: xtrals
+  logical :: aodpth
+  logical :: use_cosp
+  logical :: xtradust
+  logical :: x01
+  logical :: x02
+  logical :: x03
+  logical :: x04
+  logical :: x05
+  logical :: x06
+  logical :: x07
+  logical :: x08
+  logical :: x09
+  logical :: pla
+  logical :: pam
+  logical :: pfrc
+  logical :: rad_flux_profs
+
+  contains
+
+  procedure, private :: initialize => initialize_phys_mpi_options
+end type phys_mpi_options_type
+
+!> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
+type, public :: phys_mpi_dims_type
+
+  ! Defined in cppdef_sizes.h
+  integer :: nrfp
+  integer :: ntld
+  integer :: ilev
+  integer :: ilg
+  integer :: ntrac
+  integer :: levoz
+  integer :: levox
+  integer :: ntlk
+  integer :: ntwt
+
+  ! Defined in compar
+  integer :: nrmfld
+  integer :: kextt
+  integer :: isdust
+  integer :: isdiag
+  integer :: isdnum
+  integer :: kintt
+  integer :: isaintt
+
+  ! Defined in rdmod_mod
+  integer :: nbs
+  integer :: nbl
+
+  ! Defined in psizes
+  integer :: ictem
+  integer :: ican
+  integer :: ignd
+  integer :: levozc
+  integer :: levwf
+  integer :: levair
+  integer :: nlklm
+
+  ! Derived from other variables
+  integer :: im
+
+  ! Defined based on configuration
+  integer :: levsa
+
+  contains
+
+  procedure, private :: initialize => initialize_phys_mpi_dims
+end type phys_mpi_dims_type
+
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
 type, public :: phys_mpi_type
 !     * GENERAL PHYSICS ARRAYS.
@@ -1421,128 +1515,28 @@ type, public :: phys_mpi_type
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X08ROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_,NTRAC_DIM_) ::  X09ROW
 
-  logical :: is_allocated = .false.
-
-  type(phys_mpi_config_type), pointer :: config => NULL()
-  type(phys_mpi_dims_type), pointer   :: dims   => NULL()
+  type(phys_mpi_options_type) :: options
+  type(phys_mpi_dims_type)    :: dims
 
   contains
 
-  procedure :: initialize => initialize_phys_mpi
-  procedure, public :: allocate
-  procedure, public :: deallocate
+  procedure, public :: initialize => initialize_phys_mpi
+  procedure, public :: setup
+  procedure, public :: finalize
 
 end type phys_mpi_type
 
 !> Contains various runtime configurable parameters associated with phys_mpi
-type, public :: phys_mpi_config_type
-  logical :: flake
-  logical :: cslm
-  logical :: transient_aerosol_emissions
-  logical :: emists
-  logical :: agcm_ctem
-  logical :: explvol
-  logical :: radforce
-  logical :: tprhs
-  logical :: qprhs
-  logical :: uprhs
-  logical :: vprhs
-  logical :: qconsav
-  logical :: tprhsc
-  logical :: qprhsc
-  logical :: uprhsc
-  logical :: vprhsc
-  logical :: xconsav
-  logical :: xprhs
-  logical :: xprhsc
-  logical :: xtraconv
-  logical :: xtrachem
-  logical :: xtrapla1
-  logical :: xtrapla2
-  logical :: xtrals
-  logical :: aodpth
-  logical :: use_cosp
-  logical :: xtradust
-  logical :: x01
-  logical :: x02
-  logical :: x03
-  logical :: x04
-  logical :: x05
-  logical :: x06
-  logical :: x07
-  logical :: x08
-  logical :: x09
-  logical :: pla
-  logical :: pam
-  logical :: pfrc
-  logical :: rad_flux_profs
-
-  contains
-
-  procedure, private :: initialize => initialize_phys_mpi_config
-end type phys_mpi_config_type
-
-!> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
-type, public :: phys_mpi_dims_type
-
-  ! Defined in cppdef_sizes.h
-  integer :: nrfp
-  integer :: ntld
-  integer :: ilev
-  integer :: ilg
-  integer :: ntrac
-  integer :: levoz
-  integer :: levox
-  integer :: ntlk
-  integer :: ntwt
-
-  ! Defined in compar
-  integer :: nrmfld
-  integer :: kextt
-  integer :: isdust
-  integer :: isdiag
-  integer :: isdnum
-  integer :: kintt
-  integer :: isaintt
-
-  ! Defined in rdmod_mod
-  integer :: nbs
-  integer :: nbl
-
-  ! Defined in psizes
-  integer :: ictem
-  integer :: ican
-  integer :: ignd
-  integer :: levozc
-  integer :: levwf
-  integer :: levair
-  integer :: nlklm
-
-  ! Derived from other variables
-  integer :: ilgz
-  integer :: im
-
-  ! Defined based on configuration
-  integer :: levsa
-
-  contains
-
-  procedure, private :: initialize => initialize_phys_mpi_dims
-end type phys_mpi_dims_type
-  
-type(phys_mpi_type), public, target, save :: phys_mpi
-!$OMP THREADPRIVATE(phys_mpi)
-
-
 contains
 
-!> Read in dimensions associated with all arrays in phys_mpi
-subroutine initialize_phys_mpi_dims( self, config, nml_unit )
-  class(phys_mpi_dims_type),  intent(inout) :: self     !< phys_mpi_dims type to be initialized
-  type(phys_mpi_config_type), intent(in)    :: config   !< Initialized configuration type
-  integer,                    intent(in)    :: nml_unit !< File unit of an already opened namelist
+!> Read in dimensions associated with all arrays in phys_mpi. Currently these are still being set
+!! from CPP macros, but will someday be replaced with namelists
+subroutine initialize_phys_mpi_dims( self, options, nml_unit )
+  class(phys_mpi_dims_type),   intent(inout) :: self     !< phys_mpi_dims type to be initialized
+  type(phys_mpi_options_type), intent(in)   :: options !< Initialized configuration type
+  integer, optional,           intent(in)    :: nml_unit !< File unit of an already opened namelist
 
-  ! Defined in a namelist, set default values here (based on 5.1 piControl)
+  ! Defined in a namelist, set default values here
   integer :: nrfp  = 1
   integer :: ntld  = 1
   integer :: ilev  = 49
@@ -1555,8 +1549,37 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
 
   namelist /phys_mpi_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox, ntlk, ntwt
 
-  ! rewind(nml_unit)
-  ! read(nml_unit, phys_mpi_dims)
+  if (present(nml_unit)) then
+    rewind(nml_unit)
+    read(nml_unit, phys_mpi_dims)
+  endif
+
+  ! All code within this block can be deleted once we move away from cppdef_sizes
+# ifdef _PAR_NRFP
+  nrfp = _PAR_NRFP
+# endif
+# ifdef _PAR_NTLD
+  ntld = _PAR_NTLD
+# endif
+# ifdef _PAR_ILEV
+  ilev = _PAR_ILEV
+# endif
+# ifdef _PAR_NTRAC
+  ntrac = _PAR_NTRAC
+# endif
+# ifdef _PAR_LEVOZ
+  levoz = _PAR_LEVOZ
+# endif
+# ifdef _PAR_LEVOX
+  levox = _PAR_LEVOX
+# endif
+# ifdef _PAR_NTLK
+  ntlk = _PAR_NTLK
+# endif
+# ifdef _PAR_NTWT
+  ntwt = _PAR_NTWT
+# endif
+  ! All above code can be deleted once we move away from cppdef_sizes
 
   ! Set fields from namelist
   self%nrfp = nrfp
@@ -1593,11 +1616,10 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
   self%levsa = levsa
 
   ! Derived fom other variables
-  self%ilgz = lonsz + 1
   self%im = ntld + ntlk + ntwt
 
   ! Configuration dependent
-  if (config%explvol) then
+  if (options%explvol) then
     self%levsa = 70
   else
     self%levsa = 1
@@ -1605,18 +1627,18 @@ subroutine initialize_phys_mpi_dims( self, config, nml_unit )
 
 end subroutine initialize_phys_mpi_dims
 
-!> Set runtime configurable parameters affecting phys_mpi
-subroutine initialize_phys_mpi_config( self, nml_unit )
-  class(phys_mpi_config_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_mpi
-  integer,                     intent(in   ) :: nml_unit !< Handle to the namelist file
+!> Set runtime configurable parameters affecting phys_mpi. Currently these are being set via CPP keys, but
+!! there is hope that they may actually be set from a namelist
+subroutine initialize_phys_mpi_options( self, nml_unit )
+  class(phys_mpi_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_mpi
+  integer, optional,           intent(in   ) :: nml_unit !< Handle to the namelist file
 
-  !> Namelist parameters that may be read in here. These are the default values corresponding to piControl
   logical :: flake = .false.
-  logical :: cslm = .true.
-  logical :: transient_aerosol_emissions = .true.
-  logical :: emists = .true.
-  logical :: agcm_ctem = .true.
-  logical :: explvol = .true.
+  logical :: cslm = .false.
+  logical :: transient_aerosol_emissions = .false.
+  logical :: emists = .false.
+  logical :: agcm_ctem = .false.
+  logical :: explvol = .false.
   logical :: radforce = .false.
   logical :: tprhs = .false.
   logical :: qprhs = .false.
@@ -1630,14 +1652,14 @@ subroutine initialize_phys_mpi_config( self, nml_unit )
   logical :: xconsav = .false.
   logical :: xprhs = .false.
   logical :: xprhsc = .false.
-  logical :: xtraconv = .true.
-  logical :: xtrachem = .true.
+  logical :: xtraconv = .false.
+  logical :: xtrachem = .false.
   logical :: xtrapla1 = .false.
   logical :: xtrapla2 = .false.
   logical :: xtrals = .false.
-  logical :: aodpth = .true.
+  logical :: aodpth = .false.
   logical :: use_cosp = .false.
-  logical :: xtradust = .true.
+  logical :: xtradust = .false.
   logical :: x01 = .false.
   logical :: x02 = .false.
   logical :: x03 = .false.
@@ -1652,15 +1674,138 @@ subroutine initialize_phys_mpi_config( self, nml_unit )
   logical :: pfrc = .false.
   logical :: rad_flux_profs = .false.
 
-  namelist / phys_mpi_config /flake, cslm, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
+  namelist / phys_mpi_options /flake, cslm, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
                           radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
                           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
                           xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
 
+  if (present(nml_unit)) then
+    rewind(nml_unit)
+    read(nml_unit,nml=phys_mpi_options)
+  endif
 
-  ! rewind(nml_unit)
-  ! read(nml_unit,nml=phys_mpi_config)
-
+  ! -- All code within this block can be deleted once we start using namelists
+# ifdef flake
+  flake = .true.
+# endif
+# ifdef cslm
+  cslm = .true.
+# endif
+# ifdef transient_aerosol_emissions
+  transient_aerosol_emissions = .true.
+# endif
+# ifdef emists
+  emists = .true.
+# endif
+# ifdef agcm_ctem
+  agcm_ctem = .true.
+# endif
+# ifdef explvol
+  explvol = .true.
+# endif
+# ifdef radforce
+  radforce = .true.
+# endif
+# ifdef tprhs
+  tprhs = .true.
+# endif
+# ifdef qprhs
+  qprhs = .true.
+# endif
+# ifdef uprhs
+  uprhs = .true.
+# endif
+# ifdef vprhs
+  vprhs = .true.
+# endif
+# ifdef qconsave
+  qconsav = .true.
+# endif
+# ifdef tprhsc
+  tprhsc = .true.
+# endif
+# ifdef qprhsc
+  qprhsc = .true.
+# endif
+# ifdef uprhsc
+  uprhsc = .true.
+# endif
+# ifdef vprhsc
+  vprhsc = .true.
+# endif
+# ifdef xconsav
+  xconsav = .true.
+# endif
+# ifdef xprhs
+  xprhs = .true.
+# endif
+# ifdef xprhsc
+  xprhsc = .true.
+# endif
+# ifdef xtraconv
+  xtraconv = .true.
+# endif
+# ifdef xtrachem
+  xtrachem = .true.
+# endif
+# ifdef xtrapla1
+  xtrapla1 = .true.
+# endif
+# ifdef xtrapla2
+  xtrapla2 = .true.
+# endif
+# ifdef xtrals
+  xtrals = .true.
+# endif
+# ifdef aodpth
+  aodpth = .true.
+# endif
+# ifdef use_cosp
+  use_cosp = .true.
+# endif
+# ifdef xtradust
+  xtradust = .true.
+# endif
+# ifdef x01
+  x01 = .true.
+# endif
+# ifdef x02
+  x02 = .true.
+# endif
+# ifdef x03
+  x03 = .true.
+# endif
+# ifdef x04
+  x04 = .true.
+# endif
+# ifdef x05
+  x05 = .true.
+# endif
+# ifdef x06
+  x06 = .true.
+# endif
+# ifdef x07
+  x07 = .true.
+# endif
+# ifdef x08
+  x08 = .true.
+# endif
+# ifdef x09
+  x09 = .true.
+# endif
+# ifdef pla
+  pla = .true.
+# endif
+# ifdef pam
+  pam = .true.
+# endif
+# ifdef pfrc
+  pfrc = .true.
+# endif
+# ifdef rad_flux_profs
+  rad_flux_profs = .true.
+# endif
+  ! -- All code abve this block can be deleted once we start using namelists
   self%flake = flake
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions
@@ -1701,48 +1846,40 @@ subroutine initialize_phys_mpi_config( self, nml_unit )
   self%pam = pam
   self%pfrc = pfrc
   self%rad_flux_profs = rad_flux_profs
-end subroutine initialize_phys_mpi_config
+end subroutine initialize_phys_mpi_options
 
 !> Main initializer for a new instance of phys_mpi
 subroutine initialize_phys_mpi(self, nml_unit)
-  class(phys_mpi_type), intent(inout) :: self !< The instance of phys_mpi to be initialized
-  integer,              intent(in   ) :: nml_unit !< File containing phys_mpi related namelists
+  class(phys_mpi_type),                intent(inout) :: self     !< The instance of phys_mpi to be initialized
+  integer, optional,                   intent(in   ) :: nml_unit !< File containing phys_mpi related namelists
 
-  ! Read in runtime configurable parameters
-  allocate(self%config)
-  call self%config%initialize(nml_unit)
-
-  ! Read in dimensions of various arrays in phys_mpi
-  allocate(self%dims)
-  call self%dims%initialize(self%config,nml_unit)
-
-  ! Allocate all arrays if compiled with dynamic allocation
-!  if (self%is_dynamic) call self%allocate()
+  call self%options%initialize(nml_unit)
+  call self%dims%initialize(self%options,nml_unit)
 
 end subroutine initialize_phys_mpi
 
-!> Allocates all of the arrays based on previously read in configurable parameters and dimensions
-subroutine allocate( self )
-  class(phys_mpi_type), intent(inout) :: self !< The phys_mpi type to be all allocated
+!> In the case ofAllocates all of the arrays based on previously read in configurable parameters and dimensions
+subroutine setup( self )
+  class(phys_mpi_type), target, intent(inout) :: self !< The phys_mpi type to be all allocated
 
-  type(phys_mpi_dims_type),   pointer :: dims
-  type(phys_mpi_config_type), pointer :: config
+  type(phys_mpi_dims_type),    pointer :: dims
+  type(phys_mpi_options_type), pointer :: options
 
   integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, nrmfld, kextt, isdust, isdiag, isdnum, &
-                      kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, ilgz, im, levsa
+                      kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, im, levsa
   integer :: allocate_status
 
 
   dims => self%dims
-  config => self%config
+  options => self%options
 
   nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg
   ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;   nrmfld => dims%nrmfld
   kextt  => dims%kextt; isdust => dims%isdust; isdiag => dims%isdiag; isdnum => dims%isdnum
   kintt  => dims%kintt; nbs => dims%nbs;       nbl => dims%nbl;       ictem => dims%ictem;
   ican => dims%ican;    ignd => dims%ignd;     levozc => dims%levozc; isaintt => dims%isaintt;
-  levwf => dims%levwf;  levair => dims%levair; nlklm => dims%nlklm;   ilgz => dims%ilgz;
-  im => dims%im;        levsa => dims%levsa
+  levwf => dims%levwf;  levair => dims%levair; nlklm => dims%nlklm;   im => dims%im;
+  levsa => dims%levsa
 
 #ifdef _DYNAMIC_ALLOCATION
   allocate(self%almcrow(ilg,ilev)); self%almcrow(:,:) = 0.
@@ -2115,7 +2252,7 @@ subroutine allocate( self )
   allocate(self%luimrow(ilg))
   allocate(self%luinrow(ilg))
   allocate(self%lzicrow(ilg))
-  if (config%cslm) then
+  if (options%cslm) then
     allocate(self%delurow(ilg))
     allocate(self%dtmprow(ilg))
     allocate(self%expwrow(ilg))
@@ -2136,7 +2273,7 @@ subroutine allocate( self )
     allocate(self%pilrow (ilg))
     allocate(self%qflrow (ilg))
   endif
-  if (config%flake) then
+  if (options%flake) then
     allocate(self%lshprow (ilg))
     allocate(self%ltavrow (ilg))
     allocate(self%lticrow (ilg))
@@ -2156,12 +2293,12 @@ subroutine allocate( self )
   allocate(self%esevrow (ilg))
   allocate(self%ehevrow (ilg))
   !
-  if ( config%transient_aerosol_emissions ) then
+  if ( options%transient_aerosol_emissions ) then
     allocate(self%fbbcrow (ilg,levwf))
     allocate(self%fbbcrol (ilg,levwf))
     allocate(self%fairrow (ilg,levair))
     allocate(self%fairrol (ilg,levair))
-    if ( config%emists ) then
+    if ( options%emists ) then
       allocate(self% sairrow(ilg))
       allocate(self% ssfcrow(ilg))
       allocate(self% sbiorow(ilg))
@@ -2200,7 +2337,7 @@ subroutine allocate( self )
       allocate(self% bfirrol(ilg))
     endif
   endif
-  if (config%pla .and. config%pfrc) then
+  if (options%pla .and. options%pfrc) then
     allocate(self%amldfrow(ilg,ilev))
     allocate(self%amldfrol(ilg,ilev))
     allocate(self%reamfrow(ilg,ilev))
@@ -2397,7 +2534,7 @@ subroutine allocate( self )
 
   allocate(self%farerot(ilg,im))
   allocate(self%tsfsrot(ilg,ntld,4))
-  if (config%agcm_ctem) then
+  if (options%agcm_ctem) then
   !
   !     * ctem related variables
   !
@@ -2546,7 +2683,7 @@ subroutine allocate( self )
 
   endif
   !
-  if ( config%explvol ) then
+  if ( options%explvol ) then
     allocate(self%vtaurow(ilg))
     allocate(self%vtaurol(ilg))
     allocate(self%sw_ext_sa_row(ilg,levsa,nbs))
@@ -2594,7 +2731,7 @@ subroutine allocate( self )
   allocate(self%pdsfrow(ilg))
   allocate(self%pdsfrol(ilg))
 
-  if (config%rad_flux_profs) then
+  if (options%rad_flux_profs) then
   ! note that for vertical profiles
   ! level 1 is the top of atmosphere
   ! level 2 is the top of the model
@@ -2617,7 +2754,7 @@ subroutine allocate( self )
   allocate(self%flcurol (ilg,ilev+2))! upward clear-sky longwave flux profile
   allocate(self%flcdrol (ilg,ilev+2))! downward clear-sky longwave flux profile
 
-  if ( config%radforce ) then
+  if ( options%radforce ) then
     allocate(self%fsaurow_r (ilg,ilev+2,nrfp))! upward all-sky shortwave flux profile
     allocate(self%fsadrow_r (ilg,ilev+2,nrfp))! downward all-sky shortwave flux profile
     allocate(self%flaurow_r (ilg,ilev+2,nrfp))! upward all-sky longwave flux profile
@@ -2664,16 +2801,16 @@ subroutine allocate( self )
     allocate(self%flgrot_r  (ilg,im,nrfp))
     allocate(self%kthrol    (ilg))
   endif
-  if ( config%tprhs ) allocate(self%ttprow (ilg,ilev))
-  if ( config%qprhs ) allocate(self%qtprow (ilg,ilev))
-  if ( config%uprhs ) allocate(self%utprow (ilg,ilev))
-  if ( config%vprhs ) allocate(self%vtprow (ilg,ilev))
-  if ( config%qconsav ) then
+  if ( options%tprhs ) allocate(self%ttprow (ilg,ilev))
+  if ( options%qprhs ) allocate(self%qtprow (ilg,ilev))
+  if ( options%uprhs ) allocate(self%utprow (ilg,ilev))
+  if ( options%vprhs ) allocate(self%vtprow (ilg,ilev))
+  if ( options%qconsav ) then
     allocate(self%qaddrow(ilg,2))
     allocate(self%qtphrow(ilg,2))
     allocate(self%qtpfrow(ilg,ilev))
   endif
-  if ( config%tprhsc ) then
+  if ( options%tprhsc ) then
     allocate(self%ttpcrow(ilg,ilev))
     allocate(self%ttpkrow(ilg,ilev))
     allocate(self%ttpmrow(ilg,ilev))
@@ -2681,45 +2818,45 @@ subroutine allocate( self )
     allocate(self%ttpprow(ilg,ilev))
     allocate(self%ttpvrow(ilg,ilev))
   endif
-  if ( config%tprhsc .or. config%radforce) then
+  if ( options%tprhsc .or. options%radforce) then
     allocate(self%ttplrow(ilg,ilev))
     allocate(self%ttpsrow(ilg,ilev))
     allocate(self%ttscrow(ilg,ilev))
     allocate(self%ttlcrow(ilg,ilev))
   endif
-  if ( config%qprhsc ) then
+  if ( options%qprhsc ) then
     allocate(self%qtpcrow(ilg,ilev))
     allocate(self%qtpmrow(ilg,ilev))
     allocate(self%qtpprow(ilg,ilev))
     allocate(self%qtpvrow(ilg,ilev))
   endif
-  if ( config%uprhsc ) then
+  if ( options%uprhsc ) then
     allocate(self%utpcrow(ilg,ilev))
     allocate(self%utpgrow(ilg,ilev))
     allocate(self%utpnrow(ilg,ilev))
     allocate(self%utpsrow(ilg,ilev))
     allocate(self%utpvrow(ilg,ilev))
   endif
-  if ( config%vprhsc ) then
+  if ( options%vprhsc ) then
     allocate(self%vtpcrow(ilg,ilev))
     allocate(self%vtpgrow(ilg,ilev))
     allocate(self%vtpnrow(ilg,ilev))
     allocate(self%vtpsrow(ilg,ilev))
     allocate(self%vtpvrow(ilg,ilev))
   endif
-  if ( config%xconsav ) then
+  if ( options%xconsav ) then
     allocate(self%xaddrow(ilg,2,ntrac))
     allocate(self%xtphrow(ilg,2,ntrac))
     allocate(self%xtpfrow(ilg,ilev,ntrac))
   endif
-  if ( config%xprhs ) allocate(self%xtprow (ilg,ilev,ntrac))
-  if ( config%xprhsc ) then
+  if ( options%xprhs ) allocate(self%xtprow (ilg,ilev,ntrac))
+  if ( options%xprhsc ) then
     allocate(self%xtpcrow(ilg,ilev,ntrac))
     allocate(self%xtpmrow(ilg,ilev,ntrac))
     allocate(self%xtpprow(ilg,ilev,ntrac))
     allocate(self%xtpvrow(ilg,ilev,ntrac))
   endif
-  if ( config%xtraconv ) then
+  if ( options%xtraconv ) then
     allocate(self%bcdrow (ilg))
     allocate(self%bcsrow (ilg))
     allocate(self%caperow(ilg))
@@ -2733,7 +2870,7 @@ subroutine allocate( self )
     allocate(self%tcdrow (ilg))
     allocate(self%tcsrow (ilg))
   endif
-  if ( config%xtrachem ) then
+  if ( options%xtrachem ) then
     allocate(self%dd4row (ilg))
     allocate(self%dox4row(ilg))
     allocate(self%doxdrow(ilg))
@@ -2758,7 +2895,7 @@ subroutine allocate( self )
     allocate(self%wdd4row(ilg))
     allocate(self%wdl4row(ilg))
     allocate(self%wds4row(ilg))
-    if (.not. config%pla) then
+    if (.not. options%pla) then
       allocate(self%dddrow (ilg))
       allocate(self%ddbrow (ilg))
       allocate(self%ddorow (ilg))
@@ -2790,7 +2927,7 @@ subroutine allocate( self )
       allocate(self%wds6row(ilg))
     endif
   endif
-  if (config%pla .and. config%pam) then
+  if (options%pla .and. options%pam) then
     allocate(self%ssldrow (ilg,ilev))
     allocate(self%ressrow (ilg,ilev))
     allocate(self%vessrow (ilg,ilev))
@@ -2876,7 +3013,7 @@ subroutine allocate( self )
     allocate(self%vocirow (ilg,ilev))
     allocate(self%f1ocrow (ilg,ilev))
     allocate(self%f2ocrow (ilg,ilev))
-    if ( config%xtrapla1 ) then
+    if ( options%xtrapla1 ) then
       allocate(self%sncnrow (ilg,ilev))
       allocate(self%ssunrow (ilg,ilev))
       allocate(self%scndrow (ilg,ilev))
@@ -2948,7 +3085,7 @@ subroutine allocate( self )
       allocate(self%vccnrow (ilg))
       allocate(self%vcnerow (ilg))
     endif
-    if ( config%xtrapla2 ) then
+    if ( options%xtrapla2 ) then
       allocate(self%cornrow (ilg,ilev))
       allocate(self%cormrow (ilg,ilev))
       allocate(self%rsn1row (ilg,ilev))
@@ -3006,7 +3143,7 @@ subroutine allocate( self )
       allocate(self%sewhrow(ilg,isdnum))   ! water for externally mixed aerosols
     endif
   endif
-  if ( config%xtrals ) then
+  if ( options%xtrals ) then
     allocate(self%aggrow (ilg,ilev))
     allocate(self%autrow (ilg,ilev))
     allocate(self%cndrow (ilg,ilev))
@@ -3064,7 +3201,7 @@ subroutine allocate( self )
     allocate(self%cllncrol(ilg))
 
   endif
-  if (config%aodpth) then
+  if (options%aodpth) then
   !
     allocate(self%exb1row(ilg))
     allocate(self%exb2row(ilg))
@@ -3171,14 +3308,14 @@ subroutine allocate( self )
     allocate(self%abstrol(ilg))
   !
   endif
-  if ( config%use_cosp ) then
+  if ( options%use_cosp ) then
   ! cosp input
     allocate(self%rmixrow(ilg,ilev))! rain mixing ratio
     allocate(self%smixrow(ilg,ilev))! snow mixing ratio
     allocate(self%rrefrow(ilg,ilev))! rain effective particle radius
     allocate(self%srefrow(ilg,ilev))! snow effective particle radius
   endif
-  if ( config%xtradust ) then
+  if ( options%xtradust ) then
     allocate(self%duwdrow(ilg))
     allocate(self%dustrow(ilg))
     allocate(self%duthrow(ilg))
@@ -3192,80 +3329,81 @@ subroutine allocate( self )
     allocate(self%vgfrrow(ilg))
     allocate(self%smfrrow(ilg))
   endif
-  if ( config%x01 ) allocate(self%x01row (ilg,ilev,ntrac))
-  if ( config%x02 ) allocate(self%x02row (ilg,ilev,ntrac))
-  if ( config%x03 ) allocate(self%x03row (ilg,ilev,ntrac))
-  if ( config%x04 ) allocate(self%x04row (ilg,ilev,ntrac))
-  if ( config%x05 ) allocate(self%x05row (ilg,ilev,ntrac))
-  if ( config%x06 ) allocate(self%x06row (ilg,ilev,ntrac))
-  if ( config%x07 ) allocate(self%x07row (ilg,ilev,ntrac))
-  if ( config%x08 ) allocate(self%x08row (ilg,ilev,ntrac))
-  if ( config%x09 ) allocate(self%x09row (ilg,ilev,ntrac))
+  if ( options%x01 ) allocate(self%x01row (ilg,ilev,ntrac))
+  if ( options%x02 ) allocate(self%x02row (ilg,ilev,ntrac))
+  if ( options%x03 ) allocate(self%x03row (ilg,ilev,ntrac))
+  if ( options%x04 ) allocate(self%x04row (ilg,ilev,ntrac))
+  if ( options%x05 ) allocate(self%x05row (ilg,ilev,ntrac))
+  if ( options%x06 ) allocate(self%x06row (ilg,ilev,ntrac))
+  if ( options%x07 ) allocate(self%x07row (ilg,ilev,ntrac))
+  if ( options%x08 ) allocate(self%x08row (ilg,ilev,ntrac))
+  if ( options%x09 ) allocate(self%x09row (ilg,ilev,ntrac))
 
 #endif ! DYNAMIC_ALLOCATION
 
-end subroutine allocate
+end subroutine setup
 
-subroutine deallocate(self)
-  class(phys_mpi_type), intent(inout) :: self
+!> Deallocate all the arrays used in the phys_mpi type
+subroutine finalize(self)
+  class(phys_mpi_type), target, intent(inout) :: self
 
+  type(phys_mpi_options_type), pointer :: options
 
-  type(phys_mpi_config_type), pointer :: config
-  config => self%config
+  options => self%options
 
 #ifdef _DYNAMIC_ALLOCATION
   deallocate(self%almcrow)
   deallocate(self%almxrow)
   deallocate(self%cicrow)
-  deallocate(self%clcvrow )
-  deallocate(self%cldrow  )
-  deallocate(self%clwrow  )
-  deallocate(self%csalrol )
-  deallocate(self%csalrot )
-  deallocate(self%cvarrow )
-  deallocate(self%cvmcrow )
-  deallocate(self%cvsgrow )
-  deallocate(self%h2o2rol )
-  deallocate(self%h2o2row )
-  deallocate(self%hno3rol )
-  deallocate(self%hno3row )
-  deallocate(self%hrlrow  )
-  deallocate(self%hrsrow  )
-  deallocate(self%hrlcrow )
-  deallocate(self%hrscrow )
-  deallocate(self%nh3rol  )
-  deallocate(self%nh3row  )
-  deallocate(self%nh4rol  )
-  deallocate(self%nh4row  )
-  deallocate(self%no3rol  )
-  deallocate(self%no3row  )
-  deallocate(self%o3rol   )
-  deallocate(self%o3row   )
-  deallocate(self%o3crol  )
-  deallocate(self%o3crow  )
-  deallocate(self%ohrol   )
-  deallocate(self%ohrow   )
-  deallocate(self%ometrow )
-  deallocate(self%ozrol   )
-  deallocate(self%ozrow   )
-  deallocate(self%qwf0rol )
-  deallocate(self%qwfmrol )
-  deallocate(self%rhrow   )
-  deallocate(self%salbrol )
-  deallocate(self%salbrot )
-  deallocate(self%scdnrow )
-  deallocate(self%sclfrow )
-  deallocate(self%slwcrow )
-  deallocate(self%tacnrow )
-  deallocate(self%tbndrol )
-  deallocate(self%tbndrow )
-  deallocate(self%ea55rol )
-  deallocate(self%ea55row )
-  deallocate(self%wrkarol )
-  deallocate(self%wrkbrol )
-  deallocate(self%zdetrow )
-  deallocate(self%sfrcrol )
-  deallocate(self%altirow )
+  deallocate(self%clcvrow)
+  deallocate(self%cldrow )
+  deallocate(self%clwrow )
+  deallocate(self%csalrol)
+  deallocate(self%csalrot)
+  deallocate(self%cvarrow)
+  deallocate(self%cvmcrow)
+  deallocate(self%cvsgrow)
+  deallocate(self%h2o2rol)
+  deallocate(self%h2o2row)
+  deallocate(self%hno3rol)
+  deallocate(self%hno3row)
+  deallocate(self%hrlrow )
+  deallocate(self%hrsrow )
+  deallocate(self%hrlcrow)
+  deallocate(self%hrscrow)
+  deallocate(self%nh3rol )
+  deallocate(self%nh3row )
+  deallocate(self%nh4rol )
+  deallocate(self%nh4row )
+  deallocate(self%no3rol )
+  deallocate(self%no3row )
+  deallocate(self%o3rol  )
+  deallocate(self%o3row  )
+  deallocate(self%o3crol )
+  deallocate(self%o3crow )
+  deallocate(self%ohrol  )
+  deallocate(self%ohrow  )
+  deallocate(self%ometrow)
+  deallocate(self%ozrol  )
+  deallocate(self%ozrow  )
+  deallocate(self%qwf0rol)
+  deallocate(self%qwfmrol)
+  deallocate(self%rhrow  )
+  deallocate(self%salbrol)
+  deallocate(self%salbrot)
+  deallocate(self%scdnrow)
+  deallocate(self%sclfrow)
+  deallocate(self%slwcrow)
+  deallocate(self%tacnrow)
+  deallocate(self%tbndrol)
+  deallocate(self%tbndrow)
+  deallocate(self%ea55rol)
+  deallocate(self%ea55row)
+  deallocate(self%wrkarol)
+  deallocate(self%wrkbrol)
+  deallocate(self%zdetrow)
+  deallocate(self%sfrcrol)
+  deallocate(self%altirow)
   !
   !     * ftoxrow,ftoyrow - x,y components of oro gw momentum flux.
   !     * tdoxrow,tdoyrow - x,y components of oro gw tendencies.
@@ -3584,7 +3722,7 @@ subroutine deallocate(self)
   deallocate(self%luimrow)
   deallocate(self%luinrow)
   deallocate(self%lzicrow)
-  if (config%cslm) then
+  if (options%cslm) then
     deallocate(self%delurow)
     deallocate(self%dtmprow)
     deallocate(self%expwrow)
@@ -3605,7 +3743,7 @@ subroutine deallocate(self)
     deallocate(self%pilrow )
     deallocate(self%qflrow )
   endif
-  if (config%flake) then
+  if (options%flake) then
     deallocate(self%lshprow )
     deallocate(self%ltavrow )
     deallocate(self%lticrow )
@@ -3625,12 +3763,12 @@ subroutine deallocate(self)
   deallocate(self%esevrow )
   deallocate(self%ehevrow )
   !
-  if ( config%transient_aerosol_emissions ) then
+  if ( options%transient_aerosol_emissions ) then
     deallocate(self%fbbcrow )
     deallocate(self%fbbcrol )
     deallocate(self%fairrow )
     deallocate(self%fairrol )
-    if ( config%emists ) then
+    if ( options%emists ) then
       deallocate(self% sairrow)
       deallocate(self% ssfcrow)
       deallocate(self% sbiorow)
@@ -3669,7 +3807,7 @@ subroutine deallocate(self)
       deallocate(self% bfirrol)
     endif
   endif
-  if (config%pla .and. config%pfrc) then
+  if (options%pla .and. options%pfrc) then
     deallocate(self%amldfrow)
     deallocate(self%amldfrol)
     deallocate(self%reamfrow)
@@ -3866,7 +4004,7 @@ subroutine deallocate(self)
 
   deallocate(self%farerot)
   deallocate(self%tsfsrot)
-  if (config%agcm_ctem) then
+  if (options%agcm_ctem) then
   !
   !     * ctem related variables
   !
@@ -4015,7 +4153,7 @@ subroutine deallocate(self)
 
   endif
   !
-  if ( config%explvol ) then
+  if ( options%explvol ) then
     deallocate(self%vtaurow)
     deallocate(self%vtaurol)
     deallocate(self%sw_ext_sa_row)
@@ -4063,7 +4201,7 @@ subroutine deallocate(self)
   deallocate(self%pdsfrow)
   deallocate(self%pdsfrol)
 
-  if (config%rad_flux_profs) then
+  if (options%rad_flux_profs) then
   ! note that for vertical profiles
   ! level 1 is the top of atmosphere
   ! level 2 is the top of the model
@@ -4086,7 +4224,7 @@ subroutine deallocate(self)
   deallocate(self%flcurol )
   deallocate(self%flcdrol )
 
-  if ( config%radforce ) then
+  if ( options%radforce ) then
     deallocate(self%fsaurow_r )
     deallocate(self%fsadrow_r )
     deallocate(self%flaurow_r )
@@ -4133,16 +4271,16 @@ subroutine deallocate(self)
     deallocate(self%flgrot_r  )
     deallocate(self%kthrol    )
   endif
-  if ( config%tprhs ) deallocate(self%ttprow )
-  if ( config%qprhs ) deallocate(self%qtprow )
-  if ( config%uprhs ) deallocate(self%utprow )
-  if ( config%vprhs ) deallocate(self%vtprow )
-  if ( config%qconsav ) then
+  if ( options%tprhs ) deallocate(self%ttprow )
+  if ( options%qprhs ) deallocate(self%qtprow )
+  if ( options%uprhs ) deallocate(self%utprow )
+  if ( options%vprhs ) deallocate(self%vtprow )
+  if ( options%qconsav ) then
     deallocate(self%qaddrow)
     deallocate(self%qtphrow)
     deallocate(self%qtpfrow)
   endif
-  if ( config%tprhsc ) then
+  if ( options%tprhsc ) then
     deallocate(self%ttpcrow)
     deallocate(self%ttpkrow)
     deallocate(self%ttpmrow)
@@ -4150,45 +4288,45 @@ subroutine deallocate(self)
     deallocate(self%ttpprow)
     deallocate(self%ttpvrow)
   endif
-  if ( config%tprhsc .or. config%radforce) then
+  if ( options%tprhsc .or. options%radforce) then
     deallocate(self%ttplrow)
     deallocate(self%ttpsrow)
     deallocate(self%ttscrow)
     deallocate(self%ttlcrow)
   endif
-  if ( config%qprhsc ) then
+  if ( options%qprhsc ) then
     deallocate(self%qtpcrow)
     deallocate(self%qtpmrow)
     deallocate(self%qtpprow)
     deallocate(self%qtpvrow)
   endif
-  if ( config%uprhsc ) then
+  if ( options%uprhsc ) then
     deallocate(self%utpcrow)
     deallocate(self%utpgrow)
     deallocate(self%utpnrow)
     deallocate(self%utpsrow)
     deallocate(self%utpvrow)
   endif
-  if ( config%vprhsc ) then
+  if ( options%vprhsc ) then
     deallocate(self%vtpcrow)
     deallocate(self%vtpgrow)
     deallocate(self%vtpnrow)
     deallocate(self%vtpsrow)
     deallocate(self%vtpvrow)
   endif
-  if ( config%xconsav ) then
+  if ( options%xconsav ) then
     deallocate(self%xaddrow)
     deallocate(self%xtphrow)
     deallocate(self%xtpfrow)
   endif
-  if ( config%xprhs ) deallocate(self%xtprow )
-  if ( config%xprhsc ) then
+  if ( options%xprhs ) deallocate(self%xtprow )
+  if ( options%xprhsc ) then
     deallocate(self%xtpcrow)
     deallocate(self%xtpmrow)
     deallocate(self%xtpprow)
     deallocate(self%xtpvrow)
   endif
-  if ( config%xtraconv ) then
+  if ( options%xtraconv ) then
     deallocate(self%bcdrow )
     deallocate(self%bcsrow )
     deallocate(self%caperow)
@@ -4202,7 +4340,7 @@ subroutine deallocate(self)
     deallocate(self%tcdrow )
     deallocate(self%tcsrow )
   endif
-  if ( config%xtrachem ) then
+  if ( options%xtrachem ) then
     deallocate(self%dd4row )
     deallocate(self%dox4row)
     deallocate(self%doxdrow)
@@ -4227,7 +4365,7 @@ subroutine deallocate(self)
     deallocate(self%wdd4row)
     deallocate(self%wdl4row)
     deallocate(self%wds4row)
-    if (.not. config%pla) then
+    if (.not. options%pla) then
       deallocate(self%dddrow )
       deallocate(self%ddbrow )
       deallocate(self%ddorow )
@@ -4259,7 +4397,7 @@ subroutine deallocate(self)
       deallocate(self%wds6row)
     endif
   endif
-  if (config%pla .and. config%pam) then
+  if (options%pla .and. options%pam) then
     deallocate(self%ssldrow )
     deallocate(self%ressrow )
     deallocate(self%vessrow )
@@ -4345,7 +4483,7 @@ subroutine deallocate(self)
     deallocate(self%vocirow )
     deallocate(self%f1ocrow )
     deallocate(self%f2ocrow )
-    if ( config%xtrapla1 ) then
+    if ( options%xtrapla1 ) then
       deallocate(self%sncnrow )
       deallocate(self%ssunrow )
       deallocate(self%scndrow )
@@ -4417,7 +4555,7 @@ subroutine deallocate(self)
       deallocate(self%vccnrow )
       deallocate(self%vcnerow )
     endif
-    if ( config%xtrapla2 ) then
+    if ( options%xtrapla2 ) then
       deallocate(self%cornrow )
       deallocate(self%cormrow )
       deallocate(self%rsn1row )
@@ -4475,7 +4613,7 @@ subroutine deallocate(self)
       deallocate(self%sewhrow)
     endif
   endif
-  if ( config%xtrals ) then
+  if ( options%xtrals ) then
     deallocate(self%aggrow )
     deallocate(self%autrow )
     deallocate(self%cndrow )
@@ -4533,7 +4671,7 @@ subroutine deallocate(self)
     deallocate(self%cllncrol)
 
   endif
-  if (config%aodpth) then
+  if (options%aodpth) then
   !
     deallocate(self%exb1row)
     deallocate(self%exb2row)
@@ -4640,14 +4778,14 @@ subroutine deallocate(self)
     deallocate(self%abstrol)
   !
   endif
-  if ( config%use_cosp ) then
+  if ( options%use_cosp ) then
   ! cosp input
     deallocate(self%rmixrow)
     deallocate(self%smixrow)
     deallocate(self%rrefrow)
     deallocate(self%srefrow)
   endif
-  if ( config%xtradust ) then
+  if ( options%xtradust ) then
     deallocate(self%duwdrow)
     deallocate(self%dustrow)
     deallocate(self%duthrow)
@@ -4661,18 +4799,18 @@ subroutine deallocate(self)
     deallocate(self%vgfrrow)
     deallocate(self%smfrrow)
   endif
-  if ( config%x01 ) deallocate(self%x01row )
-  if ( config%x02 ) deallocate(self%x02row )
-  if ( config%x03 ) deallocate(self%x03row )
-  if ( config%x04 ) deallocate(self%x04row )
-  if ( config%x05 ) deallocate(self%x05row )
-  if ( config%x06 ) deallocate(self%x06row )
-  if ( config%x07 ) deallocate(self%x07row )
-  if ( config%x08 ) deallocate(self%x08row )
-  if ( config%x09 ) deallocate(self%x09row )
+  if ( options%x01 ) deallocate(self%x01row )
+  if ( options%x02 ) deallocate(self%x02row )
+  if ( options%x03 ) deallocate(self%x03row )
+  if ( options%x04 ) deallocate(self%x04row )
+  if ( options%x05 ) deallocate(self%x05row )
+  if ( options%x06 ) deallocate(self%x06row )
+  if ( options%x07 ) deallocate(self%x07row )
+  if ( options%x08 ) deallocate(self%x08row )
+  if ( options%x09 ) deallocate(self%x09row )
 
 #endif ! DYNAMIC_ALLOCATION
-end subroutine deallocate
+end subroutine finalize
 
 end module phys_mpi_mod
 ! FILE HISTORY

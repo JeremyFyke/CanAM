@@ -1,5 +1,7 @@
 module core18p_mod
 
+use phys_mpi_mod, only : phys_mpi_type
+
 implicit none; private
 
 public :: core18p
@@ -25,7 +27,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
-                          fourp1,  nlevo, physici_entry_checkpoint, &
+                          fourp1,  nlevo, phys_mpi, physici_entry_checkpoint, &
                           physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -229,7 +231,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type 
+  use phys_mpi_mod, only : phys_mpi_type
   use physici_mod, only : physici
 #if defined use_cosp
       use cosp_defs
@@ -239,8 +241,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 #endif
   !
   implicit none
-
-  type(phys_mpi_type) :: pm
 
   real :: a
   real :: a1sgj
@@ -395,6 +395,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: nsecs
   integer, intent(in) :: ntracp
   integer, intent(in) :: ntrspec
+  type(phys_mpi_type), intent(inout) :: phys_mpi
   real :: pg
   real :: pi
   real :: pressg
@@ -605,8 +606,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
-  call pm%initialize(5)
-  call pm%allocate()
+  call phys_mpi%setup()
   !
   !     * unpack pak arrays into row arrays.
   !
@@ -625,7 +625,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     wj(i)      = wjpak(ioff + i)
     dlon(i)    = dlonpak(ioff + i)
     radjn(i)   = radj(i)
-    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * pm%flndrow(i)/(2.0 * real(lonsl))  ! m^2
+    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * phys_mpi%flndrow(i)/(2.0 * real(lonsl))  ! m^2
   end do
   !
   !     * zero out physics tendencies for resulting accumulation
@@ -693,7 +693,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     ag,bg, ah,bh, acg,bcg, ach,bch, pressg, &
                     ilev,ilev + 1,ilg,il1,il2,j,ptoit)
   !
-  call calcw (wg, pm%ometrow, &
+  call calcw (wg, phys_mpi%ometrow, &
                   cg, ug, vg, tg, psdlg, psdpg, pressg, &
                   sgj, dsgj, dshj, dlnsgj, &
                   a1sgj, b1sgj, a2sgj, b2sgj, db, &
@@ -706,7 +706,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      pm%qtpfrom(i) = pm%qtpfrom(i) + &
+      phys_mpi%qtpfrom(i) = phys_mpi%qtpfrom(i) + &
                       pressg(i) * del(i,l)/grav * &
                       max(smin - esg(i,l),0.) * savemon * rcdt
     end do
@@ -716,7 +716,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     if (itradv(n) /= 0) then
       do l = 1,ilev
         do i = il1,il2
-          pm%xtpfrom(i,n) = pm%xtpfrom(i,n) + &
+          phys_mpi%xtpfrom(i,n) = phys_mpi%xtpfrom(i,n) + &
                               pressg(i) * del(i,l)/grav * &
                               max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
         end do
@@ -739,7 +739,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           do il = il1,il2
               ds  = max( smin - esg(il,l - msg) , 0. )
               dq = ds/dsodq
-              pm%qtpfrow(il,l) = pm%qtpfrow(il,l) + dq * rcdt * saverad
+              phys_mpi%qtpfrow(il,l) = phys_mpi%qtpfrow(il,l) + dq * rcdt * saverad
           end do
           end do
       end if
@@ -765,7 +765,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             do il = il1,il2
               dx  = max( xmin(n) - wtracg(il,l,n) , 0. )
               dq = dx/dxodq
-              pm%xtpfrow(il,l,n) = pm%xtpfrow(il,l,n) + dq * rcdt * saverad
+              phys_mpi%xtpfrow(il,l,n) = phys_mpi%xtpfrow(il,l,n) + dq * rcdt * saverad
             end do
             end do
           end if
@@ -814,7 +814,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       end if
 #if defined qconsav
               do i = il1,il2
-                pm%qtpfrow(i,l)   = pm%qtpfrow(i,l) + &
+                phys_mpi%qtpfrow(i,l)   = phys_mpi%qtpfrow(i,l) + &
                             qaddrol(i,l) * rcdt * saverad
               end do
 #endif
@@ -835,15 +835,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     do l = msg + 1,ilev
       do il = il1,il2
         qold  = qg(il,l)
-        afact = (1. - qsclm) * qsrcm * pm%qwfmrol(il,l) + qsclm
+        afact = (1. - qsclm) * qsrcm * phys_mpi%qwfmrol(il,l) + qsclm
         qg(il,l) = qg(il,l) * (1. + (qsrcrm1 - 1.) * afact)
         dq    = qg(il,l) - qold
         const = del(il,l) * pressg(il) * fac
-        pm%qtphrom(il) = pm%qtphrom(il) + const * dq * savemon
+        phys_mpi%qtphrom(il) = phys_mpi%qtphrom(il) + const * dq * savemon
 #if defined qconsav
              dq2           = dq * dq
-             pm%qtphrow(il,1) = pm%qtphrow(il,1) + const * dq * saverad
-             pm%qtphrow(il,2) = pm%qtphrow(il,2) + const * dq2 * saverad
+             phys_mpi%qtphrow(il,1) = phys_mpi%qtphrow(il,1) + const * dq * saverad
+             phys_mpi%qtphrow(il,2) = phys_mpi%qtphrow(il,2) + const * dq2 * saverad
 #endif
       end do
     end do
@@ -889,7 +889,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           end if
 #if defined xconsav
               do i = il1,il2
-                pm%xtpfrow(i,l,n)   = pm%xtpfrow(i,l,n) + &
+                phys_mpi%xtpfrow(i,l,n)   = phys_mpi%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
               end do
 #endif
@@ -905,16 +905,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       do l = 1,ilev
         do il = il1,il2
           xold  = xg(il,l,n)
-          afact = (1. - xsclm(n)) * xsrcm(n) * pm%xwfmrol(il,l,n) &
+          afact = (1. - xsclm(n)) * xsrcm(n) * phys_mpi%xwfmrol(il,l,n) &
                     + xsclm(n)
           xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
           dx    = xg(il,l,n) - xold
           const = del(il,l) * pressg(il) * fac
-          pm%xtphrom(il,n)   = pm%xtphrom(il,n)   + const * dx * savemon
+          phys_mpi%xtphrom(il,n)   = phys_mpi%xtphrom(il,n)   + const * dx * savemon
 #if defined xconsav
             dx2             = dx * dx
-            pm%xtphrow(il,1,n) = pm%xtphrow(il,1,n) + const * dx * saverad
-            pm%xtphrow(il,2,n) = pm%xtphrow(il,2,n) + const * dx2 * saverad
+            phys_mpi%xtphrow(il,1,n) = phys_mpi%xtphrow(il,1,n) + const * dx * saverad
+            phys_mpi%xtphrow(il,2,n) = phys_mpi%xtphrow(il,2,n) + const * dx2 * saverad
 #endif
         end do
       end do
@@ -936,7 +936,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
   !
-  pm%phierow = 0.
+  phys_mpi%phierow = 0.
   !
   !     * perform physics calculations.
   !
@@ -955,8 +955,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     kstart,  kount,    gmt,  moist,                                   &
                     lev,    il1,    il2,                    itrac,itraflx,            &
                     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin,                           &
-                    physici_entry_checkpoint, physici_exit_checkpoint, pm)
+                    iaind,ntracp,itrsrf,contrac,mw,tmin,                              &
+                    physici_entry_checkpoint, physici_exit_checkpoint, phys_mpi)
   !======================================================================
   if (.not.speccor) then
     !
@@ -1003,7 +1003,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      pm%qtptrom(i) = pm%qtptrom(i) + &
+      phys_mpi%qtptrom(i) = phys_mpi%qtptrom(i) + &
                       pressg(i) * del(i,l)/grav * &
                       max(estg(i,l),0.) * savemon
     end do
@@ -1029,7 +1029,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     !
     do l = 1,ilev
       do il = il1,il2
-        pm%xtptrom(il,n) = pm%xtptrom(il,n) + &
+        phys_mpi%xtptrom(il,n) = phys_mpi%xtptrom(il,n) + &
                           pressg(il) * del(il,l)/grav * &
                           max(wtractg(il,l,n),0.) * savemon
       end do
@@ -1058,8 +1058,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         const         = del(il,l) * pressg(il) * fac
         dq            = qtg(il,l) * dtadv
         dq2           = dq * dq
-        pm%qaddrow(il,1) = pm%qaddrow(il,1) + const * dq * saverad
-        pm%qaddrow(il,2) = pm%qaddrow(il,2) + const * dq2 * saverad
+        phys_mpi%qaddrow(il,1) = phys_mpi%qaddrow(il,1) + const * dq * saverad
+        phys_mpi%qaddrow(il,2) = phys_mpi%qaddrow(il,2) + const * dq2 * saverad
       end do
       end do
 #endif
@@ -1074,8 +1074,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         const           = del(il,l) * pressg(il) * fac
         dx              = xtg(il,l,n) * dtadv
         dx2             = dx * dx
-        pm%xaddrow(il,1,n) = pm%xaddrow(il,1,n) + const * dx * saverad
-        pm%xaddrow(il,2,n) = pm%xaddrow(il,2,n) + const * dx2 * saverad
+        phys_mpi%xaddrow(il,1,n) = phys_mpi%xaddrow(il,1,n) + const * dx * saverad
+        phys_mpi%xaddrow(il,2,n) = phys_mpi%xaddrow(il,2,n) + const * dx2 * saverad
       end do
       end do
       end do
@@ -1100,8 +1100,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = 1,ilev
     do il = il1,il2
-      pm%qwfmrol(il,l) = pm%qwf0rol(il,l)
-      pm%qwf0rol(il,l) = abs(qtg(il,l))
+      phys_mpi%qwfmrol(il,l) = phys_mpi%qwf0rol(il,l)
+      phys_mpi%qwf0rol(il,l) = abs(qtg(il,l))
     end do
   end do
   !
@@ -1109,7 +1109,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        if (abs(pm%xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
+        if (abs(phys_mpi%xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
       end do
     end do
   end do
@@ -1121,7 +1121,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        pm%xwfmrol(il,l,n) = pm%xwf0rol(il,l,n)
+        phys_mpi%xwfmrol(il,l,n) = phys_mpi%xwf0rol(il,l,n)
         !
         !         * for general tracers, the tendency used for conservation is
         !         * based on mmr, but for co2 in the context of the carbon
@@ -1133,7 +1133,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
           end if
 #endif
-        pm%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
+        phys_mpi%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
       end do
     end do
   end do
@@ -1152,8 +1152,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * finally, compute contributions to global integrals for this pass.
   !
-  call enerqx4(totenerj(1,4,j),qmomj(1,j),  pm%qwf0rol,scalj(1,j), &
-                   tracolj (1,1,j),tmomj(1,1,j),pm%xwf0rol,tscalj(1,1,j), &
+  call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_mpi%qwf0rol,scalj(1,j), &
+                   tracolj (1,1,j),tmomj(1,1,j),phys_mpi%xwf0rol,tscalj(1,1,j), &
                    xorow,itrac,ntrac,iten, &
                    qorow,pressg,iqen, &
                    dshj,il1,il2,ilg,ilev,lonsl, &
@@ -1170,8 +1170,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)
-    bwgk(j) = bwgk(j) + wx * pm%bwgkrol(il) * pm%farerot(il,iulak)
-    qfso(j) = qfso(j) + wx * pm%qfsorol(il) * pm%farerot(il,iowat)
+    bwgk(j) = bwgk(j) + wx * phys_mpi%bwgkrol(il) * phys_mpi%farerot(il,iulak)
+    qfso(j) = qfso(j) + wx * phys_mpi%qfsorol(il) * phys_mpi%farerot(il,iowat)
   end do
   !
   !     * do quadrature for xsfx and sampled xtvi
@@ -1179,8 +1179,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do il = 1,lonp
       wx      = 0.5 * wj(il)/real(lonsl)
-      xsfx(n,j) = xsfx(n,j) + wx * pm%xsfxrow(il,n)
-      xtvi(n,j) = xtvi(n,j) + wx * pm%xtviros(il,n)
+      xsfx(n,j) = xsfx(n,j) + wx * phys_mpi%xsfxrow(il,n)
+      xtvi(n,j) = xtvi(n,j) + wx * phys_mpi%xtviros(il,n)
     end do
   end do
   !
@@ -1196,7 +1196,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                  sc(ixp(1)),sc(ixp(2))               )
 
   deallocate(sc)
-  call pm%deallocate()
+  call phys_mpi%finalize()
 
   return
 end

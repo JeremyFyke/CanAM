@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                   thflx,cdm,cvsg,sigma,pressg,x, &
+subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
+                   shflx,thflx,cdm,cvsg,sigma,pressg,x, &
                    itrphs,dt,grav,rgas,tvfa,tfrez, &
                    tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
@@ -91,16 +91,20 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !     * semi-implicit method is used.
   !
   implicit none
-  real :: a
   real :: acor1
-  real :: acort
+  real :: acort 
+  real :: dqsum 
+  real :: dq1
+  real :: dq2 
+  real :: tqflxt
+  real :: fac
+  real :: weigh 
+  real :: qtnadj
+  real :: a
   real :: b
   real :: buoy
   real :: csigma
   real :: dpbl
-  real :: dq1
-  real :: dq2
-  real :: dqsum
   real :: drdqv
   real :: dst
   real, intent(inout) :: dt
@@ -108,7 +112,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: eps1
   real :: eps2
   real :: expm1
-  real :: fac
   real, intent(inout) :: grav
   real, intent(inout) :: hs
   real, intent(inout) :: hv
@@ -136,7 +139,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: qcwx
   real :: qiwc
   real :: qlwc
-  real :: qtnadj
   real :: qv
   real :: qve
   real :: qvn
@@ -157,12 +159,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: tpot
   real :: tpv
   real :: tv
-  real :: tqflxt
   real, intent(inout) :: tvfa
   real :: tvpot
   real :: ustar
   real :: vptflx
-  real :: weigh
   real :: wstar
   real :: yfr
   real :: ysec
@@ -182,10 +182,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: sqflx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tqflx !< Variable description\f$[units]\f$   
-  real, intent(in), dimension(ilg) :: shflx !< Variable description\f$[units]\f$   
-  real, intent(inout), dimension(ilg) :: thflx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shflx !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
@@ -208,13 +208,13 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: rrl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: hmn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cndrol    !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: deprol    !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xlwrol    !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xicrol    !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dsmix         !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hint          !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qint          !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cndrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: deprol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: xlwrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: xicrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hint         !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qint         !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tau !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$

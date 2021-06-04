@@ -27,7 +27,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use solvar2
    use debaexe
    use psizes_19
-!   use comrow12
+   use phys_parm_defs
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -210,6 +210,43 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
      ibfb=0
      ibfb_froot=0
      itke=0
+
+   !--- Set the physical parameter defaults
+   pp_solar_const = 1361.0                   ! Units => W/m^2
+   pp_rdm_num_pert = 0                       ! Unitless
+   pp_mam_damp_gw_time = 1209600.0           ! Units => Seconds
+   pp_vtau_background = 1.0E-4               ! Unitless (pre-CMIP6 value)
+   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
+   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
+
+   !--- Set the default switches
+   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+
+   !--- Set the adjustable parameter defaults
+   ap_uicefac = 4200.0
+!  ap_facaut = 0.1203704
+   ap_facaut = 1.3E+09/1.08E+10
+   ap_facacc = 15.0
+   ap_cdnc_fac = 100.0
+   ap_cdnc_exp = 0.2
+   ap_cdnc_scale = 0.6
+   ap_ct = 1.00E-3
+   ap_scale_scmbf = 0.03
+   ap_weight = 0.75
+   ap_fmax = 0.0002
+   ap_alf = 5.0E8
+   ap_taus1 = 21600.0
+   ap_c0fac = 0.02
+   ap_rkxmin = 0.1
+   ap_rkmn = 0.1
+   ap_rkhmin = 0.1
+   ap_rkqmin = 0.1
+   ap_xlmin = 10.0
+   ap_almc_min = 600.0
+   ap_csigma = 0.2
+   ap_scale_cvsg = 3.0E-3
+   ap_drngat = 0.1
+
 !
 !     * PHYSICAL CONSTANTS.
 !
@@ -426,7 +463,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ier = gmm_create(gmmk_seed2_s,iseed2,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
    ier = gmm_create(gmmk_seed3_s,iseed3,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
    ier = gmm_create(gmmk_seed4_s,iseed4,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   
+
 
    nullify(entbus, perbus, dynbus, volbus)
    call phybusalloc(p_nj, entbus, perbus, dynbus, volbus)

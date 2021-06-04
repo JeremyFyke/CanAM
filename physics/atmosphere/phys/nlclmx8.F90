@@ -3,12 +3,12 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
-                   shflx1,thflx1,cdm,cvsg,sigma,pressg,x, &
+subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
+                   shflx,thflx,cdm,cvsg,sigma,pressg,x, &
                    itrphs,dt,grav,rgas,tvfa,tfrez, &
                    tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
-                   lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix1,hint1, &
-                   qint1,tvppbl,tau,xint,sxflx, &
+                   lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                   qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
                    qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
                    almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
@@ -91,6 +91,15 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   !     * semi-implicit method is used.
   !
   implicit none
+  real :: acor1
+  real :: acort 
+  real :: dqsum 
+  real :: dq1
+  real :: dq2 
+  real :: tqflxt
+  real :: fac
+  real :: weigh 
+  real :: qtnadj
   real :: a
   real :: b
   real :: buoy
@@ -173,10 +182,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: sqflx1 !<Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tqflx1 !<Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shflx1 !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: thflx1 !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shflx !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
@@ -203,9 +212,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   real, intent(inout), dimension(ilg,ilev) :: deprol   !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xlwrol   !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xicrol   !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dsmix1        !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hint1         !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qint1         !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hint         !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qint         !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tau !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
@@ -215,14 +224,14 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
 
   !>>> The following code is targeted for model abnormal stop in STATCLD5.
   !    This is a temporally change by Minwei
-  real*8, dimension(ilg) :: qint
-  real*8, dimension(ilg) :: hint
-  real*8, dimension(ilg) :: dsmix
-  real*8, dimension(ilg) :: sqflx
-  real*8, dimension(ilg) :: tqflx
-  real*8, dimension(ilg) :: shflx
-  real*8, dimension(ilg) :: thflx
-  real*8 :: acor1,acort,dqsum,dq1,dq2,tqflxt,fac,weigh,qtnadj
+  !real*8, dimension(ilg) :: qint
+  !real*8, dimension(ilg) :: hint
+  !real*8, dimension(ilg) :: dsmix
+  !real*8, dimension(ilg) :: sqflx
+  !real*8, dimension(ilg) :: tqflx
+  !real*8, dimension(ilg) :: shflx
+  !real*8, dimension(ilg) :: thflx
+  !real*8 :: acor1,acort,dqsum,dq1,dq2,tqflxt,fac,weigh,qtnadj
   !<<<
 
   integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
@@ -260,13 +269,13 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx1,tqflx1, &
   !
   !>>>   Pass real*4 input to real*8 variables.
   !      Minwei coded it temporally.
-  sqflx=sqflx1
-  shflx=shflx1
-  tqflx=tqflx1
-  thflx=thflx1
-  dsmix=dsmix1
-  qint =qint1
-  hint =hint1
+  !sqflx=sqflx1
+  !shflx=shflx1
+  !tqflx=tqflx1
+  !thflx=thflx1
+  !dsmix=dsmix1
+  !qint =qint1
+  !hint =hint1
   !<<<
 
   expm1 = exp( - 1.)

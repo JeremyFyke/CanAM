@@ -494,6 +494,11 @@ subroutine phyexe (e   ,   d,    f,    v, &
 
   tmin=0.
 
+  if(any(qg < 0.0)) then
+    write(*,*) "STOP due to negative HU"
+    stop
+  endif
+
   do k=1,nk-1
     do i=1,ni
       qaddrol(i,k)=max(qmin-qg(i,k),0.)
@@ -527,7 +532,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
        icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
        ivtau,                                                           &
        kstart,  kount,    gmt,  moist,                                  &
-         nk,      1, ni,    1, ni,                                      &
+         nk,      1, ni,                                                &
       itrac,itraflx,                                                    &
      itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
      iaind,ntracp,itrsrf,contrac,mw,tmin)

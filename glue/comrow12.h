@@ -246,11 +246,6 @@ real :: lw_ssa_sa_row !<
 real :: lw_ssa_sa_rol !<
 real :: lw_g_sa_row !<
 real :: lw_g_sa_rol !<
-real :: ntrow !<
-real :: n20row !<
-real :: n50row !<
-real :: n100row !<
-real :: n200row !<
   real :: abb1rol
   real :: abb1row
   real :: abb2rol
@@ -1106,7 +1101,157 @@ real :: n200row !<
   real :: zpndrot
   real :: zpndrow
   real :: zspdrow
-
+#if defined (cslm)
+  real :: fsaurow_r
+  real :: fsadrow_r
+  real :: flaurow_r
+  real :: fladrow_r
+  real :: fscurow_r
+  real :: fscdrow_r
+  real :: flcurow_r
+  real :: flcdrow_r
+  real :: fsaurol_r
+  real :: fsadrol_r
+  real :: flaurol_r
+  real :: fladrol_r
+  real :: fscurol_r
+  real :: fscdrol_r
+  real :: flcurol_r
+  real :: flcdrol_r
+  real :: rdtrow_r
+  real :: rdtrol_r
+  real :: rdtrom_r
+  real :: hrsrow_r
+  real :: hrlrow_r
+  real :: hrscrow_r
+  real :: hrlcrow_r
+  real :: fsgrol_r
+  real :: csbrol_r
+  real :: fssrol_r
+  real :: fsscrol_r
+  real :: clbrol_r
+  real :: flgrol_r
+  real :: fdlrol_r
+  real :: fdlcrol_r
+  real :: fsrrol_r
+  real :: fsrcrol_r
+  real :: fsorol_r
+  real :: olrrol_r
+  real :: olrcrol_r
+  real :: fslorol_r
+  real :: csbrot_r
+  real :: clbrot_r
+  real :: fsgrot_r
+  real :: flgrot_r
+  real :: kthrol
+#endif
+#if defined tprhs
+  real :: ttprow
+#endif
+#if defined qprhs
+  real :: qtprow
+#endif
+#if defined uprhs
+  real :: utprow
+#endif
+#if defined vprhs
+  real :: vtprow
+#endif
+#if defined qconsav
+  real :: qaddrow
+  real :: qtphrow
+  real :: qtpfrow
+#endif
+#if defined tprhsc
+  real :: ttpcrow
+  real :: ttpkrow
+  real :: ttpmrow
+  real :: ttpnrow
+  real :: ttpprow
+  real :: ttpvrow
+#endif
+#if (defined (tprhsc) || defined (radforce))
+  real :: ttplrow
+  real :: ttpsrow
+  real :: ttscrow
+  real :: ttlcrow
+#endif
+#if defined qprhsc
+  real :: qtpcrow
+  real :: qtpmrow
+  real :: qtpprow
+  real :: qtpvrow
+#endif
+#if defined uprhsc
+  real :: utpcrow
+  real :: utpgrow
+  real :: utpnrow
+  real :: utpsrow
+  real :: utpvrow
+#endif
+#if defined vprhsc
+  real :: vtpcrow
+  real :: vtpgrow
+  real :: vtpnrow
+  real :: vtpsrow
+  real :: vtpvrow
+#endif
+#if defined xconsav
+  real :: xaddrow
+  real :: xtphrow
+  real :: xtpfrow
+#endif
+#if defined xprhs
+  real :: xtprow
+#endif
+#if defined xprhsc
+  real :: xtpcrow
+  real :: xtpmrow
+  real :: xtpprow
+  real :: xtpvrow
+#endif
+#if (defined(pla) && (defined(pfrc) || defined(pam)))
+  real :: amldfrow
+  real :: amldfrol
+  real :: reamfrow
+  real :: reamfrol
+  real :: veamfrow
+  real :: veamfrol
+  real :: fr1frow
+  real :: fr1frol
+  real :: fr2frow
+  real :: fr2frol
+  real :: ssldfrow
+  real :: ssldfrol
+  real :: ressfrow
+  real :: ressfrol
+  real :: vessfrow
+  real :: vessfrol
+  real :: dsldfrow
+  real :: dsldfrol
+  real :: redsfrow
+  real :: redsfrol
+  real :: vedsfrow
+  real :: vedsfrol
+  real :: bcldfrow
+  real :: bcldfrol
+  real :: rebcfrow
+  real :: rebcfrol
+  real :: vebcfrow
+  real :: vebcfrol
+  real :: ocldfrow
+  real :: ocldfrol
+  real :: reocfrow
+  real :: reocfrol
+  real :: veocfrow
+  real :: veocfrol
+  real :: zcdnfrow
+  real :: zcdnfrol
+  real :: bcicfrow
+  real :: bcicfrol
+  real :: bcdpfrow
+  real :: bcdpfrol
+#endif
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)
 common /row/ cicrow  (ilg,ilev)
@@ -1118,26 +1263,26 @@ common /row/ csalrot (ilg,im,nbs)
 common /row/ cvarrow (ilg,ilev)
 common /row/ cvmcrow (ilg,ilev)
 common /row/ cvsgrow (ilg,ilev)
-common /row/ h2o2rol (ilg,ilev)
-common /row/ h2o2row (ilg,ilev)
-common /row/ hno3rol (ilg,ilev)
-common /row/ hno3row (ilg,ilev)
+common /row/ h2o2rol (ilg,levox)
+common /row/ h2o2row (ilg,levox)
+common /row/ hno3rol (ilg,levox)
+common /row/ hno3row (ilg,levox)
 common /row/ hrlrow  (ilg,ilev)
 common /row/ hrsrow  (ilg,ilev)
 common /row/ hrlcrow (ilg,ilev)
 common /row/ hrscrow (ilg,ilev)
-common /row/ nh3rol  (ilg,ilev)
-common /row/ nh3row  (ilg,ilev)
-common /row/ nh4rol  (ilg,ilev)
-common /row/ nh4row  (ilg,ilev)
-common /row/ no3rol  (ilg,ilev)
-common /row/ no3row  (ilg,ilev)
-common /row/ o3rol   (ilg,ilev)
-common /row/ o3row   (ilg,ilev)
+common /row/ nh3rol  (ilg,levox)
+common /row/ nh3row  (ilg,levox)
+common /row/ nh4rol  (ilg,levox)
+common /row/ nh4row  (ilg,levox)
+common /row/ no3rol  (ilg,levox)
+common /row/ no3row  (ilg,levox)
+common /row/ o3rol   (ilg,levox)
+common /row/ o3row   (ilg,levox)
 common /row/ o3crol  (ilg,levozc)
 common /row/ o3crow  (ilg,levozc)
-common /row/ ohrol   (ilg,ilev)
-common /row/ ohrow   (ilg,ilev)
+common /row/ ohrol   (ilg,levox)
+common /row/ ohrow   (ilg,levox)
 common /row/ ometrow (ilg,ilev)
 common /row/ ozrol   (ilg,levoz)
 common /row/ ozrow   (ilg,levoz)
@@ -1149,8 +1294,6 @@ common /row/ salbrot (ilg,im,nbs)
 common /row/ scdnrow (ilg,ilev)
 common /row/ sclfrow (ilg,ilev)
 common /row/ slwcrow (ilg,ilev)
-common /row/ so4crol (ilg,ilev)
-common /row/ so4crow (ilg,ilev)
 common /row/ tacnrow (ilg,ilev)
 common /row/ tbndrol (ilg,ilev)
 common /row/ tbndrow (ilg,ilev)
@@ -1308,7 +1451,7 @@ common /row/ slimrol (ilg)
 common /row/ slimrlw(ilg),slimrsh(ilg),slimrlh(ilg)
 common /row/ snorow  (ilg)
 common /row/ snorot  (ilg,im)
-common /row/ snowsrol (ilg)
+common /row/ snowsrol(ilg)
 common /row/ sqrow   (ilg)
 common /row/ srhrow  (ilg)
 common /row/ srhnrow (ilg)
@@ -1336,6 +1479,15 @@ common /row/ vfsorol(ilg)
 common /row/ rkmrow (ilg,ilev) ! momentum eddy diffusivities
 common /row/ rkhrow (ilg,ilev) ! temperature eddy diffusivities
 common /row/ rkqrow (ilg,ilev) ! water vapour eddy diffusivities
+
+real :: tkemrow, xlmrow, svarrow, xlmrot
+
+COMMON /ROW/ TKEMROW(ILG,ILEV)
+COMMON /ROW/ XLMROW (ILG,ILEV)
+COMMON /ROW/ SVARROW(ILG,ILEV)
+COMMON /ROW/ XLMROT (ILG,IM,ILEV)
+
+
 
 !     instantaneous variables for sampling
 
@@ -1547,7 +1699,7 @@ common /row/ ehevrow (ilg)
       common /row/  bfirrol(ilg)
 #endif
 #endif
-#if (defined(pla) && defined(pfrc))
+#if (defined(pla) && (defined(pfrc) || defined(pam)))
       common /row/  amldfrow(ilg,ilev)
       common /row/  amldfrol(ilg,ilev)
       common /row/  reamfrow(ilg,ilev)
@@ -1903,65 +2055,34 @@ real :: newfrot !<
 #if defined explvol
       common /row/ vtaurow(ilg)
       common /row/ vtaurol(ilg)
-      common /row/ sw_ext_sa_row(ilgz,levsa,nbs)
-      common /row/ sw_ext_sa_rol(ilgz,levsa,nbs)
-      common /row/ sw_ssa_sa_row(ilgz,levsa,nbs)
-      common /row/ sw_ssa_sa_rol(ilgz,levsa,nbs)
-      common /row/ sw_g_sa_row(ilgz,levsa,nbs)
-      common /row/ sw_g_sa_rol(ilgz,levsa,nbs)
-      common /row/ lw_ext_sa_row(ilgz,levsa,nbl)
-      common /row/ lw_ext_sa_rol(ilgz,levsa,nbl)
-      common /row/ lw_ssa_sa_row(ilgz,levsa,nbl)
-      common /row/ lw_ssa_sa_rol(ilgz,levsa,nbl)
-      common /row/ lw_g_sa_row(ilgz,levsa,nbl)
-      common /row/ lw_g_sa_rol(ilgz,levsa,nbl)
-      common /row/ w055_ext_sa_row(ilgz,levsa)
-      common /row/ w055_ext_sa_rol(ilgz,levsa)
+      common /row/ sw_ext_sa_row(ilg,levsa,nbs)
+      common /row/ sw_ext_sa_rol(ilg,levsa,nbs)
+      common /row/ sw_ssa_sa_row(ilg,levsa,nbs)
+      common /row/ sw_ssa_sa_rol(ilg,levsa,nbs)
+      common /row/ sw_g_sa_row(ilg,levsa,nbs)
+      common /row/ sw_g_sa_rol(ilg,levsa,nbs)
+      common /row/ lw_ext_sa_row(ilg,levsa,nbl)
+      common /row/ lw_ext_sa_rol(ilg,levsa,nbl)
+      common /row/ lw_ssa_sa_row(ilg,levsa,nbl)
+      common /row/ lw_ssa_sa_rol(ilg,levsa,nbl)
+      common /row/ lw_g_sa_row(ilg,levsa,nbl)
+      common /row/ lw_g_sa_rol(ilg,levsa,nbl)
+      common /row/ w055_ext_sa_row(ilg,levsa)
+      common /row/ w055_ext_sa_rol(ilg,levsa)
       common /row/ w055_vtau_sa_row(ilg)
       common /row/ w055_vtau_sa_rol(ilg)
       common /row/ w055_ext_gcm_sa_row(ilg,ilev)
       common /row/ w055_ext_gcm_sa_rol(ilg,ilev)
-      common /row/ w110_ext_sa_row(ilgz,levsa)
-      common /row/ w110_ext_sa_rol(ilgz,levsa)
+      common /row/ w110_ext_sa_row(ilg,levsa)
+      common /row/ w110_ext_sa_rol(ilg,levsa)
       common /row/ w110_vtau_sa_row(ilg)
       common /row/ w110_vtau_sa_rol(ilg)
       common /row/ w110_ext_gcm_sa_row(ilg,ilev)
       common /row/ w110_ext_gcm_sa_rol(ilg,ilev)
-      common /row/ pressure_sa_row(ilgz,levsa)
-      common /row/ pressure_sa_rol(ilgz,levsa)
+      common /row/ pressure_sa_row(ilg,levsa)
+      common /row/ pressure_sa_rol(ilg,levsa)
       common /row/ troprow(ilg)
       common /row/ troprol(ilg)
-#else
-      common /row/ vtaurow(1)
-      common /row/ vtaurol(1)
-      common /row/ sw_ext_sa_row(1,1,1)
-      common /row/ sw_ext_sa_rol(1,1,1)
-      common /row/ sw_ssa_sa_row(1,1,1)
-      common /row/ sw_ssa_sa_rol(1,1,1)
-      common /row/ sw_g_sa_row(1,1,1)
-      common /row/ sw_g_sa_rol(1,1,1)
-      common /row/ lw_ext_sa_row(1,1,1)
-      common /row/ lw_ext_sa_rol(1,1,1)
-      common /row/ lw_ssa_sa_row(1,1,1)
-      common /row/ lw_ssa_sa_rol(1,1,1)
-      common /row/ lw_g_sa_row(1,1,1)
-      common /row/ lw_g_sa_rol(1,1,1)
-      common /row/ w055_ext_sa_row(1,1)
-      common /row/ w055_ext_sa_rol(1,1)
-      common /row/ w055_vtau_sa_row(1)
-      common /row/ w055_vtau_sa_rol(1)
-      common /row/ w055_ext_gcm_sa_row(1,1)
-      common /row/ w055_ext_gcm_sa_rol(1,1)
-      common /row/ w110_ext_sa_row(1,1)
-      common /row/ w110_ext_sa_rol(1,1)
-      common /row/ w110_vtau_sa_row(1)
-      common /row/ w110_vtau_sa_rol(1)
-      common /row/ w110_ext_gcm_sa_row(1,1)
-      common /row/ w110_ext_gcm_sa_rol(1,1)
-      common /row/ pressure_sa_row(1,1)
-      common /row/ pressure_sa_rol(1,1)
-      common /row/ troprow(1)
-      common /row/ troprol(1)
 #endif
 common /row/ spotrow(ilg)
 common /row/ st01row(ilg)
@@ -1984,6 +2105,15 @@ common /row/ pdsfrol(ilg)
 ! level 1 is the top of atmosphere
 ! level 2 is the top of the model
 ! level ilev+2 is the surface
+  real :: fsaurow
+  real :: fsadrow
+  real :: flaurow
+  real :: fladrow
+  real :: fscurow
+  real :: fscdrow
+  real :: flcurow
+  real :: flcdrow
+
       common /row/ fsaurow (ilg,ilev+2) ! upward all-sky shortwave flux profile
       common /row/ fsadrow (ilg,ilev+2) ! downward all-sky shortwave flux profile
       common /row/ flaurow (ilg,ilev+2) ! upward all-sky longwave flux profile
@@ -2189,6 +2319,214 @@ real :: noxdrow !<
 #endif
 #endif
 #if (defined(pla) && defined(pam))
+  real :: ssldrow
+  real :: ressrow
+  real :: vessrow
+  real :: dsldrow
+  real :: redsrow
+  real :: vedsrow
+  real :: bcldrow
+  real :: rebcrow
+  real :: vebcrow
+  real :: ocldrow
+  real :: reocrow
+  real :: veocrow
+  real :: amldrow
+  real :: reamrow
+  real :: veamrow
+  real :: fr1row
+  real :: fr2row
+  real :: zcdnrow
+  real :: bcicrow
+  real :: oednrow
+  real :: oercrow
+  real :: oidnrow
+  real :: oircrow
+  real :: svvbrow
+  real :: psvvrow
+  real :: svmbrow
+  real :: svcbrow
+  real :: pnvbrow
+  real :: pnmbrow
+  real :: pncbrow
+  real :: psvbrow
+  real :: psmbrow
+  real :: pscbrow
+  real :: qnvbrow
+  real :: qnmbrow
+  real :: qncbrow
+  real :: qsvbrow
+  real :: qsmbrow
+  real :: qscbrow
+  real :: qgvbrow
+  real :: qgmbrow
+  real :: qgcbrow
+  real :: qdvbrow
+  real :: qdmbrow
+  real :: qdcbrow
+  real :: onvbrow
+  real :: onmbrow
+  real :: oncbrow
+  real :: osvbrow
+  real :: osmbrow
+  real :: oscbrow
+  real :: ogvbrow
+  real :: ogmbrow
+  real :: ogcbrow
+  real :: devbrow
+  real :: pdevrow
+  real :: dembrow
+  real :: decbrow
+  real :: divbrow
+  real :: pdivrow
+  real :: dimbrow
+  real :: dicbrow
+  real :: revbrow
+  real :: prevrow
+  real :: rembrow
+  real :: recbrow
+  real :: rivbrow
+  real :: privrow
+  real :: rimbrow
+  real :: ricbrow
+  real :: sulirow
+  real :: rsuirow
+  real :: vsuirow
+  real :: f1surow
+  real :: f2surow
+  real :: bclirow
+  real :: rbcirow
+  real :: vbcirow
+  real :: f1bcrow
+  real :: f2bcrow
+  real :: oclirow
+  real :: rocirow
+  real :: vocirow
+  real :: f1ocrow
+  real :: f2ocrow
+
+  real :: sncnrow
+  real :: ssunrow
+  real :: scndrow
+  real :: sgsprow
+  real :: ccnrow
+  real :: cc02row
+  real :: cc04row
+  real :: cc08row
+  real :: cc16row
+  real :: ccnerow
+  real :: acasrow
+  real :: acoarow
+  real :: acbcrow
+  real :: acssrow
+  real :: acmdrow
+  real :: ntrow
+  real :: n20row
+  real :: n50row
+  real :: n100row
+  real :: n200row
+  real :: wtrow
+  real :: w20row
+  real :: w50row
+  real :: w100row
+  real :: w200row
+  real :: rcrirow
+  real :: supsrow
+  real :: henrrow
+  real :: o3frrow
+  real :: h2o2frrow
+  real :: wparrow
+  real :: pm25row
+  real :: pm10row
+  real :: dm25row
+  real :: dm10row
+  real :: vncnrow
+  real :: vasnrow
+  real :: vscdrow
+  real :: vgsprow
+  real :: voaerow
+  real :: vbcerow
+  real :: vaserow
+  real :: vmderow
+  real :: vsserow
+  real :: voawrow
+  real :: vbcwrow
+  real :: vaswrow
+  real :: vmdwrow
+  real :: vsswrow
+  real :: voadrow
+  real :: vbcdrow
+  real :: vasdrow
+  real :: vmddrow
+  real :: vssdrow
+  real :: voagrow
+  real :: vbcgrow
+  real :: vasgrow
+  real :: vmdgrow
+  real :: vssgrow
+  real :: vasirow
+  real :: vas1row
+  real :: vas2row
+  real :: vas3row
+  real :: vccnrow
+  real :: vcnerow
+
+  real :: cornrow
+  real :: cormrow
+  real :: rsn1row
+  real :: rsm1row
+  real :: rsn2row
+  real :: rsm2row
+  real :: rsn3row
+  real :: rsm3row
+  real :: sdnurow
+  real :: sdmarow
+  real :: sdacrow
+  real :: sdcorow
+  real :: sssnrow
+  real :: smdnrow
+  real :: sianrow
+  real :: sssmrow
+  real :: smdmrow
+  real :: sewmrow
+  real :: ssumrow
+  real :: socmrow
+  real :: sbcmrow
+  real :: siwmrow
+  real :: sdvlrow
+  real :: vrn1row
+  real :: vrm1row
+  real :: vrn2row
+  real :: vrm2row
+  real :: vrn3row
+  real :: vrm3row
+  real :: defarow
+  real :: defcrow
+  real :: dmacrow
+  real :: dmcorow
+  real :: dnacrow
+  real :: dncorow
+  real :: defxrow
+  real :: defnrow
+  real :: tnssrow
+  real :: tnmdrow
+  real :: tniarow
+  real :: tmssrow
+  real :: tmmdrow
+  real :: tmocrow
+  real :: tmbcrow
+  real :: tmsprow
+  real :: snssrow
+  real :: snmdrow
+  real :: sniarow
+  real :: smssrow
+  real :: smmdrow
+  real :: smocrow
+  real :: smbcrow
+  real :: smsprow
+  real :: siwhrow
+  real :: sewhrow
+
       common /row/ ssldrow (ilg,ilev)
       common /row/ ressrow (ilg,ilev)
       common /row/ vessrow (ilg,ilev)
@@ -2274,7 +2612,7 @@ real :: noxdrow !<
       common /row/ vocirow (ilg,ilev)
       common /row/ f1ocrow (ilg,ilev)
       common /row/ f2ocrow (ilg,ilev)
-#if defined (xtrapla1)
+
       common /row/ sncnrow (ilg,ilev)
       common /row/ ssunrow (ilg,ilev)
       common /row/ scndrow (ilg,ilev)
@@ -2334,19 +2672,13 @@ real :: noxdrow !<
       common /row/ vasgrow (ilg)
       common /row/ vmdgrow (ilg)
       common /row/ vssgrow (ilg)
-      common /row/ voacrow (ilg)
-      common /row/ vbccrow (ilg)
-      common /row/ vascrow (ilg)
-      common /row/ vmdcrow (ilg)
-      common /row/ vsscrow (ilg)
       common /row/ vasirow (ilg)
       common /row/ vas1row (ilg)
       common /row/ vas2row (ilg)
       common /row/ vas3row (ilg)
       common /row/ vccnrow (ilg)
       common /row/ vcnerow (ilg)
-#endif
-#if defined (xtrapla2)
+
       common /row/ cornrow (ilg,ilev)
       common /row/ cormrow (ilg,ilev)
       common /row/ rsn1row (ilg,ilev)
@@ -2402,11 +2734,79 @@ real :: noxdrow !<
       common /row/ smsprow(ilg,isdnum)    ! mass size distribution for annonia sulphate
       common /row/ siwhrow(ilg,isdnum)    ! water for internally mixed aerosols
       common /row/ sewhrow(ilg,isdnum)    ! water for externally mixed aerosols
+
+#if defined (xtrapla1)
+  real :: voacrow
+  real :: vbccrow
+  real :: vascrow
+  real :: vmdcrow
+  real :: vsscrow
+
+      common /row/ voacrow (ilg)
+      common /row/ vbccrow (ilg)
+      common /row/ vascrow (ilg)
+      common /row/ vmdcrow (ilg)
+      common /row/ vsscrow (ilg)
 #endif
+
 #endif
 #if defined xtrals
-real :: mltirow !<
-real :: mltsrow !<
+  real :: aggrow
+  real :: autrow
+  real :: cndrow
+  real :: deprow
+  real :: evprow
+  real :: frhrow
+  real :: frkrow
+  real :: frsrow
+  real :: mltirow
+  real :: mltsrow
+  real :: raclrow
+  real :: rainrow
+  real :: sacirow
+  real :: saclrow
+  real :: snowrow
+  real :: subrow
+  real :: sedirow
+  real :: rliqrow
+  real :: ricerow
+  real :: rlncrow
+  real :: cliqrow
+  real :: cicerow
+  real :: rliqrol
+  real :: ricerol
+  real :: rlncrol
+  real :: cliqrol
+  real :: cicerol
+!
+  real :: vaggrow
+  real :: vautrow
+  real :: vcndrow
+  real :: vdeprow
+  real :: vevprow
+  real :: vfrhrow
+  real :: vfrkrow
+  real :: vfrsrow
+  real :: vmlirow
+  real :: vmlsrow
+  real :: vrclrow
+  real :: vscirow
+  real :: vsclrow
+  real :: vsubrow
+  real :: vsedirow
+  real :: reliqrow
+  real :: reicerow
+  real :: cldliqrow
+  real :: cldicerow
+  real :: ctlncrow
+  real :: cllncrow
+  real :: reliqrol
+  real :: reicerol
+  real :: cldliqrol
+  real :: cldicerol
+  real :: ctlncrol
+  real :: cllncrol
+
       common /row/ aggrow (ilg,ilev)
       common /row/ autrow (ilg,ilev)
       common /row/ cndrow (ilg,ilev)
@@ -2573,6 +2973,11 @@ real :: mltsrow !<
 #endif
 #if defined use_cosp
 ! cosp input
+  real :: rmixrow
+  real :: smixrow
+  real :: rrefrow
+  real :: srefrow
+
       common /row/ rmixrow(ilg,ilev) ! rain mixing ratio
       common /row/ smixrow(ilg,ilev) ! snow mixing ratio
       common /row/ rrefrow(ilg,ilev) ! rain effective particle radius
@@ -2593,30 +2998,39 @@ real :: mltsrow !<
       common /row/ smfrrow(ilg)
 #endif
 #if defined x01
+  real :: x01row
       common /row/ x01row (ilg,ilev,ntrac)
 #endif
 #if defined x02
+  real :: x02row
       common /row/ x02row (ilg,ilev,ntrac)
 #endif
 #if defined x03
+  real :: x03row
       common /row/ x03row (ilg,ilev,ntrac)
 #endif
 #if defined x04
+  real :: x04row
       common /row/ x04row (ilg,ilev,ntrac)
 #endif
 #if defined x05
+  real :: x05row
       common /row/ x05row (ilg,ilev,ntrac)
 #endif
 #if defined x06
+  real :: x06row
       common /row/ x06row (ilg,ilev,ntrac)
 #endif
 #if defined x07
+  real :: x07row
       common /row/ x07row (ilg,ilev,ntrac)
 #endif
 #if defined x08
+  real :: x08row
       common /row/ x08row (ilg,ilev,ntrac)
 #endif
 #if defined x09
+  real :: x09row
       common /row/ x09row (ilg,ilev,ntrac)
 #endif
 !$omp threadprivate (/row/)

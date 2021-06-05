@@ -28,15 +28,14 @@
 !--------------------------------------------------------
 !     * 3d atmospheric chemical fields.
 !
-call getchem4(dmsopak,dmsopal,edmspak,edmspal, &
-                    suz0pak,suz0pal,pdsfpak,pdsfpal, &
-                    ohpak,  ohpal, &
-                    h2o2pak,h2o2pal,  o3pak,  o3pal, &
-                    no3pak, no3pal,hno3pak,hno3pal, &
-                    nh3pak, nh3pal, nh4pak, nh4pal, &
-                    so4cpak,so4cpal, &
-                    lon1,nlat,ilev,incd,iday,mdayt,mdayt1, &
-                    kount,ijpak,nuch,nuox,nuxsfx,isulf,lh,gll)
+call getchem4(dmsopak,dmsopal,edmspak,edmspal,               &
+             suz0pak,suz0pal,pdsfpak,pdsfpal,                &
+               ohpak,  ohpal,                                &
+             h2o2pak,h2o2pal,  o3pak,  o3pal,                &
+              no3pak, no3pal,hno3pak,hno3pal,                &
+              nh3pak, nh3pal, nh4pak, nh4pal,                &
+             lon1,nlat,levox,incd,iday,mdayt,mdayt1,         &
+             kount,ijpak,nuch,nuox,lx,gll)
 !
 !     * secondary organic aerosol from voa production.
 !

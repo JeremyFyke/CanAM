@@ -270,8 +270,7 @@ common /param2/ fp,  fc,  ft,   fs,  fx, fps
 common /parahd/ disp,disc,dist,dises,disx, scrit
 common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
                  ptoit,moist
-common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw, &
-                 jlatpr
+common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
 common /ihfsave/ishf,ismon,isst
 common/ioption/ iocean,icemod,itrac
 common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &

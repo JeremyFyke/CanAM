@@ -6,6 +6,13 @@
 !! @author Routine author name(s)
 !
 
+!     * Jul 09/2020 - M.Lazare.   - Generalization of GTPAT to GTPAK instead of 0.
+!     *                             This was causing problems when initialization
+!     *                             program produced SICN=0 and then coupler had
+!     *                             SICN>0. In that case, GTPAT=0. found its way into
+!     *                             routine DRCOEF for ice condition, which led to a
+!     *                             NaN for WSTAR, etc. (when GTGAT=0.).
+!     * May 06/2020 - M.Lazare.   - Remove IF condition on NTLK>1 since always done.
 !     * aug 14/2018 - m.lazare.   - remove maskpak and use flnd instead.
 !     * aug 07/2018 - m.lazare.   - remove zeroing of fcoo since done in gcm18.dk.
 !     *                           - added zeroing of a number of fields existing in
@@ -152,16 +159,12 @@ end if
 if (ntlk > 0) then
   do nt = 1,ntlk
     n = ntld + nt
-    if (ntlk > 1) then
-      if (iktnam(nt) == nc4to8(" ULK")) then
-        farepat(:,n) = flkupak(:)
-      else if (iktnam(nt) == nc4to8(" RWT")) then
-        farepat(:,n) = (1. - lrinpak(:)) * flkrpak(:)
-      else if (iktnam(nt) == nc4to8(" RIC")) then
-        farepat(:,n) = lrinpak(:) * flkrpak(:)
-      else
-        call xit('INIT12', - 3)
-      end if
+    if(iktnam(nt) == nc4to8(" ULK")) then
+      farepat(:,n)=flkupak(:)
+    else if(iktnam(nt).eq.nc4to8(" RWT")) then
+      farepat(:,n)=(1.-lrinpak(:))*flkrpak(:)
+    else if(iktnam(nt).eq.nc4to8(" RIC")) then
+      farepat(:,n)=lrinpak(:)*flkrpak(:)
     else
       call xit('INIT12', - 4)
     end if
@@ -194,9 +197,6 @@ if (ntlk > 0) then
   where (flkupak /= 0.)
     lzicpak = luimpak/913.
 #if defined (cslm)
-          blakpak = 0.5   ! overrides zero in forcing file for now.
-          hlakpak = min( max(hlakpak,3.0), 100.)
-          llakpak = max(llakpak,100.)
           nlklpak = real(nint(hlakpak/0.50))    ! delzlk=0.5
           delupak = 0.
           t0lkpak = max(gtpak,277.16)
@@ -350,7 +350,7 @@ do i = 1,lonsl * ilat
         thlqpat(i,m,l) = 0.
         thicpat(i,m,l) = 1.
         tgpat(i,m,l) = min(tgpat(i,m,l),tzeroc)
-      else if (sandx /= - 3. and. dpthpat(i,m) < depthx) then
+      else if (sandx /= - 3. .and. dpthpat(i,m) < depthx) then
         sandpat(i,m,l) = - 3.
         thlqpat(i,m,l) = 0.
         thicpat(i,m,l) = 0.
@@ -358,6 +358,28 @@ do i = 1,lonsl * ilat
     end do
   end do
 end do
+!
+!     * Initialization of grid-average (untiled) albedoes.
+!
+where (sicnpak >= 0.15 .or. snopak > 0.)
+  salbpal(:,1) = 0.778
+  salbpal(:,2) = 0.443
+  salbpal(:,3) = 0.055
+  salbpal(:,4) = 0.036
+  csalpal(:,1) = 0.778
+  csalpal(:,2) = 0.443
+  csalpal(:,3) = 0.055
+  csalpal(:,4) = 0.036
+elsewhere
+  salbpal(:,1) = 0.15
+  salbpal(:,2) = 0.15
+  salbpal(:,3) = 0.15
+  salbpal(:,4) = 0.15
+  csalpal(:,1) = 0.15
+  csalpal(:,2) = 0.15
+  csalpal(:,3) = 0.15
+  csalpal(:,4) = 0.15
+end where
 !
 !     * other tiled fields which exist over all tiles.
 !
@@ -376,7 +398,7 @@ do i = 1,lonsl * ilat
     csalpat(i,m,4) = 0.
     salbpat(i,m,4) = 0.
     !
-    gtpat  (i,m) = 0.
+    gtpat  (i,m) = gtpak(i)
     snopat (i,m) = 0.
     anpat  (i,m) = 0.
     fnpat  (i,m) = 0.
@@ -391,20 +413,19 @@ do i = 1,lonsl * ilat
   do m = 1,ntld
     if (flndpak(i) > 0.) then
       !
-      !           * set pat fields from initialized read-in pak fields (getgg13)
-      !           * and above.
+      ! * set pat fields from initialized read-in pak fields (getgg13)
+      ! * and above.
       !
-      gtpat  (i,m) = gtpak(i)
       emispat(i,m) = 1.
-      csalpat(i,m,1) = alswpak(i)
-      salbpat(i,m,1) = alswpak(i)
-      csalpat(i,m,2) = allwpak(i)
-      salbpat(i,m,2) = allwpak(i)
-      csalpat(i,m,3) = allwpak(i)
-      salbpat(i,m,3) = allwpak(i)
-      csalpat(i,m,4) = allwpak(i)
-      salbpat(i,m,4) = allwpak(i)
-      !
+      csalpat(i,m,1)=0.25
+      salbpat(i,m,1)=0.25
+      csalpat(i,m,2)=0.25
+      salbpat(i,m,2)=0.25
+      csalpat(i,m,3)=0.25
+      salbpat(i,m,3)=0.25
+      csalpat(i,m,4)=0.25
+      salbpat(i,m,4)=0.25
+
       if (snopak(i) > 0.) then
         snopat (i,m) = snopak (i)
         anpat  (i,m) = anpak  (i)
@@ -441,14 +462,14 @@ do i = 1,lonsl * ilat
     else
       gtpat  (i,iulak)  = gtpak(i)
       emispat(i,iulak)  = 0.97   ! emsw
-      csalpat(i,iulak,1) = alswpak(i)
-      salbpat(i,iulak,1) = alswpak(i)
-      csalpat(i,iulak,2) = allwpak(i)
-      salbpat(i,iulak,2) = allwpak(i)
-      csalpat(i,iulak,3) = allwpak(i)
-      salbpat(i,iulak,3) = allwpak(i)
-      csalpat(i,iulak,4) = allwpak(i)
-      salbpat(i,iulak,4) = allwpak(i)
+      csalpat(i,iulak,1)=0.05
+      salbpat(i,iulak,1)=0.05
+      csalpat(i,iulak,2)=0.05
+      salbpat(i,iulak,2)=0.05
+      csalpat(i,iulak,3)=0.05
+      salbpat(i,iulak,3)=0.05
+      csalpat(i,iulak,4)=0.05
+      salbpat(i,iulak,4)=0.05
     end if
   end if
   !
@@ -470,14 +491,14 @@ do i = 1,lonsl * ilat
     if (lrinpak(i) < 1.) then
       gtpat  (i,irlwt)  = gtpak(i)
       emispat(i,irlwt)  = 0.97   ! emsw
-      csalpat(i,irlwt,1) = alswpak(i)
-      salbpat(i,irlwt,1) = alswpak(i)
-      csalpat(i,irlwt,2) = allwpak(i)
-      salbpat(i,irlwt,2) = allwpak(i)
-      csalpat(i,irlwt,3) = allwpak(i)
-      salbpat(i,irlwt,3) = allwpak(i)
-      csalpat(i,irlwt,4) = allwpak(i)
-      salbpat(i,irlwt,4) = allwpak(i)
+      csalpat(i,irlwt,1)=0.05
+      salbpat(i,irlwt,1)=0.05
+      csalpat(i,irlwt,2)=0.05
+      salbpat(i,irlwt,2)=0.05
+      csalpat(i,irlwt,3)=0.05
+      salbpat(i,irlwt,3)=0.05
+      csalpat(i,irlwt,4)=0.05
+      salbpat(i,irlwt,4)=0.05
     end if
   end if
   !
@@ -500,14 +521,14 @@ do i = 1,lonsl * ilat
     if (sicnpak(i) < 1.) then
       gtpat  (i,iowat)  = gtpak(i)
       emispat(i,iowat)  = 0.97   ! emsw
-      csalpat(i,iowat,1) = alswpak(i)
-      salbpat(i,iowat,1) = alswpak(i)
-      csalpat(i,iowat,2) = allwpak(i)
-      salbpat(i,iowat,2) = allwpak(i)
-      csalpat(i,iowat,3) = allwpak(i)
-      salbpat(i,iowat,3) = allwpak(i)
-      csalpat(i,iowat,4) = allwpak(i)
-      salbpat(i,iowat,4) = allwpak(i)
+      csalpat(i,iowat,1)=0.05
+      salbpat(i,iowat,1)=0.05
+      csalpat(i,iowat,2)=0.05
+      salbpat(i,iowat,2)=0.05
+      csalpat(i,iowat,3)=0.05
+      salbpat(i,iowat,3)=0.05
+      csalpat(i,iowat,4)=0.05
+      salbpat(i,iowat,4)=0.05
     end if
   end if
 end do
@@ -627,6 +648,17 @@ call pkzeros2(cvsgpak,ijpak,ilev)
 call pkzeros2(almxpak,ijpak,ilev)
 call pkzeros2(almcpak,ijpak,ilev)
 
+!
+! * TKE.
+!
+tkempak=0.
+xlmpak=0.
+svarpak=0.
+xlmpat=0.
+!
+! * OTHERS.
+!
+
 wsnopak = 0.
 wtabpak = 0.
 zpndpak = 0.
@@ -644,31 +676,10 @@ call pkzeros2(slwcpak,ijpak,ilev)
 call pkzeros2(ometpak,ijpak,ilev)
 call pkzeros2(zdetpak,ijpak,ilev)
 call pkzeros2(clcvpak,ijpak,ilev)
-call pkzeros2(so4cpak,ijpak,ilev)
-call pkzeros2(so4cpal,ijpak,ilev)
 call pkzeros2(qwf0pal,ijpak,ilev)
 call pkzeros2(qwfmpal,ijpak,ilev)
 
 #if defined (agcm_ctem)
-!
-!     * initialize ctem related variables
-!
-      fsnowptl  = 0.
-      tcanoptl  = 0.
-      tcansptl  = 0.
-      taptl     = 0.
-      tbarptl   = 0.
-      tbarcptl  = 0.
-      tbarcsptl = 0.
-      tbargptl  = 0.
-      tbargsptl = 0.
-      thliqcptl = 0.
-      thliqgptl = 0.
-      thicecptl = 0.
-      ancsptl   = 0.
-      ancgptl   = 0.
-      rmlcsptl  = 0.
-      rmlcgptl  = 0.
 !
 !     * time varying.
 !

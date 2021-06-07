@@ -27,7 +27,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
-                          fourp1,  nlevo, phys_mpi, physici_entry_checkpoint, &
+                          fourp1,  nlevo, phys_mpi_config, physici_entry_checkpoint, &
                           physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -231,7 +231,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type
+  use phys_mpi_mod, only : phys_mpi_type, phys_mpi_config_type
   use physici_mod, only : physici
 #if defined use_cosp
       use cosp_defs
@@ -395,7 +395,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: nsecs
   integer, intent(in) :: ntracp
   integer, intent(in) :: ntrspec
-  type(phys_mpi_type), intent(inout) :: phys_mpi
+  type(phys_mpi_config_type), intent(inout) :: phys_mpi_config
+  type(phys_mpi_type) :: phys_mpi
   real :: pg
   real :: pi
   real :: pressg
@@ -606,7 +607,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
-  call phys_mpi%setup()
+  call phys_mpi%constructor(phys_mpi_config)
   !
   !     * unpack pak arrays into row arrays.
   !
@@ -1196,7 +1197,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                  sc(ixp(1)),sc(ixp(2))               )
 
   deallocate(sc)
-  call phys_mpi%finalize()
+  call phys_mpi%deconstructor(phys_mpi_config)
 
   return
 end

@@ -24,8 +24,9 @@
 
       function phystep_init (F_stepcount, F_stepdriver) result(F_istat)
         use phy_options
-        use solvar2	, only: SOLV
+        use solvar2, only: SOLV
         use msizes
+        use em_scenarios_defs, only : interp_ghgts
 
         implicit none
 
@@ -56,6 +57,7 @@
       integer::      xndate(14)
       integer:: nyears, i
       integer:: mmd(14),bmd(13),lmd(12),nmd(12)
+      integer, external :: msg_getUnit
 
       integer :: isst
       logical :: ls3hr,lsst
@@ -85,7 +87,13 @@
 
         isst=2
 
-        mynode = 0
+        mynode = msg_getUnit(MSG_INFO)
+        if (mynode <= 0) then
+           mynode = -1
+        else
+           mynode = 0
+        end if
+
         sec0 = 0
 
         err= wb_get ('phyinput/phyinread_dt' , delta_t)

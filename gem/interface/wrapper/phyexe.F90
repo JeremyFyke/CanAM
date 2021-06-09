@@ -31,7 +31,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use phybus
   use psizes_19
   use clip_boundary_values
-  !       use comrow12
+  use em_scenarios_defs, only : ivtau
   implicit none
 #include <arch_specific.hf>
   !
@@ -197,7 +197,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   ! qmw<<<
 
   ! qmw>>>
-  integer :: ivtau !<
   real, dimension(ni) :: gtano !<
   ! qmw<<<
 
@@ -372,9 +371,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !     * define whether running with explosive volcanoes or not.
   !
   iexplvol=0
-  ivtau=0
 #if defined (explvol)
-      ivtau=1
       iexplvol=1
 #endif
 

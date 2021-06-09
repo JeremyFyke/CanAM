@@ -65,7 +65,6 @@ module phy_options
       logical, save, public           :: lssp
       logical, save, public           :: lscosp
       logical, save, public           :: lstr
-      logical, save, public           :: interp_ghgts
 
       integer, save, public           :: moist
       integer, save, public           :: itrvar
@@ -206,60 +205,6 @@ module phy_options
       namelist /physics_cfgs/ qmin
       namelist /physics_cfgs_p/ qmin
 
-        integer, save, public           :: em_aerosols = -1
-        namelist /physics_cfgs/ em_aerosols
-        namelist /physics_cfgs_p/ em_aerosols
-        integer, save, public           :: conc_ozone = -1
-        namelist /physics_cfgs/ conc_ozone
-        namelist /physics_cfgs_p/ conc_ozone
-        integer, save, public           :: ghg_internal_init = 2
-        namelist /physics_cfgs/ ghg_internal_init
-        namelist /physics_cfgs_p/ ghg_internal_init
-        integer, save, public           :: ghg_co2 = -1
-        namelist /physics_cfgs/ ghg_co2
-        namelist /physics_cfgs_p/ ghg_co2
-        integer, save, public           :: ghg_ch4 = -1
-        namelist /physics_cfgs/ ghg_ch4
-        namelist /physics_cfgs_p/ ghg_ch4
-        integer, save, public           :: ghg_n2o = -1
-        namelist /physics_cfgs/ ghg_n2o
-        namelist /physics_cfgs_p/ ghg_n2o
-        integer, save, public           :: ghg_cfc11 = -1
-        namelist /physics_cfgs/ ghg_cfc11
-        namelist /physics_cfgs_p/ ghg_cfc11
-        integer, save, public           :: ghg_cfc12 = -1
-        namelist /physics_cfgs/ ghg_cfc12
-        namelist /physics_cfgs_p/ ghg_cfc12
-        integer, save, public           :: ghg_cfc113 = -1
-        namelist /physics_cfgs/ ghg_cfc113
-        namelist /physics_cfgs_p/ ghg_cfc113
-        integer, save, public           :: ghg_cfc114 = -1
-        namelist /physics_cfgs/ ghg_cfc114
-        namelist /physics_cfgs_p/ ghg_cfc114
-        integer, save, public           :: em_co2 = 0
-        namelist /physics_cfgs/ em_co2
-        namelist /physics_cfgs_p/ em_co2
-        integer, save, public           :: ghg_co2_offset = 0
-        namelist /physics_cfgs/ ghg_co2_offset
-        namelist /physics_cfgs_p/ ghg_co2_offset
-        integer, save, public           :: ghg_ch4_offset = 0
-        namelist /physics_cfgs/ ghg_ch4_offset
-        namelist /physics_cfgs_p/ ghg_ch4_offset
-        integer, save, public           :: ghg_n2o_offset = 0
-        namelist /physics_cfgs/ ghg_n2o_offset
-        namelist /physics_cfgs_p/ ghg_n2o_offset
-        integer, save, public           :: ghg_cfc11_offset = 0
-        namelist /physics_cfgs/ ghg_cfc11_offset
-        namelist /physics_cfgs_p/ ghg_cfc11_offset
-        integer, save, public           :: ghg_cfc12_offset = 0
-        namelist /physics_cfgs/ ghg_cfc12_offset
-        namelist /physics_cfgs_p/ ghg_cfc12_offset
-        integer, save, public           :: ghg_cfc113_offset = 0
-        namelist /physics_cfgs/ ghg_cfc113_offset
-        namelist /physics_cfgs_p/ ghg_cfc113_offset
-        integer, save, public           :: ghg_cfc114_offset = 0
-        namelist /physics_cfgs/ ghg_cfc114_offset
-        namelist /physics_cfgs_p/ ghg_cfc114_offset
 
       integer, save, public               :: nadv_Tr3d_ntr
 

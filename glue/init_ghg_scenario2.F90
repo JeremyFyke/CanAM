@@ -9,7 +9,7 @@
 #ifdef use_spectral
  subroutine init_ghg_scenario2(interp_ghgts,mynode)
 #elif defined use_gem
- subroutine init_ghg_scenario2(interp_ghgts,mynode,F_path_S)
+ subroutine init_ghg_scenario2(mynode, F_path_S)
 #endif
 
   !***********************************************************************
@@ -34,16 +34,16 @@
 
   implicit none
 
-#ifdef use_gem
-  character(len=*), intent(inout) :: F_path_S
-#endif
-
   !--- input
-  integer :: init_mode !<
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
+#ifdef use_spectral
   !--- output
-  logical, intent(inout) :: interp_ghgts !< Variable description\f$[units]\f$
+  logical, intent(inout) :: interp_ghgts !< Determine if GHG input data time interpolations are needed
+#elif defined use_gem
+  character(len=*), intent(inout) :: F_path_S
+  logical :: interp_ghgts !
+#endif
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -203,7 +203,7 @@
 #ifdef use_spectral
     call read_ghg_timeseries()
 #elif defined use_gem
-    call read_ghg_timeseries(F_path_S)
+    call read_ghg_timeseries(F_path_S, mynode)
 #endif
 
     !--- put the data just read into the appropriate array

@@ -28,7 +28,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use solvar2
    use debaexe
    use psizes_19
-   use phys_parm_defs
+   use em_scenarios_defs, only : irefyra, irefyro
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -111,14 +111,15 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <WhiteBoard.hf>
    include "phygrd.cdk"
 
-!QMW>>>
-      logical :: exist, ok
-      integer :: n, nc4to8, irefyra, irefyro, lcl_lni, lcl_lnj
-      external :: nc4to8
-      integer :: init_ghg_mode, ksalb
-      real :: pinv, fvort, pii
-      integer ::  mynode
+   logical :: exist, ok
+   integer :: n, lcl_lni, lcl_lnj
+   integer :: ksalb
+   real    :: pinv, fvort, pii
+   integer :: mynode
+   integer, external :: msg_getUnit
+   integer, external :: nc4to8
 
+!QMW>>>
       real*8 :: ptoit_8
 
       real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
@@ -134,7 +135,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    logical, save :: okinit = .false.
 
    character(len=1024) :: fichier, path
-   integer :: i, nv, myproc, ier, type, sizeof, ntr, options
+   integer :: i, nv, ier, type, sizeof, ntr, options
    real    :: dt0, dti0
    !---------------------------------------------------------------------
    integer :: nlevs
@@ -147,7 +148,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-   mynode = 0
+   mynode = msg_getUnit(MSG_INFO)
+   if (mynode <= 0) then
+      mynode = -1
+   else
+      mynode = 0
+   end if
+
    ier = wb_get('model/Vgrid/ptop', ptoit_8)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
    ptoit = ptoit_8
@@ -193,43 +200,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
      ibfb=0
      ibfb_froot=0
      itke=0
-
-   !--- Set the physical parameter defaults
-   pp_solar_const = 1361.0                   ! Units => W/m^2
-   pp_rdm_num_pert = 0                       ! Unitless
-   pp_mam_damp_gw_time = 1209600.0           ! Units => Seconds
-   pp_vtau_background = 1.0E-4               ! Unitless (pre-CMIP6 value)
-   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
-   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
-
-   !--- Set the default switches
-   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
-
-   !--- Set the adjustable parameter defaults
-   ap_uicefac = 4200.0
-!  ap_facaut = 0.1203704
-   ap_facaut = 1.3E+09/1.08E+10
-   ap_facacc = 15.0
-   ap_cdnc_fac = 100.0
-   ap_cdnc_exp = 0.2
-   ap_cdnc_scale = 0.6
-   ap_ct = 1.00E-3
-   ap_scale_scmbf = 0.03
-   ap_weight = 0.75
-   ap_fmax = 0.0002
-   ap_alf = 5.0E8
-   ap_taus1 = 21600.0
-   ap_c0fac = 0.02
-   ap_rkxmin = 0.1
-   ap_rkmn = 0.1
-   ap_rkhmin = 0.1
-   ap_rkqmin = 0.1
-   ap_xlmin = 10.0
-   ap_almc_min = 600.0
-   ap_csigma = 0.2
-   ap_scale_cvsg = 3.0E-3
-   ap_drngat = 0.1
-
 !
 !     * PHYSICAL CONSTANTS.
 !
@@ -257,7 +227,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       CALL HYDCON5(DELT)
 !
 !     * transfer namelist parameters from RPN namelists to those
-!     * used in CCCma code.
+!     * used in CanESM spectral core, specifically for the GHG emission scenarios.
       call cccma_nml
 !
 #if defined (use_mcica)
@@ -401,28 +371,17 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #endif
 
       !--- Initialize GHG time series arrays
-      inquire(file='GHG_SCENARIO',exist=ok)
-      if (ok) then
-        !--- Read GHG time series from the file GHG_SCENARIO
-        init_ghg_mode=1
-      else
-        !--- Assign GHG time series from internal data
-        init_ghg_mode=2
-      endif
-      !--- NOTE: If interp_ghgts is returned .False. then
+      !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-!      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
-      call init_ghg_scenario2(interp_ghgts, mynode,F_path_S)
+      call init_ghg_scenario2(mynode, F_path_S)
 
-#if defined (transient_aerosol_emissions)
-      call init_aerosol_scenario(irefyra,mynode)
-#else
+#if !defined (transient_aerosol_emissions)
+      ! Reset the canam_nml namelist input value
       irefyra=0
 #endif
 
-#if defined (transient_ozone_concentrations)
-      call init_ozone_scenario(irefyro,mynode)
-#else
+#if !defined (transient_ozone_concentrations)
+      ! Reset the canam_nml namelist input value
       irefyro=0
 #endif
 

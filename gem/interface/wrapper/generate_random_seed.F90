@@ -6,6 +6,7 @@
 !
  subroutine generate_random_seed(Minx, Maxx, Miny, Maxy, kount)
    use phy_put_mod
+   use phys_parm_defs, only : pp_rdm_num_pert
    implicit none
 
    integer, intent(in) :: Minx, Maxx, Miny, Maxy
@@ -24,7 +25,7 @@
    call random_seed (SIZE = n_size)
    allocate (iseed(n_size))
 
-   iseed(:) = abs(kount) * 2 + 2
+   iseed(:) = abs(kount) * 2 + 2 + pp_rdm_num_pert
    call random_seed(PUT = iseed(1:n_size))
 
    allocate(F_ran(Minx:Maxx, Miny:Maxy, 4))

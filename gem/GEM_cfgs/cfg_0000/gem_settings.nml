@@ -82,10 +82,10 @@
               'CO2,hzd=1,mono=1,mass=0,min=0.' ,
 
   Grd_rcoef = 3., 15.
- 
+
   Inp_npes   = 4 , Out3_npes = 1 ,
 
-  Sol_type_S = 'DIRECT'        , Sol_yyg_eps = 1.e-04  
+  Sol_type_S = 'DIRECT'        , Sol_yyg_eps = 1.e-04
 
   Cstv_tstr_8     = 240.0
 
@@ -141,28 +141,43 @@
  tile_iwt_S= ' WAT',' SIC',
  iflm = 1,
 
-      em_aerosols       = -1 ,
-      conc_ozone        = -1 ,
-      ghg_internal_init =  2 ,
-      ghg_co2           = -1 ,
-      ghg_ch4           = -1 ,
-      ghg_n2o           = -1 ,
-      ghg_cfc11         = -1 ,
-      ghg_cfc12         = -1 ,
-      ghg_cfc113        = -1 ,
-      ghg_cfc114        = -1 ,
-      em_co2            =  0 ,
-      ghg_co2_offset    =  0 ,
-      ghg_ch4_offset    =  0 ,
-      ghg_n2o_offset    =  0 ,
-      ghg_cfc11_offset  =  0 ,
-      ghg_cfc12_offset  =  0 ,
-      ghg_cfc113_offset =  0 ,
-      ghg_cfc114_offset =  0 ,
-
       icsw   = 3600,
       iclw   = 3600,
       israd  = 21600,
 
       gspong = .true.
+
+ indiag_list_s = ' ',
+/
+
+&em_scenario_cfgs
+      aerosol_scn_mode = -1 ,
+      co2_scn_mode      = 0 ,
+      ozone_scn_mode   = -1 ,
+
+      ghg_co2_scn_mode     = -1 ,
+      ghg_ch4_scn_mode     = -1 ,
+      ghg_n2o_scn_mode     = -1 ,
+      ghg_f11_scn_mode     = -1 ,
+      ghg_f12_scn_mode     = -1 ,
+      ghg_f113_scn_mode    = -1 ,
+      ghg_f114_scn_mode    = -1 ,
+      ghg_co2_scn_offset   =  0 ,
+      ghg_ch4_scn_offset   =  0 ,
+      ghg_n2o_scn_offset   =  0 ,
+      ghg_f11_scn_offset   =  0 ,
+      ghg_f12_scn_offset   =  0 ,
+      ghg_f113_scn_offset  =  0 ,
+      ghg_f114_scn_offset  =  0 ,
+
+      vtaufile_type = 0 ,
+/
+
+&phys_parm
+/
+
+&switches
+/
+
+&adjustable_parm
 /

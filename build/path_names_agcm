@@ -586,6 +586,10 @@
 ../spectral_canesm/modl/undotf1.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
+../spectral_canesm/init_ozone_scenario.F90
+../spectral_canesm/init_aerosol_scenario.F90
+../spectral_canesm/ozone_defs.F90
+../spectral_canesm/aerosol_defs.F90
 ../glue/psizes_19.F90
 ../glue/solvar2.F90
 ../glue/toplw.F90
@@ -601,13 +605,9 @@
 ../glue/mamrad_sizes.F90
 ../glue/comrow12.h
 ../glue/xit2.F90
-../glue/ozone_defs.F90
 ../glue/ghgts2_defs.F90
 ../glue/saving9.F90
-../glue/init_aerosol_scenario.F90
 ../glue/savingx.F90
 ../glue/init_ghg_scenario2.F90
-../glue/aerosol_defs.F90
 ../glue/read_ghg_timeseries.F90
 ../glue/interp_ghg_scenario2.F90
-../glue/init_ozone_scenario.F90

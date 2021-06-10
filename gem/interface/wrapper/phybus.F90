@@ -12,23 +12,8 @@
 !!
 !! All tiled fields are instantaneous unless otherwise noted.
 !C===================================================================
-!C     * GENERAL PHYSICS ARRAYS.
+!C     * GENERAL PHYSICS BUS AND BUS INDICES DECLARATION .
 !C
-!      REAL LUINROW,LUIMROW,LRINROW,LRIMROW
-!      REAL ILMOROW,LLAKROW,LDMXROW,LZICROW
-#if defined (flake)
-!      REAL LTAVROW,LTICROW,LTSNROW,LSHPROW
-!      REAL LTMXROW,LTWBROW,LZSNROW
-#endif
-#if defined (cslm)
-!      REAL NLKLROW
-#endif
-!      REAL LAMNROT,LAMXROT,LNZ0ROT,MVROT
-!      REAL MVROW,NO3ROW,NH3ROW,NH4ROW,NO3ROL,NH3ROL,NH4ROL
-!      REAL LW_EXT_SA_ROW, LW_EXT_SA_ROL,
-!     &     LW_SSA_SA_ROW, LW_SSA_SA_ROL,
-!     &     LW_G_SA_ROW,   LW_G_SA_ROL
-!      REAL NTROW,N20ROW,N50ROW,N100ROW,N200ROW
 !
 module phybus
    public
@@ -838,8 +823,9 @@ module phybus
         integer ::                 N_CFRDROL  =0
 #endif
 !C
-#if defined explvol
         integer ::                 N_VTAUROW  =0
+        integer ::                 N_TROPROW  =0
+#if defined explvol
         integer ::                 N_VTAUROL  =0
         integer ::           N_SW_EXT_SA_ROW  =0
         integer ::           N_SW_EXT_SA_ROL  =0
@@ -867,7 +853,6 @@ module phybus
         integer ::          N_W110GCM_SA_ROL  =0
         integer ::          N_PRESURE_SA_ROW  =0
         integer ::          N_PRESURE_SA_ROL  =0
-        integer ::                 N_TROPROW  =0
         integer ::                 N_TROPROL  =0
 #endif
         integer ::                 N_SPOTROW  =0

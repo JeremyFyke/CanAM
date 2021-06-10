@@ -30,7 +30,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use phy_options
   use phybus
   use psizes_19
-  use clip_boundary_values
   use em_scenarios_defs, only : ivtau
   implicit none
 #include <arch_specific.hf>
@@ -45,7 +44,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: nk !<
   real :: e(esiz) !<
   real :: d(dsiz) !<
-  real :: f(fsiz) !<
+  real, target :: f(fsiz) !<
   real :: v(vsiz) !<
   !
   !
@@ -84,13 +83,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   ! implicites
   !
-  ! qmw#include "phy_macros_f.h"
-
-  !#include "psizes_18.cdk"
-  !#include "comrow12.cdk"
-  !#include "debaexe.cdk"
 #include "setaexe.cdk"
-#include "comrow12.cdk"
   !
   ! modules
   !
@@ -113,9 +106,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   real :: dtadv !<
   real :: savemon !<
   real :: saverad !<
-
-  integer, save :: kstart !<
-  logical, save :: kstart_done = .false. !<
 
   !
   !     common blocks from spwcon10.
@@ -196,15 +186,10 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer, dimension(ntracp) :: iaind !<
   ! qmw<<<
 
-  ! qmw>>>
-  real, dimension(ni) :: gtano !<
-  ! qmw<<<
-
+  real, pointer, dimension(:, :) :: ometrow
 
   !
   !***********************************************************************
-  !
-  !      external bus2rowi
   !
   !----------------------------------------------------------------
   !     documentation of cccma internal variables which have been added:
@@ -246,64 +231,12 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: soit !<
 
   v=0.
-  call bus2rowi (f,v,d,ni,nk-1)
 
-  call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
-
-  if (kount/=0) then
-    do i=0, ni-1
-      if (f(n_farerot + ik(i,iowat)+1)>0.0) then
-        f(n_gtrot +ik(i,iowat)+1)=f(wrk_sst +i)
-      end if
-    end do
-
-    do i=0, ni-1
-      f(n_sicrow +i) =f(wrk_sic +i)
-      f(n_sicnrow +i)=f(wrk_sicn +i)
-    end do
-  end if
-
-  gtano=0.
-  call apply_clipping_gt_sic_sicn(gtrot(:,iowat),gtano,sicrow, &
-     sicnrow,flndrow,ni,1,ni,45.0,271.2)
-
-
-  ! sic_min and t_freeze will be in the gem_setting in the future
-  !        call apply_clipping_gt_sic_sicn(gtrow,gtano,sicrow,sicnrow,
-  !     +  flndrow,ni,1,ni,sic_min,t_freeze)
+  call ent2per(f, fsiz, d, dsiz, ni, nk-1, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus
   !     -------------------------------
-  if (.not.kstart_done) then
-    kstart=kount
-    kstart_done = .true.
-  end if
-
-#if defined (agcm_ctem)
-      if (kstart==kount) then
-!
-! ctem - initialize intercellular co2 concentrations to zero
-!
-          tartl = 0.
-       fsnowrtl = 0.
-       tcanortl = 0.
-       tcansrtl = 0.
-        tbarrtl = 0.
-       tbarcrtl = 0.
-      tbarcsrtl = 0.
-       tbargrtl = 0.
-      tbargsrtl = 0.
-      thliqcrtl = 0.
-      thliqgrtl = 0.
-        ancsrtl = 0.
-        ancgrtl = 0.
-       rmlcsrtl = 0.
-       rmlcgrtl = 0.
-      thicecrtl = 0.
-      end if
-#endif
-
   do k = 1,nk-1
     do i = 1,ni
       tempg(i,k) = d(tplus  +ik(i,k))
@@ -473,6 +406,9 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     store rpn vertical velocity/p in cccm diagnostic field.
   !
+  nullify(ometrow)
+  if (n_ometrow > 0) ometrow(1:ni, 1:nk-1) => f(n_ometrow:)
+
   do k=1,nk-1
     do i=1,ni
       p            = pressg(i)*shj(i,k)
@@ -525,6 +461,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
        ivtau,                                                           &
        kstart,  kount,    gmt,  moist,                                  &
          nk,      1, ni,                                                &
+         fsiz,  f,                                                      &
       itrac,itraflx,                                                    &
      itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
      iaind,ntracp,itrsrf,contrac,mw,tmin)

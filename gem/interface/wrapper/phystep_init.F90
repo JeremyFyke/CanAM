@@ -27,6 +27,7 @@
         use solvar2, only: SOLV
         use msizes
         use em_scenarios_defs, only : interp_ghgts
+        use debaexe, only: kstart
 
         implicit none
 
@@ -176,6 +177,8 @@
       israd  =max(1,nint( israd/delt)) ! 6 or 24 hrs output for gemlam cryj
       issp   =max(1,nint( issp/delt))  ! 1/2 day
       istr   =max(1,nint( istr/delt))  ! 1 day
+
+      kstart = F_stepcount
       endif
 
       call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &

@@ -20,6 +20,9 @@ subroutine physici(jlat, &
                          ivtau, &
                          kstart,  kount,    gmt,  moist, &
                          lev,    il1,    il2, &
+#if defined use_gem
+                         fsiz,   fbus, &
+#endif
                          itrac,itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
                          iaind,ntracp,itrsrf,contrac,mw,tmin)
@@ -590,6 +593,9 @@ subroutine physici(jlat, &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol
+#if defined use_gem
+   use phybus
+#endif
   !
   implicit none
   real :: aggrol
@@ -766,8 +772,6 @@ subroutine physici(jlat, &
   !
 #ifdef use_spectral
 #include "comrow12.h"
-#elif defined use_gem
-#include "comrow12.cdk"
 #endif
   !
   !     * i/o arrays transformed from spectral domain.
@@ -1534,6 +1538,13 @@ integer :: iswath !<
   real*8 :: xtvit0(ntrac) !<
   real*8 :: xsfxcorr(ntrac) !<
   common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
+
+#if defined use_gem
+  integer, intent(in) :: fsiz
+  real, dimension(fsiz), intent(inout), target :: fbus
+#define PHYPTRDCL
+#include "comrow12.cdk"
+#endif
   !=====================================================================
   !     * set debug "HOOKS".
   !
@@ -1548,6 +1559,12 @@ integer :: iswath !<
   !     * abort after initial timestep if any of incoming {sicn,sic,sno}
   !     * are negative.
   !
+
+#if defined use_gem
+#undef PHYPTRDCL
+#include "comrow12.cdk"
+#endif
+
   if (kount>0) then
     do i=il1,il2
       if (sicnrow(i)<0. .or. snorow(i)<0. .or. &

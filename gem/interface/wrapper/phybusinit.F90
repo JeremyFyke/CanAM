@@ -14,22 +14,6 @@
 !C===================================================================
 !C     * GENERAL PHYSICS ARRAYS.
 !C
-!      REAL LUINROW,LUIMROW,LRINROW,LRIMROW
-!      REAL ILMOROW,LLAKROW,LDMXROW,LZICROW
-#if defined (flake)
-!      REAL LTAVROW,LTICROW,LTSNROW,LSHPROW
-!      REAL LTMXROW,LTWBROW,LZSNROW
-#endif
-#if defined (cslm)
-!      REAL NLKLROW
-#endif
-!      REAL LAMNROT,LAMXROT,LNZ0ROT,MVROT
-!      REAL MVROW,NO3ROW,NH3ROW,NH4ROW,NO3ROL,NH3ROL,NH4ROL
-!      REAL LW_EXT_SA_ROW, LW_EXT_SA_ROL,
-!     &     LW_SSA_SA_ROW, LW_SSA_SA_ROL,
-!     &     LW_G_SA_ROW,   LW_G_SA_ROL
-!      REAL NTROW,N20ROW,N50ROW,N100ROW,N200ROW
-!
 !
       Subroutine phybusinit (n,nk)
         use phy_options
@@ -1047,10 +1031,10 @@
         call gesdict (n, nk,              N_XTVIROW , 'VN=             N_XTVIROW ;ON=VIxx ;VD=                   XTVIROW  Average vertically-integrated tracer amount over save period [Kg/m2] ;VS=row*'//                 C_NTRAC//' ;VB=p1' )
 !
         call gesdict (n, nk,              N_XTVIROM , 'VN=             N_XTVIROM ;ON=VMxx ;VD=                            XTVIROM  Monthly-average vertically-integrated tracer amount [Kg/m2] ;VS=row*'//                 C_NTRAC//' ;VB=p1' )
-!
-        call gesdict (n, nk,              N_XWF0ROL , 'VN=             N_XWF0ROL ;ON=W0xx ;VD=                   XWF0ROL  Absolute value of tracer physics tendencies at time T0 [(Kg/Kg)/sec] ;VS=sls*'//                 C_NTRAC//' ;VB=p1' )
-!
-        call gesdict (n, nk,              N_XWFMROL , 'VN=             N_XWFMROL ;ON=WMxx ;VD=                  XWFMROL  Absolute value of tracer physics tendencies at time T-1 [(Kg/Kg)/sec] ;VS=sls*'//                 C_NTRAC//' ;VB=p1' )
+! Only used in spectral core
+!        call gesdict (n, nk,              N_XWF0ROL , 'VN=             N_XWF0ROL ;ON=W0xx ;VD=                   XWF0ROL  Absolute value of tracer physics tendencies at time T0 [(Kg/Kg)/sec] ;VS=sls*'//                 C_NTRAC//' ;VB=p1' )
+! Only used in spectral core
+!        call gesdict (n, nk,              N_XWFMROL , 'VN=             N_XWFMROL ;ON=WMxx ;VD=                  XWFMROL  Absolute value of tracer physics tendencies at time T-1 [(Kg/Kg)/sec] ;VS=sls*'//                 C_NTRAC//' ;VB=p1' )
 !C
 !C     * LAND SURFACE SCHEME ARRAYS.
 !C
@@ -1598,9 +1582,11 @@
         call gesdict (n, nk,              N_CFRDROL , 'VN=             N_CFRDROL ;ON=FRDL ;VD=              CFRDROL  Grid-averaged heterotrophic respiration from litter pool [u-mol CO2/m2.s] ;VS=row                                ;VB=p1' )
 #endif
 !C
-#if defined explvol
-!
         call gesdict (n, nk,              N_VTAUROW , 'VN=             N_VTAUROW ;ON=VTAU ;VD=                                    VTAUROW  Explosive volcano optical thickness [dimensionless] ;VS=row                                ;VB=p1' )
+!
+        call gesdict (n, nk,              N_TROPROW , 'VN=             N_TROPROW ;ON=TROP ;VD=                                                                  TROPROW  Tropopause height [m] ;VS=row                                ;VB=p1' )
+!
+#if defined explvol
 !
         call gesdict (n, nk,              N_VTAUROL , 'VN=             N_VTAUROL ;ON=VTAL ;VD=                                   VTAUROL  Target interpolation field for VTAU [dimensionless]  ;VS=row                                 ;VB=p1 ;IN= VTAL ')
 !
@@ -1655,8 +1641,6 @@
         call gesdict (n, nk,       N_PRESURE_SA_ROW , 'VN=      N_PRESURE_SA_ROW ;ON=PRSP ;VD=               PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa] ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
         call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ')
-!
-        call gesdict (n, nk,              N_TROPROW , 'VN=             N_TROPROW ;ON=TROP ;VD=                                                                  TROPROW  Tropopause height [m] ;VS=row                                ;VB=p1' )
 !
         call gesdict (n, nk,              N_TROPROL , 'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=row                                 ;VB=p1 ;IN= TROL ')
 #endif

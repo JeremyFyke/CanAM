@@ -6,8 +6,9 @@
 
 #include "cppdef_config.h"
 
-	MODULE debaexe
-        use msizes
+ module debaexe
+   implicit none
+
       integer ntrac_bigsize
       integer tile_bigsize
       integer, save  :: lcl_i0
@@ -71,8 +72,10 @@
 
       real tmin
       common /constr/tmin(ntrac_bigsize)
+
+      integer :: kstart
 !
-	END MODULE debaexe
+ end module debaexe
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

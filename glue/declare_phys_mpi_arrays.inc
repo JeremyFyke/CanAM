@@ -6,6 +6,7 @@
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLCVROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLDROW
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CLWROW
+
   real ALLOCABLE_, dimension(ILG_DIM_,NBS_DIM_) ::  CSALROL
   real ALLOCABLE_, dimension(ILG_DIM_,IM_DIM_,NBS_DIM_) ::  CSALROT
   real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) ::  CVARROW
@@ -774,8 +775,8 @@
   real ALLOCABLE_, dimension(ILG_DIM_) ::  GRSFROW   ! grassFrac
   real ALLOCABLE_, dimension(ILG_DIM_) ::  BDTFROW   ! treeFracBdlDcd
   real ALLOCABLE_, dimension(ILG_DIM_) ::  BETFROW   ! treeFracBdlEvg
-  integer ALLOCABLE_, dimension(ILG_DIM_) ::  NDTFROW   ! treeFracNdlDcd
-  integer ALLOCABLE_, dimension(ILG_DIM_) ::  NETFROW   ! treeFracNdlEvg
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  NDTFROW   ! treeFracNdlDcd
+  real ALLOCABLE_, dimension(ILG_DIM_) ::  NETFROW   ! treeFracNdlEvg
   real ALLOCABLE_, dimension(ILG_DIM_) ::  TREEROW   ! treeFrac
   real ALLOCABLE_, dimension(ILG_DIM_) ::  VEGFROW   ! vegFrac
   real ALLOCABLE_, dimension(ILG_DIM_) ::  C3PFROW   ! c3PftFrac

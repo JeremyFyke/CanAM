@@ -1,5 +1,4 @@
 #include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -212,937 +211,943 @@
 !     * nov 26/2006 - m.lazare.    - two extra new fields ("DMC" and "SMC")
 !     *                              under control of "%IF DEF,XTRACONV".
 !=========================================================================
+module compak
+
+use psizes_19
+
+implicit none
+
 !     * general physics arrays.
 !
-real :: ilslpak !<
-real :: jlpak !<
+real, target :: ilslpak !<
+real, target :: jlpak !<
 !
-real :: luinpak !<
-real :: luimpak !<
-real :: lrinpak !<
-real :: lrimpak !<
-real :: ilmopak !<
-real :: llakpak !<
-real :: ldmxpak !<
-real :: lzicpak !<
+real, target :: luinpak !<
+real, target :: luimpak !<
+real, target :: lrinpak !<
+real, target :: lrimpak !<
+real, target :: ilmopak !<
+real, target :: llakpak !<
+real, target :: ldmxpak !<
+real, target :: lzicpak !<
 #if defined (flake)
-real :: ltavpak !<
-real :: lticpak !<
-real :: ltsnpak !<
-real :: lshppak !<
-real :: ltmxpak !<
-real :: ltwbpak !<
-real :: lzsnpak !<
+real, target :: ltavpak !<
+real, target :: lticpak !<
+real, target :: ltsnpak !<
+real, target :: lshppak !<
+real, target :: ltmxpak !<
+real, target :: ltwbpak !<
+real, target :: lzsnpak !<
 #endif
 #if defined (cslm)
-real :: nlklpak !<
+real, target :: nlklpak !<
 #endif
 !
-real :: lamnpat !<
-real :: lamxpat !<
-real :: lnz0pat !<
-real :: mvpat !<
-real :: mvpak !<
-real :: no3pak !<
-real :: nh3pak !<
-real :: nh4pak !<
-real :: no3pal !<
-real :: nh3pal !<
-real :: nh4pal !<
-real :: randompak !<
-real*8 :: radjpak !<
-real*8 :: wjpak !<
-real :: lonupak !<
-real :: londpak !<
-real :: latupak !<
-real :: latdpak !<
-real :: lw_ext_sa_pak !<
-real :: lw_ext_sa_pal !<
-real :: lw_ssa_sa_pak !<
-real :: lw_ssa_sa_pal !<
-real :: lw_g_sa_pak !<
-real :: lw_g_sa_pal !<
-real :: ntpak !<
-real :: n20pak !<
-real :: n50pak !<
-real :: n100pak !<
-real :: n200pak !<
+real, target :: lamnpat !<
+real, target :: lamxpat !<
+real, target :: lnz0pat !<
+real, target :: mvpat !<
+real, target :: mvpak !<
+real, target :: no3pak !<
+real, target :: nh3pak !<
+real, target :: nh4pak !<
+real, target :: no3pal !<
+real, target :: nh3pal !<
+real, target :: nh4pal !<
+real, target :: randompak !<
+real*8, target :: radjpak !<
+real*8, target :: wjpak !<
+real, target :: lonupak !<
+real, target :: londpak !<
+real, target :: latupak !<
+real, target :: latdpak !<
+real, target :: lw_ext_sa_pak !<
+real, target :: lw_ext_sa_pal !<
+real, target :: lw_ssa_sa_pak !<
+real, target :: lw_ssa_sa_pal !<
+real, target :: lw_g_sa_pak !<
+real, target :: lw_g_sa_pal !<
+real, target :: ntpak !<
+real, target :: n20pak !<
+real, target :: n50pak !<
+real, target :: n100pak !<
+real, target :: n200pak !<
 
-  real :: abb1pak
-  real :: abb1pal
-  real :: abb2pak
-  real :: abb2pal
-  real :: abb3pak
-  real :: abb3pal
-  real :: abb4pak
-  real :: abb4pal
-  real :: abb5pak
-  real :: abb5pal
-  real :: abbtpak
-  real :: abbtpal
-  real :: abs1pak
-  real :: abs1pal
-  real :: abs2pak
-  real :: abs2pal
-  real :: abs3pak
-  real :: abs3pal
-  real :: abs4pak
-  real :: abs4pal
-  real :: abs5pak
-  real :: abs5pal
-  real :: abstpak
-  real :: abstpal
-  real :: ailcbpat
-  real :: ailcgpat
-  real :: ailcpat
-  real :: algdnpat
-  real :: algdvpat
-  real :: algwnpat
-  real :: algwvpat
-  real :: alicpat
-  real :: almcpak
-  real :: almxpak
-  real :: alphpak
-  real :: altipak
-  real :: alvcpat
-  real :: ancgptl
-  real :: ancsptl
-  real :: anpak
-  real :: anpat
-  real :: bairpak
-  real :: bairpal
-  real :: baltpal
-  real :: bbiopak
-  real :: bbiopal
-  real :: bcdpak
-  real :: bcdpal
-  real :: bcsnpak
-  real :: bcsnpat
-  real :: bcspak
-  real :: bdtfpak
-  real :: begipal
-  real :: begkpal
-  real :: beglpal
-  real :: begopal
-  real :: begpal
-  real :: betfpak
-  real :: bfirpak
-  real :: bfirpal
-  real :: bipat
-  real :: blakpak
-  real :: bleafcpat
-  real :: bmasvpat
-  real :: brfrpak
-  real :: bsfcpak
-  real :: bsfcpal
-  real :: bshipak
-  real :: bshipal
-  real :: bstkpak
-  real :: bstkpal
-  real :: bwgipal
-  real :: bwgkpal
-  real :: bwglpal
-  real :: bwgopal
-  real :: bwgpal
-  real :: c3crpak
-  real :: c3grpak
-  real :: c3pfpak
-  real :: c4crpak
-  real :: c4grpak
-  real :: c4pfpak
-  real :: calicpat
-  real :: calvcpat
-  real :: capepak
-  real :: cbmfpal
-  real :: cbrnpak
-  real :: cdcbpak
-  real :: cdcbpal
-  real :: cdebpak
-  real :: cdebpat
-  real :: cfcanpat
-  real :: cffdpak
-  real :: cffvpak
-  real :: cfgppak
-  real :: cfgppal
-  real :: cfhtpak
-  real :: cfldpak
-  real :: cflfpak
-  real :: cflhpak
-  real :: cfluxcgpat
-  real :: cfluxcspat
-  real :: cflvpak
-  real :: cfnbpak
-  real :: cfnepak
-  real :: cfnlpak
-  real :: cfnppak
-  real :: cfnrpak
-  real :: cfnspak
-  real :: cfrdpak
-  real :: cfrdpal
-  real :: cfrgpak
-  real :: cfrhpak
-  real :: cfrhpal
-  real :: cfrmpak
-  real :: cfrvpak
-  real :: cfrvpal
-  real :: ch4hpak
-  real :: ch4npak
-  real :: chfxpak
-  real :: chumpak
-  real :: chumpat
-  real :: cicpak
-  real :: cict3hpak
-  real :: cictpak
-  real :: cictpal
-  real :: cinhpak
-  real :: claipak
-  real :: claypat
-  real :: clbpal
-  real :: clbpat
-  real :: clcvpak
-  real :: cldapak
-  real :: cldapal
-  real :: cldopak
-  real :: cldopal
-  real :: cldpak
-  real :: cldt3hpak
-  real :: cldtpak
-  real :: cldtpal
-  real :: clndpak
-  real :: clwpak
-  real :: clwt3hpak
-  real :: clwtpak
-  real :: clwtpal
-  real :: cmascpat
-  real :: cmaspat
-  real :: co2cg1pat
-  real :: co2cg2pat
-  real :: co2cs1pat
-  real :: co2cs2pat
-  real :: cqfxpak
-  real :: crpfpak
-  real :: csalpal
-  real :: csalpat
-  real :: csbpal
-  real :: csbpat
-  real :: cscbpak
-  real :: cscbpal
-  real :: csdbpal
-  real :: csdbpat
-  real :: csdpal
-  real :: csdpat
-  real :: csfbpal
-  real :: csfbpat
-  real :: csfpal
-  real :: csfpat
-  real :: cszpal
-  real :: curfpak
-  real :: cvarpak
-  real :: cvegpak
-  real :: cvegpat
-  real :: cvglpak
-  real :: cvgrpak
-  real :: cvgspak
-  real :: cvmcpak
-  real :: cvsgpak
-  real :: cw1dpak
-  real :: cw2dpak
-  real :: dd4pak
-  real :: dd6pak
-  real :: ddbpak
-  real :: dddpak
-  real :: ddopak
-  real :: ddspak
-  real :: deltpak
-  real :: delupak
-  real :: depbpak
-  real :: dlatpak
-  real :: dlonpak
-  real :: dlzwpat
-  real :: dmcdpak
-  real :: dmcpak
-  real :: dmcpal
-  real :: dmcupak
-  real :: dmsopak
-  real :: dmsopal
-  real :: dox4pak
-  real :: doxdpak
-  real :: dpthpak
-  real :: dpthpat
-  real :: drnpat
-  real :: drpak
-  real :: dtmppak
-  real :: dustpak
-  real :: duthpak
-  real :: duwdpak
-  real :: dzgpak
-  real :: ea55pak
-  real :: ea55pal
-  real :: eaibpak
-  real :: eaiopak
-  real :: eaispak
-  real :: eco2pak
-  real :: eco2pal
-  real :: edmspak
-  real :: edmspal
-  real :: edslpak
-  real :: edsopak
-  real :: efibpak
-  real :: efiopak
-  real :: efispak
-  real :: ehcvpak
-  real :: ehevpak
-  real :: emispak
-  real :: emispat
-  real :: envpak
-  real :: eostpak
-  real :: eostpal
-  real :: escvpak
-  real :: esdpak
-  real :: esevpak
-  real :: esfbpak
-  real :: esfopak
-  real :: esfspak
-  real :: estbpak
-  real :: estopak
-  real :: estspak
-  real :: esvcpak
-  real :: esvepak
-  real :: exb1pak
-  real :: exb1pal
-  real :: exb2pak
-  real :: exb2pal
-  real :: exb3pak
-  real :: exb3pal
-  real :: exb4pak
-  real :: exb4pal
-  real :: exb5pak
-  real :: exb5pal
-  real :: exbtpak
-  real :: exbtpal
-  real :: expwpak
-  real :: exs1pak
-  real :: exs1pal
-  real :: exs2pak
-  real :: exs2pal
-  real :: exs3pak
-  real :: exs3pal
-  real :: exs4pak
-  real :: exs4pal
-  real :: exs5pak
-  real :: exs5pal
-  real :: exstpak
-  real :: exstpal
-  real :: fa10pak
-  real :: fa1pak
-  real :: fa2pak
-  real :: fairpak
-  real :: fairpal
-  real :: fallhpat
-  real :: fallpak
-  real :: farepat
-  real :: fbbcpak
-  real :: fbbcpal
-  real :: fcancpat
-  real :: fcanpat
-  real :: fcappak
-  real :: fcolpak
-  real :: fcolpat
-  real :: fcoopak
-  real :: fdl3hpak
-  real :: fdlc3hpak
-  real :: fdlcpak
-  real :: fdlcpal
-  real :: fdlcpat
-  real :: fdlpak
-  real :: fdlpal
-  real :: fdlpat
-  real :: fladpal
-  real :: flampak
-  real :: flampal
-  real :: flanpak
-  real :: flanpal
-  real :: flaupal
-  real :: flcdpal
-  real :: flcupal
-  real :: flg3hpak
-  real :: flgcpak
-  real :: flggpak
-  real :: flglpak
-  real :: flgnpak
-  real :: flgpak
-  real :: flgpal
-  real :: flgpat
-  real :: flgvpak
-  real :: flkrpak
-  real :: flkupak
-  real :: flndpak
-  real :: fnlapak
-  real :: fnlpak
-  real :: fnpak
-  real :: fnpat
-  real :: foulgrd
-  real :: fsadpal
-  real :: fsampak
-  real :: fsampal
-  real :: fsanpak
-  real :: fsanpal
-  real :: fsaupal
-  real :: fscdpal
-  real :: fscupal
-  real :: fsd3hpak
-  real :: fsdbpal
-  real :: fsdbpat
-  real :: fsdcpak
-  real :: fsdpak
-  real :: fsdpal
-  real :: fsdpat
-  real :: fsfbpal
-  real :: fsfbpat
-  real :: fsfpal
-  real :: fsfpat
-  real :: fsg3hpak
-  real :: fsgc3hpak
-  real :: fsgcpak
-  real :: fsgcpal
-  real :: fsggpak
-  real :: fsgipal
-  real :: fsglpak
-  real :: fsgnpak
-  real :: fsgopal
-  real :: fsgpak
-  real :: fsgpal
-  real :: fsgpat
-  real :: fsgvpak
-  real :: fsipal
-  real :: fsipat
-  real :: fslopak
-  real :: fslopal
-  real :: fsnowptl
-  real :: fso3hpak
-  real :: fsopak
-  real :: fsopal
-  real :: fsr3hpak
-  real :: fsrc3hpak
-  real :: fsrcpak
-  real :: fsrcpal
-  real :: fsrpak
-  real :: fsrpal
-  real :: fss3hpak
-  real :: fssbpal
-  real :: fssbpat
-  real :: fssc3hpak
-  real :: fsscbpal
-  real :: fsscbpat
-  real :: fsscpak
-  real :: fsscpal
-  real :: fsspak
-  real :: fsspal
-  real :: fsvpak
-  real :: fsvpal
-  real :: fsvpat
-  real :: ftoxpak
-  real :: ftoypak
-  real :: fvgpak
-  real :: fvnpak
-  real :: gampak
-  real :: gapak
-  real :: gflxpak
-  real :: gicnpak
-  real :: gleafcpat
-  real :: gredpak
-  real :: grkspat
-  real :: growtpat
-  real :: grsfpak
-  real :: gsnopak
-  real :: gtapak
-  real :: gtpak
-  real :: gtpal
-  real :: gtpat
-  real :: gtpax
-  real :: gustpak
-  real :: h2o2pak
-  real :: h2o2pal
-  real :: hblpak
-  real :: hcpspat
-  real :: hfcgpak
-  real :: hfclpak
-  real :: hfcnpak
-  real :: hfcvpak
-  real :: hfl3hpak
-  real :: hflgpak
-  real :: hflipal
-  real :: hfllpak
-  real :: hflnpak
-  real :: hflpak
-  real :: hflvpak
-  real :: hfs3hpak
-  real :: hfsgpak
-  real :: hfsipal
-  real :: hfslpak
-  real :: hfsnpak
-  real :: hfspak
-  real :: hfsvpak
-  real :: hlakpak
-  real :: hmfgpak
-  real :: hmflpak
-  real :: hmfnpak
-  real :: hmfvpak
-  real :: hno3pak
-  real :: hno3pal
-  real :: hrlcpak
-  real :: hrlpak
-  real :: hrscpak
-  real :: hrspak
-  real :: hseapal
-  integer :: igdrpat
-  integer :: iseedpak
-  integer :: isndpat
-  integer :: ndtfpak
-  integer :: netfpak
-  real :: o3cpak
-  real :: o3cpal
-  real :: o3pak
-  real :: o3pal
-  real :: oairpak
-  real :: oairpal
-  real :: obiopak
-  real :: obiopal
-  real :: odb1pak
-  real :: odb1pal
-  real :: odb2pak
-  real :: odb2pal
-  real :: odb3pak
-  real :: odb3pal
-  real :: odb4pak
-  real :: odb4pal
-  real :: odb5pak
-  real :: odb5pal
-  real :: odbtpak
-  real :: odbtpal
-  real :: odbvpak
-  real :: odbvpal
-  real :: ods1pak
-  real :: ods1pal
-  real :: ods2pak
-  real :: ods2pal
-  real :: ods3pak
-  real :: ods3pal
-  real :: ods4pak
-  real :: ods4pal
-  real :: ods5pak
-  real :: ods5pal
-  real :: odstpak
-  real :: odstpal
-  real :: odsvpak
-  real :: odsvpal
-  real :: ofb1pak
-  real :: ofb1pal
-  real :: ofb2pak
-  real :: ofb2pal
-  real :: ofb3pak
-  real :: ofb3pal
-  real :: ofb4pak
-  real :: ofb4pal
-  real :: ofb5pak
-  real :: ofb5pal
-  real :: ofbtpak
-  real :: ofbtpal
-  real :: ofirpak
-  real :: ofirpal
-  real :: ofs1pak
-  real :: ofs1pal
-  real :: ofs2pak
-  real :: ofs2pal
-  real :: ofs3pak
-  real :: ofs3pal
-  real :: ofs4pak
-  real :: ofs4pal
-  real :: ofs5pak
-  real :: ofs5pal
-  real :: ofsgpal
-  real :: ofstpak
-  real :: ofstpal
-  real :: ohpak
-  real :: ohpal
-  real :: olr3hpak
-  real :: olrc3hpak
-  real :: olrcpak
-  real :: olrcpal
-  real :: olrpak
-  real :: olrpal
-  real :: ometpak
-  real :: orgmpat
-  real :: osfcpak
-  real :: osfcpal
-  real :: oshipak
-  real :: oshipal
-  real :: ostkpak
-  real :: ostkpal
-  real :: ozpak
-  real :: ozpal
-  real :: paicpat
-  real :: parpal
-  real :: parpat
-  real :: pblhpak
-  real :: pbltpak
-  real :: pchfpak
-  real :: pcp3hpak
-  real :: pcpc3hpak
-  real :: pcpcpak
-  real :: pcpcpal
-  real :: pcpl3hpak
-  real :: pcpn3hpak
-  real :: pcpnpak
-  real :: pcpnpal
-  real :: pcppak
-  real :: pcppal
-  real :: pcps3hpak
-  real :: pcpspak
-  real :: pdsfpak
-  real :: pdsfpal
-  real :: petpak
-  real :: phdpak
-  real :: phispak
-  real :: phlpak
-  real :: phspak
-  real :: pigpak
-  real :: pilpak
-  real :: pinpak
-  real :: pivfpak
-  real :: pivlpak
-  real :: plhfpak
-  real :: pmsl3hpak
-  real :: pmslipal
-  real :: pmslpal
-  real :: porgpak
-  real :: porgpat
-  real :: posphpat
-  real :: prefpat
-  real :: pressure_sa_pak
-  real :: pressure_sa_pal
-  real :: psapak
-  real :: pshfpak
-  real :: psipak
-  real :: psispat
-  real :: psiwpat
-  real :: pspal
-  real :: pwat3hpak
-  real :: pwatipal
-  real :: pwatpak
-  real :: pwatpam
-  real :: qapal
-  real :: qavpat
-  real :: qfgpak
-  real :: qflpak
-  real :: qfnpak
-  real :: qfnpal
-  real :: qfsipal
-  real :: qfslpal
-  real :: qfsopal
-  real :: qfspak
-  real :: qfvfpak
-  real :: qfvfpal
-  real :: qfvgpak
-  real :: qfvlpak
-  real :: qfxpak
-  real :: qtpcpal
-  real :: qtpfpam
-  real :: qtphpam
-  real :: qtpmpal
-  real :: qtppal
-  real :: qtpppal
-  real :: qtptpam
-  real :: qtpvpal
-  real :: qwf0pal
-  real :: qwfmpal
-  real :: rainspal
-  real :: refpak
-  real :: refpat
-  real :: rflndpak
-  real :: rhompak
-  real :: rhonpak
-  real :: rhonpat
-  real :: rhpak
-  real :: rhpal
-  real :: rivogrd
-  real :: rkhpak
-  real :: rkhpal
-  real :: rkmpak
-  real :: rkmpal
-  real :: rkqpak
-  real :: rkqpal
-  real :: rmatcpat
-  real :: rmlcgptl
-  real :: rmlcsptl
-  real :: rof3hpal
-  real :: rofbpak
-  real :: rofnpak
-  real :: rofopak
-  real :: rofopal
-  real :: rofpak
-  real :: rofpal
-  real :: rofspak
-  real :: rofvpak
-  real :: rootcpat
-  real :: rootdpat
-  real :: roothpat
-  real :: rootpat
-  real :: rovgpak
-  real :: rtctmpat
-  real :: rvelgrd
-  real :: sairpak
-  real :: sairpal
-  real :: salbpal
-  real :: salbpat
-  real :: sandpat
-  real :: sbiopak
-  real :: sbiopal
-  real :: scdnpak
-  real :: sclfpak
-  real :: sdhppak
-  real :: sdo3pak
-  real :: sfirpak
-  real :: sfirpal
-  real :: sfrcpal
-  real :: sicnpak
-  real :: sicpak
-  real :: sigxpak
-  real :: skygpak
-  real :: skynpak
-  real :: slaicpat
-  real :: slaipat
-  real :: slhppak
-  real :: slimpal
-  real :: slimplh
-  real :: slimplw
-  real :: slimpsh
-  real :: slo3pak
-  real :: slwcpak
-  real :: smcpak
-  real :: smfrpak
-  real :: smltpak
-  real :: snopak
-  real :: snopat
-  real :: snowspal
-  real :: so4cpak
-  real :: so4cpal
-  real :: socipat
-  real :: soilcpat
-  real :: spotpak
-  real :: sq3hpak
-  real :: sqpak
-  real :: srhnpak
-  real :: srhpak
-  real :: srhpal
-  real :: srhxpak
-  real :: ssfcpak
-  real :: ssfcpal
-  real :: sshipak
-  real :: sshipal
-  real :: sshppak
-  real :: sso3pak
-  real :: sstkpak
-  real :: sstkpal
-  real :: st01pak
-  real :: st02pak
-  real :: st03pak
-  real :: st04pak
-  real :: st06pak
-  real :: st13pak
-  real :: st14pak
-  real :: st15pak
-  real :: st16pak
-  real :: st17pak
-  real :: st3hpak
-  real :: stemcpat
-  real :: stemhpat
-  real :: stmnpak
-  real :: stmxpak
-  real :: stpak
-  real :: stpal
-  real :: su3hpak
-  real :: supak
-  real :: supal
-  real :: suz0pak
-  real :: suz0pal
-  real :: sv3hpak
-  real :: svpak
-  real :: svpal
-  real :: sw_ext_sa_pak
-  real :: sw_ext_sa_pal
-  real :: sw_g_sa_pak
-  real :: sw_g_sa_pal
-  real :: sw_ssa_sa_pak
-  real :: sw_ssa_sa_pal
-  real :: swapak
-  real :: swapal
-  real :: swpal
-  real :: swxpak
-  real :: swxupak
-  real :: swxvpak
-  real :: t0lkpak
-  real :: tacnpak
-  real :: tapal
-  real :: taptl
-  real :: tavpat
-  real :: tbarcptl
-  real :: tbarcsptl
-  real :: tbargptl
-  real :: tbargsptl
-  real :: tbarptl
-  real :: tbaspak
-  real :: tbaspat
-  real :: tbndpak
-  real :: tbndpal
-  real :: tcanoptl
-  real :: tcansptl
-  real :: tcdpak
-  real :: tcdpal
-  real :: tcspak
-  real :: tcspat
-  real :: tcvpak
-  real :: tdoxpak
-  real :: tdoypak
-  real :: tempcpat
-  real :: tfxpak
-  real :: tgpak
-  real :: tgpat
-  real :: thfcpat
-  real :: thicecptl
-  real :: thicpat
-  real :: thisylpat
-  real :: thliqcptl
-  real :: thliqgptl
-  real :: thlqpat
-  real :: thlwpat
-  real :: thmpat
-  real :: thrapat
-  real :: thrpat
-  real :: tkelpak
-  real :: tlakpak
-  real :: tnpak
-  real :: tnpat
-  real :: todfcpat
-  real :: tpndpat
-  real :: treepak
-  real :: troppak
-  real :: troppal
-  real :: tsfspat
-  real :: ttlcpal
-  real :: ttpak
-  real :: ttpat
-  real :: ttpcpal
-  real :: ttplpal
-  real :: ttpmpal
-  real :: ttppal
-  real :: ttpppal
-  real :: ttpspal
-  real :: ttpvpal
-  real :: ttscpal
-  real :: tvpak
-  real :: tvpat
-  real :: uapal
-  real :: uepak
-  real :: ufsinstpal
-  real :: ufsipal
-  real :: ufsopal
-  real :: ufspak
-  real :: ufspal
-  real :: usmkpak
-  real :: vapal
-  real :: vegfpak
-  real :: veghpat
-  real :: vfsinstpal
-  real :: vfsipal
-  real :: vfsopal
-  real :: vfspak
-  real :: vfspal
-  real :: vgfrpak
-  real :: vtaupak
-  real :: vtaupal
-  real :: w055_ext_gcm_sa_pak
-  real :: w055_ext_gcm_sa_pal
-  real :: w055_ext_sa_pak
-  real :: w055_ext_sa_pal
-  real :: w055_vtau_sa_pak
-  real :: w055_vtau_sa_pal
-  real :: w110_ext_gcm_sa_pak
-  real :: w110_ext_gcm_sa_pal
-  real :: w110_ext_sa_pak
-  real :: w110_ext_sa_pal
-  real :: w110_vtau_sa_pak
-  real :: w110_vtau_sa_pal
-  real :: wdd4pak
-  real :: wdd6pak
-  real :: wddbpak
-  real :: wdddpak
-  real :: wddopak
-  real :: wddspak
-  real :: wdl4pak
-  real :: wdl6pak
-  real :: wdlbpak
-  real :: wdldpak
-  real :: wdlopak
-  real :: wdlspak
-  real :: wds4pak
-  real :: wds6pak
-  real :: wdsbpak
-  real :: wdsdpak
-  real :: wdsopak
-  real :: wdsspak
-  real :: wetfpak
-  real :: wetspak
-  real :: wfrapak
-  real :: wgf3hpak
-  real :: wgfpak
-  real :: wgl3hpak
-  real :: wglpak
-  real :: wrkapal
-  real :: wrkbpal
-  real :: wsnopak
-  real :: wsnopat
-  real :: wtabpak
-  real :: wtrgpak
-  real :: wtrnpak
-  real :: wtrvpak
-  real :: wvfpak
-  real :: wvfpat
-  real :: wvlpak
-  real :: wvlpat
-  real :: xfspak
-  real :: xsfxpak
-  real :: xsfxpal
-  real :: xsrfpak
-  real :: xsrfpal
-  real :: xtpfpam
-  real :: xtphpam
-  real :: xtptpam
-  real :: xtvipak
-  real :: xtvipam
-  real :: xtvipas
-  real :: xwf0pal
-  real :: xwfmpal
-  real :: ydepgrd
-  real :: ygwogrd
-  real :: ygwsgrd
-  real :: yswigrd
-  real :: yswogrd
-  real :: yswsgrd
-  real :: zbtwpat
-  real :: zdetpak
-  real :: zgpal
-  real :: znpak
-  real :: zolncpat
-  real :: zpndpak
-  real :: zpndpat
-  real :: zspdpak
-  real :: ftnepak
-  real :: ftnwpak
-  real :: ftnypak
-  real :: tdnxpak
-  real :: tdnypak
-  real :: rhogpak
+  real, target :: abb1pak
+  real, target :: abb1pal
+  real, target :: abb2pak
+  real, target :: abb2pal
+  real, target :: abb3pak
+  real, target :: abb3pal
+  real, target :: abb4pak
+  real, target :: abb4pal
+  real, target :: abb5pak
+  real, target :: abb5pal
+  real, target :: abbtpak
+  real, target :: abbtpal
+  real, target :: abs1pak
+  real, target :: abs1pal
+  real, target :: abs2pak
+  real, target :: abs2pal
+  real, target :: abs3pak
+  real, target :: abs3pal
+  real, target :: abs4pak
+  real, target :: abs4pal
+  real, target :: abs5pak
+  real, target :: abs5pal
+  real, target :: abstpak
+  real, target :: abstpal
+  real, target :: ailcbpat
+  real, target :: ailcgpat
+  real, target :: ailcpat
+  real, target :: algdnpat
+  real, target :: algdvpat
+  real, target :: algwnpat
+  real, target :: algwvpat
+  real, target :: alicpat
+  real, target :: almcpak
+  real, target :: almxpak
+  real, target :: alphpak
+  real, target :: altipak
+  real, target :: alvcpat
+  real, target :: ancgptl
+  real, target :: ancsptl
+  real, target :: anpak
+  real, target :: anpat
+  real, target :: bairpak
+  real, target :: bairpal
+  real, target :: baltpal
+  real, target :: bbiopak
+  real, target :: bbiopal
+  real, target :: bcdpak
+  real, target :: bcdpal
+  real, target :: bcsnpak
+  real, target :: bcsnpat
+  real, target :: bcspak
+  real, target :: bdtfpak
+  real, target :: begipal
+  real, target :: begkpal
+  real, target :: beglpal
+  real, target :: begopal
+  real, target :: begpal
+  real, target :: betfpak
+  real, target :: bfirpak
+  real, target :: bfirpal
+  real, target :: bipat
+  real, target :: blakpak
+  real, target :: bleafcpat
+  real, target :: bmasvpat
+  real, target :: brfrpak
+  real, target :: bsfcpak
+  real, target :: bsfcpal
+  real, target :: bshipak
+  real, target :: bshipal
+  real, target :: bstkpak
+  real, target :: bstkpal
+  real, target :: bwgipal
+  real, target :: bwgkpal
+  real, target :: bwglpal
+  real, target :: bwgopal
+  real, target :: bwgpal
+  real, target :: c3crpak
+  real, target :: c3grpak
+  real, target :: c3pfpak
+  real, target :: c4crpak
+  real, target :: c4grpak
+  real, target :: c4pfpak
+  real, target :: calicpat
+  real, target :: calvcpat
+  real, target :: capepak
+  real, target :: cbmfpal
+  real, target :: cbrnpak
+  real, target :: cdcbpak
+  real, target :: cdcbpal
+  real, target :: cdebpak
+  real, target :: cdebpat
+  real, target :: cfcanpat
+  real, target :: cffdpak
+  real, target :: cffvpak
+  real, target :: cfgppak
+  real, target :: cfgppal
+  real, target :: cfhtpak
+  real, target :: cfldpak
+  real, target :: cflfpak
+  real, target :: cflhpak
+  real, target :: cfluxcgpat
+  real, target :: cfluxcspat
+  real, target :: cflvpak
+  real, target :: cfnbpak
+  real, target :: cfnepak
+  real, target :: cfnlpak
+  real, target :: cfnppak
+  real, target :: cfnrpak
+  real, target :: cfnspak
+  real, target :: cfrdpak
+  real, target :: cfrdpal
+  real, target :: cfrgpak
+  real, target :: cfrhpak
+  real, target :: cfrhpal
+  real, target :: cfrmpak
+  real, target :: cfrvpak
+  real, target :: cfrvpal
+  real, target :: ch4hpak
+  real, target :: ch4npak
+  real, target :: chfxpak
+  real, target :: chumpak
+  real, target :: chumpat
+  real, target :: cicpak
+  real, target :: cict3hpak
+  real, target :: cictpak
+  real, target :: cictpal
+  real, target :: cinhpak
+  real, target :: claipak
+  real, target :: claypat
+  real, target :: clbpal
+  real, target :: clbpat
+  real, target :: clcvpak
+  real, target :: cldapak
+  real, target :: cldapal
+  real, target :: cldopak
+  real, target :: cldopal
+  real, target :: cldpak
+  real, target :: cldt3hpak
+  real, target :: cldtpak
+  real, target :: cldtpal
+  real, target :: clndpak
+  real, target :: clwpak
+  real, target :: clwt3hpak
+  real, target :: clwtpak
+  real, target :: clwtpal
+  real, target :: cmascpat
+  real, target :: cmaspat
+  real, target :: co2cg1pat
+  real, target :: co2cg2pat
+  real, target :: co2cs1pat
+  real, target :: co2cs2pat
+  real, target :: cqfxpak
+  real, target :: crpfpak
+  real, target :: csalpal
+  real, target :: csalpat
+  real, target :: csbpal
+  real, target :: csbpat
+  real, target :: cscbpak
+  real, target :: cscbpal
+  real, target :: csdbpal
+  real, target :: csdbpat
+  real, target :: csdpal
+  real, target :: csdpat
+  real, target :: csfbpal
+  real, target :: csfbpat
+  real, target :: csfpal
+  real, target :: csfpat
+  real, target :: cszpal
+  real, target :: curfpak
+  real, target :: cvarpak
+  real, target :: cvegpak
+  real, target :: cvegpat
+  real, target :: cvglpak
+  real, target :: cvgrpak
+  real, target :: cvgspak
+  real, target :: cvmcpak
+  real, target :: cvsgpak
+  real, target :: cw1dpak
+  real, target :: cw2dpak
+  real, target :: dd4pak
+  real, target :: dd6pak
+  real, target :: ddbpak
+  real, target :: dddpak
+  real, target :: ddopak
+  real, target :: ddspak
+  real, target :: deltpak
+  real, target :: delupak
+  real, target :: depbpak
+  real, target :: dlatpak
+  real, target :: dlonpak
+  real, target :: dlzwpat
+  real, target :: dmcdpak
+  real, target :: dmcpak
+  real, target :: dmcpal
+  real, target :: dmcupak
+  real, target :: dmsopak
+  real, target :: dmsopal
+  real, target :: dox4pak
+  real, target :: doxdpak
+  real, target :: dpthpak
+  real, target :: dpthpat
+  real, target :: drnpat
+  real, target :: drpak
+  real, target :: dtmppak
+  real, target :: dustpak
+  real, target :: duthpak
+  real, target :: duwdpak
+  real, target :: dzgpak
+  real, target :: ea55pak
+  real, target :: ea55pal
+  real, target :: eaibpak
+  real, target :: eaiopak
+  real, target :: eaispak
+  real, target :: eco2pak
+  real, target :: eco2pal
+  real, target :: edmspak
+  real, target :: edmspal
+  real, target :: edslpak
+  real, target :: edsopak
+  real, target :: efibpak
+  real, target :: efiopak
+  real, target :: efispak
+  real, target :: ehcvpak
+  real, target :: ehevpak
+  real, target :: emispak
+  real, target :: emispat
+  real, target :: envpak
+  real, target :: eostpak
+  real, target :: eostpal
+  real, target :: escvpak
+  real, target :: esdpak
+  real, target :: esevpak
+  real, target :: esfbpak
+  real, target :: esfopak
+  real, target :: esfspak
+  real, target :: estbpak
+  real, target :: estopak
+  real, target :: estspak
+  real, target :: esvcpak
+  real, target :: esvepak
+  real, target :: exb1pak
+  real, target :: exb1pal
+  real, target :: exb2pak
+  real, target :: exb2pal
+  real, target :: exb3pak
+  real, target :: exb3pal
+  real, target :: exb4pak
+  real, target :: exb4pal
+  real, target :: exb5pak
+  real, target :: exb5pal
+  real, target :: exbtpak
+  real, target :: exbtpal
+  real, target :: expwpak
+  real, target :: exs1pak
+  real, target :: exs1pal
+  real, target :: exs2pak
+  real, target :: exs2pal
+  real, target :: exs3pak
+  real, target :: exs3pal
+  real, target :: exs4pak
+  real, target :: exs4pal
+  real, target :: exs5pak
+  real, target :: exs5pal
+  real, target :: exstpak
+  real, target :: exstpal
+  real, target :: fa10pak
+  real, target :: fa1pak
+  real, target :: fa2pak
+  real, target :: fairpak
+  real, target :: fairpal
+  real, target :: fallhpat
+  real, target :: fallpak
+  real, target :: farepat
+  real, target :: fbbcpak
+  real, target :: fbbcpal
+  real, target :: fcancpat
+  real, target :: fcanpat
+  real, target :: fcappak
+  real, target :: fcolpak
+  real, target :: fcolpat
+  real, target :: fcoopak
+  real, target :: fdl3hpak
+  real, target :: fdlc3hpak
+  real, target :: fdlcpak
+  real, target :: fdlcpal
+  real, target :: fdlcpat
+  real, target :: fdlpak
+  real, target :: fdlpal
+  real, target :: fdlpat
+  real, target :: fladpal
+  real, target :: flampak
+  real, target :: flampal
+  real, target :: flanpak
+  real, target :: flanpal
+  real, target :: flaupal
+  real, target :: flcdpal
+  real, target :: flcupal
+  real, target :: flg3hpak
+  real, target :: flgcpak
+  real, target :: flggpak
+  real, target :: flglpak
+  real, target :: flgnpak
+  real, target :: flgpak
+  real, target :: flgpal
+  real, target :: flgpat
+  real, target :: flgvpak
+  real, target :: flkrpak
+  real, target :: flkupak
+  real, target :: flndpak
+  real, target :: fnlapak
+  real, target :: fnlpak
+  real, target :: fnpak
+  real, target :: fnpat
+  real, target :: foulgrd
+  real, target :: fsadpal
+  real, target :: fsampak
+  real, target :: fsampal
+  real, target :: fsanpak
+  real, target :: fsanpal
+  real, target :: fsaupal
+  real, target :: fscdpal
+  real, target :: fscupal
+  real, target :: fsd3hpak
+  real, target :: fsdbpal
+  real, target :: fsdbpat
+  real, target :: fsdcpak
+  real, target :: fsdpak
+  real, target :: fsdpal
+  real, target :: fsdpat
+  real, target :: fsfbpal
+  real, target :: fsfbpat
+  real, target :: fsfpal
+  real, target :: fsfpat
+  real, target :: fsg3hpak
+  real, target :: fsgc3hpak
+  real, target :: fsgcpak
+  real, target :: fsgcpal
+  real, target :: fsggpak
+  real, target :: fsgipal
+  real, target :: fsglpak
+  real, target :: fsgnpak
+  real, target :: fsgopal
+  real, target :: fsgpak
+  real, target :: fsgpal
+  real, target :: fsgpat
+  real, target :: fsgvpak
+  real, target :: fsipal
+  real, target :: fsipat
+  real, target :: fslopak
+  real, target :: fslopal
+  real, target :: fsnowptl
+  real, target :: fso3hpak
+  real, target :: fsopak
+  real, target :: fsopal
+  real, target :: fsr3hpak
+  real, target :: fsrc3hpak
+  real, target :: fsrcpak
+  real, target :: fsrcpal
+  real, target :: fsrpak
+  real, target :: fsrpal
+  real, target :: fss3hpak
+  real, target :: fssbpal
+  real, target :: fssbpat
+  real, target :: fssc3hpak
+  real, target :: fsscbpal
+  real, target :: fsscbpat
+  real, target :: fsscpak
+  real, target :: fsscpal
+  real, target :: fsspak
+  real, target :: fsspal
+  real, target :: fsvpak
+  real, target :: fsvpal
+  real, target :: fsvpat
+  real, target :: ftoxpak
+  real, target :: ftoypak
+  real, target :: fvgpak
+  real, target :: fvnpak
+  real, target :: gampak
+  real, target :: gapak
+  real, target :: gflxpak
+  real, target :: gicnpak
+  real, target :: gleafcpat
+  real, target :: gredpak
+  real, target :: grkspat
+  real, target :: growtpat
+  real, target :: grsfpak
+  real, target :: gsnopak
+  real, target :: gtapak
+  real, target :: gtpak
+  real, target :: gtpal
+  real, target :: gtpat
+  real, target :: gtpax
+  real, target :: gustpak
+  real, target :: h2o2pak
+  real, target :: h2o2pal
+  real, target :: hblpak
+  real, target :: hcpspat
+  real, target :: hfcgpak
+  real, target :: hfclpak
+  real, target :: hfcnpak
+  real, target :: hfcvpak
+  real, target :: hfl3hpak
+  real, target :: hflgpak
+  real, target :: hflipal
+  real, target :: hfllpak
+  real, target :: hflnpak
+  real, target :: hflpak
+  real, target :: hflvpak
+  real, target :: hfs3hpak
+  real, target :: hfsgpak
+  real, target :: hfsipal
+  real, target :: hfslpak
+  real, target :: hfsnpak
+  real, target :: hfspak
+  real, target :: hfsvpak
+  real, target :: hlakpak
+  real, target :: hmfgpak
+  real, target :: hmflpak
+  real, target :: hmfnpak
+  real, target :: hmfvpak
+  real, target :: hno3pak
+  real, target :: hno3pal
+  real, target :: hrlcpak
+  real, target :: hrlpak
+  real, target :: hrscpak
+  real, target :: hrspak
+  real, target :: hseapal
+  integer, target :: igdrpat
+  integer, target :: iseedpak
+  integer, target :: isndpat
+  integer, target :: ndtfpak
+  integer, target :: netfpak
+  real, target :: o3cpak
+  real, target :: o3cpal
+  real, target :: o3pak
+  real, target :: o3pal
+  real, target :: oairpak
+  real, target :: oairpal
+  real, target :: obiopak
+  real, target :: obiopal
+  real, target :: odb1pak
+  real, target :: odb1pal
+  real, target :: odb2pak
+  real, target :: odb2pal
+  real, target :: odb3pak
+  real, target :: odb3pal
+  real, target :: odb4pak
+  real, target :: odb4pal
+  real, target :: odb5pak
+  real, target :: odb5pal
+  real, target :: odbtpak
+  real, target :: odbtpal
+  real, target :: odbvpak
+  real, target :: odbvpal
+  real, target :: ods1pak
+  real, target :: ods1pal
+  real, target :: ods2pak
+  real, target :: ods2pal
+  real, target :: ods3pak
+  real, target :: ods3pal
+  real, target :: ods4pak
+  real, target :: ods4pal
+  real, target :: ods5pak
+  real, target :: ods5pal
+  real, target :: odstpak
+  real, target :: odstpal
+  real, target :: odsvpak
+  real, target :: odsvpal
+  real, target :: ofb1pak
+  real, target :: ofb1pal
+  real, target :: ofb2pak
+  real, target :: ofb2pal
+  real, target :: ofb3pak
+  real, target :: ofb3pal
+  real, target :: ofb4pak
+  real, target :: ofb4pal
+  real, target :: ofb5pak
+  real, target :: ofb5pal
+  real, target :: ofbtpak
+  real, target :: ofbtpal
+  real, target :: ofirpak
+  real, target :: ofirpal
+  real, target :: ofs1pak
+  real, target :: ofs1pal
+  real, target :: ofs2pak
+  real, target :: ofs2pal
+  real, target :: ofs3pak
+  real, target :: ofs3pal
+  real, target :: ofs4pak
+  real, target :: ofs4pal
+  real, target :: ofs5pak
+  real, target :: ofs5pal
+  real, target :: ofsgpal
+  real, target :: ofstpak
+  real, target :: ofstpal
+  real, target :: ohpak
+  real, target :: ohpal
+  real, target :: olr3hpak
+  real, target :: olrc3hpak
+  real, target :: olrcpak
+  real, target :: olrcpal
+  real, target :: olrpak
+  real, target :: olrpal
+  real, target :: ometpak
+  real, target :: orgmpat
+  real, target :: osfcpak
+  real, target :: osfcpal
+  real, target :: oshipak
+  real, target :: oshipal
+  real, target :: ostkpak
+  real, target :: ostkpal
+  real, target :: ozpak
+  real, target :: ozpal
+  real, target :: paicpat
+  real, target :: parpal
+  real, target :: parpat
+  real, target :: pblhpak
+  real, target :: pbltpak
+  real, target :: pchfpak
+  real, target :: pcp3hpak
+  real, target :: pcpc3hpak
+  real, target :: pcpcpak
+  real, target :: pcpcpal
+  real, target :: pcpl3hpak
+  real, target :: pcpn3hpak
+  real, target :: pcpnpak
+  real, target :: pcpnpal
+  real, target :: pcppak
+  real, target :: pcppal
+  real, target :: pcps3hpak
+  real, target :: pcpspak
+  real, target :: pdsfpak
+  real, target :: pdsfpal
+  real, target :: petpak
+  real, target :: phdpak
+  real, target :: phispak
+  real, target :: phlpak
+  real, target :: phspak
+  real, target :: pigpak
+  real, target :: pilpak
+  real, target :: pinpak
+  real, target :: pivfpak
+  real, target :: pivlpak
+  real, target :: plhfpak
+  real, target :: pmsl3hpak
+  real, target :: pmslipal
+  real, target :: pmslpal
+  real, target :: porgpak
+  real, target :: porgpat
+  real, target :: posphpat
+  real, target :: prefpat
+  real, target :: pressure_sa_pak
+  real, target :: pressure_sa_pal
+  real, target :: psapak
+  real, target :: pshfpak
+  real, target :: psipak
+  real, target :: psispat
+  real, target :: psiwpat
+  real, target :: pspal
+  real, target :: pwat3hpak
+  real, target :: pwatipal
+  real, target :: pwatpak
+  real, target :: pwatpam
+  real, target :: qapal
+  real, target :: qavpat
+  real, target :: qfgpak
+  real, target :: qflpak
+  real, target :: qfnpak
+  real, target :: qfnpal
+  real, target :: qfsipal
+  real, target :: qfslpal
+  real, target :: qfsopal
+  real, target :: qfspak
+  real, target :: qfvfpak
+  real, target :: qfvfpal
+  real, target :: qfvgpak
+  real, target :: qfvlpak
+  real, target :: qfxpak
+  real, target :: qtpcpal
+  real, target :: qtpfpam
+  real, target :: qtphpam
+  real, target :: qtpmpal
+  real, target :: qtppal
+  real, target :: qtpppal
+  real, target :: qtptpam
+  real, target :: qtpvpal
+  real, target :: qwf0pal
+  real, target :: qwfmpal
+  real, target :: rainspal
+  real, target :: refpak
+  real, target :: refpat
+  real, target :: rflndpak
+  real, target :: rhompak
+  real, target :: rhonpak
+  real, target :: rhonpat
+  real, target :: rhpak
+  real, target :: rhpal
+  real, target :: rivogrd
+  real, target :: rkhpak
+  real, target :: rkhpal
+  real, target :: rkmpak
+  real, target :: rkmpal
+  real, target :: rkqpak
+  real, target :: rkqpal
+  real, target :: rmatcpat
+  real, target :: rmlcgptl
+  real, target :: rmlcsptl
+  real, target :: rof3hpal
+  real, target :: rofbpak
+  real, target :: rofnpak
+  real, target :: rofopak
+  real, target :: rofopal
+  real, target :: rofpak
+  real, target :: rofpal
+  real, target :: rofspak
+  real, target :: rofvpak
+  real, target :: rootcpat
+  real, target :: rootdpat
+  real, target :: roothpat
+  real, target :: rootpat
+  real, target :: rovgpak
+  real, target :: rtctmpat
+  real, target :: rvelgrd
+  real, target :: sairpak
+  real, target :: sairpal
+  real, target :: salbpal
+  real, target :: salbpat
+  real, target :: sandpat
+  real, target :: sbiopak
+  real, target :: sbiopal
+  real, target :: scdnpak
+  real, target :: sclfpak
+  real, target :: sdhppak
+  real, target :: sdo3pak
+  real, target :: sfirpak
+  real, target :: sfirpal
+  real, target :: sfrcpal
+  real, target :: sicnpak
+  real, target :: sicpak
+  real, target :: sigxpak
+  real, target :: skygpak
+  real, target :: skynpak
+  real, target :: slaicpat
+  real, target :: slaipat
+  real, target :: slhppak
+  real, target :: slimpal
+  real, target :: slimplh
+  real, target :: slimplw
+  real, target :: slimpsh
+  real, target :: slo3pak
+  real, target :: slwcpak
+  real, target :: smcpak
+  real, target :: smfrpak
+  real, target :: smltpak
+  real, target :: snopak
+  real, target :: snopat
+  real, target :: snowspal
+  real, target :: so4cpak
+  real, target :: so4cpal
+  real, target :: socipat
+  real, target :: soilcpat
+  real, target :: spotpak
+  real, target :: sq3hpak
+  real, target :: sqpak
+  real, target :: srhnpak
+  real, target :: srhpak
+  real, target :: srhpal
+  real, target :: srhxpak
+  real, target :: ssfcpak
+  real, target :: ssfcpal
+  real, target :: sshipak
+  real, target :: sshipal
+  real, target :: sshppak
+  real, target :: sso3pak
+  real, target :: sstkpak
+  real, target :: sstkpal
+  real, target :: st01pak
+  real, target :: st02pak
+  real, target :: st03pak
+  real, target :: st04pak
+  real, target :: st06pak
+  real, target :: st13pak
+  real, target :: st14pak
+  real, target :: st15pak
+  real, target :: st16pak
+  real, target :: st17pak
+  real, target :: st3hpak
+  real, target :: stemcpat
+  real, target :: stemhpat
+  real, target :: stmnpak
+  real, target :: stmxpak
+  real, target :: stpak
+  real, target :: stpal
+  real, target :: su3hpak
+  real, target :: supak
+  real, target :: supal
+  real, target :: suz0pak
+  real, target :: suz0pal
+  real, target :: sv3hpak
+  real, target :: svpak
+  real, target :: svpal
+  real, target :: sw_ext_sa_pak
+  real, target :: sw_ext_sa_pal
+  real, target :: sw_g_sa_pak
+  real, target :: sw_g_sa_pal
+  real, target :: sw_ssa_sa_pak
+  real, target :: sw_ssa_sa_pal
+  real, target :: swapak
+  real, target :: swapal
+  real, target :: swpal
+  real, target :: swxpak
+  real, target :: swxupak
+  real, target :: swxvpak
+  real, target :: t0lkpak
+  real, target :: tacnpak
+  real, target :: tapal
+  real, target :: taptl
+  real, target :: tavpat
+  real, target :: tbarcptl
+  real, target :: tbarcsptl
+  real, target :: tbargptl
+  real, target :: tbargsptl
+  real, target :: tbarptl
+  real, target :: tbaspak
+  real, target :: tbaspat
+  real, target :: tbndpak
+  real, target :: tbndpal
+  real, target :: tcanoptl
+  real, target :: tcansptl
+  real, target :: tcdpak
+  real, target :: tcdpal
+  real, target :: tcspak
+  real, target :: tcspat
+  real, target :: tcvpak
+  real, target :: tdoxpak
+  real, target :: tdoypak
+  real, target :: tempcpat
+  real, target :: tfxpak
+  real, target :: tgpak
+  real, target :: tgpat
+  real, target :: thfcpat
+  real, target :: thicecptl
+  real, target :: thicpat
+  real, target :: thisylpat
+  real, target :: thliqcptl
+  real, target :: thliqgptl
+  real, target :: thlqpat
+  real, target :: thlwpat
+  real, target :: thmpat
+  real, target :: thrapat
+  real, target :: thrpat
+  real, target :: tkelpak
+  real, target :: tlakpak
+  real, target :: tnpak
+  real, target :: tnpat
+  real, target :: todfcpat
+  real, target :: tpndpat
+  real, target :: treepak
+  real, target :: troppak
+  real, target :: troppal
+  real, target :: tsfspat
+  real, target :: ttlcpal
+  real, target :: ttpak
+  real, target :: ttpat
+  real, target :: ttpcpal
+  real, target :: ttplpal
+  real, target :: ttpmpal
+  real, target :: ttppal
+  real, target :: ttpppal
+  real, target :: ttpspal
+  real, target :: ttpvpal
+  real, target :: ttscpal
+  real, target :: tvpak
+  real, target :: tvpat
+  real, target :: uapal
+  real, target :: uepak
+  real, target :: ufsinstpal
+  real, target :: ufsipal
+  real, target :: ufsopal
+  real, target :: ufspak
+  real, target :: ufspal
+  real, target :: usmkpak
+  real, target :: vapal
+  real, target :: vegfpak
+  real, target :: veghpat
+  real, target :: vfsinstpal
+  real, target :: vfsipal
+  real, target :: vfsopal
+  real, target :: vfspak
+  real, target :: vfspal
+  real, target :: vgfrpak
+  real, target :: vtaupak
+  real, target :: vtaupal
+  real, target :: w055_ext_gcm_sa_pak
+  real, target :: w055_ext_gcm_sa_pal
+  real, target :: w055_ext_sa_pak
+  real, target :: w055_ext_sa_pal
+  real, target :: w055_vtau_sa_pak
+  real, target :: w055_vtau_sa_pal
+  real, target :: w110_ext_gcm_sa_pak
+  real, target :: w110_ext_gcm_sa_pal
+  real, target :: w110_ext_sa_pak
+  real, target :: w110_ext_sa_pal
+  real, target :: w110_vtau_sa_pak
+  real, target :: w110_vtau_sa_pal
+  real, target :: wdd4pak
+  real, target :: wdd6pak
+  real, target :: wddbpak
+  real, target :: wdddpak
+  real, target :: wddopak
+  real, target :: wddspak
+  real, target :: wdl4pak
+  real, target :: wdl6pak
+  real, target :: wdlbpak
+  real, target :: wdldpak
+  real, target :: wdlopak
+  real, target :: wdlspak
+  real, target :: wds4pak
+  real, target :: wds6pak
+  real, target :: wdsbpak
+  real, target :: wdsdpak
+  real, target :: wdsopak
+  real, target :: wdsspak
+  real, target :: wetfpak
+  real, target :: wetspak
+  real, target :: wfrapak
+  real, target :: wgf3hpak
+  real, target :: wgfpak
+  real, target :: wgl3hpak
+  real, target :: wglpak
+  real, target :: wrkapal
+  real, target :: wrkbpal
+  real, target :: wsnopak
+  real, target :: wsnopat
+  real, target :: wtabpak
+  real, target :: wtrgpak
+  real, target :: wtrnpak
+  real, target :: wtrvpak
+  real, target :: wvfpak
+  real, target :: wvfpat
+  real, target :: wvlpak
+  real, target :: wvlpat
+  real, target :: xfspak
+  real, target :: xsfxpak
+  real, target :: xsfxpal
+  real, target :: xsrfpak
+  real, target :: xsrfpal
+  real, target :: xtpfpam
+  real, target :: xtphpam
+  real, target :: xtptpam
+  real, target :: xtvipak
+  real, target :: xtvipam
+  real, target :: xtvipas
+  real, target :: xwf0pal
+  real, target :: xwfmpal
+  real, target :: ydepgrd
+  real, target :: ygwogrd
+  real, target :: ygwsgrd
+  real, target :: yswigrd
+  real, target :: yswogrd
+  real, target :: yswsgrd
+  real, target :: zbtwpat
+  real, target :: zdetpak
+  real, target :: zgpal
+  real, target :: znpak
+  real, target :: zolncpat
+  real, target :: zpndpak
+  real, target :: zpndpat
+  real, target :: zspdpak
+  real, target :: ftnepak
+  real, target :: ftnwpak
+  real, target :: ftnypak
+  real, target :: tdnxpak
+  real, target :: tdnypak
+  real, target :: rhogpak
 
   common /pak/ almcpak(ip0j,ilev)
   common /pak/ almxpak(ip0j,ilev)
@@ -1380,7 +1385,7 @@ common /pak/ rkhpak (ip0j,ilev)  ! temperature eddy diffusivities
 common /pak/ rkqpak (ip0j,ilev)  ! water vapour eddy diffusivities
 
 ! * tke additional fields.
-real :: tkempak, xlmpak, svarpak, xlmpat
+real, target :: tkempak, xlmpak, svarpak, xlmpat
 common /pak/ tkempak(ip0j,ilev)
 common /pak/ xlmpak (ip0j,ilev)
 common /pak/ svarpak(ip0j,ilev)
@@ -1842,12 +1847,12 @@ common /pak/ tsfspat(ip0j,ntld,4)
       common /pak/ thliqgptl (ip0j,ntld,ignd)
       common /pak/ thicecptl (ip0j,ntld,ignd)
 !
-real :: lghtpak !<
-real :: litrcpat !<
-real :: leafspat !<
-real :: lastrpat !<
-real :: lastspat !<
-real :: newfpat !<
+real, target :: lghtpak !<
+real, target :: litrcpat !<
+real, target :: leafspat !<
+real, target :: lastrpat !<
+real, target :: lastspat !<
+real, target :: newfpat !<
 !
 !     * invariant.
 !
@@ -2191,7 +2196,7 @@ common /pak/ flcdpal (ip0j,ilev + 2) ! downward clear-sky longwave flux profile
       common /pak/ tcspak (ip0j)
 #endif
 #if defined xtrachem
-real :: noxdpak !<
+real, target :: noxdpak !<
 !
       common /pak/ dd4pak (ip0j)
       common /pak/ dox4pak(ip0j)
@@ -2466,8 +2471,8 @@ real :: noxdpak !<
 #endif
 #endif
 #if defined xtrals
-real :: mltipak !<
-real :: mltspak !<
+real, target :: mltipak !<
+real, target :: mltspak !<
       common /pak/ aggpak (ip0j,ilev)
       common /pak/ autpak (ip0j,ilev)
       common /pak/ cndpak (ip0j,ilev)
@@ -2682,6 +2687,7 @@ real :: mltspak !<
 #if defined x09
       common /pak/ x09pak (ip0j,ilev,ntrac)
 #endif
+save
 #if defined agcm_river_routing
 !
 !     * river routing fields passed through restart.
@@ -2709,6 +2715,7 @@ real :: mltspak !<
 !     *         at some point.
 !
 common /grdfull/ rivogrd(lonsl + 1,nlat)
+save
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -2721,3 +2728,5 @@ common /grdfull/ rivogrd(lonsl + 1,nlat)
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module compak

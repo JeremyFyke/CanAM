@@ -523,7 +523,7 @@
 ../spectral_canesm/lsmod/aerosol_defs.F90
 ../spectral_canesm/lsmod/core18p.F90
 ../spectral_canesm/lsmod/init12.h
-../spectral_canesm/lsmod/unpack10.h
+../spectral_canesm/lsmod/physics_interface/unpack10.inc
 ../spectral_canesm/lsmod/ozone_defs.F90
 ../spectral_canesm/lsmod/com15i.h
 ../spectral_canesm/lsmod/saveacc6.h
@@ -540,7 +540,7 @@
 ../spectral_canesm/lsmod/relax_parm_defs.F90
 ../spectral_canesm/lsmod/vtau_defs.F90
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
-../spectral_canesm/lsmod/compak12.h
+../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h
 ../spectral_canesm/lsmod/read_solar_variability.F90
 ../spectral_canesm/modl/bascalx.F90
@@ -600,6 +600,7 @@
 ../spectral_canesm/modl/undotf1.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
+../spectral_canesm/lsmod/physics_interface/phys_mpi_spectral.F90
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90

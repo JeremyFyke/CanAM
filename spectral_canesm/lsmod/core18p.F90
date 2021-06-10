@@ -1,6 +1,7 @@
 module core18p_mod
 
-use phys_mpi_mod, only : phys_mpi_type
+use phys_mpi_spectral_mod, only : phys_mpi_spectral_type
+use compak
 
 implicit none; private
 
@@ -231,7 +232,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type, phys_mpi_config_type
+  use phys_mpi_spectral_mod, only : phys_mpi_spectral_type, phys_mpi_spectral_config_type
   use physici_mod, only : physici
 #if defined use_cosp
       use cosp_defs
@@ -395,8 +396,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: nsecs
   integer, intent(in) :: ntracp
   integer, intent(in) :: ntrspec
-  type(phys_mpi_config_type), intent(inout) :: phys_mpi_config
-  type(phys_mpi_type) :: phys_mpi
+  type(phys_mpi_spectral_config_type), intent(inout) :: phys_mpi_config
+  type(phys_mpi_spectral_type) :: phys_mpi
   real :: pg
   real :: pi
   real :: pressg
@@ -488,7 +489,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 
 #include "com15i.h"
 #include "com15pg.h"
-#include "compak12.h"
   !
   !     * i/o accumulation arrays.
   !
@@ -608,15 +608,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
   call phys_mpi%constructor(phys_mpi_config)
-  !
-  !     * unpack pak arrays into row arrays.
-  !
-#include "unpack10.h"
+  call phys_mpi%setup(phys_mpi_config, ioff, il1, il2, ioffz, il1z, kount, kstart)
   !
   !     * calculate relevant arrays, to be passed to physics..
   !
-
-  ! Allocate arrays in phys_mpi (if not alreadydone)
 
   do i = il1,il2
     jl(i)      = nint(jlpak(ioff + i))

@@ -12,6 +12,9 @@
 
 module phys_mpi_mod
 
+
+
+
 ! Dimensions that are defined in other modules
 use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
 use msizes,    only : lonsz
@@ -19,6 +22,7 @@ use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa
 use rdmod,     only : nbs, nbl
 
 implicit none; private
+
 type, public :: phys_mpi_options_type
   logical :: flake
   logical :: cslm
@@ -122,6 +126,7 @@ type, public :: phys_mpi_type
 
   procedure, public :: constructor
   procedure, public :: deconstructor
+  procedure, public :: allocate_arrays
 
 end type phys_mpi_type
 type, public :: phys_mpi_config_type
@@ -349,18 +354,17 @@ subroutine initialize_phys_mpi_config(self, nml_unit)
 
 end subroutine initialize_phys_mpi_config
 
-!> Sets up the arrays in phys_mpi_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
-!! For static allocation, nothing is done.
-subroutine constructor( self, config )
+!> Allocate all arrays within the phys_mpi type if using dynamic allocation
+subroutine allocate_arrays( self, config )
   class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
   type(phys_mpi_config_type), target, intent(in   ) :: config !< Contains runtime options and dimensions
-
-  type(phys_mpi_dims_type),    pointer :: dims
-  type(phys_mpi_options_type), pointer :: options
 
   integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, nrmfld, kextt, isdust, isdiag, isdnum, &
                       kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, im, levsa
   integer :: allocate_status
+
+  type(phys_mpi_dims_type),    pointer :: dims
+  type(phys_mpi_options_type), pointer :: options
 
   dims => config%dims
   options => config%options
@@ -376,6 +380,19 @@ subroutine constructor( self, config )
 #ifdef _DYNAMIC_ALLOCATION
 # include 'allocate_phys_mpi_arrays.inc'
 #endif ! DYNAMIC_ALLOCATION
+
+end subroutine allocate_arrays
+
+!> Sets up the arrays in phys_mpi_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
+!! For static allocation, nothing is done.
+subroutine constructor( self, config )
+  class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
+  type(phys_mpi_config_type), target, intent(in   ) :: config !< Contains runtime options and dimensions
+
+  type(phys_mpi_dims_type),    pointer :: dims
+  type(phys_mpi_options_type), pointer :: options
+
+  call self%allocate_arrays( config )
 
 end subroutine constructor
 

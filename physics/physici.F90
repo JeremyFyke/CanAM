@@ -1116,7 +1116,7 @@ real,dimension(ilg) :: abstrol_r !<
   common /istind  / iulak, irlwt, irlic, iowat, iosic
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
-  type(phys_mpi_type), intent(inout) :: pm
+  class(phys_mpi_type), intent(inout) :: pm
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.

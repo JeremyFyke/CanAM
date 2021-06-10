@@ -446,6 +446,7 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
+  use compak
 #if defined mam
       use mamrad_sizes
 #endif
@@ -993,7 +994,6 @@ real*8 :: w2_agcm !<
   !
   real, dimension(ilev) :: lsb !<
   real, dimension(ilev) :: lhb !<
-#include "compak12.h"
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms

@@ -1389,8 +1389,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: grsfrow !< grassFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bdtfrow !< treeFracBdlDcd\f$[units]\f$
   real, intent(inout), dimension(ilg) :: betfrow !< treeFracBdlEvg\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: ndtfrow !< treeFracNdlDcd\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: netfrow !< treeFracNdlEvg\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ndtfrow !< treeFracNdlDcd\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: netfrow !< treeFracNdlEvg\f$[units]\f$
   real, intent(inout), dimension(ilg) :: treerow !< treeFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vegfrow !< vegFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: c3pfrow !< c3PftFrac\f$[units]\f$

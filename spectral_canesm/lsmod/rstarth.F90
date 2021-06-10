@@ -229,6 +229,7 @@ subroutine rstarth(      in,     lu, &
       use sdparm
 #endif
   use phys_parm_defs, only : switch_use_tke
+  use compak
   !
   implicit none
   real, intent(in) :: avgps
@@ -331,7 +332,6 @@ subroutine rstarth(      in,     lu, &
   !     * for array sizes).
   !
 
-#include "compak12.h"
 
   complex, intent(inout), dimension(la,ilev) :: p !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev) :: c !< Variable description\f$[units]\f$

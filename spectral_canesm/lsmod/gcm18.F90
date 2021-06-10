@@ -2911,7 +2911,7 @@ endif
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(nucoa)
+      call sdconf(5,nucoa,mynode)
       call sdpemi
       call scconf
       call cnconf(nuact)

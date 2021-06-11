@@ -17,9 +17,8 @@ program gcm18
   !                               just before call to trinfo10.F.
   !                             - Add chem tracer option to common block ITRIND.
   !
-
-  !     * Mar 04/2020 - M.Lazare.   Initialization changes:
-  !     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+  !   * Mar 04/2020 - M.Lazare.   Initialization changes:
+  !   *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
   !     *                           - Add back in Section 1-A which was removed, except called as
   !     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
   !     *                             "init12.cdk".
@@ -2228,19 +2227,14 @@ real, target  , dimension(205120) :: flatupak !<
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
-  !   * Define index of tracers (passed in common block "ITRIND" to various
-  !   * routines) and arrays to indicate whether tracer is advected or not
-  !   * ("ITRADV") and whether physics is done ("ITRPHS").
-  if (mynode==0) then
-    write(6,*) " "
-    write(6,*) "gcm18: call init_phys_parm just before call to trinfo10:"
-    write(6,*) "       this order is required for the gaschem option and"
-    write(6,*) "       does not interfere with the default."
-    write(6,*) " "
-  endif
+  ! * Set all of the physical parameters that should be defined in the
+  ! * phys_parm namelist in the phys_parm file.
   call init_phys_parm(mynode)
-  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
-                    ntracp,iaindt)
+  !
+  ! * Define index of tracers (passed in common block "ITRIND" to various
+  ! * routines) and arrays to indicate whether tracer is advected or not
+  ! * ("ITRADV") and whether physics is done ("ITRPHS").
+  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin,ntracp,iaindt)
   !
   !     * consistency checks for lakes.
   !
@@ -2819,11 +2813,6 @@ endif
   !
   !     * set all of the physical parameters that should be defined in the
   !     * phys_parm namelist in the phys_parm file.
-
-!BW File PHYS_PARM_runid now includes the "switches" namelist, where the logical
-!BW switch for chemistry needed in trinfo10.F is set. Therefore, the call to
-!BW init_phys_parm now occurs just before the call to trinfo10.F.
-!BW  call init_phys_parm(mynode)
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").

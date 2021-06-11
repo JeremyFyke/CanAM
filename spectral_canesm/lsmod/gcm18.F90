@@ -471,6 +471,8 @@ program gcm18
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
                              switch_use_tke
+  use gcm18_config_types, only : gcm18_config_type
+
 #if defined relax
       use relax_parm_defs
 #endif
@@ -483,6 +485,8 @@ program gcm18
   use core18p_mod, only : core18p
   use tracer_corr_defs
   implicit none
+
+  type(gcm18_config_type) :: gcm_config
   real :: a
   real :: acg
   real :: ach
@@ -2771,6 +2775,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_phys_parm(mynode)
   call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
+  call gcm_config%phys_mpi_config%initialize()
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").
@@ -5344,7 +5349,7 @@ end if
     call physici_entry_checkpoint%reset()
     call physici_exit_checkpoint%reset()
 !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz), &
-!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint)
+!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint,gcm_config)
     do j = 1, ntask_p
       ioff=(j-1)*lonp
       joff=(j-1)*nlatj
@@ -5387,7 +5392,7 @@ end if
 #ifndef with_MPI_
                     fourp1, &
 #endif
-                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
+                    nlevop, gcm_config%phys_mpi_config, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()

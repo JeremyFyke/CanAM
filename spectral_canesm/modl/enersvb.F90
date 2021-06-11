@@ -45,7 +45,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   implicit none
   real :: avlnps
   real :: avps
-  real, intent(inout) :: delt
+  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(inout) :: fs
   real, intent(inout) :: fx
   integer :: i
@@ -53,15 +53,15 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   integer :: ibuf2
   integer :: idat
   integer, intent(inout) :: iepr
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: imdh
   integer :: isavdts
   integer, intent(inout) :: itrvar
   integer :: iyear
-  integer, intent(inout) :: kount
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer, intent(inout) :: la
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: m
   integer, intent(inout) :: moist
   integer :: myrssti
@@ -69,8 +69,8 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   integer :: na
   integer :: nc4to8
   integer :: nrec
-  integer, intent(inout) :: ntrac
-  integer, intent(inout) :: ntraca
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(inout) :: ntraca !< Variable description\f$[units]\f$
   real :: qctoff
   real :: qscl0
   real :: qsclm

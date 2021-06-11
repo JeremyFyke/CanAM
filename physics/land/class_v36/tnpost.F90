@@ -36,9 +36,9 @@ subroutine tnpost(tbarpr,g12,g23,tpond,gzero,qfrezg,gconst, &
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
   integer :: i !<

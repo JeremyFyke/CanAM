@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Calculation of organic carbon aerosol optical property for bulk aerosol parameterization
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
                     exta055, oma055, ga055, &
@@ -58,13 +58,13 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   real :: go
   real :: gy
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
   integer :: l
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lay2
   integer :: lp1
   integer :: nbl
@@ -77,15 +77,15 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   !
   parameter (nbs = 4, nbl = 9, nh = 7)
   !
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Absorption coefficient \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Extinction coefficient per mass for fine mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Extinction coefficient per mass at 0.55\f$\mu\f$m for both modes \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Single scattering albedo \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Longwave absorption coefficient \f$[m^2/gram]\f$
   real, dimension(nbs) :: somg
   real, dimension(nbs) :: sg
   real, dimension(nbs) :: sexta
@@ -95,21 +95,21 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   real, dimension(5,nh) :: sw1
   real, dimension(5,nh) :: sg1
   real, dimension(nbl,nh) :: sa1
-  real, intent(in), dimension(ilg,lay) :: rh !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rh !< Relative humidity \f$[\%]\f$
+  real, intent(in), dimension(ilg,lay) :: ocyload !< Hydrophilic bc loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ocoload !< Hydrophobic bc loading \f$[gram/gram]\f$
   real, dimension(ilg,lay) :: ocoldacc
   real, dimension(ilg,lay) :: ocyldacc
   real, dimension(ilg,lay) :: ocldacc
   real, dimension(ilg,lay) :: delta
   real, dimension(ilg,lay) :: rmass
-  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Extinction coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: oma055 !< EXTA055 * single scattering albedo at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ga055 !< OMA055 * asymmetry factor at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: extb055 !< Extinction coefficient per mass at 0.55\f$\mu\f$m for both modes \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: odf055 !< Extinction coefficient per mass at 0.55\f$\mu\f$m for fine mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: abs055 !< Absorption coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -296,14 +296,10 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of optical properties for organic carbon with two modes, both
+!! having log-normal distributions.  For the fine mode the distribution is assumed
+!! to have a \f$\sigma\f$ = 2.24 and \f$r_0\f$ = 0.0212 while the coarse mode is
+!! assumed to have a \f$sigma\f$ = 2. and \f$r_0\f$ = 0.0602.
+!!\n 
+!! The refractive indices are from Reading(?) while the hydroscopic growth follows
+!! the approach described in aeromix3.f.

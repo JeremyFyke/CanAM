@@ -49,18 +49,18 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !     * scalar quantities passed in.
   !
   real, intent(in) :: rrl !< Latent heat of vaporization \f$[J/kg]\f$
-  real, intent(in) :: grav !< Acceleration due to gravity \f$[m/s^{2}]\f$
-  real, intent(in) :: cpres !< Specific heat at constant pressure \f$[J/kg/K]\f$
+  real, intent(in) :: grav   !< Gravity on Earth \f$[m s^{-2}]\f$
+  real, intent(in) :: cpres   !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: eps1 !< Ratio of molecular weight of water vapor to the mean molecular weight of dry air \f$[1]\f$
   real, intent(in) :: eps2 !< 1-EPS1 \f$[1]\f$
   real, intent(in) :: a !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$ \f$[units]\f$
   real, intent(in) :: b !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$\f$[units]\f$
 
-  integer, intent(in) :: ilg !< Index limit of the latitude/longitude column array \f$[1]\f$
-  integer, intent(in) :: ilev !< Index limit of the vertical levels (top to bottom) \f$[1]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
-  integer, intent(in) :: il1 !< Start index of the longitude section array \f$[1]\f$
-  integer, intent(in) :: il2 !< End index of the longitude section array \f$[1]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

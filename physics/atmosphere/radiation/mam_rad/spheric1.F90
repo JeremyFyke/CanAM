@@ -52,8 +52,8 @@ subroutine spheric1(heat,pmb,t,cmo3,qof,rmu0, &
   real :: hz_o3
   integer :: i
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: k
   integer :: km
   integer :: kmax

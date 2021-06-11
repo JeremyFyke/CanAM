@@ -19,8 +19,8 @@
 #define _PAR_NTRACN              4
 #define _PAR_IOZTYP              6
 #define _PAR_LEVOZ               49
-#define _PAR_IOXTYP              0
-#define _PAR_LEVOX               49
 #define _PAR_ILG                 131.0
 #define _PAR_ILGD                195.0
 #define _PAR_LMTOTAL             64
+#define _PAR_IOXTYP              1
+#define _PAR_LEVOX               19

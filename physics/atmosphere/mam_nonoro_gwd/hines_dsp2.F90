@@ -118,10 +118,10 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: levbot   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop   !< Variable description\f$[units]\f$
   integer, intent(in)  :: icutoff !< Variable description\f$[units]\f$
   integer, intent(in)  :: nsmax !< Variable description\f$[units]\f$
   integer, intent(in)  :: iheatcal !< Variable description\f$[units]\f$

@@ -132,14 +132,14 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
   integer, intent(in) :: ig !<
-  integer, intent(in) :: iday !<
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: idisp !<
   integer, intent(in) :: izref !<
   integer, intent(in) :: iwf !<
@@ -243,7 +243,7 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, intent(in) :: rhosni(ilg) !<
   real, intent(in) :: zplmg0(ilg) !<
   real, intent(in) :: zplms0(ilg) !<
-  real, intent(in) :: radj  (ilg) !<
+  real, intent(in) :: radj  (ilg)   !< Latitude \f$[radians]\f$
   !
   !     * soil property arrays.
   !

@@ -18,17 +18,17 @@ subroutine fillnaf(wtr,tranche,tracna,ioff, &
   implicit none
   integer :: i
   integer, intent(inout) :: ijpak
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: ioff
   integer :: l
   integer :: n
   integer :: na
   integer :: nna
-  integer, intent(inout) :: ntrac
-  integer, intent(inout) :: ntracn
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(inout) :: ntracn !< Variable description\f$[units]\f$
   integer, intent(inout) :: ntrspec
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$

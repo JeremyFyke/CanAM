@@ -51,16 +51,16 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real :: day2
   real :: day3
   integer :: i
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer :: lon
-  integer, intent(in) :: mday
-  integer, intent(in) :: mday1
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer :: nc4to8
@@ -100,7 +100,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(levox) :: lx !< Variable description\f$[units]\f$
-  integer, intent(in) :: levox
+  integer, intent(in) :: levox  !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

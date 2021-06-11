@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Attenuation of thermal radiation between the top of model and top of atmosphere
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
                     inpt, il1, il2, ilg)
@@ -65,22 +65,22 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: isl
   integer :: ntl
   !
-  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for longwave \f$[1]\f$
+  real, intent(in), dimension(ilg) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: q !< Water vapor \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: co2 !< CO2 \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg) :: dt !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
+  real, dimension(ilg) :: rmu !< Cosine of zenith angle \f$[unitless]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Level number of the selected standard input pressures \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -158,14 +158,9 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation attenuation of the longwave flux between the model top level and
+!! the top of the atmosphere which is assumed to at 0.005 hPa with an assumed
+!! temperature that is the same as that of model top level.
+!!\n
+!! **Note that currently it is assumed there is no attenuation above the model
+!! top.**

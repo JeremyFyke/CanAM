@@ -25,10 +25,10 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
   real, intent(in) :: cp
   real, intent(in) :: dt
   integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
   integer :: l

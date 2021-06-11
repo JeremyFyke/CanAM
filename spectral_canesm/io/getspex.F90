@@ -25,11 +25,11 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !     * note - if any field is missing, the program stops.
   !
   implicit none
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: lm
   integer, intent(in) :: lmtotal
   integer :: n

@@ -110,7 +110,7 @@ subroutine hydcon5(delt)
   !
   !     * input is native real.
   !
-  real, intent(in) :: delt !<
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
 
   !     * original common blocks (native real).
 

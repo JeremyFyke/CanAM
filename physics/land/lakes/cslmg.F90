@@ -37,11 +37,11 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   integer, intent(in) :: nmk
   integer, intent(in) :: nl
   integer, intent(in) :: nm
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: l
   integer, intent(in) :: nlakmax
-  integer, intent(in) :: nbs
+  integer, intent(in) :: nbs  !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !
   integer, intent(in), dimension(ilg) :: ikmos
   integer, intent(in), dimension(ilg) :: jkmos

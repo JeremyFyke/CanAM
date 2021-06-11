@@ -33,9 +33,9 @@ subroutine calcw (wj, omegj, &
   !
   !     * vertical discretization input fields:
   !
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dlnsgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: a1sgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: b1sgj !< Variable description\f$[units]\f$
@@ -80,10 +80,10 @@ subroutine calcw (wj, omegj, &
   real :: cpresv !<
   integer :: k !<
   integer :: i !<
-  integer, intent(inout) :: ilev !<
-  integer, intent(inout) :: ilg !<
-  integer, intent(inout) :: il1 !<
-  integer, intent(inout) :: il2 !<
+  integer, intent(inout) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
                  rgasv,cpresv

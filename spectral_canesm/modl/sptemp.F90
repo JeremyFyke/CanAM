@@ -14,15 +14,15 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   !     *                       in = -1 => read  (fetch).
   !
   implicit none
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: in
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer, intent(inout) :: la
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: mn
   integer :: n
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
 
   complex, intent(inout) :: p  (la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: c  (la,ilev) !< Variable description\f$[units]\f$

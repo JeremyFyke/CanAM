@@ -51,7 +51,7 @@ subroutine ctemg ( &
   integer, intent(in)  :: nl !<
   integer, intent(in)  :: nt !<
   integer, intent(in)  :: nm !<
-  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)  :: ig !<
   integer, intent(in)  :: ic !<
   integer, intent(in)  :: icp1 !<
@@ -61,8 +61,8 @@ subroutine ctemg ( &
   integer  :: k !<
   integer  :: l !<
   integer  :: m !<
-  integer, intent(in)  :: kount !<
-  real, intent(in)     :: gmt !<
+  integer, intent(in)  :: kount   !< Current model timestep \f$[unitless]\f$
+  real, intent(in)     :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   !
   !     * ctem variables.
   !

@@ -25,15 +25,15 @@ subroutine getcac2(eostpak,eostpal, &
   real :: edmspak
   real :: edmspal
   integer :: i
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: lon
-  integer, intent(in) :: mday
-  integer, intent(in) :: mday1
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan

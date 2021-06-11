@@ -24,12 +24,12 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   integer :: i
   integer :: ib2n
   integer :: ib2p
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer :: isavdts
   integer :: iyear
   integer :: iymdh
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon1

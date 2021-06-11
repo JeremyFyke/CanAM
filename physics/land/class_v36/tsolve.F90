@@ -115,14 +115,14 @@ subroutine tsolve(isnow,fi, &
   integer, intent(in) :: isnow !<
   integer, intent(in) :: islfd !<
   integer, intent(in) :: itg !<
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ig !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer :: i !<
   integer :: ib !<
-  integer, intent(in) :: nbs !<
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
   !
   integer :: numit !<

@@ -17,18 +17,18 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   integer :: ibuf2
   integer :: idiv
   integer :: ies
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ipio
   integer :: isavdts
   integer :: itmp
   integer :: ivort
   integer :: iyear
   integer :: iymdh
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: lmtotal
   integer, intent(in) :: lrlmt
   integer :: max

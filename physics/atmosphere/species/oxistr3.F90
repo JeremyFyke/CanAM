@@ -73,31 +73,31 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real :: atempo
   real :: atimst
   real, intent(in) :: eps1
-  real, intent(in) :: grav
-  integer, intent(in) :: ihpo
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ilgg
   integer :: indti
-  integer, intent(in) :: iso2
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: itrac
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: jno
   integer :: jyes
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: qmr
-  real, intent(in) :: rgas
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rgasa
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: ycom3l
   real :: ymass
   real :: ymolga
@@ -134,13 +134,13 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(inout), dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: aoh2o2 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zxtp1c !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zso4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(inout), dimension(ilg,ilev) :: thg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
@@ -150,7 +150,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(in), dimension(ilg) :: af2v !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: amhv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: ilwcp !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
   integer, intent(inout), dimension(ilg) :: ichem !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
   logical, intent(inout), dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$

@@ -16,8 +16,8 @@ subroutine getlday(lday,iday)
   integer, dimension(12) :: nfdm !<
   integer :: l !<
   integer :: n !<
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
-  integer, intent(inout) :: lday !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters

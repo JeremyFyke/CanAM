@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Create levels for radiative transfer wavelentgh intervals
 !!
-!! @author Routine author name(s)
+!! @author Mike Lazare
 !
 subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
 
@@ -11,18 +11,18 @@ subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
   !
   implicit none
 
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
-  integer, intent(in) :: im !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of solar wavelength intervals \f$[1]\f$
+  integer, intent(in) :: nbl   !< Number of thermal wavelength intervals \f$[1]\f$
+  integer, intent(in) :: im !< Number of surface tiles \f$[1]\f$
   integer :: l
   integer :: m
   integer :: msw
   integer :: mlw
 
-  integer, intent(inout), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(nbl) :: llw !< Variable description\f$[units]\f$
-  integer, intent(inout) :: lswt(im * nbs) !< Variable description\f$[units]\f$
-  integer, intent(inout) :: llwt(im * nbl) !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nbs) :: lsw !< Levels for solar (wavelength intervals and surface tiles) \f$[1]\f$
+  integer, intent(inout), dimension(nbl) :: llw !< Levels for thermal (wavelength intervals and surface tiles) \f$[1]\f$
+  integer, intent(inout) :: lswt(im * nbs) !< Levels for solar (wavelength intervals and surface tiles) \f$[1]\f$
+  integer, intent(inout) :: llwt(im * nbl) !< Levels for thermal (wavelength intervals and surface tiles) \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -81,14 +81,5 @@ subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Compute levels for the solar and thermal wavelength intervals that can be used
+!! with output.  Also create levels that account for surface tiling as well.

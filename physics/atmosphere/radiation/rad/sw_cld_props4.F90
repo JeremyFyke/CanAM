@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute cloud optical properties at solar wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
                          wrka, wrkb, & ! output
@@ -47,44 +47,44 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   !
   !     * output data.
   !
-  real, intent(out) , dimension(ilg,lay) :: cldg
-  real, intent(out) , dimension(ilg,lay) :: taucsg
-  real, intent(out) , dimension(ilg,lay) :: tauomc
-  real, intent(out) , dimension(ilg,lay) :: tauomgc
-  real, intent(out) , dimension(ilg,lay) :: f2
+  real, intent(out) , dimension(ilg,lay) :: cldg!< cloud fraction \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: taucsg!< cloud optical depth \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: tauomc!< Cloud optical depth times single scattering albedo \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: tauomgc!< TAUOMC times asymmetry factor \f$[1]\f$
+  real, intent(out) , dimension(ilg,lay) :: f2!< TAUOMGC times asymmetry factor \f$[1]\f$
 
-  real, intent(out) , dimension(ilg) :: wrka
-  real, intent(out) , dimension(ilg) :: wrkb
+  real, intent(out) , dimension(ilg) :: wrka!< Vertically integrated aerosol optical thickness \f$[1]\f$
+  real, intent(out) , dimension(ilg) :: wrkb!< Vertically integrated aerosol absorption thickness \f$[1]\f$
   !
   !     * input data.
   !
-  real, intent(in) , dimension(ilg,lay) :: dz !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: clw !< IN G/M^3\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: cic !< IN G/M^3\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: tauomga !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: f1 !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lay) :: eta !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: dz   !< Layer geometeric thickness\f$[m]\f$
+  real, intent(in) , dimension(ilg,lay) :: cld !< Total vertically projected cloud fraction \f$[1]\f$
+  real, intent(in) , dimension(ilg,lay) :: clw !< Liquid cloud water content \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: cic !< Ice cloud water content \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Liquid cloud effective radius\f$[um]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud effective radius\f$[um]\f$
+  real, intent(in) , dimension(ilg,lay) :: taua !< Aerosol optical thickness \f$[1]\f
+  real, intent(in) , dimension(ilg,lay) :: tauoma !< Aerosol optical thickness times single scattering albedo \f$[1]\f$
+  real, intent(in) , dimension(ilg,lay) :: tauomga !< TAUOMA times asymmetry factor \f$[1]\f$
+  real, intent(in) , dimension(ilg,lay) :: f1 !< TAUOMA times asymmetry factor \f$[1]\f$
+  real, intent(in) , dimension(ilg,lay) :: anu !< Relative horizontal variability assuming \f$\Gamma\f$-distribution \f$[1]\f$
+  real, intent(in) , dimension(ilg,lay) :: eta !< Volume fraction of black carbon in liquid cloud droplet \f$[m^3/m^3]\f$
 
-  real, intent(in) , dimension(ilg) :: cldt !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg) :: rmug !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: cldt !< Total vertically projected cloud fraction \f$[1]\f$
+  real, intent(in) , dimension(ilg) :: rmug !< 1/(cosine of solar zenith) \f$[1]\f$
 
-  integer, intent(in) , dimension(ilg) :: isun !< Variable description\f$[units]\f$
+  integer, intent(in) , dimension(ilg) :: isun !< Mapping of sunlit points along longitude circle \f$[1]\f$
 
-  real, intent(in) :: cut !< Variable description\f$[units]\f$
+  real, intent(in) :: cut !< Threshold minimum cloud fraction \f$[1]\f$
 
-  integer, intent(in) :: mcica !< Variable description\f$[units]\f$
-  integer, intent(in) :: lengath !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
-  integer, intent(in) :: ib !< Variable description\f$[units]\f$
+  integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
+  integer, intent(in) :: lengath !< Number of sunlit atmospheric columns <\f$[1]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: ib !< Solar band number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -318,14 +318,18 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> !! Computation of cloud solar optical properties. It contains three parts:
+!! 1. Parameterization for solar optical properties based on effective 
+!! radius and cloud liquid (ice) water contents, the effective
+!! variance is fixed, which shown in \cite Dobbie1999 for liquid clouds and
+!! \cite Yang2013 for ice clouds.
+!!\n
+!!\n
+!! 2. Black carbon semi-direct effect, the parameterization is based on ETA,
+!! the details of which are detailed in \cite Li2011.
+!!\n
+!!\n
+!! 3. We can choose McICA or 4 column cloud method for radiative
+!! transfer, if the 4 column cloud method is used, the cloud optical
+!! depth needs to be scaled down. For the 4 column cloud method, the
+!! physics is shown in \cite Li2005.

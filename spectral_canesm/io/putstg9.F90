@@ -19,7 +19,7 @@ subroutine putstg9(nf ,ps,p,c,t,es,phis, &
   integer :: ibuf2
   integer :: idiv
   integer :: ies
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilnsp
   integer :: imdh
   integer :: iphis
@@ -28,11 +28,11 @@ subroutine putstg9(nf ,ps,p,c,t,es,phis, &
   integer :: itmp
   integer :: ivort
   integer :: iyear
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: lmtotal
   integer, intent(in) :: lrlmt
   integer :: max

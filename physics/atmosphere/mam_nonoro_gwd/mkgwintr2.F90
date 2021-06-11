@@ -41,18 +41,18 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
 
   implicit none
   real :: ampl
-  real, intent(in) :: cpres
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dttdsf
   real :: dxkz
   real :: gcpres
   real :: grav
   real :: gwkh
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevgws
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
   integer :: levgws
   integer :: ll
@@ -62,8 +62,8 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   real :: psd
   real :: ratio
   real :: rg
-  real, intent(in) :: rgas
-  real, intent(in) :: rgocp
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: tndmax
   real :: wavelen
   real :: x1
@@ -81,16 +81,16 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tfrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
   real, intent(inout), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

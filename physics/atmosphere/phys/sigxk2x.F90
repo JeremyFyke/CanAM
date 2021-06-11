@@ -13,18 +13,18 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
   !
   implicit none
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer, intent(inout) :: nk
   integer, intent(inout) :: nk1
-  real, intent(inout) :: rgocp
+  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
 
   real, intent(inout), dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,nk) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

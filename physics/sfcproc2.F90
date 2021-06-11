@@ -466,7 +466,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: delmax
   real :: delmin
   real :: delskin
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: delzlk
   real :: deni
   real :: dfsic
@@ -480,19 +480,19 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: farea
   real :: fareaden
   real :: fareat
-  real, intent(in) :: gmt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: hdpthmin
   integer :: i
   integer :: ialc
   integer :: ialg
   integer :: ials
   integer :: ib
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: idisp
   integer :: ihgt
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: ilw
   integer, intent(in) :: incd
   integer :: iosic
@@ -512,13 +512,13 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: j
   integer, intent(in) :: jlat
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: ksalb
-  integer, intent(in) :: kstart
+  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
   integer :: l
   real, dimension(ilg,ntld,icanp1), intent(in) :: lnz0rot
   integer :: m
-  integer, intent(in) :: mday
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer :: n
   integer :: nice
   integer :: nlandc
@@ -535,10 +535,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: padry
   real :: pme
   real :: reff0
-  real, intent(in) :: save3hr
-  real, intent(in) :: savebeg
+  real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real, intent(in) :: savebeg  !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real :: savectm
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: sicmin
   real, intent(in) :: sicn_crt
   real :: slimfac
@@ -839,7 +839,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   real, intent(in), dimension(ilg) :: arearow !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$

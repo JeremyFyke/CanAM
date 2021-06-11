@@ -55,9 +55,11 @@ subroutine init_phys_parm(mynode)
   print_phys_checksums = .false.            ! If true, print checksums of physici
 
   !--- Set the default switches
-  switch_decay_strat_aerosol = .false.  ! Default is .false., no decay.
   switch_use_tke = .false.
-
+  switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+  switch_solar_refraction = .true. ! Default is .true., refract direct-beam in solar radiative transfer
+  switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
+  
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
   ap_facaut = 0.1203704

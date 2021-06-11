@@ -234,7 +234,7 @@ subroutine rstarth(      in,     lu, &
   real, intent(in) :: avgps
   real :: ch4_ppm
   real :: co2_ppm
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: f113_ppm
   real :: f114_ppm
   real :: f11_ppm
@@ -246,7 +246,7 @@ subroutine rstarth(      in,     lu, &
   integer :: ibufbad
   integer :: ico2
   integer, intent(in) :: icoord
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: idms
   integer :: idua
   integer :: iduc
@@ -268,22 +268,22 @@ subroutine rstarth(      in,     lu, &
   integer :: issa
   integer :: issc
   integer, intent(in) :: itrvar
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: iyear
   integer, intent(in) :: khem
   integer :: kk
   integer :: klen
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lday
-  integer, intent(in) :: lev
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lrlmt
   integer, intent(in) :: lu
   integer :: m
   integer :: machine
-  integer, intent(in) :: mday
-  integer, intent(in) :: mdayt
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: moist
   integer :: msg
   integer :: mx
@@ -354,7 +354,7 @@ subroutine rstarth(      in,     lu, &
   real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
   real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$

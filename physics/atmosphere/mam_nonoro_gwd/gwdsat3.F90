@@ -72,12 +72,12 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   integer :: ia
   integer :: ic
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer, intent(in) :: ilg
   integer :: imclev
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: imcons
   integer :: ipreal
   integer :: l
@@ -90,8 +90,8 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real :: ptwo
   real :: ratio
   real :: rd
-  real, intent(in) :: rgas
-  real, intent(in) :: rgocp
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: rog
   real :: rot
   real :: s1
@@ -116,9 +116,9 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real, intent(in), dimension(ilg,ilev) :: vm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: ftne
@@ -130,7 +130,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !
   !     * arrays passed through call to physics are native real.
   !
-  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

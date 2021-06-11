@@ -30,6 +30,8 @@ logical :: print_phys_checksums
 ! For now "switches" are being added to this module.  To be updated later.
 logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
 logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
+logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
+logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -65,7 +67,12 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_e_folding_strat_aerosol
 
 namelist /switches/ switch_decay_strat_aerosol, &
+<<<<<<< HEAD
                     switch_use_tke
+=======
+                    switch_solar_refraction,    &
+                    switch_zero_thermal_source
+>>>>>>> 8abdf7b76331904680182773fc0e5da7146484ea
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

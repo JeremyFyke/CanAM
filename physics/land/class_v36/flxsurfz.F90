@@ -4,8 +4,8 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
                           lzz0, lzz0t, fm, fh,n,il1,il2,fi,iter,jl)
   implicit none
   integer, intent(in) :: n !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: iter(n) !<
   integer, intent(in) :: jl !<
   real, intent(inout) :: cdm(n) !<

@@ -60,7 +60,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
 
   implicit none
   integer :: i
-  integer, intent(inout) :: iaindt
+  integer, intent(inout) :: iaindt  !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   integer :: iktric
   integer :: iktrwt
   integer :: iktulk
@@ -98,7 +98,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: n
   integer :: nc4to8
   integer :: nlinfo_dum
-  integer, intent(inout) :: ntracp
+  integer, intent(inout) :: ntracp  !<
   real :: pinv
   real, intent(inout) :: qmin
   real, intent(inout) :: spow

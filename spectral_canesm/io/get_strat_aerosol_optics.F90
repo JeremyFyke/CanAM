@@ -84,19 +84,19 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   ! input data
 
   integer, intent(in) :: incd !< Variable description\f$[units]\f$
-  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: irefyr !< Variable description\f$[units]\f$
   integer, intent(in) :: irefmn !< Variable description\f$[units]\f$
   integer, intent(in) :: ioffyr !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ilat_in !< Variable description\f$[units]\f$
   integer, intent(in) :: nuan !< Variable description\f$[units]\f$
   integer, intent(in) :: ijpakz !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat !< Variable description\f$[units]\f$
   integer, intent(in) :: nlonz !< Variable description\f$[units]\f$
   integer, intent(in) :: levsa !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

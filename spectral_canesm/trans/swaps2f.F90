@@ -20,7 +20,7 @@ subroutine swaps2f(s,wrks,s1,la,ilev,hoskf)
   implicit none
   real :: flt
   integer :: i
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: la
 

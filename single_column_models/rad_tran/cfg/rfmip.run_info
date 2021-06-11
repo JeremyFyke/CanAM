@@ -1,0 +1,7 @@
+&runinfo
+cfg_filename    = "../cfg/rfmip.cfg" ! Location of configuration file
+input_filename  = "../input/multiple_input4MIPs_radiation_RFMIP_UColorado-RFMIP-1-2_none.nc" ! File with RFMIP input
+output_dir = "../output" ! Output directory
+output_filename = "RFMIP.nc" ! Output filename.  Note that for RFMIP this the part to concatentate for each output variable.
+                              ! Otherwise it can be the full output name.
+/

@@ -116,17 +116,17 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: eps2
   real :: est
   real :: expm1
-  real, intent(inout) :: grav
+  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real :: hmnpr
   integer, intent(inout) :: i2ndie
   integer, intent(inout) :: icall
   integer, intent(inout) :: icvsg
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: ilbad
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: indx
   integer, intent(inout) :: isubg
   integer, intent(inout) :: lvl

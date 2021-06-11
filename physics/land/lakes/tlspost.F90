@@ -21,9 +21,9 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$

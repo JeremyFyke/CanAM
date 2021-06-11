@@ -49,7 +49,7 @@ subroutine ctems (rmatcrot,rtctmrot, &
   integer, intent(in)  :: nml !<
   integer, intent(in)  :: nl !<
   integer, intent(in)  :: nm !<
-  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)  :: ig !<
   integer, intent(in)  :: ic !<
   integer, intent(in)  :: icp1 !<

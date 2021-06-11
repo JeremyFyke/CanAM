@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Attenuation of solar radiation between the top of model and top of atmosphere
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
                      dip, dt, dt0, inpt, gh, il1, il2, ilg)
@@ -66,26 +66,26 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: im
   integer :: isl
   integer :: ntl
   real :: tau
   !
-  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: ch4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
-  logical, intent(in) :: gh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar \f$[1]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle \f$[1]\f$
+  real, intent(in), dimension(ilg) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Level number of the slected standard input pressures \f$[1]\f$
+  logical, intent(in) :: gh !< If true use optically thick gas group \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -197,14 +197,6 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!>  Calculation of solar attenuation above the model top level. for  
+!! band1 only o3 and o2 are considered, the contribution of other   
+!! gases is small. for band 3 and 4, co2 is considered for gh.

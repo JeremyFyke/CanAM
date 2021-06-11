@@ -21,6 +21,8 @@
 #define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) real, dimension(:,:,:), pointer :: PNAME
 #define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) real, dimension(:,:,:,:), pointer :: PNAME
 #define MKPTR5DN(PNAME,PIDX,NI,NK,NN,NM,NP,PBUS) real, dimension(:,:,:,:,:), pointer :: PNAME
+#define MKINTPTR(PNAME, PNAMEFP,NI,NK) integer, dimension(:, :), pointer :: PNAME
+#define MKINTPTR3D(PNAME, PNAMEFP,NI,NK,NN) integer, dimension(:, :, :), pointer :: PNAME
 
 #else
 
@@ -29,6 +31,10 @@
 #define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) nullify(PNAME); if (PIDX>0) PNAME(1:NI,1:NK,1:NN) => PBUS(PIDX:)
 #define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) nullify(PNAME); if (PIDX>0) PNAME(1:NI,1:NK,1:NN,1:NM) => PBUS(PIDX:)
 #define MKPTR5DN(PNAME,PIDX,NI,NK,NN,NM,NP,PBUS) nullify(PNAME); if (PIDX>0) PNAME(1:NI,1:NK,1:NN,1:NM,1:NP) => PBUS(PIDX:)
+#define MKINTPTR(PNAME, PNAMEFP,NI,NK) if (associated(PNAMEFP)) then ; \
+ allocate(PNAME(NI,NK)) ; PNAME = nint(PNAMEFP) ; end if
+#define MKINTPTR3D(PNAME, PNAMEFP,NI,NK,NN) if (associated(PNAMEFP)) then ; \
+ allocate(PNAME(NI,NK,NN)) ; PNAME = nint(PNAMEFP) ; end if
 
 #endif
 
@@ -381,7 +387,8 @@
   ! c
   ! c     * others.
   ! c
-  MKPTR2DN(iseedrow ,       n_iseedrow, ilg, 4, fbus)
+  MKPTR2DN(iseedrow_fp ,       n_iseedrow, ilg, 4, fbus)
+  MKINTPTR(iseedrow, iseedrow_fp, ilg, 4)
   ! c
   ! c     * lakes.
   ! c
@@ -570,7 +577,8 @@
   MKPTR3DN(tcsrot ,         n_tcsrot, ilg, ntld, ignd,  fbus)
   MKPTR3DN(psiwrot,        n_psiwrot, ilg, ntld, ignd,  fbus)
   MKPTR3DN(zbtwrot,        n_zbtwrot, ilg, ntld, ignd,  fbus)
-  MKPTR3DN(isndrot,        n_isndrot, ilg, ntld, ignd,  fbus)
+  MKPTR3DN(isndrot_fp,     n_isndrot, ilg, ntld, ignd,  fbus)
+  MKINTPTR3D(isndrot, isndrot_fp, ilg, ntld, ignd)
   MKPTR2DN(qfvgrow,        n_qfvgrow, ilg, ignd     ,  fbus)
   MKPTR3DN(rootrot,        n_rootrot, ilg, ntld, ican,  fbus)
   MKPTR3DN(sandrot,        n_sandrot, ilg, ntld, ignd,  fbus)
@@ -588,7 +596,8 @@
   MKPTR2DN(algdnrot,       n_algdnrot, ilg, ntld,  fbus)
   MKPTR2DN(algwvrot,       n_algwvrot, ilg, ntld,  fbus)
   MKPTR2DN(algwnrot,       n_algwnrot, ilg, ntld,  fbus)
-  MKPTR2DN(igdrrot,         n_igdrrot, ilg, ntld,  fbus)
+  MKPTR2DN(igdrrot_fp,      n_igdrrot, ilg, ntld,  fbus)
+  MKINTPTR(igdrrot, igdrrot_fp, ilg, ntld)
   MKPTR1DN(dpthrow,         n_dpthrow, ilg,  fbus)
   MKPTR2DN(drnrot ,          n_drnrot, ilg, ntld,  fbus)
   MKPTR1DN(drrow  ,           n_drrow, ilg,  fbus)

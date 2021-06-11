@@ -4526,6 +4526,14 @@ integer :: iswath !<
       qtprol(il,l) = qtg(il,l)
     end do ! il
   end do  ! l
+
+#if defined use_gem
+  isndrot_fp = real(isndrot)
+  igdrrot_fp = real(igdrrot)
+  deallocate(isndrot)
+  deallocate(igdrrot)
+#endif
+
   return
   !=======================================================================
   6000 format('1INSIDE PHYSICS:')

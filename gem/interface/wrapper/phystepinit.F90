@@ -95,7 +95,7 @@ subroutine phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
      do n = 2,ntraca
         call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n))//':P','D', indx,lght,soit)
         do k = 1,nk
-           do i = 1,ni
+           do i = 0,ni-1
               d(indx + ik(i,k))=1.e-20
            end do
         end do
@@ -103,8 +103,8 @@ subroutine phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
 
      do n = 1,ntracna
         call phybusindx (trim(nadv_Tr3d_name_S(n)),'P',indx,lght,soit)
-        do k = 1,nk-1
-           do i = 1,ni
+        do k = 1,nk
+           do i = 0,ni-1
               f(indx + ik(i,k))=1.e-20
            end do
         end do

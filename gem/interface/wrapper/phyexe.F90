@@ -231,7 +231,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
 
   v=0.
 
-  call phystepinit(f, fsiz, d, dsiz, ni, nk-1, kount, trnch)
+  call phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus

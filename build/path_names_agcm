@@ -368,8 +368,8 @@
 ../external/PAM/gen/sdtmp_mod.f90
 ../external/PAM/gen/trc2nm.f90
 ../external/PAM/gen/wrn.f90
-../external/PAM/gen/intfrc.f
-../external/PAM/gen/xtchempam.f
+../external/PAM/gen/intfrc.f90
+../external/PAM/gen/xtchempam.f90
 ../external/PAM/gtpconv/bhnucl.f90
 ../external/PAM/gtpconv/dunnepar.f90
 ../external/PAM/gtpconv/dunucl.f90

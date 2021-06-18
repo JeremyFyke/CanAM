@@ -42,6 +42,8 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   !               concentration for band ib
   !***********************************************************************
 
+  implicit none
+
   !--- input/output parameters
   integer, intent(in)     :: ib !< Variable description\f$[units]\f$
   integer, intent(in)     :: nval !< Variable description\f$[units]\f$
@@ -75,6 +77,9 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   real, dimension(2) :: wc !<
   real, dimension(nval) :: csz_loc !<
 
+  integer :: i, it, is, iw, ic, itt, iss, iww, icc, mvidx
+  real :: wtt
+
   !--- nodal values found in lookup table
 
   !--- table dimensions
@@ -84,7 +89,12 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   ! ns ...number of solar zenith angles
   ! nw ...number of wind speeds
   ! nc ...number of chlorophyll concentration values
-  parameter (nb=4, nt=16, ns=15, nw=7, nc=5)
+  
+  integer, parameter :: nb=4
+  integer, parameter :: nt=16
+  integer, parameter :: ns=15
+  integer, parameter :: nw=7
+  integer, parameter :: nc=5
 
   !--- aerosol/cloud optical depth: tau<1.0 aerosol, tau>1.0 cloud
   real,   parameter, dimension(nt) :: tau=(/ 0.00, 0.05, 0.10, 0.16, 0.24, 0.35,  0.5,  0.7,0.99, 1.30, 1.80, 2.50, 5.00, 9.00, 15.0, 25.0 /) !<
@@ -99,7 +109,9 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   real,   parameter, dimension(nc) :: chl=(/ 0.0, 0.1, 0.5, 2.0, 12.0 /) !<
 
   !--- common space for lookup table data
-  common /salbtab/ atable(nb,nc,nw,ns,nt), init_table
+  real, dimension(nb,nc,nw,ns,nt) :: atable
+  integer :: init_table
+  common /salbtab/ atable, init_table
   !
 
   !.....abort if atable has not been initialized

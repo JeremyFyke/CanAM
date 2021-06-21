@@ -6,7 +6,7 @@
 !!
 !! @author Routine author name(s)
 !
-module physici_mod
+module physics_mod
 
 implicit none; private
 
@@ -27,8 +27,7 @@ subroutine physici(jlat, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
                          kstart,  kount,    gmt,  moist, &
-                         lev,    il1,    il2, &
-                         itrac,itraflx, &
+                         lev,    il1,    il2, itrac, itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
                          iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
                          physici_exit_checkpoint, pm)
@@ -1708,7 +1707,6 @@ real :: eplaunch
       qcrow(il,l) = 0.0
     end do ! il
   end do ! l
-
 
   !=======================================================================
 #if defined (mam)
@@ -4612,4 +4610,4 @@ end
 !!  F_1=ma_1
 !! \f}
 
-end module physici_mod
+end module physics_mod

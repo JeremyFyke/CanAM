@@ -478,7 +478,7 @@ program gcm18
                              print_phys_checksums, &
                              switch_gas_chem, &
                              switch_use_tke
-  use gcm18_config_types, only : gcm18_config_type
+  use gcm18_types, only : gcm18_config_type
 
 #if defined relax
       use relax_parm_defs
@@ -494,7 +494,7 @@ program gcm18
   implicit none
 
   type(gcm18_config_type) :: gcm_config
-  real :: a
+ real :: a
   real :: acg
   real :: ach
   real :: ag
@@ -5418,7 +5418,7 @@ end if
 #ifndef with_MPI_
                     fourp1, &
 #endif
-                    nlevop, gcm_config%phys_mpi_config, physici_entry_checkpoint, physici_exit_checkpoint)
+                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()

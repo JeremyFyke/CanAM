@@ -12,9 +12,6 @@
 
 module phys_mpi_mod
 
-
-
-
 ! Dimensions that are defined in other modules
 use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
 use msizes,    only : lonsz
@@ -24,6 +21,7 @@ use rdmod,     only : nbs, nbl
 implicit none; private
 
 type, public :: phys_mpi_options_type
+
   logical :: flake
   logical :: cslm
   logical :: transient_aerosol_emissions
@@ -67,7 +65,7 @@ type, public :: phys_mpi_options_type
 
   contains
 
-  procedure, private :: initialize => initialize_phys_mpi_options
+  procedure, public :: initialize => initialize_phys_mpi_options
 end type phys_mpi_options_type
 
 !> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
@@ -84,28 +82,6 @@ type, public :: phys_mpi_dims_type
   integer :: ntlk
   integer :: ntwt
 
-  ! Defined in compar
-  integer :: nrmfld
-  integer :: kextt
-  integer :: isdust
-  integer :: isdiag
-  integer :: isdnum
-  integer :: kintt
-  integer :: isaintt
-
-  ! Defined in rdmod_mod
-  integer :: nbs
-  integer :: nbl
-
-  ! Defined in psizes
-  integer :: ictem
-  integer :: ican
-  integer :: ignd
-  integer :: levozc
-  integer :: levwf
-  integer :: levair
-  integer :: nlklm
-
   ! Derived from other variables
   integer :: im
 
@@ -114,7 +90,7 @@ type, public :: phys_mpi_dims_type
 
   contains
 
-  procedure, private :: initialize => initialize_phys_mpi_dims
+  procedure, public :: initialize => initialize_phys_mpi_dims
 end type phys_mpi_dims_type
 
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
@@ -125,30 +101,23 @@ type, public :: phys_mpi_type
   contains
 
   procedure, public :: constructor
-  procedure, public :: deconstructor
+  procedure, public :: destructor
   procedure, public :: allocate_arrays
 
 end type phys_mpi_type
-type, public :: phys_mpi_config_type
 
-  type(phys_mpi_options_type) :: options
-  type(phys_mpi_dims_type)    :: dims
+! Module variables
 
-  contains
-
-  procedure :: initialize => initialize_phys_mpi_config
-
-end type phys_mpi_config_type
-
+type(phys_mpi_dims_type),    public, target, save :: dims
+type(phys_mpi_options_type), public, target, save :: options
 
 !> Contains various runtime configurable parameters associated with phys_mpi
 contains
 
 !> Read in dimensions associated with all arrays in phys_mpi. Currently these are still being set
 !! from CPP macros, but will someday be replaced with namelists
-subroutine initialize_phys_mpi_dims( self, options, nml_unit )
+subroutine initialize_phys_mpi_dims( self, nml_unit )
   class(phys_mpi_dims_type),   intent(inout) :: self     !< phys_mpi_dims type to be initialized
-  type(phys_mpi_options_type), intent(in)   :: options !< Initialized configuration type
   integer, optional,           intent(in)    :: nml_unit !< File unit of an already opened namelist
 
   ! Defined in a namelist, set default values here
@@ -206,29 +175,6 @@ subroutine initialize_phys_mpi_dims( self, options, nml_unit )
   self%levox = levox
   self%ntlk = ntlk
   self%ntwt = ntwt
-
-  ! Set fields from compar
-  self%nrmfld = nrmfld
-  self%kextt  = kextt
-  self%isdust = isdust
-  self%isdiag = isdiag
-  self%isdnum = isdnum
-  self%kintt  = kintt
-
-  ! Set fields from rdmod
-  self%nbs = nbs
-  self%nbl = nbl
-
-  ! Set in psizes
-  self%ictem = ictem
-  self%ican  = ican
-  self%ignd  = ignd
-  self%levozc = levozc
-  self%isaintt = isaintt
-  self%levwf   = levwf
-  self%levair  = levair
-  self%nlklm   = nlklm
-  self%levsa = levsa
 
   ! Derived fom other variables
   self%im = ntld + ntlk + ntwt
@@ -344,38 +290,17 @@ subroutine initialize_phys_mpi_options( self, nml_unit )
   self%rad_flux_profs = rad_flux_profs
 end subroutine initialize_phys_mpi_options
 
-!> Main initializer for a new instance of phys_mpi
-subroutine initialize_phys_mpi_config(self, nml_unit)
-  class(phys_mpi_config_type),         intent(inout) :: self     !< The instance of phys_mpi to be initialized
-  integer, optional,                   intent(in   ) :: nml_unit !< File containing phys_mpi related namelists
-
-  call self%options%initialize(nml_unit)
-  call self%dims%initialize(self%options,nml_unit)
-
-end subroutine initialize_phys_mpi_config
-
 !> Allocate all arrays within the phys_mpi type if using dynamic allocation
-subroutine allocate_arrays( self, config )
+subroutine allocate_arrays( self )
   class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
-  type(phys_mpi_config_type), target, intent(in   ) :: config !< Contains runtime options and dimensions
 
-  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, nrmfld, kextt, isdust, isdiag, isdnum, &
-                      kintt, nbs, nbl, ictem, ican, ignd, levozc, isaintt, levwf, levair, nlklm, im, levsa
+  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, &
+                      ictem, ican, ignd, levozc, isaintt, levwf, levair, im, levsa
   integer :: allocate_status
 
-  type(phys_mpi_dims_type),    pointer :: dims
-  type(phys_mpi_options_type), pointer :: options
-
-  dims => config%dims
-  options => config%options
-
   nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg
-  ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;   nrmfld => dims%nrmfld
-  kextt  => dims%kextt; isdust => dims%isdust; isdiag => dims%isdiag; isdnum => dims%isdnum
-  kintt  => dims%kintt; nbs => dims%nbs;       nbl => dims%nbl;       ictem => dims%ictem;
-  ican => dims%ican;    ignd => dims%ignd;     levozc => dims%levozc; isaintt => dims%isaintt;
-  levwf => dims%levwf;  levair => dims%levair; nlklm => dims%nlklm;   im => dims%im;
-  levsa => dims%levsa
+  ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
+  im => dims%im; levsa => dims%levsa
 
 #ifdef _DYNAMIC_ALLOCATION
 # include 'allocate_phys_mpi_arrays.inc'
@@ -385,31 +310,22 @@ end subroutine allocate_arrays
 
 !> Sets up the arrays in phys_mpi_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
 !! For static allocation, nothing is done.
-subroutine constructor( self, config )
+subroutine constructor( self )
   class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
-  type(phys_mpi_config_type), target, intent(in   ) :: config !< Contains runtime options and dimensions
 
-  type(phys_mpi_dims_type),    pointer :: dims
-  type(phys_mpi_options_type), pointer :: options
-
-  call self%allocate_arrays( config )
+  call self%allocate_arrays( )
 
 end subroutine constructor
 
 !> Deallocate all the arrays used in the phys_mpi type
-subroutine deconstructor(self, config)
-  class(phys_mpi_type),       target, intent(inout) :: self
-  type(phys_mpi_config_type), target, intent(in   ) :: config
-
-  type(phys_mpi_options_type), pointer :: options
-
-  options => config%options
+subroutine destructor(self)
+  class(phys_mpi_type),        target, intent(inout) :: self
 
 #ifdef _DYNAMIC_ALLOCATION
 # include 'deallocate_phys_mpi_arrays.inc'
 #endif ! DYNAMIC_ALLOCATION
 
-end subroutine deconstructor
+end subroutine destructor
 
 end module phys_mpi_mod
 ! FILE HISTORY

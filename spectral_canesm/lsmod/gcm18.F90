@@ -5375,7 +5375,7 @@ end if
     call physici_entry_checkpoint%reset()
     call physici_exit_checkpoint%reset()
 !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz), &
-!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint,gcm_config)
+!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint)
     do j = 1, ntask_p
       ioff=(j-1)*lonp
       joff=(j-1)*nlatj

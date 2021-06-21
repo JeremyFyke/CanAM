@@ -294,8 +294,7 @@ end subroutine initialize_phys_mpi_options
 subroutine allocate_arrays( self )
   class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
 
-  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, &
-                      ictem, ican, ignd, levozc, isaintt, levwf, levair, im, levsa
+  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, im, levsa
   integer :: allocate_status
 
   nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg

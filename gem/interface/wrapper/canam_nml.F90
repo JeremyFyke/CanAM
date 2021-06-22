@@ -205,6 +205,10 @@
       write(lun_out, nml = adjustable_parm)
    end if
 !
+!     * transfer GHG emission scenarios namelist parameters from gem_settings to those
+!     * used in CanESM spectral core.
+   call ghg_nml_compat()
+
    canam_nml = 1
    err = fclos(nml_funit)
    return
@@ -242,5 +246,70 @@
 
       return
    end function canam_nml_check
+
+   subroutine ghg_nml_compat()
+!
+      implicit none
+!
+!Author
+!          M. Lazare (October 2010)
+!
+!Object
+!          Converts namelists read in from gem_settings.nml into
+!          namelist files consistent with CCCma routines, for GHG transient forcing.
+!
+!Arguments
+!
+!          - Input -
+!
+!          - Input/Output -
+!
+!
+!Notes
+!
+!*
+!
+      integer :: iu
+      integer, external :: newunit
+!--------------------------------------------------------
+
+      iu=newunit(0)
+      open(iu,file='GHG_CONFIG',form='formatted')
+
+      write (iu,6002) ghg_co2_scn_offset   ,   &
+                      ghg_ch4_scn_offset   ,   &
+                      ghg_n2o_scn_offset   ,   &
+                      ghg_f11_scn_offset   ,   &
+                      ghg_f12_scn_offset   ,   &
+                      ghg_f113_scn_offset  ,   &
+                      ghg_f114_scn_offset  ,   &
+                      ghg_co2_scn_mode     ,   &
+                      ghg_ch4_scn_mode     ,   &
+                      ghg_n2o_scn_mode     ,   &
+                      ghg_f11_scn_mode     ,   &
+                      ghg_f12_scn_mode     ,   &
+                      ghg_f113_scn_mode    ,   &
+                      ghg_f114_scn_mode
+
+ 6002 format("&ghg_config" /                  &
+       "  co2_scn_offset = ",I8,/             &
+       "  ch4_scn_offset = ",I8,/             &
+       "  n2o_scn_offset = ",I8,/             &
+       "  f11_scn_offset = ",I8,/             &
+       "  f12_scn_offset = ",I8,/             &
+       " f113_scn_offset = ",I8,/             &
+       " f114_scn_offset = ",I8,/             &
+       "  co2_scn_mode = ",I8,/               &
+       "  ch4_scn_mode = ",I8,/               &
+       "  n2o_scn_mode = ",I8,/               &
+       "  f11_scn_mode = ",I8,/               &
+       "  f12_scn_mode = ",I8,/               &
+       " f113_scn_mode = ",I8,/               &
+       " f114_scn_mode = ",I8,/               &
+       "/")
+      close(iu)
+
+      return
+   end subroutine ghg_nml_compat
 
  end function canam_nml

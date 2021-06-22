@@ -226,10 +226,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       CALL GWLOOKU3
       CALL HYDCON5(DELT)
 !
-!     * transfer namelist parameters from RPN namelists to those
-!     * used in CanESM spectral core, specifically for the GHG emission scenarios.
-      call cccma_nml
-!
 #if defined (use_mcica)
 ! JNSC ADD CALL TO READ XCW
       CALL XCW2_DATA(IDIST)

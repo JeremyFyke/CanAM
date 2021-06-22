@@ -4,57 +4,58 @@
 #define IS_STATIC  .false.
 
 #if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
-#  define FOUR_DIM_ :
-#  define TWO_DIM_  :
+#  define FOUR_DIM_ 4
+#  define TWO_DIM_  2
 #  define PLUS_TWO
 #  define PLUS_ONE
-#  define NRFP_DIM_    :
-#  define ILEV_DIM_   :
-#  define ILG_DIM_    :
-#  define ILEV_DIM_PLUS_TWO   :
-#  define ILGZ_DIM_   :
-#  define IM_DIM_     :
-#  define NRMFLD_DIM_ :
-#  define LEVSA_DIM_  :
-#  define NBS_DIM_    :
-#  define NTRAC_DIM_  :
-#  define NTLD_DIM_   :
-#  define ICTEM_DIM_  :
-#  define ICTEM_DIM_PLUS_ONE  :
-#  define ICAN_DIM_   :
-#  define ICAN_DIM_PLUS_ONE :
-#  define IGND_DIM_   :
-#  define ISAINTT_DIM_ :
-#  define KEXTT_DIM_  :
-#  define ISDUST_DIM_ :
-#  define ISDIAG_DIM_ :
-#  define ISDNUM_DIM_ :
-#  define KINTT_DIM_  :
-#  define LEVOZ_DIM_  :
-#  define LEVOZC_DIM_ :
-#  define LEVWF_DIM_  :
-#  define LEVAIR_DIM_ :
-#  define NLKLM_DIM_  :
-#  define NRFP_DIM_   :
-#  define NBL_DIM_    :
-#  define LEVOX_DIM_  :
+#  define ILEV_DIM_   ilev
+#  define ILG_DIM_    ilg
+#  define ILEV_DIM_PLUS_TWO   ilev+2
+#  define ILGZ_DIM_   ilgz
+#  define IM_DIM_     im
+#  define NRMFLD_DIM_ nrmfld
+#  define LEVSA_DIM_  levsa
+#  define NBS_DIM_    nbs
+#  define NTRAC_DIM_  ntrac
+#  define NTLD_DIM_   ntld
+#  define ICTEM_DIM_  ictem
+#  define ICTEM_DIM_PLUS_ONE  ictem+1
+#  define ICAN_DIM_   ican
+#  define ICAN_DIM_PLUS_ONE ican+1
+#  define IGND_DIM_   ignd
+#  define ISAINTT_DIM_ isaintt
+#  define KEXTT_DIM_  kextt
+#  define ISDUST_DIM_ isdust
+#  define ISDIAG_DIM_ isdiag
+#  define ISDNUM_DIM_ isdnum
+#  define KINTT_DIM_  kintt
+#  define LEVOZ_DIM_  levoz
+#  define LEVOZC_DIM_ levozc
+#  define LEVWF_DIM_  levwf
+#  define LEVAIR_DIM_ levair
+#  define NLKLM_DIM_  nlklm
+#  define NRFP_DIM_   nrfp
+#  define NBL_DIM_    nbl
+#  define LEVOX_DIM_  levox
 !  Define the correct attribute for arrays
 #  ifdef _DYNAMIC_ALLOCATION
-#    define ALLOCABLE_ ,allocatable
+#    define ALLOCABLE_ allocatable
 #    define IS_DYNAMIC .true.
 #  endif
 #  ifdef _POINTER_ASSIGNMENT
-#    define ALLOCABLE_ ,pointer
+#    define ALLOCABLE_ pointer
 #    define IS_POINTER .true.
+#    define POINT_
 #  endif
 
 #else
 #  define IS_STATIC .true.
+#  undef ALLOC_
+#  define ALLOCABLE_
+#  define ASSIGN_
 #  include "cppdef_sizes.h"
 #  define FOUR_DIM_ 4
 #  define TWO_DIM_ 2
-#  define ALLOC_ !
-#  define ALLOCABLE_
 #  define PLUS_TWO +2
 #  define PLUS_ONE +1
 !   Defined in cppdef_sizes
@@ -101,3 +102,64 @@
 #  define KINTT_DIM_ 3
 #endif
 
+#if defined(PHYARRDCL)
+
+#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) real, dimension(:), ALLOCABLE_ :: PNAME
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) real, dimension(:,:), ALLOCABLE_ :: PNAME
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) real, dimension(:,:,:,:,:), ALLOCABLE_ :: PNAME
+#define MKINTARR(PNAME, PNAMEFP,NI,NK,OPTN) integer, dimension(:,:), ALLOCABLE_ :: PNAME
+#define MKINTARR3D(PNAME, PNAMEFP,NI,NK,NN,OPTN) integer, dimension(:,:,:), ALLOCABLE_ :: PNAME
+
+#else
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) real, dimension(NI) :: PNAME
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) real, dimension(NI,NK) :: PNAME
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) real, dimension(NI,NK,NN) :: PNAME
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) real, dimension(NI,NK,NN,NM) :: PNAME
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) real, dimension(NI,NK,NN,NM,NP) :: PNAME
+#define MKINTARR(PNAME, PNAMEFP,NI,NK,OPTN) integer, dimension(NI,NK) :: PNAME
+#define MKINTARR3D(PNAME, PNAMEFP,NI,NK,NN,OPTN) integer, dimension(NI,NK,NN) :: PNAME
+#endif
+
+#else
+
+#if defined(POINT_)
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI) => PTAR(ioff+1:(ioff+lonp+2))
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK) => PTAR(ioff+1:(ioff+lonp+2),:)
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK,1:NN) => PTAR(ioff+1:(ioff+lonp+2),:,:)
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK,1:NN,1:NM) => PTAR(ioff+1:(ioff+lonp+2),:,:,:)
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK,1:NN,1:NM,1:NP) => PTAR(ioff+1:(ioff+lonp+2),:,:,:,:)
+#define MKINTARR(PNAME,PTAR,NI,NK,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK) => PTAR(ioff+1:(ioff+lonp+2),:)
+#define MKINTARR3D(PNAME,PTAR,NI,NK,NN,OPTN) nullify(PNAME); if (OPTN) self%PNAME(1:NI,1:NK,1:NN) => PTAR(ioff+1:(ioff+lonp+2),:,:)
+
+#elif defined(ASSIGN_)
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) if (OPTN) self%PNAME(1:NI) = PTAR(ioff+1:(ioff+lonp+2))
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) if (OPTN) self%PNAME(1:NI,1:NK) = PTAR(ioff+1:(ioff+lonp+2),:)
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) self%PNAME(1:NI,1:NK,1:NN) = PTAR(ioff+1:(ioff+lonp+2),:,:)
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) if (OPTN) self%PNAME(1:NI,1:NK,1:NN,1:NM) = PTAR(ioff+1:(ioff+lonp+2),:,:,:)
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) if (OPTN) self%PNAME(1:NI,1:NK,1:NN,1:NM,1:NP) = PTAR(ioff+1:(ioff+lonp+2),:,:,:,:)
+#define MKINTARR(PNAME,PTAR,NI,NK,OPTN) if (OPTN) self%PNAME(1:NI,1:NK) = PTAR(ioff+1:(ioff+lonp+2),:)
+#define MKINTARR3D(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) self%PNAME(1:NI,1:NK,1:NN) = PTAR(ioff+1:(ioff+lonp+2),:,:)
+
+#elif defined(ALLOC_)
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) if (OPTN) allocate(self%PNAME(NI))
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) if (OPTN) allocate(self%PNAME(NI,NK))
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) allocate(self%PNAME(NI,NK,NN))
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) if (OPTN) allocate(self%PNAME(NI,NK,NN,NM))
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) if (OPTN) allocate(self%PNAME(NI,NK,NN,NM,NP))
+#define MKINTARR(PNAME,PTAR,NI,NK,OPTN) if (OPTN) allocate(self%PNAME(NI,NK))
+#define MKINTARR3D(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) allocate(self%PNAME(NI,NK,NN))
+
+#elif defined(DEALLOC_)
+#define MKARR1DN(PNAME,PTAR,NI,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKARR2DN(PNAME,PTAR,NI,NK,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKARR3DN(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKINTARR(PNAME,PTAR,NI,NK,OPTN) if (OPTN) deallocate(self%PNAME)
+#define MKINTARR3D(PNAME,PTAR,NI,NK,NN,OPTN) if (OPTN) deallocate(self%PNAME)
+#endif
+
+#endif

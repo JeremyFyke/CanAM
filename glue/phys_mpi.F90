@@ -1,14 +1,12 @@
-#include "memory_macros.h"
 !> phys_mpi contains variables which historically were contained within the 'ROW' common block. The functionality has !!
 !! been expanded so that the arrays can be statically or dynamically allocated OR simply be pointer arrays. For brevity
-!! and clarity, some of the source code used in this module has been moved to 'included' files. To demonstrate the
-!! process of adding a new variable, consider the following example array foo with dimensions ilg and ilev.
-!! 1. In declare_phys_mpi_arrays.inc add (note that some of the declaration IS case-sensitive)
-!!    real ALLOCABLE_, dimension(ILG_DIM_,ILEV_DIM_) :: foo
-!! 2. In allocate_phys_mpi_arrays.inc add
-!!    allocate(self%almcrow(ilg,ilev));
-!! 3. In deallocate_phys_mpi_arrays.inc add
-!!    deallocate(self%almcrow)
+!! and clarity, some of the source code used in this module has been moved to 'included' phys_mpi_arrays.inc file.
+!! To demonstrate the process of adding a new variable, consider the following example array foo with dimensions ilg and ilev.
+!! 1. In phys_mpi_arrays.inc add (note that some of the declaration IS case-sensitive)
+!!   MKARR2DN(foo, foo_target, ILG_DIM_, ILEV_DIM_,  options%foo_option)
+!! where 'options%foo_option' is the model runtime option (from CPP config definitions) that controls the usage of 'foo'
+!!        (use options%default if foo usage is not under any CPP config key)
+!!       'foo_target' is the target array if 'foo' is a pointer
 
 module phys_mpi_mod
 
@@ -62,6 +60,7 @@ type, public :: phys_mpi_options_type
   logical :: pam
   logical :: pfrc
   logical :: rad_flux_profs
+  logical :: default
 
   contains
 
@@ -96,13 +95,14 @@ end type phys_mpi_dims_type
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
 type, public :: phys_mpi_type
 
-#include 'declare_phys_mpi_arrays.inc'
+#define PHYARRDCL
+#include "memory_macros.h"
+#include 'phys_mpi_arrays.inc'
 
   contains
 
   procedure, public :: constructor
   procedure, public :: destructor
-  procedure, public :: allocate_arrays
 
 end type phys_mpi_type
 
@@ -112,7 +112,7 @@ type(phys_mpi_dims_type),    public, target, save :: dims
 type(phys_mpi_options_type), public, target, save :: options
 
 !> Contains various runtime configurable parameters associated with phys_mpi
-contains
+ contains
 
 !> Read in dimensions associated with all arrays in phys_mpi. Currently these are still being set
 !! from CPP macros, but will someday be replaced with namelists
@@ -144,6 +144,9 @@ subroutine initialize_phys_mpi_dims( self, nml_unit )
 # endif
 # ifdef _PAR_NTLD
   ntld = _PAR_NTLD
+# endif
+# ifdef _PAR_ILG
+  ilg = _PAR_ILG
 # endif
 # ifdef _PAR_ILEV
   ilev = _PAR_ILEV
@@ -185,6 +188,8 @@ subroutine initialize_phys_mpi_dims( self, nml_unit )
   else
     self%levsa = 1
   endif
+
+  dims = self
 
 end subroutine initialize_phys_mpi_dims
 
@@ -234,6 +239,7 @@ subroutine initialize_phys_mpi_options( self, nml_unit )
   logical :: pam = .false.
   logical :: pfrc = .false.
   logical :: rad_flux_profs = .false.
+  logical :: default = .true.
 
   namelist / phys_mpi_options / &
     flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
@@ -241,6 +247,7 @@ subroutine initialize_phys_mpi_options( self, nml_unit )
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
 
+  self%default = default
   if (present(nml_unit)) then
     rewind(nml_unit)
     read(nml_unit,nml=phys_mpi_options)
@@ -290,29 +297,25 @@ subroutine initialize_phys_mpi_options( self, nml_unit )
   self%rad_flux_profs = rad_flux_profs
 end subroutine initialize_phys_mpi_options
 
-!> Allocate all arrays within the phys_mpi type if using dynamic allocation
-subroutine allocate_arrays( self )
-  class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
-
-  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, im, levsa
-  integer :: allocate_status
-
-  nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg
-  ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
-  im => dims%im; levsa => dims%levsa
-
-#ifdef _DYNAMIC_ALLOCATION
-# include 'allocate_phys_mpi_arrays.inc'
-#endif ! DYNAMIC_ALLOCATION
-
-end subroutine allocate_arrays
-
 !> Sets up the arrays in phys_mpi_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
 !! For static allocation, nothing is done.
 subroutine constructor( self )
   class(phys_mpi_type),               intent(inout) :: self   !< The phys_mpi type to be all allocated
 
-  call self%allocate_arrays( )
+  integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, im, levsa
+
+  nrfp => dims%nrfp;    ntld => dims%ntld;     ilev => dims%ilev;     ilg => dims%ilg
+  ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
+  im => dims%im; levsa => dims%levsa
+
+#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#undef PHYARRDCL
+#define ALLOC_
+#undef ASSIGN_
+#undef DEALLOC_
+#include "memory_macros.h"
+#include 'phys_mpi_arrays.inc'
+#endif ! DYNAMIC_ALLOCATION
 
 end subroutine constructor
 
@@ -321,7 +324,12 @@ subroutine destructor(self)
   class(phys_mpi_type),        target, intent(inout) :: self
 
 #ifdef _DYNAMIC_ALLOCATION
-# include 'deallocate_phys_mpi_arrays.inc'
+#undef PHYARRDCL
+#undef ALLOC_
+#undef ASSIGN_
+#define DEALLOC_
+#include "memory_macros.h"
+#include 'phys_mpi_arrays.inc'
 #endif ! DYNAMIC_ALLOCATION
 
 end subroutine destructor

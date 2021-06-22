@@ -20,7 +20,7 @@ module phys_mpi_spectral_mod
 
     procedure, public :: initialize => initialize_config
 
-    end type phys_mpi_spectral_config_type
+  end type phys_mpi_spectral_config_type
 
   !> Extension of the phys_mpi type needed for interfacing the physics with the spectral dynamical core
   type, public, extends(phys_mpi_type) :: phys_mpi_spectral_type

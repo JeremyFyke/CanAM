@@ -3038,14 +3038,7 @@ vtaupal=0.
       call xit('GCM',-35)
 #endif
 #if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                   cpvf, gvf, co2vf, &
-                   effh, effsrc, to2, effo2nir, &
-                   x1chem, x2chem, dxchem, wchem, k1chem, &
-                   wwvs2, wwvs3, wco2s, wco2st, &
-                   wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                   pdr, pcd, idr, icd, &
-                   sg,ptoit,co2_ppm,ilev)
+      call mamrad_init3(sg,ptoit,co2_ppm)
 #endif
 #if defined with_solvar
       call read_solar_variability()

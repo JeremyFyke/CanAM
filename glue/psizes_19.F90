@@ -110,6 +110,11 @@ module psizes_19
   !
   integer, parameter :: nlklm = 200
   integer, parameter :: igl = 1
+  !
+  !     * gathered array sizes.
+  !
+  integer, parameter :: ilglc=ilgl*ican !<
+  integer, parameter :: ilgim=ilg*im !<
 
   !.....ozone
 

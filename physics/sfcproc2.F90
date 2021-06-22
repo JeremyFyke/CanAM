@@ -557,11 +557,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
   !*************************************************************************
   !
-  !     * gathered array sizes.
-  !
-  integer, parameter :: ilglc=ilgl*ican !<
-  integer, parameter :: ilgim=ilg*im !<
-  !
   !     * surface type information arrays (fractions).
   !
   real, intent(in), dimension(ilg)  :: flndrow !< Variable description\f$[units]\f$
@@ -1869,29 +1864,41 @@ real, parameter :: zsnmax2=25.e-2 !<
   data ipai,ihgt,ialc,ials,ialg  /0,0,0,0,0/
   !
 
-  data rsmnrot /ilgl*200.0, ilgl*125.0, ilgl* 85.0, ilgl*100.0/
-  data qa50rot /ilgl* 30.0, ilgl* 40.0, ilgl* 30.0, ilgl* 30.0/
-  data vpdarot /ilgl* 0.65, ilgl* 0.50, ilgl* 0.50, ilgl* 0.50/
-  data vpdbrot /ilgl* 1.05, ilgl* 0.60, ilgl* 1.00, ilgl* 1.00/
-  data psgarot /ilglc*100.0/
-  data psgbrot /ilglc*  5.0/
-  data paidrot /ilglc*  1.0/
-  data hgtdrot /ilglc*  1.0/
-  data acvdrot /ilglc*  1.0/
-  data acidrot /ilglc*  1.0/
-  !
-  data xslprot /ilgl*   1.0/
-  data grkfrot /ilgl*   1.0/
-  data wfsfrot /ilgl*   1.0/
-  data wfcirot /ilgl*   1.0/
-  data agvdrot /ilgl*   1.0/
-  data agidrot /ilgl*   1.0/
-  data zplgrot /ilgl*   1.0/
-  data zplsrot /ilgl*   1.0/
-  !
-  data asvdrot /ilgim*  1.0/
-  data asidrot /ilgim*  1.0/
-
+  rsmnrot(:, :, 1) = 200.0
+  rsmnrot(:, :, 2) = 125.0
+  rsmnrot(:, :, 3) = 85.0
+  rsmnrot(:, :, 4) = 100.0
+!
+  qa50rot(:, :, 1) = 30.0
+  qa50rot(:, :, 2) = 40.0
+  qa50rot(:, :, 3:4) = 30.0
+!
+  vpdarot(:, :, 1) = 0.65
+  vpdarot(:, :, 2:4) = 0.50
+!
+  vpdbrot(:, :, 1) = 1.05
+  vpdbrot(:, :, 2) = 0.60
+  vpdbrot(:, :, 3:4) = 1.00
+!
+  psgarot = 100.0
+  psgbrot =   5.0
+  paidrot =   1.0
+  hgtdrot =   1.0
+  acvdrot =   1.0
+  acidrot =   1.0
+!
+  xslprot = 1.0
+  grkfrot = 1.0
+  wfsfrot = 1.0
+  wfcirot = 1.0
+  agvdrot = 1.0
+  agidrot = 1.0
+  zplgrot = 1.0
+  zplsrot = 1.0
+!
+  asvdrot = 1.0
+  asidrot = 1.0
+!
   balcheck = .false.
   !=======================================================================
   !     * zero out fields corresponding to rot variables which are used

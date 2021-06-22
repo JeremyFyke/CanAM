@@ -32,7 +32,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use psizes_19
   use em_scenarios_defs, only : ivtau
   implicit none
-#include <arch_specific.hf>
   !
   integer :: esiz !<
   integer :: dsiz !<
@@ -232,7 +231,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
 
   v=0.
 
-  call ent2per(f, fsiz, d, dsiz, ni, nk-1, kount, trnch)
+  call phystepinit(f, fsiz, d, dsiz, ni, nk-1, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus

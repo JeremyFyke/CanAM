@@ -5,7 +5,7 @@
 !
 #include "cppdef_config.h"
 
-subroutine ent2per (f, fsiz, d, dsiz, ni, nk, kount, trnch)
+subroutine phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
   use debaexe
   use phy_options
   use phybus
@@ -678,7 +678,7 @@ subroutine ent2per (f, fsiz, d, dsiz, ni, nk, kount, trnch)
 #endif
 
   return
-end subroutine ent2per
+end subroutine phystepinit
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

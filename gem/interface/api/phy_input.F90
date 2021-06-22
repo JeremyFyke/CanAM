@@ -263,6 +263,8 @@ contains
       ! Generate random seeds for CanAM
       call generate_random_seed(phy_lcl_i0,phy_lcl_in,phy_lcl_j0,phy_lcl_jn,F_step)
 
+      call set_datetime(F_step, dateo, idt)
+
       ! ---------------------------------------------------------------------
       return
    end function phy_input

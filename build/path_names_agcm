@@ -507,6 +507,12 @@
 ../spectral_canesm/lsmod/getemip2.h
 ../spectral_canesm/lsmod/trinfo10.F90
 ../spectral_canesm/lsmod/restart_ctem.F90
+../spectral_canesm/lsmod/init_ghg_scenario2.F90
+../spectral_canesm/lsmod/read_ghg_timeseries.F90
+../spectral_canesm/lsmod/init_ozone_scenario.F90
+../spectral_canesm/lsmod/init_aerosol_scenario.F90
+../spectral_canesm/lsmod/ozone_defs.F90
+../spectral_canesm/lsmod/aerosol_defs.F90
 ../spectral_canesm/lsmod/init_vtau_scenario.F90
 ../spectral_canesm/lsmod/dyncal4d.F90
 ../spectral_canesm/lsmod/init_em_co2_scenario.F90
@@ -586,10 +592,6 @@
 ../spectral_canesm/modl/undotf1.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
-../spectral_canesm/init_ozone_scenario.F90
-../spectral_canesm/init_aerosol_scenario.F90
-../spectral_canesm/ozone_defs.F90
-../spectral_canesm/aerosol_defs.F90
 ../glue/psizes_19.F90
 ../glue/solvar2.F90
 ../glue/toplw.F90
@@ -608,6 +610,4 @@
 ../glue/ghgts2_defs.F90
 ../glue/saving9.F90
 ../glue/savingx.F90
-../glue/init_ghg_scenario2.F90
-../glue/read_ghg_timeseries.F90
 ../glue/interp_ghg_scenario2.F90

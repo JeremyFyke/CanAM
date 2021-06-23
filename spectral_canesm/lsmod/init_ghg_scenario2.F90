@@ -6,12 +6,7 @@
 !! @author Routine author name(s)
 !
 
-#ifdef use_spectral
- subroutine init_ghg_scenario2(interp_ghgts,mynode)
-#elif defined use_gem
- subroutine init_ghg_scenario2(mynode, F_path_S)
-#endif
-
+subroutine init_ghg_scenario2(interp_ghgts,mynode)
   !***********************************************************************
   ! read ghg scenario values from a file named ghg_scenario
   !
@@ -35,15 +30,11 @@
   implicit none
 
   !--- input
+  integer :: init_mode !<
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
-#ifdef use_spectral
   !--- output
-  logical, intent(inout) :: interp_ghgts !< Determine if GHG input data time interpolations are needed
-#elif defined use_gem
-  character(len=*), intent(inout) :: F_path_S
-  logical :: interp_ghgts !
-#endif
+  logical, intent(inout) :: interp_ghgts !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -200,11 +191,7 @@
       write(6,*)' '
     end if
 
-#ifdef use_spectral
     call read_ghg_timeseries()
-#elif defined use_gem
-    call read_ghg_timeseries(F_path_S, mynode)
-#endif
 
     !--- put the data just read into the appropriate array
     co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)

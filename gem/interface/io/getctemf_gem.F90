@@ -1,12 +1,11 @@
-subroutine getctemf_gem (c_clim_time,lndcvryr1,month,iday, &
-                               lndcvryr2)
+subroutine getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 
   implicit none
   !
   !     * output fields.
   !
-  real, intent(inout), dimension(3,2) :: c_clim_time !<
-  integer, intent(inout) :: lndcvryr1 !<
+  real, intent(out), dimension(3,2) :: c_clim_time !<
+  integer, intent(out) :: lndcvryr1 !<
   !
   !     * input variables.
   !
@@ -16,12 +15,12 @@ subroutine getctemf_gem (c_clim_time,lndcvryr1,month,iday, &
   !
   !     * internal.
   !
-  integer :: start_days_of_months(12) !<
-  integer :: mid_month_days(12) !<
+  integer, dimension(12), parameter :: start_days_of_months = & !<
+                                 [1,32,60,91,121,152,182,213,244,274,305,335]
+  integer, dimension(12), parameter :: mid_month_days = &       !<
+                                 [15,46,74,105,135,166,196,227,258,288,319,349]
   integer :: monthp1 !<
   !
-  data start_days_of_months /1,32,60,91,121,152,182,213,244,274,305,335/
-  data mid_month_days /15,46,74,105,135,166,196,227,258,288,319,349/
   !-----------------------------------------------------------------------------
   !     * find the land cover for the current day using values
   !     * previously extracted.
@@ -53,4 +52,4 @@ subroutine getctemf_gem (c_clim_time,lndcvryr1,month,iday, &
   end if
   !
   return
-end
+end subroutine getctemf_gem

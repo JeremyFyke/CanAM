@@ -1,13 +1,12 @@
 subroutine ctem_init_gem(c_clim_time,lndcvryr2, &
-                               month,iyear,iday, &
-                               lndcvrmod,lndcvr_offset)
+                         month,iyear,iday, lndcvrmod,lndcvr_offset)
   !
   implicit none
   !
   !     * output fields:
   !
-  real, intent(inout), dimension(3,2) :: c_clim_time !<
-  integer, intent(inout) :: lndcvryr2 !<
+  real, intent(out), dimension(3,2) :: c_clim_time !<
+  integer, intent(out) :: lndcvryr2 !<
   !
   !     * input variables.
   !
@@ -25,11 +24,11 @@ subroutine ctem_init_gem(c_clim_time,lndcvryr2, &
   integer :: i !<
   integer :: monthl1 !<
   integer :: monthl2 !<
-  integer, dimension(12) :: mid_month_days !<
-  !
+  integer, dimension(12), parameter :: mid_month_days  = &!<
+                     [16,46,75,106,136,167,197,228,259,289,320,350]
   !      data mid_month_days /15,46,74,105,135,166,196,227,258,288,319,
   !     +349/
-  data mid_month_days /16,46,75,106,136,167,197,228,259,289,320,350/
+  !
   !-----------------------------------------------------------------------------
   if (lndcvrmod==12345) then
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -40,7 +39,7 @@ subroutine ctem_init_gem(c_clim_time,lndcvryr2, &
       if (mid_month_days(i)>iday) then
         monthl2=i
         monthl1=i-1
-        exit 
+        exit
       end if
     end do
     if (monthl2==0) then
@@ -93,4 +92,4 @@ subroutine ctem_init_gem(c_clim_time,lndcvryr2, &
   end if
 
   return
-end
+end subroutine ctem_init_gem

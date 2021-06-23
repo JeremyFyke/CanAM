@@ -1,203 +1,203 @@
 #include "cppdef_config.h"
-!!--- NEW: #define with_COUPLED_
-!!--- NEW: #define with_MPI_
+!! --- NEW: #define with_COUPLED_
+!! --- NEW: #define with_MPI_
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C
-C     * MAR 22/2019 - J. COLE      Add new unit numer 18 for site output (NUSITE).
-C     * NOV 03/2018 - M.LAZARE.    Add new unit number 17 for 3-hr saving (NU3HR).
-C     * JUL 27/2018 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
-C     * JUN 12/2018 - M.LAZARE.    - Add new unit number 25 (NUCH) for CHEM
-C     *                              and new unit number 26 (NUOX) for OXI.
-C     * JUL 13/2013 - K.VONSALZEN. New version for gcm17:
-C     *                            - Additional unit numbers for PAM.
-C     * MAY 08/2012 - J.SCINOCCA.  Previous version COMOPEN9 for gcm16:
-C     *                            - Add IRELAX unit number and open for
-C     *                              relaxation cpp option.
-C     * MAY 05/2010 - K.VONSALZEN/ Previous version COMOPEN8 for gcm15i:
-C     *               M.LAZARE.    - "HISTEMI" update directive
-c     *                              replaced by
-C     *                              "transient_aerosol_emissions" cpp
-C     *                              directive.
-C     *                            - Add new "transient_ozone_emissions"
-C     *                              cpp directive option.
-C     *                            - other update directives replaced
-C     *                              by cpp directives.
-C     * FEB 23/2007 - K.VONSALZEN. PREVIOUS VERSION COMOPEN7 FOR GCM15H:
-C     *                            - DEFINE AND OPEN NEW UNIT FOR
-C     *                              TRANSIENT AEROSOL EMISSIONS
-C     *                              UNDER CONTROL OF "%DF HISTEMI".
-C     * JAN 10/2004 - M.LAZARE. PREVIOUS VERSION COMOPEN6 FOR
-C     *                         GCM13C/GCM15B TO GCM15G:
-C     *                         - OPENING OF OUTGCM,OUTINV,OUTEND LOGICAL
-C     *                           UNITS MOVED TO GCM DRIVER AND DONE
-C     *                           DIFFERENTLY DEPENDING ON WHETHER DOING
-C     *                           PARALLEL I/O OR NOT.
-C     *                         - "FIZ" REMOVED.
-C     *                         - DEFINE "IPARIO" COMMON BLOCK AND
-C     *                           INITIALIZE ITS VARIABLE "IPIO" BASED
-C     *                           ON UPDATE DIRECTIVE "PARALLEL_IO".
-C     *                         - VALUE FOR NPGG NOW HARDCOATED TO ZERO.
-C     * MAY 30/2003 - M.LAZARE. NEW VERSION FOR IBM (COMOPEN5):
-C     *                         - "FIZTRAC" REMOVED.
-C     *                         - NPPS,NPSF,NPVG REMOVED.
-C     * DEC 12/2001 - M.LAZARE. PREVIOUS VERSION COMOPEN4:
-C     *                         ADD NUINV/LUINV/OUTINV UNIT FOR
-C     *                         INVARIANT FIELDS. BASED ON COMOPEN3.
-C
-C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
-C     * "MACHINE" HAS A VALUE OF 1 FOR 64-BIT MACHINES (INTEGER SIZE)
-C     * AND A VALUE OF 2 FOR 32-BIT MACHINES (INTEGER SIZE).
-C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO
-C     * INTEGER SIZE (I.E. IS UNITY UNLESS RUNNING REAL*8 ON A 32-BIT
-C     * MACHINE).
-C
-      COMMON /MACHTYP/ MACHINE,INTSIZE
-C
-C     * DEFINE "IPARIO" COMMON BLOCK AND INITIALIZE ITS VARIABLE "IPIO" BASED
-C     * ON UPDATE DIRECTIVE "PARALLEL_IO".
-C
-      COMMON /IPARIO/ IPIO
-C
-C     * STRING ARRAYS FOR DEFINING OUTGCM,OUTEND,OUTINV,OUTTM UNIT NAMES.
-C
-      CHARACTER*128 ONAME
-      CHARACTER*128 TNAME
-      CHARACTER*128 INAME
-      CHARACTER*128 CNAME
-      CHARACTER*128 HNAME
-      CHARACTER*128 SNAME
-C
+!
+!     * mar 22/2019 - j. cole      add new unit numer 18 for site output (nusite).
+!     * nov 03/2018 - m.lazare.    add new unit number 17 for 3-hr saving (nu3hr).
+!     * jul 27/2018 - m.lazare.    remove {com,csp,csn} parmsub variables.
+!     * jun 12/2018 - m.lazare.    - add new unit number 25 (nuch) for chem
+!     *                              and new unit number 26 (nuox) for oxi.
+!     * jul 13/2013 - k.vonsalzen. new version for gcm17:
+!     *                            - additional unit numbers for pam.
+!     * may 08/2012 - j.scinocca.  previous version comopen9 for gcm16:
+!     *                            - add irelax unit number and open for
+!     *                              relaxation cpp option.
+!     * may 05/2010 - k.vonsalzen/ previous version comopen8 for gcm15i:
+!     *               m.lazare.    - "HISTEMI" update directive
+!     *                              replaced by
+!     *                              "transient_aerosol_emissions" cpp
+!     *                              directive.
+!     *                            - add new "transient_ozone_emissions"
+!     *                              cpp directive option.
+!     *                            - other update directives replaced
+!     *                              by cpp directives.
+!     * feb 23/2007 - k.vonsalzen. previous version comopen7 for gcm15h:
+!     *                            - define and open new unit for
+!     *                              transient aerosol emissions
+!     *                              under control of "%DF HISTEMI".
+!     * jan 10/2004 - m.lazare. previous version comopen6 for
+!     *                         gcm13c/gcm15b to gcm15g:
+!     *                         - opening of outgcm,outinv,outend logical
+!     *                           units moved to gcm driver and done
+!     *                           differently depending on whether doing
+!     *                           parallel i/o or not.
+!     *                         - "FIZ" removed.
+!     *                         - define "IPARIO" common block and
+!     *                           initialize its variable "IPIO" based
+!     *                           on update directive "PARALLEL_IO".
+!     *                         - value for npgg now hardcoated to zero.
+!     * may 30/2003 - m.lazare. new version for ibm (comopen5):
+!     *                         - "FIZTRAC" removed.
+!     *                         - npps,npsf,npvg removed.
+!     * dec 12/2001 - m.lazare. previous version comopen4:
+!     *                         add nuinv/luinv/outinv unit for
+!     *                         invariant fields. based on comopen3.
+!
+!     * machine constants for packing routines.
+!     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
+!     * and a value of 2 for 32-bit machines (integer :: size).
+!     * "INTSIZE" is the ratio of the floating-point word size to
+!     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+!     * machine).
+!
+common /machtyp/ machine,intsize
+!
+!     * define "IPARIO" common block and initialize its variable "IPIO" based
+!     * on update directive "PARALLEL_IO".
+!
+common /ipario/ ipio
+!
+!     * string arrays for defining outgcm,outend,outinv,outtm unit names.
+!
+character*128 :: oname !<
+character*128 :: tname !<
+character*128 :: iname !<
+character*128 :: cname !<
+character*128 :: hname !<
+character*128 :: sname !<
+!
 #if defined parallel_io
-      DATA IPIO   /1 /
+      data ipio   /1 /
 #else
-      DATA IPIO   /0 /
+      data ipio   /0 /
 #endif
-C
-C     * LOGICAL UNITS.
-C     * NOTE THAT LUIA MUST NOT CHANGE BECAUSE IT'S VALUE IS USED IN
-C     * PUTGGB3 TO USE KOUNT IN IBUF(2) EVEN WHEN RUNNING WITH
-C     * MULTI-YEAR DATE-TIME STAMP (IE WHEN RUNNING WITH INTERACTIVE
-C     * OCEAN).
-C
-      DATA NPGG   /0 /
-      DATA NUSP   /11/
-      DATA NUGG   /12/
-      DATA NUPR   /13/
-      DATA NURS   /14/
-      DATA NUIA   /15/
-      DATA NU3HR  /17/
-      DATA NUSITE /18/
-      DATA LUIA   /19/
-      DATA NUTD   /20/
-      DATA NUINV  /21/
+!
+!     * logical :: units.
+!     * NOTE THAT LUIA MUST NOT CHANGE BECAUSE IT'S VALUE IS USED IN
+!     * putggb3 to use kount in ibuf(2) even when running with
+!     * multi-year date-time stamp (ie when running with interactive
+!     * ocean).
+!
+data npgg   /0 /
+data nusp   /11/
+data nugg   /12/
+data nupr   /13/
+data nurs   /14/
+data nuia   /15/
+data nu3hr  /17/
+data nusite /18/
+data luia   /19/
+data nutd   /20/
+data nuinv  /21/
 #if defined transient_aerosol_emissions
-      DATA NUTR   /22/
+      data nutr   /22/
 #endif
 #if defined transient_ozone_concentrations
-      DATA NUOZ_CHEM /23/
-      DATA NUOZ_RAD  /24/
+      data nuoz_chem /23/
+      data nuoz_rad  /24/
 #endif
-      DATA NUCH      /25/
-      DATA NUOX      /26/
+data nuch      /25/
+data nuox      /26/
 #if defined (agcm_ctem)
-      DATA NUTM      /27/
+      data nutm      /27/
 #endif
 #if defined relax
-      DATA IORELAX_SPC/35/      ! spectral P/C/T/ES/PS reference
-      DATA IORELAX_TSPC/36/     ! spectral bias-corrections
-      DATA IORELAX_TG1/37/ 	! land TG1 reference
-      DATA IORELAX_WG1/38/ 	! land WG1 reference
-      DATA IORELAX_TGRD/39/     ! gridded bias-corrections
-      DATA IORELAX_SST/40/      ! SST reference
-      DATA IORELAX_SICN/41/     ! SICN reference
-      DATA IORELAX_SIC/42/      ! SIC reference
-      DATA IORELAX_SSS/43/      ! SSS reference
+      data iorelax_spc/35/      ! spectral p/c/t/es/ps reference
+      data iorelax_tspc/36/     ! spectral bias-corrections
+      data iorelax_tg1/37/    ! land tg1 reference
+      data iorelax_wg1/38/    ! land wg1 reference
+      data iorelax_tgrd/39/     ! gridded bias-corrections
+      data iorelax_sst/40/      ! sst reference
+      data iorelax_sicn/41/     ! sicn reference
+      data iorelax_sic/42/      ! sic reference
+      data iorelax_sss/43/      ! sss reference
 #endif
 #if defined (pla)
 #if defined (pfrc)
-      INTEGER :: NUPF = 81
+integer :: nupf = 81 !<
 #endif
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
-      CALL MPI_INIT(IERR)
+      call mpi_init(ierr)
 #endif
-C
-      OPEN(NUSP,FILE='OLDRS',FORM='UNFORMATTED')
-      OPEN(NUGG,FILE='AN',FORM='UNFORMATTED')
-      OPEN(NUCH,FILE='CHEM',FORM='UNFORMATTED')
-      OPEN(NUOX,FILE='OXI',FORM='UNFORMATTED')
+!
+open(nusp,file = 'OLDRS',form = 'UNFORMATTED')
+open(nugg,file = 'AN',form = 'UNFORMATTED')
+open(nuch,file = 'CHEM',form = 'UNFORMATTED')
+open(nuox,file = 'OXI',form = 'UNFORMATTED')
 
 #if defined transient_aerosol_emissions
-      OPEN(NUTR,FILE='TRANS',FORM='UNFORMATTED')
+      open(nutr,file = 'TRANS',form = 'UNFORMATTED')
 #endif
 #if defined transient_ozone_concentrations
-      OPEN(NUOZ_CHEM,FILE='HISTOZ_CHEM',FORM='UNFORMATTED')
-      OPEN(NUOZ_RAD,FILE='HISTOZ_RAD',FORM='UNFORMATTED')
+      open(nuoz_chem,file = 'HISTOZ_CHEM',form = 'UNFORMATTED')
+      open(nuoz_rad,file = 'HISTOZ_RAD',form = 'UNFORMATTED')
 #endif
 #if defined relax
-      OPEN(IORELAX_SPC,FILE='SPCFILE',FORM='UNFORMATTED')
-      OPEN(IORELAX_TSPC,FILE='TSPCCLIM',FORM='UNFORMATTED')
-      OPEN(IORELAX_TGRD,FILE='TGRDCLIM',FORM='UNFORMATTED')
+      open(iorelax_spc,file = 'SPCFILE',form = 'UNFORMATTED')
+      open(iorelax_tspc,file = 'TSPCCLIM',form = 'UNFORMATTED')
+      open(iorelax_tgrd,file = 'TGRDCLIM',form = 'UNFORMATTED')
 
-      OPEN(IORELAX_SST,FILE='SSTFILE',FORM='UNFORMATTED')
-      OPEN(IORELAX_SICN,FILE='SICNFILE',FORM='UNFORMATTED')
-      OPEN(IORELAX_SIC,FILE='SICFILE',FORM='UNFORMATTED')
-      OPEN(IORELAX_SSS,FILE='SSSFILE',FORM='UNFORMATTED')
+      open(iorelax_sst,file = 'SSTFILE',form = 'UNFORMATTED')
+      open(iorelax_sicn,file = 'SICNFILE',form = 'UNFORMATTED')
+      open(iorelax_sic,file = 'SICFILE',form = 'UNFORMATTED')
+      open(iorelax_sss,file = 'SSSFILE',form = 'UNFORMATTED')
 
-      OPEN(IORELAX_TG1,FILE='TG1FILE',FORM='UNFORMATTED')
-      OPEN(IORELAX_WG1,FILE='WG1FILE',FORM='UNFORMATTED')
+      open(iorelax_tg1,file = 'TG1FILE',form = 'UNFORMATTED')
+      open(iorelax_wg1,file = 'WG1FILE',form = 'UNFORMATTED')
 #endif
-C
-C     * DEFINE MACHINE CONSTANTS (PASSED TO I/O ROUTINES VIA COMMON
-C     * BLOCK MACHTYP.
-C
-      MACHINE=ME32O64(IDUMMY)
-      INTSIZE=INTEFLT(IDUMMY)
-C
-C     * DEFINE UNITS FOR MULTI-YEAR SST/ICE INPUT FILES AND SET
-C     * MYRSSTI SWITCH AND "AN" ACCESS UNITS ACCORDINGLY.
-C
+!
+!     * define machine constants (passed to i/o routines via common
+!     * block machtyp.
+!
+machine = me32o64(idummy)
+intsize = inteflt(idummy)
+!
+!     * define units for multi-year sst/ice input files and set
+!     * myrssti switch and "AN" access units accordingly.
+!
 #if defined myrssti
-      MYRSSTI=1
-C
-      DATA LUGC   /50/
-      DATA LUGT   /51/
-      DATA LUSIC  /52/
-C
-      OPEN(LUGC,FILE='NUGC',FORM='UNFORMATTED')
-      OPEN(LUGT,FILE='NUGT',FORM='UNFORMATTED')
-      OPEN(LUSIC,FILE='NUSIC',FORM='UNFORMATTED')
-C
-      NUGC=LUGC
-      NUGT=LUGT
-      NUSIC=LUSIC
+      myrssti = 1
+!
+      data lugc   /50/
+      data lugt   /51/
+      data lusic  /52/
+!
+      open(lugc,file = 'NUGC',form = 'UNFORMATTED')
+      open(lugt,file = 'NUGT',form = 'UNFORMATTED')
+      open(lusic,file = 'NUSIC',form = 'UNFORMATTED')
+!
+      nugc = lugc
+      nugt = lugt
+      nusic = lusic
 #else
-      MYRSSTI=0
-      NUGC=NUGG
-      NUGT=NUGG
-      NUSIC=NUGG
+      myrssti = 0
+      nugc = nugg
+      nugt = nugg
+      nusic = nugg
 #endif
-C
-      DATA LUXSFX  /53/
-      OPEN(LUXSFX,FILE='NUXSFX',FORM='UNFORMATTED')
-      NUXSFX=LUXSFX
-C
+!
+data luxsfx  /53/
+open(luxsfx,file = 'NUXSFX',form = 'UNFORMATTED')
+nuxsfx = luxsfx
+!
 #if (defined(pla) && defined(pam))
-      DATA NUCOA /77/
-      DATA NUACT /78/
-      DATA NURAD1/79/
-      DATA NURAD2/80/
+      data nucoa /77/
+      data nuact /78/
+      data nurad1/79/
+      data nurad2/80/
 #endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

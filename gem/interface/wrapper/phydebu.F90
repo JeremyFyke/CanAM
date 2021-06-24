@@ -25,9 +25,11 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc_mod
    use ezgrid_mod, only: ezgrid_find_ij0
-   use solvar2
    use debaexe
-   use psizes_19
+   use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
+                         ilev, ilevp1, levs, lonsl, lonp, nlatj, &
+                         ilg, ilgz, ilgl, ilgk, ilgw, ilgm
+   use psizes_19, only : idist, ican, ilglc, ilgim, levrf
    use em_scenarios_defs, only : irefyra, irefyro
 #if defined (mam)
       USE MAMRAD_SIZES
@@ -123,10 +125,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer, external :: nc4to8
 
 !QMW>>>
-      real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-              f12_ppm, f113_ppm, f114_ppm
-      common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-                      f12_ppm, f113_ppm, f114_ppm
+   real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
+           f12_ppm, f113_ppm, f114_ppm
+   common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
+                   f12_ppm, f113_ppm, f114_ppm
 !QMW<<<
 
    !---------------------------------------------------------------------
@@ -151,28 +153,50 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
    ptoit = ptoit_8
 
-!QMW>>>
-!QMW      ilev  = p_nk-1
-      ilevp1=ilev+1
-      lonsl = p_ni
-!QMW      ilg   = lonsl
-      nlatj = 1
+! --------------------------------------------------------
+   ! Set 'msizes' fields
+   ilg = p_ni
+  !     * number of longitudes on the physics grid
+   lonsl = p_ni
+  !     * grid points per slice in physics
+   lonp = p_ni
+  !     * zonal mean latitude dimension
+   ilgz = lonsz + 1
+  !     * number of chained physics latitudes or 1 for sublatitude cases
+   nlatj = max(lonp / lonsl, 1)
+  !
+  !     * physics tile gathered array dimension
+  !
+   ilgl = ilg * ntld
+   ilgk = ilg * ntlk
+   ilgw = ilg * ntwt
+   ilgm = max(ilgl, ilgk, ilgw)
 !
+!       * number of model levels
+   ilev  = p_nk - 1
+   ilevp1 = ilev + 1
+   levs = ilev
+!
+!     * number of levels in diagnostic output fields for radiative forcing.
+   levrf = ilev + 2
+!
+   ! Set land surface (class) gathered array sizes.
+   ilglc = ilgl * ican !<
+   ilgim = ilg * im !<
+!--
 !     "fudge" to define namelist information to get working
 !     (later integrate with RPN environment).
 !     -----------------------------------------------------
 !
-      levs=ilev
+   moist =nc4to8( moist_version(1:4) )
+   itrvar=nc4to8( tracer_variable_type(1:4) )
 !
-      moist =nc4to8( moist_version(1:4) )
-      itrvar=nc4to8( tracer_variable_type(1:4) )
+!  tracer defaults.
+!  ---------------
 !
-!     tracer defaults.
-!     ---------------
-!
-      itrlvs (1:ntrac) = 1  ; itrlvf (1:ntrac) = p_nk
-      contrac(1:ntrac) = 0. ; itric  (1:ntrac) = 0
-      itrsrf (1:ntrac) = 0
+   itrlvs (1:ntrac) = 1  ; itrlvf (1:ntrac) = p_nk
+   contrac(1:ntrac) = 0. ; itric  (1:ntrac) = 0
+   itrsrf (1:ntrac) = 0
 
 !
 !     * SUM UP TO DETERMINE WHETHER THERE ARE ANY TRACERS WITH
@@ -251,16 +275,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    call init_snow_rt_lut_gem(rad_iu, mynode)
 
 #if defined (mam)
-!      CALL MAMRAD_INIT2(HYBM,SH,PTOIT,ILEV,ILEV+1)
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf,     &
-                        cpvf, gvf, co2vf,                      &
-                        effh, effsrc, to2, effo2nir,           &
-                        x1chem, x2chem, dxchem, wchem, k1chem, &
-                        wwvs2, wwvs3, wco2s, wco2st,           &
-                        wwvl3, wch4l, wo3l, k1co2s, k2co2s,    &
-                        pdr, pcd, idr, icd,                    &
-                        hybm,ptoit,co2_ppm,p_nk-1)
+   call mamrad_init3(hybm, ptoit, co2_ppm)
 #endif
+
 #if defined (with_solvar)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND

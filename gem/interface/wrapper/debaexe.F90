@@ -75,6 +75,7 @@
 
       integer :: kstart
 !
+      integer :: ptoit
  end module debaexe
 !> \file
 !> This is an example of adding text at the end of the routine.

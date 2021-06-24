@@ -29,8 +29,7 @@ subroutine physici(jlat, &
                          kstart,  kount,    gmt,  moist, &
                          lev,    il1,    il2, itrac, itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
-                         physici_exit_checkpoint, pm)
+                         iaind,ntracp,itrsrf,contrac,mw,tmin, pm)
 
   !   * Apr 19/2021 - M. Lazare/
   !   *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
@@ -585,7 +584,6 @@ subroutine physici(jlat, &
   use psizes_19
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
-  use physics_checksums, only : physici_signature_type
   use agcm_types_mod, only : phys_mpi_type
 #if defined (mam)
       use mamrad_sizes
@@ -1168,8 +1166,6 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
-  type(physici_signature_type) :: physici_entry_checkpoint
-  type(physici_signature_type) :: physici_exit_checkpoint
   class(phys_mpi_type), intent(inout) :: pm
 !
 ! * Monin-Obukov stability theory parameters.
@@ -1609,12 +1605,6 @@ real :: eplaunch
   real*8 :: xsfxcorr(ntrac) !<
   common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   !=====================================================================
-  !     * set debug "HOOKS".
-  !
-  call physici_entry_checkpoint%capture( &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
-    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow, &
-    dlonrow, tmin, il1, il2 )
   kountt=kount
   jlatt=jlat
   !
@@ -4583,11 +4573,6 @@ real :: eplaunch
       pm%qtprol(il,l) = qtg(il,l)
     end do ! il
   end do  ! l
-
-  call physici_exit_checkpoint%capture(                             &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
-    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,        &
-    dlonrow, tmin, il1, il2 )
 
   return
   !=======================================================================

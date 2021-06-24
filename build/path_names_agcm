@@ -1,4 +1,3 @@
-../physics/physics_checksums.F90
 ../physics/ocean/mixed_layer_model/gcmfld1.f
 ../physics/ocean/mixed_layer_model/putggo2.f
 ../physics/ocean/mixed_layer_model/interp4.f
@@ -598,6 +597,7 @@
 ../spectral_canesm/modl/undotf1.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
+../spectral_canesm/lsmod/physics_interface/physics_checksums.F90
 ../spectral_canesm/lsmod/physics_interface/phys_spectral.F90
 ../glue/psizes_19.F90
 ../glue/solvar.F90

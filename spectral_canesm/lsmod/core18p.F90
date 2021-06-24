@@ -932,6 +932,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   phys_mpi%phierow = 0.
   !
+  !     * set debug "HOOKS".
+  !
+  call physici_entry_checkpoint%capture( &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+  !
   !     * perform physics calculations.
   !
   call physici (j,                                                                    &
@@ -949,8 +955,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     kstart,  kount,    gmt,  moist,                                   &
                     lev,    il1,    il2,                    itrac,itraflx,            &
                     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin,                              &
-                    physici_entry_checkpoint, physici_exit_checkpoint, phys_mpi)
+                    iaind,ntracp,itrsrf,contrac,mw,tmin, phys_mpi)
+
+  call physici_exit_checkpoint%capture(                             &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+
   !======================================================================
   if (.not.speccor) then
     !

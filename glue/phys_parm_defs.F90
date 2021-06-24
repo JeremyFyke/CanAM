@@ -29,6 +29,7 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
 logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
 logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
+logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -65,7 +66,8 @@ namelist /phys_parm/ pp_solar_const,       &
 
 namelist /switches/ switch_decay_strat_aerosol, &
                     switch_solar_refraction,    &
-                    switch_zero_thermal_source
+                    switch_zero_thermal_source, &
+                    switch_gas_chem
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

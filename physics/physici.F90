@@ -586,7 +586,7 @@ subroutine physici(jlat, &
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type
+  use agcm_types_mod, only : phys_mpi_type
 #if defined (mam)
       use mamrad_sizes
 #endif

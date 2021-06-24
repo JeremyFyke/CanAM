@@ -478,7 +478,7 @@ program gcm18
                              print_phys_checksums, &
                              switch_gas_chem, &
                              switch_use_tke
-  use gcm18_types, only : gcm18_config_type
+  use agcm_types_mod, only : agcm_config_type
 
 #if defined relax
       use relax_parm_defs
@@ -493,8 +493,8 @@ program gcm18
   use tracer_corr_defs
   implicit none
 
-  type(gcm18_config_type) :: gcm_config
- real :: a
+  type(agcm_config_type) :: gcm_config
+  real :: a
   real :: acg
   real :: ach
   real :: ag
@@ -2801,7 +2801,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_phys_parm(mynode)
   call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
-  call gcm_config%phys_mpi_config%initialize()
+  call gcm_config%phys_config%initialize()
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").

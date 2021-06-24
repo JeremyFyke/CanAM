@@ -1,6 +1,5 @@
 module core18p_mod
 
-use phys_mpi_spectral_mod, only : phys_mpi_spectral_type
 use physics_mod, only : physici
 use compak
 
@@ -233,13 +232,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_mpi_spectral_mod, only : phys_mpi_spectral_type
-  use physics_mod, only : physici
+  use phys_spectral_mod, only : phys_spectral_type
 #if defined use_cosp
-      use cosp_defs
+  use cosp_defs
 #endif
 #if (defined(pla) && defined(pam))
-      use compar
+  use compar
 #endif
   !
   implicit none
@@ -397,7 +395,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: nsecs
   integer, intent(in) :: ntracp  !<
   integer, intent(in) :: ntrspec
-  type(phys_mpi_spectral_type) :: phys_mpi
+  type(phys_spectral_type) :: phys_mpi
   real :: pg
   real :: pi
   real :: pressg

@@ -582,7 +582,6 @@
   MKARR2DN(algwvrot,       algwvpat, ILG_DIM_, NTLD_DIM_,  options%default)
   MKARR2DN(algwnrot,       algwnpat, ILG_DIM_, NTLD_DIM_,  options%default)
   MKINTARR(igdrrot,         igdrpat, ILG_DIM_, NTLD_DIM_,  options%default)
-  MKARR1DN(dpthrow,         dpthpak, ILG_DIM_,  options%default)
   MKARR2DN(drnrot ,          drnpat, ILG_DIM_, NTLD_DIM_,  options%default)
   MKARR1DN(drrow  ,           drpak, ILG_DIM_,  options%default)
   MKARR1DN(flggrow,         flggpak, ILG_DIM_,  options%default)

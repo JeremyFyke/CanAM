@@ -1109,9 +1109,6 @@ real :: n200row !<
 !
 ! pla and pam variables
 !
-!
-! pla and pam variables
-!
 #if (defined(pla) && defined(pam))
   real :: ssldrow
   real :: ressrow
@@ -1198,6 +1195,50 @@ real :: n200row !<
   real :: vocirow
   real :: f1ocrow
   real :: f2ocrow
+#endif
+#if (defined(pla) && defined(pfrc))
+  real :: amldfrow
+  real :: amldfrol
+  real :: reamfrow
+  real :: reamfrol
+  real :: veamfrow
+  real :: veamfrol
+  real :: fr1frow
+  real :: fr1frol
+  real :: fr2frow
+  real :: fr2frol
+  real :: ssldfrow
+  real :: ssldfrol
+  real :: ressfrow
+  real :: ressfrol
+  real :: vessfrow
+  real :: vessfrol
+  real :: dsldfrow
+  real :: dsldfrol
+  real :: redsfrow
+  real :: redsfrol
+  real :: vedsfrow
+  real :: vedsfrol
+  real :: bcldfrow
+  real :: bcldfrol
+  real :: rebcfrow
+  real :: rebcfrol
+  real :: vebcfrow
+  real :: vebcfrol
+  real :: ocldfrow
+  real :: ocldfrol
+  real :: reocfrow
+  real :: reocfrol
+  real :: veocfrow
+  real :: veocfrol
+  real :: zcdnfrow
+  real :: zcdnfrol
+  real :: bcicfrow
+  real :: bcicfrol
+  real :: bcdpfrow
+  real :: bcdpfrol
+#endif
+#if defined (xtrapla1)
   real :: sncnrow
   real :: ssunrow
   real :: scndrow
@@ -1263,6 +1304,8 @@ real :: n200row !<
   real :: vas3row
   real :: vccnrow
   real :: vcnerow
+#endif
+#if defined (xtrapla2)
   real :: cornrow 
   real :: cormrow 
   real :: rsn1row 
@@ -1319,49 +1362,7 @@ real :: n200row !<
   real :: siwhrow
   real :: sewhrow
 #endif
-#if (defined(pla) && defined(pfrc))
-  real :: amldfrow
-  real :: amldfrol
-  real :: reamfrow
-  real :: reamfrol
-  real :: veamfrow
-  real :: veamfrol
-  real :: fr1frow
-  real :: fr1frol
-  real :: fr2frow
-  real :: fr2frol
-  real :: ssldfrow
-  real :: ssldfrol
-  real :: ressfrow
-  real :: ressfrol
-  real :: vessfrow
-  real :: vessfrol
-  real :: dsldfrow
-  real :: dsldfrol
-  real :: redsfrow
-  real :: redsfrol
-  real :: vedsfrow
-  real :: vedsfrol
-  real :: bcldfrow
-  real :: bcldfrol
-  real :: rebcfrow
-  real :: rebcfrol
-  real :: vebcfrow
-  real :: vebcfrol
-  real :: ocldfrow
-  real :: ocldfrol
-  real :: reocfrow
-  real :: reocfrol
-  real :: veocfrow
-  real :: veocfrol
-  real :: zcdnfrow
-  real :: zcdnfrol
-  real :: bcicfrow
-  real :: bcicfrol
-  real :: bcdpfrow
-  real :: bcdpfrol
-#endif
-
+!
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)
 common /row/ cicrow  (ilg,ilev)

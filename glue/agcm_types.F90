@@ -4,13 +4,13 @@ module agcm_types_mod
  implicit none; private
 
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
- type, public :: phys_mpi_type
+ type, public :: phys_arrays_type
 
 #define PHYARRDCL
 #include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "phys_arrays.inc"
 
- end type phys_mpi_type
+ end type phys_arrays_type
 
  type, public :: phys_options_type
 
@@ -54,14 +54,13 @@ module agcm_types_mod
    logical :: pam
    logical :: pfrc
    logical :: rad_flux_profs
-   logical :: default
 
    contains
 
    procedure, public :: initialize => initialize_phys_options
  end type phys_options_type
 
-!> Contains various dimensions associated with arrays in phys_mpi. Default values should NOT be set here
+!> Contains various dimensions associated with arrays in phys_arrays. Default values should NOT be set here
  type, public :: phys_dims_type
 
   ! Defined in cppdef_sizes.h
@@ -107,10 +106,10 @@ module agcm_types_mod
 
  contains
 
-!> Read in dimensions associated with all arrays in phys_mpi. Currently these are still being set
+!> Read in dimensions associated with all arrays in phys_arrays. Currently these are still being set
 !! from CPP macros, but will someday be replaced with namelists
 subroutine initialize_phys_dims( self, nml_unit )
-  class(phys_dims_type),   intent(inout) :: self     !< phys_mpi_dims type to be initialized
+  class(phys_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
   integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
 
   ! Defined in a namelist, set default values here
@@ -184,10 +183,10 @@ subroutine initialize_phys_dims( self, nml_unit )
 
 end subroutine initialize_phys_dims
 
-!> Set runtime configurable parameters affecting phys_mpi. Currently these are being set via CPP keys, but
+!> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
 subroutine initialize_phys_options( self, nml_unit )
-  class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_mpi
+  class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
   integer, optional,        intent(in   ) :: nml_unit !< Handle to the namelist file
 
   logical :: flake = .false.
@@ -230,7 +229,6 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: pam = .false.
   logical :: pfrc = .false.
   logical :: rad_flux_profs = .false.
-  logical :: default = .true.
 
   namelist / phys_options / &
     flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
@@ -238,14 +236,13 @@ subroutine initialize_phys_options( self, nml_unit )
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
 
-  self%default = default
   if (present(nml_unit)) then
     rewind(nml_unit)
     read(nml_unit,nml=phys_options)
   endif
 
   ! -- The following line can be removed once we start using namelists
-# include 'config_phys_from_macros.inc'
+# include "config_phys_from_macros.inc"
   self%flake = flake
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions
@@ -289,15 +286,15 @@ subroutine initialize_phys_options( self, nml_unit )
 
 end subroutine initialize_phys_options
 
-  subroutine initialize_config( self, nml_unit )
-    class(phys_config_type), intent(inout) :: self
-    integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist
+subroutine initialize_config( self, nml_unit )
+  class(phys_config_type), intent(inout) :: self
+  integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist
 
-    self%options => phys_options
-    call self%options%initialize(nml_unit)
-    self%dims => phys_dims
-    call self%dims%initialize(nml_unit)
+  self%options => phys_options
+  call self%options%initialize(nml_unit)
+  self%dims => phys_dims
+  call self%dims%initialize(nml_unit)
 
-  end subroutine initialize_config
+end subroutine initialize_config
 
 end module agcm_types_mod

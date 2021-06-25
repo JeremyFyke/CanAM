@@ -32,6 +32,7 @@ logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric 
 logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
 logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
 logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
+logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -68,11 +69,18 @@ namelist /phys_parm/ pp_solar_const,       &
 
 namelist /switches/ switch_decay_strat_aerosol, &
 <<<<<<< HEAD
+<<<<<<< HEAD
                     switch_use_tke
 =======
                     switch_solar_refraction,    &
                     switch_zero_thermal_source
 >>>>>>> 8abdf7b76331904680182773fc0e5da7146484ea
+=======
+                    switch_use_tke,             &
+                    switch_solar_refraction,    &
+                    switch_zero_thermal_source, &
+                    switch_gas_chem
+>>>>>>> 6624492e50370b2f6878cad299d2c300fb9b9150
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

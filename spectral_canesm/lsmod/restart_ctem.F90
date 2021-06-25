@@ -24,6 +24,7 @@ subroutine restart_ctem(in, lu, &
   !     * in = -1, write-out
   !
   use psizes_19
+  use compak
 #if (defined(pla) && defined(pam))
       use compar
 #endif
@@ -43,7 +44,6 @@ subroutine restart_ctem(in, lu, &
   integer :: ntlc
   integer :: ntlc1
   !
-#include "compak12.h"
   !     * common block to hold information pertinent to mpi.
   !     * in particular, this is shared with the i/o routines (for input).
   !     * these variables are defined in section 0.

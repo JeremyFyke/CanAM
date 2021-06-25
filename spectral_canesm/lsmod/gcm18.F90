@@ -1,4 +1,5 @@
 #include "cppdef_config.h"
+!! --- NEW: #define gaschem
 #define with_coupled_
 #define with_mpi_
 !! --- NEW: #define with_COUPLED_
@@ -12,8 +13,12 @@
 
 program gcm18
   !
-  !     * Mar 04/2020 - M.Lazare.   Initialization changes:
-  !     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+  !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
+  !                               just before call to trinfo10.F.
+  !                             - Add chem tracer option to common block ITRIND.
+  !
+  !   * Mar 04/2020 - M.Lazare.   Initialization changes:
+  !   *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
   !     *                           - Add back in Section 1-A which was removed, except called as
   !     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
   !     *                             "init12.cdk".
@@ -446,6 +451,7 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
+  use compak
 #if defined mam
       use mamrad_sizes
 #endif
@@ -470,8 +476,9 @@ program gcm18
 
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
+                             switch_gas_chem, &
                              switch_use_tke
-  use gcm18_config_types, only : gcm18_config_type
+  use agcm_types_mod, only : agcm_config_type
 
 #if defined relax
       use relax_parm_defs
@@ -486,7 +493,7 @@ program gcm18
   use tracer_corr_defs
   implicit none
 
-  type(gcm18_config_type) :: gcm_config
+  type(agcm_config_type) :: gcm_config
   real :: a
   real :: acg
   real :: ach
@@ -539,14 +546,38 @@ program gcm18
   real :: grav
   real :: hs
   real :: hv
-  integer :: i
+
+  ! Variable names for default tracer index numbers
+  integer :: ilwc
+  integer :: iiwc
   integer :: ibco
   integer :: ibcy
+  integer :: ioco
+  integer :: iocy
+  integer :: issa
+  integer :: issc
+  integer :: idua
+  integer :: iduc
+  integer :: idms
+  integer :: iso2
+  integer :: iso4
+  integer :: ihpo
+  integer :: ih2o
+  integer :: ico2
+  ! Additional tracer index values for gas-phase chemistry tracers
+  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
+  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
+  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
+  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
+  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
+
+  integer :: i
   integer :: ibuf
   integer :: ibuf2
   integer :: icemod
   integer :: iclw
-  integer :: ico2
   integer :: icoord
   integer :: icount
   integer :: icsw
@@ -554,9 +585,6 @@ program gcm18
   integer :: idat
   integer :: iday
   integer :: idd
-  integer :: idms
-  integer :: idua
-  integer :: iduc
   integer :: idummy
   integer :: ie
   integer :: iepr
@@ -565,10 +593,7 @@ program gcm18
   integer :: ifaxd
   integer :: ifdiff
   integer :: igwd
-  integer :: ih2o
   integer :: ihh
-  integer :: ihpo
-  integer :: iiwc
   integer :: ij
   integer :: ijend
   integer :: ijpak
@@ -579,7 +604,6 @@ program gcm18
   integer :: il2
   integer :: il2z
   integer :: ilevx
-  integer :: ilwc
   integer :: imdh
   integer :: imdho
   integer :: imm
@@ -590,8 +614,6 @@ program gcm18
   integer :: intsize
   integer :: inx
   integer :: iocean
-  integer :: ioco
-  integer :: iocy
   integer :: ioff
   integer :: ioffyrv
   integer :: ioffz
@@ -618,12 +640,8 @@ program gcm18
   integer :: isgg
   integer :: ishf
   integer :: ismon
-  integer :: iso2
-  integer :: iso4
   integer :: isptr
   integer :: israd
-  integer :: issa
-  integer :: issc
   integer :: issp
   integer :: isst
   integer :: istr
@@ -993,7 +1011,6 @@ real*8 :: w2_agcm !<
   !
   real, dimension(ilev) :: lsb !<
   real, dimension(ilev) :: lhb !<
-#include "compak12.h"
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
@@ -1248,25 +1265,33 @@ integer, dimension(levrf) :: lr !<
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ia01,ia02,ia03,ia04,ia05
-      common /itrind/ ia06,ia07,ia08,ia09,ia10
-      common /itrind/ ia11,ia12,ia13,ia14,ia15
-      common /itrind/ ia16,ia17,ia18,ia19,ia20
-      common /itrind/ ia21,ia22,ia23,ia24,ia25
-      common /itrind/ ia26,ia27,ia28,ia29,ia30
-      common /itrind/ ia31,ia32,ia33,ia34,ia35
-      common /itrind/ ia36,ia37,ia38,ia39,ia40
-      common /itrind/ ia41,ia42,ia43,ia44,ia45
-      common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp
+  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
+  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+  common /itrind/ ia01,ia02,ia03,ia04,ia05
+  common /itrind/ ia06,ia07,ia08,ia09,ia10
+  common /itrind/ ia11,ia12,ia13,ia14,ia15
+  common /itrind/ ia16,ia17,ia18,ia19,ia20
+  common /itrind/ ia21,ia22,ia23,ia24,ia25
+  common /itrind/ ia26,ia27,ia28,ia29,ia30
+  common /itrind/ ia31,ia32,ia33,ia34,ia35
+  common /itrind/ ia36,ia37,ia38,ia39,ia40
+  common /itrind/ ia41,ia42,ia43,ia44,ia45
+  common /itrind/ ia46,ia47,ia48,ia49,ia50
+  common /itrind/ igs6,igsp,ico2
+#elif defined (gaschem)
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
+                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
+                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
+                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
+                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
+                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
+                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
-      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ih2o
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-  common /itrind/ ico2
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
   !
@@ -2195,13 +2220,14 @@ type(physici_signature_type) :: physici_exit_checkpoint
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
-  !     * define index of tracers (passed in common block "ITRIND" to
-  !     * various routines) and arrays to indicate whether tracer is
-  !     * advected or not ("ITRADV") and whether physics is done
-  !     * ("ITRPHS").
+  ! * Set all of the physical parameters that should be defined in the
+  ! * phys_parm namelist in the phys_parm file.
+  call init_phys_parm(mynode)
   !
-  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
-                    ntracp,iaindt)
+  ! * Define index of tracers (passed in common block "ITRIND" to various
+  ! * routines) and arrays to indicate whether tracer is advected or not
+  ! * ("ITRADV") and whether physics is done ("ITRPHS").
+  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin,ntracp,iaindt)
   !
   !     * consistency checks for lakes.
   !
@@ -2775,7 +2801,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_phys_parm(mynode)
   call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
-  call gcm_config%phys_mpi_config%initialize()
+  call gcm_config%phys_config%initialize()
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").
@@ -3012,14 +3038,7 @@ vtaupal=0.
       call xit('GCM',-35)
 #endif
 #if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                   cpvf, gvf, co2vf, &
-                   effh, effsrc, to2, effo2nir, &
-                   x1chem, x2chem, dxchem, wchem, k1chem, &
-                   wwvs2, wwvs3, wco2s, wco2st, &
-                   wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                   pdr, pcd, idr, icd, &
-                   sg,ptoit,co2_ppm,ilev)
+      call mamrad_init3(sg,ptoit,co2_ppm)
 #endif
 #if defined with_solvar
       call read_solar_variability()
@@ -5349,7 +5368,7 @@ end if
     call physici_entry_checkpoint%reset()
     call physici_exit_checkpoint%reset()
 !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz), &
-!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint,gcm_config)
+!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint)
     do j = 1, ntask_p
       ioff=(j-1)*lonp
       joff=(j-1)*nlatj
@@ -5392,7 +5411,7 @@ end if
 #ifndef with_MPI_
                     fourp1, &
 #endif
-                    nlevop, gcm_config%phys_mpi_config, physici_entry_checkpoint, physici_exit_checkpoint)
+                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()

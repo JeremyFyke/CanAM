@@ -386,8 +386,6 @@ subroutine initialize_physici_signature( self, name, do_checksum )
     call self%add_field('sgj',do_checksum)
     call self%add_field('shj',do_checksum)
     call self%add_field('sgbj',do_checksum)
-    call self%add_field('dsgj',do_checksum)
-    call self%add_field('dshj',do_checksum)
     call self%add_field('radj',do_checksum)
     call self%add_field('arearow',do_checksum)
     call self%add_field('dlonrow',do_checksum)
@@ -398,7 +396,7 @@ end subroutine initialize_physici_signature
 
 !> Calculate the checksum and print the stats of the physici subroutine signature
 subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, pressg, &
-  shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow, dlonrow, tmin, il1, il2 )
+  shtj, sgj, shj, sgbj, radj, arearow, dlonrow, tmin, il1, il2 )
   class(physici_signature_type), intent(inout) :: self
   real,    dimension(:,:,:), intent(in) :: xg
   real,    dimension(:,:,:), intent(in) :: xtg
@@ -418,8 +416,6 @@ subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg
   real,    dimension(:,:),   intent(in) :: sgj
   real,    dimension(:,:),   intent(in) :: shj
   real,    dimension(:,:),   intent(in) :: sgbj
-  real,    dimension(:,:),   intent(in) :: dsgj
-  real,    dimension(:,:),   intent(in) :: dshj
   real,    dimension(:),     intent(in) :: radj
   real,    dimension(:),     intent(in) :: arearow
   real,    dimension(:),     intent(in) :: dlonrow
@@ -446,8 +442,6 @@ subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg
     call self%capture_field('sgj',     sgj(il1:il2,:))
     call self%capture_field('shj',     shj(il1:il2,:))
     call self%capture_field('sgbj',    sgbj(il1:il2,:))
-    call self%capture_field('dsgj',    dsgj(il1:il2,:))
-    call self%capture_field('dshj',    dshj(il1:il2,:))
     call self%capture_field('radj',    radj(il1:il2))
     call self%capture_field('arearow', arearow(il1:il2))
     call self%capture_field('dlonrow', dlonrow(il1:il2))

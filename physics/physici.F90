@@ -1,11 +1,12 @@
 #include "cppdef_config.h"
+!! --- NEW: #define gaschem
 
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-module physici_mod
+module physics_mod
 
 implicit none; private
 
@@ -26,16 +27,15 @@ subroutine physici(jlat, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
                          kstart,  kount,    gmt,  moist, &
-                         lev,    il1,    il2, &
-                         itrac,itraflx, &
+                         lev,    il1,    il2, itrac, itraflx, &
                          itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin, physici_entry_checkpoint, &
-                         physici_exit_checkpoint, pm)
+                         iaind,ntracp,itrsrf,contrac,mw,tmin, pm)
 
   !   * Apr 19/2021 - M. Lazare/
   !   *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
   !   * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
   !
+  !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
   !     * mar 14/2019 - j. cole     - add ghan radiative forcing
   !     * feb 01/2019 - v. arora    - treat radiatively and biogechemically coupled
@@ -584,8 +584,7 @@ subroutine physici(jlat, &
   use psizes_19
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
-  use physics_checksums, only : physici_signature_type
-  use phys_mpi_mod, only : phys_mpi_type
+  use agcm_types_mod, only : phys_mpi_type
 #if defined (mam)
       use mamrad_sizes
 #endif
@@ -601,14 +600,14 @@ subroutine physici(jlat, &
       use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
-                             switch_decay_strat_aerosol, &
                              switch_use_tke,             &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol, &
                              switch_decay_strat_aerosol, &
                              switch_solar_refraction,    &
-                             switch_zero_thermal_source
+                             switch_zero_thermal_source, &
+                             switch_gas_chem
   !
   implicit none
   real :: air_mwg
@@ -642,38 +641,53 @@ subroutine physici(jlat, &
   real :: gust1
   real :: gust2
   real :: gustfac
+
+  ! Variable names for default tracer index numbers
+  integer :: ilwc
+  integer :: iiwc
+  integer :: ibco
+  integer :: ibcy
+  integer :: ioco
+  integer :: iocy
+  integer :: issa
+  integer :: issc
+  integer :: idua
+  integer :: iduc
+  integer :: idms
+  integer :: iso2
+  integer :: iso4
+  integer :: ihpo
+  integer :: ih2o
+  integer :: ico2
+  ! Additional tracer index values for gas-phase chemistry tracers
+  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
+  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
+  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
+  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
+  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
+
   integer :: i
   integer :: iactive_rt
   integer :: ib
-  integer :: ibco
-  integer :: ibcy
-  integer :: ico2
   integer :: icosp
   integer, intent(in) :: icsw
   integer :: ictemmod
   integer :: idamp
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer :: idms
-  integer :: idua
-  integer :: iduc
   integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ifizcon
   integer :: ifizgwd
   integer, intent(in) :: igwd
-  integer :: ih2o
-  integer :: ihpo
   integer :: ii
-  integer :: iiwc
   integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: ilaun
   integer :: ilbad
-  integer :: ilwc
   integer :: imam
   integer, intent(in) :: incd
-  integer :: ioco
-  integer :: iocy
   integer :: iosic
   integer :: iowat
   integer :: iozchem
@@ -689,11 +703,7 @@ subroutine physici(jlat, &
   integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
   integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
-  integer :: iso2
-  integer :: iso4
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
-  integer :: issa
-  integer :: issc
   integer :: istagg
   integer :: isvaod
   integer :: isvchem
@@ -1156,9 +1166,7 @@ real,dimension(ilg) :: abstrol_r !<
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
-  type(physici_signature_type) :: physici_entry_checkpoint
-  type(physici_signature_type) :: physici_exit_checkpoint
-  type(phys_mpi_type), intent(inout) :: pm
+  class(phys_mpi_type), intent(inout) :: pm
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.
@@ -1422,13 +1430,22 @@ real :: eplaunch
       common /itrind/ ia36,ia37,ia38,ia39,ia40
       common /itrind/ ia41,ia42,ia43,ia44,ia45
       common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp
+      common /itrind/ igs6,igsp,ico2
+#elif defined (gaschem)
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
+                      itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
+                      itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
+                      itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
+                      ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
+                      itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
+                      ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
-      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ih2o
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-  common /itrind/ ico2
+
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
@@ -1588,12 +1605,6 @@ real :: eplaunch
   real*8 :: xsfxcorr(ntrac) !<
   common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   !=====================================================================
-  !     * set debug "HOOKS".
-  !
-  call physici_entry_checkpoint%capture( &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
-    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow, &
-    dlonrow, tmin, il1, il2 )
   kountt=kount
   jlatt=jlat
   !
@@ -1686,7 +1697,6 @@ real :: eplaunch
       qcrow(il,l) = 0.0
     end do ! il
   end do ! l
-
 
   !=======================================================================
 #if defined (mam)
@@ -4564,11 +4574,6 @@ real :: eplaunch
     end do ! il
   end do  ! l
 
-  call physici_exit_checkpoint%capture(                             &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
-    pressg, shtj, sgj, shj, sgbj, dsgj, dshj, radj, arearow,        &
-    dlonrow, tmin, il1, il2 )
-
   return
   !=======================================================================
   6000 format('1INSIDE PHYSICS:')
@@ -4590,4 +4595,4 @@ end
 !!  F_1=ma_1
 !! \f}
 
-end module physici_mod
+end module physics_mod

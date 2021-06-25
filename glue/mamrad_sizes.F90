@@ -9,56 +9,38 @@ module mamrad_sizes
   !     * apr 29,2011 - m. lazare. - new module for use in gcm16.
   !=======================================================================
 
-  use msizes
   implicit none
-  real, dimension(ilev) :: amuvf
-  real, dimension(ilev) :: cn2vf
-  real, dimension(ilev) :: co2vf
-  real, dimension(ilev) :: cpvf
-  real :: dxchem
-  real, dimension(ilev) :: effh
-  real, dimension(ilev) :: effo2nir
-  real, dimension(ilev) :: effsrc
-  real, dimension(ilev) :: gvf
-  integer :: icd
-  integer :: idr
-  integer :: k1chem
-  integer :: k1co2s
-  integer :: k2co2s
-  real, dimension(ilev) :: o2vf
-  real, dimension(ilev) :: ovf
-  real :: pcd
-  real :: pdr
-  real, dimension(ilev) :: pvf
-  real, dimension(ilev) :: to2
-  real, dimension(ilev) :: wch4l
-  real, dimension(ilev) :: wchem
-  real, dimension(ilev) :: wco2s
-  real, dimension(ilev) :: wco2st
-  real, dimension(ilev) :: wo3l
-  real, dimension(ilev) :: wwvl3
-  real, dimension(ilev) :: wwvs2
-  real, dimension(ilev) :: wwvs3
-  real :: x1chem
-  real :: x2chem
-  real, dimension(ilev) :: xvf
-  !
-  !     * from thermdat2:
-  !
-  common /therdat/ xvf, pvf, o2vf, cn2vf, &
-                  ovf, amuvf, cpvf, gvf, &
-                  co2vf
-  common /thersh/ effh, effsrc, to2, &
-                 effo2nir
-  common /chhdat/ x1chem, x2chem, dxchem, wchem, k1chem
-  common /radidx/ wwvs2, wwvs3, &
-                 wco2s, wco2st, &
-                 wwvl3, wch4l, wo3l, &
-                 k1co2s, k2co2s
-  !
-  !     * from precl:
-  !
-  common /vfclpr/ pdr(3,67),pcd(3,ilev),idr(67),icd(ilev)
+  integer, dimension(67)    :: idr           !<Variable description\f$[units]\f$
+  real  ,  dimension(3, 67) :: pdr           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:, :) :: pcd           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: xvf           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: pvf           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: o2vf          !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: cn2vf         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: ovf           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: amuvf         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: cpvf          !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: gvf           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: co2vf         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: effh          !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: effsrc        !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: to2           !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: effo2nir      !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wwvs2         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wwvs3         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wco2s         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wco2st        !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wwvl3         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wch4l         !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wo3l          !<Variable description\f$[units]\f$
+  real  ,  allocatable, dimension(:)    :: wchem         !<Variable description\f$[units]\f$
+  integer, allocatable, dimension(:)    :: icd           !<Variable description\f$[units]\f$
+  real :: x1chem       !<Variable description\f$[units]\f$
+  real :: x2chem       !<Variable description\f$[units]\f$
+  real :: dxchem       !<Variable description\f$[units]\f$
+  integer :: k1chem    !<Variable description\f$[units]\f$
+  integer :: k1co2s    !<Variable description\f$[units]\f$
+  integer :: k2co2s   !<Variable description\f$[units]\f$
 
 end module mamrad_sizes
 !> \file

@@ -110,6 +110,11 @@ module psizes_19
   !
   integer, parameter :: nlklm = 200
   integer, parameter :: igl = 1
+  !
+  !     * gathered array sizes.
+  !
+  integer, parameter :: ilglc=ilgl*ican !<
+  integer, parameter :: ilgim=ilg*im !<
 
   !.....ozone
 
@@ -205,12 +210,16 @@ module psizes_19
 !
 !     * number of radiative forcing perturbations employed
       integer, parameter :: nrfp = _PAR_NRFP
+#else
+      integer, parameter :: nrfp = 1
 #endif
 #if (defined(radforce) || defined(rad_flux_profs))
 !
 !     * number of levels in diagnostic output fields for
 !     * radiative forcing.
       integer, parameter :: levrf = ilev + 2
+#else
+      integer, parameter :: levrf = 1
 #endif
 #if (defined(pla) && defined(pam))
 !     * array dimensions for pla aerosol calculations

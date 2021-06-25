@@ -97,6 +97,8 @@ module phys_spectral_mod
 #include "memory_macros.h"
 #include 'phys_mpi_arrays.inc'
 
+     if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
+
   end subroutine setup
 
 end module phys_spectral_mod

@@ -55,8 +55,6 @@ subroutine init_phys_parm(mynode)
   print_phys_checksums = .false.            ! If true, print checksums of physici
 
   !--- Set the default switches
-  switch_decay_strat_aerosol = .false.  ! Default is .false., no decay.
-
   switch_use_tke = .false.
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
   switch_solar_refraction = .true. ! Default is .true., refract direct-beam in solar radiative transfer

@@ -14,10 +14,10 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
   implicit none
 
   !     * input scalars
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gc_min !< Variable description\f$[units]\f$
   real, intent(in) :: gc_max !< Variable description\f$[units]\f$
   real, intent(inout) :: reff0 !< Variable description\f$[units]\f$

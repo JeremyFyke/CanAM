@@ -78,10 +78,10 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !
   implicit none
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levbot   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$

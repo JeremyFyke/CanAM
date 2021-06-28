@@ -39,21 +39,21 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   implicit none
   real :: drdqv
   real, intent(in) :: eps1
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(inout) :: ilgg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer :: jno
   integer :: jyes
   integer :: l
   integer, intent(in) :: msg
   real :: rfx
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
-  real, intent(in) :: rgocp
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: tpot
   real, intent(in) :: tvfa
   real :: tvp
@@ -69,7 +69,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real, intent(in)  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)  :: dz !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
   !
   !     * single-level i/o fields.

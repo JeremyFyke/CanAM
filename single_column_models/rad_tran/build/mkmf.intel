@@ -1,0 +1,23 @@
+# NOTE:
+#   - requires module load netcdf-fortran
+FC = ifort
+LD = ifort
+OPTIMIZATION_LVL ?= 0
+
+INCLUDE_FLAGS =
+LDFLAGS =
+
+# create FFLAGS depending on debug/optimization settings
+FFLAGS_DEBUG = -g -O0 -traceback
+FFLAGS_OPT = -O2 -xHost
+FFLAGS =
+ifeq ($(OPTIMIZATION_LVL),0)
+FFLAGS += $(FFLAGS_DEBUG)
+else
+ifeq ($(OPTIMIZATION_LVL),1)
+FFLAGS += $(FFLAGS_OPT)
+endif
+endif
+
+# add include flags to FFLAGS
+FFLAGS += $(INCLUDE_FLAGS)

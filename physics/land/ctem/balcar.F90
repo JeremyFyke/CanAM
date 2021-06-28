@@ -106,10 +106,10 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   !
   implicit none
   !
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: icc !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -159,7 +159,7 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   real, intent(in) :: humiftrs(ilg) !<
   real :: zero !<
   real :: tolrance !<
-  real, intent(in) :: deltat !<
+  real, intent(in) :: deltat   !< Timestep for CTEM \f$[days]\f$
   real, intent(in) :: galtcels(ilg) !<
   !
   real             :: diff1 !<

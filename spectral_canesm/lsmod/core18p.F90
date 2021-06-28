@@ -277,7 +277,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: fs
   real :: ft
   real :: fx
-  real, intent(in) :: gmt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: grav
   real :: hs
   real :: hv
@@ -293,16 +293,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: idiv
   integer :: ie
   integer :: iepr
-  integer, intent(in) :: iexplvol
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ifax
   integer :: ifaxd
   integer :: ifdiff
   integer, intent(in) :: igwd
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il1z
-  integer, intent(in) :: il2
-  integer, intent(in) :: il2z
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il1z  !<
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2z  !<
   integer :: ilevx
   integer :: imdh
   integer :: incd
@@ -335,7 +335,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: itrlvs
   integer, intent(in) :: itrvar
   integer :: iulak
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: ixd
   integer :: ixp
   integer :: iyear
@@ -343,7 +343,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: jlatpr
   integer, intent(in) :: joff
   integer, intent(in) :: joffz
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kstart
   integer :: ktotal
   integer :: l
@@ -353,7 +353,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: len_ir
   integer :: len_maxd
   integer :: len_maxp
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: levsx
   integer :: lh
   integer :: lonslx
@@ -380,7 +380,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
   integer :: nsecs
-  integer, intent(in) :: ntracp
+  integer, intent(in) :: ntracp  !<
   integer, intent(in) :: ntrspec
   real :: pg
   real :: pi
@@ -491,7 +491,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * additional i/o arrays.
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracp) :: iaind   !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -542,10 +542,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   logical, intent(in) :: gnogwds !<
   logical, intent(in) :: gnogwdh !<
   logical, intent(in) :: gnogwdm !<
-  logical, intent(in) :: lmam !<
-  logical, intent(in) :: lcsw !<
-  logical, intent(in) :: lclw !<
-  logical, intent(in) :: lscosp !<
+  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible

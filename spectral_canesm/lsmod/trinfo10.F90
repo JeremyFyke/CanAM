@@ -1,4 +1,5 @@
 #include "cppdef_config.h"
+!! --- NEW: #define gaschem
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -8,10 +9,11 @@
 subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
                           ntracp,iaindt)
   !
+  !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * aug 10/2017 - m.lazare.    add support for lakes.
   !     * aug 07/2017 - m.lazare.    initial git version.
   !     * apr 03/2015 - m.lazare.    new version for gcm18:
-  !     *                            - itco2 always part of namelist.
+  !     *                            - ico2 always part of namelist.
   !     *                            - add support for tiles with namelists.
   !     * jul 13/2013 - k.vonsalzen. previous version trinfo9 for gcm17:
   !     *                            - add support for pam (different
@@ -58,8 +60,10 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !     * tracer specification routine for gcm15i.
   !
   use psizes_19
+  use phys_parm_defs, only: switch_gas_chem
 
   implicit none
+
   integer :: i
   integer, intent(inout), dimension(ntrac) :: iaindt !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   integer :: iktric
@@ -72,26 +76,37 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: iowat
   integer :: irlic
   integer :: irlwt
-  integer :: itbco
-  integer :: itbcy
-  integer :: itco2
-  integer :: itdms
-  integer :: itdua
-  integer :: itduc
+
+  ! Namelist variables for default tracer index numbers
+  integer :: ilwc
+  integer :: iiwc
+  integer :: ibco
+  integer :: ibcy
+  integer :: ioco
+  integer :: iocy
+  integer :: issa
+  integer :: issc
+  integer :: idua
+  integer :: iduc
+  integer :: idms
+  integer :: iso2
+  integer :: iso4
+  integer :: ihpo
+  integer :: ih2o
+  integer :: ico2
+  ! Additional tracer index values for gas-phase chemistry tracers
+  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
+  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
+  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
+  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
+  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
+
   integer :: itdum
-  integer :: ith2o
-  integer :: ithpo
-  integer :: itiwc
-  integer :: itlwc
-  integer :: itoco
-  integer :: itocy
   integer, intent(inout) :: itraflx
   integer, intent(inout) :: itrinit
   integer, intent(in) :: itrvar
-  integer :: itso2
-  integer :: itso4
-  integer :: itssa
-  integer :: itssc
   integer :: iulak
   integer :: iwtsic
   integer :: iwtwat
@@ -99,7 +114,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: n
   integer :: nc4to8
   integer :: nlinfo_dum
-  integer, intent(inout) :: ntracp
+  integer, intent(inout) :: ntracp  !<
   real :: pinv
   real, intent(inout) :: qmin
   real, intent(inout) :: spow
@@ -128,7 +143,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: itradv !<
   integer :: itrphs !<
   integer :: itrsrf !<
-  integer :: itric !<
+  integer :: itric  !<
   integer :: itrwet !<
   integer :: itrcch !<
   integer :: itrdry !<
@@ -162,58 +177,58 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   common /non_oro/ilaun
 #if (defined(pla) && defined(pam))
       character*4 :: chtmp
-      integer :: ita01
-      integer :: ita02
-      integer :: ita03
-      integer :: ita04
-      integer :: ita05
-      integer :: ita06
-      integer :: ita07
-      integer :: ita08
-      integer :: ita09
-      integer :: ita10
-      integer :: ita11
-      integer :: ita12
-      integer :: ita13
-      integer :: ita14
-      integer :: ita15
-      integer :: ita16
-      integer :: ita17
-      integer :: ita18
-      integer :: ita19
-      integer :: ita20
-      integer :: ita21
-      integer :: ita22
-      integer :: ita23
-      integer :: ita24
-      integer :: ita25
-      integer :: ita26
-      integer :: ita27
-      integer :: ita28
-      integer :: ita29
-      integer :: ita30
-      integer :: ita31
-      integer :: ita32
-      integer :: ita33
-      integer :: ita34
-      integer :: ita35
-      integer :: ita36
-      integer :: ita37
-      integer :: ita38
-      integer :: ita39
-      integer :: ita40
-      integer :: ita41
-      integer :: ita42
-      integer :: ita43
-      integer :: ita44
-      integer :: ita45
-      integer :: ita46
-      integer :: ita47
-      integer :: ita48
-      integer :: ita49
-      integer :: ita50
-      integer :: itgs6
-      integer :: itgsp
+      integer :: ia01
+      integer :: ia02
+      integer :: ia03
+      integer :: ia04
+      integer :: ia05
+      integer :: ia06
+      integer :: ia07
+      integer :: ia08
+      integer :: ia09
+      integer :: ia10
+      integer :: ia11
+      integer :: ia12
+      integer :: ia13
+      integer :: ia14
+      integer :: ia15
+      integer :: ia16
+      integer :: ia17
+      integer :: ia18
+      integer :: ia19
+      integer :: ia20
+      integer :: ia21
+      integer :: ia22
+      integer :: ia23
+      integer :: ia24
+      integer :: ia25
+      integer :: ia26
+      integer :: ia27
+      integer :: ia28
+      integer :: ia29
+      integer :: ia30
+      integer :: ia31
+      integer :: ia32
+      integer :: ia33
+      integer :: ia34
+      integer :: ia35
+      integer :: ia36
+      integer :: ia37
+      integer :: ia38
+      integer :: ia39
+      integer :: ia40
+      integer :: ia41
+      integer :: ia42
+      integer :: ia43
+      integer :: ia44
+      integer :: ia45
+      integer :: ia46
+      integer :: ia47
+      integer :: ia48
+      integer :: ia49
+      integer :: ia50
+      integer :: igs6
+      integer :: igsp
 #endif
   !
   !     * specification of extra namelist "NLINFOLIST".
@@ -223,29 +238,38 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !
   namelist /nlinfolist/nlinfo_dum
   !
-  !     * namelist for tracer index numbers.
-  !     * each physical package (including generic tracers) must be included.
-  !
+  !     * Namelist for tracer index numbers.
+  !     * Each physical package (including generic tracers) must be included.
   namelist /indlist/ &
 #if (defined(pla) && defined(pam))
-            itlwc,itiwc,itdms,itso2,ithpo,ith2o, &
-            itso4,itbco,itbcy,itoco,itocy,itssa,itssc,itdua,itduc, &
-            ita01,ita02,ita03,ita04,ita05, &
-            ita06,ita07,ita08,ita09,ita10, &
-            ita11,ita12,ita13,ita14,ita15, &
-            ita16,ita17,ita18,ita19,ita20, &
-            ita21,ita22,ita23,ita24,ita25, &
-            ita26,ita27,ita28,ita29,ita30, &
-            ita31,ita32,ita33,ita34,ita35, &
-            ita36,ita37,ita38,ita39,ita40, &
-            ita41,ita42,ita43,ita44,ita45, &
-            ita46,ita47,ita48,ita49,ita50, &
-            itgs6,itgsp &
+            ilwc,iiwc,idms,iso2,ihpo,ih2o, &
+            iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc, &
+            ia01,ia02,ia03,ia04,ia05, &
+            ia06,ia07,ia08,ia09,ia10, &
+            ia11,ia12,ia13,ia14,ia15, &
+            ia16,ia17,ia18,ia19,ia20, &
+            ia21,ia22,ia23,ia24,ia25, &
+            ia26,ia27,ia28,ia29,ia30, &
+            ia31,ia32,ia33,ia34,ia35, &
+            ia36,ia37,ia38,ia39,ia40, &
+            ia41,ia42,ia43,ia44,ia45, &
+            ia46,ia47,ia48,ia49,ia50, &
+            igs6,igsp,ico2
+#elif defined gaschem
+            ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
+            idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2, &
+            itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,    &
+            itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,    &
+            itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,    &
+            itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,    &
+            ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,    &
+            itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,    &
+            ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
- itlwc,itiwc,itbco,itbcy,itoco,itocy,itssa,itssc, &
-            itdua,itduc,itdms,itso2,itso4,ithpo,ith2o &
+            ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
+            idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-           ,itco2
+
   namelist /namlist/chmnam
   namelist /advlist/itradv
   namelist /phslist/itrphs
@@ -262,51 +286,52 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ itlwc,itiwc,itdms,itso2,ithpo,ith2o
-      common /itrind/ itso4,itbco,itbcy,itoco,itocy,itssa,itssc,itdua, &
-                 itduc
-      common /itrind/ ita01,ita02,ita03,ita04,ita05
-      common /itrind/ ita06,ita07,ita08,ita09,ita10
-      common /itrind/ ita11,ita12,ita13,ita14,ita15
-      common /itrind/ ita16,ita17,ita18,ita19,ita20
-      common /itrind/ ita21,ita22,ita23,ita24,ita25
-      common /itrind/ ita26,ita27,ita28,ita29,ita30
-      common /itrind/ ita31,ita32,ita33,ita34,ita35
-      common /itrind/ ita36,ita37,ita38,ita39,ita40
-      common /itrind/ ita41,ita42,ita43,ita44,ita45
-      common /itrind/ ita46,ita47,ita48,ita49,ita50
-      common /itrind/ itgs6,itgsp
+      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4,
+      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+      common /itrind/ ia01,ia02,ia03,ia04,ia05
+      common /itrind/ ia06,ia07,ia08,ia09,ia10
+      common /itrind/ ia11,ia12,ia13,ia14,ia15
+      common /itrind/ ia16,ia17,ia18,ia19,ia20
+      common /itrind/ ia21,ia22,ia23,ia24,ia25
+      common /itrind/ ia26,ia27,ia28,ia29,ia30
+      common /itrind/ ia31,ia32,ia33,ia34,ia35
+      common /itrind/ ia36,ia37,ia38,ia39,ia40
+      common /itrind/ ia41,ia42,ia43,ia44,ia45
+      common /itrind/ ia46,ia47,ia48,ia49,ia50
+      common /itrind/ igs6,igsp,ico2
+#elif defined (gaschem)
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,itmm, &
+                      itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,itf3,itf4, &
+                      itf5,itf6,itcb,itbf,itdb,itny,itcy,itcz,itbz,itta, &
+                      ittb,itx1,itx2,itx3,ito1,itoo,ito3,itn1,itn2,itn3, &
+                      itn4,itc1,itc6,itoc,itc3,itc5,itbr,itbo,itob,itbc, &
+            itbn,itt6,ith0,ithh,ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ itlwc,itiwc,itdms,itso2,itso4,ithpo
-      common /itrind/ itbco,itbcy,itoco,itocy,itssa,itssc,itdua,itduc
-      common /itrind/ ith2o
+      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-  common /itrind/ itco2
-  !
-  !     * namelist information for tiling.
-  !
-  !     * first, namelist for tile numbers.
-  !     * then,  namelist for tile names.
-  !     * finally, common block to hold indices of tiles.
-  !
-  namelist /iltlist/ &
-            iltgen
+
+  !     * Namelist information for tiling:
+  !     *    1) namelist for tile numbers
+  !     *    2) namelist for tile names
+  !     *    3) common block to hold indices of tiles
+
+  namelist /iltlist/ iltgen
   namelist /namltilist/ ltilnam
   common /iltilind/ iltgen
   !
-  namelist /iktlist/ &
-            iktulk,iktrwt,iktric
+  namelist /iktlist/ iktulk,iktrwt,iktric
   namelist /namktilist/ ktilnam
   common /iktilind/ iktulk,iktrwt,iktric
   !
-  namelist /iwtlist/ &
-            iwtwat,iwtsic
+  namelist /iwtlist/ iwtwat,iwtsic
   namelist /namwtilist/wtilnam
   common /iwtilind/ iwtwat,iwtsic
   common /istind  / iulak, irlwt, irlic, iowat, iosic
-  !
-  !     * tile arrays in namelists passed in/out through common blocks.
-  !
+  
+  !    * Tile arrays in namelists passed in/out through common blocks.
   integer :: iltnam !<
   integer :: iktnam !<
   integer :: iwtnam !<
@@ -314,19 +339,23 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   common /iktile/ iktnam (ntlkd)
   common /iwtile/ iwtnam (ntwt)
   !
-  !     * common block to hold word size.
-  !
+  !     * Common block to hold word size.
   common /machtyp/ machine,intsize
+
   !--------------------------------------------------------------------
-  !     * check to make sure chmnam is large enough.
-  !
-  if (ntrac>1000) then
-    write(6,*) "chmnam dimension smaller than ntrac"
-    call xit('TRINFO',-1)
-  end if
-  !
-  !     * set defaults.
-  !
+     if (mynode == 0) then
+        write(6,*) "trinfo10.F90: subroutine arguments"
+        write(6,*) "no. tracers, total and advected:", ntrac, ntraca
+        write(6,*) " "
+      endif
+
+  !   * Check to make sure CHMNAM is large enough.
+      if (ntrac > 1000) then
+        write(6,*) "CHMNAM dimension is smaller than NTRAC"
+        call xit('trinfo',-1)
+      endif
+
+  !  * Set defaults.
   ilaun=0
   itdum=0
 
@@ -346,55 +375,50 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
     itric(i)=0
     mw(i)=0
   end do
-  !
-  !     * read namelists.
-  !
+  
+  ! Read namelists.
+  rewind(5) ; read(5,ingen,     end=1001)
+  rewind(5) ; read(5,nlinfolist,end=1002)
+  rewind(5) ; read(5,indlist,   end=1003)
+  rewind(5) ; read(5,namlist,   end=1004)
+  rewind(5) ; read(5,advlist,   end=1005)
+  rewind(5) ; read(5,phslist,   end=1006)
+  rewind(5) ; read(5,srflist,   end=1007)
+  rewind(5) ; read(5,conlist,   end=1008)
+  rewind(5) ; read(5,reflist,   end=1009)
+  rewind(5) ; read(5,powlist,   end=1010)
+  rewind(5) ; read(5,wetlist,   end=1011)
+  rewind(5) ; read(5,cchlist,   end=1012)
+  rewind(5) ; read(5,drylist,   end=1013)
+  rewind(5) ; read(5,iclist,    end=1014)
+  rewind(5) ; read(5,mwlist,    end=1015)
   rewind(5)
-  read(5,ingen,end=1001)
-  rewind(5)
-  read(5,nlinfolist,end=1002)
-  rewind(5)
-  read(5,indlist,end=1003)
-  rewind(5)
-  read(5,namlist,end=1004)
-  rewind(5)
-  read(5,advlist,end=1005)
-  rewind(5)
-  read(5,phslist,end=1006)
-  rewind(5)
-  read(5,srflist,end=1007)
-  rewind(5)
-  read(5,conlist,end=1008)
-  rewind(5)
-  read(5,reflist,end=1009)
-  rewind(5)
-  read(5,powlist,end=1010)
-  rewind(5)
-  read(5,wetlist,end=1011)
-  rewind(5)
-  read(5,cchlist,end=1012)
-  rewind(5)
-  read(5,drylist,end=1013)
-  rewind(5)
-  read(5,iclist,end=1014)
-  rewind(5)
-  read(5,mwlist,end=1015)
-  rewind(5)
-  !
-  !     * set qmin value.
-  !
-  qmin=sref*(10.**(-16./real(machine)))
-  !
-  !     * check to make sure itrsrf is set consist with contrac
-  !     * and set its value if contrac is nonzero
-  !
-  do n=1,ntrac
-    if (contrac(n)>0..and.itrsrf(n)>=1) call xit('TRINFO',-2)
-  end do
 
-  !     * write namelists out to log file (master node only)
+  if (switch_gas_chem) then
+  !   When running with chemistry, set molecular weights for gas tracers.
+  !   The MW values are used to convert between mass and volume mixing ratios.
+  !   Aerosol quantities are generally given as mass mixing ratios, but this
+  !   makes little sense for gas tracers. Dave Plummer therefore worked around
+  !   it by setting all gas-phase species to have the same molecular weight as 
+  !   dry air (28.970 g/mol), so that mass and volume mixing ratios are
+  !   numerically identical.
+    do i = 1, ntrac
+      if (i > 16 .and. itradv(i) == 1) mw(i) = 28.970
+    enddo
+  endif
 
-  if (mynode==0) then
+  !   Set QMIN value.
+  qmin = sref * (10.**(-16./real(machine)))
+
+  !   Check that ITRSRF is consistent with CONTRAC,
+  !   and set its value if CONTRAC is nonzero.
+  do n = 1, ntrac
+    if (contrac(n) > 0.0 .and. itrsrf(n) >= 1) call xit('trinfo',-2)
+  enddo
+
+!     Write namelists out to log file (master node only)
+  if (mynode == 0) then
+    write(6,*) "trinfo10.F90: tracer namelists"
     write(6,ingen)
     write(6,nlinfolist)
     write(6,indlist)
@@ -410,15 +434,14 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
     write(6,drylist)
     write(6,iclist)
     write(6,mwlist)
-  end if
-  !
-  !     * ensure that all tracer names have been set in namelist
-  !     * and assign these to the integer :: array itrnam.
-  !
-  do i=1,ntrac
-    if (CHMNAM(I)=="    ") CALL XIT('TRINFO',-9)
-    itrnam(i)=nc4to8(chmnam(i))
-  end do
+  endif
+
+  ! Ensure that all tracer names have been set in namelist,
+  ! and assign them to the integer array ITRNAM.
+  do i = 1, ntrac
+    if(chmnam(i) == "    ") call xit('trinfo',-9)
+    itrnam(i) = nc4to8(chmnam(i))
+  enddo
   !
   !     * redefine xref,xpow in case species not advected or is pure s/l,
   !     * so that hybrid variable will always be mixing ratio.
@@ -441,17 +464,17 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
       xmin(n) = xref(n)/((1.+xpow(n)*log(xref(n)/tmin(n)))**pinv)
     end if
   end do
-  !
-  !     * sum up to determine whether there are any tracers with
-  !     * prescribed surface fluxes or initial conditions. if not,
-  !     * certain parts of the code can be skipped to improve performance.
-  !
-  itrinit=0
-  itraflx=0
-  do n=1,ntrac
-    if (itric (n)/=0) itrinit=itrinit+1
-    if (itrsrf(n)==1) itraflx=itraflx+1
-  end do
+
+  !   Do a running sum over tracer IC or surface flux flags, to see if there
+  !   are any tracers with prescribed surface fluxes or ICs. If not, certain
+  !   parts of the code can be skipped to improve performance.
+  itrinit = 0
+  itraflx = 0
+  do n = 1, ntrac
+    if(itric (n) /= 0) itrinit = itrinit + 1
+    if(itrsrf(n) == 1) itraflx = itraflx + 1
+  enddo
+
 #if (defined(pla) && defined(pam))
 !
 !     * extract aerosol tracers for pla calculations. all tracers
@@ -594,8 +617,8 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   1019 call xit('TRINFO NAMKTILIST',-19)
   1020 call xit('TRINFO IWTILIST',-20)
   1021 call xit('TRINFO NAMWTILIST',-21)
-  !
-end
+
+end subroutine trinfo10
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -123,15 +123,15 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
   real (kind = ireals)       :: h_b1_out
   real (kind = ireals)       :: t_sfc_n
   !
-  real, intent(in) :: delt
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
   real, intent(in) :: rhow
   real, intent(in) :: tw
   real, intent(in) :: deni
   real :: ricemelt
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: nmk
   integer :: k
-  integer, intent(in) :: nbs
+  integer, intent(in) :: nbs  !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer :: l
   !==================================================================
   !       * for now, the simplest way to test is to call the interface

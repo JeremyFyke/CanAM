@@ -35,9 +35,9 @@ subroutine restart_ctem(in, lu, &
   integer, intent(in) :: khem
   integer :: kk
   integer :: klen
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: lctemx
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
   integer :: nc4to8
   integer :: ntlc

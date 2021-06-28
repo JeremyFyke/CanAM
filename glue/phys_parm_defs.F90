@@ -68,19 +68,10 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_e_folding_strat_aerosol
 
 namelist /switches/ switch_decay_strat_aerosol, &
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    switch_use_tke
-=======
-                    switch_solar_refraction,    &
-                    switch_zero_thermal_source
->>>>>>> 8abdf7b76331904680182773fc0e5da7146484ea
-=======
                     switch_use_tke,             &
                     switch_solar_refraction,    &
                     switch_zero_thermal_source, &
                     switch_gas_chem
->>>>>>> 6624492e50370b2f6878cad299d2c300fb9b9150
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

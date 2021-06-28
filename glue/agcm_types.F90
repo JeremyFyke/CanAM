@@ -8,7 +8,7 @@ module agcm_types_mod
 
 #define PHYARRDCL
 #include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "phys_mpi_arrays.inc"
 
  end type phys_mpi_type
 
@@ -54,7 +54,6 @@ module agcm_types_mod
    logical :: pam
    logical :: pfrc
    logical :: rad_flux_profs
-   logical :: default
 
    contains
 
@@ -230,7 +229,6 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: pam = .false.
   logical :: pfrc = .false.
   logical :: rad_flux_profs = .false.
-  logical :: default = .true.
 
   namelist / phys_options / &
     flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
@@ -238,14 +236,13 @@ subroutine initialize_phys_options( self, nml_unit )
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
 
-  self%default = default
   if (present(nml_unit)) then
     rewind(nml_unit)
     read(nml_unit,nml=phys_options)
   endif
 
   ! -- The following line can be removed once we start using namelists
-# include 'config_phys_from_macros.inc'
+# include "config_phys_from_macros.inc"
   self%flake = flake
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions

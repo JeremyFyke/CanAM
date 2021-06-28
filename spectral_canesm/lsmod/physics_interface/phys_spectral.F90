@@ -34,13 +34,13 @@ module phys_spectral_mod
     ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
     im => dims%im; levsa => dims%levsa
 
-#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#if defined(_DYNAMIC_ALLOCATION)
 #undef PHYARRDCL
 #define ALLOC_
 #undef ASSIGN_
 #undef DEALLOC_
 #include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "phys_mpi_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION
 
   end subroutine constructor
@@ -55,7 +55,7 @@ module phys_spectral_mod
 #undef ASSIGN_
 #define DEALLOC_
 #include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "phys_mpi_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION
 
   end subroutine destructor
@@ -77,9 +77,10 @@ module phys_spectral_mod
     integer,                   intent(in   ) :: kstart !< First timestep of the model
 
 
-    integer :: nil
+    integer :: nil, ioff1, ioff2
 
     nil = il2-il1+1
+    ioff1 = ioff + il1 ; ioff2 = ioff + dims%ilg
 
 #undef PHYARRDCL
 #undef ALLOC_
@@ -95,7 +96,9 @@ module phys_spectral_mod
            'for phys_mpi must be specified at compile time'
 #endif
 #include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "phys_mpi_arrays.inc"
+
+     if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
 
   end subroutine setup
 

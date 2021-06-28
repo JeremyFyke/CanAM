@@ -599,6 +599,7 @@
 ../spectral_canesm/utils/agcm_checksum.F90
 ../spectral_canesm/lsmod/physics_interface/physics_checksums.F90
 ../spectral_canesm/lsmod/physics_interface/phys_spectral.F90
+../spectral_canesm/lsmod/physics_interface/cosp_io.F90
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90

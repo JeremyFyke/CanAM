@@ -878,33 +878,33 @@ enddo
 
       do ib = 1, nbs
          do l = 1, levsa
-	    sw_ext_sa_pak(ioffz+il1z,l,ib) = phys_mpi%sw_ext_sa_row(il1,l,ib)
-	    sw_ext_sa_pal(ioffz+il1z,l,ib) = phys_mpi%sw_ext_sa_rol(il1,l,ib)
-	    sw_ssa_sa_pak(ioffz+il1z,l,ib) = phys_mpi%sw_ssa_sa_row(il1,l,ib)
-	    sw_ssa_sa_pal(ioffz+il1z,l,ib) = phys_mpi%sw_ssa_sa_rol(il1,l,ib)
-	    sw_g_sa_pak(ioffz+il1z,l,ib)   = phys_mpi%sw_g_sa_row(il1,l,ib)
-	    sw_g_sa_pal(ioffz+il1z,l,ib)   = phys_mpi%sw_g_sa_rol(il1,l,ib)
+            sw_ext_sa_pak(ioffz+il1z,l,ib) = phys_mpi%sw_ext_sa_row(il1,l,ib)
+            sw_ext_sa_pal(ioffz+il1z,l,ib) = phys_mpi%sw_ext_sa_rol(il1,l,ib)
+            sw_ssa_sa_pak(ioffz+il1z,l,ib) = phys_mpi%sw_ssa_sa_row(il1,l,ib)
+            sw_ssa_sa_pal(ioffz+il1z,l,ib) = phys_mpi%sw_ssa_sa_rol(il1,l,ib)
+            sw_g_sa_pak(ioffz+il1z,l,ib)   = phys_mpi%sw_g_sa_row(il1,l,ib)
+            sw_g_sa_pal(ioffz+il1z,l,ib)   = phys_mpi%sw_g_sa_rol(il1,l,ib)
          end do ! l
       end do ! ib
 
       do ib = 1, nbl
          do l = 1, levsa
-	    lw_ext_sa_pak(ioffz+il1z,l,ib) = phys_mpi%lw_ext_sa_row(il1,l,ib)
-	    lw_ext_sa_pal(ioffz+il1z,l,ib) = phys_mpi%lw_ext_sa_rol(il1,l,ib)
-	    lw_ssa_sa_pak(ioffz+il1z,l,ib) = phys_mpi%lw_ssa_sa_row(il1,l,ib)
-	    lw_ssa_sa_pal(ioffz+il1z,l,ib) = phys_mpi%lw_ssa_sa_rol(il1,l,ib)
-	    lw_g_sa_pak(ioffz+il1z,l,ib)   = phys_mpi%lw_g_sa_row(il1,l,ib)
-	    lw_g_sa_pal(ioffz+il1z,l,ib)   = phys_mpi%lw_g_sa_rol(il1,l,ib)
+            lw_ext_sa_pak(ioffz+il1z,l,ib) = phys_mpi%lw_ext_sa_row(il1,l,ib)
+            lw_ext_sa_pal(ioffz+il1z,l,ib) = phys_mpi%lw_ext_sa_rol(il1,l,ib)
+            lw_ssa_sa_pak(ioffz+il1z,l,ib) = phys_mpi%lw_ssa_sa_row(il1,l,ib)
+            lw_ssa_sa_pal(ioffz+il1z,l,ib) = phys_mpi%lw_ssa_sa_rol(il1,l,ib)
+            lw_g_sa_pak(ioffz+il1z,l,ib)   = phys_mpi%lw_g_sa_row(il1,l,ib)
+            lw_g_sa_pal(ioffz+il1z,l,ib)   = phys_mpi%lw_g_sa_rol(il1,l,ib)
          end do ! l
       end do ! ib
 
       do l = 1, levsa
-	 w055_ext_sa_pak(ioffz+il1z,l) = phys_mpi%w055_ext_sa_row(il1,l)
-	 w110_ext_sa_pak(ioffz+il1z,l) = phys_mpi%w110_ext_sa_row(il1,l)
-	 w055_ext_sa_pal(ioffz+il1z,l) = phys_mpi%w055_ext_sa_rol(il1,l)
-	 w110_ext_sa_pal(ioffz+il1z,l) = phys_mpi%w110_ext_sa_rol(il1,l)
-	 pressure_sa_pak(ioffz+il1z,l) = phys_mpi%pressure_sa_row(il1,l)
-	 pressure_sa_pal(ioffz+il1z,l) = phys_mpi%pressure_sa_rol(il1,l)
+         w055_ext_sa_pak(ioffz+il1z,l) = phys_mpi%w055_ext_sa_row(il1,l)
+         w110_ext_sa_pak(ioffz+il1z,l) = phys_mpi%w110_ext_sa_row(il1,l)
+         w055_ext_sa_pal(ioffz+il1z,l) = phys_mpi%w055_ext_sa_rol(il1,l)
+         w110_ext_sa_pal(ioffz+il1z,l) = phys_mpi%w110_ext_sa_rol(il1,l)
+         pressure_sa_pak(ioffz+il1z,l) = phys_mpi%pressure_sa_row(il1,l)
+         pressure_sa_pal(ioffz+il1z,l) = phys_mpi%pressure_sa_rol(il1,l)
       end do ! l
 
       do i = il1, il2

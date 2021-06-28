@@ -34,7 +34,7 @@ module phys_spectral_mod
     ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
     im => dims%im; levsa => dims%levsa
 
-#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#if defined(_DYNAMIC_ALLOCATION)
 #undef PHYARRDCL
 #define ALLOC_
 #undef ASSIGN_
@@ -77,9 +77,10 @@ module phys_spectral_mod
     integer,                   intent(in   ) :: kstart !< First timestep of the model
 
 
-    integer :: nil
+    integer :: nil, ioff1, ioff2
 
     nil = il2-il1+1
+    ioff1 = ioff + il1 ; ioff2 = ioff + dims%ilg
 
 #undef PHYARRDCL
 #undef ALLOC_

@@ -1,4 +1,5 @@
 !> Extends the basic phys_mpi module with any specific changes needed for the spectral dynamical core
+#include "memory_macros.h"
 module phys_spectral_mod
 
   use agcm_types_mod, only : phys_mpi_type
@@ -39,7 +40,7 @@ module phys_spectral_mod
 #define ALLOC_
 #undef ASSIGN_
 #undef DEALLOC_
-#include "memory_macros.h"
+#include "array_operations.inc"
 #include "phys_mpi_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION
 
@@ -54,7 +55,7 @@ module phys_spectral_mod
 #undef ALLOC_
 #undef ASSIGN_
 #define DEALLOC_
-#include "memory_macros.h"
+#include "array_operations.inc"
 #include "phys_mpi_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION
 
@@ -95,7 +96,7 @@ module phys_spectral_mod
       stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//
            'for phys_mpi must be specified at compile time'
 #endif
-#include "memory_macros.h"
+#include "array_operations.inc"
 #include "phys_mpi_arrays.inc"
 
      if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)

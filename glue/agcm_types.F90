@@ -8,6 +8,7 @@ module agcm_types_mod
 
 #define PHYARRDCL
 #include "memory_macros.h"
+#include "array_operations.inc"
 #include "phys_mpi_arrays.inc"
 
  end type phys_mpi_type

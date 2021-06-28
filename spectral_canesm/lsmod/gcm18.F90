@@ -1,7 +1,7 @@
 #include "cppdef_config.h"
 !! --- NEW: #define gaschem
-#define with_coupled_
-#define with_mpi_
+#define with_COUPLED_
+#define with_MPI_
 !! --- NEW: #define with_COUPLED_
 !! --- NEW: #define with_MPI_
 

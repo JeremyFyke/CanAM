@@ -77,7 +77,6 @@ module phys_spectral_mod
     integer,                   intent(in   ) :: kount  !< Current timestep of the model
     integer,                   intent(in   ) :: kstart !< First timestep of the model
 
-
     integer :: nil, ioff1, ioff2
 
     nil = il2-il1+1

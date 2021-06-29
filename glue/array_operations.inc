@@ -61,6 +61,8 @@
 #    define MKARR5DNC(PNAME,PTAR,NI,NK,NN,NM,NP,OPTN) real, dimension(NI,NK,NN,NM,NP) :: PNAME
 #    define MKSARR2DNC(PNAME,PTAR,NI,NK,OPTN) real, dimension(NI,NK) :: PNAME
 #    define MKSARR3DNC(PNAME,PTAR,NI,NK,NN,OPTN) real, dimension(NI,NK,NN) :: PNAME
+#    define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(NI,NK) :: PNAME
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(NI,NK,NN) :: PNAME
 
 #  endif
 

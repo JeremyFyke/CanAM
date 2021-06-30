@@ -35,10 +35,12 @@
 !  Define the correct attribute for arrays
 #  ifdef _DYNAMIC_ALLOCATION
 #    define ALLOCABLE_ allocatable
+#    define _INITIA_
 #  endif
 #  ifdef _POINTER_ASSIGNMENT
 #    define ALLOCABLE_ pointer
 #    define POINT_
+#    define _INITIA_ => null()
 #  endif
 
 #else

@@ -16,8 +16,6 @@ module phys_spectral_mod
     procedure, public:: setup
   end type phys_spectral_type
 
-  logical :: default_declare = .true.
-
   contains
 
 !> Sets up the arrays in phys_arrays_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
@@ -37,7 +35,7 @@ module phys_spectral_mod
     ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
     im => dims%im; levsa => dims%levsa
 
-#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#if defined(_DYNAMIC_ALLOCATION)
 #  undef PHYARRDCL
 #  define ALLOC_
 #  undef ASSIGN_

@@ -1,4 +1,3 @@
-!!#include "cppdef_config.h"
 !!>\file
 !!>\brief Brief description of the routine purpose.
 !!!
@@ -80,12 +79,14 @@
   ! tdnxrow,tdnyrow - x,y components of non-oro gw tendencies
   ! rhogrow         - density as seen in non-oro scheme
 
+IF_BLOCK(options%mam)
   MKARR2DN(ftnerow,        ftnepak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(ftnwrow,        ftnwpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(ftnyrow,        ftnypak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(tdnxrow,        tdnxpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(tdnyrow,        tdnypak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(rhogrow,        rhogpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%mam)
   !
   !     * array for in angle from due east to local zonal direction
   !     * here in the spectral model this is always zero, and so no pack arrays are needed
@@ -388,36 +389,36 @@
   MKARR1DN(luimrow,        luimpak, ILG_DIM_)
   MKARR1DN(luinrow,        luinpak, ILG_DIM_)
   MKARR1DN(lzicrow,        lzicpak, ILG_DIM_)
-!#if define cslm
-  MKARR1DNC(delurow,        delupak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(dtmprow,        dtmppak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(expwrow,        expwpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(gredrow,        gredpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(nlklrow,        nlklpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(rhomrow,        rhompak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(t0lkrow,        t0lkpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(tkelrow,        tkelpak, ILG_DIM_,  options%cslm)
-  MKARR2DNC(tlakrow,        tlakpak, ILG_DIM_, NLKLM_DIM_,  options%cslm)
+IF_BLOCK(options%cslm)
+  MKARR1DN(delurow,        delupak, ILG_DIM_)
+  MKARR1DN(dtmprow,        dtmppak, ILG_DIM_)
+  MKARR1DN(expwrow,        expwpak, ILG_DIM_)
+  MKARR1DN(gredrow,        gredpak, ILG_DIM_)
+  MKARR1DN(nlklrow,        nlklpak, ILG_DIM_)
+  MKARR1DN(rhomrow,        rhompak, ILG_DIM_)
+  MKARR1DN(t0lkrow,        t0lkpak, ILG_DIM_)
+  MKARR1DN(tkelrow,        tkelpak, ILG_DIM_)
+  MKARR2DN(tlakrow,        tlakpak, ILG_DIM_, NLKLM_DIM_)
 !
-  MKARR1DNC(flglrow,        flglpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(fnlrow ,         fnlpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(fsglrow,        fsglpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(hfclrow,        hfclpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(hfllrow,        hfllpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(hfslrow,        hfslpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(hmflrow,        hmflpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(pilrow ,         pilpak, ILG_DIM_,  options%cslm)
-  MKARR1DNC(qflrow ,         qflpak, ILG_DIM_,  options%cslm)
-!#endif
-!#if define flake
-  MKARR1DNC(lshprow,        lshppak, ILG_DIM_,  options%flake)
-  MKARR1DNC(ltavrow,        ltavpak, ILG_DIM_,  options%flake)
-  MKARR1DNC(lticrow,        lticpak, ILG_DIM_,  options%flake)
-  MKARR1DNC(ltmxrow,        ltmxpak, ILG_DIM_,  options%flake)
-  MKARR1DNC(ltsnrow,        ltsnpak, ILG_DIM_,  options%flake)
-  MKARR1DNC(ltwbrow,        ltwbpak, ILG_DIM_,  options%flake)
-  MKARR1DNC(lzsnrow,        lzsnpak, ILG_DIM_,  options%flake)
-!#endif
+  MKARR1DN(flglrow,        flglpak, ILG_DIM_)
+  MKARR1DN(fnlrow ,         fnlpak, ILG_DIM_)
+  MKARR1DN(fsglrow,        fsglpak, ILG_DIM_)
+  MKARR1DN(hfclrow,        hfclpak, ILG_DIM_)
+  MKARR1DN(hfllrow,        hfllpak, ILG_DIM_)
+  MKARR1DN(hfslrow,        hfslpak, ILG_DIM_)
+  MKARR1DN(hmflrow,        hmflpak, ILG_DIM_)
+  MKARR1DN(pilrow ,         pilpak, ILG_DIM_)
+  MKARR1DN(qflrow ,         qflpak, ILG_DIM_)
+IF_BLOCK_END(options%cslm)
+IF_BLOCK(options%flake)
+  MKARR1DN(lshprow,        lshppak, ILG_DIM_)
+  MKARR1DN(ltavrow,        ltavpak, ILG_DIM_)
+  MKARR1DN(lticrow,        lticpak, ILG_DIM_)
+  MKARR1DN(ltmxrow,        ltmxpak, ILG_DIM_)
+  MKARR1DN(ltsnrow,        ltsnpak, ILG_DIM_)
+  MKARR1DN(ltwbrow,        ltwbpak, ILG_DIM_)
+  MKARR1DN(lzsnrow,        lzsnpak, ILG_DIM_)
+IF_BLOCK_END(options%flake)
   !
   !     * emissions.
   !
@@ -429,54 +430,52 @@
   MKARR1DN(esevrow,        esevpak, ILG_DIM_)
   MKARR1DN(ehevrow,        ehevpak, ILG_DIM_)
   !
-!#if defined transient_aerosol_emissions
-  MKARR2DNC(fbbcrow,        fbbcpak, ILG_DIM_, LEVWF_DIM_ ,  options%transient_aerosol_emissions)
-  MKARR2DNC(fbbcrol,        fbbcpal, ILG_DIM_, LEVWF_DIM_ ,  options%transient_aerosol_emissions)
-  MKARR2DNC(fairrow,        fairpak, ILG_DIM_, LEVAIR_DIM_,  options%transient_aerosol_emissions)
-  MKARR2DNC(fairrol,        fairpal, ILG_DIM_, LEVAIR_DIM_,  options%transient_aerosol_emissions)
-!#if defined emists
-IF_BLOCK(options%emists)
-  MKARR1DN(sairrow,        sairpak, ILG_DIM_)
-  MKARR1DN(ssfcrow,        ssfcpak, ILG_DIM_)
-  MKARR1DN(sbiorow,        sbiopak, ILG_DIM_)
-  MKARR1DN(sshirow,        sshipak, ILG_DIM_)
-  MKARR1DN(sstkrow,        sstkpak, ILG_DIM_)
-  MKARR1DN(sfirrow,        sfirpak, ILG_DIM_)
-  MKARR1DN(sairrol,        sairpal, ILG_DIM_)
-  MKARR1DN(ssfcrol,        ssfcpal, ILG_DIM_)
-  MKARR1DN(sbiorol,        sbiopal, ILG_DIM_)
-  MKARR1DN(sshirol,        sshipal, ILG_DIM_)
-  MKARR1DN(sstkrol,        sstkpal, ILG_DIM_)
-  MKARR1DN(sfirrol,        sfirpal, ILG_DIM_)
-  MKARR1DN(oairrow,        oairpak, ILG_DIM_)
-  MKARR1DN(osfcrow,        osfcpak, ILG_DIM_)
-  MKARR1DN(obiorow,        obiopak, ILG_DIM_)
-  MKARR1DN(oshirow,        oshipak, ILG_DIM_)
-  MKARR1DN(ostkrow,        ostkpak, ILG_DIM_)
-  MKARR1DN(ofirrow,        ofirpak, ILG_DIM_)
-  MKARR1DN(oairrol,        oairpal, ILG_DIM_)
-  MKARR1DN(osfcrol,        osfcpal, ILG_DIM_)
-  MKARR1DN(obiorol,        obiopal, ILG_DIM_)
-  MKARR1DN(oshirol,        oshipal, ILG_DIM_)
-  MKARR1DN(ostkrol,        ostkpal, ILG_DIM_)
-  MKARR1DN(ofirrol,        ofirpal, ILG_DIM_)
-  MKARR1DN(bairrow,        bairpak, ILG_DIM_)
-  MKARR1DN(bsfcrow,        bsfcpak, ILG_DIM_)
-  MKARR1DN(bbiorow,        bbiopak, ILG_DIM_)
-  MKARR1DN(bshirow,        bshipak, ILG_DIM_)
-  MKARR1DN(bstkrow,        bstkpak, ILG_DIM_)
-  MKARR1DN(bfirrow,        bfirpak, ILG_DIM_)
-  MKARR1DN(bairrol,        bairpal, ILG_DIM_)
-  MKARR1DN(bsfcrol,        bsfcpal, ILG_DIM_)
-  MKARR1DN(bbiorol,        bbiopal, ILG_DIM_)
-  MKARR1DN(bshirol,        bshipal, ILG_DIM_)
-  MKARR1DN(bstkrol,        bstkpal, ILG_DIM_)
-  MKARR1DN(bfirrol,        bfirpal, ILG_DIM_)
-IF_BLOCK_END(option%emists)
-!#endif
-!#endif
-!#if (defined(pla) && defined(pfrc))
-IF_BLOCK (options%pla .and. options%pfrc)
+IF_BLOCK(options%transient_aerosol_emissions)
+  MKARR2DN(fbbcrow,        fbbcpak, ILG_DIM_, LEVWF_DIM_ )
+  MKARR2DN(fbbcrol,        fbbcpal, ILG_DIM_, LEVWF_DIM_ )
+  MKARR2DN(fairrow,        fairpak, ILG_DIM_, LEVAIR_DIM_)
+  MKARR2DN(fairrol,        fairpal, ILG_DIM_, LEVAIR_DIM_)
+  IF_BLOCK(options%emists)
+    MKARR1DN(sairrow,        sairpak, ILG_DIM_)
+    MKARR1DN(ssfcrow,        ssfcpak, ILG_DIM_)
+    MKARR1DN(sbiorow,        sbiopak, ILG_DIM_)
+    MKARR1DN(sshirow,        sshipak, ILG_DIM_)
+    MKARR1DN(sstkrow,        sstkpak, ILG_DIM_)
+    MKARR1DN(sfirrow,        sfirpak, ILG_DIM_)
+    MKARR1DN(sairrol,        sairpal, ILG_DIM_)
+    MKARR1DN(ssfcrol,        ssfcpal, ILG_DIM_)
+    MKARR1DN(sbiorol,        sbiopal, ILG_DIM_)
+    MKARR1DN(sshirol,        sshipal, ILG_DIM_)
+    MKARR1DN(sstkrol,        sstkpal, ILG_DIM_)
+    MKARR1DN(sfirrol,        sfirpal, ILG_DIM_)
+    MKARR1DN(oairrow,        oairpak, ILG_DIM_)
+    MKARR1DN(osfcrow,        osfcpak, ILG_DIM_)
+    MKARR1DN(obiorow,        obiopak, ILG_DIM_)
+    MKARR1DN(oshirow,        oshipak, ILG_DIM_)
+    MKARR1DN(ostkrow,        ostkpak, ILG_DIM_)
+    MKARR1DN(ofirrow,        ofirpak, ILG_DIM_)
+    MKARR1DN(oairrol,        oairpal, ILG_DIM_)
+    MKARR1DN(osfcrol,        osfcpal, ILG_DIM_)
+    MKARR1DN(obiorol,        obiopal, ILG_DIM_)
+    MKARR1DN(oshirol,        oshipal, ILG_DIM_)
+    MKARR1DN(ostkrol,        ostkpal, ILG_DIM_)
+    MKARR1DN(ofirrol,        ofirpal, ILG_DIM_)
+    MKARR1DN(bairrow,        bairpak, ILG_DIM_)
+    MKARR1DN(bsfcrow,        bsfcpak, ILG_DIM_)
+    MKARR1DN(bbiorow,        bbiopak, ILG_DIM_)
+    MKARR1DN(bshirow,        bshipak, ILG_DIM_)
+    MKARR1DN(bstkrow,        bstkpak, ILG_DIM_)
+    MKARR1DN(bfirrow,        bfirpak, ILG_DIM_)
+    MKARR1DN(bairrol,        bairpal, ILG_DIM_)
+    MKARR1DN(bsfcrol,        bsfcpal, ILG_DIM_)
+    MKARR1DN(bbiorol,        bbiopal, ILG_DIM_)
+    MKARR1DN(bshirol,        bshipal, ILG_DIM_)
+    MKARR1DN(bstkrol,        bstkpal, ILG_DIM_)
+    MKARR1DN(bfirrol,        bfirpal, ILG_DIM_)
+  IF_BLOCK_END(option%emists)
+IF_BLOCK_END(options%transient_aerosol_emissions)
+
+IF_BLOCK (options%pla .and. (options%pfrc .or. options%pam))
   MKARR2DN(amldfrow,       amldfpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(amldfrol,       amldfpal, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(reamfrow,       reamfpak, ILG_DIM_, ILEV_DIM_)
@@ -518,7 +517,6 @@ IF_BLOCK (options%pla .and. options%pfrc)
   MKARR1DN(bcdpfrow,       bcdpfpak, ILG_DIM_)
   MKARR1DN(bcdpfrol,       bcdpfpal, ILG_DIM_)
 IF_BLOCK_END(options%pla .and. options%pfrc)
-!#endif
   !
   !     * general tracer arrays.
   !
@@ -675,7 +673,6 @@ IF_BLOCK_END(options%pla .and. options%pfrc)
   MKARR2DN(farerot,         farepat, ILG_DIM_, IM_DIM_)
   MKARR3DN(tsfsrot,         tsfspat, ILG_DIM_, NTLD_DIM_, FOUR_DIM_)
 
-!#if defined (agcm_ctem)
 !
 !     * ctem related variables
 !
@@ -829,11 +826,9 @@ IF_BLOCK(options%agcm_ctem)
   MKARR1DN(cfrhrol,        cfrhpal, ILG_DIM_)
   MKARR1DN(cfrdrol,        cfrdpal, ILG_DIM_)
 IF_BLOCK_END(options%agcm_ctem)
-!#endif
   !
   MKARR1DN(vtaurow       ,        vtaupak, ILG_DIM_)
   MKARR1DN(troprow       ,        troppak, ILG_DIM_)
-!#if defined explvol
 IF_BLOCK(options%explvol)
   MKARR1DN(vtaurol       ,        vtaupal, ILG_DIM_)
   MKSARR3DN(sw_ext_sa_row ,  sw_ext_sa_pak, ILG_DIM_, LEVSA_DIM_, NBS_DIM_)
@@ -864,7 +859,6 @@ IF_BLOCK(options%explvol)
   MKSARR2DN(pressure_sa_rol, pressure_sa_pal, ILG_DIM_, LEVSA_DIM_)
   MKARR1DN(troprol       ,        troppal, ILG_DIM_)
 IF_BLOCK_END(options%explvol)
-!#endif
 
   MKARR1DN(spotrow,        spotpak, ILG_DIM_)
   MKARR1DN(st01row,        st01pak, ILG_DIM_)
@@ -882,7 +876,6 @@ IF_BLOCK_END(options%explvol)
   MKARR1DN(pdsfrow,        pdsfpak, ILG_DIM_)
   MKARR1DN(pdsfrol,        pdsfpal, ILG_DIM_)
 
-!#ifdef rad_flux_profs
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere
 !! Level TWO_DIM_is the top of the model
@@ -897,7 +890,6 @@ IF_BLOCK(options%rad_flux_profs)
   MKARR2DN(flcurow,        flcupak, ILG_DIM_, ILEV_DIM_PLUS_TWO)
   MKARR2DN(flcdrow,        flcdpak, ILG_DIM_, ILEV_DIM_PLUS_TWO)
 IF_BLOCK_END(options%rad_flux_profs)
-!#endif
 
   MKARR2DN(fsaurol,        fsaupal, ILG_DIM_, ILEV_DIM_PLUS_TWO)
   MKARR2DN(fsadrol,        fsadpal, ILG_DIM_, ILEV_DIM_PLUS_TWO)
@@ -908,7 +900,6 @@ IF_BLOCK_END(options%rad_flux_profs)
   MKARR2DN(flcurol,        flcupal, ILG_DIM_, ILEV_DIM_PLUS_TWO)
   MKARR2DN(flcdrol,        flcdpal, ILG_DIM_, ILEV_DIM_PLUS_TWO)
   !
-!#if defined radforce
 !
 IF_BLOCK(options%radforce)
   MKARR3DN(fsaurow_r,      fsaupak_r, ILG_DIM_, ILEV_DIM_PLUS_TWO, NRFP_DIM_)
@@ -957,86 +948,84 @@ IF_BLOCK(options%radforce)
   MKARR3DN(flgrot_r ,       flgpat_r, ILG_DIM_, IM_DIM_, NRFP_DIM_)
   MKARR1DN(kthrol   ,         kthpal, ILG_DIM_)
 IF_BLOCK_END(options%radforce)
-!#endif
-!#if defined tprhs
-  MKARR2DNC(ttprow ,         ttppak, ILG_DIM_, ILEV_DIM_,  options%tprhs)
-!#endif
+IF_BLOCK(options%tprhs)
+  MKARR2DN(ttprow ,         ttppak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%tprhs)
 
-!#if defined qprhs
-  MKARR2DNC(qtprow ,         qtppak, ILG_DIM_, ILEV_DIM_,  options%qprhs)
-!#endif
+IF_BLOCK(options%qprhs)
+  MKARR2DN(qtprow ,         qtppak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%qprhs)
 
-!#if defined uprhs
-  MKARR2DNC(utprow ,         utppak, ILG_DIM_, ILEV_DIM_,  options%uprhs)
-!#endif
+IF_BLOCK(options%uprhs)
+  MKARR2DN(utprow ,         utppak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%uprhs)
 
-!#if defined vprhs
-  MKARR2DNC(vtprow ,         vtppak, ILG_DIM_, ILEV_DIM_,  options%vprhs)
-!#endif
+IF_BLOCK(options%vprhs)
+  MKARR2DN(vtprow ,         vtppak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%vprhs)
 
-!#if defined qconsav
-  MKARR2DNC(qaddrow,        qaddpak, ILG_DIM_, TWO_DIM_,  options%qconsav)
-  MKARR2DNC(qtphrow,        qtphpak, ILG_DIM_, TWO_DIM_,  options%qconsav)
-  MKARR2DNC(qtpfrow,        qtpfpak, ILG_DIM_, ILEV_DIM_,  options%qconsav)
-!#endif
+IF_BLOCK(options%qconsav)
+  MKARR2DN(qaddrow,        qaddpak, ILG_DIM_, TWO_DIM_)
+  MKARR2DN(qtphrow,        qtphpak, ILG_DIM_, TWO_DIM_)
+  MKARR2DN(qtpfrow,        qtpfpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%qconsav)
 
-!#if defined tprhsc
-  MKARR2DNC(ttpcrow,        ttpcpak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-  MKARR2DNC(ttpkrow,        ttpkpak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-  MKARR2DNC(ttpmrow,        ttpmpak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-  MKARR2DNC(ttpnrow,        ttpnpak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-  MKARR2DNC(ttpprow,        ttpppak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-  MKARR2DNC(ttpvrow,        ttpvpak, ILG_DIM_, ILEV_DIM_,  options%tprhsc)
-!#endif
+IF_BLOCK(options%tprhsc)
+  MKARR2DN(ttpcrow,        ttpcpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpkrow,        ttpkpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpmrow,        ttpmpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpnrow,        ttpnpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpprow,        ttpppak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpvrow,        ttpvpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%tprhsc)
 
-!#if (defined (tprhsc) || defined (radforce))
-  MKARR2DNC(ttplrow,        ttplpak, ILG_DIM_, ILEV_DIM_,  (options%tprhsc .or. options%radforce))
-  MKARR2DNC(ttpsrow,        ttpspak, ILG_DIM_, ILEV_DIM_,  (options%tprhsc .or. options%radforce))
-  MKARR2DNC(ttscrow,        ttscpak, ILG_DIM_, ILEV_DIM_,  (options%tprhsc .or. options%radforce))
-  MKARR2DNC(ttlcrow,        ttlcpak, ILG_DIM_, ILEV_DIM_,  (options%tprhsc .or. options%radforce))
-!#endif
+IF_BLOCK(options%tprhsc .or. options%radforce)
+  MKARR2DN(ttplrow,        ttplpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttpsrow,        ttpspak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttscrow,        ttscpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(ttlcrow,        ttlcpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%tprhsc .or. options%radforce)
 
-!#if defined qprhsc
-  MKARR2DNC(qtpcrow,        qtpcpak, ILG_DIM_, ILEV_DIM_,  options%qprhsc)
-  MKARR2DNC(qtpmrow,        qtpmpak, ILG_DIM_, ILEV_DIM_,  options%qprhsc)
-  MKARR2DNC(qtpprow,        qtpppak, ILG_DIM_, ILEV_DIM_,  options%qprhsc)
-  MKARR2DNC(qtpvrow,        qtpvpak, ILG_DIM_, ILEV_DIM_,  options%qprhsc)
-!#endif
+IF_BLOCK(options%qprhsc)
+  MKARR2DN(qtpcrow,        qtpcpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(qtpmrow,        qtpmpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(qtpprow,        qtpppak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(qtpvrow,        qtpvpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%qprhsc)
 
-!#if defined uprhsc
-  MKARR2DNC(utpcrow,        utpcpak, ILG_DIM_, ILEV_DIM_,  options%uprhsc)
-  MKARR2DNC(utpgrow,        utpgpak, ILG_DIM_, ILEV_DIM_,  options%uprhsc)
-  MKARR2DNC(utpnrow,        utpnpak, ILG_DIM_, ILEV_DIM_,  options%uprhsc)
-  MKARR2DNC(utpsrow,        utpspak, ILG_DIM_, ILEV_DIM_,  options%uprhsc)
-  MKARR2DNC(utpvrow,        utpvpak, ILG_DIM_, ILEV_DIM_,  options%uprhsc)
-!#endif
+IF_BLOCK(options%uprhsc)
+  MKARR2DN(utpcrow,        utpcpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(utpgrow,        utpgpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(utpnrow,        utpnpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(utpsrow,        utpspak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(utpvrow,        utpvpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%uprhsc)
 
-!#if defined vprhsc
-  MKARR2DNC(vtpcrow,        vtpcpak, ILG_DIM_, ILEV_DIM_,  options%vprhsc)
-  MKARR2DNC(vtpgrow,        vtpgpak, ILG_DIM_, ILEV_DIM_,  options%vprhsc)
-  MKARR2DNC(vtpnrow,        vtpnpak, ILG_DIM_, ILEV_DIM_,  options%vprhsc)
-  MKARR2DNC(vtpsrow,        vtpspak, ILG_DIM_, ILEV_DIM_,  options%vprhsc)
-  MKARR2DNC(vtpvrow,        vtpvpak, ILG_DIM_, ILEV_DIM_,  options%vprhsc)
-!#endif
+IF_BLOCK(options%vprhsc)
+  MKARR2DN(vtpcrow,        vtpcpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(vtpgrow,        vtpgpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(vtpnrow,        vtpnpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(vtpsrow,        vtpspak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(vtpvrow,        vtpvpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%vprhsc)
 
-!#if defined xconsav
-  MKARR3DNC(xaddrow,        xaddpak, ILG_DIM_, TWO_DIM_, NTRAC_DIM_,  options%xconsav)
-  MKARR3DNC(xtphrow,        xtphpak, ILG_DIM_, TWO_DIM_, NTRAC_DIM_,  options%xconsav)
-  MKARR3DNC(xtpfrow,        xtpfpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xconsav)
-!#endif
+IF_BLOCK(options%xconsav)
+  MKARR3DN(xaddrow,        xaddpak, ILG_DIM_, TWO_DIM_, NTRAC_DIM_)
+  MKARR3DN(xtphrow,        xtphpak, ILG_DIM_, TWO_DIM_, NTRAC_DIM_)
+  MKARR3DN(xtpfrow,        xtpfpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%xconsav)
 
-!#if defined xprhs
-  MKARR3DNC(xtprow,          xtppak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xprhs)
-!#endif
+IF_BLOCK(options%xprhs)
+  MKARR3DN(xtprow,          xtppak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%xprhs)
 
-!#if defined xprhsc
-  MKARR3DNC(xtpcrow,        xtpcpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xprhsc)
-  MKARR3DNC(xtpmrow,        xtpmpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xprhsc)
-  MKARR3DNC(xtpprow,        xtpppak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xprhsc)
-  MKARR3DNC(xtpvrow,        xtpvpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%xprhsc)
-!#endif
+IF_BLOCK(options%xprhsc)
+  MKARR3DN(xtpcrow,        xtpcpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+  MKARR3DN(xtpmrow,        xtpmpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+  MKARR3DN(xtpprow,        xtpppak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+  MKARR3DN(xtpvrow,        xtpvpak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%xprhsc)
 
-!#if defined xtraconv
 IF_BLOCK(options%xtraconv)
   MKARR1DN(bcdrow ,         bcdpak, ILG_DIM_)
   MKARR1DN(bcsrow ,         bcspak, ILG_DIM_)
@@ -1051,9 +1040,7 @@ IF_BLOCK(options%xtraconv)
   MKARR1DN(tcdrow ,         tcdpak, ILG_DIM_)
   MKARR1DN(tcsrow ,         tcspak, ILG_DIM_)
 IF_BLOCK_END(options%xtraconv)
-!#endif
 
-!#if defined xtrachem
 !
 IF_BLOCK(options%xtrachem)
   MKARR1DN(dd4row ,         dd4pak, ILG_DIM_)
@@ -1081,7 +1068,6 @@ IF_BLOCK(options%xtrachem)
   MKARR1DN(wdl4row,        wdl4pak, ILG_DIM_)
   MKARR1DN(wds4row,        wds4pak, ILG_DIM_)
   IF_BLOCK(.not.options%pla)
-!#ifndef pla
     MKARR1DN(dddrow ,         dddpak, ILG_DIM_)
     MKARR1DN(ddbrow ,         ddbpak, ILG_DIM_)
     MKARR1DN(ddorow ,         ddopak, ILG_DIM_)
@@ -1113,10 +1099,7 @@ IF_BLOCK(options%xtrachem)
     MKARR1DN(wds6row,        wds6pak, ILG_DIM_)
   IF_BLOCK_END(.not.options%pla)
 IF_BLOCK_END(options%xtrachem)
-!#endif
-!#endif
 
-!#if (defined(pla) && defined(pam))
 IF_BLOCK(options%pla .and. options%pam)
   MKARR2DN(ssldrow,          ssldpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(ressrow,          resspak, ILG_DIM_, ILEV_DIM_)
@@ -1203,7 +1186,6 @@ IF_BLOCK(options%pla .and. options%pam)
   MKARR2DN(vocirow,          vocipak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(f1ocrow,          f1ocpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(f2ocrow,          f2ocpak, ILG_DIM_, ILEV_DIM_)
-!#if defined (xtrapla1)
   IF_BLOCK(options%xtrapla1)
     MKARR2DN(sncnrow  ,        sncnpak, ILG_DIM_, ILEV_DIM_)
     MKARR2DN(ssunrow  ,        ssunpak, ILG_DIM_, ILEV_DIM_)
@@ -1276,8 +1258,6 @@ IF_BLOCK(options%pla .and. options%pam)
     MKARR1DN(vccnrow  ,        vccnpak, ILG_DIM_)
     MKARR1DN(vcnerow  ,        vcnepak, ILG_DIM_)
   IF_BLOCK_END(options%xtrapla1)
-!#endif
-!#if defined (xtrapla2)
   IF_BLOCK(options%xtrapla2)
     MKARR2DN(cornrow,        cornpak, ILG_DIM_, ILEV_DIM_)
     MKARR2DN(cormrow,        cormpak, ILG_DIM_, ILEV_DIM_)
@@ -1339,9 +1319,7 @@ IF_BLOCK(options%pla .and. options%pam)
     MKARR2DN(sewhrow,        sewhpak, ILG_DIM_, ISDNUM_DIM_)
   IF_BLOCK_END(options%xtrapla2)
 IF_BLOCK_END( options%pla .and. options%pam )
-!#endif
 
-!#if defined xtrals
 IF_BLOCK(options%xtrals)
   MKARR2DN(aggrow ,         aggpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(autrow ,         autpak, ILG_DIM_, ILEV_DIM_)
@@ -1400,9 +1378,7 @@ IF_BLOCK(options%xtrals)
   MKARR1DN(cllncrol ,       cllncpal, ILG_DIM_)
 IF_BLOCK_END(options%xtrals)
 !
-!#endif
 
-!#if defined (aodpth)
 !
 IF_BLOCK(options%aodpth)
   MKARR1DN(exb1row,        exb1pak, ILG_DIM_)
@@ -1510,17 +1486,15 @@ IF_BLOCK(options%aodpth)
   MKARR1DN(abstrol,        abstpal, ILG_DIM_)
 IF_BLOCK_END(options%aodpth)
 !
-!#endif
 
-!#if defined use_cosp
 !! COSP INPUT
-  MKARR2DNC(rmixrow,        rmixpak, ILG_DIM_, ILEV_DIM_,  options%use_cosp)
-  MKARR2DNC(smixrow,        smixpak, ILG_DIM_, ILEV_DIM_,  options%use_cosp)
-  MKARR2DNC(rrefrow,        rrefpak, ILG_DIM_, ILEV_DIM_,  options%use_cosp)
-  MKARR2DNC(srefrow,        srefpak, ILG_DIM_, ILEV_DIM_,  options%use_cosp)
-!#endif
+IF_BLOCK(options%use_cosp)
+  MKARR2DN(rmixrow,        rmixpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(smixrow,        smixpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(rrefrow,        rrefpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(srefrow,        srefpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(options%use_cosp)
 
-!#if defined (xtradust)
 IF_BLOCK(options%xtradust)
   MKARR1DN(duwdrow,        duwdpak, ILG_DIM_)
   MKARR1DN(dustrow,        dustpak, ILG_DIM_)
@@ -1535,43 +1509,42 @@ IF_BLOCK(options%xtradust)
   MKARR1DN(vgfrrow,        vgfrpak, ILG_DIM_)
   MKARR1DN(smfrrow,        smfrpak, ILG_DIM_)
 IF_BLOCK_END(options%xtradust)
-!#endif
 
-!#if defined x01
-  MKARR3DNC(x01row,         x01pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x01)
-!#endif
+IF_BLOCK(options%x01)
+  MKARR3DN(x01row,         x01pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x01)
 
-!#if defined x02
-  MKARR3DNC(x02row,         x02pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x02)
-!#endif
+IF_BLOCK(options%x02)
+  MKARR3DN(x02row,         x02pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x02)
 
-!#if defined x03
-  MKARR3DNC(x03row,         x03pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x03)
-!#endif
+IF_BLOCK(options%x03)
+  MKARR3DN(x03row,         x03pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x03)
 
-!#if defined x04
-  MKARR3DNC(x04row,         x04pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x04)
-!#endif
+IF_BLOCK(options%x04)
+  MKARR3DN(x04row,         x04pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x04)
 
-!#if defined x05
-  MKARR3DNC(x05row,         x05pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x05)
-!#endif
+IF_BLOCK(options%x05)
+  MKARR3DN(x05row,         x05pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x05)
 
-!#if defined x06
-  MKARR3DNC(x06row,         x06pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x06)
-!#endif
+IF_BLOCK(options%x06)
+  MKARR3DN(x06row,         x06pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x06)
 
-!#if defined x07
-  MKARR3DNC(x07row,         x07pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x07)
-!#endif
+IF_BLOCK(options%x07)
+  MKARR3DN(x07row,         x07pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x07)
 
-!#if defined x08
-  MKARR3DNC(x08row,         x08pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x08)
-!#endif
+IF_BLOCK(options%x08)
+  MKARR3DN(x08row,         x08pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x08)
 
-!#if defined x09
-  MKARR3DNC(x09row,         x09pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_,  options%x09)
-!#endif
+IF_BLOCK(options%x09)
+  MKARR3DN(x09row,         x09pak, ILG_DIM_, ILEV_DIM_, NTRAC_DIM_)
+IF_BLOCK_END(options%x09)
 
 !!> \file
 !!> This is an example of adding text at the end of the routine.

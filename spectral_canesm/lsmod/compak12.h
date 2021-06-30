@@ -1140,48 +1140,6 @@ real :: n200pak !<
 !
 ! pla and pam variables
 !
-#if (defined(pla) && defined(pfrc))
-  real :: amldfpak
-  real :: amldfpal
-  real :: reamfpak
-  real :: reamfpal
-  real :: veamfpak
-  real :: veamfpal
-  real :: fr1fpak
-  real :: fr1fpal
-  real :: fr2fpak
-  real :: fr2fpal
-  real :: ssldfpak
-  real :: ssldfpal
-  real :: ressfpak
-  real :: ressfpal
-  real :: vessfpak
-  real :: vessfpal
-  real :: dsldfpak
-  real :: dsldfpal
-  real :: redsfpak
-  real :: redsfpal
-  real :: vedsfpak
-  real :: vedsfpal
-  real :: bcldfpak
-  real :: bcldfpal
-  real :: rebcfpak
-  real :: rebcfpal
-  real :: vebcfpak
-  real :: vebcfpal
-  real :: ocldfpak
-  real :: ocldfpal
-  real :: reocfpak
-  real :: reocfpal
-  real :: veocfpak
-  real :: veocfpal
-  real :: zcdnfpak
-  real :: zcdnfpal
-  real :: bcicfpak
-  real :: bcicfpal
-  real :: bcdpfpak
-  real :: bcdpfpal
-#endif
 #if (defined(pla) && defined(pam))
   real :: ssldpak
   real :: resspak
@@ -1268,6 +1226,48 @@ real :: n200pak !<
   real :: vocipak
   real :: f1ocpak
   real :: f2ocpak
+#endif
+#if (defined(pla) && (defined(pfrc) || defined(pam)))
+  real :: amldfpak
+  real :: amldfpal
+  real :: reamfpak
+  real :: reamfpal
+  real :: veamfpak
+  real :: veamfpal
+  real :: fr1fpak
+  real :: fr1fpal
+  real :: fr2fpak
+  real :: fr2fpal
+  real :: ssldfpak
+  real :: ssldfpal
+  real :: ressfpak
+  real :: ressfpal
+  real :: vessfpak
+  real :: vessfpal
+  real :: dsldfpak
+  real :: dsldfpal
+  real :: redsfpak
+  real :: redsfpal
+  real :: vedsfpak
+  real :: vedsfpal
+  real :: bcldfpak
+  real :: bcldfpal
+  real :: rebcfpak
+  real :: rebcfpal
+  real :: vebcfpak
+  real :: vebcfpal
+  real :: ocldfpak
+  real :: ocldfpal
+  real :: reocfpak
+  real :: reocfpal
+  real :: veocfpak
+  real :: veocfpal
+  real :: zcdnfpak
+  real :: zcdnfpal
+  real :: bcicfpak
+  real :: bcicfpal
+  real :: bcdpfpak
+  real :: bcdpfpal
 #endif
 #if defined (xtrapla1)
   real :: sncnpak 

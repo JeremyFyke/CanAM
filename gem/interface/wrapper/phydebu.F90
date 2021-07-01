@@ -210,12 +210,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       if(itrsrf(n).eq.1) itraflx=itraflx+1
    enddo
 !
-!   * integer switches for physics, passed through "debaexe" to physics.
-!
-   ibfb=0
-   ibfb_froot=0
-   itke=0
-!
 !     * PHYSICAL CONSTANTS.
 !
    call spwcon11(fvort,pii)

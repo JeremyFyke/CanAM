@@ -192,6 +192,26 @@
         call gesdict (n, nk,              N_TDOXROW , 'VN=             N_TDOXROW ;ON=TDOX ;VD=                                           TDOXROW  Net eastward  gravity wave tendency [m/sec2] ;VS=sls                                ;VB=p1' )
 !
         call gesdict (n, nk,              N_TDOYROW , 'VN=             N_TDOYROW ;ON=TDOY ;VD=                                           TDOYROW  Net northward gravity wave tendency [m/sec2] ;VS=sls                                ;VB=p1' )
+!
+#if defined mam
+  ! ftnerow,ftnwrow - east & west components of non-oro gw momentum flux
+  ! ftnyrow         - y components of non-oro gw momentum flux
+  ! tdnxrow,tdnyrow - x,y components of non-oro gw tendencies
+  ! rhogrow         - density as seen in non-oro scheme
+!
+        call gesdict (n, nk,              n_ftnerow , 'VN=             N_FTNEROW ;ON=FTNE ;VD=                                 FTNEROW  east component non-oro gravity wave momentum flux [Nm] ;VS=sls                                ;VB=p0' )
+!
+        call gesdict (n, nk,              n_ftnwrow , 'VN=             N_FTNWROW ;ON=FTNW ;VD=                                 FTNWROW  west component non-oro gravity wave momentum flux [Nm] ;VS=sls                                ;VB=p0' )
+!
+        call gesdict (n, nk,              n_ftnyrow , 'VN=             N_FTNYROW ;ON=FTNY ;VD=                                 FTNYROW  y component of non-oro gravity wave momentum flux [Nm] ;VS=sls                                ;VB=p0' )
+!
+        call gesdict (n, nk,              n_tdnxrow , 'VN=             N_TDNXROW ;ON=TDNX ;VD=                                  TDNXROW  x component of non-oro gravity wave tendency [m/sec2] ;VS=sls                                ;VB=p0' )
+!
+        call gesdict (n, nk,              n_tdnyrow , 'VN=             N_TDNYROW ;ON=TDNY ;VD=                                  TDNYROW  y component of non-oro gravity wave tendency [m/sec2] ;VS=sls                                ;VB=p0' )
+!
+        call gesdict (n, nk,              n_rhogrow , 'VN=             N_RHOGROW ;ON=RHOG ;VD=                                 RHOGROW  density as seen in non-oro gravity wave scheme [kg/m3] ;VS=sls                                ;VB=p0' )
+!
+#endif
 !C
 !C     * ARRAY FOR IN ANGLE FROM DUE EAST TO LOCAL ZONAL DIRECTION
 !C     * HERE IN THE SPECTRAL MODEL THIS IS ALWAYS ZERO, AND SO NO PACK ARRAYS ARE NEEDED

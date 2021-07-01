@@ -57,7 +57,11 @@
    pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
 
    !--- Set the default switches
+   switch_use_tke = .false.
    switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+   switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
+   switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
+   switch_gas_chem = .false.            ! Default F: do not run gas chemistry
 
    !--- Set the adjustable parameter defaults
    ap_uicefac = 4200.0
@@ -192,13 +196,6 @@
       return
    end if
 
-   !! replace some standard parameter values with exact expressions for bit identity
-   if (abs(ap_facaut - 0.1203704) < 1.e-8) then
-      ap_facaut = 1.3E+09 / 1.08E+10
-   end if
-   if (abs(ap_fmax - 0.0002) < 1.e-11) then
-      ap_fmax=real(0.0002, kind=8)
-   end if
 !
    if (lun_out > 0) then
       write(lun_out, *) 'Final read for adjustable_parm namelist:'

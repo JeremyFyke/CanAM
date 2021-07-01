@@ -24,1494 +24,1507 @@ module phybus
    real, pointer :: perbus(:,:) => null()
    real, pointer :: volbus(:,:) => null()
 !
-        integer ::                 N_ALMCROW  =0
-        integer ::                 N_ALMXROW  =0
-        integer ::                  N_CICROW  =0
-        integer ::                 N_CLCVROW  =0
-        integer ::                  N_CLDROW  =0
-        integer ::                  N_CLWROW  =0
-        integer ::                 N_CSALROL  =0
-        integer ::                 N_CSALROT  =0
-        integer ::                 N_CVARROW  =0
-        integer ::                 N_CVMCROW  =0
-        integer ::                 N_CVSGROW  =0
-        integer ::                 N_H2O2ROL  =0
-        integer ::                 N_H2O2ROW  =0
-        integer ::                 N_HNO3ROL  =0
-        integer ::                 N_HNO3ROW  =0
-        integer ::                  N_HRLROW  =0
-        integer ::                  N_HRSROW  =0
-        integer ::                 N_HRLCROW  =0
-        integer ::                 N_HRSCROW  =0
-        integer ::                  N_NH3ROL  =0
-        integer ::                  N_NH3ROW  =0
-        integer ::                  N_NH4ROL  =0
-        integer ::                  N_NH4ROW  =0
-        integer ::                  N_NO3ROL  =0
-        integer ::                  N_NO3ROW  =0
-        integer ::                   N_O3ROL  =0
-        integer ::                   N_O3ROW  =0
-        integer ::                  N_O3CROL  =0
-        integer ::                  N_O3CROW  =0
-        integer ::                   N_OHROL  =0
-        integer ::                   N_OHROW  =0
-        integer ::                 N_OMETROW  =0
-        integer ::                   N_OZROL  =0
-        integer ::                   N_OZROW  =0
-        integer ::                 N_QWF0ROL  =0
-        integer ::                 N_QWFMROL  =0
-        integer ::                   N_RHROW  =0
-        integer ::                 N_SALBROL  =0
-        integer ::                 N_SALBROT  =0
-        integer ::                 N_SCDNROW  =0
-        integer ::                 N_SCLFROW  =0
-        integer ::                 N_SLWCROW  =0
-        integer ::                 N_TACNROW  =0
-        integer ::                 N_TBNDROL  =0
-        integer ::                 N_TBNDROW  =0
-        integer ::                 N_EA55ROL  =0
-        integer ::                 N_EA55ROW  =0
-        integer ::                 N_WRKAROL  =0
-        integer ::                 N_WRKBROL  =0
-        integer ::                 N_ZDETROW  =0
-        integer ::                 N_SFRCROL  =0
-        integer ::                 N_ALTIROW  =0
-!C
-!C     * FTOXROW,FTOYROW - X,Y COMPONENTS OF ORO GW MOMENTUM FLUX.
-!C     * TDOXROW,TDOYROW - X,Y COMPONENTS OF ORO GW TENDENCIES.
-!C
-        integer ::                 N_FTOXROW  =0
-        integer ::                 N_FTOYROW  =0
-        integer ::                 N_TDOXROW  =0
-        integer ::                 N_TDOYROW  =0
-!C
-!C     * ARRAY FOR IN ANGLE FROM DUE EAST TO LOCAL ZONAL DIRECTION
-!C     * HERE IN THE SPECTRAL MODEL THIS IS ALWAYS ZERO, AND SO NO PACK ARRAYS ARE NEEDED
-!C     * THIS ROW ARRAY WILL BE ZEROED OUT IN THE CORE ROUTINE BEFORE PHYSICS IS CALLED.
-!C
-        integer ::                 N_PHIEROW  =0
-!C
-        integer ::                 N_ALPHROW  =0
-        integer ::                 N_BEGIROL  =0
-        integer ::                 N_BEGKROL  =0
-        integer ::                 N_BEGLROL  =0
-        integer ::                 N_BEGOROL  =0
-        integer ::                  N_BEGROL  =0
-        integer ::                 N_BWGIROL  =0
-        integer ::                 N_BWGKROL  =0
-        integer ::                 N_BWGLROL  =0
-        integer ::                 N_BWGOROL  =0
-        integer ::                  N_BWGROL  =0
-        integer ::                 N_CBMFROL  =0
-        integer ::                 N_CHFXROW  =0
-        integer ::                 N_CICTROW  =0
-        integer ::                  N_CLBROL  =0
-        integer ::                  N_CLBROT  =0
-        integer ::                 N_CLDTROW  =0
-        integer ::                 N_CLDOROL  =0
-        integer ::                 N_CLDOROW  =0
-        integer ::                 N_CLDAROL  =0
-        integer ::                 N_CLDAROW  =0
-        integer ::                 N_CLWTROW  =0
-        integer ::                 N_CQFXROW  =0
-        integer ::                  N_CSBROL  =0
-        integer ::                  N_CSBROT  =0
-        integer ::                  N_CSDROL  =0
-        integer ::                  N_CSDROT  =0
-        integer ::                  N_CSFROL  =0
-        integer ::                  N_CSFROT  =0
-        integer ::                  N_CSZROL  =0
-        integer ::                 N_DELTROW  =0
-        integer ::                 N_DMSOROL  =0
-        integer ::                 N_DMSOROW  =0
-        integer ::                 N_EDMSROL  =0
-        integer ::                 N_EDMSROW  =0
-        integer ::                 N_EMISROW  =0
-        integer ::                 N_EMISROT  =0
-        integer ::                  N_ENVROW  =0
-        integer ::                 N_FDLCROW  =0
-        integer ::                 N_FDLCROT  =0
-        integer ::                  N_FDLROT  =0
-        integer ::                  N_FDLROW  =0
-        integer ::                 N_FLAMROL  =0
-        integer ::                 N_FLAMROW  =0
-        integer ::                 N_FLANROW  =0
-        integer ::                 N_FLANROL  =0
-        integer ::                 N_FLGCROW  =0
-        integer ::                  N_FLGROW  =0
-        integer ::                  N_FLGROT  =0
-        integer ::                 N_FLKRROW  =0
-        integer ::                 N_FLKUROW  =0
-        integer ::                 N_FLNDROW  =0
-        integer ::                 N_FSAMROL  =0
-        integer ::                 N_FSAMROW  =0
-        integer ::                 N_FSANROW  =0
-        integer ::                 N_FSANROL  =0
-        integer ::                 N_FSDCROW  =0
-        integer ::                  N_FSDROL  =0
-        integer ::                  N_FSDROT  =0
-        integer ::                  N_FSDROW  =0
-        integer ::                  N_FSFROL  =0
-        integer ::                  N_FSFROT  =0
-        integer ::                 N_FSGCROW  =0
-        integer ::                 N_FSGIROL  =0
-        integer ::                 N_FSGOROL  =0
-        integer ::                  N_FSGROT  =0
-        integer ::                  N_FSGROW  =0
-        integer ::                  N_FSIROL  =0
-        integer ::                  N_FSIROT  =0
-        integer ::                 N_FSLOROL  =0
-        integer ::                 N_FSLOROW  =0
-        integer ::                  N_FSOROW  =0
-        integer ::                  N_FSRROW  =0
-        integer ::                 N_FSRCROW  =0
-        integer ::                 N_FSSCROW  =0
-        integer ::                  N_FSSROW  =0
-        integer ::                  N_FSVROL  =0
-        integer ::                  N_FSVROW  =0
-        integer ::                  N_FSVROT  =0
-        integer ::                 N_FSDBROL  =0
-        integer ::                 N_FSDBROT  =0
-        integer ::                 N_FSFBROL  =0
-        integer ::                 N_FSFBROT  =0
-        integer ::                 N_CSDBROL  =0
-        integer ::                 N_CSDBROT  =0
-        integer ::                 N_CSFBROL  =0
-        integer ::                 N_CSFBROT  =0
-        integer ::                 N_FSSBROL  =0
-        integer ::                 N_FSSBROT  =0
-        integer ::                N_FSSCBROL  =0
-        integer ::                N_FSSCBROT  =0
-        integer ::                  N_GAMROW  =0
-        integer ::                 N_GICNROW  =0
-        integer ::                  N_GTAROW  =0
-        integer ::                   N_GTROW  =0
-        integer ::                   N_GTROT  =0
-        integer ::                   N_GTROX  =0
-        integer ::                  N_HFLROW  =0
-        integer ::                  N_HFSROW  =0
-        integer ::                 N_HSEAROL  =0
-        integer ::                 N_OFSGROL  =0
-        integer ::                  N_OLRROW  =0
-        integer ::                 N_OLRCROW  =0
-        integer ::                  N_PARROL  =0
-        integer ::                  N_PARROT  =0
-        integer ::                 N_PBLHROW  =0
-        integer ::                 N_PBLTROW  =0
-        integer ::                 N_PCHFROW  =0
-        integer ::                 N_PCPCROW  =0
-        integer ::                  N_PCPROW  =0
-        integer ::                 N_PCPSROW  =0
-        integer ::                 N_PHISROW  =0
-        integer ::                 N_PLHFROW  =0
-        integer ::                 N_PMSLROL  =0
-        integer ::                  N_PSAROW  =0
-        integer ::                 N_PSHFROW  =0
-        integer ::                  N_PSIROW  =0
-        integer ::                 N_PWATROM  =0
-        integer ::                 N_PWATROW  =0
-        integer ::                  N_QFSROW  =0
-        integer ::                 N_QFSLROL  =0
-        integer ::                 N_QFSOROL  =0
-        integer ::                  N_QFXROW  =0
-        integer ::                 N_QTPFROM  =0
-        integer ::                 N_QTPHROM  =0
-        integer ::                 N_QTPTROM  =0
-        integer ::                N_RAINSROL  =0
-        integer ::                 N_SICNROW  =0
-        integer ::                  N_SICROW  =0
-        integer ::                 N_SIGXROW  =0
-        integer ::                 N_SLIMROL  =0
-        integer ::                 N_SLIMRlw  =0
-        integer ::                 N_SLIMRsh  =0
-        integer ::                 N_SLIMRlh  =0
-        integer ::                  N_SNOROW  =0
-        integer ::                  N_SNOROT  =0
-        integer ::                N_SNOWSROL  =0
-        integer ::                   N_SQROW  =0
-        integer ::                  N_SRHROW  =0
-        integer ::                 N_SRHNROW  =0
-        integer ::                 N_SRHXROW  =0
-        integer ::                 N_STMNROW  =0
-        integer ::                 N_STMXROW  =0
-        integer ::                   N_STROW  =0
-        integer ::                   N_SUROW  =0
-        integer ::                   N_SVROW  =0
-        integer ::                  N_SWAROW  =0
-        integer ::                  N_SWAROL  =0
-        integer ::                  N_SWXROW  =0
-        integer ::                 N_SWXUROW  =0
-        integer ::                 N_SWXVROW  =0
-        integer ::                  N_TCVROW  =0
-        integer ::                  N_TFXROW  =0
-        integer ::                  N_UFSROW  =0
-        integer ::                  N_UFSROL  =0
-        integer ::                 N_UFSIROL  =0
-        integer ::                 N_UFSOROL  =0
-        integer ::                  N_VFSROW  =0
-        integer ::                  N_VFSROL  =0
-        integer ::                 N_VFSIROL  =0
-        integer ::                 N_VFSOROL  =0
-        integer ::                  N_RKMROW  =0
-        integer ::                  N_RKHROW  =0
-        integer ::                  N_RKQROW  =0
-!C
-!C     * TKE ADDITIONAL FIELDS.
-!C
-        integer ::                 N_TKEMROW  =0
-        integer ::                  N_XLMROW  =0
-        integer ::                 N_SVARROW  =0
-        integer ::                  N_XLMROT  =0
+   integer ::        n_almcrow  =0
+   integer ::        n_almxrow  =0
+   integer ::         n_cicrow  =0
+   integer ::        n_clcvrow  =0
+   integer ::         n_cldrow  =0
+   integer ::         n_clwrow  =0
+   integer ::        n_csalrol  =0
+   integer ::        n_csalrot  =0
+   integer ::        n_cvarrow  =0
+   integer ::        n_cvmcrow  =0
+   integer ::        n_cvsgrow  =0
+   integer ::        n_h2o2rol  =0
+   integer ::        n_h2o2row  =0
+   integer ::        n_hno3rol  =0
+   integer ::        n_hno3row  =0
+   integer ::         n_hrlrow  =0
+   integer ::         n_hrsrow  =0
+   integer ::        n_hrlcrow  =0
+   integer ::        n_hrscrow  =0
+   integer ::         n_nh3rol  =0
+   integer ::         n_nh3row  =0
+   integer ::         n_nh4rol  =0
+   integer ::         n_nh4row  =0
+   integer ::         n_no3rol  =0
+   integer ::         n_no3row  =0
+   integer ::          n_o3rol  =0
+   integer ::          n_o3row  =0
+   integer ::         n_o3crol  =0
+   integer ::         n_o3crow  =0
+   integer ::          n_ohrol  =0
+   integer ::          n_ohrow  =0
+   integer ::        n_ometrow  =0
+   integer ::          n_ozrol  =0
+   integer ::          n_ozrow  =0
+   integer ::        n_qwf0rol  =0
+   integer ::        n_qwfmrol  =0
+   integer ::          n_rhrow  =0
+   integer ::        n_salbrol  =0
+   integer ::        n_salbrot  =0
+   integer ::        n_scdnrow  =0
+   integer ::        n_sclfrow  =0
+   integer ::        n_slwcrow  =0
+   integer ::        n_tacnrow  =0
+   integer ::        n_tbndrol  =0
+   integer ::        n_tbndrow  =0
+   integer ::        n_ea55rol  =0
+   integer ::        n_ea55row  =0
+   integer ::        n_wrkarol  =0
+   integer ::        n_wrkbrol  =0
+   integer ::        n_zdetrow  =0
+   integer ::        n_sfrcrol  =0
+   integer ::        n_altirow  =0
+!c
+!c     * ftoxrow,ftoyrow - x,y components of oro gw momentum flux.
+!c     * tdoxrow,tdoyrow - x,y components of oro gw tendencies.
+!c
+   integer ::        n_ftoxrow  =0
+   integer ::        n_ftoyrow  =0
+   integer ::        n_tdoxrow  =0
+   integer ::        n_tdoyrow  =0
 !
-!C     INSTANTANEOUS VARIABLES FOR SAMPLING
+  ! ftnerow,ftnwrow - east & west components of non-oro gw momentum flux
+  ! ftnyrow         - y components of non-oro gw momentum flux
+  ! tdnxrow,tdnyrow - x,y components of non-oro gw tendencies
+  ! rhogrow         - density as seen in non-oro scheme
+!#if defined (mam)
+   integer ::        n_ftnerow = 0
+   integer ::        n_ftnwrow = 0
+   integer ::        n_ftnyrow = 0
+   integer ::        n_tdnxrow = 0
+   integer ::        n_tdnyrow = 0
+   integer ::        n_rhogrow = 0
+!endif
+!c
+!c     * array for in angle from due east to local zonal direction
+!c     * here in the spectral model this is always zero, and so no pack arrays are needed
+!c     * this row array will be zeroed out in the core routine before physics is called.
+!c
+   integer ::        n_phierow  =0
+!c
+   integer ::        n_alphrow  =0
+   integer ::        n_begirol  =0
+   integer ::        n_begkrol  =0
+   integer ::        n_beglrol  =0
+   integer ::        n_begorol  =0
+   integer ::         n_begrol  =0
+   integer ::        n_bwgirol  =0
+   integer ::        n_bwgkrol  =0
+   integer ::        n_bwglrol  =0
+   integer ::        n_bwgorol  =0
+   integer ::         n_bwgrol  =0
+   integer ::        n_cbmfrol  =0
+   integer ::        n_chfxrow  =0
+   integer ::        n_cictrow  =0
+   integer ::         n_clbrol  =0
+   integer ::         n_clbrot  =0
+   integer ::        n_cldtrow  =0
+   integer ::        n_cldorol  =0
+   integer ::        n_cldorow  =0
+   integer ::        n_cldarol  =0
+   integer ::        n_cldarow  =0
+   integer ::        n_clwtrow  =0
+   integer ::        n_cqfxrow  =0
+   integer ::         n_csbrol  =0
+   integer ::         n_csbrot  =0
+   integer ::         n_csdrol  =0
+   integer ::         n_csdrot  =0
+   integer ::         n_csfrol  =0
+   integer ::         n_csfrot  =0
+   integer ::         n_cszrol  =0
+   integer ::        n_deltrow  =0
+   integer ::        n_dmsorol  =0
+   integer ::        n_dmsorow  =0
+   integer ::        n_edmsrol  =0
+   integer ::        n_edmsrow  =0
+   integer ::        n_emisrow  =0
+   integer ::        n_emisrot  =0
+   integer ::         n_envrow  =0
+   integer ::        n_fdlcrow  =0
+   integer ::        n_fdlcrot  =0
+   integer ::         n_fdlrot  =0
+   integer ::         n_fdlrow  =0
+   integer ::        n_flamrol  =0
+   integer ::        n_flamrow  =0
+   integer ::        n_flanrow  =0
+   integer ::        n_flanrol  =0
+   integer ::        n_flgcrow  =0
+   integer ::         n_flgrow  =0
+   integer ::         n_flgrot  =0
+   integer ::        n_flkrrow  =0
+   integer ::        n_flkurow  =0
+   integer ::        n_flndrow  =0
+   integer ::        n_fsamrol  =0
+   integer ::        n_fsamrow  =0
+   integer ::        n_fsanrow  =0
+   integer ::        n_fsanrol  =0
+   integer ::        n_fsdcrow  =0
+   integer ::         n_fsdrol  =0
+   integer ::         n_fsdrot  =0
+   integer ::         n_fsdrow  =0
+   integer ::         n_fsfrol  =0
+   integer ::         n_fsfrot  =0
+   integer ::        n_fsgcrow  =0
+   integer ::        n_fsgirol  =0
+   integer ::        n_fsgorol  =0
+   integer ::         n_fsgrot  =0
+   integer ::         n_fsgrow  =0
+   integer ::         n_fsirol  =0
+   integer ::         n_fsirot  =0
+   integer ::        n_fslorol  =0
+   integer ::        n_fslorow  =0
+   integer ::         n_fsorow  =0
+   integer ::         n_fsrrow  =0
+   integer ::        n_fsrcrow  =0
+   integer ::        n_fsscrow  =0
+   integer ::         n_fssrow  =0
+   integer ::         n_fsvrol  =0
+   integer ::         n_fsvrow  =0
+   integer ::         n_fsvrot  =0
+   integer ::        n_fsdbrol  =0
+   integer ::        n_fsdbrot  =0
+   integer ::        n_fsfbrol  =0
+   integer ::        n_fsfbrot  =0
+   integer ::        n_csdbrol  =0
+   integer ::        n_csdbrot  =0
+   integer ::        n_csfbrol  =0
+   integer ::        n_csfbrot  =0
+   integer ::        n_fssbrol  =0
+   integer ::        n_fssbrot  =0
+   integer ::       n_fsscbrol  =0
+   integer ::       n_fsscbrot  =0
+   integer ::         n_gamrow  =0
+   integer ::        n_gicnrow  =0
+   integer ::         n_gtarow  =0
+   integer ::          n_gtrow  =0
+   integer ::          n_gtrot  =0
+   integer ::          n_gtrox  =0
+   integer ::         n_hflrow  =0
+   integer ::         n_hfsrow  =0
+   integer ::        n_hsearol  =0
+   integer ::        n_ofsgrol  =0
+   integer ::         n_olrrow  =0
+   integer ::        n_olrcrow  =0
+   integer ::         n_parrol  =0
+   integer ::         n_parrot  =0
+   integer ::        n_pblhrow  =0
+   integer ::        n_pbltrow  =0
+   integer ::        n_pchfrow  =0
+   integer ::        n_pcpcrow  =0
+   integer ::         n_pcprow  =0
+   integer ::        n_pcpsrow  =0
+   integer ::        n_phisrow  =0
+   integer ::        n_plhfrow  =0
+   integer ::        n_pmslrol  =0
+   integer ::         n_psarow  =0
+   integer ::        n_pshfrow  =0
+   integer ::         n_psirow  =0
+   integer ::        n_pwatrom  =0
+   integer ::        n_pwatrow  =0
+   integer ::         n_qfsrow  =0
+   integer ::        n_qfslrol  =0
+   integer ::        n_qfsorol  =0
+   integer ::         n_qfxrow  =0
+   integer ::        n_qtpfrom  =0
+   integer ::        n_qtphrom  =0
+   integer ::        n_qtptrom  =0
+   integer ::       n_rainsrol  =0
+   integer ::        n_sicnrow  =0
+   integer ::         n_sicrow  =0
+   integer ::        n_sigxrow  =0
+   integer ::        n_slimrol  =0
+   integer ::        n_slimrlw  =0
+   integer ::        n_slimrsh  =0
+   integer ::        n_slimrlh  =0
+   integer ::         n_snorow  =0
+   integer ::         n_snorot  =0
+   integer ::       n_snowsrol  =0
+   integer ::          n_sqrow  =0
+   integer ::         n_srhrow  =0
+   integer ::        n_srhnrow  =0
+   integer ::        n_srhxrow  =0
+   integer ::        n_stmnrow  =0
+   integer ::        n_stmxrow  =0
+   integer ::          n_strow  =0
+   integer ::          n_surow  =0
+   integer ::          n_svrow  =0
+   integer ::         n_swarow  =0
+   integer ::         n_swarol  =0
+   integer ::         n_swxrow  =0
+   integer ::        n_swxurow  =0
+   integer ::        n_swxvrow  =0
+   integer ::         n_tcvrow  =0
+   integer ::         n_tfxrow  =0
+   integer ::         n_ufsrow  =0
+   integer ::         n_ufsrol  =0
+   integer ::        n_ufsirol  =0
+   integer ::        n_ufsorol  =0
+   integer ::         n_vfsrow  =0
+   integer ::         n_vfsrol  =0
+   integer ::        n_vfsirol  =0
+   integer ::        n_vfsorol  =0
+   integer ::         n_rkmrow  =0
+   integer ::         n_rkhrow  =0
+   integer ::         n_rkqrow  =0
+!c
+!c     * tke additional fields.
+!c
+   integer ::        n_tkemrow  =0
+   integer ::         n_xlmrow  =0
+   integer ::        n_svarrow  =0
+   integer ::         n_xlmrot  =0
 !
-        integer ::                   N_SWROL  =0
-        integer ::                  N_SRHROL  =0
-        integer ::                  N_PCPROL  =0
-        integer ::                 N_PCPNROL  =0
-        integer ::                 N_PCPCROL  =0
-        integer ::                 N_QFSIROL  =0
-        integer ::                  N_QFNROL  =0
-        integer ::                 N_QFVFROL  =0
-        integer ::              N_UFSINSTROL  =0
-        integer ::              N_VFSINSTROL  =0
-        integer ::                 N_HFLIROL  =0
-        integer ::                 N_HFSIROL  =0
-        integer ::                  N_FDLROL  =0
-        integer ::                  N_FLGROL  =0
-        integer ::                  N_FSSROL  =0
-        integer ::                  N_FSGROL  =0
-        integer ::                 N_FSSCROL  =0
-        integer ::                 N_FSGCROL  =0
-        integer ::                 N_FDLCROL  =0
-        integer ::                  N_FSOROL  =0
-        integer ::                  N_FSRROL  =0
-        integer ::                  N_OLRROL  =0
-        integer ::                 N_OLRCROL  =0
-        integer ::                 N_FSRCROL  =0
-        integer ::                N_PWATIROL  =0
-        integer ::                 N_CLDTROL  =0
-        integer ::                 N_CLWTROL  =0
-        integer ::                 N_CICTROL  =0
-        integer ::                 N_BALTROL  =0
-        integer ::                N_PMSLIROL  =0
-        integer ::                 N_CDCBROL  =0
-        integer ::                 N_CSCBROL  =0
-        integer ::                   N_GTROL  =0
+!c     instantaneous variables for sampling
 !
-        integer ::                  N_TCDROL  =0
-        integer ::                  N_BCDROL  =0
-        integer ::                   N_PSROL  =0
+   integer ::          n_swrol  =0
+   integer ::         n_srhrol  =0
+   integer ::         n_pcprol  =0
+   integer ::        n_pcpnrol  =0
+   integer ::        n_pcpcrol  =0
+   integer ::        n_qfsirol  =0
+   integer ::         n_qfnrol  =0
+   integer ::        n_qfvfrol  =0
+   integer ::     n_ufsinstrol  =0
+   integer ::     n_vfsinstrol  =0
+   integer ::        n_hflirol  =0
+   integer ::        n_hfsirol  =0
+   integer ::         n_fdlrol  =0
+   integer ::         n_flgrol  =0
+   integer ::         n_fssrol  =0
+   integer ::         n_fsgrol  =0
+   integer ::        n_fsscrol  =0
+   integer ::        n_fsgcrol  =0
+   integer ::        n_fdlcrol  =0
+   integer ::         n_fsorol  =0
+   integer ::         n_fsrrol  =0
+   integer ::         n_olrrol  =0
+   integer ::        n_olrcrol  =0
+   integer ::        n_fsrcrol  =0
+   integer ::       n_pwatirol  =0
+   integer ::        n_cldtrol  =0
+   integer ::        n_clwtrol  =0
+   integer ::        n_cictrol  =0
+   integer ::        n_baltrol  =0
+   integer ::       n_pmslirol  =0
+   integer ::        n_cdcbrol  =0
+   integer ::        n_cscbrol  =0
+   integer ::          n_gtrol  =0
 !
-        integer ::                   N_STROL  =0
-        integer ::                   N_SUROL  =0
-        integer ::                   N_SVROL  =0
+   integer ::         n_tcdrol  =0
+   integer ::         n_bcdrol  =0
+   integer ::          n_psrol  =0
 !
-!C INSTANTANEOUS 3D FIELDS
-        integer ::                  N_DMCROL  =0
-        integer ::                   N_TAROL  =0
-        integer ::                   N_UAROL  =0
-        integer ::                   N_VAROL  =0
-        integer ::                   N_QAROL  =0
-        integer ::                   N_RHROL  =0
-        integer ::                   N_ZGROL  =0
-        integer ::                  N_RKHROL  =0
-        integer ::                  N_RKMROL  =0
-        integer ::                  N_RKQROL  =0
-        integer ::                 N_TTLCROL  =0
-        integer ::                 N_TTSCROL  =0
+   integer ::          n_strol  =0
+   integer ::          n_surol  =0
+   integer ::          n_svrol  =0
 !
-        integer ::                  N_TTPROL  =0
-        integer ::                 N_TTPPROL  =0
-        integer ::                 N_TTPVROL  =0
-        integer ::                 N_TTPLROL  =0
-        integer ::                 N_TTPSROL  =0
-        integer ::                 N_TTPCROL  =0
-        integer ::                 N_TTPMROL  =0
+!c instantaneous 3d fields
+   integer ::         n_dmcrol  =0
+   integer ::          n_tarol  =0
+   integer ::          n_uarol  =0
+   integer ::          n_varol  =0
+   integer ::          n_qarol  =0
+   integer ::          n_rhrol  =0
+   integer ::          n_zgrol  =0
+   integer ::         n_rkhrol  =0
+   integer ::         n_rkmrol  =0
+   integer ::         n_rkqrol  =0
+   integer ::        n_ttlcrol  =0
+   integer ::        n_ttscrol  =0
 !
-        integer ::                 N_QTPCROL  =0
-        integer ::                 N_QTPMROL  =0
-        integer ::                 N_QTPPROL  =0
-        integer ::                 N_QTPVROL  =0
-        integer ::                  N_QTPROL  =0
+   integer ::         n_ttprol  =0
+   integer ::        n_ttpprol  =0
+   integer ::        n_ttpvrol  =0
+   integer ::        n_ttplrol  =0
+   integer ::        n_ttpsrol  =0
+   integer ::        n_ttpcrol  =0
+   integer ::        n_ttpmrol  =0
 !
-!C
-!C     * 3-HOUR SAVE FIELDS.
-!C
-        integer ::               N_CLDT3HROW  =0
-        integer ::                N_HFL3HROW  =0
-        integer ::                N_HFS3HROW  =0
-        integer ::                N_ROF3HROL  =0
-        integer ::                N_WGL3HROW  =0
-        integer ::                N_WGF3HROW  =0
-        integer ::                N_PCP3HROW  =0
-        integer ::               N_PCPC3HROW  =0
-        integer ::               N_PCPL3HROW  =0
-        integer ::               N_PCPS3HROW  =0
-        integer ::               N_PCPN3HROW  =0
-        integer ::                N_FDL3HROW  =0
-        integer ::               N_FDLC3HROW  =0
-        integer ::                N_FLG3HROW  =0
-        integer ::                N_FSS3HROW  =0
-        integer ::               N_FSSC3HROW  =0
-        integer ::                N_FSD3HROW  =0
-        integer ::                N_FSG3HROW  =0
-        integer ::               N_FSGC3HROW  =0
-        integer ::                 N_SQ3HROW  =0
-        integer ::                 N_ST3HROW  =0
-        integer ::                 N_SU3HROW  =0
-        integer ::                 N_SV3HROW  =0
-        integer ::                N_OLR3HROW  =0
-        integer ::                N_FSR3HROW  =0
-        integer ::               N_OLRC3HROW  =0
-        integer ::               N_FSRC3HROW  =0
-        integer ::                N_FSO3HROW  =0
-        integer ::               N_PWAT3HROW  =0
-        integer ::               N_CLWT3HROW  =0
-        integer ::               N_CICT3HROW  =0
-        integer ::               N_PMSL3HROW  =0
-!C
-!C     * OTHERS.
-!C
-        integer ::                N_ISEEDROW  =0
-!C
-!C     * LAKES.
-!C
-        integer ::                 N_BLAKROW  =0
-        integer ::                 N_HLAKROW  =0
-        integer ::                 N_LDMXROW  =0
-        integer ::                 N_LLAKROW  =0
-        integer ::                 N_LRIMROW  =0
-        integer ::                 N_LRINROW  =0
-        integer ::                 N_LUIMROW  =0
-        integer ::                 N_LUINROW  =0
-        integer ::                 N_LZICROW  =0
-#if defined (cslm)
-        integer ::                 N_DELUROW  =0
-        integer ::                 N_DTMPROW  =0
-        integer ::                 N_EXPWROW  =0
-        integer ::                 N_GREDROW  =0
-        integer ::                 N_NLKLROW  =0
-        integer ::                 N_RHOMROW  =0
-        integer ::                 N_T0LKROW  =0
-        integer ::                 N_TKELROW  =0
-        integer ::                 N_TLAKROW  =0
-!C
-        integer ::                 N_FLGLROW  =0
-        integer ::                  N_FNLROW  =0
-        integer ::                 N_FSGLROW  =0
-        integer ::                 N_HFCLROW  =0
-        integer ::                 N_HFLLROW  =0
-        integer ::                 N_HFSLROW  =0
-        integer ::                 N_HMFLROW  =0
-        integer ::                  N_PILROW  =0
-        integer ::                  N_QFLROW  =0
-#endif
-#if defined (flake)
-        integer ::                 N_LSHPROW  =0
-        integer ::                 N_LTAVROW  =0
-        integer ::                 N_LTICROW  =0
-        integer ::                 N_LTMXROW  =0
-        integer ::                 N_LTSNROW  =0
-        integer ::                 N_LTWBROW  =0
-        integer ::                 N_LZSNROW  =0
-#endif
-!C
-!C     * EMISSIONS.
-!C
-        integer ::                 N_EOSTROW  =0
-        integer ::                 N_EOSTROL  =0
-!C
-        integer ::                 N_ESCVROW  =0
-        integer ::                 N_EHCVROW  =0
-        integer ::                 N_ESEVROW  =0
-        integer ::                 N_EHEVROW  =0
-!C
-#if defined transient_aerosol_emissions
-        integer ::                 N_FBBCROW  =0
-        integer ::                 N_FBBCROL  =0
-        integer ::                 N_FAIRROW  =0
-        integer ::                 N_FAIRROL  =0
-#if defined emists
-        integer ::                 N_SAIRROW  =0
-        integer ::                 N_SSFCROW  =0
-        integer ::                 N_SBIOROW  =0
-        integer ::                 N_SSHIROW  =0
-        integer ::                 N_SSTKROW  =0
-        integer ::                 N_SFIRROW  =0
-        integer ::                 N_SAIRROL  =0
-        integer ::                 N_SSFCROL  =0
-        integer ::                 N_SBIOROL  =0
-        integer ::                 N_SSHIROL  =0
-        integer ::                 N_SSTKROL  =0
-        integer ::                 N_SFIRROL  =0
-        integer ::                 N_OAIRROW  =0
-        integer ::                 N_OSFCROW  =0
-        integer ::                 N_OBIOROW  =0
-        integer ::                 N_OSHIROW  =0
-        integer ::                 N_OSTKROW  =0
-        integer ::                 N_OFIRROW  =0
-        integer ::                 N_OAIRROL  =0
-        integer ::                 N_OSFCROL  =0
-        integer ::                 N_OBIOROL  =0
-        integer ::                 N_OSHIROL  =0
-        integer ::                 N_OSTKROL  =0
-        integer ::                 N_OFIRROL  =0
-        integer ::                 N_BAIRROW  =0
-        integer ::                 N_BSFCROW  =0
-        integer ::                 N_BBIOROW  =0
-        integer ::                 N_BSHIROW  =0
-        integer ::                 N_BSTKROW  =0
-        integer ::                 N_BFIRROW  =0
-        integer ::                 N_BAIRROL  =0
-        integer ::                 N_BSFCROL  =0
-        integer ::                 N_BBIOROL  =0
-        integer ::                 N_BSHIROL  =0
-        integer ::                 N_BSTKROL  =0
-        integer ::                 N_BFIRROL  =0
-#endif
-#endif
-#if (defined(pla) && defined(pfrc))
-        integer ::                N_AMLDFROW  =0
-        integer ::                N_AMLDFROL  =0
-        integer ::                N_REAMFROW  =0
-        integer ::                N_REAMFROL  =0
-        integer ::                N_VEAMFROW  =0
-        integer ::                N_VEAMFROL  =0
-        integer ::                 N_FR1FROW  =0
-        integer ::                 N_FR1FROL  =0
-        integer ::                 N_FR2FROW  =0
-        integer ::                 N_FR2FROL  =0
-        integer ::                N_SSLDFROW  =0
-        integer ::                N_SSLDFROL  =0
-        integer ::                N_RESSFROW  =0
-        integer ::                N_RESSFROL  =0
-        integer ::                N_VESSFROW  =0
-        integer ::                N_VESSFROL  =0
-        integer ::                N_DSLDFROW  =0
-        integer ::                N_DSLDFROL  =0
-        integer ::                N_REDSFROW  =0
-        integer ::                N_REDSFROL  =0
-        integer ::                N_VEDSFROW  =0
-        integer ::                N_VEDSFROL  =0
-        integer ::                N_BCLDFROW  =0
-        integer ::                N_BCLDFROL  =0
-        integer ::                N_REBCFROW  =0
-        integer ::                N_REBCFROL  =0
-        integer ::                N_VEBCFROW  =0
-        integer ::                N_VEBCFROL  =0
-        integer ::                N_OCLDFROW  =0
-        integer ::                N_OCLDFROL  =0
-        integer ::                N_REOCFROW  =0
-        integer ::                N_REOCFROL  =0
-        integer ::                N_VEOCFROW  =0
-        integer ::                N_VEOCFROL  =0
-        integer ::                N_ZCDNFROW  =0
-        integer ::                N_ZCDNFROL  =0
-        integer ::                N_BCICFROW  =0
-        integer ::                N_BCICFROL  =0
-        integer ::                N_BCDPFROW  =0
-        integer ::                N_BCDPFROL  =0
-#endif
-!C
-!C     * GENERAL TRACER ARRAYS.
-!C
-        integer ::                  N_XFSROW  =0
-        integer ::                 N_XSFXROL  =0
-        integer ::                 N_XSFXROW  =0
-        integer ::                 N_XSRFROL  =0
-        integer ::                 N_XSRFROW  =0
-        integer ::                 N_XTPFROM  =0
-        integer ::                 N_XTPHROM  =0
-        integer ::                 N_XTPTROM  =0
-        integer ::                 N_XTVIROS  =0
-        integer ::                 N_XTVIROW  =0
-        integer ::                 N_XTVIROM  =0
-        integer ::                 N_XWF0ROL  =0
-        integer ::                 N_XWFMROL  =0
-!C
-!C     * LAND SURFACE SCHEME ARRAYS.
-!C
-        integer ::                 N_ALICROT  =0
-        integer ::                 N_ALVCROT  =0
-        integer ::                 N_CLAYROT  =0
-        integer ::                 N_CMASROT  =0
-        integer ::                  N_DZGROW  =0
-        integer ::                 N_FCANROT  =0
-        integer ::                 N_GFLXROW  =0
-        integer ::                 N_HFCGROW  =0
-        integer ::                 N_HMFGROW  =0
-        integer ::                 N_LAMNROT  =0
-        integer ::                 N_LAMXROT  =0
-        integer ::                 N_LNZ0ROT  =0
-        integer ::                 N_ORGMROT  =0
-        integer ::                 N_PORGROW  =0
-        integer ::                 N_FCAPROW  =0
-        integer ::                 N_DLZWROT  =0
-        integer ::                 N_PORGROT  =0
-        integer ::                 N_THFCROT  =0
-        integer ::                 N_THLWROT  =0
-        integer ::                  N_THRROT  =0
-        integer ::                  N_THMROT  =0
-        integer ::                   N_BIROT  =0
-        integer ::                 N_PSISROT  =0
-        integer ::                 N_GRKSROT  =0
-        integer ::                 N_THRAROT  =0
-        integer ::                 N_HCPSROT  =0
-        integer ::                  N_TCSROT  =0
-        integer ::                 N_PSIWROT  =0
-        integer ::                 N_ZBTWROT  =0
-        integer ::                 N_ISNDROT  =0
-        integer ::                 N_QFVGROW  =0
-        integer ::                 N_ROOTROT  =0
-        integer ::                 N_SANDROT  =0
-        integer ::                   N_TGROW  =0
-        integer ::                   N_TGROT  =0
-        integer ::                 N_THICROT  =0
-        integer ::                 N_THLQROT  =0
-        integer ::                  N_WGFROW  =0
-        integer ::                  N_WGLROW  =0
-!C
-        integer ::                   N_ANROW  =0
-        integer ::                   N_ANROT  =0
-        integer ::                 N_DPTHROT  =0
-        integer ::                N_ALGDVROT  =0
-        integer ::                N_ALGDNROT  =0
-        integer ::                N_ALGWVROT  =0
-        integer ::                N_ALGWNROT  =0
-        integer ::                 N_IGDRROT  =0
-        integer ::                 N_DPTHROW  =0
-        integer ::                  N_DRNROT  =0
-        integer ::                   N_DRROW  =0
-        integer ::                 N_FLGGROW  =0
-        integer ::                 N_FLGNROW  =0
-        integer ::                 N_FLGVROW  =0
-        integer ::                 N_FNLAROW  =0
-        integer ::                   N_FNROW  =0
-        integer ::                   N_FNROT  =0
-        integer ::                 N_FSGGROW  =0
-        integer ::                 N_FSGNROW  =0
-        integer ::                 N_FSGVROW  =0
-        integer ::                  N_FVGROW  =0
-        integer ::                  N_FVNROW  =0
-        integer ::                   N_GAROW  =0
-        integer ::                 N_GSNOROW  =0
-        integer ::                  N_HBLROW  =0
-        integer ::                 N_HFCNROW  =0
-        integer ::                 N_HFCVROW  =0
-        integer ::                 N_HFLGROW  =0
-        integer ::                 N_HFLNROW  =0
-        integer ::                 N_HFLVROW  =0
-        integer ::                 N_HFSGROW  =0
-        integer ::                 N_HFSNROW  =0
-        integer ::                 N_HFSVROW  =0
-        integer ::                 N_HMFNROW  =0
-        integer ::                 N_HMFVROW  =0
-        integer ::                 N_ILMOROW  =0
-        integer ::                   N_MVROT  =0
-        integer ::                   N_MVROW  =0
-        integer ::                 N_PCPNROW  =0
-        integer ::                  N_PETROW  =0
-        integer ::                  N_PIGROW  =0
-        integer ::                  N_PINROW  =0
-        integer ::                 N_PIVFROW  =0
-        integer ::                 N_PIVLROW  =0
-        integer ::                  N_QFGROW  =0
-        integer ::                  N_QFNROW  =0
-        integer ::                 N_QFVFROW  =0
-        integer ::                 N_QFVLROW  =0
-        integer ::                 N_RHONROW  =0
-        integer ::                 N_RHONROT  =0
-        integer ::                 N_ROFBROW  =0
-        integer ::                  N_REFROT  =0
-        integer ::                  N_REFROW  =0
-        integer ::                 N_BCSNROT  =0
-        integer ::                 N_BCSNROW  =0
-        integer ::                 N_ROFNROW  =0
-        integer ::                 N_ROFOROL  =0
-        integer ::                 N_ROFOROW  =0
-        integer ::                  N_ROFROL  =0
-        integer ::                  N_ROFROW  =0
-        integer ::                 N_ROFSROW  =0
-        integer ::                 N_ROFVROW  =0
-        integer ::                 N_ROVGROW  =0
-        integer ::                 N_SKYGROW  =0
-        integer ::                 N_SKYNROW  =0
-        integer ::                 N_SMLTROW  =0
-        integer ::                 N_SOCIROT  =0
-        integer ::                 N_TBASROW  =0
-        integer ::                 N_TBASROT  =0
-        integer ::                   N_TNROW  =0
-        integer ::                   N_TNROT  =0
-        integer ::                   N_TTROW  =0
-        integer ::                   N_TTROT  =0
-        integer ::                   N_TVROW  =0
-        integer ::                   N_TVROT  =0
-        integer ::                   N_UEROW  =0
-        integer ::                 N_WTABROW  =0
-        integer ::                 N_WTRGROW  =0
-        integer ::                 N_WTRNROW  =0
-        integer ::                 N_WTRVROW  =0
-        integer ::                  N_WVFROW  =0
-        integer ::                  N_WVFROT  =0
-        integer ::                  N_WVLROW  =0
-        integer ::                  N_WVLROT  =0
-        integer ::                   N_ZNROW  =0
-        integer ::                 N_DEPBROW  =0
-        integer ::                 N_TPNDROT  =0
-        integer ::                 N_ZPNDROW  =0
-        integer ::                 N_ZPNDROT  =0
-        integer ::                  N_TAVROT  =0
-        integer ::                  N_QAVROT  =0
-        integer ::                 N_WSNOROW  =0
-        integer ::                 N_WSNOROT  =0
+   integer ::        n_qtpcrol  =0
+   integer ::        n_qtpmrol  =0
+   integer ::        n_qtpprol  =0
+   integer ::        n_qtpvrol  =0
+   integer ::         n_qtprol  =0
 !
-        integer ::                 N_FAREROT  =0
-        integer ::                 N_TSFSROT  =0
-#if defined (agcm_ctem)
-!C
-!C     * CTEM RELATED VARIABLES
-!C
-        integer ::                N_CFCANROT  =0
-        integer ::                N_CALVCROT  =0
-        integer ::                N_CALICROT  =0
-        integer ::                N_ZOLNCROT  =0
-        integer ::                N_CMASCROT  =0
-        integer ::                N_RMATCROT  =0
-        integer ::                N_RTCTMROT  =0
-        integer ::                 N_AILCROT  =0
-        integer ::                 N_PAICROT  =0
-        integer ::                N_SLAICROT  =0
-        integer ::                N_FCANCROT  =0
-        integer ::                N_TODFCROT  =0
-        integer ::                N_AILCGROT  =0
-        integer ::                 N_SLAIROT  =0
-        integer ::               N_CO2CG1ROT  =0
-        integer ::               N_CO2CG2ROT  =0
-        integer ::               N_CO2CS1ROT  =0
-        integer ::               N_CO2CS2ROT  =0
-        integer ::                 N_ANCGRTL  =0
-        integer ::                 N_ANCSRTL  =0
-        integer ::                N_RMLCGRTL  =0
-        integer ::                N_RMLCSRTL  =0
-        integer ::                N_FSNOWRTL  =0
-        integer ::                N_TCANORTL  =0
-        integer ::                N_TCANSRTL  =0
-        integer ::                   N_TARTL  =0
-        integer ::              N_CFLUXCGROT  =0
-        integer ::              N_CFLUXCSROT  =0
-        integer ::                 N_TBARRTL  =0
+!c
+!c     * 3-hour save fields.
+!c
+   integer ::      n_cldt3hrow  =0
+   integer ::       n_hfl3hrow  =0
+   integer ::       n_hfs3hrow  =0
+   integer ::       n_rof3hrol  =0
+   integer ::       n_wgl3hrow  =0
+   integer ::       n_wgf3hrow  =0
+   integer ::       n_pcp3hrow  =0
+   integer ::      n_pcpc3hrow  =0
+   integer ::      n_pcpl3hrow  =0
+   integer ::      n_pcps3hrow  =0
+   integer ::      n_pcpn3hrow  =0
+   integer ::       n_fdl3hrow  =0
+   integer ::      n_fdlc3hrow  =0
+   integer ::       n_flg3hrow  =0
+   integer ::       n_fss3hrow  =0
+   integer ::      n_fssc3hrow  =0
+   integer ::       n_fsd3hrow  =0
+   integer ::       n_fsg3hrow  =0
+   integer ::      n_fsgc3hrow  =0
+   integer ::        n_sq3hrow  =0
+   integer ::        n_st3hrow  =0
+   integer ::        n_su3hrow  =0
+   integer ::        n_sv3hrow  =0
+   integer ::       n_olr3hrow  =0
+   integer ::       n_fsr3hrow  =0
+   integer ::      n_olrc3hrow  =0
+   integer ::      n_fsrc3hrow  =0
+   integer ::       n_fso3hrow  =0
+   integer ::      n_pwat3hrow  =0
+   integer ::      n_clwt3hrow  =0
+   integer ::      n_cict3hrow  =0
+   integer ::      n_pmsl3hrow  =0
+!c
+!c     * others.
+!c
+   integer ::       n_iseedrow  =0
+!c
+!c     * lakes.
+!c
+   integer ::        n_blakrow  =0
+   integer ::        n_hlakrow  =0
+   integer ::        n_ldmxrow  =0
+   integer ::        n_llakrow  =0
+   integer ::        n_lrimrow  =0
+   integer ::        n_lrinrow  =0
+   integer ::        n_luimrow  =0
+   integer ::        n_luinrow  =0
+   integer ::        n_lzicrow  =0
+!#if defined (cslm)
+   integer ::        n_delurow  =0
+   integer ::        n_dtmprow  =0
+   integer ::        n_expwrow  =0
+   integer ::        n_gredrow  =0
+   integer ::        n_nlklrow  =0
+   integer ::        n_rhomrow  =0
+   integer ::        n_t0lkrow  =0
+   integer ::        n_tkelrow  =0
+   integer ::        n_tlakrow  =0
+!c
+   integer ::        n_flglrow  =0
+   integer ::         n_fnlrow  =0
+   integer ::        n_fsglrow  =0
+   integer ::        n_hfclrow  =0
+   integer ::        n_hfllrow  =0
+   integer ::        n_hfslrow  =0
+   integer ::        n_hmflrow  =0
+   integer ::         n_pilrow  =0
+   integer ::         n_qflrow  =0
+!#endif
+!#if defined (flake)
+   integer ::        n_lshprow  =0
+   integer ::        n_ltavrow  =0
+   integer ::        n_lticrow  =0
+   integer ::        n_ltmxrow  =0
+   integer ::        n_ltsnrow  =0
+   integer ::        n_ltwbrow  =0
+   integer ::        n_lzsnrow  =0
+!#endif
+!c
+!c     * emissions.
+!c
+   integer ::        n_eostrow  =0
+   integer ::        n_eostrol  =0
+!c
+   integer ::        n_escvrow  =0
+   integer ::        n_ehcvrow  =0
+   integer ::        n_esevrow  =0
+   integer ::        n_ehevrow  =0
+!c
+!#if defined transient_aerosol_emissions
+   integer ::        n_fbbcrow  =0
+   integer ::        n_fbbcrol  =0
+   integer ::        n_fairrow  =0
+   integer ::        n_fairrol  =0
+!#if defined emists
+   integer ::        n_sairrow  =0
+   integer ::        n_ssfcrow  =0
+   integer ::        n_sbiorow  =0
+   integer ::        n_sshirow  =0
+   integer ::        n_sstkrow  =0
+   integer ::        n_sfirrow  =0
+   integer ::        n_sairrol  =0
+   integer ::        n_ssfcrol  =0
+   integer ::        n_sbiorol  =0
+   integer ::        n_sshirol  =0
+   integer ::        n_sstkrol  =0
+   integer ::        n_sfirrol  =0
+   integer ::        n_oairrow  =0
+   integer ::        n_osfcrow  =0
+   integer ::        n_obiorow  =0
+   integer ::        n_oshirow  =0
+   integer ::        n_ostkrow  =0
+   integer ::        n_ofirrow  =0
+   integer ::        n_oairrol  =0
+   integer ::        n_osfcrol  =0
+   integer ::        n_obiorol  =0
+   integer ::        n_oshirol  =0
+   integer ::        n_ostkrol  =0
+   integer ::        n_ofirrol  =0
+   integer ::        n_bairrow  =0
+   integer ::        n_bsfcrow  =0
+   integer ::        n_bbiorow  =0
+   integer ::        n_bshirow  =0
+   integer ::        n_bstkrow  =0
+   integer ::        n_bfirrow  =0
+   integer ::        n_bairrol  =0
+   integer ::        n_bsfcrol  =0
+   integer ::        n_bbiorol  =0
+   integer ::        n_bshirol  =0
+   integer ::        n_bstkrol  =0
+   integer ::        n_bfirrol  =0
+!#endif
+!#endif
+!#if (defined(pla) && defined(pfrc))
+   integer ::       n_amldfrow  =0
+   integer ::       n_amldfrol  =0
+   integer ::       n_reamfrow  =0
+   integer ::       n_reamfrol  =0
+   integer ::       n_veamfrow  =0
+   integer ::       n_veamfrol  =0
+   integer ::        n_fr1frow  =0
+   integer ::        n_fr1frol  =0
+   integer ::        n_fr2frow  =0
+   integer ::        n_fr2frol  =0
+   integer ::       n_ssldfrow  =0
+   integer ::       n_ssldfrol  =0
+   integer ::       n_ressfrow  =0
+   integer ::       n_ressfrol  =0
+   integer ::       n_vessfrow  =0
+   integer ::       n_vessfrol  =0
+   integer ::       n_dsldfrow  =0
+   integer ::       n_dsldfrol  =0
+   integer ::       n_redsfrow  =0
+   integer ::       n_redsfrol  =0
+   integer ::       n_vedsfrow  =0
+   integer ::       n_vedsfrol  =0
+   integer ::       n_bcldfrow  =0
+   integer ::       n_bcldfrol  =0
+   integer ::       n_rebcfrow  =0
+   integer ::       n_rebcfrol  =0
+   integer ::       n_vebcfrow  =0
+   integer ::       n_vebcfrol  =0
+   integer ::       n_ocldfrow  =0
+   integer ::       n_ocldfrol  =0
+   integer ::       n_reocfrow  =0
+   integer ::       n_reocfrol  =0
+   integer ::       n_veocfrow  =0
+   integer ::       n_veocfrol  =0
+   integer ::       n_zcdnfrow  =0
+   integer ::       n_zcdnfrol  =0
+   integer ::       n_bcicfrow  =0
+   integer ::       n_bcicfrol  =0
+   integer ::       n_bcdpfrow  =0
+   integer ::       n_bcdpfrol  =0
+!#endif
+!c
+!c     * general tracer arrays.
+!c
+   integer ::         n_xfsrow  =0
+   integer ::        n_xsfxrol  =0
+   integer ::        n_xsfxrow  =0
+   integer ::        n_xsrfrol  =0
+   integer ::        n_xsrfrow  =0
+   integer ::        n_xtpfrom  =0
+   integer ::        n_xtphrom  =0
+   integer ::        n_xtptrom  =0
+   integer ::        n_xtviros  =0
+   integer ::        n_xtvirow  =0
+   integer ::        n_xtvirom  =0
+   integer ::        n_xwf0rol  =0
+   integer ::        n_xwfmrol  =0
+!c
+!c     * land surface scheme arrays.
+!c
+   integer ::        n_alicrot  =0
+   integer ::        n_alvcrot  =0
+   integer ::        n_clayrot  =0
+   integer ::        n_cmasrot  =0
+   integer ::         n_dzgrow  =0
+   integer ::        n_fcanrot  =0
+   integer ::        n_gflxrow  =0
+   integer ::        n_hfcgrow  =0
+   integer ::        n_hmfgrow  =0
+   integer ::        n_lamnrot  =0
+   integer ::        n_lamxrot  =0
+   integer ::        n_lnz0rot  =0
+   integer ::        n_orgmrot  =0
+   integer ::        n_porgrow  =0
+   integer ::        n_fcaprow  =0
+   integer ::        n_dlzwrot  =0
+   integer ::        n_porgrot  =0
+   integer ::        n_thfcrot  =0
+   integer ::        n_thlwrot  =0
+   integer ::         n_thrrot  =0
+   integer ::         n_thmrot  =0
+   integer ::          n_birot  =0
+   integer ::        n_psisrot  =0
+   integer ::        n_grksrot  =0
+   integer ::        n_thrarot  =0
+   integer ::        n_hcpsrot  =0
+   integer ::         n_tcsrot  =0
+   integer ::        n_psiwrot  =0
+   integer ::        n_zbtwrot  =0
+   integer ::        n_isndrot  =0
+   integer ::        n_qfvgrow  =0
+   integer ::        n_rootrot  =0
+   integer ::        n_sandrot  =0
+   integer ::          n_tgrow  =0
+   integer ::          n_tgrot  =0
+   integer ::        n_thicrot  =0
+   integer ::        n_thlqrot  =0
+   integer ::         n_wgfrow  =0
+   integer ::         n_wglrow  =0
+!c
+   integer ::          n_anrow  =0
+   integer ::          n_anrot  =0
+   integer ::        n_dpthrot  =0
+   integer ::       n_algdvrot  =0
+   integer ::       n_algdnrot  =0
+   integer ::       n_algwvrot  =0
+   integer ::       n_algwnrot  =0
+   integer ::        n_igdrrot  =0
+   integer ::        n_dpthrow  =0
+   integer ::         n_drnrot  =0
+   integer ::          n_drrow  =0
+   integer ::        n_flggrow  =0
+   integer ::        n_flgnrow  =0
+   integer ::        n_flgvrow  =0
+   integer ::        n_fnlarow  =0
+   integer ::          n_fnrow  =0
+   integer ::          n_fnrot  =0
+   integer ::        n_fsggrow  =0
+   integer ::        n_fsgnrow  =0
+   integer ::        n_fsgvrow  =0
+   integer ::         n_fvgrow  =0
+   integer ::         n_fvnrow  =0
+   integer ::          n_garow  =0
+   integer ::        n_gsnorow  =0
+   integer ::         n_hblrow  =0
+   integer ::        n_hfcnrow  =0
+   integer ::        n_hfcvrow  =0
+   integer ::        n_hflgrow  =0
+   integer ::        n_hflnrow  =0
+   integer ::        n_hflvrow  =0
+   integer ::        n_hfsgrow  =0
+   integer ::        n_hfsnrow  =0
+   integer ::        n_hfsvrow  =0
+   integer ::        n_hmfnrow  =0
+   integer ::        n_hmfvrow  =0
+   integer ::        n_ilmorow  =0
+   integer ::          n_mvrot  =0
+   integer ::          n_mvrow  =0
+   integer ::        n_pcpnrow  =0
+   integer ::         n_petrow  =0
+   integer ::         n_pigrow  =0
+   integer ::         n_pinrow  =0
+   integer ::        n_pivfrow  =0
+   integer ::        n_pivlrow  =0
+   integer ::         n_qfgrow  =0
+   integer ::         n_qfnrow  =0
+   integer ::        n_qfvfrow  =0
+   integer ::        n_qfvlrow  =0
+   integer ::        n_rhonrow  =0
+   integer ::        n_rhonrot  =0
+   integer ::        n_rofbrow  =0
+   integer ::         n_refrot  =0
+   integer ::         n_refrow  =0
+   integer ::        n_bcsnrot  =0
+   integer ::        n_bcsnrow  =0
+   integer ::        n_rofnrow  =0
+   integer ::        n_roforol  =0
+   integer ::        n_roforow  =0
+   integer ::         n_rofrol  =0
+   integer ::         n_rofrow  =0
+   integer ::        n_rofsrow  =0
+   integer ::        n_rofvrow  =0
+   integer ::        n_rovgrow  =0
+   integer ::        n_skygrow  =0
+   integer ::        n_skynrow  =0
+   integer ::        n_smltrow  =0
+   integer ::        n_socirot  =0
+   integer ::        n_tbasrow  =0
+   integer ::        n_tbasrot  =0
+   integer ::          n_tnrow  =0
+   integer ::          n_tnrot  =0
+   integer ::          n_ttrow  =0
+   integer ::          n_ttrot  =0
+   integer ::          n_tvrow  =0
+   integer ::          n_tvrot  =0
+   integer ::          n_uerow  =0
+   integer ::        n_wtabrow  =0
+   integer ::        n_wtrgrow  =0
+   integer ::        n_wtrnrow  =0
+   integer ::        n_wtrvrow  =0
+   integer ::         n_wvfrow  =0
+   integer ::         n_wvfrot  =0
+   integer ::         n_wvlrow  =0
+   integer ::         n_wvlrot  =0
+   integer ::          n_znrow  =0
+   integer ::        n_depbrow  =0
+   integer ::        n_tpndrot  =0
+   integer ::        n_zpndrow  =0
+   integer ::        n_zpndrot  =0
+   integer ::         n_tavrot  =0
+   integer ::         n_qavrot  =0
+   integer ::        n_wsnorow  =0
+   integer ::        n_wsnorot  =0
 !
-!C     Vivek's comments, 6 Nov 2020
-!C     The following four are redundant since they are all set to TBAR in sfcproc2.F
-        integer ::                N_TBARCRTL  =0
-        integer ::               N_TBARCSRTL  =0
-        integer ::                N_TBARGRTL  =0
-        integer ::               N_TBARGSRTL  =0
+   integer ::        n_farerot  =0
+   integer ::        n_tsfsrot  =0
+!#if defined (agcm_ctem)
+!c
+!c     * ctem related variables
+!c
+   integer ::       n_cfcanrot  =0
+   integer ::       n_calvcrot  =0
+   integer ::       n_calicrot  =0
+   integer ::       n_zolncrot  =0
+   integer ::       n_cmascrot  =0
+   integer ::       n_rmatcrot  =0
+   integer ::       n_rtctmrot  =0
+   integer ::        n_ailcrot  =0
+   integer ::        n_paicrot  =0
+   integer ::       n_slaicrot  =0
+   integer ::       n_fcancrot  =0
+   integer ::       n_todfcrot  =0
+   integer ::       n_ailcgrot  =0
+   integer ::        n_slairot  =0
+   integer ::      n_co2cg1rot  =0
+   integer ::      n_co2cg2rot  =0
+   integer ::      n_co2cs1rot  =0
+   integer ::      n_co2cs2rot  =0
+   integer ::        n_ancgrtl  =0
+   integer ::        n_ancsrtl  =0
+   integer ::       n_rmlcgrtl  =0
+   integer ::       n_rmlcsrtl  =0
+   integer ::       n_fsnowrtl  =0
+   integer ::       n_tcanortl  =0
+   integer ::       n_tcansrtl  =0
+   integer ::          n_tartl  =0
+   integer ::     n_cfluxcgrot  =0
+   integer ::     n_cfluxcsrot  =0
+   integer ::        n_tbarrtl  =0
 !
-        integer ::               N_THLIQCRTL  =0
-        integer ::               N_THLIQGRTL  =0
-        integer ::               N_THICECRTL  =0
-!C
-!      REAL LGHTROW,LITRCROT,LEAFSROT,LASTRROT,LASTSROT,NEWFROT
-!C
-!C     * INVARIANT.
-!C
-        integer ::                 N_WETFROW  =0
-        integer ::                 N_WETSROW  =0
-        integer ::                 N_LGHTROW  =0
-!C
-!C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
-!C
-        integer ::                N_SOILCROT  =0
-        integer ::                N_LITRCROT  =0
-        integer ::                N_ROOTCROT  =0
-        integer ::                N_STEMCROT  =0
-        integer ::               N_GLEAFCROT  =0
-        integer ::               N_BLEAFCROT  =0
-        integer ::                N_FALLHROT  =0
-        integer ::                N_POSPHROT  =0
-        integer ::                N_LEAFSROT  =0
-        integer ::                N_GROWTROT  =0
-        integer ::                N_LASTRROT  =0
-        integer ::                N_LASTSROT  =0
-        integer ::               N_THISYLROT  =0
-        integer ::                N_STEMHROT  =0
-        integer ::                N_ROOTHROT  =0
-        integer ::                N_TEMPCROT  =0
-        integer ::                N_AILCBROT  =0
-        integer ::                N_BMASVROT  =0
+!c     vivek's comments, 6 nov 2020
+!c     the following four are redundant since they are all set to tbar in sfcproc2.f
+   integer ::       n_tbarcrtl  =0
+   integer ::      n_tbarcsrtl  =0
+   integer ::       n_tbargrtl  =0
+   integer ::      n_tbargsrtl  =0
 !
-!C     Vivek's comment
-!C     Vegetation height is an output variable but not currently outputted
-        integer ::                 N_VEGHROT  =0
-!C     Rooting depth is an output variable but not currently outputted
-        integer ::                N_ROOTDROT  =0
-!C
-        integer ::                 N_PREFROT  =0
-        integer ::                 N_NEWFROT  =0
-!C
-        integer ::                 N_CVEGROT  =0
-        integer ::                 N_CDEBROT  =0
-        integer ::                 N_CHUMROT  =0
-        integer ::                 N_FCOLROT  =0
-!C
-!C     * CTEM DIAGNOSTIC OUTPUT FIELDS. THE 4-LETTER NAMES USED HERE ARE THE SAME AS IN CTEM OUTPUT FILE _TM
-!C
-        integer ::                 N_CVEGROW  =0
-        integer ::                 N_CDEBROW  =0
-        integer ::                 N_CHUMROW  =0
-        integer ::                 N_CLAIROW  =0
-        integer ::                 N_CFNPROW  =0
-        integer ::                 N_CFNEROW  =0
-        integer ::                 N_CFRVROW  =0
-        integer ::                 N_CFGPROW  =0
-        integer ::                 N_CFNBROW  =0
-        integer ::                 N_CFFVROW  =0
-        integer ::                 N_CFFDROW  =0
-        integer ::                 N_CFLVROW  =0
-        integer ::                 N_CFLDROW  =0
-        integer ::                 N_CFLHROW  =0
-        integer ::                 N_CBRNROW  =0
-        integer ::                 N_CFRHROW  =0
-        integer ::                 N_CFHTROW  =0
-        integer ::                 N_CFLFROW  =0
-        integer ::                 N_CFRDROW  =0
-        integer ::                 N_CFRGROW  =0
-        integer ::                 N_CFRMROW  =0
-        integer ::                 N_CVGLROW  =0
-        integer ::                 N_CVGSROW  =0
-        integer ::                 N_CVGRROW  =0
-        integer ::                 N_CFNLROW  =0
-        integer ::                 N_CFNSROW  =0
-        integer ::                 N_CFNRROW  =0
-!C     Vivek's comments
-!C     The following two variables are now obsolete can can be removed
-        integer ::                 N_CH4HROW  =0
-        integer ::                 N_CH4NROW  =0
+   integer ::      n_thliqcrtl  =0
+   integer ::      n_thliqgrtl  =0
+   integer ::      n_thicecrtl  =0
+!c
+!      real lghtrow,litrcrot,leafsrot,lastrrot,lastsrot,newfrot
+!c
+!c     * invariant.
+!c
+   integer ::        n_wetfrow  =0
+   integer ::        n_wetsrow  =0
+   integer ::        n_lghtrow  =0
+!c
+!c     * time varying. read from ctem restart file. the 4-letter variables names are the same as those in ctem restart file
+!c
+   integer ::       n_soilcrot  =0
+   integer ::       n_litrcrot  =0
+   integer ::       n_rootcrot  =0
+   integer ::       n_stemcrot  =0
+   integer ::      n_gleafcrot  =0
+   integer ::      n_bleafcrot  =0
+   integer ::       n_fallhrot  =0
+   integer ::       n_posphrot  =0
+   integer ::       n_leafsrot  =0
+   integer ::       n_growtrot  =0
+   integer ::       n_lastrrot  =0
+   integer ::       n_lastsrot  =0
+   integer ::      n_thisylrot  =0
+   integer ::       n_stemhrot  =0
+   integer ::       n_roothrot  =0
+   integer ::       n_tempcrot  =0
+   integer ::       n_ailcbrot  =0
+   integer ::       n_bmasvrot  =0
 !
-        integer ::                 N_WFRAROW  =0
-        integer ::                 N_CW1DROW  =0
-        integer ::                 N_CW2DROW  =0
-        integer ::                 N_FCOLROW  =0
-        integer ::                 N_CURFROW  =0
+!c     vivek's comment
+!c     vegetation height is an output variable but not currently outputted
+   integer ::        n_veghrot  =0
+!c     rooting depth is an output variable but not currently outputted
+   integer ::       n_rootdrot  =0
+!c
+   integer ::        n_prefrot  =0
+   integer ::        n_newfrot  =0
+!c
+   integer ::        n_cvegrot  =0
+   integer ::        n_cdebrot  =0
+   integer ::        n_chumrot  =0
+   integer ::        n_fcolrot  =0
+!c
+!c     * ctem diagnostic output fields. the 4-letter names used here are the same as in ctem output file _tm
+!c
+   integer ::        n_cvegrow  =0
+   integer ::        n_cdebrow  =0
+   integer ::        n_chumrow  =0
+   integer ::        n_clairow  =0
+   integer ::        n_cfnprow  =0
+   integer ::        n_cfnerow  =0
+   integer ::        n_cfrvrow  =0
+   integer ::        n_cfgprow  =0
+   integer ::        n_cfnbrow  =0
+   integer ::        n_cffvrow  =0
+   integer ::        n_cffdrow  =0
+   integer ::        n_cflvrow  =0
+   integer ::        n_cfldrow  =0
+   integer ::        n_cflhrow  =0
+   integer ::        n_cbrnrow  =0
+   integer ::        n_cfrhrow  =0
+   integer ::        n_cfhtrow  =0
+   integer ::        n_cflfrow  =0
+   integer ::        n_cfrdrow  =0
+   integer ::        n_cfrgrow  =0
+   integer ::        n_cfrmrow  =0
+   integer ::        n_cvglrow  =0
+   integer ::        n_cvgsrow  =0
+   integer ::        n_cvgrrow  =0
+   integer ::        n_cfnlrow  =0
+   integer ::        n_cfnsrow  =0
+   integer ::        n_cfnrrow  =0
+!c     vivek's comments
+!c     the following two variables are now obsolete can can be removed
+   integer ::        n_ch4hrow  =0
+   integer ::        n_ch4nrow  =0
 !
-!C     Additional CTEM related CMIP6 output
+   integer ::        n_wfrarow  =0
+   integer ::        n_cw1drow  =0
+   integer ::        n_cw2drow  =0
+   integer ::        n_fcolrow  =0
+   integer ::        n_curfrow  =0
 !
-        integer ::                 N_BRFRROW  =0
-        integer ::                 N_C3CRROW  =0
-        integer ::                 N_C4CRROW  =0
-        integer ::                 N_CRPFROW  =0
-        integer ::                 N_C3GRROW  =0
-        integer ::                 N_C4GRROW  =0
-        integer ::                 N_GRSFROW  =0
-        integer ::                 N_BDTFROW  =0
-        integer ::                 N_BETFROW  =0
-        integer ::                 N_NDTFROW  =0
-        integer ::                 N_NETFROW  =0
-        integer ::                 N_TREEROW  =0
-        integer ::                 N_VEGFROW  =0
-        integer ::                 N_C3PFROW  =0
-        integer ::                 N_C4PFROW  =0
-        integer ::                 N_CLNDROW  =0
-!C
-!C Instantaneous output (used for subdaily output)
-!C
-        integer ::                 N_CFGPROL  =0
-        integer ::                 N_CFRVROL  =0
-        integer ::                 N_CFRHROL  =0
-        integer ::                 N_CFRDROL  =0
-#endif
-!C
-        integer ::                 N_VTAUROW  =0
-        integer ::                 N_TROPROW  =0
-#if defined explvol
-        integer ::                 N_VTAUROL  =0
-        integer ::           N_SW_EXT_SA_ROW  =0
-        integer ::           N_SW_EXT_SA_ROL  =0
-        integer ::           N_SW_SSA_SA_ROW  =0
-        integer ::           N_SW_SSA_SA_ROL  =0
-        integer ::             N_SW_G_SA_ROW  =0
-        integer ::             N_SW_G_SA_ROL  =0
-        integer ::           N_LW_EXT_SA_ROW  =0
-        integer ::           N_LW_EXT_SA_ROL  =0
-        integer ::           N_LW_SSA_SA_ROW  =0
-        integer ::           N_LW_SSA_SA_ROL  =0
-        integer ::             N_LW_G_SA_ROW  =0
-        integer ::             N_LW_G_SA_ROL  =0
-        integer ::          N_W055EXT_SA_ROW  =0
-        integer ::          N_W055EXT_SA_ROL  =0
-        integer ::          N_W055TAU_SA_ROW  =0
-        integer ::          N_W055TAU_SA_ROL  =0
-        integer ::          N_W055GCM_SA_ROW  =0
-        integer ::          N_W055GCM_SA_ROL  =0
-        integer ::          N_W110EXT_SA_ROW  =0
-        integer ::          N_W110EXT_SA_ROL  =0
-        integer ::          N_W110TAU_SA_ROW  =0
-        integer ::          N_W110TAU_SA_ROL  =0
-        integer ::          N_W110GCM_SA_ROW  =0
-        integer ::          N_W110GCM_SA_ROL  =0
-        integer ::          N_PRESURE_SA_ROW  =0
-        integer ::          N_PRESURE_SA_ROL  =0
-        integer ::                 N_TROPROL  =0
-#endif
-        integer ::                 N_SPOTROW  =0
-        integer ::                 N_ST01ROW  =0
-        integer ::                 N_ST02ROW  =0
-        integer ::                 N_ST03ROW  =0
-        integer ::                 N_ST04ROW  =0
-        integer ::                 N_ST06ROW  =0
-        integer ::                 N_ST13ROW  =0
-        integer ::                 N_ST14ROW  =0
-        integer ::                 N_ST15ROW  =0
-        integer ::                 N_ST16ROW  =0
-        integer ::                 N_ST17ROW  =0
-        integer ::                 N_SUZ0ROW  =0
-        integer ::                 N_SUZ0ROL  =0
-        integer ::                 N_PDSFROW  =0
-        integer ::                 N_PDSFROL  =0
-#ifdef rad_flux_profs
-!! Note that for vertical profiles
-!! Level 1 is the top of atmosphere
-!! Level 2 is the top of the model
-!! Level ILEV+2 is the surface
-        integer ::                 N_FSAUROW  =0
-        integer ::                 N_FSADROW  =0
-        integer ::                 N_FLAUROW  =0
-        integer ::                 N_FLADROW  =0
-        integer ::                 N_FSCUROW  =0
-        integer ::                 N_FSCDROW  =0
-        integer ::                 N_FLCUROW  =0
-        integer ::                 N_FLCDROW  =0
-#endif
-        integer ::                 N_FSAUROL  =0
-        integer ::                 N_FSADROL  =0
-        integer ::                 N_FLAUROL  =0
-        integer ::                 N_FLADROL  =0
-        integer ::                 N_FSCUROL  =0
-        integer ::                 N_FSCDROL  =0
-        integer ::                 N_FLCUROL  =0
-        integer ::                 N_FLCDROL  =0
+!c     additional ctem related cmip6 output
 !
-#if defined radforce
+   integer ::        n_brfrrow  =0
+   integer ::        n_c3crrow  =0
+   integer ::        n_c4crrow  =0
+   integer ::        n_crpfrow  =0
+   integer ::        n_c3grrow  =0
+   integer ::        n_c4grrow  =0
+   integer ::        n_grsfrow  =0
+   integer ::        n_bdtfrow  =0
+   integer ::        n_betfrow  =0
+   integer ::        n_ndtfrow  =0
+   integer ::        n_netfrow  =0
+   integer ::        n_treerow  =0
+   integer ::        n_vegfrow  =0
+   integer ::        n_c3pfrow  =0
+   integer ::        n_c4pfrow  =0
+   integer ::        n_clndrow  =0
+!c
+!c instantaneous output (used for subdaily output)
+!c
+   integer ::        n_cfgprol  =0
+   integer ::        n_cfrvrol  =0
+   integer ::        n_cfrhrol  =0
+   integer ::        n_cfrdrol  =0
+!#endif
+!c
+   integer ::        n_vtaurow  =0
+   integer ::        n_troprow  =0
+!#if defined explvol
+   integer ::        n_vtaurol  =0
+   integer ::  n_sw_ext_sa_row  =0
+   integer ::  n_sw_ext_sa_rol  =0
+   integer ::  n_sw_ssa_sa_row  =0
+   integer ::  n_sw_ssa_sa_rol  =0
+   integer ::    n_sw_g_sa_row  =0
+   integer ::    n_sw_g_sa_rol  =0
+   integer ::  n_lw_ext_sa_row  =0
+   integer ::  n_lw_ext_sa_rol  =0
+   integer ::  n_lw_ssa_sa_row  =0
+   integer ::  n_lw_ssa_sa_rol  =0
+   integer ::    n_lw_g_sa_row  =0
+   integer ::    n_lw_g_sa_rol  =0
+   integer :: n_w055ext_sa_row  =0
+   integer :: n_w055ext_sa_rol  =0
+   integer :: n_w055tau_sa_row  =0
+   integer :: n_w055tau_sa_rol  =0
+   integer :: n_w055gcm_sa_row  =0
+   integer :: n_w055gcm_sa_rol  =0
+   integer :: n_w110ext_sa_row  =0
+   integer :: n_w110ext_sa_rol  =0
+   integer :: n_w110tau_sa_row  =0
+   integer :: n_w110tau_sa_rol  =0
+   integer :: n_w110gcm_sa_row  =0
+   integer :: n_w110gcm_sa_rol  =0
+   integer :: n_pressure_sa_row  =0
+   integer :: n_pressure_sa_rol  =0
+   integer ::        n_troprol  =0
+!#endif
+   integer ::        n_spotrow  =0
+   integer ::        n_st01row  =0
+   integer ::        n_st02row  =0
+   integer ::        n_st03row  =0
+   integer ::        n_st04row  =0
+   integer ::        n_st06row  =0
+   integer ::        n_st13row  =0
+   integer ::        n_st14row  =0
+   integer ::        n_st15row  =0
+   integer ::        n_st16row  =0
+   integer ::        n_st17row  =0
+   integer ::        n_suz0row  =0
+   integer ::        n_suz0rol  =0
+   integer ::        n_pdsfrow  =0
+   integer ::        n_pdsfrol  =0
+!#ifdef rad_flux_profs
+!! note that for vertical profiles
+!! level 1 is the top of atmosphere
+!! level 2 is the top of the model
+!! level ilev+2 is the surface
+   integer ::        n_fsaurow  =0
+   integer ::        n_fsadrow  =0
+   integer ::        n_flaurow  =0
+   integer ::        n_fladrow  =0
+   integer ::        n_fscurow  =0
+   integer ::        n_fscdrow  =0
+   integer ::        n_flcurow  =0
+   integer ::        n_flcdrow  =0
+!#endif
+   integer ::        n_fsaurol  =0
+   integer ::        n_fsadrol  =0
+   integer ::        n_flaurol  =0
+   integer ::        n_fladrol  =0
+   integer ::        n_fscurol  =0
+   integer ::        n_fscdrol  =0
+   integer ::        n_flcurol  =0
+   integer ::        n_flcdrol  =0
 !
-        integer ::               N_FSAUROW_R  =0
-        integer ::               N_FSADROW_R  =0
-        integer ::               N_FLAUROW_R  =0
-        integer ::               N_FLADROW_R  =0
-        integer ::               N_FSCUROW_R  =0
-        integer ::               N_FSCDROW_R  =0
-        integer ::               N_FLCUROW_R  =0
-        integer ::               N_FLCDROW_R  =0
-        integer ::               N_FSAUROL_R  =0
-        integer ::               N_FSADROL_R  =0
-        integer ::               N_FLAUROL_R  =0
-        integer ::               N_FLADROL_R  =0
-        integer ::               N_FSCUROL_R  =0
-        integer ::               N_FSCDROL_R  =0
-        integer ::               N_FLCUROL_R  =0
-        integer ::               N_FLCDROL_R  =0
-!C
-        integer ::                N_RDTROW_R  =0
-        integer ::                N_RDTROL_R  =0
-        integer ::                N_RDTROM_R  =0
-        integer ::                N_HRSROW_R  =0
-        integer ::                N_HRLROW_R  =0
-        integer ::               N_HRSCROW_R  =0
-        integer ::               N_HRLCROW_R  =0
+!#if defined radforce
 !
-        integer ::                N_FSGROL_R  =0
-        integer ::                N_CSBROL_R  =0
-        integer ::                N_FSSROL_R  =0
-        integer ::               N_FSSCROL_R  =0
-        integer ::                N_CLBROL_R  =0
-        integer ::                N_FLGROL_R  =0
-        integer ::                N_FDLROL_R  =0
-        integer ::               N_FDLCROL_R  =0
-        integer ::                N_FSRROL_R  =0
-        integer ::               N_FSRCROL_R  =0
-        integer ::                N_FSOROL_R  =0
-        integer ::                N_OLRROL_R  =0
-        integer ::               N_OLRCROL_R  =0
-        integer ::               N_FSLOROL_R  =0
+   integer ::      n_fsaurow_r  =0
+   integer ::      n_fsadrow_r  =0
+   integer ::      n_flaurow_r  =0
+   integer ::      n_fladrow_r  =0
+   integer ::      n_fscurow_r  =0
+   integer ::      n_fscdrow_r  =0
+   integer ::      n_flcurow_r  =0
+   integer ::      n_flcdrow_r  =0
+   integer ::      n_fsaurol_r  =0
+   integer ::      n_fsadrol_r  =0
+   integer ::      n_flaurol_r  =0
+   integer ::      n_fladrol_r  =0
+   integer ::      n_fscurol_r  =0
+   integer ::      n_fscdrol_r  =0
+   integer ::      n_flcurol_r  =0
+   integer ::      n_flcdrol_r  =0
+!c
+   integer ::       n_rdtrow_r  =0
+   integer ::       n_rdtrol_r  =0
+   integer ::       n_rdtrom_r  =0
+   integer ::       n_hrsrow_r  =0
+   integer ::       n_hrlrow_r  =0
+   integer ::      n_hrscrow_r  =0
+   integer ::      n_hrlcrow_r  =0
 !
-        integer ::                N_CSBROT_R  =0
-        integer ::                N_CLBROT_R  =0
-        integer ::                N_FSGROT_R  =0
-        integer ::                N_FLGROT_R  =0
-        integer ::                  N_KTHROL  =0
-#endif
-#if defined tprhs
-        integer ::                  N_TTPROW  =0
-#endif
-#if defined qprhs
-        integer ::                  N_QTPROW  =0
-#endif
-#if defined uprhs
-        integer ::                  N_UTPROW  =0
-#endif
-#if defined vprhs
-        integer ::                  N_VTPROW  =0
-#endif
-#if defined qconsav
-        integer ::                 N_QADDROW  =0
-        integer ::                 N_QTPHROW  =0
-        integer ::                 N_QTPFROW  =0
-#endif
-#if defined tprhsc
-        integer ::                 N_TTPCROW  =0
-        integer ::                 N_TTPKROW  =0
-        integer ::                 N_TTPMROW  =0
-        integer ::                 N_TTPNROW  =0
-        integer ::                 N_TTPPROW  =0
-        integer ::                 N_TTPVROW  =0
-#endif
-#if (defined (tprhsc) || defined (radforce))
-        integer ::                 N_TTPLROW  =0
-        integer ::                 N_TTPSROW  =0
-        integer ::                 N_TTSCROW  =0
-        integer ::                 N_TTLCROW  =0
-#endif
-#if defined qprhsc
-        integer ::                 N_QTPCROW  =0
-        integer ::                 N_QTPMROW  =0
-        integer ::                 N_QTPPROW  =0
-        integer ::                 N_QTPVROW  =0
-#endif
-#if defined uprhsc
-        integer ::                 N_UTPCROW  =0
-        integer ::                 N_UTPGROW  =0
-        integer ::                 N_UTPNROW  =0
-        integer ::                 N_UTPSROW  =0
-        integer ::                 N_UTPVROW  =0
-#endif
-#if defined vprhsc
-        integer ::                 N_VTPCROW  =0
-        integer ::                 N_VTPGROW  =0
-        integer ::                 N_VTPNROW  =0
-        integer ::                 N_VTPSROW  =0
-        integer ::                 N_VTPVROW  =0
-#endif
-#if defined xconsav
-        integer ::                 N_XADDROW  =0
-        integer ::                 N_XTPHROW  =0
-        integer ::                 N_XTPFROW  =0
-#endif
-#if defined xprhs
-        integer ::                  N_XTPROW  =0
-#endif
-#if defined xprhsc
-        integer ::                 N_XTPCROW  =0
-        integer ::                 N_XTPMROW  =0
-        integer ::                 N_XTPPROW  =0
-        integer ::                 N_XTPVROW  =0
-#endif
-#if defined xtraconv
-        integer ::                  N_BCDROW  =0
-        integer ::                  N_BCSROW  =0
-        integer ::                 N_CAPEROW  =0
-        integer ::                 N_CDCBROW  =0
-        integer ::                 N_CINHROW  =0
-        integer ::                 N_CSCBROW  =0
-        integer ::                  N_DMCROW  =0
-        integer ::                 N_DMCDROW  =0
-        integer ::                 N_DMCUROW  =0
-        integer ::                  N_SMCROW  =0
-        integer ::                  N_TCDROW  =0
-        integer ::                  N_TCSROW  =0
-#endif
-#if defined xtrachem
-!      REAL NOXDROW
-!C
-        integer ::                  N_DD4ROW  =0
-        integer ::                 N_DOX4ROW  =0
-        integer ::                 N_DOXDROW  =0
-        integer ::                  N_ESDROW  =0
-        integer ::                 N_ESFSROW  =0
-        integer ::                 N_EAISROW  =0
-        integer ::                 N_ESTSROW  =0
-        integer ::                 N_EFISROW  =0
-        integer ::                 N_ESFBROW  =0
-        integer ::                 N_EAIBROW  =0
-        integer ::                 N_ESTBROW  =0
-        integer ::                 N_EFIBROW  =0
-        integer ::                 N_ESFOROW  =0
-        integer ::                 N_EAIOROW  =0
-        integer ::                 N_ESTOROW  =0
-        integer ::                 N_EFIOROW  =0
-        integer ::                 N_EDSLROW  =0
-        integer ::                 N_EDSOROW  =0
-        integer ::                 N_ESVCROW  =0
-        integer ::                 N_ESVEROW  =0
-        integer ::                 N_NOXDROW  =0
-        integer ::                 N_WDD4ROW  =0
-        integer ::                 N_WDL4ROW  =0
-        integer ::                 N_WDS4ROW  =0
-#ifndef pla
-        integer ::                  N_DDDROW  =0
-        integer ::                  N_DDBROW  =0
-        integer ::                  N_DDOROW  =0
-        integer ::                  N_DDSROW  =0
-        integer ::                 N_WDLDROW  =0
-        integer ::                 N_WDLBROW  =0
-        integer ::                 N_WDLOROW  =0
-        integer ::                 N_WDLSROW  =0
-        integer ::                 N_WDDDROW  =0
-        integer ::                 N_WDDBROW  =0
-        integer ::                 N_WDDOROW  =0
-        integer ::                 N_WDDSROW  =0
-        integer ::                 N_WDSDROW  =0
-        integer ::                 N_WDSBROW  =0
-        integer ::                 N_WDSOROW  =0
-        integer ::                 N_WDSSROW  =0
-        integer ::                  N_DD6ROW  =0
-        integer ::                  N_PHDROW  =0
-        integer ::                  N_PHLROW  =0
-        integer ::                  N_PHSROW  =0
-        integer ::                 N_SDHPROW  =0
-        integer ::                 N_SDO3ROW  =0
-        integer ::                 N_SLHPROW  =0
-        integer ::                 N_SLO3ROW  =0
-        integer ::                 N_SSHPROW  =0
-        integer ::                 N_SSO3ROW  =0
-        integer ::                 N_WDD6ROW  =0
-        integer ::                 N_WDL6ROW  =0
-        integer ::                 N_WDS6ROW  =0
-#endif
-#endif
-#if (defined(pla) && defined(pam))
-        integer ::                 N_SSLDROW  =0
-        integer ::                 N_RESSROW  =0
-        integer ::                 N_VESSROW  =0
-        integer ::                 N_DSLDROW  =0
-        integer ::                 N_REDSROW  =0
-        integer ::                 N_VEDSROW  =0
-        integer ::                 N_BCLDROW  =0
-        integer ::                 N_REBCROW  =0
-        integer ::                 N_VEBCROW  =0
-        integer ::                 N_OCLDROW  =0
-        integer ::                 N_REOCROW  =0
-        integer ::                 N_VEOCROW  =0
-        integer ::                 N_AMLDROW  =0
-        integer ::                 N_REAMROW  =0
-        integer ::                 N_VEAMROW  =0
-        integer ::                  N_FR1ROW  =0
-        integer ::                  N_FR2ROW  =0
-        integer ::                 N_ZCDNROW  =0
-        integer ::                 N_BCICROW  =0
-        integer ::                 N_OEDNROW  =0
-        integer ::                 N_OERCROW  =0
-        integer ::                 N_OIDNROW  =0
-        integer ::                 N_OIRCROW  =0
-        integer ::                 N_SVVBROW  =0
-        integer ::                 N_PSVVROW  =0
-        integer ::                 N_SVMBROW  =0
-        integer ::                 N_SVCBROW  =0
-        integer ::                 N_PNVBROW  =0
-        integer ::                 N_PNMBROW  =0
-        integer ::                 N_PNCBROW  =0
-        integer ::                 N_PSVBROW  =0
-        integer ::                 N_PSMBROW  =0
-        integer ::                 N_PSCBROW  =0
-        integer ::                 N_QNVBROW  =0
-        integer ::                 N_QNMBROW  =0
-        integer ::                 N_QNCBROW  =0
-        integer ::                 N_QSVBROW  =0
-        integer ::                 N_QSMBROW  =0
-        integer ::                 N_QSCBROW  =0
-        integer ::                 N_QGVBROW  =0
-        integer ::                 N_QGMBROW  =0
-        integer ::                 N_QGCBROW  =0
-        integer ::                 N_QDVBROW  =0
-        integer ::                 N_QDMBROW  =0
-        integer ::                 N_QDCBROW  =0
-        integer ::                 N_ONVBROW  =0
-        integer ::                 N_ONMBROW  =0
-        integer ::                 N_ONCBROW  =0
-        integer ::                 N_OSVBROW  =0
-        integer ::                 N_OSMBROW  =0
-        integer ::                 N_OSCBROW  =0
-        integer ::                 N_OGVBROW  =0
-        integer ::                 N_OGMBROW  =0
-        integer ::                 N_OGCBROW  =0
-        integer ::                 N_DEVBROW  =0
-        integer ::                 N_PDEVROW  =0
-        integer ::                 N_DEMBROW  =0
-        integer ::                 N_DECBROW  =0
-        integer ::                 N_DIVBROW  =0
-        integer ::                 N_PDIVROW  =0
-        integer ::                 N_DIMBROW  =0
-        integer ::                 N_DICBROW  =0
-        integer ::                 N_REVBROW  =0
-        integer ::                 N_PREVROW  =0
-        integer ::                 N_REMBROW  =0
-        integer ::                 N_RECBROW  =0
-        integer ::                 N_RIVBROW  =0
-        integer ::                 N_PRIVROW  =0
-        integer ::                 N_RIMBROW  =0
-        integer ::                 N_RICBROW  =0
-        integer ::                 N_SULIROW  =0
-        integer ::                 N_RSUIROW  =0
-        integer ::                 N_VSUIROW  =0
-        integer ::                 N_F1SUROW  =0
-        integer ::                 N_F2SUROW  =0
-        integer ::                 N_BCLIROW  =0
-        integer ::                 N_RBCIROW  =0
-        integer ::                 N_VBCIROW  =0
-        integer ::                 N_F1BCROW  =0
-        integer ::                 N_F2BCROW  =0
-        integer ::                 N_OCLIROW  =0
-        integer ::                 N_ROCIROW  =0
-        integer ::                 N_VOCIROW  =0
-        integer ::                 N_F1OCROW  =0
-        integer ::                 N_F2OCROW  =0
-#if defined (xtrapla1)
-        integer ::                 N_SNCNROW  =0
-        integer ::                 N_SSUNROW  =0
-        integer ::                 N_SCNDROW  =0
-        integer ::                 N_SGSPROW  =0
-        integer ::                  N_CCNROW  =0
-        integer ::                 N_CC02ROW  =0
-        integer ::                 N_CC04ROW  =0
-        integer ::                 N_CC08ROW  =0
-        integer ::                 N_CC16ROW  =0
-        integer ::                 N_CCNEROW  =0
-        integer ::                 N_ACASROW  =0
-        integer ::                 N_ACOAROW  =0
-        integer ::                 N_ACBCROW  =0
-        integer ::                 N_ACSSROW  =0
-        integer ::                 N_ACMDROW  =0
-        integer ::                   N_NTROW  =0
-        integer ::                  N_N20ROW  =0
-        integer ::                  N_N50ROW  =0
-        integer ::                 N_N100ROW  =0
-        integer ::                 N_N200ROW  =0
-        integer ::                   N_WTROW  =0
-        integer ::                  N_W20ROW  =0
-        integer ::                  N_W50ROW  =0
-        integer ::                 N_W100ROW  =0
-        integer ::                 N_W200ROW  =0
-        integer ::                 N_RCRIROW  =0
-        integer ::                 N_SUPSROW  =0
-        integer ::                 N_HENRROW  =0
-        integer ::                 N_O3FRROW  =0
-        integer ::               N_H2O2FRROW  =0
-        integer ::                 N_WPARROW  =0
-        integer ::                 N_PM25ROW  =0
-        integer ::                 N_PM10ROW  =0
-        integer ::                 N_DM25ROW  =0
-        integer ::                 N_DM10ROW  =0
-        integer ::                 N_VNCNROW  =0
-        integer ::                 N_VASNROW  =0
-        integer ::                 N_VSCDROW  =0
-        integer ::                 N_VGSPROW  =0
-        integer ::                 N_VOAEROW  =0
-        integer ::                 N_VBCEROW  =0
-        integer ::                 N_VASEROW  =0
-        integer ::                 N_VMDEROW  =0
-        integer ::                 N_VSSEROW  =0
-        integer ::                 N_VOAWROW  =0
-        integer ::                 N_VBCWROW  =0
-        integer ::                 N_VASWROW  =0
-        integer ::                 N_VMDWROW  =0
-        integer ::                 N_VSSWROW  =0
-        integer ::                 N_VOADROW  =0
-        integer ::                 N_VBCDROW  =0
-        integer ::                 N_VASDROW  =0
-        integer ::                 N_VMDDROW  =0
-        integer ::                 N_VSSDROW  =0
-        integer ::                 N_VOAGROW  =0
-        integer ::                 N_VBCGROW  =0
-        integer ::                 N_VASGROW  =0
-        integer ::                 N_VMDGROW  =0
-        integer ::                 N_VSSGROW  =0
-        integer ::                 N_VOACROW  =0
-        integer ::                 N_VBCCROW  =0
-        integer ::                 N_VASCROW  =0
-        integer ::                 N_VMDCROW  =0
-        integer ::                 N_VSSCROW  =0
-        integer ::                 N_VASIROW  =0
-        integer ::                 N_VAS1ROW  =0
-        integer ::                 N_VAS2ROW  =0
-        integer ::                 N_VAS3ROW  =0
-        integer ::                 N_VCCNROW  =0
-        integer ::                 N_VCNEROW  =0
-#endif
-#if defined (xtrapla2)
-        integer ::                 N_CORNROW  =0
-        integer ::                 N_CORMROW  =0
-        integer ::                 N_RSN1ROW  =0
-        integer ::                 N_RSM1ROW  =0
-        integer ::                 N_RSN2ROW  =0
-        integer ::                 N_RSM2ROW  =0
-        integer ::                 N_RSN3ROW  =0
-        integer ::                 N_RSM3ROW  =0
-        integer ::                 N_SDNUROW  =0
-        integer ::                 N_SDMAROW  =0
-        integer ::                 N_SDACROW  =0
-        integer ::                 N_SDCOROW  =0
-        integer ::                 N_SSSNROW  =0
-        integer ::                 N_SMDNROW  =0
-        integer ::                 N_SIANROW  =0
-        integer ::                 N_SSSMROW  =0
-        integer ::                 N_SMDMROW  =0
-        integer ::                 N_SEWMROW  =0
-        integer ::                 N_SSUMROW  =0
-        integer ::                 N_SOCMROW  =0
-        integer ::                 N_SBCMROW  =0
-        integer ::                 N_SIWMROW  =0
-        integer ::                 N_SDVLROW  =0
-        integer ::                 N_VRN1ROW  =0
-        integer ::                 N_VRM1ROW  =0
-        integer ::                 N_VRN2ROW  =0
-        integer ::                 N_VRM2ROW  =0
-        integer ::                 N_VRN3ROW  =0
-        integer ::                 N_VRM3ROW  =0
-        integer ::                 N_DEFAROW  =0
-        integer ::                 N_DEFCROW  =0
-        integer ::                 N_DMACROW  =0
-        integer ::                 N_DMCOROW  =0
-        integer ::                 N_DNACROW  =0
-        integer ::                 N_DNCOROW  =0
-        integer ::                 N_DEFXROW  =0
-        integer ::                 N_DEFNROW  =0
+   integer ::       n_fsgrol_r  =0
+   integer ::       n_csbrol_r  =0
+   integer ::       n_fssrol_r  =0
+   integer ::      n_fsscrol_r  =0
+   integer ::       n_clbrol_r  =0
+   integer ::       n_flgrol_r  =0
+   integer ::       n_fdlrol_r  =0
+   integer ::      n_fdlcrol_r  =0
+   integer ::       n_fsrrol_r  =0
+   integer ::      n_fsrcrol_r  =0
+   integer ::       n_fsorol_r  =0
+   integer ::       n_olrrol_r  =0
+   integer ::      n_olrcrol_r  =0
+   integer ::      n_fslorol_r  =0
 !
-!C * NOT CURRENTLY USED FOR OUTPUT OR RESTART
+   integer ::       n_csbrot_r  =0
+   integer ::       n_clbrot_r  =0
+   integer ::       n_fsgrot_r  =0
+   integer ::       n_flgrot_r  =0
+   integer ::         n_kthrol  =0
+!#endif
+!#if defined tprhs
+   integer ::         n_ttprow  =0
+!#endif
+!#if defined qprhs
+   integer ::         n_qtprow  =0
+!#endif
+!#if defined uprhs
+   integer ::         n_utprow  =0
+!#endif
+!#if defined vprhs
+   integer ::         n_vtprow  =0
+!#endif
+!#if defined qconsav
+   integer ::        n_qaddrow  =0
+   integer ::        n_qtphrow  =0
+   integer ::        n_qtpfrow  =0
+!#endif
+!#if defined tprhsc
+   integer ::        n_ttpcrow  =0
+   integer ::        n_ttpkrow  =0
+   integer ::        n_ttpmrow  =0
+   integer ::        n_ttpnrow  =0
+   integer ::        n_ttpprow  =0
+   integer ::        n_ttpvrow  =0
+!#endif
+!#if (defined (tprhsc) || defined (radforce))
+   integer ::        n_ttplrow  =0
+   integer ::        n_ttpsrow  =0
+   integer ::        n_ttscrow  =0
+   integer ::        n_ttlcrow  =0
+!#endif
+!#if defined qprhsc
+   integer ::        n_qtpcrow  =0
+   integer ::        n_qtpmrow  =0
+   integer ::        n_qtpprow  =0
+   integer ::        n_qtpvrow  =0
+!#endif
+!#if defined uprhsc
+   integer ::        n_utpcrow  =0
+   integer ::        n_utpgrow  =0
+   integer ::        n_utpnrow  =0
+   integer ::        n_utpsrow  =0
+   integer ::        n_utpvrow  =0
+!#endif
+!#if defined vprhsc
+   integer ::        n_vtpcrow  =0
+   integer ::        n_vtpgrow  =0
+   integer ::        n_vtpnrow  =0
+   integer ::        n_vtpsrow  =0
+   integer ::        n_vtpvrow  =0
+!#endif
+!#if defined xconsav
+   integer ::        n_xaddrow  =0
+   integer ::        n_xtphrow  =0
+   integer ::        n_xtpfrow  =0
+!#endif
+!#if defined xprhs
+   integer ::         n_xtprow  =0
+!#endif
+!#if defined xprhsc
+   integer ::        n_xtpcrow  =0
+   integer ::        n_xtpmrow  =0
+   integer ::        n_xtpprow  =0
+   integer ::        n_xtpvrow  =0
+!#endif
+!#if defined xtraconv
+   integer ::         n_bcdrow  =0
+   integer ::         n_bcsrow  =0
+   integer ::        n_caperow  =0
+   integer ::        n_cdcbrow  =0
+   integer ::        n_cinhrow  =0
+   integer ::        n_cscbrow  =0
+   integer ::         n_dmcrow  =0
+   integer ::        n_dmcdrow  =0
+   integer ::        n_dmcurow  =0
+   integer ::         n_smcrow  =0
+   integer ::         n_tcdrow  =0
+   integer ::         n_tcsrow  =0
+!#endif
+!#if defined xtrachem
+!      real noxdrow
+!c
+   integer ::         n_dd4row  =0
+   integer ::        n_dox4row  =0
+   integer ::        n_doxdrow  =0
+   integer ::         n_esdrow  =0
+   integer ::        n_esfsrow  =0
+   integer ::        n_eaisrow  =0
+   integer ::        n_estsrow  =0
+   integer ::        n_efisrow  =0
+   integer ::        n_esfbrow  =0
+   integer ::        n_eaibrow  =0
+   integer ::        n_estbrow  =0
+   integer ::        n_efibrow  =0
+   integer ::        n_esforow  =0
+   integer ::        n_eaiorow  =0
+   integer ::        n_estorow  =0
+   integer ::        n_efiorow  =0
+   integer ::        n_edslrow  =0
+   integer ::        n_edsorow  =0
+   integer ::        n_esvcrow  =0
+   integer ::        n_esverow  =0
+   integer ::        n_noxdrow  =0
+   integer ::        n_wdd4row  =0
+   integer ::        n_wdl4row  =0
+   integer ::        n_wds4row  =0
+!#ifndef pla
+   integer ::         n_dddrow  =0
+   integer ::         n_ddbrow  =0
+   integer ::         n_ddorow  =0
+   integer ::         n_ddsrow  =0
+   integer ::        n_wdldrow  =0
+   integer ::        n_wdlbrow  =0
+   integer ::        n_wdlorow  =0
+   integer ::        n_wdlsrow  =0
+   integer ::        n_wdddrow  =0
+   integer ::        n_wddbrow  =0
+   integer ::        n_wddorow  =0
+   integer ::        n_wddsrow  =0
+   integer ::        n_wdsdrow  =0
+   integer ::        n_wdsbrow  =0
+   integer ::        n_wdsorow  =0
+   integer ::        n_wdssrow  =0
+   integer ::         n_dd6row  =0
+   integer ::         n_phdrow  =0
+   integer ::         n_phlrow  =0
+   integer ::         n_phsrow  =0
+   integer ::        n_sdhprow  =0
+   integer ::        n_sdo3row  =0
+   integer ::        n_slhprow  =0
+   integer ::        n_slo3row  =0
+   integer ::        n_sshprow  =0
+   integer ::        n_sso3row  =0
+   integer ::        n_wdd6row  =0
+   integer ::        n_wdl6row  =0
+   integer ::        n_wds6row  =0
+!#endif
+!#endif
+!#if (defined(pla) && defined(pam))
+   integer ::        n_ssldrow  =0
+   integer ::        n_ressrow  =0
+   integer ::        n_vessrow  =0
+   integer ::        n_dsldrow  =0
+   integer ::        n_redsrow  =0
+   integer ::        n_vedsrow  =0
+   integer ::        n_bcldrow  =0
+   integer ::        n_rebcrow  =0
+   integer ::        n_vebcrow  =0
+   integer ::        n_ocldrow  =0
+   integer ::        n_reocrow  =0
+   integer ::        n_veocrow  =0
+   integer ::        n_amldrow  =0
+   integer ::        n_reamrow  =0
+   integer ::        n_veamrow  =0
+   integer ::         n_fr1row  =0
+   integer ::         n_fr2row  =0
+   integer ::        n_zcdnrow  =0
+   integer ::        n_bcicrow  =0
+   integer ::        n_oednrow  =0
+   integer ::        n_oercrow  =0
+   integer ::        n_oidnrow  =0
+   integer ::        n_oircrow  =0
+   integer ::        n_svvbrow  =0
+   integer ::        n_psvvrow  =0
+   integer ::        n_svmbrow  =0
+   integer ::        n_svcbrow  =0
+   integer ::        n_pnvbrow  =0
+   integer ::        n_pnmbrow  =0
+   integer ::        n_pncbrow  =0
+   integer ::        n_psvbrow  =0
+   integer ::        n_psmbrow  =0
+   integer ::        n_pscbrow  =0
+   integer ::        n_qnvbrow  =0
+   integer ::        n_qnmbrow  =0
+   integer ::        n_qncbrow  =0
+   integer ::        n_qsvbrow  =0
+   integer ::        n_qsmbrow  =0
+   integer ::        n_qscbrow  =0
+   integer ::        n_qgvbrow  =0
+   integer ::        n_qgmbrow  =0
+   integer ::        n_qgcbrow  =0
+   integer ::        n_qdvbrow  =0
+   integer ::        n_qdmbrow  =0
+   integer ::        n_qdcbrow  =0
+   integer ::        n_onvbrow  =0
+   integer ::        n_onmbrow  =0
+   integer ::        n_oncbrow  =0
+   integer ::        n_osvbrow  =0
+   integer ::        n_osmbrow  =0
+   integer ::        n_oscbrow  =0
+   integer ::        n_ogvbrow  =0
+   integer ::        n_ogmbrow  =0
+   integer ::        n_ogcbrow  =0
+   integer ::        n_devbrow  =0
+   integer ::        n_pdevrow  =0
+   integer ::        n_dembrow  =0
+   integer ::        n_decbrow  =0
+   integer ::        n_divbrow  =0
+   integer ::        n_pdivrow  =0
+   integer ::        n_dimbrow  =0
+   integer ::        n_dicbrow  =0
+   integer ::        n_revbrow  =0
+   integer ::        n_prevrow  =0
+   integer ::        n_rembrow  =0
+   integer ::        n_recbrow  =0
+   integer ::        n_rivbrow  =0
+   integer ::        n_privrow  =0
+   integer ::        n_rimbrow  =0
+   integer ::        n_ricbrow  =0
+   integer ::        n_sulirow  =0
+   integer ::        n_rsuirow  =0
+   integer ::        n_vsuirow  =0
+   integer ::        n_f1surow  =0
+   integer ::        n_f2surow  =0
+   integer ::        n_bclirow  =0
+   integer ::        n_rbcirow  =0
+   integer ::        n_vbcirow  =0
+   integer ::        n_f1bcrow  =0
+   integer ::        n_f2bcrow  =0
+   integer ::        n_oclirow  =0
+   integer ::        n_rocirow  =0
+   integer ::        n_vocirow  =0
+   integer ::        n_f1ocrow  =0
+   integer ::        n_f2ocrow  =0
+!#if defined (xtrapla1)
+   integer ::        n_sncnrow  =0
+   integer ::        n_ssunrow  =0
+   integer ::        n_scndrow  =0
+   integer ::        n_sgsprow  =0
+   integer ::         n_ccnrow  =0
+   integer ::        n_cc02row  =0
+   integer ::        n_cc04row  =0
+   integer ::        n_cc08row  =0
+   integer ::        n_cc16row  =0
+   integer ::        n_ccnerow  =0
+   integer ::        n_acasrow  =0
+   integer ::        n_acoarow  =0
+   integer ::        n_acbcrow  =0
+   integer ::        n_acssrow  =0
+   integer ::        n_acmdrow  =0
+   integer ::          n_ntrow  =0
+   integer ::         n_n20row  =0
+   integer ::         n_n50row  =0
+   integer ::        n_n100row  =0
+   integer ::        n_n200row  =0
+   integer ::          n_wtrow  =0
+   integer ::         n_w20row  =0
+   integer ::         n_w50row  =0
+   integer ::        n_w100row  =0
+   integer ::        n_w200row  =0
+   integer ::        n_rcrirow  =0
+   integer ::        n_supsrow  =0
+   integer ::        n_henrrow  =0
+   integer ::        n_o3frrow  =0
+   integer ::      n_h2o2frrow  =0
+   integer ::        n_wparrow  =0
+   integer ::        n_pm25row  =0
+   integer ::        n_pm10row  =0
+   integer ::        n_dm25row  =0
+   integer ::        n_dm10row  =0
+   integer ::        n_vncnrow  =0
+   integer ::        n_vasnrow  =0
+   integer ::        n_vscdrow  =0
+   integer ::        n_vgsprow  =0
+   integer ::        n_voaerow  =0
+   integer ::        n_vbcerow  =0
+   integer ::        n_vaserow  =0
+   integer ::        n_vmderow  =0
+   integer ::        n_vsserow  =0
+   integer ::        n_voawrow  =0
+   integer ::        n_vbcwrow  =0
+   integer ::        n_vaswrow  =0
+   integer ::        n_vmdwrow  =0
+   integer ::        n_vsswrow  =0
+   integer ::        n_voadrow  =0
+   integer ::        n_vbcdrow  =0
+   integer ::        n_vasdrow  =0
+   integer ::        n_vmddrow  =0
+   integer ::        n_vssdrow  =0
+   integer ::        n_voagrow  =0
+   integer ::        n_vbcgrow  =0
+   integer ::        n_vasgrow  =0
+   integer ::        n_vmdgrow  =0
+   integer ::        n_vssgrow  =0
+   integer ::        n_voacrow  =0
+   integer ::        n_vbccrow  =0
+   integer ::        n_vascrow  =0
+   integer ::        n_vmdcrow  =0
+   integer ::        n_vsscrow  =0
+   integer ::        n_vasirow  =0
+   integer ::        n_vas1row  =0
+   integer ::        n_vas2row  =0
+   integer ::        n_vas3row  =0
+   integer ::        n_vccnrow  =0
+   integer ::        n_vcnerow  =0
+!#endif
+!#if defined (xtrapla2)
+   integer ::        n_cornrow  =0
+   integer ::        n_cormrow  =0
+   integer ::        n_rsn1row  =0
+   integer ::        n_rsm1row  =0
+   integer ::        n_rsn2row  =0
+   integer ::        n_rsm2row  =0
+   integer ::        n_rsn3row  =0
+   integer ::        n_rsm3row  =0
+   integer ::        n_sdnurow  =0
+   integer ::        n_sdmarow  =0
+   integer ::        n_sdacrow  =0
+   integer ::        n_sdcorow  =0
+   integer ::        n_sssnrow  =0
+   integer ::        n_smdnrow  =0
+   integer ::        n_sianrow  =0
+   integer ::        n_sssmrow  =0
+   integer ::        n_smdmrow  =0
+   integer ::        n_sewmrow  =0
+   integer ::        n_ssumrow  =0
+   integer ::        n_socmrow  =0
+   integer ::        n_sbcmrow  =0
+   integer ::        n_siwmrow  =0
+   integer ::        n_sdvlrow  =0
+   integer ::        n_vrn1row  =0
+   integer ::        n_vrm1row  =0
+   integer ::        n_vrn2row  =0
+   integer ::        n_vrm2row  =0
+   integer ::        n_vrn3row  =0
+   integer ::        n_vrm3row  =0
+   integer ::        n_defarow  =0
+   integer ::        n_defcrow  =0
+   integer ::        n_dmacrow  =0
+   integer ::        n_dmcorow  =0
+   integer ::        n_dnacrow  =0
+   integer ::        n_dncorow  =0
+   integer ::        n_defxrow  =0
+   integer ::        n_defnrow  =0
 !
-        integer ::                 N_TNSSROW  =0
-        integer ::                 N_TNMDROW  =0
-        integer ::                 N_TNIAROW  =0
-        integer ::                 N_TMSSROW  =0
-        integer ::                 N_TMMDROW  =0
-        integer ::                 N_TMOCROW  =0
-        integer ::                 N_TMBCROW  =0
-        integer ::                 N_TMSPROW  =0
-        integer ::                 N_SNSSROW  =0
-        integer ::                 N_SNMDROW  =0
-        integer ::                 N_SNIAROW  =0
-        integer ::                 N_SMSSROW  =0
-        integer ::                 N_SMMDROW  =0
-        integer ::                 N_SMOCROW  =0
-        integer ::                 N_SMBCROW  =0
-        integer ::                 N_SMSPROW  =0
-        integer ::                 N_SIWHROW  =0
-        integer ::                 N_SEWHROW  =0
-#endif
-#endif
-#if defined xtrals
-!      REAL MLTIROW,MLTSROW
-        integer ::                  N_AGGROW  =0
-        integer ::                  N_AUTROW  =0
-        integer ::                  N_CNDROW  =0
-        integer ::                  N_DEPROW  =0
-        integer ::                  N_EVPROW  =0
-        integer ::                  N_FRHROW  =0
-        integer ::                  N_FRKROW  =0
-        integer ::                  N_FRSROW  =0
-        integer ::                 N_MLTIROW  =0
-        integer ::                 N_MLTSROW  =0
-        integer ::                 N_RACLROW  =0
-        integer ::                 N_RAINROW  =0
-        integer ::                 N_SACIROW  =0
-        integer ::                 N_SACLROW  =0
-        integer ::                 N_SNOWROW  =0
-        integer ::                  N_SUBROW  =0
-        integer ::                 N_SEDIROW  =0
-        integer ::                 N_RLIQROW  =0
-        integer ::                 N_RICEROW  =0
-        integer ::                 N_RLNCROW  =0
-        integer ::                 N_CLIQROW  =0
-        integer ::                 N_CICEROW  =0
-        integer ::                 N_RLIQROL  =0
-        integer ::                 N_RICEROL  =0
-        integer ::                 N_RLNCROL  =0
-        integer ::                 N_CLIQROL  =0
-        integer ::                 N_CICEROL  =0
-!C
-        integer ::                 N_VAGGROW  =0
-        integer ::                 N_VAUTROW  =0
-        integer ::                 N_VCNDROW  =0
-        integer ::                 N_VDEPROW  =0
-        integer ::                 N_VEVPROW  =0
-        integer ::                 N_VFRHROW  =0
-        integer ::                 N_VFRKROW  =0
-        integer ::                 N_VFRSROW  =0
-        integer ::                 N_VMLIROW  =0
-        integer ::                 N_VMLSROW  =0
-        integer ::                 N_VRCLROW  =0
-        integer ::                 N_VSCIROW  =0
-        integer ::                 N_VSCLROW  =0
-        integer ::                 N_VSUBROW  =0
-        integer ::                N_VSEDIROW  =0
-        integer ::                N_RELIQROW  =0
-        integer ::                N_REICEROW  =0
-        integer ::               N_CLDLIQROW  =0
-        integer ::               N_CLDICEROW  =0
-        integer ::                N_CTLNCROW  =0
-        integer ::                N_CLLNCROW  =0
-        integer ::                N_RELIQROL  =0
-        integer ::                N_REICEROL  =0
-        integer ::               N_CLDLIQROL  =0
-        integer ::               N_CLDICEROL  =0
-        integer ::                N_CTLNCROL  =0
-        integer ::                N_CLLNCROL  =0
+!c * not currently used for output or restart
 !
-#endif
-#if defined (aodpth)
-!C
-        integer ::                 N_EXB1ROW  =0
-        integer ::                 N_EXB2ROW  =0
-        integer ::                 N_EXB3ROW  =0
-        integer ::                 N_EXB4ROW  =0
-        integer ::                 N_EXB5ROW  =0
-        integer ::                 N_EXBTROW  =0
-        integer ::                 N_ODB1ROW  =0
-        integer ::                 N_ODB2ROW  =0
-        integer ::                 N_ODB3ROW  =0
-        integer ::                 N_ODB4ROW  =0
-        integer ::                 N_ODB5ROW  =0
-        integer ::                 N_ODBTROW  =0
-        integer ::                 N_ODBVROW  =0
-        integer ::                 N_OFB1ROW  =0
-        integer ::                 N_OFB2ROW  =0
-        integer ::                 N_OFB3ROW  =0
-        integer ::                 N_OFB4ROW  =0
-        integer ::                 N_OFB5ROW  =0
-        integer ::                 N_OFBTROW  =0
-        integer ::                 N_ABB1ROW  =0
-        integer ::                 N_ABB2ROW  =0
-        integer ::                 N_ABB3ROW  =0
-        integer ::                 N_ABB4ROW  =0
-        integer ::                 N_ABB5ROW  =0
-        integer ::                 N_ABBTROW  =0
-!C
-        integer ::                 N_EXB1ROL  =0
-        integer ::                 N_EXB2ROL  =0
-        integer ::                 N_EXB3ROL  =0
-        integer ::                 N_EXB4ROL  =0
-        integer ::                 N_EXB5ROL  =0
-        integer ::                 N_EXBTROL  =0
-        integer ::                 N_ODB1ROL  =0
-        integer ::                 N_ODB2ROL  =0
-        integer ::                 N_ODB3ROL  =0
-        integer ::                 N_ODB4ROL  =0
-        integer ::                 N_ODB5ROL  =0
-        integer ::                 N_ODBTROL  =0
-        integer ::                 N_ODBVROL  =0
-        integer ::                 N_OFB1ROL  =0
-        integer ::                 N_OFB2ROL  =0
-        integer ::                 N_OFB3ROL  =0
-        integer ::                 N_OFB4ROL  =0
-        integer ::                 N_OFB5ROL  =0
-        integer ::                 N_OFBTROL  =0
-        integer ::                 N_ABB1ROL  =0
-        integer ::                 N_ABB2ROL  =0
-        integer ::                 N_ABB3ROL  =0
-        integer ::                 N_ABB4ROL  =0
-        integer ::                 N_ABB5ROL  =0
-        integer ::                 N_ABBTROL  =0
-!C
-        integer ::                 N_EXS1ROW  =0
-        integer ::                 N_EXS2ROW  =0
-        integer ::                 N_EXS3ROW  =0
-        integer ::                 N_EXS4ROW  =0
-        integer ::                 N_EXS5ROW  =0
-        integer ::                 N_EXSTROW  =0
-        integer ::                 N_ODS1ROW  =0
-        integer ::                 N_ODS2ROW  =0
-        integer ::                 N_ODS3ROW  =0
-        integer ::                 N_ODS4ROW  =0
-        integer ::                 N_ODS5ROW  =0
-        integer ::                 N_ODSTROW  =0
-        integer ::                 N_ODSVROW  =0
-        integer ::                 N_OFS1ROW  =0
-        integer ::                 N_OFS2ROW  =0
-        integer ::                 N_OFS3ROW  =0
-        integer ::                 N_OFS4ROW  =0
-        integer ::                 N_OFS5ROW  =0
-        integer ::                 N_OFSTROW  =0
-        integer ::                 N_ABS1ROW  =0
-        integer ::                 N_ABS2ROW  =0
-        integer ::                 N_ABS3ROW  =0
-        integer ::                 N_ABS4ROW  =0
-        integer ::                 N_ABS5ROW  =0
-        integer ::                 N_ABSTROW  =0
-!C
-        integer ::                 N_EXS1ROL  =0
-        integer ::                 N_EXS2ROL  =0
-        integer ::                 N_EXS3ROL  =0
-        integer ::                 N_EXS4ROL  =0
-        integer ::                 N_EXS5ROL  =0
-        integer ::                 N_EXSTROL  =0
-        integer ::                 N_ODS1ROL  =0
-        integer ::                 N_ODS2ROL  =0
-        integer ::                 N_ODS3ROL  =0
-        integer ::                 N_ODS4ROL  =0
-        integer ::                 N_ODS5ROL  =0
-        integer ::                 N_ODSTROL  =0
-        integer ::                 N_ODSVROL  =0
-        integer ::                 N_OFS1ROL  =0
-        integer ::                 N_OFS2ROL  =0
-        integer ::                 N_OFS3ROL  =0
-        integer ::                 N_OFS4ROL  =0
-        integer ::                 N_OFS5ROL  =0
-        integer ::                 N_OFSTROL  =0
-        integer ::                 N_ABS1ROL  =0
-        integer ::                 N_ABS2ROL  =0
-        integer ::                 N_ABS3ROL  =0
-        integer ::                 N_ABS4ROL  =0
-        integer ::                 N_ABS5ROL  =0
-        integer ::                 N_ABSTROL  =0
-!C
-#endif
-#if defined use_cosp
-!! COSP INPUT
-        integer ::                 N_RMIXROW  =0
-        integer ::                 N_SMIXROW  =0
-        integer ::                 N_RREFROW  =0
-        integer ::                 N_SREFROW  =0
-#endif
-#if defined (xtradust)
-        integer ::                 N_DUWDROW  =0
-        integer ::                 N_DUSTROW  =0
-        integer ::                 N_DUTHROW  =0
-        integer ::                 N_USMKROW  =0
-        integer ::                 N_FALLROW  =0
-        integer ::                 N_FA10ROW  =0
-        integer ::                  N_FA2ROW  =0
-        integer ::                  N_FA1ROW  =0
-        integer ::                 N_GUSTROW  =0
-        integer ::                 N_ZSPDROW  =0
-        integer ::                 N_VGFRROW  =0
-        integer ::                 N_SMFRROW  =0
-#endif
-#if defined x01
-        integer ::                  N_X01ROW  =0
-#endif
-#if defined x02
-        integer ::                  N_X02ROW  =0
-#endif
-#if defined x03
-        integer ::                  N_X03ROW  =0
-#endif
-#if defined x04
-        integer ::                  N_X04ROW  =0
-#endif
-#if defined x05
-        integer ::                  N_X05ROW  =0
-#endif
-#if defined x06
-        integer ::                  N_X06ROW  =0
-#endif
-#if defined x07
-        integer ::                  N_X07ROW  =0
-#endif
-#if defined x08
-        integer ::                  N_X08ROW  =0
-#endif
-#if defined x09
-        integer ::                  N_X09ROW  =0
-#endif
+   integer ::        n_tnssrow  =0
+   integer ::        n_tnmdrow  =0
+   integer ::        n_tniarow  =0
+   integer ::        n_tmssrow  =0
+   integer ::        n_tmmdrow  =0
+   integer ::        n_tmocrow  =0
+   integer ::        n_tmbcrow  =0
+   integer ::        n_tmsprow  =0
+   integer ::        n_snssrow  =0
+   integer ::        n_snmdrow  =0
+   integer ::        n_sniarow  =0
+   integer ::        n_smssrow  =0
+   integer ::        n_smmdrow  =0
+   integer ::        n_smocrow  =0
+   integer ::        n_smbcrow  =0
+   integer ::        n_smsprow  =0
+   integer ::        n_siwhrow  =0
+   integer ::        n_sewhrow  =0
+!#endif
+!#endif
+!#if defined xtrals
+!      real mltirow,mltsrow
+   integer ::         n_aggrow  =0
+   integer ::         n_autrow  =0
+   integer ::         n_cndrow  =0
+   integer ::         n_deprow  =0
+   integer ::         n_evprow  =0
+   integer ::         n_frhrow  =0
+   integer ::         n_frkrow  =0
+   integer ::         n_frsrow  =0
+   integer ::        n_mltirow  =0
+   integer ::        n_mltsrow  =0
+   integer ::        n_raclrow  =0
+   integer ::        n_rainrow  =0
+   integer ::        n_sacirow  =0
+   integer ::        n_saclrow  =0
+   integer ::        n_snowrow  =0
+   integer ::         n_subrow  =0
+   integer ::        n_sedirow  =0
+   integer ::        n_rliqrow  =0
+   integer ::        n_ricerow  =0
+   integer ::        n_rlncrow  =0
+   integer ::        n_cliqrow  =0
+   integer ::        n_cicerow  =0
+   integer ::        n_rliqrol  =0
+   integer ::        n_ricerol  =0
+   integer ::        n_rlncrol  =0
+   integer ::        n_cliqrol  =0
+   integer ::        n_cicerol  =0
+!c
+   integer ::        n_vaggrow  =0
+   integer ::        n_vautrow  =0
+   integer ::        n_vcndrow  =0
+   integer ::        n_vdeprow  =0
+   integer ::        n_vevprow  =0
+   integer ::        n_vfrhrow  =0
+   integer ::        n_vfrkrow  =0
+   integer ::        n_vfrsrow  =0
+   integer ::        n_vmlirow  =0
+   integer ::        n_vmlsrow  =0
+   integer ::        n_vrclrow  =0
+   integer ::        n_vscirow  =0
+   integer ::        n_vsclrow  =0
+   integer ::        n_vsubrow  =0
+   integer ::       n_vsedirow  =0
+   integer ::       n_reliqrow  =0
+   integer ::       n_reicerow  =0
+   integer ::      n_cldliqrow  =0
+   integer ::      n_cldicerow  =0
+   integer ::       n_ctlncrow  =0
+   integer ::       n_cllncrow  =0
+   integer ::       n_reliqrol  =0
+   integer ::       n_reicerol  =0
+   integer ::      n_cldliqrol  =0
+   integer ::      n_cldicerol  =0
+   integer ::       n_ctlncrol  =0
+   integer ::       n_cllncrol  =0
+!
+!#endif
+!#if defined (aodpth)
+!c
+   integer ::        n_exb1row  =0
+   integer ::        n_exb2row  =0
+   integer ::        n_exb3row  =0
+   integer ::        n_exb4row  =0
+   integer ::        n_exb5row  =0
+   integer ::        n_exbtrow  =0
+   integer ::        n_odb1row  =0
+   integer ::        n_odb2row  =0
+   integer ::        n_odb3row  =0
+   integer ::        n_odb4row  =0
+   integer ::        n_odb5row  =0
+   integer ::        n_odbtrow  =0
+   integer ::        n_odbvrow  =0
+   integer ::        n_ofb1row  =0
+   integer ::        n_ofb2row  =0
+   integer ::        n_ofb3row  =0
+   integer ::        n_ofb4row  =0
+   integer ::        n_ofb5row  =0
+   integer ::        n_ofbtrow  =0
+   integer ::        n_abb1row  =0
+   integer ::        n_abb2row  =0
+   integer ::        n_abb3row  =0
+   integer ::        n_abb4row  =0
+   integer ::        n_abb5row  =0
+   integer ::        n_abbtrow  =0
+!c
+   integer ::        n_exb1rol  =0
+   integer ::        n_exb2rol  =0
+   integer ::        n_exb3rol  =0
+   integer ::        n_exb4rol  =0
+   integer ::        n_exb5rol  =0
+   integer ::        n_exbtrol  =0
+   integer ::        n_odb1rol  =0
+   integer ::        n_odb2rol  =0
+   integer ::        n_odb3rol  =0
+   integer ::        n_odb4rol  =0
+   integer ::        n_odb5rol  =0
+   integer ::        n_odbtrol  =0
+   integer ::        n_odbvrol  =0
+   integer ::        n_ofb1rol  =0
+   integer ::        n_ofb2rol  =0
+   integer ::        n_ofb3rol  =0
+   integer ::        n_ofb4rol  =0
+   integer ::        n_ofb5rol  =0
+   integer ::        n_ofbtrol  =0
+   integer ::        n_abb1rol  =0
+   integer ::        n_abb2rol  =0
+   integer ::        n_abb3rol  =0
+   integer ::        n_abb4rol  =0
+   integer ::        n_abb5rol  =0
+   integer ::        n_abbtrol  =0
+!c
+   integer ::        n_exs1row  =0
+   integer ::        n_exs2row  =0
+   integer ::        n_exs3row  =0
+   integer ::        n_exs4row  =0
+   integer ::        n_exs5row  =0
+   integer ::        n_exstrow  =0
+   integer ::        n_ods1row  =0
+   integer ::        n_ods2row  =0
+   integer ::        n_ods3row  =0
+   integer ::        n_ods4row  =0
+   integer ::        n_ods5row  =0
+   integer ::        n_odstrow  =0
+   integer ::        n_odsvrow  =0
+   integer ::        n_ofs1row  =0
+   integer ::        n_ofs2row  =0
+   integer ::        n_ofs3row  =0
+   integer ::        n_ofs4row  =0
+   integer ::        n_ofs5row  =0
+   integer ::        n_ofstrow  =0
+   integer ::        n_abs1row  =0
+   integer ::        n_abs2row  =0
+   integer ::        n_abs3row  =0
+   integer ::        n_abs4row  =0
+   integer ::        n_abs5row  =0
+   integer ::        n_abstrow  =0
+!c
+   integer ::        n_exs1rol  =0
+   integer ::        n_exs2rol  =0
+   integer ::        n_exs3rol  =0
+   integer ::        n_exs4rol  =0
+   integer ::        n_exs5rol  =0
+   integer ::        n_exstrol  =0
+   integer ::        n_ods1rol  =0
+   integer ::        n_ods2rol  =0
+   integer ::        n_ods3rol  =0
+   integer ::        n_ods4rol  =0
+   integer ::        n_ods5rol  =0
+   integer ::        n_odstrol  =0
+   integer ::        n_odsvrol  =0
+   integer ::        n_ofs1rol  =0
+   integer ::        n_ofs2rol  =0
+   integer ::        n_ofs3rol  =0
+   integer ::        n_ofs4rol  =0
+   integer ::        n_ofs5rol  =0
+   integer ::        n_ofstrol  =0
+   integer ::        n_abs1rol  =0
+   integer ::        n_abs2rol  =0
+   integer ::        n_abs3rol  =0
+   integer ::        n_abs4rol  =0
+   integer ::        n_abs5rol  =0
+   integer ::        n_abstrol  =0
+!c
+!#endif
+!#if defined use_cosp
+!! cosp input
+   integer ::        n_rmixrow  =0
+   integer ::        n_smixrow  =0
+   integer ::        n_rrefrow  =0
+   integer ::        n_srefrow  =0
+!#endif
+!#if defined (xtradust)
+   integer ::        n_duwdrow  =0
+   integer ::        n_dustrow  =0
+   integer ::        n_duthrow  =0
+   integer ::        n_usmkrow  =0
+   integer ::        n_fallrow  =0
+   integer ::        n_fa10row  =0
+   integer ::         n_fa2row  =0
+   integer ::         n_fa1row  =0
+   integer ::        n_gustrow  =0
+   integer ::        n_zspdrow  =0
+   integer ::        n_vgfrrow  =0
+   integer ::        n_smfrrow  =0
+!#endif
+!#if defined x01
+   integer ::         n_x01row  =0
+!#endif
+!#if defined x02
+   integer ::         n_x02row  =0
+!#endif
+!#if defined x03
+   integer ::         n_x03row  =0
+!#endif
+!#if defined x04
+   integer ::         n_x04row  =0
+!#endif
+!#if defined x05
+   integer ::         n_x05row  =0
+!#endif
+!#if defined x06
+   integer ::         n_x06row  =0
+!#endif
+!#if defined x07
+   integer ::         n_x07row  =0
+!#endif
+!#if defined x08
+   integer ::         n_x08row  =0
+!#endif
+!#if defined x09
+   integer ::         n_x09row  =0
+!#endif
 
       integer :: wrk_sst =0
       integer :: wrk_sic =0
@@ -1585,11 +1598,11 @@ module phybus
       integer :: ocyphytd      =0
       integer :: ocyplus       =0
 
-#if defined (carbon)
+!#if defined (carbon)
       integer :: co2moins      =0
       integer :: co2phytd      =0
       integer :: co2plus       =0
-#endif
+!#endif
 
       integer :: lwc           =0
       integer :: iwc           =0
@@ -1598,7 +1611,6 @@ module phybus
 
 end module phybus
 
-!!$OMP THREADPRIVATE (/ROW/)
 !!> \file
 !!> This is an example of adding text at the end of the routine.
 !!! Your detailed description of the routine can be put here, including scientific

@@ -74,7 +74,7 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   !
 
   implicit none
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: k
   integer, intent(inout) :: la
   integer, intent(inout) :: lm
@@ -83,7 +83,7 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   integer, intent(inout) :: nk
   integer, intent(inout) :: nm
   integer, intent(inout) :: nmax
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(inout) :: r
   real, intent(inout) :: r2dt
   real :: rt0

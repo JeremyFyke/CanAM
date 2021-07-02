@@ -245,11 +245,11 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
 
   integer, intent(in)      :: ic !<
   integer, intent(in)      :: icc !<
-  integer, intent(in)      :: ilg !<
-  integer, intent(in)      :: il1 !<
-  integer, intent(in)      :: il2 !<
+  integer, intent(in)      :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)      :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)      :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)      :: ig !<
-  integer, intent(in)      :: iday !<
+  integer, intent(in)      :: iday   !< Julian calendar day of year \f$[day]\f$
   integer      :: i !<
   integer      :: j !<
   integer      :: k !<
@@ -286,9 +286,9 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(in) :: tbarg(ilg,ig) !<
   real, intent(in) :: tbargs(ilg,ig) !<
   real, intent(in) :: thliqg(ilg,ig) !<
-  real, intent(in) :: radj(ilg) !<
+  real, intent(in) :: radj(ilg)   !< Latitude \f$[radians]\f$
   real, intent(in) :: ta(ilg) !<
-  real, intent(in) :: deltat !<
+  real, intent(in) :: deltat   !< Timestep for CTEM \f$[days]\f$
   real, intent(in) :: delzw(ilg,ig) !<
   real, intent(in) :: tbar(ilg,ig) !<
   real, intent(in) :: thicec(ilg,ig) !<

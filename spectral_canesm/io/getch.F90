@@ -22,14 +22,14 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   real :: day2
   real :: day3
   integer :: i
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer :: imdh
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
   integer :: isavdts
   integer :: iyear
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon

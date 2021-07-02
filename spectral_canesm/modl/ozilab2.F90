@@ -18,8 +18,8 @@ subroutine ozilab2(lo,levoz,ioztyp)
   !
   implicit none
   !
-  integer, intent(in) :: levoz !< Variable description\f$[units]\f$
-  integer, intent(in) :: ioztyp !< Variable description\f$[units]\f$
+  integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(in) :: ioztyp   !< Switch to control the type of ozone input data \f$[unitless]\f$
   integer, intent(out) , dimension(levoz) :: lo !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

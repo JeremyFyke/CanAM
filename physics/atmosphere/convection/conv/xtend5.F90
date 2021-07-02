@@ -57,20 +57,20 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   real :: dpstag
   real :: dsrav
   real, intent(in) :: dt
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
   integer :: j
   integer :: l
   integer, intent(in) :: msg
   integer :: n
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real, intent(in) :: rog
   real :: zfh
   real :: zfl
@@ -89,7 +89,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   real, intent(inout), dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pstag !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pfstag !< Variable description\f$[units]\f$
-  logical, intent(in) :: lstag !< ras003 guess: if true, then the vertical grid is staggered
+  logical, intent(in) :: lstag   !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntraca) :: xua !< Variable description\f$[units]\f$
@@ -111,7 +111,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * single-level work fields.
   !
   real, intent(in), dimension(ilg) :: mb !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: ambcor !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: mx !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: jt !< Variable description\f$[units]\f$

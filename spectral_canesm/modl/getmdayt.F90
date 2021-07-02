@@ -28,9 +28,9 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   integer :: l !<
   integer :: m !<
   integer :: n !<
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
-  integer, intent(inout) :: mdayt !< Variable description\f$[units]\f$
-  integer, intent(inout) :: mdayt1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: mdayt   !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
+  integer, intent(inout) :: mdayt1  !< Variable description\f$[units]\f$
   integer, intent(inout) :: mon !< Variable description\f$[units]\f$
   integer, intent(inout) :: mon1 !< Variable description\f$[units]\f$
   logical :: ok !<

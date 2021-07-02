@@ -23,10 +23,10 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   real, intent(in), dimension(ilg) :: soildpth !<
   integer, intent(in), dimension(4) :: nol2pfts !<
   !
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: il !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !<
   integer :: j !<
   integer :: m !<
@@ -36,10 +36,10 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   integer, intent(in) :: ic !<
   integer, intent(in) :: ig !<
   integer, intent(in) :: icc !<
-  integer, intent(in) :: iday !<
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
 
   integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
-  real, intent(in) :: gmt !<
+  real, intent(in) :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   !
   integer, intent(in) :: lndcvryr2 !<
   real, intent(in), dimension(3,2) :: c_clim_time !<

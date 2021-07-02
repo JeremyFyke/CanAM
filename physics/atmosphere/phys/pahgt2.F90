@@ -17,29 +17,29 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !     *                                height at model levels.
   !
   implicit none
-  real, intent(inout) :: grav
+  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer, intent(inout) :: ilevp1
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilevp1  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ilt
   integer :: l
-  integer, intent(inout) :: lev
-  real, intent(inout) :: rgas
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rog
   !
   real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: zf !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: zh !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilevp1) :: throw !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilevp1) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
   real, intent(in),  dimension(ilg,ilevp1) :: tfrow !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,lev)    :: shtj !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilev)   :: shj !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg)        :: pressg !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,lev)    :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),  dimension(ilg)        :: pressg   !< Surface pressure \f$[Pa]\f$
   real, allocatable, dimension(:,:)        :: term1         !< Variable description\f$[units]\f$
   real, allocatable, dimension(:,:)        :: term2         !< Variable description\f$[units]\f$
   !==================================================================

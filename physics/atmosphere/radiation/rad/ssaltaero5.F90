@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Calculation of sea salt aerosol optical property for bulk aerosol parameterization
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
                       exta055, oma055, ga055, &
@@ -59,12 +59,12 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   real :: ga0551
   real :: ga0552
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: nbl
   integer :: nbs
   real :: om0551
@@ -80,29 +80,29 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   !
   !     * output arrays.
   !
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient at 0.55 \f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo\ f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymetry factor \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymetry factor \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Absorption coefficient \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Extinction coefficient per mass for accumulation mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Extinction coefficient per mass at 0.55\f$\mu\f$m for accumulation+coarse mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Single scattering albedo \f$[0]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa!< Longwave absorption coefficient \f$[m^2/gram]\f$
   !
-  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Extinction coefficient at 0.55 \f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: oma055 !< EXTA055 * single scattering albedo at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ga055 !< OMA055 * asymmetry factor at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: extb055 !< Extinction coefficient per mass at 0.55\f$\mu\f$m for accumulation+coarse mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: odf055 !< Extinction coefficient per mass at 0.55\f$\mu\f$m for accumulation mode \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: abs055 !< Absorption coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
   !
   !     * input arrays.
   !
-  real, intent(in), dimension(ilg,lay) :: rh !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: aload1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: aload2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rh !< Relative humidity \f$[\%]\f$
+  real, intent(in), dimension(ilg,lay) :: aload1 !< Aerosol loading for mode1 \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: aload2 !< Aerosol loading for mode2 \f$[gram/gram]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -377,14 +377,7 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of optical properties of sea salt in two bulk modes.
+!! sea salt with two modes: accumulation mode with model radius 
+!! 0.209 um, sigma 2.03; coarse mode with model radius 1.75 um, 
+!! sigma 2.03. density 2.24 kg/m^3

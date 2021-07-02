@@ -16,9 +16,9 @@ subroutine emonsav(lsemon,iday,nsecs,delt)
   implicit none
 
   logical, intent(inout) :: lsemon !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: nsecs !< Variable description\f$[units]\f$
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

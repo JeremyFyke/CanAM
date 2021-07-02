@@ -26,16 +26,16 @@ subroutine intgtio2(gtrow,  gtrol, gcrow, &
   implicit none
   real :: day
   real :: daysm
-  real, intent(inout) :: delt
+  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: fmday
-  real, intent(inout) :: gmt
+  real, intent(inout) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer :: i
-  integer, intent(inout) :: iday
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: imask
-  integer, intent(inout) :: mday
+  integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   real :: stepsm
 
   real, intent(inout), dimension(ilg) :: gtrow !< Variable description\f$[units]\f$

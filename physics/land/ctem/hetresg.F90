@@ -51,11 +51,11 @@ subroutine hetresg (litrmass, soilcmas,      icc,       ig, &
   !     than 3.4 for coupling with ctem
   !
   !      integer :: ilg, icc,ig,il1,il2,i,j,k,isnow(ilg),isand(ilg,ig)
-  integer, intent(in) :: ilg ! jm test
+  integer, intent(in) :: ilg ! jm test  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: icc !<
   integer, intent(in) :: ig !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !<
   integer :: j !<
   integer :: k !<

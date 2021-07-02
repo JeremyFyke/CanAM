@@ -2,20 +2,45 @@
 ignore:
   directories:
     - ./physics/atmosphere/clouds/isccp_simulator
-    - ./physics/ocean
     - ./external
     - ./build
   files:
     - ./spectral_canesm/lsmod/cosp5.F
-    - ./spectral_canesm/lsmod/gcm18_init_with_dp.f90
-    - ./spectral_canesm/lsmod/gcm18_init.f90
 
 # Rules for various checks
 rules:
-  explicit_typing: error # implicit typing definitions (e.g. implicit real (a-z))
-  intent: error          # intent on all variables
-  goto: ignore           # go to statements and arithmetic if's
-  single_var: warning    # single variable declaration per statement
-  decl_separation: error # all variable declarations require ::
-  fixed_form: error      # no fixed form Fortran
-  hollerith_var: error   # scan for hollerith variables
+  explicit_typing: # no implicit typing definitions (e.g. implicit real (a-z))
+    level: error
+  intent:          # intent on all variables
+    level: error
+  goto:            # go to statements and arithmetic if's
+    level: error
+    exceptions: 
+        - ./spectral_canesm/lsmod/gcm18.F90
+        - ./spectral_canesm/lsmod/restart_ctem.F90
+        - ./spectral_canesm/lsmod/rstarth.F90
+        - ./spectral_canesm/trans/rpassf3.F90
+        - ./spectral_canesm/trans/vfft3.F90
+        - ./spectral_canesm/trans/qpassf3.F90
+        - ./physics/atmosphere/phys/rd3.F90
+        - ./physics/atmosphere/phys/rf3.F90
+        - ./physics/atmosphere/phys/convec14.F90
+        - ./physics/atmosphere/phys/vrtdf22.F90
+        - ./physics/atmosphere/phys/sdet4.F90
+        - ./physics/atmosphere/phys/gwdfl10d.F90
+        - ./physics/atmosphere/phys/gwdfl17.F90
+        - ./physics/atmosphere/phys/vrtdftke.F90
+        - ./physics/land/river_routing/lenstr.F90
+        - ./physics/land/river_routing/getstrtok.F90
+        - ./physics/land/class_v36/tsolvc.F90
+        - ./physics/land/class_v36/wflow.F90
+        - ./physics/land/class_v36/tsolve.F90
+        - ./physics/land/class_v36/phtsyn3.F90
+  single_var:      # single variable declaration per statement 
+    level: warning    
+  decl_separation: # all variable declarations require ::
+    level: error 
+  fixed_form:      # no fixed form Fortran
+    level: error      
+  hollerith_var:   # no hollerith (e.g. string = 5HHELLO) variables 
+    level: error   

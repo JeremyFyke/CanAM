@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute the downward solar flux from model top to 1 hPa
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
                     rmu3,itile, &
@@ -37,31 +37,31 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: it
   integer :: k
   integer :: kp1
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: lev1m1
-  integer, intent(in) :: ntile
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   real :: tau
   real :: x
   !
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
-  real, dimension(ilg,2,lev) :: tran !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: attn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: attntop !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Transmisivity for each tile \f$[W/m^2]\f$
+  real, dimension(ilg,2,lev) :: tran !< Transmisivity \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg) :: attn !< Attenuation due to O3 in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg) :: attntop !< Attenuation due to O3 in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Factor to adjust solar zenith due to curvature and refraction \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: rmu3 !< Factor to adjust solar zenith due to curvature and refraction \f$[1]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Index of surface tile number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -154,14 +154,5 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!>  Calculate the downward solar flux from top of atmosphere to 1 hPa. No 
+!! scattering effect is considered.

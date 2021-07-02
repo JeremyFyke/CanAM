@@ -64,14 +64,14 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
 
   ! input
 
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: nlev_gcm !< Variable description\f$[units]\f$
   integer, intent(in) :: nlay_gcm !< Variable description\f$[units]\f$
   integer, intent(in) :: nlev_sa !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
 
   real, intent(in) , dimension(ilg,nlev_sa,nbs) :: sw_ext_sa_in !< (1/km)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev_sa,nbs) :: sw_ssa_sa_in !< (unitless)\f$[units]\f$
@@ -82,10 +82,10 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real, intent(in) , dimension(ilg,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
   real, intent(in) , dimension(ilg) :: trop_pres !< (hPa)\f$[units]\f$
-  real, intent(in) , dimension(ilg,nlev_gcm) :: shtj !< (unitless)\f$[units]\f$
-  real, intent(in) , dimension(ilg,nlay_gcm) :: shj !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_gcm) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in) , dimension(ilg) :: pres_sfc !< (hPa)\f$[units]\f$
-  real, intent(in) , dimension(ilg,nlay_gcm) :: dz !< (meters)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
   ! output
   real, intent(out) , dimension(ilg,nlay_gcm,nbs) :: sw_ext_sa_gcm !< (1/km)\f$[units]\f$

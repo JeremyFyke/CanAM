@@ -15,7 +15,7 @@ subroutine flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
   !
   integer, intent(in) :: nmk !< Variable description\f$[units]\f$
   integer, intent(in) :: nl !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k !< Variable description\f$[units]\f$
   !
   !     * lake tile parameters.

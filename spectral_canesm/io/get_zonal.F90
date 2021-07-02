@@ -35,7 +35,7 @@ subroutine get_zonal(dataout, & ! output
   integer,intent(in) :: nlon !< Variable description\f$[units]\f$
   integer,intent(in) :: ilat !< Variable description\f$[units]\f$
   integer,intent(in) :: igrid !< Variable description\f$[units]\f$
-  integer,intent(in) :: iday !< Variable description\f$[units]\f$
+  integer,intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer,intent(in) :: nf !< Variable description\f$[units]\f$
   integer,intent(in) :: nlev !< Variable description\f$[units]\f$
 

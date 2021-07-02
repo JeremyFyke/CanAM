@@ -12,9 +12,9 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   implicit none
 
   !     * integer :: and real :: constants.
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i
   real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
   real, parameter :: pi = 3.1415927
@@ -24,7 +24,7 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
-  real, intent(in)  :: delt !< Variable description\f$[units]\f$
+  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
 
   !     * input/output arrays.
   real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$

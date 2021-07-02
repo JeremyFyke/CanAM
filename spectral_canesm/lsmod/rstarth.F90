@@ -349,6 +349,8 @@ subroutine rstarth( in,  lu, &
   integer :: k
   integer :: nrmfldl
   integer :: kx
+#endif
+#if (defined(pla) && defined(pam))
   integer :: ia01
   integer :: ia02
   integer :: ia03

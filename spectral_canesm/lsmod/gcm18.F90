@@ -868,7 +868,7 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-#if defined(pla)
+  #if (defined(pla) && defined(pam))
   integer :: ia01
   integer :: ia02
   integer :: ia03
@@ -1647,7 +1647,6 @@ integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
 ! init12.h variables (init12.h is included in gcm18_init.h)
 integer :: isi, isf, isg
-!
 !
 !     * common block to hold switches controlling bit-for-bit for development
 !     * testing against CMIP6. A value of unity means use code that should give

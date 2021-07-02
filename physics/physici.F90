@@ -949,8 +949,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: hmn !<
   real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
-  integer :: igs6
-  integer :: igsp
   integer :: ia01
   integer :: ia02
   integer :: ia03
@@ -1001,6 +999,8 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   integer :: ia48
   integer :: ia49
   integer :: ia50
+  integer :: igs6
+  integer :: igsp
   integer :: leva
   real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
   real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$

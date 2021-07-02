@@ -603,6 +603,13 @@ subroutine phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
            end do
         end do
      end do
+  !
+  !     * initialize angle to due e-w for gwd launching to zero for agcm.
+  !     * this will **not** be true for rcm wrapper !
+  !
+     do i=0, ni-1
+        f(n_phierow +i) = 0.0
+     end do
 
   else
 

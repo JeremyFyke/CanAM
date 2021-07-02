@@ -26,6 +26,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phybusalloc_mod
    use ezgrid_mod, only: ezgrid_find_ij0
    use debaexe
+   use agcm_types_mod, only : agcm_config_type, phys_dims
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
@@ -134,6 +135,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !---------------------------------------------------------------------
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
+   type(agcm_config_type) :: gcm_config
 
    F_istat = PHY_ERROR
 
@@ -184,6 +186,11 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
 !--
+   call gcm_config%phys_config%initialize()
+   ! Set dimension over-rides
+   phys_dims%ilg = p_ni
+   phys_dims%ilev = p_nk -1
+
 !     "fudge" to define namelist information to get working
 !     (later integrate with RPN environment).
 !     -----------------------------------------------------

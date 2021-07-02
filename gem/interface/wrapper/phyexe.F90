@@ -20,8 +20,6 @@
 !-------------------------------------- licence end --------------------------------------
 !** s/p phyexe
 
-#include "cppdef_config.h"
-
 subroutine phyexe (e   ,   d,    f,    v, &
                  esiz,dsiz, fsiz, vsiz,   &
                  trnch, kount, ni, nk)
@@ -29,8 +27,15 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use debaexe
   use phy_options
   use phybus
-  use psizes_19
   use em_scenarios_defs, only : ivtau
+  use agcm_types_mod, only : phys_arrays_type
+  use agcm_types_mod, only : options => phys_options
+  use physics_mod,  only : physici
+! Dimensions that are defined in other modules
+  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+  use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa, levox, levoz, nrfp
+  use msizes,    only : ilg, ilev, levs, ntrac, ntraca, ntracna, ntld, im
+  use rdmod,     only : nbs, nbl
   implicit none
   !
   integer :: esiz !<
@@ -85,6 +90,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
 #include "setaexe.cdk"
   !
   ! modules
+  type(phys_arrays_type) :: phys_arrays
   !
   !     general variables:
   !
@@ -185,7 +191,10 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer, dimension(ntracp) :: iaind !<
   ! qmw<<<
 
-  real, pointer, dimension(:, :) :: ometrow
+  real, pointer, dimension(:, :, :) :: isndrot_fp
+  real, pointer, dimension(:, :)    :: igdrrot_fp
+  real, pointer, dimension(:, :)    :: iseedrow_fp
+  real, pointer, dimension(:)       :: kthrol_fp
 
   !
   !***********************************************************************
@@ -230,6 +239,13 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: soit !<
 
   v=0.
+
+!  Workarounds for integer-values isndrot and igdrrot
+  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
+  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
+  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
+#undef PHYPTRDCL
+#include "phys_arrays_gem.inc"
 
   call phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
 
@@ -302,17 +318,17 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     * define whether running with explosive volcanoes or not.
   !
-  iexplvol=0
-#if defined (explvol)
-      iexplvol=1
-#endif
-
+  if (options%explvol) then
+     iexplvol=1
+  else
+     iexplvol=0
+  end if
   !
   !     * setup for cosp.
   !
-#if defined (use_cosp)
+!#if defined (use_cosp)
 !#include cosp_defs
-#endif
+!#endif
 
   !
   !     * initial preparation.
@@ -405,14 +421,11 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     store rpn vertical velocity/p in cccm diagnostic field.
   !
-  nullify(ometrow)
-  if (n_ometrow > 0) ometrow(1:ni, 1:nk-1) => f(n_ometrow:)
-
   do k=1,nk-1
     do i=1,ni
       p            = pressg(i)*shj(i,k)
       wg     (i,k) = -1.*(rgas*tempg(i,k)/(p*grav)) * omeg(i,k)
-      ometrow(i,k) = omeg(i,k)
+      phys_arrays%ometrow(i,k) = omeg(i,k)
     end do
   end do
 
@@ -459,11 +472,9 @@ subroutine phyexe (e   ,   d,    f,    v, &
        icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
        ivtau,                                                           &
        kstart,  kount,    gmt,  moist,                                  &
-         nk,      1, ni,                                                &
-         fsiz,  f,                                                      &
-      itrac,itraflx,                                                    &
+         nk,      1, ni,  itrac,itraflx,                                &
      itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
-     iaind,ntracp,itrsrf,contrac,mw,tmin)
+     iaind,ntracp,itrsrf,contrac,mw,tmin, phys_arrays)
   !======================================================================
   do k=1,nk-1
     do i=1,ni
@@ -551,6 +562,11 @@ subroutine phyexe (e   ,   d,    f,    v, &
     end do
   end do
 
+! Restore integer valued phys_mpi types back to FP bus locations
+  isndrot_fp = real(phys_arrays%isndrot)
+  igdrrot_fp = real(phys_arrays%igdrrot)
+  deallocate(phys_arrays%isndrot)
+  deallocate(phys_arrays%igdrrot)
 
   return
 

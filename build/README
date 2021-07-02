@@ -6,10 +6,10 @@ three libraries/executables:
     3. the main CanAM executable, which can be compiled with 64bit or 32bit precision
 In addition to generating the new makefiles, the main Makefile, again calls 'make'
 
-To add routines to:
-    - the CanDIAG library, add the path to the source file to 'path_names_diag'
-    - the 64bit library, add the path to the source file to 'path_names_64bit'
-    - the main AGCM executable, add the path to the source file to 'path_names_agcm'
+To add/remove routines to/from:
+    - the CanDIAG library, add/remove the path to the source file to 'path_names_diag'
+    - the 64bit library, add/remove the path to the source file to 'path_names_64bit'
+    - the main AGCM executable, add/remove the path to the source file to 'path_names_agcm'
 
 To build the AGCM executable, the user must call 'make' with the following arguments provided:
     CPP_CONFIG_FILE=/PATH/TO/CPPFILE        -> cpp file containing various configuration settins

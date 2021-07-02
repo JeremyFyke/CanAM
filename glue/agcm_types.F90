@@ -15,6 +15,8 @@ module agcm_types_mod
 
  type, public :: phys_options_type
 
+   logical :: carbon
+   logical :: mam
    logical :: flake
    logical :: cslm
    logical :: transient_aerosol_emissions
@@ -190,6 +192,8 @@ subroutine initialize_phys_options( self, nml_unit )
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
   integer, optional,        intent(in   ) :: nml_unit !< Handle to the namelist file
 
+  logical :: carbon = .false.
+  logical :: mam = .false.
   logical :: flake = .false.
   logical :: cslm = .false.
   logical :: transient_aerosol_emissions = .false.
@@ -232,7 +236,7 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: rad_flux_profs = .false.
 
   namelist / phys_options / &
-    flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
+    carbon, mam, flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
@@ -244,6 +248,8 @@ subroutine initialize_phys_options( self, nml_unit )
 
   ! -- The following line can be removed once we start using namelists
 # include "config_phys_from_macros.inc"
+  self%carbon = carbon
+  self%mam = mam
   self%flake = flake
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions

@@ -48,8 +48,8 @@
   MKARR2DN(ometrow,       ometpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(ozrol  ,         ozpal, ILG_DIM_, LEVOZ_DIM_)
   MKARR2DN(ozrow  ,         ozpak, ILG_DIM_, LEVOZ_DIM_)
-  MKARR2DN(qwf0rol,       qwf0pal, ILG_DIM_, ILEV_DIM_)
-  MKARR2DN(qwfmrol,       qwfmpal, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(qwf0rol,       qwf0pal, ILG_DIM_, ILEV_DIM_) ! Only used in the spectral core
+  MKARR2DN(qwfmrol,       qwfmpal, ILG_DIM_, ILEV_DIM_) ! Only used in the spectral core
   MKARR2DN(rhrow  ,         rhpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(salbrol,       salbpal, ILG_DIM_, NBS_DIM_)
   MKARR3DN(salbrot,       salbpat, ILG_DIM_, IM_DIM_, NBS_DIM_)

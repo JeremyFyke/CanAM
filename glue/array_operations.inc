@@ -27,14 +27,6 @@
 #  define IF_BLOCK_END(OPTION)
 
 #  if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
-#    define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), ALLOCABLE_ :: PNAME
-#    define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) real, dimension(:,:,:,:,:), ALLOCABLE_ :: PNAME
-#    define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), ALLOCABLE_ :: PNAME
-#    define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), ALLOCABLE_ :: PNAME
-
 #    define MKARR1DNC(PNAME,PTAR,NI,OPTN) real, dimension(:), ALLOCABLE_ :: PNAME
 #    define MKARR2DNC(PNAME,PTAR,NI,NK,OPTN) real, dimension(:,:), ALLOCABLE_ :: PNAME
 #    define MKARR3DNC(PNAME,PTAR,NI,NK,NN,OPTN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
@@ -44,6 +36,17 @@
 #    define MKSARR3DNC(PNAME,PTAR,NI,NK,NN,OPTN) real, dimension(:,:,:), allocatable :: PNAME
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), allocatable :: PNAME
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), allocatable :: PNAME
+
+#    define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) real, dimension(:,:,:,:,:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), ALLOCABLE_ :: PNAME _INITIA_
+#    define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), ALLOCABLE_ :: PNAME _INITIA_
+
+#    define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
 
 #  else
 #    define MKARR1DN(PNAME,PTAR,NI) real, dimension(NI) :: PNAME

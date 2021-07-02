@@ -1,5 +1,11 @@
 # include "cppdef_config.h"
 # define ENABLE(A) A=.true.
+# ifdef carbon
+  ENABLE(CARBON)
+# endif
+# ifdef mam
+  ENABLE(MAM)
+# endif
 # ifdef flake
   ENABLE(FLAKE)
 # endif
@@ -121,8 +127,8 @@
   ENABLE(RAD_FLUX_PROFS)
 # endif
 
-#undef flake
-#undef cslm
+#undef carbon
+#undef mam
 #undef cslm
 #undef flake
 #undef transient_aerosol_emissions

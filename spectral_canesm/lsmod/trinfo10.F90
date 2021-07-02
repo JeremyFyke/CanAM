@@ -286,7 +286,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4,
+      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4
       common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
       common /itrind/ ia01,ia02,ia03,ia04,ia05
       common /itrind/ ia06,ia07,ia08,ia09,ia10

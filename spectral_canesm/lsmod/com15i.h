@@ -291,25 +291,6 @@ common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
 !
 common /keeptim/ iyear,imdh,myrssti,isavdts
 !
-!     * control arrays used to selectively advect, operate
-!     * physics, specify surface fluxes, name and initialize each tracer.
-!
-integer :: itrnam !<
-integer :: itradv !<
-integer :: itrphs !<
-integer :: itrsrf !<
-integer :: itric !<
-integer :: itrwet !<
-integer :: itrcch !<
-integer :: itrdry !<
-real :: contrac !<
-real :: mw !<
-common /ixcont/ itrnam (ntrac), itradv(ntrac), itrphs(ntrac), &
-                 itrsrf (ntrac), itric (ntrac), itrwet(ntrac), &
-                 itrcch (ntrac), itrdry(ntrac), &
-                 itrlvs (ntrac), itrlvf(ntrac), &
-                 contrac(ntrac), mw    (ntrac)
-!
 !     * indxna,indxa - index values of nonadvected/advected spectral tracers
 !
 integer :: indxna !<
@@ -320,14 +301,6 @@ common /index/ indxa (ntraca)
 !     * tracna - two time-level storage of non-advected tracers on the grid.
 !
 common /naflds/tracna(ip0j * ilev * ntracn + 1,2)
-!
-!     * common block for tracer conservation (itrvar/="   Q").
-!
-common /constr/xsrcrat(ntrac),xsrcrm1(ntrac),xpp(ntrac), &
-                xp0(ntrac),xpm(ntrac),tficxm(ntrac), &
-                xref(ntrac),xpow(ntrac),xmin(ntrac), &
-                tmin(ntrac),xsrc0(ntrac),xsrcm(ntrac), &
-                xscl0(ntrac),xsclm(ntrac)
 
 integer :: phys_parm_iu !<
 common /physparmiu/phys_parm_iu

@@ -1,4 +1,4 @@
-subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
+subroutine pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
                    ilev,dp,throw,rhc,ph,cldt,rmu, &
                    ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                    vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -28,6 +28,7 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   !
   use sdparm
   use compar
+  use tracers_info_mod, only: iaindt
   !
   implicit none
   integer, intent(in) :: il1
@@ -43,12 +44,10 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   integer :: n
   integer :: ns
   integer, intent(in) :: ntrac
-  integer, intent(in) :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in), dimension(ntracp) :: iaind !<
   real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !<
   real, intent(in), dimension(ilg,ilevp1) :: throw !<
   real, intent(in), dimension(ilg,ilev) :: dp !<
@@ -303,7 +302,7 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   msgp2a = ilevp1 - leva + 1
   msgp1a = ilev  - leva + 1
   do ns = 1,ntracs
-    n = iaind(ns)
+    n = iaindt + ns - 1
     trac (1:ilga,1:leva,ns) = xrow(il1:il2,msgp2a:ilevp1,n)
   end do
   !

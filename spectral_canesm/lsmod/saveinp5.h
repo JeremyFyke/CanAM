@@ -164,7 +164,7 @@ if (ntraca>0) then
 #endif
   call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
                 lsrtotal,latotal,lmtotal,gll, &
-                itrspec,ntrspec,ntrac,itrnam,indxa)
+                itrspec,ntrspec,ntrac,indxa)
 end if
 
 !
@@ -175,7 +175,7 @@ isavna=1
 if(ntracn > 0 .and. isavna /= 0) then
    call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
                  lh,kount,lstr,khem,ntrac, &
-                 itrnam,itrlvs,itrlvf,indxna,ntracn,gll,wrks)
+                 indxna,ntracn,gll,wrks)
 end if
 !
 if (ls3hr) then

@@ -11,7 +11,7 @@
 subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                    hmn,hsat,alpha,shat,ql, &
                    euo,edo,dzo,duo,mdo,eps0o, &
-                   jb,lel,jt,mx,j0,jd,wrk,itrphs, &
+                   jb,lel,jt,mx,j0,jd,wrk, &
                    ilev,ilg,il1g,il2g,c0fac,rd,grav,cp,msg)
   !
   !     * feb 02/2017 - m.lazare.    loop 378 modified to support bounds
@@ -46,56 +46,18 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                              ap_fmax
 
   implicit none
-  real :: a
-  real :: ai
-  real :: aw
-  real :: b
-  real :: beta
-  real :: bi
-  real :: bw
-  real :: c0
   real, intent(in) :: c0fac
   real, intent(in) :: cp
-  real :: ddrat
-  real :: eps1
-  real :: eps2
-  real :: epslim
-  real :: estref
-  real :: estu
-  real :: etmp
-  real :: fac
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: il
   integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: itrphs
-  integer :: j
-  integer :: k
   integer, intent(in) :: msg
-  real :: one
-  real :: qstu
-  real :: ratio
   real, intent(in) :: rd
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rrl
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: slp
-  real :: t2s
-  real :: tfreez
-  real :: ttt
-  real :: weight
-  real :: zeps
   !
   !     * i/o fields:
   !
-
-
   real, intent(in)  , dimension(ilg,ilev) :: q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
   real, intent(in)  , dimension(ilg,ilev) :: t !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: p !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
@@ -137,6 +99,39 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   !     * internal work fields:
   !
+  real :: a
+  real :: ai
+  real :: aw
+  real :: b
+  real :: beta
+  real :: bi
+  real :: bw
+  real :: c0
+  real :: ddrat
+  real :: eps1
+  real :: eps2
+  real :: epslim
+  real :: estref
+  real :: estu
+  real :: etmp
+  real :: fac
+  integer :: il
+  integer :: j
+  integer :: k
+  real :: qstu
+  real :: ratio
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: slp
+  real :: t2s
+  real :: tfreez
+  real :: ttt
+  real :: weight
+  real :: zeps
   !
   !     *** the following must be promoted for accuracy !! ! *********
   real*8, dimension(ilg,ilev) :: iprm
@@ -155,7 +150,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real*8, dimension(ilg)      :: hmax
   real*8, dimension(ilg)      :: zuef
   real*8  :: fmax
-  real*8  :: zero
 
   !     ************************************************************
   !
@@ -200,6 +194,9 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real  , parameter :: rrl = 2.501e6
+  real*8, parameter :: zero = 0.
+  real  , parameter :: one = 1.
   !
   common /eps   / a,b,eps1,eps2
   common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
@@ -214,10 +211,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: esw
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   !
-  data rrl     / 2.501e6/
-  data zero    / 0.     /
-  data one     / 1.     /
-  data fmax    / 0.0002 /
   fmax = ap_fmax
   weight = ap_weight
   !----------------------------------------------------------------------
@@ -717,7 +710,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   end do ! loop 975
   !
   return
-end
+end subroutine cldprpc
 
 !> \file
 !! \section sec_theory Theoretical basis

@@ -16,7 +16,7 @@ subroutine rstarth( in,  lu, &
                     lay, icoord,  ptoit,  moist, itrvar, &
                     indxa, &
                     indxna,   tnap,   tnam, &
-                    itrlvs, itrlvf, ivtau, &
+                    ivtau, &
                     p,      c,      t,     es, &
                     pm,     cm,     tm,    esm, &
                     ps,    psm,   phis,   trac,  tracm, &
@@ -226,7 +226,8 @@ subroutine rstarth( in,  lu, &
   !     * in = -1, write-out
   !
   use psizes_19
-  use phys_parm_defs, only: switch_gas_chem
+  use tracers_info_mod, only: ico2
+  use tracers_defs_mod, only: itrlvf, itrlvs
 
 #if (defined(pla) && defined(pam))
       use compar
@@ -244,31 +245,6 @@ subroutine rstarth( in,  lu, &
   real :: f11_ppm
   real :: f12_ppm
 
-  ! Variable names for default tracer index numbers
-  integer :: ilwc
-  integer :: iiwc
-  integer :: ibco
-  integer :: ibcy
-  integer :: ioco
-  integer :: iocy
-  integer :: issa
-  integer :: issc
-  integer :: idua
-  integer :: iduc
-  integer :: idms
-  integer :: iso2
-  integer :: iso4
-  integer :: ihpo
-  integer :: ih2o
-  integer :: ico2
-  ! Additional tracer index values for gas-phase chemistry tracers
-  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
-  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
-  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
-  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
-  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
-  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 
   integer :: i
   integer :: ib
@@ -389,8 +365,6 @@ subroutine rstarth( in,  lu, &
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
 
   !     * common block to hold information pertinent to mpi.
   !     * in particular, this is shared with the i/o routines (for input).
@@ -470,37 +444,6 @@ integer, dimension(nlklm) :: llake !<
   common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
                  f12_ppm, f113_ppm, f114_ppm
   !
-  !     * common block to hold index of tracers.
-  !
-#if defined (pla)
-  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-  common /itrind/ ia01,ia02,ia03,ia04,ia05
-  common /itrind/ ia06,ia07,ia08,ia09,ia10
-  common /itrind/ ia11,ia12,ia13,ia14,ia15
-  common /itrind/ ia16,ia17,ia18,ia19,ia20
-  common /itrind/ ia21,ia22,ia23,ia24,ia25
-  common /itrind/ ia26,ia27,ia28,ia29,ia30
-  common /itrind/ ia31,ia32,ia33,ia34,ia35
-  common /itrind/ ia36,ia37,ia38,ia39,ia40
-  common /itrind/ ia41,ia42,ia43,ia44,ia45
-  common /itrind/ ia46,ia47,ia48,ia49,ia50
-  common /itrind/ igs6,igsp,ico2
-#elif defined (gaschem)
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
-                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
-                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
-                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
-                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
-                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#else
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-#endif
-  !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
@@ -542,6 +485,7 @@ integer, dimension(nlklm) :: llake !<
   !-----------------------------------------------------------------------
 
   msg = ilev - levs
+  nalev = itrlvf - itrlvs + 1
   if (in == +1) then
 
     !                         ========================
@@ -684,10 +628,9 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnap(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -698,10 +641,9 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnam(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -741,10 +683,9 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnap(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -755,10 +696,9 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnam(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -5118,18 +5058,16 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnap(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnap(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
 !
            do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnam(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnam(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
           end if
 #else
@@ -5166,18 +5104,16 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnap(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnap(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
 !
            do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnam(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnam(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
           end if
 #endif

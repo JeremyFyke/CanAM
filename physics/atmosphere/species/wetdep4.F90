@@ -37,42 +37,14 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !---------------
   !
   implicit none
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: grav
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer :: jk
   integer, intent(in) :: jt
-  real :: one
   real, intent(in) :: pcons2
-  real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: vtmpc1
-  real :: ww
-  real :: zbcscav
-  real :: zcolleff
-  real :: zcons1
-  real :: zep
-  real :: zeps
-  real :: zero
-  real :: zftom
-  real :: zicscav
-  real :: zmin
-  real :: zmtof
-  real :: zrho0
   real, intent(in) :: ztmst
-  real :: zzeff
   !
   real, intent(in), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pxtp10 !< Variable description\f$[units]\f$
@@ -92,12 +64,39 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   real, intent(in), dimension(ilg,ilev) :: pfsubl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pdep3d !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: phenry !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
+  !
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: grav
+  integer :: il
+  integer :: jk
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: vtmpc1
+  real :: ww
+  real :: zbcscav
+  real :: zcolleff
+  real :: zcons1
+  real :: zep
+  real :: zeps
+  real :: zftom
+  real :: zicscav
+  real :: zmin
+  real :: zmtof
+  real :: zrho0
+  real :: zzeff
   real, dimension(ilg) :: zdepr !< Variable description\f$[units]\f$
   real, dimension(ilg) :: zdeps !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: pdepr !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: pdeps !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -115,7 +114,8 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv
   !
-  data zero,one /0., 1./
+  real, parameter :: one = 1.
+  real, parameter :: zero = 0.
   !====================================================================
   !     * physical constants
   !
@@ -233,7 +233,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   end do ! loop 160
   !
   return
-end
+end subroutine wetdep4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

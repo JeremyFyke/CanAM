@@ -226,7 +226,6 @@ subroutine core15di(j, joff, &
   real :: sutg
   real :: svtg
   real :: tficqm
-  real :: tficxm
   real :: tfrez
   real :: tgd
   real :: tmin
@@ -249,19 +248,7 @@ subroutine core15di(j, joff, &
   real :: wpm
   real :: wpp
   real :: ww
-  real :: xmin
-  real :: xp0
-  real :: xpm
-  real :: xpow
-  real :: xpp
-  real :: xref
-  real :: xscl0
-  real :: xsclm
   real :: xsfx
-  real :: xsrc0
-  real :: xsrcm
-  real :: xsrcrat
-  real :: xsrcrm1
   real :: xtvi
   real :: xutg
   real :: xvtg

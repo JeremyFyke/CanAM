@@ -45,14 +45,12 @@
       if(itrinit.ne.0)                                         then
         if(ntraca.gt.0)                                        then
           call getrac4(nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                       indxa,itrnam,itric, &
-                       latotal,lmtotal,lsrtotal,gll)
+                       indxa,latotal,lmtotal,lsrtotal,gll)
         endif
 !
         if(ntracn.gt.0)                                        then
           call getracna3(nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
-                          indxna,itrnam,itric,itrlvs,itrlvf, &
-                          ip0j,lon1,nlat,gll)
+                          indxna,ip0j,lon1,nlat,gll)
         endif
       endif
 !

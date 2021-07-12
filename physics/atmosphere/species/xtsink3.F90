@@ -4,7 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
-                   ibco,ibcy,ioco,iocy,issc,iduc, &
                    ilg,il1,il2,ilev,lev,ntrac,ztmst)
   !
   !     * may 24/2017 - m.lazare. for conversion to xc40 supercomputer:
@@ -34,7 +33,27 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     * calculates change due to sedimentation for black/organic carbon,
   !     * coarse-mode dust and coarse-mode seasalt.
   !
+  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, iduc
+
   implicit none
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+
+  real, intent(in) :: ztmst
+  !
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  !
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+
   real :: adens
   real :: afac
   real :: afakt
@@ -48,31 +67,18 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: dfac
   real :: fact
   real :: grav
-  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: inc
   integer :: ind
-  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
   integer :: isd
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer :: iv
   integer :: jk
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: p
   real :: rayon
   real :: rgas
   real :: rgasv
   real :: rgoasq
   real :: rgocp
-  real :: rhmax
   real :: rsddensd
   real :: rsddenss
   real :: rsdmdn
@@ -89,11 +95,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: ww
   real :: xxd
   real :: xxs
-  real :: ymascl
-  real :: ymasna
-  real :: yrdry
-  real :: yrhod
-  real :: yrhow
   real :: z1
   real :: z2
   real :: za
@@ -127,19 +128,9 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: zszs2
   real :: zszs3
   real :: ztc
-  real, intent(in) :: ztmst
   real :: ztref
   real :: zxnewb
   real :: zxnewo
-  !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  !
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -181,7 +172,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !
   real, dimension(ilg,ilev) :: awrk
   real, dimension(ilg) :: rsdmss
-  real, dimension(0:6) :: acoef
   !
   integer, dimension(8) :: date_time
   !
@@ -192,16 +182,17 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv
   !
-  data acoef / .8077e+01, - .2060e+01, - .3918e+00, - .2110e+01, &
-             - .2180e+01, - .7830e+00, - .9358e-01 /
+  real, parameter, dimension(0:6) :: acoef = &
+             [ .8077e+01, -.2060e+01, -.3918e+00, -.2110e+01, &
+              -.2180e+01, -.7830e+00, -.9358e-01 ]
 
-  data ymasna / 22.98977e-03 / ! molecular weight na
-  data ymascl / 35.453e-03   / ! molecular weight cl
-  data yrhod  / 2.165        / ! density dry nacl
-  data yrhow  / 1.           / ! density h2o2
-  data yrdry  / 1.750        / ! mode radius (dry) coarse sea salt
+  real, parameter :: ymasna = 22.98977e-03  ! molecular weight na
+  real, parameter :: ymascl = 35.453e-03    ! molecular weight cl
+  real, parameter :: yrhod  = 2.165         ! density dry nacl
+  real, parameter :: yrhow  = 1.            ! density h2o2
+  real, parameter :: yrdry  = 1.750         ! mode radius (dry) coarse sea salt
   !
-  data rhmax /0.99/
+  real, parameter :: rhmax = 0.99
   !
   integer :: machine
   integer :: intsize
@@ -411,7 +402,7 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   end do ! loop 350
   !
   return
-end
+end subroutine xtsink3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

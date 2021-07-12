@@ -11,11 +11,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                           lcsw,   lclw,  lscosp, alfmod, &
                           il1,    il2,     il1z, il2z, lev, &
-                          itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
-                          ntracp, iaind, &
+                          itrvar, ntrspec,     inp, iexplvol, ivtau, itradv, &
                           igwd, nazmth,    nhar, &
                           kount,    gmt,     day,     dt, &
-                          qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
+                          xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
                           totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                           tscalj, scalj, &
                           fourp1,  nlevo)
@@ -180,7 +179,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * il2z     : integer  : ending   zonal longitude index for this pass.
   !     * lev      : integer  : number of levels + 1
   !     * itrvar   : integer  : tracer variable type.
-  !     * itraflx  : integer  : switch to indicate surface tracer flux input.
+  !     * itradv   : integer  : switch to indicate if tracer is advected or not.
   !     * ntrspec  : integer  : number of spectrally-advected tracers.
   !     * inp      : integer  : t+1 time-index of non-advected tracers.
   !
@@ -193,10 +192,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * day      : real     : day of the year.
   !     * dt       : real     : timestep length (= delt or delt/2)
   !
-  !     * qrefl    : real     : specific humidity lower bound reference
-  !     *                       value for conservation scheme.
-  !     * qrefu    : real     : specific humidity upper bound reference
-  !     *                       value for conservation scheme.
   !     * sref     : real     : reference moisture value for qhyb.
   !     * spow     : real     : power              value for qhyb.
   !     * smin     : real     : minimum moisture   value for qhyb.
@@ -226,8 +221,69 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 #if (defined(pla) && defined(pam))
       use compar
 #endif
+  use tracers_info_mod, only: ico2
+  use tracers_defs_mod, only: sref, spow, smin, qmin
   !
   implicit none
+  real, intent(in) :: alfmod
+  real, intent(in) :: day
+  real, intent(in) :: dt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
+  integer, intent(in) :: igwd
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il1z  !<
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2z  !<
+  integer, intent(in) :: inp
+  integer, intent(in) :: ioff
+  integer, intent(in) :: ioffz
+  integer, dimension(ntrac), intent(in) :: itradv
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
+  integer, intent(in) :: j
+  integer, intent(in) :: joff
+  integer, intent(in) :: joffz
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: nadim
+  integer, intent(in) :: nazmth
+  integer, intent(in) :: ncdim
+  integer, intent(in) :: nhar
+  integer, intent(in) :: nlevi
+  integer, intent(in) :: nlevo
+  integer, intent(in) :: ntrspec
+  !
+  !     * output fourier arrays (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
+  !
+  !     * input fourier array (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
+  !
+  !     * additional i/o arrays.
+  !
+  real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
+  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
+  !
+  !     * logical :: switches.
+  !
+  logical, intent(in) :: envelop !<
+  logical, intent(in) :: gspong !<
+  logical, intent(in) :: gnogwds !<
+  logical, intent(in) :: gnogwdh !<
+  logical, intent(in) :: gnogwdm !<
+  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+!
   real :: a
   real :: a1sgj
   real :: a2sgj
@@ -236,7 +292,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: afact
   real :: ag
   real :: ah
-  real, intent(in) :: alfmod
   real :: asq
   real :: b1sgj
   real :: b2sgj
@@ -252,7 +307,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real, intent(in) :: day
   real :: daylnt
   real :: db
   real :: delt
@@ -265,7 +319,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: dq
   real :: dsgj
   real :: dshj
-  real, intent(in) :: dt
   real :: dtadv
   real :: dx
   real :: esg
@@ -277,7 +330,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: fs
   real :: ft
   real :: fx
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: grav
   real :: hs
   real :: hv
@@ -293,23 +345,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: idiv
   integer :: ie
   integer :: iepr
-  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ifax
   integer :: ifaxd
   integer :: ifdiff
-  integer, intent(in) :: igwd
   integer :: il
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il1z  !<
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2z  !<
   integer :: ilevx
   integer :: imdh
   integer :: incd
-  integer, intent(in) :: inp
   integer :: iocean
-  integer, intent(in) :: ioff
-  integer, intent(in) :: ioffz
   integer :: iosic
   integer :: iowat
   integer :: iqen
@@ -328,21 +371,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: istr
   integer :: iten
   integer :: itrac
-  integer, intent(in) :: itraflx
   integer :: itrick
-  integer :: itrlvf
-  integer :: itrlvs
-  integer, intent(in) :: itrvar
   integer :: iulak
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer, intent(in) :: j
   integer :: jlatpr
-  integer, intent(in) :: joff
-  integer, intent(in) :: joffz
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kstart
   integer :: ktotal
   integer :: l
@@ -352,7 +386,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: len_ir
   integer :: len_maxd
   integer :: len_maxp
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: levsx
   integer :: lh
   integer :: lonslx
@@ -368,19 +401,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: msg
   integer :: myrssti
   integer :: n
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
   integer :: nc4to8
-  integer, intent(in) :: ncdim
   integer :: ndays
   integer :: newrun
-  integer, intent(in) :: nhar
   integer :: nlatx
-  integer, intent(in) :: nlevi
-  integer, intent(in) :: nlevo
   integer :: nsecs
-  integer, intent(in) :: ntracp  !<
-  integer, intent(in) :: ntrspec
   real :: pg
   real :: pi
   real :: pressg
@@ -389,10 +414,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: pstg
   real :: ptoit
   real :: qfso
-  real, intent(in) :: qmin
   real :: qold
-  real, intent(in) :: qrefl
-  real, intent(in) :: qrefu
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -416,16 +438,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: shb
   real :: shj
   real :: shtj
-  real, intent(in) :: smin
-  real, intent(in) :: spow
-  real, intent(in) :: sref
   real :: tctoff
   real :: tendfac
   real :: tficqm
-  real :: tficxm
   real :: tfrez
   real :: tg
-  real :: tmin
   real :: tracg
   real :: tracna
   real :: tractg
@@ -442,29 +459,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: wpp
   real :: ww
   real :: wx
-  real :: xmin
   real :: xold
-  real :: xp0
-  real :: xpm
-  real :: xpow
-  real :: xpp
-  real :: xref
-  real :: xscl0
-  real :: xsclm
   real :: xsfx
-  real :: xsrc0
-  real :: xsrcm
-  real :: xsrcrat
-  real :: xsrcrm1
   real :: xtvi
-  !
-  !     * output fourier arrays (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
-  !
-  !     * input fourier array (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
   !
   !     * dynamic memory pointer for scratch array "SC".
   !
@@ -488,9 +485,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real, intent(in), dimension(ilev,ntrac,ntask_p) :: tficxj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev,ntrac,ntask_p) :: tphsxj !< Variable description\f$[units]\f$
   !
-  !     * additional i/o arrays.
-  !
-  integer, intent(in), dimension(ntracp) :: iaind   !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -533,18 +527,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real, dimension(ilg,ilev,ntrac)   :: xorow !<
   real, dimension(ilg)              :: radjn !<
   real, dimension(ilg)              :: arearow !<
-  !
-  !     * logical :: switches.
-  !
-  logical, intent(in) :: envelop !<
-  logical, intent(in) :: gspong !<
-  logical, intent(in) :: gnogwds !<
-  logical, intent(in) :: gnogwdh !<
-  logical, intent(in) :: gnogwdm !<
-  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -847,7 +829,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     if (itradv(n) /= 0) then
 #if defined specified_co2
-          if (itrnam(n) == nc4to8(" CO2")) then
+          if (n == ico2) then
             cycle
           end if
 #endif
@@ -933,9 +915,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,         &
                     ivtau,                                                            &
                     kstart,  kount,    gmt,  moist,                                   &
-                    lev,    il1,    il2,                    itrac,itraflx,            &
-                    itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,           &
-                    iaind,ntracp,itrsrf,contrac,mw,tmin)
+                    lev,    il1,    il2, itrac)
   !======================================================================
   if (.not.speccor) then
     !
@@ -1108,7 +1088,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         !
         tendfac = xtg(il,l,n)
 #if defined carbon
-          if (itrnam(n) == nc4to8(" CO2")) then
+          if (n == ico2) then
             tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
           end if
 #endif

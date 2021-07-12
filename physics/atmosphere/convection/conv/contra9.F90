@@ -6,10 +6,9 @@
 
 subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
-                    dp,pressg,mb,eps0,jb,jt,mx,jd,itrphs,itrcch, &
+                    dp,pressg,mb,eps0,jb,jt,mx,jd, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
-                    ntraca,iu,iv,inh3,ihno3, &
-                    io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
+                    ntraca,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
@@ -59,81 +58,15 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *               k. von salzen.
   !     * sep 18/2000 - k. von salzen. original version based on narcm code.
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+
   implicit none
-  real :: aco2
-  real :: aconvf
-  real :: acort
-  real :: adelta
-  real :: aexp
-  real :: af1
-  real :: af2
-  real :: afakt
-  real :: afcl
-  real :: afco3
-  real :: afhso
-  real :: afnh4
-  real :: afno3
-  real :: afoh
-  real :: afrah
-  real :: afras
-  real :: afs
-  real :: agtco2
-  real :: agthcl
-  real :: agthno3
-  real :: agtnh3
-  real :: agtso2
-  real :: agtso4
-  real :: ahno3
-  real :: ai
-  real :: amcl
-  real :: amh
-  real :: amhcl
-  real :: amnh4
-  real :: amno3
-  real :: amr2m
-  real :: amso3
-  real :: amso4
-  real :: amssani
-  real :: amsscat
-  real :: amsscl
-  real :: amssso4
-  real :: amuo
-  real :: anh3
-  real :: ap1
-  real :: ap2
-  real :: asrco2
-  real :: asrhno
-  real :: asrhpo
-  real :: asrnh3
-  real :: asro3
-  real :: asrphob
-  real :: asrso2
-  real :: asrso4
-  real :: assmr
-  real :: atmp
-  real :: atval
-  real :: atvo3
-  real :: aw
-  real :: beta
-  real :: bi
-  real :: bw
-  real :: c0
   real, intent(in) :: c0fac
-  real :: ccd
-  real :: ccu
   real, intent(in) :: dt
   real, intent(in) :: eps1
-  real :: entwgt1, entwgt2, velwgt1, velwgt2
-  real :: fac
-  real :: fact
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  real :: hpot
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -141,41 +74,15 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
-  integer :: j
-  integer :: l
   integer, intent(in) :: msg
-  integer :: n
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real :: one
-  real :: opem1
-  real :: opem10
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rog
-  real :: rufac
-  real :: scat
-  real :: slp
-  real :: so2t
-  real :: so4a
-  real :: so4t
-  real :: t2s
-  real :: tfreez
-  real :: ycom3l
-  real :: yeps
-  real :: yrhow
-  real :: ysmall
-  real :: ysmass
-  real :: zero
-  real :: zrhoh
-  real :: zrhol
   !
   !     * output arrays.
   !
@@ -231,9 +138,82 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
 
-  integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
-
+  real :: aco2
+  real :: aconvf
+  real :: acort
+  real :: adelta
+  real :: aexp
+  real :: af1
+  real :: af2
+  real :: afakt
+  real :: afcl
+  real :: afco3
+  real :: afhso
+  real :: afnh4
+  real :: afno3
+  real :: afoh
+  real :: afrah
+  real :: afras
+  real :: afs
+  real :: agtco2
+  real :: agthcl
+  real :: agthno3
+  real :: agtnh3
+  real :: agtso2
+  real :: agtso4
+  real :: ahno3
+  real :: ai
+  real :: amcl
+  real :: amh
+  real :: amhcl
+  real :: amnh4
+  real :: amno3
+  real :: amr2m
+  real :: amso3
+  real :: amso4
+  real :: amssani
+  real :: amsscat
+  real :: amsscl
+  real :: amssso4
+  real :: amuo
+  real :: anh3
+  real :: ap1
+  real :: ap2
+  real :: asrco2
+  real :: asrhno
+  real :: asrhpo
+  real :: asrnh3
+  real :: asro3
+  real :: asrphob
+  real :: asrso2
+  real :: asrso4
+  real :: assmr
+  real :: atmp
+  real :: atval
+  real :: atvo3
+  real :: aw
+  real :: bi
+  real :: bw
+  real :: c0
+  real :: entwgt1, entwgt2, velwgt1, velwgt2
+  real :: fac
+  real :: fact
+  real :: hpot
+  integer :: il
+  integer :: j
+  integer :: l
+  integer :: n
+  real :: rufac
+  real :: scat
+  real :: slp
+  real :: so2t
+  real :: so4a
+  real :: so4t
+  real :: t2s
+  real :: tfreez
+  real :: zrhoh
+  real :: zrhol
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -247,9 +227,22 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  !
+  !     * parameters.
+  !
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: yeps   = 1.e-20
+  real, parameter :: yrhow  = 1.e+03
+  real, parameter :: ysmall = 1.e-33
+  real, parameter :: ysmass = 32.06e-03
+  real, parameter :: beta   = .5
+  real, parameter :: ccu = 0.
+  real, parameter :: ccd = 0.
 
-
-
+  real, parameter :: zero   = 0.
+  real, parameter :: one    = 1.
+  real, parameter :: opem1  = 1.e-1
+  real, parameter :: opem10 = 1.e-10
   !
   !     * internal work arrays.
   !
@@ -277,25 +270,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: krit2
   logical, intent(inout) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
   !
-  !     * parameters.
-  !
-  parameter (ycom3l = 1.e+03)
-  parameter (yeps   = 1.e-20)
-  parameter (yrhow  = 1.e+03)
-  parameter (ysmall = 1.e-33)
-  parameter (ysmass = 32.06e-03)
-  parameter (beta   = .5)
-  parameter (ccu = 0.)
-  parameter (ccd = 0.)
-  !
   !     * common declarations.
   !
   common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
   !
-  data zero    / 0.     /
-  data one     / 1.     /
-  data opem1   / 1.e-1  /
-  data opem10  / 1.e-10 /
   !-----------------------------------------------------------------------
   kchem = .true.
   asrso4 = 0.9
@@ -361,7 +339,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     * calculate updraft properties for passive tracers.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0 .and. itrcch(n) == 0) then
+    if (modl_tracers(n)%phs > 0 .and. modl_tracers(n)%cch == 0) then
       do j = ilev - 1,msg + 1, - 1
         do il = il1g,il2g
           if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
@@ -763,12 +741,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     !
     do n = 1,ntrac
       if (ipam == 0) then
-        krit1 = itrcch(n) /= 0 .and. &
+        krit1 = modl_tracers(n)%cch /= 0 .and. &
                 (n /= iso2 .and. n /= iso4 .and. n /= ihpo)
-        krit2 = itrcch(n) == - 1
+        krit2 = modl_tracers(n)%cch == - 1
       else
-        krit1 = itrcch(n) /= 0
-        krit2 = itrcch(n) == - 1 .or. n == ihpo
+        krit1 = modl_tracers(n)%cch /= 0
+        krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
       end if
       if (krit1) then
         if (krit2) then
@@ -805,7 +783,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** convert scavenging rates to kg/kg/sec.
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           ru(il,l,n) = ru(il,l,n) * mbc(il) * dz(il,l) * xu(il,l,n) * dsr(il,l) &
@@ -819,7 +797,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** of rain (units kg/m**2/sec).
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do l = ilev - 1,msg + 2, - 1
         do il = il1g,il2g
           if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
@@ -836,7 +814,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** in the downdraft (units kg/kg/sec).
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do il = il1g,il2g
         l = mx(il)
         sumdx(il,n) = sumdx(il,n) * grav * dsr(il,l)/(100. * dp(il,l))
@@ -855,7 +833,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end do ! loop 910
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do j = msg + 2,ilev
         do il = il1g,il2g
           if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
@@ -922,7 +900,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   call xtend5(dudt,dvdt,xga,xfa,xua,xda,dxdt,x,xf,xu,xd, &
               sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
-              pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+              pressg,mbc,ambcor,jb,jt,mx,dt,grav,rog, &
               ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca, &
               lstag,pstag,pfstag)
   !
@@ -935,7 +913,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 520
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           if (dxdt(il,l,n) < 0. ) then
@@ -948,7 +926,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end if
   end do ! loop 527
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           dxdt(il,l,n) = dxdt(il,l,n) * sumdx(il,n)
@@ -990,7 +968,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end if
   !
   return
-end
+end subroutine contra9
 
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -20,10 +20,7 @@ subroutine physici(jlat, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
                          kstart,  kount,    gmt,  moist, &
-                         lev,    il1,    il2, &
-                         itrac,itraflx, &
-                         itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin)
+                         lev,    il1,    il2, itrac)
   !
   !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
@@ -595,17 +592,93 @@ subroutine physici(jlat, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
+                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc, itraflx
+  use tracers_defs_mod, only: ilaun
   !
   implicit none
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  integer, intent(in) :: icsw
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
+  integer, intent(in) :: igwd
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: incd
+  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
+  integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
+  integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
+  integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
+  integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
+  integer, intent(in) :: jlat
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
+  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
+  integer, intent(in) :: moist
+  integer, intent(in) :: nadim
+  integer, intent(in) :: nazmth
+  integer, intent(in) :: ncdim
+  integer, intent(in) :: nhar
+  !
+  !     * i/o arrays transformed from spectral domain.
+  !
+  real, intent(in),   dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xtg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xorow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: ug !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: utg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: vg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: vtg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: ttg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: wg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
+  !
+  !     * vertical levelling information.
+  !
+  real, intent(in),   dimension(ilg,lev)          :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  !
+  !     * other i/o arrays/variables passed through call.
+  !
+  real, intent(in),   dimension(ilg)              :: radj   !< Latitude \f$[radians]\f$
+  real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)              :: jl !<
+  !
+  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
+  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical :: lstag !< Variable description\f$[units]\f$
+  logical, intent(in) :: gspong !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
+  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
+  !
   real :: air_mwg
   real :: beta
   real :: co2_mwg
   real :: const
   real :: cpograv
   real :: csdf
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: dqodt
-  real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real :: dtodt
   real :: duodt
   real :: duodtg
@@ -624,57 +697,23 @@ subroutine physici(jlat, &
   real :: fsgcfact
   real :: fsgfact
   real :: fssfact
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: gust1
   real :: gust2
   real :: gustfac
 
-  ! Variable names for default tracer index numbers
-  integer :: ilwc
-  integer :: iiwc
-  integer :: ibco
-  integer :: ibcy
-  integer :: ioco
-  integer :: iocy
-  integer :: issa
-  integer :: issc
-  integer :: idua
-  integer :: iduc
-  integer :: idms
-  integer :: iso2
-  integer :: iso4
-  integer :: ihpo
-  integer :: ih2o
-  integer :: ico2
-  ! Additional tracer index values for gas-phase chemistry tracers
-  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
-  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
-  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
-  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
-  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
-  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 
   integer :: i
   integer :: iactive_rt
   integer :: ib
   integer :: icosp
-  integer, intent(in) :: icsw
   integer :: ictemmod
   integer :: idamp
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ifizcon
   integer :: ifizgwd
-  integer, intent(in) :: igwd
   integer :: ii
   integer :: il
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: ilaun
   integer :: ilbad
   integer :: imam
-  integer, intent(in) :: incd
   integer :: iosic
   integer :: iowat
   integer :: iozchem
@@ -686,50 +725,29 @@ subroutine physici(jlat, &
   integer :: irlic
   integer :: irlwt
   integer :: isavls
-  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
-  integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
-  integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
-  integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer :: istagg
   integer :: isvaod
   integer :: isvchem
   integer :: isvconv
   integer :: isvdust
   integer :: itilerad
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer, intent(in) :: itraflx
   integer :: itune
   integer :: iulak
   integer :: iunstagg
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: jk
-  integer, intent(in) :: jlat
   integer :: jlatt
   integer :: jptbad
   integer :: k
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kountt
   integer :: ksalb
-  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer :: len
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   integer :: lptbad
   integer :: m
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
-  integer, intent(in) :: moist
   integer :: msg
   integer :: mtop
   integer :: n
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
-  integer, intent(in) :: ncdim
-  integer, intent(in) :: nhar
-  integer, intent(in) :: ntracp  !< Variable description\f$[units]\f$
   real :: p
   real :: pbot1
   real :: pbot2
@@ -768,42 +786,6 @@ subroutine physici(jlat, &
   real :: zero
   !
 #include "comrow12.h"
-  !
-  !     * i/o arrays transformed from spectral domain.
-  !
-  real, intent(in),   dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xtg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xorow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: ug !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: utg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: vg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: vtg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: ttg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: wg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
-  !
-  !     * vertical levelling information.
-  !
-  real, intent(in),   dimension(ilg,lev)          :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  !
-  !     * other i/o arrays/variables passed through call.
-  !
-  real, intent(in),   dimension(ilg)              :: radj   !< Latitude \f$[radians]\f$
-  real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: jl !<
-  integer, intent(in), dimension(ntracp)          :: iaind   !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
-  real, intent(in),   dimension(ntrac)            :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
   !
   !     * general internal work space.
   !
@@ -949,58 +931,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: hmn !<
   real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
-  integer :: igs6
-  integer :: igsp
-  integer :: ia01
-  integer :: ia02
-  integer :: ia03
-  integer :: ia04
-  integer :: ia05
-  integer :: ia06
-  integer :: ia07
-  integer :: ia08
-  integer :: ia09
-  integer :: ia10
-  integer :: ia11
-  integer :: ia12
-  integer :: ia13
-  integer :: ia14
-  integer :: ia15
-  integer :: ia16
-  integer :: ia17
-  integer :: ia18
-  integer :: ia19
-  integer :: ia20
-  integer :: ia21
-  integer :: ia22
-  integer :: ia23
-  integer :: ia24
-  integer :: ia25
-  integer :: ia26
-  integer :: ia27
-  integer :: ia28
-  integer :: ia29
-  integer :: ia30
-  integer :: ia31
-  integer :: ia32
-  integer :: ia33
-  integer :: ia34
-  integer :: ia35
-  integer :: ia36
-  integer :: ia37
-  integer :: ia38
-  integer :: ia39
-  integer :: ia40
-  integer :: ia41
-  integer :: ia42
-  integer :: ia43
-  integer :: ia44
-  integer :: ia45
-  integer :: ia46
-  integer :: ia47
-  integer :: ia48
-  integer :: ia49
-  integer :: ia50
   integer :: leva
 real,   dimension(ilg)              :: atau
 real,   dimension(ilg,ilev)         :: sgpp !<
@@ -1414,36 +1344,6 @@ real :: eplaunch
   common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
   common /param5/ coni,   deni,  sicmin,dfsic,conf
   !
-  !     * common block to hold index of tracers.
-  !
-#if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ia01,ia02,ia03,ia04,ia05
-      common /itrind/ ia06,ia07,ia08,ia09,ia10
-      common /itrind/ ia11,ia12,ia13,ia14,ia15
-      common /itrind/ ia16,ia17,ia18,ia19,ia20
-      common /itrind/ ia21,ia22,ia23,ia24,ia25
-      common /itrind/ ia26,ia27,ia28,ia29,ia30
-      common /itrind/ ia31,ia32,ia33,ia34,ia35
-      common /itrind/ ia36,ia37,ia38,ia39,ia40
-      common /itrind/ ia41,ia42,ia43,ia44,ia45
-      common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp,ico2
-#elif defined (gaschem)
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
-                      itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
-                      itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
-                      itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
-                      ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
-                      itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                      ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#else
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-#endif
 
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
@@ -1458,17 +1358,6 @@ real :: eplaunch
 #endif
 #endif
 
-  integer, intent(in), dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
-  integer, intent(in), dimension(ntrac) :: itrdry !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrsrf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: contrac !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: mw !< Variable description\f$[units]\f$
-  !
   real, dimension(ilg,ilev,ntrac) :: xemis !<
   !
   !     * COMMON BLOCK TO HOLD INFORMATION OF EARTH'S ECCENTRIC ORBIT.
@@ -1537,16 +1426,6 @@ real :: eplaunch
   !
   common /salbcom/ ksalb
   !
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical :: lstag !< Variable description\f$[units]\f$
-  logical, intent(in) :: gspong !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
-  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -1560,7 +1439,6 @@ real :: eplaunch
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  common /non_oro/ilaun
   !
   real, parameter :: cldwatmin = 0. !<
   !
@@ -1882,7 +1760,7 @@ real :: eplaunch
     !       * line to interpolate to current timestep.
     !
     do n=1,ntrac
-      if (itrsrf(n)==1) then
+      if (modl_tracers(n)%srf==1) then
         call intfld(xsfxrow(1,n),xsfxrol(1,n), &
                         il1,il2,ilg,delt,gmt,iday,mdayt)
       end if
@@ -2307,7 +2185,7 @@ real :: eplaunch
               clrfr,zfrain,cvarrow,cvmcrow,cvsgrow,pbltrow,qc,rhc, &
               clrfs,zfsubl,qcwvar,xlmrow,svarrow, &
               almcrow,almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
-              ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke, &
+              ipam,isavls,icosp,itke, &
               rmixrol,smixrol,rrefrol,srefrol, &
               aggrol,autrol,cndrol,deprol, &
               evprol,frhrol,frkrol,frsrol, &
@@ -2403,12 +2281,12 @@ real :: eplaunch
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
-                 sgpp,dshj,shj,cszrow,pressg,iaind,ntracp,    &
+                 sgpp,dshj,shj,cszrow,pressg,                 &
                  sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
                  hno3phs,nh3phs,nh4phs,isvchem,               &
                  dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                  zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                 itrwet,iso2,idms,ihpo,kount,dtadv,nlatj,     &
+                 kount,dtadv,nlatj,     &
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
@@ -2420,9 +2298,7 @@ real :: eplaunch
                     wdlsrow,slo3row,slhprow,phlrow,isvchem, &
                     wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                    clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
-                    iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                    ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
+                    clrfr,clrfs,zfsubl,itrac,kount,dtadv,nlatj,&
                     saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 
@@ -2541,9 +2417,9 @@ real :: eplaunch
 !
 !     * save aerosol burdens before convection.
 !
-      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow,iaind, &
-              dshj,pressg,grav,ntrac,ntracp,il1,il2,ilg,ilev, &
-                    ilevp1,msg)
+      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
+                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   ilevp1,msg)
 #endif
   !
   !     * deep and shallow convection driver.
@@ -2568,16 +2444,14 @@ real :: eplaunch
                   ilev,ilev-1,lev,ilg,il1,il2,                     &
                   rgas,grav,cpres,delt,dtadv,jlat,kount,           &
                   isvchem,isvconv,saverad,ifizcon,                 &
-                  ntrac,itrac,itrphs,itrcch,                       &
-                  iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy,    &
-                  ioco,iocy,ipam,lstag)
+                  ntrac,itrac,ipam,lstag)
 #if (defined(pla) && defined(pam))
 !
 !     * save aerosol burdens after convection.
 !
-      call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow,iaind, &
-              dshj,pressg,grav,ntrac,ntracp,il1,il2,ilg,ilev, &
-                    ilevp1,msg)
+      call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
+                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   ilevp1,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
 !
@@ -4082,8 +3956,8 @@ real :: eplaunch
   !
   facsf=dtadv*grav
   do n=1,ntrac
-    xmmr=contrac(n)*mw(n)/air_mwg
-    if (itrsrf(n)>=1) then
+    xmmr=modl_tracers(n)%bndc*modl_tracers(n)%mw/air_mwg
+    if (modl_tracers(n)%srf>=1) then
       do il=il1,il2
         xsfxinj=xsfxrow(il,n)
         if (n==ico2) then
@@ -4110,13 +3984,13 @@ real :: eplaunch
 #endif
 #endif
 #endif
-    else if (itrsrf(n)==-1) then
+    else if (modl_tracers(n)%srf==-1) then
       do il=il1,il2
         xsfxrow(il,n)     = (xmmr-xrow(il,ilev+1,n))* &
                                 (dshj(il,ilev)*pressg(il))/facsf
         xrow(il,ilev+1,n) = xmmr
       end do
-    else if (itrsrf(n)==-2) then
+    else if (modl_tracers(n)%srf==-2) then
       do il=il1,il2
         xsfxrow(il,n) = (xmmr-xrow(il,2,n))* &
                             (dshj(il,1)*pressg(il))/facsf
@@ -4134,7 +4008,6 @@ real :: eplaunch
 !
 #ifndef pla
       call xtsink3(xrow,pressg,dshj,shj,throw(1,2),hrow(1,2),shtj, &
-              ibco,ibcy,ioco,iocy,issc,iduc, &
               ilg,il1,il2,ilev,lev,ntrac,dtadv)
 #endif
 !
@@ -4169,9 +4042,7 @@ real :: eplaunch
               shj,ticn,snorowl,zsoi,qrow(1,2),zsnm, &
               zfor,depbrol,dd4row,dd6row, &
               dddrow,ddbrow,ddorow,ddsrow, &
-              saverad,isvchem, &
-              ibco,ibcy,ioco,iocy,issa,issc, &
-              idua,iduc,iso2,iso4,ipam,dtadv, &
+              saverad,isvchem,ipam,dtadv, &
               ilg,il1,il2,ilev,lev,ntrac)
 #if defined (xtradust)
       do il=il1,il2
@@ -4217,7 +4088,7 @@ real :: eplaunch
                      utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
                      sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
                      shj,        dsgj,      dshj,      cvsgrow, zclf, &
-                     itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+                     iowat,   iosic, &
                      dtadv,      ilg,       il1,       il2,     im, &
                      ilev,       ilev+1,    levs,      ntrac,   ipam, &
                      isavls,     saverad,   savebeg)
@@ -4241,7 +4112,7 @@ real :: eplaunch
                   utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
                   sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
                   shj,        dsgj,      dshj,      cvsgrow, &
-                  itrphs,     ilwc,      iiwc,      iowat,   iosic, &
+                  iowat,   iosic, &
                   dtadv,      delt,      ilg,       il1,     il2, &
                   im,         ilev,      ilev+1,    levs,    ntrac,    &
                   ipam,       isavls,    saverad,   savebeg           )
@@ -4320,8 +4191,8 @@ real :: eplaunch
                 pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                 rembrow,recbrow,rivbrow,privrow,rimbrow, &
                 ricbrow, &
-                xrow,sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
-                il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                xrow,sfrcrol,ilg,ilevp1,ntrac,msgp2, &
+                il1,il2, &
                 ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                 qtn,hmn,rhc,hrow(1,2),wg,wsub,zmratep,zmlwc,zfsnow, &
                 zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -4358,7 +4229,7 @@ real :: eplaunch
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.
 !
-      call pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
+      call pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
               ilev,dp,throw,rhc,ph,cldtrol,cszrow, &
               ssldrow,ressrow,vessrow,dsldrow,redsrow, &
               vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &

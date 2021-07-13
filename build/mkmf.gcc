@@ -21,7 +21,7 @@ endif
 endif
 
 # Build the FFLAGS variable based on requested configurations
-FFLAGS_DEFAULT = -fbacktrace -cpp -I/localscratch/nswart.50803911.0/canesm/CanAM/build/include
+FFLAGS_DEFAULT = -fbacktrace -cpp 
 FFLAGS = $(FFLAGS_DEFAULT)
 FFLAGS_64BIT = -fdefault-real-8 -fdefault-integer-8
 FFLAGS_OPENMP = -fopenmp

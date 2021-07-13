@@ -605,6 +605,7 @@ subroutine physici(jlat, &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol, &
                              switch_decay_strat_aerosol, &
+                             switch_use_tke,             &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem

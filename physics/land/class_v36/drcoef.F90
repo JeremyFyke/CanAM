@@ -73,7 +73,6 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: itke
   integer :: jl !<
   integer :: i !<
 

@@ -55,11 +55,11 @@ subroutine init_phys_parm(mynode)
   print_phys_checksums = .false.            ! If true, print checksums of physici
 
   !--- Set the default switches
-  switch_use_tke = .false.
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
-  switch_solar_refraction = .true. ! Default is .true., refract direct-beam in solar radiative transfer
+  switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
-  switch_gas_chem = .false.            ! Default F: do not run gas chemistry
+  switch_gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  switch_use_tke = .false.             ! Default is .false., do not use tke
 
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
@@ -108,6 +108,7 @@ subroutine init_phys_parm(mynode)
       write(STDOUT,*)' '
       ! make sure the switches namelist was actually found
       if ( phys_parm_err == 0 ) then
+        write(STDOUT,*) "init_phys_parm.F90: switches are"
         write(STDOUT,switches)
       else
         write(STDOUT,*) "WARNING: Unable to read switches namelist from", &

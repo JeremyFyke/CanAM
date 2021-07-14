@@ -418,7 +418,7 @@ implicit none
     real, target :: qtpfpam(ip0j)
     real, target :: qtphpam(ip0j)
     real, target :: qtptpam(ip0j)
-    real, target :: radjpak(ip0j)
+    real*8, target :: radjpak(ip0j)
     real, target :: rainspal(ip0j)
     real, target :: sicnpak(ip0j)
     real, target :: sicpak (ip0j)
@@ -452,7 +452,7 @@ implicit none
     real, target :: vfspal (ip0j)
     real, target :: vfsipal(ip0j)
     real, target :: vfsopal(ip0j)
-    real, target :: wjpak  (ip0j)
+    real*8, target :: wjpak  (ip0j)
     real, target :: rkmpak (ip0j,ilev)  ! momentum eddy diffusivities
     real, target :: rkhpak (ip0j,ilev)  ! temperature eddy diffusivities
     real, target :: rkqpak (ip0j,ilev)  ! water vapour eddy diffusivities

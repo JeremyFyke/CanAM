@@ -76,8 +76,8 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer :: imclev
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer :: imclev
   integer :: imcons
   integer :: ipreal
   integer :: l

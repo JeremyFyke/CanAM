@@ -1,23 +1,26 @@
 !> Extends the basic phys_mpi module with any specific changes needed for the spectral dynamical core
+#include "memory_macros.h"
 module phys_spectral_mod
 
-  use agcm_types_mod, only : phys_mpi_type
+  use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : dims => phys_dims
 
   implicit none; private
 
-  !> Extension of the phys_mpi type needed for interfacing the physics with the spectral dynamical core
-  type, public, extends(phys_mpi_type) :: phys_spectral_type
+  !> Extension of the phys_arrays type needed for interfacing the physics with the spectral dynamical core
+  type, public, extends(phys_arrays_type) :: phys_spectral_type
     contains
     procedure, public :: constructor
     procedure, public :: destructor
     procedure, public:: setup
   end type phys_spectral_type
 
+  logical :: default_declare = .true.
+
   contains
 
-!> Sets up the arrays in phys_mpi_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
+!> Sets up the arrays in phys_arrays_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
 !! For static allocation, nothing is done.
   subroutine constructor( self )
 ! Dimensions that are defined in other modules
@@ -26,7 +29,7 @@ module phys_spectral_mod
     use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm
     use rdmod,     only : nbs, nbl
 
-    class(phys_spectral_type), intent(inout) :: self   !< The phys_mpi type to be all allocated
+    class(phys_spectral_type), intent(inout) :: self   !< The phys_arrays type to be all allocated
 
     integer, pointer :: nrfp, ntld, ilev, ilg, ntrac, levoz, levox, im, levsa
 
@@ -34,29 +37,29 @@ module phys_spectral_mod
     ntrac => dims%ntrac;  levoz => dims%levoz;   levox => dims%levox;
     im => dims%im; levsa => dims%levsa
 
-#if defined(_DYNAMIC_ALLOCATION)
-#undef PHYARRDCL
-#define ALLOC_
-#undef ASSIGN_
-#undef DEALLOC_
-#include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#  undef PHYARRDCL
+#  define ALLOC_
+#  undef ASSIGN_
+#  undef DEALLOC_
+#  include "array_operations.inc"
+#  include "phys_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION
 
   end subroutine constructor
 
-!> Deallocate all the arrays used in the phys_mpi type
+!> Deallocate all the arrays used in the phys_arrays type
   subroutine destructor(self)
     class(phys_spectral_type), target, intent(inout) :: self
 
 #ifdef _DYNAMIC_ALLOCATION
-#undef PHYARRDCL
-#undef ALLOC_
-#undef ASSIGN_
-#define DEALLOC_
-#include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
-#endif ! DYNAMIC_ALLOCATION
+#  undef PHYARRDCL
+#  undef ALLOC_
+#  undef ASSIGN_
+#  define DEALLOC_
+#  include "array_operations.inc"
+#  include "phys_arrays.inc"
+#endif
 
   end subroutine destructor
 
@@ -76,7 +79,6 @@ module phys_spectral_mod
     integer,                   intent(in   ) :: kount  !< Current timestep of the model
     integer,                   intent(in   ) :: kstart !< First timestep of the model
 
-
     integer :: nil, ioff1, ioff2
 
     nil = il2-il1+1
@@ -92,11 +94,11 @@ module phys_spectral_mod
 #define POINT_
 #undef ASSIGN_
 #else
-      stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//
-           'for phys_mpi must be specified at compile time'
+      stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
+           'for phys_arrays must be specified at compile time'
 #endif
-#include "memory_macros.h"
-#include 'phys_mpi_arrays.inc'
+#include "array_operations.inc"
+#include "phys_arrays.inc"
 
      if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
 

@@ -78,6 +78,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !     *                          sfc energy balance computed over
   !     *                         skin of finite width
   !=======================================================================
+  use tsolve_mod, only : tsolve
   implicit none
   !
   ! ----* lake model variables *----------------------------------------
@@ -114,12 +115,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, intent(in) :: islfd !< Variable description\f$[units]\f$
   integer, intent(in) :: izref !< Variable description\f$[units]\f$
   integer, intent(in) :: itg !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !< Variable description\f$[units]\f$
   integer, intent(in) :: ials !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   integer, intent(in) :: igl !< Variable description\f$[units]\f$
   integer :: irstrt !< Variable description\f$[units]\f$
@@ -147,7 +148,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: s !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: ts !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: rhosni !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   !
   real, intent(in), dimension(ilg) :: asvdat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: asidat !< Variable description\f$[units]\f$

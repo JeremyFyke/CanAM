@@ -27,9 +27,9 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
 
   implicit none
 
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcsno !< Variable description\f$[units]\f$
@@ -53,7 +53,7 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real, intent(inout)  :: delt
+  real, intent(inout)  :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real  :: coeff1
   real  :: coeff2
   real, intent(inout)  :: zsnmin

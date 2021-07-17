@@ -36,8 +36,8 @@ subroutine hines_prnt1 (flux_u,flux_v,drag_u,drag_v,vel_u,vel_v, &
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
   integer, intent(in)  :: ilprt1 !< Variable description\f$[units]\f$
   integer, intent(in)  :: ilprt2 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levprt1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levprt2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levprt1   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levprt2   !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$

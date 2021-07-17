@@ -22,7 +22,7 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !
   !     * input fields.
   !
-  real, intent(in),   dimension(ilg)      :: pressg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)      :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in),   dimension(ilg,lay)  :: t !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg,lay)  :: q !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg,lay)  :: fmask !< Variable description\f$[units]\f$
@@ -57,12 +57,12 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   real :: ttt
   real :: uuu
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
   integer :: il
   integer :: l
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

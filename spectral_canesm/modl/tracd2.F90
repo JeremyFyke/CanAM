@@ -13,11 +13,11 @@ subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
   !     * when itrac/=0.
   !
   implicit none
-  real, intent(inout) :: grav
+  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(inout) :: iepr
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: itrac
-  integer, intent(inout) :: kount
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer, intent(inout) :: la
   real :: tractot

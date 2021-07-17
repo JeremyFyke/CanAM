@@ -62,11 +62,11 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   real, intent(in) , dimension(ilg,lay) :: rlc_cf !< Cloud fraction decorrelation length\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: rlc_cw !< Cloud condensate decorrelation length\f$[units]\f$
 
-  integer, intent(in) :: ilg !< Counters and array sizes\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
-  integer, intent(in) :: nx_loc !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   integer, intent(in) :: ioverlap !< Overlap flag\f$[units]\f$
   integer, intent(in) :: ipph !< Plane-parallel homogeneous flag\f$[units]\f$

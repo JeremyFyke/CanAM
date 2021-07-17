@@ -15,8 +15,8 @@ subroutine radflab(lr,levrf,ptoit,lh,ilev)
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !
   real, intent(in) :: ptoit !< Variable description\f$[units]\f$
-  integer, intent(in) :: levrf !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: levrf   !< Number of vertical levels for radiation \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer :: lhtop
   integer :: l
   !==================================================================

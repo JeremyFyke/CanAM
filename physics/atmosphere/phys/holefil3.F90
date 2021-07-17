@@ -23,9 +23,9 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   !
   implicit none
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: k
   integer, intent(inout) :: lonsl
@@ -42,7 +42,7 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   real :: sumqex
   real :: zero
   !
-  real, intent(inout), dimension(ilg) :: qrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
   real, intent(inout), dimension(ilg) :: qaddrol !< Variable description\f$[units]\f$
   real, intent(in)   :: qmin !< Variable description\f$[units]\f$
   !==================================================================

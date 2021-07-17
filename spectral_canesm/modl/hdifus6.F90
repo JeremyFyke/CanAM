@@ -41,22 +41,22 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   real :: fr
   integer :: icount
   integer :: idel4
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: k
   integer :: kl
   integer :: kr
   integer, intent(inout) :: ktr
   integer :: l
   integer, intent(inout) :: la
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(inout) :: lm
   integer, intent(inout) :: lmtotal
   integer :: m
   integer :: ms
   integer :: n
   integer :: nsmin
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: sc
   real, intent(inout) :: scrit
   real :: sss
@@ -75,7 +75,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
   complex, intent(inout) :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
-  logical, intent(inout) :: lmam
+  logical, intent(inout) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

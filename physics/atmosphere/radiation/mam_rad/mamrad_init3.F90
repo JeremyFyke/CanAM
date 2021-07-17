@@ -87,7 +87,7 @@ subroutine mamrad_init3(sg, ptoit, co2_ppm)
      allocate(wchem   (ilev))
      allocate(icd     (ilev))
   end if
-!========================================================================
+  !==================================================================
 
   !========================================================================
   !     * determine atmospheric composition used to calculate the radiative

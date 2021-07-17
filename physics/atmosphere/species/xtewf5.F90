@@ -50,23 +50,23 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   real :: dul
   real :: fact
   real :: grav
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer, intent(in) :: idms
+  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: idms  !< Tracer index for dimethyl sulfide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: iso2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer :: jt
   integer :: k
   integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: levwf
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: pom2oc
   real :: rgas
   real :: rgasv
@@ -87,8 +87,8 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !
   !     * i/o fields.
   !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !

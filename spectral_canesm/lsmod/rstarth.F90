@@ -1,4 +1,5 @@
 #include "cppdef_config.h"
+!! --- NEW: #define gaschem
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -6,23 +7,24 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth(      in,     lu, &
-                         lc,     lg,     lo,     lf,   lair,     ls,     lh,  lx, &
-                         lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, ltket, &
-                         lsa,    lev,   ibuf,   idat,  ijpak, &
-                         kount,  lrlmt,   khem,     sg,     sh, &
-                         delt,   iday,   lday,   mday,  mdayt, ndays,  nsecs,  avgps, &
-                         lay, icoord,  ptoit,  moist, itrvar, &
-                         indxa, &
-                         indxna,   tnap,   tnam, &
-                         itrlvs, itrlvf, ivtau, &
-                         p,      c,      t,     es, &
-                         pm,     cm,     tm,    esm, &
-                         ps,    psm,   phis,   trac,  tracm, &
-                         gll,lsrtotal, &
-                         xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
-                         xsrc0,  xsrcm,      xscl0,  xsclm,  tmin,  xref, xpow, xmin)
+subroutine rstarth( in,  lu, &
+                    lc,  lg, lo,     lf,   lair,     ls,     lh,  lx, &
+                    lsw, llw,lct,    lgt,  lctem,   lswt,   llwt, ltket, &
+                    lsa, lev,   ibuf,   idat,  ijpak, &
+                    kount,  lrlmt,   khem,     sg,     sh, &
+                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
+                    lay, icoord,  ptoit,  moist, itrvar, &
+                    indxa, &
+                    indxna,   tnap,   tnam, &
+                    itrlvs, itrlvf, ivtau, &
+                    p,      c,      t,     es, &
+                    pm,     cm,     tm,    esm, &
+                    ps,    psm,   phis,   trac,  tracm, &
+                    gll,lsrtotal, &
+                    xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
+                    xsrc0,  xsrcm,      xscl0,  xsclm,  tmin,  xref, xpow, xmin)
   !
+  !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * feb 04/2019 - s.kharin.    - use xc* records only in free-co2 runs.
   !     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
   !     *                              but not used currently since co2 is not a hybrid tracer).
@@ -224,65 +226,81 @@ subroutine rstarth(      in,     lu, &
   !     * in = -1, write-out
   !
   use psizes_19
+  use phys_parm_defs, only: switch_gas_chem
+
 #if (defined(pla) && defined(pam))
       use compar
       use sdparm
 #endif
+  use phys_parm_defs, only : switch_use_tke
+  use compak
   !
   implicit none
+
   real, intent(in) :: avgps
   real :: ch4_ppm
   real :: co2_ppm
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: f113_ppm
   real :: f114_ppm
   real :: f11_ppm
   real :: f12_ppm
-  integer :: i
-  integer :: ib
+
+  ! Variable names for default tracer index numbers
+  integer :: ilwc
+  integer :: iiwc
   integer :: ibco
   integer :: ibcy
-  integer :: ibufbad
-  integer :: ico2
-  integer, intent(in) :: icoord
-  integer, intent(in) :: iday
-  integer :: idms
+  integer :: ioco
+  integer :: iocy
+  integer :: issa
+  integer :: issc
   integer :: idua
   integer :: iduc
-  integer :: ih2o
+  integer :: idms
+  integer :: iso2
+  integer :: iso4
   integer :: ihpo
-  integer :: iiwc
+  integer :: ih2o
+  integer :: ico2
+  ! Additional tracer index values for gas-phase chemistry tracers
+  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
+  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
+  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
+  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
+  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
+
+  integer :: i
+  integer :: ib
+  integer :: ibufbad
+  integer, intent(in) :: icoord
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
-  integer :: ilwc
   integer :: imdh
   integer :: imx
   integer, intent(in) :: in
   integer :: intsize
-  integer :: ioco
-  integer :: iocy
   integer :: ipios
   integer :: isavdts
-  integer :: iso2
-  integer :: iso4
-  integer :: issa
-  integer :: issc
   integer, intent(in) :: itrvar
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: iyear
   integer, intent(in) :: khem
   integer :: kk
   integer :: klen
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lday
-  integer, intent(in) :: lev
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lrlmt
   integer, intent(in) :: lu
   integer :: m
   integer :: machine
-  integer, intent(in) :: mday
-  integer, intent(in) :: mdayt
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: moist
   integer :: msg
   integer :: mx
@@ -330,7 +348,6 @@ subroutine rstarth(      in,     lu, &
   !     * for array sizes).
   !
 
-#include "compak12.h"
 
   complex, intent(inout), dimension(la,ilev) :: p !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev) :: c !< Variable description\f$[units]\f$
@@ -353,7 +370,7 @@ subroutine rstarth(      in,     lu, &
   real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
   real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
@@ -457,25 +474,33 @@ integer, dimension(nlklm) :: llake !<
   !     * common block to hold index of tracers.
   !
 #if defined (pla)
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ia01,ia02,ia03,ia04,ia05
-      common /itrind/ ia06,ia07,ia08,ia09,ia10
-      common /itrind/ ia11,ia12,ia13,ia14,ia15
-      common /itrind/ ia16,ia17,ia18,ia19,ia20
-      common /itrind/ ia21,ia22,ia23,ia24,ia25
-      common /itrind/ ia26,ia27,ia28,ia29,ia30
-      common /itrind/ ia31,ia32,ia33,ia34,ia35
-      common /itrind/ ia36,ia37,ia38,ia39,ia40
-      common /itrind/ ia41,ia42,ia43,ia44,ia45
-      common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp
+  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
+  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+  common /itrind/ ia01,ia02,ia03,ia04,ia05
+  common /itrind/ ia06,ia07,ia08,ia09,ia10
+  common /itrind/ ia11,ia12,ia13,ia14,ia15
+  common /itrind/ ia16,ia17,ia18,ia19,ia20
+  common /itrind/ ia21,ia22,ia23,ia24,ia25
+  common /itrind/ ia26,ia27,ia28,ia29,ia30
+  common /itrind/ ia31,ia32,ia33,ia34,ia35
+  common /itrind/ ia36,ia37,ia38,ia39,ia40
+  common /itrind/ ia41,ia42,ia43,ia44,ia45
+  common /itrind/ ia46,ia47,ia48,ia49,ia50
+  common /itrind/ igs6,igsp,ico2
+#elif defined (gaschem)
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
+                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
+                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
+                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
+                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
+                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
+                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
-      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ih2o
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
-  common /itrind/ ico2
   !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
@@ -487,9 +512,7 @@ integer, dimension(nlklm) :: llake !<
                   offset_co2_mmr_lowlevp
 #endif
 #endif
-  integer :: itke
   integer :: ntket
-  common /ivrt / itke
 
   data mx/imx/
   !
@@ -516,8 +539,9 @@ integer, dimension(nlklm) :: llake !<
   equivalence (xsfxw8,xsfxw)
 
   !-----------------------------------------------------------------------
-  msg=ilev-levs
-  if (in==+1) then
+
+  msg = ilev - levs
+  if (in == +1) then
 
     !                         ========================
     !                         ========================
@@ -526,7 +550,7 @@ integer, dimension(nlklm) :: llake !<
     !                         ========================
 
     !         *************************************************************
-    !         * read-in the spectral fields *******************************
+    !         * read in the spectral fields *******************************
     !         *************************************************************
 
     call setlab (ibuf,nc4to8("SPEC"),kount,-1,-1,la,1,lrlmt,0)
@@ -1087,7 +1111,7 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
 
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                         ok)
@@ -1099,27 +1123,27 @@ integer, dimension(nlklm) :: llake !<
         ibuf(3) = nc4to8(" XLM")
         call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ibuf(3) = nc4to8("SVAR")
-         call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        ibuf(3) = nc4to8("SVAR")
+        call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                     ok)
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ntket=im*ilev
-         ibuf(3) = nc4to8("XLMT")
-         call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
+        ntket=im*ilev
+        ibuf(3) = nc4to8("XLMT")
+        call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
                       gll,ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -5327,7 +5351,7 @@ integer, dimension(nlklm) :: llake !<
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, &
                        lev,lct)
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 

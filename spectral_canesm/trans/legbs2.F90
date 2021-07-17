@@ -44,7 +44,7 @@ subroutine legbs2(spec,four1,alp, &
   !
   implicit none
   real :: beta
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: m
   integer, intent(in) :: nlat
   integer, intent(in) :: ntot

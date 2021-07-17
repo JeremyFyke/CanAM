@@ -47,7 +47,7 @@ subroutine name2(nam,ic,integ)
   !----------------------------------------------------------------------
   n2=integ/10
   n1=integ-n2*10
-  if (integ>99) call                           xit('NAME2',-1)
+  if (integ>99) call xit('NAME2',-1)
   if (ic(2)==' ') ic(2)='0'
   write(cnam,1000) ic,n2,n1
   nam=nc4to8(cnam)

@@ -20,27 +20,27 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
 
   implicit none
   real :: d
-  real, intent(inout) :: grav
+  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
-  integer, intent(inout) :: lev
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: m
   integer :: msg
   real :: ovds
-  real, intent(inout) :: rgas
+  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(inout) :: todt
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: rkq !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: thl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cl !< Variable description\f$[units]\f$

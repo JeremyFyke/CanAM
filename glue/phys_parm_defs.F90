@@ -24,9 +24,15 @@ real :: pp_mam_damp_gw_time !< Period of time to damp gravity waves at beginning
 real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
 real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
 real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aerosols \f$[s]\f$
+!> If true, calculate, store, and print checksums at various points in the physics
+logical :: print_phys_checksums
 
 ! For now "switches" are being added to this module.  To be updated later.
 logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
+logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
+logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
+logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
+logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -61,7 +67,11 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_ext_sa_background, &
                      pp_e_folding_strat_aerosol
 
-namelist /switches/ switch_decay_strat_aerosol
+namelist /switches/ switch_decay_strat_aerosol, &
+                    switch_use_tke,             &
+                    switch_solar_refraction,    &
+                    switch_zero_thermal_source, &
+                    switch_gas_chem
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &
@@ -85,6 +95,8 @@ namelist /adjustable_parm/ ap_uicefac,     &
                            ap_csigma,      &
                            ap_scale_cvsg,  &
                            ap_drngat
+
+namelist /phys_debug/ print_phys_checksums
 
 end module phys_parm_defs
 !> \file

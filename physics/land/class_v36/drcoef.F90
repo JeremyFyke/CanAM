@@ -37,6 +37,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   !     *                         this is previous version "DRCOEFX".
   !     * k. abdella/m. lazare. - nov 30/94.
   !
+  ! get logical tke switch from phys_parm 'switches' namelist
+  use phys_parm_defs, only : switch_use_tke
   implicit none
 
   !     * calculates drag coefficients and related variables for class.
@@ -63,16 +65,14 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !     *    zom/  : work arrays used for scaling zomin/zohin
   !     *    zoh     on stable side, as part of calculation.
-  !     * logical switch
 
   logical :: tke
 
   !     * integer :: constants.
 
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
-  integer :: itke
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: jl !<
   integer :: i !<
 
@@ -160,29 +160,19 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   common /class1/ delt,tfrez
   common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
 
-  !     * itke switch passed from main.
+! * Monin-Obukov stability theory parameters.
 
-  common /ivrt / itke
-
-  !     * Monin-Obukov stability theory parameters.
-
-  real :: rmos1,rmos2
+  real :: rmos1
+  real :: rmos2
   common /rmos/ rmos1,rmos2
-!-------------------------------------------------------------
-!     * set logical switch for tke, based on integer switch passed
-!     * through common block.
-!
-  tke=.false.
-  if(itke.eq.1) tke=.true.
-!
-  !-------------------------------------------------------------
+
   aa=9.5285714
   aa1=14.285714
   beta=1.2
   pr = 1.
   !
 
-      if(tke) then
+      if(switch_use_tke) then
        aa=2.381
        do i=il1,il2
         if(fi(i).gt.0. .and. iter(i).eq.1)                         then
@@ -299,7 +289,7 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
       enddo
     endif
 !
-    if(.not.tke) then
+    if(.not.switch_use_tke) then
       aa=9.5285714
       do i=il1,il2
         if (fi(i)>0. .and. iter(i)==1) then

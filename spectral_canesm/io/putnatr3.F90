@@ -19,12 +19,12 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   integer :: ibuf3
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilat
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: imdh
   integer :: isavdts
   integer :: iyear
   integer, intent(in) :: khem
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: lon1
   integer :: myrssti
@@ -32,8 +32,8 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   integer, intent(in) :: nf
   integer :: nn
   integer :: npgg
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntracn
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracnap !< Variable description\f$[units]\f$
   real, intent(in) :: gll( * ) !< Variable description\f$[units]\f$

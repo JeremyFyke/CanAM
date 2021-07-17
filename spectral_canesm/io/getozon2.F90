@@ -29,17 +29,17 @@ subroutine getozon2(ozpak,ozpal,name, &
   real :: day2
   real :: day3
   integer :: i
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: levoz
+  integer, intent(in) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
   integer :: lon
   integer :: m
-  integer, intent(in) :: mday
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer :: mday1
   integer :: n
   integer, intent(in) :: name

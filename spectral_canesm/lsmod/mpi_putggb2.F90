@@ -28,13 +28,13 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer :: igrid
   integer :: ij
   integer :: ilg
-  integer, intent(in) :: ilg1
+  integer, intent(in) :: ilg1  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ioff
   integer :: j
   integer :: kfld
   integer, intent(in) :: khem
-  integer, intent(in) :: kount
-  integer, intent(in) :: lev
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: name
   integer, intent(in) :: nf
   integer :: nlatx

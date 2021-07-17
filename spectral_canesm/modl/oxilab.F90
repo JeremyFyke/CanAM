@@ -11,7 +11,7 @@ subroutine oxilab(lx,levox,ioxtyp)
   !
   implicit none
   !
-  integer, intent(in) :: levox !< Variable description\f$[units]\f$
+  integer, intent(in) :: levox  !< Variable description\f$[units]\f$
   integer, intent(in) :: ioxtyp !< Variable description\f$[units]\f$
   integer, intent(out) , dimension(levox) :: lx !< Variable description\f$[units]\f$
   !==================================================================

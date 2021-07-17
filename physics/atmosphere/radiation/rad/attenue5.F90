@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Attenuation of radiation between the top of model and top of atmosphere.
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
                     inpt, lc, isl, il1, il2, ilg)
@@ -64,19 +64,23 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   !
   implicit none
   !
-  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, intent(in), dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: s1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar and thermal radiation \f$[1]\f$
+  real, intent(in), dimension(5,lc) :: coef1 !< Polynomial coefficients used in equation for extinction
+                                             !! \f$[cm^2/gram,cm^2/gram K^(-1),cm^2/gram
+                                             !! K^(-2),cm^2/gram K^(-3),cm^2/gram K^(-4)]\f$
+  real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg) :: s1 !< Gas mixing ratio  \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg) :: dip !< Interpretation between two neighboring standard
+                                          !! input pressure levels \f$[0]\f$
+  real, intent(in), dimension(ilg) :: dt !< Temperature in moon layer - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Temperature in moon layer - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle (\f$\mu\f$) \f$[1]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Level number of the slected standard input
+                                              !! pressures\f$[0]\f$
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: isl
   integer, intent(in) :: lc
   integer :: n
@@ -172,14 +176,12 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculates the transmission factor for downward flux attenuation between the 
+!! the model top level and the top of the atmosphere for both solar and
+!! thermal radiation.  For solar radiation Beer's law is used and the attenuation
+!! is \f$exp(\frac{\tau}{\mu})\f$ and for thermal radiation the radiation is 
+!! diffuse and the attenuation is computed using \f$exp(\frac{\tau}{\mu_{diffuse}})\f$
+!! where \f$\mu_{diffuse}f$ is the diffuse factor.
+!!\n
+!! It is assumed that the top of atmosphere has a pressure of 0.0005 hPa and a 
+!! temperature of 210 K.

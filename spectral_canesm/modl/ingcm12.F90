@@ -90,7 +90,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: lay
   integer :: lday
   integer :: len
-  integer, intent(inout) :: levoz
+  integer, intent(inout) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
   integer :: levs
   integer :: levs1
   integer :: lrlmt
@@ -107,7 +107,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer, intent(inout) :: nilev
   integer, intent(inout) :: nlevs
   integer :: nsecs
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(inout) :: nusp
   real :: ptoit
   real :: qctoff

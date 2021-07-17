@@ -1,0 +1,6 @@
+&runinfo
+cfg_filename    = "../cfg/rt_full_gcm.cfg" ! Location of configuration file
+input_filename  = "../input/rt_full_gcm_example_input.asc" ! ASCII file with input from CanESM
+output_dir = "../output" ! Output directory
+output_filename = "rt_full_gcm_example_output.asc" ! Output filename.
+/

@@ -42,7 +42,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !     * output pak fields.
   !
   real*8, intent(inout) , dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(ijpak) :: radjpak !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
   real, intent(inout), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$

@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Optical properties of the background aerosols
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine aeros4
   !

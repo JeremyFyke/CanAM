@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Solar radiative transfer calculation accounting for subgrid-scale horizontal variability.
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
                    tauoma, tauomga, f1, f2, taucs, tauomc, &
@@ -72,15 +72,15 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real :: fmm
   real :: fpp
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: km1
   integer :: l
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: lp1
   real :: reflpp
   real :: tranpp
@@ -88,28 +88,28 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real :: upp
   real :: x8
   !
-  real, intent(inout), dimension(ilg,2,lev) :: refl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,2,lev) :: tran !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,4,lev) :: cumdtr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tran0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauomga !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: f1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: f2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: refl !< Layer reflectivity for all sky and clear sky \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: tran !< Layer transmission for all sky and clear sky \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,4,lev) :: cumdtr !< Direct transmission for mult-layers \f$[1]\f$
+  real, intent(inout), dimension(ilg) :: tran0 !< Downward solar flux at highest computation level \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg,lay) :: taua !< Aerosol optical thickness \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taur !< Rayleigh optical thickness \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: tauoma !< Aerosol optical thickness times aerosol single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomga !< TAUOMA times asymmetry factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: f1 !< TAUOMGA times asymmetry factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: f2 !< TAUOMGC times single scattering albedo \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: taucs !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauomgc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cldm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,11) :: a1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: c1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: c2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: albsur !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: csalb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomc !< Cloud optical thickness times cloud single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomgc !< TAUOMC times single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cldm !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,11) :: a1 !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Diffuse reflection from model bottom level \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg) :: c1 !< Factor based on solar zenith \f$[1]\f$
+  real, intent(in), dimension(ilg) :: c2 !< Factor based on solar zenith \f$[1]\f$
+  real, intent(in), dimension(ilg) :: albsur !< All sky surface albedo \f$[1]\f$
+  real, intent(in), dimension(ilg) :: csalb !< Clear sky surface albedo \f$[1]\f$
   real*8 , dimension(ilg,4,lay) :: rdf
   real*8 , dimension(ilg,4,lay) :: tdf
   real*8 , dimension(ilg,4,lay) :: rdr
@@ -119,8 +119,8 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real*8 :: tmdr (ilg,4,lev)
   real*8 :: rmur(ilg,4,lev)
   real*8 :: rmuf(ilg,4,lev)
-  integer, intent(in), dimension(ilg, lay) :: nblk !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg, lay) :: nblk   !< Number of contiguous cloud blocks \f$[1]\f$
+  integer, intent(in), dimension(ilg) :: nct !< Index of highest cloud level \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -617,14 +617,10 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Compute solar fluxes using the Delta-eddington approximation and adding process for clear and   
+!! all sky, the adding method by \cite Coakley1983. This code    
+!! can deal with solar radiative transfer through atmosphere with   
+!! proper treatment of cloud overlap (random + maximum or random +  
+!! slantwise) and cloud sub-grid variability. the theory for adding,
+!! cloud overlap \cite Li2005. cloud sub-grid variability   
+!! similar to with adjustment of cloud optical depth 

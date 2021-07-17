@@ -126,26 +126,26 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: entwgt1, entwgt2, velwgt1, velwgt2
   real :: fac
   real :: fact
-  real, intent(in) :: grav
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real :: hpot
-  integer, intent(in) :: ico2
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
+  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
+  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo
+  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
+  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
+  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
   integer :: j
@@ -153,12 +153,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: msg
   integer :: n
   integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real :: one
   real :: opem1
   real :: opem10
-  real, intent(in) :: rgas
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rog
   real :: rufac
   real :: scat
@@ -212,7 +212,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(in)  , dimension(ilg,ilev)        :: ql !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: q !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: p !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dz !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: dp !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: cldcv !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
@@ -223,7 +223,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
 
   real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pressg !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
 
   integer, intent(in),dimension(ilg)             :: jb !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: jt !< Variable description\f$[units]\f$
@@ -232,7 +232,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
 
   integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ntrac)           :: itrcch !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -275,7 +275,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
-  logical, intent(inout) :: lstag
+  logical, intent(inout) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
   !
   !     * parameters.
   !
@@ -928,7 +928,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   !     * ensure positiveness by scaling of production and loss rates.
   !
-  afs = 0.999999999
+  afs = 1. - 1.e-7
   do n = 1,ntrac
     do il = il1g,il2g
       sumdx(il,n) = 1.

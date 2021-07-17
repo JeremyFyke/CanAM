@@ -35,7 +35,7 @@ subroutine lakeprp (sno,sic,dens, &
   real :: csno
   real :: daylnt
   real :: dele
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Variable description\f$[units]\f$
   real :: deni
   real :: dfsic
   real :: evapr
@@ -45,7 +45,7 @@ subroutine lakeprp (sno,sic,dens, &
   real :: hv
   integer :: i
   integer, intent(in) :: if
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: is
   real :: pi
   real :: rgas

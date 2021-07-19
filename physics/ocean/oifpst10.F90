@@ -135,7 +135,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   real, intent(out)  , dimension(ilg) :: hsea !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg) :: tisl !< Variable description\f$[units]\f$
   real, intent(out) , dimension(ilg)  :: snofac !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg)  :: dens !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dens !< Variable description\f$[units]\f$
   real, intent(out) , dimension(ilg)  :: fflxt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrs !< Variable description\f$[units]\f$
@@ -201,60 +201,6 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   common /param5/coni,deni,xxx,dfsic,conf
   !-------------------------------------------------------------------
   !
-  snolim=160.
-  do i=is,if
-    if (gc(i)>0.5) then
-      !
-      !         * initialize variables.
-      !
-      asic(i)=sic(i)
-      !
-      !         * fraction of snow cover in grid square over sea-ice.
-      !
-      snofac(i)=min(1.,sqrt(sno(i)/snomax))
-      !
-      !         * heat capacity of pack ice (normalized by sqrt(2)).
-      !
-      c(i)=cpack*sqrt(2.)
-      !
-      !         * convert any snow mass having density greater than deni to
-      !         * sea-ice (based on usual exponential formula with a=0.54 and
-      !         * surface density of 275 kg/m3).
-      !
-      if (sno(i)>snolim) then
-        sic(i)=sic(i)+(sno(i)-snolim)
-        sno(i)=snolim
-        wtrg(i)=wtrg(i)+(sno(i)-snolim)/delt
-        wtrs(i)=wtrs(i)-(sno(i)-snolim)/delt
-      end if
-      !
-      ! * heat flux through pack ice from underlying sea water (hsea). 
-      !
-      dsic=sic(i)/deni
-      dsic=max(dsic,dfsic)
-      zice(i)=dsic
-      if(sno(i) > 0.) then
-        cons=2.805e-6*dens(i)**2
-        csnow(i)=cons
-        rcon=coni/cons
-        dsno=sno(i)/dens(i)
-        zsnow(i)=dsno
-        fact=dsic+rcon*dsno
-      else
-        csnow(i)=0.
-        zsnow(i)=0.
-        fact=dsic
-      endif
-
-      hsea(i)=coni*(gtfsw-gta(i))/fact
-      evapr(i)=hlat(i)/hs
-      !
-      !         * time step the ground temperature.
-      !
-      gt(i)=gt(i)+(fsg(i)+flg(i)-hsens(i)-hlat(i)+hsea(i)) * &
-                 delt/c(i)
-    end if
-  end do ! loop 100
   !==================================================================
   !     * thermodynamic ice model (after semtner).
   !
@@ -274,12 +220,15 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
       !
       !         * sublimation/deposition.
       !
+      evapr(i)=hlat(i)/hs
       dele(i)=evapr(i)*delt
       if (sno(i)>dele(i)) then
         sno(i)=sno(i)-dele(i)
+        dens(i) = 330.0
       else
         sic(i)=sic(i)-(dele(i)-sno(i))
         sno(i)=0.
+        dens(i)=0.0
       end if
       sic(i)=max(sic(i),0.)
       bsic(i)=sic(i)
@@ -287,6 +236,59 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
     end if
   end do ! loop 200
   !
+  snolim=160.
+  do i=is,if
+    if (gc(i)>0.5) then
+      !
+      !         * initialize variables.
+      !
+      asic(i)=sic(i)
+      !
+      !         * fraction of snow cover in grid square over sea-ice.
+      !
+      snofac(i)=min(1.,sqrt(sno(i)/snomax))
+      !
+      !         * heat capacity of pack ice (normalized by sqrt(2)).
+      !
+      c(i)=cice
+      !
+      !         * convert any snow mass having density greater than deni to
+      !         * sea-ice (based on usual exponential formula with a=0.54 and
+      !         * surface density of 275 kg/m3).
+      !
+      if (sno(i)>snolim) then
+        sic(i)=sic(i)+(sno(i)-snolim)
+        sno(i)=snolim
+        wtrg(i)=wtrg(i)+(sno(i)-snolim)/delt
+        wtrs(i)=wtrs(i)-(sno(i)-snolim)/delt
+      end if
+      !
+      ! * heat flux through pack ice from underlying sea water (hsea).
+      !
+      dsic=sic(i)/deni
+      dsic=max(dsic,dfsic)
+      zice(i)=dsic
+      if(sno(i) > 0.) then
+        cons=2.805e-6*dens(i)**2
+        csnow(i)=cons
+        rcon=coni/cons
+        dsno=sno(i)/dens(i)
+        zsnow(i)=dsno
+        fact=dsic+rcon*dsno
+      else
+        csnow(i)=0.
+        zsnow(i)=0.
+        fact=dsic
+      endif
+
+      hsea(i)=coni*(gtfsw-gta(i))/fact
+      !
+      !         * time step the ground temperature.
+      !
+      gt(i)=gt(i)+(fsg(i)+flg(i)-hsens(i)-hlat(i)+hsea(i)) * &
+                 delt/c(i)
+    end if
+  end do ! loop 100
   !     * calculate melting if gt is greater than freezing
   !     * and adjust gt for latent heat loss.
   !

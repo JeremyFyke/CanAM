@@ -5,10 +5,10 @@
 !
 subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
                    alpha,delta,sigx,phie,kount,idamp, &
-                   itune,sgj,sgbj,dsgj,pressg, &
+                   sgj,sgbj,dsgj,pressg, &
                    utendgw,vtendgw,utenddw,vtenddw,utendllb,vtendllb, &
                    ftox,ftoy,tdox,tdoy, &
-                   rgas,rgocp,ztmst,ilev,il1,il2,ilg,lonsl, &
+                   rgas,rgocp,ztmst,ilev,il1,il2,ilg, &
                    lmam,dampfac,envelop,ifizgwd,ugrow,vgrow, &
                    usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !
@@ -393,7 +393,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   integer, intent(inout) :: ilg
   integer :: imcons
   integer :: ipsi
-  integer, intent(inout) :: itune
   integer :: iwflg
   integer :: j
   integer :: k
@@ -401,11 +400,9 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   integer :: l
   integer :: lb
   integer :: lengw
-  integer, intent(inout) :: lonsl
   integer :: lt
   integer :: lw
   integer :: ngam
-  integer :: nlatj
   integer :: npsi
   real :: omega2
   real :: psisve
@@ -739,20 +736,12 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
     end if
   end do
 
-
-
-  !     * choose tuning constants based on resolution being run:
-  !     * itune=1 => t47  ;   itune=2 => t63
   !     * qvcrit set to low value in spinup period for mam runs (idamp=1).
   !
   if (idamp == 1) then
     qvcrit = 50.
   else
-    if (itune == 1) then
-      qvcrit = 100.
-    else
-      qvcrit = 90.
-    end if
+    qvcrit = 90.
   end if
   !
 
@@ -1957,21 +1946,14 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 !     * maximum value of non-zonal sponge coefficient (1/sec)
 !
       spng_coef = 3.6e-5
-
-      !       * calculate number of chained latitudes
-
-      nlatj = il2/lonsl
 !
 !     * log-pressure height (km) at top level
 !
-      flonsl = float(lonsl)
-      do j=1,nlatj
-        zsum = zero
-        do k=1,lonsl
-          i = (j-1)*lonsl+k
-          z = -7.*log(sgj(i,1))
-          zsum = z + zsum
-        enddo ! loop 603
+      flonsl = float(il2-il1+1)
+      zsum = zero
+      do i=il1,il2
+        z = -7.*log(sgj(i,1))
+        zsum = z + zsum
       enddo ! loop 604
       ztop = zsum / flonsl
 !
@@ -1994,27 +1976,23 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       !       * the use of chained latitudes means that the zonal average
       !       * must be calculated for each latitude.
       !
-      flonsl = float(lonsl)
-      do j = 1,nlatj
-        do l = 1,ilev
-          usum(l) = zero
-          vsum(l) = zero
-          dsum(l) = zero
-          do k = 1,lonsl
-            i = (j - 1) * lonsl + k
-            usum(l) = usum(l) + um(i,l)
-            vsum(l) = vsum(l) + vm(i,l)
-            zscht   = max( - 7. * log(sgj(i,l)) - zspong,zero)
-            dsum(l) = zscht + dsum(l)
-          end do ! loop 605
-          !
-          do k = 1,lonsl
-            i = (j - 1) * lonsl + k
-            umean(i,l) = usum(l) / flonsl
-            vmean(i,l) = vsum(l) / flonsl
-            dzav(i,l)  = dsum(l) / flonsl
-          end do ! loop 610
-        end do ! loop 615
+      flonsl = float(il2-il1+1)
+      do l = 1,ilev
+        usum(l) = zero
+        vsum(l) = zero
+        dsum(l) = zero
+        do i = il1,il2
+          usum(l) = usum(l) + um(i,l)
+          vsum(l) = vsum(l) + vm(i,l)
+          zscht   = max( - 7. * log(sgj(i,l)) - zspong,zero)
+          dsum(l) = zscht + dsum(l)
+        end do ! loop 605
+        !
+        do i = il1,il2
+          umean(i,l) = usum(l) / flonsl
+          vmean(i,l) = vsum(l) / flonsl
+          dzav(i,l)  = dsum(l) / flonsl
+        end do ! loop 610
       end do ! loop 620
 
 

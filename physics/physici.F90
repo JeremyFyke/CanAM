@@ -689,7 +689,6 @@ subroutine physici(jlat, &
   integer :: itilerad
   integer, intent(in) :: itrac
   integer, intent(in) :: itraflx
-  integer :: itune
   integer :: iulak
   integer :: iunstagg
   integer, intent(in) :: ivtau
@@ -1858,19 +1857,6 @@ integer :: iswath !<
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
   !
-  !     * define gwd tuning switch "ITUNE" based on physics transform
-  !     * grid size.
-  !
-#if defined (rcm)
-      itune=2
-#else
-      if (lonsl<=96) then
-        itune=1
-      else
-        itune=2
-      end if
-#endif
-  !
   depbrol(il1:il2)=0.
 
   !     * define slice of dry-adiabatic layer definition for physics.
@@ -2026,10 +2012,10 @@ integer :: iswath !<
   !
   call gwdfl17(urow,vrow,tsg,tsgb,pm%envrow,pm%gamrow,pm%psirow, &
                    pm%alphrow,pm%deltrow,pm%sigxrow,pm%phierow,kount,idamp, &
-                   itune,sgj,sgbj,dsgj,pressg, &
+                   sgj,sgbj,dsgj,pressg, &
                    utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
                    pm%ftoxrow,pm%ftoyrow,pm%tdoxrow,pm%tdoyrow, &
-                   rgas,rgocp,dtadv,ilev,il1,il2,ilg,lonsl, &
+                   rgas,rgocp,dtadv,ilev,il1,il2,ilg, &
                    lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
                    usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !

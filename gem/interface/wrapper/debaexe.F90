@@ -25,10 +25,6 @@
 !
 !     cccma common blocks from ingcm11 or trinfo4.
 !
-!#include "isizes.cdk"
-!     integer lev
-!     common /lsize/lev
-!
       integer ilwc,iiwc,idms,iso2,iso4,ihpo
       integer ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
       integer ih2o,irhu
@@ -64,7 +60,7 @@
 
       integer :: kstart
 !
-      integer :: ptoit
+      real :: ptoit
  end module debaexe
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -214,6 +214,8 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
       !
       !         * initialize variables.
       !
+      asic(i)=sic(i)
+      !
       fflxt(i)=0.
       dele(i)=0.
       delm(i)=0.
@@ -239,10 +241,6 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   snolim=160.
   do i=is,if
     if (gc(i)>0.5) then
-      !
-      !         * initialize variables.
-      !
-      asic(i)=sic(i)
       !
       !         * fraction of snow cover in grid square over sea-ice.
       !

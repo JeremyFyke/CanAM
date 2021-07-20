@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine xtchemie6(xrow, &
-                     th,qv,dqldt,dshj,shj,cszrow,pressg, &
+                     th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                      sfrc,ohrow,h2o2row,o3row,no3row, &
                      hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
@@ -12,7 +12,7 @@ subroutine xtchemie6(xrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
                      iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                     ibco,ibcy,ioco,iocy,kount,ztmst,nlatj, &
+                     ibco,ibcy,ioco,iocy,kount,ztmst, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
@@ -105,7 +105,6 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: idua
   integer, intent(in) :: iduc
   integer, intent(in) :: ihpo
-  integer :: ii
   integer :: il
   integer, intent(in) :: il1
   integer, intent(in) :: il2
@@ -119,15 +118,12 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: issc
   integer, intent(in) :: isvchem
   integer, intent(in) :: itrac
-  integer :: jj
   integer :: jk
   integer :: jt
   integer, intent(in) :: kount
   integer, intent(in) :: lev
-  integer :: lonsl
   integer :: neqp
   integer :: niter
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
   real :: one
   real :: pcons2
@@ -201,7 +197,6 @@ subroutine xtchemie6(xrow, &
   real :: ztk3
   real, intent(in) :: ztmst
   real :: ztpq
-  real :: zvdayl
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
@@ -216,6 +211,7 @@ subroutine xtchemie6(xrow, &
   real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zdayl  !< fraction of sunlit hours per day\f$[unitless]\f$
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   !
   !     * species passed in vmr (dimensionless).
@@ -312,7 +308,6 @@ subroutine xtchemie6(xrow, &
   real  ,  dimension(ilg)  :: zsumo3
   real  ,  dimension(ilg)  :: zxtp1
   real  ,  dimension(ilg)  :: zza
-  real  ,  dimension(ilg)  :: zdayl
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -644,25 +639,6 @@ subroutine xtchemie6(xrow, &
   !
   !   oxidation with oh
   !
-  !
-  !     * calculate the day-length.
-  !
-  lonsl = il2/nlatj
-  do jj = 1,nlatj
-    zvdayl = 0.
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      if (cszrow(il) > 0.) then
-        zvdayl = zvdayl + 1.
-      end if
-    end do ! loop 401
-    if (zvdayl > 0.) zvdayl = real(lonsl)/zvdayl
-    !
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      zdayl(il) = zvdayl
-    end do ! loop 402
-  end do ! loop 403
   !
   jt = iso2
   !   day-time chemistry

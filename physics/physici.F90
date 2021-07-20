@@ -1056,6 +1056,7 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: cdml !<
   real,   dimension(ilg)              :: cdmnl !<
   real,   dimension(ilg)              :: cszrow !<
+  real,   dimension(ilg)              :: zdayl !<fraction of sunlit hours per dayf$[dimensionless]\f$
   real,   dimension(ilg)              :: sfctrow !<
   real,   dimension(ilg)              :: sfcqrow !<
   real,   dimension(ilg)              :: sfchrow !<
@@ -2060,16 +2061,17 @@ integer :: iswath !<
   !     * APPLIES IT'S OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
   !
   do il=il1,il2
-    !          if (lcsw)                                           then
     cszrow(il) = sin(radj(il))*sind - cos(radj(il))*cosd* &
                          cos(2.*pi*(gmt/daylnt + &
                          dlonrow(il)/360.))
     cszrow(il) = max(cszrow(il),zero)
     pm%cszrol(il) = cszrow(il)
-    !          else
-    !            cszrow(il) = cszrol(il)
-    !          end if
   end do
+  !=======================================================================
+  !     * calculate fraction of sunlit hours per day (zdayl).
+  !
+  call sunlit_hours_per_day(radj,sind,cosd,      &
+                            il1,il2,ilg,zdayl)
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
@@ -2315,18 +2317,18 @@ integer :: iswath !<
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
-                 sgpp,dshj,shj,cszrow,pressg,iaind,ntracp,    &
+                 sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp,    &
                  pm%sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
                  hno3phs,nh3phs,nh4phs,isvchem,               &
                  pm%dox4row,pm%doxdrow,pm%noxdrow,zclf,zmratep,zfsnow, &
                  zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                 itrwet,iso2,idms,ihpo,kount,dtadv,nlatj,     &
+                 itrwet,iso2,idms,ihpo,kount,dtadv,     &
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
    call xtchemie6(xrow, &
                     throw(1,2),qrow(1,2),pm%zdetrow, &
-                    dshj,shj,cszrow,pressg, &
+                    dshj,shj,cszrow,zdayl,pressg, &
                     pm%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
                     hno3phs,nh3phs,nh4phs,pm%wdldrow,pm%wdlbrow,pm%wdlorow, &
                     pm%wdlsrow,pm%slo3row,pm%slhprow,pm%phlrow,isvchem, &
@@ -2334,7 +2336,7 @@ integer :: iswath !<
                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
                     iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                    ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
+                    ibco,ibcy,ioco,iocy,kount,dtadv,&
                     saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine xtchemie6(xrow, &
-                     th,qv,dqldt,dshj,shj,cszrow,pressg, &
+                     th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                      sfrc,ohrow,h2o2row,o3row,no3row, &
                      hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
@@ -12,7 +12,7 @@ subroutine xtchemie6(xrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
                      iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                     ibco,ibcy,ioco,iocy,kount,ztmst,nlatj, &
+                     ibco,ibcy,ioco,iocy,kount,ztmst, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
@@ -105,7 +105,6 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
   integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: ii
   integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -119,15 +118,12 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: jj
   integer :: jk
   integer :: jt
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: lonsl
   integer :: neqp
   integer :: niter
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: one
   real :: pcons2
@@ -201,7 +197,6 @@ subroutine xtchemie6(xrow, &
   real :: ztk3
   real, intent(in) :: ztmst
   real :: ztpq
-  real :: zvdayl
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
@@ -217,6 +212,7 @@ subroutine xtchemie6(xrow, &
   !
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: zdayl  !< fraction of sunlit hours per day\f$[unitless]\f$
   !
   !     * species passed in vmr (dimensionless).
   !
@@ -312,7 +308,6 @@ subroutine xtchemie6(xrow, &
   real  ,  dimension(ilg)  :: zsumo3
   real  ,  dimension(ilg)  :: zxtp1
   real  ,  dimension(ilg)  :: zza
-  real  ,  dimension(ilg)  :: zdayl
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -644,25 +639,6 @@ subroutine xtchemie6(xrow, &
   !
   !   oxidation with oh
   !
-  !
-  !     * calculate the day-length.
-  !
-  lonsl = il2/nlatj
-  do jj = 1,nlatj
-    zvdayl = 0.
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      if (cszrow(il) > 0.) then
-        zvdayl = zvdayl + 1.
-      end if
-    end do ! loop 401
-    if (zvdayl > 0.) zvdayl = real(lonsl)/zvdayl
-    !
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      zdayl(il) = zvdayl
-    end do ! loop 402
-  end do ! loop 403
   !
   jt = iso2
   !   day-time chemistry

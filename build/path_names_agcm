@@ -120,6 +120,7 @@
 ../physics/atmosphere/mam_nonoro_gwd/mkgwintr2.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.F90
 ../physics/atmosphere/phys/intfld.F90
+../physics/atmosphere/phys/sunlit_hours_per_day.F90
 ../physics/atmosphere/phys/tkelabt.F90
 ../physics/atmosphere/phys/datcldop3.F90
 ../physics/atmosphere/phys/intgtio2.F90

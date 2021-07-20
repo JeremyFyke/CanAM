@@ -713,7 +713,6 @@ subroutine physici(jlat, &
   integer :: itilerad
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: itraflx
-  integer :: itune
   integer :: iulak
   integer :: iunstagg
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
@@ -1123,6 +1122,7 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: cdml !<
   real,   dimension(ilg)              :: cdmnl !<
   real,   dimension(ilg)              :: cszrow !<
+  real,   dimension(ilg)              :: zdayl !<fraction of sunlit hours per dayf$[dimensionless]\f$
   real,   dimension(ilg)              :: sfctrow !<
   real,   dimension(ilg)              :: sfcqrow !<
   real,   dimension(ilg)              :: sfchrow !<
@@ -1939,19 +1939,6 @@ real :: eplaunch
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
   !
-  !     * define gwd tuning switch "ITUNE" based on physics transform
-  !     * grid size.
-  !
-#if defined (rcm)
-      itune=2
-#else
-      if (lonsl<=96) then
-        itune=1
-      else
-        itune=2
-      end if
-#endif
-  !
   depbrol(il1:il2)=0.
 
   !     * define slice of dry-adiabatic layer definition for physics.
@@ -2106,13 +2093,13 @@ real :: eplaunch
   !     * orographic gravity-wave drag.
   !
   call gwdfl17(urow,vrow,tsg,tsgb,phys_arrays%envrow,phys_arrays%gamrow,phys_arrays%psirow, &
-                   phys_arrays%alphrow,phys_arrays%deltrow,phys_arrays%sigxrow,phys_arrays%phierow,kount,idamp, &
-                   itune,sgj,sgbj,dsgj,pressg, &
-                   utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
-                   phys_arrays%ftoxrow,phys_arrays%ftoyrow,phys_arrays%tdoxrow,phys_arrays%tdoyrow, &
-                   rgas,rgocp,dtadv,ilev,il1,il2,ilg,lonsl, &
-                   lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
-                   usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
+               phys_arrays%alphrow,phys_arrays%deltrow,phys_arrays%sigxrow,phys_arrays%phierow, &
+               kount,idamp,sgj,sgbj,dsgj,pressg, &
+               utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
+               phys_arrays%ftoxrow,phys_arrays%ftoyrow,phys_arrays%tdoxrow,phys_arrays%tdoyrow, &
+               rgas,rgocp,dtadv,ilev,il1,il2,ilg, &
+               lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
+               usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !
   do l=1,ilev
     do il=il1,il2
@@ -2155,16 +2142,17 @@ real :: eplaunch
   !     * APPLIES IT'S OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
   !
   do il=il1,il2
-    !          if (lcsw)                                           then
     cszrow(il) = sin(radj(il))*sind - cos(radj(il))*cosd* &
                          cos(2.*pi*(gmt/daylnt + &
                          dlonrow(il)/360.))
     cszrow(il) = max(cszrow(il),zero)
     phys_arrays%cszrol(il) = cszrow(il)
-    !          else
-    !            cszrow(il) = cszrol(il)
-    !          end if
   end do
+  !=======================================================================
+  !     * calculate fraction of sunlit hours per day (zdayl).
+  !
+  call sunlit_hours_per_day(radj,sind,cosd,      &
+                            il1,il2,ilg,zdayl)
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
@@ -2412,18 +2400,18 @@ real :: eplaunch
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
-                 sgpp,dshj,shj,cszrow,pressg,iaind,ntracp,    &
+                 sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp,    &
                  phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
                  hno3phs,nh3phs,nh4phs,isvchem,               &
                  phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow,zclf,zmratep,zfsnow, &
                  zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                 itrwet,iso2,idms,ihpo,kount,dtadv,nlatj,     &
+                 itrwet,iso2,idms,ihpo,kount,dtadv,     &
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
    call xtchemie6(xrow, &
                     throw(1,2),qrow(1,2),phys_arrays%zdetrow, &
-                    dshj,shj,cszrow,pressg, &
+                    dshj,shj,cszrow,zdayl,pressg, &
                     phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
                     hno3phs,nh3phs,nh4phs,phys_arrays%wdldrow,phys_arrays%wdlbrow,phys_arrays%wdlorow, &
                     phys_arrays%wdlsrow,phys_arrays%slo3row,phys_arrays%slhprow,phys_arrays%phlrow,isvchem, &
@@ -2431,7 +2419,7 @@ real :: eplaunch
                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
                     iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                    ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
+                    ibco,ibcy,ioco,iocy,kount,dtadv,&
                     saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 

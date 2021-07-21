@@ -1,5 +1,4 @@
 #include "cppdef_config.h"
-!! --- NEW: #define gaschem
 
 !> \file
 !> \brief Brief description of the routine purpose.

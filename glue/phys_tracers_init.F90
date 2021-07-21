@@ -6,6 +6,7 @@
 
  integer function phys_tracers_init()
    use tracers_info_mod
+   use phys_parm_defs,  only: switch_gas_chem
    implicit none
 
    integer :: idx
@@ -49,12 +50,12 @@
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
 
-#if defined gaschem
+   if (switch_gas_chem) then
    ! Similar to the pla_tracers_init function above, call gaschem_tracers_init function to
    ! set up the indices of the gas-phase chemistry tracers and set their (Physics and dynamics)
    ! attributes.
-   idx = gaschem_tracers_init(idx)
-#endif
+      idx = gaschem_tracers_init(idx)
+   end if
 
    tracers_indx_last = idx   ! Save the last index
    phys_tracers_init = tracers_indx_last

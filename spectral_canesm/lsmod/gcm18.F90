@@ -1630,6 +1630,7 @@ integer, dimension(12) :: start_days_of_months !<
   !
   logical :: kcoagd !<
   logical :: kactd !<
+  logical :: ksdbpard !<
   logical :: krad !<
   logical :: pffrc !<
   integer :: ntracp !<
@@ -1699,6 +1700,7 @@ real, target  , dimension(205120) :: flatupak !<
 ! unit numbers for pla/pam
 !
 #if (defined(pla) && defined(pam))
+  integer :: nupar
   integer :: nucoa
   integer :: nuact
   integer :: nurad1
@@ -2934,12 +2936,18 @@ endif
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(5,nucoa,mynode)
+      inquire(file="SDBPAR",exist=ksdbpard)
+      if ( .not.ksdbpard) then
+        call xit('GCM:PLA',-6)
+      end if
+      open(nupar,file='SDBPAR',form='FORMATTED')
+      call sdconf(nupar,nucoa,mynode)
       call sdpemi
       call scconf
       call cnconf(nuact)
       close(nucoa)
       close(nuact)
+      close(nupar)
 #endif
 #endif
 #if defined relax

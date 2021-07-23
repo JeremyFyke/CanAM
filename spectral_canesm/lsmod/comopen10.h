@@ -189,6 +189,7 @@ open(luxsfx,file = 'NUXSFX',form = 'UNFORMATTED')
 nuxsfx = luxsfx
 !
 #if (defined(pla) && defined(pam))
+      data nupar /76/
       data nucoa /77/
       data nuact /78/
       data nurad1/79/

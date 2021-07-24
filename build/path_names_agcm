@@ -155,7 +155,6 @@
 ../physics/atmosphere/phys/clouds18.F90
 ../physics/atmosphere/phys/prntrow.F90
 ../physics/atmosphere/phys/thcal4.F90
-../physics/atmosphere/phys/tendcl8.F90
 ../physics/atmosphere/phys/implvd7.F90
 ../physics/atmosphere/phys/tqgcal.F90
 ../physics/atmosphere/phys/gwdfl17.F90
@@ -170,7 +169,6 @@
 ../physics/atmosphere/phys/cld_gen_driver3.F90
 ../physics/atmosphere/phys/pahgt2.F90
 ../physics/atmosphere/phys/ef3.F90
-../physics/atmosphere/phys/hscala5.F90
 ../physics/atmosphere/phys/total_cld_frac2.F90
 ../physics/atmosphere/phys/statcld5.F90
 ../physics/atmosphere/phys/cloud_top_props.F90
@@ -598,6 +596,8 @@
 ../spectral_canesm/modl/tfiltre.F90
 ../spectral_canesm/modl/trigml4a.F90
 ../spectral_canesm/modl/undotf1.F90
+../spectral_canesm/modl/hscala5.F90
+../spectral_canesm/modl/tendcl8.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../glue/psizes_19.F90

@@ -605,6 +605,7 @@
 ../glue/ctem_time.h
 ../glue/msizes.F90
 ../glue/mamrad_sizes.F90
+../glue/xit2.F90
 ../glue/ghgts2_defs.F90
 ../glue/saving9.F90
 ../glue/savingx.F90

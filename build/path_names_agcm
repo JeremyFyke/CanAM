@@ -158,7 +158,6 @@
 ../physics/atmosphere/phys/abcvdh6.F90
 ../physics/atmosphere/phys/mslp.F90
 ../physics/atmosphere/phys/cld_particle_size_cld_gen2.F90
-../physics/atmosphere/phys/holefil3.F90
 ../physics/atmosphere/phys/cld_gen_driver3.F90
 ../physics/atmosphere/phys/pahgt2.F90
 ../physics/atmosphere/phys/ef3.F90
@@ -585,6 +584,7 @@
 ../spectral_canesm/modl/undotf1.F90
 ../spectral_canesm/modl/hscala5.F90
 ../spectral_canesm/modl/tendcl8.F90
+../spectral_canesm/modl/holefil3.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../spectral_canesm/lsmod/physics_interface/physics_checksums.F90

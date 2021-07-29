@@ -159,6 +159,8 @@ subroutine xtemiss10 &
   !     * modified  u. schlese    dkrz-hamburg        jan-95
   !
   use duparm1
+  use phys_parm_defs, only: switch_new_duinit
+
   implicit none
   real :: afac
   real :: ai

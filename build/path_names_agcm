@@ -326,6 +326,7 @@
 ../external/PAM/diag/vintsd.F90
 ../external/PAM/dust/dplaout.F90
 ../external/PAM/dust/dufcc.F90
+../external/PAM/dust/duinit0.F90
 ../external/PAM/dust/duinit1.F90
 ../external/PAM/dust/duparm1_mod.F90
 ../external/PAM/dust/dustem.F90

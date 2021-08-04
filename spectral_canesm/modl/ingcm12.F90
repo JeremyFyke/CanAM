@@ -184,9 +184,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   common /icom/ ibuf(8), idat(imx)
   !
-  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg,   & 
-            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,       &
-            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,        &
+  namelist /ingcm/ ksteps, kstart, kfinal, newrun, levs1, incd, issp, isgg,     & 
+            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,                 &
+            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,                  &
             icoordc, moistc, iyear
             
   data mx/imx/
@@ -359,10 +359,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     kstart_from_restart = nint(f(1))
     !   Question: if we want to do a check against the restart value, could we 
     !       do it here?
-    if (kstart_from_restart /= kstart) then
-        write(6,*) 'INGCM WARNING: kstart in restart ', kstart_from_restart
-        write(6,*) '    is not equal to that from the modl.dat ', kstart
-    end if
+    write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
+    write(6,*) '        kstart from namelist', kstart
     lrlmt  =nint(f(2))
     xxxx   =f(3)
     ilev   =nint(f(4))

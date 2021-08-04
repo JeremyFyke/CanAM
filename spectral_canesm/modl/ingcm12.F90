@@ -83,6 +83,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: jlatpr
   integer :: k
   integer, intent(inout) :: kfinal
+  integer :: kstart_from_restart
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
@@ -198,9 +199,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !
   if (mynode==0)      write(6,6005)
 
-  !     * read model parameters from control cards.
+  !     * read model parameters from agcm configuration namelist (modl.dat)
 
-  !     * ksteps  = number of timesteps in one job
+  !     * ksteps  = number of timesteps between coupling cycle
   !     * kfinal  = final timestep to end a run
   !     * newrun  = 1 at the start of a new run
   !     *         = 0 for restart inside a run
@@ -231,13 +232,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     *           'SL3D','SLQB).
   !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
-  !     * example...
-
-  !     *  gcm15      72     15264    0   18    1
-  !     *             36   36   72    1   18    9   18   72    0   72    0
-  !     *              0    0 qhyb
-  !     *    1200.0    0 et15 qhyb 1979
-
   ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
   rewind(5)
   read(5,nml=INGCM)
@@ -255,19 +249,18 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   if (iocean/=0 .and. isbeg/=ksteps) call xit('INGCM12',-2)
 
-  !     * read timestep number from file nusp.
-  !     * model runs ksteps timesteps from kstart to ktotal.
-  !     * run cutoff occurs at timestep kfinal.
-
-  rewind nusp
-  call fbuffin(nusp,ibuf,-8,k,len)
-  kstart=ibuf(2)
-
+  !     * check timestep counters 
+  !     *   ksteps -> number of steps between coupling interval
+  !     *   kstart -> initial time-step
+  !     *   kfinal -> final time-step in run
+  !     *   ktotal -> used to flag iterates that correspond to coupling steps
   if (kstart>=kfinal) then
     if (mynode==0) then
 
       !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
       !       * successful completion of model run (used at the script level).
+      ! Question: aren't things going wrong if this is the case? Why do we indicate a
+      !     successful completion of the model?
 
       write(6,6008)
       call ofappnd(98,'Switches','FORMATTED',ios)
@@ -279,8 +272,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     end if
   end if
 
-  rewind nusp
-  !
   ktotal=kstart+ksteps
   if (ktotal>kfinal) ktotal=kfinal
   !--------------------------------------------------------------------
@@ -288,7 +279,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * the spectral initialization program with kstart=0.
   !     * moisture levels (levs) is set at initial start-up only.
   !     * the first step must be a forward timestep.
-
+  rewind nusp
   if (kstart<=0) then
 
     if (2*nilev+5>mx)  call               xit('INGCM12',-4)
@@ -365,7 +356,13 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     if (.not. ok) call                      xit('INGCM12',-10)
     !
     !         * keep kstart value from ibuf(2)
-    !         kstart =nint(f(1))
+    kstart_from_restart = nint(f(1))
+    !   Question: if we want to do a check against the restart value, could we 
+    !       do it here?
+    if (kstart_from_restart /= kstart) then
+        write(6,*) 'INGCM WARNING: kstart in restart ', kstart_from_restart
+        write(6,*) '    is not equal to that from the modl.dat ', kstart
+    end if
     lrlmt  =nint(f(2))
     xxxx   =f(3)
     ilev   =nint(f(4))

@@ -1647,8 +1647,10 @@ integer :: llidartemp !<
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
-! init12.h variables (init12.h is included in gcm18_init.h)
-integer :: isi, isf, isg
+! 
+integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
+integer :: isf  !< loop index for PAM options in zeroacc4.h
+integer :: isg  !< loop index for PAM options in saveacc6.h
 !
 !     * common block to hold switches controlling bit-for-bit for development
 !     * testing against CMIP6. A value of unity means use code that should give

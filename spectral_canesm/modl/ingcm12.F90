@@ -355,10 +355,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
     if (.not. ok) call                      xit('INGCM12',-10)
     !
-    !         * keep kstart value from ibuf(2)
+    ! If we want a consistency check - we can put it here
     kstart_from_restart = nint(f(1))
-    !   Question: if we want to do a check against the restart value, could we 
-    !       do it here?
     write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
     write(6,*) '        kstart from namelist', kstart
     lrlmt  =nint(f(2))

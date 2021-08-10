@@ -3471,7 +3471,7 @@ real :: eplaunch
  phys_arrays%wrkarol,cldwatmin, ilg, il1, il2, ilev, &
                       nxloc, nbs)
 
-       phys_arrays%cldarow(il)= phys_arrays%cldarow(il) + phys_arrays%cldarol(il) * saverad
+       phys_arrays%cldarow(il1:il2)= phys_arrays%cldarow(il1:il2) + phys_arrays%cldarol(il1:il2) * saverad
 #endif
 
   !

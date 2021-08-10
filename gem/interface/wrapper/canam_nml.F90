@@ -289,13 +289,13 @@
                       ghg_f114_scn_mode
 
  6002 format("&ghg_config" /                  &
-       "  co2_scn_offset = ",I8,/             &
-       "  ch4_scn_offset = ",I8,/             &
-       "  n2o_scn_offset = ",I8,/             &
-       "  f11_scn_offset = ",I8,/             &
-       "  f12_scn_offset = ",I8,/             &
-       " f113_scn_offset = ",I8,/             &
-       " f114_scn_offset = ",I8,/             &
+       "  co2_scn_offset = ",D8.1,/           &
+       "  ch4_scn_offset = ",D8.1,/           &
+       "  n2o_scn_offset = ",D8.1,/           &
+       "  f11_scn_offset = ",D8.1,/           &
+       "  f12_scn_offset = ",D8.1,/           &
+       " f113_scn_offset = ",D8.1,/           &
+       " f114_scn_offset = ",D8.1,/           &
        "  co2_scn_mode = ",I8,/               &
        "  ch4_scn_mode = ",I8,/               &
        "  n2o_scn_mode = ",I8,/               &

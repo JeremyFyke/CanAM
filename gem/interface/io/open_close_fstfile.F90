@@ -3,16 +3,17 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine open_close_fstfile(funit, fst_filename)
+ subroutine open_close_fstfile(funit, fst_filename, mode)
    implicit none
 
-   integer, intent(inout) :: funit        !> File unit to open (if fst_filename is present) or close
-   character(len=*), intent(in), optional :: fst_filename  !> FST file to open or close
+   integer,          intent(inout) :: funit         !> File unit to open (if fst_filename is present) or close
+   character(len=*), intent(in)    :: fst_filename  !> FST file to open or close
+   character(len=1), intent(in)    :: mode          !> 'O' (open) or 'C' (close)
 
    integer :: ier
    integer, external :: fnom, fstouv, fstfrm, fclos
 
-   if (present(fst_filename)) then
+   if (mode(1:1) == 'O') then
     !.... Get an available unit number
       funit = 0
 

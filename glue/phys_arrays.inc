@@ -475,7 +475,7 @@ IF_BLOCK(options%transient_aerosol_emissions)
   IF_BLOCK_END(option%emists)
 IF_BLOCK_END(options%transient_aerosol_emissions)
 
-IF_BLOCK (options%pla .and. (options%pfrc .or. options%pam))
+IF_BLOCK(options%pla .and. (options%pfrc .or. options%pam))
   MKARR2DN(amldfrow,       amldfpak, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(amldfrol,       amldfpal, ILG_DIM_, ILEV_DIM_)
   MKARR2DN(reamfrow,       reamfpak, ILG_DIM_, ILEV_DIM_)

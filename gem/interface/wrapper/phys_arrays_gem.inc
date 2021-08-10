@@ -13,18 +13,18 @@
 !c===================================================================
 !c     * GENERAL PHYSICS ARRAYS.
 !c
-#ifdef PHYPTRDCL
+#if (defined(PHYPTRDCL) || defined(PHYARRDCL))
 
 #define IF_BLOCK(OPTION)
 #define IF_BLOCK_END(OPTION)
 
-#define MKPTR1DN(PNAME,PIDX,NI,PBUS) real, dimension(:), pointer :: PNAME => null
-#define MKPTR2DN(PNAME,PIDX,NI,NK,PBUS) real, dimension(:,:), pointer :: PNAME => null
-#define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) real, dimension(:,:,:), pointer :: PNAME => null
-#define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) real, dimension(:,:,:,:), pointer :: PNAME => null
-#define MKPTR5DN(PNAME,PIDX,NI,NK,NN,NM,NP,PBUS) real, dimension(:,:,:,:,:), pointer :: PNAME => null
-#define MKINTPTR(PNAME, PNAMEFP,NI,NK) integer, dimension(:, :), pointer :: PNAME => null
-#define MKINTPTR3D(PNAME, PNAMEFP,NI,NK,NN) integer, dimension(:, :, :), pointer :: PNAME => null
+#define MKPTR1DN(PNAME,PIDX,NI,PBUS) real, dimension(:), pointer :: PNAME
+#define MKPTR2DN(PNAME,PIDX,NI,NK,PBUS) real, dimension(:,:), pointer :: PNAME
+#define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) real, dimension(:,:,:), pointer :: PNAME
+#define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) real, dimension(:,:,:,:), pointer :: PNAME
+#define MKPTR5DN(PNAME,PIDX,NI,NK,NN,NM,NP,PBUS) real, dimension(:,:,:,:,:), pointer :: PNAME
+#define MKINTPTR(PNAME,PNAMEFP,NI,NK) integer, dimension(:, :), pointer :: PNAME
+#define MKINTPTR3D(PNAME,PNAMEFP,NI,NK,NN) integer, dimension(:, :, :), pointer :: PNAME
 
 #else
 
@@ -36,9 +36,9 @@
 #define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) nullify(phys_arrays%PNAME); phys_arrays%PNAME(1:NI,1:NK,1:NN) => PBUS(PIDX:)
 #define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) nullify(phys_arrays%PNAME); phys_arrays%PNAME(1:NI,1:NK,1:NN,1:NM) => PBUS(PIDX:)
 #define MKPTR5DN(PNAME,PIDX,NI,NK,NN,NM,NP,PBUS) nullify(phys_arrays%PNAME); phys_arrays%PNAME(1:NI,1:NK,1:NN,1:NM,1:NP) => PBUS(PIDX:)
-#define MKINTPTR(PNAME, PNAMEFP,NI,NK) if (associated(PNAMEFP)) then ; \
+#define MKINTPTR(PNAME,PNAMEFP,NI,NK) if (associated(PNAMEFP)) then ; \
  allocate(phys_arrays%PNAME(NI,NK)) ; phys_arrays%PNAME = nint(PNAMEFP) ; end if
-#define MKINTPTR3D(PNAME, PNAMEFP,NI,NK,NN) if (associated(PNAMEFP)) then ; \
+#define MKINTPTR3D(PNAME,PNAMEFP,NI,NK,NN) if (associated(PNAMEFP)) then ; \
  allocate(phys_arrays%PNAME(NI,NK,NN)) ; phys_arrays%PNAME = nint(PNAMEFP) ; end if
 
 #endif
@@ -507,7 +507,7 @@ IF_BLOCK(options%transient_aerosol_emissions)
   IF_BLOCK_END(option%emists)
 IF_BLOCK_END(options%transient_aerosol_emissions)
 
-IF_BLOCK (options%pla .and. (options%pfrc .or. options%pam))
+IF_BLOCK(options%pla .and. (options%pfrc .or. options%pam))
   MKPTR2DN(amldfrow,       n_amldfrow, ilg, ilev,  f)
   MKPTR2DN(amldfrol,       n_amldfrol, ilg, ilev,  f)
   MKPTR2DN(reamfrow,       n_reamfrow, ilg, ilev,  f)

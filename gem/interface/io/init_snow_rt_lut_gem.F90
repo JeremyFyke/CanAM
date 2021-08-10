@@ -73,32 +73,32 @@ subroutine init_snow_rt_lut_gem(F_iu, mynode)
      write(ich, '(i1)') i
 
      cnam = "ADF" // ich
-     ier = fstlir( albdif(1,1,1,1,1,I), &
+     ier = fstlir( albdif(1,1,1,1,1,i), &
                    F_iu,ni,nj,nk,-1,'SNOW_ALBEDO', &
                    -1,-1,-1,' ',cnam )
      if ((ier < 0) .or. (ni*nj*nk /= irec)) &
-        call xit('INIT_SURFACE_ALBEDO',-2)
+        call xit('INIT_SNOW_RT_LUT', -2)
 
      cnam = "ADR" // ich
-     ier = fstlir( albdir(1,1,1,1,1,I), &
+     ier = fstlir( albdir(1,1,1,1,1,i), &
                    F_iu,ni,nj,nk,-1,'SNOW_ALBEDO', &
                    -1,-1,-1,' ',cnam )
      if ((ier < 0) .or. (ni*nj*nk /= irec)) &
-        call xit('INIT_SURFACE_ALBEDO',-2)
+        call xit('INIT_SNOW_RT_LUT', -3)
 
      cnam = "TDF" // ich
-     ier = fstlir( trandif(1,1,1,1,1,I), &
+     ier = fstlir( trandif(1,1,1,1,1,i), &
                    F_iu,ni,nj,nk,-1,'SNOW_ALBEDO', &
                    -1,-1,-1,' ',cnam )
      if ((ier < 0) .or. (ni*nj*nk /= irec)) &
-        call xit('INIT_SURFACE_ALBEDO',-2)
+        call xit('INIT_SNOW_RT_LUT', -4)
 
      cnam = "TDR" // ich
-     ier = fstlir( trandir(1,1,1,1,1,I), &
+     ier = fstlir( trandir(1,1,1,1,1,i), &
                    F_iu,ni,nj,nk,-1,'SNOW_ALBEDO', &
                    -1,-1,-1,' ',cnam )
      if ((ier < 0) .or. (ni*nj*nk /= irec)) &
-        call xit('INIT_SURFACE_ALBEDO',-2)
+        call xit('INIT_SNOW_RT_LUT', -5)
   enddo
 
   snow_alb_lut_init  = 1

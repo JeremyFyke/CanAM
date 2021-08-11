@@ -1138,6 +1138,13 @@ real :: n200pak !<
   real :: zpndpat
   real :: zspdpak
 
+#if defined use_cosp
+  real :: rmixpak
+  real :: smixpak
+  real :: rrefpak
+  real :: srefpak
+#endif
+
 common /pak/ almcpak(ip0j,ilev)
 common /pak/ almxpak(ip0j,ilev)
 common /pak/ cicpak (ip0j,ilev)

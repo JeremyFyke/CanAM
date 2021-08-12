@@ -1577,6 +1577,8 @@ real, target  , dimension(205120) :: flatupak !<
 
 ! *  array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
+! *  Tracers info output file unit number
+  integer :: tracers_info_ou
 
   integer :: modl_dat_iu     !< modl.dat unit number
   !======================================================================
@@ -2168,9 +2170,22 @@ real, target  , dimension(205120) :: flatupak !<
   ! * phys_parm namelist in the phys_parm file.
   call init_phys_parm(mynode)
   !
+  !     * Tracers definition
+  !
+  ! Create the 'TRACERS_INFO' output file
+  if (mynode == 0) then
+     tracers_info_ou=newunit(0)
+     write(6,*) 'GCM18 TRACERS_INFO_OU: ', tracers_info_ou
+     open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
+  else
+     tracers_info_ou = -1
+  end if
+  !
   ! * Define tracers' dynamical reference and minimum values, and arrays
   !   to indicate whether tracer is advected or not ("ITRADV").
-  call trinfo(modl_dat_iu, mynode, machine, itrvar, itradv, xref, xpow, xmin, tmin)
+  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itrvar, itradv, &
+              xref, xpow, xmin, tmin)
+  if (mynode == 0) close(tracers_info_ou)
   !
   ! * Define surface tile indices.
   call sfc_tileinfo(modl_dat_iu, mynode)

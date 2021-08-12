@@ -381,6 +381,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: nsecs
   integer, intent(in) :: ntracp  !<
   integer, intent(in) :: ntrspec
+  integer :: ip
+  integer :: it
+  integer :: isr
+  integer :: ize
+  integer :: ibox
   real :: pg
   real :: pi
   real :: pressg

@@ -780,7 +780,7 @@ program gcm18
   integer :: ibox
   integer :: isr
   integer :: ize
-#ifndef cosp
+#ifndef use_cosp
   integer iscosp
 #endif
 #if defined relax

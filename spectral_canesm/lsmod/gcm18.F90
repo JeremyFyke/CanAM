@@ -780,6 +780,9 @@ program gcm18
   integer :: ibox
   integer :: isr
   integer :: ize
+#ifndef cosp
+  integer iscosp
+#endif
 #if defined relax
   integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
   integer :: iorelax_tspc       ! spectral bias-corrections

@@ -4301,10 +4301,6 @@ real :: eplaunch
 #endif
 #if (defined(pla) && defined(pam))
 !
-!     * tuning parameter for pla dust
-!     * (scale factor for wind stress threshold).
-!
-        cuscpla=1.45
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !

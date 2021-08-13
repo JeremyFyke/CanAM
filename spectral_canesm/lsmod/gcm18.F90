@@ -2762,6 +2762,9 @@ endif
       open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
 !
+!     * Set sulfate index for bulk aerosols
+      iso4 = 0
+!
 !     * initialize aerosol properties and set up pla calculations.
 !
       inquire(file="SSDAT",exist=krad)

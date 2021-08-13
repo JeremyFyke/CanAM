@@ -33,7 +33,6 @@
    iaindt = tracers_indx_last + 1
 
    !  Set tracer indices for bulk aerosols.
-   call tracer_add(idx, iso4, ' SO4', 'Sulphuric Acid (gas)      ', 1,  1,  0,  1,  1,  1, 0 , 96.000, 1.41e-09, 1.0)
    call tracer_add(idx, ibco, ' BCO', 'Hydrophobic Black Carbon  ', 1,  1,  0, -1,  1, -1, 0 , -1.000, 5.03e-10, 1.0)
    call tracer_add(idx, ibcy, ' BCY', 'Hydrophylic Black Carbon  ', 1,  1,  0,  1,  1,  1, 0 , -1.000, 3.93e-10, 1.0)
    call tracer_add(idx, ioco, ' OCO', 'Hydrophobic Organic Carbon', 1,  1,  0, -1,  1, -1, 0 , -1.000, 2.27e-09, 1.0)
@@ -46,6 +45,7 @@
 
    call tracer_add(idx, idms, ' DMS', 'Dimethyl Sulfide          ', 1,  1,  0,  0,  0,  0, 0 , 62.140, 2.91e-10, 1.0)
    call tracer_add(idx, iso2, ' SO2', 'Sulphur Dioxide           ', 1,  1,  0,  1,  1,  1, 0 , 64.000, 5.72e-09, 1.0)
+   call tracer_add(idx, iso4, ' SO4', 'Sulphuric Acid (gas)      ', 1,  1,  0,  1,  1,  1, 0 , 96.000, 1.41e-09, 1.0)
    call tracer_add(idx, ihpo, ' HPO', 'Hydrogen Peroxide         ', 0,  1,  0,  0,  0,  1, 0 , -1.000, 0.0     , 1.0)
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)

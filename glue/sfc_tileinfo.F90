@@ -158,12 +158,12 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !
   return
   !=======================================================================
-  1001 call xit('TRINFO ILTILIST',-4)
-  1002 call xit('TRINFO NAMLTILIST',-5)
-  1003 call xit('TRINFO IKTILIST',-6)
-  1004 call xit('TRINFO NAMKTILIST',-7)
-  1005 call xit('TRINFO IWTILIST',-8)
-  1006 call xit('TRINFO NAMWTILIST',-9)
+  1001 call xit('SFC_TILEINFO ILTILIST',-4)
+  1002 call xit('SFC_TILEINFO NAMLTILIST',-5)
+  1003 call xit('SFC_TILEINFO IKTILIST',-6)
+  1004 call xit('SFC_TILEINFO NAMKTILIST',-7)
+  1005 call xit('SFC_TILEINFO IWTILIST',-8)
+  1006 call xit('SFC_TILEINFO NAMWTILIST',-9)
 
 end subroutine sfc_tileinfo
 !> \file

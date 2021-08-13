@@ -593,7 +593,6 @@ subroutine physici(jlat, &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
                               ibco, ibcy, ioco, iocy, issa, issc, idua, iduc, itraflx
-  use tracers_defs_mod, only: ilaun
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -711,6 +710,7 @@ subroutine physici(jlat, &
   integer :: ifizgwd
   integer :: ii
   integer :: il
+  integer :: ilaun
   integer :: ilbad
   integer :: imam
   integer :: iosic
@@ -1438,6 +1438,7 @@ real :: eplaunch
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  common /non_oro/ ilaun
   !
   real, parameter :: cldwatmin = 0. !<
   !

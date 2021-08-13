@@ -59,6 +59,7 @@ module tracers_defs_mod
    !--- Set up namelists for Hybrid moisture information
    !-------------------------------------------------------------
    namelist /ingen/ sref, spow, ilaun
+   common /non_oro/ ilaun
 
  contains
    integer function tracers_nml_input(iu, mynode, machine)

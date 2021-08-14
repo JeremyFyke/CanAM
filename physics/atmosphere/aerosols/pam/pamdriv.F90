@@ -9,8 +9,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                    pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                    rembrow,recbrow,rivbrow,privrow,rimbrow, &
                    ricbrow, &
-                   xrow,sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
-                   il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                   xrow,sfrcrol,ilg,ilevp1,ntrac,msgp2, &
+                   il1,il2, &
                    ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                    qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                    zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -124,18 +124,18 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     ricbrow  io   pla internal array
   !     xrow     io   grid-cell mean tracer mass mixing ratio (kg/kg)
   !     sfrcrol  io   pla internal array
-  !     iaind    i    aerosol tracer index array
+  !     iaindt   m     first aerosol tracer index
   !     ilg      i    horizontal (lat/lon) grid cell index
   !     ilevp1   i    number of vertical grid cells
   !     ntrac    i    number of tracers
   !     msgp2    i    index of highest vertical grid cell
   !     il1      i    start index of first horizontal grid cell
   !     il2      i    index of last horizontal grid cell
-  !     iso2     i    tracer index for sulphur dioxide gas
-  !     ihpo     i    tracer index for hydrogen peroxide gas
-  !     igs6     i    tracer index for sulphuric acid gas
-  !     igsp     i    tracer index for secondary organic aerosol precursor gas
-  !     ntracp   i    number of aerosol tracers
+  !     iso2     m    tracer index for sulphur dioxide gas
+  !     ihpo     m    tracer index for hydrogen peroxide gas
+  !     igs6     m    tracer index for sulphuric acid gas
+  !     igsp     m    tracer index for secondary organic aerosol precursor gas
+  !     ntracp   m    number of aerosol tracers
   !     ilev     i    number of vertical grid cells
   !     ican     i    number of land surface scheme canopy types
   !     msgp1    i    currently unused parameter
@@ -380,19 +380,16 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   use sdparm
   use compar
   use duparm1
+  use tracers_info_mod, only: iaindt, igs6, igsp, ihpo, iso2, ntracp
   !
   implicit none
   real, intent(in) :: co2_ppm
   integer, intent(in) :: ican
-  integer, intent(in) :: igs6
-  integer, intent(in) :: igsp
-  integer, intent(in) :: ihpo
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilevp1
   integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
   integer, intent(in) :: kount
   integer :: l
   integer :: lo
@@ -403,12 +400,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer :: n
   integer :: ns
   integer, intent(in) :: ntrac
-  integer, intent(in) :: ntracp
   !
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in), dimension(ntracp) :: iaind !<
   integer, intent(in) :: isvdust !<
   real, intent(in) :: timst !<
   real, intent(in) :: sicn_crt !<
@@ -1158,7 +1153,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   msgp2a = ilevp1 - leva + 1
   msgp1a = ilev  - leva + 1
   do ns = 1,ntracs
-    n = iaind(ns)
+    n = iaindt + ns - 1
     trac (1:ilga,1:leva,ns) = xrow   (il1:il2,msgp2a:ilevp1,n)
     trrat(1:ilga,1:leva,ns) = sfrcrol(il1:il2,msgp1a:ilev,n)
   end do
@@ -1404,7 +1399,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     * copy aerosol tracer fields.
   !
   do ns = 1,ntracs
-    n = iaind(ns)
+    n = iaindt + ns - 1
     xrow   (il1:il2,msgp2a:ilevp1,n) = trac (1:ilga,1:leva,ns)
     sfrcrol(il1:il2,msgp1a:ilev,n) = trrat(1:ilga,1:leva,ns)
   end do
@@ -1424,7 +1419,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     * calculations (hybrid variable).
   !
   if (ntracs > 0) then
-    do n = iaind(1),iaind(ntracs)
+    do n = iaindt, iaindt + ntracs - 1
       xrow(il1:il2,msgp2a:ilevp1,n) = &
                                       max(xrow(il1:il2,msgp2a:ilevp1,n),tmin(n))
     end do

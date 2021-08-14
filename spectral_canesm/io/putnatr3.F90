@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
-                    khem,ntrac,itrnam,itrlvs,itrlvf, &
-                    indxna,ntracn,gll,wrks)
+                    khem,ntrac,indxna,ntracn,gll,wrks)
   !
   !     * jan 05/04 - m.lazare.   modified for revised model structure
   !     *                         following ibm conversion.
@@ -14,6 +13,9 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   !     * save tracer field onto model grid history file,
   !     * if ntracn/=0 (when spectral model option selected).
   !
+  use tracers_info_mod, only: modl_tracers
+  use tracers_defs_mod, only: itrlvf, itrlvs
+
   implicit none
   integer :: ibuf2
   integer :: ibuf3
@@ -39,11 +41,10 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   real, intent(in) :: gll( * ) !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
   logical, intent(in) :: lstr !< Variable description\f$[units]\f$
+
+  integer, external :: nc4to8
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -76,8 +77,8 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   !
   do nn = 1,ntracn
     n = indxna(nn)
-    ibuf3 = itrnam(n)
-    do l = itrlvs(n),itrlvf(n)
+    ibuf3 = nc4to8(modl_tracers(n)%name)
+    do l = itrlvs,itrlvf
       call putgg(tracnap(1,l,nn),lon1,ilat,khem,npgg,ibuf2,nf, &
                  ibuf3,lh(l),gll,wrks)
     end do ! loop 200

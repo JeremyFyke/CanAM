@@ -138,6 +138,10 @@ module tracers_info_mod
    integer :: itrinit = 0
    integer :: itraflx = 0
    integer :: tracers_indx_last = 0
+
+!  * CO2 correction computed as difference between CO2 burdens and cumulative surface flux.
+   real*8 :: co2_xsfxcorr = 0.0d0
+
   contains
 
  !@objective

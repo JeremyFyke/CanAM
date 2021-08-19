@@ -592,7 +592,8 @@ subroutine physici(jlat, &
                              switch_zero_thermal_source, &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
-                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc, itraflx
+                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc,   &
+                              itraflx, co2_xsfxcorr
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -1471,15 +1472,6 @@ real :: eplaunch
   !
   data iozchem /0/
   !
-  !     * tracer correction computed as difference between tracer burdens
-  !     * and cumulative surface flux.
-  !
-  real*8 :: xsfxt(ntrac) !<
-  real*8 :: xsfxtc(ntrac) !<
-  real*8 :: xtvit(ntrac) !<
-  real*8 :: xtvit0(ntrac) !<
-  real*8 :: xsfxcorr(ntrac) !<
-  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   !=====================================================================
   !     * set debug "HOOKS".
   !
@@ -3976,7 +3968,7 @@ real :: eplaunch
 !
            if (n==ico2.and.mod(kount,isbeg)==0) then
              do il=il1,il2
-               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + xsfxcorr(n)* &
+               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + float(co2_xsfxcorr)* &
                            facsf/(dshj(il,ilev)*pressg(il))
              end do
            end if

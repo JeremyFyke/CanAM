@@ -482,7 +482,7 @@ program gcm18
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
 
-  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -3467,6 +3467,9 @@ else
                    fp,fc,ft,fs,fps, ilev,levspec,la)
         if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
               call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+#if defined carbon
+        co2_xsfxcorr = xsfxcorr(ico2)
+#endif
     endif    ! kstart .le. 0
 
 #if defined timers
@@ -5648,6 +5651,7 @@ end if
           xsfxcorr(n)=xsfxtc(n)-(xtvit(n)-xtvit0(n))/delt
         end do
       end if
+      co2_xsfxcorr = xsfxcorr(ico2)
 #if defined carbon
 #ifndef specified_co2
 #ifndef specified_anncycle_co2_lowlev

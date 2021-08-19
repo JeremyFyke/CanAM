@@ -27,17 +27,21 @@ module tracers_defs_mod
    ! --- MW       ! Real-valued tracer's molecular weight
    character(len=128), dimension(max_ntrac_nml) :: tracers_inp_list
 !
+   character(len=4) :: itrvarc  ! FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
+   integer :: itrvar            ! Set from itrvarc
+
 !  !--- Tracers top and bottom levels (For use in the AGCM restarts)
    integer :: itrlvf, &    ! Define non-advective tracers's bottom level
               itrlvs       ! Define non-advective tracers's topmost level
 
 !  !--- Hybrid information for moisture.
-   integer :: ilaun
    real    :: sref, &      ! REFERENCE MOISTURE VALUE FOR QHYB
               spow, &      ! REFERENCE POWER    VALUE FOR QHYB.
    ! -- QMIN and SMIN, set from SREF and SPOW
               qmin, &
               smin         ! MINIMUM   MOISTURE VALUE FOR QHYB.
+   character(len=4) :: moistc   ! FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q', 'SL3D','SLQB).
+   integer :: moist             ! Set from moistc
 
    !--- List of tracer correction parameters used in the AGCM.
    integer :: reset_tracer_at_kount, &
@@ -50,16 +54,11 @@ module tracers_defs_mod
    !--- Set up namelists to hold tracers list and correction parameters
    !-------------------------------------------------------------
    namelist /tracer_config/ tracers_inp_list, &
-                            itrlvs, itrlvf,    &
+                            itrlvs, itrlvf, itrvarc, &
+                            sref, spow, moistc,      &
                             reset_tracer_at_kount, &
                             reset_tracer_corr, &
                             reset_xsfx_corr
-
-   !-------------------------------------------------------------
-   !--- Set up namelists for Hybrid moisture information
-   !-------------------------------------------------------------
-   namelist /ingen/ sref, spow, ilaun
-   common /non_oro/ ilaun
 
  contains
    integer function tracers_nml_input(iu, mynode, machine)
@@ -72,9 +71,12 @@ module tracers_defs_mod
       integer :: nml_read_status
       real    :: pinv
       character(len=256) :: line
+      integer, external :: nc4to8
 
       !-- Default tracers' attributes user-defined list
       tracers_inp_list = ''
+
+      itrvarc = 'QHYB'
 
       !-- Default tracers' top/bottom levels
       itrlvf = ilev
@@ -89,7 +91,7 @@ module tracers_defs_mod
       !--  Default values hybrid moisture variables
       sref  = 0.0
       spow  = 1.0
-      ilaun = -1
+      moistc = 'QHYB'
 
       !  Read the tracer_config input namelist
       rewind(iu)
@@ -109,25 +111,10 @@ module tracers_defs_mod
          tracers_nml_input = -1
          return
       end if
-!
-      !  Read the ingen input namelist
-      rewind(iu)
-      read(iu, nml = ingen, iostat = nml_read_status)
-      if (nml_read_status > 0) then
-         if (mynode == 0) then
-            write(6, *) ' Error in reading ingen namelist in tracers_defs_mod.F90'
-            write(6, *) ' Read status = ', nml_read_status
-            backspace(iu)
-            read(iu, '(A)') line
-            write(6, *) 'Invalid line in ingen namelist is: ', trim(line)
-         end if
-         tracers_nml_input = -1
-         return
-      else if (nml_read_status < 0) then
-         if (mynode == 0) write(6, *) ' No ingen namelist found in file --> ABORT !!!!'
-         tracers_nml_input = -1
-         return
-      end if
+
+      ! * Set itrvar and moist
+      itrvar = nc4to8(itrvarc)
+      moist  = nc4to8(moistc)
 
       ! * Set QMIN value.
       qmin = sref * (10.0**(-16.0 / real(machine)))

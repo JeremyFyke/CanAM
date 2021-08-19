@@ -54,7 +54,6 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer :: istat !<
 
   real :: ptoit !<
-  real :: moist !<
   integer :: lonsl !<
   integer :: nlat !<
   integer :: ilev !<
@@ -64,7 +63,7 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer :: lay !<
   integer :: ipio_loc !<
 
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode

@@ -483,7 +483,7 @@ program gcm18
   use agcm_checksum, only : checksum_dynamic_state
 
   use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit
-  use tracers_defs_mod, only: sref, spow, smin, qmin, &
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
@@ -616,7 +616,6 @@ program gcm18
   integer :: isulf
   integer :: itrac
   integer :: itrspec
-  integer :: itrvar
   integer :: iu
   integer :: iulak
   integer :: ivtau
@@ -682,7 +681,6 @@ program gcm18
   integer :: mm
   integer :: mn
   integer :: mnk
-  integer :: moist
   integer :: mon
   integer :: mon1
   integer :: mon2
@@ -1872,8 +1870,8 @@ real, target  , dimension(205120) :: flatupak !<
   itrac = 1
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                    ntrac,itrvar,xsrcrat,xsrcrm1, &
-                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+                ntrac,xsrcrat,xsrcrm1, &
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
 
 #if defined carbon
@@ -2156,16 +2154,6 @@ real, target  , dimension(205120) :: flatupak !<
       kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
   !
-  !     * determine if running spectral with advected tracers or not.
-  !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
-  !     * (specific to spectral option) and definition of tracers in routine
-  !     * trinfo8, using this switch.
-  !
-  isptr=0
-  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
-  if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
-  if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
-  !
   ! * Set all of the physical parameters that should be defined in the
   ! * phys_parm namelist in the phys_parm file.
   call init_phys_parm(mynode)
@@ -2183,9 +2171,17 @@ real, target  , dimension(205120) :: flatupak !<
   !
   ! * Define tracers' dynamical reference and minimum values, and arrays
   !   to indicate whether tracer is advected or not ("ITRADV").
-  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itrvar, itradv, &
+  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itradv, &
               xref, xpow, xmin, tmin)
   if (mynode == 0) close(tracers_info_ou)
+  !
+  !     * determine if running spectral with advected tracers or not.
+  !     * if there are, then ensure consistency between gcmparm values ntraca,ntracn.
+  !
+  isptr=0
+  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
+  if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
+  if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
   ! * Define surface tile indices.
   call sfc_tileinfo(modl_dat_iu, mynode)
@@ -4419,8 +4415,7 @@ end if
 #ifndef with_MPI_
                   four1d,    nlevi, &
 #endif
-                  itrspec,  ntrspec, &
-                  alfmod,     sref,    spow,    smin,    qmin, &
+                  itrspec,  ntrspec, alfmod, &
 #ifdef with_MPI_
                   fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
 #endif
@@ -5428,7 +5423,7 @@ end if
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    itrvar, ntrspec, inp, iexplvol, ivtau, itradv, &
+                    ntrspec, inp, iexplvol, ivtau, itradv, &
                     igwd, nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &

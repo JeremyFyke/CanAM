@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
-                         nilev,nlevs,ntrac,itrvar,xsrcrat,xsrcrm1, &
-                         xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+                   nilev,nlevs,ntrac,xsrcrat,xsrcrm1, &
+                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
 
   !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
   !     *                          replace int(*) with nint(*).
@@ -33,6 +33,28 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   implicit none
   real, intent(inout) :: avgps
+  integer, intent(inout) :: kfinal
+  integer, intent(inout) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(inout) :: nilev
+  integer, intent(inout) :: nlevs
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(inout) :: nusp
+
+  real, intent(inout) :: secpu
+  real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
+
+  real, intent(inout) :: xsrcrat(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsrcrm1(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xpp(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xp0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xpm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)  :: tficxm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsrc0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsrcm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xscl0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsclm(*) !< Variable description\f$[units]\f$
+
   real :: delt
   real :: disc
   real :: dises
@@ -60,10 +82,10 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: ifdiff
   integer :: ihh
   integer :: ilat
+  integer :: ilaun
   integer :: ilev
   integer :: ilg
   integer :: imdh
-  integer :: imx
   integer :: incd
   integer :: iocean
   integer :: ios
@@ -78,11 +100,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: isst
   integer :: istr
   integer :: itrac
-  integer, intent(inout) :: itrvar
   integer :: iyear
   integer :: jlatpr
   integer :: k
-  integer, intent(inout) :: kfinal
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
@@ -90,25 +110,19 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: lay
   integer :: lday
   integer :: len
-  integer, intent(inout) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
   integer :: levs
   integer :: levs1
   integer :: lrlmt
   integer :: mday
   integer :: mdayt
   integer :: mm
-  integer :: moist
   integer :: mx
   integer :: myrssti
   integer :: n
   integer :: nc4to8
   integer :: ndays
   integer :: newrun
-  integer, intent(inout) :: nilev
-  integer, intent(inout) :: nlevs
   integer :: nsecs
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(inout) :: nusp
   real :: ptoit
   real :: qctoff
   real :: qscl0
@@ -118,33 +132,18 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real :: qsrcrat
   real :: qsrcrm1
   real :: scrit
-  real, intent(inout) :: secpu
   real :: tficqm
   real :: wp0
   real :: wpm
   real :: wpp
   real :: xxxx
 
-  parameter (imx=2000)
+  integer, parameter :: imx = 2000
 
   logical :: idiv !<
   logical :: ok !<
   real*4 , dimension(4) :: tarray !<
   real, dimension(imx) :: f !<
-
-  real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
-
-  real, intent(inout) :: xsrcrat(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xsrcrm1(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xpp(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xp0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xpm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)  :: tficxm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsrc0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsrcm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xscl0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsclm(*) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -163,15 +162,13 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer, dimension(13) :: nfdm !<
   integer*4 :: mynode !<
 
-  character(len=4) :: itrvarc
   character(len=4) :: icoordc
-  character(len=4) :: moistc
 
   common /proces/ idiv
   common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
   common /ihfsave/ishf,ismon,isst
   common /ioption/iocean,icemod,itrac
-  common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /times/  delt,ifdiff,kstart,ktotal,newrun, &
                  ndays,nsecs,iday,lday,mday,mdayt,incd
   common /param2/ fp,fc,ft,fs,fx,fps
@@ -180,14 +177,15 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
                  qscl0,qsclm,qctoff
   common /keeptim/iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
+  common /non_oro/ ilaun
 
   common /icom/ ibuf(8), idat(imx)
   !
-  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg,   & 
-            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,       &
-            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,        &
-            icoordc, moistc, iyear
-            
+  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg, &
+            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,     &
+            ishf, isst, iocean, icemod, ilaun, delt, ifdiff,        &
+            icoordc, iyear
+
   data mx/imx/
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
@@ -222,13 +220,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * isst    = interval at which site level data should be saved.
   !     * iocean  = 0 when not running with interactive ocean.
   !     * icemod  = 0 when not running with interactive sea-ice model.
-  !     * ITRVARC  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
+  !     * ilaun   = non-orography scheme launching height (for 'MAM').
 
   !     * delt    = model timestep in seconds.
   !     * ifdiff  = 1 for forward step, 0 for leapfrog step.
   !     * ICOORDC  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
-  !     * MOISTC   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
-  !     *           'SL3D','SLQB).
   !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
   !     * example...
@@ -237,14 +233,13 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     *             36   36   72    1   18    9   18   72    0   72    0
   !     *              0    0 qhyb
   !     *    1200.0    0 et15 qhyb 1979
+  ilaun = 0
 
   ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
   rewind(5)
   read(5,nml=INGCM)
-  ! Convert the ICOORDC, ITRVARC and MOISTC from the namelist to integers
-  ICOORD = NC4TO8(ICOORDC)
-  ITRVAR = NC4TO8(ITRVARC)
-  MOIST  = NC4TO8(MOISTC)
+  ! Convert the ICOORDC from the namelist to integers
+  icoord = nc4to8(icoordc)
 
   !     * ensure that an ocean model is being used if an ice model
   !     * is to be used.
@@ -452,9 +447,10 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     write(6,6018) iocean,icemod
     write(6,6020) ilg,ilat,ilev,levs,lrlmt
     write(6,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
+    write(6,6023) ilaun
     call writlev  (sg,ilev,' SG ')
     call writlev  (sh,ilev,' SH ')
-    write(6,6025) lay,icoord,ptoit,moist,itrvar
+    write(6,6025) lay,icoord,ptoit
     write(6,6026) delt
     write(6,6030) idiv
     write(6,6050) avgps
@@ -486,8 +482,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   6018 format('0IOCEAN,ICEMOD,',3x,2i5)
   6020 format('0LON,ILAT,ILEV,LEVS,LRLMT',29x,4i5,i10)
   6022 format('0NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD', 22x,2i10,5i5/)
-  6025 format('0LAY=',i5,', ICOORD=',a4,', P.LID (PA)=',f10.3, &
-        ', MOIST=',a4,', ITRVAR=',a4)
+  6023 format('0ILAUN = ',i3)
+  6025 format('0LAY=',i5,', ICOORD=',a4,', P.LID (PA)=',f10.3)
   6026 format('0TIMESTEP (SEC) =',f8.1)
   6030 format('0IDIV = ',l6)
   6050 format('0AVGPS = ',f10.3)
@@ -495,7 +491,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   6070 format('0RESTART FILE DOES NOT CONTAIN IYEAR/IMDH DATA,', &
         ' SO THESE INITIALIZED TO ZERO')
   9000 format(a4)
-end
+end subroutine ingcm12
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

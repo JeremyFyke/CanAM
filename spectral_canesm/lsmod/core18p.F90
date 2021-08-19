@@ -11,7 +11,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                           envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                           lcsw,   lclw,  lscosp, alfmod, &
                           il1,    il2,     il1z, il2z, lev, &
-                          itrvar, ntrspec,     inp, iexplvol, ivtau, itradv, &
+                          ntrspec,     inp, iexplvol, ivtau, itradv, &
                           igwd, nazmth,    nhar, &
                           kount,    gmt,     day,     dt, &
                           xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
@@ -222,7 +222,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       use compar
 #endif
   use tracers_info_mod, only: ico2
-  use tracers_defs_mod, only: sref, spow, smin, qmin
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar
   !
   implicit none
   real, intent(in) :: alfmod
@@ -239,7 +239,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer, intent(in) :: ioff
   integer, intent(in) :: ioffz
   integer, dimension(ntrac), intent(in) :: itradv
-  integer, intent(in) :: itrvar
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: j
   integer, intent(in) :: joff
@@ -397,7 +396,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: mday
   integer :: mdayt
   integer :: mindex
-  integer :: moist
   integer :: msg
   integer :: myrssti
   integer :: n
@@ -914,7 +912,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     lmam,   lcsw,   lclw, lscosp,                                     &
                     icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,         &
                     ivtau,                                                            &
-                    kstart,  kount,    gmt,  moist,                                   &
+                    kstart,  kount,    gmt,                                           &
                     lev,    il1,    il2, itrac)
   !======================================================================
   if (.not.speccor) then

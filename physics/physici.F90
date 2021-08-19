@@ -18,7 +18,7 @@ subroutine physici(jlat, &
                          lmam,   lcsw,   lclw, lscosp, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
-                         kstart,  kount,    gmt,  moist, &
+                         kstart,  kount,    gmt,  &
                          lev,    il1,    il2, itrac)
   !
   !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
@@ -619,7 +619,6 @@ subroutine physici(jlat, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
-  integer, intent(in) :: moist
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim

@@ -1226,16 +1226,8 @@ integer, dimension(levrf) :: lr !<
 #endif
   !
   !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
   !
-  !     * common block to hold index of tiles.
-  !
-  integer :: iltnam !<
-  integer :: iktnam !<
-  integer :: iwtnam !<
-  common /iltile/ iltnam (ntld)
-  common /iktile/ iktnam (ntlkd)
-  common /iwtile/ iwtnam (ntwt)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !

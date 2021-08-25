@@ -24,7 +24,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
                   isvchem,isvconv,saverad,ifizcon, &
                   ntrac,itrac,itrphs,itrcch, &
                   iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
-                  ioco,iocy,ipam,lstag)
+                  ioco,iocy,ipam,lstag, &
+                  chnrya, chnryb, irnpos, wflxrow )
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -265,7 +266,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-      use phys_parm_defs, only : ap_c0fac
+  use phys_parm_defs, only : ap_c0fac, switch_gas_chem
+  use psizes_19, only : jpwetr, nwflx
+
   implicit none
   real :: a
   real :: aa
@@ -336,9 +339,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   integer :: msg
   integer :: msgg
   integer :: n
-  integer :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer :: ntraca
   real :: qdifr
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
@@ -361,8 +362,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real :: zero
   real, intent(in) :: ztmst
 
-  parameter (ntraca = 6)
-  parameter (neqp = 13)
+  integer, parameter :: ntra_cnv=6
+  integer, parameter :: neqp=13
   !
   !     * general i/o fields:
   !
@@ -401,6 +402,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
 
   integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
+
+! Fields required for wet deposition of gas-phase chemical species:
+  integer, dimension(jpwetr), intent(in), optional :: irnpos
+  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
 
   !
   !     * physics tendencies (only if ifizcon/=0):
@@ -493,7 +499,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * general work fields:
   !
   real  , dimension(ilg,ilev,ntrac)  :: x
-  real  , dimension(ilg,ilev,ntraca) :: xga
+  real  , dimension(ilg,ilev,ntra_cnv) :: xga
   real  , dimension(ilg,ntrac)       :: acorx
   real  , dimension(ilg,ntrac)       :: xsrc
   real  , dimension(ilg,ntrac)       :: xsnk
@@ -1069,10 +1075,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
                     dp,pressgg,mb,eps0,maxg,jt,maxg,jd,itrphs,itrcch, &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
-                    ntraca,iu,iv,inh3,ihno3, &
+                    ntra_cnv,iu,iv,inh3,ihno3, &
                     io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
-                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag )
+                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    chnrya, chnryb, irnpos )
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
@@ -1213,6 +1220,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end if
   end if
   !
+  if (switch_gas_chem) then
+  ! * Wet deposition of nitrogen compounds by deep convection.
+    do k = 1, lengath
+      il = ideep(k)
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+    enddo
+  endif
+  !
 500 continue
   !
   !     * set cloud-base mass flux to zero when not gathered.
@@ -1274,12 +1290,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
                   maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
                   grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
                   il1,il2,msg,msgg,ntrac,itrac,neqp,itrphs, &
-                  ntraca,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
-                  issc,ipam, &
-                  phsrow,cscbrow,cscbrol, &
-                  bcsrow,tcsrow, &
+                  ntra_cnv,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
+                  issc,ipam, phsrow,cscbrow,cscbrol, bcsrow,tcsrow, &
                   cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
-                  scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad)
+                  scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad, &
+                  chnrya, chnryb, irnpos )
     !
     !       * calculate correction factor for shallow tendencies
     !       * in order to avoid negative values if it happens that the
@@ -1423,6 +1438,16 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
+    !
+    if (switch_gas_chem) then
+    ! Wet deposition of nitrogen compounds by shallow convection.
+      do k = 1, ilgg
+        il = ishall(k)
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+      enddo
+    endif
+    !
     !
     !       * update tendencies if in "FIZ" mode.
     !

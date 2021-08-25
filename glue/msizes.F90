@@ -56,7 +56,7 @@ module msizes
   integer, parameter :: lonsl = _PAR_LONSL
   integer, parameter :: ilgsl = lonsl + 2
 
-  !     * number of longitudes on the zonal gird (obviously 1)
+  !     * number of longitudes on the zonal grid (obviously 1)(trick question!)
   integer, parameter :: lonsz = 1
 
   !     * number of longitudes on the dynamics grid

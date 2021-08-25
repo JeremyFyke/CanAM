@@ -6,19 +6,16 @@
 !! @author Routine author name(s)
 !
 
-subroutine core18p (j, ioff,  joff, ioffz, joffz, &
-                          four1p, nlevi, &
-                          envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
-                          lcsw,   lclw,  lscosp, alfmod, &
-                          il1,    il2,     il1z, il2z, lev, &
-                          itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
-                          ntracp, iaind, &
-                          igwd, nazmth,    nhar, &
-                          kount,    gmt,     day,     dt, &
-                          qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
-                          totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                          tscalj, scalj, &
-                          fourp1,  nlevo)
+subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
+                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
+                    lmam, lcsw,   lclw,  lscosp, alfmod, &
+                    il1,    il2,     il1z, il2z, lev, &
+                    itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
+                    ntracp, iaind, igwd, nazmth,    nhar, &
+                    kount,    gmt,     day,     dt, &
+                    qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
+                    totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, &
+                    tphsxj, tscalj, scalj, fourp1,  nlevo)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
   !     * aug 13/2018 - m.lazare.    remove iocean and icemod in call to physici.
@@ -220,6 +217,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
+  use phys_parm_defs, only: switch_gas_chem
+
 #if defined use_cosp
       use cosp_defs
 #endif

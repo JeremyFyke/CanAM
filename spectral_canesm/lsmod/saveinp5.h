@@ -1,9 +1,9 @@
 #include "cppdef_config.h"
 
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Save invariant fields at the first timestep
 !!
-!! @author Routine author name(s)
+!! @author Mike Lazare
 !
 
 !
@@ -209,7 +209,7 @@ if (lsgg) then
                         ,1,gll,wrks)
 #endif
   !
-  do l=1,ilev
+  do l = 1, ilev
     call putgg(cldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                        nc4to8(" CLD"),lh(l),gll,wrks)
     call putgg(tacnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
@@ -233,16 +233,24 @@ if (lsgg) then
     call putgg(hrspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                        nc4to8(" HRS"),lh(l),gll,wrks)
 #if defined qconsav
-            call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("QWF0"),lh(l),gll,wrks)
-            call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("QWFM"),lh(l),gll,wrks)
+    call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+               nc4to8("QWF0"),lh(l),gll,wrks)
+    call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+               nc4to8("QWFM"),lh(l),gll,wrks)
 #endif
-  end do
+!    if (switch_gas_chem) then
+!!   * Write the instantaneous chemical heating rates.
+!
+!      call putggb3 (cmhfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+!                    nc4to8("CMHF"),lh(l),gll,wrks)
+!    endif
+
+  enddo  ! end loop L over ilev
+
   !
   ! * tke fields.
   !
-  if(itke == 1) then
+  if (itke == 1) then
     do l=1,ilev
       call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
                               nc4to8(" XLM"),lh(l),gll,wrks)

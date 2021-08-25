@@ -1,13 +1,13 @@
 #include "cppdef_config.h"
 !! --- NEW: #define gaschem
+
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
-                          ntracp,iaindt)
+subroutine trinfo10 (sref,spow, itrvar,itraflx,itrinit, qmin,ntracp,iaindt)
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * aug 10/2017 - m.lazare.    add support for lakes.
@@ -99,9 +99,14 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
   integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
   integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
-  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itc3
+  integer :: itc5,itbr,itbo,itob,itbn,itt6,ith0,ithh
   integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
+! The following two tracers are used by both gas-phase chemistry and PAM, and
+! need to be kept apart until there is a common module for all tracers.
+#if defined gaschem
+  integer :: itbc, itoc
+#endif
 
   integer :: itdum
   integer, intent(inout) :: itraflx
@@ -235,31 +240,31 @@ integer, dimension(ntrac) :: iaindt !<
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4,
-      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ita01,ita02,ita03,ita04,ita05
-      common /itrind/ ita06,ita07,ita08,ita09,ita10
-      common /itrind/ ita11,ita12,ita13,ita14,ita15
-      common /itrind/ ita16,ita17,ita18,ita19,ita20
-      common /itrind/ ita21,ita22,ita23,ita24,ita25
-      common /itrind/ ita26,ita27,ita28,ita29,ita30
-      common /itrind/ ita31,ita32,ita33,ita34,ita35
-      common /itrind/ ita36,ita37,ita38,ita39,ita40
-      common /itrind/ ita41,ita42,ita43,ita44,ita45
-      common /itrind/ ita46,ita47,ita48,ita49,ita50
-      common /itrind/ itgs6,itgsp,ico2
+  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4,
+  common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+  common /itrind/ ita01,ita02,ita03,ita04,ita05
+  common /itrind/ ita06,ita07,ita08,ita09,ita10
+  common /itrind/ ita11,ita12,ita13,ita14,ita15
+  common /itrind/ ita16,ita17,ita18,ita19,ita20
+  common /itrind/ ita21,ita22,ita23,ita24,ita25
+  common /itrind/ ita26,ita27,ita28,ita29,ita30
+  common /itrind/ ita31,ita32,ita33,ita34,ita35
+  common /itrind/ ita36,ita37,ita38,ita39,ita40
+  common /itrind/ ita41,ita42,ita43,ita44,ita45
+  common /itrind/ ita46,ita47,ita48,ita49,ita50
+  common /itrind/ itgs6,itgsp,ico2
 #elif defined (gaschem)
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-      common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,itmm, &
-                      itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,itf3,itf4, &
-                      itf5,itf6,itcb,itbf,itdb,itny,itcy,itcz,itbz,itta, &
-                      ittb,itx1,itx2,itx3,ito1,itoo,ito3,itn1,itn2,itn3, &
-                      itn4,itc1,itc6,itoc,itc3,itc5,itbr,itbo,itob,itbc, &
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,itmm, &
+                  itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,itf3,itf4, &
+                  itf5,itf6,itcb,itbf,itdb,itny,itcy,itcz,itbz,itta, &
+                  ittb,itx1,itx2,itx3,ito1,itoo,ito3,itn1,itn2,itn3, &
+                  itn4,itc1,itc6,itoc,itc3,itc5,itbr,itbo,itob,itbc, &
             itbn,itt6,ith0,ithh,ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
 #else
-      common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-      common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
+  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
+  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
 #endif
 
   !     * Namelist information for tiling:

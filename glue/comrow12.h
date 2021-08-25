@@ -1252,6 +1252,13 @@ real :: lw_g_sa_rol !<
   real :: bcdpfrow
   real :: bcdpfrol
 #endif
+!
+! Type declarations for gas-phase chemistry arrays
+real :: acemrol, acemrow, avsprow, chdgrow, chlsrow, chltrow, clifrow, cmhfrow
+real :: csadrow, elccrow, elcgrow, elnirow, ssadrol, ssadrow, schmrow, sfemrol
+real :: sfemrow, sfsarol, sfsarow, vddprow, vdsfrow, wflxrow
+!
+!
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)
 common /row/ cicrow  (ilg,ilev)
@@ -1741,6 +1748,30 @@ common /row/ ehevrow (ilg)
       common /row/  bcdpfrow(ilg)
       common /row/  bcdpfrol(ilg)
 #endif
+! The following are required for gas-phase chemistry but do not affect the
+! bit pattern for non-chemistry runs.
+  common /row/ ssadrow(ilg,levssad)
+  common /row/ ssadrol(ilg,levssad)
+  common /row/ wflxrow(ilg,nwflx)
+  common /row/ schmrow(ilg)
+  common /row/ vddprow(ilg,nvdep)
+  common /row/ vdsfrow(ilg)
+  common /row/ sfemrow(ilg,nsfcem)
+  common /row/ sfemrol(ilg,nsfcem)
+  common /row/ acemrow(ilg,nlvarc)
+  common /row/ acemrol(ilg,nlvarc)
+  common /row/ elnirow(ilg)
+  common /row/ elcgrow(ilg)
+  common /row/ elccrow(ilg)
+  common /row/ chdgrow(ilg,ilev,nchdg)
+  common /row/ csadrow(ilg,ilev,2)
+  common /row/ avsprow(ilg)
+  common /row/ sfsarow(ilg,nlso4)
+  common /row/ sfsarol(ilg,nlso4)
+  common /row/ chltrow(ilg,ntrac)
+  common /row/ chlsrow(ilg,ntrac)
+  common /row/ cmhfrow(ilg,ilev)
+  common /row/ clifrow(ilg,ilev)
 !
 !     * general tracer arrays.
 !

@@ -2,7 +2,7 @@
 ../physics/ocean/mixed_layer_model/putggo2.f
 ../physics/ocean/mixed_layer_model/interp4.f
 ../physics/ocean/ocean/phsil7.f
-../physics/ocean/ocean/oiflux11.f
+../physics/ocean/ocean/oiflux11.F90
 ../physics/ocean/ocean/oifprp10.f
 ../physics/ocean/ocean/oifpst10.f
 ../physics/ocean/ocean/albval2.f
@@ -403,6 +403,7 @@
 ../physics/atmosphere/species/xtsink3.F90
 ../physics/atmosphere/species/duparm.F90
 ../physics/atmosphere/species/wetdep4.F90
+../physics/atmosphere/species/wetdep4gasphs_mod.F90
 ../physics/atmosphere/species/intcac.F90
 ../physics/atmosphere/species/intprf.F90
 ../physics/atmosphere/species/wildflab.F90
@@ -418,6 +419,14 @@
 ../physics/atmosphere/species/xteaero4.F90
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
+../physics/atmosphere/gas_chem/read_def_arrays_mod.F90
+../physics/atmosphere/gas_chem/chem3.F90
+../physics/atmosphere/gas_chem/chem_photo_mod.F90
+../physics/atmosphere/gas_chem/mamchmf2.F90
+../physics/atmosphere/gas_chem/mam_chem_mod.F90
+../physics/atmosphere/gas_chem/vdep_mod.F90
+../physics/atmosphere/gas_chem/chemistry_mod.F90
+../physics/atmosphere/gas_chem/het_chem_mod.F90
 ../physics/physici.F90
 ../spectral_canesm/trans/swapf3x.F90
 ../spectral_canesm/trans/swapf.F90

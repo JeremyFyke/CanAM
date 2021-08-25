@@ -13,7 +13,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
                     bcsrow,tcsrow, &
                     cvmc,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
                     scdn,slwc,isvconv,isvchem,itrcch,idua,iduc, &
-                    saverad)
+                    saverad, chnrya, chnryb, irnpos )
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
   !     * may 01/2015 - m.lazare.    new version for gcm18:
@@ -247,7 +247,15 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   !     ******************************************************************
   !
+  use psizes_19, only : jpwetr
+  use phys_parm_defs, only : switch_gas_chem
+
   implicit none
+
+! For debugging logs:
+  integer*4 mynode
+  common /mpinfo/ mynode
+
   real, intent(in) :: a
   real :: adef
   real :: aptmp
@@ -306,6 +314,14 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: tvfa
   real :: zero
+
+! Optional variables for wet deposition in gas-phase chemical species
+  real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
+  integer, dimension(jpwetr), intent(in) :: irnpos
+! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  integer :: jk, ndx
+
   !
   !     * multi-level i/o fields.
   !
@@ -790,7 +806,8 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
               xct,neqp,achpa,xcta,xga,sc,wrk4,amhval, &
               rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3,itrphs, &
               iskip,phsrow,ishall,isvconv,isvchem, &
-              dct,dzo,dt,qlwc,scdn,ipam)
+              dct, dzo, dt, qlwc, scdn, ipam, &
+              aqfrac, chnrya, chnryb )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !
@@ -823,20 +840,43 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
               auto,qlct,wrk4,pcp,dt,sclf,iso2,iso4,ihpo, &
               idua,iduc,xsrc,xsnk, &
               ishall,isvconv,isvchem )
+
+!  if (switch_gas_chem) then
+! Write temporary log files => crashes "recursive I/O operation"; is this even
+! needed for anything?
+!
+!    if (ilgg > 5) then
+!      il = 1 + (ilgg)/2
+!      write(6,*) "MARKER transc10: wet deposition out:"
+!      write(6,'(5i4)') il, ilgg, lnb(il), lcl(il), iskip(il)
+!
+!      do n = 1, jpwetr
+!        ndx = irnpos(n)
+!        if (mynode==5) write(6,'(a15,4i4)') "Species ", n, ndx, itrphs(ndx), itrcch(ndx)
+
+!        do jk = msg+2, ilev
+!          write(6,'(i3,1p11e12.4)') jk, tfe(il,jk), mc(il,jk), qlct(il,jk), &
+!                wc(il,jk), auto(il,jk), aqfrac(il,jk,n), xg(il,jk,ndx), &
+!                ru(il,jk,ndx), xf(il,jk,ndx), xct(il,jk,ndx), dxdt(il,jk,ndx)
+!        enddo
+!      enddo
+!    endif
+!  endif
+
   !
-  !     * fluxes of total water mixing ratio and liquid water static energy
-  !     * at cloud base. positive sign for upward fluxes.
+  ! * fluxes of total water mixing ratio and liquid water static energy
+  ! * at cloud base. positive sign for upward fluxes.
   !
   do il = 1,ilgg
     if (iskip(il) == 0) then
       l = lcl(il) + 1
       cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
+              + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
       chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - rrl * qlct(il,l)) &
+              + mbg(il) * mc(il,l) * ((dct(il,l) - rrl * qlct(il,l)) &
                             - dsnfo(il,l - 1))
-    end if
-  end do ! loop 710
+    endif
+  enddo ! loop 710
   !
   !     * calculate shallow cloud liquid water content.
   !

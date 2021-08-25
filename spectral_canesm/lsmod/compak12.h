@@ -1138,6 +1138,13 @@ real :: n200pak !<
   real :: zpndpat
   real :: zspdpak
 
+! Type declarations for gas-phase chemistry arrays
+real :: acempak, acempal, avsppak, chdgpak, chlspak, chltpak, clifpak, cmhfpak
+real :: csadpak, elccpak, elcgpak, elnipak, schmpak, sfempak, sfempal, sfsapak
+real :: sfsapal, ssadpak, ssadpal, vddppak, vdsfpak, wflxpak
+
+! ----------------------------------------------------------------------------
+
 common /pak/ almcpak(ip0j,ilev)
 common /pak/ almxpak(ip0j,ilev)
 common /pak/ cicpak (ip0j,ilev)
@@ -1632,6 +1639,30 @@ common /pak/ ehevpak(ip0j)
       common /pak/  bcdpfpak(ip0j)
       common /pak/  bcdpfpal(ip0j)
 #endif
+! The following are required for gas-phase chemistry but do not affect the
+! bit pattern for non-chemistry runs.
+  common /pak/ ssadpak(ip0j,levssad)
+  common /pak/ ssadpal(ip0j,levssad)
+  common /pak/ wflxpak(ip0j,nwflx)
+  common /pak/ schmpak(ip0j)
+  common /pak/ vddppak(ip0j,nvdep)
+  common /pak/ vdsfpak(ip0j)
+  common /pak/ sfempak(ip0j,nsfcem)
+  common /pak/ sfempal(ip0j,nsfcem)
+  common /pak/ acempak(ip0j,nlvarc)
+  common /pak/ acempal(ip0j,nlvarc)
+  common /pak/ elnipak(ip0j)
+  common /pak/ elcgpak(ip0j)
+  common /pak/ elccpak(ip0j)
+  common /pak/ chdgpak(ip0j,ilev,nchdg)
+  common /pak/ csadpak(ip0j,ilev,2)
+  common /pak/ avsppak(ip0j)
+  common /pak/ sfsapak(ip0j,nlso4)
+  common /pak/ sfsapal(ip0j,nlso4)
+  common /pak/ chltpak(ip0j,ntrac)
+  common /pak/ chlspak(ip0j,ntrac)
+  common /pak/ cmhfpak(ip0j,ilev)
+  common /pak/ clifpak(ip0j,ilev)
 !
 !     * general tracer arrays.
 !

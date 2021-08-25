@@ -12,9 +12,9 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
                     nlon,nlat,levox,incd,iday,mday,mday1, &
                     kount,ijpak,nuch,nuox,lx,gg)
   !
-  !     * jun 11, 2018 - m.lazare. read from unit number nuch ("llchem" file)
+  !     * jun 11, 2018 - m.lazare. Read from unit number nuch ("llchem" file)
   !     *                          instead of nugg for non-transient chemistry
-  !     *                          forcing (several calls). also read from unit
+  !     *                          forcing (several calls). Also read from unit
   !     *                          number nuox ("oxi" file) for non-transient
   !     *                          oxidants in getchem4 (subroutine also changed).
   !     * may 10/2012 - y.peng/   new version for gcm16:
@@ -125,7 +125,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !
   if (incd == 0) then
     !
-    !       * model is stationary.
+    ! * Model is stationary.
     !
     if (kount == 0) then
       !
@@ -203,7 +203,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
     !
     if (kount == 0) then
       !
-      !        * start-up time. get fields for previous and target mid-month days.
+      ! * Start-up time. Get fields for previous and target mid-month days.
       !
       rewind nuch
       !
@@ -324,7 +324,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
 
     else
       !
-      !         * this is in the middle of a run.
+      ! * This is in the middle of a run.
       !
       rewind nuch
       !

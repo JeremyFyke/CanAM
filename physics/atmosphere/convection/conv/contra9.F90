@@ -8,10 +8,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
                     dp,pressg,mb,eps0,jb,jt,mx,jd,itrphs,itrcch, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
-                    ntraca,iu,iv,inh3,ihno3, &
+                    ntra_cnv,iu,iv,inh3,ihno3, &
                     io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
-                    msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag)
+                    msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    chnrya, chnryb, irnpos)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
   !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
@@ -29,7 +30,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *                            - revised diagnostic fields.
   !     * jul 15/2009 - m.lazare/    bugfix to tracer dimension for
   !     *               k.vonsalzen. input array "X" (ntrac instead of
-  !     *                            ntraca). cosmetic only for non-scm
+  !     *                            ntra_cnv). cosmetic only for non-scm
   !     *                            because we pass by address not value.
   !     * feb 16/2009 - m.lazare/    previous version contra5 for gcm15h:
   !     *               k.vonsalzen. accuracy restriction on calculation
@@ -59,6 +60,9 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *               k. von salzen.
   !     * sep 18/2000 - k. von salzen. original version based on narcm code.
   !-----------------------------------------------------------------------
+  use phys_parm_defs, only : switch_gas_chem
+  use psizes_19, only : jpwetr
+
   implicit none
   real :: aco2
   real :: aconvf
@@ -154,7 +158,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer :: n
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
+  integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real :: one
   real :: opem1
   real :: opem10
@@ -198,7 +202,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     * input tracer fields.
   !
   real, intent(in)  , dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev,ntra_cnv) :: xga !< Variable description\f$[units]\f$
   !
   !     * other input fields.
   !
@@ -234,6 +238,15 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
 
+! Fields required for wet deposition for gas-phase chemical species:
+  integer, dimension(jpwetr), intent(in), optional :: irnpos
+  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  real :: rgcnst    !< gas constant suitable for aqueous phase
+  real :: chenry, tinv1
+  integer :: k, ndx
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -257,11 +270,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real  , dimension(ilg,ilev,ntrac)  :: ru
   real  , dimension(ilg,ilev,ntrac)  :: xf
   real  , dimension(ilg,ilev,ntrac)  :: wrkx
-  real  , dimension(ilg,ilev,ntraca) :: xua
-  real  , dimension(ilg,ilev,ntraca) :: xda
-  real  , dimension(ilg,ilev,ntraca) :: rua
-  real  , dimension(ilg,ilev,ntraca) :: xfa
-  real  , dimension(ilg,ilev,ntraca) :: wrkxa
+  real  , dimension(ilg,ilev,ntra_cnv) :: xua
+  real  , dimension(ilg,ilev,ntra_cnv) :: xda
+  real  , dimension(ilg,ilev,ntra_cnv) :: rua
+  real  , dimension(ilg,ilev,ntra_cnv) :: xfa
+  real  , dimension(ilg,ilev,ntra_cnv) :: wrkxa
   real  , dimension(ilg,ilev,neqp)   :: achpa
   real  , dimension(ilg,ilev)        :: alwcvmr
   real  , dimension(ilg,ilev)        :: wrks
@@ -340,7 +353,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   ! initialize work array for use in staggering
   !
-  do n=1,ntraca
+  do n=1,ntra_cnv
     do l=msg+1,ilev
       do il=il1g,il2g
         wrkxa(il,l,n) = 0.0
@@ -373,21 +386,21 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
               atmp = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
             end if
             xu(il,j,n) = x(il,j,n) + (xu(il,j + 1,n) - x(il,j,n)) * atmp
-          end if
-        end do
-      end do
-    end if
-  end do
+          endif
+        enddo
+      enddo
+    endif
+  enddo
   !
-  if (ipam == 0) then
-    do l = msg + 1,ilev
-      do il = il1g,il2g
-        alwcvmr(il,l) = 0.
-      end do
-    end do
-  end if
+  if (switch_gas_chem .or. ipam == 0) then
+    do l = msg+1, ilev
+      do il = il1g, il2g
+        alwcvmr(il,l) = 0.0
+      enddo
+    enddo
+  endif
   !
-  do n = 1,ntraca
+  do n = 1,ntra_cnv
     do l = msg + 1,ilev
       do il = il1g,il2g
         rua(il,l,n) = 0.
@@ -396,7 +409,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       end do
     end do
   end do ! loop 40
-  do n = 1,ntraca
+  do n = 1,ntra_cnv
     do il = il1g,il2g
       if (eps0(il) > 0.) then
         xua(il,jb(il),n) = xga(il,mx(il),n)
@@ -471,26 +484,55 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end do ! loop 162
   !
   if (kchem .and. ipam == 0) then
-    !
-    !       *** COMPUTE HENRY'S LAW CONSTANTS.
-    !
-    call oequip2(ilg,ilev,neqp,msg + 1,il1g,il2g,achpa,t)
-    !
-    !       *** liquid water volume mixing ratios.
-    !
-    do l = ilev,msg + 2, - 1
-      do il = il1g,il2g
-        zrhol = 100. * p(il,l)/(rgas * t(il,l))
-        zrhoh = 100. * p(il,l - 1)/(rgas * t(il,l - 1))
-        if (eps0(il) > 0. .and. (l > jt(il) &
-            .and. l < jb(il)) .and. mu(il,l) > 0. &
-            .and. (ql(il,l) > 1.e-09) &
-            .and. (cldcv(il,l) > 1.e-06) ) then
-          alwcvmr(il,l) = ql(il,l) * .5 * (zrhol + zrhoh)/yrhow
-        end if
-      end do
-    end do ! loop 170
-  end if
+    ! * Compute Henry's Law constants.
+    call oequip2 (ilg, ilev, neqp, msg+1, il1g, il2g, achpa, t)
+  endif
+
+  if (kchem .and. ipam==0 .or. switch_gas_chem) then
+  ! * Calculate liquid water volume mixing ratios (m3 of H2O / m3 of air).
+
+    do l = ilev, msg+2, -1
+      do il = il1g, il2g
+        zrhol = 100.0 * p(il,l)  /(rgas * t(il,l))
+        zrhoh = 100.0 * p(il,l-1)/(rgas * t(il,l-1))
+
+        if (eps0(il) > 0.0 .and. (l > jt(il) .and. l < jb(il)) &
+                           .and. mu(il,l) > 0.0 .and. (ql(il,l) > 1.e-09) &
+                           .and. (cldcv(il,l) > 1.e-06) ) then
+          alwcvmr(il,l) = ql(il,l) * 0.5 * (zrhol+zrhoh) / yrhow
+        endif
+      enddo
+    enddo ! loop 170
+  endif
+  !
+  if (switch_gas_chem) then
+  ! Calculate the fraction of each soluble species in the aqueous phase 
+  ! for the gas-phase chemistry chemical species.
+  ! NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
+  !     The gas constant in units suitable for use in the aqueous phase:
+  !     0.082057 atm. L /(mole K).
+    aqfrac(:,:,:) = 0.0
+    rgcnst = 0.082057  ! gas constant suitable for aqueous phase
+    tinv1 = 1.0/298.0
+
+    do n = 1, jpwetr
+      if (chnrya(n) > 0.0) then
+        do k = msg+2, ilev
+          do il = il1g, il2g
+            if (alwcvmr(il,k) > yeps) then
+              chenry = chnrya(n) *    &
+                       exp( chnryb(n)*(1.0/t(il,k) - tinv1) )
+              aqfrac(il,k,n) = 1.0 - 1.0 /  &
+                               ( alwcvmr(il,k)*chenry*rgcnst*t(il,k) + 1.0 )
+            endif
+          enddo
+        enddo
+
+      else
+        aqfrac(:,:,n) = 0.99
+      endif
+    enddo
+  endif
   !
   !     * updraft mixing ratios of chemical species.
   !
@@ -788,6 +830,23 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         end do ! loop 245
       end if
     end do ! loop 247
+
+    if (switch_gas_chem) then
+!   Updraft tracer concentrations for the soluble gas-phase chemical 
+!   species that are assigned itrcch=0.
+      do n = 1, jpwetr
+        ndx = irnpos(n)
+        do il = il1g, il2g
+          if (l>jt(il) .and. l<jb(il) .and. eps0(il)>0.0  &
+                       .and. mu(il,l)>0.0) then
+            ru(il,l,ndx) = aqfrac(il,l,n) * c0v(il)
+            xu(il,l,ndx) = (x(il,l,ndx) + (xu(il,l+1,ndx)-x(il,l,ndx))  &
+                         * atmpv(il)) / (1.0+ru(il,l,ndx) * facv(il))
+            xu(il,l,ndx) = max(xu(il,l,ndx), zero)
+          endif
+        enddo
+      enddo
+    endif
     !
     !      *** diagnostic calculations for ph.
     !
@@ -813,7 +872,20 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         end do
       end do ! loop 280
     end if
-  end do ! loop 285
+  enddo ! loop 285
+  !
+  if (switch_gas_chem) then
+  ! Convert scavenging rates to kg/kg/sec for soluble gas-phase chem species.
+    do n = 1, jpwetr
+      ndx = irnpos(n)
+      do l = msg+1, ilev
+        do il = il1g, il2g
+          ru(il,l,ndx) = ru(il,l,ndx) * mbc(il) * dz(il,l)   &
+                       * xu(il,l,ndx) * dsr(il,l) / dp(il,l)
+        enddo
+      enddo
+    enddo
+  endif
   !
   !     *** flux of tracers into the downdraft due to evaporation
   !     *** of rain (units kg/m**2/sec).
@@ -832,6 +904,25 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end if
   end do ! loop 320
   !
+  if (switch_gas_chem) then
+  ! Perform the same calculation of tracer fluxes into the downdraft for
+  ! the soluble gas-phase chemistry species.
+    do n = 1, jpwetr
+      ndx = irnpos(n)
+
+      do l = ilev-1, msg+2, -1
+        do il = il1g, il2g
+          if (l>jt(il) .and. l<jb(il) .and. eps0(il)>0.0   &
+                       .and. mu(il,l) > 0.0) then
+            sumdx(il,ndx) = sumdx(il,ndx) + wrk(il) * ru(il,l,ndx) *  &
+                            100.0 * dp(il,l) / (dsr(il,l)*grav)
+          endif
+        enddo
+      enddo
+
+    enddo
+  endif
+  !
   !     *** tracer tendency in the subcloud-layer due to production
   !     *** in the downdraft (units kg/kg/sec).
   !
@@ -843,6 +934,18 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       end do ! loop 350
     end if
   end do ! loop 360
+  !
+  if (switch_gas_chem) then
+  ! Perform the same calculation of tracer tendency in the sub-cloud layer 
+  ! for the gas-phase chemistry species.
+    do n = 1, jpwetr
+      ndx = irnpos(n)
+      do il = il1g, il2g
+        l = mx(il)
+        sumdx(il,ndx) = sumdx(il,ndx) * grav * dsr(il,l) / (100.0 * dp(il,l))
+      enddo
+    enddo
+  endif
   !
   !     * tracer downdraft properties.
   !
@@ -923,7 +1026,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   call xtend5(dudt,dvdt,xga,xfa,xua,xda,dxdt,x,xf,xu,xd, &
               sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
               pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
-              ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca, &
+              ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntra_cnv, &
               lstag,pstag,pfstag)
   !
   !     * ensure positiveness by scaling of production and loss rates.

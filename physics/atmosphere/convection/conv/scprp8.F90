@@ -14,7 +14,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
                   rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax,itrphs, &
                   iskip,phsrow,ishall,isvconv,isvchem, &
-                  dct,dzo,dto,qlwc,scdn,ipam)
+                  dct,dzo,dto,qlwc,scdn,ipam, &
+                  aqfrac, chnrya, chnryb)
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
   !     *               K.VONSALZEN. - GCROW removed (wasn't being used).
@@ -47,6 +48,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * calculates cloud properties and fluxes in transient shallow
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
+
+  use psizes_19, only : jpwetr
+  use phys_parm_defs, only : switch_gas_chem
+
   implicit none
   real, intent(in) :: a
   real :: aco2
@@ -270,11 +275,17 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
   !
   !
-  !     * chemistry-related fields.
+  ! * chemistry-related fields. NB: this is not gas-phase chemistry
   !
-  real, intent(in),    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntraca) :: xcta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntraca) :: rua !< Variable description\f$[units]\f$
+
+  ! Optional variables required by gas-phase chemistry for wet deposition.
+  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  real, intent(out), dimension(ilg,ilev,jpwetr), optional :: aqfrac
+  ! Local variables used for gas-phase chemistry:
+  real :: chenry, rgcnst, tinv1
 
   !
   real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
@@ -1198,6 +1209,62 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         end do ! loop 430
       end if
     end do ! loop 420
+
+    if (switch_gas_chem) then
+!   Calculate the fraction of each soluble species in the aqueous phase
+!   for the gas-phase chemistry chemical species.
+!   NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
+!   Gas constant in units suitable for use in the aqueous phase: 
+!   0.082057 atm. L /(mole K)
+
+      aqfrac(:,:,:) = 0.0
+      rgcnst = 0.082057
+      tinv1 = 1.0/298.0
+
+      do n = 1, jpwetr
+        do l = ilevm, msg+2, -1
+          do il = 1, ilgg
+            if (l <= lcl(il) .and. l >= (lnb(il)-1) .and. iskip(il) == 0 ) then
+              atl=pe(il,l+1)-(alpha(il,l+1)/(1.+alpha(il,l+1))) *pd(il,l+1)
+              ath=pe(il,l  )-(alpha(il,l  )/(1.+alpha(il,l  ))) *pd(il,l  )
+
+  !           Preliminary scavenging rates in 1/S.
+              alwcvmr = ( beta * qlct(il,l+1) * rhoa(il,l+1)  &
+                      + (1.0 - beta) * qlct(il,l) * rhoa(il,l)) / yrhowat
+
+              if (l < lcl(il) .and. wc(il,l) > 0.0 .and. alwcvmr > yeps) then
+                apa = beta * qlct(il,l+1) + (1.-beta) * qlct(il,l)
+                apb = beta * auto(il,l+1) + (1.-beta) * auto(il,l)
+
+                if (chnrya(n) > 0.0) then
+                  chenry = chnrya(n) *  &
+                           exp( chnryb(n)*(1.0/tfe(il,l) - tinv1) )
+                  aqfrac(il,l,n) = 1.0 - 1.0/  &
+                                   (alwcvmr*chenry*rgcnst*tfe(il,l) + 1.0)
+                else
+                  aqfrac(il,l,n) = 0.99
+                endif
+                ru(il,l,n) = aqfrac(il,l,n) * apb / apa
+              endif
+
+              if (atl*ath > 0.0 .and. dg(il,l) /= 1.0) then
+                apa = 0.5 * (wc(il,l+1)*atl + wc(il,l)*ath)
+                apb= 1.0 - dg(il,l)
+                xct(il,l,n) = apa * ( xg(il,l,n) + (xct(il,l+1,n) &
+                            - xg(il,l,n))*dg(il,l) ) / (apa+apb*ru(il,l,n))
+                xct(il,l,n) = max(xct(il,l,n),zero)
+              else
+                dt = 2.0 * dz(il,l) / (wc(il,l+1) + wc(il,l))
+                xct(il,l,n) = xct(il,l+1,n) / (1.+dt*ru(il,l,n))
+              endif
+              ru(il,l,n) = ru(il,l,n) * xct(il,l,n)
+            endif
+          enddo
+        enddo
+      enddo
+    endif  ! end conditional on switch_gas_chem
+
+
     if (ipam == 0) then
       !
       !        * s(iv) oxidation. chemical sources/sinks are considered

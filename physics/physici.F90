@@ -7,23 +7,22 @@
 !! @author Routine author name(s)
 !
 
-subroutine physici(jlat, &
-                         qg,     tg,     xg,     ug,     vg, pressg, wg, &
-                         qorow,  xorow, &
-                         qtg,    ttg,    xtg,    utg,    vtg, &
-                         sgj,    shj,   sgbj,   shtj,   dsgj,   dshj, &
-                         radj,   arearow,  ilsl,     jl,dlonrow, &
-                         envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, &
-                         nazmth,   nhar, &
-                         delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
-                         lmam,   lcsw,   lclw, lscosp, &
-                         icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                         ivtau, &
-                         kstart,  kount,    gmt,  moist, &
-                         lev,    il1,    il2, &
-                         itrac,itraflx, &
-                         itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
-                         iaind,ntracp,itrsrf,contrac,mw,tmin)
+subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
+                   qorow,  xorow, &
+                   qtg,    ttg,    xtg,    utg,    vtg, &
+                   sgj,    shj,   sgbj,   shtj,   dsgj,   dshj, &
+                   radj,   arearow,  ilsl,     jl,dlonrow, &
+                   envelop, igwd, gspong,gnogwds,gnogwdh,gnogwdm, ncdim,nadim, &
+                   nazmth,   nhar, &
+                   delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
+                   lmam,   lcsw,   lclw, lscosp, &
+                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
+                   ivtau, &
+                   kstart,  kount,    gmt,  moist, &
+                   lev,    il1,    il2, &
+                   itrac,itraflx, &
+                   itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry, &
+                   iaind,ntracp,itrsrf,contrac,mw,tmin)
   !
   !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
@@ -595,6 +594,7 @@ subroutine physici(jlat, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
+  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
   !
   implicit none
   real :: air_mwg
@@ -651,10 +651,48 @@ subroutine physici(jlat, &
   integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
   integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
   integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
-  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
+  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itc3
+  integer :: itc5,itbr,itbo,itob,itbn,itt6,ith0,ithh
   integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-
+! The following two tracers are used by both gas-phase chemistry and PAM, and
+! need to be kept apart until there is a common module for all tracers.
+#if defined gaschem
+  integer :: itbc, itoc
+#endif
+! For wet-deposition calculations of trace gas species:
+  integer, dimension(jpwetr) :: irnpos   !< tracers undergoing wet deposition
+!
+! Constants for Henry's Law used for moderately soluble species.
+! The last three are assumed to be almost completely in liquid phase.
+! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been 
+! expressed as H = A exp(B*(1/T - 1/T_o)) where T_o=298K
+!          H2O2,     HNO4,     HCHO      CH3OOH,  HNO3  HBr,  HCl
+  real, parameter :: chnrya(jpwetr) = &
+        (/ 8.70E+04, 1.20E+04, 3.23E+03, 3.00E+02, 0.0, 0.0, 0.0 /)
+  real, parameter :: chnryb(jpwetr) = &
+        (/  7290.0,   6900.0,  7100.0,   5280.0,   0.0, 0.0, 0.0 /)
+!
+! Additional tables and variables related to gas-phase chemistry.
+  integer (kind=8) ::  jpidx1, jpidx2
+  real  (kind=8)   :: rjvtab1, rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb
+  real :: savetr
+! Common block for photolysis rate look-up tables for gas-phase chemistry.
+  common /jvalue/ rjvtab1(jpnjt1,jpntpl,jpntsza,jpntoz),         &
+                  rjvtab2(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb),  &
+                  qo3c(jpntpl), qpref(jpntpl), qzenang(jpntsza), &
+                  qo3srat(jpntoz), qralb(jpnalb), jpidx1(jpnjt1), jpidx2(jpnjt2)
+!
+  logical :: linto3, lpphc
+  common /chsw/ linto3, lpphc
+  integer :: ntrac_schm, ntraca_schm, ntracn_schm
+  common /trac_schm/ ntrac_schm, ntraca_schm, ntracn_schm
+!
+! Local gas-phase chemistry variables
+  real, dimension(ilg,ilev) :: acemphs, ssadphs, sfsaphs, heatch
+  real, dimension(ilg,ilev) :: emisln
+  real, dimension(ilg)      :: cszchem
+! That's it for gas-chemistry variables
+!
   integer :: i
   integer :: iactive_rt
   integer :: ib
@@ -1326,9 +1364,9 @@ real, dimension(ilg,im,nbs) :: fsscbrot_r !<
   real, dimension(ilg,ilev) :: f113rox !<
   real, dimension(ilg,ilev) :: f114rox !<
   !
-  !     * these arrays will contain concentration.
-  !     * the first one is for chemistry in convection, in ppv.
-  !     * the others are lowest-level values for ctem, in ppmv.
+  ! * These arrays will contain concentration.
+  ! * The first one is for chemistry in convection, in ppv.
+  ! * The others are lowest-level values for ctem, in ppmv.
   !
   real, dimension(ilg,ilev) :: co2chm !<
   !
@@ -1340,9 +1378,8 @@ real, dimension(ilg,im,nbs) :: fsscbrot_r !<
   real, dimension(ilg) :: f113row !<
   real, dimension(ilg) :: f114row !<
   !
-  !     * common block for absorber mixing ratios
-  !     * this is used to fill the ghg rox variables prior to the call
-  !     * to raddriv_
+  ! * Common block for absorber mixing ratios
+  ! * This is used to fill the ghg rox variables prior to the call to raddriv_.
   !
   real :: rmco2 !<
   real :: rmch4 !<
@@ -1708,22 +1745,33 @@ real :: eplaunch
   !=======================================================================
 #if defined (mam)
 !
-!     * set integer :: switch to be passed to correlated-k in
-!     * conjunction with cpp switch.
+! * set integer :: switch to be passed to correlated-k in
+! * conjunction with cpp switch.
 !
-!     * set flag to put strong overhead absorber on in first two weeks
-!     * of mam run with initsp=on.
+! * set flag to put strong overhead absorber on in first two weeks
+! * of mam run with initsp=on.
 !
-      if(kount*delt < pp_mam_damp_gw_time) then
-         idamp=1
-      else
-         idamp=0
-      end if
-      imam=1
+  if(kount*delt < pp_mam_damp_gw_time) then
+    idamp=1
+  else
+    idamp=0
+  end if
+  imam=1
 #else
-      idamp=0
-      imam=0
+  idamp=0
+  imam=0
 #endif
+
+  if (switch_gas_chem) then
+! * Set index names for species that are rained out (wet deposition).
+    irnpos(1) = ithx    !HOx - to get H2O2
+    irnpos(2) = itn7    !HNO4
+    irnpos(3) = itha    !HCHO
+    irnpos(4) = itmh    !CH3OOH
+    irnpos(5) = itn5    !HNO3
+    irnpos(6) = ithb    !HBr
+    irnpos(7) = itc7    !HCl
+  endif
   !==================================================================
   !     * calculate fraction of water as residual.
   !
@@ -1877,20 +1925,36 @@ real :: eplaunch
 #endif
   !
   if (itraflx/=0) then
+    ! * Connect the monthly tracer surface flux values by a straight line 
+    ! * to interpolate to current timestep.
     !
-    !       * connect the monthly tracer surface flux values by a straight
-    !       * line to interpolate to current timestep.
-    !
-    do n=1,ntrac
-      if (itrsrf(n)==1) then
-        call intfld(xsfxrow(1,n),xsfxrol(1,n), &
+    do n = 1, ntrac
+      if (itrsrf(n) == 1) then
+        call intfld (xsfxrow(1,n),xsfxrol(1,n), &
                         il1,il2,ilg,delt,gmt,iday,mdayt)
-      end if
-    end do
-  end if
+      endif
+    enddo
+  endif
   !
-  !     * connect the monthly chemistry forcing values by a straight line
-  !     * to interpolate to current timestep.
+  !
+  if (switch_gas_chem) then
+  ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
+  ! * to interpolate to the current timestep.
+
+    do n = 1, nsfcem
+      call intfld (sfemrow(1,n),sfemrol(1,n), il1,il2,ilg,delt,gmt,iday,mdayt)
+    enddo
+    call intranoz (acemrow,acemrol, ilg,il1,il2,nlvarc, delt,gmt,iday,mdayt)
+
+    ! * Time interpolation for stratospheric aerosol fields.
+    call intranoz (ssadrow,ssadrol, ilg,il1,il2,levssad, delt,gmt,iday,mdayt)
+
+    ! * Time interpolation for specified tropospheric sulphate aerosol.
+    call intranoz (sfsarow,sfsarol, ilg,il1,il2,nlso4, delt,gmt,iday,mdayt)
+  endif
+  !
+  ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
+  ! * to interpolate to the current timestep.
   !
   call intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
                     suz0row,suz0rol,pdsfrow,pdsfrol, &
@@ -2145,19 +2209,25 @@ real :: eplaunch
   !     * is applied unconditionally at this point.
   !     * this array is used by the solar radiation only for
   !     * positive values of cszrow, while the land-surface scheme
-  !     * APPLIES IT'S OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
+  !     * APPLIES ITS OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
   !
-  do il=il1,il2
-    !          if (lcsw)                                           then
+  do il = il1, il2
     cszrow(il) = sin(radj(il))*sind - cos(radj(il))*cosd* &
-                         cos(2.*pi*(gmt/daylnt + &
-                         dlonrow(il)/360.))
+                 cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
     cszrow(il) = max(cszrow(il),zero)
     cszrol(il) = cszrow(il)
-    !          else
-    !            cszrow(il) = cszrol(il)
-    !          end if
-  end do
+  enddo
+
+  if (switch_gas_chem) then
+  ! * Update cosine of the solar zenith angle at every timestep for use in
+  ! * the gas-phase chemistry, and do not limit the value.
+
+    do il = il1, il2
+      cszchem(il) = sin(radj(il))*sind - cos(radj(il)) * cosd *  &
+                    cos(2.0*pi*( gmt/daylnt + dlonrow(il)/360.0 ))
+    enddo
+  endif
+
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
@@ -2412,18 +2482,19 @@ real :: eplaunch
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
-   call xtchemie6(xrow, &
-                    throw(1,2),qrow(1,2),zdetrow, &
-                    dshj,shj,cszrow,pressg, &
-                    sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
-                    hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
-                    wdlsrow,slo3row,slhprow,phlrow,isvchem, &
-                    wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
-                    zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                    clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
-                    iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                    ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
-                    saverad,ntrac,ilg,il1,il2,ilev,lev        )
+   call xtchemie6(xrow, throw(1,2),qrow(1,2),zdetrow, &
+                  dshj,shj,cszrow,pressg, &
+                  sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
+                  hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
+                  wdlsrow,slo3row,slhprow,phlrow,isvchem, &
+                  wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
+                  zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
+                  clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
+                  iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
+                  ibco,ibcy,ioco,iocy,kount,dtadv,nlatj,&
+                  saverad,ntrac,ilg,il1,il2,ilev,lev, &
+  ! The following are used by gas-phase chemistry when it is active.
+                  chnrya, chnryb, irnpos, wflxrow )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
@@ -2465,20 +2536,24 @@ real :: eplaunch
 #endif
                       il1,il2,ilg,ilev,lev,ipam)
   !
-  call calcanu2(anu, & ! output
-                      ccld, qcwvar, il1, il2, ilg, ilev, lev, & ! input
-                      mcica)                                  ! input
-
+  call calcanu2(anu,      & ! output
+                ccld, qcwvar, il1, il2, ilg, ilev, lev, mcica)  ! input
   !
+  if (switch_gas_chem) then
+  ! * Save cloud fractions for chemistry in case radiation is not called
+  ! * at every timestep.
+    clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
+  endif
+
   do l=1,ilev
     do il=il1,il2
       dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
       dqodt         = ( qrow(il,l+1)-qprow(il,l))*rcdt
 #if defined (tprhsc)
-          ttpprow(il,l) = ttpprow(il,l) + dtodt*saverad
+      ttpprow(il,l) = ttpprow(il,l) + dtodt*saverad
 #endif
 #if defined (qprhsc)
-          qtpprow(il,l) = qtpprow(il,l) + dqodt*saverad
+      qtpprow(il,l) = qtpprow(il,l) + dqodt*saverad
 #endif
       ttpprol(il,l) = dtodt
       qtpprol(il,l) = dqodt
@@ -2570,7 +2645,9 @@ real :: eplaunch
                   isvchem,isvconv,saverad,ifizcon,                 &
                   ntrac,itrac,itrphs,itrcch,                       &
                   iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy,    &
-                  ioco,iocy,ipam,lstag)
+                  ioco,iocy,ipam,lstag,                            &
+                  chnrya, chnryb, irnpos, wflxrow)
+
 #if (defined(pla) && defined(pam))
 !
 !     * save aerosol burdens after convection.
@@ -2694,7 +2771,35 @@ real :: eplaunch
         xrow(1:ilg,2:ilev+1,ico2) = rmco2
 #endif
 #endif
+!
+! =============================================================================
+! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
+  if (switch_gas_chem) then
 
+  ! * Distribute the aircraft emissions across the model levels
+    call acemlev (acemphs, acemrow, pressg, shtj, throw, rgas, &
+                  grav, ilg, il1, il2, ilev, lev)
+
+  ! * Interpolate specified stratospheric aerosols onto model levels
+    call ssadlev (ssadphs, ssadrow, pressg, shj, ilev, il1, il2, ilg)
+
+  ! * Interpolate sulphate field onto model levels
+    call sfsalev (sfsaphs, sfsarow, pressg, shj, ilev, il1, il2, ilg)
+
+  ! * Call the gas-phase chemistry. Subroutine chem3.F90 is the main interface
+  ! * to the gas-phase chemistry code.
+  ! * The gas-phase chemistry includes emissions and dry deposition.
+    call chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow, &
+                wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,    &
+                sfsaphs, clifrow, csalrol, ssadphs, pressg,    &
+                shj, shtj, throw, tfrow, cszchem, rjvtab1, rjvtab2,     &
+                qo3c, qpref, qzenang, qo3srat, qralb, jpidx1, jpidx2,   &
+                dtadv, savetr, iday, kount, il1, il2, ilg, ilev, lev,   &
+                msg, ntrac, nbs, linto3, lpphc)
+
+    ! * Take copy of ozone in lowest model layer for high-frequency output
+    schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
+  endif
 
   !=======================================================================
   !     * compute the cloud subcolumns and properties every timestep.
@@ -3982,15 +4087,13 @@ real :: eplaunch
 #endif
 !
 !    following are cmip6 ctem related land cover output variables
-!
                   brfrrow, c3crrow, c4crrow, crpfrow, &
                   c3grrow, c4grrow, grsfrow, bdtfrow, &
                   betfrow, ndtfrow, netfrow, treerow, &
-                  vegfrow, c3pfrow, c4pfrow, &
-!
-!    more additional ctem related cmip6 output
-!
-                  clndrow)
+                  vegfrow, c3pfrow, c4pfrow, clndrow, &
+  !
+  ! For gas-phase chemistry:
+                 vddprow, vdsfrow)
   !=======================================================================
   !     * get mslp at this step (in mbs).
   !
@@ -4418,7 +4521,7 @@ real :: eplaunch
     end do
   end do ! loop 650
   !=======================================================================
-  !     * accumulate diagnostic output fields.
+  ! * Accumulate diagnostic output fields.
 
   do il=il1,il2
     pwatrow(il)   = pwatrow(il) + pwatrol(il) * saverad
@@ -4426,9 +4529,11 @@ real :: eplaunch
     pwat3hrow(il) = pwat3hrow(il) + pwatrol(il) * save3hr
     psarow (il)   = psarow (il) + 0.01 * pressg (il) * saverad
     pwatirol(il)  = pwatrol(il)
+    if (switch_gas_chem) avsprow(il) = avsprow(il) + pressg(il)*saverad
   end do ! loop 955
+
   !====================================================================
-  !     * accumulate the lowest model level ("SURFACE") tracer field.
+  ! * Accumulate the lowest model level ("SURFACE") tracer field.
   !
   do n=1,ntrac
     do il=il1,il2

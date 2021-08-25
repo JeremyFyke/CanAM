@@ -1065,6 +1065,32 @@ end do
       end do
       end do
 #endif
+  if (switch_gas_chem) then
+    chdgrow(il1:il2,:,:) = chdgpak(ioff+il1:ioff+il2,:,:)
+    csadrow(il1:il2,:,:) = csadpak(ioff+il1:ioff+il2,:,:)
+
+    ssadrow(il1:il2,:) = ssadpak(ioff+il1:ioff+il2,:)
+    ssadrol(il1:il2,:) = ssadpal(ioff+il1:ioff+il2,:)
+    wflxrow(il1:il2,:) = wflxpak(ioff+il1:ioff+il2,:)
+    vddprow(il1:il2,:) = vddppak(ioff+il1:ioff+il2,:)
+    sfemrow(il1:il2,:) = sfempak(ioff+il1:ioff+il2,:)
+    sfemrol(il1:il2,:) = sfempal(ioff+il1:ioff+il2,:)
+    acemrow(il1:il2,:) = acempak(ioff+il1:ioff+il2,:)
+    acemrol(il1:il2,:) = acempal(ioff+il1:ioff+il2,:)
+    sfsarow(il1:il2,:) = sfsapak(ioff+il1:ioff+il2,:)
+    sfsarol(il1:il2,:) = sfsapal(ioff+il1:ioff+il2,:)
+    chltrow(il1:il2,:) = chltpak(ioff+il1:ioff+il2,:)
+    chlsrow(il1:il2,:) = chlspak(ioff+il1:ioff+il2,:)
+    cmhfrow(il1:il2,:) = cmhfpak(ioff+il1:ioff+il2,:)
+    clifrow(il1:il2,:) = clifpak(ioff+il1:ioff+il2,:)
+
+    schmrow(il1:il2) = schmpak(ioff+il1:ioff+il2)
+    vdsfrow(il1:il2) = vdsfpak(ioff+il1:ioff+il2)
+    elnirow(il1:il2) = elnipak(ioff+il1:ioff+il2)
+    elcgrow(il1:il2) = elcgpak(ioff+il1:ioff+il2)
+    elccrow(il1:il2) = elccpak(ioff+il1:ioff+il2)
+    avsprow(il1:il2) = avsppak(ioff+il1:ioff+il2)
+  endif
 !
 !     * tracer arrays.
 !

@@ -87,6 +87,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
+  integer :: agcm_rstctl
   integer :: l
   integer :: lay
   integer :: lday
@@ -184,8 +185,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   common /icom/ ibuf(8), idat(imx)
   !
-  namelist /ingcm/ ksteps, kstart, kfinal, newrun, levs1, incd, issp, isgg,     & 
-            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,                 &
+  namelist /ingcm/ ksteps, kstart, kfinal, agcm_rstctl, newrun, levs1, incd,    &
+            issp, isgg, israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,     &
             ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,                  &
             icoordc, moistc, iyear
             
@@ -355,10 +356,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
     if (.not. ok) call                      xit('INGCM12',-10)
     !
-    ! If we want a consistency check - we can put it here
     kstart_from_restart = nint(f(1))
-    write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
-    write(6,*) '        kstart from namelist', kstart
     lrlmt  =nint(f(2))
     xxxx   =f(3)
     ilev   =nint(f(4))
@@ -369,7 +367,22 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
       sg(i)   =f(4+i)
       sh(i)   =f(4+i+ilev)
     end do ! loop 100
-    !
+
+    ! compare kstart between restart and namelist
+    !   (can be extended to included other checks)
+    write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
+    write(6,*) '        kstart from namelist', kstart
+    if ( kstart_from_restart /= kstart ) then
+        if ( agcm_rstctl == 0 ) then
+            ! just output a warning
+            write(6,*) 'Kstart from input restart is different than that from the ingcm namelist!'
+        elseif ( agcm_rstctl == 1 ) then
+            ! exit!
+            write(6,*) 'Kstart is not consistent between ingcm namelist and input restart! Bailing!'
+            call xit('INGCM12 - kstart check', -1)
+        endif
+    endif
+
     if (10*ntrac+22>mx) call              xit('INGCM12',-11)
     !
     !         * input data record #2.

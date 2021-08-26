@@ -260,8 +260,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
       !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
       !       * successful completion of model run (used at the script level).
-      ! Question: aren't things going wrong if this is the case? Why do we indicate a
-      !     successful completion of the model?
 
       write(6,6008)
       call ofappnd(98,'Switches','FORMATTED',ios)

@@ -319,6 +319,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: isavdts
   integer :: isbeg
   integer :: isen
+  integer :: isf !< loop index for PAM options in unpack10.h and pack10.h
   integer :: isgg
   integer :: ishf
   integer :: ismon

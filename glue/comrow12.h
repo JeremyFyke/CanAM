@@ -1210,48 +1210,7 @@ real :: lw_g_sa_rol !<
   real :: xtpprow
   real :: xtpvrow
 #endif
-#if (defined(pla) && (defined(pfrc) || defined(pam)))
-  real :: amldfrow
-  real :: amldfrol
-  real :: reamfrow
-  real :: reamfrol
-  real :: veamfrow
-  real :: veamfrol
-  real :: fr1frow
-  real :: fr1frol
-  real :: fr2frow
-  real :: fr2frol
-  real :: ssldfrow
-  real :: ssldfrol
-  real :: ressfrow
-  real :: ressfrol
-  real :: vessfrow
-  real :: vessfrol
-  real :: dsldfrow
-  real :: dsldfrol
-  real :: redsfrow
-  real :: redsfrol
-  real :: vedsfrow
-  real :: vedsfrol
-  real :: bcldfrow
-  real :: bcldfrol
-  real :: rebcfrow
-  real :: rebcfrol
-  real :: vebcfrow
-  real :: vebcfrol
-  real :: ocldfrow
-  real :: ocldfrol
-  real :: reocfrow
-  real :: reocfrol
-  real :: veocfrow
-  real :: veocfrol
-  real :: zcdnfrow
-  real :: zcdnfrol
-  real :: bcicfrow
-  real :: bcicfrol
-  real :: bcdpfrow
-  real :: bcdpfrol
-#endif
+!
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)
 common /row/ cicrow  (ilg,ilev)
@@ -1699,7 +1658,51 @@ common /row/ ehevrow (ilg)
       common /row/  bfirrol(ilg)
 #endif
 #endif
+!
+! pla and pam variables
+!
 #if (defined(pla) && (defined(pfrc) || defined(pam)))
+  real :: amldfrow
+  real :: amldfrol
+  real :: reamfrow
+  real :: reamfrol
+  real :: veamfrow
+  real :: veamfrol
+  real :: fr1frow
+  real :: fr1frol
+  real :: fr2frow
+  real :: fr2frol
+  real :: ssldfrow
+  real :: ssldfrol
+  real :: ressfrow
+  real :: ressfrol
+  real :: vessfrow
+  real :: vessfrol
+  real :: dsldfrow
+  real :: dsldfrol
+  real :: redsfrow
+  real :: redsfrol
+  real :: vedsfrow
+  real :: vedsfrol
+  real :: bcldfrow
+  real :: bcldfrol
+  real :: rebcfrow
+  real :: rebcfrol
+  real :: vebcfrow
+  real :: vebcfrol
+  real :: ocldfrow
+  real :: ocldfrol
+  real :: reocfrow
+  real :: reocfrol
+  real :: veocfrow
+  real :: veocfrol
+  real :: zcdnfrow
+  real :: zcdnfrol
+  real :: bcicfrow
+  real :: bcicfrol
+  real :: bcdpfrow
+  real :: bcdpfrol
+!
       common /row/  amldfrow(ilg,ilev)
       common /row/  amldfrol(ilg,ilev)
       common /row/  reamfrow(ilg,ilev)
@@ -2318,6 +2321,9 @@ real :: noxdrow !<
       common /row/ wds6row(ilg)
 #endif
 #endif
+!
+! pla and pam variables
+!
 #if (defined(pla) && defined(pam))
   real :: ssldrow
   real :: ressrow

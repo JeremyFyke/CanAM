@@ -159,6 +159,8 @@ subroutine xtemiss10 &
   !     * modified  u. schlese    dkrz-hamburg        jan-95
   !
   use duparm1
+  use phys_parm_defs, only: switch_new_duinit
+
   implicit none
   real :: afac
   real :: ai
@@ -382,7 +384,11 @@ subroutine xtemiss10 &
       end if
     end do ! loop 10
     !
-    call duinit1(uth,srel,srelv,su_srelv,cuscale)
+    if (switch_new_duinit) then
+      call duinit1(uth,srel,srelv,su_srelv,cuscale) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
+    else
+      call duinit0(uth,srel,srelv,su_srelv,cuscale) ! older version of PAM/dust/duinit.F90 
+    endif
     !
     call dustemi3 &
      (flndrow,gtrowbs,pressg,dshj,smfrac,fnrol,bsfrac, &

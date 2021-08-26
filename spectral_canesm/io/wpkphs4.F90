@@ -56,13 +56,13 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer :: i
   integer :: idat
   integer, intent(in) :: ilat
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: intsize
   integer :: j
   integer :: jbuf
   integer :: jx
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lon
   integer :: lon1
   integer :: machine

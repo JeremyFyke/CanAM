@@ -18,7 +18,7 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   !
   real, intent(in),   dimension(ilg)              :: st !<
   real, intent(in),   dimension(ilg)              :: sq !<
-  real, intent(in),   dimension(ilg)              :: pressg !<
+  real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in),   dimension(ilg)              :: fmask !<
   !
   real :: facte !<
@@ -51,10 +51,10 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   real :: ttt !<
   real :: uuu !<
   !
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: il !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * common blocks for thermodynamic constants.
   !

@@ -15,6 +15,8 @@ subroutine init_phys_parm(mynode)
   !***********************************************************************
 
   use phys_parm_defs
+  use iso_fortran_env, only : STDERR=>error_unit
+  use iso_fortran_env, only : STDOUT=>output_unit
 
   implicit none
 
@@ -50,8 +52,14 @@ subroutine init_phys_parm(mynode)
   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
 
+  print_phys_checksums = .false.            ! If true, print checksums of physici
+
   !--- Set the default switches
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
+  switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
+  switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
+  switch_gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  switch_use_tke = .false.             ! Default is .false., do not use tke
 
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
@@ -83,52 +91,49 @@ subroutine init_phys_parm(mynode)
     rewind(phys_parm_iu)
     read(phys_parm_iu,nml=phys_parm)
     if (mynode == 0) then
-      write(6,*)' '
-      write(6,phys_parm)
-      write(6,*)' '
-      call flush(6)
-    end if
+      write(STDOUT,*)' '
+      write(STDOUT,phys_parm)
+      write(STDOUT,*)' '
+      call flush(STDOUT)
+    endif
+    rewind(PHYS_PARM_IU)
+    read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
+    if (mynode == 0 .and. phys_parm_err /= 0) then
+      write(STDOUT,*) "WARNING: Unable to read phys_debug namelist from PHYS_PARM"
+    endif
 
     rewind(phys_parm_iu)
     read(phys_parm_iu,nml=switches,iostat=phys_parm_err)
     if (mynode == 0) then
-      write(6,*)' '
+      write(STDOUT,*)' '
       ! make sure the switches namelist was actually found
       if ( phys_parm_err == 0 ) then
-        write(6,switches)
+        write(STDOUT,*) "init_phys_parm.F90: switches are"
+        write(STDOUT,switches)
       else
-        write(6,*) "WARNING: Unable to read switches namelist from", &
+        write(STDOUT,*) "WARNING: Unable to read switches namelist from", &
                     " PHYS_PARM - using the default values."
       endif
-      write(6,*)' '
-      call flush(6)
+      write(STDOUT,*)' '
+      call flush(STDOUT)
     end if
 
     rewind(phys_parm_iu)
     read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)
-    if (mynode.eq.0) then
-      write(6,*)' '
+    if (mynode == 0) then
+      write(STDOUT,*)' '
       if ( phys_parm_err.eq.0 ) then
-        write(6,adjustable_parm)
+        write(STDOUT,adjustable_parm)
       else
         write(6,*) "WARNING: Unable to read the adjustable_parm", &
              " namelist from PHYS_PARM - using the default values."
       end if
-      write(6,*)' '
+      write(STDOUT,*)' '
       call flush(6)
     end if
 
-    !! replace some standard parameter values with exact
-    !! expressions for bit identity
-    if(abs(ap_facaut-0.1203704).lt.1.e-8)then
-      ap_facaut=1.3E+09/1.08E+10
-    end if
-    if(abs(ap_fmax-0.0002).lt.1.e-11)then
-      ap_fmax=real(0.0002,kind=8)
-    end if
-
   else
-    write(6,*)'Namelist file PHYS_PARM is missing.'
+    write(STDERR,*)'Namelist file PHYS_PARM is missing.'
     call xit("INIT_PHYS_PARM",-1)
   end if
 

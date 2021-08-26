@@ -20,8 +20,6 @@
 !-------------------------------------- licence end --------------------------------------
 !** s/p phyexe
 
-#include "cppdef_config.h"
-
 subroutine phyexe (e   ,   d,    f,    v, &
                  esiz,dsiz, fsiz, vsiz,   &
                  trnch, kount, ni, nk)
@@ -29,11 +27,16 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use debaexe
   use phy_options
   use phybus
-  use psizes_19
-  use clip_boundary_values
-  !       use comrow12
+  use em_scenarios_defs, only : ivtau
+  use agcm_types_mod, only : phys_arrays_type
+  use agcm_types_mod, only : options => phys_options
+  use physics_mod,  only : physici
+! Dimensions that are defined in other modules
+  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+  use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa, levox, levoz, nrfp
+  use msizes,    only : ilg, ilev, levs, ntrac, ntraca, ntracna, ntld, im
+  use rdmod,     only : nbs, nbl
   implicit none
-#include <arch_specific.hf>
   !
   integer :: esiz !<
   integer :: dsiz !<
@@ -45,7 +48,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: nk !<
   real :: e(esiz) !<
   real :: d(dsiz) !<
-  real :: f(fsiz) !<
+  real, target :: f(fsiz) !<
   real :: v(vsiz) !<
   !
   !
@@ -84,21 +87,14 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   ! implicites
   !
-  ! qmw#include "phy_macros_f.h"
-
-  !#include "psizes_18.cdk"
-  !#include "comrow12.cdk"
-  !#include "debaexe.cdk"
 #include "setaexe.cdk"
-#include "comrow12.cdk"
   !
   ! modules
+  type(phys_arrays_type) :: phys_arrays
   !
   !     general variables:
   !
   integer :: nik !<
-  integer :: real_i0 !<
-  integer :: real_j0 !<
   integer :: nc4to8 !<
   integer :: i !<
   integer :: j !<
@@ -115,9 +111,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   real :: dtadv !<
   real :: savemon !<
   real :: saverad !<
-
-  integer, save :: kstart !<
-  logical, save :: kstart_done = .false. !<
 
   !
   !     common blocks from spwcon10.
@@ -198,16 +191,13 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer, dimension(ntracp) :: iaind !<
   ! qmw<<<
 
-  ! qmw>>>
-  integer :: ivtau !<
-  real, dimension(ni) :: gtano !<
-  ! qmw<<<
-
+  real, pointer, dimension(:, :, :) :: isndrot_fp
+  real, pointer, dimension(:, :)    :: igdrrot_fp
+  real, pointer, dimension(:, :)    :: iseedrow_fp
+  real, pointer, dimension(:)       :: kthrol_fp
 
   !
   !***********************************************************************
-  !
-  !      external bus2rowi
   !
   !----------------------------------------------------------------
   !     documentation of cccma internal variables which have been added:
@@ -249,64 +239,19 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: soit !<
 
   v=0.
-  call bus2rowi (f,v,d,ni,nk-1)
 
-  call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
+!  Workarounds for integer-values isndrot and igdrrot
+  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
+  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
+  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
+#undef PHYPTRDCL
+#include "phys_arrays_gem.inc"
 
-  if (kount/=0) then
-    do i=0, ni-1
-      if (f(n_farerot + ik(i,iowat)+1)>0.0) then
-        f(n_gtrot +ik(i,iowat)+1)=f(wrk_sst +i)
-      end if
-    end do
-
-    do i=0, ni-1
-      f(n_sicrow +i) =f(wrk_sic +i)
-      f(n_sicnrow +i)=f(wrk_sicn +i)
-    end do
-  end if
-
-  gtano=0.
-  call apply_clipping_gt_sic_sicn(gtrot(:,iowat),gtano,sicrow, &
-     sicnrow,flndrow,ni,1,ni,45.0,271.2)
-
-
-  ! sic_min and t_freeze will be in the gem_setting in the future
-  !        call apply_clipping_gt_sic_sicn(gtrow,gtano,sicrow,sicnrow,
-  !     +  flndrow,ni,1,ni,sic_min,t_freeze)
+  call phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus
   !     -------------------------------
-  if (.not.kstart_done) then
-    kstart=kount
-    kstart_done = .true.
-  end if
-
-#if defined (agcm_ctem)
-      if (kstart==kount) then
-!
-! ctem - initialize intercellular co2 concentrations to zero
-!
-          tartl = 0.
-       fsnowrtl = 0.
-       tcanortl = 0.
-       tcansrtl = 0.
-        tbarrtl = 0.
-       tbarcrtl = 0.
-      tbarcsrtl = 0.
-       tbargrtl = 0.
-      tbargsrtl = 0.
-      thliqcrtl = 0.
-      thliqgrtl = 0.
-        ancsrtl = 0.
-        ancgrtl = 0.
-       rmlcsrtl = 0.
-       rmlcgrtl = 0.
-      thicecrtl = 0.
-      end if
-#endif
-
   do k = 1,nk-1
     do i = 1,ni
       tempg(i,k) = d(tplus  +ik(i,k))
@@ -373,19 +318,17 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     * define whether running with explosive volcanoes or not.
   !
-  iexplvol=0
-  ivtau=0
-#if defined (explvol)
-      ivtau=1
-      iexplvol=1
-#endif
-
+  if (options%explvol) then
+     iexplvol=1
+  else
+     iexplvol=0
+  end if
   !
   !     * setup for cosp.
   !
-#if defined (use_cosp)
+!#if defined (use_cosp)
 !#include cosp_defs
-#endif
+!#endif
 
   !
   !     * initial preparation.
@@ -403,17 +346,14 @@ subroutine phyexe (e   ,   d,    f,    v, &
   !
   !     real (i,j) positions corresponding to tile(i=1)
   !
-  !      real_i0 = left_corner(1) ; real_j0 = left_corner(2)+trnch-1
-         real_i0 = leftbot_i0 ; real_j0 = leftbot_j0+trnch-1
-  !
   !       calculate relevant arrays, to be passed to physics..
   !
   rad2deg=180./pi
   do i=0,ni-1
     radj  (i+1)  = f(dlat+i)
     arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
-    jl    (i+1)  = real_j0
-    ilsl  (i+1)  = real_i0+i
+    jl    (i+1)  = real(lcl_j0 + trnch - 1)
+    ilsl  (i+1)  = real(lcl_i0 + i)
     deglon(i+1)  = f(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
@@ -485,7 +425,7 @@ subroutine phyexe (e   ,   d,    f,    v, &
     do i=1,ni
       p            = pressg(i)*shj(i,k)
       wg     (i,k) = -1.*(rgas*tempg(i,k)/(p*grav)) * omeg(i,k)
-      ometrow(i,k) = omeg(i,k)
+      phys_arrays%ometrow(i,k) = omeg(i,k)
     end do
   end do
 
@@ -532,10 +472,9 @@ subroutine phyexe (e   ,   d,    f,    v, &
        icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
        ivtau,                                                           &
        kstart,  kount,    gmt,  moist,                                  &
-         nk,      1, ni,                                                &
-      itrac,itraflx,                                                    &
+         nk,      1, ni,  itrac,itraflx,                                &
      itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
-     iaind,ntracp,itrsrf,contrac,mw,tmin)
+     iaind,ntracp,itrsrf,contrac,mw,tmin, phys_arrays)
   !======================================================================
   do k=1,nk-1
     do i=1,ni
@@ -623,6 +562,11 @@ subroutine phyexe (e   ,   d,    f,    v, &
     end do
   end do
 
+! Restore integer valued phys_mpi types back to FP bus locations
+  isndrot_fp = real(phys_arrays%isndrot)
+  igdrrot_fp = real(phys_arrays%igdrrot)
+  deallocate(phys_arrays%isndrot)
+  deallocate(phys_arrays%igdrrot)
 
   return
 

@@ -2856,29 +2856,43 @@ if (lsrad) then
           call pkzeros2(w110_ext_gcm_sa_pak,ijpak,ilev)
       end if ! ivtau
 #endif
-end if
+endif
 !
 !     * save gwd diagnostic fields under control of switch.
 !
-if (lsinst_extragwd) then
-  kk = kount_inst_extragwd
-  do l=1,ilev
-    call putgg(ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOX"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOY"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOX"),lh(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOY"),lh(l),gll,wrks)
-  end do
-end if
+      if (lsinst_extragwd) then
+        kk = kount_inst_extragwd
+        do l=1,ilev
+          call putgg( ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOX"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOY"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnepak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNE"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnwpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNW"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNY"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( rhogpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("RHOG"),lh(l),gll,wrks)
+        enddo
+      endif
 
 #if defined rad_flux_profs
 !     * save lw/sw all-sky/clear-sky up/down radiative fluxes at every model

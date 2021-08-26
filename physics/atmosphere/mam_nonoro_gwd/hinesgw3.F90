@@ -46,26 +46,26 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
 
   !     * input variables and arrays:
 
-  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  real, intent(in) :: rgas !< Variable description\f$[units]\f$
-  real, intent(in) :: rgocp !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: rgas   !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp   !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: grav !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * arrays passed through call to physics are native real.
   !
-  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   !     * input/output arrays:
 

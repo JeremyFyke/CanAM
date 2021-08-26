@@ -46,7 +46,8 @@ contains
       integer :: F_status
       !*@/
 
-      integer, external :: ser_nml2, chm_nml, sfc_nml2, cnv_nml2, check_options2, msg_getUnit
+     ! integer, external :: ser_nml2, chm_nml, sfc_nml2, cnv_nml2, check_options2, msg_getUnit
+      integer, external :: canam_nml, msg_getUnit
 
       integer :: err, unout
       character(len=512) :: str512
@@ -102,7 +103,14 @@ contains
 !QMW         return
 !QMW      endif
 
-      !# 
+       !# Read CanAM namelists
+      err = canam_nml(F_namelist, unout)
+      if (err <= 0) then
+         call msg(MSG_ERROR, '(phy_nml) Problem reading CanAM namelists')
+         return
+      endif
+
+      !#
 !QMW      err = phy_nml_post_init()
       if (.not.RMN_IS_OK(err)) return
       call phy_nml_print()
@@ -276,7 +284,7 @@ contains
 !QMW      conv_shal = shal
 
       !# Offline special case
-      !#TODO: already done in sfc_nml? Move to 
+      !#TODO: already done in sfc_nml? Move to
       iverb = wb_verbosity(WB_MSG_FATAL)
       istat = wb_get('itf_phy/OFFLINE',offline)
       if (istat /= WB_OK) offline = .false.

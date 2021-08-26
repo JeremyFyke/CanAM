@@ -1,16 +1,16 @@
 !-------------------------------------- LICENCE BEGIN ------------------------------------
-!Environment Canada - Atmospheric Science and Technology License/Disclaimer, 
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
-!This is free but copyrighted software; you can use/redistribute/modify it under the terms 
-!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer 
-!version 3 or (at your option) any later version that should be found at: 
-!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html 
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
 !
-!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 !See the above mentioned License/Disclaimer for more details.
-!You should have received a copy of the License/Disclaimer along with this software; 
-!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec), 
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 
@@ -67,7 +67,7 @@ contains
         F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres) result(F_istat)
       use hgrid_wb, only: hgrid_wb_get
       implicit none
-      
+
       character(len=*), intent(in) :: F_path_S
       character(len=*), intent(in) :: F_phygrid_S,F_lclcore_S,F_drv_glb_S, F_drv_lcl_S
       integer, intent(in) :: F_dateo
@@ -258,12 +258,12 @@ contains
          return
       endif
 
-!QMW      if (print_L) then
-!QMW         call printbus('E')
-!QMW         call printbus('D')
-!QMW         call printbus('P')
-!QMW         call printbus('V')
-!QMW      endif
+      if (print_L) then
+         call printbus('E')
+         call printbus('D')
+         call printbus('P')
+         call printbus('V')
+      endif
 
       call mapping2drivergrid()
 

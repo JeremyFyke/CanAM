@@ -1,3 +1,11 @@
+module classw_mod
+
+implicit none; private
+
+public :: classw
+
+contains
+
 subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                         runoff, trunof, sno,    tsnow,  rhosno, albsno, &
                         wsnow,  zpond,  tpond,  growth, tbase,  gflux, &
@@ -122,9 +130,9 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !     * integer :: constants.
   !
   integer, intent(in) :: iwf !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: ig !<
@@ -1097,3 +1105,5 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !
   return
 end
+
+end module classw_mod

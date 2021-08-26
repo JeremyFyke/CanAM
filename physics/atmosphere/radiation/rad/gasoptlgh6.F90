@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Compute large gas optical thicknesses at thermal wavelengths
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
                       an2o, inpt, mcont, dir, dip, dt, lev1, gh, &
@@ -86,30 +86,30 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: initaug
   integer :: k
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lc
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer, intent(in) :: mcont
   integer :: ntl
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical depth \f$[1]\f$
   !
-  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: an2o !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: an2o !< N2O mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical, intent(in) :: gh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< layer temperature - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< level number of the standard input pressures \f$[0]\f$
+  logical, intent(in) :: gh !< If is true, use large gaseous optical thickness group for calculations \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -285,14 +285,10 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Compute gas optical thickness for correlated \f$k\f$-distribution quadrature points
+!! close to 1 in the accumulated probability space, where the gaseous absorption
+!! coeffcient is several order larger than the \f$k\f$ intervals not
+!! 1 in the accumulated probability space. For such large absorption,
+!! the radiative transfer can be much simplified.      
+!! using tlinE, etc. to deal with line absorption and tcontl to
+!! deal with water vapor continuum  

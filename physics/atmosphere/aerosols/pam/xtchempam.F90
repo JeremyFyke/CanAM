@@ -1,10 +1,10 @@
 subroutine xtchempam(xrow,th,qv, &
-                           sgpp,dshj,shj,cszrow,pressg,iaind,ntracp, &
+                           sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp, &
                            sfrc,ohrow,h2o2row,o3row,no3row, &
                            hno3row,nh3row,nh4row,isvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           itrwet,iso2,idms,ihpo,kount,ztmst,nlatj, &
+                           itrwet,iso2,idms,ihpo,kount,ztmst, &
                            saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
@@ -31,7 +31,6 @@ subroutine xtchempam(xrow,th,qv, &
   real :: grav
   integer, intent(in) :: idms
   integer, intent(in) :: ihpo
-  integer :: ii
   integer :: il
   integer, intent(in) :: il1
   integer, intent(in) :: il2
@@ -40,15 +39,12 @@ subroutine xtchempam(xrow,th,qv, &
   integer, intent(in) :: iso2
   integer :: iso4
   integer, intent(in) :: isvchem
-  integer :: jj
   integer :: jk
   integer :: jt
   integer, intent(in) :: kount
   integer, intent(in) :: lev
-  integer :: lonsl
   integer :: nage
   integer :: neqp
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
   integer, intent(in) :: ntracp
   real :: one
@@ -103,7 +99,6 @@ subroutine xtchempam(xrow,th,qv, &
   real :: ztkb
   real, intent(in) :: ztmst
   real :: ztpq
-  real :: zvdayl
   real :: zxtp1dms
   real :: zxtp1so2
   !
@@ -116,6 +111,7 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: shj (ilg,ilev) !<
   !
   real, intent(in)   :: cszrow(ilg) !<
+  real, intent(in)   :: zdayl(ilg) !<
   real, intent(in)   :: pressg(ilg) !<
   real, intent(inout)   :: atau(ilg) !<
   !
@@ -191,7 +187,6 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zsumo3 !<
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
-  real  ,  dimension(ilg)  :: zdayl !<
   real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
   !     * work arrays used in oxistr3 only.
@@ -464,25 +459,6 @@ subroutine xtchempam(xrow,th,qv, &
       !
     end if
   end do ! loop 354
-  !
-  !     * calculate the day-length.
-  !
-  lonsl=il2/nlatj
-  do jj=1,nlatj
-    zvdayl=0.
-    do ii=1,lonsl
-      il=ii+(jj-1)*lonsl
-      if (cszrow(il)>0.) then
-        zvdayl=zvdayl+1.
-      end if
-    end do ! loop 401
-    if (zvdayl>0.) zvdayl=real(lonsl)/zvdayl
-    !
-    do ii=1,lonsl
-      il=ii+(jj-1)*lonsl
-      zdayl(il)=zvdayl
-    end do ! loop 402
-  end do ! loop 403
   !
   jt=iso2
   !

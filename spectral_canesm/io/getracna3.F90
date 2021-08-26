@@ -20,8 +20,8 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !
   implicit none
   integer, intent(in) :: ijpak
-  integer, intent(in) :: ilev
-  integer, intent(in) :: itrac
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer :: n
   integer :: nam
@@ -29,8 +29,8 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer :: nn
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntracn
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$

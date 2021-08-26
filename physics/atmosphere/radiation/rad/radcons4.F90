@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Physical constants used in radiative transfer
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine radcons4
   !
@@ -63,8 +63,7 @@ subroutine radcons4
   !     * in this case, the mixing ratio derivations below would
   !     * ** also ** have to be relocated to section 2 !
   !
-  !QMW solar_c  = pp_solar_const
-  solar_c  = 1361.0
+  solar_c  = pp_solar_const
   co2_ppm  = 348.0   * 1.e-6
   ch4_ppm  = 1.650   * 1.e-6
   n2o_ppm  = 0.306   * 1.e-6
@@ -83,14 +82,4 @@ subroutine radcons4
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Radiative constants used in radiatived transfer.

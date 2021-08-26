@@ -24,10 +24,14 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phy_options
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc_mod
-   use solvar2
+   use ezgrid_mod, only: ezgrid_find_ij0
    use debaexe
-   use psizes_19
-   use phys_parm_defs
+   use agcm_types_mod, only : agcm_config_type, phys_dims
+   use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
+                         ilev, ilevp1, levs, lonsl, lonp, nlatj, &
+                         ilg, ilgz, ilgl, ilgk, ilgw, ilgm
+   use psizes_19, only : idist, ican, ilglc, ilgim, levrf
+   use em_scenarios_defs, only : irefyra, irefyro
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
@@ -108,55 +112,30 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !*@/
 #include <msg.h>
 #include <WhiteBoard.hf>
+   include "phygrd.cdk"
+
+   character(len=512) :: fstfile
+   integer :: rad_iu
+   logical :: exist, ok
+   integer :: i, n, ier, lcl_lni, lcl_lnj
+   integer :: ksalb
+   real    :: pinv, fvort, pii
+   real*8  :: ptoit_8
+   integer :: mynode
+   integer, external :: msg_getUnit
+   integer, external :: nc4to8
+
 !QMW>>>
-#include <gmm.hf>
-#include "var_gmm.cdk"
-#include "cccma_seed.cdk"
+   real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
+           f12_ppm, f113_ppm, f114_ppm
+   common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
+                   f12_ppm, f113_ppm, f114_ppm
 !QMW<<<
-   include "rpn_comm.inc"
-   include "thermoconsts.inc"
-!QMW   include "clefcon.cdk"
-!QMW   include "machcon.cdk"
-!QMW   include "ens.cdk"
-!QMW>>>
-!#include "debaexe.cdk"
-!#include "psizes_18.cdk"
-      logical :: exist, ok
-      integer :: n, nc4to8, irefyra, irefyro
-      external :: nc4to8
-      integer :: init_ghg_mode, ksalb
-      real :: pinv, fvort, pii
-      integer ::  mynode,err
 
-      real*8 :: ptoit_8
-      integer :: gmmstat
-      type(gmm_metadata) :: meta_1d
-      real, pointer, dimension (:) :: phy_param => null()
-
-      real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-              f12_ppm, f113_ppm, f114_ppm
-      common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-                      f12_ppm, f113_ppm, f114_ppm
-!QMW<<<
-      REAL :: RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113, RMF114
-      COMMON /TRACE / RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113, &
-                      RMF114
-!$OMP THREADPRIVATE (/TRACE/)
-
-   logical, save :: okinit = .false.
-
-   character(len=1024) :: fichier, path
-   integer :: i, nv, myproc, ier, type, sizeof, ntr, options
-   real    :: dt0, dti0
    !---------------------------------------------------------------------
-   integer, parameter :: maxhlev=200
-   real, dimension (maxhlev) :: hyb
-   real  sg(p_nk-1)
-   common /hyb_r/hyb
-
-	do n=1,p_nk-1
-	sg(n)=hyb(n)
-	enddo
+   integer :: nlevs
+   real, dimension(p_nk+1) :: hybm
+   type(agcm_config_type) :: gcm_config
 
    F_istat = PHY_ERROR
 
@@ -165,305 +144,172 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-!QMW>>>
+   mynode = msg_getUnit(MSG_INFO)
+   if (mynode <= 0) then
+      mynode = -1
+   else
       mynode = 0
-      err= wb_get('model/Vgrid/ptop'   ,ptoit_8)
-      ptoit=ptoit_8
+   end if
 
-!QMW      ilev  = p_nk-1
-      ilevp1=ilev+1
-      lonsl = p_ni
-!QMW      ilg   = lonsl
-      nlatj = 1
+   ier = wb_get('model/Vgrid/ptop', ptoit_8)
+   ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
+   ptoit = ptoit_8
+
+! --------------------------------------------------------
+   ! Set 'msizes' fields
+   ilg = p_ni
+  !     * number of longitudes on the physics grid
+   lonsl = p_ni
+  !     * grid points per slice in physics
+   lonp = p_ni
+  !     * zonal mean latitude dimension
+   ilgz = lonsz + 1
+  !     * number of chained physics latitudes or 1 for sublatitude cases
+   nlatj = max(lonp / lonsl, 1)
+  !
+  !     * physics tile gathered array dimension
+  !
+   ilgl = ilg * ntld
+   ilgk = ilg * ntlk
+   ilgw = ilg * ntwt
+   ilgm = max(ilgl, ilgk, ilgw)
 !
+!       * number of model levels
+   ilev  = p_nk - 1
+   ilevp1 = ilev + 1
+   levs = ilev
+!
+!     * number of levels in diagnostic output fields for radiative forcing.
+   levrf = ilev + 2
+!
+   ! Set land surface (class) gathered array sizes.
+   ilglc = ilgl * ican !<
+   ilgim = ilg * im !<
+!--
+   call gcm_config%phys_config%initialize()
+   ! Set dimension over-rides
+   phys_dims%ilg = p_ni
+   phys_dims%ilev = p_nk -1
+
 !     "fudge" to define namelist information to get working
 !     (later integrate with RPN environment).
 !     -----------------------------------------------------
 !
-      levs=ilev
+   moist =nc4to8( moist_version(1:4) )
+   itrvar=nc4to8( tracer_variable_type(1:4) )
 !
-      moist =nc4to8( moist_version(1:4) )
-      itrvar=nc4to8( tracer_variable_type(1:4) )
+!  tracer defaults.
+!  ---------------
 !
-!     tracer defaults.
-!     ---------------
-!
-      itrlvs (1:ntrac) = 1  ; itrlvf (1:ntrac) = p_nk
-      contrac(1:ntrac) = 0. ; itric  (1:ntrac) = 0
-      itrsrf (1:ntrac) = 0
+   itrlvs (1:ntrac) = 1  ; itrlvf (1:ntrac) = p_nk
+   contrac(1:ntrac) = 0. ; itric  (1:ntrac) = 0
+   itrsrf (1:ntrac) = 0
 
 !
 !     * SUM UP TO DETERMINE WHETHER THERE ARE ANY TRACERS WITH
 !     * PRESCRIBED SURFACE FLUXES OR INITIAL CONDITIONS. IF NOT,
 !     * CERTAIN PARTS OF THE CODE CAN BE SKIPPED TO IMPROVE PERFORMANCE.
 !
-      ITRINIT=0
-      ITRAFLX=0
-      DO N=1,NTRAC
-        IF(ITRIC (N).NE.0) ITRINIT=ITRINIT+1
-        IF(ITRSRF(N).EQ.1) ITRAFLX=ITRAFLX+1
-      ENDDO
-
-!
-!   * integer switches for physics, passed through "debaexe" to physics.
-!
-     ibfb=0
-     ibfb_froot=0
-     itke=0
-
-   !--- Set the physical parameter defaults
-   pp_solar_const = 1361.0                   ! Units => W/m^2
-   pp_rdm_num_pert = 0                       ! Unitless
-   pp_mam_damp_gw_time = 1209600.0           ! Units => Seconds
-   pp_vtau_background = 1.0E-4               ! Unitless (pre-CMIP6 value)
-   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
-   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
-
-   !--- Set the default switches
-   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
-
-   !--- Set the adjustable parameter defaults
-   ap_uicefac = 4200.0
-!  ap_facaut = 0.1203704
-   ap_facaut = 1.3E+09/1.08E+10
-   ap_facacc = 15.0
-   ap_cdnc_fac = 100.0
-   ap_cdnc_exp = 0.2
-   ap_cdnc_scale = 0.6
-   ap_ct = 1.00E-3
-   ap_scale_scmbf = 0.03
-   ap_weight = 0.75
-   ap_fmax = 0.0002
-   ap_alf = 5.0E8
-   ap_taus1 = 21600.0
-   ap_c0fac = 0.02
-   ap_rkxmin = 0.1
-   ap_rkmn = 0.1
-   ap_rkhmin = 0.1
-   ap_rkqmin = 0.1
-   ap_xlmin = 10.0
-   ap_almc_min = 600.0
-   ap_csigma = 0.2
-   ap_scale_cvsg = 3.0E-3
-   ap_drngat = 0.1
-
+   itrinit=0
+   itraflx=0
+   do n=1,ntrac
+      if(itric (n).ne.0) itrinit=itrinit+1
+      if(itrsrf(n).eq.1) itraflx=itraflx+1
+   enddo
 !
 !     * PHYSICAL CONSTANTS.
 !
-      CALL SPWCON11(FVORT,PII)
+   call spwcon11(fvort,pii)
 !
-!     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
-!     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
-!     * !!!!!!! NOTE THIS HARD-CODES LEV1=2 FOR NOW AS A WORKAROUND,
-!     *         BECAUSE "SHB(ILEV)" NOT AVAILABLE IN GEM ENVIRONMENT !!!!
+!     * define level which serves as interface between full l/w radiation
+!     * and more simplified code above ("lev1").
 !
-!      CALL TOPLW_GEM
-      CALL TOPLW(SG,PTOIT,p_nk-1)
+   call toplw(hybm,ptoit,p_nk-1)
 !
-!     * DEFINE RADIATION CONSTANTS AND DATA HERE. NOTE THAT FOR TIME-
-!     * VARYING CONSTANTS, ONE CAN USE THESE AS VALUES AT KOUNT=0, THEN
-!     * MODIFY IN TIME AT START OF SECTION 2, BASED ON VALUES OF KOUNT,DELT.
+!     * define radiation constants and data here. note that for time-
+!     * varying constants, one can use these as values at kount=0, then
+!     * modify in time at start of section 2, based on values of kount,delt.
 !
-      CALL RADCONS4
-      CALL CKDSW4
-      CALL CKDLW4
-      CALL DATCLDOP3
-      CALL AEROMX3DATA
+   call radcons4
+   call ckdsw4
+   call ckdlw4
+   call datcldop3
+   call aeromx3data
 !
-!     * CALL SUBROUTINES THAT FILLS LOOK-UP TABLE FOR NEW GWD AND
-!     * DEFINE LAND-SURFACE PARAMETERS.
+!     * call subroutines that fills look-up table for new gwd and
+!     * define land-surface parameters.
 !
-      CALL GWLOOKU3
-      CALL HYDCON5(DELT)
-!
-!     * transfer namelist parameters from RPN namelists to those
-!     * used in CCCma code.
-      call cccma_nml
+   call gwlooku3
+   call hydcon5(delt)
 !
 #if defined (use_mcica)
-! JNSC ADD CALL TO READ XCW
-      CALL XCW2_DATA(IDIST)
+! jnsc add call to read xcw
+   call xcw2_data(idist)
 #endif
 !
 !
-!     * Initialize surface albedo parameters
-!     * KSALB = 0 ...surface albedo is calculated in CLASS_
-!     * KSALB = 1 ...surface albedo is calculated from a lookup table
-!     * KSALB = 2 ...surface albedo is calculated from a formula
-      KSALB=0
+! Open the input file containing the radiation forcing fields.
+   fstfile = trim(F_path_S)//'rad_table.fst'
+   call open_close_fstfile(rad_iu, fstfile, 'O')
+
+!     * initialize surface albedo parameters
+!     * ksalb = 0 ...surface albedo is calculated in class_
+!     * ksalb = 1 ...surface albedo is calculated from a lookup table
+!     * ksalb = 2 ...surface albedo is calculated from a formula
+   ksalb=0
 #if defined (salbtable)
 #if defined (salbform1)
-      WRITE(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
-      CALL XIT('GCM',-28)
+   write(6,*)'GCM: both salbtable and salbform1 are defined.'
+   call xit('GCM', -28)
 #endif
-      KSALB=1
+   ksalb=1
 #endif
 #if defined (salbform1)
 #if defined (salbtable)
-      WRITE(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
-      CALL XIT('GCM',-29)
+   write(6,*)'GCM: both salbtable and salbform1 are defined.'
+   call xit('GCM',-29)
 #endif
-      KSALB=2
+   ksalb=2
 #endif
-      CALL INIT_SURFACE_ALBEDO2 (KSALB,F_path_S)
-      CALL INIT_SNOW_RT_LUT(F_path_S)
+
+   call init_surface_albedo_gem(ksalb, rad_iu, mynode)
+   call init_snow_rt_lut_gem(rad_iu, mynode)
+
 #if defined (mam)
-!      CALL MAMRAD_INIT2(SG,SH,PTOIT,ILEV,ILEV+1)
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf,     &
-                        cpvf, gvf, co2vf,                      &
-                        effh, effsrc, to2, effo2nir,           &
-                        x1chem, x2chem, dxchem, wchem, k1chem, &
-                        wwvs2, wwvs3, wco2s, wco2st,           &
-                        wwvl3, wch4l, wo3l, k1co2s, k2co2s,    &
-                        pdr, pcd, idr, icd,                    &
-                        sg,ptoit,co2_ppm,p_nk-1)
+   call mamrad_init3(hybm, ptoit, co2_ppm)
 #endif
+
 #if defined (with_solvar)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
-          INQUIRE(FILE='../varsolar',EXIST=FOUND)
-          IF (FOUND) THEN
-            NUSV=NEWUNIT(70)
-            OPEN(NUSV,FILE='../varsolar',FORM='FORMATTED')
-          ELSE
-            WRITE(6,*)'FILE SOLVAR IS MISSING.'
-            CALL XIT('GCM15G:SOLV',-1)
-          ENDIF
-
-          DO I=1,9
-            WRITE(SV_IB3,'(A,I2.2)')'B1',I
-            SV_WRK(:) = 0.0
-            CALL GETSOLVAR(NUSV,SV_WRK,"TIME",-1, &
-                         SV_IB3(1:4),-1,IBUF,2*SV_NTS_MAX,OK)
-            IF (.NOT.OK) CALL XIT('GCM15G:SOLV',-2)
-            IF (IBUF(5).GT.SV_NTS_MAX) THEN
-              WRITE(6,*) &
-              'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR', &
-              ' TO AT LEAST ',IBUF(5)
-              CALL XIT('GCM15G:SOLV',-3)
-            ENDIF
-            SV_IBUF2=IBUF(2)
-            SV_IBUF7=IBUF(7)
-            SOLVTS(I,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-            SOLVTS(I,1) = SOLVTS(I,2)
-            SOLVTS(I,IBUF(5)+2) = SOLVTS(I,IBUF(5)+1)
-          ENDDO
-
-          SV_WRK(:) = 0.0
-          CALL GETSOLVAR(NUSV,SV_WRK,"TIME",-1,"BND2", &
-                       -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM15G:SOLV',-4)
-          SOLVTS(10,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(10,1) = SOLVTS(10,2)
-          SOLVTS(10,IBUF(5)+2) = SOLVTS(10,IBUF(5)+1)
-
-          SV_WRK(:) = 0.0
-          CALL GETSOLVAR(NUSV,SV_WRK,"TIME",-1,"BND3", &
-                       -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM15G:SOLV',-5)
-          SOLVTS(11,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(11,1) = SOLVTS(11,2)
-          SOLVTS(11,IBUF(5)+2) = SOLVTS(11,IBUF(5)+1)
-
-          SV_WRK(:) = 0.0
-          CALL GETSOLVAR(NUSV,SV_WRK,"TIME",-1,"BND4", &
-                       -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM15G:SOLV',-6)
-          SOLVTS(12,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(12,1) = SOLVTS(12,2)
-          SOLVTS(12,IBUF(5)+2) = SOLVTS(12,IBUF(5)+1)
-!cryj      CLOSE(NUSV)
-
-          !--- THE STARTING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(2)
-          SV_START_YEAR=IBUF(2)/100
-          SV_START_MONTH=IBUF(2)-100*SV_START_YEAR
-          !--- THE STOPPING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(7)
-          SV_STOP_YEAR=IBUF(7)/100
-          SV_STOP_MONTH=IBUF(7)-100*SV_STOP_YEAR
-
-          !--- FILL AN ARRAY WITH TIMES CORRESPONDING TO VALUES IN SOLVTS
-          !--- THESE TIMES ARE IN SECONDS SINCE 00H, JAN 1 OF SV_START_YEAR
-          !--- THE FIRST ELEMENT OF SOLVTIMES WILL BE 0. THE SECOND ELEMENT
-          !--- WILL BE THE STARTING MID MONTH OF THE TIME SERIES. THIS IS DONE
-          !--- SO THAT INTERPOLATION BETWEEN 00H, JAN 1 OF SV_START_YEAR AND
-          !--- THE FIRST MID MONTH VALUE OF THE TIME SERIES IS VALID.
-          SOLVTIMES(:)=0.0
-          SV_NTS=1
-          SOLVTIMES(1)=0.0
-          DO I=SV_START_YEAR,SV_STOP_YEAR
-            MON1=1
-            MON2=12
-            IF (I.EQ.SV_START_YEAR) MON1=SV_START_MONTH
-            IF (I.EQ.SV_STOP_YEAR)  MON2=SV_STOP_MONTH
-            DO J=MON1,MON2
-              SV_DAYS=SV_MM_DAYS(J) + (I-SV_START_YEAR)*365
-              SV_NTS=SV_NTS+1
-              IF (SV_NTS.GT.SV_NTS_MAX) THEN
-                WRITE(6,*) &
-                'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-                CALL XIT('GCM15G:SOLV',-7)
-              ENDIF
-              SOLVTIMES(SV_NTS) = 86400.0*SV_DAYS
-            ENDDO
-          ENDDO
-
-          !--- ADD AN END POINT TO THE SOLVTIMES ARRAY THAT CORREPONDS TO
-          !--- 24H, DEC 31 OF SV_STOP_YEAR. THIS IS DONE SO THAT INTERPOLATION
-          !--- BETWEEN THAT LAST MID MONTH VALUE OF THE TIME SERIES AND THE END
-          !--- OF SV_STOP_YEAR IS VALID.
-          SV_NTS=SV_NTS+1
-          IF (SV_NTS.GT.SV_NTS_MAX) THEN
-            WRITE(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-            CALL XIT('GCM15G:SOLV',-8)
-          ENDIF
-          SOLVTIMES(SV_NTS) = SOLVTIMES(SV_NTS-1) + &
-                               86400.0*(365.0-SV_MM_DAYS(SV_STOP_MONTH))
+    call read_solar_variability_gem()  !Non-existent ATM
 #endif
 
       !--- Initialize GHG time series arrays
-      inquire(file='GHG_SCENARIO',exist=ok)
-      if (ok) then
-        !--- Read GHG time series from the file GHG_SCENARIO
-        init_ghg_mode=1
-      else
-        !--- Assign GHG time series from internal data
-        init_ghg_mode=2
-      endif
-      !--- NOTE: If interp_ghgts is returned .False. then
+      !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-!      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
-      call init_ghg_scenario2(interp_ghgts, mynode,F_path_S)
+   call init_ghg_scenario_gem(mynode, rad_iu)
 
-#if defined (transient_aerosol_emissions)
-      call init_aerosol_scenario(irefyra,mynode)
-#else
-      irefyra=0
+#if !defined (transient_aerosol_emissions)
+      ! Reset the canam_nml namelist input value
+   irefyra=0
 #endif
 
-#if defined (transient_ozone_concentrations)
-      call init_ozone_scenario(irefyro,mynode)
-#else
-      irefyro=0
+#if !defined (transient_ozone_concentrations)
+      ! Reset the canam_nml namelist input value
+   irefyro=0
 #endif
 
-!QMW<<<
+! Close the input file containing the radiation forcing fields.
+   call open_close_fstfile(rad_iu, fstfile, 'C')
+
+   ! Set PE (MPI tile) grid indices
+   ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
+
    ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
    ! BUSENT, BUSDYN, BUSPER and BUSVOL
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni,p_nk)
-
-   call gmm_build_meta2D ( meta_1d, 1,8,0,0,8, 0,0,0,0,0,0,GMM_NULL_FLAGS )
-   gmmstat= gmm_create ('PHY_PARAM_1d', phy_param ,meta_1d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-
-   gmmk_seed1_s = 'RSEED1'
-   gmmk_seed2_s = 'RSEED2'
-   gmmk_seed3_s = 'RSEED3'
-   gmmk_seed4_s = 'RSEED4'
-   ier = gmm_create(gmmk_seed1_s,iseed1,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed2_s,iseed2,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed3_s,iseed3,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-   ier = gmm_create(gmmk_seed4_s,iseed4,meta2d,GMM_FLAG_RSTR+GMM_FLAG_IZER)
-
 
    nullify(entbus, perbus, dynbus, volbus)
    call phybusalloc(p_nj, entbus, perbus, dynbus, volbus)

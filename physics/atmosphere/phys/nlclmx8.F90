@@ -92,13 +92,12 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   implicit none
   real :: acor1
-  real :: acort 
-  real :: dqsum 
+  real :: acort
+  real :: dqsum
   real :: dq1
-  real :: dq2 
+  real :: dq2
   real :: tqflxt
-  real :: fac
-  real :: weigh 
+  real :: weigh
   real :: qtnadj
   real :: a
   real :: b
@@ -112,26 +111,27 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real :: eps1
   real :: eps2
   real :: expm1
-  real, intent(inout) :: grav
+  real :: fac
+  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real, intent(inout) :: hs
   real, intent(inout) :: hv
   integer :: icall
   integer :: icvsg
   integer :: idum
-  integer, intent(inout) :: iiwc
+  integer, intent(inout) :: iiwc  !< Tracer index for cloud ice water \f$[unitless]\f$
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ilwc
-  integer, intent(inout) :: isavls
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ilwc  !< Tracer index for cloud liquid water \f$[unitless]\f$
+  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer :: isubg
   integer :: l
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
   integer :: n
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: one
   real :: pz3
   real :: qcwcrit
@@ -143,7 +143,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real :: qve
   real :: qvn
   real :: rfx
-  real, intent(inout) :: rgas
+  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: rho
   real :: ri1
   real :: ri2
@@ -173,7 +173,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
@@ -187,7 +187,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(in), dimension(ilg) :: shflx !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$

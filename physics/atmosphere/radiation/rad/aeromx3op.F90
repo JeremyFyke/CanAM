@@ -1,7 +1,8 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Calculate optical property for internal mixing of sulfate (NH4)2SO4,
+!! black carbon and organic carbon
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                       absa055, taua086, rhin, so4load, bcoload, &
@@ -44,10 +45,10 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   integer :: i
   integer :: j
   integer :: k
-  integer, intent(in) :: ilg
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: lay
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: nf1
   integer :: nf2
   integer :: if1
@@ -113,35 +114,37 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   real :: ytiny
   parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, &
                    nf2 = 6)
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
   real, dimension(nbs,6) :: sexta !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: somga !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: sga !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: so4load !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: bcoload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: bcyload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: ream3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: veam3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: reso4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: veso4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: rebcy !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: vebcy !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: reocy !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: veocy !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: rebco !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: vebco !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: reoco !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: veoco !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: taua055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: absa055 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: taua086 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: so4load !< SO4 loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: bcoload !< Hydrophobic black carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: bcyload !< Hydrophylic black carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ocoload !< Hydrophobic organic carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ocyload !< Hydrophylic organic carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ream3 !< Effective radius for the mixed aerosol\f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veam3 !< Effective variance for the mixed aerosol \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: reso4 !< Effective radius for SO4 \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veso4 !< Effective variance for SO4 \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: rebcy !< Effective radius for hydrophylic black carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: vebcy !< Effective variance for hydrophylic black carbon \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: reocy !< Effective radius for hydrophylic organic carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veocy !< Effective variance for hydrophylic organic carbon \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: rebco !< Effective radius for hydrophobic black carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: vebco !< Effective variance for hydrophobic black carbon \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: reoco !< Effective radius for hydrophobic organic carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veoco !< Effective variance for hydrophobic organic carbon \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua055 !< Optical depth at 0.55um for mixed aerosol
+                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: absa055 !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua086 !< Optical depth at 0.86um for mixed aerosol
+                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -689,14 +692,8 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> Calculation of optical property for 3 internal mixing of sulfate
+! (NH4)2SO4, black carbon and organic carbon. The interoplation is based on 7 
+! dimensional spheriod of relative humidity, effective radius and variance.  The
+! partial internal mixing effect is applied to bulk and pla new black carbon 
+! refractive index (following Bond et al).

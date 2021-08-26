@@ -148,9 +148,9 @@ subroutine tsolvc(isnow,fi, &
   integer, intent(in) :: islfd !<
   integer, intent(in) :: itc !<
   integer, intent(in) :: itcg !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer :: i !<
   integer :: j !<
@@ -288,7 +288,7 @@ subroutine tsolvc(isnow,fi, &
   real, intent(in) :: co2i1(ilg,ictem) !<
   real, intent(in) :: co2i2(ilg,ictem) !<
   real, intent(in) :: coszs(ilg) !<
-  real, intent(in) :: pressg(ilg) !<
+  real, intent(in) :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: xdiffus(ilg) !<
   real, intent(in) :: slai(ilg,ictem) !<
   real, intent(in) :: rmatctem(ilg,ictem,ig) !<

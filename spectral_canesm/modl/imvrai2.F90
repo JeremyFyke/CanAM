@@ -14,8 +14,8 @@ subroutine imvrai2 (ug,vg,psdlg,psdpg, cosj,ilg,lon,ilev,a)
   implicit none
   real, intent(inout) :: a
   integer :: i
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
   integer, intent(inout) :: lon
 

@@ -1,0 +1,26 @@
+FC = nvfortran
+LD = nvfortran
+OPTIMIZATION_LVL ?= 0
+
+INCLUDE_FLAGS = -I/cvmfs/soft.computecanada.ca/easybuild/software/2020/avx2/Compiler/nvhpc20/netcdf-fortran/4.5.2/include
+LDFLAGS = -L/cvmfs/soft.computecanada.ca/easybuild/software/2020/avx2/Compiler/nvhpc20/netcdf-fortran/4.5.2/lib -lnetcdff -L/cvmfs/soft.computecanada.ca/easybuild/software/2020/avx2/
+
+# create FFLAGS depending on debug/optimization settings
+FFLAGS_DEBUG = -g -O0 -traceback -Mnofma -Minfo=accel -acc -ta=tesla:autocompare,nofma
+FFLAGS_OPT = -O2
+FFLAGS = -cpp
+ifeq ($(OPTIMIZATION_LVL),0)
+FFLAGS += $(FFLAGS_DEBUG)
+else 
+ifeq ($(OPTIMIZATION_LVL),1)
+FFLAGS += $(FFLAGS_OPT)
+endif
+endif
+ifeq ($(ACC),1)
+FFLAGS += -Minfo=accel -acc
+LDFLAGS += -acc
+endif
+
+# add include flags to FFLAGS and LDFLAGS
+FFLAGS += $(INCLUDE_FLAGS)
+LDFLAGS += $(INCLUDE_FLAGS)

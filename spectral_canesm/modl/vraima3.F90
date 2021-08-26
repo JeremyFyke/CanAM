@@ -22,14 +22,14 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   implicit none
   real, intent(inout) :: a
   integer :: i
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(inout) :: lon
   integer :: n
-  integer, intent(inout) :: ntrac
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$

@@ -4,18 +4,18 @@
 !! @author Routine author name(s)
 !
 !-------------------------------------- LICENCE BEGIN ------------------------------------
-!Environment Canada - Atmospheric Science and Technology License/Disclaimer, 
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
-!This is free but copyrighted software; you can use/redistribute/modify it under the terms 
-!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer 
-!version 3 or (at your option) any later version that should be found at: 
-!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html 
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
 !
-!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 !See the above mentioned License/Disclaimer for more details.
-!You should have received a copy of the License/Disclaimer along with this software; 
-!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec), 
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 
@@ -26,7 +26,7 @@ module phy_options
    implicit none
    public
    save
-   
+
    real,    parameter :: FACTDT            = 1.
 
    integer, parameter :: LEVMAX            = 200 !# NOMBRE MAXIMUM DE NIVEAUX POUR LA PHYSIQUE
@@ -65,12 +65,9 @@ module phy_options
       logical, save, public           :: lssp
       logical, save, public           :: lscosp
       logical, save, public           :: lstr
-      logical, save, public           :: interp_ghgts
 
       integer, save, public           :: moist
       integer, save, public           :: itrvar
-      integer, save, public           :: leftbot_i0
-      integer, save, public           :: leftbot_j0
 
 
    integer, save, public           :: p_runlgt     = -1
@@ -208,60 +205,6 @@ module phy_options
       namelist /physics_cfgs/ qmin
       namelist /physics_cfgs_p/ qmin
 
-        integer, save, public           :: em_aerosols = -1
-        namelist /physics_cfgs/ em_aerosols
-        namelist /physics_cfgs_p/ em_aerosols
-        integer, save, public           :: conc_ozone = -1
-        namelist /physics_cfgs/ conc_ozone
-        namelist /physics_cfgs_p/ conc_ozone
-        integer, save, public           :: ghg_internal_init = 2
-        namelist /physics_cfgs/ ghg_internal_init
-        namelist /physics_cfgs_p/ ghg_internal_init
-        integer, save, public           :: ghg_co2 = -1
-        namelist /physics_cfgs/ ghg_co2
-        namelist /physics_cfgs_p/ ghg_co2
-        integer, save, public           :: ghg_ch4 = -1
-        namelist /physics_cfgs/ ghg_ch4
-        namelist /physics_cfgs_p/ ghg_ch4
-        integer, save, public           :: ghg_n2o = -1
-        namelist /physics_cfgs/ ghg_n2o
-        namelist /physics_cfgs_p/ ghg_n2o
-        integer, save, public           :: ghg_cfc11 = -1
-        namelist /physics_cfgs/ ghg_cfc11
-        namelist /physics_cfgs_p/ ghg_cfc11
-        integer, save, public           :: ghg_cfc12 = -1
-        namelist /physics_cfgs/ ghg_cfc12
-        namelist /physics_cfgs_p/ ghg_cfc12
-        integer, save, public           :: ghg_cfc113 = -1
-        namelist /physics_cfgs/ ghg_cfc113
-        namelist /physics_cfgs_p/ ghg_cfc113
-        integer, save, public           :: ghg_cfc114 = -1
-        namelist /physics_cfgs/ ghg_cfc114
-        namelist /physics_cfgs_p/ ghg_cfc114
-        integer, save, public           :: em_co2 = 0
-        namelist /physics_cfgs/ em_co2
-        namelist /physics_cfgs_p/ em_co2
-        integer, save, public           :: ghg_co2_offset = 0
-        namelist /physics_cfgs/ ghg_co2_offset
-        namelist /physics_cfgs_p/ ghg_co2_offset
-        integer, save, public           :: ghg_ch4_offset = 0
-        namelist /physics_cfgs/ ghg_ch4_offset
-        namelist /physics_cfgs_p/ ghg_ch4_offset
-        integer, save, public           :: ghg_n2o_offset = 0
-        namelist /physics_cfgs/ ghg_n2o_offset
-        namelist /physics_cfgs_p/ ghg_n2o_offset
-        integer, save, public           :: ghg_cfc11_offset = 0
-        namelist /physics_cfgs/ ghg_cfc11_offset
-        namelist /physics_cfgs_p/ ghg_cfc11_offset
-        integer, save, public           :: ghg_cfc12_offset = 0
-        namelist /physics_cfgs/ ghg_cfc12_offset
-        namelist /physics_cfgs_p/ ghg_cfc12_offset
-        integer, save, public           :: ghg_cfc113_offset = 0
-        namelist /physics_cfgs/ ghg_cfc113_offset
-        namelist /physics_cfgs_p/ ghg_cfc113_offset
-        integer, save, public           :: ghg_cfc114_offset = 0
-        namelist /physics_cfgs/ ghg_cfc114_offset
-        namelist /physics_cfgs_p/ ghg_cfc114_offset
 
       integer, save, public               :: nadv_Tr3d_ntr
 
@@ -348,7 +291,7 @@ contains
 !! @author Routine author name(s)
 !
    function phy_options_init() result(F_istat)
-      implicit none 
+      implicit none
       integer :: F_istat
 #include <rmnlib_basics.hf>
       logical, save :: init_L = .false.
@@ -361,7 +304,7 @@ contains
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -374,7 +317,7 @@ end module phy_options
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

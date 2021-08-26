@@ -113,7 +113,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(in)   :: cdmagg (ilg) !<
   real, intent(in)   :: qfsagg (ilg) !<
   real, intent(in)   :: hfsagg  (ilg) !<
-  real, intent(in)   :: pressg (ilg) !<
+  real, intent(in)   :: pressg (ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in)   :: crh    (ilg) !<
   real, intent(in)   :: zspd    (ilg) !<
   real, intent(in)   :: cqfxrow(ilg) !<
@@ -126,15 +126,15 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(in)   :: vtendcv(ilg,ilev) !<
   real, intent(in)   :: tsgb   (ilg,ilev) !<
   real, intent(in)   :: tf     (ilg,ilev) !<
-  real, intent(in)   :: sgj    (ilg,ilev) !<
-  real, intent(in)   :: sgbj   (ilg,ilev) !<
+  real, intent(in)   :: sgj    (ilg,ilev)   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in)   :: sgbj   (ilg,ilev)   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in)   :: shtxkj (ilg,ilev) !<
   real, intent(in)   :: shxkj  (ilg,ilev) !<
-  real, intent(in)   :: shtj   (ilg, lev) !<
+  real, intent(in)   :: shtj   (ilg, lev)   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in)   :: shbj   (ilg,ilev) !<
-  real, intent(in)   :: shj    (ilg,ilev) !<
-  real, intent(in)   :: dsgj   (ilg,ilev) !<
-  real, intent(in)   :: dshj   (ilg,ilev) !<
+  real, intent(in)   :: shj    (ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in)   :: dsgj   (ilg,ilev)   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in)   :: dshj   (ilg,ilev)   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in)   :: cvsg   (ilg,ilev) !<
   ! tkeprog
   real, intent(inout)   :: tkeitm (ilg,ilev) !<
@@ -304,23 +304,23 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !     * scalars passed in call:
   !
   real, intent(in)      :: ztmst !<
-  real, intent(in)      :: delt !<
-  real, intent(in)      :: savebeg !<
-  real, intent(in)      :: saverad !<
-  integer, intent(in)   :: ilwc !<
-  integer, intent(in)   :: iiwc !<
-  integer, intent(in)   :: ilg !<
-  integer, intent(in)   :: il1 !<
-  integer, intent(in)   :: il2 !<
-  integer, intent(in)   :: ntile !<
-  integer, intent(in)   :: ilev !<
-  integer, intent(in)   :: lev !<
-  integer, intent(in)   :: levs !<
-  integer, intent(in)   :: ntrac !<
-  integer, intent(in)   :: iowat !<
-  integer, intent(in)   :: iosic !<
-  integer, intent(in)   :: ipam !<
-  integer, intent(in)   :: isavls !<
+  real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
+  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: ilwc   !< Tracer index for cloud liquid water \f$[unitless]\f$
+  integer, intent(in)   :: iiwc   !< Tracer index for cloud ice water \f$[unitless]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
+  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
+  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !
   !     * local scalars.
   !

@@ -17,11 +17,11 @@ endif
 # CFLAGS  = -C -g -traceback -ftrapuv -fp-model precise #-Wall
 # else
 # FFLAGS  = -C -g -traceback
-# CFLAGS  = -C -g -traceback 
+# CFLAGS  = -C -g -traceback
 # endif
-# LIBAPPL = 
-# LIBPATH_USER = 
-# COMP_RULES_FILE = 
+# LIBAPPL =
+# LIBPATH_USER =
+# COMP_RULES_FILE =
 # PROFIL  = -prof   # set to -prof to enable the profiler (default = "")
 
 
@@ -29,7 +29,7 @@ endif
 ##
 ## For details GEM additional Makefile variables see:
 ## https://wiki.cmc.ec.gc.ca/wiki/GEM/4.8/dev'
-## 
+##
 ## Note: MODELUTILS_COMP_RULES_DEBUG is the Compiler_rules file
 ##       used to produce the debug libs
 
@@ -51,15 +51,15 @@ endif
 
 
 ## To build with a local version of all libraries
-## 
-## Remove files (include or w/t module/sub/function) with: 
+##
+## Remove files (include or w/t module/sub/function) with:
 ## rderm filename.ext
 ## do NOT create a stopping stub (prefer to catch at load time than run time)
 ##
 ## make dep         #mandatory
 ## make -j objects  #mandatory
 ## make modelutils_libs rpnphy_libs gemdyn_libs  #mandatory
-## make allbin_gem # allbin_modelutils allbin_rpnphy allbin_gemdyn 
+## make allbin_gem # allbin_modelutils allbin_rpnphy allbin_gemdyn
 
 # MODELUTILS_VERSION=$(USER)
 # RPNPHY_VERSION=$(USER)
@@ -81,7 +81,7 @@ endif
 
 CCCMAPHY_VERSION = 4.8-LTS.13
 
-#SRCPATH_INCLUDE := $(CONST_SRCPATH_INCLUDE) 
+#SRCPATH_INCLUDE := $(CONST_SRCPATH_INCLUDE)
 #VPATH           := $(CONST_VPATH) #$(ROOT)/$(CONST_BUILDSRC)
 
 .PHONY: cccmaphy_vfiles
@@ -92,6 +92,7 @@ cccmaphy_version.inc:
 cccmaphy_version.h:
 	.rdemkversionfile "cccmaphy" "$(CCCMAPHY_VERSION)" . c
 
+MODEL_DEFINE1="-D_POINTER_ASSIGNMENT"
 $(LIBDIR)/libcccma_ovdyn.a.fl: $(OBJECTS_all) $(LIBDEP_all) $(LIBDEP_ALL) | $(GEMDYN_VFILES) $(MODELUTILS_VFILES) $(CCCMAPHY_VFILES)
 	rm -f $@; ar r $@_$$$$ $(OBJECTS__ovdyn); mv $@_$$$$ $@
 

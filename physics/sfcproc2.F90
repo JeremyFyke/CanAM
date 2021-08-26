@@ -1,4 +1,15 @@
 #include "cppdef_config.h"
+module sfcproc2_mod
+
+use psizes_19
+use phys_parm_defs, only : ap_drngat
+use classw_mod, only : classw
+
+implicit none; private
+
+public :: sfcproc2
+
+contains
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -446,9 +457,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     *                             surface albedo.
   !     *                           - uses new psizes_15i module.
   !
-  use psizes_19
-  use phys_parm_defs, only : ap_drngat
-  !
   implicit none
   real :: barefrac
   real :: bsf
@@ -458,7 +466,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: delmax
   real :: delmin
   real :: delskin
-  real, intent(in) :: delt
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: delzlk
   real :: deni
   real :: dfsic
@@ -472,19 +480,19 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: farea
   real :: fareaden
   real :: fareat
-  real, intent(in) :: gmt
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real :: hdpthmin
   integer :: i
   integer :: ialc
   integer :: ialg
   integer :: ials
   integer :: ib
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: idisp
   integer :: ihgt
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: ilw
   integer, intent(in) :: incd
   integer :: iosic
@@ -504,13 +512,13 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: j
   integer, intent(in) :: jlat
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: ksalb
-  integer, intent(in) :: kstart
+  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: lnz0rot
+  real, dimension(ilg,ntld,icanp1), intent(in) :: lnz0rot
   integer :: m
-  integer, intent(in) :: mday
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer :: n
   integer :: nice
   integer :: nlandc
@@ -527,10 +535,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: padry
   real :: pme
   real :: reff0
-  real, intent(in) :: save3hr
-  real, intent(in) :: savebeg
+  real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real, intent(in) :: savebeg  !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real :: savectm
-  real, intent(in) :: saverad
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: sicmin
   real, intent(in) :: sicn_crt
   real :: slimfac
@@ -548,11 +556,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !*************************************************************************
   !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
   !*************************************************************************
-  !
-  !     * gathered array sizes.
-  !
-  integer, parameter :: ilglc=ilgl*ican !<
-  integer, parameter :: ilgim=ilg*im !<
   !
   !     * surface type information arrays (fractions).
   !
@@ -831,7 +834,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   real, intent(in), dimension(ilg) :: arearow !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
@@ -1861,29 +1864,41 @@ real, parameter :: zsnmax2=25.e-2 !<
   data ipai,ihgt,ialc,ials,ialg  /0,0,0,0,0/
   !
 
-  data rsmnrot /ilgl*200.0, ilgl*125.0, ilgl* 85.0, ilgl*100.0/
-  data qa50rot /ilgl* 30.0, ilgl* 40.0, ilgl* 30.0, ilgl* 30.0/
-  data vpdarot /ilgl* 0.65, ilgl* 0.50, ilgl* 0.50, ilgl* 0.50/
-  data vpdbrot /ilgl* 1.05, ilgl* 0.60, ilgl* 1.00, ilgl* 1.00/
-  data psgarot /ilglc*100.0/
-  data psgbrot /ilglc*  5.0/
-  data paidrot /ilglc*  1.0/
-  data hgtdrot /ilglc*  1.0/
-  data acvdrot /ilglc*  1.0/
-  data acidrot /ilglc*  1.0/
-  !
-  data xslprot /ilgl*   1.0/
-  data grkfrot /ilgl*   1.0/
-  data wfsfrot /ilgl*   1.0/
-  data wfcirot /ilgl*   1.0/
-  data agvdrot /ilgl*   1.0/
-  data agidrot /ilgl*   1.0/
-  data zplgrot /ilgl*   1.0/
-  data zplsrot /ilgl*   1.0/
-  !
-  data asvdrot /ilgim*  1.0/
-  data asidrot /ilgim*  1.0/
-
+  rsmnrot(:, :, 1) = 200.0
+  rsmnrot(:, :, 2) = 125.0
+  rsmnrot(:, :, 3) = 85.0
+  rsmnrot(:, :, 4) = 100.0
+!
+  qa50rot(:, :, 1) = 30.0
+  qa50rot(:, :, 2) = 40.0
+  qa50rot(:, :, 3:4) = 30.0
+!
+  vpdarot(:, :, 1) = 0.65
+  vpdarot(:, :, 2:4) = 0.50
+!
+  vpdbrot(:, :, 1) = 1.05
+  vpdbrot(:, :, 2) = 0.60
+  vpdbrot(:, :, 3:4) = 1.00
+!
+  psgarot = 100.0
+  psgbrot =   5.0
+  paidrot =   1.0
+  hgtdrot =   1.0
+  acvdrot =   1.0
+  acidrot =   1.0
+!
+  xslprot = 1.0
+  grkfrot = 1.0
+  wfsfrot = 1.0
+  wfcirot = 1.0
+  agvdrot = 1.0
+  agidrot = 1.0
+  zplgrot = 1.0
+  zplsrot = 1.0
+!
+  asvdrot = 1.0
+  asidrot = 1.0
+!
   balcheck = .false.
   !=======================================================================
   !     * zero out fields corresponding to rot variables which are used
@@ -4039,7 +4054,7 @@ real, parameter :: zsnmax2=25.e-2 !<
     !----------------------------------------------------------------
     !       * hydrology preparation over water/ice.
     !
-    call oifprp10(snogat,  efgat,   qggat,  angat, &
+    call oifprp10(snogat,  efgat,   qggat,  angat, rhongat, &
                       snowgat, gtgat,   gcgat,  presgat, &
                       delt,ilgm,1,nmw)
     !----------------------------------------------------------------
@@ -4307,3 +4322,5 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module sfcproc2_mod

@@ -25,9 +25,9 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   real :: gamrgog
   real :: grav
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   real :: rayon
   real :: rgas
   real :: rgasv
@@ -40,9 +40,9 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   !
   real, intent(inout), dimension(ilg) :: pmsl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: phis !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shjl !< Variable description\f$[units]\f$\
+  real, intent(in), dimension(ilg) :: shjl   !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

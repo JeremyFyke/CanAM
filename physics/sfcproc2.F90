@@ -2123,39 +2123,6 @@ real, parameter :: zsnmax2=25.e-2 !<
   fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
   !
-#if defined (agcm_ctem)
-        cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
-        clairow=0.
-        cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
-        curfrow=0.
-!
-!       additional cmip6 ctem output variables
-!       name in code        cmip6 name
-!
-        brfrrow=0.          ! baresoilfrac
-        c3crrow=0.          ! cropfracc3
-        c4crrow=0.          ! cropfracc4
-        crpfrow=0.          ! cropfrac
-        c3grrow=0.          ! grassfracc3
-        c4grrow=0.          ! grassfracc4
-        grsfrow=0.          ! grassfrac
-        bdtfrow=0.          ! treefracbdldcd
-        betfrow=0.          ! treefracbdlevg
-        ndtfrow=0.          ! treefracndldcd
-        netfrow=0.          ! treefracndlevg
-        treerow=0.          ! treefrac
-        vegfrow=0.          ! vegfrac
-        c3pfrow=0.          ! c3pftfrac
-        c4pfrow=0.          ! c4pftfrac
-
-        clndrow=0.          ! cland
-
-        cfgprol=0.0
-        cfrvrol=0.0
-        cfrhrol=0.0
-        cfrdrol=0.0
-
-#endif
   !-----------------------------------------------------------------------
   !     * calculate indices for land gather/scatter in mosaic framework.
   !
@@ -2769,6 +2736,43 @@ real, parameter :: zsnmax2=25.e-2 !<
         spinfast = 1  ! default value = 1. use higher values for faster
 !                     ! spin up of soil c pool
 !
+
+!following agcm_ctem block moved from the beginning of this subroutine 
+!to this place in order to output ctem variables inside GEM dynamics.
+#if defined (agcm_ctem)
+        cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
+        clairow=0.
+        cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
+        curfrow=0.
+!
+!       additional cmip6 ctem output variables
+!       name in code        cmip6 name
+!
+        brfrrow=0.          ! baresoilfrac
+        c3crrow=0.          ! cropfracc3
+        c4crrow=0.          ! cropfracc4
+        crpfrow=0.          ! cropfrac
+        c3grrow=0.          ! grassfracc3
+        c4grrow=0.          ! grassfracc4
+        grsfrow=0.          ! grassfrac
+        bdtfrow=0.          ! treefracbdldcd
+        betfrow=0.          ! treefracbdlevg
+        ndtfrow=0.          ! treefracndldcd
+        netfrow=0.          ! treefracndlevg
+        treerow=0.          ! treefrac
+        vegfrow=0.          ! vegfrac
+        c3pfrow=0.          ! c3pftfrac
+        c4pfrow=0.          ! c4pftfrac
+
+        clndrow=0.          ! cland
+
+        cfgprol=0.0
+        cfrvrol=0.0
+        cfrhrol=0.0
+        cfrdrol=0.0
+
+#endif
+
         call    ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                      ican,      ilgm,         1,       nml, &
                      ignd,     ictem,      iday,   radjgat, &

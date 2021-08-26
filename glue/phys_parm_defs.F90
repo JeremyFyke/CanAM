@@ -30,6 +30,7 @@ logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric 
 logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
 logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
 logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
+logical :: switch_new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -67,7 +68,8 @@ namelist /phys_parm/ pp_solar_const,       &
 namelist /switches/ switch_decay_strat_aerosol, &
                     switch_solar_refraction,    &
                     switch_zero_thermal_source, &
-                    switch_gas_chem
+                    switch_gas_chem,            &
+                    switch_new_duinit
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

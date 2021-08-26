@@ -65,7 +65,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   implicit none
 
   integer :: i
-  integer, intent(inout) :: iaindt  !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
+  integer, intent(inout), dimension(ntrac) :: iaindt !< Tracer indices for PAM aerosol scheme \f$[unitless]\f$
   integer :: iktric
   integer :: iktrwt
   integer :: iktulk
@@ -95,6 +95,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: ih2o
   integer :: ico2
   ! Additional tracer index values for gas-phase chemistry tracers
+#if defined (gaschem)
   integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
   integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
   integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
@@ -102,7 +103,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
   integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
   integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-
+#endif
   integer :: itdum
   integer, intent(inout) :: itraflx
   integer, intent(inout) :: itrinit
@@ -177,7 +178,58 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   common /non_oro/ilaun
 #if (defined(pla) && defined(pam))
       character*4 :: chtmp
-integer, dimension(ntrac) :: iaindt !<
+      integer :: ia01
+      integer :: ia02
+      integer :: ia03
+      integer :: ia04
+      integer :: ia05
+      integer :: ia06
+      integer :: ia07
+      integer :: ia08
+      integer :: ia09
+      integer :: ia10
+      integer :: ia11
+      integer :: ia12
+      integer :: ia13
+      integer :: ia14
+      integer :: ia15
+      integer :: ia16
+      integer :: ia17
+      integer :: ia18
+      integer :: ia19
+      integer :: ia20
+      integer :: ia21
+      integer :: ia22
+      integer :: ia23
+      integer :: ia24
+      integer :: ia25
+      integer :: ia26
+      integer :: ia27
+      integer :: ia28
+      integer :: ia29
+      integer :: ia30
+      integer :: ia31
+      integer :: ia32
+      integer :: ia33
+      integer :: ia34
+      integer :: ia35
+      integer :: ia36
+      integer :: ia37
+      integer :: ia38
+      integer :: ia39
+      integer :: ia40
+      integer :: ia41
+      integer :: ia42
+      integer :: ia43
+      integer :: ia44
+      integer :: ia45
+      integer :: ia46
+      integer :: ia47
+      integer :: ia48
+      integer :: ia49
+      integer :: ia50
+      integer :: igs6
+      integer :: igsp
 #endif
   !
   !     * specification of extra namelist "NLINFOLIST".
@@ -193,17 +245,17 @@ integer, dimension(ntrac) :: iaindt !<
 #if (defined(pla) && defined(pam))
             ilwc,iiwc,idms,iso2,ihpo,ih2o, &
             iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc, &
-            ita01,ita02,ita03,ita04,ita05, &
-            ita06,ita07,ita08,ita09,ita10, &
-            ita11,ita12,ita13,ita14,ita15, &
-            ita16,ita17,ita18,ita19,ita20, &
-            ita21,ita22,ita23,ita24,ita25, &
-            ita26,ita27,ita28,ita29,ita30, &
-            ita31,ita32,ita33,ita34,ita35, &
-            ita36,ita37,ita38,ita39,ita40, &
-            ita41,ita42,ita43,ita44,ita45, &
-            ita46,ita47,ita48,ita49,ita50, &
-            itgs6,itgsp,ico2
+            ia01,ia02,ia03,ia04,ia05, &
+            ia06,ia07,ia08,ia09,ia10, &
+            ia11,ia12,ia13,ia14,ia15, &
+            ia16,ia17,ia18,ia19,ia20, &
+            ia21,ia22,ia23,ia24,ia25, &
+            ia26,ia27,ia28,ia29,ia30, &
+            ia31,ia32,ia33,ia34,ia35, &
+            ia36,ia37,ia38,ia39,ia40, &
+            ia41,ia42,ia43,ia44,ia45, &
+            ia46,ia47,ia48,ia49,ia50, &
+            igs6,igsp,ico2
 #elif defined gaschem
             ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc, &
             idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2, &
@@ -235,19 +287,19 @@ integer, dimension(ntrac) :: iaindt !<
   !     * common block to hold index of tracers.
   !
 #if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4,
+      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o,iso4
       common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ita01,ita02,ita03,ita04,ita05
-      common /itrind/ ita06,ita07,ita08,ita09,ita10
-      common /itrind/ ita11,ita12,ita13,ita14,ita15
-      common /itrind/ ita16,ita17,ita18,ita19,ita20
-      common /itrind/ ita21,ita22,ita23,ita24,ita25
-      common /itrind/ ita26,ita27,ita28,ita29,ita30
-      common /itrind/ ita31,ita32,ita33,ita34,ita35
-      common /itrind/ ita36,ita37,ita38,ita39,ita40
-      common /itrind/ ita41,ita42,ita43,ita44,ita45
-      common /itrind/ ita46,ita47,ita48,ita49,ita50
-      common /itrind/ itgs6,itgsp,ico2
+      common /itrind/ ia01,ia02,ia03,ia04,ia05
+      common /itrind/ ia06,ia07,ia08,ia09,ia10
+      common /itrind/ ia11,ia12,ia13,ia14,ia15
+      common /itrind/ ia16,ia17,ia18,ia19,ia20
+      common /itrind/ ia21,ia22,ia23,ia24,ia25
+      common /itrind/ ia26,ia27,ia28,ia29,ia30
+      common /itrind/ ia31,ia32,ia33,ia34,ia35
+      common /itrind/ ia36,ia37,ia38,ia39,ia40
+      common /itrind/ ia41,ia42,ia43,ia44,ia45
+      common /itrind/ ia46,ia47,ia48,ia49,ia50
+      common /itrind/ igs6,igsp,ico2
 #elif defined (gaschem)
       common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
       common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2

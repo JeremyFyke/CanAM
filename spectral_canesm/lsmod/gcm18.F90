@@ -782,7 +782,7 @@ program gcm18
   integer :: isr
   integer :: ize
 #ifndef use_cosp
-  integer iscosp
+  integer :: iscosp
 #endif
 #if defined relax
   integer :: iorelax_spc        ! spectral p/c/t/es/ps reference

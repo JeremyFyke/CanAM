@@ -4191,7 +4191,7 @@ real :: eplaunch
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                 dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
-                co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
+                co2_ppm,kount,zcdnrow,bcicrow,depbrol, &
                 cornrow,cormrow,rsn1row,rsm1row, &
                 vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                 vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &

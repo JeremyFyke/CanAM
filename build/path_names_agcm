@@ -382,6 +382,7 @@
 ../external/PAM/iface/pamdiag.F90
 ../external/PAM/iface/pamdriv.F90
 ../external/PAM/iface/trburd.F90
+../external/PAM/iface/pam_tracers_init.F90
 ../external/PAM/rad/effrv.F90
 ../external/PAM/rad/effrve.F90
 ../external/PAM/rad/mvidx.F90

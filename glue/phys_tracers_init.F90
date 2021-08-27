@@ -11,7 +11,7 @@
 
    integer :: idx
 
-   integer, external :: pla_tracers_init, gaschem_tracers_init
+   integer, external :: pam_tracers_init, gaschem_tracers_init
 
    phys_tracers_init = -1
 
@@ -20,12 +20,11 @@
    call tracer_add(idx, ilwc, ' LWC', 'Liquid Water Content      ', 0,  0,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, iiwc, ' IWC', 'Ice Water Content         ', 0,  0,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
 
-!!#if defined(pla) && defined(pam))
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 
-   ! The pla_tracers_init function set up te PLA/PAM tracers' indices and set their (Physics and dynamics)
+   ! The pam_tracers_init function set up te PLA/PAM tracers' indices and set their (Physics and dynamics)
    ! attributes. It returns the index of the last tracer defined in PLA/PAM
-   idx = pla_tracers_init(idx)
+   idx = pam_tracers_init(idx)
 
 #else
 
@@ -51,7 +50,7 @@
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
 
    if (switch_gas_chem) then
-   ! Similar to the pla_tracers_init function above, call gaschem_tracers_init function to
+   ! Similar to the pam_tracers_init function above, call gaschem_tracers_init function to
    ! set up the indices of the gas-phase chemistry tracers and set their (Physics and dynamics)
    ! attributes.
       idx = gaschem_tracers_init(idx)

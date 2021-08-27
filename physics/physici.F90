@@ -699,7 +699,6 @@ subroutine physici(jlat, &
   real :: gust2
   real :: gustfac
 
-
   integer :: i
   integer :: iactive_rt
   integer :: ib
@@ -931,35 +930,35 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
   integer :: leva
-real,   dimension(ilg)              :: atau
-real,   dimension(ilg,ilev)         :: sgpp !<
-real,   dimension(ilg,ilev)         :: docem1 !<
-real,   dimension(ilg,ilev)         :: docem2 !<
-real,   dimension(ilg,ilev)         :: docem3 !<
-real,   dimension(ilg,ilev)         :: docem4 !<
-real,   dimension(ilg,ilev)         :: dbcem1 !<
-real,   dimension(ilg,ilev)         :: dbcem2 !<
-real,   dimension(ilg,ilev)         :: dbcem3 !<
-real,   dimension(ilg,ilev)         :: dbcem4 !<
-real,   dimension(ilg,ilev)         :: dsuem1 !<
-real,   dimension(ilg,ilev)         :: dsuem3 !<
-real,   dimension(ilg,ilev)         :: dsuem4 !<
-real,   dimension(ilg)              :: zfsh !<
-real,   dimension(ilg)              :: voabrd1 !<
-real,   dimension(ilg)              :: vbcbrd1 !<
-real,   dimension(ilg)              :: vasbrd1 !<
-real,   dimension(ilg)              :: vmdbrd1 !<
-real,   dimension(ilg)              :: vssbrd1 !<
-real,   dimension(ilg)              :: voabrd2 !<
-real,   dimension(ilg)              :: vbcbrd2 !<
-real,   dimension(ilg)              :: vasbrd2 !<
-real,   dimension(ilg)              :: vmdbrd2 !<
-real,   dimension(ilg)              :: vssbrd2 !<
+  real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
+  real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem2 !< Black carbon emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
+  real,   dimension(ilg)              :: voabrd1 !< Load of organic aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd1 !< Load of black carbon aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd1 !< Load of ammonium sulphate aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd1 !< Load of mineral dust aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd1 !< Load of seai salt aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: voabrd2 !< Load of organic aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd2 !< Load of black carbon aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd2 !< Load of ammonium sulphate aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd2 !< Load of mineral dust aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd2 !< Load of seai salt aerosol mass after convection \f$[kg/m^2]\f$
 #endif
 #if defined (pla)
-integer, parameter :: idimr=17 !<
+  integer, parameter :: idimr=17 !<
 #else
-integer, parameter :: idimr=9 !<
+  integer, parameter :: idimr=9 !<
 #endif
   real,   dimension(ilg,ilev,idimr)   :: aerin !<
   real,   dimension(ilg,ilev)         :: ph !<
@@ -4162,10 +4161,6 @@ real :: eplaunch
 #endif
 #if (defined(pla) && defined(pam))
 !
-!     * tuning parameter for pla dust
-!     * (scale factor for wind stress threshold).
-!
-        cuscpla=1.45
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !

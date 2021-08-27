@@ -482,7 +482,7 @@ program gcm18
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
 
-  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
+  use tracers_info_mod, only: modl_tracers, ico2, iso4, itraflx, itrinit, co2_xsfxcorr
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -820,7 +820,6 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1524,7 +1523,10 @@ integer :: llidartemp !<
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
-
+!
+integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
+integer :: isf  !< loop index for PAM options in zeroacc4.h
+integer :: isg  !< loop index for PAM options in saveacc6.h
 !
 !     * common block to hold switches controlling bit-for-bit for development
 !     * testing against CMIP6. A value of unity means use code that should give
@@ -1572,6 +1574,16 @@ real, target  , dimension(205120) :: flonupak !<
 real, target  , dimension(205120) :: flatdpak !<
 real, target  , dimension(205120) :: flatupak !<
 #endif
+!
+! unit numbers for pla/pam
+!
+#if (defined(pla) && defined(pam))
+  integer :: nucoa
+  integer :: nuact
+  integer :: nurad1
+  integer :: nurad2
+#endif
+
 
 ! *  array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
@@ -2781,7 +2793,7 @@ endif
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(nucoa)
+      call sdconf(5,nucoa,mynode) ! 5 is the file unit number for modl.dat which is hardcoded in above (and in several other places)
       call sdpemi
       call scconf
       call cnconf(nuact)

@@ -954,6 +954,7 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg)              :: vasbrd2 !< Load of ammonium sulphate aerosol mass after convection \f$[kg/m^2]\f$
   real,   dimension(ilg)              :: vmdbrd2 !< Load of mineral dust aerosol mass after convection \f$[kg/m^2]\f$
   real,   dimension(ilg)              :: vssbrd2 !< Load of seai salt aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
 #endif
 #if defined (pla)
   integer, parameter :: idimr=17 !<
@@ -4166,6 +4167,7 @@ real :: eplaunch
 !
         zfsh(il1:il2)=0.
         leva=22
+        tmin(:) = modl_tracers(:) % tmin
         call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                 psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
                 pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &

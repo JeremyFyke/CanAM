@@ -593,7 +593,7 @@ subroutine physici(jlat, &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
                               ibco, ibcy, ioco, iocy, issa, issc, idua, iduc,   &
-                              itraflx, co2_xsfxcorr
+                              igs6, igsp, ihpo, itraflx, iaindt, ntracp, co2_xsfxcorr
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -2408,7 +2408,7 @@ real :: eplaunch
 !     * save aerosol burdens before convection.
 !
       call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                    ilevp1,msg)
 #endif
   !
@@ -2440,7 +2440,7 @@ real :: eplaunch
 !     * save aerosol burdens after convection.
 !
       call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                    ilevp1,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
@@ -4177,8 +4177,8 @@ real :: eplaunch
                 pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                 rembrow,recbrow,rivbrow,privrow,rimbrow, &
                 ricbrow, &
-                xrow,sfrcrol,ilg,ilevp1,ntrac,msgp2, &
-                il1,il2, &
+                xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                 ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                 qtn,hmn,rhc,hrow(1,2),wg,wsub,zmratep,zmlwc,zfsnow, &
                 zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -4191,7 +4191,7 @@ real :: eplaunch
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                 dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
-                co2_ppm,kount,zcdnrow,bcicrow,depbrol, &
+                co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
                 cornrow,cormrow,rsn1row,rsm1row, &
                 vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                 vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -4215,7 +4215,7 @@ real :: eplaunch
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.
 !
-      call pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
+      call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
               ilev,dp,throw,rhc,ph,cldtrol,cszrow, &
               ssldrow,ressrow,vessrow,dsldrow,redsrow, &
               vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &

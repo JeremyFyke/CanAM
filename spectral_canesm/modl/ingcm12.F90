@@ -83,9 +83,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: jlatpr
   integer :: k
   integer, intent(inout) :: kfinal
+  integer :: kstart_from_restart
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
+  integer :: agcm_rstctl
   integer :: l
   integer :: lay
   integer :: lday
@@ -183,9 +185,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   common /icom/ ibuf(8), idat(imx)
   !
-  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg,   & 
-            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,       &
-            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,        &
+  namelist /ingcm/ ksteps, kstart, kfinal, agcm_rstctl, newrun, levs1, incd,    &
+            issp, isgg, israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,     &
+            ishf, isst, iocean, icemod, itrvarc, delt, ifdiff,                  &
             icoordc, moistc, iyear
             
   data mx/imx/
@@ -198,9 +200,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !
   if (mynode==0)      write(6,6005)
 
-  !     * read model parameters from control cards.
+  !     * read model parameters from agcm configuration namelist (modl.dat)
 
-  !     * ksteps  = number of timesteps in one job
+  !     * ksteps  = number of timesteps between coupling cycle
   !     * kfinal  = final timestep to end a run
   !     * newrun  = 1 at the start of a new run
   !     *         = 0 for restart inside a run
@@ -231,13 +233,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     *           'SL3D','SLQB).
   !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
-  !     * example...
-
-  !     *  gcm15      72     15264    0   18    1
-  !     *             36   36   72    1   18    9   18   72    0   72    0
-  !     *              0    0 qhyb
-  !     *    1200.0    0 et15 qhyb 1979
-
   ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
   rewind(5)
   read(5,nml=INGCM)
@@ -255,14 +250,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   if (iocean/=0 .and. isbeg/=ksteps) call xit('INGCM12',-2)
 
-  !     * read timestep number from file nusp.
-  !     * model runs ksteps timesteps from kstart to ktotal.
-  !     * run cutoff occurs at timestep kfinal.
-
-  rewind nusp
-  call fbuffin(nusp,ibuf,-8,k,len)
-  kstart=ibuf(2)
-
+  !     * check timestep counters 
+  !     *   ksteps -> number of steps between coupling interval
+  !     *   kstart -> initial time-step
+  !     *   kfinal -> final time-step in run
+  !     *   ktotal -> used to flag iterates that correspond to coupling steps
   if (kstart>=kfinal) then
     if (mynode==0) then
 
@@ -279,8 +271,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     end if
   end if
 
-  rewind nusp
-  !
   ktotal=kstart+ksteps
   if (ktotal>kfinal) ktotal=kfinal
   !--------------------------------------------------------------------
@@ -288,7 +278,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * the spectral initialization program with kstart=0.
   !     * moisture levels (levs) is set at initial start-up only.
   !     * the first step must be a forward timestep.
-
+  rewind nusp
   if (kstart<=0) then
 
     if (2*nilev+5>mx)  call               xit('INGCM12',-4)
@@ -364,8 +354,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
     if (.not. ok) call                      xit('INGCM12',-10)
     !
-    !         * keep kstart value from ibuf(2)
-    !         kstart =nint(f(1))
+    kstart_from_restart = nint(f(1))
     lrlmt  =nint(f(2))
     xxxx   =f(3)
     ilev   =nint(f(4))
@@ -376,7 +365,22 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
       sg(i)   =f(4+i)
       sh(i)   =f(4+i+ilev)
     end do ! loop 100
-    !
+
+    ! compare kstart between restart and namelist
+    !   (can be extended to included other checks)
+    write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
+    write(6,*) '        kstart from namelist', kstart
+    if ( kstart_from_restart /= kstart ) then
+        if ( agcm_rstctl == 0 ) then
+            ! just output a warning
+            write(6,*) 'Kstart from input restart is different than that from the ingcm namelist!'
+        elseif ( agcm_rstctl == 1 ) then
+            ! exit!
+            write(6,*) 'Kstart is not consistent between ingcm namelist and input restart! Bailing!'
+            call xit('INGCM12 - kstart check', -1)
+        endif
+    endif
+
     if (10*ntrac+22>mx) call              xit('INGCM12',-11)
     !
     !         * input data record #2.

@@ -3,7 +3,7 @@ CPP_CONFIG_FILE ?=
 CPP_SIZES_FILE ?=
 MKMF_TEMPLATE ?=
 AGCM_32BIT ?= 1
-AGCM_EXE ?= AGCM
+AGCM_EXE ?= canam.exe
 JOBS ?= 16
 
 .PHONY = folders clean

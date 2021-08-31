@@ -84,9 +84,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rog
   !
+  logical, intent(in) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
+  !
   !     * output arrays.
   !
-
   real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xu !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xd !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: dxdt !< Variable description\f$[units]\f$
@@ -268,7 +269,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
-  logical, intent(inout) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
   !
   !     * common declarations.
   !

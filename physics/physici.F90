@@ -3968,7 +3968,7 @@ real :: eplaunch
 !
            if (n==ico2.and.mod(kount,isbeg)==0) then
              do il=il1,il2
-               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + float(co2_xsfxcorr)* &
+               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + co2_xsfxcorr* &
                            facsf/(dshj(il,ilev)*pressg(il))
              end do
            end if

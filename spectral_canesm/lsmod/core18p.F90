@@ -217,7 +217,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
-  use phys_parm_defs, only: switch_gas_chem
+
+  ! This is needed in pack10.h and unpack10.h
+  use phys_parm_defs, only : switch_gas_chem
+  ! The following are needed for chemistry arrays on compak12.h
+  use chem_params_mod, only : levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
 
 #if defined use_cosp
       use cosp_defs

@@ -19,9 +19,9 @@
 
   use chem_photo_mod, only : photolysis2, jayno, cldcorr
   use chemistry_mod, only : chemheat
-  use psizes_19, only : jpnjt1, jpnjt2, jpntjv, jpntpl, jpntsza, jpntoz, &
-                        jpnalb, nsfcem, nvdep, nchdg, nwflx, nsgchem, jpnrks, &
-                        indgchem
+  use chem_params_mod, only : jpnjt1, jpnjt2, jpntjv, jpntpl, jpntsza,     &
+                              jpntoz, jpnalb, nsfcem, nvdep, nchdg, nwflx, &
+                              nsgchem, jpnrks, indgchem
 
   implicit none
 
@@ -137,7 +137,7 @@
   endif
 
 ! Nice idea, but it has to be done at initialization, or better yet, on the new
-! module, once that's up and merged in. Right now I've got it on psizes_19. 
+! module, once that's up and merged in. Right now it's on chem_params_mod. 
   ! Set up an array of chemistry tracer indices.
 !  if (kount == 0) then
 !    allocate (indgchem(nsgchem))
@@ -292,8 +292,7 @@
   ! Clear-sky rates interpolated from the look-up table
   call photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol, rjvtab1,    &
                     rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb,     &
-                    jpidx1, jpidx2, il1, il2, ilg, ilev, nbs, jpntjv,  &
-                    jpnjt1, jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb)
+                    jpidx1, jpidx2, il1, il2, ilg, ilev, nbs)
 
   ! In-line calculation of J(NO) (D.Plummer, fall 2004)
   call jayno (ajv, apm, airrow, cszchem, ozcrow, nocrow, qconst,  &
@@ -311,8 +310,7 @@
   ! Correction of clear-sky rates for clouds  BW: a work in progress sez Dave
   ! call cldcorr(ajv, csalrol, cszchem, cmtx, tac, cg, omega, zpos,  &
   !              shj, shtj, rjvtab2, vppi, lon, il1, il2, ilg, ilev, &
-  !              lev, ilevcs, ilevcf, ilevc, nintsw, jpntjv, jpnjt2, &
-  !              jpntpl, jpntsza, jpntoz, jpnalb)
+  !              lev, ilevcs, ilevcf, ilevc, nintsw)
 
   ! Save photolysis rates after cloud correction for diagnostics,
   ! targetting O3 -> (O1D) and NO2 -> NO + O
@@ -330,8 +328,7 @@
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw(1,2), airrow, delm, delzi, oxlfr, indxtrp, &
                  indxlst, dtadv, savetr, kount, il1, il2, ilg, ilev,       &
-                 ntrac, jpntjv, msg, jpnrks, nsfcem, nvdep, nchdg,         &
-                 nwflx, vpugc, vpbltz, vppi, lpphc,                        &
+                 ntrac, msg, vpugc, vpbltz, vppi, lpphc,                   &
           xrow(1,2,itox),xrow(1,2,itnx),  xrow(1,2,itc9),  xrow(1,2,itbx), &
           xrow(1,2,itn5),xrow(1,2,ithx),  xrow(1,2,itn7),  xrow(1,2,itt5), &
           xrow(1,2,ithb),xrow(1,2,itmm),  xrow(1,2,itco),  xrow(1,2,itha), &

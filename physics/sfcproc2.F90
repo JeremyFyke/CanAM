@@ -445,6 +445,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   use psizes_19
   use phys_parm_defs, only : ap_drngat, switch_gas_chem
+  use chem_params_mod, only : nvdep
   use vdep_mod, only : vdep2
   !
   implicit none

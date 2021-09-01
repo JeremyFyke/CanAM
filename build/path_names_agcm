@@ -419,6 +419,7 @@
 ../physics/atmosphere/species/xteaero4.F90
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
+../physics/atmosphere/gas_chem/chem_params_mod.F90
 ../physics/atmosphere/gas_chem/read_def_arrays_mod.F90
 ../physics/atmosphere/gas_chem/chem3.F90
 ../physics/atmosphere/gas_chem/chem_photo_mod.F90

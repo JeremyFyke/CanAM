@@ -17,7 +17,7 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
                     ps, psm, phis, trac, tracm, gll,lsrtotal,              &
                     xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,               &
                     xsrc0,  xsrcm, xscl0,  xsclm,  tmin, xref, xpow, xmin, &
-  ! Required for gas-phase chemistry
+  ! Required for gas-phase chemistry but optional, ie can be undefined
                     lsad, lace )
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
@@ -223,10 +223,12 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   !
   use psizes_19
   use phys_parm_defs, only: switch_gas_chem
+  ! The following are needed for chemistry arrays on compak12.h
+  use chem_params_mod, only : levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
 
 #if (defined(pla) && defined(pam))
-      use compar
-      use sdparm
+  use compar
+  use sdparm
 #endif
   !
   implicit none
@@ -347,7 +349,6 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes).
   !
-
 #include "compak12.h"
 
   complex, intent(inout), dimension(la,ilev) :: p !< Variable description\f$[units]\f$

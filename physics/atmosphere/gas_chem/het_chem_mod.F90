@@ -5,6 +5,10 @@
 !
 module het_chem_mod
 
+implicit none ; private
+
+public :: ternary, hetrates, het_newton 
+
 contains
 
 ! -----------------------------------------------------------------------------
@@ -516,8 +520,8 @@ contains
   integer, parameter :: nsp   = 10
   integer, parameter :: nr    = 12
   integer, parameter :: maxcy = 30
-  real, parameter    :: anval = 1.0E-30
-  real, parameter    :: eps   = 1.0E-04
+  real, parameter    :: anval = 1.0e-30
+  real, parameter    :: eps   = 1.0e-04
 
   ! Locally defined workspace
   real, dimension(nsp) :: an, an1, emcy, p, zl
@@ -650,7 +654,7 @@ contains
           ier = -1
 
           do n = 1, nsp-1
-            if (abs(fbhet(n,n)) <= anval) go to 99
+            if (abs(fbhet(n,n)) <= anval) exit !goto 99
             do nrw = n+1, nsp
               xfac = fbhet(nrw,n) / fbhet(n,n)
               do ncl = n, nsp+1
@@ -660,17 +664,19 @@ contains
           enddo
 
           ! Back substitution
-          do nrw = nsp, 1, -1
-            tempp = 0.0
-            do ncl = nrw+1, nsp
+          if (abs(fbhet(n,n)) > anval) then
+            do nrw = nsp, 1, -1
+              tempp = 0.0
+              do ncl = nrw+1, nsp
                 tempp = tempp + fbhet(nrw,ncl)*fbhet(ncl,nsp+1)
+              enddo
+              fbhet(nrw,nsp+1) = (fbhet(nrw,nsp+1)-tempp) / fbhet(nrw,nrw)
             enddo
-            fbhet(nrw,nsp+1) = (fbhet(nrw,nsp+1)-tempp) / fbhet(nrw,nrw)
-          enddo
 
-          ier = 0
+            ier = 0
+          endif
 
-  99      continue
+  !99      continue
           if (ier == -1) write(6,*) 'het_newton: SINGULAR MATRIX '
 
           iert = 0
@@ -680,7 +686,7 @@ contains
             emcy(n) = abs(fbhet(n,nsp+1) / an(n))
             if (emcy(n) > eps .and. an(n) > anmrm) iert = -1
           enddo
-          if (iert == 0) go to 56
+          if (iert == 0) exit
 
         enddo  ! end iteration loop 45 over jk=1,maxcy
 
@@ -689,8 +695,6 @@ contains
         write(6,*) "het_newton, i, k, isafe=", i, k, isafe
         isafe = isafe + 1
         if (isafe > 5) stop
-
-  56    continue
 
         gclono2(i,k) = an(1)
         ghocl(i,k)   = an(2)

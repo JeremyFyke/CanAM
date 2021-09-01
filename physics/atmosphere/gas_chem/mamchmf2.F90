@@ -7,18 +7,14 @@
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
                        indxlst, pcdelt, savetr, kount, il1, il2, ilg, ilev,   &
-                       ntrac, jpntjv, msg, jpnrks, nsfcem, nvdep, nchdg,      &
-                       nwflx, vpugc, vpbltz, vppi, lpphc,                     &
-            qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOX  , qHNO4 , qN2O,   &
+                       ntrac, msg, vpugc, vpbltz, vppi, lpphc,                &
+            qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
         qCH2Br2, qO1D   , qO3P   , qO3     , qNO    , qNO2  , qNO3  , qN2O5,  &
             qCl, qHOCl  , qOClO  , qClO    , qCl2O2 , qBr   ,  qBrO , qHOBr,  &
-          qBrCl, qBRONO2, qH2O   , qH      , qH2O2  , qOH   , qHO2  , qCH3O2, &
+          qBrCl, qBrONO2, qH2O   , qH      , qH2O2  , qOH   , qHO2  , qCH3O2, &
            qCl2, qAE1   , qSHNO3 , qSH2O)
-
-!BW removed cuz aren't used anywhere: iday, jpiter, lev, nsgchem, vpavno
-!                                     vpmma, vplosch
 
   ! ---------------------------------------------------------------------------
   ! Authors (original routine): J.de Grandpre, S.R.Beagley
@@ -37,18 +33,18 @@
   ! Purpose : Forward integration in time of chemical set
   ! Revision: David Plummer, Edna Templeton, York University 1995
   !
-  ! Called by: chem3.f.
-  ! Calls    : setrk05.f, n2o5hydro.f, coefsetv2.f, dgetrf.f, dgetrs.f,
-  !            semimpv2.f, chdiag.f, hetchem.f
+  ! Called by: chem3.F90.
+  ! Calls    : setrk05, n2o5hydro, coefsetv2, dgetrf, dgetrs,
+  !            semimpv2, chdiag, hetchem
   ! ----------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv, jpnrks, nsfcem, nvdep, nchdg, nwflx
   use mam_chem_mod
   use chemistry_mod, only : hetchem
 
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jpnrks, jpntjv, kount, msg
-  integer, intent(in) :: nchdg, nsfcem, ntrac, nvdep, nwflx
+  integer, intent(in) :: il1, il2, ilg, ilev, kount, msg, ntrac
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
   real, intent(in) :: pcdelt, savetr, vpbltz, vppi, vpugc
@@ -74,17 +70,21 @@
   real, dimension(ilg,ilev), intent(out) :: oxlfr
   real, dimension(ilg,ilev,2), intent(out) :: csadrow
 
-  ! Advected gas-phase chemistry species/families  inout?
-  real, dimension(ilg,ilev) :: qOx, qNOx, qClOx, qBrOx, qHNO3, qHOX, qHNO4
-  real, dimension(ilg,ilev) :: qN2O, qHBr, qCH4, qCO, qCH2O, qCH3OOH, qH2
-  real, dimension(ilg,ilev) :: qHCl, qClONO2, qCFC11, qCFC12, qCCl4, qCH3CCl3
-  real, dimension(ilg,ilev) :: qHCFC22, qCH3Cl, qCH3Br, qCHBr3, qCH2Br2
+  ! Advected gas-phase chemistry species/families
+  real, dimension(ilg,ilev), intent(inout) :: qOx, qNOx, qClOx, qBrOx, qHNO3
+  real, dimension(ilg,ilev), intent(inout) :: qHOx, qHNO4, qN2O, qHBr, qCH4, qCO
+  real, dimension(ilg,ilev), intent(inout) :: qCH2O, qCH3OOH, qH2, qHCl, qClONO2
+  real, dimension(ilg,ilev), intent(inout) :: qCFC11, qCFC12, qCCl4, qCH3CCl3
+  real, dimension(ilg,ilev), intent(inout) :: qHCFC22, qCH3Cl, qCH3Br, qCHBr3
+  real, dimension(ilg,ilev), intent(inout) :: qCH2Br2
 
-  ! Non-advected gas-phase chemistry species  (intent=inout?)
-  real, dimension(ilg,ilev) :: qO1D, qO3P, qO3, qNO, qNO2, qNO3, qN2O5, qCl 
-  real, dimension(ilg,ilev) :: qHOCl, qOClO, qClO, qCl2O2, qBr, qBrO, qHOBr
-  real, dimension(ilg,ilev) :: qBrCl, qBRONO2, qH2O, qH, qH2O2, qOH, qHO2
-  real, dimension(ilg,ilev) :: qCH3O2, qCl2, qAE1, qSHNO3, qSH2O
+  ! Non-advected gas-phase chemistry species
+  real, dimension(ilg,ilev), intent(inout) :: qO1D, qO3P, qO3, qNO, qNO2, qNO3
+  real, dimension(ilg,ilev), intent(inout) :: qN2O5, qCl, qHOCl, qOClO, qClO
+  real, dimension(ilg,ilev), intent(inout) :: qCl2O2, qBr, qBrO, qHOBr, qBrCl
+  real, dimension(ilg,ilev), intent(inout) :: qBrONO2, qH2O, qH, qH2O2,qOH,qHO2
+  real, dimension(ilg,ilev), intent(inout) :: qCH3O2, qCl2, qSHNO3, qSH2O
+  real, dimension(ilg,ilev), intent(out) :: qAE1
 
   ! Local parameters specific to the size of the gas-phase chemistry solver
   integer, parameter :: jpspcs=44  !< number of gas-phase species treated in the solver
@@ -215,7 +215,7 @@
     enddo
   enddo
 
-  ! Copy incoming SSAD field onto the old BGA1 field for output
+  ! Copy the incoming SSAD field onto the old BGA1 field for output
   do k = 1, ilev
     do i = il1, il2
       qAE1(i,k) = ssadphs(i,k)
@@ -378,12 +378,12 @@
   enddo
 
   ! Calculate gas-phase reaction rates
-  call setrk05(ark,qtemp,airrow,ssadphs,h2ocpy, il1,il2,ilg,  &
-               ilev,jphcsta, jpnrks,vpugc,vppi,lpphc)
+  call setrk05 (ark, qtemp, airrow, ssadphs, h2ocpy,   &
+               il1, il2, ilg, ilev, jphcsta, vpugc, vppi, lpphc)
 
   ! Separate subroutine to calculate N2O5 hydrolysis on tropospheric aerosols
-  call n2o5hydro (ark, chdgrow, qtemp, airrow, h2ocpy, sfsaphs, savetr, &
-                  il1, il2, ilg, ilev, jpnrks, nchdg, vpugc, vpbltz, vppi)
+  call n2o5hydro (ark, chdgrow, qtemp, airrow, h2ocpy, sfsaphs, &
+                  savetr, il1, il2, ilg, ilev, vpugc, vpbltz, vppi)
 
   ! Prevent halocarbons from decaying below the hole-filling minimum
   ! by turning off the decay as the concentration gets very small
@@ -461,7 +461,7 @@
 
         call coefsetv2 (fb, an2(1:jpspcs,i,k), an0(1:jpspcs,i,k),          &
                         arj(1:jpntjv,i,k), ark(1:jpnrks,i,k), airrow(i,k), &
-                        pcdelt, co2_ppm, jpnewt, jpntjv, jpnrks, jpspcs)
+                        pcdelt, co2_ppm, jpnewt, jpspcs)
 
         ijacdim = jpnewt
         if (machine==2) then
@@ -512,23 +512,18 @@
         endif
 
         ! Update the species not included in the Jacobian
-        call semimpv2 (an2(1:jpspcs,i,k), an0(1:jpspcs,i,k),              &
-                       arj(1:jpntjv,i,k), ark(1:jpnrks,i,k), airrow(i,k), &
-                       pcdelt, co2_ppm, jpspcs, jpntjv, jpnrks)
+        call semimpv2 (an2(1:jpspcs,i,k), an0(1:jpspcs,i,k), &
+                       arj(1:jpntjv,i,k), ark(1:jpnrks,i,k), &
+                       airrow(i,k), pcdelt, co2_ppm, jpspcs)
 
-        if (iclcl == 1) iconv(i,k) = 1
-        if (iclcl == 1) goto 999  ! dude! no!
+        if (iclcl == 1) then
+          iconv(i,k) = 1
+          exit
+        endif
 
       enddo  ! end loop 250 over it=1,maxitr
- 999  CONTINUE     ! seriously?
-    enddo  ! end loop 225 over i=il1,il2
-
- ! this loop chrashes cuz compiler doesn't want to write to unit 6
- !  if (idamp > 0) then
- !    write(6,*) "mamchmf2: DAMPED NON-CONVERGING SOLUTIONS", idamp
- !    write(6,*) "          level =", k
- !  endif
-  enddo  ! end loop 200 over k=1,ilev
+    enddo    ! end loop 225 over i=il1,il2
+  enddo      ! end loop 200 over k=1,ilev
 
   nrep = 0
   do k = 1, ilev
@@ -544,9 +539,9 @@
   !***********************************************************************
   ! Calculation of chemical diagnostics at the end of chemistry
   !
-  call chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, airrow, delm, &
-               arj, ark, co2_ppm, savetr, pcdelt, indxtrp, indxlst,      &
-               il1,il2, ilg,ilev, jpntjv, jpnrks, ntrac, jpspcs, nchdg)
+  call chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, airrow, &
+               delm, arj, ark, co2_ppm, savetr, pcdelt, indxtrp,   &
+               indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Supplementary diagnostic output of 3-D lightning NOx emission
   ! with units of molecules/cm^3/sec
@@ -730,7 +725,7 @@
       qCLO(i,k)     = an2(13,i,k)
       qClONO2(i,k)  = an2(14,i,k)
       qHOCl(i,k)    = an2(15,i,k)
-      qHCL(i,k)     = an2(16,i,k)
+      qHCl(i,k)     = an2(16,i,k)
       qCL2O2(i,k)   = an2(17,i,k)
       qCl2(i,k)     = an2(18,i,k)
       qOClO(i,k)    = an2(19,i,k)

@@ -219,33 +219,7 @@ module psizes_19
       integer, parameter :: msgp1 = msgt + 1
       integer, parameter :: msgp2 = msgt + 2
 #endif
-
-! Array dimensions for gas-phase chemistry
-  integer, parameter :: jpntjv=43  !< total size of J-value look-up table
-  integer, parameter :: jpnjt1=19  !< no. of J-values in EUV look-up table
-  integer, parameter :: jpnjt2=22  !< no. of J-values in vis look-up table
-  integer, parameter :: jpntpl=201 !< vertical dimension of look-up table
-  integer, parameter :: jpntsza=33 !< number of solar zenith angle entries
-  integer, parameter :: jpntoz=8   !< number of overhead ozone amounts
-  integer, parameter :: jpnalb=4   !< number of sfc albedo entries for vis table
-  integer, parameter :: levssad=61 !< no. levels of specified stratospheric aerosol surface area density
-  integer, parameter :: nlvarc=25  !< no. levels in aircraft emission file
-  integer, parameter :: nlso4=17   !< no. levels on external sulphate file
-  integer, parameter :: nsfcem=6   !< number of separate categories for surface-based emissions
-  integer, parameter :: nvdep=6    !< number of dry deposition velocities
-  integer, parameter :: nchdg=14   !< number of 3-D chemical diagnostic fields
-  integer, parameter :: nwflx=6    !< no. diagnostic chem fluxes accumulated
-  integer, parameter :: nsgchem=61 !< total additional chem species for gasphase
-  integer, parameter :: jpnrks=114 !< total gas-phase chemical reactions
-  integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
-
-  ! Emergency location until Deji's module is ready for use
-  integer, dimension(nsgchem) :: indgchem  !< array of indices for gas tracers
-  data indgchem / 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,16,17,18,19,20, &
-                 21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40, &
-                 41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61/
 !
-
 contains
 
   subroutine inparms_16(ipid)

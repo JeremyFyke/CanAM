@@ -571,6 +571,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
+  use chem_params_mod
   use solvar2, only : solv
 #if defined (mam)
       use mamrad_sizes
@@ -579,6 +580,9 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
       use duparm1, only : cuscpla
       use compar
       use sdemi
+#endif
+#if defined (gaschem)
+  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
 #endif
 #if defined (radforce)
       use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
@@ -594,7 +598,6 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
-  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
   !
   implicit none
   real :: air_mwg

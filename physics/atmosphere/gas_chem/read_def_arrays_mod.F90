@@ -13,43 +13,13 @@ module read_def_arrays_mod
 ! required, interpolate from their native pressure to the model sigma levels .
 ! Incoming fields are months, so time interpolation is done as well.
 !
+
+implicit none ; private
+
+public :: getacem, getssad, getsfsa, getemis
+public :: acemlev, ssadlev, sfsalev
+
 contains
-
-  subroutine acemlab (lace)
-
-  ! Purpose: Define level index values for input loss rate fields  
-  ! * Apr 30/2003 - M.Lazare.
-  ! * Feb 18/2011 - D. Plummer - from ozilab
-  !
-  ! Note that the original acemlab.f acemlab returned ZGACEM which is then not 
-  ! used anywhere, so it was removed from the signature. The original included
-  ! NLVARC in the call signature, but this is better obtained from psizes_19.
-  !
-  ! Called by gcm18.F
-  ! ----------------------------------------------------------------------------
-
-  use psizes_19, only : nlvarc
-  implicit none
-
-  integer, dimension(nlvarc), intent(out) :: lace
-
-! Heights at which aircraft emissions are given (metres)
-  integer :: k
-  real, dimension(nlvarc) :: zed
-  data zed /   305.0,   915.0,  1525.0,  2135.0,  2745.0,  &
-              3355.0,  3965.0,  4575.0,  5185.0,  5795.0,  &
-              6405.0,  7015.0,  7625.0,  8235.0,  8845.0,  &
-              9455.0, 10065.0, 10675.0, 11285.0, 11895.0,  &
-             12505.0, 13115.0, 13725.0, 14335.0, 14945.0 /
-!-----------------------------------------------------------------------
-
-  if (nlvarc /= 25) call xit('ACEMLAB', -1)
-
-  do k = 1, nlvarc
-    lace(k) = int(zed(k))
-  enddo
-  !
-  end subroutine acemlab
 
 ! -----------------------------------------------------------------------------
 
@@ -229,7 +199,7 @@ contains
   ! Called by gcm18_init.h and gcm18.F90
   ! ----------------------------------------------------------------------------
 
-  use psizes_19, only : nlso4
+  use chem_params_mod, only : nlso4, pso4, mmd
   implicit none
 
   integer, intent(in) :: nf      !< unit number of file to open: nuso4=33
@@ -242,13 +212,7 @@ contains
   common /mpinfo/ mynode
 
   integer :: l, m, mdayr, n, nc4to8
-  integer, dimension(12) :: mmd
-  data mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350/
 
-  ! Pressure levels on the SO4 file (must be integers)
-  integer, dimension(nlso4) :: levso4
-  data levso4 / 10,  20,  30,  50,  70, 100, 150, 200, 250, &
-               300, 400, 500, 600, 700, 850, 925, 1000 /
 ! ------------------------------------------------------------------------------
 
   m = 0 
@@ -272,17 +236,17 @@ contains
   if (kount == 0) then
     do l = 1, nlso4
       call getggbx (sfsapak(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, levso4(l), gg)
+                    mdayr, int(pso4(l)), gg)
     enddo
     rewind nf
     do l = 1, nlso4
       call getggbx (sfsapal(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, levso4(l), gg)
+                    mdayr, int(pso4(l)), gg)
     enddo
   else
     do l = 1, nlso4
       call getggbx (sfsapal(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, levso4(l), gg)
+                    mdayr, int(pso4(l)), gg)
     enddo
   endif
   !
@@ -304,6 +268,7 @@ contains
 ! Called by gcm18_init.h and gcm18.F90
 ! ------------------------------------------------------------------------------
 
+  use chem_params_mod, only : mmd
   implicit none
 
   integer, intent(in) :: nf  !< unit number of file to read: nusfcem=30
@@ -316,9 +281,6 @@ contains
 
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
-
-  integer, dimension(12) :: mmd
-  data  mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350 /
 
 ! ------------------------------------------------------------------------------
 
@@ -360,7 +322,8 @@ contains
   !
   ! Called by gcm18_init.h and gcm18.F90
   !
-  use psizes_19, only : nlvarc
+  use chem_params_mod, only : mmd, nlvarc
+
   implicit none
 
   integer, intent(in) :: nf  !< unit number of file to read: nuacftem=31
@@ -375,9 +338,6 @@ contains
 
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
-
-  integer, dimension(12) :: mmd
-  data mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350 /
 
 ! -----------------------------------------------------------------------------
   m = 0
@@ -452,7 +412,8 @@ contains
   ! Called by physici.F.
   ! --------------------------------------------------------------------------
 
-  use psizes_19, only : nlvarc 
+  use chem_params_mod, only : nlvarc, zed
+
   implicit none
 
   integer, intent(in) :: il1, il2, ilev, ilg, lev
@@ -463,21 +424,13 @@ contains
 
   real, dimension(ilg,ilev), intent(out)   :: acemphs
 
+  ! Local variables and arrays
+  integer ::  i, k, itg, iz
+  real :: rog, zsfc, sfac, sifac, dz1
   real, dimension(lev)  :: xw1
   real, dimension(ilev) :: xw2
-  real :: rog, zsfc, sfac, sifac, dz1   !< local variables
-  integer ::  i, k, itg, iz             !< local variables
-
-  ! Local array of geometric heights the incoming aircraft emissions
-  ! are on. These must agree with array in ACEMLAB.
-! NB put this elsewhere; cf notes um somewhere. Put in new module.
-  real, dimension(nlvarc) ::  zace, zed
+  real, dimension(nlvarc) ::  zace
   real, dimension(nlvarc+1) :: zedm, zedw
-  data zed /   305.0,   915.0,  1525.0,  2135.0,  2745.0,  &
-              3355.0,  3965.0,  4575.0,  5185.0,  5795.0,  &
-              6405.0,  7015.0,  7625.0,  8235.0,  8845.0,  &
-              9455.0, 10065.0, 10675.0, 11285.0, 11895.0,  &
-             12505.0, 13115.0, 13725.0, 14335.0, 14945.0 /
 
 ! -----------------------------------------------------------------------------
 
@@ -577,6 +530,7 @@ contains
   ! * This routine interpolates the input SSADROW for the current latitude 
   ! * (corresponding to PREF grid) to the local pressure grid.
   !
+  ! * Aug 30/21  - B. Winter. Syntax change to F90, adaptation for CanAM5
   ! * Sep 05/13  - D. Plummer.  SSAD coming in on pressure levels
   ! * Jun 04/08. - J. Scinocca. Change for CCMVal aerosols
   ! * Feb 22/05. - C. Curry. Inserted new "merged" p-levels (PREF=46)
@@ -596,7 +550,7 @@ contains
   ! Called by physici.F.
   ! --------------------------------------------------------------------------
 
-  use psizes_19, only : levssad
+  use chem_params_mod, only : levssad, pref
   implicit none
 
   integer, intent(in) :: il1, il2, ilev, ilg
@@ -612,19 +566,6 @@ contains
   real :: slope, tercep
   real, dimension(ilg) ::  x, xm, y, ym, ploc, ris
 
-  real, dimension(levssad) :: pref
-  data pref /  268.7, 292.1, 317.5, 345.1, 375.1,          &
-               407.8, 443.2, 481.7, 523.6, 569.2,          &
-               618.7, 672.5, 730.9, 794.5, 863.6,          &
-               938.7, 1020.3, 1109.0, 1205.5, 1310.3,      &
-              1424.2, 1548.1, 1682.7, 1829.0, 1988.0,      &
-              2160.9, 2348.8, 2553.0, 2775.1, 3016.4,      &
-              3278.7, 3563.8, 3873.6, 4210.5, 4576.6,      &
-              4974.6, 5407.1, 5877.3, 6388.4, 6943.9,      &
-              7547.7, 8204.1, 8917.5, 9692.9, 10535.7,     &
-             11451.9, 12447.7, 13530.1, 14706.7, 15985.5,  &
-             17375.5, 18886.5, 20528.8, 22313.9, 24254.2,  &
-             26363.3, 28655.7, 31147.5, 33856.0, 36800.0, 40000.0 /
 ! ------------------------------------------------------------------------------
 
   if (levssad /= 61) then
@@ -699,7 +640,7 @@ contains
   ! status: don't really get what these loops do. And why is pressure being
   ! interpolated linearly instead of logP ?
 
-  use psizes_19, only : nlso4
+  use chem_params_mod, only : nlso4, pso4
   implicit none
 
   integer, intent(in) :: il1, il2, ilev, ilg
@@ -715,12 +656,6 @@ contains
   real :: slope, tercep
   real, dimension(ilg) ::  xa, xm, ya, ym, ploc, ris
 
-  ! Pressure levels of the SO4 field:
-  real, dimension(nlso4) :: pref
-  data pref / 10.0,  20.0,  30.0,  50.0,  70.0, 100.0,   &
-             150.0, 200.0, 250.0, 300.0, 400.0, 500.0,   &
-             600.0, 700.0, 850.0, 925.0, 1000.0 /
-
 ! ------------------------------------------------------------------------------
 
   if (nlso4 /= 17) then
@@ -728,9 +663,9 @@ contains
     call xit('sfsalev',-1)
   endif
 
-  ! Incoming pressure levels have to be in Pascals, not hecto.
-  pref = pref * 100.0
-
+  ! Pressure levels in the following calculations have to be in Pascals, not
+  ! hPa, hence multiplication by 100.0 wherever pso4 appears.
+  !
   ! Locate indices for interpolation at full pressure levels.
   lstart = 1
   do l = 1, ilev
@@ -743,26 +678,26 @@ contains
       do i = il1, il2
         ploc(i) = shj(i,l) * pressg(i)
 
-        if (pref(1) >= ploc(i) .and. ris(i) == 0.0) then
+        if (pso4(1)*100.0 >= ploc(i) .and. ris(i) == 0.0) then
           ris(i) = 1.0
-          xa(i) = pref(2)
-          xm(i) = pref(1)
+          xa(i) = pso4(2)*100.0
+          xm(i) = pso4(1)*100.0
           ya(i) = sfsarow(i,1)
           ym(i) = sfsarow(i,1)
         endif
 
-        if (pref(k) >= ploc(i) .and. ris(i) == 0.0) then
+        if (pso4(k)*100.0 >= ploc(i) .and. ris(i) == 0.0) then
           ris(i) = real(k)
-          xa(i)  = pref(k)
-          xm(i)  = pref(k-1)
+          xa(i)  = pso4(k)*100.0
+          xm(i)  = pso4(k-1)*100.0
           ya(i)  = sfsarow(i,k)
           ym(i)  = sfsarow(i,k-1)
         endif
 
-        if (pref(nlso4) <= ploc(i) .and. ris(i) == 0.0) then
+        if (pso4(nlso4)*100.0 <= ploc(i) .and. ris(i) == 0.0) then
           ris(i) = real(nlso4)
-          xa(i) = pref(nlso4)
-          xm(i) = pref(nlso4-1)
+          xa(i) = pso4(nlso4)*100.0
+          xm(i) = pso4(nlso4-1)*100.0
           ya(i) = sfsarow(i,nlso4)
           ym(i) = sfsarow(i,nlso4)
         endif
@@ -778,9 +713,9 @@ contains
 
       ! Dave's email of 20.08.2021 suggests the following for model levels
       ! outside the range of the incoming field levels.
-      if (ploc(i) < pref(1)) then
+      if ( ploc(i) < pso4(1)*100.0 ) then
         sfsaphs(i,l) = 2.0e-07
-      elseif (ploc(i) > pref(nlso4)) then
+      elseif ( ploc(i) > pso4(nlso4)*100.0 ) then
         sfsaphs(i,l) = sfsarow(i,nlso4)
       else
         sfsaphs(i,l) = slope * ploc(i) + tercep

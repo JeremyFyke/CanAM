@@ -247,7 +247,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   !     ******************************************************************
   !
-  use psizes_19, only : jpwetr
+  use chem_params_mod, only : jpwetr
   use phys_parm_defs, only : switch_gas_chem
 
   implicit none

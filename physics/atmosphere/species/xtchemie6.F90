@@ -82,7 +82,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   !      ------------
   !      *wetdep4* calculates the wet deposition
   !
-  use psizes_19, only : jpwetr, nwflx
+  use chem_params_mod, only : jpwetr, nwflx
   use phys_parm_defs, only : switch_gas_chem
   use wetdep4gasphs_mod, only: wetdep4gasphs
 

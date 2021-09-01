@@ -1639,8 +1639,7 @@ common /pak/ ehevpak(ip0j)
       common /pak/  bcdpfpak(ip0j)
       common /pak/  bcdpfpal(ip0j)
 #endif
-! The following are required for gas-phase chemistry but do not affect the
-! bit pattern for non-chemistry runs.
+! The following are required for gas-phase chemistry
   common /pak/ ssadpak(ip0j,levssad)
   common /pak/ ssadpal(ip0j,levssad)
   common /pak/ wflxpak(ip0j,nwflx)

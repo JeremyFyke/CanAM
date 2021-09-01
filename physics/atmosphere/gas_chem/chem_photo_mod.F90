@@ -5,14 +5,17 @@
 !
 module chem_photo_mod
 
+implicit none ; private
+
+public :: photolysis2, interp2, jayno, cldcorr
+
 contains
 
 ! -----------------------------------------------------------------------------
 
   subroutine photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol, rjvtab1,   &
                           rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb,    &
-                          jpidx1, jpidx2, il1, il2, ilg, ilev, nbs, jpntjv, &
-                          jpnjt1, jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb)
+                          jpidx1, jpidx2, il1, il2, ilg, ilev, nbs)
 
   ! ---------------------------------------------------------------------------
   ! This subroutine finds appropriate values of photolysis rates in the 
@@ -22,14 +25,15 @@ contains
   ! Calls interp2.f.
   ! ---------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv, jpnjt1, jpnjt2, jpntpl, jpntsza, &
+                              jpntoz, jpnalb
   implicit none
 
-  integer, intent(in) :: il1, il2, ilev, ilg, jpnalb, jpnjt1, jpnjt2, jpntjv
-  integer, intent(in) :: jpntoz, jpntpl, jpntsza, nbs
+  integer, intent(in) :: il1, il2, ilev, ilg, nbs
   integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
   integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
 
-  real, dimension(ilg),     intent(in) :: asza
+  real, dimension(ilg), intent(in) :: asza
   real (kind=8), dimension(jpntpl),  intent(in) :: qo3c, qpref
   real (kind=8), dimension(jpntsza), intent(in) :: qzenang
   real (kind=8), dimension(jpntoz),  intent(in) :: qo3srat
@@ -84,10 +88,9 @@ contains
         sralb = csalrol(ii,1)
 
         call interp2 (ajv(1,ii,ik), zpos(ii,ik), ozcrow(ii,ik), asza(ii),  &
-                      apm(ii,ik), sralb, zs, qsh,                      &
-                      rjvtab1, rjvtab2, qo3c, qpref, qzenang, qo3srat, &
-                      qralb, jpidx1, jpidx2, jpntjv, jpnjt1, jpnjt2,   &
-                      jpntpl, jpntsza, jpntoz, jpnalb, impt)
+                      apm(ii,ik), sralb, zs, qsh,             &
+                      rjvtab1, rjvtab2, qo3c, qpref, qzenang, &
+                      qo3srat, qralb, jpidx1, jpidx2, impt)
       enddo
     endif
   enddo
@@ -112,17 +115,16 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine interp2 (ajv, zpos, pto3, pang, pr, sralb, zs, qsh,        &
-                      rjvtab1, rjvtab2, qo3c, qpref, qzenang, qo3srat,  &
-                      qralb, jpidx1, jpidx2, jpntjv, jpnjt1, jpnjt2,    &
-                      jpntpl, jpntsza, jpntoz, jpnalb, impt)
+  subroutine interp2 (ajv, zpos, pto3, pang, pr, sralb, zs, qsh, &
+                      rjvtab1, rjvtab2, qo3c, qpref, qzenang,    &
+                      qo3srat, qralb, jpidx1, jpidx2, impt)
 
-  !----------------------------------------------------------------------
-
+  ! --------------------------------------------------------------------------
+  use chem_params_mod, only : jpntjv, jpnjt1, jpnjt2, jpntpl, jpntsza, &
+                              jpntoz, jpnalb
   implicit none
 
-  integer, intent(in) :: impt, jpnalb, jpnjt1, jpnjt2, jpntjv, jpntoz
-  integer, intent(in) :: jpntpl, jpntsza
+  integer, intent(in) :: impt
   integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
   integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
 
@@ -185,9 +187,11 @@ contains
   if (ix < 1) ix = 1
 
   do k = ix, jpntpl-1
-    if (zs(k) > zstr) goto 210
+    if (zs(k) > zstr) then
+      iz = k-1
+      exit
+    endif
   enddo
- 210  iz = k-1 ! index of level below point
 
   if (iz == 0) iz = 1
   qdzr = (zstr-zs(iz)) / (zs(iz+1)-zs(iz))
@@ -391,8 +395,7 @@ contains
 
   subroutine cldcorr (ajv, alswrol, cszchem, cmtx, tac, cg, omega, zpos,  &
                       shj, shtj, rjvtab2, vppi, lon, il1, il2, ilg, ilev, &
-                      lev, ilevcs, ilevcf, ilevc, nintsw, jpntjv, jpnjt2, &
-                      jpntpl, jpntsza, jpntoz, jpnalb)
+                      lev, ilevcs, ilevcf, ilevc, nintsw)
 
   ! ---------------------------------------------------------------------------
   ! Purpose:
@@ -407,10 +410,10 @@ contains
   !     from chem3.F90 is blocked. "A work in progress", sez Dave.
   ! ---------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv, jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
   implicit none
 
-  integer, intent(in) :: il1,il2, ilev,ilevc,ilevcf,ilevcs, ilg, jpnalb, lon
-  integer, intent(in) :: jpnjt2, jpntjv, jpntoz, jpntpl, jpntsza, lev, nintsw
+  integer, intent(in) :: il1,il2, ilev,ilevc,ilevcf,ilevcs, ilg,lon,lev, nintsw
 
   real, intent(in) :: vppi
   real, dimension(ilg), intent(in) :: alswrol, cszchem

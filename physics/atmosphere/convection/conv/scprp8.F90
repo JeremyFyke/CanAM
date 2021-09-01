@@ -49,7 +49,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
 
-  use psizes_19, only : jpwetr
+  use chem_params_mod, only : jpwetr
   use phys_parm_defs, only : switch_gas_chem
 
   implicit none

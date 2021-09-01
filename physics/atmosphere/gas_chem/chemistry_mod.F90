@@ -5,6 +5,10 @@
 !
 module chemistry_mod
 
+implicit none ; private
+
+public :: hetchem, chemheat
+
 contains
 
   ! --------------------------------------------------------------------------

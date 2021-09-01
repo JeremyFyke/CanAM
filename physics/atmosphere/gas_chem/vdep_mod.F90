@@ -4,6 +4,11 @@
 !! @author David Plummer
 !
 module vdep_mod
+
+implicit none ; private
+
+public :: vdep2
+
 contains
 
   subroutine vdep2(vdep, vdsf, vdra, vdrc, ta, vmod,                &
@@ -20,6 +25,8 @@ contains
 ! *   vdep - the grid-square-average dry deposition velocity for NVDEP different
 ! *          chemical species
 ! *   vdsf - ozone deposition velocity for uptake through leaf stomata
+!
+! * Called by sfcproc2.F90
 ! ------------------------------------------------------------------------------
 
   implicit none
@@ -33,10 +40,7 @@ contains
   real, dimension(ilg), intent(in) :: fc, fcs, fg, fgs, frainc, fsnowc
   real, dimension(ilg), intent(in) :: gc, ta, vdlai, vdlais, vmod
 
-! NB This section with the data constants would be better off in the new module
-!    from Deji - sfcproc2 does not use these, they are only used locally.
-!    They don't need to be parameters.
-
+  ! Local variables and parameters:
   real, dimension(nvdep) :: difv  !< Diffusivity of deposited species relative to the diffusivity of water vapour [D(H2O)/D(i)]
   real, dimension(nvdep) :: alpha !< Inverse of the enhancement of solubility of the gas in water
   real, dimension(nvdep) :: rmeso !< Mesophyll resistance (sec/m)

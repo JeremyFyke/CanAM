@@ -5,12 +5,39 @@
 !
 module mam_chem_mod
 
+implicit none ; private
+
+  ! Parameters used in the formulation of the saturation vapour pressure:
+  real, public :: ri1, ri2, ri3, rw1, rw2, rw3
+  common /estwi/ rw1, rw2, rw3, ri1, ri2, ri3
+
+  public :: esi, esw
+  public :: setrk05, n2o5hydro, coefsetv2, semimpv2, chdiag 
+
 contains
+
+  !Compute the saturation vapour pressure over water
+  function esw(ttt) result(esw_result)
+
+  real, intent(in) :: ttt
+  real :: esw_result
+
+  esw_result = exp(rw1 + rw2/ttt) * ttt ** rw3
+  end function esw
+
+  !Compute the saturation vapour pressure over ice
+  function esi(ttt) result(esi_result)
+
+  real, intent(in) :: ttt
+  real :: esi_result
+
+  esi_result = exp(ri1 + ri2/ttt) * ttt ** ri3
+  end function esi
 
 ! -----------------------------------------------------------------------------
 
-  subroutine setrk05 (rk, qtemp, qmair, ssadphs, h2ocpy, il1, il2, ilg, &
-                      ilev, jphcsta, jpnrks, vpugc, vppi, lpphc)
+  subroutine setrk05 (rk, qtemp, qmair, ssadphs, h2ocpy, &
+                      il1, il2, ilg, ilev, jphcsta, vpugc, vppi, lpphc)
 
   !   Calculates chemical reaction rate coefficients.
   !
@@ -105,9 +132,10 @@ contains
   ! Called by mamchmf2.f.
   ! ---------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpnrks
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jpnrks
+  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta
 
   real, intent(in) :: vppi, vpugc
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, ssadphs
@@ -741,8 +769,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, savetr, &
-                        il1, il2, ilg, ilev,jpnrks, nchdg, vpugc, vpbltz, vppi)
+  subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, &
+                        savetr, il1, il2, ilg, ilev, vpugc, vpbltz, vppi)
 
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
@@ -754,9 +782,10 @@ contains
   ! Called by mamchmf2.f.
   ! ----------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpnrks, nchdg
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jpnrks, nchdg
+  integer, intent(in) :: il1, il2, ilg, ilev
 
   real, intent(in) :: savetr, vpbltz, vppi, vpugc
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, sfsaphs
@@ -781,17 +810,6 @@ contains
   real, parameter :: prb10 = -4.928857
   real, parameter :: prb11 =  0.028593
   real, parameter :: prb12 = -0.111201
-
-  ! Compute the saturation vapour pressure over water or ice
-  !
-  ! Parameters used in the new formulation of the saturation vapour pressure:
-  real :: ri1, ri2, ri3, rw1, rw2, rw3
-  common /estwi/ rw1, rw2, rw3, ri1, ri2, ri3
-  !
-  ! Statement function to calculate saturation vapour pressure over water/ice.
-  real :: esi, esw, ttt
-  esw(ttt) = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt) = exp(ri1 + ri2/ttt) * ttt ** ri3
 
   integer :: i, k
   real :: fracw, gfac, prc1, prgam, prtl, r1, r2, relh
@@ -844,20 +862,20 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine coefsetv2 (fb, an2, an0, rj, rk, qmair,    &
-                        dt, co2_ppm, jpnewt, jpntjv, jpnrks, jpspcs)
+  subroutine coefsetv2 (fb, an2,an0, rj,rk, qmair, dt, co2_ppm, jpnewt,jpspcs)
 
 ! Called by mamchmf2.f
 
+  use chem_params_mod, only : jpntjv, jpnrks
   implicit none
 
-  integer, intent(in) :: jpnewt, jpnrks, jpntjv, jpspcs
+  integer, intent(in) :: jpnewt, jpspcs
   real, intent(in) :: co2_ppm, dt, qmair
   real, dimension(jpspcs), intent(in) :: an2, an0
   real, dimension(jpntjv), intent(in) :: rj
+  real, dimension(jpnrks), intent(in) :: rk
 
   real, dimension(jpnewt,jpnewt+1), intent(inout) :: fb
-  real, dimension(jpnrks), intent(inout) :: rk
 
   ! Local variables
   integer :: i
@@ -1308,19 +1326,19 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine semimpv2 (an2, an0, rj, rk, qmair,  &
-                       dt, co2_ppm, jpspcs, jpntjv, jpnrks)
+  subroutine semimpv2 (an2, an0, rj, rk, qmair, dt, co2_ppm, jpspcs)
 
   ! ----------------------------------------------------------------------------
   ! Purpose: Update species not included in the Jacobian by using a 
   !          semi-implicit expression for C(t+1).
   !
-  ! Called by mamchmf2.f.
+  ! Called by mamchmf2.F90.
   ! ----------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv, jpnrks
   implicit none
 
-  integer, intent(in) :: jpnrks, jpntjv, jpspcs
+  integer, intent(in) :: jpspcs
 
   real, intent(in) :: co2_ppm, dt, qmair
   real, dimension(jpntjv), intent(in) :: rj
@@ -1402,18 +1420,18 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, qmair, delm, &
-                     rj, rk, co2_ppm, savetr, step, indxtrp, indxlst,         &
-                     il1,il2, ilg,ilev, jpntjv, jpnrks, ntrac, jpspcs, nchdg)
+  subroutine chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, qmair, &
+                     delm, rj, rk, co2_ppm, savetr, step, indxtrp,      &
+                     indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Tracer specification routine for CanESM5
-  ! called by mamchmf2.f
-  ! status: intent on the chl ones - inout?
+  ! Called by mamchmf2.f
   ! ---------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv, jpnrks, nchdg
   implicit none
 
-  integer, intent(in) :: il1,il2, ilev,ilg, jpntjv,jpnrks,jpspcs, nchdg, ntrac
+  integer, intent(in) :: il1, il2, ilev, ilg, jpspcs, ntrac
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
   real, intent(in) :: co2_ppm, savetr, step

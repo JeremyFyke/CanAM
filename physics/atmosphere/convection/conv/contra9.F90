@@ -61,7 +61,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     * sep 18/2000 - k. von salzen. original version based on narcm code.
   !-----------------------------------------------------------------------
   use phys_parm_defs, only : switch_gas_chem
-  use psizes_19, only : jpwetr
+  use chem_params_mod, only : jpwetr
 
   implicit none
   real :: aco2

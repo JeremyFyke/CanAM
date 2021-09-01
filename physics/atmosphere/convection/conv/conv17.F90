@@ -267,7 +267,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     ******************************************************************
   !
   use phys_parm_defs, only : ap_c0fac, switch_gas_chem
-  use psizes_19, only : jpwetr, nwflx
+  use chem_params_mod, only : jpwetr, nwflx
 
   implicit none
   real :: a

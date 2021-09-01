@@ -5,14 +5,13 @@
 !
 subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   zg,pg,dg,ilev,ilevm,ilg,ilgg,msg,ntrac,adef, &
-                  ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
-                  idua,iduc,issa,issc,itrac,lcl,lmag,ltm, &
-                  lnb,fct,qstc,pf,cond,auto,ru,rua,itrcch, &
+                  ntraca,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
+                  lnb,fct,qstc,pf,cond,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar, &
                   tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
                   xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
-                  rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax,itrphs, &
+                  rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax, &
                   iskip,phsrow,ishall,isvconv,isvchem, &
                   dct,dzo,dto,qlwc,scdn,ipam)
   !-----------------------------------------------------------------------
@@ -47,104 +46,20 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * calculates cloud properties and fluxes in transient shallow
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+
   implicit none
   real, intent(in) :: a
-  real :: aco2
-  real :: actmp
   real, intent(in) :: adef
-  real :: adelta
-  real :: adfun
-  real :: aeps
-  real :: af1
-  real :: af2
-  real :: af2c
-  real :: afc
-  real :: afcl
-  real :: afco3
-  real :: afhso
-  real :: afnh4
-  real :: afno3
-  real :: afoh
-  real :: afrah
-  real :: afras
-  real :: afun
-  real :: agtco2
-  real :: agthcl
-  real :: agthno3
-  real :: agtnh3
-  real :: agtso2
-  real :: agtso4
-  real :: ahno3
-  real :: alphar
-  real :: alwcvmr
-  real :: amcl
-  real :: amh
-  real :: amna
-  real :: amnh4
-  real :: amno3
-  real :: amr2m
-  real :: amso3
-  real :: amso4
-  real :: amu
-  real :: anh3
-  real :: ap1
-  real :: ap2
-  real :: ap3
-  real :: ap4
-  real :: ap5
-  real :: ap6
-  real :: apa0
-  real :: apb
-  real :: apc
-  real :: apdmax
-  real :: aphi
-  real :: arat
-  real :: asrco2
-  real :: asrhno
-  real :: asrhpo
-  real :: asrnh3
-  real :: asro3
-  real :: asrphob
-  real :: asrso2
-  real :: asrso4
-  real :: atc
-  real :: atmp
-  real :: atqc
-  real :: atqsc
-  real :: atval
-  real :: atvo3
-  real :: autcf
   real, intent(in) :: b
-  real :: beta
   real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: cso4
-  real :: css
-  real :: dbcdz
-  real :: dgn
-  real :: dgt
-  real :: dhdz
-  real :: dl
-  real :: dpdz
-  real :: dpldg
-  real :: dqsdp
-  real :: dredz
-  real :: drpdz
-  real :: drtdz
-  real :: dt
-  real :: dtedz
   real, intent(in) :: dto
-  real :: dtpdz
   real, intent(in) :: eps1
   real, intent(in) :: eps2
   real, intent(in) :: gamma
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  real :: hpot
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
@@ -152,56 +67,17 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: l
-  integer :: ldef
   integer, intent(in) :: msg
-  integer :: n
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real :: one
-  real :: opem1
-  real :: opem10
-  real :: opem2
-  real :: pcdnc
-  real :: plyh
-  real :: plyl
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
-  real :: rufac
-  real :: so2t
-  real :: so4mass
-  real :: so4t
-  real :: ssamass
-  real :: sscmass
-  real :: suraer
-  real :: tfhun
-  real :: tpv
-  real :: tv
   real, intent(in) :: tvfa
-  real :: tvfap1
-  real :: yapn
-  real :: yautex
-  real :: ycom3l
-  real :: ycuth
-  real :: ycutl
-  real :: yeps
-  real :: yna
-  real :: yrhowat
-  real :: ysmall
-  real :: ysmass
-  real :: zcdnmin
-  real :: zcraut
-  real :: zero
-  real :: zrho0
   !
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
@@ -230,14 +106,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 
   real*8, intent(inout),  dimension(ilg)              :: fct !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg)              :: tauc !< Variable description\f$[units]\f$
-
-  real*8   :: atl
-  real*8   :: ath
-  real*8   :: wthres
-  real*8   :: dhdf
-  real*8   :: dtdf
-  real*8   :: dqdf
-  real*8   :: dqsdt
 
   !
   real, intent(inout),   dimension(ilg,ilev)         :: auto !< Variable description\f$[units]\f$
@@ -290,8 +158,109 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
+  !
+  real :: aco2
+  real :: actmp
+  real :: adelta
+  real :: adfun
+  real :: af1
+  real :: af2
+  real :: af2c
+  real :: afc
+  real :: afcl
+  real :: afco3
+  real :: afhso
+  real :: afnh4
+  real :: afno3
+  real :: afoh
+  real :: afrah
+  real :: afras
+  real :: afun
+  real :: agtco2
+  real :: agthcl
+  real :: agthno3
+  real :: agtnh3
+  real :: agtso2
+  real :: agtso4
+  real :: ahno3
+  real :: alphar
+  real :: alwcvmr
+  real :: amcl
+  real :: amh
+  real :: amna
+  real :: amnh4
+  real :: amno3
+  real :: amr2m
+  real :: amso3
+  real :: amso4
+  real :: anh3
+  real :: ap1
+  real :: ap2
+  real :: ap3
+  real :: ap4
+  real :: ap5
+  real :: ap6
+  real :: apa0
+  real :: apb
+  real :: apc
+  real :: apdmax
+  real :: arat
+  real :: asrhno
+  real :: asrhpo
+  real :: asrnh3
+  real :: asro3
+  real :: asrso2
+  real :: atc
+  real :: atmp
+  real :: atqc
+  real :: atqsc
+  real :: atval
+  real :: atvo3
+  real :: autcf
+  real :: cso4
+  real :: css
+  real :: dbcdz
+  real :: dgn
+  real :: dgt
+  real :: dhdz
+  real :: dl
+  real :: dpdz
+  real :: dpldg
+  real :: dqsdp
+  real :: dredz
+  real :: drpdz
+  real :: drtdz
+  real :: dt
+  real :: dtedz
+  real :: dtpdz
+  real :: hpot
+  integer :: il
+  integer :: l
+  integer :: ldef
+  integer :: n
+  real :: pcdnc
+  real :: plyh
+  real :: plyl
+  real :: rufac
+  real :: so2t
+  real :: so4mass
+  real :: so4t
+  real :: ssamass
+  real :: sscmass
+  real :: suraer
+  real :: tpv
+  real :: tv
+  real :: tvfap1
+  real :: zrho0
+
+  real*8   :: atl
+  real*8   :: ath
+  real*8   :: wthres
+  real*8   :: dhdf
+  real*8   :: dtdf
+  real*8   :: dqdf
+  real*8   :: dqsdt
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -309,35 +278,44 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * other fields and parameters.
   !
-  logical :: kctdet
-  logical :: keqprob
   logical :: kchem
   logical :: krit1
   logical :: krit2
   !
   !     * local constants.
   !
-  parameter (amu    = 4.5)    ! determines lateral mixing
-  parameter (aphi   = 4.e-04)    ! determines cloud-top mixing
-  parameter (aeps   = 0.      )
-  parameter (kctdet = .false. )    ! switch for cloud-top detrainmen
-  parameter (keqprob = .false. )    ! switch for version eqprob
-  parameter (ycom3l = 1.e+03)
-  parameter (yeps   = 1.e-20)
-  parameter (ysmall = 1.e-03)
-  parameter (yrhowat = 1.e+03)
-  parameter (ysmass = 32.06e-03)
-  parameter (yna    = 6.022045e+23)
-  parameter (beta   = .5)
-  parameter (zcraut = 1.          )
-  parameter (yautex = 4.7)
-  parameter (yapn   = 0.02)
-  parameter (asrso4 = 0.90)
-  parameter (asrco2 = 0.          )
-  parameter (asrphob = 0.          )
-  parameter (ycutl  = - 3.05e-02)  ! accuracy 3% for exponential
-  parameter (ycuth  =  2.96e-02)  ! accuracy 3% for exponential
-  parameter (zcdnmin = 1.e6)
+  real, parameter :: amu    = 4.5         ! determines lateral mixing
+  real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+  real, parameter :: aeps   = 0.
+  logical, parameter :: kctdet = .false.     ! switch for cloud-top detrainmen
+  logical, parameter :: keqprob = .false.    ! switch for version eqprob
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: yeps   = 1.e-20
+  real, parameter :: ysmall = 1.e-03
+  real, parameter :: yrhowat = 1.e+03
+  real, parameter :: ysmass = 32.06e-03
+  real, parameter :: yna    = 6.022045e+23
+  real, parameter :: beta   = .5
+  real, parameter :: zcraut = 1.
+  real, parameter :: yautex = 4.7
+  real, parameter :: yapn   = 0.02
+  real, parameter :: asrso4 = 0.90
+  real, parameter :: asrco2 = 0.
+  real, parameter :: asrphob = 0.
+  real, parameter :: ycutl  = - 3.05e-02  ! accuracy 3% for exponential
+  real, parameter :: ycuth  =  2.96e-02   ! accuracy 3% for exponential
+  real, parameter :: zcdnmin = 1.e6
+  !
+  real*8, parameter :: yfpa = - 2.1066
+  real*8, parameter :: yfpb = 1.0443
+  real*8, parameter :: yfpc = - 0.87296
+  !
+  real, parameter :: zero   =  0.
+  real, parameter :: one    =  1.
+  real, parameter :: opem1  = 1.e-1
+  real, parameter :: opem2  = 1.e-2
+  real, parameter :: opem10 = 1.e-10
+  real, parameter :: tfhun  = 2400.
   !
   real*8 :: zinte
   real*8 :: arg1
@@ -351,20 +329,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8 :: atempo
   real*8 :: aetmp
   real*8 :: smallzinte
-  real*8 :: yfpa
-  real*8 :: yfpb
-  real*8 :: yfpc
-  !
-  data yfpa / - 2.1066  /
-  data yfpb / 1.0443   /
-  data yfpc / - 0.87296 /
-  !
-  data zero   / 0.    /
-  data one    / 1.    /
-  data opem1  /1.e-1  /
-  data opem2  /1.e-2  /
-  data opem10 /1.e-10 /
-  data tfhun  /2400.  /
   !
   !     * internal functions.
   !
@@ -839,7 +803,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   do n = 1,ntrac
     if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
-        .and. itrphs(n) > 0) then
+        .and. modl_tracers(n)%phs > 0) then
       do l = ilevm,msg + 2, - 1
         do il = 1,ilgg
           if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
@@ -1141,11 +1105,11 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
     !
     do n = 1,ntrac
       if (ipam == 0) then
-        krit1 = itrphs(n) > 0 &
+        krit1 = modl_tracers(n)%phs > 0 &
                 .and. ( (n /= iso2 .and. n /= iso4 .and. n /= ihpo) &
                 .or. .not.kchem)
       else
-        krit1 = itrphs(n) > 0
+        krit1 = modl_tracers(n)%phs > 0
       end if
       if (krit1) then
         do l = ilevm,msg + 2, - 1
@@ -1168,13 +1132,13 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
                 !
                 if (ipam == 0) then
-                  krit2 = itrcch(n) == - 1
+                  krit2 = modl_tracers(n)%cch == - 1
                 else
-                  krit2 = itrcch(n) == - 1 .or. n == ihpo
+                  krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
                 end if
                 if (krit2) then
                   rufac = asrphob
-                else if (itrcch(n) == 1) then
+                else if (modl_tracers(n)%cch == 1) then
                   rufac = asrso4
                 else
                   rufac = 0.
@@ -1506,7 +1470,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       end if
     end if
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = ilev,msg + 2, - 1
           do il = 1,ilgg
             if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
@@ -1646,7 +1610,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end if
   !
   return
-end
+end subroutine scprp8
 
 !> \file
 !> This is an example of adding text at the end of the routine.

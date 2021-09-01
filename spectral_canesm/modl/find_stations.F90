@@ -76,7 +76,6 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   ! common block data
 
   real :: ptoit !<
-  real :: moist !<
   integer :: lonsl !<
   integer :: nlat !<
   integer :: ilev !<
@@ -85,7 +84,7 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   integer :: icoord !<
   integer :: lay !<
 
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   maxx = ilg1*nlat
 

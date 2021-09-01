@@ -378,7 +378,7 @@ if (lsbeg) then
   !        call pkzeros2(bwglpal,ijpak,   1)    ! zeroed out after normalizing bwgo
   !
   do n=1,ntrac
-    if (itrsrf(n)/=0) then
+    if (modl_tracers(n)%srf/=0) then
       call name2(nam,'XS',n)
       call putgg(xsfxpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam, &
                         1,gll,wrks)

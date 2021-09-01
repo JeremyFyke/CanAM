@@ -5,7 +5,7 @@
 !
 subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
             sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
-            pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+            pressg,mb,ambcor,jb,jt,mx,dt,grav,rog, &
             ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca,    &
             lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
@@ -42,39 +42,21 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * cloud properties with an explicit method. updrafts and
   !     * downdrafts are determined for the same environmental profiles.
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers
+
   implicit none
-  real :: afrac
-  real :: aintp
-  real :: aintt
-  real :: arg1
-  real :: arg2
-  real :: arg3
-  real :: arg4
-  real :: arg5
-  real :: atmp
-  real :: dpldh
-  real :: dpldl
-  real :: dpstag
-  real :: dsrav
   real, intent(in) :: dt
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: il
   integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
-  integer :: j
-  integer :: l
   integer, intent(in) :: msg
-  integer :: n
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real, intent(in) :: rog
-  real :: zfh
-  real :: zfl
-  real :: zfm
   !
   !     * multi-level work fields.
   !
@@ -116,7 +98,27 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   integer, intent(in), dimension(ilg) :: mx !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: jt !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: jb !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !
+  real :: afrac
+  real :: aintp
+  real :: aintt
+  real :: arg1
+  real :: arg2
+  real :: arg3
+  real :: arg4
+  real :: arg5
+  real :: atmp
+  real :: dpldh
+  real :: dpldl
+  real :: dpstag
+  real :: dsrav
+  integer :: il
+  integer :: j
+  integer :: l
+  integer :: n
+  real :: zfh
+  real :: zfl
+  real :: zfm
   !
   !     * internal functions.
   !
@@ -186,7 +188,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * interfaces below cloud base.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
@@ -218,7 +220,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * intermediate tendencies from effective fluxes.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do il = il1g,il2g
         if (mb(il) > 0. ) then
           l = jb(il)
@@ -337,7 +339,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     end do
   end do ! loop 530
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev - 1
         do il = il1g,il2g
           if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. &
@@ -535,7 +537,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * including sources and sinks.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       l = ilev
       do il = il1g,il2g
         dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav/dp(il,l) &
@@ -554,7 +556,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !     * include downdraft effects.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do il = il1g,il2g
         j = mx(il)
         dxdt(il,j,n) = dxdt(il,j,n) + sumdx(il,n)
@@ -563,7 +565,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   end do ! loop 700
   !
   return
-end
+end subroutine xtend5
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

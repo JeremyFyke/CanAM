@@ -21,7 +21,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    utendgw,vtendgw,   tsgb,     tf,    sgj, &
                    sgbj, shtxkj,  shxkj,   shtj,   shbj, &
                    shj,   dsgj,   dshj,   cvsg,  zclfc, &
-                   itrphs,   ilwc,   iiwc,  iowat,  iosic, &
+                   iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
                    ilev,    lev,   levs,  ntrac,   ipam, &
                    isavls,saverad,savebeg)
@@ -245,6 +245,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                              ap_rkqmin, &
                              ap_xlmin, &
                              ap_almc_min
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
   !
@@ -319,8 +320,22 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
-
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !
+  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
+  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
+  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
+  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
+  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
 
   !
   !     * internal work arrays.
@@ -422,24 +437,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, dimension(ilg) :: ipblc
   !
   !     * scalars passed in call:
-  !
-  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
-  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
-  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  integer, intent(in)   :: ilwc   !< Tracer index for cloud liquid water \f$[unitless]\f$
-  integer, intent(in)   :: iiwc   !< Tracer index for cloud ice water \f$[unitless]\f$
-  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
-  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
-  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -582,19 +579,15 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer :: lev1
   common /itoplw/ lev1
   !
-  real    :: gamrh
-  real    :: gamrm
-  real    :: beem
-  real    :: alfah
-  real    :: rayon
-  real    :: dvmins
-  real    :: tvfa
-  real    :: tice
-  integer :: msg
-  data      gamrh,      gamrm,      beem,       alfah &
-        /  6.00,       6.00,       10.0,       1.0    /
-  data rayon/6.37122e06/,  dvmins/7.9/
-  data tvfa / 0.608 /, tice/253./, msg/0/
+  real   , parameter :: gamrh = 6.00
+  real   , parameter :: gamrm = 6.00
+  real   , parameter :: beem = 10.0
+  real   , parameter :: alfah = 1.0
+  real   , parameter :: rayon = 6.37122e06
+  real   , parameter :: dvmins = 7.9
+  real   , parameter :: tvfa = 0.608
+  real   , parameter :: tice = 253.
+  integer, parameter :: msg = 0
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.
@@ -615,19 +608,15 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   tw(ttt)     = aw - bw * ttt
   ti(ttt)     = ai - bi * ttt
   !
-  real    :: zero
-  real    :: one
-  real    :: prandtl_min
-  real    :: prandtl_max
-  real    :: xlmin
-  data zero,one /0., 1./
-  data prandtl_min,prandtl_max /1., 3./
-  data xlmin /10./
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
+  real, parameter :: prandtl_min = 1.
+  real, parameter :: prandtl_max = 3.
+  real :: xlmin
   !
   !     * switch to control tiling.
   !
-  integer :: itilvrt
-  data itilvrt /1/
+  integer, parameter :: itilvrt = 1
   xlmin = ap_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
@@ -853,8 +842,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
                  qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                 pressg,crh,itrphs,ztmst,grav,rgas,tvfa,tfrez, &
-                 tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                 pressg,crh,ztmst,grav,rgas,tvfa,tfrez, &
+                 tice,hv,hs,msg,il1,il2,ilg,ilev, &
                  lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &
@@ -1203,7 +1192,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * evaluate tracsfs.
     !
     do n = 1,ntrac
-      if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
+      if (modl_tracers(n)%phs /= 0 .or. n == ilwc .or. n == iiwc) then
 
         call abcvdq6 ( &
                       a,b,c,cl, un ,cdvlt,grav, &
@@ -1409,7 +1398,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine vrtdf22
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

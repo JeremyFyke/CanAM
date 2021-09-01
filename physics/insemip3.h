@@ -65,19 +65,17 @@
       call xtesoa3(xemis,pressg,dshj,eostrow,ipam,ogpp, &
               ioco,iocy,ilg,il1,il2,ilev,lev,ntrac,dtadv)
       call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,dtadv,kount, &
-                jl,lnz0row,fcanrow,icanp1,throw(1,2),gtrowbs, &
+                throw(1,2),gtrowbs, &
                 ustarbs,gtrot(1,iowat),pressg,dshj,dmsorow,edmsrow, &
                 shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
-                flndrow,fwatrow,fnrol, &
-                spotrow,st01row, &
+                flndrow,fwatrow,fnrol,spotrow,st01row, &
                 st02row,st03row,st04row,st06row, &
                 st13row,st14row,st15row,st16row, &
                 st17row,suz0row,pdsfrow,isvdust, &
                 fallrow,fa10row,fa2row,fa1row, &
                 duwdrow,dustrow,duthrow,usmkrow, &
-                clayrow,sandrow,orgmrow,bsfrac,smfrac, &
-                esdrow,ignd,ipam,sicn_crt, &
-                issa,issc,idua,iduc,idms,iso2,saverad,isvchem)
+                bsfrac,smfrac,esdrow,ipam,sicn_crt, &
+                saverad,isvchem)
 !
 !     * anthropogenic and anthropogenically influenced emissions.
 !

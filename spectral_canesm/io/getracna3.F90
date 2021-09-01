@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
-                     indxna,itrnam,itric,itrlvs,itrlvf, &
-                     ijpak,nlon,nlat,gg)
+                     indxna,ijpak,nlon,nlat,gg)
   !
   !     * feb 20/2004 - j.scinocca. new version (getracna3) for gcm13d
   !     *                           onward, passing in and using itrlvs
@@ -18,6 +17,9 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !
   !     * selectively gets non-advected tracers for spectral case.
   !
+  use tracers_info_mod, only: modl_tracers
+  use tracers_defs_mod, only: itrlvf, itrlvs
+
   implicit none
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -33,16 +35,14 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: indxna !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itric !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
   real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
+
+  integer, external :: nc4to8
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -59,9 +59,9 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !--------------------------------------------------------------------------
   do nn = 1,ntracn
     n = indxna(nn)
-    if (itric(n) == 1) then
-      nam = itrnam(n)
-      do l = itrlvs(n),itrlvf(n)
+    if (modl_tracers(n)%ic == 1) then
+      nam = nc4to8(modl_tracers(n)%name)
+      do l = itrlvs,itrlvf
         call getggbx(tracna(1,l,nn),nam,nf,nlon,nlat,0,lh(l),gg)
       end do ! loop 200
     end if

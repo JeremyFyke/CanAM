@@ -1,10 +1,8 @@
-#!/bin/ksh
-
-printf "\n=====>  StageOUT.tsk starts: `date` ###########\n\n"
-
+#!/bin/bash
+_checkpoint 0 "GEM_module StageOUT.tsk"
 nthreads=$(nodeinfo -n ${SEQ_NODE} | grep node.cpu= | cut -d '=' -f 2)
 nthreads=${nthreads##*x}
-if [ $nthreads -lt 1 ] ; then nthreads=1 ; fi
+if [[ ${nthreads} -lt 1 ]] ; then nthreads=1 ; fi
 
 abort_prefix=abort_StageOUT_
 
@@ -14,48 +12,55 @@ dst_mach=$(echo ${target} | cut -d":" -f1)
 dst_dir=$( echo ${target} | cut -d":" -f2)/${DOMAIN}
 ssh ${dst_mach} mkdir -p ${dst_dir}
 
-count=0 ; DOMAIN_number=$SLICE_start
-while [ $DOMAIN_number -le $SLICE_end ] ; do
+count=0
+DOMAIN_number=$(printf "%04d" ${SLICE_start})
+while [[ ${DOMAIN_number} -le ${SLICE_end} ]] ; do
 
   count=$(( count + 1 ))
-  bname=cfg_$DOMAIN_number
+  bname=cfg_$(printf "%04d" ${DOMAIN_number})
   listing=Um_output_${DOMAIN_number}.lis
-  ${TASK_BIN}/Um_download.ksh -src ${TASK_INPUT}/${bname}  \
+  ${TASK_BIN}/Um_download.sh -src ${TASK_INPUT}/${bname}  \
         -dst_mach ${dst_mach} -dst_dir ${dst_dir}          \
         -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1 &
 
-  DOMAIN_number=$((DOMAIN_number+1))
-  if [[ $count -eq $nthreads ]]; then
-    date ; wait ; date
+  DOMAIN_number=$(printf "%04d" $((DOMAIN_number+1)))
+  if [[ ${count} -eq ${nthreads} ]]; then
+    _checkpoint 0 "StageOUT.tsk" ; wait ; _checkpoint 0 "StageOUT.tsk"
     count=0
   fi
 done
-date ; wait ; date
+_checkpoint 0 "StageOUT.tsk" ; wait ; _checkpoint 0 "StageOUT.tsk"
 
 # Check for aborted functions
-touch liste_abort
-find . -name "${abort_prefix}*" > liste_abort
-if [[ $(cat liste_abort | wc -l) -gt 0 ]] ; then
-  echo "ERROR: One or more download function calls aborted"
-  for i in $(cat liste_abort) ; do
-    file=$(echo ${i##*abort_StageOUT_cfg_} | sed 's/_[0-9]*$//')
-    cat Um_output_${file}.lis
-  done
+if [[ $(find . -name "${abort_prefix}*" | wc -l) -gt 0 ]] ; then
+  echo "ERROR: One or more function calls aborted ... see work/Um_output_*.lis listings for details"
   exit 1
 fi
 
-if [ -h ${TASK_INPUT}/Model_npass ] ; then
-  scp $(readlink ${TASK_INPUT}/Model_npass) ${target}
+if [ -n "${Model_npass}" ] ; then
+   wait_period=10 ; maxcnt=12 ; cnt=0
+   while [ ! -f "${Model_npass}" -a $cnt -le $maxcnt ] ; do
+      echo waiting $wait_period sec for file ${Model_npass}
+      date ; sleep $wait_period ; cnt=$((cnt+1))
+   done
+   if [ -f "${Model_npass}" ] ; then
+      scp ${Model_npass} ${target}
+   else
+      printf "\n   WARNING - FILE ${Model_npass} NOT available\n\n"
+   fi
 fi
+#if [[ -h ${TASK_INPUT}/Model_npass ]] ; then
+#  scp $(readlink ${TASK_INPUT}/Model_npass) ${target}
+#fi
 
 # Launch child npass task
 if [[ ${SEQ_XFER} != "stop" ]] ; then
-   echo "$SEQ_LOOP_EXT" | grep "\^last" && last=^last || last=
-   if [[ -n "$SEQ_CONTAINER_LOOP_ARGS" ]]; then
-      $SEQ_BIN/maestro -n $SEQ_CONTAINER/Sortie -s submit ${SEQ_CONTAINER_LOOP_ARGS},Sortie=${StageOUT}${last} -f ${SEQ_XFER}
+   echo "${SEQ_LOOP_EXT}" | grep "\^last" && last=^last || last=
+   if [[ -n "${SEQ_CONTAINER_LOOP_ARGS}" ]]; then
+      ${SEQ_BIN}/maestro -n ${SEQ_CONTAINER}/Sortie -s submit ${SEQ_CONTAINER_LOOP_ARGS},Sortie=${StageOUT}${last} -f ${SEQ_XFER}
    else
-      $SEQ_BIN/maestro -n $SEQ_CONTAINER/Sortie -s submit -l Sortie=${StageOUT}${last} -f ${SEQ_XFER}
+      ${SEQ_BIN}/maestro -n ${SEQ_CONTAINER}/Sortie -s submit -l Sortie=${StageOUT}${last} -f ${SEQ_XFER}
    fi
 fi
 
-printf "\n=====>  StageOUT.tsk ends: `date` ###########\n\n"
+_checkpoint 1 "GEM_module StageOUT.tsk"

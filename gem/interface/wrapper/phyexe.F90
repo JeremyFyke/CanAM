@@ -20,9 +20,7 @@
 !-------------------------------------- licence end --------------------------------------
 !** s/p phyexe
 
-subroutine phyexe (e   ,   d,    f,    v, &
-                 esiz,dsiz, fsiz, vsiz,   &
-                 trnch, kount, ni, nk)
+subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   use debaexe
   use phy_options
@@ -38,7 +36,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   use rdmod,     only : nbs, nbl
   implicit none
   !
-  integer :: esiz !<
   integer :: dsiz !<
   integer :: fsiz !<
   integer :: vsiz !<
@@ -46,7 +43,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   integer :: kount !<
   integer :: ni !<
   integer :: nk !<
-  real :: e(esiz) !<
   real :: d(dsiz) !<
   real, target :: f(fsiz) !<
   real :: v(vsiz) !<
@@ -63,7 +59,6 @@ subroutine phyexe (e   ,   d,    f,    v, &
   ! arguments
   !
   !          - input -
-  ! e        entry    input field
   ! d        dynamics input field
   !
   !          - input/output -
@@ -73,14 +68,11 @@ subroutine phyexe (e   ,   d,    f,    v, &
   ! v        physics tendencies and other output fields from the physics
   !
   !          - input -
-  ! esiz     dimension of e
   ! dsiz     dimension of d
   ! fsiz     dimension of f
   ! vsiz     dimension of v
-  ! dt       timestep  (sec.)
   ! trnch    slice number
   ! kount    timestep number
-  ! icpu     cpu number executing slice "trnch"
   ! n        horizontal running length
   ! nk       vertical dimension
   !

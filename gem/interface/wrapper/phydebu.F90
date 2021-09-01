@@ -1,4 +1,4 @@
-!-------------------------------------- LICENCE BEGIN ------------------------------------
+!-------------------------------------- LICENCE BEGIN ------------------------
 !Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
 !This is free but copyrighted software; you can use/redistribute/modify it under the terms
@@ -12,19 +12,17 @@
 !You should have received a copy of the License/Disclaimer along with this software;
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
-!-------------------------------------- LICENCE END --------------------------------------
+!-------------------------------------- LICENCE END --------------------------
 
 !/@*
-
-#include "cppdef_config.h"
-
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
-   use phy_typedef, only: PHY_ERROR, PHY_OK
+   use rpn_comm_itf_mod
+   use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
    use phy_options
    use phybus, only: entbus, perbus, dynbus, volbus
-   use phybusalloc_mod
-   use ezgrid_mod, only: ezgrid_find_ij0
+   use phybusalloc, only: phybusalloc1
+   use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use debaexe
    use agcm_types_mod, only : agcm_config_type, phys_dims
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
@@ -32,16 +30,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19, only : idist, ican, ilglc, ilgim, levrf
    use em_scenarios_defs, only : irefyra, irefyro
-#if defined (mam)
-      USE MAMRAD_SIZES
-#endif
-!QMW   use mp_p3, only: p3_init
    implicit none
-#include <arch_specific.hf>
+!!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
    !@Arguments
    character(len=*), intent(in) :: F_path_S !# data/tables dir
-   integer, intent(in) :: p_ni,p_nj,p_nk    !# horiz and vert dimensions
+   integer, intent(in) :: p_ni, p_nj, p_nk  !# horiz and vert dimensions
    !@return
    integer :: F_istat
    !@Author B. Bilodeau (Spring 1994)
@@ -111,45 +105,30 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !          3) it constructs the 3 main buses dictionaries.
    !*@/
 #include <msg.h>
-#include <WhiteBoard.hf>
-   include "phygrd.cdk"
-
+#include <rmnlib_basics.hf>
    character(len=512) :: fstfile
    integer :: rad_iu
-   logical :: exist, ok
-   integer :: i, n, ier, lcl_lni, lcl_lnj
+   integer :: lcl_lni, lcl_lnj
    integer :: ksalb
    real    :: pinv, fvort, pii
    real*8  :: ptoit_8
-   integer :: mynode
-   integer, external :: msg_getUnit
    integer, external :: nc4to8
 
-!QMW>>>
    real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
            f12_ppm, f113_ppm, f114_ppm
    common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
                    f12_ppm, f113_ppm, f114_ppm
-!QMW<<<
 
+   integer :: mynode, ier
    !---------------------------------------------------------------------
-   integer :: nlevs
-   real, dimension(p_nk+1) :: hybm
-   type(agcm_config_type) :: gcm_config
-
    F_istat = PHY_ERROR
 
-   if (date(14) == 0 .or. delt == 0.) then
-      call msg(MSG_ERROR,'(phydebu) VARIABLES: date,delt NOT INITIALIZED')
+   if (jdateo == 0 .or. delt == 0.) then
+      call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')
       return
    endif
 
-   mynode = msg_getUnit(MSG_INFO)
-   if (mynode <= 0) then
-      mynode = -1
-   else
-      mynode = 0
-   end if
+   call rpn_comm_rank(RPN_COMM_GRID, mynode, ier)
 
    ier = wb_get('model/Vgrid/ptop', ptoit_8)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
@@ -309,21 +288,17 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
    ! BUSENT, BUSDYN, BUSPER and BUSVOL
    ! - - - - - - - - - - - - - - - - -
-   call phybusinit(p_ni,p_nk)
-
-   nullify(entbus, perbus, dynbus, volbus)
-   call phybusalloc(p_nj, entbus, perbus, dynbus, volbus)
-
-   if (.not.(associated(entbus).and.associated(perbus).and.associated(dynbus).and.associated(volbus))) then
-      call msg(MSG_ERROR,'(phydebu) Problem getting physics bus pointers')
+   call phybusinit(p_ni, p_nk)
+   if (phy_error_L) then
+      call msg(MSG_ERROR,'(phydebu) Problem in phybusinit')
       return
    endif
 
-   dynbus = 0.
-   entbus = 0.
+   nullify(entbus, perbus, dynbus, volbus)
+   ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
+   if (phy_error_L .or. .not.RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK
-!!$   phy_init_ctrl = PHY_CTRL_INI_OK
    !----------------------------------------------------------------------
    return
 end function phydebu2

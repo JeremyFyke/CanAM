@@ -79,7 +79,7 @@ ifneq (,$(DEBUGMAKE))
 $(info ## ==== Makefile.user.mk [END] ========================================)
 endif
 
-CCCMAPHY_VERSION = 4.8-LTS.13
+CCCMAPHY_VERSION = 5.1-RC1
 
 #SRCPATH_INCLUDE := $(CONST_SRCPATH_INCLUDE)
 #VPATH           := $(CONST_VPATH) #$(ROOT)/$(CONST_BUILDSRC)

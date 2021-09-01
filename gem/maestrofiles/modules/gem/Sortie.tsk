@@ -91,7 +91,7 @@ transfer(){
 
 # Process available files in the input directory
 domain_list=$(ls -1d ${TASK_WORK}/cfg_* || true)
-for file in ${domain_list} ; do 
+for file in ${domain_list} ; do
 
    mydomain=$(basename ${file})
    size=$(du -s -m ${TASK_WORK}/${mydomain})
@@ -109,16 +109,16 @@ for file in ${domain_list} ; do
          # Determine the file type
          type=$(basename ${fn} | cut -c1-2)
          levl=$(printf "%-2s" ${type} | cut -c2 | sed 's/[0-9]//g')
-         if [[ "${levl}"x == ""x || "${levl}"x == " "x ]] ; then 
+         if [[ "${levl}"x == ""x || "${levl}"x == " "x ]] ; then
             levl=$(printf "%-2s" ${type} | cut -c1)
             type="ZZ"
          fi
-         
+
          # Sort files into type-specific directories on transfer
          fname_dest=$(basename ${fn})
          case "$type" in
             "dm" | "dp" | "dh" | "pm" | "pp" | "ph")
-               
+
                nn=$(basename $fn | cut -c 3-12 | sed 's/[a-zA-Z]//' | wc -m)
                if [ $nn -ge 10 ] ; then
                   case "$levl" in
@@ -154,7 +154,7 @@ for file in ${domain_list} ; do
                path_dest=other
                ;;
          esac
-         
+
          # Transfer up to "$nthreads" files simultaneously
          set -ex
          ext=$(echo $fn | sed 's|/|_|g')
@@ -238,5 +238,34 @@ if [ -n "${MOD_GEM_tailsubmit}" ] ;then
       fi
    fi
 fi
+
+
+#>>> Added by ryj001 to convert data format and to submit CCCma diagnostics jobstring
+# get model delt (time step of GEM run)
+delt=$(fetchnml.sh Step_dt      step ${SEQ_EXP_HOME}/configs/gem_settings.nml | sed 's/\.//')
+
+# get rstr interval (this is the interval of each Runmod job)
+rstr=$(fetchnml.kh Fcst_rstrt_S step ${SEQ_EXP_HOME}/configs/gem_settings.nml)
+[[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
+
+# get freq interval (this is the interval of each StageOUT/Sortie/Post job)
+freq=$(fetchnml.sh Out3_postproc_fact gem_cfgs ${SEQ_EXP_HOME}/configs/gem_settings.nml)
+[[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}
+
+# get steps in a full year, steps in each rstr and each freq interval
+yearstep=$(((3600/delt)*8760))
+freqstep=$(((3600/delt)*freq))
+rstrstep=$(((3600/delt)*rstr))
+
+# get the last step of the current Sortie/Post slice
+laststep=${Sortie#*_}
+laststep=${laststep%^last}
+
+yendstep=$(((laststep/yearstep)*yearstep))
+if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
+  $SEQ_BIN/maestro -n $SEQ_CONTAINER/Post -s submit -l Post=${Sortie} -f ${SEQ_XFER}
+fi
+#<<< Added by ryj001 to convert data format and to submit CCCma diagnostics jobstring
+
 
 printf "\n=====>  Sortie.tsk ends: `date` ###########\n\n"

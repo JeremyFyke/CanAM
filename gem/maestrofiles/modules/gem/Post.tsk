@@ -1,16 +1,17 @@
-#
-printf "\n=====>  Post.tsk starts: `date` ###########\n\n"
+#!/bin/bash
+
+ _checkpoint 0 "GEM_module Post.tsk"
 
 # Keep lines 5~25 although they have been moved to Sortie.tsk
 # get model delt (time step of GEM run)
-delt=$(Um_fetchnml2.ksh Step_dt      step ${dirconfig}/gem_settings.nml | sed 's/\.//')
+delt=$(fetchnml.sh Step_dt      step ${dirconfig}/gem_settings.nml | sed 's/\.//')
 
 # get rstr interval (this is the interval of each Runmod job)
-rstr=$(Um_fetchnml2.ksh Fcst_rstrt_S step $dirconfig/gem_settings.nml)
+rstr=$(fetchnml.sh Fcst_rstrt_S step $dirconfig/gem_settings.nml)
 [[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
 
 # get freq interval (this is the interval of each StageOUT/Sortie/Post job)
-freq=$(Um_fetchnml2.ksh Out3_postproc_fact gem_cfgs $dirconfig/gem_settings.nml)
+freq=$(fetchnml.sh Out3_postproc_fact gem_cfgs $dirconfig/gem_settings.nml)
 [[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}        
 
 # get steps in a full year, steps in each rstr and each freq interval
@@ -51,12 +52,9 @@ if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((lastste
   cd $dirpost
   
   # postyear and postmon are postjob and diagjob to be done
-  typeset -Z4 postyear
-  typeset -Z2 postmon
-
+  m1=1; m2=12
   postyear=$((thisyear-1)) 
-  m1=01; m2=12
-  for postmon in $(seq $m1 $m2); do
+  for postmon in $(seq -w $m1 $m2); do
     ($TASK_BIN/gem5.postmon $runid $postyear $postmon > $RUNPATH/listings/postjob_${runid}_${postyear}${postmon}.log 2>&1) &
     sleep 3
   done
@@ -67,5 +65,4 @@ else
   echo "*** This Post slice is NOT a year-end slice. Nothing has been done ***"
 fi
     
-printf "\n=====>  Post.tsk ends: `date` ###########\n\n"
-
+ _checkpoint 1 "GEM_module Post.tsk"

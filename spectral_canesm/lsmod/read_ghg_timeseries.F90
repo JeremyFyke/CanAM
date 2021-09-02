@@ -35,7 +35,7 @@ subroutine read_ghg_timeseries()
   ! f114 - cfc-114
   !-----------------------------------------------------------
 
-  use ghgts2_defs
+  use ghgts_defs
 
   implicit none
 

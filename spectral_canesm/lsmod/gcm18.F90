@@ -473,6 +473,9 @@ program gcm18
   use cpl_agcm
 
   use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
+  use em_scenarios_defs, only : irefyra, irefmne, irefyre, irefyro, &
+                                irefyrv, irefmnv, ivtau, ioffyrv,   &
+                                interp_ghgts
 #if defined relax
       use relax_parm_defs
 #endif
@@ -583,7 +586,6 @@ program gcm18
   integer :: inx
   integer :: iocean
   integer :: ioff
-  integer :: ioffyrv
   integer :: ioffz
   integer :: ios
   integer :: iosic
@@ -592,12 +594,6 @@ program gcm18
   integer :: ioztyp4
   integer :: ipio
   integer :: ir
-  integer :: irefmnv
-  integer :: irefyra
-  integer :: irefyre
-  integer :: irefmne
-  integer :: irefyro
-  integer :: irefyrv
   integer :: irlic
   integer :: irlwt
   integer :: isavdts
@@ -617,7 +613,6 @@ program gcm18
   integer :: itrspec
   integer :: iu
   integer :: iulak
-  integer :: ivtau
   integer :: ix
   integer :: ixd
   integer :: ixp
@@ -1219,8 +1214,6 @@ real :: tnc_wg1(ip0j) !<
   real*8 :: steps_this_year !<
   real*8 :: curr_time !<
 
-  !     * logical :: switch used to flag interpolation of ghg time series
-  logical :: interp_ghgts=.false. !<
 #if (defined(radforce) || defined(rad_flux_profs))
 integer, dimension(levrf) :: lr !<
 #endif
@@ -1761,14 +1754,15 @@ real, target  , dimension(205120) :: flatupak !<
   nuem=0
   nuvt=0
   nutp=0
+  !
+! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+
+  call init_em_scenarios(modl_dat_iu, mynode)
+
+!
   iexplvol=0
 #if defined explvol
       iexplvol=1
-
-!     * read the stratospheric aerosol namelist
-
-      call init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau,ioffyrv)
-
 !
 !     * open the file containing volcanic optical depth values
 !
@@ -1812,10 +1806,6 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 #if defined carbon
 #ifndef specified_co2
-!
-!     * read the surface anthropogenic co2 emissions namelist
-!
-      call init_em_co2_scenario(irefyre,irefmne,mynode)
 !
 !     * open the file containing surface anthropogenic emissions values
 !
@@ -2957,9 +2947,7 @@ vtaupal=0.
       rewind nutp
 #endif
   !
-  call init_ghg_scenario2(interp_ghgts, mynode)
-  call init_aerosol_scenario(irefyra,mynode)
-  call init_ozone_scenario(irefyro,mynode)
+  call init_ghg_scenario2(mynode)
   !
   !     * error inconsistency checks.
   !

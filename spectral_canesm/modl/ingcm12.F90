@@ -30,6 +30,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * prints model controls and parameters.
   !     * for use with model versions gcm13 or later which support
   !     * runs with surface tracer flux input.
+  use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
 
   implicit none
   real, intent(inout) :: avgps
@@ -259,7 +260,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
       !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
       !       * successful completion of model run (used at the script level).
 
-      write(6,6008)
+      write(STDOUT,6008)
       call ofappnd(98,'Switches','FORMATTED',ios)
       write(98,9000) 'g0 0'
       close (98)
@@ -287,7 +288,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     if (.not. ok)        call               xit('INGCM12',-5)
 
     !         alabl=f(1)
-    kstart=nint(f(2))
+    kstart_from_restart=nint(f(2))
     ilev=nint(f(3))
     do l=1,ilev
       sg(l)=f(3+l)
@@ -344,20 +345,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
       sh(i)   =f(4+i+ilev)
     end do ! loop 100
 
-    ! compare kstart between restart and namelist
-    !   (can be extended to included other checks)
-    write(6,*) 'INGCM : kstart in restart   ', kstart_from_restart
-    write(6,*) '        kstart from namelist', kstart
-    if ( kstart_from_restart /= kstart ) then
-        if ( agcm_rstctl == 0 ) then
-            ! just output a warning
-            write(6,*) 'Kstart from input restart is different than that from the ingcm namelist!'
-        elseif ( agcm_rstctl == 1 ) then
-            ! exit!
-            write(6,*) 'Kstart is not consistent between ingcm namelist and input restart! Bailing!'
-            call xit('INGCM12 - kstart check', -1)
-        endif
-    endif
 
     if (10*ntrac+22>mx) call              xit('INGCM12',-11)
     !
@@ -398,10 +385,24 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     end if
   end if
 
+  ! compare kstart between restart and namelist
+  !   (can be extended to included other checks)
+  write(STDOUT,*) 'INGCM : kstart in restart   ', kstart_from_restart
+  write(STDOUT,*) '        kstart from namelist', kstart
+  if ( kstart_from_restart /= kstart ) then
+    if ( agcm_rstctl == 0 ) then
+      ! just output a warning
+      write(STDERR,*) 'Kstart from input restart is different than that from the ingcm namelist!'
+    elseif ( agcm_rstctl == 1 ) then
+      ! exit!
+      write(STDERR,*) 'Kstart is not consistent between ingcm namelist and input restart! Bailing!'
+      call xit('INGCM12 - kstart check', -1)
+    endif
+  endif
+
   ! initialize time parameters from kstart and delt
-  call init_time_params(kstart=kstart, delt=delt, iyear=iyear,  &
-                        iday=iday, lday=lday, mday=mday, mdayt=mdayt, &
-                        ndays=ndays, nsecs=nsecs, imdh=imdh)
+  call init_time_params(kstart, delt, iyear, iday, lday, mday, mdayt, &
+                        ndays, nsecs, imdh)
 
   if (ilev/=nilev) call                      xit('INGCM12',-14)
   if (levs/=nlevs) call                      xit('INGCM12',-15)
@@ -410,19 +411,19 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     !
     !     * print out model parameters.
     !
-    write(6,6010) kstart,ksteps,ktotal,kfinal,ifdiff,newrun
-    write(6,6015) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg,istr,ishf
-    write(6,6018) iocean,icemod
-    write(6,6020) ilg,ilat,ilev,levs,lrlmt
-    write(6,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
-    write(6,6023) ilaun
+    write(STDOUT,6010) kstart,ksteps,ktotal,kfinal,ifdiff,newrun
+    write(STDOUT,6015) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg,istr,ishf
+    write(STDOUT,6018) iocean,icemod
+    write(STDOUT,6020) ilg,ilat,ilev,levs,lrlmt
+    write(STDOUT,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
+    write(STDOUT,6023) ilaun
     call writlev  (sg,ilev,' SG ')
     call writlev  (sh,ilev,' SH ')
-    write(6,6025) lay,icoord,ptoit
-    write(6,6026) delt
-    write(6,6030) idiv
-    write(6,6050) avgps
-    write(6,6060) iyear,imdh
+    write(STDOUT,6025) lay,icoord,ptoit
+    write(STDOUT,6026) delt
+    write(STDOUT,6030) idiv
+    write(STDOUT,6050) avgps
+    write(STDOUT,6060) iyear,imdh
   end if
 
   return

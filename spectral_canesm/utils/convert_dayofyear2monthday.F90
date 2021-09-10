@@ -22,10 +22,9 @@ subroutine convert_dayofyear2monthday(day_of_year, month, day)
     !=================
     integer :: i,j
     integer, dimension(12) :: month_end_days = [31,59,90,120,151,181,212,243,273,304,334,365] ! last Julian day of each month
-    integer, last_day_of_year = month_end_days(ubound(month_end_days))
 
-    if ( day_of_year > last_day_of_year ) then
-        write(error_unit,*) "convert_dayofyear2monthday: input 'day_of_year' can't be greater than", last_day_of_year
+    if ( day_of_year > 365 ) then
+        write(STDERR,*) "convert_dayofyear2monthday: input 'day_of_year' can't be greater than 365"
         call xit("convert_dayofyear2monthday", "-1")
     end if
 

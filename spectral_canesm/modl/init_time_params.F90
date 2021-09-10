@@ -54,25 +54,25 @@ subroutine init_time_params(kstart, delt, iyear,  &
     ! determine date associated with kstart
     seconds_since_kount0        = kstart*delt
     number_of_years_passed      = seconds_since_kount0/seconds_in_a_year
-    day_of_year                 = mod( seconds_since_kount0, seconds_in_year )/seconds_in_a_day + 1
+    day_of_year                 = mod( seconds_since_kount0, seconds_in_a_year )/seconds_in_a_day + 1
     seconds_into_current_day    = seconds_since_kount0 - (number_of_years_passed*seconds_in_a_year + day_of_year*seconds_in_a_day)
 
     date_year    = number_of_years_passed + 1                   ! start from year 1
     call convert_dayofyear2monthday(day_of_year, date_month, date_day)
     date_hour    = seconds_into_current_day/seconds_in_a_hour
-    date_seconds = mod( seconds_int_current_date, seconds_in_a_hour)
+    date_seconds = mod( seconds_into_current_day, seconds_in_a_hour)
 
     ! make sure iyear is consistent with kstart
     if ( iyear /= date_year ) then
-        write(error_unit,*) "iyear", iyear, "is not consistent with the year derived from kstart!", kstart
+        write(STDOUT,*) "iyear", iyear, "is not consistent with the year derived from kstart!", kstart
         call xit("init_time_params", -1)
     end if 
     
     ! assign output params
     iday  = day_of_year
-    call getlday(lday=lday, iday=iday)
+    call getlday(lday, iday)
     mday  = iday
-    call getmdayt(mdayt=mdayt, mdayt1=dummy_var1, iday=iday, mon=dummy_var2, mon1=dummy_var3)
+    call getmdayt(mdayt, dummy_var1, iday, dummy_var2, dummy_var3)
     ndays = number_of_years_passed*365 + day_of_year
     nsecs = date_seconds
     imdh  = 10000*date_month + 100*date_day + date_hour

@@ -3563,11 +3563,18 @@ rflndpak=flndpak+flkupak+flkrpak
 
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
-      kount,kfinal,delt,rflndpak,earth_radius, &
-      lon_coord,lat_coord,gauss_wgt,cell_area, &
-      with_biogeochem,with_agcm_river_routing)
+                                kount,kfinal,delt,rflndpak,earth_radius, &
+                                lon_coord,lat_coord,gauss_wgt,cell_area, &
+                                with_biogeochem,with_agcm_river_routing)
 #endif
-!
+      !===================
+      ! Main loop structure
+      !===================
+      ! - the full loop only executed at the end of a coupling cycle (kount = ktotal) 
+      ! - if kount < ktotal, a sub-loop is used for the main time-stepping (see 200 continue loop)
+      ! - note this loop is exited well before it reaches the final icount value
+      !     by setting last_loop = .true., which triggers a sending of a STOP condition
+      !     to the coupler, which then triggers the 'go to 999' line to break from it
       do icount = 1, 9999999
 !
 #if defined timers
@@ -3577,9 +3584,9 @@ rflndpak=flndpak+flkupak+flkrpak
       end if
 #endif
 !
-if (mynode==0) then
-    call recv_data_rec(msg, cpl_master, "MSG")
-end if
+      if (mynode==0) then
+        call recv_data_rec(msg, cpl_master, "MSG")
+      end if
 
       msg_mpi = msg(1)
 
@@ -3711,10 +3718,9 @@ end if
       snopat8=snopat(:,iosic)
       fcoopak8=0.
 !
-      call coupler_in( &
-  gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
-  int(ijpak,kind=8),int(lon1,kind=8), &
-  int(ilat,kind=8),int(nlat,kind=8))
+      call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+                        int(ijpak,kind=8),int(lon1,kind=8), &
+                        int(ilat,kind=8),int(nlat,kind=8))
 !
       gtpat(:,iowat)=gtpat8
       sicpak=sicpak8
@@ -3722,9 +3728,8 @@ end if
       snopat(:,iosic)=snopat8
       fcoopak=fcoopak8
 #else
-      call coupler_in( &
-  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
-  ijpak,lon1,ilat,nlat)
+      call coupler_in( gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
+                        ijpak,lon1,ilat,nlat)
 #endif
 !
       call cpu_time(secm2)
@@ -3859,7 +3864,7 @@ end if
                  irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
       else if (ivtau == 2) then ! ethz
          call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
- sw_ext_sa_pal, &
+                                  sw_ext_sa_pal, &
                                   sw_ssa_sa_pak, &
                                   sw_ssa_sa_pal, &
                                   sw_g_sa_pak, &
@@ -3877,7 +3882,7 @@ end if
                                   pressure_sa_pak, &
                                   pressure_sa_pal, &
                                   incd, & ! input
- kount, &
+                                  kount, &
                                   irefyrv, &
                                   irefmnv, &
                                   ioffyrv, &
@@ -3925,9 +3930,7 @@ end if
 !     * get new ctem vegegation fraction set if have reached
 !     * new mid-month on final coupling step of day.
 !
-      if (gmt==0. .and. &
-    iday==start_days_of_months(month)+14 .and. &
-    lndcvrmod==12345) then
+      if (gmt==0. .and. iday==start_days_of_months(month)+14 .and. lndcvrmod==12345) then
         call getctemf (nuluc,newfpat,prefpat,c_clim_time, &
                   month,iday, &
                   lndcvryr1,lndcvryr2, &
@@ -3939,7 +3942,7 @@ end if
 !     * interpolate solar constant variability to current time step.
 !
       sv_curr_time=(iyear-sv_start_year)*3.1536e7 &
-              + (day-1.0)*86400
+                    + (day-1.0)*86400
       call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
@@ -3983,8 +3986,8 @@ end if
       !--- to current daily ppm value.
       !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
 
-      call interp_specified_anncycle_co2 (co2_lowlev_anncycle, &
-          delt,gmt,iday,mdayt)
+      call interp_specified_anncycle_co2(co2_lowlev_anncycle, &
+                                            delt,gmt,iday,mdayt)
       co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
 #endif
 #endif
@@ -5980,9 +5983,12 @@ end if
       offset_co2_mmr_lowlev  = co2_mmr_lowlev - txlco2
 #endif
 #endif
-      !
-      !     * check if this is the last job step.
-      !
+
+      !=================================================
+      ! Check if we reached the end of a coupling cycle
+      !=================================================
+      ! - If reached the end of a coupling cycle allow the full icount loop
+      !   to continue, else we jump back to 200 continue
       if (kount<ktotal) goto 200
       !----------------------------------------------------------------------
       !     * section 6 - save restart information.
@@ -6214,35 +6220,33 @@ end if
         write(6,6013) kount,(secm3-secm2)*1000.
       end if
 #if defined use_canam_32bit
-      call coupler_out( &
-  real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
-  real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
-  real(rofopal,kind=8), &
-  real(rivogrd,kind=8), &
-  real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
-  real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
-  real(ofsgpal,kind=8), &
-  real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
-  real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
-  real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
-  real(gtpax(:,iosic),kind=8), &
-  real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
-  real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
-  real(bwgipal,kind=8), &
-  int(ntrac,kind=8),int(ijpak,kind=8), &
-  int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
-  int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
-  int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
+      call coupler_out(   real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
+                          real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
+                          real(rofopal,kind=8), &
+                          real(rivogrd,kind=8), &
+                          real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
+                          real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
+                          real(ofsgpal,kind=8), &
+                          real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
+                          real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
+                          real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
+                          real(gtpax(:,iosic),kind=8), &
+                          real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
+                          real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
+                          real(bwgipal,kind=8), &
+                          int(ntrac,kind=8),int(ijpak,kind=8), &
+                          int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
+                          int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
+                          int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
 #else
-      call coupler_out( &
-  ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
-  rofopal,rivogrd, &
-  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
-  fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
-  slimplw,slimpsh,slimplh,gtpax(1,iosic), &
-  hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
-  ntrac,ijpak,lon1,ilat,nlat,mynode, &
-  luia,khem,npgg,k,ngll,ico2)
+      call coupler_out(   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
+                          rofopal,rivogrd, &
+                          gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
+                          fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
+                          slimplw,slimpsh,slimplh,gtpax(1,iosic), &
+                          hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
+                          ntrac,ijpak,lon1,ilat,nlat,mynode, &
+                          luia,khem,npgg,k,ngll,ico2)
 #endif
       call cpu_time(secm4)
       if (mynode==0) then

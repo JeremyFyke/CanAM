@@ -306,8 +306,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     lrlmt=nint(f(2))
     ilg=nint(f(3))
     ilat=nint(f(4))
-    iday=nint(f(5))
-    gmt=f(6)
 
     !
     !         * input data record #3.
@@ -322,24 +320,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     newrun=1
     levs  =levs1
     if (levs>ilev) levs=ilev
-    lday  =iday
-    mday  =iday
-    mdayt =iday
-    nsecs =nint(gmt*3600.)
-    ndays =0
-    !
-    !         * initialize year-month (used for amip-like runs).
-    !
-    mm=0
-    do n=1,12
-      if (iday>=nfdm(n).and.iday<nfdm(n+1) .and. mm==0) then
-        mm=n
-        idd=iday-nfdm(n)+1
-      end if
-    end do ! loop 50
-    if (mm==0) call                        xit('INGCM12',-8)
-    ihh=nint(gmt)
-    imdh = 10000*mm + 100*idd + ihh
     !--------------------------------------------------------------------
   else
     !         * for a restart, nusp is a file produced by a previous run
@@ -390,12 +370,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     ilat   =nint(f(2))
     levs   =nint(f(3))
     dt     =f(4)
-    iday   =nint(f(5))
-    lday   =nint(f(6))
-    mday   =nint(f(7))
-    mdayt  =nint(f(8))
-    ndays  =nint(f(9))
-    nsecs  =nint(f(10))
     avgps  =f(11)
     if (levoz/=nint(f(12))) call xit('INGCM12',-13)
     qsrcrat=f(13)
@@ -422,25 +396,12 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
         xsclm  (n)=f(22+9*ntrac+n)
       end do ! loop 200
     end if
-    !
-    !         * read-in additional data record for multi-year sst/ice runs.
-    !         * input data record #3.
-    !         * this will only not be found if running from an old restart
-    !         * file which was generated before the "MYRSSTI" option was
-    !         * added. in that case, rewind the file so that the spectral
-    !         * data can be successfully found in the restart subroutine.
-    !
-    call getfld2(nusp,f,nc4to8("DATA"),-1,-1,-1,ibuf,mx,ok)
-    if (.not. ok) then
-      if (mynode==0)  write(6,6070)
-      iyear=0
-      imdh=0
-      rewind nusp
-    else
-      iyear = nint(f(1))
-      imdh  = nint(f(2))
-    end if
   end if
+
+  ! initialize time parameters from kstart and delt
+  call init_time_params(kstart=kstart, delt=delt, iyear=iyear,  &
+                        iday=iday, lday=lday, mday=mday, mdayt=mdayt, &
+                        ndays=ndays, nsecs=nsecs, imdh=imdh)
 
   if (ilev/=nilev) call                      xit('INGCM12',-14)
   if (levs/=nlevs) call                      xit('INGCM12',-15)

@@ -3456,7 +3456,7 @@ else
                 lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,               &
                lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,       &
                lsa,    lev,   ibuf,   idat,  ijpak,                               &
-             kount,  lrlmt,   khem,     sg,     sh,                               &
+             -1   ,  lrlmt,   khem,     sg,     sh,                               &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,       &
                lay, icoord,  ptoit,  moist, itrvar,                               &
              indxa,                                                               &

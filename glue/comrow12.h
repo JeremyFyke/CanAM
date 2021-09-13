@@ -672,6 +672,7 @@ real :: lw_g_sa_rol !<
   integer :: isndrot
   integer :: ndtfrow
   integer :: netfrow
+  real :: noxdrow !<
   real :: o3crol
   real :: o3crow
   real :: o3rol
@@ -2263,7 +2264,6 @@ common /row/ flcdrol (ilg,ilev+2) ! downward clear-sky longwave flux profile
       common /row/ tcsrow (ilg)
 #endif
 #if defined xtrachem
-real :: noxdrow !<
 !
       common /row/ dd4row (ilg)
       common /row/ dox4row(ilg)

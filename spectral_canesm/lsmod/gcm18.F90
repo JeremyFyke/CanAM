@@ -1,5 +1,4 @@
 #include "cppdef_config.h"
-!! --- NEW: #define gaschem
 #define with_coupled_
 #define with_mpi_
 !! --- NEW: #define with_COUPLED_
@@ -482,7 +481,12 @@ program gcm18
 #endif
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
-  use tracer_corr_defs
+
+  use tracers_info_mod, only: modl_tracers, ico2, iso4, itraflx, itrinit, co2_xsfxcorr
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
+                              ! tracer correction parameters
+                              reset_tracer_at_kount, &
+                              reset_tracer_corr, reset_xsfx_corr
   implicit none
   real :: a
   real :: acg
@@ -537,33 +541,6 @@ program gcm18
   real :: hs
   real :: hv
 
-  ! Variable names for default tracer index numbers
-  integer :: ilwc
-  integer :: iiwc
-  integer :: ibco
-  integer :: ibcy
-  integer :: ioco
-  integer :: iocy
-  integer :: issa
-  integer :: issc
-  integer :: idua
-  integer :: iduc
-  integer :: idms
-  integer :: iso2
-  integer :: iso4
-  integer :: ihpo
-  integer :: ih2o
-  integer :: ico2
-  ! Additional tracer index values for gas-phase chemistry tracers
-#if defined (gaschem)
-  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
-  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
-  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
-  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3
-  integer :: itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh
-  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#endif
   integer :: i
   integer :: ibuf
   integer :: ibuf2
@@ -637,12 +614,7 @@ program gcm18
   integer :: istr
   integer :: isulf
   integer :: itrac
-  integer :: itraflx
-  integer :: itrinit
-  integer :: itrlvf
-  integer :: itrlvs
   integer :: itrspec
-  integer :: itrvar
   integer :: iu
   integer :: iulak
   integer :: ivtau
@@ -708,7 +680,6 @@ program gcm18
   integer :: mm
   integer :: mn
   integer :: mnk
-  integer :: moist
   integer :: mon
   integer :: mon1
   integer :: mon2
@@ -804,9 +775,6 @@ program gcm18
   real :: ptoit
   real :: qfso
   real :: qfsot
-  real :: qmin
-  real :: qrefl
-  real :: qrefu
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -837,15 +805,10 @@ program gcm18
   real :: sgb
   real :: sh
   real :: shb
-  real :: smin
   real :: solar_c
-  real :: spow
-  real :: sref
   real :: tficq
   real :: tficqm
-  real :: tficxm
   real :: tfrez
-  real :: tmin
   real :: tracna
   real :: tref
   real :: trigs
@@ -858,79 +821,13 @@ program gcm18
   real :: wpm
   real :: wpp
   real :: ww
-  real :: xmin
-  real :: xp0
-  real :: xpm
-  real :: xpow
-  real :: xpp
-  real :: xref
-  real :: xscl0
-  real :: xsclm
   real :: xsfx
-  real :: xsrc0
-  real :: xsrcm
-  real :: xsrcrat
   real :: xsrcratl
-  real :: xsrcrm1
   real :: xtvi
   real :: xxref
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-#if (defined(pla) && defined(pam))
-  integer :: ia01
-  integer :: ia02
-  integer :: ia03
-  integer :: ia04
-  integer :: ia05
-  integer :: ia06
-  integer :: ia07
-  integer :: ia08
-  integer :: ia09
-  integer :: ia10
-  integer :: ia11
-  integer :: ia12
-  integer :: ia13
-  integer :: ia14
-  integer :: ia15
-  integer :: ia16
-  integer :: ia17
-  integer :: ia18
-  integer :: ia19
-  integer :: ia20
-  integer :: ia21
-  integer :: ia22
-  integer :: ia23
-  integer :: ia24
-  integer :: ia25
-  integer :: ia26
-  integer :: ia27
-  integer :: ia28
-  integer :: ia29
-  integer :: ia30
-  integer :: ia31
-  integer :: ia32
-  integer :: ia33
-  integer :: ia34
-  integer :: ia35
-  integer :: ia36
-  integer :: ia37
-  integer :: ia38
-  integer :: ia39
-  integer :: ia40
-  integer :: ia41
-  integer :: ia42
-  integer :: ia43
-  integer :: ia44
-  integer :: ia45
-  integer :: ia46
-  integer :: ia47
-  integer :: ia48
-  integer :: ia49
-  integer :: ia50
-  integer :: igs6
-  integer :: igsp
-#endif
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1058,6 +955,23 @@ real*8 :: w2_agcm !<
   !     * get fields.
   !
 #include "com15i.h"
+  !
+  !     * Arrays for tracer conservation (itrvar/="   Q").
+  !
+  real, dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
+  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
   !
   !     * equivilent "LS","LH" arrays for new saved gwd fields.
   !
@@ -1310,41 +1224,7 @@ real :: tnc_wg1(ip0j) !<
 #if (defined(radforce) || defined(rad_flux_profs))
 integer, dimension(levrf) :: lr !<
 #endif
-
-  !     * icom is i/o buffer space only. icomsc is used for scratch (work)
-  !     * arrays. this is different for previous versions where sc() was
-  !     * part of icom.
   !
-  !     * common block to hold index of tracers.
-  !
-#if (defined(pla) && defined(pam))
-  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-  common /itrind/ ia01,ia02,ia03,ia04,ia05
-  common /itrind/ ia06,ia07,ia08,ia09,ia10
-  common /itrind/ ia11,ia12,ia13,ia14,ia15
-  common /itrind/ ia16,ia17,ia18,ia19,ia20
-  common /itrind/ ia21,ia22,ia23,ia24,ia25
-  common /itrind/ ia26,ia27,ia28,ia29,ia30
-  common /itrind/ ia31,ia32,ia33,ia34,ia35
-  common /itrind/ ia36,ia37,ia38,ia39,ia40
-  common /itrind/ ia41,ia42,ia43,ia44,ia45
-  common /itrind/ ia46,ia47,ia48,ia49,ia50
-  common /itrind/ igs6,igsp,ico2
-#elif defined (gaschem)
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
-                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
-                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
-                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
-                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
-                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#else
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-#endif
   !
   common /istind  / iulak, irlwt, irlic, iowat, iosic
   !
@@ -1640,9 +1520,6 @@ integer, dimension(12) :: start_days_of_months !<
   logical :: kactd !<
   logical :: krad !<
   logical :: pffrc !<
-  integer :: ntracp !<
-  integer, dimension(ntrac) :: iaindt !<
-  integer, allocatable, dimension(:) :: iaind !<
 #if defined use_cosp
 integer :: llidar !<
 integer :: lradar !<
@@ -1654,7 +1531,7 @@ integer :: llidartemp !<
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
-! 
+!
 integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
 integer :: isf  !< loop index for PAM options in zeroacc4.h
 integer :: isg  !< loop index for PAM options in saveacc6.h
@@ -1716,10 +1593,17 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 
 
+! *  array of tracer control to indicate whether each tracer is advected or not
+  integer :: itradv(ntrac)
+! *  Tracers info output file unit number
+  integer :: tracers_info_ou
+
+  integer :: modl_dat_iu     !< modl.dat unit number
   !======================================================================
 #include "comopen10.h"
   call cpu_time(secm0)
-  open(5,file='modl.dat')
+  modl_dat_iu = 5
+  open(modl_dat_iu,file='modl.dat')
   !
   !     * perform consistency checks on "PARMSUB" parameters and calculate
   !     * ipid work space dimensions.
@@ -1969,8 +1853,6 @@ real, target  , dimension(205120) :: flatupak !<
           action='READ')
   end if
 
-  call init_tracer_corr(mynode)
-
   !---------------------------------------------------------------------
   !     * section 0. read model controls and initialize constants.
   !                  set buffer units and grid slice dimension sizes.
@@ -2008,8 +1890,8 @@ real, target  , dimension(205120) :: flatupak !<
   itrac = 1
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                    ntrac,itrvar,xsrcrat,xsrcrm1, &
-                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+                ntrac,xsrcrat,xsrcrm1, &
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
 
 #if defined carbon
@@ -2292,27 +2174,39 @@ real, target  , dimension(205120) :: flatupak !<
       kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
   !
+  ! * Set all of the physical parameters that should be defined in the
+  ! * phys_parm namelist in the phys_parm file.
+  call init_phys_parm(mynode)
+  !
+  !     * Tracers definition
+  !
+  ! Create the 'TRACERS_INFO' output file
+  if (mynode == 0) then
+     tracers_info_ou=newunit(0)
+     write(6,*) 'GCM18 TRACERS_INFO_OU: ', tracers_info_ou
+     open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
+  else
+     tracers_info_ou = -1
+  end if
+  !
+  ! * Define tracers' dynamical reference and minimum values, and arrays
+  !   to indicate whether tracer is advected or not ("ITRADV").
+  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itradv, &
+              xref, xpow, xmin, tmin)
+  if (mynode == 0) close(tracers_info_ou)
+  !
   !     * determine if running spectral with advected tracers or not.
-  !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
-  !     * (specific to spectral option) and definition of tracers in routine
-  !     * trinfo8, using this switch.
+  !     * if there are, then ensure consistency between gcmparm values ntraca,ntracn.
   !
   isptr=0
   if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
-  ! * Set all of the physical parameters that should be defined in the
-  ! * phys_parm namelist in the phys_parm file.
-  call init_phys_parm(mynode)
-  !
-  ! * Define index of tracers (passed in common block "ITRIND" to various
-  ! * routines) and arrays to indicate whether tracer is advected or not
-  ! * ("ITRADV") and whether physics is done ("ITRPHS").
-  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin,ntracp,iaindt)
+  ! * Define surface tile indices.
+  call sfc_tileinfo(modl_dat_iu, mynode)
   !
   !     * consistency checks for lakes.
-  !
   !
   !     * there are no lake tiles but one of lake cpp definitions is
   !     * turned on !
@@ -2346,19 +2240,6 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
   end if
   !
-  !     * allocate and initialize array for aerosol tracer indices.
-  !
-#if (defined(pla) && defined(pam))
-      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
-      do n=1,ntracp
-        iaind(n)=iaindt(n)
-      end do
-#else
-      ntracp=1
-      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
-      iaind(ntracp)=ntrac+1
-#endif
-  !
   !     * calculate index arrays for advected/nonadvected species in
   !     * spectral space only, and the respective total numbers.
   !     * abort if total number of advected/non-advected species do not
@@ -2390,8 +2271,8 @@ real, target  , dimension(205120) :: flatupak !<
     call xit('GCM',-11)
   end if
 #if defined carbon
-      if (itrsrf(ico2)/=2) then
-        write(6,*)'GCM: ITRSRF(ICO2)/=2 with carbon turned on.'
+      if (modl_tracers(ico2)%srf /= 2) then
+        write(6,*)'GCM: modl_tracers(ico2)%srf/=2 with carbon turned on.'
         call xit("GCM",-99)
       end if
 #endif
@@ -2729,21 +2610,6 @@ real, target  , dimension(205120) :: flatupak !<
       call radflab(lr,levrf,ptoit,lh,ilev)
 #endif
   !
-  !     * set lower and upper bounds for possible moisture conservation.
-  !
-  qrefl = 1.0e-3
-  qrefu = sref
-  !
-  !     * calculate lower bound for hole-filling for hybrid moisture
-  !     * variable.
-  !
-  pinv   = 1./spow
-  if (sref==0.) then
-    smin = qmin
-  else
-    smin = sref/((1.+spow*log(sref/qmin))**pinv)
-  end if
-  !
 #if defined radforce
       !--- read radiative forcing parameters from a file
       inquire(file='RF_RTP',exist=found_rf)
@@ -2912,17 +2778,8 @@ endif
       open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
 !
-!     * set tracer indices for bulk aerosols.
-!
-      iso4=0
-      ibco=0
-      ibcy=0
-      ioco=0
-      iocy=0
-      issa=0
-      issc=0
-      idua=0
-      iduc=0
+!     * Set sulfate index for bulk aerosols
+      iso4 = 0
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
@@ -3612,7 +3469,7 @@ else
                lay, icoord,  ptoit,  moist, itrvar,                               &
              indxa,                                                               &
             indxna, tracna(1,inp), tracna(1,inm),                                 &
-            itrlvs, itrlvf, ivtau,                                                &
+            ivtau,                                                                &
                  p,      c,      t,     es,                                       &
                 pm,     cm,     tm,    esm,                                       &
                 ps,    psm,   phis,   trac,   tracm,                              &
@@ -3630,6 +3487,9 @@ else
                    fp,fc,ft,fs,fps, ilev,levspec,la)
         if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
               call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+#if defined carbon
+        co2_xsfxcorr = xsfxcorr(ico2)
+#endif
     endif    ! kstart .le. 0
 
 #if defined timers
@@ -4056,10 +3916,10 @@ end if
       !           * progressing.
       !
       do n=1,ntrac
-        if (itrsrf(n)==1) then
+        if (modl_tracers(n)%srf==1) then
+          nam=nc4to8(modl_tracers(n)%name)
           call getxfxx(nuxsfx,xsfxpak(1,n),xsfxpal(1,n), &
-                           lon1,nlat,incd,iday,mdaytp,kount,gll, &
-                           itrnam(n))
+                       lon1,nlat,incd,iday,mdaytp,kount,gll,nam)
         end if
       end do
     end if
@@ -4578,8 +4438,7 @@ end if
 #ifndef with_MPI_
                   four1d,    nlevi, &
 #endif
-                  itrspec,  ntrspec, &
-                  alfmod,     sref,    spow,    smin,    qmin, &
+                  itrspec,  ntrspec, alfmod, &
 #ifdef with_MPI_
                   fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
 #endif
@@ -5587,11 +5446,10 @@ end if
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
-                    ntracp, iaind, &
+                    ntrspec, inp, iexplvol, ivtau, itradv, &
                     igwd, nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
-                    qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
+                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
                     totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, &
 #ifdef with_MPI_
@@ -5813,6 +5671,7 @@ end if
           xsfxcorr(n)=xsfxtc(n)-(xtvit(n)-xtvit0(n))/delt
         end do
       end if
+      co2_xsfxcorr = xsfxcorr(ico2)
 #if defined carbon
 #ifndef specified_co2
 #ifndef specified_anncycle_co2_lowlev
@@ -6474,7 +6333,7 @@ end if
             lay, icoord,  ptoit,  moist, itrvar,                           &
           indxa,                                                           &
          indxna, tracna(1,inp), tracna(1,inm),                             &
-         itrlvs, itrlvf, ivtau,                                            &
+         ivtau,                                                            &
               p,      c,      t,     es,                                   &
              pm,     cm,     tm,    esm,                                   &
              ps,    psm,   phis,   trac,   tracm,                          &

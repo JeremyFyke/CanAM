@@ -60,14 +60,8 @@ contains
 
     if ( jdo > nj ) return
 
-    if (test_phy) then
-       call physeterror('physlb1', 'testphy_phyexe needs to be updated')
-!!$       call testphy_phyexe ( busdyn3D(1,jdo) , busper3D(1,jdo), busvol3D(1,jdo) , &
-!!$         dsiz, fsiz, vsiz, jdo, kount, ni, nk )
-    else
        call phyexe ( busdyn3D(1,jdo) , busper3D(1,jdo), busvol3D(1,jdo) , &
             dsiz, fsiz, vsiz, jdo, kount, ni, nk )
-    endif
     if (phy_error_L) return
 
     goto 100

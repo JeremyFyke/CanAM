@@ -1,4 +1,4 @@
-!-------------------------------------- LICENCE BEGIN ------------------------------------
+!-------------------------------------- iICENCE BEGIN -------------------------
 !Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
 !This is free but copyrighted software; you can use/redistribute/modify it under the terms
@@ -12,28 +12,39 @@
 !You should have received a copy of the License/Disclaimer along with this software;
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
-!-------------------------------------- LICENCE END --------------------------------------
+!-------------------------------------- LICENCE END ---------------------------
 
 module phy_init_mod
-   use phy_typedef, only: PHY_NONE, NPATH_DEFAULT, BPATH_DEFAULT
+   use iso_c_binding
+   use rpn_comm_itf_mod
+   use wb_itf_mod
+   use mu_jdate_mod, only: jdate_from_cmc
+   use ptopo_utils, only: ptopo_grid_ipe
+   use energy_budget, only: eb_init, EB_OK
+   use phy_status, only: PHY_ERROR, PHY_NONE, PHY_CTRL_NML_OK, PHY_CTRL_INI_OK, phy_init_ctrl, phy_error_L
    use phy_options
-   use timestr_mod
-!QMW   use cnv_options
+   use phygridmap
    private
    public :: phy_init
 
    interface phy_init
       module procedure phy_init_2grids
       module procedure phy_init_4grids
+      module procedure phy_init_6grids
    end interface phy_init
 
-#include <arch_specific.hf>
-#include <WhiteBoard.hf>
+!!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
 #include <msg.h>
-   include "phygrd.cdk"
+
    include "tables.cdk"
-!QMW   include "surface.cdk"
+
+   integer, parameter :: HALO = 0
+   integer, parameter :: RELAX_MODE = 0
+   logical, parameter :: ALONGX = .true.
+   logical, parameter :: FILL = .true.
+   logical, parameter :: DO_ABORT = .true.
+
 
 contains
 
@@ -48,18 +59,52 @@ contains
       integer, intent(in) :: F_nk
       real,    intent(in) :: F_dt, F_std_pres(F_nk)
       integer :: F_istat !Return status
-
-      !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2014
-
-      !@revision
-
       !*@/
-
-      F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
+      ! --------------------------------------------------------------------
+      F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S, &
            F_lclcore_S, 'NULL' ,'NULL', F_nk, F_std_pres)
-
+      ! --------------------------------------------------------------------
       return
    end function phy_init_2grids
+
+
+   !/@*
+   function phy_init_6grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
+        F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, &
+        F_phy_glb_S, F_phy_glbcore_S, &
+        F_nk, F_std_pres) result(F_istat)
+      use hgrid_wb, only: hgrid_wb_get
+      implicit none
+      character(len=*), intent(in) :: F_path_S
+      character(len=*), intent(in) :: F_phygrid_S, F_lclcore_S, F_drv_glb_S, &
+           F_drv_lcl_S, F_phy_glb_S, F_phy_glbcore_S
+      integer, intent(in) :: F_dateo
+      integer, intent(in) :: F_nk
+      real,    intent(in) :: F_dt, F_std_pres(F_nk)
+      integer :: F_istat  !Return status
+      !*@/
+      ! --------------------------------------------------------------------
+      !# Store phy global and blg core grid information
+      F_istat = hgrid_wb_get(F_phy_glb_S, phy_glb_gid, &
+           F_lni=phy_glb_ni, F_lnj=phy_glb_nj)
+      if (.not.RMN_IS_OK(F_istat)) then
+         call msg_toall(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '// &
+              trim(F_phy_glb_S))
+      endif
+      if (RMN_IS_OK(F_istat)) &
+           F_istat = hgrid_wb_get(F_phy_glbcore_S, phy_glbcore_gid)
+      call collect_error(F_istat)
+      if (.not.RMN_IS_OK(F_istat)) then
+         call msg(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '// &
+              trim(F_phy_glbcore_S))
+         return
+      endif
+
+      F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
+           F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres)
+      ! --------------------------------------------------------------------
+      return
+   end function phy_init_6grids
 
 
    !/@*
@@ -67,31 +112,28 @@ contains
         F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres) result(F_istat)
       use hgrid_wb, only: hgrid_wb_get
       implicit none
-
       character(len=*), intent(in) :: F_path_S
       character(len=*), intent(in) :: F_phygrid_S,F_lclcore_S,F_drv_glb_S, F_drv_lcl_S
       integer, intent(in) :: F_dateo
       integer, intent(in) :: F_nk
       real,    intent(in) :: F_dt, F_std_pres(F_nk)
       integer :: F_istat !Return status
-
       !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2014
-
-      !@revision
-
       !*@/
-      integer, external :: msg_getUnit, phydebu2, sfc_init, itf_cpl_init
+      integer, external :: msg_getUnit, phydebu2
 
       logical :: print_L
-      integer :: bidon,unout,options
-      integer :: ier,p_ni,p_nj,master_pe
+      integer :: unout, options, itype, isizeof, ntr, i, nsurf
+      integer :: ier, p_ni, p_nj, master_pe
+      integer :: type1, sizeof1, options1
+      integer :: mini, maxi, lni, lnimax, li0
+      integer :: minj, maxj, lnj, lnjmax, lj0
 
-!QMW>>>
-	real zu,zt
-!QMW<<<
+      real :: zu,zt
       ! --------------------------------------------------------------------
+      F_istat = RMN_ERR
 
-      F_istat = -1
+      call fpe_setup()
 
       if (phy_init_ctrl /= PHY_CTRL_NML_OK) then
          if (phy_init_ctrl == PHY_NONE .or. &
@@ -107,38 +149,32 @@ contains
       unout   = msg_getUnit(MSG_INFO)
       print_L = (unout > 0)
 
-      ier = newdate(F_dateo,date, bidon,RMN_DATE_STAMP2OLD)
-      if (.not.RMN_IS_OK(ier)) then
-         call msg(MSG_ERROR,'(phy_init) Problem converting datao')
-         return
-      endif
+      jdateo = jdate_from_cmc(F_dateo)
 
       delt   = F_dt
-!QMW      ier    = timestr2step(kntrad, kntrad_S, dble(delt))
-!QMW      kntrad = max(1,kntrad)
 
       ier = wb_get('itf_phy/DYNOUT', dynout)
       if (.not.WB_IS_OK(ier)) dynout = .false.
 
-      ier = wb_get('itf_phy/VSTAG', vstag)
-      if (.not.WB_IS_OK(ier)) vstag = .false.
-
       ier = wb_get('itf_phy/TLIFT', Tlift)
       if (.not.WB_IS_OK(ier)) Tlift = 0
 
-      ! Store local core grid information
+      ier = wb_get('itf_phy/slt_winds', slt_winds)
+      if (.not.WB_IS_OK(ier)) slt_winds = .false.
+      
+      !# Store local core grid information
       ier = hgrid_wb_get(F_lclcore_S, phy_lclcore_gid)
       if (.not.RMN_IS_OK(ier)) then
-         call msg (MSG_ERROR,'(phy_init) Unable to retrieve grid info for '&
+         call msg_toall(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '&
               //trim(F_lclcore_S))
          return
       endif
 
-      ! Establish physics grid information
+      !# Establish physics h-grid information
       ier = hgrid_wb_get(F_phygrid_S, phy_lcl_gid, F_i0=phy_lcl_i0, &
            F_j0=phy_lcl_j0, F_lni=phy_lcl_ni, F_lnj=phy_lcl_nj)
       if (.not.RMN_IS_OK(ier)) then
-         call msg (MSG_ERROR,'(phy_init) Unable to retrieve grid info for '&
+         call msg_toall(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '&
               //trim(F_phygrid_S))
          return
       endif
@@ -150,7 +186,7 @@ contains
          ier = hgrid_wb_get(F_drv_glb_S, drv_glb_gid, &
               F_lni=drv_glb_ni, F_lnj=drv_glb_nj)
          if (.not.RMN_IS_OK(ier)) then
-            call msg (MSG_ERROR,'(phy_init) Unable to retrieve grid info for '&
+            call msg_toall(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '&
                  //trim(F_drv_glb_S))
             return
          endif
@@ -162,7 +198,7 @@ contains
          ier = hgrid_wb_get(F_drv_lcl_S, drv_lcl_gid, F_i0=drv_lcl_i0, &
               F_j0=drv_lcl_j0, F_lni=drv_lcl_ni, F_lnj=drv_lcl_nj)
          if (.not.RMN_IS_OK(ier)) then
-            call msg (MSG_ERROR,'(phy_init) Unable to retrieve grid info for '&
+            call msg_toall(MSG_ERROR, '(phy_init) Unable to retrieve grid info for '&
                  //trim(F_drv_lcl_S))
             return
          endif
@@ -180,103 +216,97 @@ contains
 
       phydim_ni = p_ni
       phydim_nj = p_nj
+
+      call mapping2drivergrid()
+
+      !# Establish physics v-grid information
       phydim_nk = F_nk
 
+      allocate(std_p_prof(F_nk))
+      std_p_prof = F_std_pres
+
+      !# Share params with other components
+      options = WB_REWRITE_NONE+WB_IS_LOCAL
+      ier = WB_OK
+      ier = min(wb_put('phy/jdateo'  ,jdateo   , options),ier)
+      ier = min(wb_put('phy/climat'  ,climat   , options),ier)
+      ier = min(wb_put('phy/delt'    ,delt     , options),ier)
+      if (.not.WB_IS_OK(ier)) then
+         call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_put')
+      endif
+      call collect_error(ier)
+      if (.not.WB_IS_OK(ier)) then
+         call msg(MSG_ERROR,'(phy_init) Problem initializing stochastic physics')
+         return
+      endif
+
+      !# Main physic init
       ier = phydebu2(p_ni, p_nj, F_nk, F_path_S)
+      if (phy_error_L) ier = RMN_ERR
 
-!QMW      if ((moyhr>0 .or. acchr>0) .and. dynout) then
-!QMW         call msg(MSG_ERROR,'(phy_init) cannot use MOYHR nor ACCHR with sortie_p(average/accum)')
-!QMW         return
-!QMW      endif
-
+      call collect_error(ier)
       if (.not.RMN_IS_OK(ier)) then
          call msg(MSG_ERROR,'(phy_init) Problem in phydebu')
          return
       endif
 
-      allocate(std_p_prof(F_nk))
-      std_p_prof = F_std_pres
-
-      options = WB_REWRITE_NONE+WB_IS_LOCAL
-      ier = WB_OK
-      ier = min(wb_put('phy/date'    ,date     , options),ier)
-      ier = min(wb_put('phy/climat'  ,climat   , options),ier)
-!QMW      ier = min(wb_put('phy/convec'  ,convec   , options),ier)
-      ier = min(wb_put('phy/delt'    ,delt     , options),ier)
-!QMW      ier = min(wb_put('phy/fluvert' ,fluvert  , options),ier)
-!QMW      ier = min(wb_put('phy/radslope',radslope , options),ier)
-!QMW      ier = min(wb_put('phy/radia'   ,radia    , options),ier)
-!QMW      ier = min(wb_put('phy/test_phy',test_phy , options),ier)
       if (.not.WB_IS_OK(ier)) then
-         call msg(MSG_ERROR,'(phy_init) Problem with WB_put')
-         return
+         call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_get #2')
+         ier = RMN_ERR
       endif
 
-!QMW      ier = sfc_init(p_ni, p_nj, F_nk)
-!QMW      if (.not.RMN_IS_OK(ier)) then
-!QMW         call msg(MSG_ERROR,'(phy_init) Problem in sfc_debu')
-!QMW         return
-!QMW      endif
-
-!QMW      ier = WB_OK
-!QMW      ier = min(wb_get('sfc/as'          ,as          ),ier)
-!QMW      ier = min(wb_get('sfc/beta'        ,beta        ),ier)
-!QMW      ier = min(wb_get('sfc/ci'          ,ci          ),ier)
-!QMW      ier = min(wb_get('sfc/critlac'     ,critlac     ),ier)
-!QMW      ier = min(wb_get('sfc/critmask'    ,critmask    ),ier)
-!QMW      ier = min(wb_get('sfc/critsnow'    ,critsnow    ),ier)
-!QMW      ier = min(wb_get('sfc/drylaps'     ,drylaps     ),ier)
-!QMW      ier = min(wb_get('sfc/impflx'      ,impflx      ),ier)
-!QMW      ier = min(wb_get('sfc/indx_soil'   ,indx_soil   ),ier)
-!QMW      ier = min(wb_get('sfc/indx_glacier',indx_glacier),ier)
-!QMW      ier = min(wb_get('sfc/indx_water'  ,indx_water  ),ier)
-!QMW      ier = min(wb_get('sfc/indx_ice'    ,indx_ice    ),ier)
-!QMW      ier = min(wb_get('sfc/indx_urb'    ,indx_urb    ),ier)
-!QMW      ier = min(wb_get('sfc/indx_agrege' ,indx_agrege ),ier)
-!QMW      ier = min(wb_get('sfc/leadfrac'    ,leadfrac    ),ier)
-!QMW      ier = min(wb_get('sfc/n0rib'       ,n0rib       ),ier)
-!QMW      ier = min(wb_get('sfc/tdiaglim'    ,tdiaglim    ),ier)
-!QMW      ier = min(wb_get('sfc/vamin'       ,vamin       ),ier)
-!QMW      ier = min(wb_get('sfc/veg_rs_mult' ,veg_rs_mult ),ier)
-!QMW      ier = min(wb_get('sfc/z0dir'       ,z0dir       ),ier)
-!QMW      ier = min(wb_get('sfc/zt'          ,zt          ),ier)
-!QMW      ier = min(wb_get('sfc/zta'         ,zta         ),ier)
-!QMW      ier = min(wb_get('sfc/zu'          ,zu          ),ier)
-!QMW      ier = min(wb_get('sfc/zua'         ,zua         ),ier)
-      if (.not.WB_IS_OK(ier)) then
-         call msg(MSG_ERROR,'(phy_init) Problem with WB_get #2')
-         return
-      endif
-
-      zu = -1.; zt = -1.
       ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)
       ier = min(wb_put('phy/zt',zt,options),ier)
 
-      if (.not.WB_IS_OK(ier)) then
-         call msg(MSG_ERROR,'(phy_init) Problem with WB_put #2')
-         return
-      endif
-
+      !# Print list of physics var
       if (print_L) then
          call printbus('E')
          call printbus('D')
          call printbus('P')
          call printbus('V')
       endif
+        F_istat=0
 
-      call mapping2drivergrid()
+      !# Init input I/O ezshufl distribution
+      IF_INPUTIO: if (drv_glb_gid >= 0 .and. input_type == 'DIST' ) then
 
-      ier = wb_get('model/outout/pe_master', master_pe)
+         ier = rpn_comm_topo_2(drv_glb_ni, mini, maxi, lni, lnimax, HALO, li0, &
+              ALONGX, .not.FILL, RELAX_MODE, .not.DO_ABORT)
+         if (RMN_IS_OK(ier)) then
+            ier = rpn_comm_topo_2(drv_glb_nj, minj, maxj, lnj, lnjmax, HALO, lj0, &
+                 .not.ALONGX, .not.FILL, RELAX_MODE, .not.DO_ABORT)
+         endif
+         if (.not.(RMN_IS_OK(ier) .and. &
+              all((/mini, minj/) == (/1, 1/)) .and. &
+              maxi >=phy_lcl_ni .and. maxj >= phy_lcl_nj)) then
+            call msg_toall(MSG_ERROR, '(phy_init) Problem decomposing the domain')
+            print *, ptopo_grid_ipe, '(phy_init) grd0: ', drv_glb_ni, drv_glb_nj, ":", phy_lcl_ni, phy_lcl_nj
+            print *, ptopo_grid_ipe, '(phy_init) grd1: ', mini, minj, lni, lnj
+            call flush(6)
+            F_istat = RMN_ERR
+         endif
 
-!QMW      call ser_init5(phy_lcl_gid, drv_glb_gid, phydim_ni, phydim_nj, phydim_nk,&
-!QMW           p_runlgt, phy_lcl_ni, phy_lcl_nj, moyhr, delt, master_pe)
+         if (RMN_IS_OK(F_istat)) then
+            phy_comm_io_id = rpn_comm_create_2dgrid(drv_glb_ni, drv_glb_nj, &
+                 mini, maxi, minj, maxj)
+            if (.not.RMN_IS_OK(phy_comm_io_id)) then
+               call msg_toall(MSG_ERROR, '(phy_init) Unable to create an rpn_comm_2d grid')
+               print *, ptopo_grid_ipe, '(phy_init) rpn_comm_create_2dgrid: ', phy_comm_io_id
+               print *, ptopo_grid_ipe, '(phy_init) glb grd: ', drv_glb_ni, drv_glb_nj, ":", phy_lcl_ni, phy_lcl_nj
+               print *, ptopo_grid_ipe, '(phy_init) drv grid i=', drv_lcl_ni, ":", drv_lcl_i0, drv_lcl_in
+               print *, ptopo_grid_ipe, '(phy_init) drv grid j=', drv_lcl_nj, ":", drv_lcl_j0, drv_lcl_jn
+               call flush(6)
+               F_istat = RMN_ERR
+            endif
+         endif
+         if (.not.RMN_IS_OK(F_istat)) then
+            call msg_toall(MSG_ERROR,'(phy_init) Problem with I/O initialization')
+         endif
+      endif IF_INPUTIO
+      call collect_error(F_istat)
 
       phy_init_ctrl = PHY_CTRL_INI_OK
-!QMW      F_istat = itf_cpl_init(F_path_S, print_L, unout, F_dateo, F_dt)
-!QMW>>>
-	F_istat = 1
-!QMW<<<
 
       ! --------------------------------------------------------------------
       return

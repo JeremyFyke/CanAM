@@ -1,22 +1,20 @@
-!---------------------------------- LICENCE BEGIN -------------------------------
+!---------------------------------- LICENCE BEGIN ------------------------------
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
 ! 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
-!---------------------------------- LICENCE END ---------------------------------
+!---------------------------------- LICENCE END --------------------------------
 
 module phy_restart_mod
-  use phy_options, only: phy_init_ctrl, PHY_CTRL_INI_OK
-  use phy_typedef, only: PHY_NONE
-!QMW  use cpl_itf, only: cpl_restart
+  use clib_itf_mod, only: clib_toupper
   implicit none
   private
   public :: phy_restart
@@ -27,11 +25,11 @@ module phy_restart_mod
 contains
 
   !/@*
-  function phy_restart (F_WorR_S, F_spin_L) result(F_istat)
+  function phy_restart(F_WorR_S, F_spin_L) result(F_istat)
     implicit none
-    
+ !#TODO: F_spin_L never used
     character(len=*),intent(in) :: F_WorR_S
-    logical,         intent(in) :: F_spin_L    
+    logical,         intent(in) :: F_spin_L
     integer :: F_istat  !Return status (RMN_OK or RMN_ERR)
 
     !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2015
@@ -40,23 +38,11 @@ contains
 
 #include <rmnlib_basics.hf>
 #include <msg.h>
-#include <clib_interface_mu.hf>
 
     integer :: istat
     character(len=32) :: WorR_S
 
     ! ------------------------------------------------------------------
-!!$This portion of code was probably not tested.
-!!$One cannot assume when this routine will be called
-!!$    F_istat = RMN_ERR
-!!$    if (phy_init_ctrl == PHY_NONE) then
-!!$       F_istat = PHY_NONE
-!!$       return
-!!$    else if (phy_init_ctrl /= PHY_CTRL_INI_OK) then
-!!$       call msg(MSG_ERROR,'(phy_restart) Physics not properly initialized.')
-!!$       return
-!!$    endif
-
     WorR_S = adjustl(F_WorR_S)
     istat = clib_toupper(WorR_S)
 
@@ -68,9 +54,11 @@ contains
     if (WorR_S == PHY_RESTART_WRITE) then
     endif
 
-! coupling may have something to do for restart
+    if (F_spin_L) then
+       print *, 'F_spin_L ignored'
+    endif
 
-!QMW    call cpl_restart (WorR_S)
+! coupling may have something to do for restart
 
     F_istat = RMN_OK
 

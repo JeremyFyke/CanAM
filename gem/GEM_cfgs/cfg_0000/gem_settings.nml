@@ -1,8 +1,10 @@
 
 &grid
-  Grd_typ_S       = 'GU'       ,
-  Grd_ni          = 128        , Grd_nj          = 64        ,
- /
+  Grd_typ_S       = 'GY'       , Grd_nj          = 39
+  Grd_xlat1       = 57.        , Grd_xlon1       = 250.
+  Grd_xlat2       = 56.        , Grd_xlon2       = 291.
+  Grd_overlap     = 2.5        , Grd_maxcfl      = 1
+/
 
  &step
   Step_runstrt_S = "20030101.000000"

@@ -12,15 +12,11 @@
    integer, intent(in) :: Minx, Maxx, Miny, Maxy
    integer, intent(in) :: kount
 
-! To maintain bit-identity within the CanAM-GEM-4.8 branch
-#include "glb_ld.cdk"
-
    integer :: i, j, k, istat
    integer :: n_size
    real, parameter :: R_MAX = 2.0**30, R_ONE = 1.0
    integer, dimension(:),     allocatable :: iseed
    real,    dimension(:,:,:), pointer     :: F_ran
-   real, dimension(l_minx:l_maxx,l_miny:l_maxy, 4) :: F_ran_old
 
    call random_seed (SIZE = n_size)
    allocate (iseed(n_size))
@@ -29,9 +25,9 @@
    call random_seed(PUT = iseed(1:n_size))
 
    allocate(F_ran(Minx:Maxx, Miny:Maxy, 4))
-   call random_number(F_ran_old(:, :, :))
+   call random_number(F_ran(:, :, :))
 
-   F_ran(Minx:Maxx, Miny:Maxy, :) = F_ran_old(Minx:Maxx, Miny:Maxy, :) * R_MAX
+   F_ran(Minx:Maxx, Miny:Maxy, :) = F_ran(Minx:Maxx, Miny:Maxy, :) * R_MAX
 
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)

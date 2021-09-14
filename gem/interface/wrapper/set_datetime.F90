@@ -5,24 +5,25 @@
 !
 #include "cppdef_config.h"
 
- subroutine set_datetime (F_stepcount, F_dateo, F_idt)
-   use phy_options
+ subroutine set_datetime (F_stepcount, F_idt)
+   use phy_options, only: jdateo, delt, &
+                          lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
+                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
    use debaexe, only: kstart
-   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_cmc
+   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
 
    implicit none
 
    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
-   integer, intent(in) :: F_dateo         !< CMC time stamp at initial step
    integer, intent(in) :: F_idt           !< Time step length (secs)
 
 #include <msg.h>
 #include "setaexe.cdk"
 
-   integer(kind=8) :: jdatev, jdateo
+   integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical :: lsday
    logical, save:: first_call_L = .true.
@@ -37,7 +38,6 @@
    real*8 :: steps_this_year !<
    real*8 :: curr_time !<
    integer :: year,day,i
-   integer :: year0, nyears
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
@@ -68,11 +68,10 @@
    steps_per_year=31536000.0/delt
 
   ! Retrieve the current Julian date, as well as the current dattime info (in form of YYYYMMDD.HHMMSS)
-   jdateo = jdate_from_cmc(F_dateo)
    jdatev = jdateo + F_stepcount * F_idt
    iday = jdate_day_of_year(jdatev) ! DO NOT ADD MU_JDATE_HALFDAY
    datetime_s = adjustl(jdate_to_print(jdatev))
-   read(datetime_s(1:4), '(I4)') year  ; year0 = date(4) ; nyears = year - year0
+   read(datetime_s(1:4), '(I4)') year
    read(datetime_s(5:6), '(I2)') month
 
    do i=1,13
@@ -112,7 +111,7 @@
 !     * interpolate solar constant variability to current time step.
 !
    steps_this_year=mod(F_stepcount,nint(steps_per_year))
-   curr_time = nyears+steps_this_year/steps_per_year
+   curr_time = year + steps_this_year/steps_per_year
    call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
 !

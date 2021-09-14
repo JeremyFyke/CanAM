@@ -56,7 +56,7 @@ module phy_input_mod
    integer, external :: phyent2per, phyfillbus
 
    logical, parameter :: IS_DIR = .true.
- 
+
    character(len=32), parameter  :: VGRID_M_S = 'ref-m'
    character(len=32), parameter  :: VGRID_T_S = 'ref-t'
    character(len=32), parameter  :: PHY_VGRID_M_S = 'phy-m'
@@ -72,7 +72,7 @@ contains
    function phy_input(pre_fold_opr_clbk, F_step, F_incfg_S, F_basedir_S, &
         F_geoname_S) result(F_istat)
       implicit none
-      !@objective 
+      !@objective
       !@arguments
       integer,external :: pre_fold_opr_clbk
       integer,intent(in) :: F_step
@@ -305,6 +305,12 @@ contains
          call msg(MSG_INFO,'(phy_input) Read: '//trim(str512))
       endif
       call msg_verbosity(iverb)
+
+      ! Generate random seeds for CanAM
+      call generate_random_seed(phy_lcl_i0,phy_lcl_in,phy_lcl_j0,phy_lcl_jn,F_step)
+      !
+      ! Set needed date/time parameters and perform GHG time-interpolation
+      call set_datetime(F_step, idt)
       ! ---------------------------------------------------------------------
       return
    end function phy_input
@@ -339,7 +345,7 @@ contains
       if (input_type == 'GEM_4.8') ptopo_iotype = PTOPO_BLOC
       if (is_init_L) return
       is_init_L = .true.
- 
+
       if (any((/phydim_ni, phydim_nj/) == 0)) then
          call msg(MSG_ERROR, '(phy_input) problem getting bus size')
          my_istat = RMN_ERR
@@ -426,7 +432,7 @@ contains
       return
    end function priv_init
 
-   
+
    !/@*
    subroutine priv_dyninreadlist(my_step, my_list_s)
       implicit none
@@ -460,7 +466,7 @@ contains
             call msg(MSG_INFO,'(phy_input) No list of dyn read tracers found')
          endif
       endif
-      if (associated(my_list_s) .and. my_step /= 0) my_list_s(:) = ''  
+      if (associated(my_list_s) .and. my_step /= 0) my_list_s(:) = ''
       ! ---------------------------------------------------------------------
       return
    end subroutine priv_dyninreadlist
@@ -489,7 +495,7 @@ contains
       dataarr(:,:,:) = my_data(:,:,:)
       my_istat = pre_fold_opr_clbk(dataarr, my_varname_S, my_horiz_interp_S, &
            minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
-      
+
       dataarr(:,:,:) = min(max(my_vmin, dataarr(:,:,:)), my_vmax)
 
       name_S = my_varname_S
@@ -527,7 +533,7 @@ contains
       else
          istat = phyfold(data2, trim(my_varname_S), trim(my_bus_S), minxyz, maxxyz, my_icat)
       endif
-      deallocate(dataarr)      
+      deallocate(dataarr)
       !#TODO: WARNING: (phyfold) Horizontal sub domaine Not yet supported
       if (.not.RMN_IS_OK(istat)) then
          my_istat = RMN_ERR

@@ -17,11 +17,13 @@
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
-   use rpn_comm_itf_mod
+   use rpn_comm_itf_mod, only: RPN_COMM_GRID
+   use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options
+   use phy_options, only: delt, jdateo, moist_version, tracer_variable_type, moist, itrvar
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
+   use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use debaexe
    use agcm_types_mod, only : agcm_config_type, phys_dims
@@ -119,7 +121,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
                    f12_ppm, f113_ppm, f114_ppm
 
-   integer :: mynode, ier
+   integer :: mynode, ier, n
+   integer :: nlevs
+   real, dimension(p_nk+1) :: hybm
+   type(agcm_config_type) :: gcm_config
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
 

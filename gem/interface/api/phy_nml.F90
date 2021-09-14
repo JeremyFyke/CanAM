@@ -1,4 +1,4 @@
-!-------------------------------------- LICENCE BEGIN ------------------------------------
+!-------------------------------------- LICENCE BEGIN ------------------------
 !Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
 !This is free but copyrighted software; you can use/redistribute/modify it under the terms
@@ -12,21 +12,21 @@
 !You should have received a copy of the License/Disclaimer along with this software;
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
-!-------------------------------------- LICENCE END --------------------------------------
+!-------------------------------------- LICENCE END --------------------------
 
 module phy_nml_mod
-   use str_mod, only: str_concat
-   use phy_typedef
+   use clib_itf_mod, only: clib_isreadok, clib_toupper
+   use debug_mod, only: init2nan_L
+   use str_mod, only: str_concat, str_toreal
+   use phy_status, only: PHY_ERROR, PHY_NONE, PHY_OK, PHY_CTRL_NML_OK, phy_init_ctrl
    use phy_options
-!QMW   use cnv_options
    private
    public :: phy_nml
 
-#include <arch_specific.hf>
+!!!#include <arch_specific.hf>
 #include <msg.h>
 #include <rmnlib_basics.hf>
-#include <clib_interface_mu.hf>
-#include <WhiteBoard.hf>
+
    include "cccmaphy_version.inc"
 
 contains
@@ -46,11 +46,10 @@ contains
       integer :: F_status
       !*@/
 
-     ! integer, external :: ser_nml2, chm_nml, sfc_nml2, cnv_nml2, check_options2, msg_getUnit
       integer, external :: canam_nml, msg_getUnit
 
       integer :: err, unout
-      character(len=512) :: str512
+      character(len=1024) :: msg_S
       !-------------------------------------------------------------------
       F_status      = PHY_ERROR
       phy_init_ctrl = PHY_ERROR
@@ -58,12 +57,12 @@ contains
 
       !# Print Banner
       call msg(MSG_INFO, '   ************************************************************')
-      write(str512, "(3x,'Package: ',a,5x,'version: ',a)") &
+      write(msg_S, "(3x,'Package: ',a,5x,'version: ',a)") &
            trim(CCCMAPHY_NAME_S), trim(CCCMAPHY_VERSION_S)
-      call msg(MSG_INFO, str512)
-      write(str512, "(3x,'Release of: ',a,5x,'COMPILER: ',a)") &
+      call msg(MSG_INFO, msg_S)
+      write(msg_S, "(3x,'Release of: ',a,5x,'COMPILER: ',a)") &
            trim(CCCMAPHY_DSTP_S), trim(CCCMAPHY_EC_ARCH_S)
-      call msg(MSG_INFO, str512)
+      call msg(MSG_INFO, msg_S)
       call msg(MSG_INFO, '   ************************************************************')
 
       !# Reading namelists physics_cfgs from file F_namelist
@@ -79,29 +78,8 @@ contains
       endif
 
 !QMW>>>
-          call phyopt_postdata
+      call phyopt_postdata
 !QMW<<<
-!QMW      err = phy_nml_check()
-!QMW      if (.not.RMN_IS_OK(err)) return
-
-      !# Read surface namelist
-!QMW      err = sfc_nml2(F_namelist)
-!QMW      if (.not.RMN_IS_OK(err)) return
-
-      !# Read convection namelist
-!QMW      err = cnv_nml2(F_namelist)
-!QMW      if (.not.RMN_IS_OK(err)) return
-
-      !# Read series namelists
-!QMW      err = ser_nml2(F_namelist)
-!QMW      if (.not.RMN_IS_OK(err)) return
-
-      !# Read chemistry namelists and initialize chemistry configuration
-!QMW      err = chm_nml(F_namelist, unout)
-!QMW      if (err <= 0) then
-!QMW         call msg(MSG_ERROR, '(phy_nml) Problem reading chemestry namelist')
-!QMW         return
-!QMW      endif
 
        !# Read CanAM namelists
       err = canam_nml(F_namelist, unout)
@@ -111,15 +89,9 @@ contains
       endif
 
       !#
-!QMW      err = phy_nml_post_init()
+      err = phy_nml_post_init()
       if (.not.RMN_IS_OK(err)) return
       call phy_nml_print()
-
-!QMW      err = check_options2()
-!QMW      if (.not.RMN_IS_OK(err)) then
-!QMW         call msg(MSG_ERROR, '(phy_nml) invalid options values in check_options')
-!QMW         return
-!QMW      endif
 
       phy_init_ctrl = PHY_CTRL_NML_OK
       F_status = PHY_OK
@@ -132,7 +104,7 @@ contains
       implicit none
       character(len=*), intent(in) :: m_namelist
       integer :: m_istat
-      character(len=256) :: msg_S, namelist_S, name_S
+      character(len=1024) :: msg_S, namelist_S, name_S
       integer :: istat, unf
       !----------------------------------------------------------------
       m_istat = RMN_ERR
@@ -201,68 +173,18 @@ contains
       integer :: m_istat
 
       integer :: istat
-      character(len=512) :: str512
+      character(len=1024) :: msg_S
       !----------------------------------------------------------------
       m_istat = RMN_ERR
 
-!QMW      istat = clib_toupper(fluvert)
-!QMW      istat = clib_toupper(gwdrag)
-!QMW      istat = clib_toupper(kntrad_S)
-!QMW      istat = clib_toupper(longmel)
-!QMW      istat = clib_toupper(pbl_diss)
-!QMW      istat = clib_toupper(pbl_shal)
-!QMW      istat = clib_toupper(pcptype)
-!QMW      istat = clib_toupper(radfiles)
-!QMW      istat = clib_toupper(radia)
-!QMW      istat = clib_toupper(stcond)
+      !#TODO: indiag_list_s?
+      istat = clib_toupper(input_type)
 
-!QMW      if (.not.any(fluvert == FLUVERT_OPT)) then
-!QMW         call str_concat(str512,FLUVERT_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) fluvert = '//trim(fluvert)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      end if
-
-!QMW      if (.not.any(gwdrag == GWDRAG_OPT)) then
-!QMW         call str_concat(str512,GWDRAG_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) gwdrag = '//trim(gwdrag)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(longmel == LONGMEL_OPT)) then
-!QMW         call str_concat(str512,LONGMEL_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) longmel = '//trim(longmel)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(pbl_diss == PBL_DISS_OPT)) then
-!QMW         call str_concat(str512,PBL_DISS_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) pbl_diss = '//trim(pbl_diss)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(pbl_shal == PBL_SHAL_OPT)) then
-!QMW         call str_concat(str512,PBL_SHAL_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) pbl_shal = '//trim(pbl_shal)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(pcptype == PCPTYPE_OPT)) then
-!QMW         call str_concat(str512,PCPTYPE_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) pcptype = '//trim(pcptype)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(radia == RADIA_OPT)) then
-!QMW         call str_concat(str512,RADIA_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) radia = '//trim(radia)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
-
-!QMW      if (.not.any(stcond == STCOND_OPT)) then
-!QMW         call str_concat(str512,STCOND_OPT,', ')
-!QMW         call msg(MSG_ERROR,'(phy_nml_check) stcond = '//trim(stcond)//' : Should be one of: '//trim(str512))
-!QMW         return
-!QMW      endif
+      if (.not.any(input_type == INPUT_TYPE_OPT)) then
+         call str_concat(msg_S, INPUT_TYPE_OPT, ', ')
+         call msg(MSG_ERROR,'(phy_nml_check) input_type = '//trim(input_type)//' : Should be one of: '//trim(msg_S))
+         return
+      endif
 
       m_istat = RMN_OK
       !----------------------------------------------------------------
@@ -275,49 +197,11 @@ contains
       integer :: m_istat
 
       integer :: istat, iverb
-      character(len=512) :: str512
       !----------------------------------------------------------------
       m_istat = RMN_ERR
 
-      !# Copy cnv_options var to phy_options var
-!QMW      convec = deep
-!QMW      conv_shal = shal
-
-      !# Offline special case
-      !#TODO: already done in sfc_nml? Move to
-      iverb = wb_verbosity(WB_MSG_FATAL)
-      istat = wb_get('itf_phy/OFFLINE',offline)
-      if (istat /= WB_OK) offline = .false.
-      istat = wb_verbosity(iverb)
-!QMW      if (OFFLINE) then
-!QMW         FLUVERT = 'SURFACE'
-!QMW         call msg(MSG_INFO,'(check_options) Offline - forcing FLUVERT = "SURFACE"')
-!QMW      endif
-
-      !# Operating mode for cldoptx regarding cloud water
-!QMW      if ( any(trim(stcond) == (/'CONDS','NIL  '/)) ) then
-!QMW         !# no cloud water is provided to cldoptx
-!QMW         cw_rad = 0
-!QMW      else if ( any(trim(stcond) == (/'NEWSUND','CONSUN '/)) ) then
-         !# total cloud water only is provided to cldoptx
-!QMW         cw_rad = 1
-!QMW      else if (stcond(1:2) == 'MP') then
-         !# both liquid and ice water are provided to cldoptx
-!QMW         cw_rad = 2
-!QMW      endif
-
-!QMW      if (STCOND(1:2) /= 'MP') then
-!QMW         IOPTIX = OPT_OPTIX_OLD
-!QMW      else
-!QMW         IOPTIX = OPT_OPTIX_NEW
-!QMW      endif
-
-      !# Climat special case
-!QMW      if ((CLIMAT .or. STRATOS) .and. RADFIX) then
-!QMW         !# LES MODES CLIMAT ET STRATOS DOIVENT UTILISER RADFIX=FAUX
-!QMW         RADFIX = .false.
-!QMW         call msg(MSG_INFO,'(phy_nml) RADFIX SET TO .FALSE. FOR CLIMATE OR STRATOS MODE')
-!QMW      endif
+      !# Set flags for memory debugging
+      if (debug_mem_L) init2nan_L = .true.
 
       m_istat = RMN_OK
       !----------------------------------------------------------------

@@ -29,6 +29,7 @@ module phy_options
    character(len=4),  pointer :: dyninread_list_s(:) => NULL()
    logical           :: dynout       = .false.
    integer           :: tlift        = 0
+   logical           :: slt_winds    = .false.
    integer           :: nphyoutlist  = 0
    character(len=32), pointer :: phyoutlist_S(:) => NULL()
 
@@ -65,6 +66,16 @@ module phy_options
         'BLOC   ', &
         'GEM_4.8'  &
         /)
+
+   !# Physics input blocking along X
+   integer           :: ninblocx     = 1
+   namelist /physics_cfgs/ ninblocx
+   namelist /physics_cfgs_p/ ninblocx
+
+   !# Physics input blocking along Y
+   integer           :: ninblocy     = 1
+   namelist /physics_cfgs/ ninblocy
+   namelist /physics_cfgs_p/ ninblocy
 
    !# Vectoc lenght physics memory space folding for openMP
    integer           :: p_runlgt     = -1

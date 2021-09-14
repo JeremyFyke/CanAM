@@ -3,10 +3,8 @@ module phybus
    public
    save
 
-#define PHYPTR
-#include "phyvar.hf"
-
-   integer :: sigw=0  !#set to sigm/t in sigmalev
+#define PHYVARSDCL
+#include "phyvars.inc"
 
    real, pointer :: entbus(:,:) => null()
    real, pointer :: dynbus(:,:) => null()

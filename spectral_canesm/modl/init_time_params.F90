@@ -85,7 +85,7 @@ subroutine init_time_params(kstart, delt, iyear,  &
     call getlday(lday, iday)
     mday  = iday
     call getmdayt(mdayt, dummy_var1, iday, dummy_var2, dummy_var3)
-    ndays = number_of_years_passed*365 + day_of_year
+    ndays = number_of_years_passed*365 + day_of_year - 1
     nsecs = date_seconds
     imdh  = 10000*date_month + 100*date_day + date_hour
 end subroutine init_time_params

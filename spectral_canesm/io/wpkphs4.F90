@@ -69,7 +69,7 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
-  integer :: nc4to8
+  integer, external :: nc4to8
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf

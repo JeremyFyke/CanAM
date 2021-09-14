@@ -1,7 +1,7 @@
 !>\file
 !>\brief
 !!
-!! @author David Plummer
+!! @author David Plummer, Barbara Winter (sept 2021)
 !
 module mam_chem_mod
 
@@ -17,19 +17,15 @@ implicit none ; private
 contains
 
   !Compute the saturation vapour pressure over water
-  function esw(ttt) result(esw_result)
-
+  real function esw(ttt) result(esw_result)
   real, intent(in) :: ttt
-  real :: esw_result
 
   esw_result = exp(rw1 + rw2/ttt) * ttt ** rw3
   end function esw
 
   !Compute the saturation vapour pressure over ice
-  function esi(ttt) result(esi_result)
-
+  real function esi(ttt) result(esi_result)
   real, intent(in) :: ttt
-  real :: esi_result
 
   esi_result = exp(ri1 + ri2/ttt) * ttt ** ri3
   end function esi

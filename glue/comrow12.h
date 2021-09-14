@@ -672,6 +672,7 @@ real :: lw_g_sa_rol !<
   integer :: isndrot
   integer :: ndtfrow
   integer :: netfrow
+  real :: noxdrow !<
   real :: o3crol
   real :: o3crow
   real :: o3rol
@@ -1210,54 +1211,6 @@ real :: lw_g_sa_rol !<
   real :: xtpprow
   real :: xtpvrow
 #endif
-#if (defined(pla) && (defined(pfrc) || defined(pam)))
-  real :: amldfrow
-  real :: amldfrol
-  real :: reamfrow
-  real :: reamfrol
-  real :: veamfrow
-  real :: veamfrol
-  real :: fr1frow
-  real :: fr1frol
-  real :: fr2frow
-  real :: fr2frol
-  real :: ssldfrow
-  real :: ssldfrol
-  real :: ressfrow
-  real :: ressfrol
-  real :: vessfrow
-  real :: vessfrol
-  real :: dsldfrow
-  real :: dsldfrol
-  real :: redsfrow
-  real :: redsfrol
-  real :: vedsfrow
-  real :: vedsfrol
-  real :: bcldfrow
-  real :: bcldfrol
-  real :: rebcfrow
-  real :: rebcfrol
-  real :: vebcfrow
-  real :: vebcfrol
-  real :: ocldfrow
-  real :: ocldfrol
-  real :: reocfrow
-  real :: reocfrol
-  real :: veocfrow
-  real :: veocfrol
-  real :: zcdnfrow
-  real :: zcdnfrol
-  real :: bcicfrow
-  real :: bcicfrol
-  real :: bcdpfrow
-  real :: bcdpfrol
-#endif
-!
-! Type declarations for gas-phase chemistry arrays
-real :: acemrol, acemrow, avsprow, chdgrow, chlsrow, chltrow, clifrow, cmhfrow
-real :: csadrow, elccrow, elcgrow, elnirow, ssadrol, ssadrow, schmrow, sfemrol
-real :: sfemrow, sfsarol, sfsarow, vddprow, vdsfrow, wflxrow
-!
 !
 common /row/ almcrow (ilg,ilev)
 common /row/ almxrow (ilg,ilev)
@@ -1706,7 +1659,79 @@ common /row/ ehevrow (ilg)
       common /row/  bfirrol(ilg)
 #endif
 #endif
+! Type declarations for gas-phase chemistry arrays
+real :: acemrol, acemrow, avsprow, chdgrow, chlsrow, chltrow, clifrow, cmhfrow
+real :: csadrow, elccrow, elcgrow, elnirow, ssadrol, ssadrow, schmrow, sfemrol
+real :: sfemrow, sfsarol, sfsarow, vddprow, vdsfrow, wflxrow
+!
+! ROW/ROL variables for gas-phase chemistry
+  common /row/ ssadrow(ilg,levssad)
+  common /row/ ssadrol(ilg,levssad)
+  common /row/ wflxrow(ilg,nwflx)
+  common /row/ schmrow(ilg)
+  common /row/ vddprow(ilg,nvdep)
+  common /row/ vdsfrow(ilg)
+  common /row/ sfemrow(ilg,nsfcem)
+  common /row/ sfemrol(ilg,nsfcem)
+  common /row/ acemrow(ilg,nlvarc)
+  common /row/ acemrol(ilg,nlvarc)
+  common /row/ elnirow(ilg)
+  common /row/ elcgrow(ilg)
+  common /row/ elccrow(ilg)
+  common /row/ chdgrow(ilg,ilev,nchdg)
+  common /row/ csadrow(ilg,ilev,2)
+  common /row/ avsprow(ilg)
+  common /row/ sfsarow(ilg,nlso4)
+  common /row/ sfsarol(ilg,nlso4)
+  common /row/ chltrow(ilg,ntrac)
+  common /row/ chlsrow(ilg,ntrac)
+  common /row/ cmhfrow(ilg,ilev)
+  common /row/ clifrow(ilg,ilev)
+!
+! pla and pam variables
+!
 #if (defined(pla) && (defined(pfrc) || defined(pam)))
+  real :: amldfrow
+  real :: amldfrol
+  real :: reamfrow
+  real :: reamfrol
+  real :: veamfrow
+  real :: veamfrol
+  real :: fr1frow
+  real :: fr1frol
+  real :: fr2frow
+  real :: fr2frol
+  real :: ssldfrow
+  real :: ssldfrol
+  real :: ressfrow
+  real :: ressfrol
+  real :: vessfrow
+  real :: vessfrol
+  real :: dsldfrow
+  real :: dsldfrol
+  real :: redsfrow
+  real :: redsfrol
+  real :: vedsfrow
+  real :: vedsfrol
+  real :: bcldfrow
+  real :: bcldfrol
+  real :: rebcfrow
+  real :: rebcfrol
+  real :: vebcfrow
+  real :: vebcfrol
+  real :: ocldfrow
+  real :: ocldfrol
+  real :: reocfrow
+  real :: reocfrol
+  real :: veocfrow
+  real :: veocfrol
+  real :: zcdnfrow
+  real :: zcdnfrol
+  real :: bcicfrow
+  real :: bcicfrol
+  real :: bcdpfrow
+  real :: bcdpfrol
+!
       common /row/  amldfrow(ilg,ilev)
       common /row/  amldfrol(ilg,ilev)
       common /row/  reamfrow(ilg,ilev)
@@ -1748,30 +1773,6 @@ common /row/ ehevrow (ilg)
       common /row/  bcdpfrow(ilg)
       common /row/  bcdpfrol(ilg)
 #endif
-! The following are required for gas-phase chemistry but do not affect the
-! bit pattern for non-chemistry runs.
-  common /row/ ssadrow(ilg,levssad)
-  common /row/ ssadrol(ilg,levssad)
-  common /row/ wflxrow(ilg,nwflx)
-  common /row/ schmrow(ilg)
-  common /row/ vddprow(ilg,nvdep)
-  common /row/ vdsfrow(ilg)
-  common /row/ sfemrow(ilg,nsfcem)
-  common /row/ sfemrol(ilg,nsfcem)
-  common /row/ acemrow(ilg,nlvarc)
-  common /row/ acemrol(ilg,nlvarc)
-  common /row/ elnirow(ilg)
-  common /row/ elcgrow(ilg)
-  common /row/ elccrow(ilg)
-  common /row/ chdgrow(ilg,ilev,nchdg)
-  common /row/ csadrow(ilg,ilev,2)
-  common /row/ avsprow(ilg)
-  common /row/ sfsarow(ilg,nlso4)
-  common /row/ sfsarol(ilg,nlso4)
-  common /row/ chltrow(ilg,ntrac)
-  common /row/ chlsrow(ilg,ntrac)
-  common /row/ cmhfrow(ilg,ilev)
-  common /row/ clifrow(ilg,ilev)
 !
 !     * general tracer arrays.
 !
@@ -2291,7 +2292,6 @@ common /row/ flcdrol (ilg,ilev+2) ! downward clear-sky longwave flux profile
       common /row/ tcsrow (ilg)
 #endif
 #if defined xtrachem
-real :: noxdrow !<
 !
       common /row/ dd4row (ilg)
       common /row/ dox4row(ilg)
@@ -2349,6 +2349,9 @@ real :: noxdrow !<
       common /row/ wds6row(ilg)
 #endif
 #endif
+!
+! pla and pam variables
+!
 #if (defined(pla) && defined(pam))
   real :: ssldrow
   real :: ressrow

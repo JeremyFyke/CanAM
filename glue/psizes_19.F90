@@ -219,7 +219,7 @@ module psizes_19
       integer, parameter :: msgp1 = msgt + 1
       integer, parameter :: msgp2 = msgt + 2
 #endif
-!
+
 contains
 
   subroutine inparms_16(ipid)
@@ -245,50 +245,50 @@ contains
     integer, intent(inout) :: ipid
     !.......perform consistency checks on parmsub parameters
 
-    if (nnodex < 1)  call xit("INPARMS", - 1)
+    if (nnodex < 1)                 call xit("INPARMS", - 1)
 #if defined transient_ozone_concentrations
         !   * only randel and cmip6 ozone have transient data !
         if (ioztyp /= 4 .and. ioztyp /= 6) call xit("INPARMS", - 2)
 #endif
-    if (ioztyp < 1 .or. ioztyp > 6) call xit("INPARMS", - 3)
+    if (ioztyp < 1 .or. ioztyp > 6)  call xit("INPARMS", - 3)
 
     ! * permitted choices for oxidants.
-    if (ioxtyp < 0 .or. ioxtyp > 1) call xit("INPARMS", - 4)
+    if (ioxtyp < 0 .or. ioxtyp > 1)  call xit("INPARMS", - 4)
 
     if (lonp >= lonsl) then
-      if (mod(lonp,lonsl) /= 0)   call xit("INPARMS", - 5)
+      if (mod(lonp,lonsl) /= 0)      call xit("INPARMS", - 5)
     else
-      if (mod(lonsl,lonp) /= 0)   call xit("INPARMS", - 6)
+      if (mod(lonsl,lonp) /= 0)      call xit("INPARMS", - 6)
     end if
 
     if (lond >= lonsld) then
-      if (mod(lond,lonsld) /= 0)  call xit("INPARMS", - 7)
+      if (mod(lond,lonsld) /= 0)     call xit("INPARMS", - 7)
     else
-      if (mod(lonsld,lond) /= 0)  call xit("INPARMS", - 8)
+      if (mod(lonsld,lond) /= 0)     call xit("INPARMS", - 8)
     end if
-    if (mod(nlat, nnodex) /= 0)   call xit("INPARMS", - 9)
-    if (mod(nlatd,nnodex) /= 0)   call xit("INPARMS", - 10)
-    if (mod(ilat, nlatj) /= 0)    call xit("INPARMS", - 11)
-    if (mod(ilatd,nlatjd) /= 0)   call xit("INPARMS", - 12)
-    if (mod(lmtotal,nnodex) /= 0) call xit("INPARMS", - 13)
-    if (mod(lmtotal,2) /= 0)      call xit("INPARMS", - 14)
-    if (mod(latotal,nnodex) /= 0) call xit("INPARMS", - 15)
-    if (mod(latotal,2) /= 0)      call xit("INPARMS", - 16)
+    if (mod(nlat, nnodex) /= 0)     call xit("INPARMS", - 9)
+    if (mod(nlatd,nnodex) /= 0)     call xit("INPARMS", - 10)
+    if (mod(ilat, nlatj) /= 0)      call xit("INPARMS", - 11)
+    if (mod(ilatd,nlatjd) /= 0)     call xit("INPARMS", - 12)
+    if (mod(lmtotal,nnodex) /= 0)   call xit("INPARMS", - 13)
+    if (mod(lmtotal,2) /= 0)        call xit("INPARMS", - 14)
+    if (mod(latotal,nnodex) /= 0)   call xit("INPARMS", - 15)
+    if (mod(latotal,2) /= 0)        call xit("INPARMS", - 16)
 
     !-----------------------------------------------------------------------
-    ! * ipid work space calculation
+    !       * ipid work space calculation
     !-----------------------------------------------------------------------
-    ! * The work space of size "ipid" is used in several areas of the
-    ! * model: dynamics (ilendyn), mhexp_ (ilenmhe),
-    ! * mhanl_ (ilenmha), restart (ilenrst) and energetics.
+    !       * the work space of size "ipid" is used in several areas of the
+    !       * model: dynamics (ilendyn), mhexp_ (ilenmhe),
+    !       * mhanl_ (ilenmha), restart (ilenrst) and energetics.
 
     ilendyn = ilgd * (6 * ilev + 3) + ilev * (4 * la + 2 * ilev + 5) + 2 * la
 
-    ! * For multiple-latitudes, work space is required for swapping
-    ! * data for maximum efficiency.
-    ! * The factor of four in the expression for "ivaltr" stems from
-    ! * the fact that the work space internal to these routines
-    ! * reflects operations on complex :: variables and there are 2 arrays.
+    !       * for multiple-latitudes, work space is required for swapping
+    !       * data for maximum efficiency.
+    !       * the factor of four in the expression for "ivaltr" stems from
+    !       * the fact that the work space internal to these routines
+    !       * reflects operations on complex :: variables and there are 2 arrays.
 
     nlev1e = 3 * ilev + levs + ntraca * ilev + 1
     nlev2e = 2 * ilev + 1
@@ -296,10 +296,12 @@ contains
     nleve = nlev1e+nlev2e+1
     ivaltr = 4 * max( ilhd * nlatjd * nleve, ilh * nlatj * nleve)
 
-    ! * space for rstart
+    !       * space for rstart
+
     ilenrst = ilev * 2
 
-    ! * resulting total space
+    !       * resulting total space
+
     ipidtmp = max(ilendyn,ilenrst,ivaltr)
     ipid = ipidtmp + 1
 
@@ -310,15 +312,17 @@ contains
     !    &             ilhd,nlatjd,nleve,ilh,nlatj,nleve
     !       write(6,*)'ILENRST: ',ILENRST
 
-    ! * maxlen is an arbitrary limit on work space components
-    ! * it should be increased if and when required
+    !       * maxlen is an arbitrary limit on work space components
+    !       * it should be increased if and when required
+
     maxlen = 999999999
 
-    ! * error exits
+    !       * error exits
 
-    if (ipid  > maxlen) call xit("INPARMS", - 18)
+    if (ipid  > maxlen)            call xit("INPARMS", - 18)
     !
     return
+
   end subroutine inparms_16
 
 end module psizes_19

@@ -493,7 +493,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: irlic
   integer :: irlwt
   integer :: islfd
-  integer :: ISNOALB  ! for god's sake replace the cpp switch by a logical flag
+  integer :: ISNOALB
   integer :: itc
   integer :: itcg
   integer :: itg

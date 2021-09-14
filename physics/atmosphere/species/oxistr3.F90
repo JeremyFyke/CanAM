@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
-                   neqp,    iso2,    iso4,   ihpo,    issa, &
-                   issc,   itrac, &
+                   neqp,    itrac, &
                    roarow,  nh3row,  nh4row, hno3row,   zzo3, &
                    ogtso2,  agtso4,   agto3, ogtco2,  agtho2, &
                    ogthno3,  ogtnh3,   achpa, antso2,  antho2, &
@@ -13,7 +12,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
                    zclf,   kcalc,      th,     qv,     shj, &
                    pressg,     thg,    rgas,   eps1,   dqldt, &
                    ztmst,  zxtp1c,    zso4,   af1v,    af2v, &
-                   amhv,  itrphs,   ilwcp,  ichem, &
+                   amhv,  ilwcp,  ichem, &
                    slo3row, slhprow,  phlrow, saverad, &
                    lev, isvchem,    grav,    dshj, &
                    wrk1,    wrk2,    wrk3, zhenry)
@@ -56,62 +55,23 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !     * in stratiform clouds (i.e. mixing processes are not considered).
   !
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   implicit none
 
-  real :: adeltax
-  real :: adeltx
-  real :: afact
-  real :: afras
-  real :: agtco2
-  real :: agthno3
-  real :: agtnh3
-  real :: agtso2
-  real :: alwcvmr
-  real :: amssani
-  real :: asrso2
-  real :: asum
-  real :: atempo
-  real :: atimst
   real, intent(in) :: eps1
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: ilgg
-  integer :: indti
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: jno
-  integer :: jyes
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: qmr
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: rgasa
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real :: ycom3l
-  real :: ymass
-  real :: ymolga
-  real :: yrhow
-  real :: zero
   real, intent(in) :: ztmst
-  !
-  integer :: ysub
-  !
-  parameter (ysub   = 2)
-  parameter (ycom3l = 1.e+03)
-  parameter (ymolga = 28.84)
-  parameter (yrhow  = 1.e+03)
-  parameter (ymass  = 32.06e-03)
   !
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
@@ -152,15 +112,38 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
   integer, intent(inout), dimension(ilg) :: ichem !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
   logical, intent(inout), dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
-  logical :: kchem !< Variable description\f$[units]\f$
   !
   !     * i/o fields.
   !
   real, intent(inout), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  !
+  real :: adeltax
+  real :: adeltx
+  real :: afact
+  real :: afras
+  real :: agtco2
+  real :: agthno3
+  real :: agtnh3
+  real :: agtso2
+  real :: alwcvmr
+  real :: amssani
+  real :: asrso2
+  real :: asum
+  real :: atempo
+  real :: atimst
+  integer :: il
+  integer :: ilgg
+  integer :: indti
+  integer :: jno
+  integer :: jyes
+  integer :: l
+  real :: qmr
+  real :: rgasa
+  !
+  logical :: kchem !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -175,6 +158,13 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: ymass  = 32.06e-03
+  real, parameter :: ymolga = 28.84
+  real, parameter :: yrhow  = 1.e+03
+  real, parameter :: zero   = 0.
+  !
+  integer, parameter :: ysub = 2
   !
   !     * scalar promotion.
   !
@@ -209,10 +199,9 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real*8 :: aparc
   real*8 :: apard
   real*8 :: atvalx
-  real*8 :: amhmax
-  real*8 :: amhmin
+  real*8, parameter :: amhmax = 1.e-01
+  real*8, parameter :: amhmin = 1.e-10
   !
-  data zero,amhmin,amhmax /0., 1.e-10, 1.e-01/
   !-----------------------------------------------------------------------
   !
   !     * initializations.
@@ -231,7 +220,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
     end do
   end do ! loop 5
   if (itrac /= 0) then
-    kchem =   itrphs(iso2) > 0 .and. itrphs(iso4) > 0
+    kchem = modl_tracers(iso2)%phs > 0 .and. modl_tracers(iso4)%phs > 0
   end if
   !
   !     * test if sufficient liquid water is available.
@@ -569,7 +558,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
 
   !
   return
-end
+end subroutine oxistr3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

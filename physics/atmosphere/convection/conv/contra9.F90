@@ -6,12 +6,12 @@
 
 subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
-                    dp,pressg,mb,eps0,jb,jt,mx,jd,itrphs,itrcch, &
+                    dp,pressg,mb,eps0,jb,jt,mx,jd, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
-                    ntra_cnv,iu,iv,inh3,ihno3, &
-                    io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
+                    ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+  ! Additional optional signature variables for gas-phase chemistry:
                     chnrya, chnryb, irnpos)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
@@ -60,10 +60,89 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *               k. von salzen.
   !     * sep 18/2000 - k. von salzen. original version based on narcm code.
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use phys_parm_defs, only : switch_gas_chem
-  use chem_params_mod, only : jpwetr
+  use chem_params_mod, only: jpwetr
 
   implicit none
+  real, intent(in) :: c0fac
+  real, intent(in) :: dt
+  real, intent(in) :: eps1
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
+  integer, intent(in) :: ihno3
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: inh3
+  integer, intent(in) :: io3
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: iu
+  integer, intent(in) :: iv
+  integer, intent(in) :: msg
+  integer, intent(in) :: neqp
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rog
+  !
+  logical, intent(in) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
+  !
+  !     * output arrays.
+  !
+  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xu !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xd !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: dxdt !< Variable description\f$[units]\f$
+
+  real, intent(inout)  , dimension(ilg,ntrac)       :: sumdx !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ntrac)       :: xsrc !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ntrac)       :: xsnk !< Variable description\f$[units]\f$
+
+  real, intent(in)  , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+
+  real, intent(in)  , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
+
+  !
+  !     * input tracer fields.
+  !
+  real, intent(in)  , dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev,ntra_cnv) :: xga !< Variable description\f$[units]\f$
+  !
+  !     * other input fields.
+  !
+
+  real, intent(in)  , dimension(ilg,ilev)        :: duo !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: euo !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: dsr !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: edo !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: pfg !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: mdo !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: ql !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: q !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: p !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: dp !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: cldcv !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: mu !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
+
+  real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
+
+  integer, intent(in),dimension(ilg)             :: jb !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)             :: jt !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)             :: mx !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
+
   real :: aco2
   real :: aconvf
   real :: acort
@@ -118,52 +197,17 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: atval
   real :: atvo3
   real :: aw
-  real :: beta
   real :: bi
   real :: bw
   real :: c0
-  real, intent(in) :: c0fac
-  real :: ccd
-  real :: ccu
-  real, intent(in) :: dt
-  real, intent(in) :: eps1
   real :: entwgt1, entwgt2, velwgt1, velwgt2
   real :: fac
   real :: fact
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real :: hpot
-  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
-  integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: inh3
-  integer, intent(in) :: io3
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: iu
-  integer, intent(in) :: iv
   integer :: j
   integer :: l
-  integer, intent(in) :: msg
   integer :: n
-  integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real :: one
-  real :: opem1
-  real :: opem10
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rog
   real :: rufac
   real :: scat
   real :: slp
@@ -172,81 +216,18 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: so4t
   real :: t2s
   real :: tfreez
-  real :: ycom3l
-  real :: yeps
-  real :: yrhow
-  real :: ysmall
-  real :: ysmass
-  real :: zero
   real :: zrhoh
   real :: zrhol
   !
-  !     * output arrays.
-  !
-
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xu !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xd !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: dxdt !< Variable description\f$[units]\f$
-
-  real, intent(inout)  , dimension(ilg,ntrac)       :: sumdx !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ntrac)       :: xsrc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ntrac)       :: xsnk !< Variable description\f$[units]\f$
-
-  real, intent(in)  , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-
-  real, intent(in)  , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
-
-  !
-  !     * input tracer fields.
-  !
-  real, intent(in)  , dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev,ntra_cnv) :: xga !< Variable description\f$[units]\f$
-  !
-  !     * other input fields.
-  !
-
-  real, intent(in)  , dimension(ilg,ilev)        :: duo !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: euo !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dsr !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: edo !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: pfg !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: mdo !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: ql !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: q !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: p !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dp !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: cldcv !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: mu !< Variable description\f$[units]\f$
-  real, intent(inout) , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
-  real, intent(inout) , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
-
-  real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
-
-  integer, intent(in),dimension(ilg)             :: jb !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)             :: jt !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)             :: mx !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
-
-  integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ntrac)           :: itrcch   !< Switches to indicate application of convective chemistry to tracer \f$[unitless]\f$
-
-! Fields required for wet deposition for gas-phase chemical species:
+  ! Fields required for wet deposition for gas-phase chemical species:
   integer, dimension(jpwetr), intent(in), optional :: irnpos
   real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
-! Local variables needed for gas-phase chemistry
+  ! Local variables needed for gas-phase chemistry
   real, dimension(ilg,ilev,jpwetr) :: aqfrac
   real :: rgcnst    !< gas constant suitable for aqueous phase
   real :: chenry, tinv1
   integer :: k, ndx
-
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -260,9 +241,22 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  !
+  !     * parameters.
+  !
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: yeps   = 1.e-20
+  real, parameter :: yrhow  = 1.e+03
+  real, parameter :: ysmall = 1.e-33
+  real, parameter :: ysmass = 32.06e-03
+  real, parameter :: beta   = .5
+  real, parameter :: ccu = 0.
+  real, parameter :: ccd = 0.
 
-
-
+  real, parameter :: zero   = 0.
+  real, parameter :: one    = 1.
+  real, parameter :: opem1  = 1.e-1
+  real, parameter :: opem10 = 1.e-10
   !
   !     * internal work arrays.
   !
@@ -288,27 +282,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
-  logical, intent(inout) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
-  !
-  !     * parameters.
-  !
-  parameter (ycom3l = 1.e+03)
-  parameter (yeps   = 1.e-20)
-  parameter (yrhow  = 1.e+03)
-  parameter (ysmall = 1.e-33)
-  parameter (ysmass = 32.06e-03)
-  parameter (beta   = .5)
-  parameter (ccu = 0.)
-  parameter (ccd = 0.)
   !
   !     * common declarations.
   !
   common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
   !
-  data zero    / 0.     /
-  data one     / 1.     /
-  data opem1   / 1.e-1  /
-  data opem10  / 1.e-10 /
   !-----------------------------------------------------------------------
   kchem = .true.
   asrso4 = 0.9
@@ -374,7 +352,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     * calculate updraft properties for passive tracers.
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0 .and. itrcch(n) == 0) then
+    if (modl_tracers(n)%phs > 0 .and. modl_tracers(n)%cch == 0) then
       do j = ilev - 1,msg + 1, - 1
         do il = il1g,il2g
           if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
@@ -386,11 +364,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
               atmp = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
             end if
             xu(il,j,n) = x(il,j,n) + (xu(il,j + 1,n) - x(il,j,n)) * atmp
-          endif
-        enddo
-      enddo
-    endif
-  enddo
+          end if
+        end do
+      end do
+    end if
+  end do
   !
   if (switch_gas_chem .or. ipam == 0) then
     do l = msg+1, ilev
@@ -484,12 +462,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end do ! loop 162
   !
   if (kchem .and. ipam == 0) then
-    ! * Compute Henry's Law constants.
+  ! * Compute Henry's Law constants.
     call oequip2 (ilg, ilev, neqp, msg+1, il1g, il2g, achpa, t)
   endif
 
   if (kchem .and. ipam==0 .or. switch_gas_chem) then
-  ! * Calculate liquid water volume mixing ratios (m3 of H2O / m3 of air).
+    ! * Calculate liquid water volume mixing ratios (m3 of H2O / m3 of air).
 
     do l = ilev, msg+2, -1
       do il = il1g, il2g
@@ -504,7 +482,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       enddo
     enddo ! loop 170
   endif
-  !
+  
   if (switch_gas_chem) then
   ! Calculate the fraction of each soluble species in the aqueous phase 
   ! for the gas-phase chemistry chemical species.
@@ -805,12 +783,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     !
     do n = 1,ntrac
       if (ipam == 0) then
-        krit1 = itrcch(n) /= 0 .and. &
+        krit1 = modl_tracers(n)%cch /= 0 .and. &
                 (n /= iso2 .and. n /= iso4 .and. n /= ihpo)
-        krit2 = itrcch(n) == - 1
+        krit2 = modl_tracers(n)%cch == - 1
       else
-        krit1 = itrcch(n) /= 0
-        krit2 = itrcch(n) == - 1 .or. n == ihpo
+        krit1 = modl_tracers(n)%cch /= 0
+        krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
       end if
       if (krit1) then
         if (krit2) then
@@ -830,10 +808,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         end do ! loop 245
       end if
     end do ! loop 247
-
+    !
     if (switch_gas_chem) then
-!   Updraft tracer concentrations for the soluble gas-phase chemical 
-!   species that are assigned itrcch=0.
+    ! Updraft tracer concentrations for the soluble gas-phase
+    ! chemical species that are assigned itrcch=0.
       do n = 1, jpwetr
         ndx = irnpos(n)
         do il = il1g, il2g
@@ -847,6 +825,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         enddo
       enddo
     endif
+
     !
     !      *** diagnostic calculations for ph.
     !
@@ -864,7 +843,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** convert scavenging rates to kg/kg/sec.
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           ru(il,l,n) = ru(il,l,n) * mbc(il) * dz(il,l) * xu(il,l,n) * dsr(il,l) &
@@ -872,7 +851,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         end do
       end do ! loop 280
     end if
-  enddo ! loop 285
+  end do ! loop 285
   !
   if (switch_gas_chem) then
   ! Convert scavenging rates to kg/kg/sec for soluble gas-phase chem species.
@@ -891,7 +870,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** of rain (units kg/m**2/sec).
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do l = ilev - 1,msg + 2, - 1
         do il = il1g,il2g
           if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
@@ -919,7 +898,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           endif
         enddo
       enddo
-
+ 
     enddo
   endif
   !
@@ -927,7 +906,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** in the downdraft (units kg/kg/sec).
   !
   do n = 1,ntrac
-    if (itrcch(n) /= 0) then
+    if (modl_tracers(n)%cch /= 0) then
       do il = il1g,il2g
         l = mx(il)
         sumdx(il,n) = sumdx(il,n) * grav * dsr(il,l)/(100. * dp(il,l))
@@ -958,7 +937,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end do ! loop 910
   !
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do j = msg + 2,ilev
         do il = il1g,il2g
           if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
@@ -1025,7 +1004,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   call xtend5(dudt,dvdt,xga,xfa,xua,xda,dxdt,x,xf,xu,xd, &
               sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
-              pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+              pressg,mbc,ambcor,jb,jt,mx,dt,grav,rog, &
               ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntra_cnv, &
               lstag,pstag,pfstag)
   !
@@ -1038,7 +1017,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 520
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           if (dxdt(il,l,n) < 0. ) then
@@ -1051,7 +1030,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end if
   end do ! loop 527
   do n = 1,ntrac
-    if (itrphs(n) > 0) then
+    if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
           dxdt(il,l,n) = dxdt(il,l,n) * sumdx(il,n)
@@ -1093,7 +1072,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end if
   !
   return
-end
+end subroutine contra9
 
 !> \file
 !> This is an example of adding text at the end of the routine.

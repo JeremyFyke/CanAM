@@ -7,9 +7,7 @@ subroutine drydep6(xrow, &
                    flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
                    shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
                    zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
-                   saverad,isvchem, &
-                   ibco,ibcy,ioco,iocy,issa,issc, &
-                   idua,iduc,iso2,iso4,ipam,ztmst, &
+                   saverad,isvchem,ipam,ztmst, &
                    ilg,il1,il2,ilev,lev,ntrac)
   !
   !    this routine calculates the  dry deposition flux.
@@ -69,7 +67,43 @@ subroutine drydep6(xrow, &
   !    turbulent exchange in the boundary layer is
   !    determined by the emission and the dry deposition flux.
   !
+  use tracers_info_mod, only: iso2, iso4, ibco, ibcy, &
+                              ioco, iocy, issa, issc, idua, iduc
+
   implicit none
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real, intent(in) :: ztmst
+
+  real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
+  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  !
   real :: ai
   real :: aw
   real :: bi
@@ -87,32 +121,12 @@ subroutine drydep6(xrow, &
   real :: fac4nl
   real :: fac5
   real :: fac6
-  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
   integer :: il
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real :: slp
   real :: t1s
   real :: t2s
   real :: zmaxvdry
   real :: zrho0
-  real, intent(in) :: ztmst
   real :: zvd2ice
   real :: zvd2nof
   real :: zvd4ice
@@ -128,33 +142,12 @@ subroutine drydep6(xrow, &
   real :: zzdp
   real :: zzfcrow
 
-  real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
-  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
   real   :: zvwc2 !< Variable description\f$[units]\f$
   real   :: zvw02 !< Variable description\f$[units]\f$
   real   :: zvwc4 !< Variable description\f$[units]\f$
   real   :: zvw04 !< Variable description\f$[units]\f$
   real   :: zsncri !< Variable description\f$[units]\f$
   real   :: alfa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -322,7 +315,7 @@ subroutine drydep6(xrow, &
   end do ! loop 205
   !
   return
-end
+end subroutine drydep6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

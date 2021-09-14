@@ -9,11 +9,10 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
                      wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
-                     iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                     ibco,ibcy,ioco,iocy,kount,ztmst,nlatj, &
+                     clrfr,clrfs,zfsubl,itrac,kount,ztmst,nlatj, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev, &
-                     chnrya, chnryb, irnpos, wflxrow )
+  ! Additional optional variables required by gas-phase chemistry
+                     chnrya, chnryb, irnpos, wflxrow)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -80,137 +79,27 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   !
   !      externals
   !      ------------
-  !      *wetdep4* calculates the wet deposition
+  !          *wetdep4*       calculates wet deposition
+  !          *wetdep4gasphs* calculates wet deposition for gas-phase species
   !
-  use chem_params_mod, only : jpwetr, nwflx
-  use phys_parm_defs, only : switch_gas_chem
+  use chem_params_mod,   only: jpwetr, nwflx
+  use phys_parm_defs,    only: switch_gas_chem
   use wetdep4gasphs_mod, only: wetdep4gasphs
-
+  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
+                               issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
-
-  real :: a
-  real :: ai
-  real :: asq
-  real :: asrphob
-  real :: asrso4
-  real :: atmp
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
-  real :: factcon
-  real :: grav
-  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: idms  !< Tracer index for dimethyl sulfide \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: ii
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: jj
-  integer :: jk
-  integer :: jt
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: lonsl
-  integer :: neqp
-  integer :: niter
   integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: one
-  real :: pcons2
-  real :: plarge
-  real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real :: slp
-  real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
-  real :: x
-  real :: y
-  real :: ytau
-  real :: zavo
-  real :: zdms
-  real :: ze1h
-  real :: ze1k
-  real :: ze2h
-  real :: ze2k
-  real :: ze3h
-  real :: ze3k
-  real :: ze4h
-  real :: ze4k
-  real :: zero
-  real :: zexp
-  real :: zfarr1
-  real :: zfarr2
-  real :: zfarr3
-  real :: zfarr4
-  real :: zf_h2o2
-  real :: zh
-  real :: zhil
-  real :: zhp
-  real :: zhpbase
-  real :: zh_h2o2
-  real :: zh_so2
-  real :: zk
-  real :: zk2
-  real :: zk2f
-  real :: zk2i
-  real :: zk3
-  real :: zlwcl
-  real :: zlwcmin
-  real :: zlwcv
-  real :: zm
-  real :: zmin
-  real :: zmolgair
-  real :: zmolgh2o2
-  real :: zmolgs
-  real :: zmolgw
-  real :: znamair
-  real :: zpfac
-  real :: zp_h2o2
-  real :: zp_so2
-  real :: zq298
-  real :: zqtp1
-  real :: zrgas
-  real :: zrk
-  real :: zrke
-  real :: zso2
-  real :: ztk1
-  real :: ztk2
-  real :: ztk23b
-  real :: ztk3
   real, intent(in) :: ztmst
-  real :: ztpq
-  real :: zvdayl
-  real :: zx
-  real :: zxtp1dms
-  real :: zxtp1so2
-  !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
   !
@@ -262,23 +151,177 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
-  !     * control index arrays for tracers.
-  !
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
-
-! Fields required for wet deposition of gas-phase chemical species:
+  ! Fields required for wet deposition of gas-phase chemical species:
   integer, dimension(jpwetr), intent(in), optional :: irnpos
   real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
   real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
 
-! Other variables used when switch_gas_chem is on
+  ! Local variables used when switch_gas_chem is on
   integer :: ibcwash, jp
   real :: prx1     !< 1/R_air for air density calculation, units J/kg/K
   real :: rgcnst   !< Universal gas constant in units of (atm*m3)/(mol*K)
   real :: chenry, tinv1
   
-
+  ! 
+  real :: a
+  real :: ai
+  real :: asq
+  real :: asrphob
+  real :: asrso4
+  real :: atmp
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: cpres
+  real :: cpresv
+  real :: eps1
+  real :: eps2
+  real :: factcon
+  real :: grav
+  integer :: ii
+  integer :: il
+  integer :: jj
+  integer :: jk
+  integer :: jt
+  integer :: lonsl
+  integer :: niter
+  real :: pcons2
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: slp
+  real :: t
+  real :: t1s
+  real :: t2s
+  real :: tw
+  real :: ww
+  real :: x
+  real :: y
+  real :: zavo
+  real :: zdms
+  real :: ze1h
+  real :: ze1k
+  real :: ze2h
+  real :: ze2k
+  real :: ze3h
+  real :: ze3k
+  real :: ze4h
+  real :: ze4k
+  real :: zexp
+  real :: zf_h2o2
+  real :: zh
+  real :: zhil
+  real :: zhp
+  real :: zhpbase
+  real :: zh_h2o2
+  real :: zh_so2
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zlwcl
+  real :: zlwcmin
+  real :: zlwcv
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgh2o2
+  real :: zmolgs
+  real :: zmolgw
+  real :: znamair
+  real :: zpfac
+  real :: zp_h2o2
+  real :: zp_so2
+  real :: zq298
+  real :: zqtp1
+  real :: zrgas
+  real :: zrk
+  real :: zrke
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztpq
+  real :: zvdayl
+  real :: zx
+  real :: zxtp1dms
+  real :: zxtp1so2
+  !
+  !     * internal work arrays:
+  !
+  !     * general work arrays for xtchemie5
+  !
+  real  ,  dimension(ilg,ilev,ntrac)  :: zxte
+  real  ,  dimension(ilg,ilev,ntrac)  :: xcld
+  real  ,  dimension(ilg,ilev,ntrac)  :: xclr
+  real  ,  dimension(ilg,ilev)  :: zxtp10
+  real  ,  dimension(ilg,ilev)  :: zxtp1c
+  real  ,  dimension(ilg,ilev)  :: zhenry
+  real  ,  dimension(ilg,ilev)  :: zso4
+  real  ,  dimension(ilg,ilev)  :: zrkh2o2
+  real  ,  dimension(ilg,ilev)  :: zzoh
+  real  ,  dimension(ilg,ilev)  :: zzh2o2
+  real  ,  dimension(ilg,ilev)  :: zzo3
+  real  ,  dimension(ilg,ilev)  :: zzno3
+  real  ,  dimension(ilg,ilev)  :: agthpo
+  real  ,  dimension(ilg,ilev)  :: zrho0
+  real  ,  dimension(ilg,ilev)  :: zrhctox
+  real  ,  dimension(ilg,ilev)  :: zrhxtoc
+  real  ,  dimension(ilg,ilev)  :: zdep3d
+  real  ,  dimension(ilg,ilev)  :: pdclr
+  real  ,  dimension(ilg,ilev)  :: pdcld
+  real  ,  dimension(ilg)  :: za21
+  real  ,  dimension(ilg)  :: za22
+  real  ,  dimension(ilg)  :: zdt
+  real  ,  dimension(ilg)  :: ze3
+  real  ,  dimension(ilg)  :: zfac1
+  real  ,  dimension(ilg)  :: zf_o3
+  real  ,  dimension(ilg)  :: zf_so2
+  real  ,  dimension(ilg)  :: zh2o2m
+  real  ,  dimension(ilg)  :: zso2m
+  real  ,  dimension(ilg)  :: zso4m
+  real  ,  dimension(ilg)  :: zsumh2o2
+  real  ,  dimension(ilg)  :: zsumo3
+  real  ,  dimension(ilg)  :: zxtp1
+  real  ,  dimension(ilg)  :: zza
+  real  ,  dimension(ilg)  :: zdayl
+  !
+  !     * work arrays used in oxistr3 only.
+  !
+  integer, parameter :: neqp = 13
+  logical, dimension(ilg,ilev)  :: kcalc
+  real  ,  dimension(ilg,ilev,neqp)  :: achpa
+  real  ,  dimension(ilg,ilev)  :: roarow
+  real  ,  dimension(ilg,ilev)  :: thg
+  real  ,  dimension(ilg,ilev)  :: agtso2
+  real  ,  dimension(ilg,ilev)  :: agtso4
+  real  ,  dimension(ilg,ilev)  :: agto3
+  real  ,  dimension(ilg,ilev)  :: agtco2
+  real  ,  dimension(ilg,ilev)  :: agtho2
+  real  ,  dimension(ilg,ilev)  :: agthno3
+  real  ,  dimension(ilg,ilev)  :: agtnh3
+  real  ,  dimension(ilg,ilev)  :: antso2
+  real  ,  dimension(ilg,ilev)  :: antho2
+  real  ,  dimension(ilg,ilev)  :: antso4
+  real  ,  dimension(ilg,ilev)  :: aoh2o2
+  real  ,  dimension(ilg,ilev)  :: aresid
+  real  ,  dimension(ilg,ilev)  :: wrk1
+  real  ,  dimension(ilg,ilev)  :: wrk2
+  real  ,  dimension(ilg,ilev)  :: wrk3
+  integer, dimension(ilg)       :: ilwcp
+  integer, dimension(ilg)       :: ichem
+  !
+  common /eps/    a,b,eps1,eps2
+  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
+  common /params/ rgasv,cpresv
+  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -293,79 +336,15 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  !     * internal work arrays:
+  real, parameter :: ytau = 1800.
   !
-  !     * general work arrays for xtchemie5
-  !
-  real,  dimension(ilg,ilev,ntrac)  :: zxte
-  real,  dimension(ilg,ilev,ntrac)  :: xcld
-  real,  dimension(ilg,ilev,ntrac)  :: xclr
-  real,  dimension(ilg,ilev)  :: zxtp10
-  real,  dimension(ilg,ilev)  :: zxtp1c
-  real,  dimension(ilg,ilev)  :: zhenry
-  real,  dimension(ilg,ilev)  :: zso4
-  real,  dimension(ilg,ilev)  :: zrkh2o2
-  real,  dimension(ilg,ilev)  :: zzoh
-  real,  dimension(ilg,ilev)  :: zzh2o2
-  real,  dimension(ilg,ilev)  :: zzo3
-  real,  dimension(ilg,ilev)  :: zzno3
-  real,  dimension(ilg,ilev)  :: agthpo
-  real,  dimension(ilg,ilev)  :: zrho0
-  real,  dimension(ilg,ilev)  :: zrhctox
-  real,  dimension(ilg,ilev)  :: zrhxtoc
-  real,  dimension(ilg,ilev)  :: zdep3d
-  real,  dimension(ilg,ilev)  :: pdclr
-  real,  dimension(ilg,ilev)  :: pdcld
-  real,  dimension(ilg)  :: za21
-  real,  dimension(ilg)  :: za22
-  real,  dimension(ilg)  :: zdt
-  real,  dimension(ilg)  :: ze3
-  real,  dimension(ilg)  :: zfac1
-  real,  dimension(ilg)  :: zf_o3
-  real,  dimension(ilg)  :: zf_so2
-  real,  dimension(ilg)  :: zh2o2m
-  real,  dimension(ilg)  :: zso2m
-  real,  dimension(ilg)  :: zso4m
-  real,  dimension(ilg)  :: zsumh2o2
-  real,  dimension(ilg)  :: zsumo3
-  real,  dimension(ilg)  :: zxtp1
-  real,  dimension(ilg)  :: zza
-  real,  dimension(ilg)  :: zdayl
-  !
-  !     * work arrays used in oxistr3 only.
-  !
-  parameter (neqp = 13)
-  logical, dimension(ilg,ilev)  :: kcalc
-  real,  dimension(ilg,ilev,neqp)  :: achpa
-  real,  dimension(ilg,ilev)  :: roarow
-  real,  dimension(ilg,ilev)  :: thg
-  real,  dimension(ilg,ilev)  :: agtso2
-  real,  dimension(ilg,ilev)  :: agtso4
-  real,  dimension(ilg,ilev)  :: agto3
-  real,  dimension(ilg,ilev)  :: agtco2
-  real,  dimension(ilg,ilev)  :: agtho2
-  real,  dimension(ilg,ilev)  :: agthno3
-  real,  dimension(ilg,ilev)  :: agtnh3
-  real,  dimension(ilg,ilev)  :: antso2
-  real,  dimension(ilg,ilev)  :: antho2
-  real,  dimension(ilg,ilev)  :: antso4
-  real,  dimension(ilg,ilev)  :: aoh2o2
-  real,  dimension(ilg,ilev)  :: aresid
-  real,  dimension(ilg,ilev)  :: wrk1
-  real,  dimension(ilg,ilev)  :: wrk2
-  real,  dimension(ilg,ilev)  :: wrk3
-  integer, dimension(ilg)       :: ilwcp
-  integer, dimension(ilg)       :: ichem
-  !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  !
-  data ytau / 1800. /
-  !
-  data zero,one,plarge /0., 1., 1.e+02/
-  data zfarr1,zfarr2,zfarr3,zfarr4 /8.e+04, - 3650., 9.7e+04, 6600./
+  real, parameter :: one = 1.
+  real, parameter :: plarge = 1.e+02
+  real, parameter :: zero = 0.
+  real, parameter :: zfarr1 = 8.e+04
+  real, parameter :: zfarr2 = -3650.
+  real, parameter :: zfarr3 = 9.7e+04
+  real, parameter :: zfarr4 = 6600.
   !=======================================================================
   !
   !     define function for changing the units
@@ -461,7 +440,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                              - min (ztmst/ytau, one) &
                              * (xrow(il,jk + 1,ihpo) - agthpo(il,jk) )
       !
-      zdep3d(il,jk) = 0.0
+      zdep3d(il,jk) = 0.
     end do
   end do ! loop 120
   !
@@ -541,8 +520,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   end do
   !
   call oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
-               neqp,    iso2,    iso4,   ihpo,    issa, &
-               issc,   itrac, &
+               neqp,    itrac, &
                roarow,  nh3row,  nh4row, hno3row,   zzo3, &
                agtso2,  agtso4,   agto3, agtco2,  agtho2, &
                agthno3,  agtnh3,   achpa, antso2,  antho2, &
@@ -550,14 +528,15 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                zclf,   kcalc,      th,     qv,     shj, &
                pressg,     thg,    rgas,   eps1,   dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
-               itrphs, ilwcp,   ichem, &
+               ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
                lev, isvchem,    grav,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)
   !
-  ! Calculate wet deposition
+  !    calculate the wet deposition
   !
-  ! * SO2 wet deposition.
+  !     * so2 wet deposition.
+  !
   jt = iso2
   call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
                zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
@@ -583,7 +562,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   end do ! loop 325
   !
   do jt = 1,ntrac
-    if (itrwet(jt) /= 0 .and. jt /= iso2) then
+    if (modl_tracers(jt)%wet /= 0 .and. jt /= iso2) then
 
       if (jt == iso4) then
         do jk = 1,ilev
@@ -593,7 +572,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                             /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
             xcld(il,jk,jt) = zso4(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
-            zdep3d(il,jk) = 0.0
+            zdep3d(il,jk) = 0.
           end do ! loop 330
         end do ! loop 331
       else
@@ -604,12 +583,12 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
             zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
             xcld(il,jk,jt) = zxtp1c(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
-            zdep3d(il,jk) = 0.0
+            zdep3d(il,jk) = 0.
           end do ! loop 332
         end do ! loop 333
       end if
       !
-      if (itrwet(jt) == 1) then
+      if (modl_tracers(jt)%wet == 1) then
         do jk = 1,ilev
           do il = il1,il2
             zhenry(il,jk) = asrso4
@@ -641,11 +620,16 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
           if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
           atmp = atmp * saverad
           if (isvchem /= 0) then
-            if (jt==iso4)               wdl6(il) = wdl6(il) + atmp
-            if (jt==idua .or. jt==iduc) wdld(il) = wdld(il) + atmp
-            if (jt==ibco .or. jt==ibcy) wdlb(il) = wdlb(il) + atmp
-            if (jt==ioco .or. jt==iocy) wdlo(il) = wdlo(il) + atmp
-            if (jt==issa .or. jt==issc) wdls(il) = wdls(il) + atmp
+            if (jt == iso4) &
+                wdl6(il) = wdl6(il) + atmp
+            if (jt == idua .or. jt == iduc) &
+                wdld(il) = wdld(il) + atmp
+            if (jt == ibco .or. jt == ibcy) &
+                wdlb(il) = wdlb(il) + atmp
+            if (jt == ioco .or. jt == iocy) &
+                wdlo(il) = wdlo(il) + atmp
+            if (jt == issa .or. jt == issc) &
+                wdls(il) = wdls(il) + atmp
           end if
         end do
       end do ! loop 336
@@ -653,7 +637,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
     end if
   end do ! loop 354
   !   end of tracer loop
-
+  !
   if (switch_gas_chem) then
   ! Calculate wet deposition for the gas-phase chemical species
 
@@ -664,7 +648,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
 
       do jk = 1, ilev
         do il = il1, il2
-          zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
+zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
                         (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
           zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
         enddo
@@ -761,10 +745,9 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
     enddo     ! end loop JP=1,JPWETR over gas-phase species
   endif  ! end conditional on switch_gas_chem
   !
-  !   oxidation with oh
+  ! Oxidation with OH
   !
-  !
-  !     * calculate the day-length.
+  ! * calculate the day-length.
   !
   lonsl = il2/nlatj
   do jj = 1,nlatj
@@ -854,7 +837,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
     end do ! loop 414
   end do ! loop 416
   !
-  do jt = 1, ntrac
+  do jt = 1,ntrac
     if (switch_gas_chem) then
     ! Revised logic regarding the calculation of cloudy to clear sky ratios.
     ! Update the concentrations:
@@ -865,7 +848,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
         enddo
       enddo
 
-      if (itrwet(jt)/=0 .and. jt/=iso2 .and. jt/=ihpo) then
+      if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
         do jk=1,ilev
           do il=il1,il2
             if (xrow(il,jk+1,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
@@ -888,28 +871,28 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
       do jk = 1, ilev
         do il = il1, il2
 
-          xrow(il,jk+1,jt)=xrow(il,jk+1,jt)+zxte(il,jk,jt)*ztmst
-          xrow(il,jk+1,jt)=max(xrow(il,jk+1,jt),zero)
-          if (itrwet(jt)/=0 .and. xrow(il,jk+1,jt) > zmin   &
-                            .and. zclf(il,jk) > 1.e-02      &
-                            .and. jt/=iso2 .and. jt/=ihpo) then
+          xrow(il,jk + 1,jt) = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
+          xrow(il,jk + 1,jt) = max(xrow(il,jk + 1,jt),zero)
+          if (modl_tracers(jt)%wet /= 0 .and. xrow(il,jk + 1,jt) > zmin &
+              .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. &
+              jt /= ihpo) then
             if (xclr(il,jk,jt) > zmin) then
-              sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
-              sfrc(il,jk,jt) = min( plarge, max(1.0/plarge,sfrc(il,jk,jt)) )
+              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
             else
               sfrc(il,jk,jt) = plarge
-            endif
+            end if
           else
-              sfrc(il,jk,jt) = 1.0
-          endif
-        enddo  ! loop 420
-      enddo    ! loop 421
-    endif      ! end conditional on logical switch_gas_chem
-  enddo        ! end big outer loop 422 over JT=1,NTRAC
-
+            sfrc(il,jk,jt) = 1.0
+          end if
+        enddo ! loop 420
+      enddo   ! loop 421
+    endif     ! end conditional on logical switch_gas_chem
+  enddo       ! end outer loop 422 over JT=1,NTRAC
+  !
   if (switch_gas_chem) then
-  ! Calculate SFRC for gas-phase species that wet deposit because 
-  ! these species have ITRWET=0
+    ! Calculate SFRC for gas-phase species that wet deposit because 
+    ! these species have ITRWET=0
 
     do jp = 1, jpwetr
       jt = irnpos(jp)

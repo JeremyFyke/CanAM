@@ -1,5 +1,4 @@
 #include "cppdef_config.h"
-!! --- NEW: #define gaschem
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -7,16 +6,16 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
-                    lsw, llw, lct, lgt, lctem, lswt, llwt, ltket, lsa,     &
-                    lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,    &
-                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps,  &
-                    lay, icoord,  ptoit,  moist, itrvar, indxa,            &
-                    indxna,   tnap,   tnam, itrlvs, itrlvf, ivtau,         &
-                    p, c, t, es, pm, cm, tm, esm,                          &
-                    ps, psm, phis, trac, tracm, gll,lsrtotal,              &
-                    xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,               &
-                    xsrc0,  xsrcm, xscl0,  xsclm,  tmin, xref, xpow, xmin, &
+subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
+                    lsw, llw, lct, lgt, lctem, lswt, llwt, ltket, lsa, &
+                    lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
+                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
+                    lay, icoord,  ptoit,  moist, itrvar, indxa, &
+                    indxna,   tnap,   tnam, ivtau, &
+                    p, c, t, es, pm, cm, tm, esm, &
+                    ps, psm, phis, trac, tracm, gll, lsrtotal, &
+                    xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
+                    xsrc0,  xsrcm, xscl0, xsclm, tmin, xref, xpow, xmin, &
   ! Required for gas-phase chemistry but optional, ie can be undefined
                     lsad, lace )
   !
@@ -190,11 +189,11 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   !     *                              "XTRACHEM"), as well as almx,almc
   !     *                              and instantaneous clwt,cidt.
   !     *                            - new aerocom forcing fields:
-  !     *                              ebwa,eowa,eswa,eost (each with accumulated
+  !     *                             ebwa,eowa,eswa,eost (each with accumulated
   !     *                              and target),escv,ehcv,esev,ehev,
   !     *                              ebbt,eobt,ebft,eoft,esdt,esit,esst,
   !     *                              esot,espt,esrt.
-  !     *                            - pass in and use "LF" integer :: label array
+  !     *                          - pass in and use "LF" integer :: label array
   !     *                              for aerocom.
   !     *                            - jbuf removed (not used).
   !     *                            - s/l code removed.
@@ -222,13 +221,16 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   !     * in = -1, write-out
   !
   use psizes_19
+  use tracers_info_mod, only: ico2
+  use tracers_defs_mod, only: itrlvf, itrlvs
   use phys_parm_defs, only: switch_gas_chem
+
   ! The following are needed for chemistry arrays on compak12.h
   use chem_params_mod, only : levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
 
 #if (defined(pla) && defined(pam))
-  use compar
-  use sdparm
+      use compar
+      use sdparm
 #endif
   !
   implicit none
@@ -241,39 +243,6 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   real :: f114_ppm
   real :: f11_ppm
   real :: f12_ppm
-
-  ! Variable names for default tracer index numbers
-  integer :: ilwc
-  integer :: iiwc
-  integer :: ibco
-  integer :: ibcy
-  integer :: ioco
-  integer :: iocy
-  integer :: issa
-  integer :: issc
-  integer :: idua
-  integer :: iduc
-  integer :: idms
-  integer :: iso2
-  integer :: iso4
-  integer :: ihpo
-  integer :: ih2o
-  integer :: ico2
-  ! Additional tracer index values for gas-phase chemistry tracers
-  integer :: itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb
-  integer :: itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2
-  integer :: itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy
-  integer :: itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo
-  integer :: ito3,itn1,itn2,itn3,itn4,itc1,itc6,itc3
-  integer :: itc5,itbr,itbo,itob,itbn,itt6,ith0,ithh
-  integer :: ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-! The following two tracers are used by both gas-phase chemistry and PAM, and
-! need to be kept apart until there is a common module for all tracers.
-#if defined gaschem
-  integer :: itbc, itoc
-#endif 
-  integer, dimension(levssad), intent(in), optional :: lsad !< When using gas-phase chemistry, level information for stratospheric aerosol surface area
-  integer, dimension(nlvarc), intent(in), optional  :: lace !< When using gas-phase chemistry, level information for aircraft emissions
 
   integer :: i
   integer :: ib
@@ -344,10 +313,24 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   real :: offset_co2_mmr_lowlev
   real :: offset_co2_mmr_lowlevp
   parameter (imx=2000)
+!
+#if defined(pla)
+  integer :: nax
+  integer :: nx
+  integer :: indt
+  integer :: ind
+  integer :: isi
+  integer :: k
+  integer :: nrmfldl
+  integer :: kx
+#endif
+
+  integer, dimension(levssad), intent(in), optional :: lsad !< When using gas-phase chemistry, level information for stratospheric aerosol surface area
+  integer, dimension(nlvarc), intent(in), optional  :: lace !< When using gas-phase chemistry, level information for aircraft emissions
 
   real, dimension(imx) :: f !<
   !
-  ! * Arrays in common with gcm program (see ensuing comments for array sizes).
+  ! * Arrays in common with gcm program (see ensuing comments for array sizes)
   !
 #include "compak12.h"
 
@@ -392,8 +375,6 @@ subroutine rstarth( in,  lu, lc, lg, lo, lf, lair, ls, lh, lx,             &
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
 
   !     * common block to hold information pertinent to mpi.
   !     * in particular, this is shared with the i/o routines (for input).
@@ -456,80 +437,50 @@ integer, dimension(nlklm) :: llake !<
   !
   logical :: ok !<
 
-  ! * common block for moisture conservation (shared with
-  ! * gcm,physic,ingcm and enersv).
+  !     * common block for moisture conservation (shared with
+  !     * gcm,physic,ingcm and enersv).
   !
   common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
                 qscl0,qsclm
 
-  ! * common block for keeping track of "REAL" time, to be used
-  ! * in amip-like runs.
+  !     * common block for keeping track of "REAL" time, to be used
+  !     * in amip-like runs.
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !
-  ! * radiation constants
+  !     * radiation constants
   !
   real   :: n2o_ppm !<
   common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
                  f12_ppm, f113_ppm, f114_ppm
   !
-  ! * common block to hold tracer indices.
-  !
-#if defined (pla)
-  common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-  common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-  common /itrind/ ia01,ia02,ia03,ia04,ia05
-  common /itrind/ ia06,ia07,ia08,ia09,ia10
-  common /itrind/ ia11,ia12,ia13,ia14,ia15
-  common /itrind/ ia16,ia17,ia18,ia19,ia20
-  common /itrind/ ia21,ia22,ia23,ia24,ia25
-  common /itrind/ ia26,ia27,ia28,ia29,ia30
-  common /itrind/ ia31,ia32,ia33,ia34,ia35
-  common /itrind/ ia36,ia37,ia38,ia39,ia40
-  common /itrind/ ia41,ia42,ia43,ia44,ia45
-  common /itrind/ ia46,ia47,ia48,ia49,ia50
-  common /itrind/ igs6,igsp,ico2
-#elif defined (gaschem)
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-  common /itrind/ itox,itnx,itc9,itbx,itn5,ithx,itn7,itt5,ithb,  &
-                  itmm,itco,itha,itmh,ithd,itc7,itc4,itf1,itf2,  &
-                  itf3,itf4,itf5,itf6,itcb,itbf,itdb,itny,itcy,  &
-                  itcz,itbz,itta,ittb,itx1,itx2,itx3,ito1,itoo,  &
-                  ito3,itn1,itn2,itn3,itn4,itc1,itc6,itoc,itc3,  &
-                  itc5,itbr,itbo,itob,itbc,itbn,itt6,ith0,ithh,  &
-                  ith1,ith2,itm2,itc2,itbga1,itshno,itsh2o
-#else
-  common /itrind/ ilwc,iiwc,ibco,ibcy,ioco,iocy,issa,issc
-  common /itrind/ idua,iduc,idms,iso2,iso4,ihpo,ih2o,ico2
-#endif
-  !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
-  ! * common block to hold interpolated lowlevel co2 mmr
-  ! * value under this option, passed from model driver.
-  common /lowlco2/ offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
-#endif
-#endif
+!     * common block to hold interpolated lowlevel co2 mmr
+!     * value under this option, passed from model driver.
 !
+      common /lowlco2/ offset_co2_mmr_lowlev, &
+                  offset_co2_mmr_lowlevp
+#endif
+#endif
   integer :: itke
   integer :: ntket
   common /ivrt / itke
 
   data mx/imx/
   !
-  ! * Machine constants for packing routines.
-  ! * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
-  ! * and a value of 2 for 32-bit machines (integer :: size).
-  ! * "INTSIZE" is the ratio of the floating-point word size to
-  ! * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
-  ! * machine).
+  !     * machine constants for packing routines.
+  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
+  !     * and a value of 2 for 32-bit machines (integer :: size).
+  !     * "INTSIZE" is the ratio of the floating-point word size to
+  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+  !     * machine).
   !
   common /machtyp/ machine,intsize
   !
-  ! * tracer correction computed as difference between tracer burdens
-  ! * and cumulative surface flux.
+  !     * tracer correction computed as difference between tracer burdens
+  !     * and cumulative surface flux.
   !
   real*8 :: xsfxt(ntrac) !<
   real*8 :: xsfxtc(ntrac) !<
@@ -544,6 +495,7 @@ integer, dimension(nlklm) :: llake !<
   !-----------------------------------------------------------------------
 
   msg = ilev - levs
+  nalev = itrlvf - itrlvs + 1
   if (in == +1) then
 
     !                         ========================
@@ -630,119 +582,120 @@ integer, dimension(nlklm) :: llake !<
     if (.not.ok)  call xit('RSTARTH',-11)
 
 #if defined(pla)
-    ! * Attempt to read tracers. If an insufficient number of tracers
-    ! * is available in the restart file, omit all tracers and initialize
-    ! * to zero. This will permit the use of a restart file from a simulation 
-    ! * with bulk aerosols.
-    !
-    if (ntraca>0) then
-      do na=1,ntraca
-        n=indxa(na)
-        call name2(nam,'X0',n)
-        call fbuffin (-lu,lwrk,-8,kk,klen)
-        if (kk>=0) then
+!
+!         * attempt to read tracers. if insufficient number of tracers
+!         * is available in restart file, omit all tracers and initialize
+!         * to zero. this will permit the use of a restart file from
+!         * a simulation with bulk aerosols.
+!
+          if (ntraca>0) then
+           do na=1,ntraca
+             n=indxa(na)
+             call name2(nam,'X0',n)
+             call fbuffin (-lu,lwrk,-8,kk,klen)
+             if (kk>=0) then
                ibufbad=lwrk(3)
                go to 500
-        end if
-        backspace (lu)
-        if (lwrk(3)/=nam) then
-          write(6,*) 'RSTARTEH: X0',n,' not in restart file.'
-          write(6,*) 'Setting all tracers to zero.'
-          do nax=1,ntraca
-            nx=indxa(nax)
-            trac(:,:,nax)=tmin(nx)
-            tracm(:,:,nax)=tmin(nx)
-          end do
-          tnap(:,:,:)=0.
-          tnam(:,:,:)=0.
-          goto 801
-        end if
+             end if
+             backspace (lu)
+             if (lwrk(3)/=nam) then
+               write(6,*) 'RSTARTEH: X0',n,' not in restart file.'
+               write(6,*) 'Setting all tracers to zero.'
+               do nax=1,ntraca
+                 nx=indxa(nax)
+                 trac(:,:,nax)=tmin(nx)
+                 tracm(:,:,nax)=tmin(nx)
+               end do
+               tnap(:,:,:)=0.
+               tnam(:,:,:)=0.
+               goto 801
+             end if
 !
-        do l=1,ilev
+             do l=1,ilev
               call getspn(lu,trac(1,l,na),gll,latotal,lmtotal,la,lm, &
                      lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
                      ok)
               if (.not.ok)  call xit('RSTARTH',-12)
-        end do ! loop 82
-      end do ! loop 81
+  end do ! loop 82
+  end do ! loop 81
 
-      do na=1,ntraca
-        n=indxa(na)
-        call name2(nam,'XM',n)
-        do l=1,ilev
-          call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
-          if (.not.ok)  call xit('RSTARTH',-13)
-       end do ! loop 84
-      end do ! loop 83
-    end if
+           do na=1,ntraca
+             n=indxa(na)
+             call name2(nam,'XM',n)
+             do l=1,ilev
+              call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
+                     ok)
+              if (.not.ok)  call xit('RSTARTH',-13)
+  end do ! loop 84
+  end do ! loop 83
+          end if
+
+          if (ntracn>0) then
+           call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
 !
-    if (ntracn>0) then
-      call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
-!
-      do nn=1,ntracn
+           do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnap(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
             end if
-      end do
+           end do
 !
-      do nn=1,ntracn
+           do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnam(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
             end if
-      end do
-    end if
-801 continue
+           end do
+          end if
+801     continue
 #else
-    if (ntraca>0) then
-      do na=1,ntraca
-      n=indxa(na)
-      call name2(nam,'X0',n)
-        do l=1,ilev
-          call getspn(lu,trac(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
-          if (.not.ok)  call xit('RSTARTH',-12)
-        end do ! loop 86
-      end do ! loop 85
+          if (ntraca>0) then
+           do na=1,ntraca
+             n=indxa(na)
+             call name2(nam,'X0',n)
+             do l=1,ilev
+              call getspn(lu,trac(1,l,na),gll,latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
+                     ok)
+              if (.not.ok)  call xit('RSTARTH',-12)
+  end do ! loop 86
+  end do ! loop 85
 
-      do na=1,ntraca
-        n=indxa(na)
-        call name2(nam,'XM',n)
-        do l=1,ilev
-          call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
-          if (.not.ok)  call xit('RSTARTH',-13)
-        end do ! loop 88
-      end do ! loop 87
-    end if
+           do na=1,ntraca
+             n=indxa(na)
+             call name2(nam,'XM',n)
+             do l=1,ilev
+              call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
+                     ok)
+              if (.not.ok)  call xit('RSTARTH',-13)
+  end do ! loop 88
+  end do ! loop 87
+          end if
 
-    if (ntracn>0) then
-      call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
+          if (ntracn>0) then
+           call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
 !
            do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnap(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
@@ -753,16 +706,15 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call rpkphs4(lu,tnam(1,itrlvs(n),nn),nalev, &
+            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
-                    lh(itrlvs(n)),gll,ok)
+                    lh(itrlvs),gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
               go to 500
             end if
            end do
-    end if
+          end if
 #endif
 
     !         *************************************************************
@@ -772,7 +724,7 @@ integer, dimension(nlklm) :: llake !<
     call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,khem,0)
 
 #if defined(pla)
-    do i=1,100000
+          do i=1,100000
             call fbuffin (-lu,lwrk,-8,kk,klen)
             if (kk>=0) then
               ibufbad=lwrk(3)
@@ -782,8 +734,8 @@ integer, dimension(nlklm) :: llake !<
               backspace (lu)
               goto 802
             end if
-    end do
-802 continue
+          end do
+802      continue
 #endif
     ntbs=im*nbs
     ibuf(3) = nc4to8("CSAL")
@@ -949,7 +901,8 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("  MV")
-    call rpkphs4(lu,  mvpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct,gll, ok)
+    call rpkphs4(lu,  mvpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -957,28 +910,32 @@ integer, dimension(nlklm) :: llake !<
 
     ntlg=ntld*ignd
     ibuf(3) = nc4to8("  TG")
-    call rpkphs4(lu,  tgpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, ok)
+    call rpkphs4(lu,  tgpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("THLQ")
-    call rpkphs4(lu,thlqpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, ok)
+    call rpkphs4(lu,thlqpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("THIC")
-    call rpkphs4(lu,thicpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, ok)
+    call rpkphs4(lu,thicpat,ntlg,ibuf,lonsl,nlat,ilat,lev,lgt,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("DPTH")
-    call rpkphs4(lu,dpthpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct,gll, ok)
+    call rpkphs4(lu,dpthpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -1105,16 +1062,18 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
 
-    if (itke == 1) then
-      ibuf(3) = nc4to8("TKEM")
-      call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-      if (.not.ok )  then
-        ibufbad=ibuf(3)
-        go to 500
-      endif
+    if(itke == 1) then
+        ibuf(3) = nc4to8("TKEM")
+        call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                        ok)
+        if (.not.ok )  then
+            ibufbad=ibuf(3)
+            go to 500
+        endif
 
-      ibuf(3) = nc4to8(" XLM")
-      call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+        ibuf(3) = nc4to8(" XLM")
+        call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                     ok)
          if (.not.ok )  then
            ibufbad=ibuf(3)
            go to 500
@@ -1139,14 +1098,16 @@ integer, dimension(nlklm) :: llake !<
     endif
 
     ibuf(3) = nc4to8("FLND")
-    call rpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("FLKR")
-    call rpkphs4(lu,flkrpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,flkrpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -1231,15 +1192,15 @@ integer, dimension(nlklm) :: llake !<
       ibufbad=ibuf(3)
       go to 500
     end if
-!
 #if defined (cslm)
 
-    ibuf(3) = nc4to8("DELU")
-    call rpkphs4(lu,delupak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+          ibuf(3) = nc4to8("DELU")
+          call rpkphs4(lu,delupak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 
           ibuf(3) = nc4to8("DTMP")
           call rpkphs4(lu,dtmppak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -1308,14 +1269,15 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 #endif
-!
 #if defined (flake)
-    ibuf(3) = nc4to8("LSHP")
-    call rpkphs4(lu,lshppak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+
+          ibuf(3) = nc4to8("LSHP")
+          call rpkphs4(lu,lshppak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 
           ibuf(3) = nc4to8("LTAV")
           call rpkphs4(lu,ltavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -1357,16 +1319,18 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 
-    ibuf(3) = nc4to8("LZSN")
-    call rpkphs4(lu,lzsnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+          ibuf(3) = nc4to8("LZSN")
+          call rpkphs4(lu,lzsnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 #endif
 
     ibuf(3) = nc4to8(" SNO")
-    call rpkphs4(lu, snopak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu, snopak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -1777,15 +1741,16 @@ integer, dimension(nlklm) :: llake !<
       ibufbad=ibuf(3)
       go to 500
     end if
-!
+
 #if defined transient_aerosol_emissions
 
-    ibuf(3) = nc4to8("EWAL")
-    call rpkphs4(lu,fbbcpak,levwf,ibuf,lonsl,nlat,ilat,lev,lf,gll, ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+          ibuf(3) = nc4to8("EWAL")
+          call rpkphs4(lu,fbbcpak,levwf,ibuf,lonsl,nlat,ilat,lev,lf,gll, &
+                ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 
           ibuf(3) = nc4to8("FWAL")
           call rpkphs4(lu,fbbcpal,levwf,ibuf,lonsl,nlat,ilat,lev,lf,gll, &
@@ -1803,20 +1768,22 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 
-    ibuf(3) = nc4to8("FAIR")
-    call rpkphs4(lu,fairpal,levair,ibuf,lonsl,nlat,ilat,lev,lair, gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
-
+          ibuf(3) = nc4to8("FAIR")
+          call rpkphs4(lu,fairpal,levair,ibuf,lonsl,nlat,ilat,lev,lair, &
+                gll,ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 #if defined emists
-      ibuf(3) = nc4to8("SAIR")
-      call rpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+
+          ibuf(3) = nc4to8("SAIR")
+          call rpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 
           ibuf(3) = nc4to8("SSFC")
           call rpkphs4(lu,ssfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -2090,12 +2057,13 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 
-      ibuf(3) = nc4to8("BFIP")
-      call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+          ibuf(3) = nc4to8("BFIP")
+          call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 #endif
 #endif
 !
@@ -2159,93 +2127,82 @@ integer, dimension(nlklm) :: llake !<
         go to 500
       end if
 
-          ibuf(3) = nc4to8("BCDL")
-          call rpkphs4(lu,bcdpfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("BCDL")
+      call rpkphs4(lu,bcdpfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("AMLK")
-          call rpkphs4(lu,amldfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("AMLK")
+      call rpkphs4(lu,amldfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("AMLL")
-          call rpkphs4(lu,amldfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("AMLL")
+      call rpkphs4(lu,amldfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("RAMK")
-          call rpkphs4(lu,reamfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("RAMK")
+      call rpkphs4(lu,reamfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("RAML")
-          call rpkphs4(lu,reamfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("RAML")
+      call rpkphs4(lu,reamfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("VAMK")
-          call rpkphs4(lu,veamfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("VAMK")
+      call rpkphs4(lu,veamfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("VAML")
-          call rpkphs4(lu,veamfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("VAML")
+      call rpkphs4(lu,veamfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("FR1K")
-          call rpkphs4(lu,fr1fpak ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("FR1K")
+      call rpkphs4(lu,fr1fpak ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("FR1L")
-          call rpkphs4(lu,fr1fpal ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("FR1L")
+      call rpkphs4(lu,fr1fpal ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("FR2K")
-          call rpkphs4(lu,fr2fpak ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("FR2K")
+      call rpkphs4(lu,fr2fpak ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ibuf(3) = nc4to8("FR2L")
-          call rpkphs4(lu,fr2fpal ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
+      ibuf(3) = nc4to8("FR2L")
+      call rpkphs4(lu,fr2fpal ,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
           ibuf(3) = nc4to8("SSLK")
           call rpkphs4(lu,ssldfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -2463,13 +2420,13 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 
-      ibuf(3) = nc4to8("BCIL")
-      call rpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
-601   continue
+    ibuf(3) = nc4to8("BCIL")
+    call rpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
+601 continue
 #endif
 ! end conditional on cpp keys PLA and PFRC
 !
@@ -2632,7 +2589,7 @@ integer, dimension(nlklm) :: llake !<
         endif
       enddo
     endif     ! end conditional on switch_gas_chem
-!
+    !
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
@@ -2648,288 +2605,252 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" PSI")
-    call rpkphs4(lu, psipak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, psipak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ALPH")
-    call rpkphs4(lu,alphpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,alphpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("DELT")
-    call rpkphs4(lu,deltpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,deltpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("SIGX")
-    call rpkphs4(lu,sigxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,sigxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("EDMS")
-    call rpkphs4(lu,edmspak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,edmspak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("DMSO")
-    call rpkphs4(lu,dmsopak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,dmsopak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("EDML")
-    call rpkphs4(lu,edmspal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,edmspal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("DMSL")
-    call rpkphs4(lu,dmsopal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,dmsopal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("  OH")
-    call rpkphs4(lu,  ohpak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,  ohpak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("H2O2")
-    call rpkphs4(lu,h2o2pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,h2o2pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("  O3")
-    call rpkphs4(lu,  o3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,  o3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" NO3")
-    call rpkphs4(lu, no3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu, no3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("HNO3")
-    call rpkphs4(lu,hno3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,hno3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" NH3")
-    call rpkphs4(lu, nh3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu, nh3pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" NH4")
-    call rpkphs4(lu,nh4pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,nh4pak,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" OHL")
-    call rpkphs4(lu,  ohpal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,  ohpal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("H2OL")
-    call rpkphs4(lu,h2o2pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,h2o2pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" O3L")
-    call rpkphs4(lu,  o3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,  o3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("NO3L")
-    call rpkphs4(lu, no3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu, no3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("HNOL")
-    call rpkphs4(lu,hno3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu,hno3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("NH3L")
-    call rpkphs4(lu, nh3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu, nh3pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("NH4L")
-    call rpkphs4(lu, nh4pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, &
-                       ok)
+    call rpkphs4(lu, nh4pal,levox,ibuf,lonsl,nlat,ilat,lev,lx,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("SCLF")
-    call rpkphs4(lu,sclfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,sclfpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("SCDN")
-    call rpkphs4(lu,scdnpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,scdnpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("SLWC")
-    call rpkphs4(lu,slwcpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,slwcpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("  GT")
-    call rpkphs4(lu,  gtpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,  gtpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" GTA")
-    call rpkphs4(lu, gtapak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, gtapak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" SIC")
-    call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSO")
-    call rpkphs4(lu, fsopal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsopal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" CSZ")
-    call rpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("PBLH")
-    call rpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSG")
-    call rpkphs4(lu, fsgpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsgpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSD")
-    call rpkphs4(lu, fsdpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsdpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSF")
-    call rpkphs4(lu, fsfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSV")
-    call rpkphs4(lu, fsvpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsvpal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8(" FSI")
-    call rpkphs4(lu, fsipal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                       ok)
+    call rpkphs4(lu, fsipal,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -3191,8 +3112,8 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
     !
-    ! * Read the label at the current file pointer, then reposition the
-    ! * pointer at the start of this label.
+    !         * read the label at the current file pointer then reposition the
+    !         * pointer at the start of this label.
     !
     call fbuffin (-lu,jbuf,-8,kk,klen)
     if (kk>=0) go to 500
@@ -3380,26 +3301,26 @@ integer, dimension(nlklm) :: llake !<
     end if
 430 continue
 
+
     do n=1,ntrac
       call name2(nam,'SF',n)
-
 #if defined(pla)
-      call fbuffin (-lu,lwrk,-8,kk,klen)
-      if (kk>=0) then
+            call fbuffin (-lu,lwrk,-8,kk,klen)
+            if (kk>=0) then
               ibufbad=lwrk(3)
               go to 500
-      end if
-      backspace (lu)
-      if (lwrk(3)/=nam) then
+            end if
+            backspace (lu)
+            if (lwrk(3)/=nam) then
               write(6,*) 'RSTARTH: SF',n,' not in restart file.'
               write(6,*) 'Setting to zero.'
               sfrcpal(:,:,:)=0.
               goto 803
-      end if
+            end if
 #endif
-
       ibuf(3)=nam
-      call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, &
+                         lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3415,8 +3336,8 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
 
-    !* Read the label at the current file pointer then reposition
-    !  the pointer at the start of this label
+    !--- read the label at the current file pointer then reposition
+    !--- the pointer at the start of this label
     call fbuffin (-lu,jbuf,-8,kk,klen)
     if (kk>=0) then
       ibufbad=jbuf(3)
@@ -3469,7 +3390,8 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8(" PWM")
-    call rpkphs4(lu,pwatpam,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,pwatpam,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -3524,55 +3446,63 @@ integer, dimension(nlklm) :: llake !<
     end if
 
     ibuf(3) = nc4to8("ST03")
-    call rpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST04")
-    call rpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST06")
-    call rpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST13")
-    call rpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST14")
-    call rpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST15")
-    call rpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
 
     ibuf(3) = nc4to8("ST16")
-    call rpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
     end if
     ibuf(3) = nc4to8("ST17")
-    call rpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+    call rpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                       ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -3610,46 +3540,46 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
     !
-    ! * Tracer fields.
+    !         * tracer fields.
     !
-    do n = 1, ntrac
+    do n=1,ntrac
+
       call name2(nam,'XS',n)
-
 #if defined(pla)
-      call fbuffin (-lu,lwrk,-8,kk,klen)
-      if (kk>=0) then
-        ibufbad=lwrk(3)
-        go to 500
-      end if
-      backspace (lu)
-      if (lwrk(3)/=nam) then
-        write(6,*) 'RSTARTH: XS',n,' not in restart file.'
-        write(6,*) 'Setting to zero.'
-        xsfxpak(:,:)=0.
-        xsfxpal(:,:)=0.
-        xtvipam(:,:)=0.
-        xtphpam(:,:)=0.
-        xtpfpam(:,:)=0.
-        xtptpam(:,:)=0.
-        xwf0pal(:,:,:)=0.
-        xwfmpal(:,:,:)=0.
-        write(6,*) 'Resetting tracer mass conservation.'
-        xsrcrat(:)=1.
-        xsrcrm1(:)=1.
-        xpp    (:)=0.
-        xp0    (:)=0.
-        xpm    (:)=0.
-        tficxm (:)=0.
-        xsrc0  (:)=1.
-        xsrcm  (:)=1.
-        xscl0  (:)=1.
-        xsclm  (:)=1.
-        goto 805
-      end if
+             call fbuffin (-lu,lwrk,-8,kk,klen)
+             if (kk>=0) then
+               ibufbad=lwrk(3)
+               go to 500
+             end if
+             backspace (lu)
+             if (lwrk(3)/=nam) then
+               write(6,*) 'RSTARTH: XS',n,' not in restart file.'
+               write(6,*) 'Setting to zero.'
+               xsfxpak(:,:)=0.
+               xsfxpal(:,:)=0.
+               xtvipam(:,:)=0.
+               xtphpam(:,:)=0.
+               xtpfpam(:,:)=0.
+               xtptpam(:,:)=0.
+               xwf0pal(:,:,:)=0.
+               xwfmpal(:,:,:)=0.
+               write(6,*) 'Resetting tracer mass conservation.'
+               xsrcrat(:)=1.
+               xsrcrm1(:)=1.
+               xpp    (:)=0.
+               xp0    (:)=0.
+               xpm    (:)=0.
+               tficxm (:)=0.
+               xsrc0  (:)=1.
+               xsrcm  (:)=1.
+               xscl0  (:)=1.
+               xsclm  (:)=1.
+               goto 805
+             end if
 #endif
-
       ibuf(3)=nam
-      call rpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3657,7 +3587,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'XT',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xsfxpal(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xsfxpal(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3665,7 +3596,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'VM',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xtvipam(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xtvipam(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3673,7 +3605,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'VH',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xtphpam(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xtphpam(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3681,7 +3614,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'VF',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xtpfpam(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xtpfpam(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3689,7 +3623,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'VT',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xtptpam(1,n),   1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xtptpam(1,n),   1,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3697,7 +3632,8 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'W0',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xwf0pal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xwf0pal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -3705,81 +3641,82 @@ integer, dimension(nlklm) :: llake !<
 
       call name2(nam,'WM',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xwfmpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
+      call rpkphs4(lu,xwfmpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, &
+                          lev,lh,gll,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
       end if
 
-    end do   ! end loop over number of tracers NTRAC
+    end do
 805 continue
     !
-    ! * Tracer flux corrections
+    !         * tracer flux corrections
     !
 #if defined carbon
-    n=1
-    call name2(nam,'XC',n)
-    call fbuffin (-lu,lwrk,-8,kk,klen)
-    if (kk>=0) then
-      ibufbad=lwrk(3)
-      go to 500
-    end if
-    call prtlab(ibuf)
-    backspace (lu)
-    if (lwrk(3)/=nam) then
-      write(6,*) 'RSTARTH: XC',n,' not in restart file.'
-      write(6,*) 'Setting to zero.'
-      xsfxt(:)=0.
-      xsfxtc(:)=0.
-      xtvit0(:)=0.
-      xtvit(:)=0.
-      xsfxcorr(:)=0.
-      goto 806
-    end if
-    do n=1,ntrac
-      call name2(nam,'XC',n)
-      ibuf(3)=nam
-      call getfld2(lu,xsfxw,-1,-1,nam,1,ibuf,mx,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+          n=1
+          call name2(nam,'XC',n)
+          call fbuffin (-lu,lwrk,-8,kk,klen)
+          if (kk>=0) then
+            ibufbad=lwrk(3)
+            go to 500
+          end if
+          call prtlab(ibuf)
+          backspace (lu)
+          if (lwrk(3)/=nam) then
+            write(6,*) 'RSTARTH: XC',n,' not in restart file.'
+            write(6,*) 'Setting to zero.'
+            xsfxt(:)=0.
+            xsfxtc(:)=0.
+            xtvit0(:)=0.
+            xtvit(:)=0.
+            xsfxcorr(:)=0.
+            goto 806
+          end if
+          do n=1,ntrac
+             call name2(nam,'XC',n)
+             ibuf(3)=nam
+             call getfld2(lu,xsfxw,-1,-1,nam,1,ibuf,mx,ok)
+             if (.not.ok) then
+               ibufbad=ibuf(3)
+               go to 500
+             end if
 #if ! defined(specified_co2) && ! defined(specified_anncycle_co2_lowlev)
-      !--- use these records from restart files only in free-co2 runs
-      xsfxt(n)=xsfxw8(1)    ! current flux
-      xsfxtc(n)=xsfxw8(2)   ! cumulative flux
-      xtvit0(n)=xsfxw8(3)   ! initial burden
-      xtvit(n)=xsfxw8(4)    ! current burden
-      xsfxcorr(n)=xsfxw8(5) ! flux correction
+             !--- use these records from restart files only in free-co2 runs
+             xsfxt(n)=xsfxw8(1)    ! current flux
+             xsfxtc(n)=xsfxw8(2)   ! cumulative flux
+             xtvit0(n)=xsfxw8(3)   ! initial burden
+             xtvit(n)=xsfxw8(4)    ! current burden
+             xsfxcorr(n)=xsfxw8(5) ! flux correction
 #else
-      xsfxt(n)=0.
-      xsfxtc(n)=0.
-      xtvit0(n)=0.
-      xtvit(n)=0.
-      xsfxcorr(n)=0.
+             xsfxt(n)=0.
+             xsfxtc(n)=0.
+             xtvit0(n)=0.
+             xtvit(n)=0.
+             xsfxcorr(n)=0.
 #endif
-      if (mynode==0) then
-        write(6,'(A,I2,5(A,E22.15))')'N=',n, &
-        ' XSFXT=',xsfxt(n), &
-        ' XSFXTC=',xsfxtc(n), &
-        ' XTVIT0=',xtvit0(n), &
-        ' XTVIT=',xtvit(n), &
-        ' XSFXCORR=',xsfxcorr(n)
-      end if
-    end do
+             if (mynode==0) then
+               write(6,'(A,I2,5(A,E22.15))')'N=',n, &
+             ' XSFXT=',xsfxt(n), &
+             ' XSFXTC=',xsfxtc(n), &
+             ' XTVIT0=',xtvit0(n), &
+             ' XTVIT=',xtvit(n), &
+             ' XSFXCORR=',xsfxcorr(n)
+             end if
+          end do
 806 continue
 #endif
 
 #if defined explvol
 !
-    !--- read the label at the current file pointer then reposition
-    !--- the pointer at the start of this label
-    call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) then
-      ibufbad=jbuf(3)
-      go to 500
-    end if
-    backspace (lu)
+          !--- read the label at the current file pointer then reposition
+          !--- the pointer at the start of this label
+          call fbuffin (-lu,jbuf,-8,kk,klen)
+          if (kk>=0) then
+            ibufbad=jbuf(3)
+            go to 500
+          end if
+          backspace (lu)
 
           if (ivtau == 1) then ! sato-like data
 
@@ -3853,7 +3790,7 @@ integer, dimension(nlklm) :: llake !<
 
             do ib = 1, nbs
 
-             WRITE(VNAM,'(A3,I1)') "SWE",IB
+             write(vnam,'(A3,I1)') "SWE",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3862,7 +3799,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "SLE",IB
+             write(vnam,'(A3,I1)') "SLE",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3871,7 +3808,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "SWS",IB
+             write(vnam,'(A3,I1)') "SWS",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3880,7 +3817,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "SLS",IB
+             write(vnam,'(A3,I1)') "SLS",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3889,7 +3826,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "SWG",IB
+             write(vnam,'(A3,I1)') "SWG",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3898,7 +3835,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "SLG",IB
+             write(vnam,'(A3,I1)') "SLG",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,sw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3911,7 +3848,7 @@ integer, dimension(nlklm) :: llake !<
 
             do ib = 1, nbl
 
-             WRITE(VNAM,'(A3,I1)') "LWE",IB
+             write(vnam,'(A3,I1)') "LWE",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3920,7 +3857,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "LLE",IB
+             write(vnam,'(A3,I1)') "LLE",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3929,7 +3866,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "LWS",IB
+             write(vnam,'(A3,I1)') "LWS",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3938,7 +3875,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "LLS",IB
+             write(vnam,'(A3,I1)') "LLS",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3947,7 +3884,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "LWG",IB
+             write(vnam,'(A3,I1)') "LWG",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -3956,7 +3893,7 @@ integer, dimension(nlklm) :: llake !<
                go to 500
              end if
 
-             WRITE(VNAM,'(A3,I1)') "LLG",IB
+             write(vnam,'(A3,I1)') "LLG",IB
              ibuf(3) =  nc4to8(vnam)
              call rpkphs4(lu,lw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa,gll,ok)
@@ -4027,97 +3964,98 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-        ibuf(3) = nc4to8("TROL")
-        call rpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,lev,lh, gll, ok)
-        if (.not.ok) then
-          ibufbad=ibuf(3)
-          go to 500
-        end if
+            ibuf(3) = nc4to8("TROL")
+            call rpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
+                    gll, ok)
+            if (.not.ok) then
+              ibufbad=ibuf(3)
+              go to 500
+            end if
 
-      end if ! jbuf
-    end if ! ivtau
+           end if ! jbuf
+          end if ! ivtau
 #endif
 
 #if (defined(pla) && defined(pam))
-    call fbuffin (-lu,lwrk,-8,kk,klen)
-    if (kk>=0) then
-      ibufbad=lwrk(3)
-      go to 500
-    end if
-    backspace (lu)
-    if (lwrk(3)/=nc4to8("SSLD")) then
-      write(6,*) 'RSTARTH: PLA VARIABLES not in restart file.'
-      write(6,*) 'Setting to zero.'
-      ssldpak=0.
-      resspak=0.
-      vesspak=0.
-      dsldpak=0.
-      redspak=0.
-      vedspak=0.
-      bcldpak=0.
-      rebcpak=0.
-      vebcpak=0.
-      ocldpak=0.
-      reocpak=0.
-      veocpak=0.
-      amldpak=0.
-      reampak=0.
-      veampak=0.
-      fr1pak =0.
-      fr2pak =0.
-      zcdnpak=0.
-      bcicpak=0.
-      oednpak=yna
-      oercpak=yna
-      oidnpak=yna
-      oircpak=yna
-      svvbpak=0.
-      psvvpak=yna
-      qgvbpak=0.
-      qdvbpak=0.
-      ogvbpak=0.
-      pnvbpak=0.
-      qnvbpak=0.
-      onvbpak=0.
-      psvbpak=0.
-      qsvbpak=0.
-      osvbpak=0.
-      svmbpak=0.
-      qgmbpak=0.
-      qdmbpak=0.
-      ogmbpak=0.
-      svcbpak=0.
-      qgcbpak=0.
-      qdcbpak=0.
-      ogcbpak=0.
-      pnmbpak=0.
-      qnmbpak=0.
-      onmbpak=0.
-      pncbpak=0.
-      qncbpak=0.
-      oncbpak=0.
-      psmbpak=0.
-      qsmbpak=0.
-      osmbpak=0.
-      pscbpak=0.
-      qscbpak=0.
-      oscbpak=0.
-      devbpak=0.
-      pdevpak=yna
-      dembpak=0.
-      decbpak=0.
-      divbpak=0.
-      pdivpak=yna
-      dimbpak=0.
-      dicbpak=0.
-      revbpak=yna
-      prevpak=yna
-      rembpak=0.
-      recbpak=0.
-      rivbpak=yna
-      privpak=yna
-      rimbpak=0.
-      ricbpak=0.
+          call fbuffin (-lu,lwrk,-8,kk,klen)
+          if (kk>=0) then
+            ibufbad=lwrk(3)
+            go to 500
+          end if
+          backspace (lu)
+          if (lwrk(3)/=nc4to8("SSLD")) then
+              write(6,*) 'RSTARTH: PLA VARIABLES not in restart file.'
+              write(6,*) 'Setting to zero.'
+              ssldpak=0.
+              resspak=0.
+              vesspak=0.
+              dsldpak=0.
+              redspak=0.
+              vedspak=0.
+              bcldpak=0.
+              rebcpak=0.
+              vebcpak=0.
+              ocldpak=0.
+              reocpak=0.
+              veocpak=0.
+              amldpak=0.
+              reampak=0.
+              veampak=0.
+              fr1pak =0.
+              fr2pak =0.
+              zcdnpak=0.
+              bcicpak=0.
+              oednpak=yna
+              oercpak=yna
+              oidnpak=yna
+              oircpak=yna
+              svvbpak=0.
+              psvvpak=yna
+              qgvbpak=0.
+              qdvbpak=0.
+              ogvbpak=0.
+              pnvbpak=0.
+              qnvbpak=0.
+              onvbpak=0.
+              psvbpak=0.
+              qsvbpak=0.
+              osvbpak=0.
+              svmbpak=0.
+              qgmbpak=0.
+              qdmbpak=0.
+              ogmbpak=0.
+              svcbpak=0.
+              qgcbpak=0.
+              qdcbpak=0.
+              ogcbpak=0.
+              pnmbpak=0.
+              qnmbpak=0.
+              onmbpak=0.
+              pncbpak=0.
+              qncbpak=0.
+              oncbpak=0.
+              psmbpak=0.
+              qsmbpak=0.
+              osmbpak=0.
+              pscbpak=0.
+              qscbpak=0.
+              oscbpak=0.
+              devbpak=0.
+              pdevpak=yna
+              dembpak=0.
+              decbpak=0.
+              divbpak=0.
+              pdivpak=yna
+              dimbpak=0.
+              dicbpak=0.
+              revbpak=yna
+              prevpak=yna
+              rembpak=0.
+              recbpak=0.
+              rivbpak=yna
+              privpak=yna
+              rimbpak=0.
+              ricbpak=0.
 #if defined radforce
               sulipak=0.
               rsuipak=0.
@@ -4128,22 +4066,22 @@ integer, dimension(nlklm) :: llake !<
               rbcipak=0.
               vbcipak=0.
               f1bcpak=0.
-      f2bcpak=0.
-      oclipak=0.
-      rocipak=0.
-      vocipak=0.
-      f1ocpak=0.
-      f2ocpak=0.
+              f2bcpak=0.
+              oclipak=0.
+              rocipak=0.
+              vocipak=0.
+              f1ocpak=0.
+              f2ocpak=0.
 #endif
-      goto 701
-    end if
-
-    ibuf(3) = nc4to8("SSLD")
-    call rpkphs4(lu,ssldpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+              goto 701
+          end if
+          ibuf(3) = nc4to8("SSLD")
+          call rpkphs4(lu,ssldpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                  ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
 
           ibuf(3) = nc4to8("RESS")
           call rpkphs4(lu,resspak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -5240,18 +5178,16 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnap(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnap(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
 !
            do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnam(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnam(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
           end if
 #else
@@ -5288,18 +5224,16 @@ integer, dimension(nlklm) :: llake !<
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnap(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnap(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
 !
            do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3)=nam
-            nalev=itrlvf(n)-itrlvs(n)+1
-            call wpkphs4(lu,tnam(1,itrlvs(n),nn),nalev,ibuf,lonsl, &
-                    nlat,ilat,ilev,nalev+1,lh(itrlvs(n)))
+            call wpkphs4(lu,tnam(1,itrlvs,nn),nalev,ibuf,lonsl, &
+                    nlat,ilat,ilev,nalev+1,lh(itrlvs))
            end do
           end if
 #endif
@@ -5893,13 +5827,14 @@ integer, dimension(nlklm) :: llake !<
                   lh)
 #endif
 #endif
-!
 #if (defined(pla) && defined(pfrc))
-    ibuf(3) = nc4to8("BCDK")
-    call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
+          ibuf(3) = nc4to8("BCDK")
+          call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                  lh)
 
-    ibuf(3) = nc4to8("BCDL")
-    call wpkphs4(lu,bcdpfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
+          ibuf(3) = nc4to8("BCDL")
+          call wpkphs4(lu,bcdpfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                  lh)
 
           ibuf(3) = nc4to8("AMLK")
           call wpkphs4(lu,amldfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
@@ -5993,64 +5928,54 @@ integer, dimension(nlklm) :: llake !<
           call wpkphs4(lu,bcldfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
                   lh)
 
-          ibuf(3) = nc4to8("BCLL")
-          call wpkphs4(lu,bcldfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
+    ibuf(3) = nc4to8("BCLL")
+    call wpkphs4(lu,bcldfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
                   lh)
 
-          ibuf(3) = nc4to8("RBCK")
-          call wpkphs4(lu,rebcfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
+    ibuf(3) = nc4to8("RBCK")
+    call wpkphs4(lu,rebcfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
                   lh)
 
-          ibuf(3) = nc4to8("RBCL")
-          call wpkphs4(lu,rebcfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("RBCL")
+    call wpkphs4(lu,rebcfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("VBCK")
-          call wpkphs4(lu,vebcfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("VBCK")
+    call wpkphs4(lu,vebcfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("VBCL")
-          call wpkphs4(lu,vebcfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("VBCL")
+    call wpkphs4(lu,vebcfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("OCLK")
-          call wpkphs4(lu,ocldfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("OCLK")
+    call wpkphs4(lu,ocldfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("OCLL")
-          call wpkphs4(lu,ocldfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("OCLL")
+    call wpkphs4(lu,ocldfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("ROCK")
-          call wpkphs4(lu,reocfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("ROCK")
+    call wpkphs4(lu,reocfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("ROCL")
-          call wpkphs4(lu,reocfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("ROCL")
+    call wpkphs4(lu,reocfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("VOCK")
-          call wpkphs4(lu,veocfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("VOCK")
+    call wpkphs4(lu,veocfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("VOCL")
-          call wpkphs4(lu,veocfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("VOCL")
+    call wpkphs4(lu,veocfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("CDNK")
-          call wpkphs4(lu,zcdnfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                  lh)
+    ibuf(3) = nc4to8("CDNK")
+    call wpkphs4(lu,zcdnfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("CDNL")
-          call wpkphs4(lu,zcdnfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
+    ibuf(3) = nc4to8("CDNL")
+    call wpkphs4(lu,zcdnfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
-          ibuf(3) = nc4to8("BCIK")
-          call wpkphs4(lu,bcicfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
+    ibuf(3) = nc4to8("BCIK")
+    call wpkphs4(lu,bcicfpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 
     ibuf(3) = nc4to8("BCIL")
     call wpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
 #endif
-
+    !
     if (switch_gas_chem) then
       do n=1,nsfcem
         call name2(nam,'SE',n)
@@ -6085,7 +6010,7 @@ integer, dimension(nlklm) :: llake !<
       enddo
 
       do n=1,nvdep
-        call name2(nam,'VD',n)
+        call name2 (nam, 'VD', n)
         ibuf(3) = nam
         call wpkphs4(lu,vddppak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
@@ -6127,12 +6052,12 @@ integer, dimension(nlklm) :: llake !<
       enddo
 
       do n=1,ntrac
-        call name2(nam,'LS',n)
-        ibuf(3) = NAM
-        call wpkphs4(lu,chlspak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call name2 (nam, 'LS', n)
+        ibuf(3) = nam
+        call wpkphs4 (lu,chlspak, 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
     endif   ! end conditional on switch_gas_chem
-
+    !
     ibuf(3) = nc4to8("  SD")
     call wpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -6342,6 +6267,7 @@ integer, dimension(nlklm) :: llake !<
 
     ibuf(3) = nc4to8("WTAB")
     call wpkphs4(lu,wtabpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
     ibuf(3) = nc4to8(" CLB")
     call wpkphs4(lu, clbpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,llwt)
 
@@ -6403,7 +6329,7 @@ integer, dimension(nlklm) :: llake !<
     do n=1,ntrac
       call name2(nam,'SF',n)
       ibuf(3) =nam
-      call wpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+      call wpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     end do
 
     ibuf(3) = nc4to8(" CCV")
@@ -6478,14 +6404,13 @@ integer, dimension(nlklm) :: llake !<
     ibuf(3) = nc4to8("LAIL")
     call wpkphs4(lu,pdsfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     !
-    !         * tracer fields.
+    ! * Tracer fields.
     !
     do n=1,ntrac
 
       call name2(nam,'XS',n)
       ibuf(3) =nam
-      call wpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, &
-                         lev,lh)
+      call wpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
 
       call name2(nam,'XT',n)
       ibuf(3) =nam
@@ -6517,7 +6442,7 @@ integer, dimension(nlklm) :: llake !<
 
     end do
     !
-    !         * tracer flux corrections
+    ! * Tracer flux corrections
     !
 #if defined carbon
 #ifndef specified_co2
@@ -6535,11 +6460,11 @@ integer, dimension(nlklm) :: llake !<
         call setlab(ibuf,nc4to8("DATA"),kount,nam,1,nwds,1,0,0)
         call putfld2(lu,xsfxw,ibuf,mx)
         write(6,'(A,I2,5(A,E22.15))')'N=',n, &
-        ' XSFXT=',xsfxt(n), &
-        ' XSFXTC=',xsfxtc(n), &
-        ' XTVIT0=',xtvit0(n), &
-        ' XTVIT=',xtvit(n), &
-        ' XSFXCORR=',xsfxcorr(n)
+             ' XSFXT=',xsfxt(n), &
+             ' XSFXTC=',xsfxtc(n), &
+             ' XTVIT0=',xtvit0(n), &
+             ' XTVIT=',xtvit(n), &
+             ' XSFXCORR=',xsfxcorr(n)
       end do
     end if
 #endif
@@ -6547,7 +6472,7 @@ integer, dimension(nlklm) :: llake !<
 #endif
 
 #if defined explvol
-    if (ivtau == 1) then ! sato-like data
+      if (ivtau == 1) then ! sato-like data
           ibuf(3) = nc4to8("VTAU")
           call wpkphs4(lu,vtaupak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -6560,7 +6485,7 @@ integer, dimension(nlklm) :: llake !<
           ibuf(3) = nc4to8("TROL")
           call wpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    else if (ivtau == 2) then ! ethz data
+      else if (ivtau == 2) then ! ethz data
 
 ! write zonal fields
           call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsz+1,nlat, &
@@ -6568,66 +6493,66 @@ integer, dimension(nlklm) :: llake !<
 
          do ib = 1, nbs
 
-            WRITE(VNAM,'(A3,I1)') "SWE",IB
+            write(vnam,'(A3,I1)') "SWE",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "SLE",IB
+            write(vnam,'(A3,I1)') "SLE",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "SWS",IB
+            write(vnam,'(A3,I1)') "SWS",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "SLS",IB
+            write(vnam,'(A3,I1)') "SLS",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "SWG",IB
+            write(vnam,'(A3,I1)') "SWG",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "SLG",IB
+            write(vnam,'(A3,I1)') "SLG",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,sw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-       end do
+         end do
 
-       do ib = 1, nbl
+         do ib = 1, nbl
 
-            WRITE(VNAM,'(A3,I1)') "LWE",IB
+            write(vnam,'(A3,I1)') "LWE",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "LLE",IB
+            write(vnam,'(A3,I1)') "LLE",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "LWS",IB
+            write(vnam,'(A3,I1)') "LWS",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "LLS",IB
+            write(vnam,'(A3,I1)') "LLS",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "LWG",IB
+            write(vnam,'(A3,I1)') "LWG",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
 
-            WRITE(VNAM,'(A3,I1)') "LLG",IB
+            write(vnam,'(A3,I1)') "LLG",IB
             ibuf(3) =  nc4to8(vnam)
             call wpkphs4(lu,lw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
                     nlat,ilat,ilev,lev,lsa)
@@ -6668,19 +6593,19 @@ integer, dimension(nlklm) :: llake !<
           ibuf(3) = nc4to8("TROL")
           call wpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    end if ! ivtau
+      end if ! ivtau
 
 #endif
 
 #if (defined(pla) && defined(pam))
-    ibuf(3) = nc4to8("SSLD")
-    call wpkphs4(lu,ssldpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("SSLD")
+          call wpkphs4(lu,ssldpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("RESS")
-    call wpkphs4(lu,resspak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("RESS")
+          call wpkphs4(lu,resspak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("VESS")
-    call wpkphs4(lu,vesspak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("VESS")
+          call wpkphs4(lu,vesspak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
           ibuf(3) = nc4to8("DSLD")
           call wpkphs4(lu,dsldpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -7040,18 +6965,18 @@ integer, dimension(nlklm) :: llake !<
           ibuf(3) = nc4to8("ROCI")
           call wpkphs4(lu,rocipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("VOCI")
-    call wpkphs4(lu,vocipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("VOCI")
+          call wpkphs4(lu,vocipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("F1OC")
-    call wpkphs4(lu,f1ocpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("F1OC")
+          call wpkphs4(lu,f1ocpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("F2OC")
-    call wpkphs4(lu,f2ocpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ibuf(3) = nc4to8("F2OC")
+          call wpkphs4(lu,f2ocpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 #endif
 #endif
 #if defined agcm_river_routing
-!
+    !
     if (mynode==0) then
       call setlab(ibuf,nc4to8("GRID"),kount,-1,1,lonsl+1,nlat,10,0)
 

@@ -7,28 +7,28 @@
 
   subroutine chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow,  &
                     wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,     &
-                    sfsaphs, clifrow, csalrol, ssadphs, pressg,              &
-                    shj, shtj, throw, tfrow, cszchem, rjvtab1, rjvtab2,      &
-                    qo3c, qpref, qzenang, qo3srat, qralb, jpidx1, jpidx2,    &
-                    dtadv, savetr, iday, kount, il1, il2, ilg, ilev, lev,    &
-                    msg, ntrac, nbs, linto3, lpphc)
+                    sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,   &
+                    throw, tfrow, cszchem, rjvtab1, rjvtab2, qo3c, qpref,    &
+                    qzenang, qo3srat, qralb, jpidx1, jpidx2, dtadv, savetr,  &
+                    iday, kount, il1, il2, lev, msg, nbs, linto3, lpphc)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
-  use chem_photo_mod, only : photolysis2, jayno, cldcorr
-  use chemistry_mod, only : chemheat
-  use chem_params_mod, only : jpnjt1, jpnjt2, jpntjv, jpntpl, jpntsza,     &
-                              jpntoz, jpnalb, nsfcem, nvdep, nchdg, nwflx, &
-                              nsgchem, jpnrks, indgchem
+  use tracers_info_mod, only: ntracgas, modl_tracers
+  use chem_photo_mod, only  : photolysis2, jayno, cldcorr
+  use chemistry_mod, only   : chemheat
+  use chem_params_mod, only : jpnjt1, jpnjt2, jpntjv, jpntpl, jpntsza, jpntoz, &
+                              jpnalb, nsfcem, nvdep, nchdg, nwflx, jpnrks
+  use msizes, only          : ilg, ilev, ntrac
 
   implicit none
 
   integer*4 mynode
   common /mpinfo/ mynode
 
-  integer, intent(in) :: iday, kount, il1, il2, ilg, ilev, lev, ntrac, msg, nbs
+  integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs
   integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
   integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
 
@@ -133,19 +133,8 @@
   ! Reality check...
   if (mynode == 0 .and. kount == 0) then
     write(6,*) "chem3.F90: total tracers:", ntrac
-    write(6,*) "   no. chemistry tracers:", nsgchem
+    write(6,*) "            chem tracers:", ntracgas
   endif
-
-! Nice idea, but it has to be done at initialization, or better yet, on the new
-! module, once that's up and merged in. Right now it's on chem_params_mod. 
-  ! Set up an array of chemistry tracer indices.
-!  if (kount == 0) then
-!    allocate (indgchem(nsgchem))
-!    do i = n_dflt_tr+1, ntrac
-!      n = i - n_dflt_tr
-!      indgchem(n) = i
-!    enddo
-!  endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then
@@ -274,17 +263,17 @@
   !
   !  CONVERT SPECIES VOLUME MIXING RATIO TO MOLECULES /CM**3:
   !
-  do n = 1, nsgchem
-    idx = indgchem(n)
-    if (idx /= itbga1 .and. idx /= itsh2o .and. idx /= itshno   &
-          .and. idx /= itx1 .and. idx /= itx2 .and. idx /= itx3) then
-
+  do idx = ntrac-ntracgas+1, ntrac
+    select case (modl_tracers(idx)%name)
+    case ("BGA1", "SH2O", "SHNO", "  X1", "  X2", "  X3")
+      ! No changes to XROW
+    case default
       do k = 1, ilev
         do i = il1, il2
           xrow(i,k+1,idx) = xrow(i,k+1,idx) * airrow(i,k)
         enddo
       enddo
-    endif
+    end select
   enddo
   !
   ! J-VALUE CALCULATION
@@ -350,17 +339,17 @@
                  airrow, ark, il1, il2, ilg, ilev, jpnrks)
 
   ! Convert species molecules/cm^3 to volume mixing ratio
-  do n = 1, nsgchem
-    idx = indgchem(n)
-    if (idx /= itbga1 .and. idx /= itsh2o .and. idx /= itshno   &
-           .and. idx /= itx1 .and. idx /= itx2 .and. idx /= itx3)   then
-
+  do idx = ntrac-ntracgas+1, ntrac
+    select case (modl_tracers(idx)%name)
+    case ("BGA1", "SH2O", "SHNO", "  X1", "  X2", "  X3")
+      ! No changes to XROW
+    case default
       do k = 1, ilev
         do i = il1, il2
-          xrow(i,k+1,idx) = xrow(i,k+1,idx) / airrow(i,k)
+          xrow(i,k+1,idx) = xrow(i,k+1,idx) * airrow(i,k)
         enddo
       enddo
-    endif
+    end select
   enddo
 
   ! Diagnostic tracers

@@ -1062,8 +1062,8 @@ end do
         zcdnfrol(i,l) = zcdnfpal(ioff+i,l)
         bcicfrow(i,l) = bcicfpak(ioff+i,l)
         bcicfrol(i,l) = bcicfpal(ioff+i,l)
-      end do
-      end do
+    enddo
+  enddo
 #endif
   if (switch_gas_chem) then
     chdgrow(il1:il2,:,:) = chdgpak(ioff+il1:ioff+il2,:,:)

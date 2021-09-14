@@ -55,6 +55,7 @@ subroutine init_phys_parm(mynode)
   switch_solar_refraction = .true. ! Default is .true., refract direct-beam in solar radiative transfer
   switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   switch_gas_chem = .false.            ! Default F: do not run gas chemistry
+  switch_new_duinit = .false.          ! Default F: do not use updated version of routine to initialize soil fields for dust emission
   
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0

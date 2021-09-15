@@ -5,7 +5,7 @@
 !
 subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
                    nilev,nlevs,ntrac,xsrcrat,xsrcrm1, &
-                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm
+                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm, &
                    agcm_rstctl)
 
   !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
@@ -113,7 +113,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
-  integer :: agcm_rstctl
   integer :: l
   integer :: lay
   integer :: lday

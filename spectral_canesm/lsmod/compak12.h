@@ -1137,6 +1137,14 @@ real :: n200pak !<
   real :: zpndpak
   real :: zpndpat
   real :: zspdpak
+
+#if defined use_cosp
+  real :: rmixpak
+  real :: smixpak
+  real :: rrefpak
+  real :: srefpak
+#endif
+
 !
 ! pla and pam variables
 !

@@ -606,7 +606,6 @@ program gcm18
   integer :: isavdts
   integer :: isavna
   integer :: isbeg
-  integer :: iscosp
   integer :: isen
   integer :: isgg
   integer :: ishf
@@ -750,6 +749,15 @@ program gcm18
   integer :: nuts
   integer :: nuvt
   integer :: nuxsfx
+  integer :: ip
+  integer :: it
+  integer :: nbox
+  integer :: ibox
+  integer :: isr
+  integer :: ize
+#ifndef use_cosp
+  integer :: iscosp
+#endif
 #if defined relax
   integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
   integer :: iorelax_tspc       ! spectral bias-corrections

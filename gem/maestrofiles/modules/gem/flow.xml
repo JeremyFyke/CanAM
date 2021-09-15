@@ -8,10 +8,13 @@
         <SUBMITS sub_name="Runmod" type="user"/>
     </TASK>
     <NPASS_TASK name="Runmod">
-        <SUBMITS sub_name="StageOUT" type="user"/> 
+        <SUBMITS sub_name="StageOUT" type="user"/>
     </NPASS_TASK>
      <NPASS_TASK name="StageOUT">
-        <SUBMITS sub_name="Sortie" type="user"/> 
+        <SUBMITS sub_name="Sortie" type="user"/>
     </NPASS_TASK>
-    <NPASS_TASK name="Sortie"/>
+    <NPASS_TASK name="Sortie">
+        <SUBMITS sub_name="Post" type="user"/>
+    </NPASS_TASK>
+    <NPASS_TASK name="Post"/>
 </MODULE>

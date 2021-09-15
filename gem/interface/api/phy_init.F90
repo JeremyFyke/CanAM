@@ -153,6 +153,16 @@ contains
 
       delt   = F_dt
 
+      nphyoutlist = 0
+      ier = wb_get_meta('itf_phy/PHYOUT', type1, sizeof1, nphyoutlist, options1)
+      if (.not.WB_IS_OK(ier)) nphyoutlist = 0
+      allocate(phyoutlist_S(max(1,nphyoutlist)))
+      phyoutlist_S(:) = ' '
+      if (nphyoutlist > 0) then
+         ier = wb_get('itf_phy/PHYOUT', phyoutlist_S, nphyoutlist)
+         if (.not.WB_IS_OK(ier)) nphyoutlist = 0
+      endif
+
       ier = wb_get('itf_phy/DYNOUT', dynout)
       if (.not.WB_IS_OK(ier)) dynout = .false.
 
@@ -161,7 +171,7 @@ contains
 
       ier = wb_get('itf_phy/slt_winds', slt_winds)
       if (.not.WB_IS_OK(ier)) slt_winds = .false.
-      
+
       !# Store local core grid information
       ier = hgrid_wb_get(F_lclcore_S, phy_lclcore_gid)
       if (.not.RMN_IS_OK(ier)) then
@@ -231,6 +241,10 @@ contains
       ier = min(wb_put('phy/jdateo'  ,jdateo   , options),ier)
       ier = min(wb_put('phy/climat'  ,climat   , options),ier)
       ier = min(wb_put('phy/delt'    ,delt     , options),ier)
+      ier = min(wb_put('phy/timings', timings_L, options), ier)
+      ier = min(wb_put('phy/nphyoutlist', nphyoutlist, options), ier)
+      if (nphyoutlist > 0) ier = min(wb_put('phy/phyoutlist', phyoutlist_S, options), ier)
+      ier = min(wb_put('phy/input_type', input_type, options), ier)
       if (.not.WB_IS_OK(ier)) then
          call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_put')
       endif
@@ -254,6 +268,10 @@ contains
          call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_get #2')
          ier = RMN_ERR
       endif
+
+      ! TODO: Properly set-up dignostic level output for CanAM Physics
+      zu = 0.0
+      zt = 0.0
 
       ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)

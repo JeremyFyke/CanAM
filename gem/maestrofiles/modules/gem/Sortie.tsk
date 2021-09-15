@@ -245,7 +245,8 @@ fi
 delt=$(rpy.nml_get Step_dt -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml | sed 's/\.//')
 
 # get rstr interval (this is the interval of each Runmod job)
-rstr=$(rpy.nml_get Fcst_rstrt_S -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml)
+eval $(rpy.nml_get Fcst_rstrt_S -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml -k)
+rstr=$(echo ${Fcst_rstrt_S} | tr '[:lower:]' '[:upper:]')
 [[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
 
 # get freq interval (this is the interval of each StageOUT/Sortie/Post job)
@@ -262,8 +263,9 @@ laststep=${Sortie#*_}
 laststep=${laststep%^last}
 
 yendstep=$(((laststep/yearstep)*yearstep))
+echo "$SEQ_LOOP_EXT" | grep "\^last" && last=^last || last=
 if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
-  $SEQ_BIN/maestro -n $SEQ_CONTAINER/Post -s submit -l Post=${Sortie} -f ${SEQ_XFER}
+  $SEQ_BIN/maestro -n $SEQ_CONTAINER/Post -s submit -l Post=${Sortie}${last} -f ${SEQ_XFER}
 fi
 #<<< Added by ryj001 to convert data format and to submit CCCma diagnostics jobstring
 

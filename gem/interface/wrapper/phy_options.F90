@@ -114,11 +114,6 @@ module phy_options
 !!$   namelist /physics_cfgs_p/ phystat_list_s
 
 
-   !# Run the physics in test harness mode
-   logical           :: test_phy     = .false.
-   namelist /physics_cfgs/ test_phy
-   namelist /physics_cfgs_p/ test_phy
-
    !# Print runtime timings
    logical           :: timings_L    = .false.
    namelist /physics_cfgs/ timings_L

@@ -48,6 +48,7 @@ subroutine init_time_params(kstart, delt, iyear,  &
     integer :: seconds_into_current_day
     integer :: number_of_years_passed
     real    :: days_since_kount0
+    real    :: back_calcd_days_since_kount0
     real    :: delt_days            ! time-step in days
     real    :: days_into_current_year
 
@@ -63,9 +64,14 @@ subroutine init_time_params(kstart, delt, iyear,  &
     seconds_into_current_day    = nint(mod(days_into_current_year, 1.0)*seconds_in_a_day)
 
     ! back calculate days_since_kount0 to make sure no time was lost to roundoff
-    if ( number_of_years_passed*days_in_a_year + seconds_into_current_day/seconds_in_a_day /= days_since_kount0 ) then
+    back_calc_days_since_kount0 = number_of_years_passed*days_in_a_year &
+                                + seconds_into_current_day/seconds_in_a_day &
+                                + (day_of_year-1)
+    if ( back_calc_days_since_kount0 /= days_since_kount0 ) then
         write(STDERR,*) "Problem is calculating date from kstart and delt!", kstart, delt
         write(STDERR,*) "   It appears time was lost to round off!"
+        write(STDERR,*) "   Initial days_since_kount0:", days_since_kount0
+        write(STDERR,*) "   back calculated days_since_kount0:", back_calc_days_since_kount0
         call xit("init_time_params", -1)
     endif
 

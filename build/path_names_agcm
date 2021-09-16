@@ -590,8 +590,8 @@
 ../spectral_canesm/lsmod/physics_interface/physics_checksums.F90
 ../spectral_canesm/lsmod/physics_interface/phys_spectral.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays.inc
 ../glue/config_phys_from_macros.inc
-../glue/phys_arrays.inc
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90

@@ -987,18 +987,6 @@ IF_BLOCK_END
 !
   PHYVAR3D(n_xtptrom,         'VN=             N_XTPTROM ;ON=VTxx ;VD= XTPTROM  Monthly-average vertically-integrated absolute value of hybrid tracer tendency [Kg/(m2 ;VS=A*'//                 C_NTRAC//' ;VB=p0' )
 !
-!
-!  * Magnitudes of local mass correction for tracers - only used in spectral core ATM
-!
-   PHYVAR3D(n_qwf0rol,        'VN=             N_QWF0ROL ;ON=QWF0 ;VD=                 QWF0ROL  Absolute value of moisture physics tendencies at time T0 [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
-!
-   PHYVAR3D(n_qwfmrol,        'VN=             N_QWFMROL ;ON=QWFM ;VD=                QWFMROL  Absolute value of moisture physics tendencies at time T-1 [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
-!
-   PHYVAR3D(n_xwf0rol,        'VN=             N_XWF0ROL ;ON=W0xx ;VD=                   XWF0ROL  Absolute value of tracer physics tendencies at time T0 [(Kg/Kg)/sec] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
-!
-   PHYVAR3D(n_xwfmrol,        'VN=             N_XWFMROL ;ON=WMxx ;VD=                  XWFMROL  Absolute value of tracer physics tendencies at time T-1 [(Kg/Kg)/sec] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
-!
-!
 !     * Land surface scheme arrays.
 !
   PHYVAR3D(n_alicrot,         'VN=             N_ALICROT ;ON=ALIC ;VD=       ALICROT  Tiled (land only) weighted near-infrared albedo of CLASS canopy type [fraction]  ;VS=A*'//           C_NTLD_ICANP1//'  ;VB=p1 ;IN= ALIC ')

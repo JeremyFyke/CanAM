@@ -232,7 +232,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   use psizes_19
   use physics_checksums, only : physici_signature_type
-  use phys_spectral_mod, only : phys_spectral_type
+  use phys_arrays_mod, only : phys_spectral_type
 #if defined use_cosp
   use cosp_defs
 #endif

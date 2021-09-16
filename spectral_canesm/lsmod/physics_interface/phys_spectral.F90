@@ -1,12 +1,20 @@
-!> Extends the basic phys_mpi module with any specific changes needed for the spectral dynamical core
+!> Definition of the Physics arrays for the spectral dynamical core
 #include "memory_macros.h"
-module phys_spectral_mod
+module phys_arrays_mod
 
-  use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : dims => phys_dims
 
   implicit none; private
+
+!> Holds prognostic and diagnostic arrays used in the CCCma physics
+  type, public :: phys_arrays_type
+
+#  define PHYARRDCL
+#  include "array_operations.inc"
+#  include "phys_arrays.inc"
+
+  end type phys_arrays_type
 
   !> Extension of the phys_arrays type needed for interfacing the physics with the spectral dynamical core
   type, public, extends(phys_arrays_type) :: phys_spectral_type
@@ -102,4 +110,4 @@ module phys_spectral_mod
 
   end subroutine setup
 
-end module phys_spectral_mod
+end module phys_arrays_mod

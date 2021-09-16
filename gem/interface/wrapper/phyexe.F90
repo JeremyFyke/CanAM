@@ -26,14 +26,12 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use phy_options
   use phybus
   use em_scenarios_defs, only : ivtau
-  use agcm_types_mod, only : phys_arrays_type
+  use phys_arrays_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use physics_mod,  only : physici
 ! Dimensions that are defined in other modules
-  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
-  use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa, levox, levoz, nrfp
-  use msizes,    only : ilg, ilev, levs, ntrac, ntraca, ntracna, ntld, im
-  use rdmod,     only : nbs, nbl
+  use psizes_19, only : ignd
+  use msizes,    only : ilev, levs, ntrac, ntraca, ntracna, ntld
   implicit none
   !
   integer :: dsiz !<
@@ -236,8 +234,9 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
   nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
   nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
-#undef PHYPTRDCL
-#include "phys_arrays_gem.inc"
+
+  ! Point the Physics arrays to the appropriate locations on the permanent bus
+  call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
   call phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
 

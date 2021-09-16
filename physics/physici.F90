@@ -584,7 +584,7 @@ subroutine physici(jlat, &
   use psizes_19
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
-  use agcm_types_mod, only : phys_arrays_type
+  use phys_arrays_mod, only : phys_arrays_type
 #if defined (mam)
       use mamrad_sizes
 #endif

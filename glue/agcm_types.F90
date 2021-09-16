@@ -3,16 +3,6 @@ module agcm_types_mod
 
  implicit none; private
 
-!> Holds prognostic and diagnostic arrays used in the CCCma physics
- type, public :: phys_arrays_type
-
-#define PHYARRDCL
-#include "memory_macros.h"
-#include "array_operations.inc"
-#include "phys_arrays.inc"
-
- end type phys_arrays_type
-
  type, public :: phys_options_type
 
    logical :: carbon

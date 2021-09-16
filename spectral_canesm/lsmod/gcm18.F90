@@ -541,9 +541,6 @@ program gcm18
   real :: hs
   real :: hv
 
-  integer :: agcm_rstctl         ! switch to control how input inconsistencies are handled in the restart
-  integer :: restart_kount_value ! when LOADING restart data, what kount value 'rstarth' should expect
-
   integer :: i
   integer :: ibuf
   integer :: ibuf2
@@ -1886,8 +1883,7 @@ real, target  , dimension(205120) :: flatupak !<
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
                 ntrac,xsrcrat,xsrcrm1, &
-                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm, &
-                agcm_rstctl)
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
 
 #if defined carbon
@@ -3456,19 +3452,14 @@ else
         wc_legbp  =0.
 #endif
 
-        ! load fields from restart
-        if ( agcm_rstctl == 0 ) then
-            ! we don't care about kount inconsistencies, don't check the kount value when loading
-            restart_kount_value = -1
-        elseif ( agcm_rstctl == 1 ) then
-            ! make sure the input restart has the same kount value
-            restart_kount_value = kount
-        endif
+        ! read in restart fields
+        !   note: that we send in '-1' instead of kount so rstarth doesn't compare kount to that
+        !         in the restart (this is already done in ingcm)
         call rstarth(+1,   nusp,                                                  &
                 lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,               &
                lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,       &
                lsa,    lev,   ibuf,   idat,  ijpak,                               &
-             restart_kount_value,  lrlmt,   khem,     sg,     sh,                 &
+               -1 ,  lrlmt,   khem,     sg,     sh,                               &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,       &
                lay, icoord,  ptoit,  moist, itrvar,                               &
              indxa,                                                               &

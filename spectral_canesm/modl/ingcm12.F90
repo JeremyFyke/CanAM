@@ -5,8 +5,7 @@
 !
 subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
                    nilev,nlevs,ntrac,xsrcrat,xsrcrm1, &
-                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm, &
-                   agcm_rstctl)
+                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
 
   !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
   !     *                          replace int(*) with nint(*).
@@ -57,10 +56,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real, intent(inout)   :: xscl0(*) !< Variable description\f$[units]\f$
   real, intent(inout)   :: xsclm(*) !< Variable description\f$[units]\f$
 
-  integer, intent(out) :: agcm_rstctl !< Switch to decide how to handle comparisons between input namelist and input restart \f$[unitless]\f$
-                                      ! Currently, only checks the 'kount' value
-                                      ! 0 -> allow inconsistences
-                                      ! 1 -> bail out when inconsistencies are noted
   real :: delt
   real :: disc
   real :: dises
@@ -75,6 +70,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real :: ft
   real :: fx
   real :: gmt
+  integer :: agcm_rstctl
   integer :: i
   integer :: ibuf
   integer :: icemod

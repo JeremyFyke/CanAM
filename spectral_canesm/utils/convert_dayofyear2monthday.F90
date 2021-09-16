@@ -4,7 +4,7 @@
 !! @author Clint Seinen
 
 subroutine convert_dayofyear2monthday(day_of_year, month, day)
-    use iso_fortran_env, only : STDERR => error_unit
+    use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
     implicit none
     !========
     ! Inputs
@@ -34,5 +34,10 @@ subroutine convert_dayofyear2monthday(day_of_year, month, day)
             exit
        end if
     end do
-    day = day_of_year - month_end_days(month-1)
+    if ( month == 1 ) then
+        ! avoid referencing out side of month_end_days bounds
+        day = day_of_year
+    else
+        day = day_of_year - month_end_days(month-1)
+    end if
 end subroutine convert_dayofyear2monthday 

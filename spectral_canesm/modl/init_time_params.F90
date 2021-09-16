@@ -82,7 +82,7 @@ subroutine init_time_params(kstart, delt, iyear,  &
 
     ! make sure iyear is consistent with kstart
     if ( iyear /= date_year ) then
-        write(STDOUT,*) "iyear", iyear, "is not consistent with the year derived from kstart! ==> ", date_year
+        write(STDERR,*) "iyear", iyear, "is not consistent with the year derived from kstart! ==> ", date_year
         call xit("init_time_params", -1)
     end if 
     

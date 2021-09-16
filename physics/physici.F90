@@ -1688,12 +1688,6 @@ real :: eplaunch
     call flush(6)
     call xit('PHYSICI',-2)
   end if
-  !
-  ! save instantaneous surface pressure for output
-
-  do il=il1,il2
-    phys_arrays%psrol(il)     = pressg(il)
-  end do ! il
 !
 ! Initilize to zero "right-hand side" terms that are sampled instantaneously.
 ! It is possible that they will not be computed unless the correct cpp keys

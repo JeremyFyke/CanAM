@@ -330,7 +330,6 @@ IF_BLOCK_END(options%mam)
   !
   MKPTR1DN(tcdrol    ,         n_tcdrol, ilg ,  fbus)
   MKPTR1DN(bcdrol    ,         n_bcdrol, ilg ,  fbus)
-  MKPTR1DN(psrol     ,          n_psrol, ilg ,  fbus)
   !
   MKPTR1DN(strol     ,          n_strol, ilg ,  fbus)
   MKPTR1DN(surol     ,          n_surol, ilg ,  fbus)

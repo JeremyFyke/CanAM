@@ -962,6 +962,13 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
 
   !======================================================================
+  !
+  ! save instantaneous surface pressure for output
+
+  do il=il1,il2
+    phys_arrays%psrol(il)     = pressg(il)
+  end do ! il
+  !
   if (.not.speccor) then
     !
     !       * if not running with spectral correction for hole-filling, we

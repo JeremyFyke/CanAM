@@ -561,8 +561,6 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_bcdrol,          'VN=              N_BCDROL ;ON=BCDI ;VD=                                     BCDROL  Instantaneous pressure at bottom of convection [Pa] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_psrol,           'VN=               N_PSROL ;ON= PSL ;VD=                                                     PSROL  Instantaneous surface pressure [hPa] ;VS=A                                ;VB=p0' )
-!
 !
   PHYVAR2D(n_strol,           'VN=               N_STROL ;ON= STL ;VD=                                          STROL  Instantaneous screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !

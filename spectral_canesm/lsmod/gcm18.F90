@@ -1615,13 +1615,11 @@ real, target  , dimension(205120) :: flatupak !<
   integer :: nurad2
 #endif
 
-
 ! *  array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
-! *  Tracers info output file unit number
-  integer :: tracers_info_ou
 
-  integer :: modl_dat_iu     !< modl.dat unit number
+  integer :: tracers_info_ou   !< tracer info output file unit number
+  integer :: modl_dat_iu       !< modl.dat unit number
   !======================================================================
 
 #include "comopen10.h"
@@ -4060,7 +4058,7 @@ endif  ! end conditional on kstart<=0
                       ijpak, iday, kount, -1, gll, ngll, nc4to8("COBB"))
         call getemis (sfempak(1,2), sfempal(1,2), nusfcem, lon1, nlat, &
                       ijpak, iday, kount, -1, gll, ngll, nc4to8("COSF"))
-       call getemis (sfempak(1,3), sfempal(1,3), nusfcem, lon1, nlat, &
+        call getemis (sfempak(1,3), sfempal(1,3), nusfcem, lon1, nlat, &
                       ijpak, iday, kount, -1, gll, ngll, nc4to8("COSH"))
         call getemis (sfempak(1,4), sfempal(1,4), nusfcem, lon1, nlat, &
                       ijpak, iday, kount, -1, gll, ngll, nc4to8("NXBB"))

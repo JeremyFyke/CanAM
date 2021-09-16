@@ -1,10 +1,11 @@
 !>\file
-!>\brief Set up namelists to hold various tracers' definitions, properties, and parameters
+!>\brief Set up namelists to hold various tracer definitions, properties, and parameters
 !!
 !! @author Slava Kharin (30 Jul 2019), Mike Lazare (Sep 16 2009), Deji Akingunola (Spring, 2021)
 !
 
 module tracers_defs_mod
+
   use psizes_19, only: ilev
 
   !--- Maximum number of user-defined tracers' attributes

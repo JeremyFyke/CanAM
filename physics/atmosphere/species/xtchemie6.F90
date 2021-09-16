@@ -837,7 +837,7 @@ zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
     end do ! loop 414
   end do ! loop 416
   !
-  do jt = 1,ntrac
+  do jt = 1, ntrac
     if (switch_gas_chem) then
     ! Revised logic regarding the calculation of cloudy to clear sky ratios.
     ! Update the concentrations:

@@ -2793,7 +2793,7 @@ endif
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(5,nucoa,mynode) ! 5 is the file unit number for modl.dat which is hardcoded in above (and in several other places)
+      call sdconf(modl_dat_iu,nucoa,mynode)
       call sdpemi
       call scconf
       call cnconf(nuact)

@@ -253,9 +253,9 @@
 ../physics/atmosphere/clouds/isccp_simulator/betacf.f
 ../physics/atmosphere/clouds/isccp_simulator/gammp.f
 ../physics/atmosphere/clouds/isccp_simulator/isccp_data.f
-../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
 ../physics/atmosphere/clouds/isccp_simulator/betai.f
 ../physics/atmosphere/clouds/isccp_simulator/gcf.f
+../physics/atmosphere/clouds/isccp_simulator/xcw_data.F90
 ../physics/atmosphere/convection/conv/parprp4.F90
 ../physics/atmosphere/convection/conv/tqtend2.F90
 ../physics/atmosphere/convection/conv/closur10.F90

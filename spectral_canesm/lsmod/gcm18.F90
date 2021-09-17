@@ -468,6 +468,7 @@ program gcm18
 #if defined radforce
       use rad_force2
 #endif
+  use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
       use mpi
 #endif
@@ -2912,7 +2913,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
 #if (defined(use_mcica) || defined(use_cosp))
 ! jnsc add call to read xcw
-      call xcw2_data(idist)
+      call calc_xcw_data()
 #endif
   iscosp=0
 #if defined use_cosp

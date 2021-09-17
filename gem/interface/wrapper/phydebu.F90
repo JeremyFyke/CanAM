@@ -13,7 +13,7 @@
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------
-
+#include "cppdef_config.h"
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
@@ -32,6 +32,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19, only : idist, ican, ilglc, ilgim, levrf
    use em_scenarios_defs, only : irefyra, irefyro
+   use xcw_data, only: calc_xcw_data
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -228,7 +229,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
 #if defined (use_mcica)
 ! jnsc add call to read xcw
-   call xcw2_data(idist)
+   call calc_xcw_data
 #endif
 !
 !

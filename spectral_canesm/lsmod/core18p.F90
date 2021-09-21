@@ -405,6 +405,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: newrun
   integer :: nlatx
   integer :: nsecs
+  integer :: ip
+  integer :: it
+  integer :: isr
+  integer :: ize
+  integer :: ibox
   real :: pg
   real :: pi
   real :: pressg

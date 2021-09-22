@@ -482,7 +482,7 @@ program gcm18
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
 
-  use tracers_info_mod, only: modl_tracers, ico2, iso4, itraflx, itrinit, co2_xsfxcorr
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -2777,9 +2777,6 @@ endif
       end if
       open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
-!
-!     * Set sulfate index for bulk aerosols
-      iso4 = 0
 !
 !     * initialize aerosol properties and set up pla calculations.
 !

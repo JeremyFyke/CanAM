@@ -111,7 +111,7 @@
 !
   PHYVAR3D(n_zdetrow,         'VN=             N_ZDETROW ;ON=ZDET ;VD=                                      ZDETROW  Convective liquid cloud water detrainment [Kg/Kg] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_sfrcrol,         'VN=             N_SFRCROL ;ON=SFxx ;VD= SFRCROL  Ratio of in-cloud over clear-sky tracer mixing ratios from the previous time step.  [d ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
+  PHYVAR3D(n_sfrcrol,         'VN=             N_SFRCROL ;ON=SF   ;VD= SFRCROL  Ratio of in-cloud over clear-sky tracer mixing ratios from the previous time step.  [d ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 !
   PHYVAR3D(n_altirow,         'VN=             N_ALTIROW ;ON=ALTI ;VD=                                                     ALTIROW  Average height above sea level [m] ;VS=T                                ;VB=p0' )
 !
@@ -422,7 +422,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_snowsrol,        'VN=            N_SNOWSROL ;ON=SNOL ;VD=        SNOWSROL  Snowfall rate (snow-water equivilent)averaged over coupling cycle [Kg/m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_sqrow,           'VN=               N_SQROW ;ON=  SQ ;VD=                                      SQROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_sqrow,           'VN=                 QDIAG ;ON=  SQ ;VD=                                      SQROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_srhrow,          'VN=              N_SRHROW ;ON= SRH ;VD=                                  SRHROW  Average screen-level relative humidity [dimensionless] ;VS=A                                ;VB=p0' )
 !
@@ -434,11 +434,11 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_stmxrow,         'VN=             N_STMXROW ;ON=STMX ;VD=                                        STMXROW  Daily maximum screen-level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_strow,           'VN=               N_STROW ;ON=  ST ;VD=                                                STROW  Average screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_strow,           'VN=                 TDIAG ;ON=  ST ;VD=                                                STROW  Average screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_surow,           'VN=               N_SUROW ;ON=  SU ;VD=                                        SUROW  Average anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_surow,           'VN=                 UDIAG ;ON=  SU ;VD=                                        SUROW  Average anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_svrow,           'VN=               N_SVROW ;ON=  SV ;VD=                                   SVROW  Average anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_svrow,           'VN=                 VDIAG ;ON=  SV ;VD=                                   SVROW  Average anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_swarow,          'VN=              N_SWAROW ;ON= SWA ;VD=                                   SWAROW  Average anemometer-level (10m) wind amplitude [m/sec] ;VS=A                                ;VB=p0' )
 !
@@ -1846,13 +1846,13 @@ IF_BLOCK(options%xprhs)
 IF_BLOCK_END
 IF_BLOCK(options%xprhsc)
 !
-  PHYVAR3D(n_xtpcrow,         'VN=             N_XTPCROW ;ON=PCxx ;VD=                                 XTPCROW  Physics tracer tendency due to deep convection [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
+  PHYVAR3D(n_xtpcrow,         'VN=             N_XTPCROW ;ON=PC   ;VD=                                 XTPCROW  Physics tracer tendency due to deep convection [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 !
-  PHYVAR3D(n_xtpmrow,         'VN=             N_XTPMROW ;ON=PMxx ;VD=                                  XTPMROW  Physics tracer tendency due to shallow mixing [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
+  PHYVAR3D(n_xtpmrow,         'VN=             N_XTPMROW ;ON=PM   ;VD=                                  XTPMROW  Physics tracer tendency due to shallow mixing [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 !
-  PHYVAR3D(n_xtpprow,         'VN=             N_XTPPROW ;ON=PPxx ;VD=                        XTPPROW  Physics tracer tendency due to large-scale condensation [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
+  PHYVAR3D(n_xtpprow,         'VN=             N_XTPPROW ;ON=PP   ;VD=                        XTPPROW  Physics tracer tendency due to large-scale condensation [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 !
-  PHYVAR3D(n_xtpvrow,         'VN=             N_XTPVROW ;ON=PVxx ;VD=                              XTPVROW  Physics tracer tendency due to vertical diffusion [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
+  PHYVAR3D(n_xtpvrow,         'VN=             N_XTPVROW ;ON=PV   ;VD=                              XTPVROW  Physics tracer tendency due to vertical diffusion [sec-1] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 IF_BLOCK_END
 IF_BLOCK(options%xtraconv)
 !
@@ -2842,7 +2842,6 @@ IF_BLOCK_END
 
   PHYVAR2D(me_moins,          'VN=PW_ME:M      ;ON=MEM ;VD=driver topography at t-dt                      ;VS=A                    ;VB=d1')
   PHYVAR2D(p0_plus ,          'VN=PW_P0:P      ;ON=P0P ;VD=driver surface pressure at t+dt                ;VS=A                    ;VB=d1; MIN=0')
-  PHYVAR2D(p0_moins,          'VN=PW_P0:M      ;ON=P0M ;VD=driver surface pressure at t-dt                ;VS=A                    ;VB=d1')
 
   PHYVAR2D(dlat   ,           'VN=dlat        ;ON=LA   ;VD=latitude                                                     ;VS=A               ;VB=p0' )
   PHYVAR2D(dlon   ,           'VN=dlon        ;ON=LO   ;VD=longitude                                                    ;VS=A               ;VB=p0' )

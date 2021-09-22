@@ -13,6 +13,7 @@
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END ---------------------------
+#include "cppdef_config.h"
 
 module phy_options
    use, intrinsic :: iso_fortran_env, only: INT64
@@ -22,7 +23,7 @@ module phy_options
 
    integer, parameter :: LEVMAX            = 200 !# NOMBRE MAXIMUM DE NIVEAUX POUR LA PHYSIQUE
 
-   integer(INT64), parameter :: MU_JDATE_HALFDAY = 43200 !#TODO: move to mu_jdate
+   integer(INT64), parameter :: MU_JDATE_HALFDAY = 0 !#TODO: move to mu_jdate
    logical           :: climat       = .false.
    integer(INT64)  :: jdateo       = 0
    real              :: delt         = 0.

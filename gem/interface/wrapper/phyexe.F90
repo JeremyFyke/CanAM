@@ -255,7 +255,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end do
 
   do i = 1,ni
-    pressg(i) = d(p0_moins+i-1)
+    pressg(i) = d(p0_plus+i-1)
   end do
 
   do n = 1,ntraca
@@ -363,22 +363,22 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! option 1
   do i=1,ni
     do k=nk-1,1,-1
-      sgj(i,k)=d(sigm +ik(i,k))/d(p0_moins+i-1)
-      shj(i,k)=d(sigt +ik(i,k))/d(p0_moins+i-1)
+      sgj(i,k)=d(sigm +ik(i,k))/pressg(i)
+      shj(i,k)=d(sigt +ik(i,k))/pressg(i)
       sgbj(i,k)=shj(i,k)
       shtj(i,k)=sgj(i,k)
     end do
     sgbj(i,nk-1)=1.
     shtj(i,nk)=1.
-    shtj(i,1)=ptoit/d(p0_moins+i-1)
+    shtj(i,1)=ptoit/pressg(i)
   end do
   ! end of option 1
 
   ! option 2
   !        do i=1,ni
   !        do k=nk-1,1,-1
-  !        sgj(i,k)=d(sigm +ik(i,k))/d(p0_moins+i-1)
-  !        shj(i,k)=d(sigt +ik(i,k))/d(p0_moins+i-1)
+  !        sgj(i,k)=d(sigm +ik(i,k))/pressg(i)
+  !        shj(i,k)=d(sigt +ik(i,k))/pressg(i)
   !        end do
   !        end do
 
@@ -387,7 +387,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       shtj(i,k)=sqrt(shj(i,k)*shj(i,k-1))
   !       end do
   !        shtj(i,nk)=1.
-  !        shtj(i,1)=ptoit/d(p0_moins+i-1)
+  !        shtj(i,1)=ptoit/pressg(i)
   !       end do
 
   !        do i=1,ni
@@ -483,37 +483,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
     end do
   end do
   !
-  !***********************************************************************
-  !     definir les tendances totales passees a la dynamique
-  !     ----------------------------------------------------
-  !***********************************************************************
-  !
-  !     store moisture tendency into volatile bus.
-  !
-  !
-  ! qmw      do k = 1,nk-1
-  ! qmw      do i = 1,ni
-  ! qmw        v(huphytd +ik(i,k)) = estg(i,k)
-  ! qmw      end do
-  ! qmw      end do
-  !
-  !     Definir les tendances au niveau nk pour qu'on y retrouve
-  !     les valeurs diagnostiques de uu,vv,hu et tt
-  !
-  ! qmw      do i=1,ni
-  ! qmw         v(huphytd+ik(i,nk)) = (sfcqrow(i) - d(huplus+ik(i,nk)))/delt
-  ! qmw         v(tphytd +ik(i,nk)) = (sfctrow(i) - d(tplus +ik(i,nk)))/delt
-  ! qmw         v(uphytd +ik(i,nk)) = (sfcurow(i) - d(uplus +ik(i,nk)))/delt
-  ! qmw         v(vphytd +ik(i,nk)) = (sfcvrow(i) - d(vplus +ik(i,nk)))/delt
-  ! qmw      end do
-
-  !
-  ! qmw      do k = 1,nk-1
-  ! qmw      do i = 1,ni
-  ! qmw        wtractg(i,k,irhu)  = v(huphytd +ik(i,k))
-  ! qmw      end do
-  ! qmw      end do
-
 
   do k=1,nk-1
     do i=1,ni
@@ -521,6 +490,13 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
       d(uplus+ik(i,k))=d(uplus+ik(i,k))+v(uphytd+ik(i,k))*delt
       d(vplus+ik(i,k))=d(vplus+ik(i,k))+v(vphytd+ik(i,k))*delt
     end do
+  end do
+
+  do i=1,ni
+     d(tplus+ik(i, nk))  = f(n_strow + i -1)
+     d(huplus+ik(i, nk)) = f(n_sqrow + i -1)
+     d(uplus+ik(i, nk))  = f(n_surow + i -1)
+     d(vplus+ik(i, nk))  = f(n_svrow + i -1)
   end do
 
   call phybusindx ('TR/'//trim(adv_tr3d_name_s(1))//':P','D', &

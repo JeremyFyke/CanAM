@@ -402,9 +402,9 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_rainsrol,        'VN=            N_RAINSROL ;ON=RAIL ;VD=                               RAINSROL  Rainfall rate averaged over coupling cycle [Kg/m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_sicnrow,         'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= SCN0 ')
+  PHYVAR2D(n_sicnrow,         'VN=             N_SICNROW ;ON=SICN ;VD=                                 SICNROW  Sea-ice concentration (current month) [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= SICN ')
 !
-  PHYVAR2D(n_sicrow,          'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=A                                 ;VB=p1 ;IN=  SIC0 ')
+  PHYVAR2D(n_sicrow,          'VN=              N_SICROW ;ON= SIC ;VD=                                                   SICROW  Sea-ice mass (current month) [Kg/m2]  ;VS=A                                 ;VB=p1 ;IN=  SIC  ')
 !
   PHYVAR2D(n_sigxrow,         'VN=             N_SIGXROW ;ON=SIGX ;VD=                                SIGXROW  RMS slope along principle axis for GWD [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= SIGX ')
 !
@@ -2905,9 +2905,9 @@ IF_BLOCK_END
 
   PHYVAR2D(wrk_sst   ,        'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=A               ;VB=p1 ;IN=  GT ' )
 
-  PHYVAR2D(wrk_sic   ,        'VN=WRK_SIC         ;ON=SICW  ;VD=working bus for reading sic                                          ;VS=A               ;VB=p1 ;IN= SIC ' )
+  PHYVAR2D(sic_ent   ,        'VN=SIC_ENT         ;ON=SICW  ;VD=entry bus for reading sic                                          ;VS=A               ;VB=e1 ;IN= SIC0 ' )
 
-  PHYVAR2D(wrk_sicn  ,        'VN=WRK_SICN        ;ON=SCNW  ;VD=working bus for reading sicn                                         ;VS=A               ;VB=p1 ;IN= SICN ' )
+  PHYVAR2D(sicn_ent  ,        'VN=SICN_ENT        ;ON=SCNW  ;VD=entry bus for reading sicn                                         ;VS=A               ;VB=e1 ;IN= SCN0 ' )
 
 !!> \file
 !!> This is an example of adding text at the end of the routine.

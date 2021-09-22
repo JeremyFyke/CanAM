@@ -84,7 +84,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     general variables:
   !
-  integer :: nik !<
   integer :: nc4to8 !<
   integer :: i !<
   integer :: j !<
@@ -92,15 +91,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   integer :: n !<
   integer :: nadv !<
   integer :: nnadv !<
-  integer :: itrick !<
-  integer :: msg !<
   integer :: iexplvol !<
-  integer :: icutoff !<
   real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
-  real :: savemon !<
-  real :: saverad !<
 
   !
   !     common blocks from spwcon10.
@@ -238,7 +232,36 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! Point the Physics arrays to the appropriate locations on the permanent bus
   call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
-  call phystepinit(f, fsiz, d, dsiz, ni, nk, kount, trnch)
+  if (kount == 0) then
+     do n = 2,ntraca
+        call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n))//':P','D', indx,lght,soit)
+        do k = 1,nk
+           do i = 1,ni
+              d(indx + ik(i,k))=1.e-20
+           end do
+        end do
+     end do
+
+     do n = 1,ntracna
+        call phybusindx (trim(nadv_Tr3d_name_S(n)),'P',indx,lght,soit)
+        do k = 1,nk
+           do i = 1,ni
+              f(indx + ik(i,k))=1.e-20
+           end do
+        end do
+     end do
+
+  else
+
+     do i = 1, ni
+        if (phys_arrays%farerot(i, iowat) > 0.0) then
+           phys_arrays%gtrot(i, iowat) = f(wrk_sst +i - 1)
+        end if
+     end do
+
+  end if
+
+  call phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus
@@ -325,9 +348,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     * initial preparation.
   !
   dtadv   = delt
-  msg     = ilev-levs
-  savemon = 1./real(ismon)
-  saverad = 1./real(israd)
   !
   !     * initialize conservation arrays to 0..
   !

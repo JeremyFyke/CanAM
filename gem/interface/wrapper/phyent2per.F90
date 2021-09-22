@@ -44,6 +44,7 @@ function phyent2per(F_readlist_S, F_nread, F_step) result(F_istat)
    nvar = 0
    var_duets_S = ' '
 
+   ! NOTE: 'var_duets_S' must be in lowercase
 !!$   nvar = nvar + 1
 !!$   var_duets_S(NAME_PER,nvar) = ''
 !!$   var_duets_S(NAME_ENT,nvar) = ''

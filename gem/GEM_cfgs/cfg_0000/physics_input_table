@@ -55,8 +55,8 @@ in=ST16; freq=0; search=GEOP;      hinterp=near;
 in=ST17; freq=0; search=GEOP;      hinterp=near;
 
 in=WETS; freq=0; search=GEOP;      hinterp=near;
-in=CSOC; freq=0; search=GEOP;      hinterp=near; levels= 1,10; 
-in=CLTR; freq=0; search=GEOP;      hinterp=near; levels= 1,10; 
+in=CSOC; freq=0; search=GEOP;      hinterp=near; levels= 1,10;
+in=CLTR; freq=0; search=GEOP;      hinterp=near; levels= 1,10;
 in=CRTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
 in=CSTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
 in=CGLF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
@@ -111,7 +111,7 @@ in=LLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels=
 in=LLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
 in=EL55; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 in=EL11; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
-in=PRES; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=PRSL; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 
 in=DMSL; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;
 in=EDML; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;

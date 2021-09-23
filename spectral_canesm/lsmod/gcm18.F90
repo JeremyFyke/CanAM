@@ -482,7 +482,7 @@ program gcm18
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
 
-  use tracers_info_mod, only: modl_tracers, ico2, iso4, itraflx, itrinit, co2_xsfxcorr
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -2778,9 +2778,6 @@ endif
       open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
 !
-!     * Set sulfate index for bulk aerosols
-      iso4 = 0
-!
 !     * initialize aerosol properties and set up pla calculations.
 !
       inquire(file="SSDAT",exist=krad)
@@ -2801,7 +2798,7 @@ endif
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(5,nucoa,mynode) ! 5 is the file unit number for modl.dat which is hardcoded in above (and in several other places)
+      call sdconf(modl_dat_iu,nucoa,mynode)
       call sdpemi
       call scconf
       call cnconf(nuact)

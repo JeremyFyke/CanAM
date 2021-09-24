@@ -491,8 +491,8 @@ program gcm18
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
 
-  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit
-  use tracers_defs_mod, only: sref, spow, smin, qmin, &
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
@@ -614,7 +614,6 @@ program gcm18
   integer :: isavdts
   integer :: isavna
   integer :: isbeg
-  integer :: iscosp
   integer :: isen
   integer :: isgg
   integer :: ishf
@@ -627,7 +626,6 @@ program gcm18
   integer :: isulf
   integer :: itrac
   integer :: itrspec
-  integer :: itrvar
   integer :: iu
   integer :: iulak
   integer :: ivtau
@@ -693,7 +691,6 @@ program gcm18
   integer :: mm
   integer :: mn
   integer :: mnk
-  integer :: moist
   integer :: mon
   integer :: mon1
   integer :: mon2
@@ -760,6 +757,15 @@ program gcm18
   integer :: nuts
   integer :: nuvt
   integer :: nuxsfx
+  integer :: ip
+  integer :: it
+  integer :: nbox
+  integer :: ibox
+  integer :: isr
+  integer :: ize
+#ifndef use_cosp
+  integer :: iscosp
+#endif
 #if defined relax
   integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
   integer :: iorelax_tspc       ! spectral bias-corrections
@@ -833,7 +839,6 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1536,6 +1541,10 @@ integer :: llidartemp !<
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
+!
+integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
+integer :: isf  !< loop index for PAM options in zeroacc4.h
+integer :: isg  !< loop index for PAM options in saveacc6.h
 
 !     * for random number generation:
 !     * we first prime an array randumb that is nlon*nlat large
@@ -1568,6 +1577,16 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 type(physici_signature_type) :: physici_entry_checkpoint
 type(physici_signature_type) :: physici_exit_checkpoint
+!
+! unit numbers for pla/pam
+!
+#if (defined(pla) && defined(pam))
+  integer :: nucoa
+  integer :: nuact
+  integer :: nurad1
+  integer :: nurad2
+#endif
+
 
 ! *  array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
@@ -1866,8 +1885,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
   itrac = 1
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                    ntrac,itrvar,xsrcrat,xsrcrm1, &
-                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+                ntrac,xsrcrat,xsrcrm1, &
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
 
 #if defined carbon
@@ -2150,16 +2169,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
       kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
   !
-  !     * determine if running spectral with advected tracers or not.
-  !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
-  !     * (specific to spectral option) and definition of tracers in routine
-  !     * trinfo8, using this switch.
-  !
-  isptr=0
-  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
-  if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
-  if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
-  !
   ! * Set all of the physical parameters that should be defined in the
   ! * phys_parm namelist in the phys_parm file.
   call init_phys_parm(mynode)
@@ -2177,9 +2186,17 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   ! * Define tracers' dynamical reference and minimum values, and arrays
   !   to indicate whether tracer is advected or not ("ITRADV").
-  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itrvar, itradv, &
+  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itradv, &
               xref, xpow, xmin, tmin)
   if (mynode == 0) close(tracers_info_ou)
+  !
+  !     * determine if running spectral with advected tracers or not.
+  !     * if there are, then ensure consistency between gcmparm values ntraca,ntracn.
+  !
+  isptr=0
+  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
+  if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
+  if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
   ! * Define surface tile indices.
   call sfc_tileinfo(modl_dat_iu, mynode)
@@ -2752,9 +2769,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
       open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
 !
-!     * Set sulfate index for bulk aerosols
-      iso4 = 0
-!
 !     * initialize aerosol properties and set up pla calculations.
 !
       inquire(file="SSDAT",exist=krad)
@@ -2775,7 +2789,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
         call xit('GCM:PLA',-5)
       end if
       open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(nucoa)
+      call sdconf(modl_dat_iu,nucoa,mynode)
       call sdpemi
       call scconf
       call cnconf(nuact)
@@ -3354,6 +3368,9 @@ else
                    fp,fc,ft,fs,fps, ilev,levspec,la)
         if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
               call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+#if defined carbon
+        co2_xsfxcorr = xsfxcorr(ico2)
+#endif
     endif    ! kstart .le. 0
 
 #if defined timers
@@ -4303,8 +4320,7 @@ end if
 #ifndef with_MPI_
                   four1d,    nlevi, &
 #endif
-                  itrspec,  ntrspec, &
-                  alfmod,     sref,    spow,    smin,    qmin, &
+                  itrspec,  ntrspec, alfmod, &
 #ifdef with_MPI_
                   fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
 #endif
@@ -5315,7 +5331,7 @@ end if
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    itrvar, ntrspec, inp, iexplvol, ivtau, itradv, &
+                    ntrspec, inp, iexplvol, ivtau, itradv, &
                     igwd, nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
@@ -5543,6 +5559,7 @@ end if
           xsfxcorr(n)=xsfxtc(n)-(xtvit(n)-xtvit0(n))/delt
         end do
       end if
+      co2_xsfxcorr = xsfxcorr(ico2)
 #if defined carbon
 #ifndef specified_co2
 #ifndef specified_anncycle_co2_lowlev

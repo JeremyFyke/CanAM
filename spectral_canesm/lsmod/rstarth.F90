@@ -246,7 +246,6 @@ subroutine rstarth( in,  lu, &
   real :: f11_ppm
   real :: f12_ppm
 
-
   integer :: i
   integer :: ib
   integer :: ibufbad
@@ -316,6 +315,17 @@ subroutine rstarth( in,  lu, &
   real :: offset_co2_mmr_lowlev
   real :: offset_co2_mmr_lowlevp
   parameter (imx=2000)
+!
+#if defined(pla)
+  integer :: nax
+  integer :: nx
+  integer :: indt
+  integer :: ind
+  integer :: isi
+  integer :: k
+  integer :: nrmfldl
+  integer :: kx
+#endif
 
   real, dimension(imx) :: f !<
   !

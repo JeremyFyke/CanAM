@@ -288,6 +288,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
+
+  logical, intent(in) :: lstag
   !
   !     * general i/o fields:
   !
@@ -609,8 +611,6 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * parameters used in new saturation vapour pressure formulation.
   !
   common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-
-  logical :: lstag
 
   c0fac = ap_c0fac
   !-----------------------------------------------------------------------

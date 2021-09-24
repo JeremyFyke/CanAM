@@ -25,7 +25,7 @@ subroutine physici(jlat, &
                          lmam,   lcsw,   lclw, lscosp, &
                          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
                          ivtau, &
-                         kstart,  kount,    gmt,  moist, &
+                         kstart,  kount,    gmt,  &
                          lev,    il1,    il2, itrac, phys_arrays)
 
   !   * Apr 19/2021 - M. Lazare/
@@ -607,7 +607,8 @@ subroutine physici(jlat, &
                              switch_zero_thermal_source, &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
-                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc, itraflx
+                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc,   &
+                              igs6, igsp, ihpo, itraflx, iaindt, ntracp, co2_xsfxcorr
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -634,7 +635,6 @@ subroutine physici(jlat, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
-  integer, intent(in) :: moist
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
@@ -714,7 +714,6 @@ subroutine physici(jlat, &
   real :: gust1
   real :: gust2
   real :: gustfac
-
 
   integer :: i
   integer :: iactive_rt
@@ -947,35 +946,36 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
   integer :: leva
-real,   dimension(ilg)              :: atau
-real,   dimension(ilg,ilev)         :: sgpp !<
-real,   dimension(ilg,ilev)         :: docem1 !<
-real,   dimension(ilg,ilev)         :: docem2 !<
-real,   dimension(ilg,ilev)         :: docem3 !<
-real,   dimension(ilg,ilev)         :: docem4 !<
-real,   dimension(ilg,ilev)         :: dbcem1 !<
-real,   dimension(ilg,ilev)         :: dbcem2 !<
-real,   dimension(ilg,ilev)         :: dbcem3 !<
-real,   dimension(ilg,ilev)         :: dbcem4 !<
-real,   dimension(ilg,ilev)         :: dsuem1 !<
-real,   dimension(ilg,ilev)         :: dsuem3 !<
-real,   dimension(ilg,ilev)         :: dsuem4 !<
-real,   dimension(ilg)              :: zfsh !<
-real,   dimension(ilg)              :: voabrd1 !<
-real,   dimension(ilg)              :: vbcbrd1 !<
-real,   dimension(ilg)              :: vasbrd1 !<
-real,   dimension(ilg)              :: vmdbrd1 !<
-real,   dimension(ilg)              :: vssbrd1 !<
-real,   dimension(ilg)              :: voabrd2 !<
-real,   dimension(ilg)              :: vbcbrd2 !<
-real,   dimension(ilg)              :: vasbrd2 !<
-real,   dimension(ilg)              :: vmdbrd2 !<
-real,   dimension(ilg)              :: vssbrd2 !<
+  real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
+  real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem2 !< Black carbon emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
+  real,   dimension(ilg)              :: voabrd1 !< Load of organic aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd1 !< Load of black carbon aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd1 !< Load of ammonium sulphate aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd1 !< Load of mineral dust aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd1 !< Load of seai salt aerosol mass before convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: voabrd2 !< Load of organic aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vbcbrd2 !< Load of black carbon aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vasbrd2 !< Load of ammonium sulphate aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vmdbrd2 !< Load of mineral dust aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ilg)              :: vssbrd2 !< Load of seai salt aerosol mass after convection \f$[kg/m^2]\f$
+  real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
 #endif
 #if defined (pla)
-integer, parameter :: idimr=17 !<
+  integer, parameter :: idimr=17 !<
 #else
-integer, parameter :: idimr=9 !<
+  integer, parameter :: idimr=9 !<
 #endif
   real,   dimension(ilg,ilev,idimr)   :: aerin !<
   real,   dimension(ilg,ilev)         :: ph !<
@@ -1477,15 +1477,6 @@ real :: eplaunch
   !
   data iozchem /0/
   !
-  !     * tracer correction computed as difference between tracer burdens
-  !     * and cumulative surface flux.
-  !
-  real*8 :: xsfxt(ntrac) !<
-  real*8 :: xsfxtc(ntrac) !<
-  real*8 :: xtvit(ntrac) !<
-  real*8 :: xtvit0(ntrac) !<
-  real*8 :: xsfxcorr(ntrac) !<
-  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   !=====================================================================
   kountt=kount
   jlatt=jlat
@@ -2420,7 +2411,7 @@ real :: eplaunch
 !     * save aerosol burdens before convection.
 !
       call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                    ilevp1,msg)
 #endif
   !
@@ -2454,7 +2445,7 @@ real :: eplaunch
 !     * save aerosol burdens after convection.
 !
       call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-                   dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                    ilevp1,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
@@ -4008,7 +3999,7 @@ real :: eplaunch
 !
            if (n==ico2.and.mod(kount,isbeg)==0) then
              do il=il1,il2
-               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + xsfxcorr(n)* &
+               xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + co2_xsfxcorr* &
                            facsf/(dshj(il,ilev)*pressg(il))
              end do
            end if
@@ -4202,15 +4193,12 @@ real :: eplaunch
 #endif
 #if (defined(pla) && defined(pam))
 !
-!     * tuning parameter for pla dust
-!     * (scale factor for wind stress threshold).
-!
-        cuscpla=1.45
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
         zfsh(il1:il2)=0.
         leva=22
+        tmin(:) = modl_tracers(:) % tmin
         call pamdriv(phys_arrays%oednrow,phys_arrays%oercrow,phys_arrays%oidnrow,phys_arrays%oircrow,phys_arrays%svvbrow, &
                 phys_arrays%psvvrow,phys_arrays%svmbrow,phys_arrays%svcbrow,phys_arrays%pnvbrow,phys_arrays%pnmbrow, &
                 phys_arrays%pncbrow,phys_arrays%psvbrow,phys_arrays%psmbrow,phys_arrays%pscbrow,phys_arrays%qnvbrow, &
@@ -4222,8 +4210,8 @@ real :: eplaunch
                 phys_arrays%pdivrow,phys_arrays%dimbrow,phys_arrays%dicbrow,phys_arrays%revbrow,phys_arrays%prevrow, &
                 phys_arrays%rembrow,phys_arrays%recbrow,phys_arrays%rivbrow,phys_arrays%privrow,phys_arrays%rimbrow, &
                 phys_arrays%ricbrow, &
-                xrow,phys_arrays%sfrcrol,ilg,ilevp1,ntrac,msgp2, &
-                il1,il2, &
+                xrow,phys_arrays%sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                 ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                 qtn,hmn,rhc,hrow(1,2),wg,wsub,zmratep,zmlwc,zfsnow, &
                 zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -4261,7 +4249,7 @@ real :: eplaunch
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.
 !
-      call pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
+      call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
               ilev,dp,throw,rhc,ph,phys_arrays%cldtrol,cszrow, &
               phys_arrays%ssldrow,phys_arrays%ressrow,phys_arrays%vessrow,phys_arrays%dsldrow,phys_arrays%redsrow, &
               phys_arrays%vedsrow,phys_arrays%bcldrow,phys_arrays%rebcrow,phys_arrays%vebcrow,phys_arrays%ocldrow, &

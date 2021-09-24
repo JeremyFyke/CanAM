@@ -85,6 +85,7 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !
   !     * read namelists.
   !
+  rewind(nml_funit)
   read(nml_funit,iltlist,end=1001)
   read(nml_funit,namltilist,end=1002)
   read(nml_funit,iktlist,end=1003)

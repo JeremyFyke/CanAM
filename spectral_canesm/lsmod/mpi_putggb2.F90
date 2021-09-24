@@ -55,10 +55,9 @@ integer*4 :: levs !<
 integer*4 :: lrlmt !<
 integer*4 :: icoord !<
 integer*4 :: lay !<
-integer*4 :: moist !<
 real*4 :: ptoit !<
 #endif
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode

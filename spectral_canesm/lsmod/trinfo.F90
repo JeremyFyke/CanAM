@@ -4,9 +4,11 @@
 !! @author Routine author name(s)
 !
 
- subroutine trinfo(nml_funit, out_funit, mynode, machine, itrvar, tr_adv, &
+ subroutine trinfo(nml_funit, out_funit, mynode, machine, tr_adv, &
                    tr_xref, tr_xpow, tr_xmin, tr_tmin)
 !
+!     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
+!     *                             namelist structure and write out TRACERS_INFO.
 !     * Apr 03/2015 - M.Lazare.    New version for gcm18:
 !     *                            - ITCO2 always part of namelist.
 !     *                            - Add support for tiles with namelists.
@@ -56,7 +58,7 @@
 !
    use psizes_19,        only: ntrac
    use tracers_defs_mod, only: tracers_nml_input, tracers_inp_list, max_ntrac_nml, &
-                               sref, spow, smin, qmin
+                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
    use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
                                num_agcm_tracers, num_phys_tracers, &
                                tracers_indx_last, itrinit, itraflx, &
@@ -69,7 +71,6 @@
    integer, intent(in)  :: out_funit
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
-   integer, intent(in)  :: itrvar
    integer, intent(out) :: tr_adv (ntrac)
    real,    intent(out) :: tr_xref(ntrac)
    real,    intent(out) :: tr_xpow(ntrac)
@@ -91,7 +92,7 @@
 
    integer, external  :: phys_tracers_init, nc4to8
 
-!  Read input tracer parameters and the list of user-defined tracers list
+!  Read the &tracer-config input namelist
    err = tracers_nml_input(nml_funit, mynode, machine)
    if (err < 0) then
       call xit('TRINFO', -1)
@@ -165,6 +166,7 @@
 !     * Print all the defined tracers and their set attributes out to log file, and
 !       also write to the 'TRACERS_INFO output file for postprocessing (master node only).
    if (mynode == 0) then
+      write(6, 1006) sref, spow, moistc, itrvarc
       write(6, 1001) "Final List of All Model Tracers:"
       do nn = 1, num_agcm_tracers
          write(6, 1002) init_agcm_tracers(nn) % name, init_agcm_tracers(nn) % adv,  &
@@ -186,6 +188,8 @@
                                 "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; "    , &
                                 "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
       end do
+      write(out_funit, 1004) sref, spow
+      write(out_funit, 1005) moistc, itrvarc
    end if
 !
 !     * Redefine xref,xpow in case species not advected or is pure S/L,
@@ -255,6 +259,10 @@
  1001 format(/A35, /2x,' Name ADV PHS SRF  IC CCH DRY WET      XREF     XPOW   MW')
  1002 format(3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
+ 1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
+ 1005 format('moist=" ', a4, '" ; itrvar="', a4, '";')
+ 1006 format(' Moisture variables: ', /2x, 'SREF=', e10.3, ', SPOW=',F0.3, &
+              ', MOIST=',a4,', ITRVAR=',a4)
 
    return
  end subroutine trinfo

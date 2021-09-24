@@ -32,7 +32,6 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   integer :: levs
   integer, intent(inout) :: lonsl
   integer :: lrlmt
-  integer :: moist
   integer :: ni
   integer :: nlat
   integer :: nlath
@@ -72,7 +71,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !
   integer*4 :: mynode !<
   !
-  common /sizes/  ilg,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  ilg,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /mpinfo/ mynode
   !---------------------------------------------------------------------
   !     * mpi hook.

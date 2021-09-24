@@ -5,10 +5,9 @@
 !
 
 subroutine core15di(j, joff, &
-                          four1d,   nlevi, &
-                          itrspec, ntrspec, &
-                          alfmod,    sref,    spow,    smin,   qmin, &
-                          fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
+                    four1d,   nlevi, &
+                    itrspec, ntrspec, alfmod,  &
+                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -77,8 +76,29 @@ subroutine core15di(j, joff, &
   !     -------------------------------------------------------------------
   !
   use msizes
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist
   !
   implicit none
+  real, intent(in) :: alfmod
+  integer, intent(in) :: itrspec
+  integer, intent(in) :: j
+  integer, intent(in) :: joff
+  integer, intent(in) :: nlevi
+  integer, intent(in) :: nlevo1
+  integer, intent(in) :: nlevo2
+  integer, intent(in) :: nlevo3
+  integer, intent(in) :: ntrspec
+  !
+  !     * output fourier arrays (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
+  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
+  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
+  !
+  !     * input fourier array (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
+  !
   real :: a
   real :: a1sgj
   real :: a2sgj
@@ -86,7 +106,6 @@ subroutine core15di(j, joff, &
   real :: ach
   real :: ag
   real :: ah
-  real, intent(in) :: alfmod
   real :: asq
   real :: b1sgj
   real :: b2sgj
@@ -153,15 +172,10 @@ subroutine core15di(j, joff, &
   integer :: isst
   integer :: istr
   integer :: itrac
-  integer :: itrlvf
-  integer :: itrlvs
-  integer, intent(in) :: itrspec
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer, intent(in) :: j
   integer :: jlatpr
-  integer, intent(in) :: joff
   integer :: kstart
   integer :: ktotal
   integer :: l
@@ -181,7 +195,6 @@ subroutine core15di(j, joff, &
   integer :: mday
   integer :: mdayt
   integer :: mindex
-  integer :: moist
   integer :: myrssti
   integer :: n
   integer :: ndays
@@ -189,12 +202,7 @@ subroutine core15di(j, joff, &
   integer :: ni
   integer :: nj
   integer :: nlatx
-  integer, intent(in) :: nlevi
-  integer, intent(in) :: nlevo1
-  integer, intent(in) :: nlevo2
-  integer, intent(in) :: nlevo3
   integer :: nsecs
-  integer, intent(in) :: ntrspec
   real :: pgd
   real :: pi
   real :: pressgd
@@ -203,7 +211,6 @@ subroutine core15di(j, joff, &
   real :: pstgd
   real :: ptoit
   real :: qfso
-  real, intent(in) :: qmin
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -220,15 +227,11 @@ subroutine core15di(j, joff, &
   real :: sgb
   real :: sh
   real :: shb
-  real, intent(in) :: smin
-  real, intent(in) :: spow
-  real, intent(in) :: sref
   real :: sutg
   real :: svtg
   real :: tficqm
   real :: tfrez
   real :: tgd
-  real :: tmin
   real :: tracgd
   real :: tracna
   real :: tractgd
@@ -252,16 +255,6 @@ subroutine core15di(j, joff, &
   real :: xtvi
   real :: xutg
   real :: xvtg
-  !
-  !     * output fourier arrays (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
-  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
-  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
-  !
-  !     * input fourier array (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

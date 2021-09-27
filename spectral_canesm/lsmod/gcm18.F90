@@ -3834,10 +3834,6 @@ rflndpak=flndpak+flkupak+flkrpak
       curr_time = iyear+steps_this_year/steps_per_year
 
       call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
-!
-      sv_curr_time=(iyear-sv_start_year)*3.1536e7 &
-                    + (day-1.0)*86400
-      call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
   call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &

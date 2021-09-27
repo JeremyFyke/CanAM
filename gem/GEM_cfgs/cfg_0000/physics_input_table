@@ -103,15 +103,15 @@ in=OZ  ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels=
 in=FCNP; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=step; levels= 1,9;
 in=FCNN; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,9;
 
+in=EL55; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=EL11; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=PRES; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 in=SLSX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
 in=SLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
 in=SLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
 in=LLSX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
 in=LLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
 in=LLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
-in=EL55; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
-in=EL11; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
-in=PRES; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 
 in=DMSL; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;
 in=EDML; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;

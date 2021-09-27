@@ -2,26 +2,31 @@
 
  _checkpoint 0 "GEM_module Post.tsk"
 
-# Keep lines 5~25 although they have been moved to Sortie.tsk
-# get model delt (time step of GEM run)
-delt=$(rpy.nml_get Step_dt -n step -f ${dirconfig}/gem_settings.nml | sed 's/\.//')
+### Keep lines 5~25 although they have been moved to Sortie.tsk
+### get model delt (time step of GEM run)
+delt=$(rpy.nml_get Step_dt -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml | sed 's/\.//')
 
-# get rstr interval (this is the interval of each Runmod job)
-rstr=$(rpy.nml_get Fcst_rstrt_S -n step -f $dirconfig/gem_settings.nml)
+### get rstr interval (this is the interval of each Runmod job)
+eval $(rpy.nml_get Fcst_rstrt_S -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml -k)
+rstr=$(echo ${Fcst_rstrt_S} | tr '[:lower:]' '[:upper:]')
+
 [[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
 
-# get freq interval (this is the interval of each StageOUT/Sortie/Post job)
-freq=$(rpy.nml_get Out3_postproc_fact -n Out -f $dirconfig/gem_settings.nml)
+### get freq interval (this is the interval of each StageOUT/Sortie/Post job)
+freq=$(rpy.nml_get Out3_postproc_fact -n Out -f ${SEQ_EXP_HOME}/configs/gem_settings.nml)
 [[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}
 
-# get steps in a full year, steps in each rstr and each freq interval
+### get steps in a full year
 yearstep=$(((3600/delt)*8760))
+### get steps in each freq interval
 freqstep=$(((3600/delt)*freq))
+### get steps in each rstr interval
 rstrstep=$(((3600/delt)*rstr))
 
-# get the last step of the current Sortie/Post slice
+### get the last step of the current Sortie/Post slice
 laststep=${Post#*_}
 laststep=${laststep%^last}
+laststep=$((10#$laststep))
 
 yendstep=$(((laststep/yearstep)*yearstep))
 if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
@@ -29,7 +34,7 @@ if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((lastste
   thisyear=$((inityear+yendstep/yearstep))
   thishour=$((yendstep/yearstep*8760))
 
-  # kludge to modify outcfg.out on-the-fly to avoid 50000 steps limitation
+  ### kludge to modify outcfg.out on-the-fly to avoid 50000 steps limitation
   for stepline in $(grep "steps=[0-9],hour," $dirconfig/outcfg.out) ; do
     hour1=$((thishour-8*8760))
     hour2=$((thishour+8*8760))
@@ -51,16 +56,15 @@ if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((lastste
   mkdir -p $dirpost
   cd $dirpost
 
-  # postyear and postmon are postjob and diagjob to be done
+  ### postyear and postmon are postjob and diagjob to be done
   m1=1; m2=12
   postyear=$((thisyear-1))
-  for postmon in $(seq -w $m1 $m2); do
+  for postmon in $(seq -f %02g $m1 $m2); do
     ($TASK_BIN/gem5.postmon $runid $postyear $postmon > $RUNPATH/listings/postjob_${runid}_${postyear}${postmon}.log 2>&1) &
     sleep 3
   done
 
   wait
-  #ord_soumet $postjob -cpus 1x1x12 -t 10800
 else
   echo "*** This Post slice is NOT a year-end slice. Nothing has been done ***"
 fi

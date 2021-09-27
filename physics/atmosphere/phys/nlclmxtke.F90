@@ -5,8 +5,8 @@
 !
 subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                            shflx,thflx,cdm,cvsg,sigma,pressg,x, &
-                           itrphs,dt,grav,rgas,tvfa,tfrez, &
-                           tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                           dt,grav,rgas,tvfa,tfrez, &
+                           tice,hv,hs,msg,il1,il2,ilg,ilev, &
                            lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                            qint,tvppbl,tau,xint,sxflx, &
                            bcr,zer,qtn,hmnn, &
@@ -92,91 +92,25 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+
   implicit none
-  real :: a
-  real :: acor1
-  real :: acort
-  real :: alph
-  real :: aratio
-  real :: b
-  real :: buoy
-  real :: csigma
-  real :: cstar
-  real :: denf1
-  real :: denf2
-  real :: dpbl
-  real :: dq1
-  real :: dq2
-  real :: dqsum
-  real :: drdqv
-  real :: dst
   real, intent(in) :: dt
-  real :: dz
-  real :: eps1
-  real :: eps2
-  real :: eta
-  real :: eta1
-  real :: expm1
-  real :: fac
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real, intent(in) :: hs
   real, intent(in) :: hv
-  integer :: icall
-  integer :: icvsg
-  integer :: idum
-  integer, intent(in) :: iiwc  !< Tracer index for cloud ice water \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ilwc  !< Tracer index for cloud liquid water \f$[unitless]\f$
   integer, intent(in) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer :: isubg
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: msg
-  integer :: n
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: one
-  real :: pz3
-  real :: qcwcrit
-  real :: qcwe
-  real :: qcwx
-  real :: qiwc
-  real :: qlwc
-  real :: qtnadj
-  real :: qv
-  real :: qve
-  real :: qvn
-  real :: qvnef
-  real :: rfx
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: tauprp
   real, intent(in) :: tfrez
   real, intent(in) :: tice
-  real :: tn
-  real :: tpot
-  real :: tpv
-  real :: tv
   real, intent(in) :: tvfa
-  real :: tvpot
-  real :: ustaref
-  real :: vptflx
-  real :: weigh
-  real :: xintef
-  real :: yfr
-  real :: ysec
-  real :: zepclc
-  real :: zero
-  real :: zsecfrl
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -220,11 +154,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg,ilev) :: xicrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xlmtke !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cld_he !< Variable description\f$[units]\f$
-  !
-  !     internal work arrays.
-  !
-  real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
+
   real, intent(inout), dimension(ilg) :: dsmix !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hint !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qint !< Variable description\f$[units]\f$
@@ -233,6 +163,72 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
+
+  integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
+
+  real :: a
+  real :: acor1
+  real :: acort
+  real :: aratio
+  real :: b
+  real :: buoy
+  real :: csigma
+  real :: denf1
+  real :: denf2
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dz
+  real :: eps1
+  real :: eps2
+  real :: eta
+  real :: eta1
+  real :: expm1
+  real :: fac
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: il
+  integer :: isubg
+  integer :: l
+  integer :: n
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: qvnef
+  real :: rfx
+  real :: rho
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tv
+  real :: tvpot
+  real :: ustaref
+  real :: vptflx
+  real :: weigh
+  real :: xintef
+  real :: yfr
+  real :: zepclc
+  real :: zsecfrl
+  !
+  !     internal work arrays.
+  !
+  real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wcinv !< Variable description\f$[units]\f$
@@ -240,9 +236,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, dimension(ilg) :: hmnnef !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ustar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wstar !< Variable description\f$[units]\f$
-
-  integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -257,19 +250,20 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  parameter (qcwcrit=0. )
-  parameter (tauprp=1.0)
-  parameter (ysec=0.999)
+  real, parameter :: qcwcrit = 0.
+  real, parameter :: tauprp = 1.0
+  real, parameter :: ysec = 0.999
   !*oct19/28
-  parameter (cstar=0.6)
-  parameter (alph=0.6)
+  real, parameter :: cstar=0.6
+  real, parameter :: alph=0.6
   !*oct19/28
   !
   common /eps  / a,b,eps1,eps2
   common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
   !
-  data zero,one /0., 1./
-  data pz3  /0.03/
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
+  real, parameter :: pz3 = 0.03
   !=======================================================================
   !     * constants.
   !
@@ -481,7 +475,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     tracers.
   !
   do n=1,ntrac
-    if (itrphs(n)/=0 .or. n==ilwc .or. n==iiwc) then
+    if (modl_tracers(n)%phs /=0 .or. n==ilwc .or. n==iiwc) then
       do il=il1,il2
         xint (il,n)=0.
         sxflx(il,n)=0.

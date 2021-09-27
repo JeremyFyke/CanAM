@@ -111,7 +111,7 @@ in=LLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels=
 in=LLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
 in=EL55; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 in=EL11; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
-in=PRSL; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=PRES; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 
 in=DMSL; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;
 in=EDML; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next;

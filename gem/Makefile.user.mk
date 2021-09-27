@@ -92,7 +92,6 @@ cccmaphy_version.inc:
 cccmaphy_version.h:
 	.rdemkversionfile "cccmaphy" "$(CCCMAPHY_VERSION)" . c
 
-MODEL_DEFINE1="-D_POINTER_ASSIGNMENT"
 $(LIBDIR)/libcccma_ovdyn.a.fl: $(OBJECTS_all) $(LIBDEP_all) $(LIBDEP_ALL) | $(GEMDYN_VFILES) $(MODELUTILS_VFILES) $(CCCMAPHY_VFILES)
 	rm -f $@; ar r $@_$$$$ $(OBJECTS__ovdyn); mv $@_$$$$ $@
 

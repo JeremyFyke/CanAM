@@ -154,27 +154,19 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
         phys_arrays%troprow(i) = phys_arrays%troprol(i)
      end do
 
-     do k=1,levsa*nbs
-        do i = 1, ni
-           phys_arrays%sw_ext_sa_row(i, k) = phys_arrays%sw_ext_sa_rol(i, k)
-           phys_arrays%sw_ssa_sa_row(i, k) = phys_arrays%sw_ssa_sa_rol(i, k)
-           phys_arrays%sw_g_sa_row(i, k) = phys_arrays%sw_g_sa_rol(i, k)
-        end do
-     end do
+     phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
+     phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
+     phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
 
-     do k = 1, levsa*nbl
-        do i = 1, ni
-           phys_arrays%lw_ext_sa_row(i, k) = phys_arrays%lw_ext_sa_rol(i, k)
-           phys_arrays%lw_ssa_sa_row(i, k) = phys_arrays%lw_ssa_sa_rol(i, k)
-           phys_arrays%lw_g_sa_row(i, k) = phys_arrays%lw_g_sa_rol(i, k)
-        end do
-     end do
+     phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
+     phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+     phys_arrays%lw_g_sa_row(:, :, :) = phys_arrays%lw_g_sa_rol(:, :, :)
 
      do k = 1,levsa
         do i = 1, ni
-           phys_arrays%w055ext_sa_row(i, k) = phys_arrays%w055ext_sa_rol(i, k)
-           phys_arrays%w110ext_sa_row(i, k) = phys_arrays%w110ext_sa_rol(i, k)
-           phys_arrays%presure_sa_row(i, k) = phys_arrays%presure_sa_rol(i, k)
+           phys_arrays%w055_ext_sa_row(i, k) = phys_arrays%w055_ext_sa_rol(i, k)
+           phys_arrays%w110_ext_sa_row(i, k) = phys_arrays%w110_ext_sa_rol(i, k)
+           phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
         end do
      end do
 #endif

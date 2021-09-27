@@ -1585,42 +1585,42 @@ IF_BLOCK(options%explvol)
 !
   PHYVAR3D(n_w110gcm_sa_rol,  'VN=      N_W110GCM_SA_ROL ;ON=EM11 ;VD=         W110_EXT_GCM_SA_ROL  Stratospheric aerosol extinction at 11 micrometer wavelength [1/m] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_pressure_sa_row, 'VN=     N_PRESSURE_SA_ROW ;ON=PRSP ;VD=               PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa] ;VS=A*'//                 C_LEVSA//' ;VB=p0' )
+  PHYVAR3D(n_pressure_sa_row, 'VN=       PRESSURE_SA_ROW ;ON=PRSP ;VD=              PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=A*'//                 C_LEVSA//' ;VB=p0' )
 !
-  PHYVAR3D(n_pressure_sa_rol, 'VN=     N_PRESSURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=A*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ')
+  PHYVAR3D(n_pressure_sa_rol, 'VN=       PRESSURE_SA_ROL ;ON=PRES ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=A*'//                 C_LEVSA//' ;VB=p1 ;IN= PRES ')
 !
-  PHYVAR2D(n_troprol,         'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=A                                 ;VB=p1 ;IN= TROL ')
+  PHYVAR2D(n_troprol,         'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=A                                ;VB=p1 ;IN= TROL ')
 IF_BLOCK_END
 !
-  PHYVAR2D(n_spotrow,         'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= SPOT ')
+  PHYVAR2D(n_spotrow,         'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= SPOT ')
 !
-  PHYVAR2D(n_st01row,         'VN=             N_ST01ROW ;ON=ST01 ;VD=                                               ST01ROW  Fraction of soil type 1 [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST01 ')
+  PHYVAR2D(n_st01row,         'VN=             N_ST01ROW ;ON=ST01 ;VD=                                               ST01ROW  Fraction of soil type 1 [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST01 ')
 !
-  PHYVAR2D(n_st02row,         'VN=             N_ST02ROW ;ON=ST02 ;VD=                                        ST02ROW  Fraction of medium grain soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST02 ')
+  PHYVAR2D(n_st02row,         'VN=             N_ST02ROW ;ON=ST02 ;VD=                                        ST02ROW  Fraction of medium grain soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST02 ')
 !
-  PHYVAR2D(n_st03row,         'VN=             N_ST03ROW ;ON=ST03 ;VD=                                          ST03ROW  Fraction of fine grain soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST03 ')
+  PHYVAR2D(n_st03row,         'VN=             N_ST03ROW ;ON=ST03 ;VD=                                          ST03ROW  Fraction of fine grain soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST03 ')
 !
-  PHYVAR2D(n_st04row,         'VN=             N_ST04ROW ;ON=ST04 ;VD=                                 ST04ROW  Fraction of coarse-medium grain soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST04 ')
+  PHYVAR2D(n_st04row,         'VN=             N_ST04ROW ;ON=ST04 ;VD=                                 ST04ROW  Fraction of coarse-medium grain soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST04 ')
 !
-  PHYVAR2D(n_st06row,         'VN=             N_ST06ROW ;ON=ST06 ;VD=                                   ST06ROW  Fraction of fine-medium grain soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST06 ')
+  PHYVAR2D(n_st06row,         'VN=             N_ST06ROW ;ON=ST06 ;VD=                                   ST06ROW  Fraction of fine-medium grain soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST06 ')
 !
-  PHYVAR2D(n_st13row,         'VN=             N_ST13ROW ;ON=ST13 ;VD=                                     ST13ROW  Fraction of Asian taklimakan soil [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST13 ')
+  PHYVAR2D(n_st13row,         'VN=             N_ST13ROW ;ON=ST13 ;VD=                                     ST13ROW  Fraction of Asian taklimakan soil [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST13 ')
 !
-  PHYVAR2D(n_st14row,         'VN=             N_ST14ROW ;ON=ST14 ;VD=                                         ST14ROW  Fraction of Asian loess soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST14 ')
+  PHYVAR2D(n_st14row,         'VN=             N_ST14ROW ;ON=ST14 ;VD=                                         ST14ROW  Fraction of Asian loess soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST14 ')
 !
-  PHYVAR2D(n_st15row,         'VN=             N_ST15ROW ;ON=ST15 ;VD=                                         ST15ROW  Fraction of Gobi desert soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST15 ')
+  PHYVAR2D(n_st15row,         'VN=             N_ST15ROW ;ON=ST15 ;VD=                                         ST15ROW  Fraction of Gobi desert soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST15 ')
 !
-  PHYVAR2D(n_st16row,         'VN=             N_ST16ROW ;ON=ST16 ;VD=                           ST16ROW  Fraction of Asian desert and sandland soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST16 ')
+  PHYVAR2D(n_st16row,         'VN=             N_ST16ROW ;ON=ST16 ;VD=                           ST16ROW  Fraction of Asian desert and sandland soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST16 ')
 !
-  PHYVAR2D(n_st17row,         'VN=             N_ST17ROW ;ON=ST17 ;VD=                                         ST17ROW  Fraction of Asian mixed soils [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= ST17 ')
+  PHYVAR2D(n_st17row,         'VN=             N_ST17ROW ;ON=ST17 ;VD=                                         ST17ROW  Fraction of Asian mixed soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= ST17 ')
 !
   PHYVAR2D(n_suz0row,         'VN=             N_SUZ0ROW ;ON=SUZ0 ;VD=                                              SUZ0ROW  Aerodynamic surface roughness length [cm] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_suz0rol,         'VN=             N_SUZ0ROL ;ON=UZ0L ;VD=                            SUZ0ROL  Mid-month target aerodynamic surface roughness length [cm]  ;VS=A                                 ;VB=p1 ;IN= UZ0L ')
+  PHYVAR2D(n_suz0rol,         'VN=             N_SUZ0ROL ;ON=UZ0L ;VD=                            SUZ0ROL  Mid-month target aerodynamic surface roughness length [cm]  ;VS=A                                ;VB=p1 ;IN= UZ0L ')
 !
   PHYVAR2D(n_pdsfrow,         'VN=             N_PDSFROW ;ON=PDSF ;VD=                           PDSFROW  Climatological potential dust areal fraction [dimensionless] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_pdsfrol,         'VN=             N_PDSFROL ;ON=PDSL ;VD=         PDSFROL  Climatological mid-month target potential dust areal fraction [dimensionless]  ;VS=A                                 ;VB=p1 ;IN= PDSL ')
+  PHYVAR2D(n_pdsfrol,         'VN=             N_PDSFROL ;ON=PDSL ;VD=         PDSFROL  Climatological mid-month target potential dust areal fraction [dimensionless]  ;VS=A                                ;VB=p1 ;IN= PDSL ')
 IF_BLOCK(options%rad_flux_profs)
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere

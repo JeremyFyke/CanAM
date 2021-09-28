@@ -1544,6 +1544,7 @@ real :: tzeroc, fveg, sandx, depthx, fwat
 integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
 integer :: isf  !< loop index for PAM options in zeroacc4.h
 integer :: isg  !< loop index for PAM options in saveacc6.h
+
 !     * for random number generation:
 !     * we first prime an array randumb that is nlon*nlat large
 !     * and then put it into the "ISEED" pak array. this is then

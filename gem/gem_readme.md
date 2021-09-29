@@ -26,7 +26,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
 
     ```bash
      cd CanAM
-     . r.load.dot eccc/mrd/rpn/MIG/GEM/x/5.1.0-rc10 # set GEM environment
+     . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.0 # set GEM environment
 
     # Where to scan for code to compile.
     export rpnphy=$(pwd)
@@ -50,7 +50,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
 5. **Lunch with maestro**
 
     ```bash
-    cd ~/.suites/gem/5.1.0-rc10
+    cd ~/.suites/gem/5.1.0
     ln -sfn /home/ords/crd/ccrn/$USER/mytest/CanAM/gem/maestrofiles mytest
     cd mytest
     export SEQ_EXP_HOME=$(pwd)
@@ -58,7 +58,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     makelinks -f
 
     # Our masestro suites a link to maestrofiles, it's important to export SEQ_EXP_HOME correctly whenever you launch xflow.
-    cd ~/.suites/gem/5.1.0-rc10/mytest; export SEQ_EXP_HOME=$(pwd); xflow &
+    cd ~/.suites/gem/5.1.0/mytest; export SEQ_EXP_HOME=$(pwd); xflow &
     ```
 
 6. **Create links to run CCCma diagnostics/pooling/ploting job string**

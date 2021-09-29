@@ -4,9 +4,9 @@ In order to compile and run CanAM_GEM, you '''must''' be using the [[HPCS/ordenv
 ````
 ## environment setup - env
 
-. /fs/ssm/eccc/mrd/ordenv/profile/1.8
+. /fs/ssm/eccc/mrd/ordenv/profile/1.13.0
 
-## CCCma Bourne shell environment setup 
+## CCCma Bourne shell environment setup
 export PATH=/home/scrd101/canesm_bin_latest:$PATH
 . /home/scrd101/generic/sc_cccma_setup_profile
 
@@ -44,7 +44,7 @@ Host *.cmc.ec.gc.ca
      User armnsch
 ````
 
-3.2) Subscribe to gitlab/get your gitlab credentials: Do all steps listed here (the rsa key step needs to be redone on XC50):  https://wiki.cmc.ec.gc.ca/wiki/Subscribing_To_Gitlab#Get_your_science.gc.ca_credentials 
+3.2) Subscribe to gitlab/get your gitlab credentials: Do all steps listed here (the rsa key step needs to be redone on XC50):  https://wiki.cmc.ec.gc.ca/wiki/Subscribing_To_Gitlab#Get_your_science.gc.ca_credentials
 
 
 4) (Q: is this neccessary? Can the maestro stuff stay located with the code?) Make a .suites directory in your /home/ords/crd/ccrn/$USER directory. Also set up a .default_links subdirectory within your ~/.suites/
@@ -63,7 +63,7 @@ In .suites/.default_links, set up the following symbolic links:
  ln -s eccc-ppp3 ppp3
 
  ln -s eccc-ppp4 ppp4
- 
+
 ````
 
 
@@ -71,9 +71,9 @@ In .suites/.default_links, set up the following symbolic links:
 
 ````
  ## Load Maestro
- 
- export SEQ_MAESTRO_SHORTCUT=". ssmuse-sh -d eccc/cmo/isst/maestro/1.5.1-rc18"
- 
+
+ export SEQ_MAESTRO_SHORTCUT=". ssmuse-sh -d eccc/cmo/isst/maestro/1.7.1"
+
  ${SEQ_MAESTRO_SHORTCUT}
 ````
 
@@ -102,7 +102,7 @@ Set up a symbolic link ~/data which points to ~/raid then log off and log back o
 
 7) Create a subdirectory called storage_model in the following directories:
 ````
-~/data/eccc-ppp3/ 
+~/data/eccc-ppp3/
 ~/data/eccc-ppp4
 ~/data/banting
 ~/data/daley

@@ -72,6 +72,51 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   real, pointer, dimension(:) :: gtrot_wat
   !real, dimension(ni) :: gtrot_wat
 
+  phys_arrays%sw_ext_sa_rol(:, :, 1)=phys_arrays%swe1_row(:,:)
+  phys_arrays%sw_ext_sa_rol(:, :, 2)=phys_arrays%swe2_row(:,:)
+  phys_arrays%sw_ext_sa_rol(:, :, 3)=phys_arrays%swe3_row(:,:)
+  phys_arrays%sw_ext_sa_rol(:, :, 4)=phys_arrays%swe4_row(:,:)
+
+  phys_arrays%sw_ssa_sa_rol(:, :, 1)=phys_arrays%sws1_row(:,:)
+  phys_arrays%sw_ssa_sa_rol(:, :, 2)=phys_arrays%sws2_row(:,:)
+  phys_arrays%sw_ssa_sa_rol(:, :, 3)=phys_arrays%sws3_row(:,:)
+  phys_arrays%sw_ssa_sa_rol(:, :, 4)=phys_arrays%sws4_row(:,:)
+
+  phys_arrays%sw_g_sa_rol(:, :, 1)=phys_arrays%swg1_row(:,:)
+  phys_arrays%sw_g_sa_rol(:, :, 2)=phys_arrays%swg2_row(:,:)
+  phys_arrays%sw_g_sa_rol(:, :, 3)=phys_arrays%swg3_row(:,:)
+  phys_arrays%sw_g_sa_rol(:, :, 4)=phys_arrays%swg4_row(:,:)
+
+  phys_arrays%lw_ext_sa_rol(:, :, 1)=phys_arrays%lwe1_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 2)=phys_arrays%lwe2_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 3)=phys_arrays%lwe3_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 4)=phys_arrays%lwe4_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 5)=phys_arrays%lwe5_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 6)=phys_arrays%lwe6_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 7)=phys_arrays%lwe7_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 8)=phys_arrays%lwe8_row(:,:)
+  phys_arrays%lw_ext_sa_rol(:, :, 9)=phys_arrays%lwe9_row(:,:)
+
+  phys_arrays%lw_ssa_sa_rol(:, :, 1)=phys_arrays%lws1_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 2)=phys_arrays%lws2_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 3)=phys_arrays%lws3_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 4)=phys_arrays%lws4_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 5)=phys_arrays%lws5_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 6)=phys_arrays%lws6_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 7)=phys_arrays%lws7_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 8)=phys_arrays%lws8_row(:,:)
+  phys_arrays%lw_ssa_sa_rol(:, :, 9)=phys_arrays%lws9_row(:,:)
+
+  phys_arrays%lw_g_sa_rol(:, :, 1)=phys_arrays%lwg1_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 2)=phys_arrays%lwg2_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 3)=phys_arrays%lwg3_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 4)=phys_arrays%lwg4_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 5)=phys_arrays%lwg5_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 6)=phys_arrays%lwg6_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 7)=phys_arrays%lwg7_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 8)=phys_arrays%lwg8_row(:,:)
+  phys_arrays%lw_g_sa_rol(:, :, 9)=phys_arrays%lwg9_row(:,:)
+
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      ier = phygetmetaplus(pmeta, 'SIC_ENT', F_npath='V', F_bpath='E', &

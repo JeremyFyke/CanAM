@@ -1,6 +1,6 @@
-FRONTEND = eccc-ppp4
-BACKEND = daley
-SEQ_DEFAULT_MACHINE = eccc-ppp4
+FRONTEND = eccc-ppp3
+BACKEND = banting
+SEQ_DEFAULT_MACHINE = eccc-ppp3
 
 FRONTEND_XFER_Q=development
 BACKEND_DEFAULT_Q=development

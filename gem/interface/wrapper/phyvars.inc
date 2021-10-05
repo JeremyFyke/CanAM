@@ -1539,27 +1539,27 @@ IF_BLOCK(options%explvol)
 !
   PHYVAR3D(n_sw_ext_sa_row,   'VN=       N_SW_EXT_SA_ROW ;ON=SWEx ;VD=         SW_EXT_SA_ROW  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m] ;VS=A*'//             C_LEVSA_NBS//' ;VB=p0' )
 !
-  PHYVAR3D(n_sw_ext_sa_rol,   'VN=       N_SW_EXT_SA_ROL ;ON=SLEx ;VD=        SW_EXT_SA_ROL  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]  ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLEx ')
+  PHYVAR3D(n_sw_ext_sa_rol,   'VN=       N_SW_EXT_SA_ROL ;ON=SLEx ;VD=        SW_EXT_SA_ROL  Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]  ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p0')
 !
   PHYVAR3D(n_sw_ssa_sa_row,   'VN=       N_SW_SSA_SA_ROW ;ON=SWSx ;VD= SW_SSA_SA_ROW  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=A*'//             C_LEVSA_NBS//' ;VB=p0' )
 !
-  PHYVAR3D(n_sw_ssa_sa_rol,   'VN=       N_SW_SSA_SA_ROL ;ON=SLSx ;VD= SW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLSx ')
+  PHYVAR3D(n_sw_ssa_sa_rol,   'VN=       N_SW_SSA_SA_ROL ;ON=SLSx ;VD= SW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at solar wavelengths from forcing ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p0')
 !
   PHYVAR3D(n_sw_g_sa_row,     'VN=         N_SW_G_SA_ROW ;ON=SWGx ;VD=  SW_G_SA_ROW  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless] ;VS=A*'//             C_LEVSA_NBS//' ;VB=p0' )
 !
-  PHYVAR3D(n_sw_g_sa_rol,     'VN=         N_SW_G_SA_ROL ;ON=SLGx ;VD= SW_G_SA_ROL  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless]  ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p1 ;IN= SLGx ')
+  PHYVAR3D(n_sw_g_sa_rol,     'VN=         N_SW_G_SA_ROL ;ON=SLGx ;VD= SW_G_SA_ROL  Stratospheric aerosol asymmetry at solar wavelengths from forcing [dimensionless]  ;VS=A*'//             C_LEVSA_NBS//'  ;VB=p0')
 !
   PHYVAR3D(n_lw_ext_sa_row,   'VN=       N_LW_EXT_SA_ROW ;ON=LWEx ;VD=       LW_EXT_SA_ROW  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m] ;VS=A*'//             C_LEVSA_NBL//' ;VB=p0' )
 !
-  PHYVAR3D(n_lw_ext_sa_rol,   'VN=       N_LW_EXT_SA_ROL ;ON=LLEx ;VD=      LW_EXT_SA_ROL  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m]  ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLEx ')
+  PHYVAR3D(n_lw_ext_sa_rol,   'VN=       N_LW_EXT_SA_ROL ;ON=LLEx ;VD=      LW_EXT_SA_ROL  Stratospheric aerosol extinction at thermal wavelengths from forcing [1/m]  ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p0')
 !
   PHYVAR3D(n_lw_ssa_sa_row,   'VN=       N_LW_SSA_SA_ROW ;ON=LWSx ;VD= LW_SSA_SA_ROW  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=A*'//             C_LEVSA_NBL//' ;VB=p0' )
 !
-  PHYVAR3D(n_lw_ssa_sa_rol,   'VN=       N_LW_SSA_SA_ROL ;ON=LLSx ;VD= LW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLSx ')
+  PHYVAR3D(n_lw_ssa_sa_rol,   'VN=       N_LW_SSA_SA_ROL ;ON=LLSx ;VD= LW_SSA_SA_ROL  Stratospheric aerosol single scattering albedo at thermal wavelengths from forci ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p0')
 !
   PHYVAR3D(n_lw_g_sa_row,     'VN=         N_LW_G_SA_ROW ;ON=LWGx ;VD= LW_G_SA_ROW  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=A*'//             C_LEVSA_NBL//' ;VB=p0' )
 !
-  PHYVAR3D(n_lw_g_sa_rol,     'VN=         N_LW_G_SA_ROL ;ON=LLGx ;VD= LW_G_SA_ROL  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p1 ;IN= LLGx ')
+  PHYVAR3D(n_lw_g_sa_rol,     'VN=         N_LW_G_SA_ROL ;ON=LLGx ;VD= LW_G_SA_ROL  Stratospheric aerosol asymmetry at thermal wavelengths from forcing [dimensionless ;VS=A*'//             C_LEVSA_NBL//'  ;VB=p0')
 !
   PHYVAR3D(n_w055ext_sa_row,  'VN=      N_W055EXT_SA_ROW ;ON=E055 ;VD= W055_EXT_SA_ROW  Stratospheric aerosol extinction at 550 nanometer wavelength from forcing [dim ;VS=A*'//                 C_LEVSA//' ;VB=p0' )
 !
@@ -1590,6 +1590,51 @@ IF_BLOCK(options%explvol)
   PHYVAR3D(n_pressure_sa_rol, 'VN=       PRESSURE_SA_ROL ;ON=PRES ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=A*'//                 C_LEVSA//' ;VB=p1 ;IN= PRES ')
 !
   PHYVAR2D(n_troprol,         'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=A                                ;VB=p1 ;IN= TROL ')
+!
+  PHYVAR3D(n_sws1_row, 'VN= SWS1_ROW ;ON=SWS1 ;VD=  SWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS1 ')
+  PHYVAR3D(n_sws2_row, 'VN= SWS2_ROW ;ON=SWS2 ;VD=  SWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS2 ')
+  PHYVAR3D(n_sws3_row, 'VN= SWS3_ROW ;ON=SWS3 ;VD=  SWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS3 ')
+  PHYVAR3D(n_sws4_row, 'VN= SWS4_ROW ;ON=SWS4 ;VD=  SWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS4 ')
+
+  PHYVAR3D(n_swe1_row, 'VN= SWE1_ROW ;ON=SWE1 ;VD=  SWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE1 ')
+  PHYVAR3D(n_swe2_row, 'VN= SWE2_ROW ;ON=SWE2 ;VD=  SWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE2 ')
+  PHYVAR3D(n_swe3_row, 'VN= SWE3_ROW ;ON=SWE3 ;VD=  SWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE3 ')
+  PHYVAR3D(n_swe4_row, 'VN= SWE4_ROW ;ON=SWE4 ;VD=  SWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE4 ')
+
+  PHYVAR3D(n_swg1_row, 'VN= SWG1_ROW ;ON=SWG1 ;VD=  SWG1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG1 ')
+  PHYVAR3D(n_swg2_row, 'VN= SWG2_ROW ;ON=SWG2 ;VD=  SWG2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG2 ')
+  PHYVAR3D(n_swg3_row, 'VN= SWG3_ROW ;ON=SWG3 ;VD=  SWG3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG3 ')
+  PHYVAR3D(n_swg4_row, 'VN= SWG4_ROW ;ON=SWG4 ;VD=  SWG4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG4 ')
+
+  PHYVAR3D(n_lws1_row, 'VN= LWS1_ROW ;ON=LWS1 ;VD=  LWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS1 ')
+  PHYVAR3D(n_lws2_row, 'VN= LWS2_ROW ;ON=LWS2 ;VD=  LWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS2 ')
+  PHYVAR3D(n_lws3_row, 'VN= LWS3_ROW ;ON=LWS3 ;VD=  LWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS3 ')
+  PHYVAR3D(n_lws4_row, 'VN= LWS4_ROW ;ON=LWS4 ;VD=  LWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS4 ')
+  PHYVAR3D(n_lws5_row, 'VN= LWS5_ROW ;ON=LWS5 ;VD=  LWS5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS5 ')
+  PHYVAR3D(n_lws6_row, 'VN= LWS6_ROW ;ON=LWS6 ;VD=  LWS6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS6 ')
+  PHYVAR3D(n_lws7_row, 'VN= LWS7_ROW ;ON=LWS7 ;VD=  LWS7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS7 ')
+  PHYVAR3D(n_lws8_row, 'VN= LWS8_ROW ;ON=LWS8 ;VD=  LWS8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS8 ')
+  PHYVAR3D(n_lws9_row, 'VN= LWS9_ROW ;ON=LWS9 ;VD=  LWS9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS9 ')
+
+  PHYVAR3D(n_lwe1_row, 'VN= LWE1_ROW ;ON=LWE1 ;VD=  LWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE1 ')
+  PHYVAR3D(n_lwe2_row, 'VN= LWE2_ROW ;ON=LWE2 ;VD=  LWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE2 ')
+  PHYVAR3D(n_lwe3_row, 'VN= LWE3_ROW ;ON=LWE3 ;VD=  LWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE3 ')
+  PHYVAR3D(n_lwe4_row, 'VN= LWE4_ROW ;ON=LWE4 ;VD=  LWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE4 ')
+  PHYVAR3D(n_lwe5_row, 'VN= LWE5_ROW ;ON=LWE5 ;VD=  LWE5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE5 ')
+  PHYVAR3D(n_lwe6_row, 'VN= LWE6_ROW ;ON=LWE6 ;VD=  LWE6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE6 ')
+  PHYVAR3D(n_lwe7_row, 'VN= LWE7_ROW ;ON=LWE7 ;VD=  LWE7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE7 ')
+  PHYVAR3D(n_lwe8_row, 'VN= LWE8_ROW ;ON=LWE8 ;VD=  LWE8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE8 ')
+  PHYVAR3D(n_lwe9_row, 'VN= LWE9_ROW ;ON=LWE9 ;VD=  LWE9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE9 ')
+
+  PHYVAR3D(n_lwg1_row, 'VN= LWG1_ROW ;ON=LWG1 ;VD=  LWG1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG1 ')
+  PHYVAR3D(n_lwg2_row, 'VN= LWG2_ROW ;ON=LWG2 ;VD=  LWG2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG2 ')
+  PHYVAR3D(n_lwg3_row, 'VN= LWG3_ROW ;ON=LWG3 ;VD=  LWG3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG3 ')
+  PHYVAR3D(n_lwg4_row, 'VN= LWG4_ROW ;ON=LWG4 ;VD=  LWG4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG4 ')
+  PHYVAR3D(n_lwg5_row, 'VN= LWG5_ROW ;ON=LWG5 ;VD=  LWG5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG5 ')
+  PHYVAR3D(n_lwg6_row, 'VN= LWG6_ROW ;ON=LWG6 ;VD=  LWG6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG6 ')
+  PHYVAR3D(n_lwg7_row, 'VN= LWG7_ROW ;ON=LWG7 ;VD=  LWG7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG7 ')
+  PHYVAR3D(n_lwg8_row, 'VN= LWG8_ROW ;ON=LWG8 ;VD=  LWG8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG8 ')
+  PHYVAR3D(n_lwg9_row, 'VN= LWG9_ROW ;ON=LWG9 ;VD=  LWG9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG9 ')
 IF_BLOCK_END
 !
   PHYVAR2D(n_spotrow,         'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= SPOT ')

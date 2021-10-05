@@ -103,12 +103,51 @@ in=OZ  ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels=
 in=FCNP; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=step; levels= 1,9;
 in=FCNN; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,9;
 
-in=SLSX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
-in=SLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
-in=SLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,280;
-in=LLSX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
-in=LLEX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
-in=LLGX; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,630;
+in=SWS1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWS2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWS3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWS4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
+in=SWE1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWE2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWE3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWE4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
+in=SWG1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWG2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWG3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=SWG4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
+in=LWS1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS5; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS6; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS7; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS8; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWS9; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
+in=LWE1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE5; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE6; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE7; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE8; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWE9; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
+in=LWG1; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG2; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG3; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG4; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG5; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG6; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG7; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG8; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+in=LWG9; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
+
 in=EL55; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 in=EL11; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;
 in=PRES; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next; levels= 1,70;

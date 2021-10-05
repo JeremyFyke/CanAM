@@ -4,7 +4,7 @@
 
 ### Keep lines 5~25 although they have been moved to Sortie.tsk
 ### get model delt (time step of GEM run)
-delt=$(rpy.nml_get Step_dt -n step -f ${dirconfig}/gem_settings.nml | sed 's/\.//')
+delt=$(rpy.nml_get Step_dt -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml | sed 's/\.//')
 
 ### get rstr interval (this is the interval of each Runmod job)
 eval $(rpy.nml_get Fcst_rstrt_S -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml -k)
@@ -12,7 +12,7 @@ rstr=$(echo ${Fcst_rstrt_S} | tr '[:lower:]' '[:upper:]')
 [[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
 
 ### get freq interval (this is the interval of each StageOUT/Sortie/Post job)
-freq=$(rpy.nml_get Out3_postproc_fact -n Out -f $dirconfig/gem_settings.nml)
+freq=$(rpy.nml_get Out3_postproc_fact -n Out -f ${SEQ_EXP_HOME}/configs/gem_settings.nml)
 freq=$(echo ${freq} | tr '[:lower:]' '[:upper:]')
 [[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}
 

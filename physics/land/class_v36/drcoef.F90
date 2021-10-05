@@ -37,8 +37,10 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   !     *                         this is previous version "DRCOEFX".
   !     * k. abdella/m. lazare. - nov 30/94.
   !
+  use phys_consts, only : grav, vkc, rmos1, rmos2
   ! get logical tke switch from phys_parm 'switches' namelist
   use phys_parm_defs, only : switch_use_tke
+  !
   implicit none
 
   !     * calculates drag coefficients and related variables for class.
@@ -65,16 +67,11 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !     *    zom/  : work arrays used for scaling zomin/zohin
   !     *    zoh     on stable side, as part of calculation.
-
-  logical :: tke
-
   !     * integer :: constants.
 
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: jl !<
-  integer :: i !<
 
   !     * output arrays.
 
@@ -99,6 +96,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !     * work arrays.
 
+  integer :: jl !<
+  integer :: i !<
   real :: zom    (ilg) !<
   real :: zoh    (ilg) !<
 
@@ -146,26 +145,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   real :: etae,chie,phime,phifac1,phifac2,phihe,ffe
   real :: a1,a2,dffe,chif
 
-  !     * common block parameters.
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-
-! * Monin-Obukov stability theory parameters.
-
-  real :: rmos1
-  real :: rmos2
-  common /rmos/ rmos1,rmos2
-
+  !-------------------------------------------------------------
+  
   aa=9.5285714
   aa1=14.285714
   beta=1.2
@@ -403,4 +384,4 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
   !-------------------------------------------------------------
   return
-end
+end subroutine drcoef

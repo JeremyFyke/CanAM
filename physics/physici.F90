@@ -20,11 +20,10 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                    radj,   arearow,  ilsl,     jl,dlonrow, envelop, &
                    igwd, gspong, gnogwds, gnogwdh, gnogwdm,  ncdim, nadim, &
                    nazmth,   nhar, &
-                   delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
                    lmam,   lcsw,   lclw, lscosp, &
-                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                   ivtau, kstart,  kount, gmt, lev, il1, il2, itrac, &
-                   phys_arrays)
+                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau, &
+                   dtadv,  kount,    gmt,  &
+                   lev,    il1,    il2, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -578,6 +577,8 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
+  use times_mod, only : delt, kstart, iday, lday, mday, mdayt
+  use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, sbc, eps1
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
   use phys_arrays_mod, only : phys_arrays_type
@@ -611,18 +612,16 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                               ihpo, ntracp, ito3
   use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, nwflx, nvdep
   use chem_input_interp_mod, only : acemlev, ssadlev, sfsalev
+  use sdet_mod, only : cossd, sinsd
   !
   implicit none
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: icsw
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer, intent(in) :: igwd
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: incd
   integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
@@ -632,11 +631,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
-  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
@@ -1119,15 +1114,6 @@ real,dimension(ilg) :: abstrol_r !<
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
 !
-! * Monin-Obukov stability theory parameters.
-! * These are used in routines vrtdftke.f and drcoef.f.
-
-  real :: rmos1
-  real :: rmos2
-  common /rmos/ rmos1, rmos2
-  data rmos1/ 16.0/
-  data rmos2/ 16.0/
-!
   real, dimension(ilg,ilev,3) :: hrsh2orow !<
   real, dimension(ilg,ilev,9) :: hrso3row !<
   real, dimension(ilg,ilev,9) :: hrlh2orow !<
@@ -1324,47 +1310,6 @@ real    :: savecosp
 #if defined (mam)
 real :: eplaunch
 #endif
-  !----------------------------------------------------------------------
-  !     * physical constants (set in spwcon10).
-  !
-  real            :: aa !<
-  real            :: bb !<
-  real            :: eps1 !<
-  real            :: eps2 !<
-  real            :: ww !<
-  real            :: tw !<
-  real            :: a !<
-  real            :: asq !<
-  real            :: grav !<
-  real            :: rgas !<
-  real            :: rgocp !<
-  real            :: rgoasq !<
-  real            :: cpres !<
-  real            :: rgasv !<
-  real            :: cpresv !<
-  real            :: pi !<
-  real            :: rvord !<
-  real            :: tfrez !<
-  real            :: hs !<
-  real            :: hv !<
-  real            :: daylnt !<
-  real            :: csno !<
-  real            :: cpack !<
-  real            :: gtfsw !<
-  real            :: rkhi !<
-  real            :: sbc !<
-  real            :: snomax !<
-  real            :: coni !<
-  real            :: deni !<
-  real            :: sicmin !<
-  real            :: dfsic !<
-  real            :: conf !<
-  common / eps  / aa,     bb,    eps1,  eps2
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-  common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
-  common /param5/ coni,   deni,  sicmin,dfsic,conf
   !
 
 #if defined carbon
@@ -1381,14 +1326,6 @@ real :: eplaunch
 #endif
 
   real, dimension(ilg,ilev,ntrac) :: xemis !<
-  !
-  !     * COMMON BLOCK TO HOLD INFORMATION OF EARTH'S ECCENTRIC ORBIT.
-  !     * (shared with sdet4 and raddriv4).
-  !
-  real           :: rrsq !<
-  real           :: cosd !<
-  real           :: sind !<
-  common /eccent/rrsq,cosd,sind
   !
   !     * common block for radiation constants.
   !
@@ -2038,7 +1975,7 @@ real :: eplaunch
   !     * APPLIES ITS OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
   !     * The cszchem array for use in the gas-phase chemistry does not limit the value of cszrow
   do il=il1,il2
-    cszrow = sin(radj(il))*sind - cos(radj(il))*cosd* &
+    cszrow = sin(radj(il))*sinsd - cos(radj(il))*cossd* &
              cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
     phys_arrays%cszrol(il) = max(cszrow, zero)
     cszchem(il) = cszrow
@@ -2047,7 +1984,7 @@ real :: eplaunch
   !=======================================================================
   !     * calculate fraction of sunlit hours per day (zdayl).
   !
-  call sunlit_hours_per_day(radj,sind,cosd, il1,il2,ilg,zdayl)
+  call sunlit_hours_per_day(radj,sinsd,cossd, il1,il2,ilg,zdayl)
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
@@ -2446,7 +2383,7 @@ real :: eplaunch
                   rainsc,pressg,phys_arrays%tcvrow,phys_arrays%pbltrow,dshj,shj,                   &
                   sgj,shtj(1,2),sgbj,tfrow(1,2),wstrol,                                            &
                   utendcv,vtendcv,shtj,xrow,                                                       &
-                  dqldt,zxql,rgasv,hno3phs,nh3phs,nh4phs,                                          &
+                  dqldt,zxql,hno3phs,nh3phs,nh4phs,                                          &
                   co2chm,ozchm,phys_arrays%sso3row,phys_arrays%sshprow,                            &
                   phys_arrays%sdo3row,phys_arrays%sdhprow, phys_arrays%phsrow, phys_arrays%phdrow, &
                   phys_arrays%caperow, phys_arrays%bcdrow, phys_arrays%bcsrow, phys_arrays%tcdrow, &
@@ -2462,7 +2399,7 @@ real :: eplaunch
                   tprow,tcrow,qprow,qcrow,xprow,xcrow,                                             &
                   phys_arrays%cscbrol, phys_arrays%cdcbrol, phys_arrays%dmcrol,                    &
                   ilev,ilev-1,lev,ilg,il1,il2,                                                     &
-                  rgas,grav,cpres,delt,dtadv,jlat,kount,                                           &
+                  delt,dtadv,jlat,kount,                                           &
                   isvchem,isvconv,saverad,ifizcon,                                                 &
                   ntrac,itrac,ipam,lstag,                                                          &
                   ! Optional variable for gas-phase chemistry
@@ -3877,8 +3814,6 @@ real :: eplaunch
                    tsrow,qsrow,  zref,zref, &
                    prerow,   rain,   snow,phys_arrays%dpthrot, phys_arrays%drnrot, &
                    phys_arrays%tbasrot,  phys_arrays%fnrow,phys_arrays%pcpnrow, phys_arrays%pcpnrol, smlt, &
-                   phys_arrays%fsfrol, phys_arrays%fdlrol, phys_arrays%fsdrol, phys_arrays%fsvrol, phys_arrays%fsirol, &
-                   phys_arrays%csdrol, phys_arrays%csfrol, phys_arrays%fsgrol, phys_arrays%flgrol, &
                    phys_arrays%fsfrot, phys_arrays%fdlrot, phys_arrays%fsdrot, phys_arrays%fsvrot, phys_arrays%fsirot, &
                    phys_arrays%csdrot, phys_arrays%csfrot, phys_arrays%fsgrot, phys_arrays%flgrot, &
                    phys_arrays%fvgrow, phys_arrays%fvnrow,phys_arrays%skygrow,phys_arrays%skynrow,phys_arrays%hsearol, &
@@ -3895,8 +3830,7 @@ real :: eplaunch
                    phys_arrays%wrkbrol, &
                    radj,   arearow, ilsl,     jl, &
                    jlat,    il1,    il2, &
-                   delt,   iday,   mday,   incd,  kstart, &
-                   kount,  gmt, &
+                   delt,   iday,   kstart, kount,  gmt, &
                   savebeg, saverad, save3hr, ictemmod, sicn_crt, ksalb, &
                   phys_arrays%rmatcrot,  phys_arrays%rtctmrot,  phys_arrays%ailcrot,   phys_arrays%paicrot, &
                   phys_arrays%slaicrot,  phys_arrays%fcancrot,  phys_arrays%todfcrot, &

@@ -316,7 +316,7 @@ contains
       call generate_random_seed(phy_lcl_i0,phy_lcl_in,phy_lcl_j0,phy_lcl_jn,F_step)
       !
       ! Set needed date/time parameters and perform GHG time-interpolation
-      call set_datetime(F_step, idt)
+      call set_datetime(F_step, delt)
       ! ---------------------------------------------------------------------
       return
    end function phy_input

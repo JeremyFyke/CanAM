@@ -5,23 +5,25 @@
 !
 #include "cppdef_config.h"
 
- subroutine set_datetime (F_stepcount, F_idt)
-   use phy_options, only: jdateo, delt, &
+ subroutine set_datetime (F_stepcount, F_dt)
+   use phy_options, only: jdateo, &
                           lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
                           issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: kstart
+   use gem_wrapper_mod, only: gmt, ismon
+   use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
+                         ktotal, incd, ifdiff, newrun
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
+   use sdet_mod, only : sdet4
 
    implicit none
 
    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
-   integer, intent(in) :: F_idt           !< Time step length (secs)
+   real,    intent(in) :: F_dt            !< Time step length (secs)
 
 #include <msg.h>
-#include "setaexe.inc"
 
    integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
@@ -57,18 +59,19 @@
    !---------------------------------------------------------------
    !
    isst=2
+   delt = F_dt
 
-   seconds = dble(F_stepcount)*delt
-   hours=seconds/3600.
-   ndays   = hours/24.
+   seconds = dble(F_stepcount) * delt
+   hours = seconds / 3600.
+   ndays   = hours / 24.
 
-   gmt     = mod( seconds,sid )
-   nsecs   = int( gmt )
+   gmt     = mod(seconds, sid)
+   nsecs   = int(gmt)
 
-   steps_per_year=31536000.0/delt
+   steps_per_year = 31536000.0 / delt
 
   ! Retrieve the current Julian date, as well as the current dattime info (in form of YYYYMMDD.HHMMSS)
-   jdatev = jdateo + F_stepcount * F_idt
+   jdatev = jdateo + F_stepcount * nint(delt)
    iday = jdate_day_of_year(jdatev) ! DO NOT ADD MU_JDATE_HALFDAY
    datetime_s = adjustl(jdate_to_print(jdatev))
    read(datetime_s(1:4), '(I4)') year
@@ -83,8 +86,15 @@
 
    mdayt = mday
 
-   rday = float( iday )+gmt/sid
-   call sdet4( month,rday )
+   rday = float(iday) + gmt / sid
+   call sdet4(month, rday)
+
+   ! Set other (unused) times_mod values
+   incd = 1
+   ifdiff = 1
+   ktotal = F_stepcount
+   newrun = 1
+   if (jdatev > jdateo) newrun = 0
 
 #if defined (agcm_ctem)
 !     * get land cover for first step of each job (current and next month).

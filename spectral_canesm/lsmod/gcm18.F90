@@ -450,6 +450,9 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
+  use times_mod, only : delt, ifdiff, kstart, ktotal, ndays,  &
+                        nsecs, iday, lday, mday, mdayt, incd
+  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, hs, hv
   use compak
 #if defined mam
       use mamrad_sizes
@@ -509,10 +512,11 @@ program gcm18
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
+
+  use sdet_mod, only : sdet4
   implicit none
 
   type(agcm_config_type) :: gcm_config
-  real :: a
   real :: acg
   real :: ach
   real :: ag
@@ -530,13 +534,9 @@ program gcm18
   real :: co2_ppm
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
-  real :: cpres
-  real :: cpresv
   real :: d2b
   real :: day
-  real :: daylnt
   real :: db
-  real :: delt
   real :: delta_lon
   real :: deltc
   real :: disc
@@ -558,12 +558,8 @@ program gcm18
   real :: fps
   real :: fs
   real :: ft
-  real :: fvort
   real :: fx
   real :: gmt
-  real :: grav
-  real :: hs
-  real :: hv
 
   integer :: i
   integer :: ibuf
@@ -575,7 +571,6 @@ program gcm18
   integer :: icsw
   integer :: id
   integer :: idat
-  integer :: iday
   integer :: idd
   integer :: idummy
   integer :: ie
@@ -583,7 +578,6 @@ program gcm18
   integer :: iexplvol
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
   integer :: igwd
   integer :: ihh
   integer :: ij
@@ -599,7 +593,6 @@ program gcm18
   integer :: imdh
   integer :: imdho
   integer :: imm
-  integer :: incd
   integer :: inm
   integer :: inode
   integer :: inp
@@ -654,14 +647,11 @@ program gcm18
   integer :: kount
   integer :: kount_inst_extragwd
   integer :: ksalb
-  integer :: kstart
   integer :: kstartc
   integer :: ksteps
-  integer :: ktotal
   integer :: ktr
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -687,8 +677,6 @@ program gcm18
   integer :: maxc
   integer :: maxlot
   integer :: maxx
-  integer :: mday
-  integer :: mdayt
   integer :: mdayt1
   integer :: mdaytp
   integer :: mdaytx
@@ -713,8 +701,6 @@ program gcm18
   integer :: nazmth
   integer :: nc4to8
   integer :: ncdim
-  integer :: ndays
-  integer :: newrun
   integer :: newunit
   integer :: nhar
   integer :: nl
@@ -734,7 +720,6 @@ program gcm18
   integer :: nname
   integer :: npgg
   integer :: nr
-  integer :: nsecs
   integer :: ntot
   integer :: ntrspec
   integer :: nu3hr
@@ -786,8 +771,6 @@ program gcm18
   integer :: iorelax_sss        ! sss reference
 #endif
   real :: ocn_master
-  real :: pi
-  real :: pii
   real :: pinv
   real :: psref
   real :: ptmin
@@ -805,14 +788,9 @@ program gcm18
   real :: ratio
   real :: real_rest
   real :: real_zero
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: rhoice
   real :: rhow
   real :: rlim
-  real :: rvord
   real :: scrit
   real :: sec2
   real :: secm0
@@ -827,19 +805,16 @@ program gcm18
   real :: solar_c
   real :: tficq
   real :: tficqm
-  real :: tfrez
   real :: tracna
   real :: tref
   real :: trigs
   real :: trigsd
-  real :: tw
   real :: twodti
   real :: txlco2
   real :: wlxaccum
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
   real :: xsfx
   real :: xsrcratl
   real :: xtvi
@@ -1593,6 +1568,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
   integer :: nuscen
   integer :: nrf
   integer :: koff
+
+#if defined relax
+  real :: cp_ocean
+  real :: depth_ocean_top_layer
+#endif
 
 ! Array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
@@ -2446,10 +2426,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   call calcns3(rns2la,lsr,mindex,lm,la)
   !
-  !     * get thermodynamic constants.
-  !
-  call spwcon11(fvort,pii)
-  !
   !     * calculate trignometric arrays.
   !     * the "X" variables are working arrays.
   !     * the "A" variables are the re-ordered arrays applicable on the
@@ -2488,14 +2464,14 @@ type(physici_signature_type) :: physici_exit_checkpoint
   gauss_wgt(1:nlat) = wlx(1:nlat)
 
   call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl,radbu,radbd, &
-                   slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pii)
+               slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pi)
   call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak,latdpak, &
-                   wl,radl,radbu,radbd,ilat,lonsl,ijpak)
+               wl,radl,radbu,radbd,ilat,lonsl,ijpak)
   ! latitudes in degrees rather than radians
   dlatpak = radjpak*r2d
 
   call trigml4a(nlath,nlat,sla,wla,cla,radla,wocsla, &
-                    slx,wlx,clx,radlx,wocslx,pii)
+                slx,wlx,clx,radlx,wocslx,pi)
 
   ! compute the longitude boundaries for each gridbox
   delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
@@ -2513,7 +2489,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   call gauss (nlathd,slda,wlda,clda,radlda,wocslda)
   call triglx2(nlathd,ilatd,sld,wld,cld,radld,wocsld, &
-                   slda,wlda,clda,radlda,wocslda,pii)
+               slda,wlda,clda,radlda,wocslda,pi)
 
   call bascalx (sgb,shb,sg,sh, ilev, lay)
   ptoit = max(ptoit,ptmin)
@@ -2915,11 +2891,9 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call truncfilt(truncf_ps,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_ps)
 #endif
   !
-  !     * call subroutines that fills look-up table for new gwd and
-  !     * define land-surface parameters.
+  !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  call hydcon5(delt)
 
 #if defined cf_sites
 ! gather the boundaries for each gcm gridbox and save it for later use
@@ -3557,7 +3531,7 @@ endif  ! end conditional on kstart<=0
 
   !--- define agcm coordinates and grid cell area for use in the coupler
   call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-  int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8), earth_radius)
+  int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
   !
   !--- coupler related initialization
   rflndpak=flndpak+flkupak+flkrpak
@@ -3707,7 +3681,7 @@ endif  ! end conditional on kstart<=0
         call pkzeros2(xsrfpal(1,n),ijpak,   1)
       end do
 !
-      mday=iday+nint(delt*float(ksteps)/86400.)
+      mday=iday+nint(delt*float(ksteps)/daylnt)
 
       call cpu_time(secm1)
       if (mynode==0) then
@@ -3966,7 +3940,7 @@ endif  ! end conditional on kstart<=0
     endif    ! end conditional on (incd/=0 .and. iday==mdayt)
     !
     gmt = float(nsecs)
-    day = float(iday)+gmt/86400.
+    day = float(iday)+gmt/daylnt
     call sdet4(month,day)
 #if defined (agcm_ctem)
 !
@@ -4246,15 +4220,13 @@ endif  ! end conditional on kstart<=0
 
     allocate(sc(len_maxd))
 
-    call matcal3( &
-                     osiila,del2la,osii,del2,am,bm,cmm,ilev, &
-                     lmtotal,lm,la, &
-                     ag,bg,ah,bh,lsr,mindex,ptoit, &
-                     sc(id(6)),sc(id(7)), &
-                     sc(id(8)),sc(id(9)),sc(id(10)), &
-                     sc(id(11)),sc(id(12)), &
-                     a,tref,psref,rgas,rgocp,dt,alfmod &
-                     )
+    call matcal3( osiila,del2la,osii,del2,am,bm,cmm,ilev, &
+                  lmtotal,lm,la, &
+                  ag,bg,ah,bh,lsr,mindex,ptoit, &
+                  sc(id(6)),sc(id(7)), &
+                  sc(id(8)),sc(id(9)),sc(id(10)), &
+                  sc(id(11)),sc(id(12)), &
+                  rayon,tref,psref,rgas,rgocp,dt,alfmod )
 
     deallocate(sc)
 
@@ -4936,13 +4908,11 @@ endif  ! end conditional on kstart<=0
       fct_edge=taui_edge*rlx_sic
 
       rho_ref=1025.             !  reference density of salt water (kg/m^3)
-      cp=3990.                  !  heat capacity of water at constant pressure (j/kg/k)
-      depth=10.                 !  depth of the upper ocean layer (m)
-      hv=2.501e6                !  latent heat of vaporization (j kg-1)
-      hs=2.834e6                !  latent heat of sublimation (j kg-1)
+      cp_ocean=3990.            !  heat capacity of water at constant pressure (j/kg/k)
+      depth_ocean_top_layer=10. !  depth of the upper ocean layer (m)
       hf_fct= hs-hv             !  latent heat of fusion (=hs-hv) (j kg-1)
 
-      cp_ua=depth*cp*rho_ref    !  heat capacity per unit area of upper ocean layer
+      cp_ua=depth_ocean_top_layer*cp_ocean*rho_ref    !  heat capacity per unit area of upper ocean layer
 
       t_frz=271.2
 

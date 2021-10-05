@@ -113,7 +113,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: rad_iu, sv_iu
    integer :: lcl_lni, lcl_lnj
    integer :: ksalb
-   real    :: pinv, fvort, pii
+   real    :: pinv
    real*8  :: ptoit_8
 
    real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
@@ -191,10 +191,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call trinfo_gem(mynode)
 !
-!     * PHYSICAL CONSTANTS.
-!
-   call spwcon11(fvort,pii)
-!
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
@@ -214,7 +210,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * define land-surface parameters.
 !
    call gwlooku3
-   call hydcon5(delt)
 !
 #if defined (use_mcica)
 ! jnsc add call to read xcw

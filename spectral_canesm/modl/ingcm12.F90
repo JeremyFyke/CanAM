@@ -31,6 +31,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * for use with model versions gcm13 or later which support
   !     * runs with surface tracer flux input.
   use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
+  use times_mod, only : delt, ifdiff, kstart, ktotal, newrun, &
+                        ndays, nsecs, iday, lday, mday, mdayt, incd
 
   implicit none
   real, intent(inout) :: avgps
@@ -47,28 +49,21 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   real, intent(inout) :: xsrcrat(*) !< Variable description\f$[units]\f$
   real, intent(inout) :: xsrcrm1(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xpp(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xp0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)     :: xpm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)  :: tficxm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsrc0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsrcm(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xscl0(*) !< Variable description\f$[units]\f$
-  real, intent(inout)   :: xsclm(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xpp(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xp0(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xpm(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: tficxm(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsrc0(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsrcm(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xscl0(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsclm(*) !< Variable description\f$[units]\f$
 
-  real :: delt
   real :: disc
   real :: dises
   real :: disp
   real :: dist
   real :: disx
   real :: dt
-  real :: fc
-  real :: fp
-  real :: fps
-  real :: fs
-  real :: ft
-  real :: fx
   real :: gmt
   integer :: agcm_rstctl
   integer :: i
@@ -78,17 +73,14 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: icoord
   integer :: icsw
   integer :: idat
-  integer :: iday
   integer :: idd
   integer :: iepr
-  integer :: ifdiff
   integer :: ihh
   integer :: ilat
   integer :: ilaun
   integer :: ilev
   integer :: ilg
   integer :: imdh
-  integer :: incd
   integer :: iocean
   integer :: ios
   integer :: isavdts
@@ -106,26 +98,18 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: jlatpr
   integer :: k
   integer :: kstart_from_restart
-  integer :: kstart
   integer :: ksteps
-  integer :: ktotal
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len
   integer :: levs
   integer :: levs1
   integer :: lrlmt
-  integer :: mday
-  integer :: mdayt
   integer :: mm
   integer :: mx
   integer :: myrssti
   integer :: n
   integer :: nc4to8
-  integer :: ndays
-  integer :: newrun
-  integer :: nsecs
   real :: ptoit
   real :: qctoff
   real :: qscl0
@@ -172,9 +156,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   common /ihfsave/ishf,ismon,isst
   common /ioption/iocean,icemod,itrac
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
-  common /times/  delt,ifdiff,kstart,ktotal,newrun, &
-                 ndays,nsecs,iday,lday,mday,mdayt,incd
-  common /param2/ fp,fc,ft,fs,fx,fps
   common /parahd/ disp,disc,dist,dises,disx, scrit
   common /consq/  qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
                  qscl0,qsclm,qctoff
@@ -188,7 +169,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
             issp, isgg, israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,  &
             ishf, isst, iocean, icemod, ilaun, delt, ifdiff,                 &
             icoordc, iyear
-            
+
   data mx/imx/
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
@@ -254,7 +235,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     call xit('INGCM12-invalid-agcm-rstcl', -1)
   endif
 
-  !     * check timestep counters 
+  !     * check timestep counters
   !     *   ksteps -> number of steps between coupling interval
   !     *   kstart -> initial time-step
   !     *   kfinal -> final time-step in run

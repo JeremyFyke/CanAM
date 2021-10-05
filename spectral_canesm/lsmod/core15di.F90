@@ -76,6 +76,7 @@ subroutine core15di(j, joff, &
   !     -------------------------------------------------------------------
   !
   use msizes
+  use phys_consts, only : rgas, rgasv, cpres, cpresv, grav, rayon
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist
   !
   implicit none
@@ -99,14 +100,12 @@ subroutine core15di(j, joff, &
   !
   real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !
-  real :: a
   real :: a1sgj
   real :: a2sgj
   real :: acg
   real :: ach
   real :: ag
   real :: ah
-  real :: asq
   real :: b1sgj
   real :: b2sgj
   real :: bcg
@@ -115,14 +114,10 @@ subroutine core15di(j, joff, &
   real :: bh
   real :: bwgk
   real :: cgd
-  real :: cpres
-  real :: cpresv
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real :: daylnt
   real :: db
-  real :: delt
   real :: disc
   real :: dises
   real :: disp
@@ -134,31 +129,19 @@ subroutine core15di(j, joff, &
   real :: eg
   real :: esgd
   real :: estgd
-  real :: fc
-  real :: fp
-  real :: fps
-  real :: fs
-  real :: ft
-  real :: fx
-  real :: grav
-  real :: hs
-  real :: hv
   integer :: i
   integer :: icemod
   integer :: iclw
   integer :: icoord
   integer :: icsw
   integer :: id
-  integer :: iday
   integer :: idiv
   integer :: ie
   integer :: iepr
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
   integer :: ilevx
   integer :: imdh
-  integer :: incd
   integer :: iocean
   integer :: ir
   integer :: isavdts
@@ -176,11 +159,8 @@ subroutine core15di(j, joff, &
   integer :: ixp
   integer :: iyear
   integer :: jlatpr
-  integer :: kstart
-  integer :: ktotal
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -192,19 +172,13 @@ subroutine core15di(j, joff, &
   integer :: ls
   integer :: lsr
   integer :: lsrtotal
-  integer :: mday
-  integer :: mdayt
   integer :: mindex
   integer :: myrssti
   integer :: n
-  integer :: ndays
-  integer :: newrun
   integer :: ni
   integer :: nj
   integer :: nlatx
-  integer :: nsecs
   real :: pgd
-  real :: pi
   real :: pressgd
   real :: psdlgd
   real :: psdpgd
@@ -217,11 +191,6 @@ subroutine core15di(j, joff, &
   real :: qsrcm
   real :: qsrcrat
   real :: qsrcrm1
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rvord
   real :: scrit
   real :: sg
   real :: sgb
@@ -230,7 +199,6 @@ subroutine core15di(j, joff, &
   real :: sutg
   real :: svtg
   real :: tficqm
-  real :: tfrez
   real :: tgd
   real :: tracgd
   real :: tracna
@@ -240,7 +208,6 @@ subroutine core15di(j, joff, &
   real :: ttgd
   real :: tutg
   real :: tvtg
-  real :: tw
   real :: ugd
   real :: utgd
   real :: utmp
@@ -250,7 +217,6 @@ subroutine core15di(j, joff, &
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
   real :: xsfx
   real :: xtvi
   real :: xutg
@@ -327,7 +293,7 @@ subroutine core15di(j, joff, &
                  ilhd,lonsld,lmtotal, &
                  ifaxd,trigsd,nlatjd,ilatd,joff, &
                  sc(ixd(1)),sc(ixd(2))          )
-  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,a)
+  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,rayon)
   !
   do i = 1,lond
     pressgd(i) = exp(pressgd(i))
@@ -364,7 +330,7 @@ subroutine core15di(j, joff, &
   !     * rescale tendency terms in old tradition.
   !
   call vraima3(vtgd,utgd,tutg,tvtg,eg,ttgd,sutg,svtg,xutg,xvtg, &
-                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,a)
+                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,rayon)
   !
   !     * fourier transform of dynamics grid tendencies.
   !
@@ -384,7 +350,7 @@ subroutine core15di(j, joff, &
   deallocate(sc)
 
   return
-end
+end subroutine core15di
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

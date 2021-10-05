@@ -11,8 +11,10 @@
   integer :: lcl_i0
   integer :: lcl_j0
 !
-!  Model step count at begining of integration and immediately after restarts
-  integer :: kstart
+!  Model step monthly saving frequency
+  integer :: ismon
+!
+  real :: gmt
 !
 !  Model top pressure
   real :: ptoit

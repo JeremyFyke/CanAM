@@ -30,35 +30,11 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   ! jnsc i am just using the defacto method from gcm15d.  this method can likely
   ! jnsc be improved using mcica and sampling
 
+  use phys_consts, only : grav, rgas
   implicit none
-  real :: a
-  real :: asq
-  real :: b
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
-  real :: grav
-  real :: p1
-  real :: p2
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tww
-  real :: ww
-
   ! note: lay    => number of layers
   ! note: ilg    => number of gcm columns
   ! note: nx_loc => number of subcolumns to generate
-
-  !
-  ! parameter
-  !
-
-  real, parameter :: m2km = 1.0/1000.0 ! convert meters to kilometers
-  real, parameter :: cut  = 0.001
 
   !
   ! input data
@@ -86,6 +62,8 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   integer, intent(in) :: ioverlap !< Overlap flag\f$[units]\f$
   integer, intent(in) :: ipph !< Plane-parallel homogeneous flag\f$[units]\f$
 
+  integer(4), intent(inout) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
+
   !
   ! output data
   !
@@ -93,18 +71,12 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   real, intent(out) , dimension(ilg,lay,nx_loc) :: clw_sub !< Subcolumn of cloud liquid water contents       (g/m^3)\f$[units]\f$
   real, intent(out) , dimension(ilg,lay,nx_loc) :: cic_sub !< Subcolumn of cloud ice water contents          (g/m^3)\f$[units]\f$
   integer,intent(out) , dimension(ilg) :: ncldy !< Number of cloudy subcolumns\f$[units]\f$
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: m2km = 1.0/1000.0 ! convert meters to kilometers
+  real, parameter :: cut  = 0.001
   !==================================================================
   !
   ! work arrays
@@ -121,8 +93,6 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
 
   logical, dimension(ilg) :: l_cld
 
-  integer(4), intent(inout) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
-
   !
   ! local data (scalar)
   !
@@ -136,9 +106,8 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   real :: rog ! total gas constant/gravity
   real :: dmult
 
-  common /params / ww, tww, rayon, asq, grav, rgas, rgocp, &
-                  rgoasq, cpres, rgasv, cpresv
-  common /eps    / a, b, eps1, eps2
+  real :: p1
+  real :: p2
 
   ! zero out fields
   do il = il1,il2
@@ -210,7 +179,7 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
                       i_loc, l_cld, ipph, ioverlap)
 
   return
-end
+end subroutine cld_gen_driver3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

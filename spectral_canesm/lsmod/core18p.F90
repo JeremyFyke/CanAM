@@ -224,6 +224,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
+  use times_mod, only : kstart
+  use phys_consts, only : grav, rgas, pi, rayon
   use physics_checksums, only : physici_signature_type
   use phys_arrays_mod, only : phys_spectral_type
 
@@ -298,7 +300,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
 !
-  real :: a
   real :: a1sgj
   real :: a2sgj
   real :: acg
@@ -306,7 +307,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: afact
   real :: ag
   real :: ah
-  real :: asq
   real :: b1sgj
   real :: b2sgj
   real :: bcg
@@ -316,14 +316,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: bwgk
   real :: cg
   real :: const
-  real :: cpres
-  real :: cpresv
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real :: daylnt
   real :: db
-  real :: delt
   real :: disc
   real :: dises
   real :: disp
@@ -338,15 +334,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: esg
   real :: estg
   real :: fac
-  real :: fc
-  real :: fp
-  real :: fps
-  real :: fs
-  real :: ft
-  real :: fx
-  real :: grav
-  real :: hs
-  real :: hv
   integer :: i
   integer :: ib
   integer :: icemod
@@ -355,17 +342,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: icsw
   integer :: icutoff
   integer :: id
-  integer :: iday
   integer :: idiv
   integer :: ie
   integer :: iepr
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
   integer :: il
   integer :: ilevx
   integer :: imdh
-  integer :: incd
   integer :: iocean
   integer :: iosic
   integer :: iowat
@@ -392,11 +376,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: ixp
   integer :: iyear
   integer :: jlatpr
-  integer :: kstart
-  integer :: ktotal
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -409,17 +390,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: lsr
   integer :: lsrtotal
   integer :: m
-  integer :: mday
-  integer :: mdayt
   integer :: mindex
   integer :: msg
   integer :: myrssti
   integer :: n
   integer :: nc4to8
-  integer :: ndays
-  integer :: newrun
   integer :: nlatx
-  integer :: nsecs
   type(phys_spectral_type) :: phys_arrays
   integer :: ip
   integer :: it
@@ -427,7 +403,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: ize
   integer :: ibox
   real :: pg
-  real :: pi
   real :: pressg
   real :: psdlg
   real :: psdpg
@@ -442,11 +417,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: qsrcrat
   real :: qsrcrm1
   real :: rcdt
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rvord
   real :: savemon
   real :: saverad
   real :: scrit
@@ -461,7 +431,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: tctoff
   real :: tendfac
   real :: tficqm
-  real :: tfrez
   real :: tg
   real :: tracg
   real :: tracna
@@ -469,7 +438,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: trigs
   real :: trigsd
   real :: ttg
-  real :: tw
   real :: ug
   real :: utg
   real :: vg
@@ -477,7 +445,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
   real :: wx
   real :: xold
   real :: xsfx
@@ -606,7 +573,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     wj(i)      = wjpak(ioff + i)
     dlon(i)    = dlonpak(ioff + i)
     radjn(i)   = radj(i)
-    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * phys_arrays%flndrow(i)/(2.0 * real(lonsl))  ! m^2
+    arearow(i) = 4.0 * pi * (rayon ** 2) * wj(i) * phys_arrays%flndrow(i)/(2.0 * real(lonsl))  ! m^2
   end do
   !
   !     * zero out physics tendencies for resulting accumulation
@@ -642,7 +609,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                  ifax,trigs,nlatj,ilat,joff, &
                  sc(ixp(1)),sc(ixp(2))          )
 
-  call imvrai2 (ug,vg,psdlg,psdpg,cosj,ilg,lonp,ilev,a)
+  call imvrai2 (ug,vg,psdlg,psdpg,cosj,ilg,lonp,ilev,rayon)
   !
   do i = 1,lonp
     pressg(i) = exp(pressg(i))
@@ -934,11 +901,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                 radjn,    arearow,  ilsl,     jl,   dlon, envelop,  &
                 igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
                 nazmth,   nhar,                                   &
-                delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,  &
-                lmam,   lcsw,   lclw, lscosp,                     &
-                icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                ivtau,  kstart,  kount,    gmt, lev,    il1,    il2, itrac,&
-                phys_arrays)
+                lmam,   lcsw,   lclw, lscosp,                                     &
+                icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau,  &
+                dtadv,   kount,    gmt,                                           &
+                lev,    il1,    il2,                    itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
@@ -1170,7 +1136,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   ! * Rescale tendency terms in old tradition.
   !
-  call vraimap(vtg,utg,ilg,lonp,ilev,cosj,a)
+  call vraimap(vtg,utg,ilg,lonp,ilev,cosj,rayon)
   !
   ! * Fourier transform of physics grid tendencies.
   !

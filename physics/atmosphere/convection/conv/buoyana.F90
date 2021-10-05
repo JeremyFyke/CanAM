@@ -7,8 +7,7 @@
 !! @author Norm McFarlane, John Scinocca
 !
 subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-                   msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
-                   tvfa,rgocp,maxi,lcl,lnb,lpbl,tl,cape,capep, &
+                   msg,maxi,lcl,lnb,lpbl,tl,cape,capep, &
                    tc,qstc,hmn,pblt)
   !
   !     * nov 24/2006 - m.lazare.    - calls new tincld3 instead of tincld2.
@@ -27,37 +26,14 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !     * calculates properties of undiluted air parcel ascending
   !     * from the pbl to its level of neutral buoyancy.
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hv, tvfa, eps1,eps2,a,b
   implicit none
-  real, intent(in) :: a
-  real :: adef
-  real :: atmp
-  real, intent(in) :: b
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: dxdg
-  real :: dz
-  real, intent(in) :: eps1
-  real, intent(in) :: eps2
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: itrigg
-  integer :: l
-  integer :: ldef
   integer, intent(in) :: msg
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real, intent(in) :: rrl
-  real :: tpv
-  real :: tv
-  real, intent(in) :: tvfa
-  real :: zero
-
-  parameter (itrigg = 0)
   !
   !     * i/o fields:
   !
@@ -92,18 +68,20 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  integer, parameter :: itrigg = 0
+
   !==================================================================
 
-
+  real :: adef
+  real :: atmp
+  real :: dxdg
+  real :: dz
+  integer :: il
+  integer :: l
+  integer :: ldef
+  real :: tpv
+  real :: tv
+  
   real*8, dimension(ilg,ilev) :: tc8
   real*8, dimension(ilg,ilev) :: tdry
   real*8, dimension(ilg,ilev) :: hmnc
@@ -122,7 +100,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   integer,dimension(ilg)      :: idoc
   integer,dimension(ilg)      :: ltm
   !
-  data zero    / 0.     /
+  real, parameter :: zero = 0
 
   !-----------------------------------------------------------------------
   do il = il1,il2
@@ -137,7 +115,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !
   do l = 1,ilev
     do il = il1,il2
-      hmn(il,l) = cpres * t(il,l) + grav * z(il,l) + rrl * q(il,l)
+      hmn(il,l) = cpres * t(il,l) + grav * z(il,l) + hv * q(il,l)
     end do
   end do ! loop 100
   !
@@ -164,7 +142,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   end do
   !
   call tincld3(tc8,ilg,ilev,msg - 1,il1,il2,maxi,tdry,hmnc,qc8,qstc8, &
-               z8,p8,rrl,grav,cpres,eps1,eps2,a,b,iskip)
+               z8,p8,hv,grav,cpres,eps1,eps2,a,b,iskip)
   !
   do l = 1,ilev
     do il = il1,il2
@@ -300,7 +278,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   end do ! loop 600
   !
   return
-end
+end subroutine buoyana
 
 !> \file
 !! \section sec_theory Theoretical formulation

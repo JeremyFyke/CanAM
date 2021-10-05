@@ -125,6 +125,9 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !                               class version 2.0 (with canopy).
   !     * apr 11/89 - d.verseghy. land surface water budget calculations.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, hcpsnd, rhow, sphw, sphice
+  !
   implicit none
 
   !     * integer :: constants.
@@ -138,17 +141,11 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: igp1 !<
   integer, intent(in) :: igp2 !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: nlandcs !<
   integer, intent(in) :: nlandgs !<
   integer, intent(in) :: nlandc !<
   integer, intent(in) :: nlandg !<
   integer, intent(in) :: nlandi !<
-  integer :: iptbad !<
-  integer :: jptbad !<
-  integer :: kptbad !<
-  integer :: lptbad !<
   integer, intent(in) :: n !<
   !
   !     * main output fields.
@@ -190,8 +187,8 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(inout) :: rofc  (ilg) !<
   real, intent(inout) :: rofn  (ilg) !<
   real, intent(inout) :: rovg  (ilg) !<
-  real, intent(in) :: wtrs  (ilg) !<
-  real, intent(in) :: wtrg  (ilg) !<
+  real, intent(inout) :: wtrs  (ilg) !<
+  real, intent(inout) :: wtrg  (ilg) !<
   real, intent(inout) :: ovrflw(ilg) !<
   real, intent(inout) :: subflw(ilg) !<
   real, intent(inout) :: basflw(ilg) !<
@@ -203,7 +200,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: rhoair(ilg) !<
   !
   real, intent(in) :: qfc   (ilg,ig) !<
-  real, intent(in) :: hmfg  (ilg,ig) !<
+  real, intent(inout) :: hmfg  (ilg,ig) !<
   real, intent(inout) :: htc   (ilg,ig) !<
   !
   !     * i/o fields passed through class.
@@ -239,8 +236,8 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: fgs   (ilg) !<
   real, intent(inout) :: tpondc(ilg) !<
   real, intent(inout) :: tpondg(ilg) !<
-  real, intent(in) :: tpndcs(ilg) !<
-  real, intent(in) :: tpndgs(ilg) !<
+  real, intent(inout) :: tpndcs(ilg) !<
+  real, intent(inout) :: tpndgs(ilg) !<
   real, intent(inout) :: evapc (ilg) !<
   real, intent(inout) :: evapcg(ilg) !<
   real, intent(inout) :: evapg (ilg) !<
@@ -269,10 +266,10 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: cmascs(ilg) !<
   real, intent(inout) :: zsnow (ilg) !<
   real, intent(in) :: rhosni(ilg) !<
-  real, intent(in) :: gzeroc(ilg) !<
-  real, intent(in) :: gzerog(ilg) !<
-  real, intent(in) :: gzrocs(ilg) !<
-  real, intent(in) :: gzrogs(ilg) !<
+  real, intent(inout) :: gzeroc(ilg) !<
+  real, intent(inout) :: gzerog(ilg) !<
+  real, intent(inout) :: gzrocs(ilg) !<
+  real, intent(inout) :: gzrogs(ilg) !<
   real, intent(in) :: g12c  (ilg) !<
   real, intent(in) :: g12g  (ilg) !<
   real, intent(in) :: g12cs (ilg) !<
@@ -281,12 +278,12 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: g23g  (ilg) !<
   real, intent(in) :: g23cs (ilg) !<
   real, intent(in) :: g23gs (ilg) !<
-  real, intent(in) :: tsnocs(ilg) !<
-  real, intent(in) :: tsnogs(ilg) !<
+  real, intent(inout) :: tsnocs(ilg) !<
+  real, intent(inout) :: tsnogs(ilg) !<
   real, intent(in) :: wsnocs(ilg) !<
   real, intent(in) :: wsnogs(ilg) !<
-  real, intent(in) :: rhoscs(ilg) !<
-  real, intent(in) :: rhosgs(ilg) !<
+  real, intent(inout) :: rhoscs(ilg) !<
+  real, intent(inout) :: rhosgs(ilg) !<
   real, intent(in) :: zplimc(ilg) !<
   real, intent(in) :: zplimg(ilg) !<
   real, intent(in) :: zplmcs(ilg) !<
@@ -305,7 +302,6 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: thfc  (ilg,ig) !<
   real, intent(in) :: hcps  (ilg,ig) !<
   real, intent(in) :: delzw (ilg,ig) !<
-  real :: delzz (ilg,ig) !<
   real, intent(in) :: zbotw (ilg,ig) !<
   real, intent(in) :: xdrain(ilg) !<
   real, intent(in) :: xslope(ilg) !<
@@ -319,6 +315,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !
   !     * internal work arrays used throughout classw.
   !
+  real :: delzz (ilg,ig) !<
   real :: tbarwc(ilg,ig) !<
   real :: tbarwg(ilg,ig) !<
   real :: tbrwcs(ilg,ig) !<
@@ -507,43 +504,14 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   !
   !     * internal scalars.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: kptbad !<
+  integer :: lptbad !<
   real :: snorof !<
   real :: wsnrof !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !
   !-----------------------------------------------------------------------
   !     * preparation.
@@ -641,7 +609,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                       ovrflw,tovrfl,runfcs,trnfcs,hmfg,htc,htcs, &
                       wtrs,wtrg,fcs,tbrwcs,gzrocs,g12cs, &
                       g23cs,ggeo,ta,wsnocs,tctopc,tcbotc,gflxcs, &
-                      zplmcs,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      zplmcs,thpor,thlmin,hcps,hcpice,delzw,delzz,delz, &
                       isand,iwf,ig,ilg,il1,il2,jl,n)
     call chkwat(1,pcpr,evpics,runfcs,wlstcs,raicns,snocns, &
                       racs,sncs,zpndcs,zpond,thlqcs,thiccs, &
@@ -709,7 +677,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                       ovrflw,tovrfl,runfgs,trnfgs,hmfg,htc,htcs, &
                       wtrs,wtrg,fgs,tbrwgs,gzrogs,g12gs, &
                       g23gs,ggeo,ta,wsnogs,tctopg,tcbotg,gflxgs, &
-                      zplmgs,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      zplmgs,thpor,thlmin,hcps,hcpice,delzw,delzz,delz, &
                       isand,iwf,ig,ilg,il1,il2,jl,n)
     call chkwat(2,pcpr,evpigs,runfgs,wlstgs,raicns,snocns, &
                       racs,sncs,zpndgs,zpond,thlqgs,thicgs, &
@@ -776,7 +744,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                       ovrflw,tovrfl,runfc,trunfc,hmfg,htc,htcs, &
                       wtrs,wtrg,fc,tbarwc,gzeroc,g12c, &
                       g23c,ggeo,ta,zero,tctopc,tcbotc,gflxc, &
-                      zplimc,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      zplimc,thpor,thlmin,hcps,hcpice,delzw,delzz,delz, &
                       isand,iwf,ig,ilg,il1,il2,jl,n)
     call chkwat(3,pcpr,evpic,runfc,wlostc,raican,snocan, &
                       rac,snc,zpondc,zpond,thlqco,thicco, &
@@ -837,7 +805,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
                       ovrflw,tovrfl,runfg,trunfg,hmfg,htc,htcs, &
                       wtrs,wtrg,fg,tbarwg,gzerog,g12g, &
                       g23g,ggeo,ta,zero,tctopg,tcbotg,gflxg, &
-                      zplimg,thpor,thlmin,hcps,delzw,delzz,delz, &
+                      zplimg,thpor,thlmin,hcps,hcpice,delzw,delzz,delz, &
                       isand,iwf,ig,ilg,il1,il2,jl,n)
     call chkwat(4,pcpr,evpig,runfg,wlostg,raican,snocan, &
                       rac,snc,zpondg,zpond,thlqgo,thicgo, &
@@ -1104,6 +1072,6 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   call cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   !
   return
-end
+end subroutine classw
 
 end module classw_mod

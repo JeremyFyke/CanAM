@@ -40,15 +40,11 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   !     *                             - work arrays now local.
   !     *
   !
+  use phys_consts, only : grav
   use duparm1
   !
   implicit none
-  real :: asq
-  real :: cd
-  real :: cpres
   real, intent(in) :: cuscale
-  real :: fac
-  real :: grav
   integer, intent(in) :: idua
   integer, intent(in) :: iduc
   integer, intent(in) :: il1
@@ -57,15 +53,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   integer, intent(in) :: ilg
   integer, intent(in) :: isvdust
   integer, intent(in) :: lev
-  integer :: n
   integer, intent(in) :: ntrac
-  real :: rayon
-  real :: rgas
-  real :: rgoasq
-  real :: rgocp
   real, intent(in) :: saverad
-  real :: tw
-  real :: ww
   real, intent(in) :: ztmst
   !
   !      * i/o fields.
@@ -106,19 +95,20 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  !        z0 scheme, 1: new scheme prigent et al 2002, 0: old scheme z01=z02=0.001
+  integer, parameter :: zschm = 1
+  !        soil water scheme, 1: new scheme fecan, 0: old scheme 0.99
+  integer, parameter :: wschm = 1
+  !        soil property scheme, 1: new scheme cheng, 0: old scheme
+  integer, parameter :: solschm = 0
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
   !      * internal work fields.
   !
+  real :: cd
+  real :: fac
+  integer :: n
   real, intent(in), dimension(nclass) :: uth
   real, intent(in), dimension(nats,nclass) :: srel
   real, intent(in), dimension(nats,nclass) :: srelv
@@ -186,18 +176,6 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   integer :: kkmin
   integer :: kkk
   integer :: dk(nclass - 1)
-  !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  !
-  integer :: zschm
-  integer :: wschm
-  integer :: solschm
-  !        z0 scheme, 1: new scheme prigent et al 2002, 0: old scheme z01=z02=0.001
-  data zschm /1/
-  !        soil water scheme, 1: new scheme fecan, 0: old scheme 0.99
-  data wschm /1/
-  !        soil property scheme, 1: new scheme cheng, 0: old scheme
-  data solschm /0/
   !
   !    --------------------------------------------------------------
   !
@@ -746,7 +724,7 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   !
   return
   !
-end
+end subroutine dustemi3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -5,8 +5,7 @@
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                    thflx,cdm,cvsg,sigma,pressg,x, &
-                   dt,grav,rgas,tvfa,tfrez, &
-                   tice,hv,hs,msg,il1,il2,ilg,ilev, &
+                   dt,tice,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
@@ -90,13 +89,11 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use phys_consts, only : grav, rgas, hs, hv, tvfa
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
   real, intent(inout) :: dt
-  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  real, intent(inout) :: hs
-  real, intent(inout) :: hv
   integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -105,10 +102,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(inout) :: tfrez
   real, intent(inout) :: tice
-  real, intent(inout) :: tvfa
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -163,10 +157,8 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
 
   integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
   !
-  real :: a
   real :: acor1
   real :: acort
-  real :: b
   real :: buoy
   real :: csigma
   real :: dpbl
@@ -176,8 +168,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: drdqv
   real :: dst
   real :: dz
-  real :: eps1
-  real :: eps2
   real :: expm1
   real :: fac
   integer :: icall
@@ -197,12 +187,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: qvn
   real :: rfx
   real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
   real :: thflxt
   real :: tn
   real :: tpot
@@ -220,15 +204,11 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: qcwcrit = 0.
+  real, parameter :: tauprp = 1.0
+  real, parameter :: ysec = 0.999
+  real, parameter :: pz3 = 0.03
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
   !     * internal work array.
@@ -236,18 +216,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, dimension(ilg) :: qcwvar
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   !
-  real, parameter :: qcwcrit = 0.
-  real, parameter :: tauprp = 1.0
-  real, parameter :: ysec = 0.999
-  !
-  common /eps  / a,b,eps1,eps2
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-  !
-  real, parameter :: zero = 0.
-  real, parameter :: one = 1.
-  real, parameter :: pz3 = 0.03
   !=======================================================================
   !     * constants.
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
   expm1 = exp( - 1.)
   csigma = 0.2
@@ -341,7 +313,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                   cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
                   p(1,l),z(1,l),rrl(1,l),zer,x, &
                   almix,dhldz,drwdz,idum, &
-                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  dt,ilev,ilg,il1,il2,icvsg,isubg, &
                   l,icall)
     !
     do il = il1,il2
@@ -490,7 +462,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                   cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
                   p(1,l),z(1,l),rrl(1,l),zer,x, &
                   almix,dhldz,drwdz,idum, &
-                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  dt,ilev,ilg,il1,il2,icvsg,isubg, &
                   l,icall)
     !
     do il = il1,il2
@@ -526,7 +498,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine nlclmx8
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

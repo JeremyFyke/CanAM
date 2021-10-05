@@ -39,11 +39,9 @@ contains
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
                               vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, &
                               linto3, lpphc
+  use phys_consts, only : grav, rgas
 
   implicit none
-
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs
 
@@ -77,17 +75,7 @@ contains
   integer :: i, k, n, idx, intwv, kst1, kst2
   real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
 
-  real :: ww, tw, a, asq, grav, rgas, rgocp, rgoasq, cpres, rgasv, cpresv
-  common /params/ ww, tw, a, asq, grav, rgas,  rgocp,  &
-                  rgoasq, cpres, rgasv, cpresv
-
 ! -----------------------------------------------------------------------------
-
-  ! Reality check...
-  if (mynode == 0 .and. kount == 0) then
-    write(6,*) "chem3.F90: total tracers:", ntrac
-    write(6,*) "            chem tracers:", ntracgas
-  endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then

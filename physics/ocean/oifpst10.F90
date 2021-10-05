@@ -7,7 +7,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
                           gc,gta,hsea,hsens,hlat, &
                           fsg,flg,snom,wtrg,wtrs, &
                           tisl,dens,fflxt,snofac, &
-                          delt,ilg,is,if)
+                          delt,ilg,iis,iif)
   !.......................................................................
   !     * aug 17/18 - m.lazare.    snolim lowered from effective 1200.
   !     *                          down to 160.
@@ -122,6 +122,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !  wtrs  - rate of decrease of mass of snow due to compacting into sea-ice
   !          (kg m-2 s-1)
   !
+  use phys_consts, only : tfrez, hs, hv, gtfsw, snomax, coni, deni, dfsic, cice
   implicit none
   !
   !     * output fields:
@@ -151,8 +152,8 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
 
   real, intent(in) :: delt !<
   integer, intent(in) :: ilg !<
-  integer, intent(in) :: is !<
-  integer, intent(in) :: if !<
+  integer, intent(in) :: iis !<
+  integer, intent(in) :: iif !<
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -180,32 +181,18 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   real  , dimension(ilg)  :: bgt !<
   real  , dimension(ilg)  :: zice !<
 
-  real :: snolim, rcon, dsno, dsic, fact, hf, cice, cons
-  real :: gtmsi, timfac
+  real :: snolim, cons, rcon, dsno, dsic, fact, hf
+  real :: gtmsi, hfodt, timfac
 
   integer :: i
   integer :: nadj
 
-  ! Declarations for common blocks
-  real :: ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres,rgasv
-  real :: pi,rvord,tfrez,hs,hv,daylnt
-  real :: csno,cpack,gtfsw,rkhi,sbc,snomax
-  real :: coni,deni,xxx,dfsic,conf
-
-  common /params/ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
-                rgasv
-  common /param1/pi,rvord,tfrez,hs,hv,daylnt
-  common /param3/csno,cpack,gtfsw,rkhi,sbc,snomax
-  common /param5/coni,deni,xxx,dfsic,conf
   !-------------------------------------------------------------------
   !
   snolim=160.
   cons = 2.805e-6 * 330.0**2 ! (where 330.0 is snow density)
       !
-      !         * heat capacity of pack ice (normalized by sqrt(2)).
-      !
-  cice=cpack*sqrt(2.)
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5) then
       !
       !         * initialize variables.
@@ -255,7 +242,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   hf=hs-hv
   gtmsi=tfrez-0.1
 
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5) then
       !
       !         * initialize variables.
@@ -282,7 +269,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !     * calculate melting if gt is greater than freezing
   !     * and adjust gt for latent heat loss.
   !
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5) then
       if (gt(i)>tfrez .and. sno(i)>0.0) then
         !
@@ -322,13 +309,13 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !
   !     * calculate fresh water flux due to surface melt.
   !
-!  do i=is,if
+!  do i=iis,iif
 !    if (gc(i)>0.5) then
 !      fflxt(i)=((bsic(i)-sic(i))+(bsno(i)-sno(i)))/delt
 !    end if
 !  end do ! loop 350
   !
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5) then
       !
       !         * reset sea-ice mass to interpolated value coming into
@@ -343,7 +330,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !
   !     * update snow albedo.
   !
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5 .and. sno(i)>0.) then
       if (gt(i)>=tfrez .and. albs(i)>0.50) then
         timfac=exp(log((albs(i)-0.50)/0.34) - 2.778e-6*delt)
@@ -355,7 +342,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
     end if
   end do ! loop 600
   !
-  do i=is,if
+  do i=iis,iif
     if (gc(i)>0.5 .and. sno(i)>0.) then
       dens(i) = 330.0
       zsnow(i)=sno(i)/dens(i)
@@ -367,7 +354,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   end do ! loop 800
   !-----------------------------------------------------------------------
   return
-end
+end subroutine oifpst10
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -65,8 +65,8 @@ contains
   real, dimension(ilg,ilev), intent(in) :: emisln  !< lightning NOx emission field (molecules/sec/molecule air)
   real, dimension(ilg,ilev), intent(in) :: sfsaphs !< sulphate (SO4) emission field
   real, dimension(ilg,ilev), intent(in) :: ssadphs !< stratospheric aerosol
-  real, dimension(ilg,nsfcem), intent(in) :: sfemrow  !< nsfcem different emission fields for CO and NOx arranged in a preassumed order 
-  real, dimension(ilg,nvdep), intent(in) :: vddprow  !< 
+  real, dimension(ilg,nsfcem), intent(in) :: sfemrow  !< nsfcem different emission fields for CO and NOx arranged in a preassumed order
+  real, dimension(ilg,nvdep), intent(in) :: vddprow  !<
   real, dimension(ilg,ilev), intent(in) :: airrow, delm, qtemp
 
   logical, intent(in) :: lpphc
@@ -117,10 +117,6 @@ contains
   !integer (kind=4) :: ijacdim, info, inrhs, ipiv(100)    !< for Dgetrs, Dgetrf
   integer :: ijacdim, info, inrhs, ipiv(100)    !< for Sgetrs, Sgetrf
   !
-  ! Common block to hold word size
-  integer :: machine, intsize !<
-  common /machtyp/ machine, intsize
-
   real :: solar_c, co2_ppm, CH4_ppm, N2O_ppm, C11_ppm, C12_ppm
   common /radcon/ solar_c, co2_ppm, CH4_ppm, N2O_ppm, C11_ppm, C12_ppm
 
@@ -224,8 +220,8 @@ contains
     enddo
   enddo
 
-  ! Take a copy of the incoming H2O field (converted to mixing ratio) to use 
-  ! in deciding when to run HETCHEM and when to use the tropospheric N2O5 
+  ! Take a copy of the incoming H2O field (converted to mixing ratio) to use
+  ! in deciding when to run HETCHEM and when to use the tropospheric N2O5
   ! hydrolysis parameterization.
   do k = 1, ilev
     do i = il1, il2
@@ -236,7 +232,7 @@ contains
   ! Work array to collect diagnostic of PSC surface area density
   csadwrk(:,:,:) = 0.0
 
-  ! For the range of model levels where heterogeneous chemistry is active, 
+  ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase.
   if (lpphc) then
 
@@ -304,7 +300,7 @@ contains
     enddo
   enddo
 
-  ! emissions from open biomass burning put into the lowest ~ 1 km. 
+  ! emissions from open biomass burning put into the lowest ~ 1 km.
   ! For the standard 71-level model, this is the bottom 7 levels.
   k = ilev
   do i = il1, il2
@@ -348,7 +344,7 @@ contains
   ! HALF TIMESTEP OF DRY DEPOSITION
   !
   ! See vdep1 subroutine for the composition of vddprow.
-  
+
   ! Diagnostic calculation of dry deposition flux (units of moles/m^2/sec)
   xf1 = 1.0e4 * savetr / (6.0221415E23*dtadv)
   k = ilev
@@ -364,7 +360,7 @@ contains
                  * (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
   enddo
 
-  ! Add dry deposition of HBr and HCl, assuming deposition velocity is equal 
+  ! Add dry deposition of HBr and HCl, assuming deposition velocity is equal
   ! to that of HNO3.
   k = ilev
 
@@ -466,7 +462,7 @@ contains
 
         ijacdim = jpnewt
         call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
-        
+
         if (info /= 0) then
           write(6,*) "mamchmf2 (sgetrF):"
           write(6,*) "SINGULAR MATRIX - stopping", k, i, it
@@ -587,7 +583,7 @@ contains
       enddo
     enddo
 
-    ! Diagnostic output of stratospheric sulphate aerosol surface area 
+    ! Diagnostic output of stratospheric sulphate aerosol surface area
     ! density in units of cm^2/cm^3
     do k = 1, jphcsta-1
       do i = il1, il2
@@ -760,7 +756,7 @@ contains
     enddo   ! end loop over i=il1,il2
   enddo  ! end loop over k=1,ilev
 
-  ! For the range of model levels where heterogeneous chemistry is active, 
+  ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase
   if (lpphc) then
     do k = jphcsta, jphcsto

@@ -218,6 +218,8 @@
   !
   !     modifications.
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hs, hv, eps1, eps2, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
@@ -310,14 +312,12 @@
   real, dimension(ilg,ilev), intent(out) :: srefrol !< Effective snow particle size (meters)\f$[units]\f$
   !
 
-  real :: a
   real :: a19
   real :: aaaa
   real :: acor
   real :: adfun
   real :: aexpf
   real :: afun
-  real :: ai
   real :: akr
   real :: alambr
   real :: alpha
@@ -327,18 +327,13 @@
   real :: aqhat1
   real :: aqhat2
   real :: ascl
-  real :: asq
   real :: asum
   real :: aterm1
   real :: aterm2
   real :: aterm3
   real :: aterm4
-  real :: aw
-  real :: b
   real :: bbbb
   real :: beta6
-  real :: bi
-  real :: bw
   real :: cccc
   real :: cddfix
   real :: cfac4c
@@ -349,18 +344,13 @@
   real :: cotmp1
   real :: cotmp2
   real :: cp
-  real :: cpres
-  real :: cpresv
   real :: csigma
   real :: cso4
-  real :: daylnt
   real :: dqhdq
   real :: dsr
   real :: dst
   real :: dz
   real :: ep
-  real :: eps1
-  real :: eps2
   real :: epslim
   real :: esat
   real :: est
@@ -380,9 +370,6 @@
   real :: fracw
   real :: frktemp
   real :: frstemp
-  real :: grav
-  real :: hs
-  real :: hv
   integer :: i2ndie
   integer :: icall
   integer :: icvsg
@@ -409,47 +396,29 @@
   real :: qsw
   real :: r6
   real :: r6c
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: rhci
   real :: rhcw
   real :: rhodz
   real :: rhoh2o
   real :: rhosno
-  real :: ri1
-  real :: ri2
-  real :: ri3
   real :: rnzeros
   real :: rog
   real :: rrlx
   real :: rvol
-  real :: rvord
-  real :: rw1
-  real :: rw2
-  real :: rw3
   real :: sce
-  real :: slp
   real :: so4mass
   real :: ssamass
   real :: sscmass
   real :: susati
   real :: susatw
-  real :: t1s
-  real :: t2s
-  real :: tfrez
   real :: therco
   real :: ttt
-  real :: tww
   real :: tx
   real :: uice
   real :: uicefac
   real :: uuu
   real :: wcfac
   real :: wcmin
-  real :: ww
   real :: xsum
   real :: yfr
   real :: zast
@@ -530,21 +499,13 @@
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: zrimin = 1.e-5
+  real, parameter :: zrflnl_max = 0.028
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
-  real, parameter :: zrimin = 1.e-5
-  real, parameter :: zrflnl_max = 0.028
   !
   !     * internal work arrays.
   !
@@ -598,11 +559,6 @@
   logical :: lo
   logical :: lo1
   logical :: lo2
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  common /params/ ww,tww,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-  common /eps   / a,b,eps1,eps2
   !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
@@ -610,13 +566,9 @@
   !
   common /itoplw/ lev1
   !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-
-  !     * b) computes the ratio of latent heat of vaporization of
-  !     *    water or ice to the specific heat of air at constant
-  !     *    pressure cp.
+  !     * computes the ratio of latent heat of vaporization of
+  !     * water or ice to the specific heat of air at constant
+  !     * pressure cp.
   real :: esi
   real :: esw
   real :: htvocp
@@ -870,7 +822,7 @@
                   hmnn(1,jk),zfrac(1,jk),cpm, &
                   pmbs,z(1,jk),rrl,cvdu(1,jk),flagest, &
                   almix,dhldz,drwdz,i2ndie, &
-                  grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                  ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                   jk,icall)
     !
     do il = il1,il2

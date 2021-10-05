@@ -82,6 +82,9 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   !     *                         no ponded water and no rainfall
   !     *                         occurring within current timestep).
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, rhow, rhoice, clhmlt
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -94,10 +97,6 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  integer :: iptbad !<
   integer, intent(in) :: n !<
   !
   !     * input/output fields.
@@ -123,18 +122,16 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   real, intent(in) :: zpond (ilg) !<
   real, intent(in) :: dt    (ilg) !<
   !
-  integer, intent(in)              :: igrn  (ilg) !<
-  integer, intent(in)              :: lzf   (ilg) !<
-  integer, intent(inout)              :: igrd  (ilg) !<
-  integer, intent(in)              :: igdr  (ilg) !<
+  integer, intent(in)     :: igrn  (ilg) !<
+  integer, intent(in)     :: lzf   (ilg) !<
+  integer, intent(inout)  :: igrd  (ilg) !<
+  integer, intent(in)     :: igdr  (ilg) !<
   !
   !     * work fields.
   !
   real, intent(inout) :: wexces(ilg) !<
   real, intent(inout) :: thlmax(ilg,ig) !<
   real, intent(inout) :: thtest(ilg,ig) !<
-  real :: grksatf(ilg,ig) !<
-  real :: thporf(ilg,ig) !<
   !
   !     * soil information arrays.
   !
@@ -152,6 +149,12 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: iptbad !<
+  real :: grksatf(ilg,ig) !<
+  real :: thporf(ilg,ig) !<
   real :: thpbnd !<
   real :: thlbnd !<
   real :: dthldz !<
@@ -168,31 +171,6 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   real :: asat !<
   real :: asatc !<
   real :: satb !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !     * determine points which satisfy conditions for these calculations
   !     * and store them as having non-zero values for work array "IGRD".
@@ -532,4 +510,4 @@ subroutine grdran(iveg,thliq,thice,tbarw,fdt,tfdt,basflw,tbasfl, &
   end do ! loop 700
   !
   return
-end
+end subroutine grdran

@@ -29,7 +29,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use agcm_types_mod, only : options => phys_options
   use physics_mod,  only : physici
   use tracers_info_mod, only: modl_tracers
-  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, kstart
+  use phys_consts, only : pi, grav, rgas
+  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd
   use msizes,    only : ilev, levs, ntrac, ntraca, ntracn, ntld
@@ -78,8 +79,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   ! implicites
   !
-#include "setaexe.inc"
-  !
   ! modules
   type(phys_arrays_type) :: phys_arrays
   !
@@ -94,31 +93,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
-
-  !
-  !     common blocks from spwcon10.
-  !
-  real :: ww !<
-  real :: tw !<
-  real :: a !<
-  real :: asq !<
-  real :: grav !<
-  real :: rgas !<
-  real :: rgocp !<
-  real :: rgoasq !<
-  real :: cpres !<
-  real :: rgasv !<
-  real :: cpresv !<
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                       rgoasq, cpres, rgasv, cpresv
-
-  real :: pi !<
-  real :: rvord !<
-  real :: tfrez !<
-  real :: hs !<
-  real :: hv !<
-  real :: daylnt !<
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
 
   integer :: iosic
   integer :: iowat
@@ -417,11 +391,9 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
        radj,   arearow, ilsl,     jl, deglon,                           &
     envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,    &
      nazmth,   nhar,                                                    &
-       delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,            &
        lmam,   lcsw,   lclw, lscosp,                                    &
-       icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
-       ivtau,                                                           &
-       kstart,  kount,    gmt,                                          &
+       icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau, &
+       dtadv,  kount,    gmt,                                           &
          nk,      1, ni,  itrac, phys_arrays)
   !======================================================================
   do k=1,nk-1

@@ -78,7 +78,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !     *                          sfc energy balance computed over
   !     *                         skin of finite width
   !=======================================================================
+  use times_mod, only : delt
+  use hydcon, only : tfrez, grav, vkc, vmin, tcw, tcice, &
+                     delmax, delmin, delskin, delzlk, &
+                     hcpw, hcpice, sphair, sphice, sphw, rhow, rhoice, clhmlt
   use tsolve_mod, only : tsolve
+  !
   implicit none
   !
   ! ----* lake model variables *----------------------------------------
@@ -106,12 +111,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: albsno !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
-  real,dimension(ilg,nlakmax) :: qflx !< Variable description\f$[units]\f$
-  real,dimension(ilg,nlakmax) :: fflx !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: fice
+  real, intent(inout),dimension(ilg) :: fls
+  real, intent(inout),dimension(ilg) :: gzerosl
   !
   ! ----* integer :: constants *-------------------------------------------
   !
-  integer :: isnow !< Variable description\f$[units]\f$
   integer, intent(in) :: islfd !< Variable description\f$[units]\f$
   integer, intent(in) :: izref !< Variable description\f$[units]\f$
   integer, intent(in) :: itg !< Variable description\f$[units]\f$
@@ -123,7 +128,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   integer, intent(in) :: igl !< Variable description\f$[units]\f$
-  integer :: irstrt !< Variable description\f$[units]\f$
   integer, intent(in) :: ncount !< Variable description\f$[units]\f$
   !
   ! ----* input fields *------------------------------------------------
@@ -167,14 +171,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: hevl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hmfl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: htcl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: dragl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: fsgs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: flgs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hfss !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hevs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: htcs !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: drags !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: pcpl !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: qfl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: pcpn !< Variable description\f$[units]\f$
@@ -202,12 +204,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: ilmo !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hbl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: ue !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: ftemp !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fvap !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: osw !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -225,6 +221,16 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !
   ! ----* internal arrays *----------------------------------------------
   !
+  real,dimension(ilg,nlakmax) :: qflx !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: fflx !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: dragl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: drags !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ilmo !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hbl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ue !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ftemp !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fvap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: osw !< Variable description\f$[units]\f$
   real,dimension(ilg) :: q0
   real,dimension(ilg) :: diss
   real,dimension(ilg) :: bflx
@@ -241,7 +247,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real,dimension(ilg) :: cq1bi
   real,dimension(ilg) :: cq2bi
   real,dimension(ilg) :: cq3bi
-  real, intent(inout),dimension(ilg) :: fice
   real,dimension(ilg) :: cdhl
   real,dimension(ilg) :: cdml
   real,dimension(ilg) :: hrpcpl
@@ -257,7 +262,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real,dimension(ilg) :: lkiceh0
   real,dimension(nlakmax) :: tlak0
   !
-  real, intent(inout), dimension(ilg) :: fls
   real, dimension(ilg) :: hcpsno
   real, dimension(ilg) :: zsnow
   real, dimension(ilg) :: albw
@@ -336,7 +340,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, dimension(ilg) :: evaps
   real, dimension(ilg) :: tzeros
   real, dimension(ilg) :: qzeros
-  real, intent(inout), dimension(ilg) :: gzerosl
   real, dimension(ilg) :: qmelts
   real, dimension(ilg) :: cdhs
   real, dimension(ilg) :: cdms
@@ -379,83 +382,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, dimension(ilg) :: jevap
   integer, dimension(ilg) :: kf
   !
-  ! ----* common block parameters *--------------------------------------
-  !
-  real :: delt
-  real :: tfrez
-  real :: rgas
-  real :: rgasv
-  real :: grav
-  real :: sbc
-  real :: vkc
-  real :: ct
-  real :: vmin
-  real :: tcw
-  real :: tcice
-  real :: tcsand
-  real :: tcclay
-  real :: tcom
-  real :: tcdrys
-  real :: rhosol
-  real :: rhoom
-  real :: hcpw
-  real :: hcpice
-  real :: hcpsol
-  real :: hcpom
-  real :: hcpsnd
-  real :: hcpcly
-  real :: sphw
-  real :: sphice
-  real :: sphveg
-  real :: sphair
-  real :: rhow
-  real :: rhoice
-  real :: tcglac
-  real :: clhmlt
-  real :: clhvap
-  real :: delta
-  real :: cgrav
-  real :: ckarm
-  real :: cpd
-  real :: as
-  real :: asx
-  real :: ci
-  real :: bs
-  real :: beta
-  real :: factn
-  real :: hmin
-  real :: angmax
-  real :: tkecn
-  real :: tkecf
-  real :: tkece
-  real :: tkecs
-  real :: tkecl
-  real :: hdpthmin
-  real :: tkemin
-  real :: delmax
-  real :: delmin
-  real :: emsw
-  real :: delzlk
-  real :: delskin
-  real :: dhmax
-  real :: dumax
-  !
-  ! ----* class common blocks *------------------------------------------
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /phycon/ delta,cgrav,ckarm,cpd
-  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
-
-  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
-                  tkemin,delmax,delmin,emsw,delzlk,delskin, &
-                  dhmax,tkecl,dumax
-  !
   ! ----* local variables *---------------------------------------------
   !
   integer :: i
@@ -466,6 +392,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer :: nlev
   integer :: jmix
   integer :: jmixp1
+  integer :: isnow !< Variable description\f$[units]\f$
+  integer :: irstrt !< Variable description\f$[units]\f$
   real :: z
   real :: day
   real :: decl
@@ -715,7 +643,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                tsnbot,htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
                gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtransl, &
                rn,tr,sn,ts,tzeros,rhosni, &
-               fls,delskin,ilg,il1,il2,jl)
+               fls,ilg,il1,il2,jl)
   !
   call snovap(rhosno,zsnow,hcpsno,tsnow,evaps,qfn,qfl,htcs, &
               wlost,trunof,runoff,tovrfl,ovrflw, &
@@ -1345,7 +1273,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   end do
   !
   return
-end
+end subroutine classl
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

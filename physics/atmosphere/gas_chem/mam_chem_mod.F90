@@ -4,15 +4,13 @@
 !! @author David Plummer, Barbara Winter (sept 2021)
 !
 module mam_chem_mod
+  ! Parameters used in the formulation of the saturation vapour pressure:
+use phys_consts, only : ri1, ri2, ri3, rw1, rw2, rw3
 
 implicit none ; private
 
-  ! Parameters used in the formulation of the saturation vapour pressure:
-  real, public :: ri1, ri2, ri3, rw1, rw2, rw3
-  common /estwi/ rw1, rw2, rw3, ri1, ri2, ri3
-
   public :: esi, esw
-  public :: setrk05, n2o5hydro, coefsetv2, semimpv2, chdiag 
+  public :: setrk05, n2o5hydro, coefsetv2, semimpv2, chdiag
 
 contains
 
@@ -59,7 +57,7 @@ contains
   !   [molecules*s-1] is given by k_mono*[A], where k_mono is the
   !   "effective" first order (monomolecular) reaction rate coefficient
   !   [s-1].
-  !         
+  !
   !   For further information see the JPL catalogue.
   !
   !
@@ -142,7 +140,7 @@ contains
 
   ! Local variables
   integer :: i, k
-  real :: g06, p00, p6, p10, p17, p28, p31, p34, p37, p38, p54, p74, p99  
+  real :: g06, p00, p6, p10, p17, p28, p31, p34, p37, p38, p54, p74, p99
   real :: q00, prx1, prx2, q6, q10, q17, q28, q31, q34, q37, q38, q54, q74
   real :: q99, qlogtt, r1, r2, zlpl, zlplp00
 
@@ -159,7 +157,7 @@ contains
       ark(2,i,k) = 8.e-12 * exp(-2060.0/qtemp(i,k))
 
       ! O30 : M + O1D ---> O3P + M
-      ! Note that [M] is included in the rate coefficient, 
+      ! Note that [M] is included in the rate coefficient,
       ! therefore r(k) is effectively a first-order reaction rate coefficient.
       ! JPL 2006:
       ark(3,i,k) = ( 2.15e-11 * exp(110.0/qtemp(i,k)) * 0.79  &
@@ -177,10 +175,10 @@ contains
 
       ! O6 : CH4 + O1D ---> CH3 + OH ---im1---> CH3O2 + OH
       ! Reaction im1 is assumed to be immediate.
-      ! JPL 2010 recommends rate constants for three branches, but CMAM 
+      ! JPL 2010 recommends rate constants for three branches, but CMAM
       ! chemistry only contains the major branch (75% of the total).
       ! To account for CH4 loss properly, the value of K used here is the value
-      ! of K for the sum of all three branches. This is the same approach as 
+      ! of K for the sum of all three branches. This is the same approach as
       ! in JPL-2006, but the overall rate has increased by ~17%.
       ! JPL 2006: ark(6,i,k)=1.5e-10
       ! JPL 2010:
@@ -209,7 +207,7 @@ contains
       ! JPL 2010:
       ark(8,i,k) = 1.8e-11 * exp(180.0/qtemp(i,k))
 
-      ! H3 : O3P + HO2 ---> OH + O2 
+      ! H3 : O3P + HO2 ---> OH + O2
       ark(9,i,k) = 3.0e-11 * exp(200.0/qtemp(i,k))
 
       ! H4 : O3P + H2O2 ---> OH + HO2
@@ -228,15 +226,15 @@ contains
       ark(15,i,k) = 1.8e-12     ! JPL 2006
 
       ! H10 : HO2 + HO2 ---> H2O2 + O2
-      ! The overall rate coefficient for this reaction is the sum of a 
-      ! pressure-independent bimolecular component and a pressure-dependent 
-      ! termolecular component. Two separate expressions are given for these 
+      ! The overall rate coefficient for this reaction is the sum of a
+      ! pressure-independent bimolecular component and a pressure-dependent
+      ! termolecular component. Two separate expressions are given for these
       ! rate coefficients. Both components contribute to the overall loss of HO2
       ! under atmospheric conditions and have negative temperature dependencies.
-      ! The HO2 + HO2 reaction exhibits a dependence on the H2O concentration 
+      ! The HO2 + HO2 reaction exhibits a dependence on the H2O concentration
       ! due to the formation of a weakly bound reactive HO2-H2O complex.
-      ! The effective rate coefficient in the presence of H2O can be obtained 
-      ! by multiplying the recommended rate coefficient by the factor given by 
+      ! The effective rate coefficient in the presence of H2O can be obtained
+      ! by multiplying the recommended rate coefficient by the factor given by
       ! Lii et al [915], Kircher and Sander [791]: 1 + 1.4E-21 [H2O] exp(2200/T)
       !
       ! JPL 2006:
@@ -390,7 +388,7 @@ contains
       ark(58,i,k) = 8.8e-12 * exp(260.0/qtemp(i,k)) ! JPL 2002
 
       ! B9 : BRO + BRO ---> 2 BR + O2
-      ! JPL 2006 Note G42 suggests two branches for products: 2BR+O2 (major) 
+      ! JPL 2006 Note G42 suggests two branches for products: 2BR+O2 (major)
       ! and BR2+O2 (minor). We don't simulate BR2, therefore use only 2BR+O2.
       ark(59,i,k) = 1.5e-12 * exp(230.0/qtemp(i,k)) ! JPL 2002
 
@@ -401,7 +399,7 @@ contains
       ! For products, see note G25 in JPL 2006. Less than 0.4% goes to HBR+O3
       ! so it is not considered here.
       ark(62,i,k) = 4.5e-12 * exp(460.0/qtemp(i,k)) ! JPL 2006
-      
+
       !
       ! Section B) Termolecular reactions
       !
@@ -490,17 +488,17 @@ contains
       !
       ! Section C) Monomolecular reactions
       !
-      ! The reaction rate coefficients for these reactions are calculated as 
-      ! k_mono = ( k_ter / K_eq ) [s-1]    where 
-      !     k_ter = the effective second order (bimolecular) reaction rate 
-      !           coefficient for the corresponding (reverse) termolecular 
-      !           reaction [cm3*molecules-1*s-1] (eg for z9: O3+NO2+M->N2O5+M) 
+      ! The reaction rate coefficients for these reactions are calculated as
+      ! k_mono = ( k_ter / K_eq ) [s-1]    where
+      !     k_ter = the effective second order (bimolecular) reaction rate
+      !           coefficient for the corresponding (reverse) termolecular
+      !           reaction [cm3*molecules-1*s-1] (eg for z9: O3+NO2+M->N2O5+M)
       !      k_eq = the equilibrium constant [cm3*molecules-1] (JPL, section 3).
       !
       ! Z9 : N2O5 + M ---> NO3 + NO2 + M
       ark(28,i,k) = ark(26,i,k) * 3.704e+26 * exp(-11000.0/qtemp(i,k)) !JPL 2006
 
-      ! C20 : CL2O2 + M ---> CLO + CLO + M  
+      ! C20 : CL2O2 + M ---> CLO + CLO + M
       ! ark(49,i,k)=ark(41,i,k)*1.075E+27*exp(-8835./qtemp(i,k))       !JPL 2006
       ark(49,i,k) = ark(41,i,k) * 5.814E+26 * exp(-8649.0/qtemp(i,k))  !JPL 2010
 
@@ -548,15 +546,15 @@ contains
 
       ! HC11 : CO + OH (---> CO2 + H) ---> CO2 + HO2
       !                            ^             ^^^
-      ! Reaction im5 (H+O2+M->HO2+M) is assumed to be immediate. For further 
+      ! Reaction im5 (H+O2+M->HO2+M) is assumed to be immediate. For further
       ! details, see below.
       ! JPL 2006:
-      ! The reaction proceeds via two channels: a chemical activation reaction 
-      ! (CO+OH->CO2+H) and an association reaction (CO+OH->HOCO). In the 
-      ! presence of O2 the HOCO intermediate is converted to HO2+CO2. 
+      ! The reaction proceeds via two channels: a chemical activation reaction
+      ! (CO+OH->CO2+H) and an association reaction (CO+OH->HOCO). In the
+      ! presence of O2 the HOCO intermediate is converted to HO2+CO2.
       ! Therefore, for atmospheric conditions the products (from the association
       ! reaction) can be taken to be HO2+CO2. The total loss of reactants is the
-      ! sum of the chemical activation branch and the association branch. 
+      ! sum of the chemical activation branch and the association branch.
       !
       ! References: Pages 1-52, 2-1 and 2-10 of JPL (2006)
       !
@@ -571,7 +569,7 @@ contains
       ! Association branch:
       ! CO + OH + M ---> HOCO + M ---> CO2 + HO2 + M
       zlpl = 5.9e-33 * exp(1.4*qlogtt) * qmair(i,k)   ! k_0*[M]
-      q99 = zlpl / (1.1e-12 * exp(-1.3*qlogtt))       ! k_0*[M]/k_inf 
+      q99 = zlpl / (1.1e-12 * exp(-1.3*qlogtt))       ! k_0*[M]/k_inf
       p99 = exp( g06 * (1.0 / (1.0+(log10(q99))**2)) ) / (1.0+q99)
       ark(73,i,k) = zlplp00 + zlpl*p99
 
@@ -584,7 +582,7 @@ contains
       !
       ! Section E) Additional NOx reactions
       !
-      ! RN1 : N + NO ---> N2 + O3P 
+      ! RN1 : N + NO ---> N2 + O3P
       ark(87,i,k) = 2.1e-11 * exp(100.0/qtemp(i,k))
 
       ! RN2 : N + OH ---> NO + H
@@ -602,17 +600,17 @@ contains
       !
       ! Section F) Additional bromine reactions
       !
-      ! RB1 : CH3BR + OH ---> CH2BR + H2O ---im6---> CO + BR + 2 H2O 
+      ! RB1 : CH3BR + OH ---> CH2BR + H2O ---im6---> CO + BR + 2 H2O
       ! Reaction im6 is assumed to be immediate
       ark(91,i,k) = 2.35e-12 * exp(-1300.0/qtemp(i,k)) ! JPL 2006
 
       ! RB2 : CH3BR + O1D ---> PRODUCTS ---im6---> CO + BRO + OH + H2O
       ! JPL 2006 does not report what the products are. Options are CH3+BRO
-      ! or CH2BR+OH. It is not clear how these convert to CO+BRO+OH+H2O. 
-      ! It appears that oxygen atoms are balanced differently than in RB1. 
-      ! Assuming that CH3BR+O1D gives CH2BR+OH, the resulting products should 
+      ! or CH2BR+OH. It is not clear how these convert to CO+BRO+OH+H2O.
+      ! It appears that oxygen atoms are balanced differently than in RB1.
+      ! Assuming that CH3BR+O1D gives CH2BR+OH, the resulting products should
       ! be CO+BR+OH+H2O via im6. Therefore the reaction should be producing BR,
-      ! not BRO. However, this detail is of minor importance (McConnell, 
+      ! not BRO. However, this detail is of minor importance (McConnell,
       ! personal communication), as long as C, H and BR are conserved.
       ark(92,i,k) = 1.8e-10
 
@@ -622,7 +620,7 @@ contains
 
       ! BRO + OH ---> HBR + O2
       ! A=0.03*1.7e-11 (minor)
-      ! An upper limit of 3% was reported in JPL 2006 for the HBR yield. 
+      ! An upper limit of 3% was reported in JPL 2006 for the HBR yield.
       ark(93,i,k) = 5.1e-13 * exp(250.0/qtemp(i,k))   ! JPL 2006
 
       ! BrONO2 + O(3P) ---> BrO + NO3
@@ -645,7 +643,7 @@ contains
       !     ClO + ClO -> Cl2 + O2   (29% at 298K)
       !               -> ClOO + Cl  (50% at 298K)
       !               -> OClO + Cl  (21% at 298K0
-      ! Since ClOO rapidly decomposes to Cl + O2, the rate assigned to R64 
+      ! Since ClOO rapidly decomposes to Cl + O2, the rate assigned to R64
       ! is set to be the sum of the first two channels.
       ark(64,i,k) = 1.0e-12 * exp(-1590.0/qtemp(i,k))  &
                  + 3.0e-11 * exp(-2450.0/qtemp(i,k))
@@ -659,9 +657,9 @@ contains
       ! CL2 + OH ---> HOCL + CL
       ! ark(98,i,k)=1.4E-12*exp(-900.0/qtemp(i,k))
       ark(98,i,k) = 2.6e-12 * exp(-1100.0/qtemp(i,k))
-      
-      ! Section H) Reactions for additonal halocarbons and reaction of CFC-11 
-      !            and CFC-12 with O(1D) 
+
+      ! Section H) Reactions for additonal halocarbons and reaction of CFC-11
+      !            and CFC-12 with O(1D)
 
       ! CCl4 + O(1D) ---> 4Cl
       !  Assuming 12% of quoted rate (3.3E-10) is due to quenching.
@@ -708,12 +706,12 @@ contains
 
   ! Reactions on background aerosols
   !
-  ! These are treated as part of gas-phase chemistry if 
-  !  1) heterogeneous chemistry is NOT being used, or 
+  ! These are treated as part of gas-phase chemistry if
+  !  1) heterogeneous chemistry is NOT being used, or
   !  2) point is above the region where heterogeneous chemistry is calculated
   ! In the troposphere, depending on the water vapour mixing ratio, the rate is
   ! set by N2O5HYDRO.
-  
+
   if (.not. lpphc) then
 
     prx1 = 8.0 * vpugc / (vppi*108.0)
@@ -769,8 +767,8 @@ contains
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
   !
-  ! Calculation of reaction probability modified to include a temperature and 
-  ! relative humidity dependence following the function for (NH4)2SO4 of 
+  ! Calculation of reaction probability modified to include a temperature and
+  ! relative humidity dependence following the function for (NH4)2SO4 of
   ! Davis et al., ACPD, 7, 16119-16153, 2007
   !
   ! Called by mamchmf2.f.
@@ -778,6 +776,7 @@ contains
 
   use msizes, only: ilg, ilev
   use chem_params_mod, only : jphcsta, jpnrks, nchdg, vpbltz, vpugc, vppi
+ use phys_consts, only : t1s
 
   implicit none
 
@@ -791,13 +790,9 @@ contains
   real, dimension(jpnrks,ilg,ilev), intent(inout) :: ark   !< reaction rates
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
-  ! NB only using t1s from this common block
-  real :: t1s, t2s, ai, bi, aw, bw, slp
-  common /htcp  / t1s, t2s, ai, bi, aw, bw, slp
-
-  ! Define uppermost level where tropospheric aerosols will influence the rate 
+  ! Define uppermost level where tropospheric aerosols will influence the rate
   ! of N2O5 hydrolysis. Above this, stratospheric representations take over.
-  ! In any case, the stratospheric / tropospheric split is based on the local 
+  ! In any case, the stratospheric / tropospheric split is based on the local
   ! water vapour mixing ratio.
   integer, parameter :: ntop=17
 
@@ -813,7 +808,7 @@ contains
   ! ---------------------------------------------------------------------------
   ! The aerosol surface area in sfsaphs is in units of m2 / kg air
   ! and must be converted to m2 / m3 of air
-  ! The r1 constant converts number density of air (molec cm-3) to air density 
+  ! The r1 constant converts number density of air (molec cm-3) to air density
   ! having units of kg/m3.
   r1 = 1.0e+6 * 0.02896 / 6.0221415e+23
   r2 = 8.0 * vpugc / (vppi*108.0)
@@ -826,7 +821,7 @@ contains
         ! GFAC is the ratio of wet radius to dry aerosol radius.
 
         fracw = merge( 1.0,                                                 &
-                       0.0059 + 0.9941*exp(-0.003102*(t1s-qtemp(i,k))**2),  & 
+                       0.0059 + 0.9941*exp(-0.003102*(t1s-qtemp(i,k))**2),  &
                        qtemp(i,k).GE.t1s )
 
         relh = min(1.0,                                                   &
@@ -1328,7 +1323,7 @@ contains
 ! calling names       (an2  an0 arj ark airrow  dtadv  co2_ppm )
 
   ! ----------------------------------------------------------------------------
-  ! Purpose: Update species not included in the Jacobian by using a 
+  ! Purpose: Update species not included in the Jacobian by using a
   !          semi-implicit expression for C(t+1).
   !
   ! Called by mamchmf2.F90.

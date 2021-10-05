@@ -10,11 +10,11 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
                    ogthno3,  ogtnh3,   achpa, antso2,  antho2, &
                    antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
                    zclf,   kcalc,      th,     qv,     shj, &
-                   pressg,     thg,    rgas,   eps1,   dqldt, &
+                   pressg,     thg,    dqldt, &
                    ztmst,  zxtp1c,    zso4,   af1v,    af2v, &
                    amhv,  ilwcp,  ichem, &
                    slo3row, slhprow,  phlrow, saverad, &
-                   lev, isvchem,    grav,    dshj, &
+                   lev, isvchem,    dshj, &
                    wrk1,    wrk2,    wrk3, zhenry)
   !-------------------------------------------------------------------------
   !     * apr 25/10 -  k. vonsalzen/     new version for gcm15i:
@@ -55,11 +55,10 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !     * in stratiform clouds (i.e. mixing processes are not considered).
   !
   !-----------------------------------------------------------------------
+  use phys_consts, only : grav, rgas, eps1
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   implicit none
 
-  real, intent(in) :: eps1
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -69,7 +68,6 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
@@ -147,24 +145,17 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   real, parameter :: ycom3l = 1.e+03
   real, parameter :: ymass  = 32.06e-03
   real, parameter :: ymolga = 28.84
   real, parameter :: yrhow  = 1.e+03
-  real, parameter :: zero   = 0.
-  !
   integer, parameter :: ysub = 2
+  real*8, parameter :: amhmax = 1.e-01
+  real*8, parameter :: amhmin = 1.e-10
+  !
+  !==================================================================
+  !
+  real, parameter :: zero   = 0.
   !
   !     * scalar promotion.
   !
@@ -199,8 +190,6 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real*8 :: aparc
   real*8 :: apard
   real*8 :: atvalx
-  real*8, parameter :: amhmax = 1.e-01
-  real*8, parameter :: amhmin = 1.e-10
   !
   !-----------------------------------------------------------------------
   !

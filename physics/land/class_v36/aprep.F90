@@ -128,6 +128,11 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !     * aug 12/91 - d.verseghy. calculation of land surface canopy
   !     *                         parameters.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, hcpsnd, rhow, rhoice, &
+                     sphair, sphice, sphveg, sphw, &
+                     pi, growyr, zolng, zolns, zolni, zorat, zoratg, canext, xleaf
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -145,11 +150,6 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   integer, intent(in) :: iwf !<
   integer, intent(in) :: ipai !<
   integer, intent(in) :: ihgt !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  integer :: in !<
-  integer :: nl !<
   !
   !     * output arrays used else where in class.
   !
@@ -258,13 +258,19 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  !     * other data arrays with non-varying values.
-  !
-  real :: growyr(18,4,2) !<
   real, intent(in) :: delz  (ig) !<
-  real :: zorat (4) !<
-  real :: canext(4) !<
-  real :: xleaf (4) !<
+  !
+  !     * ctem-related fields.
+  !
+  real, intent(inout)  :: ailc (ilg,ic) !<
+  real, intent(inout)  :: paic   (ilg,ic) !<
+  real, intent(inout)  :: ailcg(ilg,ictem) !<
+  real, intent(inout)  :: ailcgs (ilg,ictem) !<
+  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
+  real, intent(inout)  :: fcancmx(ilg,ictem) !<
+  real, intent(inout)  :: fcanc(ilg,ictem) !<
+  real, intent(inout)  :: fcancs (ilg,ictem) !<
+  real, intent(in)  :: slaic(ilg,ic) !<
   !
   !     * work arrays not used else where in classa.
   !
@@ -280,8 +286,18 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, intent(inout) :: frtot (ilg) !<
   real, intent(inout) :: frtots(ilg) !<
   !
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: ictemmod !<
+  !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: in !<
+  integer :: nl !<
   real :: day !<
   real :: growg !<
   real :: fsum !<
@@ -298,18 +314,6 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real :: thr_lai !<
   real :: psirat !<
   !
-  !     * ctem-related fields.
-  !
-  real, intent(inout)  :: ailc (ilg,ic) !<
-  real, intent(inout)  :: paic   (ilg,ic) !<
-  real, intent(inout)  :: ailcg(ilg,ictem) !<
-  real, intent(inout)  :: ailcgs (ilg,ictem) !<
-  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
-  real, intent(inout)  :: fcancmx(ilg,ictem) !<
-  real, intent(inout)  :: fcanc(ilg,ictem) !<
-  real, intent(inout)  :: fcancs (ilg,ictem) !<
-  real, intent(in)  :: slaic(ilg,ic) !<
-  !
   !     * ailcg  - green lai for use with phtsyn subroutine
   !     * ailcgs - green lai for canopy over snow sub-area
   !     * nol2pfts - number of level 2 ctem pfts
@@ -321,57 +325,11 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   real, dimension(ilg,ic) :: sfcancmx !<
   !
-  integer, intent(in) :: ictem !<
-
   integer :: m !<
   integer :: n !<
   integer :: k1 !<
   integer :: k2 !<
-  integer, intent(in) :: l2max !<
-  integer, intent(in) :: nol2pfts(ic) !<
-  integer, intent(in) :: ictemmod !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: pi !<
-  real :: zolng !<
-  real :: zolns !<
-  real :: zolni !<
-  real :: zoratg !<
-  !
-  common /class1/ delt,tfrez
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
-  common /class7/ canext,xleaf
   !-----------------------------------------------------------------------
   if (ic/=4)                               call xit('APREP',-2)
   !
@@ -1188,4 +1146,4 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   end if
   !
   return
-end
+end subroutine aprep

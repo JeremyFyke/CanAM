@@ -154,6 +154,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     *               j.li/
   !     *               p.vaillancourt.
   !
+  use sdet_mod, only : rrsq
   implicit none
   real :: absc
   real :: am3loads
@@ -161,7 +162,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: aodrmx
   real, dimension(4) :: band_gw
   real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
-  real :: cosd
   real :: cut
   real :: dfnet
   real :: dfnetc
@@ -224,11 +224,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: qmin
   real :: qmr
   real :: rgw
-  real :: rrsq
   real :: rsolarc
   real :: scale_solar
   real :: scale_x
-  real :: sind
   real :: solarc
   real, intent(in) :: solar_c
   real :: specirr
@@ -737,7 +735,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   logical :: gh
   logical :: radust
   !
-  common /eccent/ rrsq,cosd,sind
   common /itoplw/ lev1
   !
   data kgs   / 6, 4, 6, 4 /

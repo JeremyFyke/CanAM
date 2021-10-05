@@ -5,13 +5,14 @@
 !
 subroutine qglake(qg, & ! output
                   gt,ps, & ! input
-                  delt,ilg,is,if)
+                  delt,ilg,iis,iif)
   !
   !     * nov 24/16 - m.lazare. new version for gcm19+:
   !     *                       based on oifprp10, but only calculates qg.
   !
   !     * calculates ground specific humidity over water and ice.
   !
+  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
   implicit none
   !
   !     * output or i/o fields:
@@ -24,11 +25,9 @@ subroutine qglake(qg, & ! output
   real, intent(in), dimension(ilg) :: ps !< Variable description\f$[units]\f$
   !
   real, intent(in) :: delt  !< Variable description\f$[units]\f$
-  real :: fracw !< Variable description\f$[units]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: is !< Variable description\f$[units]\f$
-  integer, intent(in) :: if !< Variable description\f$[units]\f$
-  integer :: i !< Variable description\f$[units]\f$
+  integer, intent(in) :: iis !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -43,30 +42,8 @@ subroutine qglake(qg, & ! output
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-
-  real :: a
-  real :: b
-  real :: eps1
-  real :: eps2
-  real :: t1s
-  real :: t2s
-  real :: ai
-  real :: bi
-  real :: aw
-  real :: bw
-  real :: slpe
-  common /eps/ a,b,eps1,eps2
-  common /htcp  / t1s,t2s,ai,bi,aw,bw,slpe
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  real :: fracw !< Variable description\f$[units]\f$
+  integer :: i !< Variable description\f$[units]\f$
   !
   !     * in-line functions:
   !
@@ -86,7 +63,7 @@ subroutine qglake(qg, & ! output
   esteff(ttt,uuu) = uuu * esw(ttt) + (1. - uuu) * esi(ttt)
   q(eee,p,eps1,eps2) = eps1 * eee/(p - eps2 * eee)
   !-----------------------------------------------------------------------
-  do i = is,if
+  do i = iis,iif
     !
     !       * saturation specific humidity at ground temperature and pressure.
     !       * compute the fractional probability of water phase existing
@@ -102,7 +79,7 @@ subroutine qglake(qg, & ! output
   end do ! loop 100
   !--------------------------------------------------------------------
   return
-end
+end subroutine qglake
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

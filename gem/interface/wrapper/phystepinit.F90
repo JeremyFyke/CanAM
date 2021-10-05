@@ -6,10 +6,10 @@
 #include "cppdef_config.h"
 
 subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
-  use phy_options
   use psizes_19
   use clip_boundary_values
-  use gem_wrapper_mod, only: kstart
+  use times_mod, only: kstart
+  use phys_consts, only : grav, tfrez, gtfsw, sicmin
   use phys_arrays_mod, only : phys_arrays_type
 
   use phygetmetaplus_mod,   only: phymetaplus, phygetmetaplus
@@ -39,32 +39,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
-  ! sic_min and t_freeze could be set in the gem_setting in the future (part of adjustable parameters?)
-  real, parameter :: sic_min  = 45.0    !<
-  real, parameter :: t_freeze = 271.2   !< Zero-point temperature, K
-
-  real :: ww !<
-  real :: tw !<
-  real :: a !<
-  real :: asq !<
-  real :: grav !<
-  real :: rgas !<
-  real :: rgocp !<
-  real :: rgoasq !<
-  real :: cpres !<
-  real :: rgasv !<
-  real :: cpresv !<
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                     rgoasq, cpres, rgasv, cpresv
-
-  real :: pi !<
-  real :: rvord !<
-  real :: tfrez !<
-  real :: hs !<
-  real :: hv !<
-  real :: daylnt !<
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-
   integer :: iosic
   integer :: iowat
   integer :: irlic
@@ -627,7 +601,7 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   gtano = 0.
   gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                  phys_arrays%flndrow, ni, 1, ni, sic_min, t_freeze)
+                                  phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
 
 #if defined (agcm_ctem)
   if (kstart == kount) then

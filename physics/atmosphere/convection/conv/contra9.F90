@@ -9,7 +9,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     dp,pressg,mb,eps0,jb,jt,mx,jd, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
-                    c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
+                    c0fac,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag, &
   ! Additional optional signature variables for gas-phase chemistry:
                     chnrya, chnryb, irnpos)
@@ -60,6 +60,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *               k. von salzen.
   !     * sep 18/2000 - k. von salzen. original version based on narcm code.
   !-----------------------------------------------------------------------
+  use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use phys_parm_defs, only : switch_gas_chem
   use chem_params_mod, only: jpwetr
@@ -67,8 +68,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   implicit none
   real, intent(in) :: c0fac
   real, intent(in) :: dt
-  real, intent(in) :: eps1
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
   integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -85,7 +84,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rog
   !
   logical, intent(in) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
@@ -142,6 +140,26 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: mx !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
+  !
+  ! Fields required for wet deposition for gas-phase chemical species:
+  integer, dimension(jpwetr), intent(in), optional :: irnpos
+  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  !
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: yeps   = 1.e-20
+  real, parameter :: yrhow  = 1.e+03
+  real, parameter :: ysmall = 1.e-33
+  real, parameter :: ysmass = 32.06e-03
+  real, parameter :: beta   = .5
+  real, parameter :: ccu = 0.
+  real, parameter :: ccd = 0.
+  real, parameter :: opem1  = 1.e-1
+  real, parameter :: opem10 = 1.e-10
+
+  !==================================================================
 
   real :: aco2
   real :: aconvf
@@ -167,7 +185,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: agtso2
   real :: agtso4
   real :: ahno3
-  real :: ai
   real :: amcl
   real :: amh
   real :: amhcl
@@ -196,9 +213,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real :: atmp
   real :: atval
   real :: atvo3
-  real :: aw
-  real :: bi
-  real :: bw
   real :: c0
   real :: entwgt1, entwgt2, velwgt1, velwgt2
   real :: fac
@@ -210,53 +224,22 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer :: n
   real :: rufac
   real :: scat
-  real :: slp
   real :: so2t
   real :: so4a
   real :: so4t
-  real :: t2s
-  real :: tfreez
   real :: zrhoh
   real :: zrhol
   !
-  ! Fields required for wet deposition for gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in), optional :: irnpos
-  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
   ! Local variables needed for gas-phase chemistry
   real, dimension(ilg,ilev,jpwetr) :: aqfrac
   real :: rgcnst    !< gas constant suitable for aqueous phase
   real :: chenry, tinv1
   integer :: k, ndx
   !
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   !     * parameters.
   !
-  real, parameter :: ycom3l = 1.e+03
-  real, parameter :: yeps   = 1.e-20
-  real, parameter :: yrhow  = 1.e+03
-  real, parameter :: ysmall = 1.e-33
-  real, parameter :: ysmass = 32.06e-03
-  real, parameter :: beta   = .5
-  real, parameter :: ccu = 0.
-  real, parameter :: ccd = 0.
-
   real, parameter :: zero   = 0.
   real, parameter :: one    = 1.
-  real, parameter :: opem1  = 1.e-1
-  real, parameter :: opem10 = 1.e-10
   !
   !     * internal work arrays.
   !
@@ -282,10 +265,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   logical :: kchem
   logical :: krit1
   logical :: krit2
-  !
-  !     * common declarations.
-  !
-  common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
   !
   !-----------------------------------------------------------------------
   kchem = .true.
@@ -482,9 +461,9 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       enddo
     enddo ! loop 170
   endif
-  
+
   if (switch_gas_chem) then
-  ! Calculate the fraction of each soluble species in the aqueous phase 
+  ! Calculate the fraction of each soluble species in the aqueous phase
   ! for the gas-phase chemistry chemical species.
   ! NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
   !     The gas constant in units suitable for use in the aqueous phase:
@@ -699,7 +678,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !            *** of cloud water into precipitation.
             !
             fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                  /max(t(il,jb(il)) - tfreez, one)
+                  /max(t(il,jb(il)) - t1s, one)
             c0 = 0.
             if (mbc(il) > 0. ) &
                 c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
@@ -767,7 +746,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           xu(il,l,ihpo) = max(xu(il,l,ihpo),zero)
         else                                               ! ipam
           fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                /max(t(il,jb(il)) - tfreez, one)
+                /max(t(il,jb(il)) - t1s, one)
           c0 = 0.
           if (mbc(il) > 0. ) then
             c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
@@ -898,7 +877,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           endif
         enddo
       enddo
- 
+
     enddo
   endif
   !
@@ -915,7 +894,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   end do ! loop 360
   !
   if (switch_gas_chem) then
-  ! Perform the same calculation of tracer tendency in the sub-cloud layer 
+  ! Perform the same calculation of tracer tendency in the sub-cloud layer
   ! for the gas-phase chemistry species.
     do n = 1, jpwetr
       ndx = irnpos(n)

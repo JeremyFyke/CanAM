@@ -87,6 +87,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
+  use phys_consts, only : grav, rgas, rgasv
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -161,39 +162,17 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   real :: chenry, tinv1
 
   !
-  real :: a
-  real :: ai
-  real :: asq
   real :: asrphob
   real :: asrso4
   real :: atmp
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
   real :: factcon
-  real :: grav
   integer :: il
   integer :: jk
   integer :: jt
   integer :: niter
   real :: pcons2
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: slp
   real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: x
   real :: y
   real :: zavo
@@ -310,34 +289,19 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   integer, dimension(ilg)       :: ilwcp
   integer, dimension(ilg)       :: ichem
   !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  !
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   real, parameter :: ytau = 1800.
-  !
-  real, parameter :: one = 1.
   real, parameter :: plarge = 1.e+02
-  real, parameter :: zero = 0.
   real, parameter :: zfarr1 = 8.e+04
   real, parameter :: zfarr2 = -3650.
   real, parameter :: zfarr3 = 9.7e+04
   real, parameter :: zfarr4 = 6600.
+  !==================================================================
+  !
+  real, parameter :: one = 1.
+  real, parameter :: zero = 0.
   !=======================================================================
   !
   !     define function for changing the units
@@ -519,11 +483,11 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                agthno3,  agtnh3,   achpa, antso2,  antho2, &
                antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
                zclf,   kcalc,      th,     qv,     shj, &
-               pressg,     thg,    rgas,   eps1,   dqldt, &
+               pressg,     thg,    dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
                ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
-               lev, isvchem,    grav,    dshj, &
+               lev, isvchem,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)
   !
   !    calculate the wet deposition

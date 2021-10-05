@@ -3,8 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine sdet4 (mnth, day)
+module sdet_mod
   !
+  !     * jul 21/21 - D. Akingunola. Convert to sdet_mod module
   !     * jun 13/06 - m.lazare. new version for gcm15f:
   !     *                       cossd,sinsd,rrsq now real(8) :: and all
   !     *                       (not just ecc) in common block, ie
@@ -53,49 +54,29 @@ subroutine sdet4 (mnth, day)
   !       tlambda-> true longitude( real :: angle between vernal equinox
   !                 and the current position of the earth on its orbit.
   !     -----------------------------------------------------------------
+  use phys_consts, only : pi
 
   implicit none
-  real, intent(inout) :: day
-  real :: daypyr
+  !
+  !     * MODULE SAVED INFORMATION OF EARTH'S ECCENTRIC ORBIT
+  !
   real :: dec
-  real :: deg2rad
-  real :: ecc
-  real :: eqnx
-  integer :: jdy
-  integer :: jdyacc
-  integer :: jyr
-  integer :: l
-  integer :: lval
-  integer :: maxday
-  integer, intent(inout) :: mnth
-  real :: obq
-  real :: obqr
-  real :: omega
-  real :: omegar
-  real :: pi
-  real :: tanomal
-  real :: tlambda
-
-  integer, dimension(12) :: month
+  real :: rrsq
+  real :: cossd
+  real :: sinsd
   !
-  !     * COMMON BLOCK TO PASS INFORMATION OF EARTH'S ECCENTRIC ORBIT
-  !     * to physics and radiation.
-  !
-  real           :: rrsq
-  real           :: cossd
-  real           :: sinsd
-  common /eccent/rrsq,cossd,sinsd
-  !
-  data month/31,28,31,30,31,30,31,31,30,31,30,31/
-  data pi/3.1415926535898/
+  real, parameter :: deg2rad = pi/180.
   !
   !     * astronomical parameters (1950 ad values) (angles are in degrees).
   !
-  data daypyr/365./
-  data eqnx/80.5/
-  data ecc/.016715/
-  data omega/282.7/
-  data obq/23.441/
+  real, parameter :: daypyr = 365.
+  real, parameter :: eqnx = 80.5
+  real, parameter :: ecc = .016715
+  real, parameter :: omega = 282.7
+  real, parameter :: obq = 23.441
+
+  real, parameter :: omegar = omega * deg2rad
+  real, parameter :: obqr = obq * deg2rad
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -110,47 +91,61 @@ subroutine sdet4 (mnth, day)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !     -----------------------------------------------------------------
-  deg2rad = pi/180.
-  obqr = obq * deg2rad
-  omegar = omega * deg2rad
+ contains
+
+  subroutine sdet4 (mnth, day)
+   implicit none
+   real, intent(inout) :: day
+   integer, intent(inout) :: mnth
+
+   integer, dimension(12) :: month = [31,28,31,30,31,30,31,31,30,31,30,31]
+   integer :: jdy
+   integer :: jdyacc
+   integer :: jyr
+   integer :: l
+   integer :: lval
+   integer :: maxday
+   real :: tanomal
+   real :: tlambda
   !
   !     * all angles are in radians beyond here.
   !
-  maxday = daypyr + 1.0e-2
-  jdy = day + 1.0e-2
-  jyr = jdy/maxday
-  jdy = jdy - jyr * maxday
+   maxday = daypyr + 1.0e-2
+   jdy = day + 1.0e-2
+   jyr = jdy/maxday
+   jdy = jdy - jyr * maxday
   !
   !     * to keep all days which are multiple of 365 in december
   !
-  if (jdy == 0) jdy = 365
+   if (jdy == 0) jdy = 365
   !
-  jdyacc = 0
-  do l = 1,12
-    lval = l
-    jdyacc = jdyacc + month(l)
-    if (jdy <= jdyacc) go to 241
-  end do ! loop 251
-241 mnth = lval
+   jdyacc = 0
+   do l = 1,12
+      lval = l
+      jdyacc = jdyacc + month(l)
+      if (jdy <= jdyacc) exit
+   end do ! loop 251
+   mnth = lval
   !
   !     * get the true anomaly(tanomal) and the true longitude (tlambda).
   !
-  call angles(tanomal,tlambda, daypyr,eqnx,ecc,omegar,day)
+   call angles(tanomal,tlambda, daypyr,eqnx,ecc,omegar,day)
   !
   !     * determine factor to scale mean solar constant by in shortwave
   !     * RADIATION, TO ACCOUNT FOR EARTH'S ECCENTRICITY (PASSED THROUGH
   !     * common block "ECCENT").
   !
-  rrsq = ((1. + ecc * cos(tanomal)) ** 2)/((1. - ecc ** 2) ** (3./2.))
+   rrsq = ((1. + ecc * cos(tanomal)) ** 2)/((1. - ecc ** 2) ** (3./2.))
   !
   !     * determine declination.
   !
-  sinsd = sin(tlambda) * sin(obqr)
-  dec = asin(sinsd)
-  cossd = cos(dec)
+   sinsd = sin(tlambda) * sin(obqr)
+   dec = asin(sinsd)
+   cossd = cos(dec)
   !
-  return
-end
+   return
+  end subroutine sdet4
+end module sdet_mod
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

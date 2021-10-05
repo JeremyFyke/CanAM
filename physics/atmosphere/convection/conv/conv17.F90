@@ -6,7 +6,7 @@
 
 subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                    sgj, shbj, sgbj, tf, wst, utg, vtg, shtj, xh,        &
-                   dqldt, zxql, rgasv, hno3row, nh3row, nh4row,         &
+                   dqldt, zxql, hno3row, nh3row, nh4row,                &
                    co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
                    phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
                    tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,    &
@@ -16,11 +16,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                    sclf, scdn, slwc, cvmcrow, dmcrow, smcrow,           &
                    dmcurow, dmcdrow, cinhrow, ttpm, ttpc, qtpm, qtpc,   &
                    xtpm, xtpc, cscbrol, cdcbrol, dmcrol,                &
-                   ilev, ilevm, lev, ilg, il1, il2, rgas, grav, cpres,  &
+                   ilev, ilevm, lev, ilg, il1, il2,                     &
                    delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
                    ifizcon, ntrac, itrac, ipam, lstag,                  &
   ! Additional optional variable used by gas-phase chemistry:
-                  wflxrow)
+                   wflxrow)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -261,14 +261,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hv, depth
   use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ifizcon  !< Switch to save convective tracer tendency terms (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -283,8 +282,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
 
@@ -301,27 +298,27 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in)  , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in)  , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in)     , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
@@ -396,54 +393,29 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
 
   logical, parameter :: momentm = .false.
   logical, parameter :: balcheck = .false.
   !
-  real, parameter :: rgocp = 2./7.
-  real, parameter :: rrl   = 2.501e+06
-  real, parameter :: tvfa  = 0.608
-
-  real, parameter :: zero = 0.
   real, parameter :: capelmt = 0.
   real, parameter :: cldcvm = 0.35
 
+  !==================================================================
+
+  real, parameter :: zero = 0.
   !
   !***************************************************
   !     * internal work fields:
   !***************************************************
   !
-  real :: a
-  real :: aa
   real :: aconv
   real :: acort
   real :: afs
-  real :: ai
   real :: atempo
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
   real :: c0fac
-  real :: depth
   real :: dqdtmin
   real :: dsdtmin
   real :: dxdtmin
-  real :: eps1
-  real :: eps2
-  real :: hc
-  real :: hf
-  real :: hm
   integer :: ico2
   integer :: ihno3
   integer :: il
@@ -457,24 +429,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   integer :: k
   integer :: l
   integer :: lengath
-  integer :: lheat
-  integer :: moiadj
-  integer :: moiflx
   integer :: msg
   integer :: msgg
   integer :: n
   real :: qdifr
-  real :: ri1
-  real :: ri2
-  real :: ri3
   real :: rog
-  real :: rw1
-  real :: rw2
-  real :: rw3
   real :: sdifr
-  real :: slp
-  real :: t2s
-  real :: tfreez
   real :: ttt
 
   integer, parameter :: ntra_cnv = 6
@@ -604,14 +564,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-
-  common /adjpcp/ hc,hf,hm,aa,depth,lheat,moiadj,moiflx
-  common /eps   / a,b,eps1,eps2
-  common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
 
   c0fac = ap_c0fac
   !-----------------------------------------------------------------------
@@ -755,8 +707,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-               msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
-               tvfa,rgocp,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
                tp,qstp,hmn,pblt)
   !
   !     *****************************************************************
@@ -884,7 +835,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                  hmn,hsat,alpha,shat,ql, &
                  euo,edo,dzo,duo,mdo,eps0, &
                  maxg,lelg,jt,maxg,j0,jd,wrk, &
-                 ilev,ilg,1,lengath,c0fac,rgas,grav,cpres,msg)
+                 ilev,ilg,1,lengath,c0fac,msg)
     !
     !     * determine cloud base mass flux.
     !
@@ -910,7 +861,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
-                  delt,ilev,ilg,1,lengath,rgas,grav,cpres,msg,capelmt)
+                  delt,ilev,ilg,1,lengath,msg,capelmt)
     !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
@@ -960,7 +911,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                           * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
                           - mc(k,l) * qg(k,l - 1))
       chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
-                          * (mu(k,l) * (su(k,l) - rrl * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                          * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
                           - mc(k,l) * sg(k,l - 1))
     end do ! loop 305
     !
@@ -969,7 +920,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &
-                 ztmst,ilev,ilg,1,lengath,cpres,msg)
+                 ztmst,ilev,ilg,1,lengath,msg)
     !
     !     * determine change in column storage due to deep convection.
     !
@@ -1051,7 +1002,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                     dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
-                    c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
+                    c0fac,rog,ilg,ilev,1,lengath, &
                     msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag, &
                     chnrya, chnryb, irnpos)
     end if
@@ -1063,7 +1014,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       call moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
                    pg,qd,qu,qhat,sd,su,shat,tg,ug,vg,zg,zfg, &
                    dsrg,dsubcld,maxg,jd,jt, &
-                   msg,ztmst,grav,cpres,rgas,ilev,1,lengath,ilg,jlat)
+                   msg,ztmst,ilev,1,lengath,ilg,jlat)
     end if
     do l = msg + 1,ilev
       do k = 1,lengath
@@ -1215,8 +1166,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !     * define gathered points upon which shallow will act.
   !
   call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-               eps1,rgas,rgasv,rgocp,tvfa,wst)
+               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1260,13 +1210,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     end if
     !
     !
-    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,      &
-                   ishall, maxi, mb, pressg, pcps, ztmst, rrl, a, b, eps1, &
-                   eps2, grav, rgas, rgasv, cpres, ilev, ilevm, ilg, ilgg, &
-                   il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv,      &
-                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol, &
-                   bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,  &
-                   xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,      &
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
+                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
+                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                   bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
+                   xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
                    chnrya, chnryb, irnpos)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid

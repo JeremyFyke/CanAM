@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
+subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh, &
                     il1,il2,ilg,ilev,lev,levs, &
-                    rgas,rkq,shtj,shj,dshj, &
+                    rkq,shtj,shj,dshj, &
                     thl,tf,todt)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
@@ -18,21 +18,14 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   !     * ilev = number of model levels,
   !     * levs = number of moisture levels.
 
+  use phys_consts, only : grav, rgas
   implicit none
-  real :: d
-  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: i
   integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
   integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: m
-  integer :: msg
-  real :: ovds
-  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(inout) :: todt
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
@@ -61,6 +54,13 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   !==================================================================
 
   !-----------------------------------------------------------------------
+  real :: d
+  integer :: i
+  integer :: l
+  integer :: m
+  integer :: msg
+  real :: ovds
+
   msg = ilev - levs
   l = msg + 1
   m = l + 1
@@ -116,7 +116,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   end do ! loop 550
 
   return
-end
+end subroutine abcvdq6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

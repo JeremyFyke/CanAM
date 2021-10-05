@@ -63,15 +63,6 @@ contains
     ! input
     type(cfg_values), intent(in) :: cfg !< Configuration
 
-    ! local
-    real :: pii
-    real :: fvort
-    real :: rrsq
-    real :: cosd
-    real :: sind
-
-    common /eccent/ rrsq,cosd,sind
-
     ! Common block for absorber mixing ratios.
 
     real :: rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, rmf114
@@ -79,7 +70,6 @@ contains
     
     call xcw2_data(cfg%idist)
     call radcons4()
-    call spwcon11(fvort,pii)
     call ckdsw4
     call ckdlw4
     call datcldop3

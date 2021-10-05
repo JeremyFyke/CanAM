@@ -4,13 +4,12 @@
 !! @author Routine author name(s)
 !
 
-subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
-                     ishall, lalma, mb, pressg, pcp, dt, rrl, a, b, eps1,    &
-                     eps2, grav, rgas, rgasv, cpres, ilev, ilevm, ilg, ilgg, &
-                     il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv,      &
-                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol, &
-                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,     &
-                     xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,      &
+subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
+                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
+                     ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
+                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
+                     xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
   ! Additional optional variables used by gas-phase chemistry:
                      chnrya, chnryb, irnpos)
 
@@ -194,7 +193,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   !  ic * rgasv    gas constant of water vapour (=461.50).
   !  ic * rgocp    rgocp=rgas/cpres (=2./7.).
   !  w  * rhoa     atmospheric air density in kg/m3.
-  !  ic * rrl      latent heat of vapourization (=2.501e+06).
+  !  ic * hv      latent heat of vapourization (=2.501e+06).
   !  w  * ru       gathered scavenging rate for tracers in kg/kg/s.
   !  w  * rua      gathered scavenging rate for additional tracers in kg/kg/s.
   !  w  * sc       gathered in-cloud sources/sinks of tracers in kg/kg/s.
@@ -248,19 +247,14 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   !
   !     ******************************************************************
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: jpwetr
   use phys_parm_defs,   only: switch_gas_chem
 
   implicit none
 
-  real, intent(in) :: a
-  real, intent(in) :: b
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: dt
-  real, intent(in) :: eps1
-  real, intent(in) :: eps2
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -280,17 +274,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rrl
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-
-  ! Optional variables for wet deposition in gas-phase chemical species
-  real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
-  integer, dimension(jpwetr), intent(in) :: irnpos
-  ! Local variables needed for gas-phase chemistry
-  real, dimension(ilg,ilev,jpwetr) :: aqfrac
-  integer :: jk, ndx
   !
   !     * multi-level i/o fields.
   !
@@ -330,6 +314,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
+  ! Optional variables for wet deposition in gas-phase chemical species
+  real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
+  integer, dimension(jpwetr), intent(in) :: irnpos
+  ! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  integer :: jk, ndx
+
   real :: aptmp
   real :: arg1
   real :: arg2
@@ -363,7 +354,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   !     * local constants.
   !
   real, parameter :: gamma = 5.
-  real, parameter :: tvfa  = 0.608
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
@@ -493,7 +483,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
       end if
       qst = eps1 * est/( p(il,l) - est)
       dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
-      hmn(il,l) = dsn(il,l) + rrl * min( q(il,l), qst)
+      hmn(il,l) = dsn(il,l) + hv * min( q(il,l), qst)
     end do
   end do ! loop 200
   !
@@ -669,7 +659,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
   !
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
-               pfg,tfe,iskip,rrl,grav,cpres,eps1,eps2,a,b,rgas, &
+               pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
                rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
   !
   !     * restrict vertical domain to levels with can be reached by
@@ -780,7 +770,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
               zg,pg,dg,ilev,ilevm,ilg,ilgg,msgg,ntrac,adef, &
               ntra_cnv,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
               lnb,fct,qstc,pfg,cond,auto,ru,rua, &
-              rrl,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
+              hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
               rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3, &
@@ -815,12 +805,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
               dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
               wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
               ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
-              itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
+              itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk, &
               ishall,isvconv,isvchem )
 
   if (switch_gas_chem) then
-  ! Write temporary log files 
+  ! Write temporary log files
   ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
 
 !    if (ilgg > 5) then
@@ -853,7 +843,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
       cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
                             + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
       chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - rrl * qlct(il,l)) &
+                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
                             - dsnfo(il,l - 1))
     end if
   end do ! loop 710

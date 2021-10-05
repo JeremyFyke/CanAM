@@ -266,18 +266,12 @@ logical :: lrcm !<
 common /fftrig/ ifax(10),trigs(ilgsl)
 common/fftrigd/ ifaxd(10),trigsd(ilgsld)
 common /proces/ idiv
-common /param2/ fp,  fc,  ft,   fs,  fx, fps
 common /parahd/ disp,disc,dist,dises,disx, scrit
 common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
                  ptoit
 common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
 common /ihfsave/ishf,ismon,isst
 common/ioption/ iocean,icemod,itrac
-common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
-                 rgasv,cpresv
-common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-common /times/  delt,ifdiff,kstart,ktotal,newrun, &
-                 ndays,nsecs,iday,lday,mday,mdayt,incd
 common /model/  lrcm
 !
 !     * common block for moisture conservation (shared with

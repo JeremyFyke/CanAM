@@ -18,39 +18,16 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   !     *                              ilev if rlh is not positive.
   !     * apr 26/2010 - k.vonsalzen: previous version xttemi for gcm15h.
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: dul
-  real :: dz
-  real :: emitmp
-  real :: fact
-  real :: grav
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
-  integer :: n
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rlh
-  real :: ruh
-  real :: tw
-  real :: wgt
-  real :: ww
-  real :: zmax
-  real :: zmin
   real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
@@ -67,30 +44,30 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  integer, dimension(ilg) :: llow
-  integer, dimension(ilg) :: lhgh
   !      integer, dimension(2000) ::  llow,lhgh
-  real, dimension(6) :: zwf
-  data zwf /100., 500., 1000., 2000., 3000., 6000./
-  real, dimension(25) :: zair
-  data zair / 610., 1220., 1830., 2440., 3050., 3660., 4270., &
+  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
+  real, dimension(25), parameter :: zair = &
+           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
             4880., 5490., 6100., 6710., 7320., 7930., 8540., &
             9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. /
+           13420.,14030.,14640.,15250. ]
+  !==================================================================
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
+  real :: dul
+  real :: dz
+  real :: emitmp
+  real :: fact
+  integer :: il
+  integer :: k
+  integer :: l
+  integer :: n
+  real :: rlh
+  real :: ruh
+  real :: wgt
+  real :: zmax
+  real :: zmin
+  integer, dimension(ilg) :: llow
+  integer, dimension(ilg) :: lhgh
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -238,7 +215,7 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   end do
   !
   return
-end
+end subroutine xttemi2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

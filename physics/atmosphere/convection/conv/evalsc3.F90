@@ -5,8 +5,7 @@
 !
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-                   eps1,rgas,rgasv,rgocp,tvfa,wst)
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
   !-------------------------------------------------------------------------
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -35,32 +34,15 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * parameterization of cloud-base mass flux according to
   !     * grant (2001) from pbl instability.
   !-------------------------------------------------------------------------
+  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
-  real :: drdqv
-  real, intent(in) :: eps1
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer :: jno
-  integer :: jyes
-  integer :: l
   integer, intent(in) :: msg
-  real :: rfx
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: tpot
-  real, intent(in) :: tvfa
-  real :: tvp
-  real :: vptflx
-  real :: wstar
-  real :: zero
-  real :: zrho
   !
   !     * multi-level i/o fields.
   !
@@ -101,11 +83,23 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !
   !     * internal workspace.
   !
+  real :: drdqv
+  integer :: il
+  integer :: jno
+  integer :: jyes
+  integer :: l
+  real :: rfx
+  real :: tpot
+  real :: tvp
+  real :: vptflx
+  real :: wstar
+  real :: zrho
+
   real  , dimension(ilg)  :: tvppbl
   real  , dimension(ilg)  :: dpbl
   integer,dimension(ilg)  :: lptmp
   !
-  data zero   / 0.    /
+  real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
   !     * initializations.
@@ -180,7 +174,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   ilgg = jyes
   !
   return
-end
+end subroutine evalsc3
 
 !> \file
 !> This is an example of adding text at the end of the routine.

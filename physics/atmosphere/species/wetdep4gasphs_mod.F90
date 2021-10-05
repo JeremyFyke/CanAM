@@ -18,7 +18,7 @@ contains
 ! * Purpose  : Calculate the wet scavenging of gas-phase species in clouds.
 ! * Interface: This routine is called from xtchemie6.F90 when switch_gas_chem=T
 ! ------------------------------------------------------------------------------
-
+  use phys_consts, only : rgas, rgasv
   implicit none
 
   integer, intent(in) :: ibcwash, ilg, il1, il2, ilev
@@ -33,11 +33,6 @@ contains
   ! * locally defined workspace
   real, dimension(ilg) :: zdepr, zdeps
   real, dimension(ilg,ilev) :: pdepr, pdeps
-
-  real :: ww, tw, rayon, asq, grav, rgas, rgocp, rgoasq
-  real :: cpres, rgasv, cpresv
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
 
   integer :: jk, il, ipt
   real :: vtmpc1, zicscav, tinv1, zbcscav, zmtof, zftom
@@ -85,8 +80,8 @@ contains
 
     ! Below-cloud scavenging for ice and water clouds.
     !
-    ! There is no below-cloud removal for ice clouds. Uptake to rain only 
-    ! occurs for highly soluble species. Parameterization of first-order 
+    ! There is no below-cloud removal for ice clouds. Uptake to rain only
+    ! occurs for highly soluble species. Parameterization of first-order
     ! loss rate is based on the rainfall rate (mm/hour)
 
     if (ibcwash == 1) then
@@ -116,7 +111,7 @@ contains
     ! Re-evaporation.
     !
     ! Only complete evaporation of precipitation in the clear-sky portion
-    ! of the grid cell affected by rain will cause tracers to be released 
+    ! of the grid cell affected by rain will cause tracers to be released
     ! into the environment.
 
     do il = il1, il2

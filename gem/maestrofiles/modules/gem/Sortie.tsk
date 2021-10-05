@@ -251,6 +251,7 @@ rstr=$(echo ${Fcst_rstrt_S} | tr '[:lower:]' '[:upper:]')
 
 # get freq interval (this is the interval of each StageOUT/Sortie/Post job)
 freq=$(rpy.nml_get Out3_postproc_fact -n Out -f ${SEQ_EXP_HOME}/configs/gem_settings.nml)
+freq=$(echo ${freq} | tr '[:lower:]' '[:upper:]')
 [[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}
 
 ### get steps in a full year

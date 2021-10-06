@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 !>\file
 !>\brief Initialization function for atmospheric (Physics) tracers.
 !!

@@ -30,6 +30,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * prints model controls and parameters.
   !     * for use with model versions gcm13 or later which support
   !     * runs with surface tracer flux input.
+  use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
 
   implicit none
   real, intent(inout) :: avgps
@@ -69,6 +70,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real :: ft
   real :: fx
   real :: gmt
+  integer :: agcm_rstctl
   integer :: i
   integer :: ibuf
   integer :: icemod
@@ -103,6 +105,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: iyear
   integer :: jlatpr
   integer :: k
+  integer :: kstart_from_restart
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
@@ -181,11 +184,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   common /icom/ ibuf(8), idat(imx)
   !
-  namelist /ingcm/ ksteps, kfinal, newrun, levs1, incd, issp, isgg, &
-            israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,     &
-            ishf, isst, iocean, icemod, ilaun, delt, ifdiff,        &
+  namelist /ingcm/ ksteps, kstart, kfinal, agcm_rstctl, newrun, levs1, incd, &
+            issp, isgg, israd, isen, iepr, icsw, iclw, isbeg, jlatpr, istr,  &
+            ishf, isst, iocean, icemod, ilaun, delt, ifdiff,                 &
             icoordc, iyear
-
+            
   data mx/imx/
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
@@ -196,43 +199,39 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !
   if (mynode==0)      write(6,6005)
 
-  !     * read model parameters from control cards.
+  !     * read model parameters from agcm configuration namelist (modl.dat)
 
-  !     * ksteps  = number of timesteps in one job
-  !     * kfinal  = final timestep to end a run
-  !     * newrun  = 1 at the start of a new run
-  !     *         = 0 for restart inside a run
-  !     * levs1   = number of moisture levels in the model
-  !     *           (cannot be changed after the initial start-up at step 0)
-  !     * incd    = 0 to keep iday fixed, 1 to increment iday normally.
+  !     * ksteps        = number of timesteps between coupling cycle
+  !     * kfinal        = final timestep to end a run
+  !     * kstart        = the starting step of the run (taken to be the last step of the restarting job)
+  !     * agcm_rstctl   = controlling switch for consistency checks between namelist values and those in the restart
+  !                     = 0 simply output warnings if inconsistencies noted
+  !                     = 1 throw error if inconsistencies noted
+  !     * newrun        = 1 at the start of a new run
+  !     *               = 0 for restart inside a run
+  !     * levs1         = number of moisture levels in the model
+  !     *                   (cannot be changed after the initial start-up at step 0)
+  !     * incd          = 0 to keep iday fixed, 1 to increment iday normally.
+  !     * issp          = interval at which spectral forecast is saved.
+  !     * isgg          = interval at which gaussian grids are saved.
+  !     * israd         = interval at which radiative heating rates and/or physics
+  !     *                 tendencies are saved.
+  !     * isen          = interval at which energies are saved.
+  !     * istr          = interval at which tracers are saved.
+  !     * ishf          = interval at which high-frequency save fields are saved.
+  !     * iepr          = interval at which energies are printed.
+  !     * icsw          = interval at which shortwave radiation is recalculated.
+  !     * iclw          = interval at which longwave radiation is recalculated.
+  !     * isbeg         = interval at which beg,ufs,vfs are saved.
+  !     * isst          = interval at which site level data should be saved.
+  !     * iocean        = 0 when not running with interactive ocean.
+  !     * icemod        = 0 when not running with interactive sea-ice model.
+  !     * ilaun         = non-orography scheme launching height (for 'MAM').
+  !     * delt          = model timestep in seconds.
+  !     * ifdiff        = 1 for forward step, 0 for leapfrog step.
+  !     * icoordc       = hybrid vertical coordinate (' et15',' eta',' sig).
+  !     * iyear         = year which model starts from (i.e. '1979').
 
-  !     * issp    = interval at which spectral forecast is saved.
-  !     * isgg    = interval at which gaussian grids are saved.
-  !     * israd   = interval at which radiative heating rates and/or physics
-  !     *           tendencies are saved.
-  !     * isen    = interval at which energies are saved.
-  !     * istr    = interval at which tracers are saved.
-  !     * ishf    = interval at which high-frequency save fields are saved.
-  !     * iepr    = interval at which energies are printed.
-  !     * icsw    = interval at which shortwave radiation is recalculated.
-  !     * iclw    = interval at which longwave radiation is recalculated.
-  !     * isbeg   = interval at which beg,ufs,vfs are saved.
-  !     * isst    = interval at which site level data should be saved.
-  !     * iocean  = 0 when not running with interactive ocean.
-  !     * icemod  = 0 when not running with interactive sea-ice model.
-  !     * ilaun   = non-orography scheme launching height (for 'MAM').
-
-  !     * delt    = model timestep in seconds.
-  !     * ifdiff  = 1 for forward step, 0 for leapfrog step.
-  !     * ICOORDC  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
-  !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
-
-  !     * example...
-
-  !     *  gcm15      72     15264    0   18    1
-  !     *             36   36   72    1   18    9   18   72    0   72    0
-  !     *              0    0 qhyb
-  !     *    1200.0    0 et15 qhyb 1979
   ilaun = 0
 
   ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
@@ -250,21 +249,23 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
 
   if (iocean/=0 .and. isbeg/=ksteps) call xit('INGCM12',-2)
 
-  !     * read timestep number from file nusp.
-  !     * model runs ksteps timesteps from kstart to ktotal.
-  !     * run cutoff occurs at timestep kfinal.
+  ! make sure that we have an acceptable agcm_rstctl value
+  if ( agcm_rstctl < 0 .or. agcm_rstctl > 1 ) then
+    call xit('INGCM12-invalid-agcm-rstcl', -1)
+  endif
 
-  rewind nusp
-  call fbuffin(nusp,ibuf,-8,k,len)
-  kstart=ibuf(2)
-
+  !     * check timestep counters 
+  !     *   ksteps -> number of steps between coupling interval
+  !     *   kstart -> initial time-step
+  !     *   kfinal -> final time-step in run
+  !     *   ktotal -> used to flag iterates that correspond to coupling steps
   if (kstart>=kfinal) then
     if (mynode==0) then
 
       !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
       !       * successful completion of model run (used at the script level).
 
-      write(6,6008)
+      write(STDOUT,6008)
       call ofappnd(98,'Switches','FORMATTED',ios)
       write(98,9000) 'g0 0'
       close (98)
@@ -274,8 +275,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     end if
   end if
 
-  rewind nusp
-  !
   ktotal=kstart+ksteps
   if (ktotal>kfinal) ktotal=kfinal
   !--------------------------------------------------------------------
@@ -283,7 +282,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * the spectral initialization program with kstart=0.
   !     * moisture levels (levs) is set at initial start-up only.
   !     * the first step must be a forward timestep.
-
+  rewind nusp
   if (kstart<=0) then
 
     if (2*nilev+5>mx)  call               xit('INGCM12',-4)
@@ -294,7 +293,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     if (.not. ok)        call               xit('INGCM12',-5)
 
     !         alabl=f(1)
-    kstart=nint(f(2))
+    kstart_from_restart=nint(f(2))
     ilev=nint(f(3))
     do l=1,ilev
       sg(l)=f(3+l)
@@ -313,8 +312,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     lrlmt=nint(f(2))
     ilg=nint(f(3))
     ilat=nint(f(4))
-    iday=nint(f(5))
-    gmt=f(6)
 
     !
     !         * input data record #3.
@@ -329,24 +326,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     newrun=1
     levs  =levs1
     if (levs>ilev) levs=ilev
-    lday  =iday
-    mday  =iday
-    mdayt =iday
-    nsecs =nint(gmt*3600.)
-    ndays =0
-    !
-    !         * initialize year-month (used for amip-like runs).
-    !
-    mm=0
-    do n=1,12
-      if (iday>=nfdm(n).and.iday<nfdm(n+1) .and. mm==0) then
-        mm=n
-        idd=iday-nfdm(n)+1
-      end if
-    end do ! loop 50
-    if (mm==0) call                        xit('INGCM12',-8)
-    ihh=nint(gmt)
-    imdh = 10000*mm + 100*idd + ihh
     !--------------------------------------------------------------------
   else
     !         * for a restart, nusp is a file produced by a previous run
@@ -359,8 +338,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
     if (.not. ok) call                      xit('INGCM12',-10)
     !
-    !         * keep kstart value from ibuf(2)
-    !         kstart =nint(f(1))
+    kstart_from_restart = nint(f(1))
     lrlmt  =nint(f(2))
     xxxx   =f(3)
     ilev   =nint(f(4))
@@ -371,7 +349,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
       sg(i)   =f(4+i)
       sh(i)   =f(4+i+ilev)
     end do ! loop 100
-    !
+
+
     if (10*ntrac+22>mx) call              xit('INGCM12',-11)
     !
     !         * input data record #2.
@@ -383,12 +362,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     ilat   =nint(f(2))
     levs   =nint(f(3))
     dt     =f(4)
-    iday   =nint(f(5))
-    lday   =nint(f(6))
-    mday   =nint(f(7))
-    mdayt  =nint(f(8))
-    ndays  =nint(f(9))
-    nsecs  =nint(f(10))
     avgps  =f(11)
     if (levoz/=nint(f(12))) call xit('INGCM12',-13)
     qsrcrat=f(13)
@@ -415,25 +388,26 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
         xsclm  (n)=f(22+9*ntrac+n)
       end do ! loop 200
     end if
-    !
-    !         * read-in additional data record for multi-year sst/ice runs.
-    !         * input data record #3.
-    !         * this will only not be found if running from an old restart
-    !         * file which was generated before the "MYRSSTI" option was
-    !         * added. in that case, rewind the file so that the spectral
-    !         * data can be successfully found in the restart subroutine.
-    !
-    call getfld2(nusp,f,nc4to8("DATA"),-1,-1,-1,ibuf,mx,ok)
-    if (.not. ok) then
-      if (mynode==0)  write(6,6070)
-      iyear=0
-      imdh=0
-      rewind nusp
-    else
-      iyear = nint(f(1))
-      imdh  = nint(f(2))
-    end if
   end if
+
+  ! compare kstart between restart and namelist
+  !   (can be extended to included other checks)
+  write(STDOUT,*) 'INGCM : kstart in restart   ', kstart_from_restart
+  write(STDOUT,*) '        kstart from namelist', kstart
+  if ( kstart_from_restart /= kstart ) then
+    if ( agcm_rstctl == 0 ) then
+      ! just output a warning
+      write(STDERR,*) 'Kstart from input restart is different than that from the ingcm namelist!'
+    elseif ( agcm_rstctl == 1 ) then
+      ! exit!
+      write(STDERR,*) 'Kstart is not consistent between ingcm namelist and input restart! Bailing!'
+      call xit('INGCM12 - kstart check', -1)
+    endif
+  endif
+
+  ! initialize time parameters from kstart and delt
+  call init_time_params(kstart, delt, iyear, iday, lday, mday, mdayt, &
+                        ndays, nsecs, imdh)
 
   if (ilev/=nilev) call                      xit('INGCM12',-14)
   if (levs/=nlevs) call                      xit('INGCM12',-15)
@@ -442,19 +416,19 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
     !
     !     * print out model parameters.
     !
-    write(6,6010) kstart,ksteps,ktotal,kfinal,ifdiff,newrun
-    write(6,6015) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg,istr,ishf
-    write(6,6018) iocean,icemod
-    write(6,6020) ilg,ilat,ilev,levs,lrlmt
-    write(6,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
-    write(6,6023) ilaun
+    write(STDOUT,6010) kstart,ksteps,ktotal,kfinal,ifdiff,newrun
+    write(STDOUT,6015) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg,istr,ishf
+    write(STDOUT,6018) iocean,icemod
+    write(STDOUT,6020) ilg,ilat,ilev,levs,lrlmt
+    write(STDOUT,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
+    write(STDOUT,6023) ilaun
     call writlev  (sg,ilev,' SG ')
     call writlev  (sh,ilev,' SH ')
-    write(6,6025) lay,icoord,ptoit
-    write(6,6026) delt
-    write(6,6030) idiv
-    write(6,6050) avgps
-    write(6,6060) iyear,imdh
+    write(STDOUT,6025) lay,icoord,ptoit
+    write(STDOUT,6026) delt
+    write(STDOUT,6030) idiv
+    write(STDOUT,6050) avgps
+    write(STDOUT,6060) iyear,imdh
   end if
 
   return

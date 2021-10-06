@@ -602,8 +602,10 @@
 ../spectral_canesm/modl/tfiltre.F90
 ../spectral_canesm/modl/trigml4a.F90
 ../spectral_canesm/modl/undotf1.F90
+../spectral_canesm/modl/init_time_params.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
+../spectral_canesm/utils/convert_dayofyear2monthday.F90
 ../glue/psizes_19.F90
 ../glue/solvar2.F90
 ../glue/toplw.F90

@@ -97,16 +97,18 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   integer, parameter :: nc=5
 
   !--- aerosol/cloud optical depth: tau<1.0 aerosol, tau>1.0 cloud
-  real,   parameter, dimension(nt) :: tau=(/ 0.00, 0.05, 0.10, 0.16, 0.24, 0.35,  0.5,  0.7,0.99, 1.30, 1.80, 2.50, 5.00, 9.00, 15.0, 25.0 /) !<
+  real, parameter, dimension(nt) :: tau=(/ 0.00, 0.05, 0.10, 0.16, 0.24, 0.35, 0.5, 0.7,  &
+                                           0.99, 1.30, 1.80, 2.50, 5.00, 9.00, 15.0, 25.0 /) !<
 
   !--- cosine of solar zenith angle
-  real,   parameter, dimension(ns) :: csz=(/ 0.05, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45,0.52, 0.60, 0.68, 0.76, 0.84, 0.92, 1.0 /) !<
+  real, parameter, dimension(ns) :: csz=(/ 0.05, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45, &
+                                           0.52, 0.60, 0.68, 0.76, 0.84, 0.92, 1.0 /) !<
 
   !--- wind speeds in m/s
-  real,   parameter, dimension(nw) :: wind=(/ 0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0 /) !<
+  real, parameter, dimension(nw) :: wind=(/ 0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0 /) !<
 
   !--- ocean chlorophyll concentrations in mg/m**3
-  real,   parameter, dimension(nc) :: chl=(/ 0.0, 0.1, 0.5, 2.0, 12.0 /) !<
+  real, parameter, dimension(nc) :: chl=(/ 0.0, 0.1, 0.5, 2.0, 12.0 /) !<
 
   !--- common space for lookup table data
   real, dimension(nb,nc,nw,ns,nt) :: atable

@@ -110,7 +110,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
-   integer :: rad_iu
+   integer :: rad_iu, sv_iu
    integer :: lcl_lni, lcl_lnj
    integer :: ksalb
    real    :: pinv, fvort, pii
@@ -264,12 +264,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    call mamrad_init3(hybm, ptoit, co2_ppm)
 #endif
 
-#if defined (with_solvar)
-!.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
-!         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
-    call read_solar_variability_gem()  !Non-existent ATM
-#endif
-
       !--- Initialize GHG time series arrays
       !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
@@ -287,6 +281,18 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
 ! Close the input file containing the radiation forcing fields.
    call open_close_fstfile(rad_iu, fstfile, 'C')
+
+#if defined (with_solvar)
+!.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
+!         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
+    ! Open the input file containing the radiation forcing fields.
+    ! NOTE: Re-purposing ${GEM_ozone} to read the varsolar file, to be updated in the future.
+    fstfile = trim(F_path_S)//'ozone_clim.fst'
+    call open_close_fstfile(sv_iu, fstfile, 'O')
+    call read_solar_variability_gem(sv_iu, mynode)
+    call open_close_fstfile(sv_iu, fstfile, 'C')
+
+#endif
 
    ! Set PE (MPI tile) grid indices
    ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)

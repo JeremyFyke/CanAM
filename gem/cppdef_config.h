@@ -2,7 +2,7 @@
 !        directives
 
 !   ---- Set the use of solar variability.
-#undef with_solvar
+#define with_solvar
 
 !   ---- Set the use of explosive volcanoes.
 #define explvol

@@ -1456,6 +1456,36 @@ real :: ttplpak
 real :: ttpspak
 real :: ttscpak
 real :: ttlcpak
+! Arrays needed for tendencies, aka right-hand side terms
+real :: ttppak
+real :: qtppak
+real :: utppak
+real :: vtppak
+real :: ttpcpak
+real :: ttpkpak
+real :: ttpmpak
+real :: ttpnpak
+real :: ttpvpak
+real :: ttpppak
+real :: qtpcpak
+real :: qtpmpak
+real :: qtpppak
+real :: qtpvpak
+real :: utpcpak
+real :: utpgpak
+real :: utpnpak
+real :: utpspak
+real :: utpvpak
+real :: vtpcpak
+real :: vtpgpak
+real :: vtpnpak
+real :: vtpspak
+real :: vtpvpak
+real :: xtppak
+real :: xtpcpak
+real :: xtpmpak
+real :: xtpppak
+real :: xtpvpak
 
 !
 common /pak/ almcpak(ip0j,ilev)

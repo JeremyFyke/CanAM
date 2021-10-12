@@ -126,7 +126,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
   rmdu       = 1.0     ! externally mixed mineral dust
   rmss       = 1.0     ! externally mixed sea salt
   !
-  if (trim(adjustl(rf_scenario)) == '2xco2') then
+  if (trim(adjustl(rf_scenario)) == '2xCO2') then
     if (nrf == 1) then
       !--- 2x co2
       co2_ppm_t = 2.0 * co2_ppm
@@ -140,7 +140,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 1)
     end if
-  else if (trim(adjustl(rf_scenario)) == '4xco2') then
+  else if (trim(adjustl(rf_scenario)) == '4xCO2') then
     if (nrf == 1) then
       !--- 4x co2
       co2_ppm_t = 4.0 * co2_ppm
@@ -154,7 +154,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 2)
     end if
-  else if (trim(adjustl(rf_scenario)) == '2x4xco2') then
+  else if (trim(adjustl(rf_scenario)) == '2x4xCO2') then
     if (nrf == 1) then
       !--- 2x co2
       co2_ppm_t = 2.0 * co2_ppm
@@ -177,7 +177,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 2)
     end if
-  else if (trim(adjustl(rf_scenario)) == 'cfmipa') then
+  else if (trim(adjustl(rf_scenario)) == 'CFMIPA') then
     if (nrf == 1) then
       !--- 2x co2
       solar_c_t = solar_c
@@ -212,9 +212,9 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 3)
     end if
-  else if (trim(adjustl(rf_scenario)) == 'sresa1b' .or. &
-          trim(adjustl(rf_scenario)) == 'sresa2'  .or. &
-          trim(adjustl(rf_scenario)) == 'sresb1') then
+  else if (trim(adjustl(rf_scenario)) == 'SRESA1B' .or. &
+          trim(adjustl(rf_scenario)) == 'SRESA2'  .or. &
+          trim(adjustl(rf_scenario)) == 'SRESB1') then
     !--- these are scenarios used in the ipcc ar4 report.
     !--- note: when these scenario runs were done using gcm13
     !--- aerosol forcing was included via a kludge that used a
@@ -234,7 +234,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 4)
     end if
-  else if (trim(adjustl(rf_scenario)) == 'aerorf') then
+  else if (trim(adjustl(rf_scenario)) == 'AERORF') then
     if  (nrf == 1) then
       !--- zero out  so4 sulfate
       rmso4  = 0.0
@@ -305,7 +305,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 5)
     end if
-  else if (trim(adjustl(rf_scenario)) == 'pamrf') then
+  else if (trim(adjustl(rf_scenario)) == 'PAMRF') then
     if (nrf == 1) then
       !--- zero out all aerosols
       rmso4i     = 0.0
@@ -391,9 +391,9 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario', - 6)
     end if
-  else if (trim(adjustl(rf_scenario)) == 'test' .or. &
-          trim(adjustl(rf_scenario)) == 'vol' .or. &
-          trim(adjustl(rf_scenario)) == 'ghan') then
+  else if (trim(adjustl(rf_scenario)) == 'TEST' .or. &
+          trim(adjustl(rf_scenario)) == 'VOL' .or. &
+          trim(adjustl(rf_scenario)) == 'GHAN') then
     if (nrf == 1) then
       co2_ppm_t  = co2_ppm
       ch4_ppm_t  = ch4_ppm
@@ -406,7 +406,7 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       write(6,6010) nrf
       call xit('ghg_scenario3', - 8)
     end if
-  else if (trim(adjustl(rf_scenario)) == '4xco2_ghan') then
+  else if (trim(adjustl(rf_scenario)) == '4XCO2_GHAN') then
     if (nrf == 1) then
       !--- 4xco2
       co2_ppm_t = 4.0 * co2_ppm

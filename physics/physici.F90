@@ -1098,7 +1098,7 @@ real,dimension(ilg) :: abstrol_r !<
   !
   !     * common blocks to hold index of water/ice tiles.
   !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
 !
 ! * Monin-Obukov stability theory parameters.

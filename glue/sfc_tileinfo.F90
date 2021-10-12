@@ -30,97 +30,37 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   integer :: iulak
   integer :: iwtsic
   integer :: iwtwat
-  integer :: n
-  integer :: nc4to8
 
-  character*4 :: ltilnam(ntld) !<
-  character*4 :: ktilnam(ntlkd) !<
-  character*4 :: wtilnam(ntwt) !<
   !
   !     * Namelist information for surface tiling:
-  !     *    1) namelist for tile numbers
-  !     *    2) namelist for tile names
-  !     *    3) common block to hold indices of tiles
-
-  namelist /iltlist/ iltgen
-  namelist /namltilist/ ltilnam
-  common /iltilind/ iltgen
   !
-  namelist /iktlist/ iktulk,iktrwt,iktric
-  namelist /namktilist/ ktilnam
-  common /iktilind/ iktulk,iktrwt,iktric
+  namelist /surface_tiles_list/ iltgen, iktulk, iktrwt, iktric, iwtwat, iwtsic
   !
-  namelist /iwtlist/ iwtwat,iwtsic
-  namelist /namwtilist/wtilnam
-  common /iwtilind/ iwtwat,iwtsic
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
-
-  !    * Tile arrays in namelists passed in/out through common blocks.
-  integer :: iltnam !<
-  integer :: iktnam !<
-  integer :: iwtnam !<
-  common /iltile/ iltnam (ntld)
-  common /iktile/ iktnam (ntlkd)
-  common /iwtile/ iwtnam (ntwt)
-  !
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
   !--------------------------------------------------------------------
   !
   !     * tiles.
   !
   !     * first, set defaults.
   !
-  do i=1,ntld
-    ltilnam(i)="    "
-  end do
-
-  if (ntlk>0) then
-    do i=1,ntlk
-      ktilnam(i)="    "
-    end do
-  end if
-
-  do i=1,ntwt
-    wtilnam(i)="    "
-  end do
+  iltgen = 1
+  iktulk = 1
+  iktrwt = 2
+  iktric = 3
+  iwtwat = 1
+  iwtsic = 2
   !
   !     * read namelists.
   !
   rewind(nml_funit)
-  read(nml_funit,iltlist,end=1001)
-  read(nml_funit,namltilist,end=1002)
-  read(nml_funit,iktlist,end=1003)
-  if (ntlk>0)  read(nml_funit,namktilist,end=1004)
-  read(nml_funit,iwtlist,end=1005)
-  read(nml_funit,namwtilist,end=1006)
+  read(nml_funit, surface_tiles_list, end=1001)
   !
   !     * write namelists out to log file (master node only).
   !
   if (mynode==0) then
-    write(6,iltlist)
-    write(6,namltilist)
-    write(6,iktlist)
-    if (ntlk>0)  write(6,namktilist)
-    write(6,iwtlist)
-    write(6,namwtilist)
+    write(6, nml = surface_tiles_list)
   end if
   !
-  !     * ensure that all tracer names have been set in namelist
-  !     * and assign these to the integer :: arrays {iltnam,iktnam,itwnam}.
-  !
-  do i=1,ntld
-    if (ltilnam(i)=="    ") call xit('SFC_TILEINFO',-1)
-    iltnam(i)=nc4to8(ltilnam(i))
-  end do
-  if (ntlk>0) then
-    do i=1,ntlk
-      if (ktilnam(i)=="    ") call xit('SFC_TILEINFO',-2)
-      iktnam(i)=nc4to8(ktilnam(i))
-    end do
-  end if
-  do i=1,ntwt
-    if (wtilnam(i)=="    ") call xit('SFC_TILEINFO',-3)
-    iwtnam(i)=nc4to8(wtilnam(i))
-  end do
   !
   !     * calculate tile index locations for both unresolved and
   !     * resolved lake water/ice tiles referenced by the pat/rot
@@ -130,21 +70,21 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !     * which is used in the physics.
   !
   if (iktulk>0) then
-    iulak=ntld+iktulk
+     iulak = ntld + iktulk
   else
-    iulak=0
+     iulak = 0
   end if
   !
   if (iktrwt>0) then
-    irlwt=ntld+iktrwt
+     irlwt = ntld + iktrwt
   else
-    irlwt=0
+     irlwt = 0
   end if
   !
   if (iktric>0) then
-    irlic=ntld+iktric
+     irlic = ntld + iktric
   else
-    irlic=0
+     irlic = 0
   end if
   !
   !     * calculate tile index locations for ocean
@@ -154,17 +94,12 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !     * these are stored in the "ISTIND" common block
   !     * which is used in the physics.
   !
-  iowat=ntld+ntlk+iwtwat
-  iosic=ntld+ntlk+iwtsic
+  iowat = ntld + ntlk + iwtwat
+  iosic = ntld + ntlk + iwtsic
   !
   return
   !=======================================================================
-  1001 call xit('SFC_TILEINFO ILTILIST',-4)
-  1002 call xit('SFC_TILEINFO NAMLTILIST',-5)
-  1003 call xit('SFC_TILEINFO IKTILIST',-6)
-  1004 call xit('SFC_TILEINFO NAMKTILIST',-7)
-  1005 call xit('SFC_TILEINFO IWTILIST',-8)
-  1006 call xit('SFC_TILEINFO NAMWTILIST',-9)
+  1001 call xit('SFC_TILEINFO', -1)
 
 end subroutine sfc_tileinfo
 !> \file

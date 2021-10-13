@@ -14,13 +14,13 @@
 ../../../physics/kissvec.F90
 ../../../glue/phys_parm_defs.F90
 ../../../glue/toplw.F90
+../../../external/PAM/iface/rdmod_mod.F90
 ../../../physics/atmosphere/phys/cld_gen_driver3.F90
 ../../../physics/atmosphere/phys/cld_generator3.F90
 ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.F90
 ../../../physics/atmosphere/phys/spwcon11.F90
 ../../../physics/atmosphere/phys/datcldop3.F90
-../../../physics/atmosphere/aerosols/pam/rdmod_mod.F90
-../../../physics/atmosphere/aerosols/pam/mvidx.F90
+../../../physics/atmosphere/phys/mvidx.F90
 ../../../physics/atmosphere/phys/initspecsampl2.F90
 ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f
 ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f

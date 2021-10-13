@@ -382,13 +382,12 @@
 ../external/PAM/iface/pamdriv.F90
 ../external/PAM/iface/trburd.F90
 ../external/PAM/iface/pam_tracers_init.F90
+../external/PAM/iface/rdmod_mod.F90
 ../external/PAM/rad/effrv.F90
 ../external/PAM/rad/effrve.F90
-../external/PAM/rad/mvidx.F90
 ../external/PAM/rad/radpare.F90
 ../external/PAM/rad/radpari.F90
 ../external/PAM/rad/rdconf.F90
-../external/PAM/rad/rdmod_mod.F90
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
 ../physics/atmosphere/species/gaschem_tracers_init.F90

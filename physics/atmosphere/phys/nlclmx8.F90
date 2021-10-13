@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
-                   shflx,thflx,cdm,cvsg,sigma,pressg,x, &
-                   itrphs,dt,grav,rgas,tvfa,tfrez, &
-                   tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
+                   thflx,cdm,cvsg,sigma,pressg,x, &
+                   dt,grav,rgas,tvfa,tfrez, &
+                   tice,hv,hs,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
@@ -90,85 +90,25 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+
   implicit none
-  real :: acor1
-  real :: acort
-  real :: dqsum
-  real :: dq1
-  real :: dq2
-  real :: tqflxt
-  real :: weigh
-  real :: qtnadj
-  real :: a
-  real :: b
-  real :: buoy
-  real :: csigma
-  real :: dpbl
-  real :: drdqv
-  real :: dst
   real, intent(inout) :: dt
-  real :: dz
-  real :: eps1
-  real :: eps2
-  real :: expm1
-  real :: fac
   real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real, intent(inout) :: hs
   real, intent(inout) :: hv
-  integer :: icall
-  integer :: icvsg
-  integer :: idum
-  integer, intent(inout) :: iiwc  !< Tracer index for cloud ice water \f$[unitless]\f$
-  integer :: il
   integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ilwc  !< Tracer index for cloud liquid water \f$[unitless]\f$
   integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer :: isubg
-  integer :: l
   integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
-  integer :: n
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: one
-  real :: pz3
-  real :: qcwcrit
-  real :: qcwe
-  real :: qcwx
-  real :: qiwc
-  real :: qlwc
-  real :: qv
-  real :: qve
-  real :: qvn
-  real :: rfx
   real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: tauprp
   real, intent(inout) :: tfrez
-  real :: thflxt
   real, intent(inout) :: tice
-  real :: tn
-  real :: tpot
-  real :: tpv
-  real :: tv
   real, intent(inout) :: tvfa
-  real :: tvpot
-  real :: ustar
-  real :: vptflx
-  real :: wstar
-  real :: yfr
-  real :: ysec
-  real :: zepclc
-  real :: zero
-  real :: zsecfrl
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -219,23 +159,64 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg) :: tau !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntrac) :: sxflx  !<Variable description\f$[units]\f$
-  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
-
-  !>>> The following code is targeted for model abnormal stop in STATCLD5.
-  !    This is a temporally change by Minwei
-  !real*8, dimension(ilg) :: qint
-  !real*8, dimension(ilg) :: hint
-  !real*8, dimension(ilg) :: dsmix
-  !real*8, dimension(ilg) :: sqflx
-  !real*8, dimension(ilg) :: tqflx
-  !real*8, dimension(ilg) :: shflx
-  !real*8, dimension(ilg) :: thflx
-  !real*8 :: acor1,acort,dqsum,dq1,dq2,tqflxt,fac,weigh,qtnadj
-  !<<<
+  real, intent(inout), dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
 
   integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !
+  real :: a
+  real :: acor1
+  real :: acort
+  real :: b
+  real :: buoy
+  real :: csigma
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dz
+  real :: eps1
+  real :: eps2
+  real :: expm1
+  real :: fac
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: il
+  integer :: isubg
+  integer :: l
+  integer :: n
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: rfx
+  real :: rho
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: thflxt
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tqflxt
+  real :: tv
+  real :: tvpot
+  real :: ustar
+  real :: vptflx
+  real :: weigh
+  real :: wstar
+  real :: yfr
+  real :: zepclc
+  real :: zsecfrl
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -253,17 +234,18 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * internal work array.
   !
   real, dimension(ilg) :: qcwvar
+  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   !
-  parameter (qcwcrit = 0. )
-  parameter (tauprp = 1.0)
-  parameter (ysec = 0.999)
+  real, parameter :: qcwcrit = 0.
+  real, parameter :: tauprp = 1.0
+  real, parameter :: ysec = 0.999
   !
   common /eps  / a,b,eps1,eps2
   common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
   !
-  data zero,one /0., 1./
-  data pz3  /0.03/
-  integer :: jlat,kount
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
+  real, parameter :: pz3 = 0.03
   !=======================================================================
   !     * constants.
   !
@@ -419,7 +401,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     tracers.
   !
   do n = 1,ntrac
-    if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
+    if (modl_tracers(n)%phs /= 0 .or. n == ilwc .or. n == iiwc) then
       do il = il1,il2
         xint (il,n) = 0.
         sxflx(il,n) = 0.

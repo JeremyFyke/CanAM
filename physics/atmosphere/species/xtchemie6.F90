@@ -10,9 +10,7 @@ subroutine xtchemie6(xrow, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
                      wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet, &
-                     iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
-                     ibco,ibcy,ioco,iocy,kount,ztmst, &
+                     clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
@@ -82,125 +80,20 @@ subroutine xtchemie6(xrow, &
   !      ------------
   !          *wetdep4* calculates the wet deposition
   !
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, idms, ihpo, &
+                              issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
-  real :: a
-  real :: ai
-  real :: asq
-  real :: asrphob
-  real :: asrso4
-  real :: atmp
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
-  real :: factcon
-  real :: grav
-  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: idms  !< Tracer index for dimethyl sulfide \f$[unitless]\f$
-  integer, intent(in) :: idua  !< Tracer index for dust (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: iduc  !< Tracer index for dust (coarse mode) \f$[unitless]\f$
-  integer, intent(in) :: ihpo  !< Tracer index for hydrogen peroxide \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
-  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa  !< Tracer index for sea salt (accumulation mode) \f$[unitless]\f$
-  integer, intent(in) :: issc  !< Tracer index for sea salt (coarse mode) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: jk
-  integer :: jt
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: neqp
-  integer :: niter
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: one
-  real :: pcons2
-  real :: plarge
-  real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real :: slp
-  real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
-  real :: x
-  real :: y
-  real :: ytau
-  real :: zavo
-  real :: zdms
-  real :: ze1h
-  real :: ze1k
-  real :: ze2h
-  real :: ze2k
-  real :: ze3h
-  real :: ze3k
-  real :: ze4h
-  real :: ze4k
-  real :: zero
-  real :: zexp
-  real :: zfarr1
-  real :: zfarr2
-  real :: zfarr3
-  real :: zfarr4
-  real :: zf_h2o2
-  real :: zh
-  real :: zhil
-  real :: zhp
-  real :: zhpbase
-  real :: zh_h2o2
-  real :: zh_so2
-  real :: zk
-  real :: zk2
-  real :: zk2f
-  real :: zk2i
-  real :: zk3
-  real :: zlwcl
-  real :: zlwcmin
-  real :: zlwcv
-  real :: zm
-  real :: zmin
-  real :: zmolgair
-  real :: zmolgh2o2
-  real :: zmolgs
-  real :: zmolgw
-  real :: znamair
-  real :: zpfac
-  real :: zp_h2o2
-  real :: zp_so2
-  real :: zq298
-  real :: zqtp1
-  real :: zrgas
-  real :: zrk
-  real :: zrke
-  real :: zso2
-  real :: ztk1
-  real :: ztk2
-  real :: ztk23b
-  real :: ztk3
   real, intent(in) :: ztmst
-  real :: ztpq
-  real :: zx
-  real :: zxtp1dms
-  real :: zxtp1so2
-  !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
   !
@@ -253,23 +146,91 @@ subroutine xtchemie6(xrow, &
   real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
-  !     * control index arrays for tracers.
-  !
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
+  real :: a
+  real :: ai
+  real :: asq
+  real :: asrphob
+  real :: asrso4
+  real :: atmp
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: cpres
+  real :: cpresv
+  real :: eps1
+  real :: eps2
+  real :: factcon
+  real :: grav
+  integer :: il
+  integer :: jk
+  integer :: jt
+  integer :: niter
+  real :: pcons2
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: slp
+  real :: t
+  real :: t1s
+  real :: t2s
+  real :: tw
+  real :: ww
+  real :: x
+  real :: y
+  real :: zavo
+  real :: zdms
+  real :: ze1h
+  real :: ze1k
+  real :: ze2h
+  real :: ze2k
+  real :: ze3h
+  real :: ze3k
+  real :: ze4h
+  real :: ze4k
+  real :: zexp
+  real :: zf_h2o2
+  real :: zh
+  real :: zhil
+  real :: zhp
+  real :: zhpbase
+  real :: zh_h2o2
+  real :: zh_so2
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zlwcl
+  real :: zlwcmin
+  real :: zlwcv
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgh2o2
+  real :: zmolgs
+  real :: zmolgw
+  real :: znamair
+  real :: zpfac
+  real :: zp_h2o2
+  real :: zp_so2
+  real :: zq298
+  real :: zqtp1
+  real :: zrgas
+  real :: zrk
+  real :: zrke
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztpq
+  real :: zx
+  real :: zxtp1dms
+  real :: zxtp1so2
   !
   !     * internal work arrays:
   !
@@ -311,7 +272,7 @@ subroutine xtchemie6(xrow, &
   !
   !     * work arrays used in oxistr3 only.
   !
-  parameter (neqp = 13)
+  integer, parameter :: neqp = 13
   logical, dimension(ilg,ilev)  :: kcalc
   real  ,  dimension(ilg,ilev,neqp)  :: achpa
   real  ,  dimension(ilg,ilev)  :: roarow
@@ -339,10 +300,29 @@ subroutine xtchemie6(xrow, &
   common /params/ rgasv,cpresv
   common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
   !
-  data ytau / 1800. /
+  !==================================================================
+  ! physical (adjustable) parameters
   !
-  data zero,one,plarge /0., 1., 1.e+02/
-  data zfarr1,zfarr2,zfarr3,zfarr4 /8.e+04, - 3650., 9.7e+04, 6600./
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  real, parameter :: ytau = 1800.
+  !
+  real, parameter :: one = 1.
+  real, parameter :: plarge = 1.e+02
+  real, parameter :: zero = 0.
+  real, parameter :: zfarr1 = 8.e+04
+  real, parameter :: zfarr2 = -3650.
+  real, parameter :: zfarr3 = 9.7e+04
+  real, parameter :: zfarr4 = 6600.
   !=======================================================================
   !
   !     define function for changing the units
@@ -518,8 +498,7 @@ subroutine xtchemie6(xrow, &
   end do
   !
   call oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
-               neqp,    iso2,    iso4,   ihpo,    issa, &
-               issc,   itrac, &
+               neqp,    itrac, &
                roarow,  nh3row,  nh4row, hno3row,   zzo3, &
                agtso2,  agtso4,   agto3, agtco2,  agtho2, &
                agthno3,  agtnh3,   achpa, antso2,  antho2, &
@@ -527,7 +506,7 @@ subroutine xtchemie6(xrow, &
                zclf,   kcalc,      th,     qv,     shj, &
                pressg,     thg,    rgas,   eps1,   dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
-               itrphs, ilwcp,   ichem, &
+               ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
                lev, isvchem,    grav,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)
@@ -561,7 +540,7 @@ subroutine xtchemie6(xrow, &
   end do ! loop 325
   !
   do jt = 1,ntrac
-    if (itrwet(jt) /= 0 .and. jt /= iso2) then
+    if (modl_tracers(jt)%wet /= 0 .and. jt /= iso2) then
 
       if (jt == iso4) then
         do jk = 1,ilev
@@ -587,7 +566,7 @@ subroutine xtchemie6(xrow, &
         end do ! loop 333
       end if
       !
-      if (itrwet(jt) == 1) then
+      if (modl_tracers(jt)%wet == 1) then
         do jk = 1,ilev
           do il = il1,il2
             zhenry(il,jk) = asrso4
@@ -716,7 +695,7 @@ subroutine xtchemie6(xrow, &
       do il = il1,il2
         xrow(il,jk + 1,jt) = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
         xrow(il,jk + 1,jt) = max(xrow(il,jk + 1,jt),zero)
-        if (itrwet(jt) /= 0 .and. xrow(il,jk + 1,jt) > zmin &
+        if (modl_tracers(jt)%wet /= 0 .and. xrow(il,jk + 1,jt) > zmin &
             .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. &
             jt /= ihpo) then
           if (xclr(il,jk,jt) > zmin) then
@@ -733,7 +712,7 @@ subroutine xtchemie6(xrow, &
   end do ! loop 422
   !
   return
-end
+end subroutine xtchemie6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

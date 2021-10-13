@@ -61,9 +61,8 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer :: lrlmt
   integer :: icoord
   integer :: lay
-  integer :: moist
   real    :: ptoit
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   ! mpi/communicator vars
   integer*4 :: mynode

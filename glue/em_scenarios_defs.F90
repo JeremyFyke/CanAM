@@ -1,5 +1,5 @@
 !>\file
-!>\brief Set up the canam_cfg namelist parameter definitions
+!>\brief Define the em_scenarios section of the input model namelist
 !!
 !! @author
 !
@@ -12,21 +12,21 @@ module em_scenarios_defs
    !---         =   -1     continuously update from time series
    !---         = -YYYYMM  use the data from year "YYYY" (timeslice)
    !---         =    0     use climatology (non-transient)
-   integer :: aerosol_scn_mode
+   integer :: em_aerosol_scn_mode
 
    !--- Flag to indicate how surface anthropogenic CO2 emissions are to be interpolated
    !--- it has the following meaning:
-   !---         =   -1     continuously update stratospheric aerosols form data in the file "em"
+   !---         =   -1     continuously update surface anthropogenic CO2 emissions from data in the file "em"
    !---         =  YYYYMM  use a constant value from YYYY/MM in the file "em"
    !---         = -YYYYMM  use an annual cycle from year abs(YYYYMM)/100 in the file "em"
-   integer :: co2_scn_mode
+   integer :: em_co2_scn_mode
 
    !--- Flag to represent ozone run-time options
    !--- it has the following meaning:
    !---         =   -1     continuously update from time series
    !---         = -YYYYMM  use the data from year "YYYY" (timeslice)
    !---         =    0     use climatology (non-transient)
-   integer :: ozone_scn_mode
+   integer :: conc_ozone_scn_mode
 
    !--- Flag to indicate how stratospheric aerosol values are to be interpolated
    !--- it has the following meaning:
@@ -63,7 +63,7 @@ module em_scenarios_defs
 
    integer :: irefyra     ! Reference year to be used in aerosol emission
                           ! scenario (if zero, AEROCOMM used).
-                          ! Determined from aerosol_scn_mode above
+                          ! Determined from em_aerosol_scn_mode above
    integer :: irefyre     ! Reference year to be used in surface co2 emissions scenario
    integer :: irefmne     ! Reference month to be used in surface co2 emissions scenario.
    integer :: irefyro     ! Reference year to be used in ozone concentration
@@ -80,7 +80,7 @@ module em_scenarios_defs
    !-------------------------------------------------------------
    !--- Set up namelists for CanAM run-time options
    !-------------------------------------------------------------
-   namelist /em_scenario_cfgs/ aerosol_scn_mode, co2_scn_mode, ozone_scn_mode,       &
+   namelist /em_scenario_cfgs/ em_aerosol_scn_mode, em_co2_scn_mode, conc_ozone_scn_mode,  &
                                vtau_scn_mode, vtaufile_type, vtau_offset_year,       &
                                ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode, &
                                ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode,&

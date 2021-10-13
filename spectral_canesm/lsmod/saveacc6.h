@@ -109,7 +109,7 @@
 #if defined isavdts
 !     * if at a new day boundary (nsecs=0), redefine "IMDH" to be
 !     * in format "MMDD24"(where "DD" is the previous day), using
-!     * INFORMATION FROM PREVIOUS STEPS' "IMDH" (STORED IN "IMDHO"
+!     * information from previous steps "IMDH" (STORED IN "IMDHO"
 !     * defined just before call to gcmtym2). this will be applied
 !     * in the ensuing routines through the "KEEPTIM" common block
 !     * and "IMDH" will be reset back at the end of this common deck.
@@ -131,9 +131,9 @@
       end if
 #endif
 
-!     * save screen level fields on file nupr every isday steps.
+!     * save screen level fields on file nupr every israd steps.
 
-if (lsday) then
+if (lsrad) then
   k=kount
   call putgg(srhnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHN") &
                      , 1,gll,wrks)
@@ -149,6 +149,15 @@ if (lsday) then
                      , 1,gll,wrks)
   call putgg(swxvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWXV") &
                      , 1,gll,wrks)
+  do ij=1,ijpak
+     srhnpak(ij)=+1.0e+39
+     srhxpak(ij)=-1.0e+39
+     stmxpak(ij)=-1.0e+39
+     stmnpak(ij)=+1.0e+39
+     swxpak(ij)=-1.0e+39
+     swxupak(ij)=-1.0e+39
+     swxvpak(ij)=-1.0e+39
+  end do
 end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.

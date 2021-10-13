@@ -302,9 +302,6 @@ common /index/ indxa (ntraca)
 !
 common /naflds/tracna(ip0j * ilev * ntracn + 1,2)
 
-integer :: phys_parm_iu !<
-common /physparmiu/phys_parm_iu
-
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

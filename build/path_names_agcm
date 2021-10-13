@@ -504,10 +504,8 @@
 ../spectral_canesm/lsmod/getemip2.h
 ../spectral_canesm/lsmod/trinfo.F90
 ../spectral_canesm/lsmod/restart_ctem.F90
-../spectral_canesm/lsmod/init_ghg_scenario2.F90
 ../spectral_canesm/lsmod/read_ghg_timeseries.F90
 ../spectral_canesm/lsmod/dyncal4d.F90
-../spectral_canesm/lsmod/init_em_scenarios.F90
 ../spectral_canesm/lsmod/rstarth.F90
 ../spectral_canesm/lsmod/coupling_h.h
 ../spectral_canesm/lsmod/core18p.F90
@@ -519,7 +517,6 @@
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
 ../spectral_canesm/lsmod/init_relax_parm.F90
-../spectral_canesm/lsmod/init_phys_parm.F90
 ../spectral_canesm/lsmod/init_cf_sites.F90
 ../spectral_canesm/lsmod/relax_parm_defs.F90
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
@@ -600,6 +597,9 @@
 ../glue/physics_io/getctemf.F90
 ../glue/physics_io/getcteman.F90
 ../glue/interp_ghg_scenario2.F90
+../glue/init_ghg_scenario2.F90
+../glue/init_em_scenarios.F90
+../glue/init_phys_parm.F90
 ../glue/ghgts_defs.F90
 ../glue/phys_tracers_init.F90
 ../glue/tracers_info_mod.F90

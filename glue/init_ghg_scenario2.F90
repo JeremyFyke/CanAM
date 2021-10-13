@@ -6,8 +6,7 @@
 !! @author Routine author name(s)
 !
 
- subroutine init_ghg_scenario_gem(mynode, F_iu)
-
+subroutine init_ghg_scenario2(nughg, mynode)
   !***********************************************************************
   ! read ghg scenario values from a file named ghg_scenario
   !
@@ -26,14 +25,19 @@
   ! larry solheim  ...jul 15,2009. original version init_ghg_scenario.
   !
   !***********************************************************************
-  use ghgts2_defs
-  use em_scenarios_defs, only: interp_ghgts  !< Determine if GHG input data time interpolations are needed
+  use ghgts_defs
+  use em_scenarios_defs, only : interp_ghgts, &
+                                ghg_co2_scn_offset, ghg_ch4_scn_offset,  &
+                                ghg_n2o_scn_offset, ghg_f11_scn_offset,  &
+                                ghg_f12_scn_offset, ghg_f113_scn_offset, &
+                                ghg_f114_scn_offset
 
   implicit none
 
   !--- input
-  integer, intent(in) :: mynode !< Variable description\f$[units]\f$
-  integer, intent(in) :: F_iu   !< File unit of (FST) file containing GHG data\f$[units]\f$
+  integer,   intent(in) :: nughg  !< GHG input file unit\f$[unit-less]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -50,11 +54,6 @@
 
   !--- local
   integer, parameter :: verbose=1 !<
-
-  integer :: iu !<
-  integer :: newunit !<
-
-  logical :: ok !<
 
   !--- ghg constants used by the radiation
 
@@ -92,24 +91,35 @@
     write(6,*)'f114_scn_default=',f114_scn_default
   end if
 
-  !--- read ghg_*, ghg_*_offset, ... parmsub parameters from a namelist
+  !--- initialize all arrays to zero
 
-  inquire(file='GHG_CONFIG',exist=ok)
-  if (ok) then
-    iu=newunit(0)
-    open(iu,file='GHG_CONFIG',form='formatted')
-    read(iu,nml=ghg_config)
-    close(iu)
-    if (mynode==0) then
-      write(6,*)' '
-      write(6,ghg_config)
-      write(6,*)' '
-      call flush(6)
-    end if
-  else
-    write(6,*)'Namelist file GHG_CONFIG is missing.'
-    call xit("INIT_GHG_SCENARIO",-1)
-  end if
+  n_co2_scn = 0
+  co2_scn(:)      = 0.0
+  co2_scn_time(:) = 0.0
+
+  n_ch4_scn = 0
+  ch4_scn(:)      = 0.0
+  ch4_scn_time(:) = 0.0
+
+  n_n2o_scn = 0
+  n2o_scn(:)      = 0.0
+  n2o_scn_time(:) = 0.0
+
+  n_f11_scn = 0
+  f11_scn(:)      = 0.0
+  f11_scn_time(:) = 0.0
+
+  n_f12_scn = 0
+  f12_scn(:)      = 0.0
+  f12_scn_time(:) = 0.0
+
+  n_f113_scn = 0
+  f113_scn(:)      = 0.0
+  f113_scn_time(:) = 0.0
+
+  n_f114_scn = 0
+  f114_scn(:)      = 0.0
+  f114_scn_time(:) = 0.0
 
   !--- if there is interpolation then we need to read the information
   !--- from file ghg_scenario" and assign as appropriate.
@@ -125,20 +135,24 @@
       write(6,*)' '
     end if
 
-    call read_ghg_timeseries_gem(F_iu, mynode)
+#ifdef use_spectral
+    call read_ghg_timeseries(nughg)
+#else if defined use_gem
+    call read_ghg_timeseries_gem(nughg, mynode)
+#endif
 
     !--- put the data just read into the appropriate array
     co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)
     co2_scn_time(1:n_co2_scn) = ghgts_time(1:n_co2_scn) &
-                                      + co2_scn_offset
+                                      + ghg_co2_scn_offset
 
     ch4_scn(1:n_ch4_scn)      = ghgts_ch4(1:n_ch4_scn)
     ch4_scn_time(1:n_ch4_scn) = ghgts_time(1:n_ch4_scn) &
-                                      + ch4_scn_offset
+                                      + ghg_ch4_scn_offset
 
     n2o_scn(1:n_n2o_scn)      = ghgts_n2o(1:n_n2o_scn)
     n2o_scn_time(1:n_n2o_scn) = ghgts_time(1:n_n2o_scn) &
-                                      + n2o_scn_offset
+                                      + ghg_n2o_scn_offset
 
     ! for cfc-11 there is an option to use it directly or to use
     ! an "effective" cfc-11 that rolls in the effective of many
@@ -148,16 +162,16 @@
 #ifdef cfc11_effective
           f11_scn(1:n_f11_scn)      = ghgts_e11(1:n_f11_scn)
           f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
-                               + f11_scn_offset
+                               + ghg_f11_scn_offset
 #else
           f11_scn(1:n_f11_scn)      = ghgts_f11(1:n_f11_scn)
           f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
-                               + f11_scn_offset
+                               + ghg_f11_scn_offset
 #endif
 
     f12_scn(1:n_f12_scn)      = ghgts_f12(1:n_f12_scn)
     f12_scn_time(1:n_f12_scn) = ghgts_time(1:n_f12_scn) &
-                                      + f12_scn_offset
+                                      + ghg_f12_scn_offset
 
     !--- note: f113 or f114 are initialized non-zero here but the
     !--- default mode is "0", that is, by default they will be fixed
@@ -165,42 +179,15 @@
 
     f113_scn(1:n_f113_scn)      = ghgts_f113(1:n_f113_scn)
     f113_scn_time(1:n_f113_scn) = ghgts_time(1:n_f113_scn) &
-                                        + f113_scn_offset
+                                        + ghg_f113_scn_offset
 
     f114_scn(1:n_f114_scn)      = ghgts_f113(1:n_f114_scn)
     f114_scn_time(1:n_f114_scn) = ghgts_time(1:n_f114_scn) &
-                                        + f114_scn_offset
+                                        + ghg_f114_scn_offset
 
   else ! interp_ghgts
-    !--- Set the ghg time-series arrays to zeros.
-    n_co2_scn = 0
-    co2_scn(:)      = 0.0
-    co2_scn_time(:) = 0.0
-
-    n_ch4_scn = 0
-    ch4_scn(:)      = 0.0
-    ch4_scn_time(:) = 0.0
-
-    n_n2o_scn = 0
-    n2o_scn(:)      = 0.0
-    n2o_scn_time(:) = 0.0
-
-    n_f11_scn = 0
-    f11_scn(:)      = 0.0
-    f11_scn_time(:) = 0.0
-
-    n_f12_scn = 0
-    f12_scn(:)      = 0.0
-    f12_scn_time(:) = 0.0
-
-    n_f113_scn = 0
-    f113_scn(:)      = 0.0
-    f113_scn_time(:) = 0.0
-
-    n_f114_scn = 0
-    f114_scn(:)      = 0.0
-    f114_scn_time(:) = 0.0
-
+    !--- do nothing.  the ghg time-series arrays will be returned
+    !--- with all zeros.
   end if
 
   if (verbose>2 .and. mynode==0) then
@@ -231,7 +218,7 @@
 
   return
 
-end subroutine init_ghg_scenario_gem
+end subroutine init_ghg_scenario2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

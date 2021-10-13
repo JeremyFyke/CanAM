@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine init_phys_parm(mynode)
+subroutine init_phys_parm(phys_parm_iu, mynode)
   !***********************************************************************
   ! Read physical parameter values from a file named PHYS_PARM
   !
@@ -21,7 +21,8 @@ subroutine init_phys_parm(mynode)
   implicit none
 
   !--- Input
-  integer*4, intent(in) :: mynode !<Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode       !<Variable description\f$[units]\f$
+  integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
   !==================================================================
   ! PHYSICAL (ADJUSTABLE) PARAMETERS
   !
@@ -37,10 +38,6 @@ subroutine init_phys_parm(mynode)
   !==================================================================
 
   !--- Local
-  integer :: phys_parm_iu
-  common/physparmiu/ phys_parm_iu
-  logical :: ok
-  integer, parameter :: verbose = 2
   integer :: phys_parm_err = 0
 
   !-----------------------------------------------------------------------
@@ -87,55 +84,48 @@ subroutine init_phys_parm(mynode)
   ap_drngat = 0.1
 
   !--- Read physical parameter set in parmsub from a namelist
-  inquire(file='PHYS_PARM',exist=ok)
-  if (ok) then
-    rewind(phys_parm_iu)
-    read(phys_parm_iu,nml=phys_parm)
-    if (mynode == 0) then
-      write(STDOUT,*)' '
-      write(STDOUT,phys_parm)
-      write(STDOUT,*)' '
-      call flush(STDOUT)
+  rewind(phys_parm_iu)
+  read(phys_parm_iu,nml=phys_parm)
+  if (mynode == 0) then
+    write(STDOUT,*)' '
+    write(STDOUT,phys_parm)
+    write(STDOUT,*)' '
+    call flush(STDOUT)
+  endif
+  rewind(PHYS_PARM_IU)
+  read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
+  if (mynode == 0 .and. phys_parm_err /= 0) then
+    write(STDOUT,*) "WARNING: Unable to read phys_debug namelist from PHYS_PARM"
+  endif
+
+  rewind(phys_parm_iu)
+  read(phys_parm_iu,nml=switches,iostat=phys_parm_err)
+  if (mynode == 0) then
+    write(STDOUT,*)' '
+    ! make sure the switches namelist was actually found
+    if ( phys_parm_err == 0 ) then
+      write(STDOUT,*) "init_phys_parm.F90: switches are"
+      write(STDOUT,switches)
+    else
+      write(STDOUT,*) "WARNING: Unable to read switches namelist from", &
+                  " PHYS_PARM - using the default values."
     endif
-    rewind(PHYS_PARM_IU)
-    read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
-    if (mynode == 0 .and. phys_parm_err /= 0) then
-      write(STDOUT,*) "WARNING: Unable to read phys_debug namelist from PHYS_PARM"
-    endif
+    write(STDOUT,*)' '
+    call flush(STDOUT)
+  end if
 
-    rewind(phys_parm_iu)
-    read(phys_parm_iu,nml=switches,iostat=phys_parm_err)
-    if (mynode == 0) then
-      write(STDOUT,*)' '
-      ! make sure the switches namelist was actually found
-      if ( phys_parm_err == 0 ) then
-        write(STDOUT,*) "init_phys_parm.F90: switches are"
-        write(STDOUT,switches)
-      else
-        write(STDOUT,*) "WARNING: Unable to read switches namelist from", &
-                    " PHYS_PARM - using the default values."
-      endif
-      write(STDOUT,*)' '
-      call flush(STDOUT)
+  rewind(phys_parm_iu)
+  read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)
+  if (mynode == 0) then
+    write(STDOUT,*)' '
+    if ( phys_parm_err.eq.0 ) then
+      write(STDOUT,adjustable_parm)
+    else
+      write(6,*) "WARNING: Unable to read the adjustable_parm", &
+           " namelist from PHYS_PARM - using the default values."
     end if
-
-    rewind(phys_parm_iu)
-    read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)
-    if (mynode == 0) then
-      write(STDOUT,*)' '
-      if ( phys_parm_err.eq.0 ) then
-        write(STDOUT,adjustable_parm)
-      else
-        write(6,*) "WARNING: Unable to read the adjustable_parm", &
-             " namelist from PHYS_PARM - using the default values."
-      end if
-      write(STDOUT,*)' '
-      call flush(6)
-    end if
-
-  else
-    write(STDERR,*)'Namelist file PHYS_PARM is missing.'
-    call xit("INIT_PHYS_PARM",-1)
+    write(STDOUT,*)' '
+    call flush(6)
   end if
 
 end subroutine init_phys_parm

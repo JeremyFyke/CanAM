@@ -482,6 +482,7 @@ program gcm18
   use em_scenarios_defs, only : irefyra, irefmne, irefyre, irefyro, &
                                 irefyrv, irefmnv, ivtau, ioffyrv,   &
                                 interp_ghgts
+  use ghgts_defs, only : ghgts_fn
 #if defined relax
       use relax_parm_defs
 #endif
@@ -730,6 +731,7 @@ program gcm18
   integer :: nuem
   integer :: nugc
   integer :: nugg
+  integer :: nughg
   integer :: nugt
   integer :: nuia
   integer :: nuinv
@@ -1578,6 +1580,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
   integer :: tracers_info_ou
 
   integer :: modl_dat_iu     !< modl.dat unit number
+  integer :: phys_parm_iu    !< phys_parm unit number
+
   !======================================================================
 #include "comopen10.h"
   call cpu_time(secm0)
@@ -1817,18 +1821,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       cf_sites_flag=.false.
 #endif
   call init_cf_sites(mynode,cf_sites_flag)
-
   !
-  !     * read/intiialize the tracer correction information
-  !
-  inquire(file='PHYS_PARM',exist=ok)
-  phys_parm_iu=newunit(0)
-  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
-  if (ok) then
-    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
-          action='READ')
-  end if
-
   !---------------------------------------------------------------------
   !     * section 0. read model controls and initialize constants.
   !                  set buffer units and grid slice dimension sizes.
@@ -1907,12 +1900,28 @@ type(physici_signature_type) :: physici_exit_checkpoint
     print *, '0NLAT,NLATX = ',nlat,nlatx
     call xit('GCM',-7)
   end if
+  !
+  ! * Set all of the physical parameters that should be defined in the
+  ! * phys_parm namelist in the phys_parm file.
+  !
+  inquire(file='PHYS_PARM',exist=ok)
+  phys_parm_iu=newunit(0)
+  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
+  if (ok) then
+    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
+          action='READ')
+
+    call init_phys_parm(phys_parm_iu, mynode)
+  else
+    write(6,*)'Namelist file PHYS_PARM is missing.'
+    call xit("INIT_PHYS_PARM",-1)
+  end if
 
 #if defined relax
 !     * set all relaxation parameters that should be defined in the
 !     * relax_parm namelist in the phys_parm file.
 
-      call init_relax_parm(mynode)
+      call init_relax_parm(phys_parm_iu, mynode)
 !
 !     spectral nudging
 !
@@ -2150,10 +2159,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
       kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
   !
-  ! * Set all of the physical parameters that should be defined in the
-  ! * phys_parm namelist in the phys_parm file.
-  call init_phys_parm(mynode)
-  !
   !     * Tracers definition
   !
   ! Create the 'TRACERS_INFO' output file
@@ -2278,7 +2283,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
              'number of time steps in 1 year'
     write(6,*)'                        DELT = ',delt
     write(6,*)'              STEPS_PER_YEAR = ',steps_per_year
-    call xit('GCM',-1)
+    call xit('GCM:STEPS',-1)
   end if
   !
   !     * define whether running with rcm or not.
@@ -2719,10 +2724,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !     * **** also note that the call to "SDET3" operates in the same manner,
   !     *      except that it varies with time !! !! ! ****
   !
-  !     * set all of the physical parameters that should be defined in the
-  !     * phys_parm namelist in the phys_parm file.
-
-  call init_phys_parm(mynode)
   call physici_entry_checkpoint%initialize('physici entry', print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit',  print_phys_checksums)
   call gcm_config%phys_config%initialize()
@@ -2937,7 +2938,21 @@ vtaupal=0.
       rewind nutp
 #endif
   !
-  call init_ghg_scenario2(mynode)
+  if (interp_ghgts) then
+  ! open the file
+
+    inquire(file=ghgts_fn,exist=ok)
+
+    if (ok) then
+      nughg=newunit(70)
+      open(nughg,file=ghgts_fn,form='UNFORMATTED')
+    else
+      write(6,*)'FILE GHGTS IS MISSING.'
+      call xit('GCM:GHGTS',-1)
+    end if
+
+    call init_ghg_scenario2(nughg, mynode)
+  end if
   !
   !     * error inconsistency checks.
   !
@@ -3441,7 +3456,7 @@ rflndpak=flndpak+flkupak+flkrpak
       !===================
       ! Main loop structure
       !===================
-      ! - the full loop only executed at the end of a coupling cycle (kount = ktotal) 
+      ! - the full loop only executed at the end of a coupling cycle (kount = ktotal)
       ! - if kount < ktotal, a sub-loop is used for the main time-stepping (see 200 continue loop)
       ! - note this loop is exited well before it reaches the final icount value
       !     by setting last_loop = .true., which triggers a sending of a STOP condition

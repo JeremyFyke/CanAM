@@ -267,15 +267,15 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       !--- Initialize GHG time series arrays
       !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-   call init_ghg_scenario_gem(mynode, rad_iu)
+   call init_ghg_scenario2(rad_iu, mynode)
 
 #if !defined (transient_aerosol_emissions)
-      ! Reset the canam_nml namelist input value
+      ! Reset the model namelist input value
    irefyra=0
 #endif
 
 #if !defined (transient_ozone_concentrations)
-      ! Reset the canam_nml namelist input value
+      ! Reset the model namelist input value
    irefyro=0
 #endif
 

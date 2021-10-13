@@ -20,7 +20,8 @@ module phy_nml_mod
    use str_mod, only: str_concat, str_toreal
    use phy_status, only: PHY_ERROR, PHY_NONE, PHY_OK, PHY_CTRL_NML_OK, phy_init_ctrl
    use phy_options
-   private
+   use rpn_comm_itf_mod, only: RPN_COMM_GRID
+  private
    public :: phy_nml
 
 !!!#include <arch_specific.hf>
@@ -46,14 +47,11 @@ contains
       integer :: F_status
       !*@/
 
-      integer, external :: canam_nml, msg_getUnit
-
-      integer :: err, unout
+      integer :: err
       character(len=1024) :: msg_S
       !-------------------------------------------------------------------
       F_status      = PHY_ERROR
       phy_init_ctrl = PHY_ERROR
-      unout         = msg_getUnit(MSG_INFO)
 
       !# Print Banner
       call msg(MSG_INFO, '   ************************************************************')
@@ -81,13 +79,6 @@ contains
       call phyopt_postdata
 !QMW<<<
 
-       !# Read CanAM namelists
-      err = canam_nml(F_namelist, unout)
-      if (err <= 0) then
-         call msg(MSG_ERROR, '(phy_nml) Problem reading CanAM namelists')
-         return
-      endif
-
       !#
       err = phy_nml_post_init()
       if (.not.RMN_IS_OK(err)) return
@@ -106,6 +97,7 @@ contains
       integer :: m_istat
       character(len=1024) :: msg_S, namelist_S, name_S
       integer :: istat, unf
+      integer :: mynode
       !----------------------------------------------------------------
       m_istat = RMN_ERR
       name_S = '(phy_nml)'
@@ -144,6 +136,15 @@ contains
               ' invalid in file: ', trim(m_namelist)
          call msg(MSG_ERROR, msg_S)
       endif
+
+      call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
+
+       !# Read CanAM's PHYS_PARM namelists
+      call init_phys_parm(unf, mynode)
+
+      ! * read CAnAM's aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelists
+      call init_em_scenarios(unf, mynode)
+
       istat = fclos(unf)
       !----------------------------------------------------------------
       return

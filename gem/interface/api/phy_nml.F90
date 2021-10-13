@@ -75,10 +75,6 @@ contains
          return
       endif
 
-!QMW>>>
-      call phyopt_postdata
-!QMW<<<
-
       !#
       err = phy_nml_post_init()
       if (.not.RMN_IS_OK(err)) return
@@ -145,6 +141,9 @@ contains
 
       ! * read CAnAM's aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelists
       call init_em_scenarios(unf, mynode)
+
+       !# Read CanAM's surface tile info from the Namelist
+      call sfc_tileinfo(unf, mynode)
 
       !  Read the tracer_config input namelist
       rewind(unf)

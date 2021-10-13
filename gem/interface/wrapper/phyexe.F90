@@ -120,6 +120,13 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: daylnt !<
   common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
 
+  integer :: iosic
+  integer :: iowat
+  integer :: irlic
+  integer :: irlwt
+  integer :: iulak
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
+
   !
   !***********************************************************************
   !     automatic arrays

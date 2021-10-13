@@ -261,18 +261,6 @@ module phy_options
    !-------------------------------------------------------------
    namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd
 
-   character*4, save, public           :: tile_iwt_S(tile_MAX) = ''
-   namelist /physics_cfgs/ tile_iwt_S
-   namelist /physics_cfgs_p/ tile_iwt_S
-
-   character*4, save, public           :: tile_ikt_S(tile_MAX) = ''
-   namelist /physics_cfgs/ tile_ikt_S
-   namelist /physics_cfgs_p/ tile_ikt_S
-
-   character*4, save, public           :: tile_ilt_S(tile_MAX) = ''
-   namelist /physics_cfgs/ tile_ilt_S
-   namelist /physics_cfgs_p/ tile_ilt_S
-
 
  contains
 

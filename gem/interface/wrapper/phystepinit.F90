@@ -6,10 +6,10 @@
 #include "cppdef_config.h"
 
 subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
-  use debaexe
   use phy_options
   use psizes_19
   use clip_boundary_values
+  use gem_wrapper_mod, only: kstart
   use phys_arrays_mod, only : phys_arrays_type
 
   use phygetmetaplus_mod,   only: phymetaplus, phygetmetaplus
@@ -34,7 +34,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   integer :: ier !<
   integer :: n !<
   integer :: nt !<
-  integer, external :: nc4to8 !<
   !
   real, parameter :: rhow = 1.0e3    !< Water density, kg/m3
   real, parameter :: rlim = 0.025    !<
@@ -65,6 +64,13 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   real :: hv !<
   real :: daylnt !<
   common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
+
+  integer :: iosic
+  integer :: iowat
+  integer :: irlic
+  integer :: irlwt
+  integer :: iulak
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
 
   integer :: m !<
 
@@ -228,24 +234,24 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
         end do
      end do
 
-     do nt = 1, ntlk
-        n = ntld + nt
-        if (iktnam(nt) == nc4to8(" ULK")) then
-           do i = 1, ni
-              phys_arrays%farerot(i, n) = phys_arrays%flkurow(i)
-           end do
-        else if(iktnam(nt) == nc4to8(" RWT")) then
-           do i = 1, ni
-              phys_arrays%farerot(i, n) = (1. - phys_arrays%lrinrow(i)) * phys_arrays%flkrrow(i)
-           end do
-        else if(iktnam(nt) == nc4to8(" RIC")) then
-           do i = 1, ni
-              phys_arrays%farerot(i, n) = phys_arrays%lrinrow(i) * phys_arrays%flkrrow(i)
-           end do
-        else
-           call xit('INIT12',-4)
-        end if
-     end do
+     if (iulak > 0) then
+        do i = 1, ni
+           phys_arrays%farerot(i, iulak) = phys_arrays%flkurow(i)
+        end do
+     end if
+     if (irlwt > 0) then
+        do i = 1, ni
+           phys_arrays%farerot(i, irlwt) = (1. - phys_arrays%lrinrow(i)) * phys_arrays%flkrrow(i)
+        end do
+     end if
+     if (irlic > 0) then
+        do i = 1, ni
+           phys_arrays%farerot(i, irlic) = phys_arrays%lrinrow(i) * phys_arrays%flkrrow(i)
+        end do
+     end if
+     if ((iulak + irlwt + irlic) <= 0) then
+        call xit('PHYSTEPINIT', -1)
+     end if
 
      do i = 1, ni
         if (phys_arrays%flkurow(i) /= 0.0) then
@@ -271,11 +277,11 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 !          * ABORT CONDITIONS FOR CSLM.
 !
            if (phys_arrays%nlklrow(i) > real(nlklm)) then
-              call xit('INIT12',-12)
+              call xit('PHYSTEPINIT', -2)
            end if
 !
            if (phys_arrays%gredrow(i) <= 0.) then
-              call xit('INIT12',-14)
+              call xit('PHYSTEPINIT', -3)
            end if
 !
            do l = 1, phys_arrays%nlklrow(i)
@@ -295,22 +301,21 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
         end if
      end do
 
-     do nt = 1,ntwt
-        n = ntld + ntlk + nt
-        if (iwtnam(nt) == nc4to8(" WAT")) then
-           do i = 1, ni
-              phys_arrays%farerot(i, n) = (1. - phys_arrays%sicnrow(i)) * &
-               (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
-           end do
-        else if(iwtnam(nt) == nc4to8(" SIC")) then
-           do i = 1, ni
-              phys_arrays%farerot(i, n) = phys_arrays%sicnrow(i) * &
-              (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
-           end do
-        else
-           call xit('INIT12',-1)
-        end if
-     end do
+     if (iowat > 0) then
+        do i = 1, ni
+           phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
+               (1.0 - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+        end do
+     end if
+     if (iosic > 0) then
+        do i = 1, ni
+           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * &
+             (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+        end do
+     end if
+     if ((iowat + iosic) <= 0) then
+        call xit('PHYSTEPINIT', -4)
+     end if
 
      do i = 1, ni
         if (phys_arrays%sandrot(i, 1, 1) == -4.0 .and. &

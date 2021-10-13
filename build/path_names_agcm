@@ -613,4 +613,4 @@
 ../glue/saving9.F90
 ../glue/savingx.F90
 ../glue/agcm_types.F90
-../external/CanCPL/strings.F90
+../external/CanCPL_open/strings.F90

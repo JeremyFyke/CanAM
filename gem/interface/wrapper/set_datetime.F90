@@ -12,7 +12,7 @@
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
-   use debaexe, only: kstart
+   use gem_wrapper_mod, only: kstart
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
 
    implicit none

@@ -30,15 +30,11 @@ module msizes
 #ifdef use_spectral
   !     * number of smp nodes ...use mpi for nnode>1
   integer, parameter :: nnodex = _PAR_NNODE_A
-#endif
 
   !     * number of tracers
   integer, parameter :: ntrac = _PAR_NTRAC
   integer, parameter :: ntraca = _PAR_NTRACA
-#ifdef use_spectral
   integer, parameter :: ntracn = _PAR_NTRACN
-#elif defined use_gem
-  integer, parameter :: ntracna = _PAR_NTRACNA
 #endif
   !
   !     * number of mosaic tiles per grid cell and
@@ -180,6 +176,7 @@ module msizes
   integer, parameter :: ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
 
 #else if defined use_gem
+  integer :: ntrac, ntraca, ntracn
   integer :: ilev, levs, ilevp1
   integer :: lonsl, nlatj, ilgd, lonp
   integer :: ilg, ilgz, ilgl, ilgk, ilgw, ilgm

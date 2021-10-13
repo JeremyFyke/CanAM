@@ -22,16 +22,17 @@
 
 subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
-  use debaexe
   use phy_options
   use phybus
   use em_scenarios_defs, only : ivtau
   use phys_arrays_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use physics_mod,  only : physici
+  use tracers_info_mod, only: modl_tracers
+  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, kstart
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd
-  use msizes,    only : ilev, levs, ntrac, ntraca, ntracna, ntld
+  use msizes,    only : ilev, levs, ntrac, ntraca, ntracn, ntld
   implicit none
   !
   integer :: dsiz !<
@@ -84,13 +85,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     general variables:
   !
-  integer :: nc4to8 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
   integer :: n !<
-  integer :: nadv !<
-  integer :: nnadv !<
+  integer :: nn !<
   integer :: iexplvol !<
   real :: tracp !<
   real :: rad2deg !<
@@ -133,7 +132,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: tempg    (ni,nk-1) !<
   real :: esg      (ni,nk-1) !<
-  real :: estg     (ni,nk-1) !<
   real :: ug       (ni,nk-1) !<
   real :: vg       (ni,nk-1) !<
   real :: wg       (ni,nk-1) !<
@@ -158,22 +156,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real, dimension(ni) :: deglon !<
   real, dimension(ni) :: cosj !<
   real, dimension(ni) :: pressg !<
-  real, dimension(ntrac) :: mw !<
   real :: xg       (ni,nk-1,ntrac) !<
   real :: xtg      (ni,nk-1,ntrac) !<
   real :: xorow    (ni,nk-1,ntrac) !<
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
-  real :: tracna   (ni,nk-1,ntracna) !<
-  real :: tracg    (ni,nk-1,ntraca) !<
-  real :: wtracg   (ni,nk-1,ntrac) !<
-  real :: wtractg  (ni,nk-1,ntrac) !<
-
-  ! qmw>>>
-  ! for pla in the future
-  integer, parameter :: ntracp=1 !<
-  integer, dimension(ntracp) :: iaind !<
-  ! qmw<<<
 
   real, pointer, dimension(:, :, :) :: isndrot_fp
   real, pointer, dimension(:, :)    :: igdrrot_fp
@@ -198,9 +185,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       lscosp   : logical  : cosp saving switch.
   !
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       itrvar   : integer  : tracer variable type.
-  !       itraflx  : integer  : switch to indicate surface tracer flux input.
-  !       ntrspec  : integer  : number of spectrally-advected tracers.
   !       igwd     : integer  | choice of orographic gwd scheme.
   !       nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
   !       nhar     : integer  : number of harmonics for orographic gwd.
@@ -233,20 +217,22 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
   if (kount == 0) then
-     do n = 2,ntraca
-        call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n))//':P','D', indx,lght,soit)
-        do k = 1,nk
-           do i = 1,ni
-              d(indx + ik(i,k))=1.e-20
+     do n = 1, ntraca
+        nn = indxa(n)
+        indx = tr_bus_offset(nn)
+        do k = 1, nk
+           do i = 1, ni
+              d(indx + ik(i,k)) = 1.e-20
            end do
         end do
      end do
 
-     do n = 1,ntracna
-        call phybusindx (trim(nadv_Tr3d_name_S(n)),'P',indx,lght,soit)
-        do k = 1,nk
-           do i = 1,ni
-              f(indx + ik(i,k))=1.e-20
+     do n = 1, ntracn
+        nn = indxna(n)
+        indx = tr_bus_offset(nn)
+        do k = 1, nk
+           do i = 1, ni
+              f(indx + ik(i,k)) = 1.e-20
            end do
         end do
      end do
@@ -281,53 +267,29 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
     pressg(i) = d(p0_plus+i-1)
   end do
 
-  do n = 1,ntraca
-    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D', &
-       indx,lght,soit)
-    do k = 1,nk-1
-      do i = 1,ni
-        tracg(i,k,n) = d(indx + ik(i,k))
-      end do
-    end do
-  end do
-
-  do n = 1,ntracna
-    call phybusindx (trim(nadv_tr3d_name_s(n)),'P',indx,lght,soit)
-    do k = 1,nk-1
-      do i = 1,ni
-        tracna(i,k,n) = f(indx + ik(i,k))
-      end do
-    end do
-  end do
-
   !
   !     fill physics tracer array from advected and non-advected
   !     components in dynamic and permanent buses, respectively.
   !
-  nadv=0
-  nnadv=0
-  do n=1,ntrac
-    if (itradv(n)==1) then
-      nadv=nadv+1
-      do k=1,nk-1
-        do i=1,ni
-          wtracg(i,k,n)=tracg(i,k,nadv)
-          mw(n)=adv_itrmw(nadv)
+  do n = 1, ntraca
+     nn = indxa(n)
+     indx = tr_bus_offset(nn)
+     do k = 1, nk-1
+        do i = 1, ni
+           xg(i, k, nn) = d(indx + ik(i,k))
         end do
-      end do
-    else
-      nnadv=nnadv+1
-      do k=1,nk-1
-        do i=1,ni
-          wtracg(i,k,n)=tracna(i,k,nnadv)
-          mw(n)=nadv_itrmw(nnadv)
-        end do
-      end do
-    end if
+     end do
   end do
-  !
-  !     * define molecular weights for physics (see mw above).
-  !
+
+  do n = 1, ntracn
+     nn = indxna(n)
+     indx = tr_bus_offset(nn)
+     do k = 1, nk-1
+        do i = 1, ni
+           xg(i, k, nn) = f(indx + ik(i,k))
+        end do
+     end do
+  end do
 
   !
   !     * define whether running with explosive volcanoes or not.
@@ -369,8 +331,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
     cosj  (i+1)  = cos(radj(i+1))
   end do
 
-  estg    = 0.
-  wtractg = 0.
   !
   !     level information
   !
@@ -440,28 +400,25 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
     end do
   end do
 
-  qg=esg
-  xg=wtracg
-
-  tmin=0.
+  qg = esg
 
   if(any(qg < 0.0)) then
     write(*,*) "STOP due to negative HU"
     stop
   endif
 
-  do k=1,nk-1
-    do i=1,ni
-      qaddrol(i,k)=max(qmin-qg(i,k),0.)
-      qg(i,k)=max(qg(i,k),qmin)
+  do k = 1, nk-1
+    do i = 1, ni
+      qaddrol(i,k) = max(qmin - qg(i,k),0.)
+      qg(i,k) = max(qg(i,k), qmin)
     end do
   end do
   !
-  do n=1,ntrac
-    do k=1,nk-1
-      do i=1,ni
-        xaddrol(i,k,n)=max(tmin(n)-xg(i,k,n),0.)
-        xg(i,k,n)=max(xg(i,k,n),tmin(n))
+  do n = 1, ntrac
+    do k = 1, nk-1
+      do i = 1, ni
+        xaddrol(i,k,n) = max(modl_tracers(n)%tmin - xg(i,k,n), 0.)
+        xg(i,k,n) = max(xg(i,k,n), modl_tracers(n)%tmin)
       end do
     end do
   end do
@@ -482,10 +439,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
        lmam,   lcsw,   lclw, lscosp,                                    &
        icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,        &
        ivtau,                                                           &
-       kstart,  kount,    gmt,  moist,                                  &
-         nk,      1, ni,  itrac,itraflx,                                &
-     itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,            &
-     iaind,ntracp,itrsrf,contrac,mw,tmin, phys_arrays)
+       kstart,  kount,    gmt,                                          &
+         nk,      1, ni,  itrac, phys_arrays)
   !======================================================================
   do k=1,nk-1
     do i=1,ni
@@ -506,9 +461,9 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   do k=1,nk-1
     do i=1,ni
-      d(tplus+ik(i,k))=d(tplus+ik(i,k))+v(tphytd+ik(i,k))*delt
-      d(uplus+ik(i,k))=d(uplus+ik(i,k))+v(uphytd+ik(i,k))*delt
-      d(vplus+ik(i,k))=d(vplus+ik(i,k))+v(vphytd+ik(i,k))*delt
+      d(tplus+ik(i,k)) = d(tplus+ik(i,k)) + v(tphytd+ik(i,k)) * delt
+      d(uplus+ik(i,k)) = d(uplus+ik(i,k)) + v(uphytd+ik(i,k)) * delt
+      d(vplus+ik(i,k)) = d(vplus+ik(i,k)) + v(vphytd+ik(i,k)) * delt
     end do
   end do
 
@@ -519,34 +474,33 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      d(vplus+ik(i, nk))  = f(n_svrow + i -1)
   end do
 
-  call phybusindx ('TR/'//trim(adv_tr3d_name_s(1))//':P','D', &
-     indx,lght,soit)
   do k = 1,nk-1
     do i = 1,ni
-      !       d(indx + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
-      d(indx + ik(i,k))= qorow(i,k)
+      ! d(huplus + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
+      d(huplus + ik(i,k))= qorow(i,k)
     end do
   end do
 
   do n = 1,ntraca
-    call phybusindx ('TR/'//trim(adv_tr3d_name_s(n+1))//':P','D', &
-          indx,lght,soit)
-    do k = 1,nk-1
-      do i = 1,ni
-        !       d(indx + ik(i,k))=d(indx + ik(i,k))+wtractg(i,k,n)*delt
-        d(indx + ik(i,k))= xorow(i,k,n)
-      end do
-    end do
+     nn = indxa(n)
+     indx = tr_bus_offset(nn)
+     do k = 1, nk-1
+        do i = 1, ni
+        !       d(indx + ik(i,k))=d(indx + ik(i,k))+xtg(i,k,nn)*delt
+           d(indx + ik(i,k)) = xorow(i, k, nn)
+        end do
+     end do
   end do
 
-  do n = 1,ntracna
-    call phybusindx (trim(nadv_tr3d_name_s(n)),'P',indx,lght,soit)
-    do k = 1,nk-1
-      do i = 1,ni
-        !         f(indx + ik(i,k))=f(indx + ik(i,k))+wtractg(i,k,n+ntraca)*delt
-        f(indx + ik(i,k))= xorow(i,k,n+ntraca)
-      end do
-    end do
+  do n = 1, ntracn
+     nn = indxna(n)
+     indx = tr_bus_offset(nn)
+     do k = 1, nk-1
+        do i = 1, ni
+        !         f(indx + ik(i,k))=f(indx + ik(i,k))+xtg(i,k,nn)*delt
+           f(indx + ik(i,k)) = xorow(i, k, nn)
+        end do
+     end do
   end do
 
 ! Restore integer valued phys_mpi types back to FP bus locations

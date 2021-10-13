@@ -3,24 +3,27 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine get_tr_rank(F_vn_S, F_rank)
-   use phy_options
-   implicit none
+
+ module gem_wrapper_mod
+  implicit none
+
+  ! Indices of the first local (Physics) grid point in the CPU tile, within the global grid
+  integer :: lcl_i0
+  integer :: lcl_j0
 !
-   character*(*) :: F_vn_S !<Variable description\f$[units]\f$
-   integer :: F_rank       !<Variable description\f$[units]\f$
+!  Model step count at begining of integration and immediately after restarts
+  integer :: kstart
+!
+!  Model top pressure
+  real :: ptoit
 
-   integer :: i
+!     * indxna,indxa - index values of nonadvected/advected model tracers
+  integer, dimension(:), allocatable :: indxna !<
+  integer, dimension(:), allocatable :: indxa  !<
 
-   do i = 1, adv_Tr3d_ntr
-      if (trim(adv_Tr3d_name_S(i)) == trim(F_vn_S)) F_rank = i - 1
-   end do
-   do i = 1, nadv_Tr3d_ntr
-      if (trim(nadv_Tr3d_name_S(i)) == trim(F_vn_S)) F_rank = i + adv_Tr3d_ntr-1
-   end do
+  save
 
-   return
- end subroutine get_tr_rank
+ end module gem_wrapper_mod
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

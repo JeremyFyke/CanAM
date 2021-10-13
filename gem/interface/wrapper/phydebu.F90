@@ -20,12 +20,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, moist_version, tracer_variable_type, moist, itrvar
+   use phy_options, only: delt, jdateo
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
-   use debaexe
+   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit
    use agcm_types_mod, only : agcm_config_type, phys_dims
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
@@ -115,7 +115,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: ksalb
    real    :: pinv, fvort, pii
    real*8  :: ptoit_8
-   integer, external :: nc4to8
 
    real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
            f12_ppm, f113_ppm, f114_ppm
@@ -175,32 +174,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! Set dimension over-rides
    phys_dims%ilg = p_ni
    phys_dims%ilev = p_nk -1
-
-!     "fudge" to define namelist information to get working
-!     (later integrate with RPN environment).
-!     -----------------------------------------------------
 !
-   moist =nc4to8( moist_version(1:4) )
-   itrvar=nc4to8( tracer_variable_type(1:4) )
+!   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
-!  tracer defaults.
-!  ---------------
-!
-   itrlvs (1:ntrac) = 1  ; itrlvf (1:ntrac) = p_nk
-   contrac(1:ntrac) = 0. ; itric  (1:ntrac) = 0
-   itrsrf (1:ntrac) = 0
-
-!
-!     * SUM UP TO DETERMINE WHETHER THERE ARE ANY TRACERS WITH
-!     * PRESCRIBED SURFACE FLUXES OR INITIAL CONDITIONS. IF NOT,
-!     * CERTAIN PARTS OF THE CODE CAN BE SKIPPED TO IMPROVE PERFORMANCE.
-!
-   itrinit=0
-   itraflx=0
-   do n=1,ntrac
-      if(itric (n).ne.0) itrinit=itrinit+1
-      if(itrsrf(n).eq.1) itraflx=itraflx+1
-   enddo
+   call trinfo_gem(mynode)
 !
 !     * PHYSICAL CONSTANTS.
 !

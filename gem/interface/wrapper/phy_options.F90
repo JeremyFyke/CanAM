@@ -122,10 +122,6 @@ module phy_options
    !
    ! * CanAM options  and settings
    !
-   integer, parameter, public :: nadv_MAXTR3D     = 25
-   integer, parameter, public :: adv_MAXTR3D      = 25
-   integer, parameter, public :: tile_MAX         = 10
-
    logical, save, public           :: lcsw
    logical, save, public           :: lclw
    logical, save, public           :: lsbeg
@@ -135,9 +131,6 @@ module phy_options
    logical, save, public           :: lssp
    logical, save, public           :: lscosp
    logical, save, public           :: lstr
-
-   integer, save, public           :: moist
-   integer, save, public           :: itrvar
 
    !# physics nml vars
    integer, save, public           :: icsw = 3600
@@ -197,12 +190,6 @@ module phy_options
    integer, save, public           :: itrac = 1
    namelist /physics_cfgs/ itrac
    namelist /physics_cfgs_p/ itrac
-   character*8, save, public       :: moist_version = "   Q"
-   namelist /physics_cfgs/ moist_version
-   namelist /physics_cfgs_p/ moist_version
-   character*8, save, public       :: tracer_variable_type = "   Q"
-   namelist /physics_cfgs/ tracer_variable_type
-   namelist /physics_cfgs_p/ tracer_variable_type
 !
    logical, save, public           :: envelop = .true.
    namelist /physics_cfgs/ envelop
@@ -242,67 +229,37 @@ module phy_options
    namelist /physics_cfgs/ qmin
    namelist /physics_cfgs_p/ qmin
 
+     !--- Maximum number of user-defined tracers' attributes
+   integer, parameter :: max_ntrac_nml = 512
 
-   integer, save, public               :: nadv_Tr3d_ntr
-
-   character*4, save, public           :: nadv_Tr3d_name_S(nadv_MAXTR3D) = ''
-   namelist /physics_cfgs/ nadv_Tr3d_name_S
-   namelist /physics_cfgs_p/ nadv_Tr3d_name_S
-
-   character*8, save, public           :: nadv_trmw(nadv_MAXTR3D)
-   namelist /physics_cfgs/ nadv_trmw
-   namelist /physics_cfgs_p/ nadv_trmw
-   real, save, public                  :: nadv_itrmw(nadv_MAXTR3D)
-
-   character*2, save, public           :: nadv_trphs(nadv_MAXTR3D)
-   namelist /physics_cfgs/ nadv_trphs
-   namelist /physics_cfgs_p/ nadv_trphs
-   integer, save, public               :: nadv_itrphs(nadv_MAXTR3D)
-
-   character*2, save, public           :: nadv_trwet(nadv_MAXTR3D)
-   namelist /physics_cfgs/ nadv_trwet
-   namelist /physics_cfgs_p/ nadv_trwet
-   integer, save, public               :: nadv_itrwet(nadv_MAXTR3D)
-
-   character*2, save, public           :: nadv_trdry(nadv_MAXTR3D)
-   namelist /physics_cfgs/ nadv_trdry
-   namelist /physics_cfgs_p/ nadv_trdry
-   integer, save, public               :: nadv_itrdry(nadv_MAXTR3D)
-
-   character*2, save, public           :: nadv_trcch(nadv_MAXTR3D)
-   namelist /physics_cfgs/ nadv_trcch
-   namelist /physics_cfgs_p/ nadv_trcch
-   integer, save, public               :: nadv_itrcch(nadv_MAXTR3D)
-
-   integer, save, public               :: adv_Tr3d_ntr
-   character*4, save, public           :: adv_Tr3d_name_S(adv_MAXTR3D) = ''
-   namelist /physics_cfgs/ adv_Tr3d_name_S
-   namelist /physics_cfgs_p/ adv_Tr3d_name_S
-
-   character*8, save, public           :: adv_trmw(adv_MAXTR3D)
-   namelist /physics_cfgs/ adv_trmw
-   namelist /physics_cfgs_p/ adv_trmw
-   real, save, public                  :: adv_itrmw(adv_MAXTR3D)
-
-   character*2, save, public           :: adv_trphs(adv_MAXTR3D)
-   namelist /physics_cfgs/ adv_trphs
-   namelist /physics_cfgs_p/ adv_trphs
-   integer, save, public               :: adv_itrphs(adv_MAXTR3D)
-
-   character*2, save, public           :: adv_trwet(adv_MAXTR3D)
-   namelist /physics_cfgs/ adv_trwet
-   namelist /physics_cfgs_p/ adv_trwet
-   integer, save, public               :: adv_itrwet(adv_MAXTR3D)
-
-   character*2, save, public           :: adv_trdry(adv_MAXTR3D)
-   namelist /physics_cfgs/ adv_trdry
-   namelist /physics_cfgs_p/ adv_trdry
-   integer, save, public               :: adv_itrdry(adv_MAXTR3D)
-
-   character*2, save, public           :: adv_trcch(adv_MAXTR3D)
-   namelist /physics_cfgs/ adv_trcch
-   namelist /physics_cfgs_p/ adv_trcch
-   integer, save, public               :: adv_itrcch(adv_MAXTR3D)
+   !--- Strings of user-defined tracers' attributes
+! Each tracer attribute line is specified as a string of a comma-separated list of key-value pair,
+! with the following key names;
+   ! --- Name     ! 4-Character Tracer short name
+   ! --- ADV      ! Integer flag to indicate if tracer is advected (1/0)
+   ! --- PHS      ! Integer flag to indicate if physics is applied to the tracer (1/0)
+   ! --- SRF      ! Integer flag to indicate availability of surface fluxes; chem tracers have special flags -1 and -2
+   ! --- WET      ! Integer flag to indicate if tracer undergoes wet deposition
+   ! --- DRY      ! Integer flag to indicate if tracer undergoes dry deposition
+   ! --- CCH      ! Integer flag for convective chemistry
+   ! --- ICFLAG   ! Integer flag to indicate if initial conditions are available for the tracer
+   ! --- XREF     ! Real-valued ...
+   ! --- XPOW     ! Real-valued ...
+   ! --- MW       ! Real-valued tracer's molecular weight
+   character(len=128), dimension(max_ntrac_nml) :: tracers_inp_list = ""
+   ! Functional forms of moisture and tracers hybrid variables as q, qhyb, sl3d or slqb.
+   character(len=4) :: moistc  = "   Q"
+   character(len=4) :: itrvarc = "   Q"
+   !  Monotonicity option for tracers dynamical advection
+   character(len=4) :: tr_monot = "CLIP"
+   !  Mass conservation option for tracers dynamical advection
+   character(len=4) :: tr_massc = "NIL "
+   !  Horizontal advection option for tracers dynamical advection
+   logical :: tr_hzd = .true.
+   !-------------------------------------------------------------
+   !--- Set up namelists to hold tracers list and correction parameters
+   !-------------------------------------------------------------
+   namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd
 
    character*4, save, public           :: tile_iwt_S(tile_MAX) = ''
    namelist /physics_cfgs/ tile_iwt_S
@@ -315,10 +272,6 @@ module phy_options
    character*4, save, public           :: tile_ilt_S(tile_MAX) = ''
    namelist /physics_cfgs/ tile_ilt_S
    namelist /physics_cfgs_p/ tile_ilt_S
-
-   integer, save, public           :: iflm = 0
-   namelist /physics_cfgs/ iflm
-   namelist /physics_cfgs_p/ iflm
 
 
  contains

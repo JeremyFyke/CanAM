@@ -21,8 +21,10 @@
   use agcm_types_mod, only : dims => phys_dims
   use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
   use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa !, levox, levoz, nrfp
-!  use msizes,    only : ilev, ntrac, ntld, im
+  use msizes,    only : ntraca, ntracn
   use rdmod,     only : nbs, nbl
+  use gem_wrapper_mod, only: indxa, indxna
+  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -39,6 +41,14 @@
                       c_isaintt_kintt_nrmfld, c_isdnum,             &
                       c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
+
+  integer :: nm, nn
+  integer :: ioption
+  character(len=1)   :: imono, imassc, ihzd
+  character(len=4)   :: trname
+  character(len=80)  :: vdname      ! Tracer descriptive name
+  character(len=28)  :: dyn_attr
+  character(len=128) :: bus_string
 
   write(c_ignd,               '(i4)') ignd
   write(c_nbs,                '(i4)') nbs
@@ -98,6 +108,57 @@
 
 #undef PHYVARSDCL
 #include "phyvars.inc"
+  !
+  !  * Add the tracers onto the bus
+  !
+  allocate(tr_bus_offset(dims%ntrac))
+
+  if (trim(tr_monot) == 'ILMC') then
+     ioption = 2
+  else if (trim(tr_monot) == 'CLIP') then
+     ioption = 1
+  else ! assumes trim(tr_monot) == 'NIL'
+     ioption = 0
+  end if
+  write(imono, '(i1)') ioption
+
+  if (trim(tr_massc) == 'BC') then
+     ioption = 1
+  else ! assumes trim(tr_massc) == 'NIL'
+     ioption = 0
+  end if
+  write(imassc, '(i1)') ioption
+
+  if (tr_hzd) then
+     ioption = 1
+  else
+     ioption = 0
+  end if
+  write(ihzd, '(i1)') ioption
+   !
+   ! First setup advected tracers on the dynamic bus
+   ! Convert all dynamic options to strings
+  dyn_attr = ';min=0' // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
+  do nm = 1, ntraca
+     nn = indxa(nm)
+     trname = adjustl(init_agcm_tracers(nn) % name)
+     vdname = init_agcm_tracers(nn) % lng_name
+     bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
+                   & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
+     call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
+  end do
+   ! Then setup the non-advected tracers on the permanent bus
+  do nm = 1, ntracn
+     nn = indxna(nm)
+     trname = adjustl(init_agcm_tracers(nn) % name)
+     vdname = init_agcm_tracers(nn) % lng_name
+     bus_string = 'VN=' // trim(trname) // '; ON=' // trim(trname) // &
+                   & ';VD=' // trim(vdname) // ';VS=T;VB=P1'
+     call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
+  end do
+
+   ! Free init_agcm_tracers
+  deallocate(init_agcm_tracers)
 
   return
  end subroutine phybusinit

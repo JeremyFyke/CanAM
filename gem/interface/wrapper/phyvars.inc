@@ -2893,61 +2893,6 @@ IF_BLOCK_END
   PHYVAR2D(dxdy   ,           'VN=dxdy        ;ON=DX   ;VD=area of each model grid tile                                 ;VS=A               ;VB=p0' )
   PHYVAR2D(tdmask ,           'VN=tdmask      ;ON=MPTD ;VD=Horizontal weight for tendency application                   ;VS=A               ;VB=p0' )
 
-  PHYVAR3D(ssamoins,          'VN=TR/ssa:M   ;ON=TRM1  ;VD=advective tracer number 1 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(ssaphytd,          'VN=phytd_ssa   ;ON=TRT1  ;VD=advective tracer tendency number 1                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(ssaplus,           'VN=TR/ssa:P    ;ON=TRP1  ;VD=advective tracer number 1 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(sscmoins,          'VN=TR/ssc:M   ;ON=TRM2  ;VD=advective tracer number 2 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(sscphytd,          'VN=phytd_ssc   ;ON=TRT2  ;VD=advective tracer tendency number 2                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(sscplus,           'VN=TR/ssc:P    ;ON=TRP2  ;VD=advective tracer number 2 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(duamoins,          'VN=TR/dua:M   ;ON=TRM3  ;VD=advective tracer number 3 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(duaphytd,          'VN=phytd_dua   ;ON=TRT3  ;VD=advective tracer tendency number 3                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(duaplus,           'VN=TR/dua:P    ;ON=TRP3  ;VD=advective tracer number 3 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(ducmoins,          'VN=TR/duc:M   ;ON=TRM4  ;VD=advective tracer number 4 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(ducphytd,          'VN=phytd_duc   ;ON=TRT4  ;VD=advective tracer tendency number 4                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(ducplus,           'VN=TR/duc:P    ;ON=TRP4  ;VD=advective tracer number 4 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(dmsmoins,          'VN=TR/dms:M   ;ON=TRM5  ;VD=advective tracer number 5 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(dmsphytd,          'VN=phytd_dms   ;ON=TRT5  ;VD=advective tracer tendency number 5                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(dmsplus,           'VN=TR/dms:P    ;ON=TRP5  ;VD=advective tracer number 5 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(so2moins,          'VN=TR/so2:M   ;ON=TRM6  ;VD=advective tracer number 6 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(so2phytd,          'VN=phytd_so2   ;ON=TRT6  ;VD=advective tracer tendency number 6                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(so2plus,           'VN=TR/so2:P    ;ON=TRP6  ;VD=advective tracer number 6 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(so4moins,          'VN=TR/so4:M   ;ON=TRM7  ;VD=advective tracer number 7 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(so4phytd,          'VN=phytd_so4   ;ON=TRT7  ;VD=advective tracer tendency number 7                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(so4plus,           'VN=TR/so4:P    ;ON=TRP7  ;VD=advective tracer number 7 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(bcomoins,          'VN=TR/bco:M   ;ON=TRM8  ;VD=advective tracer number 8 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(bcophytd,          'VN=phytd_bco   ;ON=TRT8  ;VD=advective tracer tendency number 8                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(bcoplus,           'VN=TR/bco:P    ;ON=TRP8  ;VD=advective tracer number 8 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(bcymoins,          'VN=TR/bcy:M   ;ON=TRM9  ;VD=advective tracer number 9 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(bcyphytd,          'VN=phytd_bcy   ;ON=TRT9  ;VD=advective tracer tendency number 9                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(bcyplus,           'VN=TR/bcy:P    ;ON=TRP9  ;VD=advective tracer number 9 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(ocomoins,          'VN=TR/oco:M   ;ON=TRMA  ;VD=advective tracer number 10 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(ocophytd,          'VN=phytd_oco   ;ON=TRTA  ;VD=advective tracer tendency number 10                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(ocoplus,           'VN=TR/oco:P    ;ON=TRPA  ;VD=advective tracer number 10 at t+dt                                    ;VS=T               ;VB=d1')
-
-  PHYVAR3D(ocymoins,          'VN=TR/ocy:M   ;ON=TRMB  ;VD=advective tracer number 11 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(ocyphytd,          'VN=phytd_ocy   ;ON=TRTB  ;VD=advective tracer tendency number 11                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(ocyplus,           'VN=TR/ocy:P    ;ON=TRPB  ;VD=advective tracer number 11 at t+dt                                    ;VS=T               ;VB=d1')
-
-IF_BLOCK(options%carbon)
-  PHYVAR3D(co2moins,          'VN=TR/co2:M   ;ON=TRMC  ;VD=advective tracer number 12 at t-dt                                   ;VS=T               ;VB=d1' )
-  PHYVAR3D(co2phytd,          'VN=phytd_co2   ;ON=TRTC  ;VD=advective tracer tendency number 12                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(co2plus,           'VN=TR/co2:P    ;ON=TRPC  ;VD=advective tracer number 12 at t+dt                                    ;VS=T               ;VB=d1')
-IF_BLOCK_END
-
-  PHYVAR3D(lwc    ,           'VN=LWC         ;ON=LWC  ;VD=non advective tracer number 1 ;VS=T               ;VB=p0' )
-  PHYVAR3D(iwc    ,           'VN=IWC         ;ON=IWC  ;VD=non advective tracer number 2 ;VS=T               ;VB=p0' )
-  PHYVAR3D(hpo    ,           'VN=HPO         ;ON=HPO  ;VD=non advective tracer number 3 ;VS=T               ;VB=p0' )
-  PHYVAR3D(H2O    ,           'VN=H2O         ;ON=H2O  ;VD=non advective tracer number 4 ;VS=T               ;VB=p0' )
-
   PHYVAR2D(wrk_sst   ,        'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=A               ;VB=p1 ;IN=  GT ' )
 
   PHYVAR2D(sic_ent   ,        'VN=SIC_ENT         ;ON=SICW  ;VD=entry bus for reading sic                                          ;VS=A               ;VB=e1 ;IN= SIC0 ' )

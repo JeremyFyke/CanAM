@@ -131,9 +131,10 @@ contains
          call msg(MSG_INFO, msg_S)
          m_istat = RMN_OK
       else !# Error
-         write(msg_S,'(a,a,a,a,a)') trim(name_S), &
-              ' Namelist', trim(namelist_S), &
-              ' invalid in file: ', trim(m_namelist)
+         backspace(unf)
+         read(unf, '(a)') name_S
+         write(msg_S,'(a,a,a,a,a,a)') '(phy_nml): Namelist', trim(namelist_S), &
+              ' invalid line is ', trim(name_S), '; in file: ', trim(m_namelist)
          call msg(MSG_ERROR, msg_S)
       endif
 
@@ -144,6 +145,23 @@ contains
 
       ! * read CAnAM's aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelists
       call init_em_scenarios(unf, mynode)
+
+      !  Read the tracer_config input namelist
+      rewind(unf)
+      read(unf, nml = tracer_config, iostat = istat)
+      namelist_S = ' &tracer_config'
+      if (istat > 0) then
+         backspace(unf)
+         read(unf, '(a)') name_S
+         write(msg_S, '(a,a,a,a)') '(phy_nml): Error in reading namelist ', &
+                                    trim(namelist_S), &
+                                    'Invalid line is: ', trim(name_S)
+         call msg(MSG_ERROR, msg_S)
+      else if (istat < 0) then
+         write(msg_S,'(a,a,a,a)') trim(name_S), &
+              trim(namelist_S), ' not available in file: ', trim(m_namelist)
+         call msg(MSG_ERROR, msg_S)
+      end if
 
       istat = fclos(unf)
       !----------------------------------------------------------------

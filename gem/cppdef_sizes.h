@@ -1,11 +1,8 @@
 #define _PAR_ILG                 128
 #define _PAR_NTLD                1
-#define _PAR_NTRACNA             4
-#define _PAR_NTRAC               16
 #define _PAR_NTLK                3
 #define _PAR_ILEV                49
 #define _PAR_NTWT                2
-#define _PAR_NTRACA              12
 #define _PAR_LEVOZ               49
 #define _PAR_IOZTYP              6
 #define _PAR_LEVOX               19

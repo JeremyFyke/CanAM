@@ -3877,7 +3877,7 @@ real :: eplaunch
     snowsrol(il)=snowsrol(il)+snow   (il)*savebeg
     !
     swmod=(sfcurow(il)**2+sfcvrow(il)**2)**0.5
-    if (gmt==0. .or. kount==0) then
+    if (kount==kstart) then
       srhnrow (il)=sfchrow(il)
       srhxrow (il)=sfchrow(il)
       stmxrow(il)=sfctrow(il)

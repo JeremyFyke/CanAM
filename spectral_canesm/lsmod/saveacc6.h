@@ -155,8 +155,6 @@ if (lsrad) then
      stmxpak(ij)=-1.0e+39
      stmnpak(ij)=+1.0e+39
      swxpak(ij)=-1.0e+39
-     swxupak(ij)=-1.0e+39
-     swxvpak(ij)=-1.0e+39
   end do
 end if
 

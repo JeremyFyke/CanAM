@@ -26,7 +26,7 @@ module phy_getmeta_mod
 #include <msg.h>
 #include <mu_gmm.hf>
 
-   include "buses.cdk"
+   include "buses.inc"
 
    public :: phy_getmeta, phy_getmeta_single, phy_getmeta_list, PATHLENGTH
 

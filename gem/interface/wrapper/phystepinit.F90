@@ -608,7 +608,7 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
      enddo
 
      do n = 1, ntrac
-        do k = 1, nk
+        do k = 1, nk - 1
            do i = 1, ni
               phys_arrays%sfrcrol(i, k, n) = 1.0
            end do

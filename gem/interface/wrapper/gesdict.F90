@@ -21,10 +21,10 @@ module gesdictmod
 
 #include <rmnlib_basics.hf>
 #include <msg.h>
-   include "buses.cdk"
+   include "buses.inc"
 
    logical, save :: buslck = .false.
-   
+
 contains
 
    !/@*
@@ -255,7 +255,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    !*@/
 #include <rmnlib_basics.hf>
 #include <msg.h>
-   include "buses.cdk"
+   include "buses.inc"
 
    integer, parameter :: MAXVALPERCHAR = 34
 

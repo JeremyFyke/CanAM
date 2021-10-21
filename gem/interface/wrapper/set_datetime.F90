@@ -21,7 +21,7 @@
    integer, intent(in) :: F_idt           !< Time step length (secs)
 
 #include <msg.h>
-#include "setaexe.cdk"
+#include "setaexe.inc"
 
    integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)

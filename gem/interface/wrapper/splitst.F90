@@ -67,7 +67,7 @@ contains
 
 #include <rmnlib_basics.hf>
 #include <msg.h>
-      include "buses.cdk"
+      include "buses.inc"
 
       integer, external :: str_split2keyval
 

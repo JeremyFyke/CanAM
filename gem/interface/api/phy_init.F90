@@ -37,7 +37,7 @@ module phy_init_mod
 #include <rmnlib_basics.hf>
 #include <msg.h>
 
-   include "tables.cdk"
+   include "tables.inc"
 
    integer, parameter :: HALO = 0
    integer, parameter :: RELAX_MODE = 0

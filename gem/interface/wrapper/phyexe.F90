@@ -78,7 +78,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   ! implicites
   !
-#include "setaexe.cdk"
+#include "setaexe.inc"
   !
   ! modules
   type(phys_arrays_type) :: phys_arrays

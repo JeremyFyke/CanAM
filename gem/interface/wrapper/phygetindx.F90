@@ -2,11 +2,11 @@
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
@@ -17,7 +17,7 @@
 recursive function phygetindx(F_varname_S,F_outname_S,F_inname_S,F_bus_S,F_index,F_param,F_npar) result(F_istat)
    use clib_itf_mod, only: clib_tolower, clib_toupper
    implicit none
-   !@objective Return params of var 
+   !@objective Return params of var
    !@arguments
    integer,intent(in) :: F_npar
    character(len=*),intent(inout) :: F_varname_S,F_outname_S,F_inname_S,F_bus_S
@@ -26,17 +26,17 @@ recursive function phygetindx(F_varname_S,F_outname_S,F_inname_S,F_bus_S,F_index
    integer :: F_istat
    !@author Michel Desgagne - April 2011
    !@revision
-   !  2011-06 Stephane Chamberland 
+   !  2011-06 Stephane Chamberland
    !@description
    !  Find matching F_varname_S (or F_outname_S if F_varname_S=='')
-   !  return 
+   !  return
    !      RMN_ERR on "no match"
    !      nb params on match (then F_varname_S,F_outname_S,F_bus_S,F_index,F_param are filled with values from phys gesdict provided values)
    !@/
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
 
-   include "buses.cdk"
+   include "buses.inc"
 
    integer :: nparams,idx,istat
    character(len=32) :: varname_S,outname_S,inname_S,bus_S

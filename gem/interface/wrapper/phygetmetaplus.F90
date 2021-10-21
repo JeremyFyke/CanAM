@@ -27,7 +27,7 @@ module phygetmetaplus_mod
 #include <msg.h>
 #include <mu_gmm.hf>
 
-   include "buses.cdk"
+   include "buses.inc"
 
    public :: phygetmetaplus, phygetmetaplus_single, phygetmetaplus_list, phymetaplus
 

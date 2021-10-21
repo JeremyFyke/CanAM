@@ -51,7 +51,7 @@ module phy_input_mod
 #include <msg.h>
 
    include "phyinput.inc"
-   include "buses.cdk"
+   include "buses.inc"
 
    integer, external :: phyent2per, phyfillbus
 

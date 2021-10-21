@@ -2,11 +2,11 @@
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
@@ -42,8 +42,6 @@ contains
 !!!#include <arch_specific.hf>
 #include <msg.h>
 
-    include "physteps.cdk"
-
     integer, external :: phyput_input_param
 
     integer, save :: pslic
@@ -58,12 +56,10 @@ contains
        call msg(MSG_ERROR,'(phy_step) Physics not properly initialized.')
        return
     endif
-    
+
     pslic = 0
-    step_kount  = F_stepcount
-    step_driver = F_stepdriver
     istat = WB_OK
-    istat = min(phyput_input_param(),istat)
+    istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
 
 !$omp parallel

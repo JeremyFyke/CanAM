@@ -39,7 +39,7 @@ contains
 #include <mu_gmm.hf>
 #include <msg.h>
 #include <rmnlib_basics.hf>
-      include "buses.cdk"
+      include "buses.inc"
 
       logical,parameter:: SHORTMATCH_L = .true.
       integer,parameter:: MYMAX = 2048
@@ -99,7 +99,7 @@ contains
             endif
          enddo
          deallocate(metalist, stat=istat)
- 
+
       end if IF_DEBUG
 
       F_istat = RMN_OK

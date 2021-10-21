@@ -249,17 +249,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !=======================================================================
   !     * constants.
   !
-  !>>>   Pass real*4 input to real*8 variables.
-  !      Minwei coded it temporally.
-  !sqflx=sqflx1
-  !shflx=shflx1
-  !tqflx=tqflx1
-  !thflx=thflx1
-  !dsmix=dsmix1
-  !qint =qint1
-  !hint =hint1
-  !<<<
-
   expm1 = exp( - 1.)
   csigma = 0.2
   icvsg = 0

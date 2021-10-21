@@ -37,7 +37,7 @@ function phygetvarlist2(F_varlist_S,F_varname_S,F_outname_S,F_inname_S, &
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
 
-   include "buses.cdk"
+   include "buses.inc"
    integer :: istat,vnlen,onlen,inlen,iadd
    character(len=PHY_MAXNAMELENGTH) :: varname_S,outname_S,inname_S,bus_s
    character(len=PHY_MAXNAMELENGTH), external :: bvstrip

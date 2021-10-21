@@ -15,10 +15,12 @@
 !-------------------------------------- LICENCE END --------------------------
 
 
-function phyput_input_param() result(istat)
+function phyput_input_param(step_kount, step_driver) result(istat)
    use, intrinsic :: iso_fortran_env, only: INT64
    use wb_itf_mod, only: WB_OK, WB_MSG_INFO, WB_REWRITE_MANY, WB_IS_LOCAL, wb_put, wb_verbosity
    implicit none
+   integer, intent(in) :: step_kount
+   integer, intent(in) :: step_driver
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
 
@@ -32,7 +34,6 @@ function phyput_input_param() result(istat)
 #include <msg.h>
 
    include "phyinput.inc"
-   include "physteps.cdk"
 
    integer :: options,iverb
    !-------------------------------------

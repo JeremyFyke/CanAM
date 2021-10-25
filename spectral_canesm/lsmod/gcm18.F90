@@ -1226,7 +1226,7 @@ real :: tnc_wg1(ip0j) !<
   real*8 :: curr_time !<
 
 #if (defined(radforce) || defined(rad_flux_profs))
-integer, dimension(levrf) :: lr !<
+integer, dimension(levrf) :: lrp !<
 #endif
   !
   !
@@ -1572,6 +1572,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
   integer :: nurad1
   integer :: nurad2
 #endif
+
+! Variables for radiative flux and heating rate profiles and radiative forcing
+integer :: nuscen
+integer :: nrf
+integer :: koff
 
 
 ! *  array of tracer control to indicate whether each tracer is advected or not
@@ -2588,7 +2593,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !     * call routine to get level values for saving radiative
 !     * forcing diagnostic flux arrays.
 !
-      call radflab(lr,levrf,ptoit,lh,ilev)
+      call radflab(lrp,levrf,ptoit,lh,ilev)
 #endif
   !
 #if defined radforce

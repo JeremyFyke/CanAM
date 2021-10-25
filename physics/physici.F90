@@ -1094,6 +1094,11 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg,im)           :: qgrot !<
   real,   dimension(ilg,im)           :: hfsrot !<
   real,   dimension(ilg,im)           :: qfsrot !<
+
+  ! Variables related to radiative flux and heating rate profiles
+  integer :: nrf ! Counter over diagnostic radiative transfer calculations
+  integer :: ll
+
   !
   !     * common blocks to hold index of water/ice tiles.
   !
@@ -3890,7 +3895,7 @@ real :: eplaunch
     phys_arrays%snowsrol(il)=phys_arrays%snowsrol(il)+snow   (il)*savebeg
     !
     swmod=(sfcurow(il)**2+sfcvrow(il)**2)**0.5
-    if (gmt==0. .or. kount==0) then
+    if (kount==kstart) then
       phys_arrays%srhnrow (il)=sfchrow(il)
       phys_arrays%srhxrow (il)=sfchrow(il)
       phys_arrays%stmxrow(il)=sfctrow(il)
@@ -3898,6 +3903,14 @@ real :: eplaunch
       phys_arrays%swxrow (il)=swmod
       phys_arrays%swxurow(il)=sfcurow(il)
       phys_arrays%swxvrow(il)=sfcvrow(il)
+    if (kount==kstart) then
+      srhnrow (il)=sfchrow(il)
+      srhxrow (il)=sfchrow(il)
+      stmxrow(il)=sfctrow(il)
+      stmnrow(il)=sfctrow(il)
+      swxrow (il)=swmod
+      swxurow(il)=sfcurow(il)
+      swxvrow(il)=sfcvrow(il)
     else
       if (sfchrow(il)<phys_arrays%srhnrow(il)) then
         phys_arrays%srhnrow (il)=sfchrow(il)

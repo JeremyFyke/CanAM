@@ -11,7 +11,6 @@ module rad_force2
   !     * feb 07/2011 - m.lazare. unused "curr_time" removed.
   !     * may 08/2010 - m.lazare. radforce update directive changed to cpp.
   !     * feb 15/2009 - l.solheim. previous version radforce.
-  use msizes, only : ip0j
   implicit none
 #if defined radforce
 

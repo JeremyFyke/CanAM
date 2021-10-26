@@ -3903,14 +3903,6 @@ real :: eplaunch
       phys_arrays%swxrow (il)=swmod
       phys_arrays%swxurow(il)=sfcurow(il)
       phys_arrays%swxvrow(il)=sfcvrow(il)
-    if (kount==kstart) then
-      srhnrow (il)=sfchrow(il)
-      srhxrow (il)=sfchrow(il)
-      stmxrow(il)=sfctrow(il)
-      stmnrow(il)=sfctrow(il)
-      swxrow (il)=swmod
-      swxurow(il)=sfcurow(il)
-      swxvrow(il)=sfcvrow(il)
     else
       if (sfchrow(il)<phys_arrays%srhnrow(il)) then
         phys_arrays%srhnrow (il)=sfchrow(il)

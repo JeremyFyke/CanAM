@@ -11,8 +11,8 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst,nlatj, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev, &
-  ! Additional optional variables required by gas-phase chemistry
-                     chnrya, chnryb, irnpos, wflxrow)
+  ! Additional optional variable required by gas-phase chemistry
+                     wflxrow)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -82,8 +82,8 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   !          *wetdep4*       calculates wet deposition
   !          *wetdep4gasphs* calculates wet deposition for gas-phase species
   !
-  use chem_params_mod,   only: jpwetr, nwflx
   use phys_parm_defs,    only: switch_gas_chem
+  use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
@@ -151,9 +151,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
-  ! Fields required for wet deposition of gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in), optional :: irnpos
-  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  ! Field required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
 
   ! Local variables used when switch_gas_chem is on

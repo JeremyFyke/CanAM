@@ -3,6 +3,14 @@
 !!
 !! @author David Plummer, J.de Grandpre, S.R.Beagley
 !
+module mamchmf2_mod
+
+implicit none ; private
+
+public :: mamchmf2
+
+contains
+
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
@@ -104,6 +112,7 @@
   ! Locally defined work arrays
   integer, dimension(100) :: nleft
   integer, dimension(ilg,ilev) :: iconv
+  integer :: ii
 
   real, dimension(jpspcs,ilg,ilev) :: an0, an2   !< gas-phase species arrays
   real, dimension(ilg,ilev,12) :: an3  !< heterogeneous chemistry species array
@@ -111,9 +120,11 @@
   real, dimension(jpnewt,jpnewt+1) :: fb
   real, dimension(2,ilg,ilev) :: csadwrk
 
-  ! Variables for BLAS routines
-  !integer*4 ijacdim, info, inrhs, ipiv(100)    --> for Dgetrs, Dgetrf
-  integer :: ijacdim, info, inrhs, ipiv(100)    !-> for Sgetrs, Sgetrf
+  ! Variables for BLAS/LAPACK routines
+  !integer (kind=4) :: ijacdim, info, inrhs, ipiv(100)    !< for Dgetrs, Dgetrf
+  integer :: ijacdim, info, inrhs, ipiv(100)    !< for Sgetrs, Sgetrf
+  !integer, parameter :: wp = kind(1.0e0)
+  !real (kind=wp), dimension(jpnewt,jpnewt+1) :: fb
   !
   ! Common block to hold word size
   integer :: machine, intsize !<
@@ -464,31 +475,35 @@
                         pcdelt, co2_ppm, jpnewt, jpspcs)
 
         ijacdim = jpnewt
-        if (machine==2) then
-          call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
-          if (info /= 0) then
-            write(6,*) "mamchmf2: SINGULAR MATRIX - stopping"
-            call flush(6)
-            call xit ('MAMCHMF',-16)
-            stop
-          endif
-     !  else
-     !    call dgetrf (ijacdim,ijacdim,fb,ijacdim,ipiv,info)
+        if (k==9 .and. i==66 .and. it==1) then
+          write(6,*) "fb, k=9, i=66, it=1"
+          do j = 1, jpnewt+1 ; write(6,*) fb(:,j) ; enddo
+          write(6,*) " "
+          write(6,*) "arj, k=9, i=66, it=1"
+          do j = 1, jpntjv ; write(6,*) arj(j,i,k) ; enddo
+        endif
+
+        call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
+        
+        if (info /= 0) then
+          write(6,*) "mamchmf2 (sgetrF):"
+          write(6,*) "SINGULAR MATRIX - stopping", k, i, it
+          write(6,*) " arj:", arj(:,i,k)
+          write(6,*) " "
+          call flush(6)
+          call xit ('MAMCHMF2',-16)
+          stop
         endif
 
         inrhs = 1
-        if (machine==2) then
-          call sgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
-                       fb(:,jpnewt+1), ijacdim, info)
-          if (info /= 0) then
-            write(6,*) "mamchmf2: SINGULAR MATRIX - stopping"
-            call flush(6)
-            call xit ('MAMCHMF',-16)
-            stop
-          endif
-     !  else
-     !    call dgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
-     !                 fb(:,JPNEWT+1), ijacdim, info)
+        call sgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
+                     fb(:,jpnewt+1), ijacdim, info)
+        if (info /= 0) then
+          write(6,*) "mamchmf2 (sgetrS):"
+          write(6,*) "SINGULAR MATRIX - stopping", k, i, it
+          call flush(6)
+          call xit ('MAMCHMF',-16)
+          stop
         endif
 
         ! Update the species concentrations
@@ -780,3 +795,5 @@
   !
   return
   end subroutine mamchmf2
+
+end module mamchmf2_mod

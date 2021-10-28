@@ -7,8 +7,7 @@ module chem_params_mod
 
   ! This module contains all parameters required by the gas-phase chemistry
   ! routines. They used to be spread out among the subroutines or in the sizes
-  ! file psizes_19. Parameter nsgchem will have its final home on the new
-  ! general tracer input module.
+  ! file psizes_19.
 
   implicit none
 
@@ -27,19 +26,49 @@ module chem_params_mod
   integer, parameter :: nvdep=6    !< number of dry deposition velocities
   integer, parameter :: nchdg=14   !< number of 3-D chemical diagnostic fields
   integer, parameter :: nwflx=6    !< no. diagnostic chem fluxes accumulated
-  !integer, parameter :: nsgchem=61 !< total number of gas-phase chem tracers
   integer, parameter :: jpnrks=114 !< total gas-phase chemical reactions
   integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
-
-  ! Emergency solution until parameter nsgchem is on the new tracer module.
-  !integer, dimension(nsgchem) :: indgchem  !< array of indices for gas tracers
-  !data indgchem / 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,16,17,18,19,20, &
-  !               21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40, &
-  !              41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61/
 
   ! Julian mid-month days, required by subroutines getsfsa, getemis, getacem
   integer, dimension(12) :: mmd
   data mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350/
+
+  ! Index numbers for wet-deposition calculations of trace gas species,
+  ! required by subroutine physici.F90
+  integer, dimension(jpwetr) :: irnpos   !< tracers undergoing wet deposition
+
+  ! Constants for Henry's Law used for moderately soluble species.
+  ! The last three are assumed to be almost completely in liquid phase.
+  ! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been 
+  ! expressed as H = A exp(B*(1/T - 1/T_o)) where T_o=298K
+  !          H2O2,     HNO4,     HCHO      CH3OOH,  HNO3  HBr,  HCl
+  real, parameter :: chnrya(jpwetr) = &
+        (/ 8.70E+04, 1.20E+04, 3.23E+03, 3.00E+02, 0.0, 0.0, 0.0 /)
+  real, parameter :: chnryb(jpwetr) = &
+        (/  7290.0,   6900.0,  7100.0,   5280.0,   0.0, 0.0, 0.0 /)
+
+  ! Former common block JVALUE, for photolysis rate look-up table values.
+  ! The file (Fortran binary) from which these are read was originally written
+  ! in double precision. The gcm13e model and its gcm18 successor was run at
+  ! 64-bit precision and there was no need to specify the kind or precision of
+  ! the variables below. CanAM5, on the other hand, is run at 32-bit precision,
+  ! so double precision must be specified.
+  ! The internet says: "double precision" is 77 like shag carpets and corduroy;
+  ! specify "kind" instead. Another internet tentacle says: "kind=8" is gauche,
+  ! and there are better ways that will retain the same precision relative to
+  ! the compiler, regardless of compiler/platform changes. Trying this below. 
+  ! These variables are needed in gcm18.F90, for reading the external files, 
+  ! and in chem3.F90, for photolysis calculations.
+  integer, parameter :: dp = kind(1.0d0)
+  integer (kind=dp), dimension(jpnjt1) :: jpidx1
+  integer (kind=dp), dimension(jpnjt2) :: jpidx2
+
+  real (kind=dp), dimension(jpnalb) :: qralb
+  real (kind=dp), dimension(jpntoz) :: qo3srat
+  real (kind=dp), dimension(jpntpl) :: qo3c, qpref
+  real (kind=dp), dimension(jpntsza) :: qzenang
+  real (kind=dp), dimension(jpnjt1,jpntpl,jpntsza,jpntoz) :: rjvtab1
+  real (kind=dp), dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb) :: rjvtab2
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.

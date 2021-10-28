@@ -1,26 +1,41 @@
-#include "cppdef_config.h"
-
 !>\file
 !>\brief Purpose: Main driver for gas-phase chemistry
 !!
 !! @author David Plummer
 
+module chem3_main_mod
+
+implicit none ; private
+
+public :: chem3
+
+contains
+
   subroutine chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow,  &
                     wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,     &
                     sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, rjvtab1, rjvtab2, qo3c, qpref,    &
-                    qzenang, qo3srat, qralb, jpidx1, jpidx2, dtadv, savetr,  &
+                    throw, tfrow, cszchem, dtadv, savetr,  &
                     iday, kount, il1, il2, lev, msg, nbs, linto3, lpphc)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
-  use tracers_info_mod, only: ntracgas, modl_tracers
+  use tracers_info_mod, only: ntracgas, modl_tracers,    &
+! Formerly common block ITRIND
+                              itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
+                              ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
+                              itf1, itf2, itf3, itf4, itf5, itf6, itcb, itbf, &
+                              itdb, itny, itcy, itcz, itbz, itta, ittb, itx1, &
+                              itx2, itx3, ito1, itoo, ito3, itn1, itn2, itn3, &
+                              itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
+                              itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
+                              itm2, itc2, itbga1, itshno, itsh2o
+
   use chem_photo_mod, only  : photolysis2, jayno, cldcorr
   use chemistry_mod, only   : chemheat
-  use chem_params_mod, only : jpnjt1, jpnjt2, jpntjv, jpntpl, jpntsza, jpntoz, &
-                              jpnalb, nsfcem, nvdep, nchdg, nwflx, jpnrks
+  use mamchmf2_mod, only    : mamchmf2
+  use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks
   use msizes, only          : ilg, ilev, ntrac
 
   implicit none
@@ -29,17 +44,10 @@
   common /mpinfo/ mynode
 
   integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs
-  integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
-  integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
-
   logical, intent(in) :: linto3, lpphc
 
   real, intent(in) :: dtadv, savetr
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
-  real (kind=8), dimension(jpntpl), intent(in) :: qo3c, qpref
-  real (kind=8), dimension(jpntsza),intent(in) :: qzenang
-  real (kind=8), dimension(jpntoz), intent(in) :: qo3srat
-  real (kind=8), dimension(jpnalb), intent(in) :: qralb
 
   real, dimension(ilg,ilev), intent(in) :: acemphs, clifrow, emisln, sfsaphs
   real, dimension(ilg,ilev), intent(in) :: shj, ssadphs
@@ -47,9 +55,6 @@
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
-  real (kind=8), dimension(jpnjt1,jpntpl,jpntsza,jpntoz), intent(in) :: rjvtab1
-  real (kind=8), dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb),     &
-                                                          intent(in) :: rjvtab2
 
   real, dimension(ilg,lev), intent(inout) :: qrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
@@ -85,48 +90,6 @@
   real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
 
   integer, parameter :: jpiter=99         !< maximum number of iterations in the chemistry solver
-
-  ! Type declarations for the default tracer index numbers
-  integer :: ilwc, iiwc, ibco, ibcy, ioco, iocy, issa, issc
-  integer :: idua, iduc, idms, iso2, iso4, ihpo, ih2o, ico2
-  ! Additional tracer index numbers required by gas-phase chemistry
-  integer :: itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, ithb
-  integer :: itmm, itco, itha, itmh, ithd, itc7, itc4, itf1, itf2
-  integer :: itf3, itf4, itf5, itf6, itcb, itbf, itdb, itny, itcy
-  integer :: itcz, itbz, itta, ittb, itx1, itx2, itx3, ito1, itoo
-  integer :: ito3, itn1, itn2, itn3, itn4, itc1, itc6, itc3, itbc
-  integer :: itc5, itbr, itbo, itob, itbn, itt6, ith0, ithh, itoc
-  integer :: ith1, ith2, itm2, itc2, itbga1, itshno, itsh2o
-
-  ! Common block itrind holds all those index numbers, until the day it
-  ! will be rendered obsolete by a module (under construction).
-#if (defined(pla) && defined(pam))
-  common /itrind/ ilwc, iiwc, idms, iso2, ihpo, ih2o
-  common /itrind/ iso4, ibco, ibcy, ioco, iocy, issa, issc, idua, iduc
-  common /itrind/ ia01, ia02, ia03, ia04, ia05
-  common /itrind/ ia06, ia07, ia08, ia09, ia10
-  common /itrind/ ia11, ia12, ia13, ia14, ia15
-  common /itrind/ ia16, ia17, ia18, ia19, ia20
-  common /itrind/ ia21, ia22, ia23, ia24, ia25
-  common /itrind/ ia26, ia27, ia28, ia29, ia30
-  common /itrind/ ia31, ia32, ia33, ia34, ia35
-  common /itrind/ ia36, ia37, ia38, ia39, ia40
-  common /itrind/ ia41, ia42, ia43, ia44, ia45
-  common /itrind/ ia46, ia47, ia48, ia49, ia50
-  common /itrind/ igs6, igsp, ico2
-#elif defined (gaschem)
-  common /itrind/ ilwc, iiwc, ibco, ibcy, ioco, iocy, issa, issc
-  common /itrind/ idua, iduc, idms, iso2, iso4, ihpo, ih2o, ico2
-  common /itrind/ itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, ithb, itmm, &
-                  itco, itha, itmh, ithd, itc7, itc4, itf1, itf2, itf3, itf4, &
-                  itf5, itf6, itcb, itbf, itdb, itny, itcy, itcz, itbz, itta, &
-                  ittb, itx1, itx2, itx3, ito1, itoo, ito3, itn1, itn2, itn3, &
-                  itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, itob, itbc, &
-      itbn, itt6, ith0, ithh, ith1, ith2, itm2, itc2, itbga1, itshno, itsh2o
-#else
-  common /itrind/ ilwc, iiwc, ibco, ibcy, ioco, iocy, issa, issc
-  common /itrind/ idua, iduc, idms, iso2, iso4, ihpo, ih2o, ico2
-#endif
 
 ! -----------------------------------------------------------------------------
 
@@ -279,13 +242,12 @@
   ! J-VALUE CALCULATION
   !
   ! Clear-sky rates interpolated from the look-up table
-  call photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol, rjvtab1,    &
-                    rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb,     &
-                    jpidx1, jpidx2, il1, il2, ilg, ilev, nbs)
+  call photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol,    &
+                    il1, il2, ilg, ilev, nbs)
 
   ! In-line calculation of J(NO) (D.Plummer, fall 2004)
   call jayno (ajv, apm, airrow, cszchem, ozcrow, nocrow, qconst,  &
-              jpntjv, il1, il2, ilg, ilev)
+              il1, il2, ilg, ilev)
 
   ! Save clear-sky photolysis rates for diagnostics, targetting O3 -> (O1D) 
   ! and NO2 -> NO + O
@@ -298,7 +260,7 @@
 
   ! Correction of clear-sky rates for clouds  BW: a work in progress sez Dave
   ! call cldcorr(ajv, csalrol, cszchem, cmtx, tac, cg, omega, zpos,  &
-  !              shj, shtj, rjvtab2, vppi, lon, il1, il2, ilg, ilev, &
+  !              shj, shtj, vppi, lon, il1, il2, ilg, ilev, &
   !              lev, ilevcs, ilevcf, ilevc, nintsw)
 
   ! Save photolysis rates after cloud correction for diagnostics,
@@ -433,3 +395,5 @@
 
   return
   end subroutine chem3
+
+end module chem3_main_mod

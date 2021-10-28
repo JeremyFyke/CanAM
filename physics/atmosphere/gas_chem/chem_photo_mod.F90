@@ -13,9 +13,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol, rjvtab1,   &
-                          rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb,    &
-                          jpidx1, jpidx2, il1, il2, ilg, ilev, nbs)
+  subroutine photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol,   &
+                          il1, il2, ilg, ilev, nbs)
 
   ! ---------------------------------------------------------------------------
   ! This subroutine finds appropriate values of photolysis rates in the 
@@ -25,24 +24,15 @@ contains
   ! Calls interp2.f.
   ! ---------------------------------------------------------------------------
 
-  use chem_params_mod, only : jpntjv, jpnjt1, jpnjt2, jpntpl, jpntsza, &
-                              jpntoz, jpnalb
+  use chem_params_mod, only : jpntjv, jpntpl, jpntsza, qpref, qzenang
+
   implicit none
 
   integer, intent(in) :: il1, il2, ilev, ilg, nbs
-  integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
-  integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
 
   real, dimension(ilg), intent(in) :: asza
-  real (kind=8), dimension(jpntpl),  intent(in) :: qo3c, qpref
-  real (kind=8), dimension(jpntsza), intent(in) :: qzenang
-  real (kind=8), dimension(jpntoz),  intent(in) :: qo3srat
-  real (kind=8), dimension(jpnalb),  intent(in) :: qralb
   real, dimension(ilg,ilev),intent(in) :: apm, ozcrow
   real, dimension(ilg,nbs), intent(in) :: csalrol
-  real (kind=8), dimension(jpnjt1,jpntpl,jpntsza,jpntoz), intent(in) :: rjvtab1
-  real (kind=8), dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb), &
-                                                          intent(in) :: rjvtab2
 
   real, dimension(ilg,ilev), intent(out) :: zpos
   real, dimension(jpntjv,ilg,ilev), intent(out) :: ajv
@@ -88,9 +78,7 @@ contains
         sralb = csalrol(ii,1)
 
         call interp2 (ajv(1,ii,ik), zpos(ii,ik), ozcrow(ii,ik), asza(ii),  &
-                      apm(ii,ik), sralb, zs, qsh,             &
-                      rjvtab1, rjvtab2, qo3c, qpref, qzenang, &
-                      qo3srat, qralb, jpidx1, jpidx2, impt)
+                      apm(ii,ik), sralb, zs, qsh, impt)
       enddo
     endif
   enddo
@@ -115,32 +103,23 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine interp2 (ajv, zpos, pto3, pang, pr, sralb, zs, qsh, &
-                      rjvtab1, rjvtab2, qo3c, qpref, qzenang,    &
-                      qo3srat, qralb, jpidx1, jpidx2, impt)
+  subroutine interp2 (ajv, zpos, pto3, pang, pr, sralb, zs, qsh, impt)
 
   ! --------------------------------------------------------------------------
   use chem_params_mod, only : jpntjv, jpnjt1, jpnjt2, jpntpl, jpntsza, &
-                              jpntoz, jpnalb
+                              jpntoz, jpnalb, &
+                              jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
+                              qzenang, rjvtab1, rjvtab2
   implicit none
 
   integer, intent(in) :: impt
-  integer (kind=8), dimension(jpnjt1), intent(in) :: jpidx1
-  integer (kind=8), dimension(jpnjt2), intent(in) :: jpidx2
 
   real, intent(in) :: pto3     !< ozone column
   real, intent(in) :: pang     !< solar zenith angle
   real, intent(in) :: pr       !< pressure of mid point of layer (Pa)
   real, intent(in) :: sralb    !< surface albedo
   real, intent(in) :: qsh
-  real, dimension(400),     intent(in) :: zs
-  real (kind=8), dimension(jpntpl),  intent(in) :: qo3c ,qpref
-  real (kind=8), dimension(jpntsza), intent(in) :: qzenang
-  real (kind=8), dimension(jpntoz),  intent(in) :: qo3srat
-  real (kind=8), dimension(jpnalb),  intent(in) :: qralb
-  real (kind=8), dimension(jpnjt1,jpntpl,jpntsza,jpntoz), intent(in) :: rjvtab1
-  real (kind=8), dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb),     &
-                                                          intent(in) :: rjvtab2
+  real, dimension(400), intent(in) :: zs
 
   real, intent(out) :: zpos  !< position of current point in the height index of the J-value look-up table
   real, dimension(jpntjv), intent(out) :: ajv  !< photolysis rates
@@ -254,7 +233,7 @@ contains
          + weight(2,2,1)*rjvtab1(nn,iz1,ia1,i3) &
          + weight(2,2,2)*rjvtab1(nn,iz1,ia1,i31)
 
-    if (qsum <= 0.0) qsum=0.
+    if (qsum <= 0.0) qsum=0.0
     ajv(jpidx1(nn)) = exp(-qfak*qsum)
   enddo
 
@@ -291,7 +270,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine jayno (ajv, apm, airrow, cszchem, ozcrow, nocrow, qconst,  &
-                   jpntjv, il1, il2, ilg, ilev)
+                    il1, il2, ilg, ilev)
 
   ! ----------------------------------------------------------------------------
   ! This subroutine calculates the photolysis rate for NO, which overwrites 
@@ -304,9 +283,10 @@ contains
   ! Called by chem3.f.
   ! ---------------------------------------------------------------------------
 
+  use chem_params_mod, only : jpntjv
   implicit none
 
-  integer, intent(in) :: il1, il2, ilev, ilg, jpntjv
+  integer, intent(in) :: il1, il2, ilev, ilg
 
   real, intent(in) :: apm(ilg,ilev)    !< pressure on model levels (Pa)
   real, intent(in) :: airrow(ilg,ilev) !< background number density (molecules cm-3)
@@ -394,7 +374,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine cldcorr (ajv, alswrol, cszchem, cmtx, tac, cg, omega, zpos,  &
-                      shj, shtj, rjvtab2, vppi, lon, il1, il2, ilg, ilev, &
+                      shj, shtj, vppi, lon, il1, il2, ilg, ilev, &
                       lev, ilevcs, ilevcf, ilevc, nintsw)
 
   ! ---------------------------------------------------------------------------
@@ -410,7 +390,7 @@ contains
   !     from chem3.F90 is blocked. "A work in progress", sez Dave.
   ! ---------------------------------------------------------------------------
 
-  use chem_params_mod, only : jpntjv, jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
+  use chem_params_mod, only : jpntjv, jpnjt2, jpnalb, rjvtab2
   implicit none
 
   integer, intent(in) :: il1,il2, ilev,ilevc,ilevcf,ilevcs, ilg,lon,lev, nintsw
@@ -421,7 +401,6 @@ contains
   real, dimension(ilg, lev), intent(in) :: shtj
   real, dimension(ilg,lev+1,lev+1), intent(in) :: cmtx
   real, dimension(ilg,nintsw, lev), intent(in) :: cg, omega, tac
-  real, dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb), intent(in) :: rjvtab2
 
   real, dimension(jpntjv,lon,ilevc), intent(inout) :: ajv
 

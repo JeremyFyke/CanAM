@@ -453,7 +453,9 @@ program gcm18
   use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
   use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
                               jpntoz, levssad, nlvarc, nchdg, nlso4,   &
-                              nsfcem, nvdep, nwflx, zed
+                              nsfcem, nvdep, nwflx, zed, &
+                              jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
+                              qzenang, rjvtab1, rjvtab2, idx_help
 #if defined mam
       use mamrad_sizes
 #endif
@@ -1214,9 +1216,11 @@ real :: tnc_wg1(ip0j) !<
   ! * Level information for stratospheric aerosols
   integer, dimension(levsa) :: lsa !<
   !
-  ! Additional tables and variables related to gas-phase chemistry.
+  ! Additional variables related to gas-phase chemistry.
   integer :: nuacftem, nujtab1, nujtab2, nusfcem, nussad, nuso4  !< unit numbers
   integer :: itjtab, jj, ll
+  integer, parameter :: dp = kind(1.0d0)
+  integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
   integer, dimension(nlvarc)  :: lace !< Level information for aircraft emissions for gas-phase chemistry
   integer, dimension(levssad) :: lsad !< Level information for stratospheric aerosol surface area
 
@@ -1225,16 +1229,6 @@ real :: tnc_wg1(ip0j) !<
   
   logical :: linto3, lpphc
   common /chsw/ linto3, lpphc
-  
-  ! Common block for photolysis rate look-up tables for gas-phase chemistry.
-  integer (kind=8) :: jp1, jp2, jp3, jp4, jp5    !< J-table dimensions
-  integer (kind=8) :: jpidx1, jpidx2
-
-  real (kind=8) :: qzenang, qo3srat, qralb, qo3c, qpref, rjvtab1, rjvtab2
-  common /jvalue/ rjvtab1(jpnjt1,jpntpl,jpntsza,jpntoz),         &
-                  rjvtab2(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb),  &
-                  qo3c(jpntpl), qpref(jpntpl), qzenang(jpntsza), &
-                  qo3srat(jpntoz), qralb(jpnalb), jpidx1(jpnjt1), jpidx2(jpnjt2)
   ! End additional gas-phase chemistry variables
   !
   ! * 8 byte variables to hold time in years info used by interpolation
@@ -2274,8 +2268,8 @@ real, target  , dimension(205120) :: flatupak !<
     end if
   end do
   if (nnadv/=ntracn) then
-    print *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-    print *, ' NNADV, NTRACN = ',nnadv,ntracn
+    print *, 'MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+    print *, ' NNADV, NTRACN = ',nnadv, ntracn
     call xit('GCM',-10)
   end if
   !
@@ -2589,7 +2583,7 @@ real, target  , dimension(205120) :: flatupak !<
   !  * skip ensuing routine; otherwise call it to set lx to input data
   !  * set pressure levels.
   !    write(6,*)'ioxtyp = ',ioxtyp
-      if(ioxtyp.eq.0) then
+      if(ioxtyp == 0) then
          do l=1,ilev
             lx(l)=lh(l)
          enddo
@@ -2839,14 +2833,15 @@ endif
   !
   if (switch_gas_chem) then
 
-    ! * Read in the photolysis rate look-up table.
+    ! * Read in the first photolysis rate look-up table.
     write(6,*) "gcm18: reading albedo-independent J-table from unit", nujtab1
     read(nujtab1) jp1, jp2, jp3, jp4
     itjtab = abs(jp1-jpnjt1) + abs(jp2-jpntpl) + abs(jp3-jpntsza) &
            + abs(jp4-jpntoz)
-    write(6,*) "gcm18: incoming jtable dimensions", jp1, jp2, jp3, jp4
-    write(6,*) "  jpnjt1, jpntpl, jpntsza, jpntoz", jpnjt1, jpntpl, &
-                                                              jpntsza, jpntoz
+    write(6,*) "gcm18: incoming jtable dimensions:"
+    write(6,*) jp1, jp2, jp3, jp4
+    write(6,*) "gcm18: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
+    write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
 ! To do: a XIT call would be better here
     if (itjtab /= 0) then
       stop "gcm18 (A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
@@ -2859,12 +2854,17 @@ endif
     read(nujtab1) (qo3c(ii),ii=1,jpntpl)
     read(nujtab1) (qpref(ii),ii=1,jpntpl)
 
-    write(6,*) "gcm18: Pressure range in J-value look-up table 1"
-    write(6,'(1p2e12.4)') qpref(1), qpref(jpntpl)
-    write(6,*) "            SZAs in look-up table"
-    write(6,'(8f8.2)') (qzenang(ii),ii=1,jpntsza)
-    write(6,*) "            Fractions of a standard O3 column"
-    write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
+    if (mynode == 0) then
+      write(6,*) "gcm18 gas-chem: A) Read from look-up table 1:"
+      write(6,*) "                   jpidx1 indices"
+      write(6,'(19i8)') (jpidx1(ii),ii=1,jpnjt1)
+      write(6,*) "                   SZA (qzenang)"
+      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
+      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
+      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
+      write(6,*) "      qo3c, index 1, jpntl", qo3c(1), qo3c(jpntpl)
+      write(6,*) "     qpref, index 1, jpntl", qpref(1), qpref(jpntpl)
+    endif
 
     ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
     if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
@@ -2879,15 +2879,17 @@ endif
         read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
       enddo
     enddo
+    if (mynode==0) write(6,*) "gcm18: rjvtab1", rjvtab1(1,2,3,4)
 
-    ! Read in the surface albedo-dependent rates
+    ! Read in the rates dependent on surface albedo (second table)
     write(6,*) "gcm18: reading albedo-dependent J-table from unit", nujtab2
     read(nujtab2) jp1, jp2, jp3, jp4, jp5
     itjtab = abs(jp1-jpnjt2) + abs(jp2-jpntpl)        &
            + abs(jp3-jpntsza) + abs(jp4-jpntoz) + abs(jp5-jpnalb)
-    write(6,*) "gcm18: incoming jtable dimensions", jp1, jp2, jp3, jp4, jp5
-    write(6,*) "  jpntjv, jpntpl, jpntsza, jpntoz, jpnalb"
-    write(6,*) "  ", jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
+    write(6,*) "gcm18: incoming jtable dimensions:"
+    write(6,*) jp1, jp2, jp3, jp4, jp5
+    write(6,*) "gcm18: compare to jpntjv, jpntpl, jpntsza, jpntoz, jpnalb:"
+    write(6,*) jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
 
     if (itjtab /= 0) then
       stop "gcm18 (B) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
@@ -2901,16 +2903,23 @@ endif
     read(nujtab2) (qo3c(ii),ii=1,jpntpl)
     read(nujtab2) (qpref(ii),ii=1,jpntpl)
 
-    write(6,*) "gcm18: Pressure range in J-value look-up table 2"
-    write(6,'(1P2E12.4)') qpref(1), qpref(jpntpl)
-    write(6,*) "            SZAs in look-up table"
-    write(6,'(8F8.2)') (qzenang(ii),ii=1,jpntsza)
-    write(6,*) "            Fractions of a standard O3 column"
-    write(6,'(8F8.2)') (qo3srat(ii),ii=1,jpntoz)
+    if (mynode == 0) then
+      write(6,*) "gcm18 gas-chem: B) Read in from look-up table 2:"
+      write(6,*) "                   jpidx2 indices"
+      write(6,'(22i8)') (jpidx2(ii),ii=1,jpnjt2)
+      write(6,*) "                   SZA (qzenang)"
+      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
+      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
+      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
+      write(6,*) "                   Albedo (qralb)"
+      write(6,'(4f8.2)') (qralb(ii),ii=1,jpnalb)
+      write(6,*) "      qo3c at k=1, jpntl", qo3c(1), qo3c(jpntpl)
+      write(6,*) "     qpref at k=1, jpntl", qpref(1), qpref(jpntpl)
+    endif
 
     ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
     if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
-      write(6,*) "gcm18: bad ordering of vertical levels in J-tables"
+      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
       write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
       write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
       stop "gcm18: stopping"
@@ -2923,6 +2932,7 @@ endif
         enddo
       enddo
     enddo
+    if (mynode==0) write(6,*) "gcm18: rjvtab2", rjvtab2(1,2,3,4,5)
     !
   endif  ! end conditional on switch_gas_chem
   !

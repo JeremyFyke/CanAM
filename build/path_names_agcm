@@ -419,9 +419,9 @@
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
 ../physics/atmosphere/gas_chem/read_def_arrays_mod.F90
-../physics/atmosphere/gas_chem/chem3.F90
+../physics/atmosphere/gas_chem/chem3_main_mod.F90
 ../physics/atmosphere/gas_chem/chem_photo_mod.F90
-../physics/atmosphere/gas_chem/mamchmf2.F90
+../physics/atmosphere/gas_chem/mamchmf2_mod.F90
 ../physics/atmosphere/gas_chem/mam_chem_mod.F90
 ../physics/atmosphere/gas_chem/vdep_mod.F90
 ../physics/atmosphere/gas_chem/chemistry_mod.F90

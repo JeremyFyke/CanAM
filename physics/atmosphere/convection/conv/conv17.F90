@@ -19,8 +19,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                    ilev, ilevm, lev, ilg, il1, il2, rgas, grav, cpres,  &
                    delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
                    ifizcon, ntrac, itrac, ipam, lstag,                  &
-  ! Additional optional variables used by gas-phase chemistry:
-                  chnrya, chnryb, irnpos, wflxrow)
+  ! Additional optional variable used by gas-phase chemistry:
+                  wflxrow)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -262,7 +262,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !     ******************************************************************
   !
   use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
-  use chem_params_mod,  only: jpwetr, nwflx
+  use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
@@ -326,8 +326,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in), optional :: irnpos
-  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
   real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):

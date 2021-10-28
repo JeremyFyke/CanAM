@@ -565,29 +565,23 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
-  use chem_params_mod
-  use tracers_info_mod, only: itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
-                              ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
-                              itf1, itf2, itf3, itf4, itf5, itf6, itcb, itbf, &
-                              itdb, itny, itcy, itcz, itbz, itta, ittb, itx1, &
-                              itx2, itx3, ito1, itoo, ito3, itn1, itn2, itn3, &
-                              itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
-                              itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
-                              itm2, itc2, itbga1, itshno, itsh2o
   use solvar2, only : solv
 #if defined (mam)
-      use mamrad_sizes
+  use mamrad_sizes
 #endif
 #if (defined(pla) && defined(pam))
-      use duparm1, only : cuscpla
-      use compar
-      use sdemi
+  use duparm1, only : cuscpla
+  use compar
+  use sdemi
+#endif
+#if defined (gaschem)
+  use chem3_main_mod, only : chem3
 #endif
 #if defined (radforce)
-      use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
+  use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
 #endif
 #if defined (use_cosp)
-      use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
+  use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
                              pp_vtau_background,         &
@@ -598,9 +592,14 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                              switch_zero_thermal_source, &
                              switch_gas_chem
   use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
-  use tracers_info_mod, only: modl_tracers, iiwc,ilwc,ih2o, ico2,iso2,iso4, &
-                              ibco,ibcy,ioco, iocy,issa,issc, idua,iduc,    &
-                        igs6,igsp,ihpo, itraflx, iaindt, ntracp, co2_xsfxcorr
+  use tracers_info_mod, only: modl_tracers, itraflx, iaindt, co2_xsfxcorr, &
+                              iiwc, ilwc, ih2o, ico2, iso2, iso4, ibco, ibcy, &
+                              ioco, iocy, issa, issc, idua, iduc, igs6, igsp, &
+                              ihpo, ntracp, &
+                              itn5, ithx, itn7, ithb, itha, itmh, itc7, ito3
+  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, irnpos, &
+  ! These are needed because they are dimensions of chem arrays on comrow12
+                              nchdg, nvdep, nwflx
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -791,29 +790,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real :: zero
 
   ! Used with gas-phase chemistry:
-  ! For wet-deposition calculations of trace gas species:
-  integer, dimension(jpwetr) :: irnpos   !< tracers undergoing wet deposition
-  !
-  ! Constants for Henry's Law used for moderately soluble species.
-  ! The last three are assumed to be almost completely in liquid phase.
-  ! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been 
-  ! expressed as H = A exp(B*(1/T - 1/T_o)) where T_o=298K
-  !          H2O2,     HNO4,     HCHO      CH3OOH,  HNO3  HBr,  HCl
-  real, parameter :: chnrya(jpwetr) = &
-        (/ 8.70E+04, 1.20E+04, 3.23E+03, 3.00E+02, 0.0, 0.0, 0.0 /)
-  real, parameter :: chnryb(jpwetr) = &
-        (/  7290.0,   6900.0,  7100.0,   5280.0,   0.0, 0.0, 0.0 /)
-  !
-  ! Additional tables and variables related to gas-phase chemistry.
-  integer (kind=8) ::  jpidx1, jpidx2
-  real  (kind=8)   :: rjvtab1, rjvtab2, qo3c, qpref, qzenang, qo3srat, qralb
   real :: savetr
-  ! Common block for photolysis rate look-up tables for gas-phase chemistry.
-  common /jvalue/ rjvtab1(jpnjt1,jpntpl,jpntsza,jpntoz),         &
-                  rjvtab2(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb),  &
-                  qo3c(jpntpl), qpref(jpntpl), qzenang(jpntsza), &
-                  qo3srat(jpntoz), qralb(jpnalb), jpidx1(jpnjt1), jpidx2(jpnjt2)
-  !
   logical :: linto3, lpphc
   common /chsw/ linto3, lpphc
   integer :: ntrac_schm, ntraca_schm, ntracn_schm
@@ -2367,8 +2344,8 @@ real :: eplaunch
                   zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                   clrfr,clrfs,zfsubl,itrac,kount,dtadv,nlatj,&
                   saverad,ntrac,ilg,il1,il2,ilev,lev, &
-  ! The following are used by gas-phase chemistry when it is active.
-                  chnrya, chnryb, irnpos, wflxrow )
+  ! The following is used by gas-phase chemistry when it is active.
+                  wflxrow )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
@@ -2513,8 +2490,8 @@ real :: eplaunch
                ilev, ilev-1, lev, ilg, il1, il2, rgas, grav, cpres,   &
                delt, dtadv, jlat, kount, isvchem, isvconv, saverad,   &
                ifizcon, ntrac, itrac, ipam, lstag,                    &
-               ! Optional variables for gas-phase chemistry
-               chnrya, chnryb, irnpos, wflxrow)
+               ! Optional variable for gas-phase chemistry
+               wflxrow)
 
 #if (defined(pla) && defined(pam))
 !
@@ -2643,27 +2620,26 @@ real :: eplaunch
 ! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
   if (switch_gas_chem) then
 
-  ! * Distribute the aircraft emissions across the model levels
+    ! Distribute the aircraft emissions across the model levels
     call acemlev (acemphs, acemrow, pressg, shtj, throw, rgas, &
                   grav, ilg, il1, il2, ilev, lev)
 
-  ! * Interpolate specified stratospheric aerosols onto model levels
+    ! Interpolate specified stratospheric aerosols onto model levels
     call ssadlev (ssadphs, ssadrow, pressg, shj, ilev, il1, il2, ilg)
 
-  ! * Interpolate sulphate field onto model levels
+    ! Interpolate sulphate field onto model levels
     call sfsalev (sfsaphs, sfsarow, pressg, shj, ilev, il1, il2, ilg)
 
-  ! * Call the gas-phase chemistry. Subroutine chem3.F90 is the main interface
-  ! * to the gas-phase chemistry code.
-  ! * The gas-phase chemistry includes emissions and dry deposition.
+    ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
+    ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
+    ! The gas-phase chemistry includes emissions and dry deposition.
     call chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow, &
                 wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,    &
                 sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,  &
-                throw, tfrow, cszchem, rjvtab1, rjvtab2, qo3c, qpref,   &
-                qzenang, qo3srat, qralb, jpidx1, jpidx2, dtadv, savetr, &
+                throw, tfrow, cszchem, dtadv, savetr, &
                 iday, kount, il1, il2, lev, msg, nbs, linto3, lpphc)
 
-    ! * Take copy of ozone in lowest model layer for high-frequency output
+    ! Take copy of ozone in lowest model layer for high-frequency output
     schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
   endif
 

@@ -566,6 +566,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   !
   use psizes_19
   use solvar2, only : solv
+  use chem3_main_mod, only : chem3
 #if defined (mam)
   use mamrad_sizes
 #endif
@@ -573,9 +574,6 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   use duparm1, only : cuscpla
   use compar
   use sdemi
-#endif
-#if defined (gaschem)
-  use chem3_main_mod, only : chem3
 #endif
 #if defined (radforce)
   use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg

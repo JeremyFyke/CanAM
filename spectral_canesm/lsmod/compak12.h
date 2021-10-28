@@ -1144,7 +1144,348 @@ real :: csadpak, elccpak, elcgpak, elnipak, schmpak, sfempak, sfempal, sfsapak
 real :: sfsapal, ssadpak, ssadpal, vddppak, vdsfpak, wflxpak
 
 ! ----------------------------------------------------------------------------
-
+!
+! pla and pam variables
+!
+#if (defined(pla) && defined(pam))
+  real :: ssldpak
+  real :: resspak
+  real :: vesspak
+  real :: dsldpak
+  real :: redspak
+  real :: vedspak
+  real :: bcldpak
+  real :: rebcpak
+  real :: vebcpak
+  real :: ocldpak
+  real :: reocpak
+  real :: veocpak
+  real :: amldpak
+  real :: reampak
+  real :: veampak
+  real :: fr1pak 
+  real :: fr2pak 
+  real :: zcdnpak
+  real :: bcicpak
+  real :: oednpak
+  real :: oercpak
+  real :: oidnpak
+  real :: oircpak
+  real :: svvbpak
+  real :: psvvpak
+  real :: svmbpak
+  real :: svcbpak
+  real :: pnvbpak
+  real :: pnmbpak
+  real :: pncbpak
+  real :: psvbpak
+  real :: psmbpak
+  real :: pscbpak
+  real :: qnvbpak
+  real :: qnmbpak
+  real :: qncbpak
+  real :: qsvbpak
+  real :: qsmbpak
+  real :: qscbpak
+  real :: qgvbpak
+  real :: qgmbpak
+  real :: qgcbpak
+  real :: qdvbpak
+  real :: qdmbpak
+  real :: qdcbpak
+  real :: onvbpak
+  real :: onmbpak
+  real :: oncbpak
+  real :: osvbpak
+  real :: osmbpak
+  real :: oscbpak
+  real :: ogvbpak
+  real :: ogmbpak
+  real :: ogcbpak
+  real :: devbpak
+  real :: pdevpak
+  real :: dembpak
+  real :: decbpak
+  real :: divbpak
+  real :: pdivpak
+  real :: dimbpak
+  real :: dicbpak
+  real :: revbpak
+  real :: prevpak
+  real :: rembpak
+  real :: recbpak
+  real :: rivbpak
+  real :: privpak
+  real :: rimbpak
+  real :: ricbpak
+  real :: sulipak
+  real :: rsuipak
+  real :: vsuipak
+  real :: f1supak
+  real :: f2supak
+  real :: bclipak
+  real :: rbcipak
+  real :: vbcipak
+  real :: f1bcpak
+  real :: f2bcpak
+  real :: oclipak
+  real :: rocipak
+  real :: vocipak
+  real :: f1ocpak
+  real :: f2ocpak
+#endif
+#if (defined(pla) && (defined(pfrc) || defined(pam)))
+  real :: amldfpak
+  real :: amldfpal
+  real :: reamfpak
+  real :: reamfpal
+  real :: veamfpak
+  real :: veamfpal
+  real :: fr1fpak
+  real :: fr1fpal
+  real :: fr2fpak
+  real :: fr2fpal
+  real :: ssldfpak
+  real :: ssldfpal
+  real :: ressfpak
+  real :: ressfpal
+  real :: vessfpak
+  real :: vessfpal
+  real :: dsldfpak
+  real :: dsldfpal
+  real :: redsfpak
+  real :: redsfpal
+  real :: vedsfpak
+  real :: vedsfpal
+  real :: bcldfpak
+  real :: bcldfpal
+  real :: rebcfpak
+  real :: rebcfpal
+  real :: vebcfpak
+  real :: vebcfpal
+  real :: ocldfpak
+  real :: ocldfpal
+  real :: reocfpak
+  real :: reocfpal
+  real :: veocfpak
+  real :: veocfpal
+  real :: zcdnfpak
+  real :: zcdnfpal
+  real :: bcicfpak
+  real :: bcicfpal
+  real :: bcdpfpak
+  real :: bcdpfpal
+#endif
+#if defined (xtrapla1)
+  real :: sncnpak 
+  real :: ssunpak 
+  real :: scndpak 
+  real :: sgsppak 
+  real :: ccnpak  
+  real :: cc02pak 
+  real :: cc04pak 
+  real :: cc08pak 
+  real :: cc16pak 
+  real :: ccnepak 
+  real :: acaspak 
+  real :: acoapak 
+  real :: acbcpak 
+  real :: acsspak 
+  real :: acmdpak 
+  real :: wtpak   
+  real :: w20pak  
+  real :: w50pak  
+  real :: w100pak 
+  real :: w200pak 
+  real :: rcripak 
+  real :: supspak 
+  real :: henrpak 
+  real :: o3frpak 
+  real :: h2o2frpak
+  real :: wparpak 
+  real :: pm25pak 
+  real :: pm10pak 
+  real :: dm25pak 
+  real :: dm10pak 
+  real :: vncnpak 
+  real :: vasnpak 
+  real :: vscdpak 
+  real :: vgsppak 
+  real :: voaepak 
+  real :: vbcepak 
+  real :: vasepak 
+  real :: vmdepak 
+  real :: vssepak 
+  real :: voawpak 
+  real :: vbcwpak 
+  real :: vaswpak 
+  real :: vmdwpak 
+  real :: vsswpak 
+  real :: voadpak 
+  real :: vbcdpak 
+  real :: vasdpak 
+  real :: vmddpak 
+  real :: vssdpak 
+  real :: voagpak 
+  real :: vbcgpak 
+  real :: vasgpak 
+  real :: vmdgpak 
+  real :: vssgpak 
+  real :: voacpak 
+  real :: vbccpak 
+  real :: vascpak 
+  real :: vmdcpak 
+  real :: vsscpak 
+  real :: vasipak 
+  real :: vas1pak 
+  real :: vas2pak 
+  real :: vas3pak 
+  real :: vccnpak 
+  real :: vcnepak
+#endif
+#if defined (xtrapla2)
+  real :: cornpak
+  real :: cormpak
+  real :: rsn1pak
+  real :: rsm1pak
+  real :: rsn2pak
+  real :: rsm2pak
+  real :: rsn3pak
+  real :: rsm3pak
+  real :: sdnupak
+  real :: sdmapak
+  real :: sdacpak
+  real :: sdcopak
+  real :: sssnpak
+  real :: smdnpak
+  real :: sianpak
+  real :: sssmpak
+  real :: smdmpak
+  real :: sewmpak
+  real :: ssumpak
+  real :: socmpak
+  real :: sbcmpak
+  real :: siwmpak
+  real :: sdvlpak
+  real :: vrn1pak
+  real :: vrm1pak
+  real :: vrn2pak
+  real :: vrm2pak
+  real :: vrn3pak
+  real :: vrm3pak
+  real :: defapak
+  real :: defcpak
+  real :: dmacpak
+  real :: dmcopak
+  real :: dnacpak
+  real :: dncopak
+  real :: defxpak
+  real :: defnpak
+  real :: tnsspak
+  real :: tnmdpak
+  real :: tniapak
+  real :: tmsspak
+  real :: tmmdpak
+  real :: tmocpak
+  real :: tmbcpak
+  real :: tmsppak
+  real :: snsspak
+  real :: snmdpak
+  real :: sniapak
+  real :: smsspak
+  real :: smmdpak
+  real :: smocpak
+  real :: smbcpak
+  real :: smsppak
+  real :: siwhpak
+  real :: sewhpak
+#endif
+! Arrays needed for radiative flux and heating rate profiles
+real :: fsaupak
+real :: fsadpak
+real :: flaupak
+real :: fladpak
+real :: fscupak
+real :: fscdpak
+real :: flcupak
+real :: flcdpak
+real :: fsaupak_r
+real :: fsadpak_r
+real :: flaupak_r
+real :: fladpak_r
+real :: fscupak_r
+real :: fscdpak_r
+real :: flcupak_r
+real :: flcdpak_r
+real :: fsaupal_r
+real :: fsadpal_r
+real :: flaupal_r
+real :: fladpal_r
+real :: fscupal_r
+real :: fscdpal_r
+real :: flcupal_r
+real :: flcdpal_r
+real :: rdtpak_r
+real :: rdtpal_r
+real :: rdtpam_r
+real :: hrspak_r
+real :: hrlpak_r
+real :: hrscpak_r
+real :: hrlcpak_r
+real :: csbpal_r
+real :: fsgpal_r
+real :: fsspal_r
+real :: fsscpal_r
+real :: clbpal_r
+real :: flgpal_r
+real :: fdlpal_r
+real :: fdlcpal_r
+real :: fsrpal_r
+real :: fsrcpal_r
+real :: fsopal_r
+real :: olrpal_r
+real :: olrcpal_r
+real :: fslopal_r
+real :: csbpat_r
+real :: clbpat_r
+real :: fsgpat_r
+real :: flgpat_r
+integer :: kthpal
+real :: ttplpak
+real :: ttpspak
+real :: ttscpak
+real :: ttlcpak
+! Arrays needed for tendencies, aka right-hand side terms
+real :: ttppak
+real :: qtppak
+real :: utppak
+real :: vtppak
+real :: ttpcpak
+real :: ttpkpak
+real :: ttpmpak
+real :: ttpnpak
+real :: ttpvpak
+real :: ttpppak
+real :: qtpcpak
+real :: qtpmpak
+real :: qtpppak
+real :: qtpvpak
+real :: utpcpak
+real :: utpgpak
+real :: utpnpak
+real :: utpspak
+real :: utpvpak
+real :: vtpcpak
+real :: vtpgpak
+real :: vtpnpak
+real :: vtpspak
+real :: vtpvpak
+real :: xtppak
+real :: xtpcpak
+real :: xtpmpak
+real :: xtpppak
+real :: xtpvpak
+!
 common /pak/ almcpak(ip0j,ilev)
 common /pak/ almxpak(ip0j,ilev)
 common /pak/ cicpak (ip0j,ilev)

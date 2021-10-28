@@ -450,12 +450,7 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
-  use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
-  use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
-                              jpntoz, levssad, nlvarc, nchdg, nlso4,   &
-                              nsfcem, nvdep, nwflx, zed, &
-                              jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
-                              qzenang, rjvtab1, rjvtab2, idx_help
+
 #if defined mam
       use mamrad_sizes
 #endif
@@ -478,9 +473,6 @@ program gcm18
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm
   !
-  ! Module read_def_arrays_mod contains gas-phase chem procedures used when
-  ! switch_gas_chem=.true.
-  use read_def_arrays_mod, only : getssad, getsfsa, getemis, getacem
   ! Formerly common block ITRIND
   use tracers_info_mod, only: itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
                               ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
@@ -491,6 +483,20 @@ program gcm18
                               itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
                               itm2, itc2, itbga1, itshno, itsh2o
 
+  use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
+
+  ! The following modules contain gas-phase chemistry procedures and parameters
+  ! required when switch_gas_chem=TRUE.
+  use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
+                              jpntoz, levssad, nlvarc, nchdg, nlso4,   &
+                              nsfcem, nvdep, nwflx, zed, &
+                              jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
+                              qzenang, rjvtab1, rjvtab2
+  use read_def_arrays_mod, only : getssad, getsfsa, getemis, getacem
+
+  use em_scenarios_defs, only : irefyra, irefmne, irefyre, irefyro, &
+                                irefyrv, irefmnv, ivtau, ioffyrv,   &
+                                interp_ghgts
 #if defined relax
       use relax_parm_defs
 #endif
@@ -601,7 +607,6 @@ program gcm18
   integer :: inx
   integer :: iocean
   integer :: ioff
-  integer :: ioffyrv
   integer :: ioffz
   integer :: ios
   integer :: iosic
@@ -610,12 +615,6 @@ program gcm18
   integer :: ioztyp4
   integer :: ipio
   integer :: ir
-  integer :: irefmnv
-  integer :: irefyra
-  integer :: irefyre
-  integer :: irefmne
-  integer :: irefyro
-  integer :: irefyrv
   integer :: irlic
   integer :: irlwt
   integer :: isavdts
@@ -636,7 +635,6 @@ program gcm18
   integer :: itrspec
   integer :: iu
   integer :: iulak
-  integer :: ivtau
   integer :: ix
   integer :: ixd
   integer :: ixp
@@ -1236,23 +1234,13 @@ real :: tnc_wg1(ip0j) !<
   real*8 :: steps_this_year !<
   real*8 :: curr_time !<
 
-  !     * logical :: switch used to flag interpolation of ghg time series
-  logical :: interp_ghgts=.false. !<
 #if (defined(radforce) || defined(rad_flux_profs))
-integer, dimension(levrf) :: lr !<
+integer, dimension(levrf) :: lrp !<
 #endif
   !
   !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
   !
-  !     * common block to hold index of tiles.
-  !
-  integer :: iltnam !<
-  integer :: iktnam !<
-  integer :: iwtnam !<
-  common /iltile/ iltnam (ntld)
-  common /iktile/ iktnam (ntlkd)
-  common /iwtile/ iwtnam (ntwt)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
@@ -1609,7 +1597,12 @@ real, target  , dimension(205120) :: flatupak !<
   integer :: nurad2
 #endif
 
-! *  array of tracer control to indicate whether each tracer is advected or not
+! Variables for radiative flux and heating rate profiles and radiative forcing
+  integer :: nuscen
+  integer :: nrf
+  integer :: koff
+
+! Array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
 
   integer :: tracers_info_ou   !< tracer info output file unit number
@@ -1786,14 +1779,15 @@ real, target  , dimension(205120) :: flatupak !<
   nuem=0
   nuvt=0
   nutp=0
+  !
+! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+
+  call init_em_scenarios(modl_dat_iu, mynode)
+
+!
   iexplvol=0
 #if defined explvol
       iexplvol=1
-
-!     * read the stratospheric aerosol namelist
-
-      call init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau,ioffyrv)
-
 !
 !     * open the file containing volcanic optical depth values
 !
@@ -1837,10 +1831,6 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 #if defined carbon
 #ifndef specified_co2
-!
-!     * read the surface anthropogenic co2 emissions namelist
-!
-      call init_em_co2_scenario(irefyre,irefmne,mynode)
 !
 !     * open the file containing surface anthropogenic emissions values
 !
@@ -2631,7 +2621,7 @@ real, target  , dimension(205120) :: flatupak !<
 !     * call routine to get level values for saving radiative
 !     * forcing diagnostic flux arrays.
 !
-      call radflab(lr,levrf,ptoit,lh,ilev)
+      call radflab(lrp,levrf,ptoit,lh,ilev)
 #endif
   !
 #if defined radforce
@@ -3090,9 +3080,7 @@ vtaupal=0.
       rewind nutp
 #endif
   !
-  call init_ghg_scenario2(interp_ghgts, mynode)
-  call init_aerosol_scenario(irefyra,mynode)
-  call init_ozone_scenario(irefyro,mynode)
+  call init_ghg_scenario2(mynode)
   !
   !     * error inconsistency checks.
   !

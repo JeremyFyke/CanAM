@@ -1775,18 +1775,9 @@ real, dimension(ilgm)    :: lzsngat !<
                  sphw,sphice,sphveg,sphair,rhow,rhoice, &
                  tcglac,clhmlt,clhvap
   !
-  !     * tile arrays in namelists passed in/out through common blocks.
-  !
-  integer :: iltnam !<
-  integer :: iktnam !<
-  integer :: iwtnam !<
-  common /iltile/ iltnam (ntld)
-  common /iktile/ iktnam (ntlkd)
-  common /iwtile/ iwtnam (ntwt)
-  !
   !     * common blocks to hold index of water/ice tiles.
   !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  common /istind/ iulak, irlwt, irlic, iowat, iosic
   !
 #if defined (agcm_ctem)
 #include "ctem_time.h"

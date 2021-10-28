@@ -25,7 +25,11 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   !                                revised module "ghgts2_defs".
   ! larry solheim  ...jul 15,2009. initial version interp_ghg_scenario.
   !***********************************************************************
-  use ghgts2_defs
+  use ghgts_defs
+  use em_scenarios_defs, only: ghg_co2_scn_mode, ghg_ch4_scn_mode,  &
+                               ghg_n2o_scn_mode, ghg_f11_scn_mode,  &
+                               ghg_f12_scn_mode, ghg_f113_scn_mode, &
+                               ghg_f114_scn_mode
 
   implicit none
 
@@ -91,31 +95,31 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
 
   !--- interpolate co2
   call interp_ghg_mode(ghg_vals(1),at_time, &
-                           co2_scn_mode,'CO2',mynode)
+                           ghg_co2_scn_mode,'CO2',mynode)
 
   !--- interpolate ch4
   call interp_ghg_mode(ghg_vals(2),at_time, &
-                           ch4_scn_mode,'CH4',mynode)
+                           ghg_ch4_scn_mode,'CH4',mynode)
 
   !--- interpolate n2o
   call interp_ghg_mode(ghg_vals(3),at_time, &
-                           n2o_scn_mode,'N2O',mynode)
+                           ghg_n2o_scn_mode,'N2O',mynode)
 
   !--- interpolate f11
   call interp_ghg_mode(ghg_vals(4),at_time, &
-                           f11_scn_mode,'F11',mynode)
+                           ghg_f11_scn_mode,'F11',mynode)
 
   !--- interpolate f12
   call interp_ghg_mode(ghg_vals(5),at_time, &
-                           f12_scn_mode,'F12',mynode)
+                           ghg_f12_scn_mode,'F12',mynode)
 
   !--- interpolate f113
   call interp_ghg_mode(ghg_vals(6),at_time, &
-                           f113_scn_mode,'F113',mynode)
+                           ghg_f113_scn_mode,'F113',mynode)
 
   !--- interpolate f114
   call interp_ghg_mode(ghg_vals(7),at_time, &
-                           f114_scn_mode,'F114',mynode)
+                           ghg_f114_scn_mode,'F114',mynode)
 
   !--- update radcon common and mixing ratios in trace common
   co2_ppm =ghg_vals(1)
@@ -147,11 +151,11 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
 #endif
 
 #ifdef co2_1ppy
-      if (co2_scn_mode>0) then
-        !--- co2_scn_mode is assumed to be of the form yyyymmdd
-        year = co2_scn_mode/10000
-        mon  = (co2_scn_mode - 10000*year)/100
-        day  = co2_scn_mode - 10000*year - 100*mon
+      if (ghg_co2_scn_mode>0) then
+        !--- ghg_co2_scn_mode is assumed to be of the form yyyymmdd
+        year = ghg_co2_scn_mode/10000
+        mon  = (ghg_co2_scn_mode - 10000*year)/100
+        day  = ghg_co2_scn_mode - 10000*year - 100*mon
         if (mon<1 .or. mon>12) then
           write(6,'(a)')'INTERP_GHG_SCENARIO: Month is out of range.'
           call xit("INTERP_GHG_SCENARIO",-3)
@@ -165,7 +169,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
         day8  = dble(day)-1.d0
         run_start_time = year8 + (som(mon) + day8)/365.d0
       else
-        write(6,*)'Cannot define co2_1ppy with ghg_co2=',co2_scn_mode
+        write(6,*)'Cannot define co2_1ppy with ghg_co2=',ghg_co2_scn_mode
         call xit("INTERP_GHG_SCENARIO",-5)
       end if
 
@@ -177,11 +181,11 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
 #endif
 
 #ifdef co2_rev1ppy
-      if (co2_scn_mode>0) then
-        !--- co2_scn_mode is assumed to be of the form yyyymmdd
-        year = co2_scn_mode/10000
-        mon  = (co2_scn_mode - 10000*year)/100
-        day  = co2_scn_mode - 10000*year - 100*mon
+      if (ghg_co2_scn_mode>0) then
+        !--- ghg_co2_scn_mode is assumed to be of the form yyyymmdd
+        year = ghg_co2_scn_mode/10000
+        mon  = (ghg_co2_scn_mode - 10000*year)/100
+        day  = ghg_co2_scn_mode - 10000*year - 100*mon
         if (mon<1 .or. mon>12) then
           write(6,'(a)')'INTERP_GHG_SCENARIO: Month is out of range.'
           call xit("INTERP_GHG_SCENARIO",-6)
@@ -195,7 +199,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
         day8  = dble(day)-1.d0
         run_start_time = year8 + (som(mon) + day8)/365.d0
       else
-        write(6,*)'Cannot define co2_rev1ppy with ghg_co2=',co2_scn_mode
+        write(6,*)'Cannot define co2_rev1ppy with ghg_co2=',ghg_co2_scn_mode
         call xit("INTERP_GHG_SCENARIO",-8)
       end if
 
@@ -228,7 +232,7 @@ contains
   subroutine interp_ghg_mode(val,at_time,scn_mode,gname,mynode)
     !--- interpolate a ghg according to the value of scn_mode
 
-    use ghgts2_defs
+    use ghgts_defs
 
     implicit none
 

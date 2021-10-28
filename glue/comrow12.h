@@ -1102,7 +1102,7 @@ real :: lw_g_sa_rol !<
   real :: zpndrot
   real :: zpndrow
   real :: zspdrow
-#if defined (cslm)
+!#if defined (cslm)
   real :: fsaurow_r
   real :: fsadrow_r
   real :: flaurow_r
@@ -1144,8 +1144,8 @@ real :: lw_g_sa_rol !<
   real :: clbrot_r
   real :: fsgrot_r
   real :: flgrot_r
-  real :: kthrol
-#endif
+  integer :: kthrol
+!#endif
 #if defined tprhs
   real :: ttprow
 #endif

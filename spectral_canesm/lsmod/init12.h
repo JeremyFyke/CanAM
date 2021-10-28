@@ -124,7 +124,7 @@
 !
 !   * Initialize selected fields.
 !
-    tzeroc = 273.16
+  tzeroc = 273.16
 !----------------------------------------------------------------------
 !   * reset farepat if running with fractional glaciers
 !   * and re-define ground properties to those of glaciers
@@ -150,28 +150,26 @@
 !     * important !! !! THE USER MUST HAND-CODE CHANGES HERE
 !     *               when tiling changes !! !
 !
-if (ntld > 0) then
   do n = 1,ntld
     farepat(:,n) = flndpak(:)
   end do
-end if
 !
-if (ntlk > 0) then
-  do nt = 1,ntlk
-    n = ntld + nt
-    if(iktnam(nt) == nc4to8(" ULK")) then
-      farepat(:,n)=flkupak(:)
-    else if(iktnam(nt).eq.nc4to8(" RWT")) then
-      farepat(:,n)=(1.-lrinpak(:))*flkrpak(:)
-    else if(iktnam(nt).eq.nc4to8(" RIC")) then
-      farepat(:,n)=lrinpak(:)*flkrpak(:)
-    else
-      call xit('INIT12', - 4)
-    end if
-  end do
+  if (ntlk > 0) then
+     if (iulak > 0) then
+        farepat(:, iulak) = flkupak(:)
+     end if
+     if (irlwt > 0) then
+        farepat(:, irlwt) = (1. - lrinpak(:)) * flkrpak(:)
+     end if
+     if (irlic > 0) then
+        farepat(:, irlic) = lrinpak(:) * flkrpak(:)
+     end if
+     if ((iulak + irlwt + irlic) <= 0) then
+        call xit('INIT12', - 4)
+     end if
   !
-  ldmxpak = 0.
-  lzicpak = 0.
+     ldmxpak = 0.
+     lzicpak = 0.
 #if defined (cslm)
         delupak = 0.
         dtmppak = 0.
@@ -194,8 +192,8 @@ if (ntlk > 0) then
         ltwbpak = 0.
         lzsnpak = 0.
 #endif
-  where (flkupak /= 0.)
-    lzicpak = luimpak/913.
+     where (flkupak /= 0.)
+        lzicpak = luimpak/913.
 #if defined (cslm)
           nlklpak = real(nint(hlakpak/0.50))    ! delzlk=0.5
           delupak = 0.
@@ -224,7 +222,7 @@ if (ntlk > 0) then
           ltsnpak = 273.15
           ltwbpak = 283.15
 #endif
-  end where
+     end where
 #if defined (cslm)
 !
 !       * abort conditions for cslm.
@@ -247,45 +245,40 @@ if (ntlk > 0) then
           end if
         end do
 #endif
-end if ! ntlk>0
+  end if ! ntlk>0
 !
-do nt = 1,ntwt
-  n = ntld + ntlk + nt
-  if (ntwt > 1) then
-    if (iwtnam(nt) == nc4to8(" WAT")) then
-      farepat(:,n) = (1. - sicnpak(:)) * &
+  if (iowat > 0) then
+     farepat(:, iowat) = (1. - sicnpak(:)) * &
                            (1. - flndpak(:) - flkupak(:) - flkrpak(:))
-    else if (iwtnam(nt) == nc4to8(" SIC")) then
-      farepat(:,n) = sicnpak(:) * &
+  end if
+  if (iosic > 0) then
+     farepat(:, iosic) = sicnpak(:) * &
                            (1. - flndpak(:) - flkupak(:) - flkrpak(:))
-    else
+  end if
+  if ((iowat + iosic) <= 0) then
       call xit('INIT12', - 1)
-    end if
-  else
+  end if
+  if (ntwt <= 1) then
     call xit('INIT12', - 2)
   end if
-end do
 !--------------------------------------------------------------
 !     * the following code can be used as a template in case
 !     * running with glaciers as a tile. it might require
 !     * further modifications.
 !
 !     if (ntld>1) then
-!       do n=1,ntld
-!         if (iltnam(n)==nc4to8(" GIC"))    then
-!            farepat(:,n)=gicnpak*flndpak
-!            sandpat(:,n,:)=-4.
-!            fcanpat(:,n,:)=0.
-!            snopat (:,n)=min(snopat(:,n),60.)
-!         else
-!            if (ntld==2)                   then
-!              farepat(:,n)=(1.-gicnpak)*flndpak
-!            else
-!              CALL XIT('INIT12',-1)
-!            end if
+!        if (ilgic > 0) then
+!            farepat(:,ilgic)=gicnpak*flndpak
+!            sandpat(:,ilgic,:)=-4.
+!            fcanpat(:,ilgic,:)=0.
+!            snopat (:,ilgic)=min(snopat(:,ilgic), 60.)
 !         end if
-!       end do
-!     end if
+!         if (ntld==2)                   then
+!            farepat(:,ntld)=(1.-gicnpak)*flndpak
+!         end if
+!      else
+!         CALL XIT('INIT12',-1)
+!      end if
 !-------------------------------------------------------------
 !
 where (sandpat(:,1,1) == - 4. .and. snopak > 60.) snopak = 60.

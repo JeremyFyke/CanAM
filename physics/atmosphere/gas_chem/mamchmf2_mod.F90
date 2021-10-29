@@ -51,6 +51,7 @@ contains
                               jphcsta, jphcsto, vpbltz, vppi
   use mam_chem_mod
   use chemistry_mod, only   : hetchem
+  use radcons_mod, only : co2_ppm
 
   implicit none
 
@@ -117,9 +118,6 @@ contains
   !integer (kind=4) :: ijacdim, info, inrhs, ipiv(100)    !< for Dgetrs, Dgetrf
   integer :: ijacdim, info, inrhs, ipiv(100)    !< for Sgetrs, Sgetrf
   !
-  real :: solar_c, co2_ppm, CH4_ppm, N2O_ppm, C11_ppm, C12_ppm
-  common /radcon/ solar_c, co2_ppm, CH4_ppm, N2O_ppm, C11_ppm, C12_ppm
-
   integer :: i, iclcl, idamp, it, j, k, n, nrep
   real :: cOxold, cHOxold, cNOxold, cClOxold, cBrOxold, hcmin, xf1, xf2, xmin
 

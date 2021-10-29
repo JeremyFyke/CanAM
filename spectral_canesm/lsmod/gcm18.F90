@@ -513,6 +513,8 @@ program gcm18
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
 
+  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                          f113_ppm, f114_ppm, rmco2, set_mmr
   use sdet_mod, only : sdet4
   implicit none
 
@@ -530,8 +532,6 @@ program gcm18
   real :: bh
   real :: bwgk
   real :: bwgkt
-  real :: ch4_ppm
-  real :: co2_ppm
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
   real :: d2b
@@ -548,10 +548,6 @@ program gcm18
   real :: dofiltr
   real :: dt
   real :: dzg
-  real :: f113_ppm
-  real :: f114_ppm
-  real :: f11_ppm
-  real :: f12_ppm
   real :: facg
   real :: fc
   real :: fp
@@ -802,7 +798,6 @@ program gcm18
   real :: sgb
   real :: sh
   real :: shb
-  real :: solar_c
   real :: tficq
   real :: tficqm
   real :: tracna
@@ -1280,29 +1275,6 @@ integer, dimension(levrf) :: lrp !<
   !
   real, allocatable , dimension(:) :: ozzx !<
   real, allocatable , dimension(:) :: ozzxl !<
-  !
-  !     * common block for absorber mixing ratios
-  !     * this is used in the driver to store the mmr value into the
-  !     * (0,0) coefficient of spectral co2 for the inverse calculation
-  !     * (only) of the carbon cycle.
-  !
-  real :: rmco2 !<
-  real :: rmch4 !<
-  real :: rmn2o !<
-  real :: rmo2 !<
-  real :: rmf11 !<
-  real :: rmf12 !<
-  real :: rmf113 !<
-  real :: rmf114 !<
-  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
-                 rmf114
-  !$omp threadprivate (/trace/)
-  !
-  !     * radiation constants
-  !
-  real   :: n2o_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !
   !     * common deck to hold size to "SLICE" through transforms.
   !
@@ -2732,7 +2704,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !     * varying constants, one can use these as values at kount=0, then
   !     * modify in time at start of section 2, based on values of kount,delt.
   !
-  call radcons4
   call ckdsw4
   call ckdlw4
   call datcldop3
@@ -3046,6 +3017,9 @@ vtaupal=0.
     end if
 
     call init_ghg_scenario2(nughg, mynode)
+  else
+    !-- Set GHG trace gas mass mixing ratios based on default ppmv values
+    call set_mmr()
   end if
   !
   !     * error inconsistency checks.

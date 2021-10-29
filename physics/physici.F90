@@ -592,7 +592,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   use sdemi
 #endif
 #if defined (radforce)
-  use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
+  use rad_force2, only: rf_scenario, rf_adj
 #endif
 #if defined (use_cosp)
   use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
@@ -613,6 +613,8 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, nwflx, nvdep
   use chem_input_interp_mod, only : acemlev, ssadlev, sfsalev
   use sdet_mod, only : cossd, sinsd
+  use radcons_mod, only : solar_c, co2_ppm, &
+                          rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -1278,21 +1280,6 @@ real, dimension(ilg,im,nbs) :: fsscbrot_r !<
   real, dimension(ilg) :: f113row !<
   real, dimension(ilg) :: f114row !<
   !
-  !     * common block for absorber mixing ratios
-  !     * this is used to fill the ghg rox variables prior to the call
-  !     * to raddriv_
-  !
-  real :: rmco2 !<
-  real :: rmch4 !<
-  real :: rmn2o !<
-  real :: rmo2 !<
-  real :: rmf11 !<
-  real :: rmf12 !<
-  real :: rmf113 !<
-  real :: rmf114 !<
-  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
-                 rmf114
-  !$omp threadprivate (/trace/)
 #if defined (use_cosp)
 integer :: llidar !<
 integer :: lradar !<
@@ -1340,9 +1327,6 @@ real :: eplaunch
   real :: rmbcy !<
   real :: rmoco !<
   real :: rmocy !<
-  common /tracea / rmso4,rmssa,rmssc,rmdua,rmduc, &
-                  rmbco,rmbcy,rmoco,rmocy
-  !$omp threadprivate (/tracea/)
   !
   real :: rmai !<
   real :: rmso4i !<
@@ -1352,21 +1336,8 @@ real :: eplaunch
   real :: rmbc !<
   real :: rmdu !<
   real :: rmss !<
-  common /pamscl/ rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss
-  !$omp threadprivate (/pamscl/)
-  real            :: solar_c !<
-  real            :: co2_ppm !<
-  real            :: ch4_ppm !<
-  real            :: n2o_ppm !<
-  real            :: f11_ppm !<
-  real            :: f12_ppm !<
-  real            :: f113_ppm !<
-  real            :: f114_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !
-  !     * threadprivate copy of radcon inside the parallel region for
-  !     * radiative forcing calculations.
+  !     * GHG gas concentration for radiative forcing calculations.
   !
   real :: solar_c_t !<
   real :: co2_ppm_t !<
@@ -1376,9 +1347,6 @@ real :: eplaunch
   real :: f12_ppm_t !<
   real :: f113_ppm_t !<
   real :: f114_ppm_t !<
-  common /radcon_t/ solar_c_t, co2_ppm_t, ch4_ppm_t, n2o_ppm_t, &
-                   f11_ppm_t, f12_ppm_t, f113_ppm_t, f114_ppm_t
-  !$omp threadprivate (/radcon_t/)
   !
   !     * shared with init_surface_albedo, ksalb flags the type of
   !     * surface albedo calculation to be employed
@@ -1452,22 +1420,6 @@ real :: eplaunch
     end do
   end if
   !
-  !     * assign threadprivate common block radcon_t with incomming
-  !     * values from the radcon common block
-  !
-  solar_c_t=solar_c
-  co2_ppm_t=co2_ppm
-  ch4_ppm_t=ch4_ppm
-  n2o_ppm_t=n2o_ppm
-  f11_ppm_t=f11_ppm
-  f12_ppm_t=f12_ppm
-  f113_ppm_t=f113_ppm
-  f114_ppm_t=f114_ppm
-  !
-  !     * convert ghg concentrations to mixing ratios.
-  !
-  call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                   f113_ppm, f114_ppm)
   !=============================================================
   !     * define logical :: control variable defining whether run
   !     * is staggered or unstaggered.
@@ -3050,8 +3002,11 @@ real :: eplaunch
                     shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
           end if
 
-          !--- get ghg concentrations for this scenario type
-          call ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
+        !--- get ghg concentrations in mass mixing ratios for this scenario type
+        call ghg_scenario3(nrf, solar_c_t, rmco2_t, rmch4_t, rmn2o_t, rmf11_t, rmf12_t, &
+                           rmf113_t, rmf114_t, &
+                           rmso4, rmssa, rmssc, rmdua, rmduc, rmbco, rmbcy, rmoco, rmocy, &
+                           rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss)
 !
           do l=1,ilev+1
           do il=il1,il2
@@ -3067,36 +3022,26 @@ real :: eplaunch
           end do
           end do
 !
-          !--- convert these ghg concentrations to mixing ratios
-          if (trim(adjustl(rf_scenario))=='AERORF') then
-             call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                     f12_ppm, f113_ppm, f114_ppm)
-          else
-             call set_mmr(co2_ppm_t, ch4_ppm_t, n2o_ppm_t, f11_ppm_t, &
-                     f12_ppm_t, f113_ppm_t, f114_ppm_t)
-          end if
+!       * fill the ghg rox variables with mass mixing ratios RF's ghg_scenario3
+!       * This is a temporary kludge to get 3d values of ghg variables into the
+!       * radiation. Once the radiation has been tested and the need for advected
+!       * co2 etc arises, some or all of these arrays need to be converted to tracers.
 !
-!         * fill the ghg rox variables with mass mixing ratios from the
-!         * /tracer/ common block. this is a temporary kludge to get 3d
-!         * values of ghg variables into the radiation. once the radiation
-!         * has been tested and the need for advected co2 etc arises, some
-!         * or all of these arrays need to be converted to tracers.
-!
-          co2rox (1:ilg,1:ilev) = rmco2
-          ch4rox (1:ilg,1:ilev) = rmch4
-          n2orox (1:ilg,1:ilev) = rmn2o
-          f11rox (1:ilg,1:ilev) = rmf11
-          f12rox (1:ilg,1:ilev) = rmf12
-          f113rox(1:ilg,1:ilev) = rmf113
-          f114rox(1:ilg,1:ilev) = rmf114
+        co2rox (1:ilg,1:ilev) = rmco2_t
+        ch4rox (1:ilg,1:ilev) = rmch4_t
+        n2orox (1:ilg,1:ilev) = rmn2o_t
+        f11rox (1:ilg,1:ilev) = rmf11_t
+        f12rox (1:ilg,1:ilev) = rmf12_t
+        f113rox(1:ilg,1:ilev) = rmf113_t
+        f114rox(1:ilg,1:ilev) = rmf114_t
 
-          !--- parrol (photosynthetic active radiation) is assigned in raddriv6
-          !--- and gets carried between calls to physics via pack/unpack but is
-          !--- zeroed each time it goes into raddriv5 and it does not appear
-          !--- to be used else where in the code. use a temp variable parrol_r
-          !--- for this call just to be safe.
+        !--- parrol (photosynthetic active radiation) is assigned in raddriv6
+        !--- and gets carried between calls to physics via pack/unpack but is
+        !--- zeroed each time it goes into raddriv5 and it does not appear
+        !--- to be used else where in the code. use a temp variable parrol_r
+        !--- for this call just to be safe.
 
-          iactive_rt = 0
+        iactive_rt = 0
 #ifndef pla
           aerin(:,:,1)=xrso4_r(:,2:ilev+1)
           aerin(:,:,2)=xrssa_r(:,2:ilev+1)
@@ -3297,31 +3242,14 @@ real :: eplaunch
 
           do il=il1,il2
             !--- assign "ROL_R" variables as needed.
-            fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
-            phys_arrays%fssrol_r(il,nrf)  = fssfact
-            csdf              = csdrol_r(il) + csfrol_r(il)
-            phys_arrays%fsscrol_r(il,nrf) = max(csdf, zero)
-          end do  ! il
+           fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
+           phys_arrays%fssrol_r(il,nrf)  = fssfact
+           csdf              = csdrol_r(il) + csfrol_r(il)
+           phys_arrays%fsscrol_r(il,nrf) = max(csdf, zero)
+        end do  ! il
 
-        end do
+      end do ! nrf
 
-        !--- reset threadprivate common block radcon_t with control values
-        !--- this is done for safety purposes in case these values are
-        !--- used between here and the next timestep call to the physics
-        !--- (say for mamrad !).
-
-        solar_c_t=solar_c
-        co2_ppm_t=co2_ppm
-        ch4_ppm_t=ch4_ppm
-        n2o_ppm_t=n2o_ppm
-        f11_ppm_t=f11_ppm
-        f12_ppm_t=f12_ppm
-        f113_ppm_t=f113_ppm
-        f114_ppm_t=f114_ppm
-
-        !--- convert control values to mixing ratios
-        call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                f113_ppm, f114_ppm)
 #endif
   end if
 

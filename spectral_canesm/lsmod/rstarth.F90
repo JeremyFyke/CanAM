@@ -231,17 +231,12 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 #endif
   use phys_parm_defs, only : switch_use_tke
   use compak
+  use radcons_mod, only : co2_ppm, rmco2
   !
   implicit none
 
   real, intent(in) :: avgps
-  real :: ch4_ppm
-  real :: co2_ppm
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: f113_ppm
-  real :: f114_ppm
-  real :: f11_ppm
-  real :: f12_ppm
 
   integer :: i
   integer :: ib
@@ -300,8 +295,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   real :: qsrcrm1
   real :: real_rest
   real :: real_zero
-  real :: rmco2
-  real :: solar_c
   real :: tficqm
   real :: wp0
   real :: wpm
@@ -445,12 +438,6 @@ integer, dimension(nlklm) :: llake !<
   !     * in amip-like runs.
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
-  !
-  !     * radiation constants
-  !
-  real   :: n2o_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)

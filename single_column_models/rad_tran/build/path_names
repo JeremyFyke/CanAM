@@ -58,13 +58,12 @@
 ../../../physics/atmosphere/radiation/rad/planck3.F90
 ../../../physics/atmosphere/radiation/rad/preintp2.F90
 ../../../physics/atmosphere/radiation/rad/preintr3.F90
-../../../physics/atmosphere/radiation/rad/radcons4.F90
+../../../physics/atmosphere/radiation/rad/radcons_mod.F90
 ../../../physics/atmosphere/radiation/rad/raddriv10.F90
 ../../../physics/atmosphere/radiation/rad/radlabt.F90
 ../../../physics/atmosphere/radiation/rad/raylei.F90
 ../../../physics/atmosphere/radiation/rad/raylev2.F90
 ../../../physics/atmosphere/radiation/rad/sattenu6.F90
-../../../physics/atmosphere/radiation/rad/set_mmr.F90
 ../../../physics/atmosphere/radiation/rad/ssaltaero5.F90
 ../../../physics/atmosphere/radiation/rad/ssaltaerop.F90
 ../../../physics/atmosphere/radiation/rad/strandn3.F90

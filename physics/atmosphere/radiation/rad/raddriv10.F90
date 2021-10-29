@@ -224,7 +224,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: qmin
   real :: qmr
   real :: rgw
-  real :: rsolarc
   real :: scale_solar
   real :: scale_x
   real :: solarc
@@ -276,7 +275,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$ 
+  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
@@ -350,7 +349,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !
   !     * input arrays.
   !
-  real, intent(in), dimension(ilg,lev)       :: shtj   !< Eta-level for top of thermodynamic layer, 
+  real, intent(in), dimension(ilg,lev)       :: shtj   !< Eta-level for top of thermodynamic layer,
                                                        !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
   real, intent(in), dimension(ilg,lev)       :: tfull !< Temperature at a layer upper level \f$[K]\f$
   real, intent(in), dimension(ilg,lay)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[1]\f$
@@ -482,7 +481,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
 
   !Logical used mostly for offline calculations
   logical, intent(in) :: lrefract     !< Account for refraction in solar rt (.true.) or not (.false.)
-  logical, intent(in) :: l_zero_lwsrc !< Zero thermal sources (.true.) or not (.false.)  
+  logical, intent(in) :: l_zero_lwsrc !< Zero thermal sources (.true.) or not (.false.)
   !
   !****************************
   !     * internal work arrays:
@@ -2920,7 +2919,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       !     energy of 11.9096 * fracs is totally absorbed in longwave part   c
       !----------------------------------------------------------------------c
       !
-      rsolarc = rrsq * solarc
       do i = il1g, il2g
         j = isun(i)
         fsg(j)                  =  flxd(i,lev) - flxu(i,lev)
@@ -3122,14 +3120,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       call planck3(bf, bst, urbf, a1(1,2), a1(1,3), o3g, tf_clip,gttl, &
                    ib, itile, &
                    il1, il2, ilg, lay, lev, ntile)
-      
+
       if(l_zero_lwsrc) then ! zero the thermal source
           bf      = 0.0
           bst     = 0.0
           urbf    = 0.0
           a1(:,2) = 0.0
           a1(:,3) = 0.0
-      end if ! llwsrc      
+      end if ! llwsrc
 
       do igtmp = 1, kgl(ib) + kglgh(ib)
 
@@ -3800,10 +3798,10 @@ end
 !! with higher values of extinction coefficients, in this part
 !! because the optical depth is very large the scattering becaomes
 !! very weak, the radiative transfer can be much simlified. The same
-!! is longwave. This method saves a lot of computing time. 
+!! is longwave. This method saves a lot of computing time.
 !!\n
 !!\n
-!! The McICA is used to deal with cloud overlap and and internal 
+!! The McICA is used to deal with cloud overlap and and internal
 !! inhomogenity
 !! There are two schemes for aerosol radiative treatment, bulk and
 !! PLA, in bulk scheme the aerosol size is considered for only two

@@ -31,8 +31,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19, only : idist, ican, ilglc, ilgim, levrf
-   use em_scenarios_defs, only : irefyra, irefyro
+   use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
    use xcw_data, only: calc_xcw_data
+   use radcons_mod, only : co2_ppm, set_mmr
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -116,11 +117,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real    :: pinv
    real*8  :: ptoit_8
 
-   real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-           f12_ppm, f113_ppm, f114_ppm
-   common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-                   f12_ppm, f113_ppm, f114_ppm
-
    integer :: mynode, ier, n
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
@@ -196,11 +192,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call toplw(hybm,ptoit,p_nk-1)
 !
-!     * define radiation constants and data here. note that for time-
-!     * varying constants, one can use these as values at kount=0, then
-!     * modify in time at start of section 2, based on values of kount,delt.
+!     * define radiation constants and data here.
 !
-   call radcons4
    call ckdsw4
    call ckdlw4
    call datcldop3
@@ -244,14 +237,19 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    call init_surface_albedo_gem(ksalb, rad_iu, mynode)
    call init_snow_rt_lut_gem(rad_iu, mynode)
 
-#if defined (mam)
-   call mamrad_init3(hybm, ptoit, co2_ppm)
-#endif
-
+   if (interp_ghgts) then
       !--- Initialize GHG time series arrays
       !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-   call init_ghg_scenario2(rad_iu, mynode)
+      call init_ghg_scenario2(rad_iu, mynode)
+   else
+      !-- Use default trace gas species' concentrations
+      call set_mmr()
+   end if
+
+#if defined (mam)
+   call mamrad_init3(hybm, ptoit, co2_ppm)
+#endif
 
 #if !defined (transient_aerosol_emissions)
       ! Reset the model namelist input value

@@ -31,6 +31,10 @@ subroutine init_ghg_scenario2(nughg, mynode)
                                 ghg_n2o_scn_offset, ghg_f11_scn_offset,  &
                                 ghg_f12_scn_offset, ghg_f113_scn_offset, &
                                 ghg_f114_scn_offset
+  !--- ghg constants used by the radiation
+  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                          f113_ppm, f114_ppm
+
 
   implicit none
 
@@ -55,19 +59,6 @@ subroutine init_ghg_scenario2(nughg, mynode)
   !--- local
   integer, parameter :: verbose=1 !<
 
-  !--- ghg constants used by the radiation
-
-  real :: solar_c !<
-  real :: co2_ppm !<
-  real :: ch4_ppm !<
-  real :: n2o_ppm !<
-  real :: f11_ppm !<
-  real :: f12_ppm !<
-  real :: f113_ppm !<
-  real :: f114_ppm !<
-
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !-----------------------------------------------------------------------
 
   !--- set default ghg values to use when parameters

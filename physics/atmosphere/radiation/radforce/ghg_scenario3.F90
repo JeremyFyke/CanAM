@@ -3,7 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
+subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
+                         rmf113, rmf114, &
+                         rmso4, rmssa, rmssc, rmdua, rmduc, rmbco, rmbcy, rmoco, rmocy, &
+                         rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss)
   !
   !     * june  24, 2013 - k.vonsalzen. new version for gcm17:
   !     *                               - add option for pam
@@ -25,14 +28,43 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
   !     * set ghg concentrations etc, depending on rf_scenario
   !     * and the value of the loop counter nrf.
   !
+  use rad_force2, only : rf_scenario, curr_ghg
+  use radcons_mod, only : solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                          f113_ppm, f114_ppm
   implicit none
   !
-  !--- current values of time dependent ghg constituents
-  real, intent(in), dimension(nghg) :: curr_ghg !< Variable description\f$[units]\f$
-  !
-  character(len = 10), intent(inout) :: rf_scenario  !< Variable description\f$[units]\f$
   integer, intent(in) :: nrf !< Variable description\f$[units]\f$
-  integer, intent(in) :: nghg !< Variable description\f$[units]\f$
+  !     * output GHG concentrations (mixing ratios) based on scenario requested:
+  real, intent(out) :: rmco2  !<
+  real, intent(out) :: rmch4  !<
+  real, intent(out) :: rmn2o  !<
+  real, intent(out) :: rmf11  !<
+  real, intent(out) :: rmf12  !<
+  real, intent(out) :: rmf113 !<
+  real, intent(out) :: rmf114 !<
+  !
+  !     * output aerosol values based on scenario requested:
+  !
+  real, intent(out) :: rmso4
+  real, intent(out) :: rmssa
+  real, intent(out) :: rmssc
+  real, intent(out) :: rmdua
+  real, intent(out) :: rmduc
+  real, intent(out) :: rmbco
+  real, intent(out) :: rmbcy
+  real, intent(out) :: rmoco
+  real, intent(out) :: rmocy
+  !
+  !     * output based on pam aerosol model.
+  !
+  real, intent(out) :: rmai
+  real, intent(out) :: rmso4i
+  real, intent(out) :: rmoci
+  real, intent(out) :: rmbci
+  real, intent(out) :: rmoc
+  real, intent(out) :: rmbc
+  real, intent(out) :: rmdu
+  real, intent(out) :: rmss
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -47,63 +79,27 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  !     * input ppm values from radcons subroutine:
-  !
-  real :: solar_c
-  real :: co2_ppm
-  real :: ch4_ppm
-  real :: n2o_ppm
-  real :: f11_ppm
-  real :: f12_ppm
-  real :: f113_ppm
-  real :: f114_ppm
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
-  !
-  !     * output ppm values based on scenario requested:
-  !
-  real :: solar_c_t
-  real :: co2_ppm_t
   real :: ch4_ppm_t
-  real :: n2o_ppm_t
-  real :: f11_ppm_t
-  real :: f12_ppm_t
+  real :: co2_ppm_t
   real :: f113_ppm_t
   real :: f114_ppm_t
-  common /radcon_t/ solar_c_t, co2_ppm_t, ch4_ppm_t, n2o_ppm_t, &
-                   f11_ppm_t, f12_ppm_t, f113_ppm_t, f114_ppm_t
-  !$omp threadprivate (/radcon_t/)
+  real :: f11_ppm_t
+  real :: f12_ppm_t
+  real :: n2o_ppm_t
+  real :: solar_c_t
   !
-  !     * output aerosol values based on scenario requested:
-  !
-  real :: rmso4
-  real :: rmssa
-  real :: rmssc
-  real :: rmdua
-  real :: rmduc
-  real :: rmbco
-  real :: rmbcy
-  real :: rmoco
-  real :: rmocy
-  common /tracea / rmso4,rmssa,rmssc,rmdua,rmduc, &
-                  rmbco,rmbcy,rmoco,rmocy
-  !$omp threadprivate (/tracea/)
-  !
-  !     * output based on pam aerosol model.
-  !
-  real :: rmai
-  real :: rmso4i
-  real :: rmoci
-  real :: rmbci
-  real :: rmoc
-  real :: rmbc
-  real :: rmdu
-  real :: rmss
-  common /pamscl/ rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss
-  !$omp threadprivate (/pamscl/)
   !=================================================================
-  !     * initialize output aerosol values so always exist regardless
+  !     * initialize output trace GHG gas and aerosol values so always exist regardless
   !     * of chosen scenario.
+  !
+  solar_c_t = solar_c
+  co2_ppm_t = co2_ppm
+  ch4_ppm_t = ch4_ppm
+  n2o_ppm_t = n2o_ppm
+  f11_ppm_t = f11_ppm
+  f12_ppm_t = f12_ppm
+  f113_ppm_t = f113_ppm
+  f114_ppm_t = f114_ppm
   !
   rmso4      = 1.0
   rmbco      = 1.0
@@ -130,12 +126,6 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
     if (nrf == 1) then
       !--- 2x co2
       co2_ppm_t = 2.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 1)
@@ -144,12 +134,6 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
     if (nrf == 1) then
       !--- 4x co2
       co2_ppm_t = 4.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 2)
@@ -158,21 +142,9 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
     if (nrf == 1) then
       !--- 2x co2
       co2_ppm_t = 2.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else if (nrf == 2) then
       !--- 4x co2
       co2_ppm_t = 4.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 2)
@@ -182,28 +154,12 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       !--- 2x co2
       solar_c_t = solar_c
       co2_ppm_t = 2.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else if (nrf == 2) then
       !--- increased solar constant
       solar_c_t = 1.025 * solar_c
-      co2_ppm_t = co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else if (nrf == 3) then
       !--- no cfcs
       solar_c_t = solar_c
-      co2_ppm_t = co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
       f11_ppm_t = 0.0
       f12_ppm_t = 0.0
       f113_ppm_t = 0.0
@@ -228,8 +184,6 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
       n2o_ppm_t = curr_ghg(3)
       f11_ppm_t = curr_ghg(4)
       f12_ppm_t = curr_ghg(5)
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 4)
@@ -395,13 +349,8 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
           trim(adjustl(rf_scenario)) == 'VOL' .or. &
           trim(adjustl(rf_scenario)) == 'GHAN') then
     if (nrf == 1) then
+      ! Default values for all GHG gases
       co2_ppm_t  = co2_ppm
-      ch4_ppm_t  = ch4_ppm
-      n2o_ppm_t  = n2o_ppm
-      f11_ppm_t  = f11_ppm
-      f12_ppm_t  = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 8)
@@ -410,21 +359,10 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
     if (nrf == 1) then
       !--- 4xco2
       co2_ppm_t = 4.0 * co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else if (nrf == 2) then
       !--- ghan
+      ! Default values for all GHG gases
       co2_ppm_t = co2_ppm
-      ch4_ppm_t = ch4_ppm
-      n2o_ppm_t = n2o_ppm
-      f11_ppm_t = f11_ppm
-      f12_ppm_t = f12_ppm
-      f113_ppm_t = f113_ppm
-      f114_ppm_t = f114_ppm
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 9)
@@ -433,11 +371,23 @@ subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
     write(6,6020) trim(rf_scenario)
     call xit('ghg_scenario3', - 10)
   end if
+  !
+  ! set mass mixing ratios for trace species concentrations (as done in set_mmr).
+  !
+  rmco2  =  co2_ppm_t  * 1.5188126
+  rmch4  =  ch4_ppm_t  * 0.5522955
+  rmn2o  =  n2o_ppm_t  * 1.5188126
+  rmf11  =  f11_ppm_t  * 4.7418019
+  rmf12  =  f12_ppm_t  * 4.1736279
+  rmf113 =  f113_ppm_t * 6.4704867
+  rmf114 =  f114_ppm_t * 5.6920953
+
   !-----------------------------------------------------------------
 6010 format('ghg_scenario2: nrf is out of range. nrf = ',i5)
 6020 format('ghg_scenario2: unknown rf scenario :: ',a10)
+  !
   return
-end
+end subroutine ghg_scenario3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

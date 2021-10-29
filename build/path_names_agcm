@@ -213,7 +213,7 @@
 ../physics/atmosphere/radiation/rad/sw_cld_props4.F90
 ../physics/atmosphere/radiation/rad/preintp2.F90
 ../physics/atmosphere/radiation/rad/aeromx3data.F90
-../physics/atmosphere/radiation/rad/radcons4.F90
+../physics/atmosphere/radiation/rad/radcons_mod.F90
 ../physics/atmosphere/radiation/rad/raddriv10.F90
 ../physics/atmosphere/radiation/rad/tlinehc4.F90
 ../physics/atmosphere/radiation/rad/tline1z.F90
@@ -221,7 +221,6 @@
 ../physics/atmosphere/radiation/rad/strandngh4.F90
 ../physics/atmosphere/radiation/rad/stranup3.F90
 ../physics/atmosphere/radiation/rad/ssaltaerop.F90
-../physics/atmosphere/radiation/rad/set_mmr.F90
 ../physics/atmosphere/radiation/rad/sattenu6.F90
 ../physics/atmosphere/radiation/rad/radlabt.F90
 ../physics/atmosphere/radiation/rad/lwtran4.F90

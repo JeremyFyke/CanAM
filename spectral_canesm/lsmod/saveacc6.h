@@ -150,11 +150,11 @@ if (lsrad) then
   call putgg(swxvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWXV") &
                      , 1,gll,wrks)
   do ij=1,ijpak
-     srhnpak(ij)=+1.0e+39
-     srhxpak(ij)=-1.0e+39
-     stmxpak(ij)=-1.0e+39
-     stmnpak(ij)=+1.0e+39
-     swxpak(ij)=-1.0e+39
+     srhnpak(ij)=+1.0e+38
+     srhxpak(ij)=-1.0e+38
+     stmxpak(ij)=-1.0e+38
+     stmnpak(ij)=+1.0e+38
+     swxpak(ij)=-1.0e+38
   end do
 end if
 

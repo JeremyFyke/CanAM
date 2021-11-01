@@ -2897,30 +2897,30 @@ end if
 
           !--- upward all-sky shortwave flux
           call putgg(fsaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSAU"),lr(l),gll,wrks)
+                           nc4to8("FSAU"),lrp(l),gll,wrks)
           !--- downward all-sky shortwave flux
           call putgg(fsadpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSAD"),lr(l),gll,wrks)
+                           nc4to8("FSAD"),lrp(l),gll,wrks)
           !--- upward all-sky longwave flux
           call putgg(flaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLAU"),lr(l),gll,wrks)
+                           nc4to8("FLAU"),lrp(l),gll,wrks)
           !--- downward all-sky longwave flux
           call putgg(fladpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLAD"),lr(l),gll,wrks)
+                           nc4to8("FLAD"),lrp(l),gll,wrks)
 
 
           !--- upward clear-sky shortwave flux
           call putgg(fscupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSCU"),lr(l),gll,wrks)
+                           nc4to8("FSCU"),lrp(l),gll,wrks)
           !--- downward clear-sky shortwave flux
           call putgg(fscdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSCD"),lr(l),gll,wrks)
+                           nc4to8("FSCD"),lrp(l),gll,wrks)
           !--- upward clear-sky longwave flux
           call putgg(flcupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLCU"),lr(l),gll,wrks)
+                           nc4to8("FLCU"),lrp(l),gll,wrks)
           !--- downward clear-sky longwave flux
           call putgg(flcdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLCD"),lr(l),gll,wrks)
+                           nc4to8("FLCD"),lrp(l),gll,wrks)
 
        end do ! l
 
@@ -2966,43 +2966,43 @@ end if
             !--- upward all-sky shortwave flux
             rfname="SAU"//rfp_id(1:1)
             call putgg(fsaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward all-sky shortwave flux
             rfname="SAD"//rfp_id(1:1)
             call putgg(fsadpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- upward all-sky longwave flux
             rfname="LAU"//rfp_id(1:1)
             call putgg(flaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward all-sky longwave flux
             rfname="LAD"//rfp_id(1:1)
             call putgg(fladpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
 
             !--- upward clear-sky shortwave flux
             rfname="SCU"//rfp_id(1:1)
             call putgg(fscupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward clear-sky shortwave flux
             rfname="SCD"//rfp_id(1:1)
             call putgg(fscdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- upward clear-sky longwave flux
             rfname="LCU"//rfp_id(1:1)
             call putgg(flcupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward clear-sky longwave flux
             rfname="LCD"//rfp_id(1:1)
             call putgg(flcdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
          end do ! l
 
          rdtpam_r(:,:,nrf) = rdtpak_r(:,:,nrf)
@@ -3979,37 +3979,37 @@ end if
          var_name ="FLAU"
          nname = nc4to8(var_name)
          call write_station_info(flaupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! sw upward
          var_name ="FSAU"
          nname = nc4to8(var_name)
          call write_station_info(fsaupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky lw upward
          var_name ="FLCU"
          nname = nc4to8(var_name)
          call write_station_info(flcupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky sw upward
          var_name ="FSCU"
          nname = nc4to8(var_name)
          call write_station_info(fscupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky lw downward
          var_name ="FLCD"
          nname = nc4to8(var_name)
          call write_station_info(flcdpal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky sw downward
          var_name ="FSCD"
          nname = nc4to8(var_name)
          call write_station_info(fscdpal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
        end do ! l
 

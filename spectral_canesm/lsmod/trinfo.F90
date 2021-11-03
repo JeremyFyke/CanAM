@@ -57,7 +57,7 @@
 !
 !     * TRACER SPECIFICATION ROUTINE.
 !
-  use msizes, only : ntrac
+  use psizes_19, only : ntrac
   use tracers_defs_mod, only: tracers_nml_input, tracers_inp_list,  &
                               max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar

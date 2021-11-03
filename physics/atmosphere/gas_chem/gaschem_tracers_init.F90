@@ -182,7 +182,7 @@ integer function gaschem_tracers_init (start_idx)
       init_agcm_tracers(idx) % adv = 0
       init_agcm_tracers(idx) % phs = 0
       init_agcm_tracers(idx) % ic  = 0
-      init_agcm_tracers(idx) % mw  = -1.0
+      init_agcm_tracers(idx) % mw  = 0.0
     end select
   enddo
 

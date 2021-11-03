@@ -418,7 +418,6 @@
 ../physics/atmosphere/species/intchem4.F90
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
-../physics/atmosphere/gas_chem/read_def_arrays_mod.F90
 ../physics/atmosphere/gas_chem/chem3_main_mod.F90
 ../physics/atmosphere/gas_chem/chem_photo_mod.F90
 ../physics/atmosphere/gas_chem/mamchmf2_mod.F90
@@ -501,6 +500,7 @@
 ../spectral_canesm/io/putgg.F90
 ../spectral_canesm/io/getchem4.F90
 ../spectral_canesm/io/getspex.F90
+../spectral_canesm/io/read_def_arrays_mod.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/pack10.h

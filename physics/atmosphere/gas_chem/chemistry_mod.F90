@@ -32,7 +32,8 @@ contains
   real, dimension(ilg,ilev), intent(inout) :: gcl2, gbrono2, ghobr
   real, dimension(ilg,ilev), intent(inout) :: gbrcl, gh2o, ghno3
   real, dimension(ilg,ilev), intent(inout) :: ghcl, shno3, sh2o
-  real, dimension(ilg,ilev), intent(inout) :: temp, qmair, csa, h2ocpy
+  real, dimension(ilg,ilev), intent(inout) :: h2ocpy
+  real, dimension(ilg,ilev), intent(in)    :: temp, qmair, csa
   real, dimension(2,ilg,ilev), intent(inout) :: csadwrk
 
   ! * Locally defined variables

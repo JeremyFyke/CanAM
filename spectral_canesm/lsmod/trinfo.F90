@@ -95,11 +95,11 @@
   !-----------------------------------------------------------------------------
 
   if (mynode == 0) then
-    write(6,*) "trinfo.F90: CPP total number of tracers", ntrac
+    write(6,*) "trinfo.F90: total number of tracers as on cppdef:", ntrac
     write(6,*) " "
   endif
 
-  !  Read the &tracer-config input namelist
+  !  Read the tracer-config input namelist
   err = tracers_nml_input (nml_funit, mynode, machine)
   if (err < 0) call xit('TRINFO', -1)
 

@@ -8,12 +8,12 @@ module tracers_defs_mod
 
   use psizes_19, only: ilev
 
-  !--- Maximum number of user-defined tracers' attributes
+  !--- Maximum number of user-defined tracer attributes
   integer, parameter :: max_ntrac_nml = 512
 
-  !--- Strings of user-defined tracers' attributes
+  !--- Strings of user-defined tracer attributes
   ! Each tracer attribute line is specified as a string of a comma-separated
-  ! list of key-value pair, with the following key names;
+  ! list of key-value pairs, with the following key names;
 
   ! --- Name     ! 4-Character Tracer short name
   ! --- ADV      ! Integer flag to indicate if tracer is advected (1/0)
@@ -31,9 +31,9 @@ module tracers_defs_mod
   character(len=4) :: itrvarc  ! Functional form of tracer (e.g. '   Q' for mixing ratio)
   integer :: itrvar            ! Set from itrvarc
 
-  !--- Tracers' top and bottom levels (for use in the AGCM restarts)
-  integer :: itrlvf, &    ! Define non-advective tracers' bottom level
-             itrlvs       ! Define non-advective tracers' topmost level
+  !--- Tracer top and bottom levels (for use in the AGCM restarts)
+  integer :: itrlvf, &    ! Define bottom level of non-advective tracers
+             itrlvs       ! Define topmost level of non-advective tracers
 
   !--- Hybrid information for moisture.
   real    :: sref, &      ! Reference moisture value for QHYB
@@ -52,7 +52,7 @@ module tracers_defs_mod
   save
 
   !--------------------------------------------------------------------
-  !--- Set up namelists to hold tracer list and correction parameters
+  !--- Set up namelist to hold tracer list and correction parameters
   !--------------------------------------------------------------------
   namelist /tracer_config/ tracers_inp_list, &
                            itrlvs, itrlvf, itrvarc, &

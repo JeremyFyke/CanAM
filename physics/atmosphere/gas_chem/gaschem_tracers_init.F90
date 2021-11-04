@@ -109,7 +109,7 @@ integer function gaschem_tracers_init (start_idx)
     init_agcm_tracers(idx) % wet      = 0
     init_agcm_tracers(idx) % xref     = 0.0   ! Reference concentration
     init_agcm_tracers(idx) % xpow     = 1.0
-    init_agcm_tracers(idx) % bndc     = 0.0     ! Background concentration
+    init_agcm_tracers(idx) % bndc     = 0.0   ! Background concentration
 
     ! When running with chemistry, set molecular weights for advected gas 
     ! tracers. The MW values are used to convert between mass and volume mixing
@@ -175,7 +175,7 @@ integer function gaschem_tracers_init (start_idx)
       init_agcm_tracers(idx)%xref = 1.50E-08    ! tropospheric NOx
     case("  TB")
       init_agcm_tracers(idx)%xref = 5.00E-09    ! tropospheric HNO3
-
+    ! The non-advected tracers:
     case ("  O1","  OO","  O3","  N1","  N2","  N3","  N4","  C1","  C6", &
           "  OC","  C3","  C5","  BR","  BO","  OB","  BC","  BN","  T6", &
           "  H0","  HH","  H1","  H2","  M2","  C2","BGA1","SHNO","SH2O")

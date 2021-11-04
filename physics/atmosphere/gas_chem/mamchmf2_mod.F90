@@ -475,21 +475,11 @@ contains
                         pcdelt, co2_ppm, jpnewt, jpspcs)
 
         ijacdim = jpnewt
-        if (k==9 .and. i==66 .and. it==1) then
-          write(6,*) "fb, k=9, i=66, it=1"
-          do j = 1, jpnewt+1 ; write(6,*) fb(:,j) ; enddo
-          write(6,*) " "
-          write(6,*) "arj, k=9, i=66, it=1"
-          do j = 1, jpntjv ; write(6,*) arj(j,i,k) ; enddo
-        endif
-
         call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
         
         if (info /= 0) then
           write(6,*) "mamchmf2 (sgetrF):"
           write(6,*) "SINGULAR MATRIX - stopping", k, i, it
-          write(6,*) " arj:", arj(:,i,k)
-          write(6,*) " "
           call flush(6)
           call xit ('MAMCHMF2',-16)
           stop

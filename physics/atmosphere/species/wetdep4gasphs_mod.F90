@@ -39,7 +39,7 @@ contains
   common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv
 
-  integer jk, il, ipt
+  integer :: jk, il, ipt
   real :: vtmpc1, zicscav, tinv1, zbcscav, zmtof, zftom
 
   !* Physical constants

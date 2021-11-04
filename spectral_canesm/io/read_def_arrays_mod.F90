@@ -52,7 +52,7 @@ contains
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
   !
-  integer*4 mynode
+  integer*4 :: mynode
   integer :: ibuf, idat, machine, intsize
   common /icom/ ibuf(8),idat(1) 
   common /machtyp/ machine, intsize
@@ -208,7 +208,7 @@ contains
   real, dimension(ngg), intent(in) :: gg
   real, dimension(ijpak,nlso4), intent(out) :: sfsapak, sfsapal
 
-  integer*4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
 
   integer :: l, m, mdayr, n, nc4to8
@@ -329,7 +329,7 @@ contains
   integer, intent(in) :: nf  !< unit number of file to read: nuacftem=31
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
   integer, intent(in) :: iday, kount, namts, ngg, nlat, nlon
-  integer, dimension(nlvarc) :: lace
+  integer, dimension(nlvarc), intent(in) :: lace
   real, dimension(ngg), intent(in) :: gg
 
   real, dimension(ijpak,nlvarc), intent(out) :: acempak, acempal

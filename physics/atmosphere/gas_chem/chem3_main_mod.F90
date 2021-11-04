@@ -40,7 +40,7 @@ contains
 
   implicit none
 
-  integer*4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
 
   integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs

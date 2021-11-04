@@ -254,10 +254,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,       &
 
   implicit none
 
-! For debugging logs:
-  integer*4 mynode
-  common /mpinfo/ mynode
-
   real, intent(in) :: a
   real, intent(in) :: b
   real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$

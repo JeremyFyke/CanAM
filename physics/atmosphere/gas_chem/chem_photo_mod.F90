@@ -45,7 +45,7 @@ contains
 
   ! Common block to pass information of earth's eccentric orbit
   ! Used to factor J with earth's orbit.
-  real rrsq
+  real :: rrsq
   common /eccent/ rrsq
 
   ! Log-pressure scale height (m)

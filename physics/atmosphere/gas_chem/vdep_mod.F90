@@ -11,9 +11,9 @@ public :: vdep2
 
 contains
 
-  subroutine vdep2(vdep, vdsf, vdra, vdrc, ta, vmod,                &
-                   gc, vdlai,  vdlais, fc, fg, fcs, fgs, frainc, fsnowc,  &
-                   nvdland, ilg, il1, il2, nvdep)
+  subroutine vdep2 (vdep, vdsf, vdra, vdrc, ta, vmod,                &
+                    gc, vdlai,  vdlais, fc, fg, fcs, fgs, frainc, fsnowc,  &
+                    nvdland, ilg, il1, il2, nvdep)
 
 ! ------------------------------------------------------------------------------
 ! * July 19 2021 - B. Winter  - adjusted for CanAM5 with F90 syntax
@@ -59,8 +59,8 @@ contains
   real (kind=8) :: hnry_fac  !< auxiliary factor for Henry (= 1.0/22.5)
 
 ! * Other local variables
-  integer i, j
-  real prcnst
+  integer :: i, j
+  real :: prcnst
 
 
 ! The following were variables Dave used for modified stomatal resistant, for

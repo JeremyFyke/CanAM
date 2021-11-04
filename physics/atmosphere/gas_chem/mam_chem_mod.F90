@@ -143,7 +143,7 @@ contains
   real, dimension(jpnrks,ilg,ilev), intent(out) :: rk !< Reaction rates
 
   ! Local variables
-  integer i, k
+  integer :: i, k
   real :: g06, p00, p6, p10, p17, p28, p31, p34, p37, p38, p54, p74, p99  
   real :: q00, prx1, prx2, q6, q10, q17, q28, q31, q34, q37, q38, q54, q74
   real :: q99, qlogtt, r1, r2, zlpl, zlplp00

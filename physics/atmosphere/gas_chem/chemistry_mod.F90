@@ -28,12 +28,12 @@ contains
  
   real, intent(in) :: dt
 
-  real, dimension(ilg,ilev) :: gclono2, ghocl, gn2o5
-  real, dimension(ilg,ilev) :: gcl2, gbrono2, ghobr
-  real, dimension(ilg,ilev) :: gbrcl, gh2o, ghno3
-  real, dimension(ilg,ilev) :: ghcl, shno3, sh2o
-  real, dimension(ilg,ilev) :: temp, qmair, csa, h2ocpy
-  real, dimension(2,ilg,ilev) :: csadwrk
+  real, dimension(ilg,ilev), intent(inout) :: gclono2, ghocl, gn2o5
+  real, dimension(ilg,ilev), intent(inout) :: gcl2, gbrono2, ghobr
+  real, dimension(ilg,ilev), intent(inout) :: gbrcl, gh2o, ghno3
+  real, dimension(ilg,ilev), intent(inout) :: ghcl, shno3, sh2o
+  real, dimension(ilg,ilev), intent(inout) :: temp, qmair, csa, h2ocpy
+  real, dimension(2,ilg,ilev), intent(inout) :: csadwrk
 
   ! * Locally defined variables
   real, dimension(ilg,ilev) :: vlm, ws, hhocl, xfs, zmcl

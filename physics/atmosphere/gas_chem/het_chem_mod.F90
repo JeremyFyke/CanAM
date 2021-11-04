@@ -506,7 +506,7 @@ contains
   implicit none
 
   integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto
-  real :: dt
+  real, intent(in) :: dt
 
   real, dimension(ilg,ilev), intent(in) :: qmair, h2ocpy
   real, dimension(6,ilg,ilev), intent(in) :: kpsc2, ksulf

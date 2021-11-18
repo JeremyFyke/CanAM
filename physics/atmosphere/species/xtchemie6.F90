@@ -460,7 +460,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
     end do ! loop 210
   end do ! loop 212
   !
-  !   calculates processes which are diferent inside and outside of clouds
+  !   calculates processes which are different inside and outside of clouds
   !
   jt = iso4
   do jk = 1,ilev
@@ -646,7 +646,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
 
       do jk = 1, ilev
         do il = il1, il2
-zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
+          zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
                         (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
           zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
         enddo

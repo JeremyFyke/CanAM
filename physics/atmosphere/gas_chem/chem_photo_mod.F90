@@ -13,8 +13,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol,   &
-                          il1, il2, ilg, ilev, nbs)
+  subroutine photolysis2 (arj, zpos, apm, asza, ozcrow, csalrol, il1,il2, nbs)
 
   ! ---------------------------------------------------------------------------
   ! This subroutine finds appropriate values of photolysis rates in the 
@@ -24,18 +23,19 @@ contains
   ! Calls interp2.f.
   ! ---------------------------------------------------------------------------
 
+  use msizes, only          : ilg, ilev
   use chem_params_mod, only : jpntjv, jpntpl, jpntsza, qpref, qzenang
 
   implicit none
 
-  integer, intent(in) :: il1, il2, ilev, ilg, nbs
+  integer, intent(in) :: il1, il2, nbs
 
   real, dimension(ilg), intent(in) :: asza
   real, dimension(ilg,ilev),intent(in) :: apm, ozcrow
   real, dimension(ilg,nbs), intent(in) :: csalrol
 
   real, dimension(ilg,ilev), intent(out) :: zpos
-  real, dimension(jpntjv,ilg,ilev), intent(out) :: ajv
+  real, dimension(jpntjv,ilg,ilev), intent(out) :: arj
 
   ! Locally arrays and variables
   real, dimension(400) :: zs
@@ -55,7 +55,7 @@ contains
 
   if (jpntpl > 400) call xit ('photolysis: jpntpl error', -1)
 
-  ajv(:,:,:) = 0.0
+  arj(:,:,:) = 0.0
 
   ! Compute fixed standard-profile log-p height (once).
   ! ZS (alternative coordinate) is -H.ln(p/po), where H and po are arbitary.
@@ -77,14 +77,14 @@ contains
       do ik = 1, ilev
         sralb = csalrol(ii,1)
 
-        call interp2 (ajv(1,ii,ik), zpos(ii,ik), ozcrow(ii,ik), asza(ii),  &
+        call interp2 (arj(1,ii,ik), zpos(ii,ik), ozcrow(ii,ik), asza(ii),  &
                       apm(ii,ik), sralb, zs, qsh, impt)
       enddo
     endif
   enddo
 
   ! Scale by orbital distance variation
-  ajv(:,:,:) = rrsq * ajv(:,:,:)
+  arj(:,:,:) = rrsq * arj(:,:,:)
 
   ! Set J-value limits
   rjmin = 1.0e-20
@@ -93,8 +93,8 @@ contains
   do ik = 1, ilev
     do ii = il1, il2
       do n = 1, jpntjv
-        ajv(n,ii,ik) = max(ajv(n,ii,ik), rjmin)
-        ajv(n,ii,ik) = min(ajv(n,ii,ik), rjmax)
+        arj(n,ii,ik) = max(arj(n,ii,ik), rjmin)
+        arj(n,ii,ik) = min(arj(n,ii,ik), rjmax)
       enddo
     enddo
   enddo
@@ -103,7 +103,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine interp2 (ajv, zpos, pto3, pang, pr, sralb, zs, qsh, impt)
+  subroutine interp2 (arj, zpos, pto3, pang, pr, sralb, zs, qsh, impt)
 
   ! --------------------------------------------------------------------------
   use chem_params_mod, only : jpntjv, jpnjt1, jpnjt2, jpntpl, jpntsza, &
@@ -122,7 +122,7 @@ contains
   real, dimension(400), intent(in) :: zs
 
   real, intent(out) :: zpos  !< position of current point in the height index of the J-value look-up table
-  real, dimension(jpntjv), intent(out) :: ajv  !< photolysis rates
+  real, dimension(jpntjv), intent(out) :: arj  !< photolysis rates
 
   ! Local work
   integer :: i, j, k, nn
@@ -234,7 +234,7 @@ contains
          + weight(2,2,2)*rjvtab1(nn,iz1,ia1,i31)
 
     if (qsum <= 0.0) qsum=0.0
-    ajv(jpidx1(nn)) = exp(-qfak*qsum)
+    arj(jpidx1(nn)) = exp(-qfak*qsum)
   enddo
 
   do nn = 1, jpnjt2
@@ -261,7 +261,7 @@ contains
     if (qsum1 <= 0.0) qsum1 = 0.0
     if (qsum2 <= 0.0) qsum2 = 0.0
 
-    ajv(jpidx2(nn)) = exp( -qfak*((1.0-dalb)*qsum1 + dalb*qsum2) )
+    arj(jpidx2(nn)) = exp( -qfak*((1.0-dalb)*qsum1 + dalb*qsum2) )
   enddo
   !
   return
@@ -269,8 +269,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine jayno (ajv, apm, airrow, cszchem, ozcrow, nocrow, qconst,  &
-                    il1, il2, ilg, ilev)
+  subroutine jayno (arj, apm, airrow, cszchem, ozcrow, nocrow, qconst, il1,il2)
 
   ! ----------------------------------------------------------------------------
   ! This subroutine calculates the photolysis rate for NO, which overwrites 
@@ -283,10 +282,12 @@ contains
   ! Called by chem3.f.
   ! ---------------------------------------------------------------------------
 
+  use msizes, only          : ilg, ilev
   use chem_params_mod, only : jpntjv
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilev, ilg
+  integer, intent(in) :: il1, il2
 
   real, intent(in) :: apm(ilg,ilev)    !< pressure on model levels (Pa)
   real, intent(in) :: airrow(ilg,ilev) !< background number density (molecules cm-3)
@@ -295,7 +296,7 @@ contains
   real, intent(in) :: nocrow(ilg,ilev) !< vertical NO column above each model level (molec. cm-2)
   real, intent(in) :: qconst           !< scalar constant to convert pressure in Pa to a column of air in (molec. cm-2)
 
-  real, intent(inout) :: ajv(jpntjv,ilg,ilev) !< photolysis rates on model levels (s-1)
+  real, intent(inout) :: arj(jpntjv,ilg,ilev) !< photolysis rates on model levels (s-1)
 
   ! Local variables
   integer :: i, j, jz, k, l, m
@@ -357,14 +358,14 @@ contains
         enddo
 
         prx = 1.65e+09 / (5.1e+07 + 1.65e+09 + 1.5e-09*0.79*airrow(i,j))
-        ajv(36,i,j) = prx*inot(1)*cwork(1) * exp( -1.0*cso3(1)*ozcrow(i,j) &
+        arj(36,i,j) = prx*inot(1)*cwork(1) * exp( -1.0*cso3(1)*ozcrow(i,j) &
                     / cszchem(i) )   &
                     + inot(2)*cwork(2)*exp(-1.0*cso3(2)*ozcrow(i,j)/cszchem(i))&
                     + inot(3)*cwork(3)*exp(-1.0*cso3(3)*ozcrow(i,j)/cszchem(i))
-        ajv(36,i,j) = max(ajv(36,i,j),1.0e-15)
+        arj(36,i,j) = max(arj(36,i,j),1.0e-15)
 
       else
-        ajv(36,i,j) = 1.0e-15
+        arj(36,i,j) = 1.0e-15
       endif
     enddo  ! loop 150 over i=il1,il2
   enddo  ! loop 100 over j=1,ilev
@@ -373,7 +374,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine cldcorr (ajv, alswrol, cszchem, cmtx, tac, cg, omega, zpos,  &
+  subroutine cldcorr (arj, alswrol, cszchem, cmtx, tac, cg, omega, zpos,  &
                       shj, shtj, vppi, lon, il1, il2, ilg, ilev, &
                       lev, ilevcs, ilevcf, ilevc, nintsw)
 
@@ -402,7 +403,7 @@ contains
   real, dimension(ilg,lev+1,lev+1), intent(in) :: cmtx
   real, dimension(ilg,nintsw, lev), intent(in) :: cg, omega, tac
 
-  real, dimension(jpntjv,lon,ilevc), intent(inout) :: ajv
+  real, dimension(jpntjv,lon,ilevc), intent(inout) :: arj
 
   ! Locally defined work arrays
   integer, dimension(ilg) :: ibot, isun, itop
@@ -630,7 +631,7 @@ contains
       alb = min(alswrol(ipt), 0.80)
 
       do k = ilevcs, ilevcf
-        jwork(k) = ajv(2,ipt,k)
+        jwork(k) = arj(2,ipt,k)
       enddo
 
       ! Calculate the below-cloud, top-of-cloud and above-cloud correction 
@@ -650,7 +651,7 @@ contains
       do k = ibot(i)+1, ilevcf
         kp1 = k - ilevcs + 1
         do n = 1, ncorr
-          ajv(jindx(n),ipt,kp1) = ajv(jindx(n),ipt,kp1)  &
+          arj(jindx(n),ipt,kp1) = arj(jindx(n),ipt,kp1)  &
                                 * (c1i(i,lev+1)*(bcfac(n)-1.0) + 1.0)
         enddo
       enddo
@@ -662,7 +663,7 @@ contains
         zfac = (shj(ipt,k) - shtj(ipt,itop(i)))/(shtj(ipt,ibot(i)+1)  &
              - shtj(ipt,itop(i)))
         do n = 1, ncorr
-          ajv(jindx(n),ipt,kp1) = ajv(jindx(n),ipt,kp1)*(c1i(i,lev+1) &
+          arj(jindx(n),ipt,kp1) = arj(jindx(n),ipt,kp1)*(c1i(i,lev+1) &
                                 * (zfac*bcfac(n)                      &
                                 + (1.0 - zfac)*tcfac(n) - 1.0) + 1.0)
         enddo
@@ -692,19 +693,19 @@ contains
                + zfac*rjvtab2(n,kplc+1,is,itc,jpnalb)) )                &
                / exp( -qfak*((1.0 - zfac)*rjvtab2(n,kplc,is,itc,1)      &
                + zfac*rjvtab2(n,kplc+1,is,itc,1)) ) - 1.0
-          ajv(jindx(n),ipt,kp1) = ajv(jindx(n),ipt,kp1)    &
+          arj(jindx(n),ipt,kp1) = arj(jindx(n),ipt,kp1)    &
                                 * (c1i(i,lev+1)*acfac(n)*crat/crat0(n) + 1.0)
         enddo
       enddo
 
       do k = ilevcs, ilevcf
-        jwork(k) = ajv(2,ipt,k) / jwork(k)
+        jwork(k) = arj(2,ipt,k) / jwork(k)
       enddo
 
       do k = ilevcs, ilevcf
         if (jwork(k) < 1.0e-3) then
           write(6,*)"cldcorr: large corrections",i,lengath,ipt,k,ibot(i),itop(i)
-          write(6,*) "cldcorr: tauc, sza, J", tauclw(i), sza, ajv(2,ipt,k)
+          write(6,*) "cldcorr: tauc, sza, J", tauclw(i), sza, arj(2,ipt,k)
           write(6,*) "cldcorr: cfac", jwork(k)
           write(6,'(1p6e12.4)') (acfac(n),n=1,ncorr)
           write(6,'(1p6e12.4)') (tcfac(n),n=1,ncorr)

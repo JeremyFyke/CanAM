@@ -4036,7 +4036,7 @@ real :: eplaunch
         xsfxinj=xsfxrow(il,n)
         if (n==ico2) then
 #if defined (specified_co2)
-            xsfxinj=0.
+          xsfxinj=0.
 #endif
         end if
         xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + xsfxinj * &
@@ -4078,39 +4078,38 @@ real :: eplaunch
 #include "insemip3.h"
 #if ((defined(pla) && defined(pam)) || ! defined(pla))
 !=======================================================================
-!     * tracer sinks.
+! * tracer sinks.
 !
 #ifndef pla
-      call xtsink3(xrow,pressg,dshj,shj,throw(1,2),hrow(1,2),shtj, &
-              ilg,il1,il2,ilev,lev,ntrac,dtadv)
+  call xtsink3(xrow,pressg,dshj,shj,throw(1,2),hrow(1,2),shtj, &
+               ilg,il1,il2,ilev,lev,ntrac,dtadv)
 #endif
 !
-!     *  total ice concentration and average gt over ice now passed in
-!     *  to drydep6.
+! * total ice concentration and average gt over ice now passed in to drydep6.
 !
-      do i=il1,il2
-        ticn(i)=0.
-        gtrowi(i)=273.16  ! dummy value not use in drydep6.
-        if (flndrow(i)<1.) then
-          rnum = farerot(i,iosic)*gtrot(i,iosic)
-          rden = farerot(i,iosic)
-          if (iulak>0) then
-            rnum = rnum + farerot(i,iulak)*luinrow(i)*gtrot(i,iulak)
-            rden = rden + farerot(i,iulak)*luinrow(i)
-          end if
-          if (irlic>0) then
-            rnum = rnum + farerot(i,irlic)*gtrot(i,irlic)
-            rden = rden + farerot(i,irlic)
-          end if
-          ticn(i)=rden/(1.-flndrow(i))
+  do i=il1,il2
+    ticn(i)=0.
+    gtrowi(i)=273.16  ! dummy value not used in drydep6.
+    if (flndrow(i)<1.) then
+      rnum = farerot(i,iosic)*gtrot(i,iosic)
+      rden = farerot(i,iosic)
+      if (iulak>0) then
+        rnum = rnum + farerot(i,iulak)*luinrow(i)*gtrot(i,iulak)
+        rden = rden + farerot(i,iulak)*luinrow(i)
+      end if
+      if (irlic>0) then
+        rnum = rnum + farerot(i,irlic)*gtrot(i,irlic)
+        rden = rden + farerot(i,irlic)
+      end if
+      ticn(i)=rden/(1.-flndrow(i))
 !
-          if (rden>0.) then
-            gtrowi(i)=rnum/rden
-          end if
-        end if
-      end do
+      if (rden>0.) then
+        gtrowi(i)=rnum/rden
+      end if
+    end if
+  end do
 !
-      call drydep6(xrow, &
+  call drydep6(xrow, &
               flndrow,gtrowl,gtrowi, &
               pressg,dshj,throw(1,2), &
               shj,ticn,snorowl,zsoi,qrow(1,2),zsnm, &
@@ -4119,12 +4118,12 @@ real :: eplaunch
               saverad,isvchem,ipam,dtadv, &
               ilg,il1,il2,ilev,lev,ntrac)
 #if defined (xtradust)
-      do il=il1,il2
-        zspdrow(il)=zspdrow(il)+zspd(il)       *saverad
-        gustrow(il)=gustrow(il)+gustrol(il)    *saverad
-        vgfrrow(il)=vgfrrow(il)+(1.-bsfrac(il))*flndrow(il)*saverad
-        smfrrow(il)=smfrrow(il)+smfrac(il)     *saverad
-      end do
+  do il=il1,il2
+    zspdrow(il)=zspdrow(il)+zspd(il)       *saverad
+    gustrow(il)=gustrow(il)+gustrol(il)    *saverad
+    vgfrrow(il)=vgfrrow(il)+(1.-bsfrac(il))*flndrow(il)*saverad
+    smfrrow(il)=smfrrow(il)+smfrac(il)     *saverad
+  end do
 #endif
 #endif
   !=======================================================================
@@ -4143,7 +4142,7 @@ real :: eplaunch
   !
   call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
-  if(itke.eq.0) then
+  if (itke == 0) then
     call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
                      utg,        vtg, &
                      ufsirol,    vfsirol,   ufsorol,  vfsorol, &
@@ -4234,13 +4233,13 @@ real :: eplaunch
   end do ! loop 520
   !
 #if defined (xprhsc)
-          do n=1,ntrac
-          do l=1,ilev
-          do il=il1,il2
-            dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
-            xtpvrow(il,l,n) = xtpvrow(il,l,n) + dxodt*saverad
-  end do
-  end do
+  do n=1,ntrac
+    do l=1,ilev
+      do il=il1,il2
+        dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
+        xtpvrow(il,l,n) = xtpvrow(il,l,n) + dxodt*saverad
+      end do
+    end do
   end do ! loop 521
 #endif
 #if (defined(pla) && defined(pam))
@@ -4334,7 +4333,7 @@ real :: eplaunch
   !
   do n=1,ntrac
     do il=il1,il2
-      xtviros(il,n)=0.
+      xtviros(il,n) = 0.0
       do jk=1,ilev
         xtviros(il,n) = xtviros(il,n) + &
                               pressg(il)*dshj(il,jk)/grav* &

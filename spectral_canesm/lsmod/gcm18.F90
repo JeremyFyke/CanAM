@@ -473,16 +473,6 @@ program gcm18
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm
   !
-  ! Formerly common block ITRIND
-  use tracers_info_mod, only: itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
-                              ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
-                              itf1, itf2, itf3, itf4, itf5, itf6, itcb, itbf, &
-                              itdb, itny, itcy, itcz, itbz, itta, ittb, itx1, &
-                              itx2, itx3, ito1, itoo, ito3, itn1, itn2, itn3, &
-                              itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
-                              itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
-                              itm2, itc2, itbga1, itshno, itsh2o
-
   use phys_parm_defs, only : pp_rdm_num_pert, switch_gas_chem
 
   ! The following modules contain gas-phase chemistry procedures and parameters

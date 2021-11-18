@@ -32,8 +32,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine setrk05 (rk, qtemp, qmair, ssadphs, h2ocpy, &
-                      il1, il2, ilg, ilev, jphcsta, vpugc, vppi, lpphc)
+  subroutine setrk05 (ark, qtemp, qmair, ssadphs, h2ocpy, il1, il2, lpphc)
 
   !   Calculates chemical reaction rate coefficients.
   !
@@ -128,19 +127,18 @@ contains
   ! Called by mamchmf2.f.
   ! ---------------------------------------------------------------------------
 
-  use chem_params_mod, only : jpnrks
+  use msizes, only: ilg, ilev
+  use chem_params_mod, only : jphcsta, jpnrks, vpugc, vppi
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta
-
-  real, intent(in) :: vppi, vpugc
+  integer, intent(in) :: il1, il2
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, ssadphs
-  
   logical, intent(in) :: lpphc
 
   ! Reaction rate coefficients. All array values calculated here except for
   ! two calculated in n2o5hydro
-  real, dimension(jpnrks,ilg,ilev), intent(out) :: rk !< Reaction rates
+  real, dimension(jpnrks,ilg,ilev), intent(out) :: ark !< Reaction rates
 
   ! Local variables
   integer :: i, k
@@ -158,24 +156,24 @@ contains
       ! A.1 : two-body reactions with oxygen compounds
       !
       ! O20 : O3P + O3 ---> 2 O2
-      rk(2,i,k) = 8.e-12 * exp(-2060.0/qtemp(i,k))
+      ark(2,i,k) = 8.e-12 * exp(-2060.0/qtemp(i,k))
 
       ! O30 : M + O1D ---> O3P + M
       ! Note that [M] is included in the rate coefficient, 
       ! therefore r(k) is effectively a first-order reaction rate coefficient.
       ! JPL 2006:
-      rk(3,i,k) = ( 2.15e-11 * exp(110.0/qtemp(i,k)) * 0.79  &
-                + 3.3e-11 * exp(55.0/qtemp(i,k)) * 0.21 ) * qmair(i,k)
+      ark(3,i,k) = ( 2.15e-11 * exp(110.0/qtemp(i,k)) * 0.79  &
+                 + 3.3e-11 * exp(55.0/qtemp(i,k)) * 0.21 ) * qmair(i,k)
 
       ! O4 : N2O + O1D ---> 2 NO
-      ! JPL 2006: rk(4,i,k)=6.7e-11*exp(20./qtemp(i,k))
+      ! JPL 2006: ark(4,i,k)=6.7e-11*exp(20./qtemp(i,k))
       ! JPL 2010:
-      rk(4,i,k) = 7.25e-11 * exp(20.0/qtemp(i,k))
+      ark(4,i,k) = 7.25e-11 * exp(20.0/qtemp(i,k))
 
       ! O5 : H2O + O1D ---> 2 OH
-      ! rk(5,i,k)=2.2e-10
+      ! ark(5,i,k)=2.2e-10
       ! JPL 2006:
-      rk(5,i,k) = 1.63e-10 * exp(60.0/qtemp(i,k))
+      ark(5,i,k) = 1.63e-10 * exp(60.0/qtemp(i,k))
 
       ! O6 : CH4 + O1D ---> CH3 + OH ---im1---> CH3O2 + OH
       ! Reaction im1 is assumed to be immediate.
@@ -184,50 +182,50 @@ contains
       ! To account for CH4 loss properly, the value of K used here is the value
       ! of K for the sum of all three branches. This is the same approach as 
       ! in JPL-2006, but the overall rate has increased by ~17%.
-      ! JPL 2006: rk(6,i,k)=1.5e-10
+      ! JPL 2006: ark(6,i,k)=1.5e-10
       ! JPL 2010:
-      rk(6,i,k) = 1.75e-10
+      ark(6,i,k) = 1.75e-10
 
       ! O8 : O3 + O1D ---> 2 O2
-      rk(76,i,k) = 1.2e-10
+      ark(76,i,k) = 1.2e-10
 
       ! O7 : N2O + O1D ---> N2 + O2
-      ! JPL 2006: rk(75,i,k)=4.7E-11*exp(20./qtemp(i,k))
+      ! JPL 2006: ark(75,i,k)=4.7E-11*exp(20./qtemp(i,k))
       ! JPL 2010:
-      rk(75,i,k) = 4.63E-11 * exp(20.0/qtemp(i,k))
+      ark(75,i,k) = 4.63E-11 * exp(20.0/qtemp(i,k))
 
       ! O10 : O1D + H2 ---> OH + H
-      ! JPL 2006: rk(78,i,k)=1.1E-10
+      ! JPL 2006: ark(78,i,k)=1.1E-10
       ! JPL 2010:
-      rk(78,i,k) = 1.2E-10
+      ark(78,i,k) = 1.2E-10
 
       ! A.2: two-body reactions with hydrogen compounds
       !
       ! H1 : H + O3 ---> OH + O2
-      rk(7,i,k) = 1.4e-10 * exp(-470.0/qtemp(i,k))
+      ark(7,i,k) = 1.4e-10 * exp(-470.0/qtemp(i,k))
 
       ! H2 : O3P + OH  ---> O2 + H
-      ! JPL 2006: rk(8,i,k)=2.2e-11*exp(120./qtemp(i,k))
+      ! JPL 2006: ark(8,i,k)=2.2e-11*exp(120./qtemp(i,k))
       ! JPL 2010:
-      rk(8,i,k) = 1.8e-11 * exp(180.0/qtemp(i,k))
+      ark(8,i,k) = 1.8e-11 * exp(180.0/qtemp(i,k))
 
       ! H3 : O3P + HO2 ---> OH + O2 
-      rk(9,i,k) = 3.0e-11 * exp(200.0/qtemp(i,k))
+      ark(9,i,k) = 3.0e-11 * exp(200.0/qtemp(i,k))
 
       ! H4 : O3P + H2O2 ---> OH + HO2
-      rk(10,i,k) = 1.4e-12 * exp(-2000.0/qtemp(i,k))
+      ark(10,i,k) = 1.4e-12 * exp(-2000.0/qtemp(i,k))
 
       ! H5 : OH + HO2 ---> H2O + O2
-      rk(11,i,k) = 4.8e-11 * exp(250.0/qtemp(i,k))
+      ark(11,i,k) = 4.8e-11 * exp(250.0/qtemp(i,k))
 
       ! H6 : OH + O3 ---> HO2 + O2
-      rk(12,i,k) = 1.7e-12 * exp(-940.0/qtemp(i,k))  ! JPL 2002
+      ark(12,i,k) = 1.7e-12 * exp(-940.0/qtemp(i,k))  ! JPL 2002
 
       ! H7 : OH + OH ---> H2O + O
-      rk(13,i,k) = 1.8e-12     ! JPL 2006
+      ark(13,i,k) = 1.8e-12     ! JPL 2006
 
       ! H9 : OH + H2O2 ---> H2O + HO2
-      rk(15,i,k) = 1.8e-12     ! JPL 2006
+      ark(15,i,k) = 1.8e-12     ! JPL 2006
 
       ! H10 : HO2 + HO2 ---> H2O2 + O2
       ! The overall rate coefficient for this reaction is the sum of a 
@@ -242,167 +240,167 @@ contains
       ! Lii et al [915], Kircher and Sander [791]: 1 + 1.4E-21 [H2O] exp(2200/T)
       !
       ! JPL 2006:
-      ! rk(16,i,k) = 3.5e-13*exp(430./qtemp(i,k))   &
+      ! ark(16,i,k) = 3.5e-13*exp(430./qtemp(i,k))   &
       !            + 1.7e-33*(qmair(i,k))*exp(1000./qtemp(i,k))
       ! JPL 2010:
-      rk(16,i,k) = (1.0 + 1.4e-21 * qmair(i,k) * h2ocpy(i,k) &
-                                  * exp(2200.0/qtemp(i,k)))  &
-                 * (3.0e-13 * exp(460.0/qtemp(i,k))  &
-                            + 2.1e-33 * qmair(i,k) * exp(920.0/qtemp(i,k)))
+      ark(16,i,k) = (1.0 + 1.4e-21 * qmair(i,k) * h2ocpy(i,k) &
+                                   * exp(2200.0/qtemp(i,k)))  &
+                  * (3.0e-13 * exp(460.0/qtemp(i,k))  &
+                             + 2.1e-33 * qmair(i,k) * exp(920.0/qtemp(i,k)))
 
       ! H11 : HO2 + O3 ---> OH + 2 O2
-      rk(17,i,k) = 1.0e-14 * exp(-490.0/qtemp(i,k))  ! JPL 2002
+      ark(17,i,k) = 1.0e-14 * exp(-490.0/qtemp(i,k))  ! JPL 2002
 
       ! H13 : H + HO2 ---> 2 OH
-      rk(19,i,k) = 7.2e-11
+      ark(19,i,k) = 7.2e-11
 
       ! H14 : H + HO2 ---> H2 + O2
-      rk(79,i,k) = 6.9e-12   ! JPL 2006
+      ark(79,i,k) = 6.9e-12   ! JPL 2006
 
       ! H15 : H + HO2 ---> H2O + O3P
-      rk(80,i,k) = 1.6e-12   ! JPL 2002
+      ark(80,i,k) = 1.6e-12   ! JPL 2002
 
       ! H16 : OH + H2 ---> H2O + H
-      rk(81,i,k) = 2.8e-12 * exp(-1800.0/qtemp(i,k)) ! JPL 2006
+      ark(81,i,k) = 2.8e-12 * exp(-1800.0/qtemp(i,k)) ! JPL 2006
 
       ! A.3 : two-body reactions with nitrogen compounds
       !
       ! Z1 : O3P + NO2 ---> NO + O2
-      rk(20,i,k) = 5.1e-12 * exp(210.0/qtemp(i,k)) ! JPL 2006
+      ark(20,i,k) = 5.1e-12 * exp(210.0/qtemp(i,k)) ! JPL 2006
 
       ! Z2 : O3 + NO ---> NO2 + O2
-      rk(21,i,k) = 3.0e-12 * exp(-1500.0/qtemp(i,k))
+      ark(21,i,k) = 3.0e-12 * exp(-1500.0/qtemp(i,k))
 
       ! Z3 : NO + HO2 ---> NO2 + OH
-      ! JPL 2002: rk(22,i,k)=3.5e-12*exp(250./qtemp(i,k))
+      ! JPL 2002: ark(22,i,k)=3.5e-12*exp(250./qtemp(i,k))
       ! JPL 2010:
-      rk(22,i,k) = 3.3e-12 * exp(270.0/qtemp(i,k))
+      ark(22,i,k) = 3.3e-12 * exp(270.0/qtemp(i,k))
 
       ! Z5 : OH + HNO3 ---> H2O + NO3
       ! JPL 2006:
       r1 = 6.5e-34 * exp(1335.0/qtemp(i,k)) * qmair(i,k)
       r2 = 2.7e-17 * exp(2199.0/qtemp(i,k))
-      rk(24,i,k) = 2.4e-14 * exp(460.0/qtemp(i,k)) + r1/(1.0+r1/r2)
+      ark(24,i,k) = 2.4e-14 * exp(460.0/qtemp(i,k)) + r1/(1.0+r1/r2)
 
       ! Z8 : OH + HNO4 ---> NO2 + H2O + O2
       ! Brasseur and Solomon (2005) use NO2 + H2O + O2.
-      rk(27,i,k) = 1.3e-12 * exp(380.0/qtemp(i,k)) ! JPL 2002
+      ark(27,i,k) = 1.3e-12 * exp(380.0/qtemp(i,k)) ! JPL 2002
 
       ! Z10 : O3 + NO2 ---> NO3 + O2
-      rk(29,i,k) = 1.2e-13 * exp(-2450.0/qtemp(i,k)) ! JPL 2002
+      ark(29,i,k) = 1.2e-13 * exp(-2450.0/qtemp(i,k)) ! JPL 2002
 
       ! Z13 : O3P + NO3 ---> NO2 + O2
-      rk(84,i,k) = 1.0E-11   ! JPL 2002
+      ark(84,i,k) = 1.0E-11   ! JPL 2002
 
       ! Z14 : H + NO2 ---> OH + NO
-      rk(85,i,k) = 4.0e-10 * exp(-340.0/qtemp(i,k))
+      ark(85,i,k) = 4.0e-10 * exp(-340.0/qtemp(i,k))
 
       ! A.4 : two-body reactions with chlorine compounds
       !
       ! C1 : CL + O3 ---> CLO + O2
-      rk(30,i,k) = 2.3e-11 * exp(-200.0/qtemp(i,k))
+      ark(30,i,k) = 2.3e-11 * exp(-200.0/qtemp(i,k))
 
       ! C2 : CL + H2 ---> HCL + H
-      rk(31,i,k) = 3.05e-11 * exp(-2270.0/qtemp(i,k)) ! JPL 2006
+      ark(31,i,k) = 3.05e-11 * exp(-2270.0/qtemp(i,k)) ! JPL 2006
 
       ! C3 : CL + H2O2 ---> HCL + HO2
-      rk(32,i,k) = 1.1e-11 * exp(-980.0/qtemp(i,k))
+      ark(32,i,k) = 1.1e-11 * exp(-980.0/qtemp(i,k))
 
       ! C4 : CL + HO2 ---> HCL + O2
-      ! rk(33,i,k)=1.8e-11*exp(170./qtemp(i,k))
-      rk(33,i,k) = 1.4e-11 * exp(270.0/qtemp(i,k))  ! JPL 2010
+      ! ark(33,i,k)=1.8e-11*exp(170./qtemp(i,k))
+      ark(33,i,k) = 1.4e-11 * exp(270.0/qtemp(i,k))  ! JPL 2010
 
       ! C5 : CL + HO2 ---> OH + CLO
-      ! rk(34,i,k)=4.1e-11*exp(-450./qtemp(i,k))
-      rk(34,i,k) = 3.6e-11 * exp(-375.0/qtemp(i,k))  ! JPL 2010
+      ! ark(34,i,k)=4.1e-11*exp(-450./qtemp(i,k))
+      ark(34,i,k) = 3.6e-11 * exp(-375.0/qtemp(i,k))  ! JPL 2010
 
       ! C6 : CL + OCLO ---> 2 CLO
-      rk(35,i,k) = 3.4e-11 * exp(160.0/qtemp(i,k))   ! JPL 2002
+      ark(35,i,k) = 3.4e-11 * exp(160.0/qtemp(i,k))   ! JPL 2002
 
       ! C7 : CL + NO3 ---> CLO + NO2
-      rk(36,i,k) = 2.4e-11
+      ark(36,i,k) = 2.4e-11
 
       ! C8 : CLO + O3P ---> CL + O2
-      rk(37,i,k) = 2.8e-11 * exp(85.0/qtemp(i,k))    ! JPL 2006
+      ark(37,i,k) = 2.8e-11 * exp(85.0/qtemp(i,k))    ! JPL 2006
 
       ! C9 : CLO + NO ---> CL + NO2
-      rk(38,i,k) = 6.4e-12 * exp(290.0/qtemp(i,k))   ! JPL 2002
+      ark(38,i,k) = 6.4e-12 * exp(290.0/qtemp(i,k))   ! JPL 2002
 
       ! C11 : CLO + HO2 ---> HOCL + O2
-      ! JPL 2002: rk(40,i,k)=2.7e-12*exp(220./qtemp(i,k))
+      ! JPL 2002: ark(40,i,k)=2.7e-12*exp(220./qtemp(i,k))
       ! JPL 2010:
-      rk(40,i,k) = 2.6e-12 * exp(290.0/qtemp(i,k))
+      ark(40,i,k) = 2.6e-12 * exp(290.0/qtemp(i,k))
 
       ! C13 : OH + HCL ---> CL + H2O
-      ! rk(42,i,k)=2.6e-12*exp(-350./qtemp(i,k))
-      rk(42,i,k) = 1.8e-12 * exp(-250.0/qtemp(i,k))  ! JPL 2010
+      ! ark(42,i,k)=2.6e-12*exp(-350./qtemp(i,k))
+      ark(42,i,k) = 1.8e-12 * exp(-250.0/qtemp(i,k))  ! JPL 2010
 
       ! C14 : OH + HOCL ---> CLO + H2O
-      rk(43,i,k) = 3.0e-12 * exp(-500.0/qtemp(i,k))   ! JPL 2002
+      ark(43,i,k) = 3.0e-12 * exp(-500.0/qtemp(i,k))   ! JPL 2002
 
       ! C15 : HCL + O3P ---> OH + CL
-      rk(44,i,k) = 1.0e-11 * exp(-3300.0/qtemp(i,k))
+      ark(44,i,k) = 1.0e-11 * exp(-3300.0/qtemp(i,k))
 
       ! C16 : O3P + OCLO ---> CLO + O2
-      rk(45,i,k) = 2.4e-12 * exp(-960.0/qtemp(i,k))
+      ark(45,i,k) = 2.4e-12 * exp(-960.0/qtemp(i,k))
 
       ! C17 : OH + OCLO ---> HOCL + O2
-      ! rk(46,i,k)=4.5e-13*exp(800./qtemp(i,k))
-      rk(46,i,k) = 1.4e-12 * exp(600.0/qtemp(i,k))   ! JPL 2010
+      ! ark(46,i,k)=4.5e-13*exp(800./qtemp(i,k))
+      ark(46,i,k) = 1.4e-12 * exp(600.0/qtemp(i,k))   ! JPL 2010
 
       ! C18 : NO + OCLO ---> NO2 + CLO
-      rk(47,i,k) = 2.5e-12 * exp(-600.0/qtemp(i,k))  ! JPL 2002
+      ark(47,i,k) = 2.5e-12 * exp(-600.0/qtemp(i,k))  ! JPL 2002
 
       ! C19 : O3P + CLONO2 ---> CLO + NO3
       ! JPL 2006 reports unknown products. We assume a 100% branch to CLO
       ! (Brasseur and Solomon, 2005)
-      ! rk(48,i,k)=2.9e-12*exp(-800./qtemp(i,k))    ! JPL 2002
-      rk(48,i,k) = 3.6e-12 * exp(-840.0/qtemp(i,k)) ! JPL 2010
+      ! ark(48,i,k)=2.9e-12*exp(-800./qtemp(i,k))    ! JPL 2002
+      ark(48,i,k) = 3.6e-12 * exp(-840.0/qtemp(i,k)) ! JPL 2010
 
       ! C21 :  HOCL + O3P ---> OH + CLO
-      rk(50,i,k) = 1.7e-13
+      ark(50,i,k) = 1.7e-13
 
       ! A.5 : two-body reactions with bromine compounds
       !
       ! B1 : BR + O3 ---> BRO + O2
-      ! JPL 2006: rk(51,i,k)=1.7e-11*exp(-800./qtemp(i,k))
+      ! JPL 2006: ark(51,i,k)=1.7e-11*exp(-800./qtemp(i,k))
       ! JPL 2010:
-      rk(51,i,k) = 1.6e-11 * exp(-780.0/qtemp(i,k))
+      ark(51,i,k) = 1.6e-11 * exp(-780.0/qtemp(i,k))
 
       ! B2 : BR + HO2 ---> HBR + O2
-      rk(52,i,k) = 4.8e-12 * exp(-310.0/qtemp(i,k)) ! JPL 2006
+      ark(52,i,k) = 4.8e-12 * exp(-310.0/qtemp(i,k)) ! JPL 2006
 
       ! B3 : BR + OCLO ---> BRO + CLO
-      rk(53,i,k) = 2.6e-11 * exp(-1300.0/qtemp(i,k))
+      ark(53,i,k) = 2.6e-11 * exp(-1300.0/qtemp(i,k))
 
       ! B4 : BRO + O3P ---> BR + O2
-      rk(54,i,k) = 1.9e-11 * exp(230.0/qtemp(i,k))
+      ark(54,i,k) = 1.9e-11 * exp(230.0/qtemp(i,k))
 
       ! B5 : BRO + CLO ---> BR + OCLO
-      rk(55,i,k) = 9.5e-13 * exp(550.0/qtemp(i,k))
+      ark(55,i,k) = 9.5e-13 * exp(550.0/qtemp(i,k))
 
       ! B6 : BRO + CLO ---> BR + CLOO ---im4---> BR + CL + O2
       ! Reaction im4 is assumed to be immediate
-      rk(56,i,k) = 2.3e-12 * exp(260.0/qtemp(i,k))
+      ark(56,i,k) = 2.3e-12 * exp(260.0/qtemp(i,k))
 
       ! B7 : BRO + CLO ---> BRCL + O2
-      rk(57,i,k) = 4.1e-13 * exp(290.0/qtemp(i,k))
+      ark(57,i,k) = 4.1e-13 * exp(290.0/qtemp(i,k))
 
       ! B8 : BRO + NO ---> BR + NO2
-      rk(58,i,k) = 8.8e-12 * exp(260.0/qtemp(i,k)) ! JPL 2002
+      ark(58,i,k) = 8.8e-12 * exp(260.0/qtemp(i,k)) ! JPL 2002
 
       ! B9 : BRO + BRO ---> 2 BR + O2
       ! JPL 2006 Note G42 suggests two branches for products: 2BR+O2 (major) 
       ! and BR2+O2 (minor). We don't simulate BR2, therefore use only 2BR+O2.
-      rk(59,i,k) = 1.5e-12 * exp(230.0/qtemp(i,k)) ! JPL 2002
+      ark(59,i,k) = 1.5e-12 * exp(230.0/qtemp(i,k)) ! JPL 2002
 
       ! B11 : HBR + OH ---> BR + H2O
-      rk(61,i,k) = 5.5e-12 * exp(200.0/qtemp(i,k)) ! JPL 2006
+      ark(61,i,k) = 5.5e-12 * exp(200.0/qtemp(i,k)) ! JPL 2006
 
       ! B12 : HO2 + BRO ---> HOBR + O2
       ! For products, see note G25 in JPL 2006. Less than 0.4% goes to HBR+O3
       ! so it is not considered here.
-      rk(62,i,k) = 4.5e-12 * exp(460.0/qtemp(i,k)) ! JPL 2006
+      ark(62,i,k) = 4.5e-12 * exp(460.0/qtemp(i,k)) ! JPL 2006
       
       !
       ! Section B) Termolecular reactions
@@ -410,17 +408,17 @@ contains
       qlogtt = log(300.0 / qtemp(i,k))
 
       ! O1 : O2 + O3P + M ---> O3 + M
-      rk(1,i,k) = 6.0e-34 * qmair(i,k) * exp(2.4*qlogtt)  ! JPL 2002
+      ark(1,i,k) = 6.0e-34 * qmair(i,k) * exp(2.4*qlogtt)  ! JPL 2002
 
       ! O9 : O3P + O3P + M ---> O2 + M
       ! Brasseur and Solomon 1986
-      rk(77,i,k) = 4.7e-33 * qmair(i,k) * exp(2.0*qlogtt)
+      ark(77,i,k) = 4.7e-33 * qmair(i,k) * exp(2.0*qlogtt)
 
       ! H8 : OH + OH + M ---> H2O2 + M
       zlpl = 6.9e-31 * exp(qlogtt)*qmair(i,k)      ! k_0*[M]
       q17 = zlpl / 2.6e-11                         ! k_0*[M]/k_inf
       p17 = exp( g06 * (1.0/(1.0+(log10(q17))**2))) / (1.0+q17)
-      rk(14,i,k) = zlpl * p17          ! JPL 2002
+      ark(14,i,k) = zlpl * p17          ! JPL 2002
 
       ! H12 : O2 + H + M ---> HO2 + M
       ! JPL-2010 explicitly states m=-0.2
@@ -430,47 +428,47 @@ contains
       zlpl = 4.4e-32 * exp(1.3*qlogtt) * qmair(i,k)   ! k_0*[M]
       q6 = zlpl / (7.5e-11 * exp(-0.2*qlogtt))        ! k_0*[M]/k_inf
       p6 = exp( g06*(1./(1.+(log10(q6))**2)) ) / (1.0+q6)
-      rk(18,i,k) = zlpl * p6
+      ark(18,i,k) = zlpl * p6
 
       ! Z4 : NO2 + OH + M ---> HNO3 + M
       ! JPL 2006:
       zlpl = 1.8e-30 * exp(3.0*qlogtt) * qmair(i,k) ! k_0*[M]
       q31 = zlpl / 2.8e-11                          ! k_0*[M]/k_inf
       p31 = exp( g06 * (1.0/(1.0+(log10(q31))**2)) ) / (1.0+q31)
-      rk(23,i,k) = zlpl * p31
+      ark(23,i,k) = zlpl * p31
 
       ! Z6 : NO2 + HO2 + M ---> HNO4 + M
       ! JPL 2006:
       zlpl = 2.0e-31 * exp(3.4*qlogtt) * qmair(i,k)  ! k_0*[M]
       q34 = zlpl / (2.9e-12 * exp(1.1*qlogtt))       ! k_0*[M]/k_inf
       p34 = exp( g06 * (1.0 / (1.0+(log10(q34))**2)) ) / (1.0+q34)
-      rk(25,i,k) = zlpl * p34
+      ark(25,i,k) = zlpl * p34
 
       ! Z7 : NO2 + NO3 + M ---> N2O5 + M
       zlpl = 2.0e-30 * exp(4.4*qlogtt) * qmair(i,k)  ! k_0*[M]
       q28 = zlpl / (1.4e-12 * exp(0.7*qlogtt))       ! k_0*[M]/k_inf
       p28 = exp( g06 * (1.0 / (1.0+(log10(q28))**2)) ) / (1.0+q28)
-      rk(26,i,k) = zlpl * p28
+      ark(26,i,k) = zlpl * p28
 
       ! Z11 : O3P + NO + M ---> NO2 + M
       ! JPL 2006:
       zlpl = 9.0e-32 * exp(1.5*qlogtt)*qmair(i,k)  ! k_0*[M]
       q37 = zlpl / 3.0e-11                         ! k_0*[M]/k_inf
       p37 = exp( g06 * (1.0 / (1.0+(log10(q37))**2)) ) / (1.0+q37)
-      rk(82,i,k)=zlpl*p37
+      ark(82,i,k)=zlpl*p37
 
       ! Z12 : O3P + NO2 + M ---> NO3 + M
       ! JPL 2002:
       zlpl = 2.5e-31 * exp(1.8*qlogtt) * qmair(i,k)  ! k_0*[M]
       q38 = zlpl / (2.2e-11 * exp(0.7*qlogtt))       ! k_0*[M]/k_inf
       p38 = exp( g06 * (1.0 / (1.0+(log10(q38))**2)) ) / (1.0+q38)
-      rk(83,i,k) = zlpl * p38
+      ark(83,i,k) = zlpl * p38
 
       ! C10 : NO2 + CLO + M ---> CLONO2 + M
       zlpl = 1.8e-31 * exp(3.4*qlogtt) * qmair(i,k) ! k_0*[M]
       q54 = zlpl / (1.5e-11 * exp(1.9*qlogtt))       ! k_0*[M]/k_inf
       p54 = exp( g06 * (1.0 / (1.0+(log10(q54))**2)) ) / (1.0+q54)
-      rk(39,i,k) = zlpl * p54
+      ark(39,i,k) = zlpl * p54
 
       ! C12 : CLO + CLO + M ---> CL2O2 + M
       ! JPL 2002:
@@ -481,13 +479,13 @@ contains
       zlpl = 1.6e-32 * exp(4.5*qlogtt) * qmair(i,k) ! k_0*[M]
       q74 = zlpl / (3.0e-12*exp(2.0*qlogtt))        ! k_0*[M]/k_inf
       p74 = exp( g06 * (1.0 / (1.0+(log10(q74))**2)) ) / (1.0+q74)
-      rk(41,i,k) = zlpl * p74
+      ark(41,i,k) = zlpl * p74
 
       ! B10 : BRO + NO2 + M ---> BRONO2 + M
       zlpl = 5.2e-31 * exp(3.2*qlogtt) * qmair(i,k)  ! k_0*[M]
       q10 = zlpl / (6.9e-12 * exp(2.9*qlogtt))       ! k_0*[M]/k_inf
       p10 = exp( g06 * (1.0 / (1.0+(log10(q10))**2)) ) / (1.0+q10)
-      rk(60,i,k) = zlpl * p10
+      ark(60,i,k) = zlpl * p10
 
       !
       ! Section C) Monomolecular reactions
@@ -500,53 +498,53 @@ contains
       !      k_eq = the equilibrium constant [cm3*molecules-1] (JPL, section 3).
       !
       ! Z9 : N2O5 + M ---> NO3 + NO2 + M
-      rk(28,i,k) = rk(26,i,k) * 3.704e+26 * exp(-11000.0/qtemp(i,k)) ! JPL 2006
+      ark(28,i,k) = ark(26,i,k) * 3.704e+26 * exp(-11000.0/qtemp(i,k)) !JPL 2006
 
       ! C20 : CL2O2 + M ---> CLO + CLO + M  
-      ! rk(49,i,k)=rk(41,i,k)*1.075E+27*exp(-8835./qtemp(i,k))       ! JPL 2006
-      rk(49,i,k) = rk(41,i,k) * 5.814E+26 * exp(-8649.0/qtemp(i,k))  ! JPL 2010
+      ! ark(49,i,k)=ark(41,i,k)*1.075E+27*exp(-8835./qtemp(i,k))       !JPL 2006
+      ark(49,i,k) = ark(41,i,k) * 5.814E+26 * exp(-8649.0/qtemp(i,k))  !JPL 2010
 
       !
       !  Section D) Hydrocarbon reactions
       !
       ! HC1 : CH4 + OH ---> CH3 + H2O ---im1---> CH3O2 + H2O
       ! Reaction im1 is assumed to be immediate
-      rk(63,i,k) = 2.45e-12 * exp(-1775.0/qtemp(i,k)) ! JPL 2002
+      ark(63,i,k) = 2.45e-12 * exp(-1775.0/qtemp(i,k)) ! JPL 2002
 
       ! HC3 : CH4 + CL ---> CH3 + HCL ---im1---> CH3O2 + HCL
       ! Reaction im1 is assumed to be immediate
-      rk(65,i,k) = 7.3e-12 * exp(-1280.0/qtemp(i,k))  ! JPL 2006
+      ark(65,i,k) = 7.3e-12 * exp(-1280.0/qtemp(i,k))  ! JPL 2006
 
       ! HC4 : CH3O2 + CH3O2 ---> 2 CH3O + O2 ---im2---> 2 HO2 + 2 CH2O
       ! Reaction im2 is assumed to be immediate
       ! JPL has two product paths: 2CH3O+O2 and CH3OH+CH2O+O2.
       ! Only the first is implemented here.
-      rk(66,i,k) = 9.5E-14 * exp(390.0/qtemp(i,k))    ! JPL 2002
+      ark(66,i,k) = 9.5E-14 * exp(390.0/qtemp(i,k))    ! JPL 2002
 
       ! HC5 : CH3O2 + NO ---> CH3O + NO2 ---im2---> CH2O + HO2 + NO2
       ! Reaction im2 is assumed to be immediate
-      rk(67,i,k) = 2.8e-12 * exp(300.0/qtemp(i,k))    ! JPL 2002
+      ark(67,i,k) = 2.8e-12 * exp(300.0/qtemp(i,k))    ! JPL 2002
 
       ! HC6 : CH2O + OH ---> HCO + H2O ---im3---> CO + HO2 + H2O
       ! Reaction im3 is assumed to be immediate
-      rk(68,i,k) = 5.5e-12 * exp(125.0/qtemp(i,k))    ! JPL 2006
+      ark(68,i,k) = 5.5e-12 * exp(125.0/qtemp(i,k))    ! JPL 2006
 
       ! HC7 : CH2O + O3P ---> HCO + OH ---im3---> CO + HO2 + OH
       ! Reaction im3 is assumed to be immediate
-      rk(69,i,k) = 3.4e-11 * exp(-1600.0/qtemp(i,k))  ! JPL 2002
+      ark(69,i,k) = 3.4e-11 * exp(-1600.0/qtemp(i,k))  ! JPL 2002
 
       ! HC8 : CH2O + CL ---> HCO + HCL ---im3---> CO + HO2 + HCL
       ! Reaction im3 is assumed to be immediate
-      rk(70,i,k) = 8.1e-11 * exp(-30.0/qtemp(i,k))
+      ark(70,i,k) = 8.1e-11 * exp(-30.0/qtemp(i,k))
 
       ! HC9 : CH3O2 + HO2 ---> CH3OOH + O2
-      rk(71,i,k) = 4.1e-13 * exp(750.0/qtemp(i,k))    ! JPL 2002
+      ark(71,i,k) = 4.1e-13 * exp(750.0/qtemp(i,k))    ! JPL 2002
 
       ! HC10 : CH3OOH + OH ---> CH3O2 + H2O
       ! JPL 2006 recommends two product branches: CH3O2+H2O (70%) and
       ! CH2OOH+H2O (30%), which should decay rapidly to CH2O+OH+H2O.
       ! We don't have the second branch.
-      rk(72,i,k) = 3.8e-12 * exp(200.0/qtemp(i,k))    ! JPL 2002
+      ark(72,i,k) = 3.8e-12 * exp(200.0/qtemp(i,k))    ! JPL 2002
 
       ! HC11 : CO + OH (---> CO2 + H) ---> CO2 + HO2
       !                            ^             ^^^
@@ -575,38 +573,38 @@ contains
       zlpl = 5.9e-33 * exp(1.4*qlogtt) * qmair(i,k)   ! k_0*[M]
       q99 = zlpl / (1.1e-12 * exp(-1.3*qlogtt))       ! k_0*[M]/k_inf 
       p99 = exp( g06 * (1.0 / (1.0+(log10(q99))**2)) ) / (1.0+q99)
-      rk(73,i,k) = zlplp00 + zlpl*p99
+      ark(73,i,k) = zlplp00 + zlpl*p99
 
       ! HC12 : CH3O2 + CLO ---> CH3O + CLOO ---im2,im4---> CH2O + CL + HO2
       ! Reactions im2 and im4 are assumed to be immediate
       ! JPL reports CLOO+CH3O (major) and CH3OCL+O2 (minor) branches,
       ! but no ratios are reported. We use only the first branch.
-      rk(74,i,k) = 3.3e-12 * exp(-115.0/qtemp(i,k)) ! JPL 2002
+      ark(74,i,k) = 3.3e-12 * exp(-115.0/qtemp(i,k)) ! JPL 2002
 
       !
       ! Section E) Additional NOx reactions
       !
       ! RN1 : N + NO ---> N2 + O3P 
-      rk(87,i,k) = 2.1e-11 * exp(100.0/qtemp(i,k))
+      ark(87,i,k) = 2.1e-11 * exp(100.0/qtemp(i,k))
 
       ! RN2 : N + OH ---> NO + H
-      rk(88,i,k) = 5.e-11
+      ark(88,i,k) = 5.e-11
 
       ! RN3 : N + O2 --->  NO + O
-      rk(89,i,k) = 1.5e-11 * exp(-3600.0/qtemp(i,k))
+      ark(89,i,k) = 1.5e-11 * exp(-3600.0/qtemp(i,k))
 
       ! RN4 : N + HO2 ---> OH + NO
-      rk(90,i,k) = 5.e-11
+      ark(90,i,k) = 5.e-11
 
       ! Z6B : HNO4 + M ---> HO2 + NO2
-      rk(94,i,k) = rk(25,i,k) * 4.762e+26 * exp(-10900.0/qtemp(i,k)) ! JPL 2002
+      ark(94,i,k) = ark(25,i,k) * 4.762e+26 * exp(-10900.0/qtemp(i,k)) !JPL 2002
 
       !
       ! Section F) Additional bromine reactions
       !
       ! RB1 : CH3BR + OH ---> CH2BR + H2O ---im6---> CO + BR + 2 H2O 
       ! Reaction im6 is assumed to be immediate
-      rk(91,i,k) = 2.35e-12 * exp(-1300.0/qtemp(i,k)) ! JPL 2006
+      ark(91,i,k) = 2.35e-12 * exp(-1300.0/qtemp(i,k)) ! JPL 2006
 
       ! RB2 : CH3BR + O1D ---> PRODUCTS ---im6---> CO + BRO + OH + H2O
       ! JPL 2006 does not report what the products are. Options are CH3+BRO
@@ -616,31 +614,31 @@ contains
       ! be CO+BR+OH+H2O via im6. Therefore the reaction should be producing BR,
       ! not BRO. However, this detail is of minor importance (McConnell, 
       ! personal communication), as long as C, H and BR are conserved.
-      rk(92,i,k) = 1.8e-10
+      ark(92,i,k) = 1.8e-10
 
       ! BRO + OH ---> HO2 + BR
       ! A=0.97*1.7e-11 (major)
-      rk(86,i,k) = 1.649e-11 * exp(250.0/qtemp(i,k)) ! JPL 2006
+      ark(86,i,k) = 1.649e-11 * exp(250.0/qtemp(i,k)) ! JPL 2006
 
       ! BRO + OH ---> HBR + O2
       ! A=0.03*1.7e-11 (minor)
       ! An upper limit of 3% was reported in JPL 2006 for the HBR yield. 
-      rk(93,i,k) = 5.1e-13 * exp(250.0/qtemp(i,k))   ! JPL 2006
+      ark(93,i,k) = 5.1e-13 * exp(250.0/qtemp(i,k))   ! JPL 2006
 
       ! BrONO2 + O(3P) ---> BrO + NO3
-      rk(109,i,k) = 1.9e-11 * exp(215.0/qtemp(i,k))
+      ark(109,i,k) = 1.9e-11 * exp(215.0/qtemp(i,k))
 
       ! Br + CH2O ---> HBr + HCO  ---im+O2--->  HBr + CO + HO2
-      rk(110,i,k) = 1.7e-11 * exp(-800.0/qtemp(i,k))
+      ark(110,i,k) = 1.7e-11 * exp(-800.0/qtemp(i,k))
 
       !
       !  Section G) Additional chlorine reactions
       !
       ! CLO + OH ---> HO2 + CL
-      rk(95,i,k) = 7.4e-12 * exp(270.0/qtemp(i,k))   ! JPL 2002
+      ark(95,i,k) = 7.4e-12 * exp(270.0/qtemp(i,k))   ! JPL 2002
 
       ! CLO + OH ---> HCL + O2
-      rk(96,i,k) = 6.0e-13 * exp(230.0/qtemp(i,k))   ! JPL 2002
+      ark(96,i,k) = 6.0e-13 * exp(230.0/qtemp(i,k))   ! JPL 2002
 
       ! CLO + CLO ---> CL2 + O2
       ! JPL-2010 gives three channels:
@@ -649,61 +647,61 @@ contains
       !               -> OClO + Cl  (21% at 298K0
       ! Since ClOO rapidly decomposes to Cl + O2, the rate assigned to R64 
       ! is set to be the sum of the first two channels.
-      rk(64,i,k) = 1.0e-12 * exp(-1590.0/qtemp(i,k))  &
+      ark(64,i,k) = 1.0e-12 * exp(-1590.0/qtemp(i,k))  &
                  + 3.0e-11 * exp(-2450.0/qtemp(i,k))
 
       ! CL + HOCL ---> CL2 + OH
       ! JPL 2010 states Cl2 + OH are likely to be dominant products and
       ! references two studies showing a >90% yield
-      ! rk(97,i,k)=2.5E-12*exp(-130.0/qtemp(i,k))
-      rk(97,i,k) = 3.4e-12 * exp(-130.0/qtemp(i,k))
+      ! ark(97,i,k)=2.5E-12*exp(-130.0/qtemp(i,k))
+      ark(97,i,k) = 3.4e-12 * exp(-130.0/qtemp(i,k))
 
       ! CL2 + OH ---> HOCL + CL
-      ! rk(98,i,k)=1.4E-12*exp(-900.0/qtemp(i,k))
-      rk(98,i,k) = 2.6e-12 * exp(-1100.0/qtemp(i,k))
+      ! ark(98,i,k)=1.4E-12*exp(-900.0/qtemp(i,k))
+      ark(98,i,k) = 2.6e-12 * exp(-1100.0/qtemp(i,k))
       
       ! Section H) Reactions for additonal halocarbons and reaction of CFC-11 
       !            and CFC-12 with O(1D) 
 
       ! CCl4 + O(1D) ---> 4Cl
       !  Assuming 12% of quoted rate (3.3E-10) is due to quenching.
-      rk(101,i,k) = 2.90e-10
+      ark(101,i,k) = 2.90e-10
 
       ! CH3CCl3 + OH ---> 3Cl + H2O
-      rk(102,i,k) = 1.64e-12 * exp(-1520.0/qtemp(i,k))
+      ark(102,i,k) = 1.64e-12 * exp(-1520.0/qtemp(i,k))
 
       ! HCFC-22 + O(1D) ---> Cl
       ! Assume 25% of quoted rate is due to quenching
-      rk(103,i,k) = 7.5e-11
+      ark(103,i,k) = 7.5e-11
 
       ! HCFC-22 + OH ---> Cl + H2O
-      rk(104,i,k) = 1.05e-12 * exp(-1600.0/qtemp(i,k))
+      ark(104,i,k) = 1.05e-12 * exp(-1600.0/qtemp(i,k))
 
       ! CH3Cl + OH ---> Cl + H2O
-      rk(105,i,k) = 2.4e-12 * exp(-1250.0/qtemp(i,k))
+      ark(105,i,k) = 2.4e-12 * exp(-1250.0/qtemp(i,k))
 
       ! CH3Cl + Cl ---> Cl + HCl
-      rk(106,i,k) = 2.17e-11 * exp(-1130.0/qtemp(i,k))
+      ark(106,i,k) = 2.17e-11 * exp(-1130.0/qtemp(i,k))
 
       ! CFC-11 + O(1D) ---> 3Cl
       ! Assume 12% of quoted rate is due to quenching
-      rk(107,i,k) = 2.02e-10
+      ark(107,i,k) = 2.02e-10
 
       ! CFC-12 + O(1D) ---> 2Cl
       ! Assume 15% of quoted rate is due to quenching
-      rk(108,i,k) = 1.2e-10
+      ark(108,i,k) = 1.2e-10
 
       ! CHBr3 + OH ---> 3Br + H2O
-      rk(111,i,k) = 1.35e-12*exp(-600.0/qtemp(i,k))
+      ark(111,i,k) = 1.35e-12*exp(-600.0/qtemp(i,k))
 
       ! CHBr3 + Cl ---> 3Br + HCl
-      rk(112,i,k) = 4.85e-12*exp(-850.0/qtemp(i,k))
+      ark(112,i,k) = 4.85e-12*exp(-850.0/qtemp(i,k))
 
       ! CH2Br2 + OH --> 2Br + H2O
-      rk(113,i,k) = 2.0e-12*exp(-840.0/qtemp(i,k))
+      ark(113,i,k) = 2.0e-12*exp(-840.0/qtemp(i,k))
 
       ! CH2Br2 + Cl --> 2Br + HCl
-      rk(114,i,k) = 6.3e-12*exp(-800.0/qtemp(i,k))
+      ark(114,i,k) = 6.3e-12*exp(-800.0/qtemp(i,k))
 
     enddo   ! end inner loop I=IL1,IL2
   enddo     ! end outer loop K=1,ILEV
@@ -726,14 +724,14 @@ contains
         if (h2ocpy(i,k) <= 1.0e-05) then
 
           ! aerosols 1: N2O5 + H2O(a) ---> 2 HNO3
-          rk(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+          ark(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
 
           ! aerosols 2: BRONO2 + H2O(a) ---> HOBR + HNO3
-          rk(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+          ark(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
 
         else
-          rk(99,i,k) = 0.0
-          rk(100,i,k) = 0.0
+          ark(99,i,k) = 0.0
+          ark(100,i,k) = 0.0
         endif
       enddo
     enddo
@@ -746,17 +744,17 @@ contains
     do k = 1, jphcsta-1
       do i = il1, il2
         ! aerosols 1: N2O5 + H2O(a) ---> 2 HNO3
-        rk(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+        ark(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
 
         ! aerosols 2: BRONO2 + H2O(a) ---> HOBR + HNO3
-        rk(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+        ark(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
       enddo
     enddo
 
     do k = jphcsta, ilev
       do i = il1, il2
-        rk(99,i,k) = 0.0
-        rk(100,i,k) = 0.0
+        ark(99,i,k) = 0.0
+        ark(100,i,k) = 0.0
       enddo
     enddo
   endif
@@ -766,7 +764,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, &
-                        savetr, il1, il2, ilg, ilev, vpugc, vpbltz, vppi)
+                        savetr, il1, il2)
 
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
@@ -778,15 +776,17 @@ contains
   ! Called by mamchmf2.f.
   ! ----------------------------------------------------------------------------
 
-  use chem_params_mod, only : jpnrks, nchdg
+  use msizes, only: ilg, ilev
+  use chem_params_mod, only : jphcsta, jpnrks, nchdg, vpbltz, vpugc, vppi
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev
+  integer, intent(in) :: il1, il2
 
-  real, intent(in) :: savetr, vpbltz, vppi, vpugc
+  real, intent(in) :: savetr
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, sfsaphs
 
-  ! Arrays rk and chdgrow are mostly filled by subroutine setrk05, except for
+  ! Arrays ark and chdgrow are mostly filled by subroutine setrk05, except for
   ! one or two values, which are filled below. Hence intent both in and out.
   real, dimension(jpnrks,ilg,ilev), intent(inout) :: ark   !< reaction rates
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
@@ -858,15 +858,15 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine coefsetv2 (fb, an2,an0, rj,rk, qmair, dt, co2_ppm, jpnewt,jpspcs)
+  subroutine coefsetv2 (fb, an2, an0, rj, rk, qmair, dtadv, co2_ppm )
 
 ! Called by mamchmf2.f
 
-  use chem_params_mod, only : jpntjv, jpnrks
+  use chem_params_mod, only : jpntjv, jpnrks, jpnewt, jpspcs
+
   implicit none
 
-  integer, intent(in) :: jpnewt, jpspcs
-  real, intent(in) :: co2_ppm, dt, qmair
+  real, intent(in) :: co2_ppm, dtadv, qmair
   real, dimension(jpspcs), intent(in) :: an2, an0
   real, dimension(jpntjv), intent(in) :: rj
   real, dimension(jpnrks), intent(in) :: rk
@@ -888,256 +888,256 @@ contains
        + rk(88)*an2(5) + rk(89)*an43 + rk(90)*an2(6))
   an46 = co2_ppm * qmair        !CO2
 
-  fb(1,1)  = 2.0*dt*rk(77)*an2(1)
-  fb(1,2)  = (-rj(3)+rk(2)*an2(1))*dt
-  fb(1,3)  = -dt*rk(3)
-  fb(1,4)  = -dt*rk(80)*an2(6)
-  fb(1,5)  = (-2.0*rk(13)*an2(5)+rk(8)*an2(1))*dt
-  fb(1,6)  = (-rk(80)*an2(4)+rk(9)*an2(1))*dt
-  fb(1,8)  = (-rj(36)-rk(87)*an45+rk(82)*an2(1))*dt
-  fb(1,9)  = (-rj(5)+rk(20)*an2(1) + rk(83)*an2(1))*dt
-  fb(1,10) = (-rj(6)+rk(84)*an2(1))*dt
-  fb(1,13) = dt*rk(37)*an2(1)
-  fb(1,14) = dt*rk(48)*an2(1)
-  fb(1,15) = dt*rk(50)*an2(1)
-  fb(1,16) = dt*rk(44)*an2(1)
-  fb(1,19) = (-rj(14)+rk(45)*an2(1))*dt
-  fb(1,21) = (-rj(15)+rk(54)*an2(1))*dt
-  fb(1,23) = dt*rk(109)*an2(1)
+  fb(1,1)  = 2.0*dtadv*rk(77)*an2(1)
+  fb(1,2)  = (-rj(3)+rk(2)*an2(1))*dtadv
+  fb(1,3)  = -dtadv*rk(3)
+  fb(1,4)  = -dtadv*rk(80)*an2(6)
+  fb(1,5)  = (-2.0*rk(13)*an2(5)+rk(8)*an2(1))*dtadv
+  fb(1,6)  = (-rk(80)*an2(4)+rk(9)*an2(1))*dtadv
+  fb(1,8)  = (-rj(36)-rk(87)*an45+rk(82)*an2(1))*dtadv
+  fb(1,9)  = (-rj(5)+rk(20)*an2(1) + rk(83)*an2(1))*dtadv
+  fb(1,10) = (-rj(6)+rk(84)*an2(1))*dtadv
+  fb(1,13) = dtadv*rk(37)*an2(1)
+  fb(1,14) = dtadv*rk(48)*an2(1)
+  fb(1,15) = dtadv*rk(50)*an2(1)
+  fb(1,16) = dtadv*rk(44)*an2(1)
+  fb(1,19) = (-rj(14)+rk(45)*an2(1))*dtadv
+  fb(1,21) = (-rj(15)+rk(54)*an2(1))*dtadv
+  fb(1,23) = dtadv*rk(109)*an2(1)
 
-  fb(2,1)  = (-rk(1)*an43+rk(2)*an2(2))*dt
-  fb(2,3)  = dt*rk(76)*an2(2)
-  fb(2,4)  = dt*rk(7)*an2(2)
-  fb(2,5)  = dt*rk(12)*an2(2)
-  fb(2,6)  = dt*rk(17)*an2(2)
-  fb(2,8)  = dt*rk(21)*an2(2)
-  fb(2,9)  = dt*rk(29)*an2(2)
-  fb(2,12) = dt*rk(30)*an2(2)
-  fb(2,20) = dt*rk(51)*an2(2)
+  fb(2,1)  = (-rk(1)*an43+rk(2)*an2(2))*dtadv
+  fb(2,3)  = dtadv*rk(76)*an2(2)
+  fb(2,4)  = dtadv*rk(7)*an2(2)
+  fb(2,5)  = dtadv*rk(12)*an2(2)
+  fb(2,6)  = dtadv*rk(17)*an2(2)
+  fb(2,8)  = dtadv*rk(21)*an2(2)
+  fb(2,9)  = dtadv*rk(29)*an2(2)
+  fb(2,12) = dtadv*rk(30)*an2(2)
+  fb(2,20) = dtadv*rk(51)*an2(2)
 
-  fb(3,2)  = (-rj(2)+rk(76)*an2(3))*dt
+  fb(3,2)  = (-rj(2)+rk(76)*an2(3))*dtadv
 
-  fb(4,1)  = -dt*rk(8)*an2(5)
-  fb(4,2)  = dt*rk(7)*an2(4)
-  fb(4,3)  = -dt*rk(78)*an2(35)
-  fb(4,5)  = (-rk(8)*an2(1) - rk(73)*an2(34) - rk(81)*an2(35) - rk(88)*an45) *dt
-  fb(4,6)  = (rk(19)*an2(4) + rk(79)*an2(4) + rk(80)*an2(4)) * dt
-  fb(4,9)  = dt*rk(85)*an2(4)
-  fb(4,12) = -dt*rk(31)*an2(35)
-  fb(4,16) = -dt*rj(21)
-  fb(4,24) = -dt*rj(20)
+  fb(4,1)  = -dtadv*rk(8)*an2(5)
+  fb(4,2)  = dtadv*rk(7)*an2(4)
+  fb(4,3)  = -dtadv*rk(78)*an2(35)
+  fb(4,5)  = (-rk(8)*an2(1)-rk(73)*an2(34) - rk(81)*an2(35) - rk(88)*an45)*dtadv
+  fb(4,6)  = (rk(19)*an2(4) + rk(79)*an2(4) + rk(80)*an2(4)) * dtadv
+  fb(4,9)  = dtadv*rk(85)*an2(4)
+  fb(4,12) = -dtadv*rk(31)*an2(35)
+  fb(4,16) = -dtadv*rj(21)
+  fb(4,24) = -dtadv*rj(20)
 
   fb(5,1)  = (-rk(50)*an2(15) + rk(8)*an2(5) - rk(69)*an2(32) -rk(9)*an2(6) &
-           -   rk(44)*an2(16) - rk(10)*an2(29)) * dt
-  fb(5,2)  = (-rk(17)*an2(6) + rk(12)*an2(5) - rk(7)*an2(4)) * dt
+           -   rk(44)*an2(16) - rk(10)*an2(29)) * dtadv
+  fb(5,2)  = (-rk(17)*an2(6) + rk(12)*an2(5) - rk(7)*an2(4)) * dtadv
   fb(5,3)  = (-2.0*rk(5)*an2(27) - rk(6)*an2(31) - rk(78)*an2(35) &
-           -  rk(92)*an2(42)) * dt
-  fb(5,4)  = (-rk(7)*an2(2) - 2.0*rk(19)*an2(6) - rk(85)*an2(9)) * dt
-  fb(5,5)  = 2.0*dt*(rk(13)*an2(5) + rk(14)*an2(5))
+           -  rk(92)*an2(42)) * dtadv
+  fb(5,4)  = (-rk(7)*an2(2) - 2.0*rk(19)*an2(6) - rk(85)*an2(9)) * dtadv
+  fb(5,5)  = 2.0*dtadv*(rk(13)*an2(5) + rk(14)*an2(5))
   fb(5,6)  = (-rk(9)*an2(1) - rk(17)*an2(2) + rk(11)*an2(5) -2.0*rk(19)*an2(4) &
-           -   rk(22)*an2(8) - rk(34)*an2(12) - rk(90)*an45) * dt
-  fb(5,7)  = dt*rk(27)*an2(5)
-  fb(5,8)  = -dt*rk(22)*an2(6)
-  fb(5,9)  = (rk(23)*an2(5)-rk(85)*an2(4))*dt
-  fb(5,12) = (-rk(34)*an2(6)-rk(97)*an2(15))*dt
-  fb(5,13) = (rk(95)*an2(5)+rk(96)*an2(5))*dt
-  fb(5,15) = (-rk(50)*an2(1) + rk(43)*an2(5) - rj(13) - rk(97)*an2(12)) * dt
-  fb(5,16) = (-rk(44)*an2(1) + rk(42)*an2(5)) * dt
-  fb(5,18) = dt*rk(98)*an2(5)
-  fb(5,19) = dt*rk(46)*an2(5)
-  fb(5,21) = (rk(86)*an2(5)+rk(93)*an2(5))*dt
-  fb(5,24) = dt*rk(61)*an2(5)
-  fb(5,25) = -dt*rj(19)
+           -   rk(22)*an2(8) - rk(34)*an2(12) - rk(90)*an45) * dtadv
+  fb(5,7)  = dtadv*rk(27)*an2(5)
+  fb(5,8)  = -dtadv*rk(22)*an2(6)
+  fb(5,9)  = (rk(23)*an2(5)-rk(85)*an2(4))*dtadv
+  fb(5,12) = (-rk(34)*an2(6)-rk(97)*an2(15))*dtadv
+  fb(5,13) = (rk(95)*an2(5)+rk(96)*an2(5))*dtadv
+  fb(5,15) = (-rk(50)*an2(1) + rk(43)*an2(5) - rj(13) - rk(97)*an2(12)) * dtadv
+  fb(5,16) = (-rk(44)*an2(1) + rk(42)*an2(5)) * dtadv
+  fb(5,18) = dtadv*rk(98)*an2(5)
+  fb(5,19) = dtadv*rk(46)*an2(5)
+  fb(5,21) = (rk(86)*an2(5)+rk(93)*an2(5))*dtadv
+  fb(5,24) = dtadv*rk(61)*an2(5)
+  fb(5,25) = -dtadv*rj(19)
 
-  fb(6,1)  = (-rk(69)*an2(32) + rk(9)*an2(6) - rk(10)*an2(29)) * dt
-  fb(6,2)  = (rk(17)*an2(6) - rk(12)*an2(5)) * dt
-  fb(6,4)  = (rk(80)*an2(6) + rk(79)*an2(6) - rk(18)*an43 + rk(19)*an2(6)) * dt
+  fb(6,1)  = (-rk(69)*an2(32) + rk(9)*an2(6) - rk(10)*an2(29)) * dtadv
+  fb(6,2)  = (rk(17)*an2(6) - rk(12)*an2(5)) * dtadv
+  fb(6,4)  = (rk(80)*an2(6) + rk(79)*an2(6) - rk(18)*an43 + rk(19)*an2(6))*dtadv
   fb(6,5)  = (-rk(95)*an2(13) - rk(12)*an2(2) - rk(86)*an2(21)  &
-           -   rk(68)*an2(32) + rk(11)*an2(6) - rk(15)*an2(29)) * dt
-  fb(6,6)  = 2.0*dt*rk(16)*an2(6)
-  fb(6,7)  = (-rj(10) - rk(94)) * dt
-  fb(6,8)  = (-rk(67)*an2(26) + rk(22)*an2(6)) * dt
-  fb(6,9)  = dt*rk(25)*an2(6)
+           -   rk(68)*an2(32) + rk(11)*an2(6) - rk(15)*an2(29)) * dtadv
+  fb(6,6)  = 2.0*dtadv*rk(16)*an2(6)
+  fb(6,7)  = (-rj(10) - rk(94)) * dtadv
+  fb(6,8)  = (-rk(67)*an2(26) + rk(22)*an2(6)) * dtadv
+  fb(6,9)  = dtadv*rk(25)*an2(6)
   fb(6,12) = (-rk(32)*an2(29) + rk(33)*an2(6) - rk(70)*an2(32) &
-           +   rk(34)*an2(6)) * dt
-  fb(6,13) = (-rk(95)*an2(5) - rk(74)*an2(26) + rk(40)*an2(6)) * dt
-  fb(6,20) = (rk(52)*an2(6) - rk(110)*an2(32)) * dt
-  fb(6,21) = (rk(62)*an2(6) - rk(86)*an2(5)) * dt
+           +   rk(34)*an2(6)) * dtadv
+  fb(6,13) = (-rk(95)*an2(5) - rk(74)*an2(26) + rk(40)*an2(6)) * dtadv
+  fb(6,20) = (rk(52)*an2(6) - rk(110)*an2(32)) * dtadv
+  fb(6,21) = (rk(62)*an2(6) - rk(86)*an2(5)) * dtadv
   fb(6,26) = (-4.0*rk(66)*an2(26) + rk(71)*an2(6) - rk(74)*an2(13)  &
-           - rk(67)*an2(8)) * dt
+           - rk(67)*an2(8)) * dtadv
 
-  fb(7,5)  = dt*rk(27)*an2(7)
-  fb(7,6)  = -dt*rk(25)*an2(9)
-  fb(7,9)  = -dt*rk(25)*an2(6)
+  fb(7,5)  = dtadv*rk(27)*an2(7)
+  fb(7,6)  = -dtadv*rk(25)*an2(9)
+  fb(7,9)  = -dtadv*rk(25)*an2(6)
 
-  fb(8,1)  = (-rk(20)*an2(9) + rk(82)*an2(8)) * dt
-  fb(8,2)  = dt*rk(21)*an2(8)
-  fb(8,3)  = -2.0*dt*rk(4)*an2(30)
-  fb(8,4)  = -dt*rk(85)*an2(9)
-  fb(8,5)  = -dt*rk(88)*an45
-  fb(8,6)  = (-rk(90)*an45 + rk(22)*an2(8)) * dt
-  fb(8,9)  = (-rk(20)*an2(1) - rk(85)*an2(4) - rj(5)) * dt
-  fb(8,10) = -dt*rj(7)
-  fb(8,13) = dt*rk(38)*an2(8)
-  fb(8,19) = dt*rk(47)*an2(8)
-  fb(8,21) = dt*rk(58)*an2(8)
-  fb(8,26) = dt*rk(67)*an2(8)
+  fb(8,1)  = (-rk(20)*an2(9) + rk(82)*an2(8)) * dtadv
+  fb(8,2)  = dtadv*rk(21)*an2(8)
+  fb(8,3)  = -2.0*dtadv*rk(4)*an2(30)
+  fb(8,4)  = -dtadv*rk(85)*an2(9)
+  fb(8,5)  = -dtadv*rk(88)*an45
+  fb(8,6)  = (-rk(90)*an45 + rk(22)*an2(8)) * dtadv
+  fb(8,9)  = (-rk(20)*an2(1) - rk(85)*an2(4) - rj(5)) * dtadv
+  fb(8,10) = -dtadv*rj(7)
+  fb(8,13) = dtadv*rk(38)*an2(8)
+  fb(8,19) = dtadv*rk(47)*an2(8)
+  fb(8,21) = dtadv*rk(58)*an2(8)
+  fb(8,26) = dtadv*rk(67)*an2(8)
 
-  fb(9,1)  = (rk(20)*an2(9) - rk(84)*an2(10) + rk(83)*an2(9) - rk(82)*an2(8))*dt
-  fb(9,2)  = (rk(29)*an2(9) - rk(21)*an2(8))*dt
-  fb(9,4)  = dt*rk(85)*an2(9)
-  fb(9,5)  = (rk(23)*an2(9) - rk(27)*an2(7))*dt
-  fb(9,6)  = (rk(25)*an2(9) - rk(22)*an2(8))*dt
-  fb(9,7)  = (-rk(27)*an2(5) - rk(94) - rj(10))*dt
+  fb(9,1)  = (rk(20)*an2(9)-rk(84)*an2(10) + rk(83)*an2(9)-rk(82)*an2(8))*dtadv
+  fb(9,2)  = (rk(29)*an2(9) - rk(21)*an2(8))*dtadv
+  fb(9,4)  = dtadv*rk(85)*an2(9)
+  fb(9,5)  = (rk(23)*an2(9) - rk(27)*an2(7))*dtadv
+  fb(9,6)  = (rk(25)*an2(9) - rk(22)*an2(8))*dtadv
+  fb(9,7)  = (-rk(27)*an2(5) - rk(94) - rj(10))*dtadv
   fb(9,8)  = (-rk(82)*an2(1) - rk(67)*an2(26) - rk(38)*an2(13) - rk(21)*an2(2) &
-           -   rk(47)*an2(19) - rk(58)*an2(21) - rk(22)*an2(6))*dt
-  fb(9,10) = (rk(26)*an2(9) - rk(36)*an2(12) - rj(6) - rk(84)*an2(1))*dt
-  fb(9,11) = (-rk(28) - rj(8))*dt
-  fb(9,12) = -dt*rk(36)*an2(10)
-  fb(9,13) = (-rk(38)*an2(8) + rk(39)*an2(9))*dt
-  fb(9,19) = -dt*rk(47)*an2(8)
-  fb(9,21) = (-rk(58)*an2(8) + rk(60)*an2(9))*dt
-  fb(9,26) = -dt*rk(67)*an2(8)
+           -   rk(47)*an2(19) - rk(58)*an2(21) - rk(22)*an2(6))*dtadv
+  fb(9,10) = (rk(26)*an2(9) - rk(36)*an2(12) - rj(6) - rk(84)*an2(1))*dtadv
+  fb(9,11) = (-rk(28) - rj(8))*dtadv
+  fb(9,12) = -dtadv*rk(36)*an2(10)
+  fb(9,13) = (-rk(38)*an2(8) + rk(39)*an2(9))*dtadv
+  fb(9,19) = -dtadv*rk(47)*an2(8)
+  fb(9,21) = (-rk(58)*an2(8) + rk(60)*an2(9))*dtadv
+  fb(9,26) = -dtadv*rk(67)*an2(8)
 
-  fb(10,1) = (-rk(48)*an2(14)-rk(83)*an2(9) + rk(84)*an2(10)-rk(109)*an2(23))*dt
-  fb(10,2) = -dt*rk(29)*an2(9)
-  fb(10,5) = -dt*rk(24)*an2(28)
-  fb(10,9) = (-rk(29)*an2(2) - rk(83)*an2(1) + rk(26)*an2(10))*dt
-  fb(10,11) = (-rk(28) - rj(8))*dt
-  fb(10,12) = dt*rk(36)*an2(10)
-  fb(10,14) = (-rk(48)*an2(1) - rj(11))*dt
-  fb(10,23) = (-rk(109)*an2(1) - rj(16))*dt
+  fb(10,1) =(-rk(48)*an2(14)-rk(83)*an2(9)+rk(84)*an2(10)-rk(109)*an2(23))*dtadv
+  fb(10,2) = -dtadv*rk(29)*an2(9)
+  fb(10,5) = -dtadv*rk(24)*an2(28)
+  fb(10,9) = (-rk(29)*an2(2) - rk(83)*an2(1) + rk(26)*an2(10))*dtadv
+  fb(10,11) = (-rk(28) - rj(8))*dtadv
+  fb(10,12) = dtadv*rk(36)*an2(10)
+  fb(10,14) = (-rk(48)*an2(1) - rj(11))*dtadv
+  fb(10,23) = (-rk(109)*an2(1) - rj(16))*dtadv
 
-  fb(11,9)  = -dt*rk(26)*an2(10)
-  fb(11,10) = -dt*rk(26)*an2(9)
+  fb(11,9)  = -dtadv*rk(26)*an2(10)
+  fb(11,10) = -dtadv*rk(26)*an2(9)
 
-  fb(12,1)  = (-rk(37)*an2(13) - rk(44)*an2(16))*dt
-  fb(12,2)  = dt*rk(30)*an2(12)
+  fb(12,1)  = (-rk(37)*an2(13) - rk(44)*an2(16))*dtadv
+  fb(12,2)  = dtadv*rk(30)*an2(12)
   fb(12,3)  = (-rk(103)*an2(40) - 2.0*rk(108)*an2(37)  &
-            - 3.0*rk(107)*an2(36) - 4.0*rk(101)*an2(38))*dt
+            - 3.0*rk(107)*an2(36) - 4.0*rk(101)*an2(38))*dtadv
   fb(12,5) = (-rk(95)*an2(13) - rk(42)*an2(16) - rk(105)*an2(41)  &
-           -   rk(104)*an2(40) - rk(98)*an2(18) - 3.0*rk(102)*an2(39))*dt
-  fb(12,6) = (rk(33)*an2(12) + rk(34)*an2(12))*dt
-  fb(12,8) = -dt*rk(38)*an2(13)
-  fb(12,10) = dt*rk(36)*an2(12)
+           -   rk(104)*an2(40) - rk(98)*an2(18) - 3.0*rk(102)*an2(39))*dtadv
+  fb(12,6) = (rk(33)*an2(12) + rk(34)*an2(12))*dtadv
+  fb(12,8) = -dtadv*rk(38)*an2(13)
+  fb(12,10) = dtadv*rk(36)*an2(12)
   fb(12,13) = (-rk(56)*an2(21) - rk(95)*an2(5)  &
-            - rk(37)*an2(1) - rk(74)*an2(26)- rk(38)*an2(8))*dt
-  fb(12,14) = -dt*rj(11)
-  fb(12,15) = (-rj(13) + rk(97)*an2(12))*dt
-  fb(12,16) = (-rk(44)*an2(1) - rk(42)*an2(5) - rj(21))*dt
-  fb(12,17) = -2.0*dt*rj(12)
-  fb(12,18) = (-rk(98)*an2(5) - 2.0*rj(34))*dt
-  fb(12,19) = dt*rk(35)*an2(12)
-  fb(12,21) = -dt*rk(56)*an2(13)
-  fb(12,22) = -dt*rj(17)
-  fb(12,26) = -dt*rk(74)*an2(13)
+            - rk(37)*an2(1) - rk(74)*an2(26)- rk(38)*an2(8))*dtadv
+  fb(12,14) = -dtadv*rj(11)
+  fb(12,15) = (-rj(13) + rk(97)*an2(12))*dtadv
+  fb(12,16) = (-rk(44)*an2(1) - rk(42)*an2(5) - rj(21))*dtadv
+  fb(12,17) = -2.0*dtadv*rj(12)
+  fb(12,18) = (-rk(98)*an2(5) - 2.0*rj(34))*dtadv
+  fb(12,19) = dtadv*rk(35)*an2(12)
+  fb(12,21) = -dtadv*rk(56)*an2(13)
+  fb(12,22) = -dtadv*rj(17)
+  fb(12,26) = -dtadv*rk(74)*an2(13)
 
-  fb(13,1) = (-rk(45)*an2(19)-rk(48)*an2(14)- rk(50)*an2(15)+rk(37)*an2(13))*dt
-  fb(13,2) = -dt*rk(30)*an2(12)
-  fb(13,5) = (-rk(43)*an2(15) + rk(95)*an2(13) + rk(96)*an2(13))*dt
-  fb(13,6) = (-rk(34)*an2(12) + rk(40)*an2(13)) * dt
-  fb(13,8) = (-rk(47)*an2(19) + rk(38)*an2(13)) * dt
-  fb(13,9) = dt*rk(39)*an2(13)
-  fb(13,10) = -dt*rk(36)*an2(12)
+  fb(13,1) =(-rk(45)*an2(19)-rk(48)*an2(14)-rk(50)*an2(15)+rk(37)*an2(13))*dtadv
+  fb(13,2) = -dtadv*rk(30)*an2(12)
+  fb(13,5) = (-rk(43)*an2(15) + rk(95)*an2(13) + rk(96)*an2(13))*dtadv
+  fb(13,6) = (-rk(34)*an2(12) + rk(40)*an2(13)) * dtadv
+  fb(13,8) = (-rk(47)*an2(19) + rk(38)*an2(13)) * dtadv
+  fb(13,9) = dtadv*rk(39)*an2(13)
+  fb(13,10) = -dtadv*rk(36)*an2(12)
   fb(13,12) = (-rk(30)*an2(2) - rk(34)*an2(6) - 2.0*rk(35)*an2(19) &
-            -   rk(36)*an2(10))*dt
-  fb(13,13) = 2.0*dt*(rk(41)*an2(13) + rk(64)*an2(13))
-  fb(13,14) = -dt*rk(48)*an2(1)
-  fb(13,15) = (-rk(43)*an2(5) - rk(50)*an2(1))*dt
-  fb(13,17) = -2.0*dt*rk(49)
+            -   rk(36)*an2(10))*dtadv
+  fb(13,13) = 2.0*dtadv*(rk(41)*an2(13) + rk(64)*an2(13))
+  fb(13,14) = -dtadv*rk(48)*an2(1)
+  fb(13,15) = (-rk(43)*an2(5) - rk(50)*an2(1))*dtadv
+  fb(13,17) = -2.0*dtadv*rk(49)
   fb(13,19) = (-2.0*rk(35)*an2(12) - rk(45)*an2(1) - rk(47)*an2(8) &
-            - rk(53)*an2(20) - rj(14))*dt
-  fb(13,20) = -dt*rk(53)*an2(19)
-  fb(13,21) = (rk(55)*an2(13) + rk(56)*an2(13) + rk(57)*an2(13))*dt
-  fb(13,26) = dt*rk(74)*an2(13)
+            - rk(53)*an2(20) - rj(14))*dtadv
+  fb(13,20) = -dtadv*rk(53)*an2(19)
+  fb(13,21) = (rk(55)*an2(13) + rk(56)*an2(13) + rk(57)*an2(13))*dtadv
+  fb(13,26) = dtadv*rk(74)*an2(13)
 
-  fb(14,1) = dt*rk(48)*an2(14)
-  fb(14,9) = -dt*rk(39)*an2(13)
-  fb(14,13) = -dt*rk(39)*an2(9)
+  fb(14,1) = dtadv*rk(48)*an2(14)
+  fb(14,9) = -dtadv*rk(39)*an2(13)
+  fb(14,13) = -dtadv*rk(39)*an2(9)
 
-  fb(15,1) = dt*rk(50)*an2(15)
-  fb(15,5) = (-rk(46)*an2(19) - rk(98)*an2(18) + rk(43)*an2(15))*dt
-  fb(15,6) = -dt*rk(40)*an2(13)
-  fb(15,12) = dt*rk(97)*an2(15)
-  fb(15,13) = -dt*rk(40)*an2(6)
-  fb(15,18) = -dt*rk(98)*an2(5)
-  fb(15,19) = -dt*rk(46)*an2(5)
+  fb(15,1) = dtadv*rk(50)*an2(15)
+  fb(15,5) = (-rk(46)*an2(19) - rk(98)*an2(18) + rk(43)*an2(15))*dtadv
+  fb(15,6) = -dtadv*rk(40)*an2(13)
+  fb(15,12) = dtadv*rk(97)*an2(15)
+  fb(15,13) = -dtadv*rk(40)*an2(6)
+  fb(15,18) = -dtadv*rk(98)*an2(5)
+  fb(15,19) = -dtadv*rk(46)*an2(5)
 
-  fb(16,1)  = dt*rk(44)*an2(16)
-  fb(16,5)  = (-rk(96)*an2(13) + rk(42)*an2(16))*dt
-  fb(16,6)  = -dt*rk(33)*an2(12)
+  fb(16,1)  = dtadv*rk(44)*an2(16)
+  fb(16,5)  = (-rk(96)*an2(13) + rk(42)*an2(16))*dtadv
+  fb(16,6)  = -dtadv*rk(33)*an2(12)
   fb(16,12) = (-rk(31)*an2(35) - rk(32)*an2(29) - rk(33)*an2(6)    &
             -   rk(65)*an2(31) - rk(70)*an2(32) - rk(106)*an2(41)  &
-            -   rk(112)*an2(43) - rk(114)*an2(44)) * dt
-  fb(16,13) = -dt*rk(96)*an2(5)
+            -   rk(112)*an2(43) - rk(114)*an2(44)) * dtadv
+  fb(16,13) = -dtadv*rk(96)*an2(5)
 
-  fb(17,13) = -2.0*dt*rk(41)*an2(13)
+  fb(17,13) = -2.0*dtadv*rk(41)*an2(13)
 
-  fb(18,5)  = dt*rk(98)*an2(18)
-  fb(18,12) = -dt*rk(97)*an2(15)
-  fb(18,13) = -2.0*dt*rk(64)*an2(13)
-  fb(18,15) = -dt*rk(97)*an2(12)
+  fb(18,5)  = dtadv*rk(98)*an2(18)
+  fb(18,12) = -dtadv*rk(97)*an2(15)
+  fb(18,13) = -2.0*dtadv*rk(64)*an2(13)
+  fb(18,15) = -dtadv*rk(97)*an2(12)
 
-  fb(19,1)  = dt*rk(45)*an2(19)
-  fb(19,5)  = dt*rk(46)*an2(19)
-  fb(19,8)  = dt*rk(47)*an2(19)
-  fb(19,12) = dt*rk(35)*an2(19)
-  fb(19,13) = -dt*rk(55)*an2(21)
-  fb(19,20) = dt*rk(53)*an2(19)
-  fb(19,21) = -dt*rk(55)*an2(13)
+  fb(19,1)  = dtadv*rk(45)*an2(19)
+  fb(19,5)  = dtadv*rk(46)*an2(19)
+  fb(19,8)  = dtadv*rk(47)*an2(19)
+  fb(19,12) = dtadv*rk(35)*an2(19)
+  fb(19,13) = -dtadv*rk(55)*an2(21)
+  fb(19,20) = dtadv*rk(53)*an2(19)
+  fb(19,21) = -dtadv*rk(55)*an2(13)
 
-  fb(20,1)  = -dt*rk(54)*an2(21)
-  fb(20,2)  = dt*rk(51)*an2(20)
+  fb(20,1)  = -dtadv*rk(54)*an2(21)
+  fb(20,2)  = dtadv*rk(51)*an2(20)
   fb(20,5)  = (-rk(61)*an2(24) - rk(86)*an2(21) - rk(91)*an2(42)  &
-            -  3.0*rk(111)*an2(43) - 2.0*rk(113)*an2(44))*dt
-  fb(20,6)  = dt*rk(52)*an2(20)
-  fb(20,8)  = -dt*rk(58)*an2(21)
-  fb(20,12) = (-3.0*rk(112)*an2(43) - 2.0*rk(114)*an2(44))*dt
-  fb(20,13) = (-rk(55)*an2(21) - rk(56)*an2(21))*dt
-  fb(20,19) = dt*rk(53)*an2(20)
+            -  3.0*rk(111)*an2(43) - 2.0*rk(113)*an2(44))*dtadv
+  fb(20,6)  = dtadv*rk(52)*an2(20)
+  fb(20,8)  = -dtadv*rk(58)*an2(21)
+  fb(20,12) = (-3.0*rk(112)*an2(43) - 2.0*rk(114)*an2(44))*dtadv
+  fb(20,13) = (-rk(55)*an2(21) - rk(56)*an2(21))*dtadv
+  fb(20,19) = dtadv*rk(53)*an2(20)
   fb(20,21) = (-4.0*rk(59)*an2(21) - rk(54)*an2(1) - rk(55)*an2(13)  &
-            -  rk(56)*an2(13) - rk(58)*an2(8) - rk(86)*an2(5) - rj(15))*dt
-  fb(20,22) = -dt*rj(17)
-  fb(20,23) = -dt*rj(16)
-  fb(20,24) = (-rk(61)*an2(5) - rj(20))*dt
-  fb(20,25) = -dt*rj(19)
+            -  rk(56)*an2(13) - rk(58)*an2(8) - rk(86)*an2(5) - rj(15))*dtadv
+  fb(20,22) = -dtadv*rj(17)
+  fb(20,23) = -dtadv*rj(16)
+  fb(20,24) = (-rk(61)*an2(5) - rj(20))*dtadv
+  fb(20,25) = -dtadv*rj(19)
 
-  fb(21,1)  = (rk(54)*an2(21) - rk(109)*an2(23))*dt
-  fb(21,2)  = -dt*rk(51)*an2(20)
-  fb(21,3)  = -dt*rk(92)*an2(42)
-  fb(21,5)  = (rk(86)*an2(21) + rk(93)*an2(21))*dt
-  fb(21,6)  = dt*rk(62)*an2(21)
-  fb(21,8)  = dt*rk(58)*an2(21)
-  fb(21,9)  = dt*rk(60)*an2(21)
-  fb(21,13) = (rk(55)*an2(21) + rk(56)*an2(21) + rk(57)*an2(21))*dt
-  fb(21,19) = -dt*rk(53)*an2(20)
-  fb(21,20) = (-rk(51)*an2(2) - rk(53)*an2(19))*dt
-  fb(21,21) = 2.0*dt*rk(59)*an2(21)
-  fb(21,23) = -dt*rk(109)*an2(1)
+  fb(21,1)  = (rk(54)*an2(21) - rk(109)*an2(23))*dtadv
+  fb(21,2)  = -dtadv*rk(51)*an2(20)
+  fb(21,3)  = -dtadv*rk(92)*an2(42)
+  fb(21,5)  = (rk(86)*an2(21) + rk(93)*an2(21))*dtadv
+  fb(21,6)  = dtadv*rk(62)*an2(21)
+  fb(21,8)  = dtadv*rk(58)*an2(21)
+  fb(21,9)  = dtadv*rk(60)*an2(21)
+  fb(21,13) = (rk(55)*an2(21) + rk(56)*an2(21) + rk(57)*an2(21))*dtadv
+  fb(21,19) = -dtadv*rk(53)*an2(20)
+  fb(21,20) = (-rk(51)*an2(2) - rk(53)*an2(19))*dtadv
+  fb(21,21) = 2.0*dtadv*rk(59)*an2(21)
+  fb(21,23) = -dtadv*rk(109)*an2(1)
 
-  fb(22,13) = -dt*rk(57)*an2(21)
-  fb(22,21) = -dt*rk(57)*an2(13)
+  fb(22,13) = -dtadv*rk(57)*an2(21)
+  fb(22,21) = -dtadv*rk(57)*an2(13)
 
-  fb(23,1)  = dt*rk(109)*an2(23)
-  fb(23,9)  = -dt*rk(60)*an2(21)
-  fb(23,21) = -dt*rk(60)*an2(9)
+  fb(23,1)  = dtadv*rk(109)*an2(23)
+  fb(23,9)  = -dtadv*rk(60)*an2(21)
+  fb(23,21) = -dtadv*rk(60)*an2(9)
 
-  fb(24,5)  = (-rk(93)*an2(21) + rk(61)*an2(24))*dt
-  fb(24,6)  = -dt*rk(52)*an2(20)
-  fb(24,20) = (-rk(52)*an2(6) - rk(110)*an2(32))*dt
-  fb(24,21) = -dt*rk(93)*an2(5)
+  fb(24,5)  = (-rk(93)*an2(21) + rk(61)*an2(24))*dtadv
+  fb(24,6)  = -dtadv*rk(52)*an2(20)
+  fb(24,20) = (-rk(52)*an2(6) - rk(110)*an2(32))*dtadv
+  fb(24,21) = -dtadv*rk(93)*an2(5)
 
-  fb(25,6)  = -dt*rk(62)*an2(21)
-  fb(25,21) = -dt*rk(62)*an2(6)
-  fb(25,23) = -dt*rk(100)
+  fb(25,6)  = -dtadv*rk(62)*an2(21)
+  fb(25,21) = -dtadv*rk(62)*an2(6)
+  fb(25,23) = -dtadv*rk(100)
 
-  fb(26,3)  = -dt*rk(6)*an2(31)
-  fb(26,5)  = (-rk(63)*an2(31) - rk(72)*an2(33))*dt
-  fb(26,6)  = dt*rk(71)*an2(26)
-  fb(26,8)  = dt*rk(67)*an2(26)
-  fb(26,12) = -dt*rk(65)*an2(31)
-  fb(26,13) = dt*rk(74)*an2(26)
-  fb(26,26) = 2.0*dt*rk(66)*an2(26)
+  fb(26,3)  = -dtadv*rk(6)*an2(31)
+  fb(26,5)  = (-rk(63)*an2(31) - rk(72)*an2(33))*dtadv
+  fb(26,6)  = dtadv*rk(71)*an2(26)
+  fb(26,8)  = dtadv*rk(67)*an2(26)
+  fb(26,12) = -dtadv*rk(65)*an2(31)
+  fb(26,13) = dtadv*rk(74)*an2(26)
+  fb(26,26) = 2.0*dtadv*rk(66)*an2(26)
 
   p(1) = rk(3)*an2(3) + rk(13)*an2(5)**2 + rk(80)*an2(4)*an2(6)  &
        + rk(87)*an45*an2(8) + rk(89)*an45*an43 + 2.0*rj(1)*an43  &
@@ -1316,16 +1316,16 @@ contains
 
   ! Add the diagonal elements and the left-hand side
   do i = 1, jpnewt
-    fb(i,i) = fb(i,i) + 1.0 + dt*zl(i)
-    fb(i,jpnewt+1) = an0(i) - an2(i) + dt*(p(i) - an2(i)*zl(i))
+    fb(i,i) = fb(i,i) + 1.0 + dtadv*zl(i)
+    fb(i,jpnewt+1) = an0(i) - an2(i) + dtadv*(p(i) - an2(i)*zl(i))
   enddo
 
   end subroutine coefsetv2
 
 ! -----------------------------------------------------------------------------
 
-  subroutine semimpv2 (an2, an0, rj, rk, qmair, dt, co2_ppm, jpspcs)
-! calling names       (an2 an0 arj ark airrow pcdelt co2_ppm jpspcs)
+  subroutine semimpv2 (an2, an0, rj, rk, qmair, dtadv, co2_ppm )
+! calling names       (an2  an0 arj ark airrow  dtadv  co2_ppm )
 
   ! ----------------------------------------------------------------------------
   ! Purpose: Update species not included in the Jacobian by using a 
@@ -1334,12 +1334,11 @@ contains
   ! Called by mamchmf2.F90.
   ! ----------------------------------------------------------------------------
 
-  use chem_params_mod, only : jpntjv, jpnrks
+  use chem_params_mod, only : jpntjv, jpnrks, jpspcs
+
   implicit none
 
-  integer, intent(in) :: jpspcs
-
-  real, intent(in) :: co2_ppm, dt, qmair
+  real, intent(in) :: co2_ppm, dtadv, qmair
   real, dimension(jpntjv), intent(in) :: rj
   real, dimension(jpnrks), intent(in) :: rk
 
@@ -1396,24 +1395,24 @@ contains
   qzla(17) = rk(111)*an2(5) + rk(112)*an2(12) + rj(42)
   qzla(18) = rk(113)*an2(5) + rk(114)*an2(12) + rj(43)
 
-  an2(27) = (an0(27) + qpa(1)*dt)/(1.0 + qzla(1)*dt)
-  an2(28) = (an0(28) + qpa(2)*dt)/(1.0 + qzla(2)*dt)
-  an2(29) = (an0(29) + qpa(3)*dt)/(1.0 + qzla(3)*dt)
-  an2(30) = an0(30)/(1.0 + qzla(4)*dt)
-  an2(31) = an0(31)/(1.0 + qzla(5)*dt)
-  an2(32) = (an0(32) + qpa(4)*dt)/(1.0 + qzla(6)*dt)
-  an2(33) = (an0(33) + qpa(5)*dt)/(1.0 + qzla(7)*dt)
-  an2(34) = (an0(34) + qpa(6)*dt)/(1.0 + qzla(8)*dt)
-  an2(35) = (an0(35) + qpa(7)*dt)/(1.0 + qzla(9)*dt)
-  an2(36) = an0(36)/(1.0 + qzla(10)*dt)
-  an2(37) = an0(37)/(1.0 + qzla(11)*dt)
-  an2(38) = an0(38)/(1.0 + qzla(12)*dt)
-  an2(39) = an0(39)/(1.0 + qzla(13)*dt)
-  an2(40) = an0(40)/(1.0 + qzla(14)*dt)
-  an2(41) = an0(41)/(1.0 + qzla(15)*dt)
-  an2(42) = an0(42)/(1.0 + qzla(16)*dt)
-  an2(43) = an0(43)/(1.0 + qzla(17)*dt)
-  an2(44) = an0(44)/(1.0 + qzla(18)*dt)
+  an2(27) = (an0(27) + qpa(1)*dtadv)/(1.0 + qzla(1)*dtadv)
+  an2(28) = (an0(28) + qpa(2)*dtadv)/(1.0 + qzla(2)*dtadv)
+  an2(29) = (an0(29) + qpa(3)*dtadv)/(1.0 + qzla(3)*dtadv)
+  an2(30) = an0(30)/(1.0 + qzla(4)*dtadv)
+  an2(31) = an0(31)/(1.0 + qzla(5)*dtadv)
+  an2(32) = (an0(32) + qpa(4)*dtadv)/(1.0 + qzla(6)*dtadv)
+  an2(33) = (an0(33) + qpa(5)*dtadv)/(1.0 + qzla(7)*dtadv)
+  an2(34) = (an0(34) + qpa(6)*dtadv)/(1.0 + qzla(8)*dtadv)
+  an2(35) = (an0(35) + qpa(7)*dtadv)/(1.0 + qzla(9)*dtadv)
+  an2(36) = an0(36)/(1.0 + qzla(10)*dtadv)
+  an2(37) = an0(37)/(1.0 + qzla(11)*dtadv)
+  an2(38) = an0(38)/(1.0 + qzla(12)*dtadv)
+  an2(39) = an0(39)/(1.0 + qzla(13)*dtadv)
+  an2(40) = an0(40)/(1.0 + qzla(14)*dtadv)
+  an2(41) = an0(41)/(1.0 + qzla(15)*dtadv)
+  an2(42) = an0(42)/(1.0 + qzla(16)*dtadv)
+  an2(43) = an0(43)/(1.0 + qzla(17)*dtadv)
+  an2(44) = an0(44)/(1.0 + qzla(18)*dtadv)
   !
   end subroutine semimpv2
 

@@ -58,6 +58,7 @@
 !     * TRACER SPECIFICATION ROUTINE.
 !
   use psizes_19, only : ntrac
+  use phys_parm_defs,   only: switch_gas_chem
   use tracers_defs_mod, only: tracers_nml_input, tracers_inp_list,  &
                               max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
@@ -228,7 +229,13 @@
     tr_xpow(nn) = init_agcm_tracers(nn) % xpow
     tr_xref(nn) = init_agcm_tracers(nn) % xref
 
-    tr_tmin(nn) = tr_xref(nn) * (10.**(-16.0 / real(machine)))
+    ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
+    if ( switch_gas_chem .and. tr_xref(nn)<=0.0 ) then
+      tr_tmin(nn) = 1e-20
+    else
+      tr_tmin(nn) = tr_xref(nn) * (10.0**(-16.0 / real(machine)))
+    endif
+
     if (tr_xref(nn) <= 0.0) then
       tr_xmin(nn) = tr_tmin(nn)
     else

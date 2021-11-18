@@ -29,6 +29,15 @@ module chem_params_mod
   integer, parameter :: jpnrks=114 !< total gas-phase chemical reactions
   integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
 
+  ! Constants related to the ideal gas law
+  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [KMOL-1]
+  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [JK-1KMOL-1]
+  real, parameter :: vpmma=28.97          !< Molecular mass of dry air
+  real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
+  real, parameter :: vppi=3.1415926535898 !< pi [radians]
+  real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
+  real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
+
   ! Julian mid-month days, required by subroutines getsfsa, getemis, getacem
   integer, dimension(12) :: mmd
   data mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350/
@@ -69,6 +78,16 @@ module chem_params_mod
   real (kind=dp), dimension(jpntsza) :: qzenang
   real (kind=dp), dimension(jpnjt1,jpntpl,jpntsza,jpntoz) :: rjvtab1
   real (kind=dp), dimension(jpnjt2,jpntpl,jpntsza,jpntoz,jpnalb) :: rjvtab2
+
+  ! Parameters specific to the size of the gas-phase chemistry solver
+  integer, parameter :: jpspcs=44  !< number of gas-phase species treated in the solver
+  integer, parameter :: jpnewt=26  !< size of gas-phase chemistry newtonian
+  integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
+  integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
+  integer, parameter :: jppsc2=6
+  integer, parameter :: jphcsta = 32  !< domain of heterogenous chemistry
+  integer, parameter :: jphcsto = 49  !< domain of heterogenous chemistry
+  integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.

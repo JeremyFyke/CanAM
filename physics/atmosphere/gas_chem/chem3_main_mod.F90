@@ -21,6 +21,7 @@ contains
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
+  use msizes, only          : ilg, ilev, ntrac
   use tracers_info_mod, only: ntracgas, modl_tracers,    &
 ! Formerly common block ITRIND
                               itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
@@ -35,8 +36,8 @@ contains
   use chem_photo_mod, only  : photolysis2, jayno, cldcorr
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
-  use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks
-  use msizes, only          : ilg, ilev, ntrac
+  use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
+                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv
 
   implicit none
 
@@ -69,7 +70,7 @@ contains
   real, dimension(ilg) :: asza, delzi
   real, dimension(ilg,ilev) :: apm, airrow, delm, ozcrow
   real, dimension(ilg,ilev) :: nocrow, zpos, oxlfr
-  real, dimension(jpntjv,ilg,ilev) :: ajv
+  real, dimension(jpntjv,ilg,ilev) :: arj
   real, dimension(jpnrks,ilg,ilev) :: ark
   integer, dimension(ilg) :: indxtrp, indxlst
 
@@ -79,17 +80,6 @@ contains
   real :: ww, tw, a, asq, grav, rgas, rgocp, rgoasq, cpres, rgasv, cpresv
   common /params/ ww, tw, a, asq, grav, rgas,  rgocp,  &
                   rgoasq, cpres, rgasv, cpresv
-
-  ! Constants related to the ideal gas law:
-  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [KMOL-1]
-  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [JK-1KMOL-1]
-  real, parameter :: vpmma=28.97          !< Molecular mass of dry air
-  real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
-  real, parameter :: vppi=3.1415926535898 !< pi [radians]
-  real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
-  real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
-
-  integer, parameter :: jpiter=99         !< maximum number of iterations in the chemistry solver
 
 ! -----------------------------------------------------------------------------
 
@@ -202,7 +192,7 @@ contains
   qconst = vpavno * 1.0e-4 / (grav*vpmma)
 
   do i = il1, il2
-    ozcrow(i,1) = xrow(i,2,ITO3) * qconst * pressg(i) * shj(i,1)
+    ozcrow(i,1) = xrow(i,2,ito3) * qconst * pressg(i) * shj(i,1)
   enddo
   do k = 2, ilev
     do i = il1, il2
@@ -223,9 +213,8 @@ contains
                   + xrow(i,k+1,itn1)) * qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
     enddo
   enddo
-  !
-  !  CONVERT SPECIES VOLUME MIXING RATIO TO MOLECULES /CM**3:
-  !
+ 
+  ! Convert species volume mixing ratio to molecules /cm**3:
   do idx = ntrac-ntracgas+1, ntrac
     select case (modl_tracers(idx)%name)
     case ("BGA1", "SH2O", "SHNO", "  X1", "  X2", "  X3")
@@ -242,24 +231,22 @@ contains
   ! J-VALUE CALCULATION
   !
   ! Clear-sky rates interpolated from the look-up table
-  call photolysis2 (ajv, zpos, apm, asza, ozcrow, csalrol,    &
-                    il1, il2, ilg, ilev, nbs)
+  call photolysis2 (arj, zpos, apm, asza, ozcrow, csalrol, il1, il2, nbs)
 
   ! In-line calculation of J(NO) (D.Plummer, fall 2004)
-  call jayno (ajv, apm, airrow, cszchem, ozcrow, nocrow, qconst,  &
-              il1, il2, ilg, ilev)
+  call jayno (arj, apm, airrow, cszchem, ozcrow, nocrow, qconst, il1, il2)
 
   ! Save clear-sky photolysis rates for diagnostics, targetting O3 -> (O1D) 
   ! and NO2 -> NO + O
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,5) = chdgrow(i,k,5) + savetr*ajv(2,i,k)
-      chdgrow(i,k,6) = chdgrow(i,k,6) + savetr*ajv(5,i,k)
+      chdgrow(i,k,5) = chdgrow(i,k,5) + savetr*arj(2,i,k)
+      chdgrow(i,k,6) = chdgrow(i,k,6) + savetr*arj(5,i,k)
     enddo
   enddo
 
   ! Correction of clear-sky rates for clouds  BW: a work in progress sez Dave
-  ! call cldcorr(ajv, csalrol, cszchem, cmtx, tac, cg, omega, zpos,  &
+  ! call cldcorr(arj, csalrol, cszchem, cmtx, tac, cg, omega, zpos,  &
   !              shj, shtj, vppi, lon, il1, il2, ilg, ilev, &
   !              lev, ilevcs, ilevcf, ilevc, nintsw)
 
@@ -267,19 +254,18 @@ contains
   ! targetting O3 -> (O1D) and NO2 -> NO + O
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,7) = chdgrow(i,k,7) + savetr*ajv(2,i,k)
-      chdgrow(i,k,8) = chdgrow(i,k,8) + savetr*ajv(5,i,k)
+      chdgrow(i,k,7) = chdgrow(i,k,7) + savetr*arj(2,i,k)
+      chdgrow(i,k,8) = chdgrow(i,k,8) + savetr*arj(5,i,k)
     enddo
   enddo
 
   ! Pass the chemical tracers to subroutine mamchmf2 in the correct order.
   ! Note that the order of tracers is important in the call to mamchmf2!
 
-  call mamchmf2 (ajv, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
+  call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw(1,2), airrow, delm, delzi, oxlfr, indxtrp, &
-                 indxlst, dtadv, savetr, kount, il1, il2, ilg, ilev,       &
-                 ntrac, msg, vpugc, vpbltz, vppi, lpphc,                   &
+                 indxlst, dtadv, savetr, kount, il1, il2, msg, lpphc,      &
           xrow(1,2,itox),xrow(1,2,itnx),  xrow(1,2,itc9),  xrow(1,2,itbx), &
           xrow(1,2,itn5),xrow(1,2,ithx),  xrow(1,2,itn7),  xrow(1,2,itt5), &
           xrow(1,2,ithb),xrow(1,2,itmm),  xrow(1,2,itco),  xrow(1,2,itha), &
@@ -296,11 +282,10 @@ contains
 
   ! Chemical heating is calculated to correct the solar heating. If there is no
   ! chemical heating, use chemical potential (see switch CHHSWTCH in RADNEW6).
-  call chemheat (heatch, xrow(1,2,itoo), xrow(1,2,ito3),   &
-                 xrow(1,2,ith0), xrow(1,2,ith1), xrow(1,2,ith2), &
-                 airrow, ark, il1, il2, ilg, ilev, jpnrks)
+  call chemheat (heatch, xrow(1,2,itoo), xrow(1,2,ito3), xrow(1,2,ith0), &
+                 xrow(1,2,ith1), xrow(1,2,ith2), airrow, ark, il1, il2 )
 
-  ! Convert species molecules/cm^3 to volume mixing ratio
+  ! Convert species molecules/cm^3 back to volume mixing ratio
   do idx = ntrac-ntracgas+1, ntrac
     select case (modl_tracers(idx)%name)
     case ("BGA1", "SH2O", "SHNO", "  X1", "  X2", "  X3")
@@ -308,7 +293,7 @@ contains
     case default
       do k = 1, ilev
         do i = il1, il2
-          xrow(i,k+1,idx) = xrow(i,k+1,idx) * airrow(i,k)
+          xrow(i,k+1,idx) = xrow(i,k+1,idx) / airrow(i,k)
         enddo
       enddo
     end select

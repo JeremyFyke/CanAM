@@ -27,12 +27,16 @@ contains
   integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto, jpsrxn, jppsc2
  
   real, intent(in) :: dt
+  real, dimension(ilg,ilev), intent(in) :: temp, qmair, csa, h2ocpy
 
+  ! In the following, leading G denotes gas phase and S denotes solid phase.
+  ! They are the elements of the AN3 array in the calling routine mamchmf2.
+  ! The values are built up with every new call to this routine, hence "inout".
   real, dimension(ilg,ilev), intent(inout) :: gclono2, ghocl, gn2o5
   real, dimension(ilg,ilev), intent(inout) :: gcl2, gbrono2, ghobr
-  real, dimension(ilg,ilev), intent(inout) :: gbrcl, gh2o, ghno3
-  real, dimension(ilg,ilev), intent(inout) :: ghcl, shno3, sh2o
-  real, dimension(ilg,ilev), intent(inout) :: temp, qmair, csa, h2ocpy
+  real, dimension(ilg,ilev), intent(inout) :: gbrcl, gh2o, ghno3, ghcl
+  real, dimension(ilg,ilev), intent(inout) :: shno3, sh2o
+
   real, dimension(2,ilg,ilev), intent(inout) :: csadwrk
 
   ! * Locally defined variables
@@ -80,7 +84,7 @@ contains
   ! HCl(s) during a chemical timestep artificially limits the rate of reaction. 
 
   call ternary (temp, sh2o, gh2o, shno3, ghno3, ghcl, csa, ws, vlm, &
-                xfs, hhocl, zmcl, il1, il2, ilg, ilev, jphcsta, jphcsto)
+                xfs, hhocl, zmcl, il1, il2)
 
   ! B) The call to subroutine HETRATES
   !
@@ -89,8 +93,7 @@ contains
   ! ice reactions) and ksulf (for STS and binary sulfate aerosols).
 
   call hetrates (kpsc2, ksulf, temp, ghcl, gh2o, sh2o, ws, vlm,   &
-                 xfs, hhocl, zmcl, csadwrk, il1, il2, ilg, ilev,  &
-                 jpsrxn, jppsc2, jphcsta, jphcsto)
+                 xfs, hhocl, zmcl, csadwrk, il1, il2)
 
   ! C) The call to subroutine HET_NEWTON
   !
@@ -100,7 +103,7 @@ contains
 
   call het_newton (gclono2, ghocl, gcl2, gn2o5, gbrono2, ghobr, gbrcl,  &
                    gh2o, ghno3, ghcl, qmair, h2ocpy, kpsc2, ksulf, dt,  &
-                   il1, il2, ilg, ilev, jphcsta, jphcsto)
+                   il1, il2)
 
   ! Harmonize the diagnostic STS and ice surface areas with the condition on 
   ! where heterogeneous chemistry is performed, based on the local water vapour
@@ -118,8 +121,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine chemheat (heatch, qo3p, qo3, qh, qoh, qho2,   &
-                       airrow, ark, il1, il2, ilg, ilev, jpnrks)
+  subroutine chemheat (heatch, qo3p, qo3, qh, &
+                       qoh, qho2, airrow, ark, il1, il2 )
 
   ! ---------------------------------------------------------------------------
   ! PURPOSE
@@ -154,9 +157,12 @@ contains
   !         The HEATCH array is to be passed to MAMRAD
   ! --------------------------------------------------------------------------
 
+  use msizes, only: ilg, ilev
+  use chem_params_mod, only : jpnrks
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jpnrks
+  integer, intent(in) :: il1, il2
   real, dimension(ilg,ilev), intent(in) :: airrow, qh, qho2, qoh, qo3, qo3p
   real, dimension(jpnrks,ilg,ilev), intent(in) :: ark
 

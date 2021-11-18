@@ -405,9 +405,9 @@ contains
   ! The original aircraft emissions are given on a geometric height grid
   ! and have units of molecules/cm^3/sec.
   ! This subroutine puts them onto model levels.
-  ! NB: the heights are poorly defined as they come from aircraft
-  !     altimeter (pressure) readings. They are therefore treated as 
-  !     heights above the surface, but transit to constant height at 10km.
+  ! NB: the heights are poorly defined as they come from aircraft altimeter 
+  !     (pressure) readings. They are therefore treated as heights above the 
+  !     surface, but transit to constant height at 10km.
   !
   ! Called by physici.F.
   ! --------------------------------------------------------------------------

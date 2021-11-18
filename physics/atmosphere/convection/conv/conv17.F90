@@ -684,9 +684,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   if (itrac /= 0) then
     !
-    !       * copy xh into the work array. it is assumed that xh is in units
-    !       * of kg-tracer per kg of total (wet) air. in the following, the
-    !       * tracer mixing ratios are in units of kg-tracer per kg of dry air.
+    ! * Copy xh into the work array. It is assumed that xh is in units
+    ! * of kg-tracer per kg of total (wet) air. In the following, the
+    ! * tracer mixing ratios are in units of kg-tracer per kg of dry air.
     !
     do n = 1,ntrac
       do l = 1,ilev
@@ -733,10 +733,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   msg = 0
   !
-  !    * store incoming specific humidity field for subsequent calculation
-  !    * of precipitation (through change in storage).
-  !    * convert from specific humidity to mixing ratio.
-  !    * define dry static energy (normalized by cp).
+  ! * Store incoming specific humidity field for subsequent calculation
+  ! * of precipitation (through change in storage).
+  ! * Convert from specific humidity to mixing ratio.
+  ! * Define dry static energy (normalized by cp).
   !
   do l = 1,ilev
     do il = il1,il2
@@ -812,7 +812,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       do  n = 1,ntrac
         do  l = 1,ilev
           do  k = 1,lengath
-            xg   (k,l,n) = x   (ideep(k),l,n)
+            xg(k,l,n) = x(ideep(k),l,n)
           end do
         end do
       end do ! loop 158
@@ -1273,7 +1273,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     ! * negative values, in the event that the total tendencies (deep+shallow) 
     ! * are excessive.
     !
-    afs = 0.999999999
+    afs = 0.999999999  ! v5.0
     do il = 1,ilg
       acor (il) = 1.
     end do ! loop 520

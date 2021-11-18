@@ -13,23 +13,28 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine ternary (ta, sh2o, gh2o, shno3, ghno3, phclo, csa, ws, vlm, &
-                      xfs, hhocl, zmcl, il1, il2, ilg, ilev, jphcsta, jphcsto)
+  subroutine ternary (temp, sh2o, gh2o, shno3, ghno3, ghcl, csa, ws, vlm, &
+                      xfs, hhocl, zmcl, il1, il2 )
 
   ! ---------------------------------------------------------------------------
   ! Adapted from Carslaw et al. 1995, GRL, vol 22, 14, pg 1877-1880
   ! Called by hetchem.f.
   ! ---------------------------------------------------------------------------
 
+  use msizes, only : ilg, ilev
+  use chem_params_mod, only : jphcsta, jphcsto
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto
-  real, dimension(ilg,ilev), intent(in) :: csa, gh2o, phclo, sh2o, ta
+  integer, intent(in) :: il1, il2
+  real, dimension(ilg,ilev), intent(in) :: csa   !< aka ssadphs; from physici
+  real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
+  real, dimension(ilg,ilev), intent(in) :: gh2o, ghcl, sh2o !< elements of an3
 
-  real, dimension(ilg,ilev), intent(inout) :: ghno3, shno3
+  real, dimension(ilg,ilev), intent(inout) :: ghno3, shno3  !< elements of an3
   real, dimension(ilg,ilev), intent(out) :: hhocl, vlm, ws, xfs, zmcl
   !
-  ! * Locally defined variables
+  ! * Locally defined parameters
   real, parameter :: pi=3.141592654
   real, parameter :: zln760=6.6333184, zln10=2.3025851
   real, parameter :: z0=0.0, z1=1.0, z2=2.0
@@ -68,7 +73,7 @@ contains
 
   do k = jphcsta, jphcsto
     do i = il1, il2
-      tmod = ta(i,k)
+      tmod = temp(i,k)
       th2o = gh2o(i,k) + sh2o(i,k)
 
       ! Total water needed to properly estimate other condensed species
@@ -104,7 +109,7 @@ contains
       ! Pressure of pw, pn0, phcl0, shno3, shcl is in units of molecules/cm^3
       ! but units in atmospheres are required for this routine.
       pn0 = (ghno3(i,k) + shno3(i,k)) * betainv
-      phcl0 = phclo(i,k) * betainv
+      phcl0 = ghcl(i,k) * betainv
 
       ! NS is also in molecules/cm^3, and the model requires mol/m^3.
       ! For reference, this was the original conversion: ns=ccsa**1.16*5.e-9
@@ -280,16 +285,20 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine hetrates (kpsc2, ksulf, temp, ghcl, gh2o, sh2o, ws, vlm,  &
-                       xfs, hhocl, zmcl, csadwrk, il1, il2, ilg, ilev, &
-                       jpsrxn, jppsc2, jphcsta, jphcsto)
+                       xfs, hhocl, zmcl, csadwrk, il1, il2)
 
 ! Called by hetchem.f.
 
+  use msizes, only : ilg, ilev
+  use chem_params_mod, only : jpsrxn, jppsc2, jphcsta, jphcsto
+
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jpsrxn, jppsc2, jphcsta, jphcsto
+  integer, intent(in) :: il1, il2
 
-  real, dimension(ilg,ilev), intent(in) :: ghcl, temp, ws
+  real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
+  real, dimension(ilg,ilev), intent(in) :: ghcl  !< element of array an3
+  real, dimension(ilg,ilev), intent(in) :: ws    !< calculated by ternary
   real, dimension(ilg,ilev), intent(inout) :: gh2o, hhocl, sh2o, vlm, xfs, zmcl
 
   real, dimension(2,ilg,ilev), intent(out) :: csadwrk
@@ -501,11 +510,14 @@ contains
 
   subroutine het_newton (gclono2, ghocl, gcl2, gn2o5, gbrono2, ghobr, gbrcl,  &
                          gh2o, ghno3, ghcl, qmair, h2ocpy, kpsc2, ksulf, dt,  &
-                         il1, il2, ilg, ilev, jphcsta, jphcsto)
+                         il1, il2)
+
+  use msizes, only : ilg, ilev
+  use chem_params_mod, only : jphcsta, jphcsto
 
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto
+  integer, intent(in) :: il1, il2
   real, intent(in) :: dt
 
   real, dimension(ilg,ilev), intent(in) :: qmair, h2ocpy

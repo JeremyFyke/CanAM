@@ -1,5 +1,4 @@
-#define FTYPE  CONCAT(ARRAYTYPE,ARRAYKIND)
-#define FNAME1 CONCAT(agcm_checksum_array,FTYPE)
+#define FNAME1 CONCAT(agcm_checksum_array,ARRAYKIND)
 #define FNAME  CONCAT(FNAME1,1d)
 
 !> Checksum CanAM 1d arrays of type ARRAYTYPE and kind ARRAYKIND
@@ -28,6 +27,5 @@ subroutine FNAME( array, msg, is, ie, out_unit )
 end subroutine FNAME
 #undef ARRAYTYPE
 #undef ARRAYKIND
-#undef FTYPE
 #undef FNAME1
 #undef FNAME

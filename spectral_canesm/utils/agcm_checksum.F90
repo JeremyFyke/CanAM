@@ -3,28 +3,32 @@ module agcm_checksum
 use iso_fortran_env, only : STDOUT => output_unit, int64
 use mpi,             only : MPI_INTEGER, MPI_COMM_WORLD, MPI_SUM
 use checksums,       only : checksum_low => checksum
+use iso_fortran_env, only : int32, int64, real32, real64
 
 implicit none; private
 interface checksum
-  module procedure agcm_checksum_array_real_4_1d, &
-                   agcm_checksum_array_real_8_1d, &
-                   agcm_checksum_array_complex_4_1d, &
-                   agcm_checksum_array_complex_8_1d, &
-                   agcm_checksum_array_integer_4_1d, &
-                   agcm_checksum_array_integer_8_1d, &
-                   agcm_checksum_array_real_4_2d, &
-                   agcm_checksum_array_real_8_2d, &
-                   agcm_checksum_array_complex_4_2d, &
-                   agcm_checksum_array_complex_8_2d, &
-                   agcm_checksum_array_integer_4_2d, &
-                   agcm_checksum_array_integer_8_2d, &
-                   agcm_checksum_array_real_4_3d, &
-                   agcm_checksum_array_real_8_3d, &
-                   agcm_checksum_array_complex_4_3d, &
-                   agcm_checksum_array_complex_8_3d, &
-                   agcm_checksum_array_integer_4_3d, &
-                   agcm_checksum_array_integer_8_3d
+  module procedure agcm_checksum_array_real32_1d,    &
+                   agcm_checksum_array_real64_1d,    &
+                   agcm_checksum_array_complex32_1d, &
+                   agcm_checksum_array_complex64_1d, &
+                   agcm_checksum_array_int32_1d,     &
+                   agcm_checksum_array_int64_1d,     &
+                   agcm_checksum_array_real32_2d,    &
+                   agcm_checksum_array_real64_2d,    &
+                   agcm_checksum_array_complex32_2d, &
+                   agcm_checksum_array_complex64_2d, &
+                   agcm_checksum_array_int32_2d,     &
+                   agcm_checksum_array_int64_2d,     &
+                   agcm_checksum_array_real32_3d,    &
+                   agcm_checksum_array_real64_3d,    &
+                   agcm_checksum_array_complex32_3d, &
+                   agcm_checksum_array_complex64_3d, &
+                   agcm_checksum_array_int32_3d,     &
+                   agcm_checksum_array_int64_3d
 end interface checksum
+
+integer, parameter :: complex32 = real32
+integer, parameter :: complex64 = real64
 
 integer, parameter :: MPI_INT_KIND = kind(MPI_INTEGER)
 integer(kind=int64), parameter :: CHKSUM_MOD = 10000000
@@ -32,7 +36,6 @@ integer(kind=int64), parameter :: CHKSUM_MOD = 10000000
 integer(kind=MPI_INT_KIND), save :: AGCM_COMM_WORLD = -1
 integer(kind=MPI_INT_KIND), save :: AGCM_COMM_ROOT  = -1
 integer(kind=MPI_INT_KIND), save :: AGCM_RANK       = -1
-
 
 public :: init_agcm_checksum
 public :: checksum_dynamic_state
@@ -82,76 +85,77 @@ end subroutine init_agcm_checksum
 #define CONCAT(X, Y)     CONCATHELP(X,Y)
 
 #define ARRAYTYPE real
-#define ARRAYKIND 4
+#define ARRAYKIND real32
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE real
-#define ARRAYKIND 8
+#define ARRAYKIND real64
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 4
+#define ARRAYKIND complex32
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 8
+#define ARRAYKIND complex64
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 4
+#define ARRAYKIND int32
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 8
+#define ARRAYKIND int64
 #include "agcm_checksum_1d.inc"
 
 #define ARRAYTYPE real
-#define ARRAYKIND 4
+#define ARRAYKIND real32
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE real
-#define ARRAYKIND 8
+#define ARRAYKIND real64
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 4
+#define ARRAYKIND complex32
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 8
+#define ARRAYKIND complex64
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 4
+#define ARRAYKIND int32
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 8
+#define ARRAYKIND int64
 #include "agcm_checksum_2d.inc"
 
 #define ARRAYTYPE real
-#define ARRAYKIND 4
+#define ARRAYKIND real32
 #include "agcm_checksum_3d.inc"
 
 #define ARRAYTYPE real
-#define ARRAYKIND 8
+#define ARRAYKIND real64
 #include "agcm_checksum_3d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 4
+#define ARRAYKIND complex32
 #include "agcm_checksum_3d.inc"
 
 #define ARRAYTYPE complex
-#define ARRAYKIND 8
+#define ARRAYKIND complex64
 #include "agcm_checksum_3d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 4
+#define ARRAYKIND int32
 #include "agcm_checksum_3d.inc"
 
 #define ARRAYTYPE integer
-#define ARRAYKIND 8
+#define ARRAYKIND int64
 #include "agcm_checksum_3d.inc"
+
 
 #undef PASTE(X)
 #undef PASTE2(X)

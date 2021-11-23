@@ -3578,7 +3578,7 @@ else
   call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
                lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,  &
                lsa,    lev,   ibuf,   idat,  ijpak,                          &
-             kount,  lrlmt,   khem,     sg,     sh,                          &
+                -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                lay, icoord,  ptoit,  moist, itrvar,                          &
              indxa,                                                          &
@@ -3695,6 +3695,14 @@ endif  ! end conditional on kstart<=0
                              with_biogeochem,with_agcm_river_routing)
 #endif
 !
+  !=====================
+  ! Main loop structure
+  !=====================
+  ! - the full loop only executed at the end of a coupling cycle (kount = ktotal)
+  ! - if kount < ktotal, a sub-loop is used for the main time-stepping (see 200 continue loop)
+  ! - if kount < ktotal, a sub-loop is used for the main time-stepping (see 200 continue loop)
+  !     by setting last_loop = .true., which triggers a sending of a STOP condition
+  !     to the coupler, which then triggers the 'go to 999' line to break from it
   do icount = 1, 9999999
 !
 #if defined timers

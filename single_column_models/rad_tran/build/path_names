@@ -22,6 +22,7 @@
 ../../../physics/atmosphere/phys/datcldop3.F90
 ../../../physics/atmosphere/phys/mvidx.F90
 ../../../physics/atmosphere/phys/sdet_mod.F90
+../../../physics/atmosphere/phys/angles.F90
 ../../../physics/atmosphere/phys/initspecsampl2.F90
 ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f
 ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f

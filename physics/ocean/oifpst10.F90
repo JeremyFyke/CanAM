@@ -135,7 +135,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   real, intent(out)  , dimension(ilg) :: hsea !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg) :: tisl !< Variable description\f$[units]\f$
   real, intent(out) , dimension(ilg)  :: snofac !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dens !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg)  :: dens !< Variable description\f$[units]\f$
   real, intent(out) , dimension(ilg)  :: fflxt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrs !< Variable description\f$[units]\f$
@@ -171,7 +171,6 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !
   !     * internal work fields.
   !
-  real  , dimension(ilg)  :: c !<
   real  , dimension(ilg)  :: evapr !<
   real  , dimension(ilg)  :: dele !<
   real  , dimension(ilg)  :: delm !<
@@ -179,11 +178,10 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   real  , dimension(ilg)  :: bsic !<
   real  , dimension(ilg)  :: bsno !<
   real  , dimension(ilg)  :: bgt !<
-  real  , dimension(ilg)  :: csnow !<
   real  , dimension(ilg)  :: zice !<
 
-  real :: snolim, cons, rcon, dsno, dsic, fact, hf, cice
-  real :: gtmsi, hfodt, timfac
+  real :: snolim, rcon, dsno, dsic, fact, hf, cice, cons
+  real :: gtmsi, timfac
 
   integer :: i
   integer :: nadj
@@ -201,14 +199,12 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   common /param5/coni,deni,xxx,dfsic,conf
   !-------------------------------------------------------------------
   !
-  !==================================================================
-  !     * thermodynamic ice model (after semtner).
-  !
-  nadj=0
-  hf=hs-hv
+  snolim=160.
+  cons = 2.805e-6 * 330.0**2 ! (where 330.0 is snow density)
+      !
+      !         * heat capacity of pack ice (normalized by sqrt(2)).
+      !
   cice=cpack*sqrt(2.)
-  gtmsi=tfrez-0.1
-
   do i=is,if
     if (gc(i)>0.5) then
       !
@@ -216,49 +212,19 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
       !
       asic(i)=sic(i)
       !
-      fflxt(i)=0.
-      dele(i)=0.
-      delm(i)=0.
-      !
-      !         * sublimation/deposition.
-      !
-      evapr(i)=hlat(i)/hs
-      dele(i)=evapr(i)*delt
-      if (sno(i)>dele(i)) then
-        sno(i)=sno(i)-dele(i)
-        dens(i) = 330.0
-      else
-        sic(i)=sic(i)-(dele(i)-sno(i))
-        sno(i)=0.
-        dens(i)=0.0
-      end if
-      sic(i)=max(sic(i),0.)
-      bsic(i)=sic(i)
-      bsno(i)=sno(i)
-    end if
-  end do ! loop 200
-  !
-  snolim=160.
-  do i=is,if
-    if (gc(i)>0.5) then
-      !
       !         * fraction of snow cover in grid square over sea-ice.
       !
       snofac(i)=min(1.,sqrt(sno(i)/snomax))
-      !
-      !         * heat capacity of pack ice (normalized by sqrt(2)).
-      !
-      c(i)=cice
       !
       !         * convert any snow mass having density greater than deni to
       !         * sea-ice (based on usual exponential formula with a=0.54 and
       !         * surface density of 275 kg/m3).
       !
       if (sno(i)>snolim) then
-        sic(i)=sic(i)+(sno(i)-snolim)
-        sno(i)=snolim
         wtrg(i)=wtrg(i)+(sno(i)-snolim)/delt
         wtrs(i)=wtrs(i)-(sno(i)-snolim)/delt
+        sic(i)=sic(i)+(sno(i)-snolim)
+        sno(i)=snolim
       end if
       !
       ! * heat flux through pack ice from underlying sea water (hsea).
@@ -267,26 +233,52 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
       dsic=max(dsic,dfsic)
       zice(i)=dsic
       if(sno(i) > 0.) then
-        cons=2.805e-6*dens(i)**2
-        csnow(i)=cons
         rcon=coni/cons
         dsno=sno(i)/dens(i)
-        zsnow(i)=dsno
         fact=dsic+rcon*dsno
       else
-        csnow(i)=0.
-        zsnow(i)=0.
         fact=dsic
       endif
 
       hsea(i)=coni*(gtfsw-gta(i))/fact
+      evapr(i)=hlat(i)/hs
       !
       !         * time step the ground temperature.
       !
-      gt(i)=gt(i)+(fsg(i)+flg(i)-hsens(i)-hlat(i)+hsea(i)) * &
-                 delt/c(i)
+      gt(i)=gt(i)+(fsg(i)+flg(i)-hsens(i)-hlat(i)+hsea(i)) * delt/cice
     end if
   end do ! loop 100
+  !==================================================================
+  !     * thermodynamic ice model (after semtner).
+  !
+  nadj=0
+  hf=hs-hv
+  gtmsi=tfrez-0.1
+
+  do i=is,if
+    if (gc(i)>0.5) then
+      !
+      !         * initialize variables.
+      !
+      fflxt(i)=0.
+      dele(i)=0.
+      delm(i)=0.
+      !
+      !         * sublimation/deposition.
+      !
+      dele(i)=evapr(i)*delt
+      if (sno(i)>dele(i)) then
+        sno(i)=sno(i)-dele(i)
+      else
+        sic(i)=sic(i)-(dele(i)-sno(i))
+        sno(i)=0.
+      end if
+      sic(i)=max(sic(i),0.)
+      bsic(i)=sic(i)
+      bsno(i)=sno(i)
+    end if
+  end do ! loop 200
+  !
   !     * calculate melting if gt is greater than freezing
   !     * and adjust gt for latent heat loss.
   !
@@ -298,12 +290,12 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
         !           * the melting point of snow (tfrez) for melting to occur.
         !           * if all snow is melted, the resulting gt is calculated.
         !
-        delm(i)=(gt(i)-tfrez)*c(i)/hf
+        delm(i)=(gt(i)-tfrez)*cice/hf
         if (sno(i)>=delm(i)) then
           sno(i)=sno(i)-delm(i)
           gt(i)=tfrez
         else
-          gt(i)=gt(i)-hf*sno(i)/c(i)
+          gt(i)=gt(i)-hf*sno(i)/cice
           sno(i)=0.0
         end if
       end if
@@ -330,13 +322,12 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !
   !     * calculate fresh water flux due to surface melt.
   !
-  do i=is,if
-    if (gc(i)>0.5) then
-      fflxt(i)=((bsic(i)-sic(i))+(bsno(i)-sno(i)))/delt
-    end if
-  end do ! loop 350
+!  do i=is,if
+!    if (gc(i)>0.5) then
+!      fflxt(i)=((bsic(i)-sic(i))+(bsno(i)-sno(i)))/delt
+!    end if
+!  end do ! loop 350
   !
-  hfodt=hf/delt
   do i=is,if
     if (gc(i)>0.5) then
       !
@@ -345,7 +336,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
       !         * reset fflxt to include only snowmelt for correct diagnosis
       !         * of obwg   --g.flato - 15/feb/01
       !
-      fflxt(i)=(bsno(i)-sno(i))/delt
+      fflxt(i)=snom(i) !(bsno(i)-sno(i))/delt
       sic(i)=asic(i)
     end if
   end do ! loop 400
@@ -355,12 +346,10 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   do i=is,if
     if (gc(i)>0.5 .and. sno(i)>0.) then
       if (gt(i)>=tfrez .and. albs(i)>0.50) then
-        timfac=exp(log((albs(i)-0.50)/0.34)- &
-                  2.778e-6*delt)
+        timfac=exp(log((albs(i)-0.50)/0.34) - 2.778e-6*delt)
         albs(i)=0.34*timfac+0.50
       else if (gt(i)<tfrez .and. albs(i)>0.70) then
-        timfac=exp(log((albs(i)-0.70)/0.14)- &
-                  2.778e-6*delt)
+        timfac=exp(log((albs(i)-0.70)/0.14) - 2.778e-6*delt)
         albs(i)=0.14*timfac+0.70
       end if
     end if
@@ -368,8 +357,12 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !
   do i=is,if
     if (gc(i)>0.5 .and. sno(i)>0.) then
-      tisl(i)=(-coni*zsnow(i)*gtfsw-csnow(i)*zice(i) &
-          *gt(i))/(-coni*zsnow(i)-csnow(i)*zice(i))
+      dens(i) = 330.0
+      zsnow(i)=sno(i)/dens(i)
+      tisl(i)=(-coni*zsnow(i)*gtfsw-cons*zice(i) * &
+              gt(i))/(-coni*zsnow(i)-cons*zice(i))
+    else
+      zsnow(i)=0.
     end if
   end do ! loop 800
   !-----------------------------------------------------------------------

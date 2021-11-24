@@ -1137,6 +1137,12 @@ real :: n200pak !<
   real :: zpndpak
   real :: zpndpat
   real :: zspdpak
+#if defined use_cosp
+  real :: rmixpak
+  real :: smixpak
+  real :: rrefpak
+  real :: srefpak
+#endif
 
 ! Type declarations for gas-phase chemistry arrays
 real :: acempak, acempal, avsppak, chdgpak, chlspak, chltpak, clifpak, cmhfpak

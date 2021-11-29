@@ -2984,8 +2984,6 @@ common /pak/ flcdpal
 #endif
 #endif
 #if defined xtrals
-real, target :: mltipak !<
-real, target :: mltspak !<
       common /pak/ aggpak
       common /pak/ autpak
       common /pak/ cndpak

@@ -3531,7 +3531,7 @@ real :: eplaunch
          - phys_arrays%hrsrow  (il,1:ll)     - phys_arrays%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-            ll=min(phys_arrays%kthrol(il)+1,real(ilev))
+            ll=min(phys_arrays%kthrol(il)+1.0,real(ilev))
             phys_arrays%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do

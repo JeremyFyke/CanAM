@@ -3615,8 +3615,8 @@ end if
 ! 2m specific humidity
          var_name ="  SQ"
          nname = nc4to8(var_name)
-         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
- lon1,ilat,l,num_sites,nusite)
+!         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
+! lon1,ilat,l,num_sites,nusite)
 
 ! total precipitation
          var_name =" PCP"
@@ -3668,13 +3668,13 @@ end if
 ! latent heat flux
          var_name =" HFL"
          nname = nc4to8(var_name)
-         call write_station_info(hflpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hflipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! sensible heat flux
          var_name =" HFS"
          nname = nc4to8(var_name)
-         call write_station_info(hfspal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hfsipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! lw downward at surface
@@ -3746,13 +3746,13 @@ end if
 ! clear-sky sw upward at toa
          var_name ="FSRC"
          nname = nc4to8(var_name)
-         call write_station_info(srcpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(fsrcpal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! precipitable water
          var_name ="PWAT"
          nname = nc4to8(var_name)
-         call write_station_info(pwatpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(pwatipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! total cloud fraction

@@ -3523,7 +3523,7 @@ real :: eplaunch
         !--- adjusted radiative forcing
         do nrf=1,nrfp
           do il=il1,il2
-            ll=max(phys_arrays%kthrol(il),1)
+            ll=max(phys_arrays%kthrol(il),1.0)
             !--- update t_*-t_o above the tropopause
             !--- note: stratosphere in levels 1:kthrol(il)
             phys_arrays%rdtrol_r(il,1:ll,nrf) = &
@@ -3531,7 +3531,7 @@ real :: eplaunch
          - phys_arrays%hrsrow  (il,1:ll)     - phys_arrays%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-            ll=min(phys_arrays%kthrol(il)+1,ilev)
+            ll=min(phys_arrays%kthrol(il)+1.0,real(ilev))
             phys_arrays%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do

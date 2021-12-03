@@ -595,6 +595,7 @@ program gcm18
   integer :: inp
   integer :: intsize
   integer :: inx
+  integer :: invar
   integer :: iocean
   integer :: ioff
   integer :: ioffz
@@ -720,6 +721,7 @@ program gcm18
   integer :: nlevsbuf
   integer :: nlngth
   integer :: nnadv
+  integer :: nname
   integer :: npgg
   integer :: nr
   integer :: nsecs

@@ -269,9 +269,8 @@ contains
          ier = RMN_ERR
       endif
 
-      ! TODO: Properly set-up dignostic level output for CanAM Physics
-      zu = 0.0
-      zt = 0.0
+      zu = 10.0
+      zt = 2.0
 
       ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)

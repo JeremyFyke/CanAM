@@ -47,6 +47,7 @@ module agcm_types_mod
    logical :: pam
    logical :: pfrc
    logical :: rad_flux_profs
+   logical :: use_gem
 
    contains
 
@@ -224,12 +225,14 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: pam = .false.
   logical :: pfrc = .false.
   logical :: rad_flux_profs = .false.
+  logical :: use_gem = .false.
 
   namelist / phys_options / &
     carbon, mam, flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
-    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs
+    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
+    use_gem
 
   if (present(nml_unit)) then
     rewind(nml_unit)
@@ -280,6 +283,7 @@ subroutine initialize_phys_options( self, nml_unit )
   self%pam = pam
   self%pfrc = pfrc
   self%rad_flux_profs = rad_flux_profs
+  self%use_gem = use_gem
 
 end subroutine initialize_phys_options
 

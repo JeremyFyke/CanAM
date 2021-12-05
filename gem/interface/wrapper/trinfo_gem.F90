@@ -9,13 +9,16 @@
 !     * TRACER SPECIFICATION ROUTINE.
 !
    use msizes,           only: ntrac, ntraca, ntracn
-   use phy_options,      only: tracers_inp_list, max_ntrac_nml, itrvarc
+   use phy_options,      only: tracers_inp_list, max_ntrac_nml, tr_min
    use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
                                num_agcm_tracers, num_phys_tracers,  &
                                tracers_indx_last, itrinit, itraflx, &
                                tracer_properties
    use gem_wrapper_mod,  only: indxa, indxna
    use strings,          only: upperc
+
+   !GEMDYN module
+   use path,             only: Path_output_S
 
    implicit none
 
@@ -27,9 +30,8 @@
    integer :: ind, nn, nt, ntt, i, nn1, nn2
    integer :: phs, adv, srf, wet, dry, cch, ic
    integer :: out_funit !< Output file's (for tracers info) file unit
-   logical :: tr_hyb_l
    real    :: xref, xpow, mw_lcl, bndc
-   real, dimension(ntrac) :: tr_tmin
+   real, dimension(max_ntrac_nml) :: tr_tmin
    character(len=2)   :: ia_indx
    character(len=4)   :: trname
    character(len=128) :: attributes
@@ -49,6 +51,11 @@
 !
 !  * Merge the user-defined tracers list (if any) with the pre-defined Physics tracers list
    num_agcm_tracers = num_phys_tracers
+
+   ! Reset default xrefs and xpows in CanAM-GEM to 0 and 1 respectively
+   init_agcm_tracers(1:num_phys_tracers) % xref = 0.0
+   init_agcm_tracers(1:num_phys_tracers) % xpow = 1.0
+   !
    do nt = 1, max_ntrac_nml
       if (tracers_inp_list(nt) == '') exit
       ind = index(tracers_inp_list(nt), ",")
@@ -106,14 +113,16 @@
 !
    itrinit = 0
    itraflx = 0
-
-   tr_hyb_l = (itrvarc /= "QHYB" .and. itrvarc /= "SLQB")
+!
+   ! Allow setting minimum concentrations for individual tracers through the XREF attributes in the
+   ! tracer_config inout namelist; otherwise set the minimum concentration for all tracers to 'tr_min',
+   ! which is also configurable through the tracer_config namelist.
    do nn = 1, num_agcm_tracers
-      if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
-         init_agcm_tracers(nn) % xref = 0.0
-         init_agcm_tracers(nn) % xpow = 1.0
+      if (init_agcm_tracers(nn) % xref == 0.0) then
+         tr_tmin(nn) = tr_min
+      else
+         tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.**(-16))
       end if
-      tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.**(-16))
 !
 !     * Sum up to determine whether there are any tracers with
 !     * prescribed surface fluxes or initial conditions. if not,
@@ -152,7 +161,7 @@
 !       also write to the 'TRACERS_INFO output file for postprocessing (master node only).
    if (mynode == 0) then
       out_funit=15
-      open(out_funit, file='TRACERS_INFO', form='formatted', action='WRITE')
+      open(out_funit, file=trim(Path_output_S)//'/TRACERS_INFO', form='formatted', action='WRITE')
 
       write(6, 1001) "Final List of All Model Tracers:"
       do nn = 1, num_agcm_tracers

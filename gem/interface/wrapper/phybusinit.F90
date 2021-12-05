@@ -15,14 +15,14 @@
 !C
 !
  subroutine phybusinit(ni, nk)
-  use phy_options
+  use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : dims => phys_dims
   use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
   use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa !, levox, levoz, nrfp
   use msizes,    only : ntraca, ntracn
-  use rdmod,     only : nbs, nbl
+  use psizes_19, only : nbs, nbl
   use gem_wrapper_mod, only: indxa, indxna
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
   use phys_parm_defs, only : switch_gas_chem
@@ -50,6 +50,7 @@
   integer :: ioption
   character(len=1)   :: imono, imassc, ihzd
   character(len=4)   :: trname
+  character(len=12)  :: tmin_s
   character(len=80)  :: vdname      ! Tracer descriptive name
   character(len=28)  :: dyn_attr
   character(len=128) :: bus_string
@@ -149,10 +150,12 @@
      ioption = 0
   end if
   write(ihzd, '(i1)') ioption
+
+  write(tmin_s, '(e12.3)') tr_min
    !
    ! First setup advected tracers on the dynamic bus
    ! Convert all dynamic options to strings
-  dyn_attr = ';min=0' // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
+  dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
   do nm = 1, ntraca
      nn = indxa(nm)
      trname = adjustl(init_agcm_tracers(nn) % name)

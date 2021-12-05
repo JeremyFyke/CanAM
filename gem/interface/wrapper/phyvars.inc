@@ -422,7 +422,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_snowsrol,        'VN=            N_SNOWSROL ;ON=SNOL ;VD=        SNOWSROL  Snowfall rate (snow-water equivilent)averaged over coupling cycle [Kg/m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_sqrow,           'VN=                 QDIAG ;ON=  SQ ;VD=                                      SQROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_sqrow,           'VN=               N_SQROW ;ON=  SQ ;VD=                                      SQROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_srhrow,          'VN=              N_SRHROW ;ON= SRH ;VD=                                  SRHROW  Average screen-level relative humidity [dimensionless] ;VS=A                                ;VB=p0' )
 !
@@ -434,11 +434,11 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_stmxrow,         'VN=             N_STMXROW ;ON=STMX ;VD=                                        STMXROW  Daily maximum screen-level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_strow,           'VN=                 TDIAG ;ON=  ST ;VD=                                                STROW  Average screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_strow,           'VN=               N_STROW ;ON=  ST ;VD=                                                STROW  Average screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_surow,           'VN=                 UDIAG ;ON=  SU ;VD=                                        SUROW  Average anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_surow,           'VN=               N_SUROW ;ON=  SU ;VD=                                        SUROW  Average anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_svrow,           'VN=                 VDIAG ;ON=  SV ;VD=                                   SVROW  Average anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_svrow,           'VN=               N_SVROW ;ON=  SV ;VD=                                   SVROW  Average anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_swarow,          'VN=              N_SWAROW ;ON= SWA ;VD=                                   SWAROW  Average anemometer-level (10m) wind amplitude [m/sec] ;VS=A                                ;VB=p0' )
 !
@@ -562,11 +562,11 @@ IF_BLOCK_END
   PHYVAR2D(n_bcdrol,          'VN=              N_BCDROL ;ON=BCDI ;VD=                                     BCDROL  Instantaneous pressure at bottom of convection [Pa] ;VS=A                                ;VB=p0' )
 !
 !
-  PHYVAR2D(n_strol,           'VN=               N_STROL ;ON= STL ;VD=                                          STROL  Instantaneous screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_strol,           'VN=                 TDIAG ;ON= STL ;VD=                                          STROL  Instantaneous screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_surol,           'VN=               N_SUROL ;ON= SUL ;VD=                                  SUROL  Instantaneous anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_surol,           'VN=                 UDIAG ;ON= SUL ;VD=                                  SUROL  Instantaneous anemometer-level (10m) zonal wind [m/sec] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_svrol,           'VN=               N_SVROL ;ON= SVL ;VD=                             SVROL  Instantaneous anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_svrol,           'VN=                 VDIAG ;ON= SVL ;VD=                             SVROL  Instantaneous anemometer-level (10m) meridional wind [m/sec] ;VS=A                                ;VB=p0' )
 !
 ! Instantaneous 3d fields
 !
@@ -662,7 +662,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_fsgc3hrow,       'VN=           N_FSGC3HROW ;ON=3H19 ;VD=                                       FSGC3HROW  Net clear-sky solar flux at the surface [W/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_sq3hrow,         'VN=             N_SQ3HROW ;ON=3H20 ;VD=                                    SQ3HROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_sq3hrow,         'VN=                 QDIAG ;ON=3H20 ;VD=                                    SQ3HROW  Average screen-level (2m) specific humidity [Kg/Kg] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_st3hrow,         'VN=             N_ST3HROW ;ON=3H21 ;VD=                                              ST3HROW  Average screen level (2m) temperature [K] ;VS=A                                ;VB=p0' )
 !
@@ -2885,45 +2885,40 @@ IF_BLOCK(options%x09)
   PHYVAR3D(n_x09row,          'VN=              N_X09ROW ;ON=X9xx ;VD=                                       X09ROW  Physics tracer field #9 specified by user [Kg/Kg] ;VS=T*'//                 C_NTRAC//' ;VB=p0' )
 IF_BLOCK_END
 
+! BUS DYN
+  PHYVAR3D(gz_moins,          'VN=PW_GZ:M     ;ON=GZM  ;VD=Geopotential at t-dt on momentum levels        ;VS=M  ;VB=d1' )
+
+  PHYVAR3D(huphytd ,          'VN=phytd_hu    ;ON=QPHY ;VD=Total Q tendency due to physics                ;VS=T  ;VB=v1' )
+  PHYVAR3D(huplus  ,          'VN=TR/HU:P     ;ON=UH   ;VD=Specific humidity at t+dt                      ;VS=T  ;VB=d1;IN=HU')
+
+  PHYVAR3D(sigm    ,          'VN=PW_PM:P     ;ON=SL   ;VD=Sigma momentum values at t+dt                  ;VS=M  ;VB=d1' )
+  PHYVAR3D(sigt    ,          'VN=PW_PT:P     ;ON=SIGT ;VD=Sigma thermo values at t+dt                    ;VS=T  ;VB=d1' )
+
+  PHYVAR3D(tphytd  ,          'VN=phytd_tt    ;ON=TPHY ;VD=Total T tendency due to physics                ;VS=T  ;VB=v1' )
+  PHYVAR3D(tplus   ,          'VN=PW_TT:P     ;ON=2T   ;VD=Temperature at t+dt                            ;VS=T  ;VB=d1;IN=TT')
+
+  PHYVAR3D(uphytd  ,          'VN=phytd_uu    ;ON=UPHY ;VD=Total U tendency due to physics                ;VS=M  ;VB=v1' )
+  PHYVAR3D(uplus   ,          'VN=PW_UU:P     ;ON=UP   ;VD=Wind speed along-x at t+dt                     ;VS=M  ;VB=d1;IN=UU')
+
+  PHYVAR3D(vphytd  ,          'VN=phytd_vv    ;ON=VPHY ;VD=Total V tendency due to physics                ;VS=M  ;VB=v1' )
+  PHYVAR3D(vplus   ,          'VN=PW_VV:P     ;ON=VP   ;VD=Wind speed along-y at t+dt                     ;VS=M  ;VB=d1;IN=VV')
+  PHYVAR3D(wplus   ,          'VN=PW_WZ:P     ;ON=WP   ;VD=Wind speed along-z at t+dt                     ;VS=T  ;VB=d1;IN=WW')
+
+  PHYVAR2D(me_moins,          'VN=PW_ME:M     ;ON=MEM  ;VD=Driver topography at t-dt                      ;VS=A  ;VB=d1')
+  PHYVAR2D(p0_plus ,          'VN=PW_P0:P     ;ON=P0P  ;VD=Driver surface pressure at t+dt                ;VS=A  ;VB=d1; MIN=0')
+
+  PHYVAR2D(dlat    ,          'VN=dlat        ;ON=LA   ;VD=Latitude                                       ;VS=A  ;VB=p0' )
+  PHYVAR2D(dlon    ,          'VN=dlon        ;ON=LO   ;VD=Longitude                                      ;VS=A  ;VB=p0' )
+  PHYVAR2D(dxdy    ,          'VN=dxdy        ;ON=DX   ;VD=Area of each model grid tile                   ;VS=A  ;VB=p0' )
+  PHYVAR2D(tdmask  ,          'VN=tdmask      ;ON=MPTD ;VD=Horizontal weight for tendency application     ;VS=A  ;VB=p0' )
+
+  PHYVAR2D(wrk_sst ,          'VN=WRK_SST     ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
+
 ! BUS ENT
 
-! BUS DYN
-  PHYVAR3D(gz_moins,          'VN=PW_GZ:M     ;ON=GZM  ;VD=geopotential at t-dt on momentum levels                      ;VS=M               ;VB=d1' )
+  PHYVAR2D(sic_ent ,          'VN=SIC_ENT     ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 
-  PHYVAR3D(humoins,           'VN=TR/hu:M     ;ON=H8   ;VD=specific humidity at t-dt                                    ;VS=T               ;VB=d1' )
-  PHYVAR3D(huphytd,           'VN=phytd_hu    ;ON=QPHY ;VD=total Q tendency due to physics                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(huplus ,           'VN=TR/hu:P     ;ON=UH   ;VD=specific humidity at t+dt                                    ;VS=T               ;VB=d1;IN=HU')
-
-
-  PHYVAR3D(sigm   ,           'VN=PW_PM:M     ;ON=SL   ;VD=sigma momentum values                                        ;VS=M               ;VB=d1' )
-  PHYVAR3D(sigt   ,           'VN=PW_PT:M     ;ON=SIGT ;VD=sigma thermo values                                          ;VS=T               ;VB=d1' )
-
-  PHYVAR3D(tmoins ,           'VN=PW_TT:M     ;ON=T8   ;VD=temperature at t-dt                                          ;VS=T               ;VB=d1' )
-  PHYVAR3D(tphytd ,           'VN=phytd_tt    ;ON=TPHY ;VD=total T tendency due to physics                              ;VS=T               ;VB=v1' )
-  PHYVAR3D(tplus  ,           'VN=PW_TT:P     ;ON=2T   ;VD=temperature at t+dt                                          ;VS=T               ;VB=d1;IN=TT')
-
-  PHYVAR3D(umoins ,           'VN=PW_UU:M     ;ON=U8   ;VD=wind speed along-x at t-dt                                   ;VS=M               ;VB=d1' )
-  PHYVAR3D(uphytd ,           'VN=phytd_uu    ;ON=UPHY ;VD=total U tendency due to physics                              ;VS=M               ;VB=v1' )
-  PHYVAR3D(uplus  ,           'VN=PW_UU:P     ;ON=UP   ;VD=wind speed along-x at t+dt                                   ;VS=M               ;VB=d1;IN=UU')
-
-  PHYVAR3D(vmoins ,           'VN=PW_VV:M     ;ON=V8   ;VD=wind speed along-y at t-dt                                   ;VS=M               ;VB=d1' )
-  PHYVAR3D(vphytd ,           'VN=phytd_vv    ;ON=VPHY ;VD=total V tendency due to physics                              ;VS=M               ;VB=v1' )
-  PHYVAR3D(vplus  ,           'VN=PW_VV:P     ;ON=VP   ;VD=wind speed along-y at t+dt                                   ;VS=M               ;VB=d1;IN=VV')
-  PHYVAR3D(wplus  ,           'VN=PW_WZ:P     ;ON=WP  ;VD=wind speed along-z at t+dt                                    ;VS=T               ;VB=d1;IN=WW')
-
-  PHYVAR2D(me_moins,          'VN=PW_ME:M      ;ON=MEM ;VD=driver topography at t-dt                      ;VS=A                    ;VB=d1')
-  PHYVAR2D(p0_plus ,          'VN=PW_P0:P      ;ON=P0P ;VD=driver surface pressure at t+dt                ;VS=A                    ;VB=d1; MIN=0')
-
-  PHYVAR2D(dlat   ,           'VN=dlat        ;ON=LA   ;VD=latitude                                                     ;VS=A               ;VB=p0' )
-  PHYVAR2D(dlon   ,           'VN=dlon        ;ON=LO   ;VD=longitude                                                    ;VS=A               ;VB=p0' )
-  PHYVAR2D(dxdy   ,           'VN=dxdy        ;ON=DX   ;VD=area of each model grid tile                                 ;VS=A               ;VB=p0' )
-  PHYVAR2D(tdmask ,           'VN=tdmask      ;ON=MPTD ;VD=Horizontal weight for tendency application                   ;VS=A               ;VB=p0' )
-
-  PHYVAR2D(wrk_sst   ,        'VN=WRK_SST         ;ON=SSTW  ;VD=working bus for reading sst                                          ;VS=A               ;VB=p1 ;IN=  GT ' )
-
-  PHYVAR2D(sic_ent   ,        'VN=SIC_ENT         ;ON=SICW  ;VD=entry bus for reading sic                                          ;VS=A               ;VB=e1 ;IN= SIC0 ' )
-
-  PHYVAR2D(sicn_ent  ,        'VN=SICN_ENT        ;ON=SCNW  ;VD=entry bus for reading sicn                                         ;VS=A               ;VB=e1 ;IN= SCN0 ' )
+  PHYVAR2D(sicn_ent,          'VN=SICN_ENT    ;ON=SCNW ;VD=Entry bus for reading sicn                     ;VS=A  ;VB=e1 ;IN=SCN0' )
 
 !!> \file
 !!> This is an example of adding text at the end of the routine.

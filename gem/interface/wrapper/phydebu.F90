@@ -125,8 +125,20 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
    type(agcm_config_type) :: gcm_config
+
+   integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
+   integer :: machine
+   integer :: intsize
+   common /machtyp/ machine,intsize !
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
+
+   intsize = 1
+   if (bitness == 64) then
+      machine = 1
+   else
+      machine = 2
+   end if
 
    if (jdateo == 0 .or. delt == 0.) then
       call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')

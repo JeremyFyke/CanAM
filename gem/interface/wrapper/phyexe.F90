@@ -224,22 +224,13 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
   if (kount == 0) then
-     do n = 1, ntraca
-        nn = indxa(n)
-        indx = tr_bus_offset(nn)
-        do k = 1, nk
-           do i = 1, ni
-              d(indx + ik(i,k)) = 1.e-20
-           end do
-        end do
-     end do
-
+     ! Set the minimum concentration for the non-advected tracers
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
         do k = 1, nk
            do i = 1, ni
-              f(indx + ik(i,k)) = 1.e-20
+              f(indx + ik(i,k)) = modl_tracers(nn) % tmin
            end do
         end do
      end do
@@ -346,44 +337,28 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! "t" means top interface and "b" means bottom interface.
   !
   ! the hyb from gem_setting is associated to dyn-mid, or thermo-top
-
-  ! option 1
-  do i=1,ni
-    do k=nk-1,1,-1
-      sgj(i,k)=d(sigm +ik(i,k))/pressg(i)
-      shj(i,k)=d(sigt +ik(i,k))/pressg(i)
-      sgbj(i,k)=shj(i,k)
-      shtj(i,k)=sgj(i,k)
-    end do
-    sgbj(i,nk-1)=1.
-    shtj(i,nk)=1.
-    shtj(i,1)=ptoit/pressg(i)
+  do i = 1, ni
+     do k = nk-1, 1, -1
+        sgj(i, k) = d(sigm +ik(i, k)) / pressg(i)
+        shj(i, k) = d(sigt +ik(i, k)) / pressg(i)
+        sgbj(i, k) = shj(i, k)
+     !   shtj(i, k) = sgj(i, k)
+     end do
+     sgbj(i, nk - 1) = 1.0
+     ! shtj(i, nk) = 1.0
+     ! shtj(i, 1)  = ptoit / pressg(i)
   end do
-  ! end of option 1
 
-  ! option 2
-  !        do i=1,ni
-  !        do k=nk-1,1,-1
-  !        sgj(i,k)=d(sigm +ik(i,k))/pressg(i)
-  !        shj(i,k)=d(sigt +ik(i,k))/pressg(i)
-  !        end do
-  !        end do
-
-  !        do i=1,ni
-  !        do k=nk-1,2,-1
-  !       shtj(i,k)=sqrt(shj(i,k)*shj(i,k-1))
-  !       end do
-  !        shtj(i,nk)=1.
-  !        shtj(i,1)=ptoit/pressg(i)
-  !       end do
-
-  !        do i=1,ni
-  !        do k=nk-2,1,-1
-  !        sgbj(i,k)=sqrt(sgj(i,k)*sgj(i,k+1))
-  !        end do
-  !        sgbj(i,nk-1)=1.
-  !        end do
-  ! end of option 2
+  ! calculte sigma(shtj) at flux levels
+  do i = 1, ni
+     shtj(i, 1) = shj(i, 1) * sqrt(shj(i, 1) / shj(i, 2))
+     shtj(i, nk) = 1.0
+  end do
+  do k = 2, nk - 1
+     do i = 1, ni
+        shtj(i, k) = sqrt(shj(i, k-1) * shj(i, k))
+     end do
+  end do
 
   do i=1,ni
     dsgj(i,1) = sgbj(i,1) - shtj(i,1)
@@ -475,10 +450,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end do
 
   do i=1,ni
-     d(tplus+ik(i, nk))  = f(n_strow + i -1)
-     d(huplus+ik(i, nk)) = f(n_sqrow + i -1)
-     d(uplus+ik(i, nk))  = f(n_surow + i -1)
-     d(vplus+ik(i, nk))  = f(n_svrow + i -1)
+     d(tplus+ik(i, nk))  = f(n_strol + i -1)
+     d(huplus+ik(i, nk)) = f(n_sq3hrow + i -1)
+     d(uplus+ik(i, nk))  = f(n_surol + i -1)
+     d(vplus+ik(i, nk))  = f(n_svrol + i -1)
   end do
 
   do k = 1,nk-1

@@ -126,6 +126,9 @@
 # ifdef rad_flux_profs
   ENABLE(RAD_FLUX_PROFS)
 # endif
+# ifdef use_gem
+  ENABLE(USE_GEM)
+# endif
 
 #undef carbon
 #undef mam
@@ -169,3 +172,4 @@
 #undef pam
 #undef pfrc
 #undef rad_flux_profs
+#undef use_gem

@@ -256,10 +256,12 @@ module phy_options
    character(len=4) :: tr_massc = "NIL "
    !  Horizontal advection option for tracers dynamical advection
    logical :: tr_hzd = .true.
+   !  Minimum concentration for all tracers
+   real :: tr_min = 1.0e-30
    !-------------------------------------------------------------
    !--- Set up namelists to hold tracers list and correction parameters
    !-------------------------------------------------------------
-   namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd
+   namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd, tr_min
 
 
  contains

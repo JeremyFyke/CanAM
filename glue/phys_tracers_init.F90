@@ -6,6 +6,8 @@
 !
 
  integer function phys_tracers_init()
+   ! Called from trinfo.F90
+
    use tracers_info_mod
    use phys_parm_defs,  only: switch_gas_chem
    implicit none
@@ -23,8 +25,9 @@
 
 #if (defined(pla) && defined(pam))
 
-   ! The pam_tracers_init function set up te PLA/PAM tracers' indices and set their (Physics and dynamics)
-   ! attributes. It returns the index of the last tracer defined in PLA/PAM
+   ! The pam_tracers_init function sets up the PLA/PAM tracer indices and sets
+   ! their Physics and dynamics attributes. It returns the index of the last
+   ! tracer defined in PLA/PAM.
    idx = pam_tracers_init(idx)
 
 #else
@@ -53,10 +56,10 @@
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
 
    if (switch_gas_chem) then
-   ! Similar to the pam_tracers_init function above, call gaschem_tracers_init function to
-   ! set up the indices of the gas-phase chemistry tracers and set their (Physics and dynamics)
-   ! attributes.
-      idx = gaschem_tracers_init(idx)
+   ! Similar to the pam_tracers_init function above, call gaschem_tracers_init
+   ! function to set up the indices of the gas-phase chemistry tracers and set
+   ! their Physics and dynamics attributes.
+     idx = gaschem_tracers_init(idx)
    end if
 
    tracers_indx_last = idx   ! Save the last index

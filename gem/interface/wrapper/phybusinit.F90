@@ -25,6 +25,8 @@
   use rdmod,     only : nbs, nbl
   use gem_wrapper_mod, only: indxa, indxna
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
+  use phys_parm_defs, only : switch_gas_chem
+  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -41,6 +43,8 @@
                       c_isaintt_kintt_nrmfld, c_isdnum,             &
                       c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
+
+  character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
 
   integer :: nm, nn
   integer :: ioption
@@ -104,6 +108,16 @@
         write(c_isdnum,             '(i4)') isdnum
         write(c_isdust,             '(i4)') isdust
      end if
+  end if
+
+  if (switch_gas_chem) then
+     write(c_levssad, '(i4)') levssad
+     write(c_nlvarc,  '(i4)') nlvarc
+     write(c_nchdg,   '(i4)') nchdg
+     write(c_nlso4,   '(i4)') nlso4
+     write(c_nsfcem,  '(i4)') nsfcem
+     write(c_nvdep,   '(i4)') nvdep
+     write(c_nwflx,   '(i4)') nwflx
   end if
 
 #undef PHYVARSDCL

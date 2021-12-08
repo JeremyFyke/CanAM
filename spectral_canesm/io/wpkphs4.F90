@@ -69,7 +69,7 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
-  integer :: nc4to8
+  integer, external :: nc4to8
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf
@@ -123,7 +123,7 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer*4 :: master
   integer*4 :: ierr
   !----------------------------------------------------------------------
-  if (lon * nlat > 205120) call                  xit('WPKPHS4', - 1)
+  if (lon * nlat > 205120) call  xit('WPKPHS4', - 1)
   master = 0
   sz     = ilat * lon * mpi_int_sz
   jx = 1
@@ -136,17 +136,17 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   do l = 1,nlev
     if (nlev == 1) then
       kbuf(4) = 1
-    else if (nlev == lev) then
+    elseif (nlev == lev) then
       if (l == lev) then
         if (kbuf(3) /= nc4to8(" EMD") .and. &
-            kbuf(3) /= nc4to8(" EMM")) call     xit('WPKPHS4', - 2)
+            kbuf(3) /= nc4to8(" EMM")) call xit('WPKPHS4', - 2)
         kbuf(4) = 0
       else
         kbuf(4) = lh(lev - l)
-      end if
+      endif
     else
       kbuf(4) = lh(l)
-    end if
+    endif
     !
     if (nnode > 1) then
       call wrap_gather(g(jx) , sz,            my_int_type, &

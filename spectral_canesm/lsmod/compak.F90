@@ -213,10 +213,11 @@
 !=========================================================================
 module compak
 
-use psizes_19
-use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+  use psizes_19
+  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+  use chem_params_mod, only: levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
 
-implicit none
+  implicit none
 
 !     * general physics arrays.
 !
@@ -709,6 +710,31 @@ implicit none
     real, target ::  bcicfpal(ip0j,ilev)
     real, target ::  bcdpfpak(ip0j)
     real, target ::  bcdpfpal(ip0j)
+!
+! Gas-pase chemistry arrays
+!
+    real, target :: ssadpak(ip0j,levssad)
+    real, target :: ssadpal(ip0j,levssad)
+    real, target :: wflxpak(ip0j,nwflx)
+    real, target :: schmpak(ip0j)
+    real, target :: vddppak(ip0j,nvdep)
+    real, target :: vdsfpak(ip0j)
+    real, target :: sfempak(ip0j,nsfcem)
+    real, target :: sfempal(ip0j,nsfcem)
+    real, target :: acempak(ip0j,nlvarc)
+    real, target :: acempal(ip0j,nlvarc)
+    real, target :: elnipak(ip0j)
+    real, target :: elcgpak(ip0j)
+    real, target :: elccpak(ip0j)
+    real, target :: chdgpak(ip0j,ilev,nchdg)
+    real, target :: csadpak(ip0j,ilev,2)
+    real, target :: avsppak(ip0j)
+    real, target :: sfsapak(ip0j,nlso4)
+    real, target :: sfsapal(ip0j,nlso4)
+    real, target :: chltpak(ip0j,ntrac)
+    real, target :: chlspak(ip0j,ntrac)
+    real, target :: cmhfpak(ip0j,ilev)
+    real, target :: clifpak(ip0j,ilev)
 !
 !     * general tracer arrays.
 !
@@ -2168,6 +2194,29 @@ common /pak/ ehevpak
       common /pak/  bcdpfpak
       common /pak/  bcdpfpal
 #endif
+! The following are required for gas-phase chemistry
+  common /pak/ ssadpak
+  common /pak/ ssadpal
+  common /pak/ wflxpak
+  common /pak/ schmpak
+  common /pak/ vddppak
+  common /pak/ vdsfpak
+  common /pak/ sfempak
+  common /pak/ sfempal
+  common /pak/ acempak
+  common /pak/ acempal
+  common /pak/ elnipak
+  common /pak/ elcgpak
+  common /pak/ elccpak
+  common /pak/ chdgpak
+  common /pak/ csadpak
+  common /pak/ avsppak
+  common /pak/ sfsapak
+  common /pak/ sfsapal
+  common /pak/ chltpak
+  common /pak/ chlspak
+  common /pak/ cmhfpak
+  common /pak/ clifpak
 !
 !     * general tracer arrays.
 !

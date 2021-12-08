@@ -16,19 +16,17 @@ contains
 !! @author Routine author name(s)
 !
 
-subroutine core18p (j, ioff,  joff, ioffz, joffz, &
-                          four1p, nlevi, &
-                          envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
-                          lcsw,   lclw,  lscosp, alfmod, &
-                          il1,    il2,     il1z, il2z, lev, &
-                          ntrspec,     inp, iexplvol, ivtau, itradv, &
-                          igwd, nazmth,    nhar, &
-                          kount,    gmt,     day,     dt, &
-                          xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
-                          totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                          tscalj, scalj, &
-                          fourp1,  nlevo, physici_entry_checkpoint, &
-                          physici_exit_checkpoint)
+subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
+                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
+                    lmam, lcsw, lclw,  lscosp, alfmod, &
+                    il1,    il2,  il1z, il2z, lev, &
+                    ntrspec,  inp, iexplvol, ivtau, itradv, &
+                    igwd, nazmth, nhar, &
+                    kount,    gmt,     day,     dt, &
+                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
+                    qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
+                    tscalj, scalj, fourp1,  nlevo, &
+                    physici_entry_checkpoint, physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
   !     * aug 13/2018 - m.lazare.    remove iocean and icemod in call to physici.
@@ -39,7 +37,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     *                            conservation with lakes.
   !     * jan 29/2018 - m.lazare.    initialize angle to due e-w for gsd
   !     *                            launching (phierow) to zero for agcm.
-  !     * nov 01/2017 - j. cole.     - add support for cmip6 stratospheric aerosols.
+  !     * nov 01/2017 - j. cole.    add support for cmip6 stratospheric aerosols
   !     * jan 27/2014 - m.lazare.    new version for gcm18:
   !     *                            - calls new compak12,comrow12,
   !     *                              unpack10,pack10,physici,psizes_18.
@@ -228,6 +226,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   use psizes_19
   use physics_checksums, only : physici_signature_type
   use phys_arrays_mod, only : phys_spectral_type
+
+  ! This switch is needed in pack10.h
+  use phys_parm_defs, only : switch_gas_chem
+
 #if defined use_cosp
   use cosp_defs
 #endif
@@ -925,20 +927,18 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * perform physics calculations.
   !
-  call physici (j,                                                                    &
-                    qg,     tg,     xg,     ug,     vg, pressg, wg,                   &
-                    qorow,  xorow,                                                    &
-                    qtg,    ttg,    xtg,    utg,    vtg,                              &
-                    sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                      &
-                    radjn,    arearow,  ilsl,     jl,   dlon,                         &
-                    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
-                    nazmth,   nhar,                                                   &
-                    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,             &
-                    lmam,   lcsw,   lclw, lscosp,                                     &
-                    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,         &
-                    ivtau,                                                            &
-                    kstart,  kount,    gmt,                                           &
-                    lev,    il1,    il2,                    itrac, phys_arrays)
+  call physici (j, qg,     tg,     xg,     ug,     vg, pressg, wg,    &
+                qorow,  xorow,                                    &
+                qtg,    ttg,    xtg,    utg,    vtg,              &
+                sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,      &
+                radjn,    arearow,  ilsl,     jl,   dlon, envelop,  &
+                igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
+                nazmth,   nhar,                                   &
+                delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,  &
+                lmam,   lcsw,   lclw, lscosp,                     &
+                icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
+                ivtau,  kstart,  kount,    gmt, lev,    il1,    il2, itrac,&
+                phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
@@ -954,12 +954,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   if (.not.speccor) then
     !
-    !       * if not running with spectral correction for hole-filling, we
-    !       * subtract off the hole-fill quantity before calculating the
-    !       * new model variable for moisture and tracers, and then set
-    !       * {qaddrol,xaddrol}=0 so that there will be no correction in
-    !       * spectral space.
-    !       * this option is ignored for "QHYB".
+    ! * If not running with spectral correction for hole-filling, we subtract
+    ! * the hole-fill quantity before calculating the new model variable for
+    ! * moisture and tracers. Then we set {qaddrol,xaddrol}=0 so that there
+    ! * will be no correction in spectral space.
+    ! * This option is ignored for "QHYB".
     !
     if (moist == nc4to8("   Q")) then
       do l = msg + 1,ilev
@@ -983,31 +982,28 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     end do
   end if
   !
-  !     * model variable tendencies.
-  !     * ** note ! ** if not running with hybrid variable, typically
-  !     *             estg will be identical to qtg and wtractg will
-  !     *             be identical to xtg (assuming ilev=levs for
-  !     *             moisture.
+  ! * Model variable tendencies.
+  ! * ** note ! ** If not running with hybrid variable, typically ESTG will be
+  ! *              identical to QTG and WTRACTG will be identical to XTG
+  ! *              (assuming ilev=levs for moisture).
   !
   call tendcl8(estg,esg,qorow,ilg,il1,il2,ilev,levs, &
                    dtadv,moist,sref,spow)
   !
-  !     * calculate vertical integral of absolute value of hybrid moisture
-  !     * tendency.
+  ! * Calculate vertical integral of absolute value of hybrid moisture tendency.
   !
   do l = msg + 1,ilev
     do i = il1,il2
       phys_arrays%qtptrom(i) = phys_arrays%qtptrom(i) + &
-                      pressg(i) * del(i,l)/grav * &
-                      max(estg(i,l),0.) * savemon
+                      pressg(i) * del(i,l)/grav * max(estg(i,l),0.) * savemon
     end do
   end do
   !
   do n = 1,ntrac
     !
-    !       * if species is not being advected, then value represents
-    !       * mixing ratio and therefore no conversion should be
-    !       * done. we trick this by calling routine with "   Q".
+    ! * If species is not being advected, then the value represents the mixing
+    ! * ratio and therefore no conversion should be done.
+    ! * We "trick" this by calling the routine with "   Q".
     !
     if (itradv(n) == 0 .or. xref(n) == 0.) then
       itrick = nc4to8("   Q")
@@ -1015,11 +1011,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       itrick = itrvar
     end if
     call tendcl8(wtractg(1,1,n),wtracg(1,1,n),xorow(1,1,n), &
-                     ilg,il1,il2,ilev,ilev, &
-                     dtadv,itrick,xref(n),xpow(n))
+                 ilg,il1,il2,ilev,ilev, &
+                 dtadv,itrick,xref(n),xpow(n))
     !
-    !       * calculate vertical integral of absolute value of hybrid tracer
-    !       * tendency.
+    ! * Calculate vertical integral of absolute value of hybrid tracer tendency.
     !
     do l = 1,ilev
       do il = il1,il2
@@ -1030,12 +1025,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     end do
   end do
   !=======================================================================
-  !     * moisture conservation section.
+  ! * Moisture conservation section.
   !
   if (moist /= nc4to8("   Q")) then
     !
-    !       * calculate integrated sources/sinks for moisture conservation at
-    !       * next step.
+    ! Calculate integrated sources/sinks for moisture conservation at next step.
     !
     do l = 1,ilev
       do il = il1,il2
@@ -1045,25 +1039,25 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   end if
 #if defined qconsav
 !
-!     * calculate accumulated mean and variance of physics moisture source/sinks.
+! * calculate accumulated mean and variance of physics moisture source/sinks.
 !
-      do l = 1,ilev
-      do il = il1,il2
-        const         = del(il,l) * pressg(il) * fac
-        dq            = qtg(il,l) * dtadv
-        dq2           = dq * dq
-        phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
-        phys_arrays%qaddrow(il,2) = phys_arrays%qaddrow(il,2) + const * dq2 * saverad
-      end do
-      end do
+  do l = 1,ilev
+    do il = il1,il2
+      const         = del(il,l) * pressg(il) * fac
+      dq            = qtg(il,l) * dtadv
+      dq2           = dq * dq
+      phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
+      phys_arrays%qaddrow(il,2) = phys_arrays%qaddrow(il,2) + const * dq2 * saverad
+    end do
+  end do
 #endif
   !
 #if defined xconsav
 !
 !     * calculate accumulated variance of physics tracer source/sinks.
 !
-      do n = 1,ntrac
-      do l = 1,ilev
+  do n = 1,ntrac
+    do l = 1,ilev
       do il = il1,il2
         const           = del(il,l) * pressg(il) * fac
         dx              = xtg(il,l,n) * dtadv
@@ -1071,8 +1065,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
         phys_arrays%xaddrow(il,1,n) = phys_arrays%xaddrow(il,1,n) + const * dx * saverad
         phys_arrays%xaddrow(il,2,n) = phys_arrays%xaddrow(il,2,n) + const * dx2 * saverad
       end do
-      end do
-      end do
+    end do
+  end do
 #endif
   !
   !     * calculate global integrals of moisture/tracer to be used
@@ -1141,26 +1135,22 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * tractg.
   !
   call fillnab(tracna(1,inp),wtractg,tractg,dtadv,ioff, &
-                   ntrac,ntracn,ntrspec,itradv, &
-                   ilev,ip0j,ilg,il1,il2)
+                   ntrac,ntracn,ntrspec,itradv, ilev,ip0j,ilg,il1,il2)
   !
-  !     * finally, compute contributions to global integrals for this pass.
+  ! * finally, compute contributions to global integrals for this pass.
   !
   call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_arrays%qwf0rol,scalj(1,j), &
-                   tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
-                   xorow,itrac,ntrac,iten, &
-                   qorow,pressg,iqen, &
-                   dshj,il1,il2,ilg,ilev,lonsl, &
-                   wj)
+               tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
+               xorow,itrac,ntrac,iten, qorow,pressg,iqen, &
+               dshj,il1,il2,ilg,ilev,lonsl, wj)
   call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
-                   totenerj(1,5,j),totenerj(1,6,j), &
-                   tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
-                   xref,itrac,ntrac,itrvar, &
-                   tficqj(1,j),  qaddrol, &
-                   pg,cg,tg,ug,vg,pressg, &
-                   moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
+               totenerj(1,5,j),totenerj(1,6,j), &
+               tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
+               xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
+               pg,cg,tg,ug,vg,pressg, &
+               moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
   !
-  !     * do quadrature for bwgk and qfso.
+  ! * Do quadrature for bwgk and qfso.
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)
@@ -1168,7 +1158,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     qfso(j) = qfso(j) + wx * phys_arrays%qfsorol(il) * phys_arrays%farerot(il,iowat)
   end do
   !
-  !     * do quadrature for xsfx and sampled xtvi
+  ! * Do quadrature for xsfx and sampled xtvi
   !
   do n = 1,ntrac
     do il = 1,lonp
@@ -1178,22 +1168,20 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     end do
   end do
   !
-  !     * rescale tendency terms in old tradition.
+  ! * Rescale tendency terms in old tradition.
   !
   call vraimap(vtg,utg,ilg,lonp,ilev,cosj,a)
   !
-  !     * fourier transform of physics grid tendencies.
+  ! * Fourier transform of physics grid tendencies.
   !
-  call fourb(fourp1,ttg,nlevo, &
-                 ilh,nlatj,ilat,joff,lmtotal, &
-                 lonsl,ifax,trigs, &
-                 sc(ixp(1)),sc(ixp(2))               )
+  call fourb (fourp1,ttg,nlevo, ilh,nlatj,ilat,joff,lmtotal, &
+              lonsl,ifax,trigs, sc(ixp(1)),sc(ixp(2)) )
 
   deallocate(sc)
   call phys_arrays%destructor()
 
   return
-end
+end subroutine core18p
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

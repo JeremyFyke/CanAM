@@ -1,6 +1,15 @@
-! Replicated code for all the different types/kinds of 1d arrays
+#define FNAME1 CONCAT(agcm_checksum_array,ARRAYKIND)
+#define FNAME  CONCAT(FNAME1,1d)
 
-  integer(kind=int32) :: array_chksum, global_chksum, write_unit
+!> Checksum CanAM 1d arrays of type ARRAYTYPE and kind ARRAYKIND
+subroutine FNAME( array, msg, is, ie, out_unit )
+  ARRAYTYPE(kind=ARRAYKIND), dimension(:),  intent(in) :: array !< The array to be checksummed
+  character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
+  integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
+  integer, optional,           intent(in) :: ie    !< Ending index of array to checksum (i-direction)
+  integer, optional,           intent(in) :: out_unit !< Where to write the message and checksum
+
+  integer(kind=int64) :: array_chksum, global_chksum, write_unit
   integer(kind=MPI_INT_KIND) :: mpi_error
 
   array_chksum = checksum_low(array, is_in=is, ie_in=ie)
@@ -15,3 +24,8 @@
     write(write_unit,'(A,I8.8,X,A)') "chksum=", array_chksum, TRIM(msg)
     call flush(write_unit)
   endif
+end subroutine FNAME
+#undef ARRAYTYPE
+#undef ARRAYKIND
+#undef FNAME1
+#undef FNAME

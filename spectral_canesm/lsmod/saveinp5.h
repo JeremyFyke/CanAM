@@ -1,7 +1,7 @@
 #include "cppdef_config.h"
 
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Save invariant fields at the first timestep
 !!
 !! @author Routine author name(s)
 !
@@ -238,7 +238,15 @@ if (lsgg) then
             call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                  nc4to8("QWFM"),lh(l),gll,wrks)
 #endif
-  end do
+!
+    if (switch_gas_chem) then
+      ! * Write the instantaneous chemical heating rates.
+
+      call putgg (cmhfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8("CMHF"),lh(l),gll,wrks)
+    endif
+
+  enddo  ! end loop L over ilev
   !
   ! * tke fields.
   !

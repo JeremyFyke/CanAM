@@ -56,6 +56,16 @@ integer*4 :: lrlmt !<
 integer*4 :: icoord !<
 integer*4 :: lay !<
 real*4 :: ptoit !<
+#else
+integer, intent(in) :: ilat !<
+integer :: lonsl !<
+integer :: nlat !<
+integer :: ilev !<
+integer :: levs !<
+integer :: lrlmt !<
+integer :: icoord !<
+integer :: lay !<
+real :: ptoit !<
 #endif
   common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 

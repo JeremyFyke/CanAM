@@ -545,6 +545,33 @@ IF_BLOCK(options%pla .and. (options%pfrc .or. options%pam))
   MKPTR1DN(bcdpfrol,       n_bcdpfrol, ilg      ,  fbus)
 IF_BLOCK_END(options%pla .and. options%pfrc)
   !
+  ! The following are required for gas-phase chemistry
+  !
+IF_BLOCK(switch_gas_chem)
+  MKPTR2DN(ssadrow,       n_ssadrow, ILG_DIM_, LEVSSAD_DIM_)
+  MKPTR2DN(ssadrol,       n_ssadrol, ILG_DIM_, LEVSSAD_DIM_)
+  MKPTR2DN(wflxrow,       n_wflxrow, ILG_DIM_, NWFLX_DIM_)
+  MKPTR1DN(schmrow,       n_schmrow, ILG_DIM_)
+  MKPTR2DN(vddprow,       n_vddprow, ILG_DIM_, NVDEP_DIM_)
+  MKPTR1DN(vdsfrow,       n_vdsfrow, ILG_DIM_)
+  MKPTR2DN(sfemrow,       n_sfemrow, ILG_DIM_, NSFCEM_DIM_)
+  MKPTR2DN(sfemrol,       n_sfemrol, ILG_DIM_, NSFCEM_DIM_)
+  MKPTR2DN(acemrow,       n_acemrow, ILG_DIM_, NLVARC_DIM_)
+  MKPTR2DN(acemrol,       n_acemrol, ILG_DIM_, NLVARC_DIM_)
+  MKPTR1DN(elnirow,       n_elnirow, ILG_DIM_)
+  MKPTR1DN(elcgrow,       n_elcgrow, ILG_DIM_)
+  MKPTR1DN(elccrow,       n_elccrow, ILG_DIM_)
+  MKPTR3DN(chdgrow,       n_chdgrow, ILG_DIM_, ILEV_DIM_, NCHDG_DIM_)
+  MKPTR3DN(csadrow,       n_csadrow, ILG_DIM_, ILEV_DIM_, TWO_DIM_)
+  MKPTR1DN(avsprow,       n_avsprow, ILG_DIM_)
+  MKPTR2DN(sfsarow,       n_sfsarow, ILG_DIM_, NLSO4_DIM_)
+  MKPTR2DN(sfsarol,       n_sfsarol, ILG_DIM_, NLSO4_DIM_)
+  MKPTR2DN(chltrow,       n_chltrow, ILG_DIM_, NTRAC_DIM_)
+  MKPTR2DN(chlsrow,       n_chlsrow, ILG_DIM_, NTRAC_DIM_)
+  MKPTR2DN(cmhfrow,       n_cmhfrow, ILG_DIM_, ILEV_DIM_)
+  MKPTR2DN(clifrow,       n_clifrow, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(switch_gas_chem)
+  !
   !     * general tracer arrays.
   !
   MKPTR2DN(xfsrow ,         n_xfsrow, ilg, ntrac,  fbus)

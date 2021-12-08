@@ -390,7 +390,6 @@
 ../external/PAM/rad/rdconf.F90
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
-../physics/atmosphere/species/gaschem_tracers_init.F90
 ../physics/atmosphere/species/dustemi3.F90
 ../physics/atmosphere/species/drydep6.F90
 ../physics/atmosphere/species/xtewf5.F90
@@ -399,6 +398,7 @@
 ../physics/atmosphere/species/xtsink3.F90
 ../physics/atmosphere/species/duparm.F90
 ../physics/atmosphere/species/wetdep4.F90
+../physics/atmosphere/species/wetdep4gasphs_mod.F90
 ../physics/atmosphere/species/intcac.F90
 ../physics/atmosphere/species/intprf.F90
 ../physics/atmosphere/species/wildflab.F90
@@ -414,6 +414,15 @@
 ../physics/atmosphere/species/xteaero4.F90
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
+../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
+../physics/atmosphere/gas_chem/chem_params_mod.F90
+../physics/atmosphere/gas_chem/chem3_main_mod.F90
+../physics/atmosphere/gas_chem/chem_photo_mod.F90
+../physics/atmosphere/gas_chem/mamchmf2_mod.F90
+../physics/atmosphere/gas_chem/mam_chem_mod.F90
+../physics/atmosphere/gas_chem/vdep_mod.F90
+../physics/atmosphere/gas_chem/chemistry_mod.F90
+../physics/atmosphere/gas_chem/het_chem_mod.F90
 ../physics/physici.F90
 ../spectral_canesm/trans/swapf3x.F90
 ../spectral_canesm/trans/swapf.F90
@@ -489,6 +498,7 @@
 ../spectral_canesm/io/putgg.F90
 ../spectral_canesm/io/getchem4.F90
 ../spectral_canesm/io/getspex.F90
+../spectral_canesm/io/read_def_arrays_mod.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/pack10.h

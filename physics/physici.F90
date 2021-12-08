@@ -13,24 +13,23 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, &
-                         qg,     tg,     xg,     ug,     vg, pressg, wg, &
-                         qorow,  xorow, &
-                         qtg,    ttg,    xtg,    utg,    vtg, &
-                         sgj,    shj,   sgbj,   shtj,   dsgj,   dshj, &
-                         radj,   arearow,  ilsl,     jl,dlonrow, &
-                         envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, &
-                         nazmth,   nhar, &
-                         delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
-                         lmam,   lcsw,   lclw, lscosp, &
-                         icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                         ivtau, &
-                         kstart,  kount,    gmt,  &
-                         lev,    il1,    il2, itrac, phys_arrays)
-
-  !   * Apr 19/2021 - M. Lazare/
-  !   *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
-  !   * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
+subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
+                   qorow,  xorow, &
+                   qtg,    ttg,    xtg,    utg,    vtg, &
+                   sgj,    shj,   sgbj,   shtj,   dsgj,   dshj, &
+                   radj,   arearow,  ilsl,     jl,dlonrow, envelop, &
+                   igwd, gspong, gnogwds, gnogwdh, gnogwdm,  ncdim, nadim, &
+                   nazmth,   nhar, &
+                   delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
+                   lmam,   lcsw,   lclw, lscosp, &
+                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
+                   ivtau, kstart,  kount, gmt, lev, il1, il2, itrac, &
+                   phys_arrays)
+  !
+  !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
+  !     * Apr 19/2021 - M. Lazare/
+  !     *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
+  !     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
   !
   !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
@@ -582,19 +581,20 @@ subroutine physici(jlat, &
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
   use phys_arrays_mod, only : phys_arrays_type
+  use chem3_main_mod, only : chem3
 #if defined (mam)
-      use mamrad_sizes
+  use mamrad_sizes
 #endif
 #if (defined(pla) && defined(pam))
-      use duparm1, only : cuscpla
-      use compar
-      use sdemi
+  use duparm1, only : cuscpla
+  use compar
+  use sdemi
 #endif
 #if defined (radforce)
-      use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
+  use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
 #endif
 #if defined (use_cosp)
-      use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
+  use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
                              switch_use_tke,             &
@@ -605,9 +605,14 @@ subroutine physici(jlat, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
-  use tracers_info_mod, only: modl_tracers, iiwc, ilwc, ih2o, ico2, iso2, iso4, &
-                              ibco, ibcy, ioco, iocy, issa, issc, idua, iduc,   &
-                              igs6, igsp, ihpo, itraflx, iaindt, ntracp, co2_xsfxcorr
+  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
+  use tracers_info_mod, only: modl_tracers, itraflx, iaindt, co2_xsfxcorr, &
+                              iiwc, ilwc, ih2o, ico2, iso2, iso4, ibco, ibcy, &
+                              ioco, iocy, issa, issc, idua, iduc, igs6, igsp, &
+                              ihpo, ntracp, ito3
+  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, &
+  ! These are needed because they are dimensions of chem arrays on comrow12
+                              nchdg, nvdep, nwflx
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -691,6 +696,7 @@ subroutine physici(jlat, &
   real :: const
   real :: cpograv
   real :: csdf
+  real :: cszrow
   real :: dqodt
   real :: dtodt
   real :: duodt
@@ -797,6 +803,16 @@ subroutine physici(jlat, &
   real :: xmmr
   real :: xsfxinj
   real :: zero
+
+  ! Used with gas-phase chemistry:
+  real :: savetr
+  !
+  ! Local gas-phase chemistry variables
+  real, dimension(ilg,ilev) :: acemphs, ssadphs, sfsaphs, heatch
+  real, dimension(ilg,ilev) :: emisln
+  real, dimension(ilg)      :: cszchem
+  ! That's it for gas-chemistry variables
+  !
   !
   !
   !     * general internal work space.
@@ -1047,7 +1063,6 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !<
   real,   dimension(ilg)              :: cdmnl !<
-  real,   dimension(ilg)              :: cszrow !<
   real,   dimension(ilg)              :: zdayl !<fraction of sunlit hours per dayf$[dimensionless]\f$
   real,   dimension(ilg)              :: sfctrow !<
   real,   dimension(ilg)              :: sfcqrow !<
@@ -1482,11 +1497,13 @@ real :: eplaunch
   data iozchem /0/
   !
   !=====================================================================
-  kountt=kount
-  jlatt=jlat
+  !     * set debug "HOOKS".
   !
-  !     * abort after initial timestep if any of incoming {sicn,sic,sno}
-  !     * are negative.
+  kountt = kount
+  jlatt = jlat
+  !
+  ! * abort after initial timestep if any of incoming {sicn,sic,sno}
+  ! * are negative.
   !
 
   if (kount>0) then
@@ -1589,6 +1606,7 @@ real :: eplaunch
       idamp=0
       imam=0
 #endif
+
   !==================================================================
   !     * calculate fraction of water as residual.
   !
@@ -1742,20 +1760,37 @@ real :: eplaunch
 #endif
   !
   if (itraflx/=0) then
+    ! * Connect the monthly tracer surface flux values by a straight line
+    ! * to interpolate to current timestep.
     !
     !       * connect the monthly tracer surface flux values by a straight
     !       * line to interpolate to current timestep.
     !
-    do n=1,ntrac
-      if (modl_tracers(n)%srf==1) then
+    do n = 1, ntrac
+      if (modl_tracers(n)%srf == 1) then
         call intfld(phys_arrays%xsfxrow(1,n),phys_arrays%xsfxrol(1,n), &
                         il1,il2,ilg,delt,gmt,iday,mdayt)
       end if
     end do
   end if
   !
-  !     * connect the monthly chemistry forcing values by a straight line
-  !     * to interpolate to current timestep.
+  !
+  if (switch_gas_chem) then
+  ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
+  ! * to interpolate to the current timestep.
+
+    call intranoz (phys_arrays%sfemrow,phys_arrays%sfemrol, ilg,il1,il2,nsfcem, delt,gmt,iday,mdayt)
+    call intranoz (phys_arrays%acemrow,phys_arrays%acemrol, ilg,il1,il2,nlvarc, delt,gmt,iday,mdayt)
+
+    ! * Time interpolation for stratospheric aerosol fields.
+    call intranoz (phys_arrays%ssadrow,phys_arrays%ssadrol, ilg,il1,il2,levssad, delt,gmt,iday,mdayt)
+
+    ! * Time interpolation for specified tropospheric sulphate aerosol.
+    call intranoz (phys_arrays%sfsarow,phys_arrays%sfsarol, ilg,il1,il2,nlso4, delt,gmt,iday,mdayt)
+  endif
+  !
+  ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
+  ! * to interpolate to the current timestep.
   !
   call intchem4(phys_arrays%dmsorow,phys_arrays%dmsorol,phys_arrays%edmsrow,phys_arrays%edmsrol, &
                     phys_arrays%suz0row,phys_arrays%suz0rol,phys_arrays%pdsfrow,phys_arrays%pdsfrol, &
@@ -1995,25 +2030,22 @@ real :: eplaunch
       xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 2:ilev+1, 1:ntrac)
 #endif
   !=======================================================================
-  !     * compute cosine of current local zenith angle.
-  !     * unlike earlier model versions, the lower bound of zero
-  !     * is applied unconditionally at this point.
-  !     * this array is used by the solar radiation only for
+  !     * Compute cosine of current local zenith angle.
+  !     * The saved cszrol array is used by the solar radiation only for
   !     * positive values of cszrow, while the land-surface scheme
-  !     * APPLIES IT'S OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
-  !
+  !     * APPLIES ITS OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
+  !     * The cszchem array for use in the gas-phase chemistry does not limit the value of cszrow
   do il=il1,il2
-    cszrow(il) = sin(radj(il))*sind - cos(radj(il))*cosd* &
-                         cos(2.*pi*(gmt/daylnt + &
-                         dlonrow(il)/360.))
-    cszrow(il) = max(cszrow(il),zero)
-    phys_arrays%cszrol(il) = cszrow(il)
+    cszrow = sin(radj(il))*sind - cos(radj(il))*cosd* &
+             cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
+    phys_arrays%cszrol(il) = max(cszrow, zero)
+    cszchem(il) = cszrow
   end do
+
   !=======================================================================
   !     * calculate fraction of sunlit hours per day (zdayl).
   !
-  call sunlit_hours_per_day(radj,sind,cosd,      &
-                            il1,il2,ilg,zdayl)
+  call sunlit_hours_per_day(radj,sind,cosd, il1,il2,ilg,zdayl)
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
@@ -2261,7 +2293,7 @@ real :: eplaunch
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
-                 sgpp,dshj,shj,cszrow,zdayl,pressg,    &
+                 sgpp,dshj,shj,phys_arrays%cszrol,zdayl,pressg,    &
                  phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
                  hno3phs,nh3phs,nh4phs,isvchem,               &
                  phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow,zclf,zmratep,zfsnow, &
@@ -2270,16 +2302,17 @@ real :: eplaunch
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
-   call xtchemie6(xrow, &
-                    throw(1,2),qrow(1,2),phys_arrays%zdetrow, &
-                    dshj,shj,cszrow,zdayl,pressg, &
-                    phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
-                    hno3phs,nh3phs,nh4phs,phys_arrays%wdldrow,phys_arrays%wdlbrow,phys_arrays%wdlorow, &
-                    phys_arrays%wdlsrow,phys_arrays%slo3row,phys_arrays%slhprow,phys_arrays%phlrow,isvchem, &
-                    phys_arrays%wdl4row,phys_arrays%wdl6row,depbrol,phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow, &
-                    zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                    clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
-                    saverad,ntrac,ilg,il1,il2,ilev,lev        )
+   call xtchemie6(xrow, throw(1,2),qrow(1,2),phys_arrays%zdetrow, &
+                  dshj,shj,phys_arrays%cszrol,zdayl,pressg, &
+                  phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
+                  hno3phs,nh3phs,nh4phs,phys_arrays%wdldrow,phys_arrays%wdlbrow,phys_arrays%wdlorow, &
+                  phys_arrays%wdlsrow,phys_arrays%slo3row,phys_arrays%slhprow,phys_arrays%phlrow,isvchem, &
+                  phys_arrays%wdl4row,phys_arrays%wdl6row,depbrol,phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow, &
+                  zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
+                  clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
+                  saverad,ntrac,ilg,il1,il2,ilev,lev, &
+  ! The following is used by gas-phase chemistry when it is active.
+                  phys_arrays%wflxrow )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
@@ -2321,10 +2354,14 @@ real :: eplaunch
 #endif
                       il1,il2,ilg,ilev,lev,ipam)
   !
-  call calcanu2(anu, & ! output
-                      ccld, qcwvar, il1, il2, ilg, ilev, lev, & ! input
-                      mcica)                                  ! input
-
+  call calcanu2 (anu, & ! output
+                 ccld, qcwvar, il1, il2, ilg, ilev, lev, mcica)  ! input
+  !
+  if (switch_gas_chem) then
+  ! * Save cloud fractions for chemistry in case radiation is not called
+  ! * at every timestep.
+    phys_arrays%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
+  endif
   !
   do l=1,ilev
     do il=il1,il2
@@ -2389,7 +2426,7 @@ real :: eplaunch
     end do
   end do
   !
-  !     * updating tfrow to be consistent with modified throw.
+  ! * Update tfrow to be consistent with modified throw.
   !
   call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
@@ -2398,8 +2435,7 @@ real :: eplaunch
 !     * save aerosol burdens before convection.
 !
       call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
-                   ilevp1,msg)
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msg)
 #endif
   !
   !     * deep and shallow convection driver.
@@ -2426,14 +2462,16 @@ real :: eplaunch
                   ilev,ilev-1,lev,ilg,il1,il2,                                                     &
                   rgas,grav,cpres,delt,dtadv,jlat,kount,                                           &
                   isvchem,isvconv,saverad,ifizcon,                                                 &
-                  ntrac,itrac,ipam,lstag)
+                  ntrac,itrac,ipam,lstag,                                                          &
+                  ! Optional variable for gas-phase chemistry
+                  phys_arrays%wflxrow)
+
 #if (defined(pla) && defined(pam))
 !
-!     * save aerosol burdens after convection.
+! * Save aerosol burdens after convection.
 !
-      call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
-                   ilevp1,msg)
+  call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
+               dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, ilevp1,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
 !
@@ -2457,7 +2495,7 @@ real :: eplaunch
 #endif
 #endif
   !
-  !     * store detrained water in this timestep.
+  ! * Store detrained water in this timestep.
   !
   phys_arrays%zdetrow(il1:il2, 1:ilev) = dtadv * dqldt(il1:il2, 1:ilev)
 
@@ -2550,7 +2588,35 @@ real :: eplaunch
         xrow(1:ilg,2:ilev+1,ico2) = rmco2
 #endif
 #endif
+!
+! =============================================================================
+! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
+  if (switch_gas_chem) then
 
+    ! Distribute the aircraft emissions across the model levels
+    call acemlev (acemphs, phys_arrays%acemrow, pressg, shtj, throw, rgas, &
+                  grav, ilg, il1, il2, ilev, lev)
+
+    ! Interpolate specified stratospheric aerosols onto model levels
+    call ssadlev (ssadphs, phys_arrays%ssadrow, pressg, shj, ilev, il1, il2, ilg)
+
+    ! Interpolate sulphate field onto model levels
+    call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev, il1, il2, ilg)
+
+    ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
+    ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
+    ! The gas-phase chemistry includes emissions and dry deposition.
+    call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
+                phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
+                emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
+                phys_arrays%vdsfrow, sfsaphs, phys_arrays%clifrow, &
+                phys_arrays%csalrol, ssadphs, pressg, shj, shtj,  &
+                throw, tfrow, cszchem, dtadv, savetr, &
+                iday, kount, il1, il2, lev, msg, nbs)
+
+    ! Take copy of ozone in lowest model layer for high-frequency output
+    phys_arrays%schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
+  endif
 
   !=======================================================================
   !     * compute the cloud subcolumns and properties every timestep.
@@ -2859,7 +2925,8 @@ real :: eplaunch
                      phys_arrays%abs1rol,phys_arrays%abs2rol,phys_arrays%abs3rol, &
                      phys_arrays%abs4rol,phys_arrays%abs5rol,phys_arrays%abstrol, &
                      isvaod,imam, &
-                     phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, cszrow, &
+                     phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, &
+                     phys_arrays%cszrol, &
                      solv, iexplvol, ivtau, phys_arrays%vtaurow, phys_arrays%troprow, &
                      sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa, &
                      phys_arrays%emisrow, phys_arrays%cldtrol, radj, wcdw, &
@@ -2893,7 +2960,7 @@ real :: eplaunch
                          cldcdd, & ! liquid cloud droplet number concentration
  phys_arrays%phisrow, & ! geopotential height of surface
  pressg, & ! surface pressure ! 2d input
- cszrow, & ! cosine of solar zenith angle
+ phys_arrays%cszrol, & ! cosine of solar zenith angle
  phys_arrays%gtrow, & ! surface temperature
  phys_arrays%farerot(:,iowat), & ! open ocean fraction
  phys_arrays%emisrow, & ! surface emissivity
@@ -2958,7 +3025,7 @@ real :: eplaunch
       call mamrad4(phys_arrays%hrsrow, phys_arrays%hrlrow, &
               hrsh2orow, hrso3row, hrsco2row, hrso2row, &
               hrlh2orow, hrlo3row, hrlco2row, hrlch4row, hrln2orow, &
-              unotnd, cszrow, &
+              unotnd, phys_arrays%cszrol, &
               xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
               cpvf, gvf, co2vf, &
               effh, effsrc, to2, effo2nir, &
@@ -3275,7 +3342,8 @@ real :: eplaunch
        ofs1rol_r,ofs2rol_r,ofs3rol_r,ofs4rol_r,ofs5rol_r,ofstrol_r, &
        abs1rol_r,abs2rol_r,abs3rol_r,abs4rol_r,abs5rol_r,abstrol_r, &
             isvaod,imam, &
-            phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, cszrow, &
+            phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, &
+            phys_arrays%cszrol, &
                solv, iexplvol, ivtau, vtaurow_r, phys_arrays%troprow, &
                sw_ext_sa_r, sw_ssa_sa_r, sw_g_sa_r, lw_abs_sa_r, &
                phys_arrays%emisrow, phys_arrays%cldtrol, radj, wcdw, &
@@ -3737,7 +3805,7 @@ real :: eplaunch
     end if
   end do
   !====================================================================
-     call sfcproc2( hfsrol, hflrol, qfsrol,phys_arrays%tfxrow,  phys_arrays%qfxrow, &
+     call sfcproc2 (hfsrol, hflrol, qfsrol,phys_arrays%tfxrow,  phys_arrays%qfxrow, &
                     hfsrot, cdmrot, qgrot, qfsrot,          &
                      qgrow,    cdh,    cdm, efrow, phys_arrays%gsnorow, &
                    phys_arrays%rof3hrol, phys_arrays%pcpn3hrow,                     &
@@ -3811,7 +3879,7 @@ real :: eplaunch
                    phys_arrays%fsfrot, phys_arrays%fdlrot, phys_arrays%fsdrot, phys_arrays%fsvrot, phys_arrays%fsirot, &
                    phys_arrays%csdrot, phys_arrays%csfrot, phys_arrays%fsgrot, phys_arrays%flgrot, &
                    phys_arrays%fvgrow, phys_arrays%fvnrow,phys_arrays%skygrow,phys_arrays%skynrow,phys_arrays%hsearol, &
-                   cszrow, pressg, phys_arrays%gtarow,  phys_arrays%drrow,phys_arrays%cldarol, &
+                   phys_arrays%cszrol, pressg, phys_arrays%gtarow,  phys_arrays%drrow,phys_arrays%cldarol, &
                    phys_arrays%tpndrot,phys_arrays%zpndrot, phys_arrays%tavrot, &
                    phys_arrays%qavrot,phys_arrays%wsnorot,phys_arrays%tsfsrot, &
                    phys_arrays%tgrow,phys_arrays%zpndrow,phys_arrays%tbasrow, &
@@ -3869,11 +3937,10 @@ real :: eplaunch
                   phys_arrays%brfrrow, phys_arrays%c3crrow, phys_arrays%c4crrow, phys_arrays%crpfrow, &
                   phys_arrays%c3grrow, phys_arrays%c4grrow, phys_arrays%grsfrow, phys_arrays%bdtfrow, &
                   phys_arrays%betfrow, phys_arrays%ndtfrow, phys_arrays%netfrow, phys_arrays%treerow, &
-                  phys_arrays%vegfrow, phys_arrays%c3pfrow, phys_arrays%c4pfrow, &
-!
-!    more additional ctem related cmip6 output
-!
-                  phys_arrays%clndrow)
+                  phys_arrays%vegfrow, phys_arrays%c3pfrow, phys_arrays%c4pfrow, phys_arrays%clndrow, &
+  !
+  ! For gas-phase chemistry:
+                  phys_arrays%vddprow, phys_arrays%vdsfrow)
   !=======================================================================
   !     * get mslp at this step (in mbs).
   !
@@ -3971,7 +4038,7 @@ real :: eplaunch
         xsfxinj=phys_arrays%xsfxrow(il,n)
         if (n==ico2) then
 #if defined (specified_co2)
-            xsfxinj=0.
+          xsfxinj=0.
 #endif
         end if
         xrow(il,ilev+1,n) = xrow(il,ilev+1,n) + xsfxinj * &
@@ -4013,40 +4080,38 @@ real :: eplaunch
 #include "insemip3.h"
 #if ((defined(pla) && defined(pam)) || ! defined(pla))
 !=======================================================================
-!     * tracer sinks.
+! * tracer sinks.
 !
 #ifndef pla
-      call xtsink3(xrow,pressg,dshj,shj,throw(1,2),hrow(1,2),shtj, &
-              ilg,il1,il2,ilev,lev,ntrac,dtadv)
+  call xtsink3(xrow,pressg,dshj,shj,throw(1,2),hrow(1,2),shtj, &
+               ilg,il1,il2,ilev,lev,ntrac,dtadv)
 #endif
 !
-!     *  total ice concentration and average gt over ice now passed in
-!     *  to drydep6.
+! * total ice concentration and average gt over ice now passed in to drydep6.
 !
-      do i=il1,il2
-        ticn(i)=0.
-        gtrowi(i)=273.16  ! dummy value not use in drydep6.
-        if (phys_arrays%flndrow(i)<1.) then
-          rnum = phys_arrays%farerot(i,iosic)*phys_arrays%gtrot(i,iosic)
-          rden = phys_arrays%farerot(i,iosic)
-          if (iulak>0) then
-            rnum = rnum + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)*phys_arrays%gtrot(i,iulak)
-            rden = rden + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)
-          end if
-          if (irlic>0) then
-            rnum = rnum + phys_arrays%farerot(i,irlic)*phys_arrays%gtrot(i,irlic)
-            rden = rden + phys_arrays%farerot(i,irlic)
-          end if
-          ticn(i)=rden/(1.-phys_arrays%flndrow(i))
+  do i=il1,il2
+    ticn(i)=0.
+    gtrowi(i)=273.16  ! dummy value not used in drydep6.
+    if (phys_arrays%flndrow(i)<1.) then
+      rnum = phys_arrays%farerot(i,iosic)*phys_arrays%gtrot(i,iosic)
+      rden = phys_arrays%farerot(i,iosic)
+      if (iulak>0) then
+        rnum = rnum + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)*phys_arrays%gtrot(i,iulak)
+        rden = rden + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)
+      end if
+      if (irlic>0) then
+        rnum = rnum + phys_arrays%farerot(i,irlic)*phys_arrays%gtrot(i,irlic)
+        rden = rden + phys_arrays%farerot(i,irlic)
+      end if
+      ticn(i)=rden/(1.-phys_arrays%flndrow(i))
 !
-          if (rden>0.) then
-            gtrowi(i)=rnum/rden
-          end if
-        end if
-      end do
+      if (rden>0.) then
+        gtrowi(i)=rnum/rden
+      end if
+    end if
+  end do
 !
-      call drydep6(xrow, &
-              phys_arrays%flndrow,gtrowl,gtrowi, &
+  call drydep6(xrow, phys_arrays%flndrow,gtrowl,gtrowi, &
               pressg,dshj,throw(1,2), &
               shj,ticn,snorowl,zsoi,qrow(1,2),zsnm, &
               zfor,depbrol,phys_arrays%dd4row,phys_arrays%dd6row, &
@@ -4079,8 +4144,7 @@ real :: eplaunch
   call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
    if (switch_use_tke) then
-      call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-               utg,        vtg, &
+      call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, utg,        vtg, &
                phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
                phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
                phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
@@ -4169,13 +4233,13 @@ real :: eplaunch
   end do ! loop 520
   !
 #if defined (xprhsc)
-          do n=1,ntrac
-          do l=1,ilev
-          do il=il1,il2
-            dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
-            phys_arrays%xtpvrow(il,l,n) = phys_arrays%xtpvrow(il,l,n) + dxodt*saverad
-  end do
-  end do
+  do n=1,ntrac
+    do l=1,ilev
+      do il=il1,il2
+        dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
+        phys_arrays%xtpvrow(il,l,n) = phys_arrays%xtpvrow(il,l,n) + dxodt*saverad
+      end do
+    end do
   end do ! loop 521
 #endif
 #if (defined(pla) && defined(pam))
@@ -4237,7 +4301,7 @@ real :: eplaunch
 !     * properties.
 !
       call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
-              ilev,dp,throw,rhc,ph,phys_arrays%cldtrol,cszrow, &
+              ilev,dp,throw,rhc,ph,phys_arrays%cldtrol,phys_arrays%cszrol, &
               phys_arrays%ssldrow,phys_arrays%ressrow,phys_arrays%vessrow,phys_arrays%dsldrow,phys_arrays%redsrow, &
               phys_arrays%vedsrow,phys_arrays%bcldrow,phys_arrays%rebcrow,phys_arrays%vebcrow,phys_arrays%ocldrow, &
               phys_arrays%reocrow,phys_arrays%veocrow,phys_arrays%amldrow,phys_arrays%reamrow,phys_arrays%veamrow, &
@@ -4270,7 +4334,7 @@ real :: eplaunch
   !
   do n=1,ntrac
     do il=il1,il2
-      phys_arrays%xtviros(il,n)=0.
+      phys_arrays%xtviros(il,n) = 0.
       do jk=1,ilev
         phys_arrays%xtviros(il,n) = phys_arrays%xtviros(il,n) + &
                               pressg(il)*dshj(il,jk)/grav* &
@@ -4296,7 +4360,7 @@ real :: eplaunch
     end do
   end do ! loop 650
   !=======================================================================
-  !     * accumulate diagnostic output fields.
+  ! * Accumulate diagnostic output fields.
 
   do il=il1,il2
     phys_arrays%pwatrow(il)   = phys_arrays%pwatrow(il) + pwatrol(il) * saverad
@@ -4304,9 +4368,11 @@ real :: eplaunch
     phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
     phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
     phys_arrays%pwatirol(il)  = pwatrol(il)
+    if (switch_gas_chem) phys_arrays%avsprow(il) = phys_arrays%avsprow(il) + pressg(il)*saverad
   end do ! loop 955
+
   !====================================================================
-  !     * accumulate the lowest model level ("SURFACE") tracer field.
+  ! * Accumulate the lowest model level ("SURFACE") tracer field.
   !
   do n=1,ntrac
     do il=il1,il2

@@ -4,6 +4,8 @@ module phys_arrays_mod
 
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : dims => phys_dims
+  use phys_parm_defs, only : switch_gas_chem
+  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none; private
 

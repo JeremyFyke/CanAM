@@ -612,6 +612,22 @@ if (lshf) then
   call pkzeros2(pshfpak,ijpak,   1)
 end if
 
+if (switch_gas_chem) then
+! * Save hourly chemistry mixing ratios from lowest model layer.
+
+  if (mod(nsecs,3600) == 0) then
+    k = kount
+    call putgg (schmpak,lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("O3LL"),1,gll,wrks)
+
+    do n=1,nvdep
+      call name2 (nam,'VD',n)
+      call putgg (vddppak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+    enddo
+  endif
+endif
+
+
 !     * save monthly-saved fields on file nupr every ismon steps.
 
 if (iday==lday .and. nsecs==0) then
@@ -1682,6 +1698,60 @@ if (lsrad) then
           end do
 #endif
 #endif
+
+if (switch_gas_chem) then
+  do n = 1, nwflx
+    call name2 (nam, 'WF', n)
+    call putgg (wflxpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+
+  call putgg (elnipak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELNI"),1,gll,wrks)
+  call putgg (elcgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELCG"),1,gll,wrks)
+  call putgg (elccpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELCC"),1,gll,wrks)
+
+  do n = 1, nchdg
+    call name2 (nam,'CH',n)
+    do l = 1, ilev
+      call putgg(chdgpak(1,l,n),lon1,ilat,khem,npgg,k,nupr,nam,lh(l),gll,wrks)
+    enddo
+  enddo
+
+  do l=1,ilev
+    call putgg (csadpak(1,l,1),lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("CSD1"),lh(l),gll,wrks)
+  enddo
+
+  do l=1,ilev
+    call putgg (csadpak(1,l,2),lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("CSD2"),lh(l),gll,wrks)
+  enddo
+
+  call putgg (avsppak,lon1,ilat,khem,npgg,k,nupr,  &
+                nc4to8("AVSP"),1,gll,wrks)
+
+! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
+! but only the first 20 are currently used. See the CHDIAG subroutine
+! for how they are filled.
+
+  do n = 1, 20
+    call name2 (nam, 'LT', n)
+    call putgg (chltpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+  do n = 1, 20
+    call name2 (nam, 'LS', n)
+    call putgg (chlspak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+
+  call pkzeros2 (wflxpak,ijpak,nwflx)
+  call pkzeros2 (elnipak,ijpak,    1)
+  call pkzeros2 (elcgpak,ijpak,    1)
+  call pkzeros2 (elccpak,ijpak,    1)
+  call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
+  call pkzeros2 (avsppak,ijpak,    1)
+  call pkzeros2 (chltpak,ijpak,ntrac)
+  call pkzeros2 (chlspak,ijpak,ntrac)
+endif
+!
 #if defined xtrals
 !
           do l=1,ilev

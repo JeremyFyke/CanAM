@@ -92,3 +92,11 @@
 #  define ISDNUM_DIM_ 30
 #  define KINTT_DIM_ 3
 #endif
+! Gas-pase chemistry parameter sizes, defined in chem_params_mod
+#  define LEVSSAD_DIM_ levssad
+#  define NWFLX_DIM_  nwflx
+#  define NVDEP_DIM_  nvdep
+#  define NSFCEM_DIM_  nsfcem
+#  define NLVARC_DIM_  nlvarc
+#  define NCHDG_DIM_  nchdg
+#  define NLSO4_DIM_  nlso4

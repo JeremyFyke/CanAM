@@ -291,7 +291,7 @@ common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
 !
 common /keeptim/ iyear,imdh,myrssti,isavdts
 !
-!     * indxna,indxa - index values of nonadvected/advected spectral tracers
+! * indxna, indxa - index values of nonadvected/advected spectral tracers
 !
 integer :: indxna !<
 integer :: indxa !<

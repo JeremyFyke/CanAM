@@ -4,25 +4,23 @@
 !! @author Routine author name(s)
 !
 
-subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
-                  sgj,shbj,sgbj, tf, wst, utg, vtg, shtj, xh, &
-                  dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
-                  co2row,o3row,sso3row,sshprow, &
-                  sdo3row,sdhprow, phsrow, phdrow, &
-                  caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
-                  cscbrow,depbrol, bcdrol, tcdrol, &
-                  wdd4row,wdd6row,wds4row,wds6row, &
-                  clcvrow,qfxrow,tfxrow,wdddrow, &
-                  wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
-                  wdssrow, &
-                  cbmf,cqfxrow,chfxrow,sclf,scdn,slwc, &
-                  cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
-                  ttpm,ttpc,qtpm,qtpc,xtpm,xtpc, &
-                  cscbrol, cdcbrol, dmcrol, &
-                  ilev,ilevm,lev,ilg,il1,il2, &
-                  rgas,grav,cpres,delt,ztmst,jlat,kount, &
-                  isvchem,isvconv,saverad,ifizcon, &
-                  ntrac,itrac,ipam,lstag)
+subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
+                   sgj, shbj, sgbj, tf, wst, utg, vtg, shtj, xh,        &
+                   dqldt, zxql, rgasv, hno3row, nh3row, nh4row,         &
+                   co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
+                   phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
+                   tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,    &
+                   wdd4row, wdd6row, wds4row, wds6row, clcvrow, qfxrow, &
+                   tfxrow, wdddrow, wddbrow, wddorow, wddsrow, wdsdrow, &
+                   wdsbrow, wdsorow, wdssrow, cbmf, cqfxrow, chfxrow,   &
+                   sclf, scdn, slwc, cvmcrow, dmcrow, smcrow,           &
+                   dmcurow, dmcdrow, cinhrow, ttpm, ttpc, qtpm, qtpc,   &
+                   xtpm, xtpc, cscbrol, cdcbrol, dmcrol,                &
+                   ilev, ilevm, lev, ilg, il1, il2, rgas, grav, cpres,  &
+                   delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
+                   ifizcon, ntrac, itrac, ipam, lstag,                  &
+  ! Additional optional variable used by gas-phase chemistry:
+                  wflxrow)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -263,7 +261,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_parm_defs,   only: ap_c0fac
+  use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
+  use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
@@ -325,7 +324,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real, intent(in)  , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
-
+  !
+  ! Fields required for wet deposition of gas-phase chemical species:
+  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -476,15 +477,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real :: tfreez
   real :: ttt
 
-  integer, parameter :: ntraca = 6
+  integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
-  real  , dimension(ilg,ilev)        :: cdphrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)             :: scmtrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)         :: scmtrow !< Variable description\f$[units]\f$
   !
   !     * general work fields:
   !
   real  , dimension(ilg,ilev,ntrac)  :: x
-  real  , dimension(ilg,ilev,ntraca) :: xga
+  real  , dimension(ilg,ilev,ntra_cnv) :: xga
   real  , dimension(ilg,ntrac)       :: acorx
   real  , dimension(ilg,ntrac)       :: xsrc
   real  , dimension(ilg,ntrac)       :: xsnk
@@ -683,9 +684,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   if (itrac /= 0) then
     !
-    !       * copy xh into the work array. it is assumed that xh is in units
-    !       * of kg-tracer per kg of total (wet) air. in the following, the
-    !       * tracer mixing ratios are in units of kg-tracer per kg of dry air.
+    ! * Copy xh into the work array. It is assumed that xh is in units
+    ! * of kg-tracer per kg of total (wet) air. In the following, the
+    ! * tracer mixing ratios are in units of kg-tracer per kg of dry air.
     !
     do n = 1,ntrac
       do l = 1,ilev
@@ -732,10 +733,10 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   msg = 0
   !
-  !    * store incoming specific humidity field for subsequent calculation
-  !    * of precipitation (through change in storage).
-  !    * convert from specific humidity to mixing ratio.
-  !    * define dry static energy (normalized by cp).
+  ! * Store incoming specific humidity field for subsequent calculation
+  ! * of precipitation (through change in storage).
+  ! * Convert from specific humidity to mixing ratio.
+  ! * Define dry static energy (normalized by cp).
   !
   do l = 1,ilev
     do il = il1,il2
@@ -811,7 +812,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do  n = 1,ntrac
         do  l = 1,ilev
           do  k = 1,lengath
-            xg   (k,l,n) = x   (ideep(k),l,n)
+            xg(k,l,n) = x(ideep(k),l,n)
           end do
         end do
       end do ! loop 158
@@ -1049,9 +1050,10 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
                     dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
-                    ntraca,iu,iv,inh3,ihno3,io3,ico2, &
+                    ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
-                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag )
+                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    chnrya, chnryb, irnpos)
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
@@ -1192,6 +1194,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end if
   end if
   !
+  if (switch_gas_chem) then
+  ! * Wet deposition of nitrogen compounds by deep convection.
+    do k = 1, lengath
+      il = ideep(k)
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+    enddo
+  endif
+  !
 500 continue
   !
   !     * set cloud-base mass flux to zero when not gathered.
@@ -1249,18 +1260,18 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end if
     !
     !
-    call transc10(t,q,x,xga,p,pf,z,zf,dsdt,dqdt,dxdt,mct,ishall, &
-                  maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
-                  grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
-                  il1,il2,msg,msgg,ntrac,itrac,neqp, &
-                  ntraca,inh3,ihno3,io3,ico2,ipam, &
-                  phsrow,cscbrow,cscbrol,bcsrow,tcsrow, &
-                  cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
-                  scdn,slwc,isvconv,isvchem,saverad)
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,      &
+                   ishall, maxi, mb, pressg, pcps, ztmst, rrl, a, b, eps1, &
+                   eps2, grav, rgas, rgasv, cpres, ilev, ilevm, ilg, ilgg, &
+                   il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv,      &
+                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol, &
+                   bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,  &
+                   xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,      &
+                   chnrya, chnryb, irnpos)
     !
-    !       * calculate correction factor for shallow tendencies
-    !       * in order to avoid negative values if it happens that the
-    !       * total tendencies (deep+shallow) are excessive.
+    ! * Calculate correction factor for shallow tendencies in order to avoid
+    ! * negative values, in the event that the total tendencies (deep+shallow)
+    ! * are excessive.
     !
     afs = 1. - 1.e-7
     do il = 1,ilg
@@ -1400,6 +1411,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
+    !
+    if (switch_gas_chem) then
+    ! Wet deposition of nitrogen compounds by shallow convection.
+      do k = 1, ilgg
+        il = ishall(k)
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+      enddo
+    endif
     !
     !       * update tendencies if in "FIZ" mode.
     !

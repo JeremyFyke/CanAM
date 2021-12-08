@@ -518,6 +518,33 @@ IF_BLOCK(options%pla .and. (options%pfrc .or. options%pam))
   MKARR1DN(bcdpfrol,       bcdpfpal, ILG_DIM_)
 IF_BLOCK_END(options%pla .and. options%pfrc)
   !
+  ! The following are required for gas-phase chemistry
+  !
+IF_BLOCK(switch_gas_chem)
+  MKARR2DN(ssadrow,       ssadpak, ILG_DIM_, LEVSSAD_DIM_)
+  MKARR2DN(ssadrol,       ssadpal, ILG_DIM_, LEVSSAD_DIM_)
+  MKARR2DN(wflxrow,       wflxpak, ILG_DIM_, NWFLX_DIM_)
+  MKARR1DN(schmrow,       schmpak, ILG_DIM_)
+  MKARR2DN(vddprow,       vddppak, ILG_DIM_, NVDEP_DIM_)
+  MKARR1DN(vdsfrow,       vdsfpak, ILG_DIM_)
+  MKARR2DN(sfemrow,       sfempak, ILG_DIM_, NSFCEM_DIM_)
+  MKARR2DN(sfemrol,       sfempal, ILG_DIM_, NSFCEM_DIM_)
+  MKARR2DN(acemrow,       acempak, ILG_DIM_, NLVARC_DIM_)
+  MKARR2DN(acemrol,       acempal, ILG_DIM_, NLVARC_DIM_)
+  MKARR1DN(elnirow,       elnipak, ILG_DIM_)
+  MKARR1DN(elcgrow,       elcgpak, ILG_DIM_)
+  MKARR1DN(elccrow,       elccpak, ILG_DIM_)
+  MKARR3DN(chdgrow,       chdgpak, ILG_DIM_, ILEV_DIM_, NCHDG_DIM_)
+  MKARR3DN(csadrow,       csadpak, ILG_DIM_, ILEV_DIM_, TWO_DIM_)
+  MKARR1DN(avsprow,       avsppak, ILG_DIM_)
+  MKARR2DN(sfsarow,       sfsapak, ILG_DIM_, NLSO4_DIM_)
+  MKARR2DN(sfsarol,       sfsapal, ILG_DIM_, NLSO4_DIM_)
+  MKARR2DN(chltrow,       chltpak, ILG_DIM_, NTRAC_DIM_)
+  MKARR2DN(chlsrow,       chlspak, ILG_DIM_, NTRAC_DIM_)
+  MKARR2DN(cmhfrow,       cmhfpak, ILG_DIM_, ILEV_DIM_)
+  MKARR2DN(clifrow,       clifpak, ILG_DIM_, ILEV_DIM_)
+IF_BLOCK_END(switch_gas_chem)
+  !
   !     * general tracer arrays.
   !
   MKARR2DN(xfsrow ,         xfspak, ILG_DIM_, NTRAC_DIM_)

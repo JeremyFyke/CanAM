@@ -26,6 +26,8 @@ module phys_arrays_mod
     use msizes,    only : lonsz
     use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm
     use rdmod,     only : nbs, nbl
+    use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+    use phys_parm_defs, only : switch_gas_chem
 
     implicit none
     class(phys_arrays_type), intent(inout) :: self

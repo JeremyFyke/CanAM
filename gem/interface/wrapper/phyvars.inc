@@ -951,7 +951,33 @@ IF_BLOCK(options%pla .and. options%pfrc)
 !
   PHYVAR2D(n_bcdpfrol,        'VN=            N_BCDPFROL ;ON=BCDL ;VD=                                                                   BCDPFROL  Description [units] ;VS=A                                ;VB=p0' )
 IF_BLOCK_END
-!
+  !
+  ! The following are required for gas-phase chemistry
+  !
+IF_BLOCK(switch_gas_chem)
+  MKPTR2DN(n_ssadrow,        'VN= N_SSADROW ;ON=SADI ;VD= GAS-PAHSE CHEMISTRY SSADROW ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
+  MKPTR2DN(n_ssadrol,        'VN= N_SSADROL ;ON=SADM ;VD= GAS-PAHSE CHEMISTRY SSADROL ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
+  MKPTR2DN(n_wflxrow,        'VN= N_WFLXROW ;ON=WFx  ;VD= GAS-PAHSE CHEMISTRY WFLXROW ;VS=A*'// C_NWFLX  //' ;VB=p0' )
+  MKPTR1DN(n_schmrow,        'VN= N_SCHMROW ;ON=SCHM ;VD= GAS-PAHSE CHEMISTRY SCHMROW ;VS=A                  ;VB=p0' )
+  MKPTR2DN(n_vddprow,        'VN= N_VDDPROW ;ON=VDx  ;VD= GAS-PAHSE CHEMISTRY VDDPROW ;VS=A*'// C_NVDEP  //' ;VB=p0' )
+  MKPTR1DN(n_vdsfrow,        'VN= N_VDSFROW ;ON=VDSF ;VD= GAS-PAHSE CHEMISTRY VDSFROW ;VS=A                  ;VB=p0' )
+  MKPTR2DN(n_sfemrow,        'VN= N_SFEMROW ;ON=SEx  ;VD= GAS-PAHSE CHEMISTRY SFEMROW ;VS=A*'// C_NSFCEM //' ;VB=p0' )
+  MKPTR2DN(n_sfemrol,        'VN= N_SFEMROL ;ON=SLx  ;VD= GAS-PAHSE CHEMISTRY SFEMROL ;VS=A*'// C_NSFCEM //' ;VB=p0' )
+  MKPTR2DN(n_acemrow,        'VN= N_ACEMROW ;ON=ACEK ;VD= GAS-PAHSE CHEMISTRY ACEMROW ;VS=A*'// C_NLVARC //' ;VB=p0' )
+  MKPTR2DN(n_acemrol,        'VN= N_ACEMROL ;ON=ACEL ;VD= GAS-PAHSE CHEMISTRY ACEMROL ;VS=A*'// C_NLVARC //' ;VB=p0' )
+  MKPTR1DN(n_elnirow,        'VN= N_ELNIROW ;ON=ELNI ;VD= GAS-PAHSE CHEMISTRY ELNIROW ;VS=A                  ;VB=p0' )
+  MKPTR1DN(n_elcgrow,        'VN= N_ELCGROW ;ON=ELCG ;VD= GAS-PAHSE CHEMISTRY ELCGROW ;VS=A                  ;VB=p0' )
+  MKPTR1DN(n_elccrow,        'VN= N_ELCCROW ;ON=ELCC ;VD= GAS-PAHSE CHEMISTRY ELCCROW ;VS=A                  ;VB=p0' )
+  MKPTR3DN(n_chdgrow,        'VN= N_CHDGROW ;ON=CHx  ;VD= GAS-PAHSE CHEMISTRY CHDGROW ;VS=T*'// C_NCHDG  //' ;VB=p0' )
+  MKPTR3DN(n_csadrow,        'VN= N_CSADROW ;ON=CSDx ;VD= GAS-PAHSE CHEMISTRY CSADROW ;VS=T*'// C_2      //' ;VB=p0' )
+  MKPTR1DN(n_avsprow,        'VN= N_AVSPROW ;ON=AVSP ;VD= GAS-PAHSE CHEMISTRY AVSPROW ;VS=A                  ;VB=p0' )
+  MKPTR2DN(n_sfsarow,        'VN= N_SFSAROW ;ON=SFSP ;VD= GAS-PAHSE CHEMISTRY SFSAROW ;VS=A*'// C_NLSO4  //' ;VB=p0' )
+  MKPTR2DN(n_sfsarol,        'VN= N_SFSAROL ;ON=SFSL ;VD= GAS-PAHSE CHEMISTRY SFSAROL ;VS=A*'// C_NLSO4  //' ;VB=p0' )
+  MKPTR2DN(n_chltrow,        'VN= N_CHLTROW ;ON=LTx  ;VD= GAS-PAHSE CHEMISTRY CHLTROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
+  MKPTR2DN(n_chlsrow,        'VN= N_CHLSROW ;ON=LSx  ;VD= GAS-PAHSE CHEMISTRY CHLSROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
+  MKPTR2DN(n_cmhfrow,        'VN= N_CMHFROW ;ON=CMHF ;VD= GAS-PAHSE CHEMISTRY CMHFROW ;VS=T                  ;VB=p0' )
+  MKPTR2DN(n_clifrow,        'VN= N_CLIFROW ;ON=CLIF ;VD= GAS-PAHSE CHEMISTRY CLIFROW ;VS=T                  ;VB=p0' )
+IF_BLOCK_END
 !
 !     * General tracer arrays.
 !

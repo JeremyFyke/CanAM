@@ -1079,8 +1079,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
-  real, dimension(ilg,nvdep), intent(out), optional :: vddprow
-  real, dimension(ilg)      , intent(out), optional :: vdsfrow
+  real, dimension(ilg,nvdep), intent(out) :: vddprow
+  real, dimension(ilg)      , intent(out) :: vdsfrow
 !
 ! Work arrays for CLASS variables when calculating dry deposition. Values are
 ! returned by calls to classa.F90 and classt.F90.

@@ -152,7 +152,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
   ! Field required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
+  real, intent(out), dimension(ilg,nwflx) :: wflxrow
 
   ! Local variables used when switch_gas_chem is on
   integer :: ibcwash, jp

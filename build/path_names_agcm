@@ -416,6 +416,7 @@
 ../physics/atmosphere/species/intchem4.F90
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
+../physics/atmosphere/gas_chem/chem_input_interp_mod.F90
 ../physics/atmosphere/gas_chem/chem3_main_mod.F90
 ../physics/atmosphere/gas_chem/chem_photo_mod.F90
 ../physics/atmosphere/gas_chem/mamchmf2_mod.F90

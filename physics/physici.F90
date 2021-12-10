@@ -605,14 +605,12 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
-  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
   use tracers_info_mod, only: modl_tracers, itraflx, iaindt, co2_xsfxcorr, &
                               iiwc, ilwc, ih2o, ico2, iso2, iso4, ibco, ibcy, &
                               ioco, iocy, issa, issc, idua, iduc, igs6, igsp, &
                               ihpo, ntracp, ito3
-  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, &
-  ! These are needed because they are dimensions of chem arrays on comrow12
-                              nchdg, nvdep, nwflx
+  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, nwflx, nvdep
+  use chem_input_interp_mod, only : acemlev, ssadlev, sfsalev
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -808,12 +806,13 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real :: savetr
   !
   ! Local gas-phase chemistry variables
-  real, dimension(ilg,ilev) :: acemphs, ssadphs, sfsaphs, heatch
-  real, dimension(ilg,ilev) :: emisln
-  real, dimension(ilg)      :: cszchem
+  real, dimension(ilg, ilev)  :: acemphs, ssadphs, sfsaphs, heatch
+  real, dimension(ilg, ilev)  :: emisln
+  real, dimension(ilg)        :: cszchem
+  real, dimension(ilg, nwflx) :: wflxrow_ch
+  real, dimension(ilg)        :: vdsfrow_ch
+  real, dimension(ilg, nvdep) :: vddprow_ch
   ! That's it for gas-chemistry variables
-  !
-  !
   !
   !     * general internal work space.
   !
@@ -1787,6 +1786,9 @@ real :: eplaunch
 
     ! * Time interpolation for specified tropospheric sulphate aerosol.
     call intranoz (phys_arrays%sfsarow,phys_arrays%sfsarol, ilg,il1,il2,nlso4, delt,gmt,iday,mdayt)
+
+  !
+    wflxrow_ch = phys_arrays%wflxrow
   endif
   !
   ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
@@ -2312,7 +2314,7 @@ real :: eplaunch
                   clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
                   saverad,ntrac,ilg,il1,il2,ilev,lev, &
   ! The following is used by gas-phase chemistry when it is active.
-                  phys_arrays%wflxrow )
+                  wflxrow_ch )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
@@ -2464,7 +2466,7 @@ real :: eplaunch
                   isvchem,isvconv,saverad,ifizcon,                                                 &
                   ntrac,itrac,ipam,lstag,                                                          &
                   ! Optional variable for gas-phase chemistry
-                  phys_arrays%wflxrow)
+                  wflxrow_ch)
 
 #if (defined(pla) && defined(pam))
 !
@@ -2606,6 +2608,7 @@ real :: eplaunch
     ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
     ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
     ! The gas-phase chemistry includes emissions and dry deposition.
+    phys_arrays%wflxrow = wflxrow_ch
     call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
                 phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
                 emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
@@ -3940,7 +3943,12 @@ real :: eplaunch
                   phys_arrays%vegfrow, phys_arrays%c3pfrow, phys_arrays%c4pfrow, phys_arrays%clndrow, &
   !
   ! For gas-phase chemistry:
-                  phys_arrays%vddprow, phys_arrays%vdsfrow)
+                  vddprow_ch, vdsfrow_ch)
+  !
+  if (switch_gas_chem) then
+     phys_arrays%vddprow = vddprow_ch
+     phys_arrays%vdsfrow = vdsfrow_ch
+  end if
   !=======================================================================
   !     * get mslp at this step (in mbs).
   !

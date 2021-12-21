@@ -452,7 +452,8 @@ program gcm18
   use psizes_19
   use times_mod, only : delt, ifdiff, kstart, ktotal, ndays,  &
                         nsecs, iday, lday, mday, mdayt, incd
-  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, hs, hv
+  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
+                          hs, hv, gtfsw
   use compak
 #if defined mam
       use mamrad_sizes
@@ -1544,6 +1545,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #if defined relax
   real :: cp_ocean
   real :: depth_ocean_top_layer
+  real :: cp_ua
+  real :: hf_fct
 #endif
 
 ! Array of tracer control to indicate whether each tracer is advected or not
@@ -4884,11 +4887,11 @@ endif  ! end conditional on kstart<=0
       rho_ref=1025.             !  reference density of salt water (kg/m^3)
       cp_ocean=3990.            !  heat capacity of water at constant pressure (j/kg/k)
       depth_ocean_top_layer=10. !  depth of the upper ocean layer (m)
+      hv=2.501e6                !  latent heat of vaporization (j kg-1)
+      hs=2.834e6                !  latent heat of sublimation (j kg-1)
       hf_fct= hs-hv             !  latent heat of fusion (=hs-hv) (j kg-1)
 
       cp_ua=depth_ocean_top_layer*cp_ocean*rho_ref    !  heat capacity per unit area of upper ocean layer
-
-      t_frz=271.2
 
 !     determine the temperature change of upper ocean layer required to create sea ice
 !     dt_frz=45*hf_fct/cp_ua ! ~0.362 degree for 45 kg/m2
@@ -4903,8 +4906,8 @@ endif  ! end conditional on kstart<=0
           obs_sst(i)=rlx1_ocn*ref_sst(i,irx1_ocn)+ &
                 rlx2_ocn*ref_sst(i,irx2_ocn) ! obs sst
 !         do not allow sst values below the model freezing point
-!         (in case observations use a different t_frz value)
-          obs_sst(i)=max(t_frz,obs_sst(i))
+!         (in case observations use a different sea water freezing point value)
+          obs_sst(i)=max(gtfsw,obs_sst(i))
         else
           obs_sst(i)=gtpat(i,iowat) ! set obs=mod if undefined (tendencies will be zero)
         end if
@@ -4928,7 +4931,7 @@ endif  ! end conditional on kstart<=0
 
           if (obs_sicn(i)>=0.15) then
 !           obs_sicn>15% - grid cell is considered ice-covered
-!           obs_sst(i)=t_frz    ! set sst to freezing point
+!           obs_sst(i)=gtfsw    ! set sst to freezing point
 
 !           minimum sic
             sic_015=45.         ! minimum sea ice mass when sicn=0.15
@@ -4974,14 +4977,14 @@ endif  ! end conditional on kstart<=0
           if (fmw-fow>1.e-3) then
 !         model is open water, obs is ice covered
             tnd_tbei(i)=tnd_tbei(i) &
-            -fct_sst*cp_ua*(gtpat(i,iowat)-t_frz)*fwi/fmw
+            -fct_sst*cp_ua*(gtpat(i,iowat)-gtfsw)*fwi/fmw
           end if
           if (fow-fmw>1.e-3) then
 !         model is ice covered, obs is open water
 !          tnd_tbes(i)=tnd_tbes(i)
-!     1         -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmi
+!     1         -fct_sst*cp_ua*(gtfsw-obs_sst(i))*fwi/fmi
             tnd_tbes(i)=tnd_tbes(i) &
-            -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmw
+            -fct_sst*cp_ua*(gtfsw-obs_sst(i))*fwi/fmw
           end if
 
 !       sbe? = heat fluxes due to sea ice difference

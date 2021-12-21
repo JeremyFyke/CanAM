@@ -45,12 +45,12 @@ module phys_consts
   real, parameter :: rgasv  = 461.50            !< Ideal gas constant for water vapor \f$[J kg^{-1} K^{-1}]\f$
   !
   real, parameter :: pi     = 3.1415926535898
-  ! real, parameter :: pi     = 4.*atan
-  
+  ! real, parameter :: pi     = 4. * atan(1.0)
+
   real, parameter :: rvord  = 0.622
   real, parameter :: tfrez  = 273.16            !< freezing temperature of fresh water or melting point of snow (k)
-  real, parameter :: hs     = 2.835e6           !< latent heat of sublimation (j kg-1)
-  real, parameter :: hv     = 2.501e6           !< latent heat of vaporization (j kg-1)
+  real  :: hs     = 2.835e6           !< latent heat of sublimation (j kg-1)
+  real  :: hv     = 2.501e6           !< latent heat of vaporization (j kg-1)
   real, parameter :: daylnt = 86400.            !< length of day in seconds
 
   real, parameter :: csno   = 9.6e4
@@ -70,9 +70,9 @@ module phys_consts
   real, parameter :: conf   = 1.00
 
   real, parameter :: actfrc = 0.9
-  
+
   real, parameter :: tvfa = 0.608
-  
+
   real, parameter :: vkc    = 0.4
   real, parameter :: vmin   = 0.1
 
@@ -121,7 +121,7 @@ module phys_consts
   real, parameter :: lheat  = 1
   real, parameter :: moiadj = 1
   real, parameter :: moiflx = 1
-  real, parameter :: depth  = 1./(rauw * grav)
+  real :: depth  = 1./(rauw * grav)
 !  real, parameter :: aa     = 0.0
   real, parameter :: aa     = 1./(6. * (1. - hm) ** 2)  !if (hm < 1.)
   !
@@ -139,7 +139,7 @@ module phys_consts
 ! * These are used in routines vrtdftke.f and drcoef.f.
 
   real, parameter :: rmos1 = 16.0
-  real, parameter :: rmos2 = 16.0 
+  real, parameter :: rmos2 = 16.0
   !-----------------------------------------------------------------------
 end module phys_consts
 !> \file

@@ -38,22 +38,21 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !     * i/o fields:
   !
 
-  real, intent(in)  , dimension(ilg,ilev) :: q !< Grid slice of model water vapour mixing ratio on model levels \f$[g/g]\f$
-  real, intent(in)  , dimension(ilg,ilev) :: t !< Grid slice of model prognostic temperature on model levels \f$[K]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
-  real  , dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qstc !< Saturation mixing ratio for the parcel \f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the local column surface of model half levels (centers of layers) \f$[m]\f$
-  real, intent(in)  , dimension(ilg,ilev) :: pf !< Grid slice of pressure on model layer interface levels \f$[mb]\f$
-  real, intent(in)  , dimension(ilg,ilev) :: p !< Grid slice of pressure on model levels \f$[mb]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: hmn !< Moist static energy of the mean background air for the column \f$[units]\f$
+  real, intent(in)   , dimension(ilg,ilev) :: q !< Grid slice of model water vapour mixing ratio on model levels \f$[g/g]\f$
+  real, intent(in)   , dimension(ilg,ilev) :: t !< Grid slice of model prognostic temperature on model levels \f$[K]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qstc !< Saturation mixing ratio for the parcel \f$[units]\f$
+  real, intent(in)   , dimension(ilg,ilev) :: z !< Height above the local column surface of model half levels (centers of layers) \f$[m]\f$
+  real, intent(in)   , dimension(ilg,ilev) :: pf !< Grid slice of pressure on model layer interface levels \f$[mb]\f$
+  real, intent(in)   , dimension(ilg,ilev) :: p !< Grid slice of pressure on model levels \f$[mb]\f$
+  real, intent(inout), dimension(ilg,ilev) :: hmn !< Moist static energy of the mean background air for the column \f$[units]\f$
 
-  real, intent(inout)  , dimension(ilg) :: tl !< Parcel temperature at the LCL \f$[K]\f$
-  real, intent(inout)  , dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
+  real, intent(inout), dimension(ilg) :: tl !< Parcel temperature at the LCL \f$[K]\f$
+  real, intent(inout), dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
                                  !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
-  real, intent(inout)  , dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
-  real, intent(in)  , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in)  , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
+  real, intent(inout), dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
+  real, intent(in)   , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in)   , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
 
   integer, intent(inout), dimension(ilg) :: lcl !< The lifting condensation level for an ascending, undiluted parcel of air initiated
                                  !! at the MAXI level \f$[1]\f$
@@ -81,7 +80,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   integer :: ldef
   real :: tpv
   real :: tv
-  
+
   real*8, dimension(ilg,ilev) :: tc8
   real*8, dimension(ilg,ilev) :: tdry
   real*8, dimension(ilg,ilev) :: hmnc
@@ -92,6 +91,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   real, dimension(ilg,ilev)   :: wc
   real, dimension(ilg,ilev)   :: buoy
   real, dimension(ilg,ilev)   :: fact
+  real, dimension(ilg,ilev)   :: qc !< Variable description\f$[units]\f$
   real, dimension(ilg)        :: qm
   real, dimension(ilg)        :: hmnm
   real, dimension(ilg)        :: maxgr
@@ -100,7 +100,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   integer,dimension(ilg)      :: idoc
   integer,dimension(ilg)      :: ltm
   !
-  real, parameter :: zero = 0
+  real, parameter :: zero = 0.0
 
   !-----------------------------------------------------------------------
   do il = il1,il2

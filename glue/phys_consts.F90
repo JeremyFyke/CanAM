@@ -49,8 +49,8 @@ module phys_consts
 
   real, parameter :: rvord  = 0.622
   real, parameter :: tfrez  = 273.16            !< freezing temperature of fresh water or melting point of snow (k)
-  real  :: hs     = 2.835e6           !< latent heat of sublimation (j kg-1)
-  real  :: hv     = 2.501e6           !< latent heat of vaporization (j kg-1)
+  real, parameter :: hs     = 2.835e6           !< latent heat of sublimation (j kg-1)
+  real, parameter :: hv     = 2.501e6           !< latent heat of vaporization (j kg-1)
   real, parameter :: daylnt = 86400.            !< length of day in seconds
 
   real, parameter :: csno   = 9.6e4
@@ -121,7 +121,7 @@ module phys_consts
   real, parameter :: lheat  = 1
   real, parameter :: moiadj = 1
   real, parameter :: moiflx = 1
-  real :: depth  = 1./(rauw * grav)
+  real, parameter :: depth  = 1./(rauw * grav)
 !  real, parameter :: aa     = 0.0
   real, parameter :: aa     = 1./(6. * (1. - hm) ** 2)  !if (hm < 1.)
   !

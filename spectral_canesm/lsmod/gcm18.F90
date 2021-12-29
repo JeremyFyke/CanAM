@@ -4887,8 +4887,6 @@ endif  ! end conditional on kstart<=0
       rho_ref=1025.             !  reference density of salt water (kg/m^3)
       cp_ocean=3990.            !  heat capacity of water at constant pressure (j/kg/k)
       depth_ocean_top_layer=10. !  depth of the upper ocean layer (m)
-      hv=2.501e6                !  latent heat of vaporization (j kg-1)
-      hs=2.834e6                !  latent heat of sublimation (j kg-1)
       hf_fct= hs-hv             !  latent heat of fusion (=hs-hv) (j kg-1)
 
       cp_ua=depth_ocean_top_layer*cp_ocean*rho_ref    !  heat capacity per unit area of upper ocean layer

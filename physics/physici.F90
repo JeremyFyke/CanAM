@@ -787,6 +787,11 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real :: xsfxinj
   real :: zero
 
+#if defined(pla)
+  !     * processor ID
+  integer*4 :: mynode
+  common /mpinfo/ mynode
+#endif
   ! Used with gas-phase chemistry:
   real :: savetr
   logical :: linto3, lpphc
@@ -4251,13 +4256,10 @@ real :: eplaunch
         leva=22
         tmin(:) = modl_tracers(:) % tmin
         call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
-                pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &
+                psvvrow,svmbrow,svcbrow,qnvbrow, &
                 qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
                 qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                qdcbrow,onvbrow,onmbrow,oncbrow,osvbrow, &
-                osmbrow,oscbrow,ogvbrow,ogmbrow,ogcbrow, &
-                devbrow,pdevrow,dembrow,decbrow,divbrow, &
+                qdcbrow,devbrow,pdevrow,dembrow,decbrow,divbrow, &
                 pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                 rembrow,recbrow,rivbrow,privrow,rimbrow, &
                 ricbrow, &
@@ -4294,7 +4296,7 @@ real :: eplaunch
                 vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                 dncorow,duwdrow,dustrow,duthrow,fallrow, &
                 fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                defcrow,sicn_crt,saverad,isvdust,leva)
+                defcrow,sicn_crt,saverad,isvdust,leva,mynode)
 !
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.

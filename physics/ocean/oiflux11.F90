@@ -57,6 +57,8 @@
 
   use phys_parm_defs, only : switch_gas_chem
 !
+  use hydcon, only : tfrez, rgas, rgasv, grav, sbc, vkc, &
+                     sphair, clhmlt, clhvap, vmin, ct
   implicit none
 !
 ! * Input/output arrays.
@@ -77,7 +79,7 @@
   real, intent(out), dimension(ilg) :: drag !< Variable description\f$[units]\f$
 ! * For gas-phase chemistry
   real, dimension(ilg,4), intent(out), optional :: vdra !<
-!                                                                             
+!
 ! * Input arrays.
 !
   real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
@@ -119,38 +121,12 @@
   real, dimension(ilg)  :: frac !<
   real, dimension(ilg)  :: zom !<
   real, dimension(ilg)  :: zoh !<
- 
+
   integer, dimension(ilg) :: iter !<
   integer :: i
 
   real :: fm2, quad, cteff, qlwout, ea, padry, rhoair, a, b, wa
   real :: const, tadp, factm, facth, ratiom, ratioh
-
-! * Common-block variables.
-  real :: delt, tfrez
-  real :: ct, grav, rgas, rgasv, sbc, vkc, vmin
-  real :: clhmlt, clhvap, hcpcly, hcpice, hcpom, hcpsnd, hcpsol, hcpw
-  real :: rhoice, rhow, sphair, sphice, sphveg, sphw, tcglac
-  !
-!==================================================================
-! PHYSICAL (ADJUSTABLE) PARAMETERS
-!
-! Define and document here any adjustable parameters.
-! This should be variable described using the Doxygen format above as
-! well as a description of its minimum/default/maximum.
-!
-! Here is an example,
-!
-! real BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-!           !! It is compute differently when using bulk or PAM aerosols.
-!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-!==================================================================
-
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class4/ hcpw, hcpice, hcpsol, hcpom, hcpsnd, hcpcly, &
-                  sphw, sphice, sphveg, sphair, rhow, rhoice, &
-                  tcglac, clhmlt, clhvap
 
 !-------------------------------------------------------------------------------
 ! * Determine neutral drag parameters. Assume neutral drag coefficient for heat
@@ -185,8 +161,8 @@
     iter(i) = 1
   enddo   ! loop 100
 
-! * Calculate stability-dependent surface drag coefficients and other related 
-! * quantities. Note that in the above loop fct=1 (ie, the whole grid cell is 
+! * Calculate stability-dependent surface drag coefficients and other related
+! * quantities. Note that in the above loop fct=1 (ie, the whole grid cell is
 ! * open water) and iter=1 (ie, always execute the loop once only).
 !
   call drcoef (cdm, cdh, rib, cflux, qg, qa, zosclm, zosclh, crib, gtv, &

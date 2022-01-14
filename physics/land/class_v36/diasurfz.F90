@@ -1,7 +1,10 @@
 subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
                           h,ue,ftemp,fvap,zu,zt,lat,f,il1,il2,jl)
-
+                          
+  use hydcon, only : delta, grav, vkc, cpres, as, asx, angmax, ci, beta, factn, hmin
   implicit none
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ni !<
   integer, intent(in) :: jl !<
   real, intent(in) :: zt(ni) !<
@@ -99,23 +102,7 @@ subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
   real :: hi !<
   real :: rac3 !<
   integer :: j !<
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
-  real :: as !<
-  real :: asx !<
-  real :: ci !<
-  real :: bs !<
-  real :: beta !<
-  real :: factn !<
-  real :: hmin !<
-  real :: angmax !<
-  common / classd2 / as,asx,ci,bs,beta,factn,hmin,angmax
-  real :: delta !<
-  real :: grav !<
-  real :: karman !<
-  real :: cpd !<
-  common / phycon / delta,grav,karman,cpd
 
   rac3=sqrt(3.)
 
@@ -151,9 +138,9 @@ subroutine diasurfz(uz,vz,tz,qz,ni,u,v,tg,qg,z0,z0t,ilmo,za, &
                )
       end if
       !---------------------------------------------------------------------
-      ct=karman/fh
-      cm=karman/fm
-      tz(j)=tz(j)+f(j)*(tg(j)-ftemp(j)/(ct*ue(j))-grav/cpd*zt(j))
+      ct=vkc/fh
+      cm=vkc/fm
+      tz(j)=tz(j)+f(j)*(tg(j)-ftemp(j)/(ct*ue(j))-grav/cpres*zt(j))
       qz(j)=qz(j)+f(j)*(qg(j)-fvap(j)/(ct*ue(j)))
       vits=ue(j)/cm
 

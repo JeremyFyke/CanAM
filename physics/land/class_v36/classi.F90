@@ -26,6 +26,9 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !     *                         and rainfall/snowfall rates
   !     *                         if necessary.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, rgas, rgasv, rhow
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -34,7 +37,6 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   integer, intent(in) :: nl !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i !<
   !
   !     * output arrays.
   !
@@ -63,44 +65,12 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
   real :: ea !<
   real :: ca !<
   real :: cb !<
   real :: easat !<
   real :: const !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !----------------------------------------------------------------
   !
   !     * calculation of atmospheric input variables.
@@ -183,4 +153,4 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   end do ! loop 100
   !
   return
-end
+end subroutine classi

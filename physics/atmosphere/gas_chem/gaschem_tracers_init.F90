@@ -16,6 +16,7 @@ integer function gaschem_tracers_init (start_idx)
                               itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
                               itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
                               itm2, itc2, itbga1, itshno, itsh2o
+  use chem_params_mod, only:  irnpos
 
   implicit none
 
@@ -30,7 +31,7 @@ integer function gaschem_tracers_init (start_idx)
 
   idx = start_idx
 
-  ! Set gas-phase tracer names and indices as they follow the default tracer 
+  ! Set gas-phase tracer names and indices as they follow the default tracer
   ! indices. There are 16 default tracers; see tracers_info_mod.F90.
   idx = idx + 1; itox = idx; init_agcm_tracers(idx) % name = "  OX"   !   1/17
   idx = idx + 1; itnx = idx; init_agcm_tracers(idx) % name = "  NX"   !   2/18
@@ -111,11 +112,11 @@ integer function gaschem_tracers_init (start_idx)
     init_agcm_tracers(idx) % xpow     = 1.0
     init_agcm_tracers(idx) % bndc     = 0.0   ! Background concentration
 
-    ! When running with chemistry, set molecular weights for advected gas 
+    ! When running with chemistry, set molecular weights for advected gas
     ! tracers. The MW values are used to convert between mass and volume mixing
     ! ratios. Aerosol quantities are generally given as mass mixing ratios, but
-    ! this does not make sense for gas tracers. Dave Plummer therefore worked 
-    ! around it by setting all advected gas-phase species to have the same 
+    ! this does not make sense for gas tracers. Dave Plummer therefore worked
+    ! around it by setting all advected gas-phase species to have the same
     ! molecular weight as dry air (28.970 g/mol), so that mass and volume mixing
     ! ratios are numerically identical.
     init_agcm_tracers(idx) % mw = 28.970  ! Only for advected tracers
@@ -185,6 +186,15 @@ integer function gaschem_tracers_init (start_idx)
       init_agcm_tracers(idx) % mw  = 0.0
     end select
   enddo
+
+! * Set index names for species that are rained out (wet deposition).
+  irnpos(1) = ithx    !HOx - to get H2O2
+  irnpos(2) = itn7    !HNO4
+  irnpos(3) = itha    !HCHO
+  irnpos(4) = itmh    !CH3OOH
+  irnpos(5) = itn5    !HNO3
+  irnpos(6) = ithb    !HBr
+  irnpos(7) = itc7    !HCl
 
   gaschem_tracers_init = start_idx + ntracgas
 

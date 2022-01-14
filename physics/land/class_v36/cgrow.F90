@@ -14,6 +14,9 @@ subroutine cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   !     *                         vegetation types 1 and 2 (needleleaf
   !     *                         and broadleaf trees).
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -23,7 +26,6 @@ subroutine cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * output array.
   !
@@ -37,12 +39,8 @@ subroutine cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   real, intent(in) :: fc(ilg) !<
   real, intent(in) :: fcs(ilg) !<
   !
-  !     * common block parameters.
+  integer :: i !<
   !
-  real :: delt !<
-  real :: tfrez !<
-  !
-  common /class1/ delt,tfrez
   !-----------------------------------------------------------------------
   do i=il1,il2
     if ((fc(i)+fcs(i))>0.0) then
@@ -64,4 +62,4 @@ subroutine cgrow(growth,tbar,ta,fc,fcs,ilg,ig,il1,il2,jl)
   end do ! loop 100
   !
   return
-end
+end subroutine cgrow

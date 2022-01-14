@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -11,9 +9,7 @@ module rad_force2
   !     * feb 07/2011 - m.lazare. unused "curr_time" removed.
   !     * may 08/2010 - m.lazare. radforce update directive changed to cpp.
   !     * feb 15/2009 - l.solheim. previous version radforce.
-  use msizes, only : ip0j
   implicit none
-#if defined radforce
 
       !--- character variable to identify the set of perturbations to use
       character(len = 10) :: rf_scenario = " "
@@ -185,9 +181,6 @@ module rad_force2
 
       !--- namelist used to modify run time parameters
       namelist /rf_rtp/ rf_scenario,trop_idx,start_year_r
-#else
-      !--- stub for module used with radiative forcing option
-#endif
 end module rad_force2
 !> \file
 !> This is an example of adding text at the end of the routine.

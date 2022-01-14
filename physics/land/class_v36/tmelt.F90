@@ -25,6 +25,9 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   !     *                         class version 2.0 (with canopy).
   !     * apr 11/89 - d.verseghy. melting of snowpack.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice, clhmlt
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -34,7 +37,6 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * input/output arrays.
   !
@@ -61,6 +63,7 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
   real :: hadd !<
   real :: hconv !<
   real :: zmelt !<
@@ -68,30 +71,6 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   real :: rmelts !<
   real :: trmelt !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   do i=il1,il2
     if (fi(i)>0.) then
@@ -149,4 +128,4 @@ subroutine tmelt(zsnow,tsnow,qmelt,r,tr,gzero,ralb, &
   end do ! loop 200
   !
   return
-end
+end subroutine tmelt

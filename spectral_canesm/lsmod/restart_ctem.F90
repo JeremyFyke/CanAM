@@ -24,8 +24,7 @@ subroutine restart_ctem(in, lu, &
   !     * in = -1, write-out
   !
   use psizes_19
-  ! The following are needed for chemistry arrays on compak12.h
-  use chem_params_mod, only : levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
+  use compak
 #if (defined(pla) && defined(pam))
       use compar
 #endif
@@ -44,8 +43,6 @@ subroutine restart_ctem(in, lu, &
   integer :: nc4to8
   integer :: ntlc
   integer :: ntlc1
-  !
-#include "compak12.h"
   !
   !     * common block to hold information pertinent to mpi.
   !     * in particular, this is shared with the i/o routines (for input).

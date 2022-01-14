@@ -33,6 +33,7 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     * calculates change due to sedimentation for black/organic carbon,
   !     * coarse-mode dust and coarse-mode seasalt.
   !
+  use phys_consts, only : grav, rgas
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, iduc
 
   implicit none
@@ -54,19 +55,34 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
 
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  real, parameter, dimension(0:6) :: acoef = &
+             [ .8077e+01, -.2060e+01, -.3918e+00, -.2110e+01, &
+              -.2180e+01, -.7830e+00, -.9358e-01 ]
+
+  real, parameter :: ymasna = 22.98977e-03  ! molecular weight na
+  real, parameter :: ymascl = 35.453e-03    ! molecular weight cl
+  real, parameter :: yrhod  = 2.165         ! density dry nacl
+  real, parameter :: yrhow  = 1.            ! density h2o2
+  real, parameter :: yrdry  = 1.750         ! mode radius (dry) coarse sea salt
+  !
+  real, parameter :: rhmax = 0.99
+  !
+  !==================================================================
+  !
+  !     * the following are internal work fields:
+  !
   real :: adens
   real :: afac
   real :: afakt
   real :: aratr
-  real :: asq
   real :: atmp
   real :: cfactd
   real :: cfacts
-  real :: cpres
-  real :: cpresv
   real :: dfac
   real :: fact
-  real :: grav
   integer :: il
   integer :: inc
   integer :: ind
@@ -74,11 +90,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   integer :: iv
   integer :: jk
   real :: p
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: rsddensd
   real :: rsddenss
   real :: rsdmdn
@@ -87,12 +98,10 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: rsdmsn
   real :: sfac
   real :: sqrtzpi
-  real :: tw
   real :: vsd
   real :: vsrd
   real :: vsrs
   real :: vss
-  real :: ww
   real :: xxd
   real :: xxs
   real :: z1
@@ -131,21 +140,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: ztref
   real :: zxnewb
   real :: zxnewo
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  !     * the following are internal work fields:
   !
   real  ,  dimension(10)  :: rsdmd
   !
@@ -178,21 +172,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     * for vector mass intrinsics usage, need integer(4) length passed !
   !
   integer*4 :: len
-  !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  !
-  real, parameter, dimension(0:6) :: acoef = &
-             [ .8077e+01, -.2060e+01, -.3918e+00, -.2110e+01, &
-              -.2180e+01, -.7830e+00, -.9358e-01 ]
-
-  real, parameter :: ymasna = 22.98977e-03  ! molecular weight na
-  real, parameter :: ymascl = 35.453e-03    ! molecular weight cl
-  real, parameter :: yrhod  = 2.165         ! density dry nacl
-  real, parameter :: yrhow  = 1.            ! density h2o2
-  real, parameter :: yrdry  = 1.750         ! mode radius (dry) coarse sea salt
-  !
-  real, parameter :: rhmax = 0.99
   !
   integer :: machine
   integer :: intsize

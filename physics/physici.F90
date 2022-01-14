@@ -5,6 +5,13 @@
 !!
 !! @author Routine author name(s)
 !
+module physics_mod
+
+implicit none; private
+
+public :: physici
+
+contains
 
 subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                    qorow,  xorow, &
@@ -13,12 +20,17 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                    radj,   arearow,  ilsl,     jl,dlonrow, envelop, &
                    igwd, gspong, gnogwds, gnogwdh, gnogwdm,  ncdim, nadim, &
                    nazmth,   nhar, &
-                   delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd, &
                    lmam,   lcsw,   lclw, lscosp, &
-                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, &
-                   ivtau, kstart,  kount, gmt, lev, il1, il2, itrac)
+                   icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau, &
+                   dtadv,  kount,    gmt,  &
+                   lev,    il1,    il2, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
+  !     * Apr 19/2021 - M. Lazare/
+  !     *             - C. Seinen.  - For RC5.1: TKE is now a namelist switch and "ibfb" removed.
+  !     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
+  !
+  !     * Mar 23/2021 - B. Winter   - Add gas tracers to common block ITRIND
   !     * jan 24/2020 - s. kharin   - fix array bounds in urow and vrow as (il1:il2,1:ilev)
   !     * mar 14/2019 - j. cole     - add ghan radiative forcing
   !     * feb 01/2019 - v. arora    - treat radiatively and biogechemically coupled
@@ -565,7 +577,11 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
-  use solvar2, only : solv
+  use times_mod, only : delt, kstart, iday, lday, mday, mdayt
+  use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, sbc, eps1
+  use solvar, only : solv
+  use sfcproc2_mod, only : sfcproc2
+  use phys_arrays_mod, only : phys_arrays_type
   use chem3_main_mod, only : chem3
 #if defined (mam)
   use mamrad_sizes
@@ -576,12 +592,13 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   use sdemi
 #endif
 #if defined (radforce)
-  use rad_force2, only: rf_scenario, curr_ghg, rf_adj, rf_inst, nghg
+  use rad_force2, only: rf_scenario, rf_adj
 #endif
 #if defined (use_cosp)
   use cosp_defs, only: iscosp, lev_cosp_max, temp_cosp_max
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
+                             switch_use_tke,             &
                              pp_vtau_background,         &
                              pp_ext_sa_background,       &
                              pp_e_folding_strat_aerosol, &
@@ -589,27 +606,24 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
                              switch_solar_refraction,    &
                              switch_zero_thermal_source, &
                              switch_gas_chem
-  use read_def_arrays_mod, only : acemlev, ssadlev, sfsalev
   use tracers_info_mod, only: modl_tracers, itraflx, iaindt, co2_xsfxcorr, &
                               iiwc, ilwc, ih2o, ico2, iso2, iso4, ibco, ibcy, &
                               ioco, iocy, issa, issc, idua, iduc, igs6, igsp, &
-                              ihpo, ntracp, &
-                              itn5, ithx, itn7, ithb, itha, itmh, itc7, ito3
-  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, irnpos, &
-  ! These are needed because they are dimensions of chem arrays on comrow12
-                              nchdg, nvdep, nwflx
+                              ihpo, ntracp, ito3
+  use chem_params_mod, only:  levssad, nlvarc, nlso4, nsfcem, nwflx, nvdep
+  use chem_input_interp_mod, only : acemlev, ssadlev, sfsalev
+  use sdet_mod, only : cossd, sinsd
+  use radcons_mod, only : solar_c, co2_ppm, &
+                          rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
   !
   implicit none
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: icsw
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer, intent(in) :: igwd
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: incd
   integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
@@ -619,11 +633,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
-  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
@@ -631,20 +641,20 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   !
   !     * i/o arrays transformed from spectral domain.
   !
-  real, intent(in),   dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xtg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xorow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: ug !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: utg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: vg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: vtg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: ttg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: wg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in),    dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: ug !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: utg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: vg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: vtg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: tg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev)       :: ttg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: wg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: qg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev)       :: qtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev)       :: qorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)            :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * vertical levelling information.
   !
@@ -663,11 +673,12 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)              :: jl !<
   !
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
+                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
+                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical :: lstag !< Variable description\f$[units]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
@@ -680,6 +691,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real :: const
   real :: cpograv
   real :: csdf
+  real :: cszrow
   real :: dqodt
   real :: dtodt
   real :: duodt
@@ -733,7 +745,6 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   integer :: isvconv
   integer :: isvdust
   integer :: itilerad
-  integer :: itune
   integer :: iulak
   integer :: iunstagg
   integer :: jk
@@ -746,6 +757,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   integer :: len
   integer :: lev1
   integer :: lptbad
+  logical :: lstag !< Variable description\f$[units]\f$
   integer :: m
   integer :: msg
   integer :: mtop
@@ -794,19 +806,15 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
 #endif
   ! Used with gas-phase chemistry:
   real :: savetr
-  logical :: linto3, lpphc
-  common /chsw/ linto3, lpphc
-  integer :: ntrac_schm, ntraca_schm, ntracn_schm
-  common /trac_schm/ ntrac_schm, ntraca_schm, ntracn_schm
   !
   ! Local gas-phase chemistry variables
-  real, dimension(ilg,ilev) :: acemphs, ssadphs, sfsaphs, heatch
-  real, dimension(ilg,ilev) :: emisln
-  real, dimension(ilg)      :: cszchem
+  real, dimension(ilg, ilev)  :: acemphs, ssadphs, sfsaphs, heatch
+  real, dimension(ilg, ilev)  :: emisln
+  real, dimension(ilg)        :: cszchem
+  real, dimension(ilg, nwflx) :: wflxrow_ch
+  real, dimension(ilg)        :: vdsfrow_ch
+  real, dimension(ilg, nvdep) :: vddprow_ch
   ! That's it for gas-chemistry variables
-  !
-  !
-#include "comrow12.h"
   !
   !     * general internal work space.
   !
@@ -1056,7 +1064,7 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !<
   real,   dimension(ilg)              :: cdmnl !<
-  real,   dimension(ilg)              :: cszrow !<
+  real,   dimension(ilg)              :: zdayl !<fraction of sunlit hours per dayf$[dimensionless]\f$
   real,   dimension(ilg)              :: sfctrow !<
   real,   dimension(ilg)              :: sfcqrow !<
   real,   dimension(ilg)              :: sfchrow !<
@@ -1106,33 +1114,13 @@ real,dimension(ilg) :: abstrol_r !<
   ! Variables related to radiative flux and heating rate profiles
   integer :: nrf ! Counter over diagnostic radiative transfer calculations
   integer :: ll
-  
+
   !
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind/ iulak, irlwt, irlic, iowat, iosic
+  class(phys_arrays_type), intent(inout) :: phys_arrays
 !
-! * Monin-Obukov stability theory parameters.
-! * These are used in routines vrtdftke.f and drcoef.f.
-
-  real :: rmos1
-  real :: rmos2
-  common /rmos/ rmos1, rmos2
-  data rmos1/ 16.0/
-  data rmos2/ 16.0/
-!
-!
-! * common block to hold switches controlling bit-for-bit for development
-! * testing against CMIP6. A value of unity means use code that should give
-! * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
-! * Ultimately, this will be replaced by a namelist, and discarded once a new
-! * development version is ready for prime-time.
-
-  integer :: ibfb, ibfb_froot, itke
-  common /ibfb0/ ibfb
-  common /ibfb1/ ibfb_froot
-  common /ivrt / itke
-
   real, dimension(ilg,ilev,3) :: hrsh2orow !<
   real, dimension(ilg,ilev,9) :: hrso3row !<
   real, dimension(ilg,ilev,9) :: hrlh2orow !<
@@ -1297,21 +1285,6 @@ real, dimension(ilg,im,nbs) :: fsscbrot_r !<
   real, dimension(ilg) :: f113row !<
   real, dimension(ilg) :: f114row !<
   !
-  !     * common block for absorber mixing ratios
-  !     * this is used to fill the ghg rox variables prior to the call
-  !     * to raddriv_
-  !
-  real :: rmco2 !<
-  real :: rmch4 !<
-  real :: rmn2o !<
-  real :: rmo2 !<
-  real :: rmf11 !<
-  real :: rmf12 !<
-  real :: rmf113 !<
-  real :: rmf114 !<
-  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
-                 rmf114
-  !$omp threadprivate (/trace/)
 #if defined (use_cosp)
 integer :: llidar !<
 integer :: lradar !<
@@ -1329,47 +1302,6 @@ real    :: savecosp
 #if defined (mam)
 real :: eplaunch
 #endif
-  !----------------------------------------------------------------------
-  !     * physical constants (set in spwcon10).
-  !
-  real            :: aa !<
-  real            :: bb !<
-  real            :: eps1 !<
-  real            :: eps2 !<
-  real            :: ww !<
-  real            :: tw !<
-  real            :: a !<
-  real            :: asq !<
-  real            :: grav !<
-  real            :: rgas !<
-  real            :: rgocp !<
-  real            :: rgoasq !<
-  real            :: cpres !<
-  real            :: rgasv !<
-  real            :: cpresv !<
-  real            :: pi !<
-  real            :: rvord !<
-  real            :: tfrez !<
-  real            :: hs !<
-  real            :: hv !<
-  real            :: daylnt !<
-  real            :: csno !<
-  real            :: cpack !<
-  real            :: gtfsw !<
-  real            :: rkhi !<
-  real            :: sbc !<
-  real            :: snomax !<
-  real            :: coni !<
-  real            :: deni !<
-  real            :: sicmin !<
-  real            :: dfsic !<
-  real            :: conf !<
-  common / eps  / aa,     bb,    eps1,  eps2
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-  common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
-  common /param5/ coni,   deni,  sicmin,dfsic,conf
   !
 
 #if defined carbon
@@ -1387,14 +1319,6 @@ real :: eplaunch
 
   real, dimension(ilg,ilev,ntrac) :: xemis !<
   !
-  !     * COMMON BLOCK TO HOLD INFORMATION OF EARTH'S ECCENTRIC ORBIT.
-  !     * (shared with sdet4 and raddriv4).
-  !
-  real           :: rrsq !<
-  real           :: cosd !<
-  real           :: sind !<
-  common /eccent/rrsq,cosd,sind
-  !
   !     * common block for radiation constants.
   !
   !     * output aerosol values based on scenario requested:
@@ -1408,9 +1332,6 @@ real :: eplaunch
   real :: rmbcy !<
   real :: rmoco !<
   real :: rmocy !<
-  common /tracea / rmso4,rmssa,rmssc,rmdua,rmduc, &
-                  rmbco,rmbcy,rmoco,rmocy
-  !$omp threadprivate (/tracea/)
   !
   real :: rmai !<
   real :: rmso4i !<
@@ -1420,21 +1341,8 @@ real :: eplaunch
   real :: rmbc !<
   real :: rmdu !<
   real :: rmss !<
-  common /pamscl/ rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss
-  !$omp threadprivate (/pamscl/)
-  real            :: solar_c !<
-  real            :: co2_ppm !<
-  real            :: ch4_ppm !<
-  real            :: n2o_ppm !<
-  real            :: f11_ppm !<
-  real            :: f12_ppm !<
-  real            :: f113_ppm !<
-  real            :: f114_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !
-  !     * threadprivate copy of radcon inside the parallel region for
-  !     * radiative forcing calculations.
+  !     * GHG gas concentration for radiative forcing calculations.
   !
   real :: solar_c_t !<
   real :: co2_ppm_t !<
@@ -1444,9 +1352,6 @@ real :: eplaunch
   real :: f12_ppm_t !<
   real :: f113_ppm_t !<
   real :: f114_ppm_t !<
-  common /radcon_t/ solar_c_t, co2_ppm_t, ch4_ppm_t, n2o_ppm_t, &
-                   f11_ppm_t, f12_ppm_t, f113_ppm_t, f114_ppm_t
-  !$omp threadprivate (/radcon_t/)
   !
   !     * shared with init_surface_albedo, ksalb flags the type of
   !     * surface albedo calculation to be employed
@@ -1505,41 +1410,21 @@ real :: eplaunch
   !
   kountt = kount
   jlatt = jlat
-!
-! * consistency check on bit-for-bit switches.
-!
-  if(ibfb == 1 .and. ibfb_froot /= 1 ) call xit('IBFB',-1)
-  if(ibfb == 1 .and. itke /= 0)        call xit('IBFB',-2)
   !
   ! * abort after initial timestep if any of incoming {sicn,sic,sno}
   ! * are negative.
   !
+
   if (kount>0) then
     do i=il1,il2
-      if (sicnrow(i)<0. .or. snorow(i)<0. .or. &
-          sicrow(i)<0.) then
-        print *, '0I,SICN,SNO,SIC = ',i,sicnrow(i),snorow(i),sicrow(i)
+      if (phys_arrays%sicnrow(i)<0. .or. phys_arrays%snorow(i)<0. .or. &
+          phys_arrays%sicrow(i)<0.) then
+        print *, '0I,SICN,SNO,SIC = ',i,phys_arrays%sicnrow(i),phys_arrays%snorow(i),phys_arrays%sicrow(i)
         call xit('PHYSICI',-1)
       end if
     end do
   end if
   !
-  !     * assign threadprivate common block radcon_t with incomming
-  !     * values from the radcon common block
-  !
-  solar_c_t=solar_c
-  co2_ppm_t=co2_ppm
-  ch4_ppm_t=ch4_ppm
-  n2o_ppm_t=n2o_ppm
-  f11_ppm_t=f11_ppm
-  f12_ppm_t=f12_ppm
-  f113_ppm_t=f113_ppm
-  f114_ppm_t=f114_ppm
-  !
-  !     * convert ghg concentrations to mixing ratios.
-  !
-  call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                   f113_ppm, f114_ppm)
   !=============================================================
   !     * define logical :: control variable defining whether run
   !     * is staggered or unstaggered.
@@ -1576,16 +1461,10 @@ real :: eplaunch
    '0IL1,IL2,IUNSTAGG,ISTAGG,IL,SGJ,SHJ,SHJL,PRESSG,FLNDROW = ', &
               il1,il2,iunstagg,istagg,ilbad,sgj(ilbad,ilev), &
               shj(ilbad,ilev),shj(ilbad,ilev-1), &
-              pressg(ilbad),flndrow(ilbad)
+              pressg(ilbad),phys_arrays%flndrow(ilbad)
     call flush(6)
     call xit('PHYSICI',-2)
   end if
-  !
-  ! save instantaneous surface pressure for output
-
-  do il=il1,il2
-    psrol(il)     = pressg(il)
-  end do ! il
 !
 ! Initilize to zero "right-hand side" terms that are sampled instantaneously.
 ! It is possible that they will not be computed unless the correct cpp keys
@@ -1601,7 +1480,6 @@ real :: eplaunch
     end do ! il
   end do ! l
 
-
   !=======================================================================
 #if defined (mam)
 !
@@ -1615,29 +1493,18 @@ real :: eplaunch
          idamp=1
       else
          idamp=0
-  end if
-  imam=1
+      end if
+      imam=1
 #else
-  idamp=0
-  imam=0
+      idamp=0
+      imam=0
 #endif
-
-  if (switch_gas_chem) then
-! * Set index names for species that are rained out (wet deposition).
-    irnpos(1) = ithx    !HOx - to get H2O2
-    irnpos(2) = itn7    !HNO4
-    irnpos(3) = itha    !HCHO
-    irnpos(4) = itmh    !CH3OOH
-    irnpos(5) = itn5    !HNO3
-    irnpos(6) = ithb    !HBr
-    irnpos(7) = itc7    !HCl
-  endif
 
   !==================================================================
   !     * calculate fraction of water as residual.
   !
   do il=il1,il2
-    fwatrow(il)=1.-flndrow(il)-flkrrow(il)-flkurow(il)
+    fwatrow(il)=1.-phys_arrays%flndrow(il)-phys_arrays%flkrrow(il)-phys_arrays%flkurow(il)
     fwatrow(il)=min(1.,max(0.,fwatrow(il)))
     !
     !       * account for round-off
@@ -1655,9 +1522,9 @@ real :: eplaunch
   do l=1,ignd
     do i=il1,il2
       do m=1,ntld
-        sandrow(i,l)=sandrow(i,l)+sandrot(i,m,l)*farerot(i,m)
-        clayrow(i,l)=clayrow(i,l)+clayrot(i,m,l)*farerot(i,m)
-        orgmrow(i,l)=orgmrow(i,l)+orgmrot(i,m,l)*farerot(i,m)
+        sandrow(i,l)=sandrow(i,l)+phys_arrays%sandrot(i,m,l)*phys_arrays%farerot(i,m)
+        clayrow(i,l)=clayrow(i,l)+phys_arrays%clayrot(i,m,l)*phys_arrays%farerot(i,m)
+        orgmrow(i,l)=orgmrow(i,l)+phys_arrays%orgmrot(i,m,l)*phys_arrays%farerot(i,m)
       end do
     end do
   end do
@@ -1665,8 +1532,8 @@ real :: eplaunch
   !     * interpolate ozone to current timestep.
   !
 #if defined (transient_ozone_concentrations)
-      call intranoz(ozrow,ozrol,ilg,il1,il2,levoz,delt,gmt,iday,mdayt)
-      call intranoz(o3crow,o3crol,ilg,il1,il2,levozc, &
+      call intranoz(phys_arrays%ozrow,phys_arrays%ozrol,ilg,il1,il2,levoz,delt,gmt,iday,mdayt)
+      call intranoz(phys_arrays%o3crow,phys_arrays%o3crol,ilg,il1,il2,levozc, &
                delt,gmt,iday,mdayt)
 #endif
   !=======================================================================
@@ -1674,24 +1541,24 @@ real :: eplaunch
 !
 !     * interpolate tropopause pressure to current time step
 !
-      call intfld(troprow,troprol,il1,il2,ilg,delt,gmt,iday,mdayt)
+      call intfld(phys_arrays%troprow,phys_arrays%troprol,il1,il2,ilg,delt,gmt,iday,mdayt)
 
       if (ivtau == 1) then
         if (switch_decay_strat_aerosol) then
           sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
           ! Exponential decay of initial optical depth to a user specified background
           do il=il1, il2
-            if (vtaurow(il) > 0.0) then
-             vtaurow(il) = max(sa_decay_rate*vtaurow(il), &
+            if (phys_arrays%vtaurow(il) > 0.0) then
+             phys_arrays%vtaurow(il) = max(sa_decay_rate*phys_arrays%vtaurow(il), &
                               pp_vtau_background)
-             vtaurol(il) = pp_vtau_background
+             phys_arrays%vtaurol(il) = pp_vtau_background
            endif
           end do ! il
         else
 !
 !     * interpolate sato volcanic optical depth to current time step
 !
-         call intfld(vtaurow,vtaurol,il1,il2,ilg,delt,gmt,iday,mdayt)
+         call intfld(phys_arrays%vtaurow,phys_arrays%vtaurol,il1,il2,ilg,delt,gmt,iday,mdayt)
         endif
 
      else if (ivtau == 2) then
@@ -1705,13 +1572,13 @@ real :: eplaunch
           do ib = 1, nbs
             do l = 1, levsa
               do il = il1, il2
-                if (sw_ext_sa_row(il,l,ib) > 0.0) then
-                 sw_ext_sa_row(il,l,ib) = &
-                max(sa_decay_rate*sw_ext_sa_row(il,l,ib), &
+                if (phys_arrays%sw_ext_sa_row(il,l,ib) > 0.0) then
+                 phys_arrays%sw_ext_sa_row(il,l,ib) = &
+                max(sa_decay_rate*phys_arrays%sw_ext_sa_row(il,l,ib), &
                     pp_ext_sa_background*sw_sa_weight(ib))
-                 sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background &
+                 phys_arrays%sw_ext_sa_rol(il,l,ib) = pp_ext_sa_background &
                                         * sw_sa_weight(ib)
-                end if ! sw_ext_sa_row
+                end if ! phys_arrays%sw_ext_sa_row
               end do ! il
             end do ! l
           end do ! ib
@@ -1719,11 +1586,11 @@ real :: eplaunch
           do ib = 1, nbl
             do l = 1, levsa
               do il = il1, il2
-                if (lw_ext_sa_row(il,l,ib) > 0.0) then
-                 lw_ext_sa_row(il,l,ib) = max(sa_decay_rate*lw_ext_sa_row(il,l,ib), &
+                if (phys_arrays%lw_ext_sa_row(il,l,ib) > 0.0) then
+                 phys_arrays%lw_ext_sa_row(il,l,ib) = max(sa_decay_rate*phys_arrays%lw_ext_sa_row(il,l,ib), &
                                           pp_ext_sa_background * lw_sa_weight(ib))
-                 lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background * lw_sa_weight(ib)
-                end if ! lw_ext_sa_row
+                 phys_arrays%lw_ext_sa_rol(il,l,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                end if ! phys_arrays%lw_ext_sa_row
               end do ! il
             end do ! l
           end do ! ib
@@ -1733,16 +1600,16 @@ real :: eplaunch
 
           do l = 1, levsa
             do il = il1, il2
-              w055_ext_sa_row(il,l) = &
-               max(sa_decay_rate*w055_ext_sa_row(il,l), &
+              phys_arrays%w055_ext_sa_row(il,l) = &
+               max(sa_decay_rate*phys_arrays%w055_ext_sa_row(il,l), &
                    pp_ext_sa_background)
 
-              w110_ext_sa_row(il,l) = &
-               max(sa_decay_rate*w110_ext_sa_row(il,l), &
+              phys_arrays%w110_ext_sa_row(il,l) = &
+               max(sa_decay_rate*phys_arrays%w110_ext_sa_row(il,l), &
                    pp_ext_sa_background*lw_sa_weight(ib))
 
-              w055_ext_sa_rol(il,l) = pp_ext_sa_background
-              w110_ext_sa_rol(il,l) = pp_ext_sa_background &
+              phys_arrays%w055_ext_sa_rol(il,l) = pp_ext_sa_background
+              phys_arrays%w110_ext_sa_rol(il,l) = pp_ext_sa_background &
                                     * lw_sa_weight(ib)
 
             end do ! il
@@ -1753,22 +1620,22 @@ real :: eplaunch
 !     * interpolate eth volcanic optical depth to current time step
 !
 
-          call int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
-                                    sw_ssa_sa_row, &
-                                    sw_g_sa_row, &
-                                    lw_ext_sa_row, &
-                                    lw_ssa_sa_row, &
-                                    w055_ext_sa_row, &
-                                    w110_ext_sa_row, &
-                                    pressure_sa_row, &
-                                    sw_ext_sa_rol, & ! input
-                                    sw_ssa_sa_rol, &
-                                    sw_g_sa_rol, &
-                                    lw_ext_sa_rol, &
-                                    lw_ssa_sa_rol, &
-                                    w055_ext_sa_rol, &
-                                    w110_ext_sa_rol, &
-                                    pressure_sa_rol, &
+          call int_time_strat_aerosol_eth(phys_arrays%sw_ext_sa_row, & ! output
+                                    phys_arrays%sw_ssa_sa_row, &
+                                    phys_arrays%sw_g_sa_row, &
+                                    phys_arrays%lw_ext_sa_row, &
+                                    phys_arrays%lw_ssa_sa_row, &
+                                    phys_arrays%w055_ext_sa_row, &
+                                    phys_arrays%w110_ext_sa_row, &
+                                    phys_arrays%pressure_sa_row, &
+                                    phys_arrays%sw_ext_sa_rol, & ! input
+                                    phys_arrays%sw_ssa_sa_rol, &
+                                    phys_arrays%sw_g_sa_rol, &
+                                    phys_arrays%lw_ext_sa_rol, &
+                                    phys_arrays%lw_ssa_sa_rol, &
+                                    phys_arrays%w055_ext_sa_rol, &
+                                    phys_arrays%w110_ext_sa_rol, &
+                                    phys_arrays%pressure_sa_rol, &
                                     ilg, &
                                     il1, &
                                     il2, &
@@ -1786,57 +1653,62 @@ real :: eplaunch
 #endif
   !
   if (itraflx/=0) then
-    ! * Connect the monthly tracer surface flux values by a straight line 
+    ! * Connect the monthly tracer surface flux values by a straight line
     ! * to interpolate to current timestep.
+    !
+    !       * connect the monthly tracer surface flux values by a straight
+    !       * line to interpolate to current timestep.
     !
     do n = 1, ntrac
       if (modl_tracers(n)%srf == 1) then
-        call intfld (xsfxrow(1,n), xsfxrol(1,n), &
-                     il1, il2, ilg, delt, gmt, iday, mdayt)
-      endif
-    enddo
-  endif
+        call intfld(phys_arrays%xsfxrow(1,n),phys_arrays%xsfxrol(1,n), &
+                        il1,il2,ilg,delt,gmt,iday,mdayt)
+      end if
+    end do
+  end if
   !
   !
   if (switch_gas_chem) then
   ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
   ! * to interpolate to the current timestep.
 
-    do n = 1, nsfcem
-      call intfld (sfemrow(1,n),sfemrol(1,n), il1,il2,ilg,delt,gmt,iday,mdayt)
-    enddo
-    call intranoz (acemrow,acemrol, ilg,il1,il2,nlvarc, delt,gmt,iday,mdayt)
+    call intranoz (phys_arrays%sfemrow,phys_arrays%sfemrol, ilg,il1,il2,nsfcem, delt,gmt,iday,mdayt)
+    call intranoz (phys_arrays%acemrow,phys_arrays%acemrol, ilg,il1,il2,nlvarc, delt,gmt,iday,mdayt)
 
     ! * Time interpolation for stratospheric aerosol fields.
-    call intranoz (ssadrow,ssadrol, ilg,il1,il2,levssad, delt,gmt,iday,mdayt)
+    call intranoz (phys_arrays%ssadrow,phys_arrays%ssadrol, ilg,il1,il2,levssad, delt,gmt,iday,mdayt)
 
     ! * Time interpolation for specified tropospheric sulphate aerosol.
-    call intranoz (sfsarow,sfsarol, ilg,il1,il2,nlso4, delt,gmt,iday,mdayt)
+    call intranoz (phys_arrays%sfsarow,phys_arrays%sfsarol, ilg,il1,il2,nlso4, delt,gmt,iday,mdayt)
+
+  !
+    wflxrow_ch = phys_arrays%wflxrow
   endif
   !
   ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
   ! * to interpolate to the current timestep.
   !
-  call intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
-                    suz0row,suz0rol,pdsfrow,pdsfrol, &
-                    ohrow,  ohrol,h2o2row,h2o2rol, &
-                    o3row,  o3rol, no3row, no3rol, &
-                    hno3row,hno3rol, nh3row, nh3rol, &
-                    nh4row, nh4rol, &
+  call intchem4(phys_arrays%dmsorow,phys_arrays%dmsorol,phys_arrays%edmsrow,phys_arrays%edmsrol, &
+                    phys_arrays%suz0row,phys_arrays%suz0rol,phys_arrays%pdsfrow,phys_arrays%pdsfrol, &
+                    phys_arrays%ohrow,  phys_arrays%ohrol,phys_arrays%h2o2row,phys_arrays%h2o2rol, &
+                    phys_arrays%o3row,  phys_arrays%o3rol, phys_arrays%no3row, phys_arrays%no3rol, &
+                    phys_arrays%hno3row,phys_arrays%hno3rol, phys_arrays%nh3row, phys_arrays%nh3rol, &
+                    phys_arrays%nh4row, phys_arrays%nh4rol, &
                     il1,il2,ilg,levox,delt,gmt,iday,mdayt)
 #if defined (pla)
 #if defined (pfrc)
 !
 !     * interpolate forcing data sets.
 !
-      call intfrc(amldfrow,reamfrow,veamfrow,fr1frow,fr2frow, &
-             ssldfrow,ressfrow,vessfrow,dsldfrow,redsfrow, &
-             vedsfrow,bcldfrow,rebcfrow,vebcfrow,ocldfrow, &
-             reocfrow,veocfrow,zcdnfrow,bcicfrow,bcdpfrow, &
-             amldfrol,reamfrol,veamfrol,fr1frol,fr2frol, &
-             ssldfrol,ressfrol,vessfrol,dsldfrol,redsfrol, &
-             vedsfrol,bcldfrol,rebcfrol,vebcfrol,ocldfrol, &
-             reocfrol,veocfrol,zcdnfrol,bcicfrol,bcdpfrol, &
+      call intfrc(
+             phys_arrays%amldfrow,phys_arrays%reamfrow,phys_arrays%veamfrow,phys_arrays%fr1frow, phys_arrays%fr2frow,  &
+             phys_arrays%ssldfrow,phys_arrays%ressfrow,phys_arrays%vessfrow,phys_arrays%dsldfrow,phys_arrays%redsfrow, &
+             phys_arrays%vedsfrow,phys_arrays%bcldfrow,phys_arrays%rebcfrow,phys_arrays%vebcfrow,phys_arrays%ocldfrow, &
+             phys_arrays%reocfrow,phys_arrays%veocfrow,phys_arrays%zcdnfrow,phys_arrays%bcicfrow,phys_arrays%bcdpfrow, &
+             phys_arrays%amldfrol,phys_arrays%reamfrol,phys_arrays%veamfrol,phys_arrays%fr1frol, phys_arrays%fr2frol,  &
+             phys_arrays%ssldfrol,phys_arrays%ressfrol,phys_arrays%vessfrol,phys_arrays%dsldfrol,phys_arrays%redsfrol, &
+             phys_arrays%vedsfrol,phys_arrays%bcldfrol,phys_arrays%rebcfrol,phys_arrays%vebcfrol,phys_arrays%ocldfrol, &
+             phys_arrays%reocfrol,phys_arrays%veocfrol,phys_arrays%zcdnfrol,phys_arrays%bcicfrol,phys_arrays%bcdpfrol, &
              il1,il2,ilg,ilev,delt,gmt,iday,mdayt)
 #endif
 #endif
@@ -1859,19 +1731,6 @@ real :: eplaunch
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
   !
-  !     * define gwd tuning switch "ITUNE" based on physics transform
-  !     * grid size.
-  !
-#if defined (rcm)
-      itune=2
-#else
-      if (lonsl<=96) then
-        itune=1
-      else
-        itune=2
-      end if
-#endif
-  !
   depbrol(il1:il2)=0.
 
   !     * define slice of dry-adiabatic layer definition for physics.
@@ -1891,7 +1750,7 @@ real :: eplaunch
 
   !     * prepare slice of temperature.
 
-  call thcal4 (throw,tfrow, tg,gtrow, &
+  call thcal4 (throw,tfrow, tg,phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 
   !     * prepare slice of specific humidity on physics grid.
@@ -1904,18 +1763,18 @@ real :: eplaunch
 
   !
   ! save an instantaneous sample of fields for diagnostics
-  tarol(il1:il2,1:ilev) = throw(il1:il2,2:lev)
-  qarol(il1:il2,1:ilev) = qrow(il1:il2,2:lev)
-  uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
-  varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
+  phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,2:lev)
+  phys_arrays%qarol(il1:il2,1:ilev) = qrow(il1:il2,2:lev)
+  phys_arrays%uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
+  phys_arrays%varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
 
   ! geopotential
 
-  call calc_gph(zgrol,throw,shtj,pressg,phisrow,rgas,ilg, &
+  call calc_gph(phys_arrays%zgrol,throw,shtj,pressg,phys_arrays%phisrow,rgas,ilg, &
                     ilev,lev,il1,il2,ilevp1)
 
   ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(rhrol,tarol,qarol,pressg,throw(1,2), &
+  call layer_rh_diag(phys_arrays%rhrol,phys_arrays%tarol,phys_arrays%qarol,pressg,throw(1,2), &
                          ilg,ilev,il1,il2)
 
   !==================================================================
@@ -1997,6 +1856,8 @@ real :: eplaunch
        eplaunch = 3.e-04*1.4142
        call gwdsat3(urow,vrow,tsg,tsgb,sgj,sgbj,pressg,radj, &
                rgas,rgocp,ilev,il1,il2,ilg,ilaun,eplaunch, &
+               phys_arrays%ftnerow,phys_arrays%ftnwrow,phys_arrays%ftnyrow, &
+               phys_arrays%tdnxrow,phys_arrays%tdnyrow,phys_arrays%rhogrow, &
                nadim,ncdim,unotnd,vnotnd,rcdt)
 
       end if
@@ -2023,14 +1884,14 @@ real :: eplaunch
   !
   !     * orographic gravity-wave drag.
   !
-  call gwdfl17(urow,vrow,tsg,tsgb,envrow,gamrow,psirow, &
-                   alphrow,deltrow,sigxrow,phierow,kount,idamp, &
-                   itune,sgj,sgbj,dsgj,pressg, &
-                   utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
-                   ftoxrow,ftoyrow,tdoxrow,tdoyrow, &
-                   rgas,rgocp,dtadv,ilev,il1,il2,ilg,lonsl, &
-                   lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
-                   usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
+  call gwdfl17(urow,vrow,tsg,tsgb,phys_arrays%envrow,phys_arrays%gamrow,phys_arrays%psirow, &
+               phys_arrays%alphrow,phys_arrays%deltrow,phys_arrays%sigxrow,phys_arrays%phierow, &
+               kount,idamp,sgj,sgbj,dsgj,pressg, &
+               utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
+               phys_arrays%ftoxrow,phys_arrays%ftoyrow,phys_arrays%tdoxrow,phys_arrays%tdoyrow, &
+               rgas,rgocp,dtadv,ilev,il1,il2,ilg, &
+               lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
+               usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !
   do l=1,ilev
     do il=il1,il2
@@ -2038,17 +1899,17 @@ real :: eplaunch
           duodtg        = (ugrow(il,l)-uxrow(il,l))*rcdt
           duodtn        = (usrow(il,l)-ugrow(il,l))*rcdt
           duodts        = (ufrow(il,l)-usrow(il,l))*rcdt
-          utpgrow(il,l) = utpgrow(il,l) + duodtg*saverad
-          utpnrow(il,l) = utpnrow(il,l) + duodtn*saverad
-          utpsrow(il,l) = utpsrow(il,l) + duodts*saverad
+          phys_arrays%utpgrow(il,l) = phys_arrays%utpgrow(il,l) + duodtg*saverad
+          phys_arrays%utpnrow(il,l) = phys_arrays%utpnrow(il,l) + duodtn*saverad
+          phys_arrays%utpsrow(il,l) = phys_arrays%utpsrow(il,l) + duodts*saverad
 #endif
 #if defined (vprhsc)
           dvodtg        = (vgrow(il,l)-vxrow(il,l))*rcdt
           dvodtn        = (vsrow(il,l)-vgrow(il,l))*rcdt
           dvodts        = (vfrow(il,l)-vsrow(il,l))*rcdt
-          vtpgrow(il,l) = vtpgrow(il,l) + dvodtg*saverad
-          vtpnrow(il,l) = vtpnrow(il,l) + dvodtn*saverad
-          vtpsrow(il,l) = vtpsrow(il,l) + dvodts*saverad
+          phys_arrays%vtpgrow(il,l) = phys_arrays%vtpgrow(il,l) + dvodtg*saverad
+          phys_arrays%vtpnrow(il,l) = phys_arrays%vtpnrow(il,l) + dvodtn*saverad
+          phys_arrays%vtpsrow(il,l) = phys_arrays%vtpsrow(il,l) + dvodts*saverad
 #endif
     end do
   end do
@@ -2065,34 +1926,26 @@ real :: eplaunch
       xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 2:ilev+1, 1:ntrac)
 #endif
   !=======================================================================
-  !     * compute cosine of current local zenith angle.
-  !     * unlike earlier model versions, the lower bound of zero
-  !     * is applied unconditionally at this point.
-  !     * this array is used by the solar radiation only for
+  !     * Compute cosine of current local zenith angle.
+  !     * The saved cszrol array is used by the solar radiation only for
   !     * positive values of cszrow, while the land-surface scheme
   !     * APPLIES ITS OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
-  !
+  !     * The cszchem array for use in the gas-phase chemistry does not limit the value of cszrow
   do il=il1,il2
-    cszrow(il) = sin(radj(il))*sind - cos(radj(il))*cosd* &
-                 cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
-    cszrow(il) = max(cszrow(il),zero)
-    cszrol(il) = cszrow(il)
-  enddo
+    cszrow = sin(radj(il))*sinsd - cos(radj(il))*cossd* &
+             cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
+    phys_arrays%cszrol(il) = max(cszrow, zero)
+    cszchem(il) = cszrow
+  end do
 
-  if (switch_gas_chem) then
-  ! * Update cosine of the solar zenith angle at every timestep for use in
-  ! * the gas-phase chemistry, and do not limit the value.
-
-    do il = il1, il2
-      cszchem(il) = sin(radj(il))*sind - cos(radj(il)) * cosd *  &
-                    cos(2.0*pi*( gmt/daylnt + dlonrow(il)/360.0 ))
-    enddo
-  endif
-
+  !=======================================================================
+  !     * calculate fraction of sunlit hours per day (zdayl).
+  !
+  call sunlit_hours_per_day(radj,sinsd,cossd, il1,il2,ilg,zdayl)
   !=======================================================================
   !     * restore dqldt from zdetrow prior to use in cond.
   !
-  dqldt(il1:il2, 1:ilev) = zdetrow(il1:il2, 1:ilev)/dtadv
+  dqldt(il1:il2, 1:ilev) = phys_arrays%zdetrow(il1:il2, 1:ilev)/dtadv
   !
   !     * set switch to select type of aerosol scheme.
   !
@@ -2157,7 +2010,7 @@ real :: eplaunch
     do il=il1,il2
 #if defined (tprhsc)
           dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
-          ttpnrow(il,l) = ttpnrow(il,l) + dtodt*saverad
+          phys_arrays%ttpnrow(il,l) = phys_arrays%ttpnrow(il,l) + dtodt*saverad
           tprow(il,l)   = throw(il,l+1)
 #endif
 #if defined (qprhsc)
@@ -2199,9 +2052,9 @@ real :: eplaunch
       isavls=0
 #endif
   ! sampling for diagnostics
-  rkmrol (il1:il2,1:ilev) = 0.
-  rkhrol (il1:il2,1:ilev) = 0.
-  rkqrol (il1:il2,1:ilev) = 0.
+  phys_arrays%rkmrol (il1:il2,1:ilev) = 0.
+  phys_arrays%rkhrol (il1:il2,1:ilev) = 0.
+  phys_arrays%rkqrol (il1:il2,1:ilev) = 0.
 
 #if defined (use_cosp)
       icosp = 1
@@ -2222,23 +2075,23 @@ real :: eplaunch
 !     * overwrite emiprically-based cdnc by results from pla calculations.
 !
 #if (defined (pfrc) && defined(cdncfrc))
-      zcdn=max(zcdnfrow,1.e+06)
+      zcdn=max(phys_arrays%zcdnfrow,1.e+06)
 #else
-      zcdn=max(zcdnrow,1.e+06)
+      zcdn=max(phys_arrays%zcdnrow,1.e+06)
 #endif
 #endif
   !
   !     * updating tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
+  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
   call cond11(xrow,throw(1,2),qrow(1,2),hrow(1,2),zclf,zcdn, &
               dshj,shj,shtj,rainls,snow,pressg,qlwc, &
               qiwc,tfrow(1,2),dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-              clrfr,zfrain,cvarrow,cvmcrow,cvsgrow,pbltrow,qc,rhc, &
-              clrfs,zfsubl,qcwvar,xlmrow,svarrow, &
-              almcrow,almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
-              ipam,isavls,icosp,itke, &
+              clrfr,zfrain,phys_arrays%cvarrow,phys_arrays%cvmcrow,phys_arrays%cvsgrow,phys_arrays%pbltrow,qc,rhc, &
+              clrfs,zfsubl,qcwvar,phys_arrays%xlmrow,phys_arrays%svarrow, &
+              phys_arrays%almcrow,phys_arrays%almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev,levs, &
+              ipam,isavls,icosp, &
               rmixrol,smixrol,rrefrol,srefrol, &
               aggrol,autrol,cndrol,deprol, &
               evprol,frhrol,frkrol,frsrol, &
@@ -2252,40 +2105,40 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-        aggrow (il,l) = aggrow (il,l) + aggrol (il,l)*saverad
-        autrow (il,l) = autrow (il,l) + autrol (il,l)*saverad
-        cndrow (il,l) = cndrow (il,l) + cndrol (il,l)*saverad
-        deprow (il,l) = deprow (il,l) + deprol (il,l)*saverad
-        evprow (il,l) = evprow (il,l) + evprol (il,l)*saverad
-        frhrow (il,l) = frhrow (il,l) + frhrol (il,l)*saverad
-        frkrow (il,l) = frkrow (il,l) + frkrol (il,l)*saverad
-        frsrow (il,l) = frsrow (il,l) + frsrol (il,l)*saverad
-        mltirow(il,l) = mltirow(il,l) + mltirol(il,l)*saverad
-        mltsrow(il,l) = mltsrow(il,l) + mltsrol(il,l)*saverad
-        raclrow(il,l) = raclrow(il,l) + raclrol(il,l)*saverad
-        rainrow(il,l) = rainrol(il,l)
-        sacirow(il,l) = sacirow(il,l) + sacirol(il,l)*saverad
-        saclrow(il,l) = saclrow(il,l) + saclrol(il,l)*saverad
-        snowrow(il,l) = snowrol(il,l)
-        subrow (il,l) = subrow (il,l) + subrol (il,l)*saverad
-        sedirow(il,l) = sedirow(il,l) + sedirol(il,l)*saverad
+        phys_arrays%aggrow (il,l) = phys_arrays%aggrow (il,l) + aggrol (il,l)*saverad
+        phys_arrays%autrow (il,l) = phys_arrays%autrow (il,l) + autrol (il,l)*saverad
+        phys_arrays%cndrow (il,l) = phys_arrays%cndrow (il,l) + cndrol (il,l)*saverad
+        phys_arrays%deprow (il,l) = phys_arrays%deprow (il,l) + deprol (il,l)*saverad
+        phys_arrays%evprow (il,l) = phys_arrays%evprow (il,l) + evprol (il,l)*saverad
+        phys_arrays%frhrow (il,l) = phys_arrays%frhrow (il,l) + frhrol (il,l)*saverad
+        phys_arrays%frkrow (il,l) = phys_arrays%frkrow (il,l) + frkrol (il,l)*saverad
+        phys_arrays%frsrow (il,l) = phys_arrays%frsrow (il,l) + frsrol (il,l)*saverad
+        phys_arrays%mltirow(il,l) = phys_arrays%mltirow(il,l) + mltirol(il,l)*saverad
+        phys_arrays%mltsrow(il,l) = phys_arrays%mltsrow(il,l) + mltsrol(il,l)*saverad
+        phys_arrays%raclrow(il,l) = phys_arrays%raclrow(il,l) + raclrol(il,l)*saverad
+        phys_arrays%rainrow(il,l) = rainrol(il,l)
+        phys_arrays%sacirow(il,l) = phys_arrays%sacirow(il,l) + sacirol(il,l)*saverad
+        phys_arrays%saclrow(il,l) = phys_arrays%saclrow(il,l) + saclrol(il,l)*saverad
+        phys_arrays%snowrow(il,l) = snowrol(il,l)
+        phys_arrays%subrow (il,l) = phys_arrays%subrow (il,l) + subrol (il,l)*saverad
+        phys_arrays%sedirow(il,l) = phys_arrays%sedirow(il,l) + sedirol(il,l)*saverad
 !
         viterm      = pressg(il)*dshj(il,l)/grav
-        vaggrow(il) = vaggrow(il) + viterm*aggrol (il,l)*saverad
-        vautrow(il) = vautrow(il) + viterm*autrol (il,l)*saverad
-        vcndrow(il) = vcndrow(il) + viterm*cndrol (il,l)*saverad
-        vdeprow(il) = vdeprow(il) + viterm*deprol (il,l)*saverad
-        vevprow(il) = vevprow(il) + viterm*evprol (il,l)*saverad
-        vfrhrow(il) = vfrhrow(il) + viterm*frhrol (il,l)*saverad
-        vfrkrow(il) = vfrkrow(il) + viterm*frkrol (il,l)*saverad
-        vfrsrow(il) = vfrsrow(il) + viterm*frsrol (il,l)*saverad
-        vmlirow(il) = vmlirow(il) + viterm*mltirol(il,l)*saverad
-        vmlsrow(il) = vmlsrow(il) + viterm*mltsrol(il,l)*saverad
-        vrclrow(il) = vrclrow(il) + viterm*raclrol(il,l)*saverad
-        vscirow(il) = vscirow(il) + viterm*sacirol(il,l)*saverad
-        vsclrow(il) = vsclrow(il) + viterm*saclrol(il,l)*saverad
-        vsubrow(il) = vsubrow(il) + viterm*subrol (il,l)*saverad
-         vsedirow(il) = vsedirow(il) + viterm*sedirol (il,l)*saverad
+        phys_arrays%vaggrow(il) = phys_arrays%vaggrow(il) + viterm*aggrol (il,l)*saverad
+        phys_arrays%vautrow(il) = phys_arrays%vautrow(il) + viterm*autrol (il,l)*saverad
+        phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + viterm*cndrol (il,l)*saverad
+        phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + viterm*deprol (il,l)*saverad
+        phys_arrays%vevprow(il) = phys_arrays%vevprow(il) + viterm*evprol (il,l)*saverad
+        phys_arrays%vfrhrow(il) = phys_arrays%vfrhrow(il) + viterm*frhrol (il,l)*saverad
+        phys_arrays%vfrkrow(il) = phys_arrays%vfrkrow(il) + viterm*frkrol (il,l)*saverad
+        phys_arrays%vfrsrow(il) = phys_arrays%vfrsrow(il) + viterm*frsrol (il,l)*saverad
+        phys_arrays%vmlirow(il) = phys_arrays%vmlirow(il) + viterm*mltirol(il,l)*saverad
+        phys_arrays%vmlsrow(il) = phys_arrays%vmlsrow(il) + viterm*mltsrol(il,l)*saverad
+        phys_arrays%vrclrow(il) = phys_arrays%vrclrow(il) + viterm*raclrol(il,l)*saverad
+        phys_arrays%vscirow(il) = phys_arrays%vscirow(il) + viterm*sacirol(il,l)*saverad
+        phys_arrays%vsclrow(il) = phys_arrays%vsclrow(il) + viterm*saclrol(il,l)*saverad
+        phys_arrays%vsubrow(il) = phys_arrays%vsubrow(il) + viterm*subrol (il,l)*saverad
+         phys_arrays%vsedirow(il) = phys_arrays%vsedirow(il) + viterm*sedirol (il,l)*saverad
       end do
       end do
 #endif
@@ -2295,19 +2148,21 @@ real :: eplaunch
 !     * have to be interpolated.
 !
       if(ioxtyp.eq.0) then
-        ohphs  (il1:il2,1:ilev) = ohrow  (il1:il2,1:ilev)
-        h2o2phs(il1:il2,1:ilev) = h2o2row(il1:il2,1:ilev)
-        o3phs  (il1:il2,1:ilev) = o3row  (il1:il2,1:ilev)
-        no3phs (il1:il2,1:ilev) = no3row (il1:il2,1:ilev)
-        hno3phs(il1:il2,1:ilev) = hno3row(il1:il2,1:ilev)
-        nh3phs (il1:il2,1:ilev) = nh3row (il1:il2,1:ilev)
-        nh4phs (il1:il2,1:ilev) = nh4row (il1:il2,1:ilev)
+        ohphs  (il1:il2,1:ilev) = phys_arrays%ohrow  (il1:il2,1:ilev)
+        h2o2phs(il1:il2,1:ilev) = phys_arrays%h2o2row(il1:il2,1:ilev)
+        o3phs  (il1:il2,1:ilev) = phys_arrays%o3row  (il1:il2,1:ilev)
+        no3phs (il1:il2,1:ilev) = phys_arrays%no3row (il1:il2,1:ilev)
+        hno3phs(il1:il2,1:ilev) = phys_arrays%hno3row(il1:il2,1:ilev)
+        nh3phs (il1:il2,1:ilev) = phys_arrays%nh3row (il1:il2,1:ilev)
+        nh4phs (il1:il2,1:ilev) = phys_arrays%nh4row (il1:il2,1:ilev)
       else
 !
 !       * interpolate oxidants to model thermodynamic levels.
 !
-        call oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
-                   ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
+        call oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs,        &
+                   phys_arrays%ohrow,phys_arrays%h2o2row,phys_arrays%o3row, &
+                   phys_arrays%no3row,phys_arrays%hno3row,                  &
+                   phys_arrays%nh3row,phys_arrays%nh4row,                   &
                    pressg,shj,levox,ilev,il1,il2,ilg,ioxtyp)
       endif
 !
@@ -2326,7 +2181,7 @@ real :: eplaunch
     !       *         of choice for "IOZTYP" which applies to radiative ozone.
     !
     ioztyp4=4
-    call ozon15(dummy1,dummy2,o3crow,pressg,shtj,shj, &
+    call ozon15(dummy1,dummy2,phys_arrays%o3crow,pressg,shtj,shj, &
                     levozc,lev,il1,il2,ilg,ioztyp4)
     ozchm(il1:il2,1:ilev) = dummy1(il1:il2,2:ilev+1)
   end if
@@ -2334,26 +2189,26 @@ real :: eplaunch
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw(1,2),qrow(1,2),                   &
-                 sgpp,dshj,shj,cszrow,pressg,                 &
-                 sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
+                 sgpp,dshj,shj,phys_arrays%cszrol,zdayl,pressg,    &
+                 phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
                  hno3phs,nh3phs,nh4phs,isvchem,               &
-                 dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
+                 phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow,zclf,zmratep,zfsnow, &
                  zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                 kount,dtadv,nlatj,     &
+                 kount,dtadv,     &
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
-   call xtchemie6(xrow, throw(1,2),qrow(1,2),zdetrow, &
-                  dshj,shj,cszrow,pressg, &
-                  sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
-                  hno3phs,nh3phs,nh4phs,wdldrow,wdlbrow,wdlorow, &
-                  wdlsrow,slo3row,slhprow,phlrow,isvchem, &
-                  wdl4row,wdl6row,depbrol,dox4row,doxdrow,noxdrow, &
+   call xtchemie6(xrow, throw(1,2),qrow(1,2),phys_arrays%zdetrow, &
+                  dshj,shj,phys_arrays%cszrol,zdayl,pressg, &
+                  phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
+                  hno3phs,nh3phs,nh4phs,phys_arrays%wdldrow,phys_arrays%wdlbrow,phys_arrays%wdlorow, &
+                  phys_arrays%wdlsrow,phys_arrays%slo3row,phys_arrays%slhprow,phys_arrays%phlrow,isvchem, &
+                  phys_arrays%wdl4row,phys_arrays%wdl6row,depbrol,phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow, &
                   zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                  clrfr,clrfs,zfsubl,itrac,kount,dtadv,nlatj,&
+                  clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
                   saverad,ntrac,ilg,il1,il2,ilev,lev, &
   ! The following is used by gas-phase chemistry when it is active.
-                  wflxrow )
+                  wflxrow_ch )
 #endif
 
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
@@ -2380,18 +2235,18 @@ real :: eplaunch
   !     * set clouds (done every icsw steps).
   !
   !      if (lcsw .or. lclw)                                            then
-  call clouds18(ccld, cldrow, rhrow, clwrow, cicrow, &
+  call clouds18(ccld, phys_arrays%cldrow, phys_arrays%rhrow, phys_arrays%clwrow, phys_arrays%cicrow, &
                       wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                       shj, dz, qlwc, qiwc, throw(1,2), hrow(1,2), &
-                      zclf, zcdn, sclfrow, scdnrow, slwcrow, &
+                      zclf, zcdn, phys_arrays%sclfrow, phys_arrays%scdnrow, phys_arrays%slwcrow, &
 #if defined (pla)
 #if defined (pfrc)
-                 pressg, tcvrow, bcicfrow, &
+                 pressg, phys_arrays%tcvrow, phys_arrays%bcicfrow, &
 #else
-                 pressg, tcvrow, bcicrow, &
+                 pressg, phys_arrays%tcvrow, phys_arrays%bcicrow, &
 #endif
 #else
-                 pressg, tcvrow, xrow(1,2,ibcy), &
+                 pressg, phys_arrays%tcvrow, xrow(1,2,ibcy), &
 #endif
                       il1,il2,ilg,ilev,lev,ipam)
   !
@@ -2401,7 +2256,7 @@ real :: eplaunch
   if (switch_gas_chem) then
   ! * Save cloud fractions for chemistry in case radiation is not called
   ! * at every timestep.
-    clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
+    phys_arrays%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
   endif
   !
   do l=1,ilev
@@ -2409,13 +2264,13 @@ real :: eplaunch
       dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
       dqodt         = ( qrow(il,l+1)-qprow(il,l))*rcdt
 #if defined (tprhsc)
-          ttpprow(il,l) = ttpprow(il,l) + dtodt*saverad
+          phys_arrays%ttpprow(il,l) = phys_arrays%ttpprow(il,l) + dtodt*saverad
 #endif
 #if defined (qprhsc)
-          qtpprow(il,l) = qtpprow(il,l) + dqodt*saverad
+          phys_arrays%qtpprow(il,l) = phys_arrays%qtpprow(il,l) + dqodt*saverad
 #endif
-      ttpprol(il,l) = dtodt
-      qtpprol(il,l) = dqodt
+      phys_arrays%ttpprol(il,l) = dtodt
+      phys_arrays%qtpprol(il,l) = dqodt
     end do
   end do
   !
@@ -2424,7 +2279,7 @@ real :: eplaunch
         do l=1,ilev
           do il=il1,il2
             dxodt           = ( xrow(il,l+1,n)-xprow(il,l,n))*rcdt
-            xtpprow(il,l,n) = xtpprow(il,l,n) + dxodt*saverad
+            phys_arrays%xtpprow(il,l,n) = phys_arrays%xtpprow(il,l,n) + dxodt*saverad
           end do
         end do
       end do
@@ -2469,37 +2324,43 @@ real :: eplaunch
   !
   ! * Update tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
+  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 #if (defined(pla) && defined(pam))
-  !
-  ! * Save aerosol burdens before convection.
-  !
-  call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-               dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, ilevp1,msg)
+!
+!     * save aerosol burdens before convection.
+!
+      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
+                   dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msg)
 #endif
   !
-  ! * Deep and shallow convection driver.
+  !     * deep and shallow convection driver.
   !
-  call conv17 (throw(1,2), qrow(1,2), urow, vrow, raindc,             &
-               rainsc, pressg, tcvrow, pbltrow, dshj, shj,            &
-               sgj, shtj(1,2), sgbj, tfrow(1,2), wstrol,              &
-               utendcv, vtendcv, shtj, xrow,                          &
-               dqldt, zxql, rgasv, hno3phs, nh3phs, nh4phs,           &
-               co2chm, ozchm, sso3row, sshprow, sdo3row, sdhprow,     &
-               phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,       &
-               tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,      &
-               wdd4row, wdd6row, wds4row, wds6row, clcvrow, qfxrow,   &
-               tfxrow, wdddrow, wddbrow, wddorow, wddsrow, wdsdrow,   &
-               wdsbrow, wdsorow, wdssrow, cbmfrol, cqfxrow, chfxrow,  &
-               sclfrow, scdnrow, slwcrow, cvmcrow, dmcrow, smcrow,    &
-               dmcurow, dmcdrow, cinhrow, tprow, tcrow, qprow, qcrow, &
-               xprow, xcrow, cscbrol, cdcbrol, dmcrol,                &
-               ilev, ilev-1, lev, ilg, il1, il2, rgas, grav, cpres,   &
-               delt, dtadv, jlat, kount, isvchem, isvconv, saverad,   &
-               ifizcon, ntrac, itrac, ipam, lstag,                    &
-               ! Optional variable for gas-phase chemistry
-               wflxrow)
+      call conv17(throw(1,2),qrow(1,2),urow,vrow,raindc,                                           &
+                  rainsc,pressg,phys_arrays%tcvrow,phys_arrays%pbltrow,dshj,shj,                   &
+                  sgj,shtj(1,2),sgbj,tfrow(1,2),wstrol,                                            &
+                  utendcv,vtendcv,shtj,xrow,                                                       &
+                  dqldt,zxql,hno3phs,nh3phs,nh4phs,                                          &
+                  co2chm,ozchm,phys_arrays%sso3row,phys_arrays%sshprow,                            &
+                  phys_arrays%sdo3row,phys_arrays%sdhprow, phys_arrays%phsrow, phys_arrays%phdrow, &
+                  phys_arrays%caperow, phys_arrays%bcdrow, phys_arrays%bcsrow, phys_arrays%tcdrow, &
+                  phys_arrays%tcsrow,phys_arrays%cdcbrow,                                          &
+                  phys_arrays%cscbrow,depbrol, phys_arrays%bcdrol, phys_arrays%tcdrol,             &
+                  phys_arrays%wdd4row,phys_arrays%wdd6row,phys_arrays%wds4row,phys_arrays%wds6row, &
+                  phys_arrays%clcvrow,phys_arrays%qfxrow,phys_arrays%tfxrow,phys_arrays%wdddrow,   &
+                  phys_arrays%wddbrow,phys_arrays%wddorow,phys_arrays%wddsrow,phys_arrays%wdsdrow, &
+                  phys_arrays%wdsbrow,phys_arrays%wdsorow,phys_arrays%wdssrow,                     &
+                  phys_arrays%cbmfrol,phys_arrays%cqfxrow,phys_arrays%chfxrow,phys_arrays%sclfrow, &
+                  phys_arrays%scdnrow,phys_arrays%slwcrow,phys_arrays%cvmcrow,phys_arrays%dmcrow,  &
+                  phys_arrays%smcrow,phys_arrays%dmcurow,phys_arrays%dmcdrow,phys_arrays%cinhrow,  &
+                  tprow,tcrow,qprow,qcrow,xprow,xcrow,                                             &
+                  phys_arrays%cscbrol, phys_arrays%cdcbrol, phys_arrays%dmcrol,                    &
+                  ilev,ilev-1,lev,ilg,il1,il2,                                                     &
+                  delt,dtadv,jlat,kount,                                           &
+                  isvchem,isvconv,saverad,ifizcon,                                                 &
+                  ntrac,itrac,ipam,lstag,                                                          &
+                  ! Optional variable for gas-phase chemistry
+                  wflxrow_ch)
 
 #if (defined(pla) && defined(pam))
 !
@@ -2521,45 +2382,45 @@ real :: eplaunch
       depbrol(il1:il2)=max(-vbcbrd2(il1:il2),0.)
 #if defined (xtrapla1)
       do il=il1,il2
-        voacrow(il)=voacrow(il)+min(voabrd2(il),0.)*saverad
-        vbccrow(il)=vbccrow(il)+min(vbcbrd2(il),0.)*saverad
-        vascrow(il)=vascrow(il)+min(vasbrd2(il),0.)*saverad
-        vmdcrow(il)=vmdcrow(il)+min(vmdbrd2(il),0.)*saverad
-        vsscrow(il)=vsscrow(il)+min(vssbrd2(il),0.)*saverad
+        phys_arrays%voacrow(il)=phys_arrays%voacrow(il)+min(voabrd2(il),0.)*saverad
+        phys_arrays%vbccrow(il)=phys_arrays%vbccrow(il)+min(vbcbrd2(il),0.)*saverad
+        phys_arrays%vascrow(il)=phys_arrays%vascrow(il)+min(vasbrd2(il),0.)*saverad
+        phys_arrays%vmdcrow(il)=phys_arrays%vmdcrow(il)+min(vmdbrd2(il),0.)*saverad
+        phys_arrays%vsscrow(il)=phys_arrays%vsscrow(il)+min(vssbrd2(il),0.)*saverad
       end do
 #endif
 #endif
   !
   ! * Store detrained water in this timestep.
   !
-  zdetrow(il1:il2, 1:ilev) = dtadv * dqldt(il1:il2, 1:ilev)
+  phys_arrays%zdetrow(il1:il2, 1:ilev) = dtadv * dqldt(il1:il2, 1:ilev)
 
   do l=1,ilev
     do il=il1,il2
 #if defined (tprhsc)
-          ttpmrow(il,l) = ttpmrow(il,l) + tprow(il,l)*saverad
-          ttpcrow(il,l) = ttpcrow(il,l) + tcrow(il,l)*saverad
+          phys_arrays%ttpmrow(il,l) = phys_arrays%ttpmrow(il,l) + tprow(il,l)*saverad
+          phys_arrays%ttpcrow(il,l) = phys_arrays%ttpcrow(il,l) + tcrow(il,l)*saverad
 #endif
       txrow  (il,l) = throw(il,l+1)
 #if defined (qprhsc)
-          qtpmrow(il,l) = qtpmrow(il,l) + qprow(il,l)*saverad
-          qtpcrow(il,l) = qtpcrow(il,l) + qcrow(il,l)*saverad
+          phys_arrays%qtpmrow(il,l) = phys_arrays%qtpmrow(il,l) + qprow(il,l)*saverad
+          phys_arrays%qtpcrow(il,l) = phys_arrays%qtpcrow(il,l) + qcrow(il,l)*saverad
 #endif
       qxrow  (il,l) = qrow(il,l+1)
 #if defined (uprhsc)
           duodt         = ( urow(il,l)-ucrow(il,l))*rcdt
-          utpcrow(il,l) = utpcrow(il,l) + duodt*saverad
+          phys_arrays%utpcrow(il,l) = phys_arrays%utpcrow(il,l) + duodt*saverad
           uxrow  (il,l) = urow(il,l)
 #endif
 #if defined (vprhsc)
           dvodt         = ( vrow(il,l)-vcrow(il,l))*rcdt
-          vtpcrow(il,l) = vtpcrow(il,l) + dvodt*saverad
+          phys_arrays%vtpcrow(il,l) = phys_arrays%vtpcrow(il,l) + dvodt*saverad
           vxrow  (il,l) = vrow(il,l)
 #endif
-      ttpmrol(il,l) = tprow(il,l)
-      ttpcrol(il,l) = tcrow(il,l)
-      qtpmrol(il,l) = qprow(il,l)
-      qtpcrol(il,l) = qcrow(il,l)
+      phys_arrays%ttpmrol(il,l) = tprow(il,l)
+      phys_arrays%ttpcrol(il,l) = tcrow(il,l)
+      phys_arrays%qtpmrol(il,l) = qprow(il,l)
+      phys_arrays%qtpcrol(il,l) = qcrow(il,l)
     end do
   end do
   !
@@ -2567,8 +2428,8 @@ real :: eplaunch
       do n=1,ntrac
         do l=1,ilev
           do il=il1,il2
-            xtpmrow(il,l,n) = xtpmrow(il,l,n) + xprow(il,l,n)*saverad
-            xtpcrow(il,l,n) = xtpcrow(il,l,n) + xcrow(il,l,n)*saverad
+            phys_arrays%xtpmrow(il,l,n) = phys_arrays%xtpmrow(il,l,n) + xprow(il,l,n)*saverad
+            phys_arrays%xtpcrow(il,l,n) = phys_arrays%xtpcrow(il,l,n) + xcrow(il,l,n)*saverad
             xxrow  (il,l,n) = xrow (il,l+1,n)
           end do
         end do
@@ -2586,19 +2447,19 @@ real :: eplaunch
     rain   (i) = rainls(i) + raindc(i) + rainsc(i)
     snow   (i) = max (zero, snow(i))
     prerow (i) = rain(i) + snow(i)
-    pcprow (i) = pcprow (i) + prerow(i)*saverad
-    pcpcrow(i) = pcpcrow(i) + raindc(i)*saverad
-    pcpsrow(i) = pcpsrow(i) + rainsc(i)*saverad
+    phys_arrays%pcprow (i) = phys_arrays%pcprow (i) + prerow(i)*saverad
+    phys_arrays%pcpcrow(i) = phys_arrays%pcpcrow(i) + raindc(i)*saverad
+    phys_arrays%pcpsrow(i) = phys_arrays%pcpsrow(i) + rainsc(i)*saverad
     !
-    pcp3hrow (i) = pcp3hrow (i) + prerow(i)*save3hr
-    pcpc3hrow(i) = pcpc3hrow(i) + raindc(i)*save3hr
-    pcpl3hrow(i) = pcpl3hrow(i) + rainls(i)*save3hr
-    pcps3hrow(i) = pcps3hrow(i) + rainsc(i)*save3hr
+    phys_arrays%pcp3hrow (i) = phys_arrays%pcp3hrow (i) + prerow(i)*save3hr
+    phys_arrays%pcpc3hrow(i) = phys_arrays%pcpc3hrow(i) + raindc(i)*save3hr
+    phys_arrays%pcpl3hrow(i) = phys_arrays%pcpl3hrow(i) + rainls(i)*save3hr
+    phys_arrays%pcps3hrow(i) = phys_arrays%pcps3hrow(i) + rainsc(i)*save3hr
 
     !         * sample the precipitation
 
-    pcprol(i)  = prerow(i)
-    pcpcrol(i) = raindc(i)
+    phys_arrays%pcprol(i)  = prerow(i)
+    phys_arrays%pcpcrol(i) = raindc(i)
     !
     !         * surface wind speed with gustiness factor (now only
     !         * done once and used else where consistently).
@@ -2613,9 +2474,9 @@ real :: eplaunch
   if (ishf/=0) then
     savehf         = 1./real(ishf)
     do i=il1,il2
-      pchfrow(i)    = pchfrow(i) + raindc(i)*savehf
-      plhfrow(i)    = plhfrow(i) + rainls(i)*savehf
-      pshfrow(i)    = pshfrow(i) + rainsc(i)*savehf
+      phys_arrays%pchfrow(i)    = phys_arrays%pchfrow(i) + raindc(i)*savehf
+      phys_arrays%plhfrow(i)    = phys_arrays%plhfrow(i) + rainls(i)*savehf
+      phys_arrays%pshfrow(i)    = phys_arrays%pshfrow(i) + rainsc(i)*savehf
     end do
   end if
 #if defined (carbon)
@@ -2629,26 +2490,29 @@ real :: eplaunch
   if (switch_gas_chem) then
 
     ! Distribute the aircraft emissions across the model levels
-    call acemlev (acemphs, acemrow, pressg, shtj, throw, rgas, &
+    call acemlev (acemphs, phys_arrays%acemrow, pressg, shtj, throw, rgas, &
                   grav, ilg, il1, il2, ilev, lev)
 
     ! Interpolate specified stratospheric aerosols onto model levels
-    call ssadlev (ssadphs, ssadrow, pressg, shj, ilev, il1, il2, ilg)
+    call ssadlev (ssadphs, phys_arrays%ssadrow, pressg, shj, ilev, il1, il2, ilg)
 
     ! Interpolate sulphate field onto model levels
-    call sfsalev (sfsaphs, sfsarow, pressg, shj, ilev, il1, il2, ilg)
+    call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev, il1, il2, ilg)
 
     ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
     ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
     ! The gas-phase chemistry includes emissions and dry deposition.
-    call chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow, &
-                wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,    &
-                sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,  &
+    phys_arrays%wflxrow = wflxrow_ch
+    call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
+                phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
+                emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
+                phys_arrays%vdsfrow, sfsaphs, phys_arrays%clifrow, &
+                phys_arrays%csalrol, ssadphs, pressg, shj, shtj,  &
                 throw, tfrow, cszchem, dtadv, savetr, &
-                iday, kount, il1, il2, lev, msg, nbs, linto3, lpphc)
+                iday, kount, il1, il2, lev, msg, nbs)
 
     ! Take copy of ozone in lowest model layer for high-frequency output
-    schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
+    phys_arrays%schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
   endif
 
   !=======================================================================
@@ -2663,8 +2527,8 @@ real :: eplaunch
 !     * few numbers.
 
          do ii = 1, 30
-            call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                    iseedrow(1,3),iseedrow(1,4), &
+            call kissvec(phys_arrays%iseedrow(1,1),phys_arrays%iseedrow(1,2), &
+                    phys_arrays%iseedrow(1,3),phys_arrays%iseedrow(1,4), &
                     randumb,il1,il2,ilg)
          end do
 
@@ -2682,8 +2546,8 @@ real :: eplaunch
          call cld_gen_driver3(ncldy, clw_sub, cic_sub, & ! output
  rlc_cf, rlc_cw, sigma_qcw, & ! input
  ipph, ioverlap, & ! input
- cldrow, shj, shtj, clwrow, cicrow, &
-                         unotnd, pressg, iseedrow, &
+ phys_arrays%cldrow, shj, shtj, phys_arrays%clwrow, phys_arrays%cicrow, &
+                         unotnd, pressg, phys_arrays%iseedrow, &
                          il1, il2, ilg, ilev, lev, nxloc, mtop)
 
 !        * although it will increase the memory usage a bit,
@@ -2706,7 +2570,7 @@ real :: eplaunch
   !     * interpolate radiative ozone to model levels every radiation step.
   !
   if (lcsw .or. lclw) then
-    call ozon15(ozphs,oztop,ozrow,pressg,shtj,shj, &
+    call ozon15(ozphs,oztop,phys_arrays%ozrow,pressg,shtj,shj, &
                     levoz,lev,il1,il2,ilg,ioztyp)
     !
 #if defined (explvol)
@@ -2719,22 +2583,22 @@ real :: eplaunch
                                     sw_ssa_sa, &
                                     sw_g_sa, &
                                     lw_abs_sa, &
-                                    w055_vtau_sa_rol, &
-                                    w110_vtau_sa_rol, &
-                                    w055_ext_gcm_sa_rol, &
-                                    w110_ext_gcm_sa_rol, &
-                                    sw_ext_sa_row, & ! input
-                                    sw_ssa_sa_row, &
-                                    sw_g_sa_row, &
-                                    lw_ext_sa_row, &
-                                    lw_ssa_sa_row, &
-                                    w055_ext_sa_row, &
-                                    w110_ext_sa_row, &
-                                    pressure_sa_row, &
+                                    phys_arrays%w055_vtau_sa_rol, &
+                                    phys_arrays%w110_vtau_sa_rol, &
+                                    phys_arrays%w055_ext_gcm_sa_rol, &
+                                    phys_arrays%w110_ext_gcm_sa_rol, &
+                                    phys_arrays%sw_ext_sa_row, & ! input
+                                    phys_arrays%sw_ssa_sa_row, &
+                                    phys_arrays%sw_g_sa_row, &
+                                    phys_arrays%lw_ext_sa_row, &
+                                    phys_arrays%lw_ssa_sa_row, &
+                                    phys_arrays%w055_ext_sa_row, &
+                                    phys_arrays%w110_ext_sa_row, &
+                                    phys_arrays%pressure_sa_row, &
                                     shtj, &
                                     shj, &
                                     dz, &
-                                    troprow, &
+                                    phys_arrays%troprow, &
                                     pressg, &
                                     ilg, &
                                     il1, &
@@ -2760,8 +2624,8 @@ real :: eplaunch
 
 #if (defined(xtrals))
 ! compute the 3d cloud microphysical properties
-      call cloud_props_3d(rliqrol,ricerol,cliqrol, & ! output
- cicerol,rlncrol, &
+      call cloud_props_3d(phys_arrays%rliqrol,phys_arrays%ricerol,phys_arrays%cliqrol, & ! output
+ phys_arrays%cicerol,phys_arrays%rlncrol, &
                      clw_sub, cic_sub, rel_sub, & ! input
  rei_sub, cldcdd, &
                      cldwatmin, ilg, il1, il2, ilev, &
@@ -2769,16 +2633,16 @@ real :: eplaunch
 
 ! compute the cloud top effective radius for liquid and ice clouds
 
-      call cloud_top_props(reliqrol,reicerol,cldliqrol, & ! output
- cldicerol,ctlncrol, &
-                      cllncrol, &
+      call cloud_top_props(phys_arrays%reliqrol,phys_arrays%reicerol,phys_arrays%cldliqrol, & ! output
+ phys_arrays%cldicerol,phys_arrays%ctlncrol, &
+                      phys_arrays%cllncrol, &
                       clw_sub, cic_sub, rel_sub, & ! input
  rei_sub, cldcdd, dz, &
                       cldwatmin, ilg, il1, il2, ilev, &
                       nxloc)
 #endif
 #if defined (use_mcica)
-      call total_cld_frac2(cldtrol,cldorol,clwtrol,cictrol, & ! output
+      call total_cld_frac2(phys_arrays%cldtrol,phys_arrays%cldorol,phys_arrays%clwtrol,phys_arrays%cictrol, & ! output
  clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
  cldwatmin, ilg, il1, il2, ilev, nxloc)
 #endif
@@ -2789,7 +2653,7 @@ real :: eplaunch
 !     * cannot be easily reproduced in a non-mcica world.
 !
       do il = il1, il2
-         cldorol(il)=cldtrol(il)
+         phys_arrays%cldorol(il)=phys_arrays%cldtrol(il)
       end do ! il
 #endif
     !====================================================================
@@ -2834,77 +2698,77 @@ real :: eplaunch
     !
     !     * updating tfrow to be consistent with modified throw.
     !
-    call thcal4 (throwx,tfrow,unotnd,gtrow, &
+    call thcal4 (throwx,tfrow,unotnd,phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 #if defined (pla)
 #if defined (pfrc)
 #if defined (amradfrc)
-      aerin(:,:,1)=amldfrow
-      aerin(:,:,2)=reamfrow
-      aerin(:,:,3)=veamfrow
-      aerin(:,:,4)=fr1frow
-      aerin(:,:,5)=fr2frow
+      aerin(:,:,1)=phys_arrays%amldfrow
+      aerin(:,:,2)=phys_arrays%reamfrow
+      aerin(:,:,3)=phys_arrays%veamfrow
+      aerin(:,:,4)=phys_arrays%fr1frow
+      aerin(:,:,5)=phys_arrays%fr2frow
 #else
-      aerin(:,:,1)=amldrow
-      aerin(:,:,2)=reamrow
-      aerin(:,:,3)=veamrow
-      aerin(:,:,4)=fr1row
-      aerin(:,:,5)=fr2row
+      aerin(:,:,1)=phys_arrays%amldrow
+      aerin(:,:,2)=phys_arrays%reamrow
+      aerin(:,:,3)=phys_arrays%veamrow
+      aerin(:,:,4)=phys_arrays%fr1row
+      aerin(:,:,5)=phys_arrays%fr2row
 #endif
 #if defined (ssradfrc)
-      aerin(:,:,6)=ssldfrow
-      aerin(:,:,7)=ressfrow
-      aerin(:,:,8)=vessfrow
+      aerin(:,:,6)=phys_arrays%ssldfrow
+      aerin(:,:,7)=phys_arrays%ressfrow
+      aerin(:,:,8)=phys_arrays%vessfrow
 #else
-      aerin(:,:,6)=ssldrow
-      aerin(:,:,7)=ressrow
-      aerin(:,:,8)=vessrow
+      aerin(:,:,6)=phys_arrays%ssldrow
+      aerin(:,:,7)=phys_arrays%ressrow
+      aerin(:,:,8)=phys_arrays%vessrow
 #endif
 #if defined (dsradfrc)
-      aerin(:,:,9)=dsldfrow
-      aerin(:,:,10)=redsfrow
-      aerin(:,:,11)=vedsfrow
+      aerin(:,:,9)=phys_arrays%dsldfrow
+      aerin(:,:,10)=phys_arrays%redsfrow
+      aerin(:,:,11)=phys_arrays%vedsfrow
 #else
-      aerin(:,:,9)=dsldrow
-      aerin(:,:,10)=redsrow
-      aerin(:,:,11)=vedsrow
+      aerin(:,:,9)=phys_arrays%dsldrow
+      aerin(:,:,10)=phys_arrays%redsrow
+      aerin(:,:,11)=phys_arrays%vedsrow
 #endif
 #if defined (bcradfrc)
-      aerin(:,:,12)=bcldfrow
-      aerin(:,:,13)=rebcfrow
-      aerin(:,:,14)=vebcfrow
+      aerin(:,:,12)=phys_arrays%bcldfrow
+      aerin(:,:,13)=phys_arrays%rebcfrow
+      aerin(:,:,14)=phys_arrays%vebcfrow
 #else
-      aerin(:,:,12)=bcldrow
-      aerin(:,:,13)=rebcrow
-      aerin(:,:,14)=vebcrow
+      aerin(:,:,12)=phys_arrays%bcldrow
+      aerin(:,:,13)=phys_arrays%rebcrow
+      aerin(:,:,14)=phys_arrays%vebcrow
 #endif
 #if defined (ocradfrc)
-      aerin(:,:,15)=ocldfrow
-      aerin(:,:,16)=reocfrow
-      aerin(:,:,17)=veocfrow
+      aerin(:,:,15)=phys_arrays%ocldfrow
+      aerin(:,:,16)=phys_arrays%reocfrow
+      aerin(:,:,17)=phys_arrays%veocfrow
 #else
-      aerin(:,:,15)=ocldrow
-      aerin(:,:,16)=reocrow
-      aerin(:,:,17)=veocrow
+      aerin(:,:,15)=phys_arrays%ocldrow
+      aerin(:,:,16)=phys_arrays%reocrow
+      aerin(:,:,17)=phys_arrays%veocrow
 #endif
 #else
-      aerin(:,:,1)=amldrow
-      aerin(:,:,2)=reamrow
-      aerin(:,:,3)=veamrow
-      aerin(:,:,4)=fr1row
-      aerin(:,:,5)=fr2row
-      aerin(:,:,6)=ssldrow
-      aerin(:,:,7)=ressrow
-      aerin(:,:,8)=vessrow
-      aerin(:,:,9)=dsldrow
-      aerin(:,:,10)=redsrow
-      aerin(:,:,11)=vedsrow
-      aerin(:,:,12)=bcldrow
-      aerin(:,:,13)=rebcrow
-      aerin(:,:,14)=vebcrow
-      aerin(:,:,15)=ocldrow
-      aerin(:,:,16)=reocrow
-      aerin(:,:,17)=veocrow
+      aerin(:,:,1)=phys_arrays%amldrow
+      aerin(:,:,2)=phys_arrays%reamrow
+      aerin(:,:,3)=phys_arrays%veamrow
+      aerin(:,:,4)=phys_arrays%fr1row
+      aerin(:,:,5)=phys_arrays%fr2row
+      aerin(:,:,6)=phys_arrays%ssldrow
+      aerin(:,:,7)=phys_arrays%ressrow
+      aerin(:,:,8)=phys_arrays%vessrow
+      aerin(:,:,9)=phys_arrays%dsldrow
+      aerin(:,:,10)=phys_arrays%redsrow
+      aerin(:,:,11)=phys_arrays%vedsrow
+      aerin(:,:,12)=phys_arrays%bcldrow
+      aerin(:,:,13)=phys_arrays%rebcrow
+      aerin(:,:,14)=phys_arrays%vebcrow
+      aerin(:,:,15)=phys_arrays%ocldrow
+      aerin(:,:,16)=phys_arrays%reocrow
+      aerin(:,:,17)=phys_arrays%veocrow
 #endif
 #else
       aerin(:,:,1)=xrow(:,2:ilev+1,iso4)
@@ -2919,43 +2783,53 @@ real :: eplaunch
 #endif
     itilerad=1
     if (itilerad==0)    call xit('PHYSICI',-15)
-    call raddriv10(hrsrow, hrlrow, hrscrow, hrlcrow, &
+    call raddriv10(phys_arrays%hrsrow, phys_arrays%hrlrow, phys_arrays%hrscrow, phys_arrays%hrlcrow, &
                      hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row, &
                      hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow, &
-                     fsaurol,fsadrol,flaurol,fladrol, &
-                     fscurol,fscdrol,flcurol,flcdrol, &
-                     fsgrol, fsdrol, fsfrol, fsvrol, fsirol, &
-                     fdlrol, flgrol, fdlcrol, csbrol, clbrol, &
-                     fsrrol, fsrcrol, olrrol, olrcrol, &
-                     parrol, csdrol, csfrol, fslorol, &
-                     fsamrol, flamrol, fsorol, &
-                     fsdbrol, fsfbrol, csdbrol, csfbrol, fssbrol, &
-                     fsscbrol,wrkarol,wrkbrol, &
-                     fsgrot, fsdrot, fsfrot, fsvrot, fsirot, &
-                     fdlrot, flgrot, fdlcrot, csbrot, clbrot, &
-                     parrot, csdrot, csfrot, &
-                     fsdbrot, fsfbrot, csdbrot, csfbrot, fssbrot, &
-                     fsscbrot,tbndrol,ea55rol, &
+                     phys_arrays%fsaurol,phys_arrays%fsadrol,phys_arrays%flaurol,phys_arrays%fladrol,   &
+                     phys_arrays%fscurol,phys_arrays%fscdrol,phys_arrays%flcurol,phys_arrays%flcdrol,   &
+                     phys_arrays%fsgrol, phys_arrays%fsdrol, phys_arrays%fsfrol, phys_arrays%fsvrol,    &
+                     phys_arrays%fsirol, phys_arrays%fdlrol, phys_arrays%flgrol, phys_arrays%fdlcrol,   &
+                     phys_arrays%csbrol, phys_arrays%clbrol, phys_arrays%fsrrol, phys_arrays%fsrcrol,   &
+                     phys_arrays%olrrol, phys_arrays%olrcrol, phys_arrays%parrol, phys_arrays%csdrol,   &
+                     phys_arrays%csfrol, phys_arrays%fslorol, phys_arrays%fsamrol, phys_arrays%flamrol, &
+                     phys_arrays%fsorol, phys_arrays%fsdbrol, phys_arrays%fsfbrol, phys_arrays%csdbrol, &
+                     phys_arrays%csfbrol, phys_arrays%fssbrol,phys_arrays%fsscbrol,phys_arrays%wrkarol, &
+                     phys_arrays%wrkbrol, phys_arrays%fsgrot, phys_arrays%fsdrot, phys_arrays%fsfrot,   &
+                     phys_arrays%fsvrot, phys_arrays%fsirot, phys_arrays%fdlrot, phys_arrays%flgrot,    &
+                     phys_arrays%fdlcrot, phys_arrays%csbrot, phys_arrays%clbrot,                       &
+                     phys_arrays%parrot, phys_arrays%csdrot, phys_arrays%csfrot,                        &
+                     phys_arrays%fsdbrot, phys_arrays%fsfbrot, phys_arrays%csdbrot, phys_arrays%csfbrot,&
+                     phys_arrays%fssbrot, phys_arrays%fsscbrot,phys_arrays%tbndrol,phys_arrays%ea55rol, &
                      shtj, tfrow, shj, dshj, dz, unotnd, ozphs(1,2), &
                      qc, co2rox, ch4rox, n2orox, &
                      f11rox, f12rox, f113rox, f114rox, &
                      ccld, rhc, anu, eta, aerin, idimr, ipam, &
-                     exb1rol,exb2rol,exb3rol,exb4rol,exb5rol,exbtrol, &
-                     odb1rol,odb2rol,odb3rol,odb4rol,odb5rol,odbtrol,odbvrol, &
-                     ofb1rol,ofb2rol,ofb3rol,ofb4rol,ofb5rol,ofbtrol, &
-                     abb1rol,abb2rol,abb3rol,abb4rol,abb5rol,abbtrol, &
-                     exs1rol,exs2rol,exs3rol,exs4rol,exs5rol,exstrol, &
-                     ods1rol,ods2rol,ods3rol,ods4rol,ods5rol,odstrol,odsvrol, &
-                     ofs1rol,ofs2rol,ofs3rol,ofs4rol,ofs5rol,ofstrol, &
-                     abs1rol,abs2rol,abs3rol,abs4rol,abs5rol,abstrol, &
+                     phys_arrays%exb1rol,phys_arrays%exb2rol,phys_arrays%exb3rol, &
+                     phys_arrays%exb4rol,phys_arrays%exb5rol,phys_arrays%exbtrol, &
+                     phys_arrays%odb1rol,phys_arrays%odb2rol,phys_arrays%odb3rol, &
+                     phys_arrays%odb4rol,phys_arrays%odb5rol,phys_arrays%odbtrol,phys_arrays%odbvrol, &
+                     phys_arrays%ofb1rol,phys_arrays%ofb2rol,phys_arrays%ofb3rol, &
+                     phys_arrays%ofb4rol,phys_arrays%ofb5rol,phys_arrays%ofbtrol, &
+                     phys_arrays%abb1rol,phys_arrays%abb2rol,phys_arrays%abb3rol, &
+                     phys_arrays%abb4rol,phys_arrays%abb5rol,phys_arrays%abbtrol, &
+                     phys_arrays%exs1rol,phys_arrays%exs2rol,phys_arrays%exs3rol, &
+                     phys_arrays%exs4rol,phys_arrays%exs5rol,phys_arrays%exstrol, &
+                     phys_arrays%ods1rol,phys_arrays%ods2rol,phys_arrays%ods3rol, &
+                     phys_arrays%ods4rol,phys_arrays%ods5rol,phys_arrays%odstrol,phys_arrays%odsvrol, &
+                     phys_arrays%ofs1rol,phys_arrays%ofs2rol,phys_arrays%ofs3rol, &
+                     phys_arrays%ofs4rol,phys_arrays%ofs5rol,phys_arrays%ofstrol, &
+                     phys_arrays%abs1rol,phys_arrays%abs2rol,phys_arrays%abs3rol, &
+                     phys_arrays%abs4rol,phys_arrays%abs5rol,phys_arrays%abstrol, &
                      isvaod,imam, &
-                     salbrol, csalrol, pressg, gtrow, oztop, cszrow, &
-                     solv, iexplvol, ivtau, vtaurow, troprow, &
+                     phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, &
+                     phys_arrays%cszrol, &
+                     solv, iexplvol, ivtau, phys_arrays%vtaurow, phys_arrays%troprow, &
                      sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa, &
-                     emisrow, cldtrol, radj, wcdw, &
+                     phys_arrays%emisrow, phys_arrays%cldtrol, radj, wcdw, &
                      rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
-                     salbrot, csalrot, emisrot, gtrot, farerot, &
-                     colnum_sw, colnum_lw, max_sam, iseedrow, &
+                     phys_arrays%salbrot, phys_arrays%csalrot, phys_arrays%emisrot, phys_arrays%gtrot, phys_arrays%farerot, &
+                     colnum_sw, colnum_lw, max_sam, phys_arrays%iseedrow, &
                      lcsw, lclw, il1, il2, ilg, ilev, lev, nxloc, im, &
                      solar_c, cldwatmin, ivers, jlat, kount, &
                      mcica, iradforce, irad_flux_profs, iactive_rt, &
@@ -2981,12 +2855,12 @@ real :: eplaunch
  shj, &
                          shtj, &
                          cldcdd, & ! liquid cloud droplet number concentration
- phisrow, & ! geopotential height of surface
+ phys_arrays%phisrow, & ! geopotential height of surface
  pressg, & ! surface pressure ! 2d input
- cszrow, & ! cosine of solar zenith angle
- gtrow, & ! surface temperature
- farerot(:,iowat), & ! open ocean fraction
- emisrow, & ! surface emissivity
+ phys_arrays%cszrol, & ! cosine of solar zenith angle
+ phys_arrays%gtrow, & ! surface temperature
+ phys_arrays%farerot(:,iowat), & ! open ocean fraction
+ phys_arrays%emisrow, & ! surface emissivity
  radj, & ! latitude in radians
  dlonrow, & ! longitide in degrees
  iceres, & ! flag that gridbox under swath
@@ -3009,10 +2883,10 @@ real :: eplaunch
 
          do k = 1, ilev
             do il = il1, il2
-               rmixrow(il,k) = rmixrow(il,k)+rmixrol(il,k)*savecosp
-               smixrow(il,k) = smixrow(il,k)+smixrol(il,k)*savecosp
-               rrefrow(il,k) = rrefrow(il,k)+rrefrol(il,k)*savecosp
-               srefrow(il,k) = srefrow(il,k)+srefrol(il,k)*savecosp
+               phys_arrays%rmixrow(il,k) = phys_arrays%rmixrow(il,k)+rmixrol(il,k)*savecosp
+               phys_arrays%smixrow(il,k) = phys_arrays%smixrow(il,k)+smixrol(il,k)*savecosp
+               phys_arrays%rrefrow(il,k) = phys_arrays%rrefrow(il,k)+rrefrol(il,k)*savecosp
+               phys_arrays%srefrow(il,k) = phys_arrays%srefrow(il,k)+srefrol(il,k)*savecosp
             end do
          end do
       end if
@@ -3035,20 +2909,20 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-        hrslte(il,l)=hrsrow(il,l)
-        hrllte(il,l)=hrlrow(il,l)
+        hrslte(il,l)=phys_arrays%hrsrow(il,l)
+        hrllte(il,l)=phys_arrays%hrlrow(il,l)
       end do
       end do
 !
 !     * updating tfrow to be consistent with modified throw.
 !
-      call thcal4 (throwx,tfrow,unotnd,gtrow, &
+      call thcal4 (throwx,tfrow,unotnd,phys_arrays%gtrow, &
               shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 !
-      call mamrad4(hrsrow, hrlrow, &
+      call mamrad4(phys_arrays%hrsrow, phys_arrays%hrlrow, &
               hrsh2orow, hrso3row, hrsco2row, hrso2row, &
               hrlh2orow, hrlo3row, hrlco2row, hrlch4row, hrln2orow, &
-              unotnd, cszrow, &
+              unotnd, phys_arrays%cszrol, &
               xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
               cpvf, gvf, co2vf, &
               effh, effsrc, to2, effo2nir, &
@@ -3063,16 +2937,16 @@ real :: eplaunch
 !     * absorption due to non-lte for budget purposes.
 !
       do il=il1,il2
-        fsanrol(il) = dshj(il,1) * (hrsrow(il,1)-hrslte(il,1))
-        flanrol(il) = dshj(il,1) * (hrlrow(il,1)-hrllte(il,1))
+        phys_arrays%fsanrol(il) = dshj(il,1) * (phys_arrays%hrsrow(il,1)-hrslte(il,1))
+        phys_arrays%flanrol(il) = dshj(il,1) * (phys_arrays%hrlrow(il,1)-hrllte(il,1))
       end do
 !
 !     * process remaining levels and accumulate sigma vertical integrals.
 !
       do l=2,ilev
       do il=il1,il2
-        fsanrol(il) = fsanrol(il)+dshj(il,l)*(hrsrow(il,l)-hrslte(il,l))
-        flanrol(il) = flanrol(il)+dshj(il,l)*(hrlrow(il,l)-hrllte(il,l))
+        phys_arrays%fsanrol(il) = phys_arrays%fsanrol(il)+dshj(il,l)*(phys_arrays%hrsrow(il,l)-hrslte(il,l))
+        phys_arrays%flanrol(il) = phys_arrays%flanrol(il)+dshj(il,l)*(phys_arrays%hrlrow(il,l)-hrllte(il,l))
       end do
       end do
 #else
@@ -3083,8 +2957,8 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-        fsanrol(il) = 0.
-        flanrol(il) = 0.
+        phys_arrays%fsanrol(il) = 0.
+        phys_arrays%flanrol(il) = 0.
       end do
       end do
 #endif
@@ -3125,16 +2999,19 @@ real :: eplaunch
             !--- add t_* - t_o to the current control temp
             !--- using wrk_r as temporary space
             wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
-                             + rdtrom_r(il1:il2,1:ilev,nrf)
-            call thcal4 (throw_r, tfrow_r, wrk_r, gtrow, &
+                             + phys_arrays%rdtrom_r(il1:il2,1:ilev,nrf)
+            call thcal4 (throw_r, tfrow_r, wrk_r, phys_arrays%gtrow, &
                     shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
           else
-            call thcal4 (throw_r, tfrow_r, unotnd, gtrow, &
+            call thcal4 (throw_r, tfrow_r, unotnd, phys_arrays%gtrow, &
                     shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
           end if
 
-          !--- get ghg concentrations for this scenario type
-          call ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
+        !--- get ghg concentrations in mass mixing ratios for this scenario type
+        call ghg_scenario3(nrf, solar_c_t, rmco2_t, rmch4_t, rmn2o_t, rmf11_t, rmf12_t, &
+                           rmf113_t, rmf114_t, &
+                           rmso4, rmssa, rmssc, rmdua, rmduc, rmbco, rmbcy, rmoco, rmocy, &
+                           rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss)
 !
           do l=1,ilev+1
           do il=il1,il2
@@ -3150,36 +3027,26 @@ real :: eplaunch
           end do
           end do
 !
-          !--- convert these ghg concentrations to mixing ratios
-          if (trim(adjustl(rf_scenario))=='AERORF') then
-             call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                     f12_ppm, f113_ppm, f114_ppm)
-          else
-             call set_mmr(co2_ppm_t, ch4_ppm_t, n2o_ppm_t, f11_ppm_t, &
-                     f12_ppm_t, f113_ppm_t, f114_ppm_t)
-          end if
+!       * fill the ghg rox variables with mass mixing ratios RF's ghg_scenario3
+!       * This is a temporary kludge to get 3d values of ghg variables into the
+!       * radiation. Once the radiation has been tested and the need for advected
+!       * co2 etc arises, some or all of these arrays need to be converted to tracers.
 !
-!         * fill the ghg rox variables with mass mixing ratios from the
-!         * /tracer/ common block. this is a temporary kludge to get 3d
-!         * values of ghg variables into the radiation. once the radiation
-!         * has been tested and the need for advected co2 etc arises, some
-!         * or all of these arrays need to be converted to tracers.
-!
-          co2rox (1:ilg,1:ilev) = rmco2
-          ch4rox (1:ilg,1:ilev) = rmch4
-          n2orox (1:ilg,1:ilev) = rmn2o
-          f11rox (1:ilg,1:ilev) = rmf11
-          f12rox (1:ilg,1:ilev) = rmf12
-          f113rox(1:ilg,1:ilev) = rmf113
-          f114rox(1:ilg,1:ilev) = rmf114
+        co2rox (1:ilg,1:ilev) = rmco2_t
+        ch4rox (1:ilg,1:ilev) = rmch4_t
+        n2orox (1:ilg,1:ilev) = rmn2o_t
+        f11rox (1:ilg,1:ilev) = rmf11_t
+        f12rox (1:ilg,1:ilev) = rmf12_t
+        f113rox(1:ilg,1:ilev) = rmf113_t
+        f114rox(1:ilg,1:ilev) = rmf114_t
 
-          !--- parrol (photosynthetic active radiation) is assigned in raddriv6
-          !--- and gets carried between calls to physics via pack/unpack but is
-          !--- zeroed each time it goes into raddriv5 and it does not appear
-          !--- to be used else where in the code. use a temp variable parrol_r
-          !--- for this call just to be safe.
+        !--- parrol (photosynthetic active radiation) is assigned in raddriv6
+        !--- and gets carried between calls to physics via pack/unpack but is
+        !--- zeroed each time it goes into raddriv5 and it does not appear
+        !--- to be used else where in the code. use a temp variable parrol_r
+        !--- for this call just to be safe.
 
-          iactive_rt = 0
+        iactive_rt = 0
 #ifndef pla
           aerin(:,:,1)=xrso4_r(:,2:ilev+1)
           aerin(:,:,2)=xrssa_r(:,2:ilev+1)
@@ -3194,84 +3061,84 @@ real :: eplaunch
 #ifdef pam
       if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=amldrow
-        aerin(:,:,2)=reamrow
-        aerin(:,:,3)=veamrow
-        aerin(:,:,4)=fr1row
-        aerin(:,:,5)=fr2row
+        aerin(:,:,1)=phys_arrays%amldrow
+        aerin(:,:,2)=phys_arrays%reamrow
+        aerin(:,:,3)=phys_arrays%veamrow
+        aerin(:,:,4)=phys_arrays%fr1row
+        aerin(:,:,5)=phys_arrays%fr2row
       else if (nint(rmso4i)==0 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==0) then
         aerin(:,:,1)=0.
-        aerin(:,:,2)=reamrow
-        aerin(:,:,3)=veamrow
-        aerin(:,:,4)=fr1row
-        aerin(:,:,5)=fr2row
+        aerin(:,:,2)=phys_arrays%reamrow
+        aerin(:,:,3)=phys_arrays%veamrow
+        aerin(:,:,4)=phys_arrays%fr1row
+        aerin(:,:,5)=phys_arrays%fr2row
       else if (nint(rmso4i)==0 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=sulirow
-        aerin(:,:,2)=rsuirow
-        aerin(:,:,3)=vsuirow
-        aerin(:,:,4)=f1surow
-        aerin(:,:,5)=f2surow
+        aerin(:,:,1)=phys_arrays%sulirow
+        aerin(:,:,2)=phys_arrays%rsuirow
+        aerin(:,:,3)=phys_arrays%vsuirow
+        aerin(:,:,4)=phys_arrays%f1surow
+        aerin(:,:,5)=phys_arrays%f2surow
       else if (nint(rmso4i)==1 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=bclirow
-        aerin(:,:,2)=rbcirow
-        aerin(:,:,3)=vbcirow
-        aerin(:,:,4)=f1bcrow
-        aerin(:,:,5)=f2bcrow
+        aerin(:,:,1)=phys_arrays%bclirow
+        aerin(:,:,2)=phys_arrays%rbcirow
+        aerin(:,:,3)=phys_arrays%vbcirow
+        aerin(:,:,4)=phys_arrays%f1bcrow
+        aerin(:,:,5)=phys_arrays%f2bcrow
       else if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==0) then
-        aerin(:,:,1)=oclirow
-        aerin(:,:,2)=rocirow
-        aerin(:,:,3)=vocirow
-        aerin(:,:,4)=f1ocrow
-        aerin(:,:,5)=f2ocrow
+        aerin(:,:,1)=phys_arrays%oclirow
+        aerin(:,:,2)=phys_arrays%rocirow
+        aerin(:,:,3)=phys_arrays%vocirow
+        aerin(:,:,4)=phys_arrays%f1ocrow
+        aerin(:,:,5)=phys_arrays%f2ocrow
       else
         call xit('PHYSICI',-41)
       end if
-      aerin(:,:,6)=ssldrow*rmss
-      aerin(:,:,7)=ressrow*rmss
-      aerin(:,:,8)=vessrow*rmss
-      aerin(:,:,9)=dsldrow*rmdu
-      aerin(:,:,10)=redsrow*rmdu
-      aerin(:,:,11)=vedsrow*rmdu
-      aerin(:,:,12)=bcldrow*rmbc
-      aerin(:,:,13)=rebcrow*rmbc
-      aerin(:,:,14)=vebcrow*rmbc
-      aerin(:,:,15)=ocldrow*rmoc
-      aerin(:,:,16)=reocrow*rmoc
-      aerin(:,:,17)=veocrow*rmoc
+      aerin(:,:,6)=phys_arrays%ssldrow*rmss
+      aerin(:,:,7)=phys_arrays%ressrow*rmss
+      aerin(:,:,8)=phys_arrays%vessrow*rmss
+      aerin(:,:,9)=phys_arrays%dsldrow*rmdu
+      aerin(:,:,10)=phys_arrays%redsrow*rmdu
+      aerin(:,:,11)=phys_arrays%vedsrow*rmdu
+      aerin(:,:,12)=phys_arrays%bcldrow*rmbc
+      aerin(:,:,13)=phys_arrays%rebcrow*rmbc
+      aerin(:,:,14)=phys_arrays%vebcrow*rmbc
+      aerin(:,:,15)=phys_arrays%ocldrow*rmoc
+      aerin(:,:,16)=phys_arrays%reocrow*rmoc
+      aerin(:,:,17)=phys_arrays%veocrow*rmoc
 #else
       if (nint(rmso4i)==1 .and. nint(rmbci)==1 &
  .and. nint(rmoci)==1) then
-        aerin(:,:,1)=amldfrow
-        aerin(:,:,2)=reamfrow
-        aerin(:,:,3)=veamfrow
-        aerin(:,:,4)=fr1frow
-        aerin(:,:,5)=fr2frow
+        aerin(:,:,1)=phys_arrays%amldfrow
+        aerin(:,:,2)=phys_arrays%reamfrow
+        aerin(:,:,3)=phys_arrays%veamfrow
+        aerin(:,:,4)=phys_arrays%fr1frow
+        aerin(:,:,5)=phys_arrays%fr2frow
       else if (nint(rmso4i)==0 .and. nint(rmbci)==0 &
  .and. nint(rmoci)==0) then
         aerin(:,:,1)=0.
-        aerin(:,:,2)=reamfrow
-        aerin(:,:,3)=veamfrow
-        aerin(:,:,4)=fr1frow
-        aerin(:,:,5)=fr2frow
+        aerin(:,:,2)=phys_arrays%reamfrow
+        aerin(:,:,3)=phys_arrays%veamfrow
+        aerin(:,:,4)=phys_arrays%fr1frow
+        aerin(:,:,5)=phys_arrays%fr2frow
       else
         call xit('PHYSICI',-42)
       end if
-      aerin(:,:,6)=ssldfrow*rmss
-      aerin(:,:,7)=ressfrow*rmss
-      aerin(:,:,8)=vessfrow*rmss
-      aerin(:,:,9)=dsldfrow*rmdu
-      aerin(:,:,10)=redsfrow*rmdu
-      aerin(:,:,11)=vedsfrow*rmdu
-      aerin(:,:,12)=bcldfrow*rmbc
-      aerin(:,:,13)=rebcfrow*rmbc
-      aerin(:,:,14)=vebcfrow*rmbc
-      aerin(:,:,15)=ocldfrow*rmoc
-      aerin(:,:,16)=reocfrow*rmoc
-      aerin(:,:,17)=veocfrow*rmoc
+      aerin(:,:,6)=phys_arrays%ssldfrow*rmss
+      aerin(:,:,7)=phys_arrays%ressfrow*rmss
+      aerin(:,:,8)=phys_arrays%vessfrow*rmss
+      aerin(:,:,9)=phys_arrays%dsldfrow*rmdu
+      aerin(:,:,10)=phys_arrays%redsfrow*rmdu
+      aerin(:,:,11)=phys_arrays%vedsfrow*rmdu
+      aerin(:,:,12)=phys_arrays%bcldfrow*rmbc
+      aerin(:,:,13)=phys_arrays%rebcfrow*rmbc
+      aerin(:,:,14)=phys_arrays%vebcfrow*rmbc
+      aerin(:,:,15)=phys_arrays%ocldfrow*rmoc
+      aerin(:,:,16)=phys_arrays%reocfrow*rmoc
+      aerin(:,:,17)=phys_arrays%veocfrow*rmoc
 #endif
 #endif
 
@@ -3291,7 +3158,7 @@ real :: eplaunch
              sw_g_sa_r(:,:,:)    = sw_g_sa(:,:,:)
              lw_abs_sa_r(:,:,:)  = lw_abs_sa(:,:,:)
 
-             vtaurow_r(:)        = vtaurow(:)
+             vtaurow_r(:)        = phys_arrays%vtaurow(:)
           end if
 
 ! for the "GHAN" radiative forcing zero out aerin (no aerosols, "clean-clear" forcing).
@@ -3324,29 +3191,29 @@ real :: eplaunch
 
       itilerad=1
 
-          call raddriv10(hrsrow_r(1,1,nrf), hrlrow_r(1,1,nrf), &
-                    hrscrow_r(1,1,nrf), hrlcrow_r(1,1,nrf), &
+          call raddriv10(phys_arrays%hrsrow_r(1,1,nrf), phys_arrays%hrlrow_r(1,1,nrf), &
+                    phys_arrays%hrscrow_r(1,1,nrf), phys_arrays%hrlcrow_r(1,1,nrf), &
                hrsh2orow_r, hrso3row_r, hrsco2row_r, &
                hrso2row_r,  hrsch4row_r, &
                hrlh2orow_r, hrlo3row_r, hrlco2row_r, &
                hrlch4row_r, hrln2orow_r, &
-  fsaurol_r(1,1,nrf),fsadrol_r(1,1,nrf),flaurol_r(1,1,nrf), &
-  fladrol_r(1,1,nrf),fscurol_r(1,1,nrf),fscdrol_r(1,1,nrf), &
-  flcurol_r(1,1,nrf),flcdrol_r(1,1,nrf), &
-               fsgrol_r(1,nrf),fsdrol_r,fsfrol_r,fsvrol_r, &
+  phys_arrays%fsaurol_r(1,1,nrf),phys_arrays%fsadrol_r(1,1,nrf),phys_arrays%flaurol_r(1,1,nrf), &
+  phys_arrays%fladrol_r(1,1,nrf),phys_arrays%fscurol_r(1,1,nrf),phys_arrays%fscdrol_r(1,1,nrf), &
+  phys_arrays%flcurol_r(1,1,nrf),phys_arrays%flcdrol_r(1,1,nrf), &
+               phys_arrays%fsgrol_r(1,nrf),fsdrol_r,fsfrol_r,fsvrol_r, &
                fsirol_r, &
-               fdlrol_r(1,nrf), flgrol_r(1,nrf), fdlcrol_r(1,nrf), &
-               csbrol_r(1,nrf), clbrol_r(1,nrf), &
-               fsrrol_r(1,nrf), fsrcrol_r(1,nrf), olrrol_r(1,nrf), &
-               olrcrol_r(1,nrf), &
-               parrol_r, csdrol_r, csfrol_r, fslorol_r(1,nrf), &
+               phys_arrays%fdlrol_r(1,nrf), phys_arrays%flgrol_r(1,nrf), phys_arrays%fdlcrol_r(1,nrf), &
+               phys_arrays%csbrol_r(1,nrf), phys_arrays%clbrol_r(1,nrf), &
+               phys_arrays%fsrrol_r(1,nrf), phys_arrays%fsrcrol_r(1,nrf), phys_arrays%olrrol_r(1,nrf), &
+               phys_arrays%olrcrol_r(1,nrf), &
+               parrol_r, csdrol_r, csfrol_r, phys_arrays%fslorol_r(1,nrf), &
                fsamrol_r, &
-               flamrol_r, fsorol_r(1,nrf), &
+               flamrol_r, phys_arrays%fsorol_r(1,nrf), &
                fsdbrol_r, fsfbrol_r, csdbrol_r, csfbrol_r, &
                fssbrol_r, fsscbrol_r, wrkarol_r, wrkbrol_r, &
-               fsgrot_r(1,1,nrf), fsdrot_r, fsfrot_r, fsvrot_r, &
-               fsirot_r, fdlrot_r, flgrot_r(1,1,nrf), fdlcrot_r, &
-               csbrot_r(1,1,nrf), clbrot_r(1,1,nrf), &
+               phys_arrays%fsgrot_r(1,1,nrf), fsdrot_r, fsfrot_r, fsvrot_r, &
+               fsirot_r, fdlrot_r, phys_arrays%flgrot_r(1,1,nrf), fdlcrot_r, &
+               phys_arrays%csbrot_r(1,1,nrf), phys_arrays%clbrot_r(1,1,nrf), &
                parrot_r, csdrot_r, csfrot_r, &
                fsdbrot_r, fsfbrot_r, csdbrot_r, csfbrot_r, &
                fssbrot_r, fsscbrot_r, tbndrol_r, ea55rol_r, &
@@ -3365,13 +3232,14 @@ real :: eplaunch
        ofs1rol_r,ofs2rol_r,ofs3rol_r,ofs4rol_r,ofs5rol_r,ofstrol_r, &
        abs1rol_r,abs2rol_r,abs3rol_r,abs4rol_r,abs5rol_r,abstrol_r, &
             isvaod,imam, &
-            salbrol, csalrol, pressg, gtrow, oztop, cszrow, &
-               solv, iexplvol, ivtau, vtaurow_r, troprow, &
+            phys_arrays%salbrol, phys_arrays%csalrol, pressg, phys_arrays%gtrow, oztop, &
+            phys_arrays%cszrol, &
+               solv, iexplvol, ivtau, vtaurow_r, phys_arrays%troprow, &
                sw_ext_sa_r, sw_ssa_sa_r, sw_g_sa_r, lw_abs_sa_r, &
-               emisrow, cldtrol, radj, wcdw, &
+               phys_arrays%emisrow, phys_arrays%cldtrol, radj, wcdw, &
                rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
-               salbrot, csalrot, emisrot, gtrot, farerot, &
-            colnum_sw, colnum_lw, max_sam, iseedrow, &
+               phys_arrays%salbrot, phys_arrays%csalrot, phys_arrays%emisrot, phys_arrays%gtrot, phys_arrays%farerot, &
+            colnum_sw, colnum_lw, max_sam, phys_arrays%iseedrow, &
                lcsw, lclw, il1, il2, ilg, ilev, lev, nxloc, im, &
             solar_c_t, cldwatmin, ivers, jlat, kount, &
             mcica, iradforce, irad_flux_profs, iactive_rt, &
@@ -3379,31 +3247,14 @@ real :: eplaunch
 
           do il=il1,il2
             !--- assign "ROL_R" variables as needed.
-            fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
-            fssrol_r(il,nrf)  = fssfact
-            csdf              = csdrol_r(il) + csfrol_r(il)
-            fsscrol_r(il,nrf) = max(csdf, zero)
-          end do  ! il
+           fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
+           phys_arrays%fssrol_r(il,nrf)  = fssfact
+           csdf              = csdrol_r(il) + csfrol_r(il)
+           phys_arrays%fsscrol_r(il,nrf) = max(csdf, zero)
+        end do  ! il
 
-        end do
+      end do ! nrf
 
-        !--- reset threadprivate common block radcon_t with control values
-        !--- this is done for safety purposes in case these values are
-        !--- used between here and the next timestep call to the physics
-        !--- (say for mamrad !).
-
-        solar_c_t=solar_c
-        co2_ppm_t=co2_ppm
-        ch4_ppm_t=ch4_ppm
-        n2o_ppm_t=n2o_ppm
-        f11_ppm_t=f11_ppm
-        f12_ppm_t=f12_ppm
-        f113_ppm_t=f113_ppm
-        f114_ppm_t=f114_ppm
-
-        !--- convert control values to mixing ratios
-        call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                f113_ppm, f114_ppm)
 #endif
   end if
 
@@ -3413,12 +3264,12 @@ real :: eplaunch
   !
 
 #if defined (use_mcica)
-      call compute_cld_tau(wrkbrol, cldarol, & ! output
+      call compute_cld_tau(phys_arrays%wrkbrol, phys_arrays%cldarol, & ! output
  clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
- wrkarol,cldwatmin, ilg, il1, il2, ilev, &
+ phys_arrays%wrkarol,cldwatmin, ilg, il1, il2, ilev, &
                       nxloc, nbs)
 
-       cldarow(il)= cldarow(il) + cldarol(il) * saverad
+       phys_arrays%cldarow(il1:il2)= phys_arrays%cldarow(il1:il2) + phys_arrays%cldarol(il1:il2) * saverad
 #endif
 
   !
@@ -3427,68 +3278,68 @@ real :: eplaunch
   cpograv=cpres/grav
   do il=il1,il2
     const      = cpograv*pressg(il)
-    fsorow(il)= fsorow(il) + (max(fsorol(il), zero)) * saverad
-    flamrow(il)= flamrow(il) + flamrol(il)*saverad
-    fsamrow(il)= fsamrow(il) + fsamrol(il)*saverad
-    flanrow(il)= flanrow(il) + const*flanrol(il)*saverad
-    fsanrow(il)= fsanrow(il) + const*fsanrol(il)*saverad
-    fslorow(il)= fslorow(il) + fslorol(il)*saverad
-    fsgfact    = max(fsgrol(il), zero)
-    fsgrow(il) = fsgrow(il) + fsgfact*saverad
+    phys_arrays%fsorow(il)= phys_arrays%fsorow(il) + (max(phys_arrays%fsorol(il), zero)) * saverad
+    phys_arrays%flamrow(il)= phys_arrays%flamrow(il) + phys_arrays%flamrol(il)*saverad
+    phys_arrays%fsamrow(il)= phys_arrays%fsamrow(il) + phys_arrays%fsamrol(il)*saverad
+    phys_arrays%flanrow(il)= phys_arrays%flanrow(il) + const*phys_arrays%flanrol(il)*saverad
+    phys_arrays%fsanrow(il)= phys_arrays%fsanrow(il) + const*phys_arrays%fsanrol(il)*saverad
+    phys_arrays%fslorow(il)= phys_arrays%fslorow(il) + phys_arrays%fslorol(il)*saverad
+    fsgfact    = max(phys_arrays%fsgrol(il), zero)
+    phys_arrays%fsgrow(il) = phys_arrays%fsgrow(il) + fsgfact*saverad
     !
     !       * the input solar radiation is stored in "OFSG" for the
     !       * purposes of the coupled ocean model.
     !
-    ofsgrol(il)= ofsgrol(il)+ fsgfact*savebeg
-    fsgirol(il)= fsgirol(il)+ fsgrot(il,iosic)*savebeg
-    fsgorol(il)= fsgorol(il)+ fsgrot(il,iowat)*savebeg
-    fsdrow(il) = fsdrow(il) + (max(fsdrol(il), zero)) * saverad
-    fsvrow(il) = fsvrow(il) + (max(fsvrol(il), zero)) * saverad
-    fssfact    = max((fsvrol(il)+fsirol(il)), zero)
-    fssrow(il) = fssrow(il) + fssfact * saverad
-    fdlrow(il) = fdlrow(il) + fdlrol(il) * saverad
-    flgrow(il) = flgrow(il)  + flgrol(il)  * saverad
-    cldtrow(il)= cldtrow(il) + cldtrol(il) * saverad
-    cldorow(il)= cldorow(il) + cldorol(il) * saverad
-    clwtrow(il)= clwtrow(il) + clwtrol(il) * saverad
-    cictrow(il)= cictrow(il) + cictrol(il) * saverad
-    fsrrow(il) = fsrrow (il) + (max(fsrrol (il), zero)) * saverad
-    fsrcrow(il)= fsrcrow(il) + (max(fsrcrol(il), zero)) * saverad
-    olrrow(il) = olrrow (il) + olrrol(il)  * saverad
-    olrcrow(il)= olrcrow(il) + olrcrol(il) * saverad
-    fsgcfact   = max(csbrol(il), zero)
-    csdf       = csdrol (il) + csfrol(il)
-    fsgcrow(il)= fsgcrow(il) + fsgcfact * saverad
-    flgcrow(il)= flgcrow(il) + clbrol(il) * saverad
-    fsscrow(il)= fsscrow(il) + (max(csdf, zero))       * saverad
-    fsdcrow(il)= fsdcrow(il) + (max(csdrol(il), zero)) * saverad
-    fdlcrow(il)= fdlcrow(il) + fdlcrol(il) * saverad
+    phys_arrays%ofsgrol(il)= phys_arrays%ofsgrol(il)+ fsgfact*savebeg
+    phys_arrays%fsgirol(il)= phys_arrays%fsgirol(il)+ phys_arrays%fsgrot(il,iosic)*savebeg
+    phys_arrays%fsgorol(il)= phys_arrays%fsgorol(il)+ phys_arrays%fsgrot(il,iowat)*savebeg
+    phys_arrays%fsdrow(il) = phys_arrays%fsdrow(il) + (max(phys_arrays%fsdrol(il), zero)) * saverad
+    phys_arrays%fsvrow(il) = phys_arrays%fsvrow(il) + (max(phys_arrays%fsvrol(il), zero)) * saverad
+    fssfact    = max((phys_arrays%fsvrol(il)+phys_arrays%fsirol(il)), zero)
+    phys_arrays%fssrow(il) = phys_arrays%fssrow(il) + fssfact * saverad
+    phys_arrays%fdlrow(il) = phys_arrays%fdlrow(il) + phys_arrays%fdlrol(il) * saverad
+    phys_arrays%flgrow(il) = phys_arrays%flgrow(il)  + phys_arrays%flgrol(il)  * saverad
+    phys_arrays%cldtrow(il)= phys_arrays%cldtrow(il) + phys_arrays%cldtrol(il) * saverad
+    phys_arrays%cldorow(il)= phys_arrays%cldorow(il) + phys_arrays%cldorol(il) * saverad
+    phys_arrays%clwtrow(il)= phys_arrays%clwtrow(il) + phys_arrays%clwtrol(il) * saverad
+    phys_arrays%cictrow(il)= phys_arrays%cictrow(il) + phys_arrays%cictrol(il) * saverad
+    phys_arrays%fsrrow(il) = phys_arrays%fsrrow (il) + (max(phys_arrays%fsrrol (il), zero)) * saverad
+    phys_arrays%fsrcrow(il)= phys_arrays%fsrcrow(il) + (max(phys_arrays%fsrcrol(il), zero)) * saverad
+    phys_arrays%olrrow(il) = phys_arrays%olrrow (il) + phys_arrays%olrrol(il)  * saverad
+    phys_arrays%olrcrow(il)= phys_arrays%olrcrow(il) + phys_arrays%olrcrol(il) * saverad
+    fsgcfact   = max(phys_arrays%csbrol(il), zero)
+    csdf       = phys_arrays%csdrol (il) + phys_arrays%csfrol(il)
+    phys_arrays%fsgcrow(il)= phys_arrays%fsgcrow(il) + fsgcfact * saverad
+    phys_arrays%flgcrow(il)= phys_arrays%flgcrow(il) + phys_arrays%clbrol(il) * saverad
+    phys_arrays%fsscrow(il)= phys_arrays%fsscrow(il) + (max(csdf, zero))       * saverad
+    phys_arrays%fsdcrow(il)= phys_arrays%fsdcrow(il) + (max(phys_arrays%csdrol(il), zero)) * saverad
+    phys_arrays%fdlcrow(il)= phys_arrays%fdlcrow(il) + phys_arrays%fdlcrol(il) * saverad
     !
-    cldt3hrow(il)=cldt3hrow(il) + cldtrol(il)*save3hr
-    fdl3hrow (il)=fdl3hrow (il) + fdlrol (il)*save3hr
-    fdlc3hrow(il)=fdlc3hrow(il) + fdlcrol(il)*save3hr
-    flg3hrow (il)=flg3hrow (il) + flgrol (il)*save3hr
-    fss3hrow (il)=fss3hrow (il) + fssfact    *save3hr
-    fssc3hrow(il)=fssc3hrow(il) + (max(csdf, zero))      * save3hr
-    fsd3hrow (il)=fsd3hrow (il) + (max(fsdrol(il), zero))* save3hr
-    fsg3hrow (il)=fsg3hrow (il) + fsgfact    *save3hr
-    fsgc3hrow(il)=fsgc3hrow(il) + fsgcfact   *save3hr
+    phys_arrays%cldt3hrow(il)=phys_arrays%cldt3hrow(il) + phys_arrays%cldtrol(il)*save3hr
+    phys_arrays%fdl3hrow (il)=phys_arrays%fdl3hrow (il) + phys_arrays%fdlrol (il)*save3hr
+    phys_arrays%fdlc3hrow(il)=phys_arrays%fdlc3hrow(il) + phys_arrays%fdlcrol(il)*save3hr
+    phys_arrays%flg3hrow (il)=phys_arrays%flg3hrow (il) + phys_arrays%flgrol (il)*save3hr
+    phys_arrays%fss3hrow (il)=phys_arrays%fss3hrow (il) + fssfact    *save3hr
+    phys_arrays%fssc3hrow(il)=phys_arrays%fssc3hrow(il) + (max(csdf, zero))      * save3hr
+    phys_arrays%fsd3hrow (il)=phys_arrays%fsd3hrow (il) + (max(phys_arrays%fsdrol(il), zero))* save3hr
+    phys_arrays%fsg3hrow (il)=phys_arrays%fsg3hrow (il) + fsgfact    *save3hr
+    phys_arrays%fsgc3hrow(il)=phys_arrays%fsgc3hrow(il) + fsgcfact   *save3hr
 
-    olr3hrow(il)  = olr3hrow (il)  + olrrol(il)*save3hr
-    fsr3hrow(il)  = fsr3hrow (il) &
-                        + (max(fsrrol (il), zero))*save3hr
-    olrc3hrow(il) = olrc3hrow (il) + olrcrol(il) * save3hr
-    fsrc3hrow(il) = fsrc3hrow(il) &
-                        + (max(fsrcrol(il), zero))*save3hr
-    fso3hrow(il)  = fso3hrow(il) + (max(fsorol(il), zero)) * save3hr
-    clwt3hrow(il) = clwt3hrow(il) + clwtrol(il) * save3hr
-    cict3hrow(il) = cict3hrow(il) + cictrol(il) * save3hr
+    phys_arrays%olr3hrow(il)  = phys_arrays%olr3hrow (il)  + phys_arrays%olrrol(il)*save3hr
+    phys_arrays%fsr3hrow(il)  = phys_arrays%fsr3hrow (il) &
+                        + (max(phys_arrays%fsrrol (il), zero))*save3hr
+    phys_arrays%olrc3hrow(il) = phys_arrays%olrc3hrow (il) + phys_arrays%olrcrol(il) * save3hr
+    phys_arrays%fsrc3hrow(il) = phys_arrays%fsrc3hrow(il) &
+                        + (max(phys_arrays%fsrcrol(il), zero))*save3hr
+    phys_arrays%fso3hrow(il)  = phys_arrays%fso3hrow(il) + (max(phys_arrays%fsorol(il), zero)) * save3hr
+    phys_arrays%clwt3hrow(il) = phys_arrays%clwt3hrow(il) + phys_arrays%clwtrol(il) * save3hr
+    phys_arrays%cict3hrow(il) = phys_arrays%cict3hrow(il) + phys_arrays%cictrol(il) * save3hr
 
-    fssrol (il)    = fssfact
-    fsscrol(il)    = max(csdf, zero)
-    fsgcrol(il)    = fsgcfact
+    phys_arrays%fssrol (il)    = fssfact
+    phys_arrays%fsscrol(il)    = max(csdf, zero)
+    phys_arrays%fsgcrol(il)    = fsgcfact
 
-    baltrol(il)    = max(fsorol(il)-fsrrol(il)-olrrol(il), zero)
+    phys_arrays%baltrol(il)    = max(phys_arrays%fsorol(il)-phys_arrays%fsrrol(il)-phys_arrays%olrrol(il), zero)
 
   end do
 
@@ -3496,14 +3347,14 @@ real :: eplaunch
 ! accumulate radiative flux profiles
       do l = 1, ilev+2
          do il = il1, il2
-            fsaurow(il,l) = fsaurow(il,l) + fsaurol(il,l)*saverad
-            fsadrow(il,l) = fsadrow(il,l) + fsadrol(il,l)*saverad
-            flaurow(il,l) = flaurow(il,l) + flaurol(il,l)*saverad
-            fladrow(il,l) = fladrow(il,l) + fladrol(il,l)*saverad
-            fscurow(il,l) = fscurow(il,l) + fscurol(il,l)*saverad
-            fscdrow(il,l) = fscdrow(il,l) + fscdrol(il,l)*saverad
-            flcurow(il,l) = flcurow(il,l) + flcurol(il,l)*saverad
-            flcdrow(il,l) = flcdrow(il,l) + flcdrol(il,l)*saverad
+            phys_arrays%fsaurow(il,l) = phys_arrays%fsaurow(il,l) + phys_arrays%fsaurol(il,l)*saverad
+            phys_arrays%fsadrow(il,l) = phys_arrays%fsadrow(il,l) + phys_arrays%fsadrol(il,l)*saverad
+            phys_arrays%flaurow(il,l) = phys_arrays%flaurow(il,l) + phys_arrays%flaurol(il,l)*saverad
+            phys_arrays%fladrow(il,l) = phys_arrays%fladrow(il,l) + phys_arrays%fladrol(il,l)*saverad
+            phys_arrays%fscurow(il,l) = phys_arrays%fscurow(il,l) + phys_arrays%fscurol(il,l)*saverad
+            phys_arrays%fscdrow(il,l) = phys_arrays%fscdrow(il,l) + phys_arrays%fscdrol(il,l)*saverad
+            phys_arrays%flcurow(il,l) = phys_arrays%flcurow(il,l) + phys_arrays%flcurol(il,l)*saverad
+            phys_arrays%flcdrow(il,l) = phys_arrays%flcdrow(il,l) + phys_arrays%flcdrol(il,l)*saverad
          end do ! il
       end do ! l
 #endif
@@ -3511,18 +3362,18 @@ real :: eplaunch
 #if defined (explvol)
       if (ivtau == 2) then
          do il = il1, il2
-            w055_vtau_sa_row(il) = w055_vtau_sa_row(il) &
-                            + w055_vtau_sa_rol(il)*saverad
-            w110_vtau_sa_row(il) = w110_vtau_sa_row(il) &
-                            + w110_vtau_sa_rol(il)*saverad
+            phys_arrays%w055_vtau_sa_row(il) = phys_arrays%w055_vtau_sa_row(il) &
+                            + phys_arrays%w055_vtau_sa_rol(il)*saverad
+            phys_arrays%w110_vtau_sa_row(il) = phys_arrays%w110_vtau_sa_row(il) &
+                            + phys_arrays%w110_vtau_sa_rol(il)*saverad
          end do ! il
 
          do l = 1, ilev
           do il = il1, il2
-            w055_ext_gcm_sa_row(il,l) = w055_ext_gcm_sa_row(il,l) &
-                                + w055_ext_gcm_sa_rol(il,l)*saverad
-            w110_ext_gcm_sa_row(il,l) = w110_ext_gcm_sa_row(il,l) &
-                                + w110_ext_gcm_sa_rol(il,l)*saverad
+            phys_arrays%w055_ext_gcm_sa_row(il,l) = phys_arrays%w055_ext_gcm_sa_row(il,l) &
+                                + phys_arrays%w055_ext_gcm_sa_rol(il,l)*saverad
+            phys_arrays%w110_ext_gcm_sa_row(il,l) = phys_arrays%w110_ext_gcm_sa_row(il,l) &
+                                + phys_arrays%w110_ext_gcm_sa_rol(il,l)*saverad
           end do ! il
          end do ! l
        end if
@@ -3530,57 +3381,57 @@ real :: eplaunch
 
 #if defined (aodpth)
         do il=il1,il2
-            exb1row(il) = exb1row(il) + exb1rol(il)*saverad
-            exb2row(il) = exb2row(il) + exb2rol(il)*saverad
-            exb3row(il) = exb3row(il) + exb3rol(il)*saverad
-            exb4row(il) = exb4row(il) + exb4rol(il)*saverad
-            exb5row(il) = exb5row(il) + exb5rol(il)*saverad
-            exbtrow(il) = exbtrow(il) + exbtrol(il)*saverad
-            odb1row(il) = odb1row(il) + odb1rol(il)*saverad
-            odb2row(il) = odb2row(il) + odb2rol(il)*saverad
-            odb3row(il) = odb3row(il) + odb3rol(il)*saverad
-            odb4row(il) = odb4row(il) + odb4rol(il)*saverad
-            odb5row(il) = odb5row(il) + odb5rol(il)*saverad
-            odbtrow(il) = odbtrow(il) + odbtrol(il)*saverad
-            odbvrow(il) = odbvrow(il) + odbvrol(il)*saverad
-            ofb1row(il) = ofb1row(il) + ofb1rol(il)*saverad
-            ofb2row(il) = ofb2row(il) + ofb2rol(il)*saverad
-            ofb3row(il) = ofb3row(il) + ofb3rol(il)*saverad
-            ofb4row(il) = ofb4row(il) + ofb4rol(il)*saverad
-            ofb5row(il) = ofb5row(il) + ofb5rol(il)*saverad
-            ofbtrow(il) = ofbtrow(il) + ofbtrol(il)*saverad
-            abb1row(il) = abb1row(il) + abb1rol(il)*saverad
-            abb2row(il) = abb2row(il) + abb2rol(il)*saverad
-            abb3row(il) = abb3row(il) + abb3rol(il)*saverad
-            abb4row(il) = abb4row(il) + abb4rol(il)*saverad
-            abb5row(il) = abb5row(il) + abb5rol(il)*saverad
-            abbtrow(il) = abbtrow(il) + abbtrol(il)*saverad
+            phys_arrays%exb1row(il) = phys_arrays%exb1row(il) + phys_arrays%exb1rol(il)*saverad
+            phys_arrays%exb2row(il) = phys_arrays%exb2row(il) + phys_arrays%exb2rol(il)*saverad
+            phys_arrays%exb3row(il) = phys_arrays%exb3row(il) + phys_arrays%exb3rol(il)*saverad
+            phys_arrays%exb4row(il) = phys_arrays%exb4row(il) + phys_arrays%exb4rol(il)*saverad
+            phys_arrays%exb5row(il) = phys_arrays%exb5row(il) + phys_arrays%exb5rol(il)*saverad
+            phys_arrays%exbtrow(il) = phys_arrays%exbtrow(il) + phys_arrays%exbtrol(il)*saverad
+            phys_arrays%odb1row(il) = phys_arrays%odb1row(il) + phys_arrays%odb1rol(il)*saverad
+            phys_arrays%odb2row(il) = phys_arrays%odb2row(il) + phys_arrays%odb2rol(il)*saverad
+            phys_arrays%odb3row(il) = phys_arrays%odb3row(il) + phys_arrays%odb3rol(il)*saverad
+            phys_arrays%odb4row(il) = phys_arrays%odb4row(il) + phys_arrays%odb4rol(il)*saverad
+            phys_arrays%odb5row(il) = phys_arrays%odb5row(il) + phys_arrays%odb5rol(il)*saverad
+            phys_arrays%odbtrow(il) = phys_arrays%odbtrow(il) + phys_arrays%odbtrol(il)*saverad
+            phys_arrays%odbvrow(il) = phys_arrays%odbvrow(il) + phys_arrays%odbvrol(il)*saverad
+            phys_arrays%ofb1row(il) = phys_arrays%ofb1row(il) + phys_arrays%ofb1rol(il)*saverad
+            phys_arrays%ofb2row(il) = phys_arrays%ofb2row(il) + phys_arrays%ofb2rol(il)*saverad
+            phys_arrays%ofb3row(il) = phys_arrays%ofb3row(il) + phys_arrays%ofb3rol(il)*saverad
+            phys_arrays%ofb4row(il) = phys_arrays%ofb4row(il) + phys_arrays%ofb4rol(il)*saverad
+            phys_arrays%ofb5row(il) = phys_arrays%ofb5row(il) + phys_arrays%ofb5rol(il)*saverad
+            phys_arrays%ofbtrow(il) = phys_arrays%ofbtrow(il) + phys_arrays%ofbtrol(il)*saverad
+            phys_arrays%abb1row(il) = phys_arrays%abb1row(il) + phys_arrays%abb1rol(il)*saverad
+            phys_arrays%abb2row(il) = phys_arrays%abb2row(il) + phys_arrays%abb2rol(il)*saverad
+            phys_arrays%abb3row(il) = phys_arrays%abb3row(il) + phys_arrays%abb3rol(il)*saverad
+            phys_arrays%abb4row(il) = phys_arrays%abb4row(il) + phys_arrays%abb4rol(il)*saverad
+            phys_arrays%abb5row(il) = phys_arrays%abb5row(il) + phys_arrays%abb5rol(il)*saverad
+            phys_arrays%abbtrow(il) = phys_arrays%abbtrow(il) + phys_arrays%abbtrol(il)*saverad
 !
-            exs1row(il) = exs1row(il) + exs1rol(il)*saverad
-            exs2row(il) = exs2row(il) + exs2rol(il)*saverad
-            exs3row(il) = exs3row(il) + exs3rol(il)*saverad
-            exs4row(il) = exs4row(il) + exs4rol(il)*saverad
-            exs5row(il) = exs5row(il) + exs5rol(il)*saverad
-            exstrow(il) = exstrow(il) + exstrol(il)*saverad
-            ods1row(il) = ods1row(il) + ods1rol(il)*saverad
-            ods2row(il) = ods2row(il) + ods2rol(il)*saverad
-            ods3row(il) = ods3row(il) + ods3rol(il)*saverad
-            ods4row(il) = ods4row(il) + ods4rol(il)*saverad
-            ods5row(il) = ods5row(il) + ods5rol(il)*saverad
-            odstrow(il) = odstrow(il) + odstrol(il)*saverad
-            odsvrow(il) = odsvrow(il) + odsvrol(il)*saverad
-            ofs1row(il) = ofs1row(il) + ofs1rol(il)*saverad
-            ofs2row(il) = ofs2row(il) + ofs2rol(il)*saverad
-            ofs3row(il) = ofs3row(il) + ofs3rol(il)*saverad
-            ofs4row(il) = ofs4row(il) + ofs4rol(il)*saverad
-            ofs5row(il) = ofs5row(il) + ofs5rol(il)*saverad
-            ofstrow(il) = ofstrow(il) + ofstrol(il)*saverad
-            abs1row(il) = abs1row(il) + abs1rol(il)*saverad
-            abs2row(il) = abs2row(il) + abs2rol(il)*saverad
-            abs3row(il) = abs3row(il) + abs3rol(il)*saverad
-            abs4row(il) = abs4row(il) + abs4rol(il)*saverad
-            abs5row(il) = abs5row(il) + abs5rol(il)*saverad
-            abstrow(il) = abstrow(il) + abstrol(il)*saverad
+            phys_arrays%exs1row(il) = phys_arrays%exs1row(il) + phys_arrays%exs1rol(il)*saverad
+            phys_arrays%exs2row(il) = phys_arrays%exs2row(il) + phys_arrays%exs2rol(il)*saverad
+            phys_arrays%exs3row(il) = phys_arrays%exs3row(il) + phys_arrays%exs3rol(il)*saverad
+            phys_arrays%exs4row(il) = phys_arrays%exs4row(il) + phys_arrays%exs4rol(il)*saverad
+            phys_arrays%exs5row(il) = phys_arrays%exs5row(il) + phys_arrays%exs5rol(il)*saverad
+            phys_arrays%exstrow(il) = phys_arrays%exstrow(il) + phys_arrays%exstrol(il)*saverad
+            phys_arrays%ods1row(il) = phys_arrays%ods1row(il) + phys_arrays%ods1rol(il)*saverad
+            phys_arrays%ods2row(il) = phys_arrays%ods2row(il) + phys_arrays%ods2rol(il)*saverad
+            phys_arrays%ods3row(il) = phys_arrays%ods3row(il) + phys_arrays%ods3rol(il)*saverad
+            phys_arrays%ods4row(il) = phys_arrays%ods4row(il) + phys_arrays%ods4rol(il)*saverad
+            phys_arrays%ods5row(il) = phys_arrays%ods5row(il) + phys_arrays%ods5rol(il)*saverad
+            phys_arrays%odstrow(il) = phys_arrays%odstrow(il) + phys_arrays%odstrol(il)*saverad
+            phys_arrays%odsvrow(il) = phys_arrays%odsvrow(il) + phys_arrays%odsvrol(il)*saverad
+            phys_arrays%ofs1row(il) = phys_arrays%ofs1row(il) + phys_arrays%ofs1rol(il)*saverad
+            phys_arrays%ofs2row(il) = phys_arrays%ofs2row(il) + phys_arrays%ofs2rol(il)*saverad
+            phys_arrays%ofs3row(il) = phys_arrays%ofs3row(il) + phys_arrays%ofs3rol(il)*saverad
+            phys_arrays%ofs4row(il) = phys_arrays%ofs4row(il) + phys_arrays%ofs4rol(il)*saverad
+            phys_arrays%ofs5row(il) = phys_arrays%ofs5row(il) + phys_arrays%ofs5rol(il)*saverad
+            phys_arrays%ofstrow(il) = phys_arrays%ofstrow(il) + phys_arrays%ofstrol(il)*saverad
+            phys_arrays%abs1row(il) = phys_arrays%abs1row(il) + phys_arrays%abs1rol(il)*saverad
+            phys_arrays%abs2row(il) = phys_arrays%abs2row(il) + phys_arrays%abs2rol(il)*saverad
+            phys_arrays%abs3row(il) = phys_arrays%abs3row(il) + phys_arrays%abs3rol(il)*saverad
+            phys_arrays%abs4row(il) = phys_arrays%abs4row(il) + phys_arrays%abs4rol(il)*saverad
+            phys_arrays%abs5row(il) = phys_arrays%abs5row(il) + phys_arrays%abs5rol(il)*saverad
+            phys_arrays%abstrow(il) = phys_arrays%abstrow(il) + phys_arrays%abstrol(il)*saverad
         end do
 #endif
   !=======================================================================
@@ -3592,19 +3443,19 @@ real :: eplaunch
 
   do l=1,ilev
     do il=il1,il2
-      ttg(il,l) = ttg(il,l) + hrsrow(il,l) + hrlrow(il,l)
-      tbndrow(il,l) = tbndrow(il,l) + tbndrol(il,l)*saverad
-      ea55row(il,l) = ea55row(il,l) + ea55rol(il,l)*saverad
+      ttg(il,l) = ttg(il,l) + phys_arrays%hrsrow(il,l) + phys_arrays%hrlrow(il,l)
+      phys_arrays%tbndrow(il,l) = phys_arrays%tbndrow(il,l) + phys_arrays%tbndrol(il,l)*saverad
+      phys_arrays%ea55row(il,l) = phys_arrays%ea55row(il,l) + phys_arrays%ea55rol(il,l)*saverad
 #if (defined (tprhsc) || defined (radforce))
-            ttpsrow(il,l) = ttpsrow(il,l)+hrsrow(il,l)*saverad
-            ttplrow(il,l) = ttplrow(il,l)+hrlrow(il,l)*saverad
-            ttscrow(il,l) = ttscrow(il,l)+hrscrow(il,l)*saverad
-            ttlcrow(il,l) = ttlcrow(il,l)+hrlcrow(il,l)*saverad
+            phys_arrays%ttpsrow(il,l) = phys_arrays%ttpsrow(il,l)+phys_arrays%hrsrow(il,l)*saverad
+            phys_arrays%ttplrow(il,l) = phys_arrays%ttplrow(il,l)+phys_arrays%hrlrow(il,l)*saverad
+            phys_arrays%ttscrow(il,l) = phys_arrays%ttscrow(il,l)+phys_arrays%hrscrow(il,l)*saverad
+            phys_arrays%ttlcrow(il,l) = phys_arrays%ttlcrow(il,l)+phys_arrays%hrlcrow(il,l)*saverad
 #endif
-      ttpsrol(il,l) = hrsrow(il,l)
-      ttplrol(il,l) = hrlrow(il,l)
-      ttscrol(il,l) = hrscrow(il,l)
-      ttlcrol(il,l) = hrlcrow(il,l)
+      phys_arrays%ttpsrol(il,l) = phys_arrays%hrsrow(il,l)
+      phys_arrays%ttplrol(il,l) = phys_arrays%hrlrow(il,l)
+      phys_arrays%ttscrol(il,l) = phys_arrays%hrscrow(il,l)
+      phys_arrays%ttlcrol(il,l) = phys_arrays%hrlcrow(il,l)
     end do
   end do ! loop 350
 #if defined (radforce)
@@ -3613,44 +3464,44 @@ real :: eplaunch
         !--- adjusted radiative forcing
         do nrf=1,nrfp
           do il=il1,il2
-            ll=max(kthrol(il),1)
+            ll=max(phys_arrays%kthrol(il),1.0)
             !--- update t_*-t_o above the tropopause
             !--- note: stratosphere in levels 1:kthrol(il)
-            rdtrol_r(il,1:ll,nrf) = &
-          (hrsrow_r(il,1:ll,nrf) + hrlrow_r(il,1:ll,nrf) &
-         - hrsrow  (il,1:ll)     - hrlrow  (il,1:ll) ) * 2.0*delt
+            phys_arrays%rdtrol_r(il,1:ll,nrf) = &
+          (phys_arrays%hrsrow_r(il,1:ll,nrf) + phys_arrays%hrlrow_r(il,1:ll,nrf) &
+         - phys_arrays%hrsrow  (il,1:ll)     - phys_arrays%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-            ll=min(kthrol(il)+1,ilev)
-            rdtrol_r(il,ll:ilev,nrf) = 0.0
+            ll=min(phys_arrays%kthrol(il)+1.0,real(ilev))
+            phys_arrays%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do
       else
         !--- instantaneous radiative forcing
         !--- zero out array holding t_* - t_o
-        rdtrol_r(:,:,:)=0.0
+        phys_arrays%rdtrol_r(:,:,:)=0.0
       end if
 
       do nrf=1,nrfp
 ! accumulate radiative flux profiles from secondary radiation calls
          do l=1,ilev+2
           do il=il1,il2
-            fsaurow_r(il,l,nrf) = fsaurow_r(il,l,nrf) &
-                           + fsaurol_r(il,l,nrf)*saverad
-            fsadrow_r(il,l,nrf) = fsadrow_r(il,l,nrf) &
-                           + fsadrol_r(il,l,nrf)*saverad
-            flaurow_r(il,l,nrf) = flaurow_r(il,l,nrf) &
-                           + flaurol_r(il,l,nrf)*saverad
-            fladrow_r(il,l,nrf) = fladrow_r(il,l,nrf) &
-                           + fladrol_r(il,l,nrf)*saverad
-            fscurow_r(il,l,nrf) = fscurow_r(il,l,nrf) &
-                           + fscurol_r(il,l,nrf)*saverad
-            fscdrow_r(il,l,nrf) = fscdrow_r(il,l,nrf) &
-                           + fscdrol_r(il,l,nrf)*saverad
-            flcurow_r(il,l,nrf) = flcurow_r(il,l,nrf) &
-                           + flcurol_r(il,l,nrf)*saverad
-            flcdrow_r(il,l,nrf) = flcdrow_r(il,l,nrf) &
-                           + flcdrol_r(il,l,nrf)*saverad
+            phys_arrays%fsaurow_r(il,l,nrf) = phys_arrays%fsaurow_r(il,l,nrf) &
+                           + phys_arrays%fsaurol_r(il,l,nrf)*saverad
+            phys_arrays%fsadrow_r(il,l,nrf) = phys_arrays%fsadrow_r(il,l,nrf) &
+                           + phys_arrays%fsadrol_r(il,l,nrf)*saverad
+            phys_arrays%flaurow_r(il,l,nrf) = phys_arrays%flaurow_r(il,l,nrf) &
+                           + phys_arrays%flaurol_r(il,l,nrf)*saverad
+            phys_arrays%fladrow_r(il,l,nrf) = phys_arrays%fladrow_r(il,l,nrf) &
+                           + phys_arrays%fladrol_r(il,l,nrf)*saverad
+            phys_arrays%fscurow_r(il,l,nrf) = phys_arrays%fscurow_r(il,l,nrf) &
+                           + phys_arrays%fscurol_r(il,l,nrf)*saverad
+            phys_arrays%fscdrow_r(il,l,nrf) = phys_arrays%fscdrow_r(il,l,nrf) &
+                           + phys_arrays%fscdrol_r(il,l,nrf)*saverad
+            phys_arrays%flcurow_r(il,l,nrf) = phys_arrays%flcurow_r(il,l,nrf) &
+                           + phys_arrays%flcurol_r(il,l,nrf)*saverad
+            phys_arrays%flcdrow_r(il,l,nrf) = phys_arrays%flcdrow_r(il,l,nrf) &
+                           + phys_arrays%flcdrol_r(il,l,nrf)*saverad
           end do ! il
          end do ! l
 
@@ -3658,42 +3509,42 @@ real :: eplaunch
         do l=1,ilev
         do il=il1,il2
             !--- temperature anomaly
-            rdtrow_r(il,l,nrf) = rdtrow_r(il,l,nrf) + &
-                            rdtrol_r(il,l,nrf) * saverad
+            phys_arrays%rdtrow_r(il,l,nrf) = phys_arrays%rdtrow_r(il,l,nrf) + &
+                            phys_arrays%rdtrol_r(il,l,nrf) * saverad
         end do
         end do
       end do
 #endif
 #if (defined(xtrals) && (defined(use_cosp) || defined(use_mcica)))
       do il = il1, il2
-         reliqrow(il)  = reliqrow(il) &
-                  + (reliqrol(il)*cldliqrol(il))*saverad
+         phys_arrays%reliqrow(il)  = phys_arrays%reliqrow(il) &
+                  + (phys_arrays%reliqrol(il)*phys_arrays%cldliqrol(il))*saverad
 
-         reicerow(il)  = reicerow(il) &
-                  + (reicerol(il)*cldicerol(il))*saverad
+         phys_arrays%reicerow(il)  = phys_arrays%reicerow(il) &
+                  + (phys_arrays%reicerol(il)*phys_arrays%cldicerol(il))*saverad
 
-         ctlncrow(il)  = ctlncrow(il) &
-                  + (ctlncrol(il)*cldliqrol(il))*saverad
+         phys_arrays%ctlncrow(il)  = phys_arrays%ctlncrow(il) &
+                  + (phys_arrays%ctlncrol(il)*phys_arrays%cldliqrol(il))*saverad
 
-         cllncrow(il)  = cllncrow(il) &
-                  + (cllncrol(il)*cldliqrol(il))*saverad
+         phys_arrays%cllncrow(il)  = phys_arrays%cllncrow(il) &
+                  + (phys_arrays%cllncrol(il)*phys_arrays%cldliqrol(il))*saverad
 
-         cldliqrow(il) = cldliqrow(il) + cldliqrol(il)*saverad
-         cldicerow(il) = cldicerow(il) + cldicerol(il)*saverad
+         phys_arrays%cldliqrow(il) = phys_arrays%cldliqrow(il) + phys_arrays%cldliqrol(il)*saverad
+         phys_arrays%cldicerow(il) = phys_arrays%cldicerow(il) + phys_arrays%cldicerol(il)*saverad
       end do ! il
 
       do l = 1, ilev
          do il = il1, il2
-            rliqrow(il,l) = rliqrow(il,l) &
-                     + (rliqrol(il,l)*cliqrol(il,l))*saverad
-            ricerow(il,l) = ricerow(il,l) &
-                     + (ricerol(il,l)*cicerol(il,l))*saverad
+            phys_arrays%rliqrow(il,l) = phys_arrays%rliqrow(il,l) &
+                     + (phys_arrays%rliqrol(il,l)*phys_arrays%cliqrol(il,l))*saverad
+            phys_arrays%ricerow(il,l) = phys_arrays%ricerow(il,l) &
+                     + (phys_arrays%ricerol(il,l)*phys_arrays%cicerol(il,l))*saverad
 
-            rlncrow(il,l) = rlncrow(il,l) &
-                     + (rlncrol(il,l)*cliqrol(il,l))*saverad
+            phys_arrays%rlncrow(il,l) = phys_arrays%rlncrow(il,l) &
+                     + (phys_arrays%rlncrol(il,l)*phys_arrays%cliqrol(il,l))*saverad
 
-            cliqrow(il,l) = cliqrow(il,l) + cliqrol(il,l)*saverad
-            cicerow(il,l) = cicerow(il,l) + cicerol(il,l)*saverad
+            phys_arrays%cliqrow(il,l) = phys_arrays%cliqrow(il,l) + phys_arrays%cliqrol(il,l)*saverad
+            phys_arrays%cicerow(il,l) = phys_arrays%cicerow(il,l) + phys_arrays%cicerol(il,l)*saverad
          end do ! il
       end do ! l
 #endif
@@ -3819,135 +3670,156 @@ real :: eplaunch
   !     * add l/w contribution to lim sensitivity field (slim).
   !
   do i=il1,il2
-    if (sicnrow(i)>0.) then
-      slimrol(i) = slimrol(i) - 4.*sbc*emisrot(i,iosic)* &
-                       (gtrot(i,iosic)**3)*savebeg
-      slimrlw(i) = slimrlw(i) - 4.*sbc*emisrot(i,iosic)* &
-                       (gtrot(i,iosic)**3)*savebeg
+    if (phys_arrays%sicnrow(i)>0.) then
+      phys_arrays%slimrol(i) = phys_arrays%slimrol(i) - 4.*sbc*phys_arrays%emisrot(i,iosic)* &
+                       (phys_arrays%gtrot(i,iosic)**3)*savebeg
+      phys_arrays%slimrlw(i) = phys_arrays%slimrlw(i) - 4.*sbc*phys_arrays%emisrot(i,iosic)* &
+                       (phys_arrays%gtrot(i,iosic)**3)*savebeg
     end if
   end do
   !====================================================================
-     call sfcproc2 (hfsrol, hflrol, qfsrol,tfxrow,  qfxrow, &
+     call sfcproc2 (hfsrol, hflrol, qfsrol,phys_arrays%tfxrow,  phys_arrays%qfxrow, &
                     hfsrot, cdmrot, qgrot, qfsrot,          &
-                     qgrow,    cdh,    cdm, efrow, gsnorow, &
-                   rof3hrol, pcpn3hrow,                     &
+                     qgrow,    cdh,    cdm, efrow, phys_arrays%gsnorow, &
+                   phys_arrays%rof3hrol, phys_arrays%pcpn3hrow,                     &
                         fc,     fg,    fcs,    fgs,         &
                    sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
-                   csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
-                     gtrot, snorot,  anrot,rhonrot, fnrot,  &
-                     tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
-                    sicrow,  znrol,sicnrow,  gtrow,         &
-                   flndrow, flkrrow, flkurow, fwatrow,      &
-                   lrinrow, lrimrow, luinrow, luimrow,      &
-                   hlakrow, llakrow, blakrow,               &
-                   ldmxrow, lzicrow,                        &
+                   phys_arrays%csalrol,phys_arrays%salbrol,phys_arrays%emisrow,phys_arrays%csalrot,phys_arrays%salbrot,phys_arrays%emisrot, &
+                     phys_arrays%gtrot, phys_arrays%snorot,  phys_arrays%anrot,phys_arrays%rhonrot, phys_arrays%fnrot,  &
+                     phys_arrays%tnrot,  phys_arrays%ttrot,  phys_arrays%tvrot, phys_arrays%wvlrot, phys_arrays%wvfrot,  phys_arrays%mvrot, &
+                    phys_arrays%sicrow,  znrol,phys_arrays%sicnrow,  phys_arrays%gtrow,         &
+                   phys_arrays%flndrow, phys_arrays%flkrrow, phys_arrays%flkurow, fwatrow,      &
+                   phys_arrays%lrinrow, phys_arrays%lrimrow, phys_arrays%luinrow, phys_arrays%luimrow,      &
+                   phys_arrays%hlakrow, phys_arrays%llakrow, phys_arrays%blakrow,               &
+                   phys_arrays%ldmxrow, phys_arrays%lzicrow,                        &
 #if defined (cslm)
-                   delurow, dtmprow, expwrow, gredrow,      &
-                   nlklrow, rhomrow, t0lkrow, tkelrow,      &
-                   tlakrow,                                 &
-                   flglrow, fnlrow,  fsglrow,               &
-                   hfclrow, hfllrow, hfslrow, hmflrow,      &
-                   pilrow,  qflrow,                         &
+                   phys_arrays%delurow, phys_arrays%dtmprow, phys_arrays%expwrow, phys_arrays%gredrow,      &
+                   phys_arrays%nlklrow, phys_arrays%rhomrow, phys_arrays%t0lkrow, phys_arrays%tkelrow,      &
+                   phys_arrays%tlakrow,                                 &
+                   phys_arrays%flglrow, phys_arrays%fnlrow,  phys_arrays%fsglrow,               &
+                   phys_arrays%hfclrow, phys_arrays%hfllrow, phys_arrays%hfslrow, phys_arrays%hmflrow,      &
+                   phys_arrays%pilrow,  phys_arrays%qflrow,                         &
 #endif
 #if defined (flake)
-                   lshprow, lticrow, ltsnrow, &
-                   ltavrow, ltwbrow, ltmxrow, lzsnrow, &
+                   phys_arrays%lshprow, phys_arrays%lticrow, phys_arrays%ltsnrow, &
+                   phys_arrays%ltavrow, phys_arrays%ltwbrow, phys_arrays%ltmxrow, &
+                   phys_arrays%lzsnrow, &
 #endif
-                  algdvrot,algdnrot,algwvrot,algwnrot, &
-                      zsnm, dzgrow,porgrow,fcaprow, &
-                   begirol,begkrol,beglrol,begorol,begrol, &
-                   bwgirol,bwgkrol,bwglrol,bwgorol,bwgrol, &
-                   qfslrol,qfsorol, &
-                   rofrol, rofrow, roforol,roforow, &
-                   slimrol,slimrsh,slimrlh, &
-                   qfnrol, qfvfrol, &
-                   fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
-                   hmfvrow,hmfnrow,hfcnrow,hfcvrow,pivfrow,pivlrow, &
-                    pinrow, pigrow, qfgrow, qfnrow,qfvlrow,qfvfrow, &
-                   fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
-                   wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
-                   hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
-                   hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
-                   rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
-                   fcanrot,alvcrot,alicrot,lnz0rot,lamxrot,lamnrot, &
-                   cmasrot,rootrot,sandrot,clayrot,orgmrot, &
-                   dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
-                   grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
-                   thlwrot,socirot,zbtwrot,isndrot,igdrrot, &
+                   phys_arrays%algdvrot,phys_arrays%algdnrot,phys_arrays%algwvrot,phys_arrays%algwnrot, &
+                   zsnm, phys_arrays%dzgrow,phys_arrays%porgrow,phys_arrays%fcaprow, &
+                   phys_arrays%begirol,phys_arrays%begkrol,phys_arrays%beglrol,phys_arrays%begorol,phys_arrays%begrol, &
+                   phys_arrays%bwgirol,phys_arrays%bwgkrol,phys_arrays%bwglrol,phys_arrays%bwgorol,phys_arrays%bwgrol, &
+                   phys_arrays%qfslrol,phys_arrays%qfsorol, &
+                   phys_arrays%rofrol, phys_arrays%rofrow, phys_arrays%roforol,phys_arrays%roforow, &
+                   phys_arrays%slimrol,phys_arrays%slimrsh,phys_arrays%slimrlh, &
+                   phys_arrays%qfnrol, phys_arrays%qfvfrol, &
+                   phys_arrays%fsgvrow,phys_arrays%fsggrow,phys_arrays%flgvrow,&
+                   phys_arrays%flggrow,phys_arrays%hfsvrow,phys_arrays%hfsgrow,&
+                   phys_arrays%hmfvrow,phys_arrays%hmfnrow,phys_arrays%hfcnrow,&
+                   phys_arrays%hfcvrow,phys_arrays%pivfrow,phys_arrays%pivlrow,&
+                   phys_arrays%pinrow, phys_arrays%pigrow, phys_arrays%qfgrow, &
+                   phys_arrays%qfnrow,phys_arrays%qfvlrow, phys_arrays%qfvfrow,&
+                   phys_arrays%fsgnrow,phys_arrays%flgnrow,phys_arrays%hfsnrow,&
+                   phys_arrays%rofvrow,phys_arrays%rofnrow,phys_arrays%rovgrow,&
+                   phys_arrays%wtrvrow,phys_arrays%wtrnrow,phys_arrays%wtrgrow,&
+                   phys_arrays%hflvrow,phys_arrays%hflnrow, &
+                   phys_arrays%hflgrow,  phys_arrays%tgrot,phys_arrays%thlqrot,&
+                   phys_arrays%thicrot, phys_arrays%wgfrow, phys_arrays%wglrow,&
+                   phys_arrays%hfcgrow,phys_arrays%qfvgrow,phys_arrays%hmfgrow,&
+                   phys_arrays%gflxrow, phys_arrays%petrow,  phys_arrays%garow,&
+                   phys_arrays%rofsrow,phys_arrays%rofbrow,phys_arrays%wtabrow,&
+                   phys_arrays%ilmorow,  phys_arrays%uerow, phys_arrays%hblrow,&
+                   phys_arrays%fcanrot,phys_arrays%alvcrot,phys_arrays%alicrot,&
+                   phys_arrays%lnz0rot,phys_arrays%lamxrot,phys_arrays%lamnrot,&
+                   phys_arrays%cmasrot,phys_arrays%rootrot,phys_arrays%sandrot,&
+                   phys_arrays%clayrot,phys_arrays%orgmrot, &
+                   phys_arrays%dlzwrot,phys_arrays%porgrot, phys_arrays%thrrot,&
+                   phys_arrays%thmrot,  phys_arrays%birot,phys_arrays%psisrot, &
+                   phys_arrays%grksrot,phys_arrays%thrarot,phys_arrays%hcpsrot,&
+                   phys_arrays%tcsrot,phys_arrays%thfcrot,phys_arrays%psiwrot, &
+                   phys_arrays%thlwrot,phys_arrays%socirot,phys_arrays%zbtwrot,&
+                   phys_arrays%isndrot,phys_arrays%igdrrot, &
                    throw (1,lev), uref  (1,ilev), vref (1,ilev), &
-                      zspd,gustrol,co2row,dlonrow, &
+                   zspd,gustrol,co2row,dlonrow, &
                    bsfrac,smfrac,gtrowl,snorowl,fnrol, &
-                    zspdso,zspdsbs,gtrowbs,ustarbs,cdml,cdmnl, &
-                    fcanrow,lnz0row, &
-                     tsrow,qsrow,  zref,zref, &
-                    prerow,   rain,   snow,dpthrot, drnrot, &
-                   tbasrot,  fnrow,pcpnrow, pcpnrol, smlt, &
-                    fsfrol, fdlrol, fsdrol, fsvrol, fsirol, &
-                    csdrol, csfrol, fsgrol, flgrol, &
-                    fsfrot, fdlrot, fsdrot, fsvrot, fsirot, &
-                    csdrot, csfrot, fsgrot, flgrot, &
-                    fvgrow, fvnrow,skygrow,skynrow,hsearol, &
-                    cszrow, pressg, gtarow,  drrow,cldarol, &
-                   tpndrot,zpndrot, tavrot, qavrot,wsnorot,tsfsrot, &
-                     tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
-                    snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
-                     mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
-                   csdbrot,csfbrot,wrkarol,wrkbrol, &
-                      radj,   arearow, ilsl,     jl, &
-                      jlat,    il1,    il2, &
-                      delt,   iday,   mday,   incd,  kstart, &
-                      kount,  gmt, &
+                   zspdso,zspdsbs,gtrowbs,ustarbs,cdml,cdmnl, &
+                   fcanrow,lnz0row, &
+                   tsrow,qsrow,  zref,zref, &
+                   prerow,   rain,   snow,phys_arrays%dpthrot, phys_arrays%drnrot, &
+                   phys_arrays%tbasrot,  phys_arrays%fnrow,phys_arrays%pcpnrow, phys_arrays%pcpnrol, smlt, &
+                   phys_arrays%fsfrot, phys_arrays%fdlrot, phys_arrays%fsdrot, phys_arrays%fsvrot, phys_arrays%fsirot, &
+                   phys_arrays%csdrot, phys_arrays%csfrot, phys_arrays%fsgrot, phys_arrays%flgrot, &
+                   phys_arrays%fvgrow, phys_arrays%fvnrow,phys_arrays%skygrow,phys_arrays%skynrow,phys_arrays%hsearol, &
+                   phys_arrays%cszrol, pressg, phys_arrays%gtarow,  phys_arrays%drrow,phys_arrays%cldarol, &
+                   phys_arrays%tpndrot,phys_arrays%zpndrot, phys_arrays%tavrot, &
+                   phys_arrays%qavrot,phys_arrays%wsnorot,phys_arrays%tsfsrot, &
+                   phys_arrays%tgrow,phys_arrays%zpndrow,phys_arrays%tbasrow, &
+                   phys_arrays%anrow,  phys_arrays%tnrow,phys_arrays%rhonrow, &
+                   phys_arrays%snorow,  phys_arrays%tvrow, phys_arrays%wvlrow, &
+                   phys_arrays%wvfrow,  phys_arrays%ttrow, &
+                   phys_arrays%mvrow,phys_arrays%wsnorow,phys_arrays%farerot, &
+                   phys_arrays%fsdbrot,phys_arrays%fsfbrot,phys_arrays%fssbrot, &
+                   phys_arrays%csdbrot,phys_arrays%csfbrot,phys_arrays%wrkarol, &
+                   phys_arrays%wrkbrol, &
+                   radj,   arearow, ilsl,     jl, &
+                   jlat,    il1,    il2, &
+                   delt,   iday,   kstart, kount,  gmt, &
                   savebeg, saverad, save3hr, ictemmod, sicn_crt, ksalb, &
-                  rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
-                  slaicrot,  fcancrot,  todfcrot, &
-                  ailcgrot,  slairot, &
-                  cfcanrot,  calvcrot,  calicrot, &
-                  zolncrot,  cmascrot, &
-                  co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
-                  cfluxcsrot,cfluxcgrot, &
-                  tartl,    fsnowrtl, tcanortl,  tcansrtl, &
-                  tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
-                  tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
-                  ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
-                  soilcrot, litrcrot, rootcrot,  stemcrot, &
-                  gleafcrot,bleafcrot,fallhrot,  posphrot, &
-                  leafsrot, growtrot, lastrrot,  lastsrot, &
-                  thisylrot,stemhrot, roothrot,  tempcrot, &
-                  ailcbrot, bmasvrot, veghrot,   rootdrot, &
-                  cvegrot,  cdebrot,  chumrot, &
-                  prefrot,  newfrot,  fcolrot, &
-                  cvegrow,  cdebrow,  chumrow, &
-                  clairow,  cfnprow,  cfnerow, &
-                  cfrvrow,  cfgprow,  cfnbrow, &
-                  cffvrow,  cffdrow,  cflvrow, &
-                  cfldrow,  cflhrow,  cbrnrow, &
-                  cfrhrow,  cfhtrow,  cflfrow, &
-                  cfrdrow,  cfrgrow,  cfrmrow, &
-                  cvglrow,  cvgsrow,  cvgrrow, &
-                  cfnlrow,  cfnsrow,  cfnrrow, &
-                  ch4hrow,  ch4nrow,  wfrarow, &
-                  cw1drow,  cw2drow,  fcolrow,   curfrow, &
-                  wetfrow,  wetsrow,  lghtrow, &
-                  cfgprol,  cfrvrol,  cfrhrol,  cfrdrol, &
+                  phys_arrays%rmatcrot,  phys_arrays%rtctmrot,  phys_arrays%ailcrot,   phys_arrays%paicrot, &
+                  phys_arrays%slaicrot,  phys_arrays%fcancrot,  phys_arrays%todfcrot, &
+                  phys_arrays%ailcgrot,  phys_arrays%slairot, &
+                  phys_arrays%cfcanrot,  phys_arrays%calvcrot,  phys_arrays%calicrot, &
+                  phys_arrays%zolncrot,  phys_arrays%cmascrot, &
+                  phys_arrays%co2cg1rot, phys_arrays%co2cg2rot, phys_arrays%co2cs1rot, phys_arrays%co2cs2rot, &
+                  phys_arrays%cfluxcsrot,phys_arrays%cfluxcgrot, &
+                  phys_arrays%tartl,    phys_arrays%fsnowrtl, phys_arrays%tcanortl,  phys_arrays%tcansrtl, &
+                  phys_arrays%tbarrtl,  phys_arrays%tbarcrtl, phys_arrays%tbarcsrtl, phys_arrays%tbargrtl, &
+                  phys_arrays%tbargsrtl,phys_arrays%thliqcrtl,phys_arrays%thliqgrtl, phys_arrays%thicecrtl, &
+                  phys_arrays%ancsrtl,  phys_arrays%ancgrtl,  phys_arrays%rmlcsrtl,  phys_arrays%rmlcgrtl, &
+                  phys_arrays%soilcrot, phys_arrays%litrcrot, phys_arrays%rootcrot,  phys_arrays%stemcrot, &
+                  phys_arrays%gleafcrot,phys_arrays%bleafcrot,phys_arrays%fallhrot,  phys_arrays%posphrot, &
+                  phys_arrays%leafsrot, phys_arrays%growtrot, phys_arrays%lastrrot,  phys_arrays%lastsrot, &
+                  phys_arrays%thisylrot,phys_arrays%stemhrot, phys_arrays%roothrot,  phys_arrays%tempcrot, &
+                  phys_arrays%ailcbrot, phys_arrays%bmasvrot, phys_arrays%veghrot,   phys_arrays%rootdrot, &
+                  phys_arrays%cvegrot,  phys_arrays%cdebrot,  phys_arrays%chumrot, &
+                  phys_arrays%prefrot,  phys_arrays%newfrot,  phys_arrays%fcolrot, &
+                  phys_arrays%cvegrow,  phys_arrays%cdebrow,  phys_arrays%chumrow, &
+                  phys_arrays%clairow,  phys_arrays%cfnprow,  phys_arrays%cfnerow, &
+                  phys_arrays%cfrvrow,  phys_arrays%cfgprow,  phys_arrays%cfnbrow, &
+                  phys_arrays%cffvrow,  phys_arrays%cffdrow,  phys_arrays%cflvrow, &
+                  phys_arrays%cfldrow,  phys_arrays%cflhrow,  phys_arrays%cbrnrow, &
+                  phys_arrays%cfrhrow,  phys_arrays%cfhtrow,  phys_arrays%cflfrow, &
+                  phys_arrays%cfrdrow,  phys_arrays%cfrgrow,  phys_arrays%cfrmrow, &
+                  phys_arrays%cvglrow,  phys_arrays%cvgsrow,  phys_arrays%cvgrrow, &
+                  phys_arrays%cfnlrow,  phys_arrays%cfnsrow,  phys_arrays%cfnrrow, &
+                  phys_arrays%ch4hrow,  phys_arrays%ch4nrow,  phys_arrays%wfrarow, &
+                  phys_arrays%cw1drow,  phys_arrays%cw2drow,  phys_arrays%fcolrow,   phys_arrays%curfrow, &
+                  phys_arrays%wetfrow,  phys_arrays%wetsrow,  phys_arrays%lghtrow, &
+                  phys_arrays%cfgprol,  phys_arrays%cfrvrol,  phys_arrays%cfrhrol,  phys_arrays%cfrdrol, &
 #if (defined(pla) && defined(pfrc))
-                  refrow, refrot, bcsnrow, bcsnrot, bcdpfrow, &
+                  phys_arrays%refrow, phys_arrays%refrot, phys_arrays%bcsnrow, phys_arrays%bcsnrot, phys_arrays%bcdpfrow, &
 #else
-                  refrow, refrot, bcsnrow, bcsnrot, depbrow, &
+                  phys_arrays%refrow, phys_arrays%refrot, phys_arrays%bcsnrow, phys_arrays%bcsnrot, phys_arrays%depbrow, &
 #endif
 !
 !    following are cmip6 ctem related land cover output variables
 !
-                  brfrrow, c3crrow, c4crrow, crpfrow, &
-                  c3grrow, c4grrow, grsfrow, bdtfrow, &
-                  betfrow, ndtfrow, netfrow, treerow, &
-                  vegfrow, c3pfrow, c4pfrow, clndrow, &
+                  phys_arrays%brfrrow, phys_arrays%c3crrow, phys_arrays%c4crrow, phys_arrays%crpfrow, &
+                  phys_arrays%c3grrow, phys_arrays%c4grrow, phys_arrays%grsfrow, phys_arrays%bdtfrow, &
+                  phys_arrays%betfrow, phys_arrays%ndtfrow, phys_arrays%netfrow, phys_arrays%treerow, &
+                  phys_arrays%vegfrow, phys_arrays%c3pfrow, phys_arrays%c4pfrow, phys_arrays%clndrow, &
   !
   ! For gas-phase chemistry:
-                  vddprow, vdsfrow )
+                  vddprow_ch, vdsfrow_ch)
+  !
+  if (switch_gas_chem) then
+     phys_arrays%vddprow = vddprow_ch
+     phys_arrays%vdsfrow = vdsfrow_ch
+  end if
   !=======================================================================
   !     * get mslp at this step (in mbs).
   !
-  call mslp(pmsl,throw(1,lev),pressg,phisrow,shj(1,ilev), ilg,il1,il2)
+  call mslp(pmsl,throw(1,lev),pressg,phys_arrays%phisrow,shj(1,ilev), ilg,il1,il2)
   !===========================================================================
   !     * accumulate required diagnostic fields.
   !     * accumulate screen/annemometer level fields and update diurnal
@@ -3955,79 +3827,79 @@ real :: eplaunch
   !     * update diurnal temperature average with latest gt, over non-land.
   !
   do il=il1,il2
-    hfsrow  (il)=hfsrow  (il)+hfsrol (il)*saverad
-    hflrow  (il)=hflrow  (il)+hflrol (il)*saverad
-    znrow   (il)=znrow   (il)+znrol  (il)*saverad
-    fnlarow (il)=fnlarow (il)+fnrol  (il)*flndrow(il)*saverad
-    smltrow (il)=smltrow (il)+smlt   (il)*saverad
-    qfsrow  (il)=qfsrow  (il)+qfsrol (il)*saverad
-    rainsrol(il)=rainsrol(il)+rain   (il)*savebeg
-    snowsrol(il)=snowsrol(il)+snow   (il)*savebeg
+    phys_arrays%hfsrow  (il)=phys_arrays%hfsrow  (il)+hfsrol (il)*saverad
+    phys_arrays%hflrow  (il)=phys_arrays%hflrow  (il)+hflrol (il)*saverad
+    phys_arrays%znrow   (il)=phys_arrays%znrow   (il)+znrol  (il)*saverad
+    phys_arrays%fnlarow (il)=phys_arrays%fnlarow (il)+fnrol  (il)*phys_arrays%flndrow(il)*saverad
+    phys_arrays%smltrow (il)=phys_arrays%smltrow (il)+smlt   (il)*saverad
+    phys_arrays%qfsrow  (il)=phys_arrays%qfsrow  (il)+qfsrol (il)*saverad
+    phys_arrays%rainsrol(il)=phys_arrays%rainsrol(il)+rain   (il)*savebeg
+    phys_arrays%snowsrol(il)=phys_arrays%snowsrol(il)+snow   (il)*savebeg
     !
     swmod=(sfcurow(il)**2+sfcvrow(il)**2)**0.5
     if (kount==kstart) then
-      srhnrow (il)=sfchrow(il)
-      srhxrow (il)=sfchrow(il)
-      stmxrow(il)=sfctrow(il)
-      stmnrow(il)=sfctrow(il)
-      swxrow (il)=swmod
-      swxurow(il)=sfcurow(il)
-      swxvrow(il)=sfcvrow(il)
+      phys_arrays%srhnrow (il)=sfchrow(il)
+      phys_arrays%srhxrow (il)=sfchrow(il)
+      phys_arrays%stmxrow(il)=sfctrow(il)
+      phys_arrays%stmnrow(il)=sfctrow(il)
+      phys_arrays%swxrow (il)=swmod
+      phys_arrays%swxurow(il)=sfcurow(il)
+      phys_arrays%swxvrow(il)=sfcvrow(il)
     else
-      if (sfchrow(il)<srhnrow(il)) then
-        srhnrow (il)=sfchrow(il)
+      if (sfchrow(il)<phys_arrays%srhnrow(il)) then
+        phys_arrays%srhnrow (il)=sfchrow(il)
       end if
-      if (sfchrow(il)>srhxrow(il)) then
-        srhxrow (il)=sfchrow(il)
+      if (sfchrow(il)>phys_arrays%srhxrow(il)) then
+        phys_arrays%srhxrow (il)=sfchrow(il)
       end if
-      stmxrow(il)=max(sfctrow(il),stmxrow(il))
-      stmnrow(il)=min(sfctrow(il),stmnrow(il))
-      if (swmod>swxrow(il)) then
-        swxrow (il)=swmod
-        swxurow(il)=sfcurow(il)
-        swxvrow(il)=sfcvrow(il)
+      phys_arrays%stmxrow(il)=max(sfctrow(il),phys_arrays%stmxrow(il))
+      phys_arrays%stmnrow(il)=min(sfctrow(il),phys_arrays%stmnrow(il))
+      if (swmod>phys_arrays%swxrow(il)) then
+        phys_arrays%swxrow (il)=swmod
+        phys_arrays%swxurow(il)=sfcurow(il)
+        phys_arrays%swxvrow(il)=sfcvrow(il)
       end if
     end if
-    strow(il)=strow(il)+sfctrow(il)*saverad
-    sqrow(il)=sqrow(il)+sfcqrow(il)*saverad
-    surow(il)=surow(il)+sfcurow(il)*saverad
-    svrow(il)=svrow(il)+sfcvrow(il)*saverad
-    srhrow(il)=srhrow(il)+sfchrow(il)*saverad
-    swarow (il)=swarow (il)+swmod   *saverad
-    swarol (il)=swarol (il)+swmod   *savebeg
-    pmslrol(il)=pmslrol(il)+pmsl(il)*savebeg
+    phys_arrays%strow(il)=phys_arrays%strow(il)+sfctrow(il)*saverad
+    phys_arrays%sqrow(il)=phys_arrays%sqrow(il)+sfcqrow(il)*saverad
+    phys_arrays%surow(il)=phys_arrays%surow(il)+sfcurow(il)*saverad
+    phys_arrays%svrow(il)=phys_arrays%svrow(il)+sfcvrow(il)*saverad
+    phys_arrays%srhrow(il)=phys_arrays%srhrow(il)+sfchrow(il)*saverad
+    phys_arrays%swarow (il)=phys_arrays%swarow (il)+swmod   *saverad
+    phys_arrays%swarol (il)=phys_arrays%swarol (il)+swmod   *savebeg
+    phys_arrays%pmslrol(il)=phys_arrays%pmslrol(il)+pmsl(il)*savebeg
     zsoi(il)=merge(1., 0., prerow(il)>0.)
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
     !
-    hfs3hrow (il)=hfs3hrow (il)+hfsrol (il)*save3hr
-    hfl3hrow (il)=hfl3hrow (il)+hflrol (il)*save3hr
-    st3hrow(il)  =st3hrow(il)  +sfctrow(il)*save3hr
-    su3hrow(il)  =su3hrow(il)  +sfcurow(il)*save3hr
-    sv3hrow(il)  =sv3hrow(il)  +sfcvrow(il)*save3hr
-    pmsl3hrow(il)=pmsl3hrow(il)+pmsl(il)*save3hr
+    phys_arrays%hfs3hrow (il)=phys_arrays%hfs3hrow (il)+hfsrol (il)*save3hr
+    phys_arrays%hfl3hrow (il)=phys_arrays%hfl3hrow (il)+hflrol (il)*save3hr
+    phys_arrays%st3hrow(il)  =phys_arrays%st3hrow(il)  +sfctrow(il)*save3hr
+    phys_arrays%su3hrow(il)  =phys_arrays%su3hrow(il)  +sfcurow(il)*save3hr
+    phys_arrays%sv3hrow(il)  =phys_arrays%sv3hrow(il)  +sfcvrow(il)*save3hr
+    phys_arrays%pmsl3hrow(il)=phys_arrays%pmsl3hrow(il)+pmsl(il)*save3hr
 
-    wgl3hrow(il)=wglrow(il,1)
-    wgf3hrow(il)=wgfrow(il,1)
-    sq3hrow(il)=sfcqrow(il)
-    strol(il)=sfctrow(il)
-    surol(il)=sfcurow(il)
-    svrol(il)=sfcvrow(il)
+    phys_arrays%wgl3hrow(il)=phys_arrays%wglrow(il,1)
+    phys_arrays%wgf3hrow(il)=phys_arrays%wgfrow(il,1)
+    phys_arrays%sq3hrow(il)=sfcqrow(il)
+    phys_arrays%strol(il)=sfctrow(il)
+    phys_arrays%surol(il)=sfcurow(il)
+    phys_arrays%svrol(il)=sfcvrow(il)
 
-    swrol(il)   = swmod
-    srhrol(il)  = sfchrow(il)
+    phys_arrays%swrol(il)   = swmod
+    phys_arrays%srhrol(il)  = sfchrow(il)
 
-    qfsirol(il)  = qfsrol(il)
-    hflirol (il) = hflrol(il)
-    hfsirol (il) = hfsrol(il)
-    pmslirol(il) = pmsl(il)
-    gtrol(il)    = gtrow(il)
+    phys_arrays%qfsirol(il)  = qfsrol(il)
+    phys_arrays%hflirol (il) = hflrol(il)
+    phys_arrays%hfsirol (il) = hfsrol(il)
+    phys_arrays%pmslirol(il) = pmsl(il)
+    phys_arrays%gtrol(il)    = phys_arrays%gtrow(il)
 
     !     * sample the precipitation (for cf3hr data request)
-    qfsirol(il) = qfsrol(il)
+    phys_arrays%qfsirol(il) = qfsrol(il)
   end do ! loop 400
   do m  = 1, im
     do il = il1, il2
-      gtrox (il,m)=gtrox (il,m)+gtrot(il,m)   *savebeg
+      phys_arrays%gtrox (il,m)=phys_arrays%gtrox (il,m)+phys_arrays%gtrot(il,m)   *savebeg
     end do
   end do
   !=======================================================================
@@ -4038,7 +3910,7 @@ real :: eplaunch
     xmmr=modl_tracers(n)%bndc*modl_tracers(n)%mw/air_mwg
     if (modl_tracers(n)%srf>=1) then
       do il=il1,il2
-        xsfxinj=xsfxrow(il,n)
+        xsfxinj=phys_arrays%xsfxrow(il,n)
         if (n==ico2) then
 #if defined (specified_co2)
           xsfxinj=0.
@@ -4065,13 +3937,13 @@ real :: eplaunch
 #endif
     else if (modl_tracers(n)%srf==-1) then
       do il=il1,il2
-        xsfxrow(il,n)     = (xmmr-xrow(il,ilev+1,n))* &
+        phys_arrays%xsfxrow(il,n)     = (xmmr-xrow(il,ilev+1,n))* &
                                 (dshj(il,ilev)*pressg(il))/facsf
         xrow(il,ilev+1,n) = xmmr
       end do
     else if (modl_tracers(n)%srf==-2) then
       do il=il1,il2
-        xsfxrow(il,n) = (xmmr-xrow(il,2,n))* &
+        phys_arrays%xsfxrow(il,n) = (xmmr-xrow(il,2,n))* &
                             (dshj(il,1)*pressg(il))/facsf
         xrow(il,2,n)  = xmmr
       end do
@@ -4095,18 +3967,18 @@ real :: eplaunch
   do i=il1,il2
     ticn(i)=0.
     gtrowi(i)=273.16  ! dummy value not used in drydep6.
-    if (flndrow(i)<1.) then
-      rnum = farerot(i,iosic)*gtrot(i,iosic)
-      rden = farerot(i,iosic)
+    if (phys_arrays%flndrow(i)<1.) then
+      rnum = phys_arrays%farerot(i,iosic)*phys_arrays%gtrot(i,iosic)
+      rden = phys_arrays%farerot(i,iosic)
       if (iulak>0) then
-        rnum = rnum + farerot(i,iulak)*luinrow(i)*gtrot(i,iulak)
-        rden = rden + farerot(i,iulak)*luinrow(i)
+        rnum = rnum + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)*phys_arrays%gtrot(i,iulak)
+        rden = rden + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)
       end if
       if (irlic>0) then
-        rnum = rnum + farerot(i,irlic)*gtrot(i,irlic)
-        rden = rden + farerot(i,irlic)
+        rnum = rnum + phys_arrays%farerot(i,irlic)*phys_arrays%gtrot(i,irlic)
+        rden = rden + phys_arrays%farerot(i,irlic)
       end if
-      ticn(i)=rden/(1.-flndrow(i))
+      ticn(i)=rden/(1.-phys_arrays%flndrow(i))
 !
       if (rden>0.) then
         gtrowi(i)=rnum/rden
@@ -4114,21 +3986,20 @@ real :: eplaunch
     end if
   end do
 !
-  call drydep6(xrow, &
-              flndrow,gtrowl,gtrowi, &
+  call drydep6(xrow, phys_arrays%flndrow,gtrowl,gtrowi, &
               pressg,dshj,throw(1,2), &
               shj,ticn,snorowl,zsoi,qrow(1,2),zsnm, &
-              zfor,depbrol,dd4row,dd6row, &
-              dddrow,ddbrow,ddorow,ddsrow, &
+              zfor,depbrol,phys_arrays%dd4row,phys_arrays%dd6row, &
+              phys_arrays%dddrow,phys_arrays%ddbrow,phys_arrays%ddorow,phys_arrays%ddsrow, &
               saverad,isvchem,ipam,dtadv, &
               ilg,il1,il2,ilev,lev,ntrac)
 #if defined (xtradust)
-  do il=il1,il2
-    zspdrow(il)=zspdrow(il)+zspd(il)       *saverad
-    gustrow(il)=gustrow(il)+gustrol(il)    *saverad
-    vgfrrow(il)=vgfrrow(il)+(1.-bsfrac(il))*flndrow(il)*saverad
-    smfrrow(il)=smfrrow(il)+smfrac(il)     *saverad
-  end do
+      do il=il1,il2
+        phys_arrays%zspdrow(il)=phys_arrays%zspdrow(il)+zspd(il)       *saverad
+        phys_arrays%gustrow(il)=phys_arrays%gustrow(il)+gustrol(il)    *saverad
+        phys_arrays%vgfrrow(il)=phys_arrays%vgfrrow(il)+(1.-bsfrac(il))*phys_arrays%flndrow(il)*saverad
+        phys_arrays%smfrrow(il)=phys_arrays%smfrrow(il)+smfrac(il)     *saverad
+      end do
 #endif
 #endif
   !=======================================================================
@@ -4145,56 +4016,55 @@ real :: eplaunch
   !
   !     * updating tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),gtrow, &
+  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
-  if (itke == 0) then
-    call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-                     utg,        vtg, &
-                     ufsirol,    vfsirol,   ufsorol,  vfsorol, &
-                     ufsrol,     vfsrol,    ufsrow,   vfsrow, &
-                     ufsinstrol, vfsinstrol, &
-                     almxrow,    almcrow,   pbltrow, &
-                     cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
-    !
-    !    ------------- outputs or updated inputs are above this line,
-    !    ------------- inputs are below.
-    !
-                     gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-                     gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                     farerot,    pressg,    chtop,     zspd,   flndrow, &
-                     cqfxrow,    chfxrow,   utendcv,   vtendcv, &
-                     utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-                     sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
-                     shj,        dsgj,      dshj,      cvsgrow, zclf, &
-                     iowat,   iosic, &
-                     dtadv,      ilg,       il1,       il2,     im, &
-                     ilev,       ilev+1,    levs,      ntrac,   ipam, &
-                     isavls,     saverad,   savebeg)
+   if (switch_use_tke) then
+      call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, utg,        vtg, &
+               phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
+               phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
+               phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
+               phys_arrays%pbltrow, &
+               cndrol,     deprol,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
+               phys_arrays%xlmrow,     phys_arrays%tkemrow,   phys_arrays%svarrow,   phys_arrays%xlmrot, &
+
+      !-------- outputs or updated inputs are above this line,
+      !-------- inputs are below.
+
+               phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+               phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+               phys_arrays%farerot,    pressg,    chtop,     zspd,    phys_arrays%flndrow, &
+               phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
+               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+               sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+               shj,        dsgj,      dshj,      phys_arrays%cvsgrow, &
+               iowat,   iosic, &
+               dtadv,      delt,      ilg,       il1,     il2, &
+               im,         ilev,      ilev+1,    levs,    ntrac, &
+               ipam,       isavls,    saverad,   savebeg           )
   else
-    call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
-                  utg,        vtg, &
-                  ufsirol,    vfsirol,   ufsorol,  vfsorol, &
-                  ufsrol,     vfsrol,    ufsrow,   vfsrow, &
-                  ufsinstrol, vfsinstrol, &
-                  pbltrow, &
-                  cndrol,     deprol,    wsub, rkmrol, rkhrol, rkqrol, &
-                  xlmrow,     tkemrow,   svarrow,   xlmrot, &
-!
-!    ------------- outputs or updated inputs are above this line,
-!    ------------- inputs are below.
-!
-                  gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-                  gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                  farerot,    pressg,    chtop,     zspd,    flndrow, &
-                  cqfxrow,    chfxrow,   utendcv,   vtendcv, &
-                  utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-                  sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
-                  shj,        dsgj,      dshj,      cvsgrow, &
-                  iowat,   iosic, &
-                  dtadv,      delt,      ilg,       il1,     il2, &
-                  im,         ilev,      ilev+1,    levs,    ntrac,    &
-                  ipam,       isavls,    saverad,   savebeg           )
-  end if
+     call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
+               utg,        vtg, &
+               phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
+               phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
+               phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
+               phys_arrays%almxrow,    phys_arrays%almcrow,   phys_arrays%pbltrow, &
+               cndrol,     deprol,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
+
+     !-------- outputs or updated inputs are above this line,
+     !-------- inputs are below.
+
+               phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
+               phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
+               phys_arrays%farerot,    pressg,    chtop,     zspd,   phys_arrays%flndrow, &
+               phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
+               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
+               sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
+               shj,        dsgj,      dshj,      phys_arrays%cvsgrow, zclf, &
+               iowat,   iosic, &
+               dtadv,      ilg,       il1,       il2,     im, &
+               ilev,       ilev+1,    levs,      ntrac,   ipam, &
+               isavls,     saverad,   savebeg                      )
+  endif
   !
 #if defined (xtrals)
 !     * accumulate condensation and deposition from mixing
@@ -4202,38 +4072,38 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-        cndrow (il,l) = cndrow (il,l) + cndrol (il,l)*saverad
-        deprow (il,l) = deprow (il,l) + deprol (il,l)*saverad
+        phys_arrays%cndrow (il,l) = phys_arrays%cndrow (il,l) + cndrol (il,l)*saverad
+        phys_arrays%deprow (il,l) = phys_arrays%deprow (il,l) + deprol (il,l)*saverad
         viterm        = pressg(il)*dshj(il,l)/grav
-        vcndrow(il)   = vcndrow(il) + viterm*cndrol (il,l)*saverad
-        vdeprow(il)   = vdeprow(il) + viterm*deprol (il,l)*saverad
+        phys_arrays%vcndrow(il)   = phys_arrays%vcndrow(il) + viterm*cndrol (il,l)*saverad
+        phys_arrays%vdeprow(il)   = phys_arrays%vdeprow(il) + viterm*deprol (il,l)*saverad
       end do
       end do
 #endif
 
   do l=1,ilev
     do il=il1,il2
-      rkmrow(il,l)  = rkmrow(il,l) + rkmrol(il,l)*saverad
-      rkhrow(il,l)  = rkhrow(il,l) + rkhrol(il,l)*saverad
-      rkqrow(il,l)  = rkqrow(il,l) + rkqrol(il,l)*saverad
+      phys_arrays%rkmrow(il,l)  = phys_arrays%rkmrow(il,l) + phys_arrays%rkmrol(il,l)*saverad
+      phys_arrays%rkhrow(il,l)  = phys_arrays%rkhrow(il,l) + phys_arrays%rkhrol(il,l)*saverad
+      phys_arrays%rkqrow(il,l)  = phys_arrays%rkqrow(il,l) + phys_arrays%rkqrol(il,l)*saverad
       dtodt         = (throw(il,l+1)-txrow(il,l))*rcdt
       dqodt         = ( qrow(il,l+1)-qxrow(il,l))*rcdt
 #if defined (tprhsc)
-             ttpvrow(il,l) = ttpvrow(il,l) + dtodt*saverad
+             phys_arrays%ttpvrow(il,l) = phys_arrays%ttpvrow(il,l) + dtodt*saverad
 #endif
 #if defined (qprhsc)
-             qtpvrow(il,l) = qtpvrow(il,l) + dqodt*saverad
+             phys_arrays%qtpvrow(il,l) = phys_arrays%qtpvrow(il,l) + dqodt*saverad
 #endif
 #if defined (uprhsc)
              duodt         = ( urow(il,l)-uxrow(il,l))*rcdt
-             utpvrow(il,l) = utpvrow(il,l) + duodt*saverad
+             phys_arrays%utpvrow(il,l) = phys_arrays%utpvrow(il,l) + duodt*saverad
 #endif
 #if defined (vprhsc)
              dvodt         = ( vrow(il,l)-vxrow(il,l))*rcdt
-             vtpvrow(il,l) = vtpvrow(il,l) + dvodt*saverad
+             phys_arrays%vtpvrow(il,l) = phys_arrays%vtpvrow(il,l) + dvodt*saverad
 #endif
-      ttpvrol(il,l) = dtodt
-      qtpvrol(il,l) = dqodt
+      phys_arrays%ttpvrol(il,l) = dtodt
+      phys_arrays%qtpvrol(il,l) = dqodt
     end do
   end do ! loop 520
   !
@@ -4242,7 +4112,7 @@ real :: eplaunch
     do l=1,ilev
       do il=il1,il2
         dxodt           = ( xrow(il,l+1,n)-xxrow(il,l,n))*rcdt
-        xtpvrow(il,l,n) = xtpvrow(il,l,n) + dxodt*saverad
+        phys_arrays%xtpvrow(il,l,n) = phys_arrays%xtpvrow(il,l,n) + dxodt*saverad
       end do
     end do
   end do ! loop 521
@@ -4255,68 +4125,69 @@ real :: eplaunch
         zfsh(il1:il2)=0.
         leva=22
         tmin(:) = modl_tracers(:) % tmin
-        call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                psvvrow,svmbrow,svcbrow,qnvbrow, &
-                qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
-                qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                qdcbrow,devbrow,pdevrow,dembrow,decbrow,divbrow, &
-                pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
-                rembrow,recbrow,rivbrow,privrow,rimbrow, &
-                ricbrow, &
-                xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+        call pamdriv(phys_arrays%oednrow,phys_arrays%oercrow,phys_arrays%oidnrow,phys_arrays%oircrow,phys_arrays%svvbrow, &
+                phys_arrays%psvvrow,phys_arrays%svmbrow,phys_arrays%svcbrow,phys_arrays%qnvbrow, &
+                phys_arrays%qnmbrow,phys_arrays%qncbrow,phys_arrays%qsvbrow,phys_arrays%qsmbrow,phys_arrays%qscbrow, &
+                phys_arrays%qgvbrow,phys_arrays%qgmbrow,phys_arrays%qgcbrow,phys_arrays%qdvbrow,phys_arrays%qdmbrow, &
+                phys_arrays%qdcbrow,phys_arrays%devbrow,phys_arrays%pdevrow,phys_arrays%dembrow,phys_arrays%decbrow, &
+                phys_arrays%divbrow,phys_arrays%pdivrow,phys_arrays%dimbrow,phys_arrays%dicbrow,phys_arrays%revbrow, &
+                phys_arrays%prevrow,phys_arrays%rembrow,phys_arrays%recbrow,phys_arrays%rivbrow,phys_arrays%privrow, &
+                phys_arrays%rimbrow,phys_arrays%ricbrow, &
+                xrow,phys_arrays%sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
                 il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                 ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                 qtn,hmn,rhc,hrow(1,2),wg,wsub,zmratep,zmlwc,zfsnow, &
                 zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
-                pbltrow,smfrac,fcs,fgs,fc,fg, &
+                phys_arrays%pbltrow,smfrac,fcs,fgs,fc,fg, &
                 zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
-                flndrow,fwatrow,sicnrow,gtrowbs,fnrol, &
-                fcanrow,spotrow,st02row,st03row,st04row, &
-                st06row,st13row,st14row,st15row,st16row, &
-                st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
+                phys_arrays%flndrow,fwatrow,phys_arrays%sicnrow,gtrowbs,fnrol, &
+                fcanrow,phys_arrays%spotrow,phys_arrays%st02row,phys_arrays%st03row,phys_arrays%st04row, &
+                phys_arrays%st06row,phys_arrays%st13row,phys_arrays%st14row,phys_arrays%st15row,phys_arrays%st16row, &
+                phys_arrays%st17row,phys_arrays%suz0row,bsfrac,phys_arrays%pdsfrow,atau,zfsh,pressg, &
                 sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                 dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                 dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
-                co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
-                cornrow,cormrow,rsn1row,rsm1row, &
-                vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
-                vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
-                vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
-                ssunrow,scndrow,sgsprow,defxrow,defnrow, &
-                acasrow,acoarow,acbcrow,acssrow,acmdrow, &
-                ntrow,n20row,n50row,n100row,n200row, &
-                wtrow,w20row,w50row,w100row,w200row,ccnrow, &
-                ccnerow,cc02row,cc04row,cc08row,cc16row, &
-                rcrirow,supsrow,voaerow,vbcerow,vaserow, &
-                vmderow,vsserow,voawrow,vbcwrow,vaswrow, &
-                vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
-                vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
-                vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                vas3row,henrrow,o3frrow,h2o2frrow,wparrow, &
-                vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                dncorow,duwdrow,dustrow,duthrow,fallrow, &
-                fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                defcrow,sicn_crt,saverad,isvdust,leva,mynode)
+                co2_ppm,kount,tmin,phys_arrays%zcdnrow,phys_arrays%bcicrow,depbrol, &
+                phys_arrays%cornrow,phys_arrays%cormrow,phys_arrays%rsn1row,phys_arrays%rsm1row, &
+                phys_arrays%vrn1row,phys_arrays%vrm1row,phys_arrays%rsn2row,phys_arrays%rsm2row,phys_arrays%vrn2row, &
+                phys_arrays%vrm2row,phys_arrays%rsn3row,phys_arrays%rsm3row,phys_arrays%vrn3row,phys_arrays%vrm3row, &
+                phys_arrays%vncnrow,phys_arrays%vasnrow,phys_arrays%vscdrow,phys_arrays%vgsprow,phys_arrays%sncnrow, &
+                phys_arrays%ssunrow,phys_arrays%scndrow,phys_arrays%sgsprow,phys_arrays%defxrow,phys_arrays%defnrow, &
+                phys_arrays%acasrow,phys_arrays%acoarow,phys_arrays%acbcrow,phys_arrays%acssrow,phys_arrays%acmdrow, &
+                phys_arrays%ntrow,phys_arrays%n20row,phys_arrays%n50row,phys_arrays%n100row,phys_arrays%n200row, &
+                phys_arrays%wtrow,phys_arrays%w20row,phys_arrays%w50row,phys_arrays%w100row,phys_arrays%w200row, &
+                phys_arrays%ccnrow, &
+                phys_arrays%ccnerow,phys_arrays%cc02row,phys_arrays%cc04row,phys_arrays%cc08row,phys_arrays%cc16row, &
+                phys_arrays%rcrirow,phys_arrays%supsrow,phys_arrays%voaerow,phys_arrays%vbcerow,phys_arrays%vaserow, &
+                phys_arrays%vmderow,phys_arrays%vsserow,phys_arrays%voawrow,phys_arrays%vbcwrow,phys_arrays%vaswrow, &
+                phys_arrays%vmdwrow,phys_arrays%vsswrow,phys_arrays%voadrow,phys_arrays%vbcdrow,phys_arrays%vasdrow, &
+                phys_arrays%vmddrow,phys_arrays%vssdrow,phys_arrays%voagrow,phys_arrays%vbcgrow,phys_arrays%vasgrow, &
+                phys_arrays%vmdgrow,phys_arrays%vssgrow,phys_arrays%vasirow,phys_arrays%vas1row,phys_arrays%vas2row, &
+                phys_arrays%vas3row,phys_arrays%henrrow,phys_arrays%o3frrow,phys_arrays%h2o2frrow,phys_arrays%wparrow, &
+                phys_arrays%vccnrow,phys_arrays%vcnerow,phys_arrays%dmacrow,phys_arrays%dmcorow,phys_arrays%dnacrow, &
+                phys_arrays%dncorow,phys_arrays%duwdrow,phys_arrays%dustrow,phys_arrays%duthrow,phys_arrays%fallrow, &
+                phys_arrays%fa10row,phys_arrays%fa2row ,phys_arrays%fa1row ,phys_arrays%usmkrow,phys_arrays%defarow, &
+                phys_arrays%defcrow,sicn_crt,saverad,isvdust,leva,mynode)
 !
 !     * diagnostic calculations for aerosol optical and other
 !     * properties.
 !
       call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
-              ilev,dp,throw,rhc,ph,cldtrol,cszrow, &
-              ssldrow,ressrow,vessrow,dsldrow,redsrow, &
-              vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
-              reocrow,veocrow,amldrow,reamrow,veamrow, &
-              fr1row,fr2row,sulirow,rsuirow,vsuirow, &
-              f1surow,f2surow,bclirow,rbcirow,vbcirow, &
-              f1bcrow,f2bcrow,oclirow,rocirow,vocirow, &
-              f1ocrow,f2ocrow,sdvlrow,sdnurow,sdmarow, &
-              sdacrow,sdcorow,sssnrow,smdnrow,sianrow, &
-              sssmrow,smdmrow,sewmrow,ssumrow,socmrow, &
-              sbcmrow,siwmrow,tnssrow,tnmdrow,tniarow, &
-              tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
-              snssrow,snmdrow,sniarow,smssrow,smmdrow, &
-              smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-              pm25row,pm10row,dm25row,dm10row,saverad,iradforce)
+              ilev,dp,throw,rhc,ph,phys_arrays%cldtrol,phys_arrays%cszrol, &
+              phys_arrays%ssldrow,phys_arrays%ressrow,phys_arrays%vessrow,phys_arrays%dsldrow,phys_arrays%redsrow, &
+              phys_arrays%vedsrow,phys_arrays%bcldrow,phys_arrays%rebcrow,phys_arrays%vebcrow,phys_arrays%ocldrow, &
+              phys_arrays%reocrow,phys_arrays%veocrow,phys_arrays%amldrow,phys_arrays%reamrow,phys_arrays%veamrow, &
+              phys_arrays%fr1row,phys_arrays%fr2row,phys_arrays%sulirow,phys_arrays%rsuirow,phys_arrays%vsuirow, &
+              phys_arrays%f1surow,phys_arrays%f2surow,phys_arrays%bclirow,phys_arrays%rbcirow,phys_arrays%vbcirow, &
+              phys_arrays%f1bcrow,phys_arrays%f2bcrow,phys_arrays%oclirow,phys_arrays%rocirow,phys_arrays%vocirow, &
+              phys_arrays%f1ocrow,phys_arrays%f2ocrow,phys_arrays%sdvlrow,phys_arrays%sdnurow,phys_arrays%sdmarow, &
+              phys_arrays%sdacrow,phys_arrays%sdcorow,phys_arrays%sssnrow,phys_arrays%smdnrow,phys_arrays%sianrow, &
+              phys_arrays%sssmrow,phys_arrays%smdmrow,phys_arrays%sewmrow,phys_arrays%ssumrow,phys_arrays%socmrow, &
+              phys_arrays%sbcmrow,phys_arrays%siwmrow,phys_arrays%tnssrow,phys_arrays%tnmdrow,phys_arrays%tniarow, &
+              phys_arrays%tmssrow,phys_arrays%tmmdrow,phys_arrays%tmocrow,phys_arrays%tmbcrow,phys_arrays%tmsprow, &
+              phys_arrays%snssrow,phys_arrays%snmdrow,phys_arrays%sniarow,phys_arrays%smssrow,phys_arrays%smmdrow, &
+              phys_arrays%smocrow,phys_arrays%smbcrow,phys_arrays%smsprow,phys_arrays%siwhrow,phys_arrays%sewhrow, &
+              phys_arrays%pm25row,phys_arrays%pm10row,phys_arrays%dm25row,phys_arrays%dm10row,saverad,iradforce)
 #endif
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.
@@ -4335,15 +4206,15 @@ real :: eplaunch
   !
   do n=1,ntrac
     do il=il1,il2
-      xtviros(il,n) = 0.0
+      phys_arrays%xtviros(il,n) = 0.
       do jk=1,ilev
-        xtviros(il,n) = xtviros(il,n) + &
+        phys_arrays%xtviros(il,n) = phys_arrays%xtviros(il,n) + &
                               pressg(il)*dshj(il,jk)/grav* &
                               xrow(il,jk+1,n)
-        xtvirow(il,n) = xtvirow(il,n) + &
+        phys_arrays%xtvirow(il,n) = phys_arrays%xtvirow(il,n) + &
                               pressg(il)*dshj(il,jk)/grav* &
                               xrow(il,jk+1,n)*saverad
-        xtvirom(il,n) = xtvirom(il,n) + &
+        phys_arrays%xtvirom(il,n) = phys_arrays%xtvirom(il,n) + &
                               pressg(il)*dshj(il,jk)/grav* &
                               xrow(il,jk+1,n)*savemon
       end do
@@ -4364,12 +4235,12 @@ real :: eplaunch
   ! * Accumulate diagnostic output fields.
 
   do il=il1,il2
-    pwatrow(il)   = pwatrow(il) + pwatrol(il) * saverad
-    pwatrom(il)   = pwatrom(il) + pwatrol(il) * savemon
-    pwat3hrow(il) = pwat3hrow(il) + pwatrol(il) * save3hr
-    psarow (il)   = psarow (il) + 0.01 * pressg (il) * saverad
-    pwatirol(il)  = pwatrol(il)
-    if (switch_gas_chem) avsprow(il) = avsprow(il) + pressg(il)*saverad
+    phys_arrays%pwatrow(il)   = phys_arrays%pwatrow(il) + pwatrol(il) * saverad
+    phys_arrays%pwatrom(il)   = phys_arrays%pwatrom(il) + pwatrol(il) * savemon
+    phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
+    phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
+    phys_arrays%pwatirol(il)  = pwatrol(il)
+    if (switch_gas_chem) phys_arrays%avsprow(il) = phys_arrays%avsprow(il) + pressg(il)*saverad
   end do ! loop 955
 
   !====================================================================
@@ -4378,17 +4249,17 @@ real :: eplaunch
   do n=1,ntrac
     do il=il1,il2
       rhoair = shj(il,ilev)*pressg(il)/(rgas*throw(il,lev))
-      xsrfrow(il,n)=xsrfrow(il,n)+xrow(il,lev,n)*rhoair*saverad
+      phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,lev,n)*rhoair*saverad
 #if defined decoupled_bgc_co2
 !        for c4mip radiatively coupled simulation make ocean see pi co2
 !        i.e. biogeochemistry is decoupled
       if(n == ico2) then
-        xsrfrol(il,n)=xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
+        phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
       else
-        xsrfrol(il,n)=xsrfrol(il,n)+xrow(il,lev,n)     *savebeg
+        phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,lev,n)     *savebeg
       endif
 #else
-         xsrfrol(il,n)=xsrfrol(il,n)+xrow(il,lev,n)       *savebeg
+         phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,lev,n)       *savebeg
 #endif
     end do
   end do
@@ -4404,14 +4275,14 @@ real :: eplaunch
   !
   !      * store bc deposition for use at next timestep.
   !
-  depbrow(il1:il2)=depbrol(il1:il2)
+  phys_arrays%depbrow(il1:il2)=depbrol(il1:il2)
   !=======================================================================
   !
   !     * accumulate the surface flux (real :: or implied).
   !
   do n=1,ntrac
     do il=il1,il2
-      xfsrow(il,n) = xfsrow(il,n) + xsfxrow(il,n)*saverad
+      phys_arrays%xfsrow(il,n) = phys_arrays%xfsrow(il,n) + phys_arrays%xsfxrow(il,n)*saverad
     end do
   end do
   !=======================================================================
@@ -4448,11 +4319,11 @@ real :: eplaunch
       dtodt         = - (ug(il,l)*utg(il,l) + &
                           vg(il,l)*vtg(il,l) )/cpres
       ttg(il,l)     = ttg(il,l) + dtodt
-      if (l>=nint(pbltrow(il))) then
+      if (l>=nint(phys_arrays%pbltrow(il))) then
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
 #if defined (tprhsc)
-          ttpkrow(il,l) = ttpkrow(il,l) + dtodt*saverad
+          phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
 #endif
     end do
   end do ! loop 975
@@ -4461,7 +4332,7 @@ real :: eplaunch
   !     * future, the instantaneous calculation (pblhrol) is avaialable.
   !
   do il=il1,il2
-    pblhrow(il) = pblhrol(il)
+    phys_arrays%pblhrow(il) = pblhrol(il)
   end do ! loop 976
 
 #if defined (tprhs)
@@ -4470,7 +4341,7 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-          ttprow(il,l) = ttprow(il,l) + ttg(il,l)*saverad
+          phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
   end do
   end do ! loop 992
 #endif
@@ -4480,7 +4351,7 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-          qtprow(il,l) = qtprow(il,l) + qtg(il,l)*saverad
+          phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
   end do
   end do ! loop 993
 #endif
@@ -4490,7 +4361,7 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-          utprow(il,l) = utprow(il,l) + utg(il,l)*saverad
+          phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
   end do
   end do ! loop 994
 #endif
@@ -4500,7 +4371,7 @@ real :: eplaunch
 !
       do l=1,ilev
       do il=il1,il2
-          vtprow(il,l) = vtprow(il,l) + vtg(il,l)*saverad
+          phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
   end do
   end do ! loop 995
 #endif
@@ -4511,7 +4382,7 @@ real :: eplaunch
       do n=1,ntrac
       do l=1,ilev
         do il=il1,il2
-          xtprow(il,l,n) = xtprow(il,l,n) + xtg(il,l,n)*saverad
+          phys_arrays%xtprow(il,l,n) = phys_arrays%xtprow(il,l,n) + xtg(il,l,n)*saverad
         end do
       end do
       end do
@@ -4519,10 +4390,11 @@ real :: eplaunch
   ! instantaneous samples for diagnostics
   do l=1,ilev
     do il=il1,il2
-      ttprol(il,l) = ttg(il,l)
-      qtprol(il,l) = qtg(il,l)
+      phys_arrays%ttprol(il,l) = ttg(il,l)
+      phys_arrays%qtprol(il,l) = qtg(il,l)
     end do ! il
   end do  ! l
+
   return
   !=======================================================================
   6000 format('1INSIDE PHYSICS:')
@@ -4543,3 +4415,5 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module physics_mod

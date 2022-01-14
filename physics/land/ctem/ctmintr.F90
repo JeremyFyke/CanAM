@@ -47,11 +47,11 @@ subroutine ctmintr(datain, ctmin,  ntin, &
   real, intent(inout)     :: datout(imcjmc,ntout) !<
   real, intent(in)     :: ctmout(3,ntout) !<
 
-  real     :: tin(1000) !<
-  real     :: tout(1000) !<
-  real     :: deltat !<
-  real     :: facta !<
-  real     :: factb !<
+  real*8, dimension(1000) :: tin !<
+  real*8, dimension(1000) :: tout !<
+  real :: deltat !<
+  real :: facta !<
+  real :: factb !<
 
 
   do n = 1,ntin

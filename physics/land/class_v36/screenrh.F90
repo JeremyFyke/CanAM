@@ -8,6 +8,7 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   !     * the formulae used here are consistent with that used else where
   !     * in the gcm physics.
   !
+  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
   implicit none
   !
   !     * output field:
@@ -21,6 +22,10 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in),   dimension(ilg)              :: fmask !<
   !
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  !
   real :: facte !<
   real :: epslim !<
   real :: fracw !<
@@ -28,42 +33,13 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   real :: estref !<
   real :: esat !<
   real :: qsw !<
-  real :: a !<
-  real :: b !<
-  real :: eps1 !<
-  real :: eps2 !<
-  real :: t1s !<
-  real :: t2s !<
-  real :: ai !<
-  real :: bi !<
-  real :: aw !<
-  real :: bw !<
-  real :: slp !<
-  real :: rw1 !<
-  real :: rw2 !<
-  real :: rw3 !<
-  real :: ri1 !<
-  real :: ri2 !<
-  real :: ri3 !<
   real :: esw !<
   real :: esi !<
   real :: esteff !<
   real :: ttt !<
   real :: uuu !<
   !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: il !<
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  !
-  !     * common blocks for thermodynamic constants.
-  !
-  common /eps /  a,b,eps1,eps2
-  common /htcp/  t1s,t2s,ai,bi,aw,bw,slp
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
   !
   !     * computes the saturation vapour pressure over water or ice.
   !
@@ -101,4 +77,4 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   end do
   !
   return
-end
+end subroutine screenrh

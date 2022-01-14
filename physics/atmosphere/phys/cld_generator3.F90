@@ -34,7 +34,8 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   ! --------------------------------------------------------------------
   ! this version only generates the cloud overlap using the mro used in the cccma
   ! shortwave code
-
+  !
+  use xcw_data, only: n1, n2, xcw
   implicit none
 
   ! note: lay    => number of layers in gcm
@@ -46,9 +47,6 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   !
 
   real, parameter :: cut = 0.001
-
-  integer, parameter :: n1 = 1000
-  integer, parameter :: n2 = 140
 
   !
   ! input data
@@ -132,13 +130,6 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
   logical :: l_top
   logical :: l_bot
-
-  !
-  ! common data
-  !
-  real, dimension(n1,n2) :: xcw
-
-  common /xcwdata/ xcw
 
   ! initialize the arrays
 

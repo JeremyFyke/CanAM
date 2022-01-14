@@ -25,14 +25,17 @@ module msizes
   !                                  into a single module
   !=======================================================================
   !
-  !     * number of smp nodes ...use mpi for nnode>1
   implicit none
+
+#ifdef use_spectral
+  !     * number of smp nodes ...use mpi for nnode>1
   integer, parameter :: nnodex = _PAR_NNODE_A
 
   !     * number of tracers
   integer, parameter :: ntrac = _PAR_NTRAC
   integer, parameter :: ntraca = _PAR_NTRACA
   integer, parameter :: ntracn = _PAR_NTRACN
+#endif
   !
   !     * number of mosaic tiles per grid cell and
   !     * total number of tiles.
@@ -45,6 +48,7 @@ module msizes
 
   !.....physical dimension sizes
 
+#ifdef use_spectral
   !     * number of model levels
   integer, parameter :: ilev = _PAR_ILEV
   integer, parameter :: ilevp1 = ilev + 1
@@ -170,6 +174,15 @@ module msizes
 
   !     * size of gll work array
   integer, parameter :: ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
+
+#else if defined use_gem
+  integer :: ntrac, ntraca, ntracn
+  integer :: ilev, levs, ilevp1
+  integer :: lonsl, nlatj, ilgd, lonp
+  integer :: ilg, ilgz, ilgl, ilgk, ilgw, ilgm
+  integer, parameter :: lonsz = 1
+
+#endif
   !
   !     * ctem parameters from base file.
   !
@@ -189,7 +202,9 @@ module msizes
   !               ! = 1850 or any other value means initialize pools from that year.
   !               !   of course, the relevant file must be present.
   !
+#ifdef use_spectral
   integer, parameter :: initpool = _PAR_INITPOOL
+#endif
   integer, parameter :: lndcvrmod = _PAR_LNDCVRMOD
   integer, parameter :: lndcvr_offset = _PAR_LNDCVR_OFFSET
 

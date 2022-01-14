@@ -2933,29 +2933,43 @@ endif
           call pkzeros2(w110_ext_gcm_sa_pak,ijpak,ilev)
       end if ! ivtau
 #endif
-end if
+endif
 !
 !     * save gwd diagnostic fields under control of switch.
 !
-if (lsinst_extragwd) then
-  kk = kount_inst_extragwd
-  do l=1,ilev
-    call putgg(ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOX"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOY"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOX"),lh(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOY"),lh(l),gll,wrks)
-  end do
-end if
+      if (lsinst_extragwd) then
+        kk = kount_inst_extragwd
+        do l=1,ilev
+          call putgg( ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOX"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOY"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnepak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNE"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnwpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNW"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNY"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( rhogpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("RHOG"),lh(l),gll,wrks)
+        enddo
+      endif
 
 #if defined rad_flux_profs
 !     * save lw/sw all-sky/clear-sky up/down radiative fluxes at every model
@@ -3671,8 +3685,8 @@ end if
 ! 2m specific humidity
          var_name ="  SQ"
          nname = nc4to8(var_name)
-         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
- lon1,ilat,l,num_sites,nusite)
+!         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
+! lon1,ilat,l,num_sites,nusite)
 
 ! total precipitation
          var_name =" PCP"
@@ -3724,13 +3738,13 @@ end if
 ! latent heat flux
          var_name =" HFL"
          nname = nc4to8(var_name)
-         call write_station_info(hflpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hflipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! sensible heat flux
          var_name =" HFS"
          nname = nc4to8(var_name)
-         call write_station_info(hfspal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hfsipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! lw downward at surface
@@ -3802,13 +3816,13 @@ end if
 ! clear-sky sw upward at toa
          var_name ="FSRC"
          nname = nc4to8(var_name)
-         call write_station_info(srcpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(fsrcpal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! precipitable water
          var_name ="PWAT"
          nname = nc4to8(var_name)
-         call write_station_info(pwatpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(pwatipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! total cloud fraction

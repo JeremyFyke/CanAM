@@ -225,24 +225,18 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   use tracers_defs_mod, only: itrlvf, itrlvs
   use phys_parm_defs, only: switch_gas_chem
 
-  ! The following are needed for chemistry arrays on compak12.h
-  use chem_params_mod, only : levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
-
 #if (defined(pla) && defined(pam))
       use compar
       use sdparm
 #endif
+  use phys_parm_defs, only : switch_use_tke
+  use compak
+  use radcons_mod, only : co2_ppm, rmco2
   !
   implicit none
 
   real, intent(in) :: avgps
-  real :: ch4_ppm
-  real :: co2_ppm
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: f113_ppm
-  real :: f114_ppm
-  real :: f11_ppm
-  real :: f12_ppm
 
   integer :: i
   integer :: ib
@@ -301,8 +295,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   real :: qsrcrm1
   real :: real_rest
   real :: real_zero
-  real :: rmco2
-  real :: solar_c
   real :: tficqm
   real :: wp0
   real :: wpm
@@ -332,7 +324,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)
   !
-#include "compak12.h"
 
   complex, intent(inout), dimension(la,ilev) :: p !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev) :: c !< Variable description\f$[units]\f$
@@ -448,12 +439,6 @@ integer, dimension(nlklm) :: llake !<
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !
-  !     * radiation constants
-  !
-  real   :: n2o_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
-  !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
@@ -464,9 +449,7 @@ integer, dimension(nlklm) :: llake !<
                   offset_co2_mmr_lowlevp
 #endif
 #endif
-  integer :: itke
   integer :: ntket
-  common /ivrt / itke
 
   data mx/imx/
   !
@@ -1062,7 +1045,7 @@ integer, dimension(nlklm) :: llake !<
       go to 500
     end if
 
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                         ok)
@@ -1074,27 +1057,27 @@ integer, dimension(nlklm) :: llake !<
         ibuf(3) = nc4to8(" XLM")
         call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ibuf(3) = nc4to8("SVAR")
-         call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                      ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        ibuf(3) = nc4to8("SVAR")
+        call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
+                     ok)
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
 
-         ntket=im*ilev
-         ibuf(3) = nc4to8("XLMT")
-         call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
+        ntket=im*ilev
+        ibuf(3) = nc4to8("XLMT")
+        call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket, &
                       gll,ok)
-         if (.not.ok )  then
-           ibufbad=ibuf(3)
-           go to 500
-         endif
+        if (.not.ok )  then
+          ibufbad=ibuf(3)
+          go to 500
+        endif
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -5408,7 +5391,7 @@ integer, dimension(nlklm) :: llake !<
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, &
                        lev,lct)
-    if(itke == 1) then
+    if(switch_use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 

@@ -153,9 +153,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !
   !     * internal functions.
   !
-  real :: zintp
   real :: zmean
-  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
                                     * (arg4 - arg3)/arg5
   !
@@ -384,7 +382,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
         do l = ilev,msgg + 2, - 1
           do il = 1,ilgg
             if (l <= lmag(il) .and. l >= lnb(il) &
-                .and. xg(il,l - 1,n) > 0. .and. xfo(il,l,n) > 0. &
+                .and. xg(il,l - 1,n) > 0.0 .and. xfo(il,l,n) > 0.0 &
                 .and. iskip(il) == 0) then
               zfh = pfo(il,l - 1)
               zfm = 100. * pg(il,l - 1)
@@ -571,7 +569,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * not be invoked under regular operational conditions and caution
   !     * is adviced if this is however the case.
   !
-  afs = 0.999999999
+  afs = 1. - 1.e-7
   do il = 1,ilgg
     acor (il) = 1.
   end do ! loop 800

@@ -16,27 +16,11 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   !     * the hydrostatic equation and constant-lapse rate equation are
   !     * used first to determine "SURFACE TEMPERATURE".
   !
+  use phys_consts, only : grav, rgas
   implicit none
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: fact
-  real :: gam
-  real :: gamrgog
-  real :: grav
-  integer :: il
   integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tbar
-  real :: ts
-  real :: tw
-  real :: ww
   !
   real, intent(inout), dimension(ilg) :: pmsl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tl !< Variable description\f$[units]\f$
@@ -46,21 +30,15 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: gam = 0.0065
   !==================================================================
   !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
   !
-  data gam/0.0065/
+  real :: fact
+  real :: gamrgog
+  integer :: il
+  real :: tbar
+  real :: ts
   !==========================================================================
   gamrgog = gam * rgas/grav
   fact    = 0.5 * gam /grav
@@ -71,7 +49,7 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   end do ! loop 200
   !
   return
-end
+end subroutine mslp
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

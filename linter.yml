@@ -4,6 +4,7 @@ ignore:
     - ./physics/atmosphere/clouds/isccp_simulator
     - ./external
     - ./build
+    - ./gem
   files:
     - ./spectral_canesm/lsmod/cosp5.F
 
@@ -44,3 +45,5 @@ rules:
     level: error      
   hollerith_var:   # no hollerith (e.g. string = 5HHELLO) variables 
     level: error   
+    exceptions:
+        - ./glue/comrow12.h

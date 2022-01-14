@@ -15,7 +15,7 @@ contains
                     wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,     &
                     sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,   &
                     throw, tfrow, cszchem, dtadv, savetr,  &
-                    iday, kount, il1, il2, lev, msg, nbs, linto3, lpphc)
+                    iday, kount, il1, il2, lev, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
@@ -37,15 +37,13 @@ contains
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
-                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv
+                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, &
+                              linto3, lpphc
+  use phys_consts, only : grav, rgas
 
   implicit none
 
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
   integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs
-  logical, intent(in) :: linto3, lpphc
 
   real, intent(in) :: dtadv, savetr
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
@@ -77,17 +75,7 @@ contains
   integer :: i, k, n, idx, intwv, kst1, kst2
   real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
 
-  real :: ww, tw, a, asq, grav, rgas, rgocp, rgoasq, cpres, rgasv, cpresv
-  common /params/ ww, tw, a, asq, grav, rgas,  rgocp,  &
-                  rgoasq, cpres, rgasv, cpresv
-
 ! -----------------------------------------------------------------------------
-
-  ! Reality check...
-  if (mynode == 0 .and. kount == 0) then
-    write(6,*) "chem3.F90: total tracers:", ntrac
-    write(6,*) "            chem tracers:", ntracgas
-  endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then
@@ -103,7 +91,7 @@ contains
     enddo
   enddo
 
-  ! Calculate pressure (Pa) at mid-layers 
+  ! Calculate pressure (Pa) at mid-layers
   do k = 1, ilev
     do i = il1, il2
       apm(i,k) = shj(i,k) * pressg(i)
@@ -125,7 +113,7 @@ contains
 
   ! CALCULATE THE LAYER INDEX OF THE TROPOPAUSE
   !
-  ! Using DELM as a workspace, calculate the temperature lapse rate dT/dZ 
+  ! Using DELM as a workspace, calculate the temperature lapse rate dT/dZ
   ! in units of k/km.
   prx1 = -0.001*vpugc/(vpmma*grav)
   do k = 2, ilev
@@ -174,7 +162,7 @@ contains
     enddo
   enddo
 
-  ! For dry deposition, calculate the inverse of the geometric thickness of 
+  ! For dry deposition, calculate the inverse of the geometric thickness of
   ! the bottom layer (in units of m-1)
   prx1 = rgas / grav
   do i = il1, il2
@@ -213,7 +201,7 @@ contains
                   + xrow(i,k+1,itn1)) * qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
     enddo
   enddo
- 
+
   ! Convert species volume mixing ratio to molecules /cm**3:
   do idx = ntrac-ntracgas+1, ntrac
     select case (modl_tracers(idx)%name)
@@ -236,7 +224,7 @@ contains
   ! In-line calculation of J(NO) (D.Plummer, fall 2004)
   call jayno (arj, apm, airrow, cszchem, ozcrow, nocrow, qconst, il1, il2)
 
-  ! Save clear-sky photolysis rates for diagnostics, targetting O3 -> (O1D) 
+  ! Save clear-sky photolysis rates for diagnostics, targetting O3 -> (O1D)
   ! and NO2 -> NO + O
   do k = 1, ilev
     do i = il1, il2
@@ -301,7 +289,7 @@ contains
 
   ! Diagnostic tracers
   !
-  ! Stratospheric Ox: set to Ox in the stratosphere; decays as Ox and 
+  ! Stratospheric Ox: set to Ox in the stratosphere; decays as Ox and
   ! deposits as ozone in the troposphere
   do i = il1, il2
     do k = 2, indxtrp(i)
@@ -310,7 +298,7 @@ contains
   enddo
 
   ! Half-step of dry deposition
-   do i = il1, il2 
+   do i = il1, il2
      xrow(i,lev,itx1) = xrow(i,lev,itx1)*exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
    enddo
 
@@ -322,17 +310,17 @@ contains
   enddo
 
   ! Half-step of dry deposition
-  do i = il1, il2 
+  do i = il1, il2
     xrow(i,lev,itx1) = xrow(i,lev,itx1) * exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
   enddo
   !
   ! The E90 tracer
   !
   ! This follows the UCI specification of aiming for a 100 ppb average
-  ! concentration, assuming the same molecular weight as dry air. 
-  ! The calculation uses the GCM average surface pressure of 98480.197 Pa, a 
+  ! concentration, assuming the same molecular weight as dry air.
+  ! The calculation uses the GCM average surface pressure of 98480.197 Pa, a
   ! global average 100 ppb mixing ratio and a 90-day lifetime.
-  ! A global average emission of 2077.56 Tg/year is required to maintain the 
+  ! A global average emission of 2077.56 Tg/year is required to maintain the
   ! steady-state burden. This is equal to a flux of 2.6847e+11 molecules/cm^2/s
   pre90em = 2.68470243e+11
 
@@ -360,8 +348,8 @@ contains
     enddo
   enddo
 
-  ! Modified age of air tracer: now using inert SF6-like tracer with a 
-  ! linearly increasing concentration at the surface. 
+  ! Modified age of air tracer: now using inert SF6-like tracer with a
+  ! linearly increasing concentration at the surface.
   sf6bc = 2.0e-12 + 2.0e-12*float(kount)*rdelt/(365.0*86400.0)
   do k = lev-6, lev
     do i = il1, il2

@@ -36,6 +36,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !   no externals
   !---------------
   !
+  use phys_consts, only : rgas, rgasv
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -67,21 +68,10 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
   !
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: grav
   integer :: il
   integer :: jk
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
   real :: vtmpc1
-  real :: ww
   real :: zbcscav
   real :: zcolleff
   real :: zcons1
@@ -110,9 +100,6 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
   !
   real, parameter :: one = 1.
   real, parameter :: zero = 0.

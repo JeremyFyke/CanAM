@@ -65,6 +65,8 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !==================================================================
   ! physical (adjustable) parameters
   !
+  real*8, parameter :: tmin = 150.
+  real*8, parameter :: tmax = 400.
   ! define and document here any adjustable parameters.
   ! this should be variable described using the doxygen format above as
   ! well as a description of its minimum/default/maximum.
@@ -89,16 +91,10 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   real*8  :: hmnpr
   real*8  :: dhmnpr
   real*8  :: etmp
-  real*8  :: tmin
-  real*8  :: tmax
   real    :: epslim
   integer :: l
   integer :: il
   !
-  !     * local data constants.
-  !
-  data tmin / 150. /
-  data tmax / 400. /
   !-----------------------------------------------------------------------
   !     * initialize cloud base values based on unsaturated
   !     * conditions.
@@ -201,7 +197,7 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   end do ! loop 80
   !
   return
-end
+end subroutine tincld3
 !> \file
 !! \section sec_theory Theoretical formulation
 !! \n

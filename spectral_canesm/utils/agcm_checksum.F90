@@ -2,6 +2,8 @@ module agcm_checksum
 
 use iso_fortran_env, only : STDOUT => output_unit, int64
 use mpi,             only : MPI_INTEGER, MPI_COMM_WORLD, MPI_SUM
+use mpi,             only : MPI_INTEGER4, MPI_INTEGER8, MPI_REAL4, MPI_REAL8
+use mpi,             only : MPI_COMPLEX8, MPI_COMPLEX16
 use checksums,       only : checksum_low => checksum
 use iso_fortran_env, only : int32, int64, real32, real64
 

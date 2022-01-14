@@ -43,6 +43,9 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   !     *                         snow albedo limits for dry and
   !     *                         melting snow.)
   !
+  use times_mod, only : delt
+  use hydcon, only : hcpw, hcpice, rhow, rhoice
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -52,8 +55,6 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: iptbad !<
   !
   !     * output arrays.
   !
@@ -78,33 +79,10 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: iptbad !<
   real :: timfac !<
   real :: rhoold !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !----------------------------------------------------------------------
   iptbad=0
   do i=il1,il2
@@ -151,4 +129,4 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   end if
   !
   return
-end
+end subroutine snoalbw

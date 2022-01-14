@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
+subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                      sfrc,ohrow,h2o2row,o3row,no3row, &
                      hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
                      wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,kount,ztmst,nlatj, &
+                     clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      saverad,ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow)
@@ -87,6 +87,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
+  use phys_consts, only : grav, rgas, rgasv
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -96,7 +97,6 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -111,6 +111,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   !
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: zdayl  !< fraction of sunlit hours per day\f$[unitless]\f$
   !
   !     * species passed in vmr (dimensionless).
   !
@@ -152,51 +153,26 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
   ! Field required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
+  real, intent(out), dimension(ilg,nwflx) :: wflxrow
 
   ! Local variables used when switch_gas_chem is on
   integer :: ibcwash, jp
   real :: prx1     !< 1/R_air for air density calculation, units J/kg/K
   real :: rgcnst   !< Universal gas constant in units of (atm*m3)/(mol*K)
   real :: chenry, tinv1
-  
-  ! 
-  real :: a
-  real :: ai
-  real :: asq
+
+  !
   real :: asrphob
   real :: asrso4
   real :: atmp
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
   real :: factcon
-  real :: grav
-  integer :: ii
   integer :: il
-  integer :: jj
   integer :: jk
   integer :: jt
-  integer :: lonsl
   integer :: niter
   real :: pcons2
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: slp
   real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: x
   real :: y
   real :: zavo
@@ -246,7 +222,6 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   real :: ztk23b
   real :: ztk3
   real :: ztpq
-  real :: zvdayl
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
@@ -288,7 +263,6 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   real  ,  dimension(ilg)  :: zsumo3
   real  ,  dimension(ilg)  :: zxtp1
   real  ,  dimension(ilg)  :: zza
-  real  ,  dimension(ilg)  :: zdayl
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -315,34 +289,19 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   integer, dimension(ilg)       :: ilwcp
   integer, dimension(ilg)       :: ichem
   !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  !
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   real, parameter :: ytau = 1800.
-  !
-  real, parameter :: one = 1.
   real, parameter :: plarge = 1.e+02
-  real, parameter :: zero = 0.
   real, parameter :: zfarr1 = 8.e+04
   real, parameter :: zfarr2 = -3650.
   real, parameter :: zfarr3 = 9.7e+04
   real, parameter :: zfarr4 = 6600.
+  !==================================================================
+  !
+  real, parameter :: one = 1.
+  real, parameter :: zero = 0.
   !=======================================================================
   !
   !     define function for changing the units
@@ -524,11 +483,11 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
                agthno3,  agtnh3,   achpa, antso2,  antho2, &
                antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
                zclf,   kcalc,      th,     qv,     shj, &
-               pressg,     thg,    rgas,   eps1,   dqldt, &
+               pressg,     thg,    dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
                ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
-               lev, isvchem,    grav,    dshj, &
+               lev, isvchem,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)
   !
   !    calculate the wet deposition
@@ -679,7 +638,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
       ! by multiplication by air density:
       ! rho_air (kg/m^3) = PV/RT, with R=287.058 for air
       !
-      ! Highly soluble species are treated with the ELSE condition that assumes 
+      ! Highly soluble species are treated with the ELSE condition that assumes
       ! almost all of the species is in the aqueous phase.
       if (chnrya(jp) > 0.0) then
         zhenry(:,:) = 0.0
@@ -744,25 +703,6 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   endif  ! end conditional on switch_gas_chem
   !
   ! Oxidation with OH
-  !
-  ! * calculate the day-length.
-  !
-  lonsl = il2/nlatj
-  do jj = 1,nlatj
-    zvdayl = 0.
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      if (cszrow(il) > 0.) then
-        zvdayl = zvdayl + 1.
-      end if
-    end do ! loop 401
-    if (zvdayl > 0.) zvdayl = real(lonsl)/zvdayl
-    !
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      zdayl(il) = zvdayl
-    end do ! loop 402
-  end do ! loop 403
   !
   jt = iso2
   !   day-time chemistry
@@ -889,7 +829,7 @@ subroutine xtchemie6(xrow, th,qv,dqldt,dshj,shj,cszrow,pressg, &
   enddo       ! end outer loop 422 over JT=1,NTRAC
   !
   if (switch_gas_chem) then
-    ! Calculate SFRC for gas-phase species that wet deposit because 
+    ! Calculate SFRC for gas-phase species that wet deposit because
     ! these species have ITRWET=0
 
     do jp = 1, jpwetr

@@ -333,9 +333,6 @@
 ../external/PAM/emis/sdemi_mod.F90
 ../external/PAM/emis/sdpemi.F90
 ../external/PAM/gen/agebc.F90
-../external/PAM/gen/avgtnd.F90
-../external/PAM/gen/avgtndd.F90
-../external/PAM/gen/avgtndg.F90
 ../external/PAM/gen/cnconf.F90
 ../external/PAM/gen/cnevdt_mod.F90
 ../external/PAM/gen/cornme.F90

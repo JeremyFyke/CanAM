@@ -3996,33 +3996,18 @@ integer, dimension(nlklm) :: llake !<
               psvvpak=yna
               qgvbpak=0.
               qdvbpak=0.
-              ogvbpak=0.
-              pnvbpak=0.
               qnvbpak=0.
-              onvbpak=0.
-              psvbpak=0.
               qsvbpak=0.
-              osvbpak=0.
               svmbpak=0.
               qgmbpak=0.
               qdmbpak=0.
-              ogmbpak=0.
               svcbpak=0.
               qgcbpak=0.
               qdcbpak=0.
-              ogcbpak=0.
-              pnmbpak=0.
               qnmbpak=0.
-              onmbpak=0.
-              pncbpak=0.
               qncbpak=0.
-              oncbpak=0.
-              psmbpak=0.
               qsmbpak=0.
-              osmbpak=0.
-              pscbpak=0.
               qscbpak=0.
-              oscbpak=0.
               devbpak=0.
               pdevpak=yna
               dembpak=0.
@@ -4281,24 +4266,7 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 
-          ibuf(3) = nc4to8("H100")
-          call rpkphs4(lu,ogvbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
           do isi=1,isaintt
-            call name2(nam,'P1',isi)
-            ibuf(3) = nam
-            call rpkphs4(lu,pnvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
             call name2(nam,'Q1',isi)
             ibuf(3) = nam
             call rpkphs4(lu,qnvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
@@ -4308,29 +4276,12 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-            call name2(nam,'O1',isi)
-            ibuf(3) = nam
-            call rpkphs4(lu,onvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
           end do
 
           indt=0
           do k=1,kintt
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P2',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,psvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
             call name2(nam,'Q2',indt)
             ibuf(3) = nam
             call rpkphs4(lu,qsvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
@@ -4340,14 +4291,6 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-            call name2(nam,'O2',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,osvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
           end do
           end do
 
@@ -4380,15 +4323,6 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-            call name2(nam,'H2',ind)
-            ibuf(3) = nam
-            call rpkphs4(lu,ogmbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
             call name2(nam,'S3',ind)
             ibuf(3) = nam
             call rpkphs4(lu,svcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
@@ -4415,51 +4349,16 @@ integer, dimension(nlklm) :: llake !<
               ibufbad=ibuf(3)
               go to 500
             end if
-
-            call name2(nam,'H3',ind)
-            ibuf(3) = nam
-            call rpkphs4(lu,ogcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
           end do
 
           indt=0
           do i=1,nrmfldl
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P3',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,pnmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
 
             call name2(nam,'Q3',indt)
             ibuf(3) = nam
             call rpkphs4(lu,qnmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            call name2(nam,'O3',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,onmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            call name2(nam,'P4',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,pncbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
                                                ilat,lev,lh,gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
@@ -4475,14 +4374,6 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-            call name2(nam,'O4',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,oncbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
           end do
           end do
 
@@ -4491,36 +4382,9 @@ integer, dimension(nlklm) :: llake !<
           do k=1,kintt
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P5',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,psmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
             call name2(nam,'Q5',indt)
             ibuf(3) = nam
             call rpkphs4(lu,qsmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            call name2(nam,'O5',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,osmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            call name2(nam,'P6',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,pscbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
                                                ilat,lev,lh,gll,ok)
             if (.not.ok) then
               ibufbad=ibuf(3)
@@ -4536,14 +4400,6 @@ integer, dimension(nlklm) :: llake !<
               go to 500
             end if
 
-            call name2(nam,'O6',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,oscbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                               ilat,lev,lh,gll,ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
           end do
           end do
           end do
@@ -6671,22 +6527,10 @@ integer, dimension(nlklm) :: llake !<
           ibuf(3) = nc4to8("D100")
           call wpkphs4(lu,qdvbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-          ibuf(3) = nc4to8("H100")
-          call wpkphs4(lu,ogvbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
           do isi=1,isaintt
-            call name2(nam,'P1',isi)
-            ibuf(3) = nam
-            call wpkphs4(lu,pnvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
-                                                      ilev,lev,lh)
-
             call name2(nam,'Q1',isi)
             ibuf(3) = nam
             call wpkphs4(lu,qnvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
-                                                      ilev,lev,lh)
-            call name2(nam,'O1',isi)
-            ibuf(3) = nam
-            call wpkphs4(lu,onvbpak(1,1,isi),ilev,ibuf,lonsl,nlat,ilat, &
                                                       ilev,lev,lh)
           end do
 
@@ -6694,17 +6538,9 @@ integer, dimension(nlklm) :: llake !<
           do k=1,kintt
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P2',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,psvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
             call name2(nam,'Q2',indt)
             ibuf(3) = nam
             call wpkphs4(lu,qsvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
-            call name2(nam,'O2',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,osvbpak(1,1,isi,k),ilev,ibuf,lonsl,nlat, &
                                                  ilat,ilev,lev,lh)
           end do
           end do
@@ -6723,10 +6559,6 @@ integer, dimension(nlklm) :: llake !<
             ibuf(3) = nam
             call wpkphs4(lu,qdmbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
                                                       ilev,lev,lh)
-            call name2(nam,'H2',ind)
-            ibuf(3) = nam
-            call wpkphs4(lu,ogmbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                      ilev,lev,lh)
             call name2(nam,'S3',ind)
             ibuf(3) = nam
             call wpkphs4(lu,svcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
@@ -6739,39 +6571,19 @@ integer, dimension(nlklm) :: llake !<
             ibuf(3) = nam
             call wpkphs4(lu,qdcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
                                                       ilev,lev,lh)
-            call name2(nam,'H3',ind)
-            ibuf(3) = nam
-            call wpkphs4(lu,ogcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                      ilev,lev,lh)
           end do
 
           indt=0
           do i=1,nrmfldl
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P3',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,pnmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
             call name2(nam,'Q3',indt)
             ibuf(3) = nam
             call wpkphs4(lu,qnmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
                                                  ilat,ilev,lev,lh)
-            call name2(nam,'O3',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,onmbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
-            call name2(nam,'P4',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,pncbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
             call name2(nam,'Q4',indt)
             ibuf(3) = nam
             call wpkphs4(lu,qncbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
-            call name2(nam,'O4',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,oncbpak(1,1,isi,i),ilev,ibuf,lonsl,nlat, &
                                                  ilat,ilev,lev,lh)
           end do
           end do
@@ -6781,29 +6593,13 @@ integer, dimension(nlklm) :: llake !<
           do k=1,kintt
           do isi=1,isaintt
             indt=indt+1
-            call name2(nam,'P5',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,psmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
             call name2(nam,'Q5',indt)
             ibuf(3) = nam
             call wpkphs4(lu,qsmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
                                                  ilat,ilev,lev,lh)
-            call name2(nam,'O5',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,osmbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
-            call name2(nam,'P6',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,pscbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
             call name2(nam,'Q6',indt)
             ibuf(3) = nam
             call wpkphs4(lu,qscbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
-                                                 ilat,ilev,lev,lh)
-            call name2(nam,'O6',indt)
-            ibuf(3) = nam
-            call wpkphs4(lu,oscbpak(1,1,isi,k,i),ilev,ibuf,lonsl,nlat, &
                                                  ilat,ilev,lev,lh)
           end do
           end do

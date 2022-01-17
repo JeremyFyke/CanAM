@@ -2118,18 +2118,6 @@ IF_BLOCK(options%pla .and. options%pam)
 !
   PHYVAR3D(n_svcbrow,         'VN=             N_SVCBROW ;ON=S3xx ;VD=                                                                    SVCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
-  PHYVAR3D(n_pnvbrow,         'VN=             N_PNVBROW ;ON=P1xx ;VD=                                                                    PNVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_pnmbrow,         'VN=             N_PNMBROW ;ON=P3xx ;VD=                                                                    PNMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_pncbrow,         'VN=             N_PNCBROW ;ON=P4xx ;VD=                                                                    PNCBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_psvbrow,         'VN=             N_PSVBROW ;ON=P2xx ;VD=                                                                    PSVBROW  Description [units] ;VS=T*'//         C_ISAINTT_KINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_psmbrow,         'VN=             N_PSMBROW ;ON=P5xx ;VD=                                                                    PSMBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_pscbrow,         'VN=             N_PSCBROW ;ON=P6xx ;VD=                                                                    PSCBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
   PHYVAR3D(n_qnvbrow,         'VN=             N_QNVBROW ;ON=Q1xx ;VD=                                                                    QNVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
 !
   PHYVAR3D(n_qnmbrow,         'VN=             N_QNMBROW ;ON=Q3xx ;VD=                                                                    QNMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
@@ -2153,24 +2141,6 @@ IF_BLOCK(options%pla .and. options%pam)
   PHYVAR3D(n_qdmbrow,         'VN=             N_QDMBROW ;ON=D2xx ;VD=                                                                    QDMBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
   PHYVAR3D(n_qdcbrow,         'VN=             N_QDCBROW ;ON=D3xx ;VD=                                                                    QDCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_onvbrow,         'VN=             N_ONVBROW ;ON=O1xx ;VD=                                                                    ONVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_onmbrow,         'VN=             N_ONMBROW ;ON=O3xx ;VD=                                                                    ONMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_oncbrow,         'VN=             N_ONCBROW ;ON=O4xx ;VD=                                                                    ONCBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_osvbrow,         'VN=             N_OSVBROW ;ON=O6xx ;VD=                                                                    OSVBROW  Description [units] ;VS=T*'//         C_ISAINTT_KINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_osmbrow,         'VN=             N_OSMBROW ;ON=O5xx ;VD=                                                                    OSMBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_oscbrow,         'VN=             N_OSCBROW ;ON=O6xx ;VD=                                                                    OSCBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_ogvbrow,         'VN=             N_OGVBROW ;ON=H100 ;VD=                                                                    OGVBROW  Description [units] ;VS=T                                ;VB=p0' )
-!
-  PHYVAR3D(n_ogmbrow,         'VN=             N_OGMBROW ;ON=H2xx ;VD=                                                                    OGMBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_ogcbrow,         'VN=             N_OGCBROW ;ON=H3xx ;VD=                                                                    OGCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
   PHYVAR3D(n_devbrow,         'VN=             N_DEVBROW ;ON=DEVB ;VD=                                                                    DEVBROW  Description [units] ;VS=T*'//                 C_KEXTT//' ;VB=p0' )
 !

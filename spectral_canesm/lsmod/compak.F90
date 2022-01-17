@@ -1320,12 +1320,6 @@ module compak
     real, target :: psvvpak (ip0j,ilev)
     real, target :: svmbpak (ip0j,ilev,nrmfld)
     real, target :: svcbpak (ip0j,ilev,nrmfld)
-    real, target :: pnvbpak (ip0j,ilev,isaintt)
-    real, target :: pnmbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: pncbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: psvbpak (ip0j,ilev,isaintt,kintt)
-    real, target :: psmbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: pscbpak (ip0j,ilev,isaintt,kintt,nrmfld)
     real, target :: qnvbpak (ip0j,ilev,isaintt)
     real, target :: qnmbpak (ip0j,ilev,isaintt,nrmfld)
     real, target :: qncbpak (ip0j,ilev,isaintt,nrmfld)
@@ -1338,15 +1332,6 @@ module compak
     real, target :: qdvbpak (ip0j,ilev)
     real, target :: qdmbpak (ip0j,ilev,nrmfld)
     real, target :: qdcbpak (ip0j,ilev,nrmfld)
-    real, target :: onvbpak (ip0j,ilev,isaintt)
-    real, target :: onmbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: oncbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: osvbpak (ip0j,ilev,isaintt,kintt)
-    real, target :: osmbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: oscbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: ogvbpak (ip0j,ilev)
-    real, target :: ogmbpak (ip0j,ilev,nrmfld)
-    real, target :: ogcbpak (ip0j,ilev,nrmfld)
     real, target :: devbpak (ip0j,ilev,kextt)
     real, target :: pdevpak (ip0j,ilev,kextt)
     real, target :: dembpak (ip0j,ilev,kextt,nrmfld)
@@ -2844,12 +2829,6 @@ common /pak/ flcdpal
       common /pak/ psvvpak
       common /pak/ svmbpak
       common /pak/ svcbpak
-      common /pak/ pnvbpak
-      common /pak/ pnmbpak
-      common /pak/ pncbpak
-      common /pak/ psvbpak
-      common /pak/ psmbpak
-      common /pak/ pscbpak
       common /pak/ qnvbpak
       common /pak/ qnmbpak
       common /pak/ qncbpak
@@ -2862,15 +2841,6 @@ common /pak/ flcdpal
       common /pak/ qdvbpak
       common /pak/ qdmbpak
       common /pak/ qdcbpak
-      common /pak/ onvbpak
-      common /pak/ onmbpak
-      common /pak/ oncbpak
-      common /pak/ osvbpak
-      common /pak/ osmbpak
-      common /pak/ oscbpak
-      common /pak/ ogvbpak
-      common /pak/ ogmbpak
-      common /pak/ ogcbpak
       common /pak/ devbpak
       common /pak/ pdevpak
       common /pak/ dembpak

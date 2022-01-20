@@ -1,0 +1,43 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - BuildDates
+#.
+#.     DESCRIPTION - This job generates a flat list of date to process by the cycle
+#.
+#.*****************************************************************************
+
+full_date_file=$(${TASK_BIN}/readlink ${TASK_OUTPUT}/remaining)
+if [ -f "${full_date_file}" ]; then
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s info -m "The task '${SEQ_NODE}' has already been executed!"
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s info -m "If you really want to rebuild the list of date, do this command at your own risk:"
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s info -m "   ssh ${TRUE_HOST} rm ${full_date_file}"
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s info -m "and relaunch '${SEQ_NODE}'"
+    exit 1
+fi
+
+# Create temporary space to treat date list
+date_list=${TASK_WORK}/list
+
+# derive year_start and month_start
+start_list=(${start_time//:/ })
+start_year=${start_list[0]:-1}
+start_month=${start_list[1]:-1}
+
+stop_year=${stop_time%%:*}
+
+yyyymmdd=$(printf "%04d%02d" ${start_year} ${start_month})"01"
+thisyear=${start_year}
+while [ ${thisyear} -le ${stop_year} ]
+do
+   echo ${yyyymmdd} >> ${date_list}
+   yyyymmdd=$(date +"%Y%m%d" -d "${yyyymmdd} + ${CANESM_months_run} month")
+   thisyear=${yyyymmdd:0:4}
+done
+mv ${date_list} ${full_date_file}
+
+# Launch threads
+if  [[ "${SEQ_XFER}" != "stop" ]] ; then
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Launch"
+    maestro -n ${SEQ_CONTAINER}/Launch -s submit -i
+fi

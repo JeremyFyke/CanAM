@@ -1,0 +1,44 @@
+###############################################################
+#Objective: multi-year pooling for plotmix
+#
+#
+set -e
+
+RUNCYCLE_current_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-6)
+RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
+
+if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
+
+  crawork=${runid}_`date +%Y%m%d%H%M%S`
+
+  rm -f ${runid}_pooljob
+  # pooling string
+  n=$((${pool_stop%:*}-${pool_start%:*}+1))
+  ${TASK_BIN}/cccjob --out=${runid}_pooljob --job="apool:${n}y" \
+       runid=${runid} uxxx=ma --start=${pool_start} --stop=${pool_stop} \
+       crawork=$crawork pool_RUNPATH=$RUNPATH RUNPATH=$RUNPATH \
+       with_plot=off load_diag=off delete_diag=off dump_pooled=off delete_pooled=off \
+         run_start_year=${run_start_time} run_start_month=${RUNCYCLE_start_month} \
+         run_stop_year=${run_stop_time} run_stop_month=${RUNCYCLE_stop_month}
+
+  sed -i "s/poolseas4.dk/poolseas4.sh/g" ${runid}_pooljob
+  sed -i "s/pool4.dk/pool4.sh/g" ${runid}_pooljob
+  sed -i "s/delet.dk/delet.sh/g" ${runid}_pooljob
+
+  # submit string
+  chmod +x ${runid}_pooljob
+  jobtmpdir=tmp_pooling$$
+  mkdir -p $jobtmpdir
+  cd $jobtmpdir
+  ../${runid}_pooljob >../js_${runid}_pooljob_log.txt 2>&1
+  cd ../
+
+  #cleanup
+  #rm -f ${runid}_pooljob
+  rm -rf $jobtmpdir
+
+  printf "\n=====>  CanDIAG Pooling job ends: $(date) ###########\n\n"
+
+else
+  echo "No pooling done for the current run cycle ${RUNCYCLE_current_date}"
+fi

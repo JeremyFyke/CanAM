@@ -266,7 +266,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_fsanrol,         'VN=             N_FSANROL ;ON=FSNL ;VD=           FSANROL  Instantaneous absorption of non-LTE solar radiation in the atmosphere [W/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_fsdcrow,         'VN=             N_FSDCROW ;ON= CSD ;VD=    FSDCROW  Average direct clear-sky solar flux at the surface aggregated over all tiles [W/m2] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_fsdcrow,         'VN=             N_FSDCROW ;ON=FSDC ;VD=    FSDCROW  Average direct clear-sky solar flux at the surface aggregated over all tiles [W/m2] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_fsdrol,          'VN=              N_FSDROL ;ON=FSDL ;VD= FSDROL  Instantaneous direct solar flux received at the surface aggregated over all tiles [W/m2 ;VS=A                                ;VB=p0' )
 !
@@ -456,7 +456,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_ufsrow,          'VN=              N_UFSROW ;ON= UFS ;VD=                                                        UFSROW  Zonal surface wind stress [N/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_ufsrol,          'VN=              N_UFSROL ;ON=UFSL ;VD=                 UFSROL  Zonal surface wind stress (no GWD) averaged over coupling cycle  [N/m2] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_ufsrol,          'VN=              N_UFSROL ;ON=OUFS ;VD=                 UFSROL  Zonal surface wind stress (no GWD) averaged over coupling cycle  [N/m2] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_ufsirol,         'VN=             N_UFSIROL ;ON=UFSI ;VD= UFSIROL  Zonal surface wind stress (no GWD) over seaice tile averaged over coupling cycle[N/m2] ;VS=A                                ;VB=p0' )
 !
@@ -464,7 +464,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_vfsrow,          'VN=              N_VFSROW ;ON= VFS ;VD=                                                   VFSROW  Meridional surface wind stress [N/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_vfsrol,          'VN=              N_VFSROL ;ON=VFSL ;VD=             VFSROL  Meridional surface wind stress (no GWD) averaged over coupling cycle [N/m2] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_vfsrol,          'VN=              N_VFSROL ;ON=OVFS ;VD=             VFSROL  Meridional surface wind stress (no GWD) averaged over coupling cycle [N/m2] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_vfsirol,         'VN=             N_VFSIROL ;ON=VFSI ;VD= VFSIROL  Meridional surface wind stress (no GWD) over sea-ice tile averaged over coupling cycle ;VS=A                                ;VB=p0' )
 !

@@ -1,0 +1,99 @@
+#!/bin/ksh
+#.*****************************************************************************
+#.
+#.     JOB NAME - cleanup (alias for backend_cleanup and frontend_cleanup)
+#.
+#.     STATUS - NON-ESSENTIAL
+#.   
+#.     DESCRIPTION - erases the directories ${SEQ_EXP_HOME}/hub/${TRUE_HOST}/{ade,work,gridpt}/${SEQ_DATE}
+#.                   and also the ${SEQ_EXP_HOME}/listings/${TRUE_HOST}
+#                   
+#.*****************************************************************************
+
+#--------------------------------------------------------------------------------------------------
+# We are not using the ${TASK_WORK} directory because it will be erased by the following commands
+#--------------------------------------------------------------------------------------------------
+cd ${TMPDIR}
+
+true_path_bin=$(${TASK_BIN}/readlink ${TASK_BIN}/true_path)
+
+if [ "${CLEANUP_VERBOSE_OPTION}" = yes -a "${CLEANUP_tool}" = cleanup.py ]; then
+    __cleanup_verbose_option__='--verbose'
+else
+    __cleanup_verbose_option__=
+fi
+
+for hubtype in ${CLEANUP_hubtypes}; do
+    truepath=$(${true_path_bin} ${SEQ_EXP_HOME}/hub/${TRUE_HOST}/${hubtype}/. || true)
+    if [ -n "${truepath}" ]; then
+	DEFAULT_ERASE_DATE=$(r.date ${SEQ_DATE} -${CLEANUP_hubtype_delay} | cut -c-10)
+
+	${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${SEQ_EXP_HOME}/hub/${TRUE_HOST}/${hubtype} for date ${DEFAULT_ERASE_DATE}"
+
+	if [ -L ${TASK_INPUT}/filter ]; then
+	    
+	    echo "cat << END" >  filter.dot
+	    cat ${TASK_INPUT}/filter >> filter.dot
+	    printf "\nEND" >>  filter.dot
+	    . ./filter.dot > filter.dir
+	    
+	    ${TASK_BIN}/cleanup_tool --filter=filter.dir --date=${SEQ_DATE} --delay=${CLEANUP_hubtype_delay} --path=${truepath} --delete=${CLEANUP_Do_Delete} ${__cleanup_verbose_option__}
+
+	else  ## correspond au if [ -L ${TASK_INPUT}/filter ]
+	    ${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${SEQ_EXP_HOME}/hub/${TRUE_HOST}/${hubtype} for date ${DEFAULT_ERASE_DATE}"
+	    
+	    for file in $(find ${truepath} -name "*${DEFAULT_ERASE_DATE}*" -type f || true); do
+		${DELETE_COMMAND} ${file}
+	    done
+	fi ## Fin du if [ -L ${TASK_INPUT}/filter ]
+
+    else ## correspond au if [ -n "${truepath}" ]
+	${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Path ${TRUE_HOST}:${SEQ_EXP_HOME}/hub/${TRUE_HOST}/${hubtype} does not exist"
+    fi	
+done
+
+if [ "${CLEANUP_listings_delay}" != 'infinite' ]; then
+    ## erase listings from previous hour
+    previous_date=$(r.date ${SEQ_DATE} -${CLEANUP_listings_delay} | cut -c-10)
+
+    ${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing listings in ${TRUE_HOST}:${TASK_INPUT}/listings/${SEQ_CONTAINER%/*} at date ${previous_date}"
+
+    for listing_type in ${CLEANUP_listings_types}; do
+	for file in $(find ${TASK_INPUT}/listings/${SEQ_CONTAINER%/*}/. -name "*${listing_type}*${previous_date}*" || true); do
+	    ${RECURSIVE_DELETE_COMMAND} $file
+	done
+    done
+fi
+
+if [ "${CLEANUP_work_delay}" != 'infinite' ]; then
+    ## erase 'work' directory
+    ERASE_DATE=$(r.date ${SEQ_DATE} -${CLEANUP_work_delay} | cut -c-14)
+    work2erase=$(${true_path_bin} ${TASK_INPUT}/work/${ERASE_DATE} || true)
+
+    truepath=$(${true_path_bin} ${work2erase}/${SEQ_CONTAINER%/*} || true)
+    if [ -n "${truepath}" ]; then
+	${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${truepath}"
+
+	cd ${TMPDIR}
+	rm_status=0
+	${RECURSIVE_DELETE_COMMAND} ${truepath} || rm_status=1
+	if [ "${rm_status}" -ne 0 ]; then
+	    ${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Error raised while erasing ${TRUE_HOST}:${truepath}"
+	fi
+    else
+	${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Path ${TRUE_HOST}:${work2erase} does not exist"
+    fi
+
+    ## On efface le repertoire de travail en entier dans le cas ou ce dernier est completement vide (l'arborescence ne contient aucun fichier ou lien)
+    truepath=$(${true_path_bin} ${work2erase}/. || true)
+    if [ -n "${truepath}" ]; then
+	files_in_work=$(find ${truepath} -type f -o -type l || true)
+	if [ -z "${files_in_work}" ]; then
+	    ${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${truepath}"
+	    ${RECURSIVE_DELETE_COMMAND} ${truepath} || rm_status=1
+	    if [ "${rm_status}" -ne 0 ]; then
+		${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Error raised while erasing ${TRUE_HOST}:${truepath}"
+	    fi
+	fi
+    fi
+fi ## Fin du 'if [ "${CLEANUP_work_delay}" != 'infinite' ]'

@@ -23,6 +23,9 @@
   integer, dimension(:), allocatable :: indxna !<
   integer, dimension(:), allocatable :: indxa  !<
 
+  ! MPI rank
+  integer :: mynode
+
   save
 
  end module gem_wrapper_mod

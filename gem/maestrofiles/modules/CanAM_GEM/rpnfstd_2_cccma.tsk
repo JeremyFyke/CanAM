@@ -1,0 +1,259 @@
+#!/bin/bash
+set -ex
+
+function monthly_convert {
+  set -x
+
+  mnt=$1
+
+  gsfile=${uxxx}_${runid}_${RUNCYCLE_year}_m${mnt}_gs
+  mkdir -p ${TASK_WORK}/monthly_convert_${mnt}
+  cd ${TASK_WORK}/monthly_convert_${mnt}
+  rm -f $gsfile
+
+  #number of days before the begining of the month
+  nmd=(0 31 59 90 120 151 181 212 243 273 304 334 365)
+
+  #Obtain and process each model output file within the month
+  # Note: This assumes the output are requested from outcfg.out in hourly steps
+  prev_mnt=$(( mnt - 1 ))
+  file_out_start=$(expr ${nmd[${prev_mnt}]} * 24)
+  file_out_stop=$(expr ${nmd[${mnt}]} * 24)
+  for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
+     modfile=${CANAM_GEM_DATE}_$(printf "%08d" ${file_out_suffix})
+     rm -f ccctmp* masksoil.*
+
+    # for GYY output on U grid, interpolate data to target GU/GG grid
+     if [[ $modgrid == U ]]; then
+        # Create a copy of the tictac on target grid here
+        cp ${TASK_INPUT}/u_grid_tictac ${modfile}
+        read -r ip1 ip2 ip3 <<<$(${TASK_BIN}/r.fstliste -izfst ${modfile} -nomvar ">>" -col 3-5)
+
+        echo "
+      SORTIE(STD,4000,R)
+      SETINTX($setintx)
+      GRILLE(TAPE2,$ip1,$ip2,$ip3)
+      HEURE(TOUT)
+      CHAMP(TOUT)
+      CHAMP('UV',TOUT)  " > p1.dir
+
+        ${TASK_BIN}/pgsm -iment ${TASK_INPUT}/model_out_dir/${modfile} -ozsrt ${modfile} -i p1.dir
+        rm -f liste p1.dir
+
+     else
+        cp ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
+     fi
+
+    ### Hack to temporarily include 'RIVO' for use in the gsstats7.sh diagnostic script
+     rm -f rivo_temp.fst
+     editfst -s ${modfile} -d rivo_temp.fst <<EOF
+   desire(-1,"ROVG")
+   zap(-1,"RIVO")
+   end
+EOF
+      editfst -s rivo_temp.fst -d ${modfile} -i 0
+    ###
+
+    ### convert data from rpn format into ccc format
+     # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
+     [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp0 -name es
+
+     # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
+     ${TASK_BIN}/r.diag convert -opktyp PK92 -es SHUM -rpn ccctmp0 -ccrn ./ccctmp1
+
+     # remove tictactoe
+     ${TASK_BIN}/sortlab ccctmp1 ccctmp2
+
+     # split all variables by name
+     ${TASK_BIN}/spltall ccctmp2
+
+     if [[ $(basename $(${TASK_BIN}/readlink ${TASK_INPUT}/model_out_dir)) == "pres" ]]; then
+      # sort selected dynamics variables into hourly files based on the timestamps inside the file
+        for var in $(cat .VARTABLE |awk '{print $1}'); do
+           if [[ -s $var ]]; then
+              if [[ $modfile != *d && $modhour == $nexthour ]]; then
+                 :
+              else
+                 rm -f sortout*
+                 ${TASK_BIN}/sortime $var
+                 for sortout in $(ls sortout*); do
+                     [[ -s $sortout ]] && ${TASK_BIN}/sortlev $sortout ${sortout}lev
+                 done
+                 cat sortout*lev >> gpres_$var
+              fi
+           fi
+        done
+     else
+      # remove level 1 from the output of GEM dynamics variables
+        for var in U V TEMP ES PHI RHUM ; do
+           if [[ -s $var ]]; then
+              nvar=$(printf "%4s\n" ${var})
+              echo "C*ENLEVE STEP           0  99999999    6 LEVS    1    1 name $nvar"|${TASK_BIN}/ccc enleve $var tempo
+              mv tempo $var
+           fi
+        done
+
+      # in gem output, phi has been output on both the momentum levels and the thermal levels
+      # here we select and keep phi on the thermal levels only
+        if [[ -f PHI ]]; then
+          ${TASK_BIN}/sortvar PHI TEMP tempo; mv tempo PHI
+        fi
+
+      # Rename PMSL (converted from the 'PN' field in the original RPN output format) to PNSL,
+      # to avoid conflict with GCM diag PMSL
+        if [[ -f PMSL ]]; then
+          echo "XLIN.           0.01           PNSL" |${TASK_BIN}/ccc xlin PMSL PNSL
+          sed -i '0,/PMSL /s//PNSL /' .VARTABLE
+          rm -f PMSL
+        fi
+
+      # split px into thermal levels (APT) and momentum levels (APM)
+        if [[ -f PX ]]; then
+          ${TASK_BIN}/sortvar PX TEMP tempo
+
+        # also keep apt on level 1 (to be used by OMEG)
+          printf "C*SELECT STEP           0  99999999    6 LEVS    1    1 name   PX"|${TASK_BIN}/ccc select PX px1
+          printf "C*RELABL   GRID             PX    1\nC*RELABL   GRID             PX 1000" | ${TASK_BIN}/ccc relabl px1 px1000
+          cat px1000 >> tempo
+
+          echo "C*  NEWNAM  APT"|${TASK_BIN}/ccc newnam tempo APT
+          sed -i -e '/ PX /p' -e '0,/  PX /s// APT /' .VARTABLE
+
+          ${TASK_BIN}/sortvar PX U tempo
+          echo "C*  NEWNAM  APM"|${TASK_BIN}/ccc newnam tempo APM
+          sed -i '0,/  PX /s// APM /' .VARTABLE
+        fi
+
+      # keep/rename omeg on level 1 into 1000
+        if [[ -f OMEG ]]; then
+          printf "C*RELABL   GRID           OMEG    1\nC*RELABL   GRID           OMEG 1000" | ${TASK_BIN}/ccc relabl OMEG tempo
+          mv tempo OMEG
+        fi
+
+        if [[ -f GTO ]]; then
+          echo "C*  NEWNAM   GT"|${TASK_BIN}/ccc newnam GTO GT
+          sed -i '0,/ GTO /s//  GT /' .VARTABLE
+          rm -f GTO
+        fi
+
+      # split instantaneous/accumulative variables from the first and last step of the month
+        insta=$(echo ${CANAM_GEM_insta_fields}|sed 's/[ ,]/|/g')
+        insta="PNSL|PHIS|LNSP|ES|PHI|TEMP|RHUM|OMEG|U|V|TT|GT|$insta"
+        if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
+           while read line; do
+             var=$(echo $line | cut -d" " -f1)
+             if [[ $var = @(MASK|DZG|PORG|FLND|FLKU) ]]; then
+               ### these mask/soil parameters go to data description
+               cat $var >> masksoil.tmp
+             elif [[ $var == @(${insta}) ]]; then
+               ### for the first step of the month, only dyna and inst variables go to gs file
+               cat $var >> ccctmp3
+             fi
+             rm -f $var
+           done < .VARTABLE
+        elif [[ ${file_out_suffix} -eq ${file_out_stop} ]]; then
+           while read line; do
+             var=$(echo $line | cut -d" " -f1)
+             if [[ $var != @(${insta}|MASK|DZG|PORG|FLND|FLKU) ]]; then
+               # for the last step of the month, only accu variables go to gs file
+               cat $var >> ccctmp3
+             fi
+             rm -f $var
+           done < .VARTABLE
+        else
+             # for all other steps of the month, all variables go to gs file
+           while read line; do
+             var=$(echo $line | cut -d" " -f1)
+             cat $var >> ccctmp3
+             rm -f $var
+           done < .VARTABLE
+        fi
+
+        # sort vertical levels monotonically
+        ${TASK_BIN}/sortlev ccctmp3 ccctmp4
+
+      # put data description at the begining of each gs file
+        if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
+          if [[ -e masksoil.tmp ]]; then
+            ${TASK_BIN}/sortlev masksoil.tmp masksoil.ccc
+          else
+            touch masksoil.ccc
+          fi
+
+          rm -f dummy parm.*
+          echo " +PARM                                         "   > parm.txt
+          echo "    gem_settings.nml/outcfg.out                "  >> parm.txt
+          cat ${TASK_INPUT}/gem_settings                          >> parm.txt
+          cat ${SEQ_EXP_HOME}/config/${SEQ_CURRENT_CONTAINER}.cfg >> parm.txt
+          cat ${TASK_INPUT}/outcfg                                >> parm.txt
+          ${TASK_BIN}/txt2bin parm.txt parm.ccc
+
+          # access tracers_info and convert to binary
+          echo " +TRIN" > txt2bin_tr.in
+          cat ${CANAM_GEM_xfer}/TRACERS_INFO >> txt2bin_tr.in
+          ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+          rm -f TRINFO_out txt2bin_tr.in
+
+          if [[ ${modgrid} == U ]]; then
+             ###echo "For gem U gird, where should we get geophy.ccc?"
+             cp ${TASK_INPUT}/gu_geophy_ccc geophy.ccc
+          else
+             cp $dirgeophy/geophy_*.ccc geophy.ccc
+          fi
+          echo "C*ENLEVE STEP           0        24    1 LEVS    0    0 NAME PHIS" |${TASK_BIN}/ccc enleve geophy.ccc nophis.ccc
+          cat nophis.ccc masksoil.ccc >> parm.ccc
+
+          # merge TRIN and PAR records
+          ${TASK_BIN}/joinup datadesc TRIN parm.ccc
+
+          printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
+          printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
+          ${TASK_BIN}/xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
+          rm -f ic.xsave dummy parm.* TRIN masksoil.* datadesc
+        else
+          # sort by time in case of GEM output are saved in daily files
+          ${TASK_BIN}/sortime ccctmp4
+          cat sortout* >> $gsfile
+          rm -f sortout*
+        fi
+
+      fi
+  done
+
+  mv ${gsfile} ${DATAPATH}/${gsfile}.001
+  ${TASK_BIN}/fdb delete ${gsfile} 001 || :
+  ${TASK_BIN}/fdb save   ${DATAPATH}/${gsfile}.001
+}
+
+uxxx=ma
+modfiles=(${TASK_INPUT}/model_out_dir/*)
+modgrid=$(r.fstliste -izfst ${modfiles[0]} -nomvar TT -col 14)
+if [[ ${modgrid} == U ]]; then
+  # todo: parameter to control interpolation form GY to GU/GG grid
+  setintx=lineair    #lineair or voisin or cubique
+fi
+
+dirgeophy=${GEM_geophy#*:}
+
+# Here we retrive it from TT in outcfg.out
+step0=$(grep sortie ${TASK_INPUT}/outcfg | grep TT | head -1 | sed 's/ //g')
+step0=${step0##*,}
+step0=${step0%%\)*}
+
+outfreq=$(grep steps=$step0 ${TASK_INPUT}/outcfg)
+outfreq=${outfreq##*,}
+outfreq=${outfreq%%>*}
+
+mkdir -p ${DATAPATH}
+# Create an empty database (at $DATAPATH_DB), if one does not yet exist
+if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
+
+for mm in {${RUNCYCLE_start_month}..${RUNCYCLE_stop_month}} ; do
+  thismnt=$(printf "%02d" ${mm})
+  (monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1) &
+  sleep 3
+done
+
+wait
+
+echo "model history files in CCCma format created"

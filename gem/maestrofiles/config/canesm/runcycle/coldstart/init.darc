@@ -1,0 +1,20 @@
+target = gridpt.restart
+postprocess = nopost
+date = -${INCREMENT}
+branche = ${COLDSTART_SUITE_INPUT}
+ext = ${COLDSTART_init_ext}
+heure = 00
+split = 0,1,2,3,4,5
+priority = online
+inc = 1
+#
+target = gridpt.restart_2p5
+postprocess = nopost
+date = -${INCREMENT}
+branche = ${COLDSTART_SUITE_INPUT_2P5}
+ext = 001800p
+heure = 00
+split = 0,1,2,3,4,5,6,7,8,9,10,11
+priority = online
+inc = 1
+#

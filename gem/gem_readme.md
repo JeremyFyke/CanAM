@@ -28,9 +28,6 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
      cd CanAM
      . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.0 # set GEM environment
 
-    # Where to scan for code to compile.
-    export rpnphy=$(pwd)
-
     # Where the build is done. Change as appropriate for you. Gets large!
     export storage_model=/space/hall3/work/eccc/crd/ccrn/users/ncs001/storage_model/
     ```
@@ -39,11 +36,8 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
 
     ```bash
     cd gem
-    ouv_exp_gem -v           # setup experiment, deps
-    linkit -v                # bring in rpn scripts
-    make dep                 # build Makefile.dep.mk
-    make -j6 libcccma        # CCCma physics lib build. Note: this builds a gem_* directory in $storage_model. Delete it using "make buildclean" if you want your updated src code within your repo to be used
-    make gemdm               # GEM build
+    ./compile_canam_gem.sh   # Run the compile script to setup and build GEM executable.
+                             # Note: this builds a gem_* and interface_* directories in $storage_model.
     ```
 
 
@@ -57,16 +51,17 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     mkdir hub listings sequencing logs
     makelinks -f
 
-    # Our masestro suites a link to maestrofiles, it's important to export SEQ_EXP_HOME correctly whenever you launch xflow.
-    cd ~/.suites/gem/5.1.0/mytest; export SEQ_EXP_HOME=$(pwd); xflow &
+    #
+    cd ~/.suites/gem/5.1.0/mytest; bin/start_exp $PWD
+
+    # If you want to launch xflow at a later time after the initial launch
+    xflow -exp ~/.suites/gem/5.1.0/mytest &
     ```
 
-6. **Create links to run CCCma diagnostics/pooling/ploting job string**
+6. **Create links to run CCCma pooling/ploting job string**
 
    ```bash
    cd ~/bin
-   ln -sf ~ryj001/bin/mmerged_diag_deck.sh   # modified/simplified from CanESM5 merged_diag_deck.sh for GEM output on GU grid
-   ln -sf ~ryj001/bin/mmerged_diag_deck.dk   # modified/simplified from CanESM5 merged_diag_deck.dk for GEM output on GU grid
 
    ln -sf ~ryj001/bin/plotmix15gu.dk         # plotmix deck on GU grid
    ln -sf ~ryj001/bin/anomaly15gu.dk         # anomaly deck on GU grid

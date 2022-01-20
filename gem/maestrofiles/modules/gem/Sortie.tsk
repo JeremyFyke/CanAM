@@ -239,39 +239,4 @@ if [ -n "${MOD_GEM_tailsubmit}" ] ;then
    fi
 fi
 
-
-###>>> Added by ryj001 to convert data format and to submit CCCma diagnostics jobstring
-### get model delt (time step of GEM run)
-delt=$(rpy.nml_get Step_dt -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml | sed 's/\.//')
-
-### get rstr interval (this is the interval of each Runmod job)
-eval $(rpy.nml_get Fcst_rstrt_S -n step -f ${SEQ_EXP_HOME}/configs/gem_settings.nml -k)
-rstr=$(echo ${Fcst_rstrt_S} | tr '[:lower:]' '[:upper:]')
-[[ $rstr == *D ]] && rstr=$((${rstr%D}*24)) || rstr=${rstr%H}
-
-### get freq interval (this is the interval of each StageOUT/Sortie/Post job)
-freq=$(rpy.nml_get Out3_postproc_fact -n Out -f ${SEQ_EXP_HOME}/configs/gem_settings.nml)
-freq=$(echo ${freq} | tr '[:lower:]' '[:upper:]')
-[[ $freq == *D ]] && freq=$((${freq%D}*24)) || freq=${freq%H}
-
-### get steps in a full year
-yearstep=$(((3600/delt)*8760))
-### get steps in each freq interval
-freqstep=$(((3600/delt)*freq))
-### get steps in each rstr interval
-rstrstep=$(((3600/delt)*rstr))
-
-### get the last step of the current Sortie/Post slice
-laststep=${Sortie#*_}
-laststep=${laststep%^last}
-laststep=$((10#$laststep))
-
-yendstep=$(((laststep/yearstep)*yearstep))
-echo "$SEQ_LOOP_EXT" | grep "\^last" && last=^last || last=
-if [[ $((laststep%yearstep)) -eq 0 || $((yearstep%rstrstep)) -ne 0 && $((laststep-freqstep)) -lt $yendstep ]]; then
-  $SEQ_BIN/maestro -n $SEQ_CONTAINER/Post -s submit -l Post=${Sortie}${last} -f ${SEQ_XFER}
-fi
-###<<< Added by ryj001 to convert data format and to submit CCCma diagnostics jobstring
-
-
 printf "\n=====>  Sortie.tsk ends: `date` ###########\n\n"

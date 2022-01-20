@@ -25,7 +25,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
-   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit
+   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
    use agcm_types_mod, only : agcm_config_type, phys_dims
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
@@ -117,7 +117,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real    :: pinv
    real*8  :: ptoit_8
 
-   integer :: mynode, ier, n
+   integer :: ier, n
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
    type(agcm_config_type) :: gcm_config
@@ -210,8 +210,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #endif
 !
 !
-! Open the input file containing the radiation forcing fields.
-   fstfile = trim(F_path_S)//'rad_table.fst'
+! Open the input file containing the surface albedo forcing fields.
+   fstfile = trim(F_path_S)//'/MODEL_INPUT/albtab.fst'
    call open_close_fstfile(rad_iu, fstfile, 'O')
 
 !     * initialize surface albedo parameters
@@ -268,8 +268,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
     ! Open the input file containing the radiation forcing fields.
-    ! NOTE: Re-purposing ${GEM_ozone} to read the varsolar file, to be updated in the future.
-    fstfile = trim(F_path_S)//'ozone_clim.fst'
+    fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
     call open_close_fstfile(sv_iu, fstfile, 'O')
     call read_solar_variability_gem(sv_iu, mynode)
     call open_close_fstfile(sv_iu, fstfile, 'C')

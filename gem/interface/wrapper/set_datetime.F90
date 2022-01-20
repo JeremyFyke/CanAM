@@ -12,18 +12,19 @@
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon
+   use gem_wrapper_mod, only: gmt, ismon, mynode
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use sdet_mod, only : sdet4
 
+   !GEMDYN module
+   use out_mod, only : Out_dirname_S
+
    implicit none
 
    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
    real,    intent(in) :: F_dt            !< Time step length (secs)
-
-#include <msg.h>
 
    integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
@@ -31,7 +32,7 @@
    logical, save:: first_call_L = .true.
 !   logical, save:: ctem_done_L = .true.
    real    :: rday
-   integer :: mynode, err
+   integer :: err
    real*8, parameter :: sid = 86400d0
    real*8, parameter :: hid = 24d0
    real*8 :: hours, seconds, tmp_out
@@ -43,7 +44,6 @@
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
-   integer, external :: msg_getUnit
 
    integer :: isst
    logical :: ls3hr,lsst
@@ -136,6 +136,11 @@
       istr   =max(1,nint( istr/delt))  ! 1 day
 
       kstart = F_stepcount
+
+      ! Save the TRACERS_INFO file is a suitable output directory
+      if (mynode == 0) then
+         call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
+      end if
    endif
 
    call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
@@ -153,13 +158,6 @@
    end if
 
    if (interp_ghgts .and. lsday) then
-      mynode = msg_getUnit(MSG_INFO)
-      if (mynode <= 0) then
-         mynode = -1
-      else
-         mynode = 0
-      end if
-
         !--- Interpolate GHG scenario values to the current time
       curr_time = year+rday/365.     ! change this when have info!!!
       call interp_ghg_scenario2(curr_time, F_stepcount, mynode)

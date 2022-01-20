@@ -1,0 +1,46 @@
+
+printf "\n=====>  CanAM_Plotmix starts: $(date) ###########\n\n"
+
+###############################################################
+#Objective: multi-year ploting with plotmix
+#
+#
+set -e
+
+RUNCYCLE_current_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-6)
+RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
+
+if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
+
+  crawork=${runid}_`date +%Y%m%d%H%M%S`
+
+  rm -f ${runid}_plotjob
+
+  # ploting string
+  chunk=$(echo ${pool_start}_${pool_stop}|sed 's/:/m/g')
+  ${TASK_BIN}/cccjob --out=${runid}_plotjob --job="${TASK_INPUT}/plotdef" runid=${runid} crawork=$crawork \
+         chunk=$chunk resol="128_64"  uxxx=ma RUNPATH=${RUNPATH} \
+         run_start_year=${run_start_time} run_start_month=${RUNCYCLE_start_month} \
+         run_stop_year=${run_stop_time} run_stop_month=${RUNCYCLE_stop_month}
+
+  sed -i "s/plotmix15gu.dk/plotmix15gu_gem.dk/g" ${runid}_plotjob
+  sed -i "s/anomaly15gu.dk/anomaly15gu_gem.dk/g" ${runid}_plotjob
+  sed -i "s/heatrans16.dk/heatrans16_gem.dk/g" ${runid}_plotjob
+
+  # Run string
+  chmod +x ${runid}_plotjob
+  jobtmpdir=tmp_plotmix$$
+  mkdir -p $jobtmpdir
+  cd $jobtmpdir
+  ../${runid}_plotjob >../js_${runid}_plotmix_log.txt 2>&1
+  cd ../
+
+  #cleanup
+  #rm -f ${runid}_plotjob
+  rm -rf $jobtmpdir
+
+  printf "\n=====>  CanDIAG Plotmix ends: $(date) ###########\n\n"
+
+else
+  echo "No plotmix done for the current run cycle ${RUNCYCLE_current_date}"
+fi

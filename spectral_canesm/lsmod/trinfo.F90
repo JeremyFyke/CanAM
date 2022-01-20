@@ -105,7 +105,7 @@
   if (err < 0) call xit('TRINFO', -1)
 
   ! TODO: Rather than depend on the total number of tracers NTRAC to be set
-  ! through one of the CPP directives, this setup can be tweaked in the future 
+  ! through one of the CPP directives, this setup can be tweaked in the future
   ! to determine and make use of ntrac at model runtime
   allocate(init_agcm_tracers(ntrac))
 
@@ -118,7 +118,7 @@
  !err = tracer_properties('DEFAULT,'//trim(tracers_defaults_s), adv, phs, &
   !                        srf, wet, dry, cch, ic, xref, xpow, mw_lcl, bndc)
   !
-  !* Merge the user-defined tracer list (if any) with the pre-defined physics 
+  !* Merge the user-defined tracer list (if any) with the pre-defined physics
   !  tracer list
   num_agcm_tracers = num_phys_tracers
 
@@ -167,7 +167,7 @@
 
   end do
 
-  ! TODO: The following can be removed once NTRAC is no longer set in the CPP 
+  ! TODO: The following can be removed once NTRAC is no longer set in the CPP
   ! directives
   if (num_agcm_tracers > ntrac) then
     write(6, *) "trinfo: Total number of unique model-defined and user-defined"
@@ -176,8 +176,8 @@
     call xit('TRINFO', -3)
   end if
 
-  ! * Print all the defined tracers and their set attributes out to log file, 
-  ! * and also write to the TRACERS_INFO output file for postprocessing 
+  ! * Print all the defined tracers and their set attributes out to log file,
+  ! * and also write to the TRACERS_INFO output file for postprocessing
   ! * (master node only).
   if (mynode == 0) then
     write(6, 1006) sref, spow, moistc, itrvarc
@@ -203,7 +203,7 @@
                      "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
     end do
     write(out_funit, 1004) sref, spow
-    write(out_funit, 1005) moistc, itrvarc
+    write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
   end if
   !
   ! * Redefine xref,xpow in case species is not advected or is pure S/L, so
@@ -244,7 +244,7 @@
                     log(tr_xref(nn) / tr_tmin(nn)))**pinv)
     end if
     !
-    ! * Sum up to determine whether there are any tracers with prescribed 
+    ! * Sum up to determine whether there are any tracers with prescribed
     ! * surface fluxes or initial conditions. If not, certain parts of the code
     ! * can be skipped to improve performance.
     if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
@@ -279,7 +279,7 @@
  1002 format(i2, 3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
  1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
- 1005 format('moist=" ', a4, '" ; itrvar="', a4, '";')
+ 1005 format('ntrac="', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
  1006 format(' Moisture variables: ', /2x, 'SREF=', e10.3, ', SPOW=',F0.3, &
               ', MOIST=',a4,', ITRVAR=',a4)
 

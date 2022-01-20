@@ -1,0 +1,101 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - prepare_inputs
+#.
+#.     DESCRIPTION - Prepares forcings, analysis, and other input needed to run CanAM-GEM.
+#.
+#.*****************************************************************************
+
+# Update the input gem_setting with needed modifications
+cp ${TASK_INPUT}/gem_settings ${TASK_WORK}/gem_settings.nml
+
+eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
+Fcst_start_S=${Fcst_start_S:-'0'}
+start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
+GEMSET_STRT_DT=$(echo ${start_dt} | cut -c1-8)"."$(echo ${start_dt} | cut -c9-14)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_runstrt_S=\'${GEMSET_STRT_DT}\'
+
+cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
+
+# Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)
+mkdir -p ${TASK_OUTPUT}/gem_inrep
+if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
+   # Make a directive file for the dynamical fields
+   rm -f dyn_fields.dir
+   for fld in $(echo ${CANAM_GEM_dyn_fields} | xargs -n 9 -d , | tr ' ' ','); do
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'])" >>dyn_fields.dir
+   done
+   for fld in $(echo ${CANAM_GEM_dyn_tracers} | xargs -n 9 -d , | tr ' ' ','); do
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'])" >>dyn_fields.dir
+   done
+   echo " desire(-1,['^^','>>','^>','!!'])" >>dyn_fields.dir
+   ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/gem_inrep/init.fst -i dyn_fields
+
+   # Make the rest of the Physics fields available as the analysis file
+   ln -s ${TASK_INPUT}/canam_gem_analysis_file ${TASK_OUTPUT}/analysis.fst
+fi
+
+# Create the 'extra_input' directory to contain additional forcing data such as the CTEM input fields,
+# solar variability data and radiative forcing data (albedo, stratospheric aerosol optics, etc.)
+# This directory needs to be created whether or not these files are actually present.
+mkdir ${TASK_OUTPUT}/extra_input
+
+if [ -L ${TASK_INPUT}/canam_gem_forcings_file ]; then
+    ln -s ${TASK_INPUT}/canam_gem_forcings_file ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
+fi
+
+if [ -L ${TASK_INPUT}/canam_gem_albtab_file ]; then
+    ln -s ${TASK_INPUT}/canam_gem_albtab_file ${TASK_OUTPUT}/extra_input/albtab.fst
+fi
+
+if [ -L ${TASK_INPUT}/canam_gem_varsolar_file ]; then
+    ln -s ${TASK_INPUT}/canam_gem_varsolar_file ${TASK_OUTPUT}/extra_input/varsolar.fst
+fi
+
+# Prepare lateral boundary conditions for RCM
+if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
+   mkdir -p ${TASK_OUTPUT}/gem_inrep
+
+   yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+   for mnt_c in {${RUNCYCLE_start_month}..$(( RUNCYCLE_stop_month + 1 ))} ; do
+      if [ ${mnt_c} -gt 12 ] ; then
+         mnt=$(( mnt_c % 12 ))
+         yyyy=$(( yyyy + 1 ))
+      else
+         mnt=${mnt_c}
+      fi
+      # Get the last day of the month (First day of the month + 1 month - 1 day)
+      mnt_end=$(date -d "$mnt/1 + 1 month - 1 day" "+%d")
+      yyyymm=$(printf "%04d%02d" ${yyyy} ${mnt})
+      thismnt_file=$(echo ${TASK_INPUT}/canam_gem_bc_dir/*${yyyymm}* | xargs -n 1 basename)
+
+      # GEM setup requires the boundary condition input for the next Fcst_nesdt after last day of RUNCYCLE
+      if [ ${mnt_c} -le ${RUNCYCLE_stop_month} ] ; then
+         days=$(seq -w 1 ${mnt_end})
+      else
+         days=(01)
+      fi
+
+      # Loop through the days of the month and extract the 6-hourly fields
+      for day in ${days[@]} ; do
+         hrs=(00 06 12 18)
+         # The first hour of the first day is provided by the initial conditions (analysis file)
+         if [[ $day -eq 1 ]] && [[ ${mnt_c} -eq ${RUNCYCLE_start_month} ]] ; then
+            hrs=(06 12 18)
+         elif [ ${mnt_c} -gt ${RUNCYCLE_stop_month} ] ; then
+            hrs=(00)
+         fi
+         for hr in ${hrs[@]} ; do
+            thishr=${yyyymm}${day}${hr}
+            datev=$(${TASK_BIN}/r.date ${thishr})
+            ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_bc_dir/${thismnt_file} -d ${TASK_OUTPUT}/gem_inrep/${thishr}_000 <<EOF
+  desire(-1,-1,-1,${datev})
+  desire(-1,['>>','^^','!!'])
+  end
+EOF
+         done
+      done
+   done
+
+fi

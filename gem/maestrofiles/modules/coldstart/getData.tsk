@@ -1,0 +1,13 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - getData
+#.
+#.     DESCRIPTION -  This task retrieve the restart/initial file need to start a new run cycle
+#.                    from outside the suite into the suite own database.
+#.
+#.*****************************************************************************
+
+mkdir -p ${COLDSTART_OUTPUT_DIR}
+
+cp ${TASK_INPUT}/coldstart_input_file ${COLDSTART_OUTPUT_DIR}/${COLDSTART_init_file}

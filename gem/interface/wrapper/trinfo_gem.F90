@@ -9,16 +9,13 @@
 !     * TRACER SPECIFICATION ROUTINE.
 !
    use msizes,           only: ntrac, ntraca, ntracn
-   use phy_options,      only: tracers_inp_list, max_ntrac_nml, tr_min
+   use phy_options,      only: tracers_inp_list, max_ntrac_nml, tr_min, moistc, itrvarc
    use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
                                num_agcm_tracers, num_phys_tracers,  &
                                tracers_indx_last, itrinit, itraflx, &
                                tracer_properties
    use gem_wrapper_mod,  only: indxa, indxna
    use strings,          only: upperc
-
-   !GEMDYN module
-   use path,             only: Path_output_S
 
    implicit none
 
@@ -31,6 +28,7 @@
    integer :: phs, adv, srf, wet, dry, cch, ic
    integer :: out_funit !< Output file's (for tracers info) file unit
    real    :: xref, xpow, mw_lcl, bndc
+   real    :: sref, spow
    real, dimension(max_ntrac_nml) :: tr_tmin
    character(len=2)   :: ia_indx
    character(len=4)   :: trname
@@ -159,9 +157,11 @@
 
 !     * Print all the defined tracers and their set attributes out to log file, and
 !       also write to the 'TRACERS_INFO output file for postprocessing (master node only).
+   sref = 0.0
+   spow = 1.0
    if (mynode == 0) then
       out_funit=15
-      open(out_funit, file=trim(Path_output_S)//'/TRACERS_INFO', form='formatted', action='WRITE')
+      open(out_funit, file='TRACERS_INFO', form='formatted', action='WRITE')
 
       write(6, 1001) "Final List of All Model Tracers:"
       do nn = 1, num_agcm_tracers
@@ -183,6 +183,9 @@
                                 "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; "    , &
                                 "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
       end do
+      ! Set dummy sref, spow, moistc, and itrvarc values to go into TRACERS_INFO for CanDIAG decks
+      write(out_funit, 1004) sref, spow
+      write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
       close(out_funit)
    end if
 !
@@ -205,7 +208,8 @@
  1001 format(/A35, /2x,' Name ADV PHS SRF  IC CCH DRY WET    TMIN       MW')
  1002 format(3x, a4, 7(2x, i2), 1x, e12.3, 1x, F7.3)
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
-
+ 1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
+ 1005 format('ntrac="', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
    return
  end subroutine trinfo_gem
 !> \file

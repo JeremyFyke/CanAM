@@ -12,6 +12,9 @@
 
 program gcm18
   !
+  !     * Nov 02,2021 - E.Chan.     Changes to support use of CLASSIC or previous CLASS/CTEM:
+  !     *                           - For CLASSIC, call init_classic_parm instead of hydcon5,
+  !     *                             init_pfts instead of ctem_init, and getctemf is not needed.
   !     * Mar 04/2020 - M.Lazare.   Initialization changes:
   !     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
   !     *                           - Add back in Section 1-A which was removed, except called as
@@ -2874,7 +2877,11 @@ endif
   !     * define land-surface parameters.
   !
   call gwlooku3
+#if defined (agcm_classic)
+  call init_classic_parm(mynode,phys_parm_iu)
+#else
   call hydcon5(delt)
+#endif
 
 #if defined cf_sites
 ! gather the boundaries for each gcm gridbox and save it for later use
@@ -3574,14 +3581,23 @@ else
     month=imdh/10000
     iymd = iyear*10000+imdh/100
 
-!   * read ctem an file.
-    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
-
 !   * read ctem restart.
     call restart_ctem(+1, luts,                        &
                        lct, lgt, lctem, lctg, lctemg,  &
                        lev, ibuf, idat, iymd, khem, gll)
+
+!   * read ctem input files.
+
+#if defined (agcm_classic)
+    call getcteman2(nuan,wetfpat,wetspat,lghtpak, &
+                    month,ntld,nlon,nlat,ijpak,gg)
+
+    call init_pfts(nuluc,newfpat,prefpat,iyear,        &
+                   lndcvrmod,lndcvr_offset,            &
+                   lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+#else
+    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                    month,lon1,nlat,ijpak,gll)
 
 !   * initialize ctem timekeeping variables.
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -3590,6 +3606,7 @@ else
                     month,iyear,iday,                             &
                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+#endif
 #endif
 
 !--- define agcm coordinates and grid cell area for use
@@ -3971,6 +3988,7 @@ end if
   day = float(iday)+gmt/86400.
   call sdet4(month,day)
 #if defined (agcm_ctem)
+#ifndef (agcm_classic)
 !
 !     * get new ctem vegegation fraction set if have reached
 !     * new mid-month on final coupling step of day.
@@ -3983,6 +4001,7 @@ end if
                   lndcvryr1,lndcvryr2, &
                   lctem,ictem,ntld,lon1,nlat,ijpak,gll)
       end if
+#endif
 #endif
 #if defined with_solvar
 !

@@ -1066,8 +1066,6 @@ real :: n200row !<
   real :: wdsdrow
   real :: wdsorow
   real :: wdssrow
-  real :: wetfrow
-  real :: wetsrow
   real :: wfrarow
   real :: wgf3hrow
   real :: wgfrow
@@ -1797,6 +1795,13 @@ common /row/ tsfsrot(ilg,ntld,4)
       common /row/ thliqgrtl (ilg,ntld,ignd)
       common /row/ thicecrtl (ilg,ntld,ignd)
 !
+#if defined (agcm_classic)
+real :: wetfrot
+real :: wetsrot
+#else
+real :: wetfrow
+real :: wetsrow
+#endif
 real :: lghtrow !<
 real :: litrcrot !<
 real :: leafsrot !<
@@ -1806,8 +1811,13 @@ real :: newfrot !<
 !
 !     * invariant.
 !
+#if defined (agcm_classic)
+      common /row/ wetfrot  (ilg,ntld)
+      common /row/ wetsrot  (ilg,ntld,8)
+#else
       common /row/ wetfrow  (ilg)
       common /row/ wetsrow  (ilg)
+#endif
       common /row/ lghtrow  (ilg)
 !
 !     * time varying.

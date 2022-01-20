@@ -1091,8 +1091,6 @@ real :: n200pak !<
   real :: wdsdpak
   real :: wdsopak
   real :: wdsspak
-  real :: wetfpak
-  real :: wetspak
   real :: wfrapak
   real :: wgf3hpak
   real :: wgfpak
@@ -1832,6 +1830,13 @@ common /pak/ tsfspat(ip0j,ntld,4)
       common /pak/ thliqgptl (ip0j,ntld,ignd)
       common /pak/ thicecptl (ip0j,ntld,ignd)
 !
+#if defined (agcm_classic)
+real :: wetfpat
+real :: wetspat
+#else
+real :: wetfpak
+real :: wetspak
+#endif
 real :: lghtpak !<
 real :: litrcpat !<
 real :: leafspat !<
@@ -1841,8 +1846,13 @@ real :: newfpat !<
 !
 !     * invariant.
 !
+#if defined (agcm_classic)
+      common /pak/ wetfpat  (ip0j,ntld)
+      common /pak/ wetspat  (ip0j,ntld,8)
+#else
       common /pak/ wetfpak  (ip0j)
       common /pak/ wetspak  (ip0j)
+#endif
       common /pak/ lghtpak  (ip0j)
 !
 !     * time varying.

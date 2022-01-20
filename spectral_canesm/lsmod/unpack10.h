@@ -766,8 +766,13 @@ tsfsrot(il1:il2,:,:)=tsfspat(ioff+il1:ioff+il2,:,:)
 !
 !     * invariant.
 !
+#if defined (agcm_classic)
+      wetfrot   (il1:il2,:)     = wetfpat   (ioff+il1:ioff+il2,:)
+      wetsrot   (il1:il2,:,:)   = wetspat   (ioff+il1:ioff+il2,:,:)
+#else
       wetfrow   (il1:il2)       = wetfpak   (ioff+il1:ioff+il2)
       wetsrow   (il1:il2)       = wetspak   (ioff+il1:ioff+il2)
+#endif
       lghtrow   (il1:il2)       = lghtpak   (ioff+il1:ioff+il2)
 !
 !     * time varying.

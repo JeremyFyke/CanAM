@@ -1645,16 +1645,13 @@ real, parameter :: zsnmax2=25.e-2 !<
   !     * land component.
   !***********************************************************************
 
-  ! temporary switch. should probably replace with a cpp directive.
-  classic=.false.
-
-  if (classic) then
+#if defined (agcm_classic)
 
     ! call classic_interface()
     print *,'call classic_interface not yet supported'
     stop
 
-  else
+#else
 
     call class_ctem( &
                       hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
@@ -1763,7 +1760,7 @@ real, parameter :: zsnmax2=25.e-2 !<
   pregat & ! used in lakes/oceans components ...
   )
 
-  end if
+#endif
   !
   !***********************************************************************
   !     * end land component.

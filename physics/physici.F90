@@ -2743,14 +2743,6 @@ real :: eplaunch
 
 #endif
 
-#if defined (mamchem)
-#ifndef mam
-!
-!       * abort because of inconsistent mam update directives !! !
-!
-        call xit('PHYSICI',-30)
-#endif
-#endif
 #if (defined(use_mcica) || defined(use_cosp))
 
 #if (defined(xtrals))

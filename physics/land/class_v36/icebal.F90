@@ -42,6 +42,9 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   !     *                         ponded water to runoff; adjust layer
   !     *                         depths for accumulation/ablation.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice, clhmlt, tcglac
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -54,9 +57,6 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
   integer, intent(in) :: n !<
   !
   !     * input/output fields.
@@ -116,6 +116,9 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
   real :: tzero !<
   real :: radd !<
   real :: qadd !<
@@ -126,31 +129,6 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   real :: hfrez !<
   real :: zfrez !<
   real :: snoconv !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   !     * add rainfall or snowmelt to ponded water and assign excess
@@ -477,4 +455,4 @@ subroutine icebal(tbar,tpond,zpond,tsnow,rhosno,zsnow,hcpsno, &
   end do ! loop 900
   !
   return
-end
+end subroutine icebal

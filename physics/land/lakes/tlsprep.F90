@@ -14,6 +14,8 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   !     *                         calculations (based on class
   !     *                         subroutines classt, tprep and tsprep).
   !
+  use hydcon, only : grav, vkc, cpres, hcpw, hcpice, rhow, rhoice, clhmlt, clhvap
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -24,8 +26,6 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ig !< Variable description\f$[units]\f$
   integer, intent(in) :: jl !< Variable description\f$[units]\f$
-  integer :: i !< Variable description\f$[units]\f$
-  integer :: j !< Variable description\f$[units]\f$
   !
   !     * output arrays.
   !
@@ -84,43 +84,8 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  !     * common block parameters.
-  !
-  real :: tcw
-  real :: tcice
-  real :: tcsand
-  real :: tcclay
-  real :: tcom
-  real :: tcdrys
-  real :: rhosol
-  real :: rhoom
-  real :: hcpw
-  real :: hcpice
-  real :: hcpsol
-  real :: hcpom
-  real :: hcpsnd
-  real :: hcpcly
-  real :: sphw
-  real :: sphice
-  real :: sphveg
-  real :: sphair
-  real :: rhow
-  real :: rhoice
-  real :: tcglac
-  real :: clhmlt
-  real :: clhvap
-  real :: delta
-  real :: cgrav
-  real :: ckarm
-  real :: cpd
-  !
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /phycon/ delta,cgrav,ckarm,cpd
+  integer :: i !< Variable description\f$[units]\f$
+  integer :: j !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * calculations for snow-covered ground.
   !
@@ -137,7 +102,7 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
         zrslfh(i) = zrefh(i) - zom(i)
         zdslm(i) = zdiagm(i) - zom(i)
         zdslh(i) = zdiagh(i) - zom(i)
-        tpota(i) = ta(i) + zrslfh(i) * cgrav/cpd
+        tpota(i) = ta(i) + zrslfh(i) * grav/cpres
       else
         zrsldm(i) = zrefm(i) + zom(i)
         zrsldh(i) = zrefh(i) + zom(i)
@@ -150,8 +115,8 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
       zosclm(i) = zom(i)/zrsldm(i)
       zosclh(i) = zoh(i)/zrsldh(i)
       tvirta(i) = tpota(i) * (1.0 + 0.61 * qa(i))
-      crib(i) = - cgrav * zrsldm(i)/(tvirta(i) * va(i) ** 2)
-      drags(i) = (ckarm/(log(zrsldm(i)) - zomlns(i))) ** 2
+      crib(i) = - grav * zrsldm(i)/(tvirta(i) * va(i) ** 2)
+      drags(i) = (vkc/(log(zrsldm(i)) - zomlns(i))) ** 2
     end if
   end do ! loop 100
   !
@@ -190,7 +155,7 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   end do ! loop 300
   !
   return
-end
+end subroutine tlsprep
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

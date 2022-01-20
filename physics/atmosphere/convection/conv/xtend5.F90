@@ -467,7 +467,11 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     do l = 2,ilev
       do il = il1g,il2g
         if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. ) then
-          wgt1=pfstag(il,l+1)-pstag(il,l)
+          if(l == ilev) then
+            wgt1=pressg(il)*0.01-pstag(il,l)
+          else
+            wgt1=pfstag(il,l+1)-pstag(il,l)
+          endif            
           wgt2=pstag(il,l)-pfstag(il,l)
           dpstag=wgt1+wgt2
           dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag

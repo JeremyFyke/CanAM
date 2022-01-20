@@ -26,6 +26,9 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   !     *                         adjust canopy temperature and heat
   !     *                         capacity.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, rhow, sphw, sphveg, sphice
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -35,7 +38,6 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * input/output arrays.
   !
@@ -70,6 +72,7 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
   real :: rthru !<
   real :: rint !<
   real :: sthru !<
@@ -83,30 +86,6 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   real :: chcapi !<
   real :: tcani !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   do i=il1,il2
     rdrip(i)=0.0
@@ -197,4 +176,4 @@ subroutine canadd(iwater,r,tr,s,ts,raican,snocan,tcan,chcap, &
   end do ! loop 100
   !
   return
-end
+end subroutine canadd

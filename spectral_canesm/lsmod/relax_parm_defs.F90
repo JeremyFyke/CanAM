@@ -93,11 +93,6 @@ module relax_parm_defs
   integer :: kount_re_ocn_clm
   integer :: kount_re_lnd_clm
   integer :: kount_offset_lnd_clm
-  real :: cp
-  real :: cp_ua
-  real :: depth
-  real :: t_frz
-  real :: hf_fct
   real :: fct_t_p
   real :: fct_t_c
   real :: fct_t_t

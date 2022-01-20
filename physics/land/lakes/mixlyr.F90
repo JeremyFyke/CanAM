@@ -23,6 +23,10 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   !     * mar 15/07 - m.mackay.   computes lake mixed layer depth, tke
   !     *
   !
+  use times_mod, only : delt
+  use hydcon, only : grav, delskin, delzlk, dhmax, dumax, hdpthmin, &
+                     tkecn, tkecf, tkece, tkecs, tkecl, tkemin, sphw
+  !
   implicit none
   !
   ! ----* global lake variables *---------------------------------------
@@ -77,66 +81,6 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  ! ----* common blocks *------------------------------------------------
-  !
-  real :: delt
-  real :: tfrez
-  real :: rgas
-  real :: rgasv
-  real :: grav
-  real :: sbc
-  real :: vkc
-  real :: ct
-  real :: vmin
-  real :: hcpw
-  real :: hcpice
-  real :: hcpsol
-  real :: hcpom
-  real :: hcpsnd
-  real :: hcpcly
-  real :: sphw
-  real :: sphice
-  real :: sphveg
-  real :: sphair
-  real :: rhow
-  real :: rhoice
-  real :: tcglac
-  real :: clhmlt
-  real :: clhvap
-  real :: delta
-  real :: cgrav
-  real :: ckarm
-  real :: cpd
-  real :: as
-  real :: asx
-  real :: ci
-  real :: bs
-  real :: beta
-  real :: factn
-  real :: hmin
-  real :: tkecn
-  real :: tkecf
-  real :: tkece
-  real :: tkecs
-  real :: hdpthmin
-  real :: tkemin
-  real :: delmax
-  real :: delmin
-  real :: emsw
-  real :: delzlk
-  real :: delskin
-  real :: dhmax
-  real :: tkecl
-  real :: dumax
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
-                  tkemin,delmax,delmin,emsw,delzlk,delskin,dhmax, &
-                  tkecl,dumax
   !
   ! ----* local variables *--------------------------------------------
   !
@@ -316,7 +260,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   end do ! loop 100
 
   return
-end
+end subroutine mixlyr
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

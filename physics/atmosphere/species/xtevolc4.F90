@@ -55,18 +55,8 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   !     *                              or is handled else where in the
   !     *                              code (iexplvol=1).
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: elcv
-  real :: elev
-  real :: eucv
-  real :: euev
-  real :: fact
-  real :: grav
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -74,19 +64,10 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer :: jt
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: psuef
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real :: tw
-  real :: wgt
-  real :: ww
   real, intent(in) :: ztmst
   !
   !     * i/o fields.
@@ -107,21 +88,19 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   !
   !     * internal work fields.
   !
+  real :: elcv
+  real :: elev
+  real :: eucv
+  real :: euev
+  real :: fact
+  integer :: il
+  integer :: jt
+  integer :: l
+  real :: wgt
   integer, dimension(ilg) :: lso2
   integer, dimension(ilg) :: hso2
   !==================================================================
   ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
   !
   real, parameter :: wso2 = 64.059
   real, parameter :: wh2so4 = 98.073
@@ -130,15 +109,12 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   real, parameter :: wrat = wamsul/wso2
   real, parameter :: psueft = 0.
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  !
   !     *         local flag to control explosive climatological
   !     *         (non-transient) volcanoes.
   !
-  logical :: volcexp
-  data volcexp /.false./
-  !-------------------------------------------------------------------
+  logical, parameter :: volcexp = .false. !< local flag to control explosive climatological
+                                          !! (non-transient) volcanoes\f$[unitless]\f$
+  !==================================================================
   !
   !     * escv: continous volcanic emissions
   !
@@ -231,7 +207,7 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   end if
   !
   return
-end
+end subroutine xtevolc4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -12,11 +12,18 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
                   snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
                   hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
                   rhongat, rpregat, spcpgat, &
-                  delt, rhow, tw, deni, nbs, ilg, nmk)
+                  delt, nbs, ilg, nmk)
   !
   !     * driver for flake.         dec 07, 2016 - m.lazare.
   !
+  use phys_consts, only : tw, deni
+  use hydcon, only : rhow
   implicit none
+  !
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: nmk
+  integer, intent(in) :: nbs  !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
   !
   !     * i/o fields unique to flake:
   !
@@ -123,15 +130,8 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
   real (kind = ireals)       :: h_b1_out
   real (kind = ireals)       :: t_sfc_n
   !
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
-  real, intent(in) :: rhow
-  real, intent(in) :: tw
-  real, intent(in) :: deni
   real :: ricemelt
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: nmk
   integer :: k
-  integer, intent(in) :: nbs  !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer :: l
   !==================================================================
   !       * for now, the simplest way to test is to call the interface
@@ -265,7 +265,7 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
   end do
   !
   return
-end
+end subroutine flake
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

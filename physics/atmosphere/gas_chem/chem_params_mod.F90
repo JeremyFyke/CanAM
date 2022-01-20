@@ -48,7 +48,7 @@ module chem_params_mod
 
   ! Constants for Henry's Law used for moderately soluble species.
   ! The last three are assumed to be almost completely in liquid phase.
-  ! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been 
+  ! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been
   ! expressed as H = A exp(B*(1/T - 1/T_o)) where T_o=298K
   !          H2O2,     HNO4,     HCHO      CH3OOH,  HNO3  HBr,  HCl
   real, parameter :: chnrya(jpwetr) = &
@@ -65,8 +65,8 @@ module chem_params_mod
   ! The internet says: "double precision" is 77 like shag carpets and corduroy;
   ! specify "kind" instead. Another internet tentacle says: "kind=8" is gauche,
   ! and there are better ways that will retain the same precision relative to
-  ! the compiler, regardless of compiler/platform changes. Trying this below. 
-  ! These variables are needed in gcm18.F90, for reading the external files, 
+  ! the compiler, regardless of compiler/platform changes. Trying this below.
+  ! These variables are needed in gcm18.F90, for reading the external files,
   ! and in chem3.F90, for photolysis calculations.
   integer, parameter :: dp = kind(1.0d0)
   integer (kind=dp), dimension(jpnjt1) :: jpidx1
@@ -118,5 +118,8 @@ module chem_params_mod
              11451.9, 12447.7, 13530.1, 14706.7, 15985.5,  &
              17375.5, 18886.5, 20528.8, 22313.9, 24254.2,  &
              26363.3, 28655.7, 31147.5, 33856.0, 36800.0, 40000.0 /
+
+  logical :: linto3 = .true. !< Flag for interactive ozone (Default = .true.)
+  logical :: lpphc  = .true. !< Flag for heteregeneous chemistry (Default = .true.)
 
 end module chem_params_mod

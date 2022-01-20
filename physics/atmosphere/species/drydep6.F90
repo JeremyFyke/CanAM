@@ -67,6 +67,7 @@ subroutine drydep6(xrow, &
   !    turbulent exchange in the boundary layer is
   !    determined by the emission and the dry deposition flux.
   !
+  use phys_consts, only : grav, rgas, rgasv, t1s
   use tracers_info_mod, only: iso2, iso4, ibco, ibcy, &
                               ioco, iocy, issa, issc, idua, iduc
 
@@ -104,10 +105,6 @@ subroutine drydep6(xrow, &
   real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !
-  real :: ai
-  real :: aw
-  real :: bi
-  real :: bw
   real :: fac
   real :: fac1
   real :: fac1l
@@ -122,9 +119,6 @@ subroutine drydep6(xrow, &
   real :: fac5
   real :: fac6
   integer :: il
-  real :: slp
-  real :: t1s
-  real :: t2s
   real :: zmaxvdry
   real :: zrho0
   real :: zvd2ice
@@ -161,22 +155,7 @@ subroutine drydep6(xrow, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  real   :: ww
-  real   :: tw
-  real   :: rayon
-  real   :: asq
-  real   :: grav
-  real   :: rgas
-  real   :: rgocp
-  real   :: rgoasq
-  real   :: cpres
-  real   :: rgasv
-  real   :: cpresv
-
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  !
   !=====================================================================
   !     m water equivalent  critical snow height (from *surf*)
   zsncri = 0.025

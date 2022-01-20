@@ -47,6 +47,8 @@ subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
   !     *                         wetness. (set to ice albedos over
   !     *                         continental ice sheets.)
   !
+  use hydcon, only : alvsi, aliri, alvso, aliro
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -57,8 +59,6 @@ subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
   integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)  :: jl !<
   integer, intent(in)  :: ialg !<
-  integer  :: iptbad !<
-  integer  :: i !<
   !
   !     * output arrays.
   !
@@ -86,18 +86,10 @@ subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
   !
   !     * temporary variables.
   !
+  integer  :: iptbad !<
+  integer  :: i !<
   real :: furb !<
   real :: albsol !<
-  !
-  !     * common block parameters.
-  !
-  real :: alvsi !<
-  real :: aliri !<
-  real :: alvso !<
-  real :: aliro !<
-  real :: albrck !<
-  !
-  common /class8/ alvsi,aliri,alvso,aliro,albrck
   !---------------------------------------------------------------------
   iptbad=0
   do i=il1,il2
@@ -148,4 +140,4 @@ subroutine gralb(alvsg,alirg,alvsgc,alirgc, &
   end if
 
   return
-end
+end subroutine gralb

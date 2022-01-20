@@ -44,6 +44,9 @@ subroutine tspost(gsnow,tsnow,wsnow,rhosno,qmeltg, &
   !     *                         of first soil layer; convert layer
   !     *                         temperatures to degrees c.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice, clhmlt
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -53,8 +56,6 @@ subroutine tspost(gsnow,tsnow,wsnow,rhosno,qmeltg, &
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
-  integer :: i !<
-  integer :: j !<
   !
   !     * output arrays.
   !
@@ -88,35 +89,12 @@ subroutine tspost(gsnow,tsnow,wsnow,rhosno,qmeltg, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
   real :: gsnold !<
   real :: hadd !<
   real :: hconv !<
   real :: wfrez !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   do i=il1,il2
@@ -174,4 +152,4 @@ subroutine tspost(gsnow,tsnow,wsnow,rhosno,qmeltg, &
   end do ! loop 200
   !
   return
-end
+end subroutine tspost

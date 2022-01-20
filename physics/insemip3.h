@@ -41,40 +41,41 @@
         dp(il1:il2,l)=pressg(il1:il2)*dshj(il1:il2,l)
       end do
       do l=1,ilev
-        zfs(il1:il2,l)=zf(il1:il2,l)+phisrow(il1:il2)/grav
+        zfs(il1:il2,l)=zf(il1:il2,l)+phys_arrays%phisrow(il1:il2)/grav
       end do
       zfs(il1:il2,ilev+1)=0.
 !
 !     * save altitude.
 !
       do l=2,ilev
-        altirow(il1:il2,l)=altirow(il1:il2,l) + &
+        phys_arrays%altirow(il1:il2,l)=phys_arrays%altirow(il1:il2,l) + &
                       0.5*(zfs(il1:il2,l)+zfs(il1:il2,l-1))*saverad
       end do
       l=1
-      altirow(il1:il2,l)=altirow(il1:il2,l) + (zfs(il1:il2,l) + &
+      phys_arrays%altirow(il1:il2,l)=phys_arrays%altirow(il1:il2,l) + (zfs(il1:il2,l) + &
                     0.5*(zfs(il1:il2,l)-zfs(il1:il2,l+1)))*saverad
 !
 !---------------------------------------------------------------------
 !     * natural emissions.
 !
       call xtevolc4(xemis,pressg,dshj,zf, &
-               escvrow,ehcvrow,esevrow,ehevrow,esvcrow, &
-               esverow,dsuem2,psuef2,iso2,saverad,isvchem,ipam, &
+               phys_arrays%escvrow,phys_arrays%ehcvrow,phys_arrays%esevrow,phys_arrays%ehevrow,phys_arrays%esvcrow, &
+               phys_arrays%esverow,dsuem2,psuef2,iso2,saverad,isvchem,ipam, &
                ilg,il1,il2,ilev,lev,ntrac,dtadv)
-      call xtesoa3(xemis,pressg,dshj,eostrow,ipam,ogpp, &
+      call xtesoa3(xemis,pressg,dshj,phys_arrays%eostrow,ipam,ogpp, &
               ioco,iocy,ilg,il1,il2,ilev,lev,ntrac,dtadv)
       call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,dtadv,kount, &
                 throw(1,2),gtrowbs, &
-                ustarbs,gtrot(1,iowat),pressg,dshj,dmsorow,edmsrow, &
-                shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
-                flndrow,fwatrow,fnrol,spotrow,st01row, &
-                st02row,st03row,st04row,st06row, &
-                st13row,st14row,st15row,st16row, &
-                st17row,suz0row,pdsfrow,isvdust, &
-                fallrow,fa10row,fa2row,fa1row, &
-                duwdrow,dustrow,duthrow,usmkrow, &
-                bsfrac,smfrac,esdrow,ipam,sicn_crt, &
+                ustarbs,phys_arrays%gtrot(1,iowat),pressg,dshj,phys_arrays%dmsorow,phys_arrays%edmsrow, &
+                shj,phys_arrays%sicnrow,phys_arrays%edsorow,phys_arrays%edslrow,zspdso,zspdsbs, &
+                phys_arrays%flndrow,fwatrow,fnrol, &
+                phys_arrays%spotrow,phys_arrays%st01row, &
+                phys_arrays%st02row,phys_arrays%st03row,phys_arrays%st04row,phys_arrays%st06row, &
+                phys_arrays%st13row,phys_arrays%st14row,phys_arrays%st15row,phys_arrays%st16row, &
+                phys_arrays%st17row,phys_arrays%suz0row,phys_arrays%pdsfrow,isvdust, &
+                phys_arrays%fallrow,phys_arrays%fa10row,phys_arrays%fa2row,phys_arrays%fa1row, &
+                phys_arrays%duwdrow,phys_arrays%dustrow,phys_arrays%duthrow,phys_arrays%usmkrow, &
+                bsfrac,smfrac,phys_arrays%esdrow,ipam,sicn_crt, &
                 saverad,isvchem)
 !
 !     * anthropogenic and anthropogenically influenced emissions.
@@ -82,17 +83,17 @@
 #if defined emists
 #ifndef pla
       call xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
-              fbbcrow,fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
+              phys_arrays%fbbcrow,phys_arrays%fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
               levair,il1,il2,lev,ilg,ilev,ntrac)
 #else
       call xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
               dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
               dsuem4,psuef1,psuef2,psuef3,psuef4, &
-              sairrow,ssfcrow,sbiorow,sshirow, &
-              sstkrow,sfirrow,bairrow,bsfcrow,bbiorow, &
-              bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
-              obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
-              fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
+              phys_arrays%sairrow,phys_arrays%ssfcrow,phys_arrays%sbiorow,phys_arrays%sshirow, &
+              phys_arrays%sstkrow,phys_arrays%sfirrow,phys_arrays%bairrow,phys_arrays%bsfcrow,phys_arrays%bbiorow, &
+              phys_arrays%bshirow,phys_arrays%bstkrow,phys_arrays%bfirrow,phys_arrays%oairrow,phys_arrays%osfcrow, &
+              phys_arrays%obiorow,phys_arrays%oshirow,phys_arrays%ostkrow,phys_arrays%ofirrow,phys_arrays%fbbcrow, &
+              phys_arrays%fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
               levair,iso2,il1,il2,lev,ilg,ilev,ntrac)
 #endif
 #endif
@@ -106,18 +107,18 @@
 !
 #if defined xtrachem
 #if defined emists
-        eaisrow(il1:il2)=eaisrow(il1:il2)+sairrow(il1:il2)*saverad
-        esfsrow(il1:il2)=esfsrow(il1:il2)+ssfcrow(il1:il2)*saverad
-        estsrow(il1:il2)=estsrow(il1:il2)+sstkrow(il1:il2)*saverad
-        efisrow(il1:il2)=efisrow(il1:il2)+sfirrow(il1:il2)*saverad
-        eaibrow(il1:il2)=eaibrow(il1:il2)+bairrow(il1:il2)*saverad
-        esfbrow(il1:il2)=esfbrow(il1:il2)+bsfcrow(il1:il2)*saverad
-        estbrow(il1:il2)=estbrow(il1:il2)+bstkrow(il1:il2)*saverad
-        efibrow(il1:il2)=efibrow(il1:il2)+bfirrow(il1:il2)*saverad
-        eaiorow(il1:il2)=eaiorow(il1:il2)+oairrow(il1:il2)*saverad
-        esforow(il1:il2)=esforow(il1:il2)+osfcrow(il1:il2)*saverad
-        estorow(il1:il2)=estorow(il1:il2)+ostkrow(il1:il2)*saverad
-        efiorow(il1:il2)=efiorow(il1:il2)+ofirrow(il1:il2)*saverad
+        phys_arrays%eaisrow(il1:il2)=phys_arrays%eaisrow(il1:il2)+phys_arrays%sairrow(il1:il2)*saverad
+        phys_arrays%esfsrow(il1:il2)=phys_arrays%esfsrow(il1:il2)+phys_arrays%ssfcrow(il1:il2)*saverad
+        phys_arrays%estsrow(il1:il2)=phys_arrays%estsrow(il1:il2)+phys_arrays%sstkrow(il1:il2)*saverad
+        phys_arrays%efisrow(il1:il2)=phys_arrays%efisrow(il1:il2)+phys_arrays%sfirrow(il1:il2)*saverad
+        phys_arrays%eaibrow(il1:il2)=phys_arrays%eaibrow(il1:il2)+phys_arrays%bairrow(il1:il2)*saverad
+        phys_arrays%esfbrow(il1:il2)=phys_arrays%esfbrow(il1:il2)+phys_arrays%bsfcrow(il1:il2)*saverad
+        phys_arrays%estbrow(il1:il2)=phys_arrays%estbrow(il1:il2)+phys_arrays%bstkrow(il1:il2)*saverad
+        phys_arrays%efibrow(il1:il2)=phys_arrays%efibrow(il1:il2)+phys_arrays%bfirrow(il1:il2)*saverad
+        phys_arrays%eaiorow(il1:il2)=phys_arrays%eaiorow(il1:il2)+phys_arrays%oairrow(il1:il2)*saverad
+        phys_arrays%esforow(il1:il2)=phys_arrays%esforow(il1:il2)+phys_arrays%osfcrow(il1:il2)*saverad
+        phys_arrays%estorow(il1:il2)=phys_arrays%estorow(il1:il2)+phys_arrays%ostkrow(il1:il2)*saverad
+        phys_arrays%efiorow(il1:il2)=phys_arrays%efiorow(il1:il2)+phys_arrays%ofirrow(il1:il2)*saverad
 #endif
 #endif
 #endif

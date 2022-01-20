@@ -140,8 +140,6 @@
   integer, intent(in) :: ialc !<
   integer, intent(in) :: ials !<
   integer, intent(in) :: ialg !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
@@ -299,14 +297,7 @@
   real, intent(in) :: hcps  (ilg,ig) !<
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
-  !
-  !     * other data arrays with non-varying values.
-  !
-  real :: growyr(18,4,2) !<
   real, intent(in) :: delz  (ig) !<
-  real :: zorat (4) !<
-  real :: canext(4) !<
-  real :: xleaf (4) !<
   !
   !     * ctem-related fields.
 
@@ -366,61 +357,8 @@
   real :: paican(ilg) !<
   real :: paicns(ilg) !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: pi !<
-  real :: zolng !<
-  real :: zolns !<
-  real :: zolni !<
-  real :: zoratg !<
-  real :: alvsi !<
-  real :: aliri !<
-  real :: alvso !<
-  real :: aliro !<
-  real :: albrck !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
-  common /class7/ canext,xleaf
-  common /class8/ alvsi,aliri,alvso,aliro,albrck
+  integer :: i !<
+  integer :: j !<
 
   !------------------------------------------------------------------
   !     * calculation of snow depth zsnow and fractional snow cover

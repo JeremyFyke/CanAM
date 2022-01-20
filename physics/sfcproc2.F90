@@ -1,4 +1,15 @@
 #include "cppdef_config.h"
+module sfcproc2_mod
+
+use psizes_19
+use phys_parm_defs, only : ap_drngat, switch_gas_chem
+use classw_mod, only : classw
+
+implicit none; private
+
+public :: sfcproc2
+
+contains
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -61,8 +72,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      tarow,  qarow,   zrfmrow,zrfhrow, &
                      prerow, rprerow, sprerow, sdeprot, drnrot, &
                      tbasrot,  fnrow,pcpnrow, pcpnrol, smltrol, &
-                     fsfrol, fdlrol, fsdrol, fsvrol, fsirol, &
-                     csdrol, csfrol, fsgrol, flgrol, &
                      fsfrot, fdlrot, fsdrot, fsvrot, fsirot, &
                      csdrot, csfrot, fsgrot, flgrot, &
                      fvgrow, fvnrow,skygrow,skynrow,hsearol, &
@@ -74,8 +83,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      csdbrot,csfbrot,wrkarol,wrkbrol, &
                      radj,   arearow, ilsl,     jl, &
                      jlat,    il1,    il2,  &
-                     delt,   iday,   mday,   incd, kstart, &
-                     kount,   gmt, &
+                     delt,   iday,   kstart, kount,   gmt, &
                      savebeg,saverad,save3hr,ictemmod,sicn_crt,ksalb, &
                      rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
                      slaicrot,  fcancrot,  todfcrot, &
@@ -443,115 +451,29 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     *                             surface albedo.
   !     *                           - uses new psizes_15i module.
   !
-  use psizes_19
-  use phys_parm_defs, only : ap_drngat, switch_gas_chem
+  use phys_consts, only : rgas, rgasv, deni, daylnt, gtfsw, pi
+  use hydcon, only : sphair, rhow, rhoice, clhmlt, clhvap, emsw, tcsand
   use chem_params_mod, only : nvdep
   use vdep_mod, only : vdep2
   !
   implicit none
-  real :: barefrac
-  real :: bsf
-  real :: conf
-  real :: coni
-  real :: const
-  real :: delmax
-  real :: delmin
-  real :: delskin
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: delzlk
-  real :: deni
-  real :: dfsic
-  real :: dhmax
-  real :: dumax
-  real :: ea
-  real :: emsw
-  real :: facg
-  real :: factadd
-  real :: fare
-  real :: farea
-  real :: fareaden
-  real :: fareat
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  real :: hdpthmin
-  integer :: i
-  integer :: ialc
-  integer :: ialg
-  integer :: ials
-  integer :: ib
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer :: idisp
-  integer :: ihgt
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: ilw
-  integer, intent(in) :: incd
-  integer :: iosic
-  integer :: iowat
-  integer :: ipai
-  integer :: ipcp
-  integer :: irlic
-  integer :: irlwt
-  integer :: islfd
-  integer :: ISNOALB
-  integer :: itc
-  integer :: itcg
-  integer :: itg
-  integer :: iulak
-  integer :: iwf
-  integer :: izref
-  integer :: j
   integer, intent(in) :: jlat
-  integer :: k
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: ksalb
   integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
-  integer :: l
-  integer, intent(in) :: lnz0rot
-  integer :: m
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer :: n
-  integer :: nice
-  integer :: nlandc
-  integer :: nlandcs
-  integer :: nlandg
-  integer :: nlandgs
-  integer :: nlandi
-  integer :: nmk
-  integer :: nml
-  integer :: nmw
-  integer :: ntend
-  integer :: ntstart
-  integer :: nwat
-  real :: padry
-  real :: pme
-  real :: reff0
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real, intent(in) :: savebeg  !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
-  real :: savectm
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real :: sicmin
   real, intent(in) :: sicn_crt
-  real :: slimfac
-  real :: slimlhfac
-  real :: slimshfac
-  real :: smf
-  real :: tkece
-  real :: tkecf
-  real :: tkecl
-  real :: tkecn
-  real :: tkecs
-  real :: tkemin
-  real :: vmodsbsk
-  real :: x
+
   !*************************************************************************
   !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
   !*************************************************************************
-  !
-  !     * gathered array sizes.
-  !
-  integer, parameter :: ilglc=ilgl*ican !<
-  integer, parameter :: ilgim=ilg*im !<
   !
   !     * surface type information arrays (fractions).
   !
@@ -559,26 +481,17 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg)  :: flkrrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)  :: flkurow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)  :: fwatrow !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: flkrgat !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: flkugat !< Variable description\f$[units]\f$
   !
   !     * arrays to calculate soil albedo.
   !
-  real, intent(in), dimension(ilg)     :: algwvrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)     :: algwnrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)     :: algdvrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)     :: algdnrot !< Variable description\f$[units]\f$
-  real, dimension(ilg)     :: algwvgat !<
-  real, dimension(ilg)     :: algwngat !<
-  real, dimension(ilg)     :: algdvgat !<
-  real, dimension(ilg)     :: algdngat !<
+  real, intent(inout), dimension(ilg) :: algwvrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: algwnrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: algdvrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: algdnrot !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ntld,ignd) :: tgrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ignd) :: thlqrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ignd) :: thicrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,ignd) :: tggat !<
-  real, dimension(ilgm,ignd) :: thlqgat !<
-  real, dimension(ilgm,ignd) :: thicgat !<
   !
   real, intent(in), dimension(ilg,ntld) :: tpndrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld) :: zpndrot !< Variable description\f$[units]\f$
@@ -590,16 +503,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg,ntld) :: mvrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld) :: tacrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld) :: qacrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: tpndgat !<
-  real, dimension(ilgm) :: zpndgat !<
-  real, dimension(ilgm) :: tbasgat !<
-  real, dimension(ilgm) :: tvgat !<
-  real, dimension(ilgm) :: wvlgat !<
-  real, dimension(ilgm) :: wvfgat !<
-  real, dimension(ilgm) :: ttgat !<
-  real, dimension(ilgm) :: mvgat !<
-  real, dimension(ilgm) :: tacgat !<
-  real, dimension(ilgm) :: qacgat !<
   !
   real, intent(inout), dimension(ilg,im) :: anrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: tnrot !< Variable description\f$[units]\f$
@@ -616,22 +519,9 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: angat !<
-  real, dimension(ilgm) :: tngat !<
-  real, dimension(ilgm) :: rhongat !<
-  real, dimension(ilgm) :: fngat !<
-  real, dimension(ilgm) :: snogat !<
-  real, dimension(ilgm) :: gtgat !<
-  real, dimension(ilgm) :: faregat !<
-  real, dimension(ilgm) :: wsnogat !<
-  real, dimension(ilgm) :: refgat !<
-  real, dimension(ilgm) :: bcsngat !<
-  real, dimension(ilgm) :: emisgat !<
   !
   real, intent(inout), dimension(ilg,im,nbs) :: csalrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im,nbs) :: salbrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
-  real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$
   !
   !     * tile aggregates of the above rot fields:
   !
@@ -639,14 +529,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,nbs) :: salbrol !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ntld,4) :: tsfsrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,4) :: tsfsgat !<
-  !
-  real, dimension(ilgm,ignd) :: gflxgat !<
-  real, dimension(ilgm) :: depbgat !<
-  real, dimension(ilgm) :: zsngat !<
-  real, dimension(ilgm) :: tzsgat !<
-  real, dimension(ilgm) :: tcsngat !<
-  real, dimension(ilgm) :: gsnogat !<
   !
   !     * grid-averaged versions of land surface prognostic variables (output).
   !
@@ -690,143 +572,46 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: qfnrol !<
   real, intent(inout), dimension(ilg) :: qfvfrol !<
   !
-  !     * local gathered arrays.
-  !
-  real, dimension(ilgm) :: pcsngat !<
-  real, dimension(ilgm) :: gcgat !<
-  real, dimension(ilgm) :: gtrowbsgat !<
-  real, dimension(ilgm) :: sfcubsgat !<
-  real, dimension(ilgm) :: sfcvbsgat !<
-  real, dimension(ilgm) :: ustarbsgat !<
-  real, dimension(ilgm) :: tislgat !<
-  real, dimension(ilgm) :: hseagat !<
-  !
-  !     * gather-scatter index arrays.
-  !
-  integer, dimension(ilgm) :: ilmos !<
-  integer, dimension(ilgm) :: jlmos !<
-  integer, dimension(ilgm) :: ikmos !<
-  integer, dimension(ilgm) :: jkmos !<
-  integer, dimension(ilgm) :: iwmos !<
-  integer, dimension(ilgm) :: jwmos !<
-  !
   !     * canopy and soil information arrays.
   !     * (the last dimension of most of these arrays is given by
   !     * the number of soil layers (ignd), the number of broad
   !     * vegetation categories (ican), or ican+1.
-  !     * **note**: the first 7 sets are passed through the call while
-  !     *           the remaining are internal only !
   !
   real, intent(in), dimension(ilg,ntld,icanp1) :: fcanrot !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntld,icanp1) :: lnz0ro !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,icanp1) :: alvcrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,icanp1) :: alicrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,icanp1)   :: fcangat !<
-  real, dimension(ilgm,icanp1)   :: lnz0gat !<
-  real, dimension(ilgm,icanp1)   :: alvcgat !<
-  real, dimension(ilgm,icanp1)   :: alicgat !<
   !
+  real, intent(in), dimension(ilg,ntld,icanp1) :: lnz0rot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ican) :: pamxrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ican) :: pamnrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ican) :: cmasrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ican) :: rootrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,ican)     :: pamxgat !<
-  real, dimension(ilgm,ican)     :: pamngat !<
-  real, dimension(ilgm,ican)     :: cmasgat !<
-  real, dimension(ilgm,ican)     :: rootgat !<
   !
-  real, intent(in), dimension(ilg,ntld,ignd) :: porgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: dlzwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thrrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thmrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: birot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: psisrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: grksrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thrarot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: hcpsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tcsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thfcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thlwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: psiwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: zbtwrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,ignd)     :: porggat !<
-  real, dimension(ilgm,ignd)     :: dlzwgat !<
-  real, dimension(ilgm,ignd)     :: thrgat !<
-  real, dimension(ilgm,ignd)     :: thmgat !<
-  real, dimension(ilgm,ignd)     :: bigat !<
-  real, dimension(ilgm,ignd)     :: psisgat !<
-  real, dimension(ilgm,ignd)     :: grksgat !<
-  real, dimension(ilgm,ignd)     :: thragat !<
-  real, dimension(ilgm,ignd)     :: hcpsgat !<
-  real, dimension(ilgm,ignd)     :: tcsgat !<
-  real, dimension(ilgm,ignd)     :: thfcgat !<
-  real, dimension(ilgm,ignd)     :: thlwgat !<
-  real, dimension(ilgm,ignd)     :: psiwgat !<
-  real, dimension(ilgm,ignd)     :: zbtwgat !<
+  real, intent(inout), dimension(ilg,ntld,ignd) :: porgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: dlzwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thrrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: birot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: psisrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: grksrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thrarot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: hcpsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tcsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thfcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thlwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: psiwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: zbtwrot !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ntld)      :: drnrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld)      :: socirot !< Variable description\f$[units]\f$
-  real, dimension(ilgm)          :: drngat !<
-  real, dimension(ilgm)          :: socigat !<
 
-  integer, intent(in), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
-  integer, dimension(ilgm,ignd) :: isndgat !<
-  integer, intent(in), dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
-  integer, dimension(ilgm) :: igdrgat !<
+  integer, intent(inout), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ntld,ignd) :: sandrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ignd) :: clayrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ignd) :: orgmrot !< Variable description\f$[units]\f$
-  real, dimension(ilgm,ignd)     :: sandgat !<
-  real, dimension(ilgm,ignd)     :: claygat !<
-
   real, intent(in), dimension(ilg,ntld)      :: sdeprot !< Variable description\f$[units]\f$
-  real, dimension(ilgm)          :: sdepgat !<
-  !
-  real, dimension(ilg,ntld,ican) :: rsmnrot !<
-  real, dimension(ilg,ntld,ican) :: qa50rot !<
-  real, dimension(ilg,ntld,ican) :: vpdarot !<
-  real, dimension(ilg,ntld,ican) :: vpdbrot !<
-  real, dimension(ilg,ntld,ican) :: psgarot !<
-  real, dimension(ilg,ntld,ican) :: psgbrot !<
-  real, dimension(ilg,ntld,ican) :: paidrot !<
-  real, dimension(ilg,ntld,ican) :: hgtdrot !<
-  real, dimension(ilg,ntld,ican) :: acvdrot !<
-  real, dimension(ilg,ntld,ican) :: acidrot !<
-  real, dimension(ilgm,ican) :: rsmngat !<
-  real, dimension(ilgm,ican) :: qa50gat !<
-  real, dimension(ilgm,ican) :: vpdagat !<
-  real, dimension(ilgm,ican) :: vpdbgat !<
-  real, dimension(ilgm,ican) :: psgagat !<
-  real, dimension(ilgm,ican) :: psgbgat !<
-  real, dimension(ilgm,ican) :: paidgat !<
-  real, dimension(ilgm,ican) :: hgtdgat !<
-  real, dimension(ilgm,ican) :: acvdgat !<
-  real, dimension(ilgm,ican) :: acidgat !<
-  !
-  real, dimension(ilg,ntld) :: xslprot !<
-  real, dimension(ilg,ntld) :: grkfrot !<
-  real, dimension(ilg,ntld) :: wfsfrot !<
-  real, dimension(ilg,ntld) :: wfcirot !<
-  real, dimension(ilg,ntld) :: agvdrot !<
-  real, dimension(ilg,ntld) :: agidrot !<
-  real, dimension(ilg,ntld) :: zsnlrot !<
-  real, dimension(ilg,ntld) :: zplgrot !<
-  real, dimension(ilg,ntld) :: zplsrot !<
-  real, dimension(ilgm) :: xslpgat !<
-  real, dimension(ilgm) :: grkfgat !<
-  real, dimension(ilgm) :: wfsfgat !<
-  real, dimension(ilgm) :: wfcigat !<
-  real, dimension(ilgm) :: agvdgat !<
-  real, dimension(ilgm) :: agidgat !<
-  real, dimension(ilgm) :: zsnlgat !<
-  real, dimension(ilgm) :: zplggat !<
-  real, dimension(ilgm) :: zplsgat !<
-  !
-  real, dimension(ilg,im) :: asvdrot !<
-  real, dimension(ilg,im) :: asidrot !<
-  real, dimension(ilgm) :: asvdgat !<
-  real, dimension(ilgm) :: asidgat !<
   !
   !     * atmospheric and grid-constant input variables.
   !
@@ -835,9 +620,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 
   real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zbldrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: thlrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
@@ -846,55 +628,13 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: qarow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: presrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: prerow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: z0orrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ggeorow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rprerow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sprerow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cldtrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: co2row !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: zrfmgat !<
-  real, dimension(ilgm) :: zrfhgat !<
-  real, dimension(ilgm) :: zdmgat !<
-  real, dimension(ilgm) :: zdhgat !<
-  real, dimension(ilgm) :: zbldgat !<
-  real, dimension(ilgm) :: cszgat !<
-  real, dimension(ilgm) :: thlgat !<
-  real, dimension(ilgm) :: ulgat !<
-  real, dimension(ilgm) :: vlgat !<
-  real, dimension(ilgm) :: tagat !<
-  real, dimension(ilgm) :: qagat !<
-  real, dimension(ilgm) :: presgat !<
-  real, dimension(ilgm) :: pregat !<
-  real, dimension(ilgm) :: padrgat !<
-  real, dimension(ilgm) :: vpdgat !<
-  real, dimension(ilgm) :: tadpgat !<
-  real, dimension(ilgm) :: rhoagat !<
-  real, dimension(ilgm) :: rpcpgat !<
-  real, dimension(ilgm) :: trpcgat !<
-  real, dimension(ilgm) :: spcpgat !<
-  real, dimension(ilgm) :: tspcgat !<
-  real, dimension(ilgm) :: rhsigat !<
-  real, dimension(ilgm) :: dlongat !<
-  real, dimension(ilgm) :: radjgat !<
-  real, dimension(ilgm) :: z0orgat !<
-  real, dimension(ilgm) :: ggeogat !<
-  real, dimension(ilgm) :: rpregat !<
-  real, dimension(ilgm) :: cldtgat !<
-  real, dimension(ilgm) :: vmodgat !<
-  real, dimension(ilgm) :: gustgat !<
-  real, dimension(ilgm) :: co2gat !<
   !
   real, intent(in), dimension(ilg,im,nbs) :: fsfbrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,im,nbs) :: fssbrot !< Variable description\f$[units]\f$
@@ -903,13 +643,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg,im,nbs) :: csfbrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,nbs)    :: wrkarol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,nbs)    :: wrkbrol !< Variable description\f$[units]\f$
-  real, dimension(ilgm,nbs) :: fsfbgat !<
-  real, dimension(ilgm,nbs) :: fssbgat !<
-  real, dimension(ilgm,nbs) :: fsdbgat !<
-  real, dimension(ilgm,nbs) :: csdbgat !<
-  real, dimension(ilgm,nbs) :: csfbgat !<
-  real, dimension(ilgm,nbs) :: wrkagat !<
-  real, dimension(ilgm,nbs) :: wrkbgat !<
   !
   !     * land surface diagnostic variables.
   !     * also: for now, the 4 runoff temperature arrays
@@ -990,108 +723,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: fsvrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: fsirot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,im) :: fdlrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: fsgrol !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: flgrol !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: fsfrol !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: fsvrol !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: fsirol !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: fdlrol !< Variable description\f$[units]\f$
-  real, dimension(ilgm) :: cdhgat !<
-  real, dimension(ilgm) :: cdmgat !<
-  real, dimension(ilgm) :: hfsgat !<
-  real, dimension(ilgm) :: tfxgat !<
-  real, dimension(ilgm) :: hflgat !<
-  real, dimension(ilgm) :: qfsgat !<
-  real, dimension(ilgm) :: qfxgat !<
-  real, dimension(ilgm) :: petgat !<
-  real, dimension(ilgm) :: gagat !<
-  real, dimension(ilgm) :: efgat !<
-  real, dimension(ilgm) :: qggat !<
-  real, dimension(ilgm) :: alswgat !<
-  real, dimension(ilgm) :: allwgat !<
-  real, dimension(ilgm) :: sfctgat !<
-  real, dimension(ilgm) :: sfcugat !<
-  real, dimension(ilgm) :: sfcvgat !<
-  real, dimension(ilgm) :: sfcqgat !<
-  real, dimension(ilgm) :: sfchgat !<
-  real, dimension(ilgm) :: fsgvgat !<
-  real, dimension(ilgm) :: fsgngat !<
-  real, dimension(ilgm) :: fsgggat !<
-  real, dimension(ilgm) :: flgvgat !<
-  real, dimension(ilgm) :: flgngat !<
-  real, dimension(ilgm) :: flgggat !<
-  real, dimension(ilgm) :: hfsvgat !<
-  real, dimension(ilgm) :: hfsngat !<
-  real, dimension(ilgm) :: hfsggat !<
-  real, dimension(ilgm) :: hflvgat !<
-  real, dimension(ilgm) :: hflngat !<
-  real, dimension(ilgm) :: hflggat !<
-  real, dimension(ilgm) :: hmfvgat !<
-  real, dimension(ilgm) :: hmfngat !<
-  real, dimension(ilgm) :: hfcvgat !<
-  real, dimension(ilgm) :: hfcngat !<
-  real, dimension(ilgm) :: pivfgat !<
-  real, dimension(ilgm) :: pivlgat !<
-  real, dimension(ilgm) :: pingat !<
-  real, dimension(ilgm) :: piggat !<
-  real, dimension(ilgm) :: qfggat !<
-  real, dimension(ilgm) :: qfngat !<
-  real, dimension(ilgm) :: qfvlgat !<
-  real, dimension(ilgm) :: qfvfgat !<
-  real, dimension(ilgm) :: rofgat !<
-  real, dimension(ilgm) :: rofogat !<
-  real, dimension(ilgm) :: rofsgat !<
-  real, dimension(ilgm) :: rofbgat !<
-  real, dimension(ilgm) :: trofgat !<
-  real, dimension(ilgm) :: troogat !<
-  real, dimension(ilgm) :: trosgat !<
-  real, dimension(ilgm) :: trobgat !<
-  real, dimension(ilgm) :: rofvgat !<
-  real, dimension(ilgm) :: rofngat !<
-  real, dimension(ilgm) :: rovggat !<
-  real, dimension(ilgm) :: wtrvgat !<
-  real, dimension(ilgm) :: wtrngat !<
-  real, dimension(ilgm) :: wtrggat !<
-  real, dimension(ilgm) :: drgat !<
-  real, dimension(ilgm) :: wtabgat !<
-  real, dimension(ilgm) :: ilmogat !<
-  real, dimension(ilgm) :: uegat !<
-  real, dimension(ilgm) :: hblgat !<
-  real, dimension(ilgm) :: zngat !<
-  real, dimension(ilgm) :: smltgat !<
-  real, dimension(ilgm) :: ftemp !<
-  real, dimension(ilgm) :: fvap !<
-  real, dimension(ilgm) :: rib !<
-  real, dimension(ilgm) :: fsggat !<
-  real, dimension(ilgm) :: flggat !<
-  real, dimension(ilgm) :: fsfgat !<
-  real, dimension(ilgm) :: fsvgat !<
-  real, dimension(ilgm) :: fsigat !<
-  real, dimension(ilgm) :: fdlgat !<
   !
-  real, dimension(ilgm,ignd)   :: hmfggat !<
-  real, dimension(ilgm,ignd)   :: hfcggat !<
-  real, dimension(ilgm,ignd)   :: qfvggat !<
-
-! Gas-phase chemistry
-! Dry deposition for gas-phase chemistry species:
-  real, dimension(ilg,nvdep), intent(out), optional :: vddprow
-  real, dimension(ilg)      , intent(out), optional :: vdsfrow
-!
-! Work arrays for CLASS variables when calculating dry deposition. Values are 
-! returned by calls to classa.F90 and classt.F90.
-  real, dimension(ilgm,4) :: vdragat, vdrbgat, vdrcgat  !< 
-  real, dimension(ilgm) :: vdlagat, vdlsgat  !<
-! Local work arrays for calculation of dry deposition
-  real, dimension(ilgm,nvdep) :: vdepgat  !< velocity for gas-phase chemistry
-  real, dimension(ilgm)       :: vdsfgat  !< velocity for gas-phase chemistry
-  integer :: nvdland
-
   real, intent(inout), dimension(ilg,ignd)    :: hmfgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ignd)    :: hfcgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ignd)    :: qfvgrow !< Variable description\f$[units]\f$
-  !
-  integer, dimension(ilgm,6,50) :: itctgat !<
   !
   !     * arrays used for output and display purposes.
   !
@@ -1127,146 +762,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: cdml !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
   !
-  !     * arrays defined to pass information between the three major
-  !     * subsections of class ("CLASSA", "CLASST" and "CLASSW").
-  !
-  real, dimension(ilgm,ignd) :: tbarc !<
-  real, dimension(ilgm,ignd) :: tbarg !<
-  real, dimension(ilgm,ignd) :: tbarcs !<
-  real, dimension(ilgm,ignd) :: tbargs !<
-  real, dimension(ilgm,ignd) :: thliqc !<
-  real, dimension(ilgm,ignd) :: thliqg !<
-  real, dimension(ilgm,ignd) :: thicec !<
-  real, dimension(ilgm,ignd) :: thiceg !<
-  real, dimension(ilgm,ignd) :: froot !<
-  real, dimension(ilgm,ignd) :: froots !<
-  real, dimension(ilgm,ignd) :: hcpc !<
-  real, dimension(ilgm,ignd) :: hcpg !<
-  real, dimension(ilgm,ignd) :: tctopc !<
-  real, dimension(ilgm,ignd) :: tcbotc !<
-  real, dimension(ilgm,ignd) :: tctopg !<
-  real, dimension(ilgm,ignd) :: tcbotg !<
-
-  real, dimension(ilgm) :: fc !<
-  real, dimension(ilgm) :: fg !<
-  real, dimension(ilgm) :: fcs !<
-  real, dimension(ilgm) :: fgs !<
-  real, dimension(ilgm) :: rbcoef !<
-  real, dimension(ilgm) :: fsvf !<
-  real, dimension(ilgm) :: fsvfs !<
-  real, dimension(ilgm) :: alvscn !<
-  real, dimension(ilgm) :: alircn !<
-  real, dimension(ilgm) :: alvsg !<
-  real, dimension(ilgm) :: alirg !<
-  real, dimension(ilgm) :: alvscs !<
-  real, dimension(ilgm) :: alircs !<
-  real, dimension(ilgm) :: alvssn !<
-  real, dimension(ilgm) :: alirsn !<
-  real, dimension(ilgm) :: alvsgc !<
-  real, dimension(ilgm) :: alirgc !<
-  real, dimension(ilgm) :: alvssc !<
-  real, dimension(ilgm) :: alirsc !<
-  real, dimension(ilgm) :: trvscn !<
-  real, dimension(ilgm) :: trircn !<
-  real, dimension(ilgm) :: trvscs !<
-  real, dimension(ilgm) :: trircs !<
-  real, dimension(ilgm) :: rc !<
-  real, dimension(ilgm) :: rcs !<
-  real, dimension(ilgm) :: frainc !<
-  real, dimension(ilgm) :: fsnowc !<
-  real, dimension(ilgm) :: fraics !<
-  real, dimension(ilgm) :: fsnocs !<
-  real, dimension(ilgm) :: qlwavg !<
-  real, dimension(ilgm) :: cmassc !<
-  real, dimension(ilgm) :: cmascs !<
-  real, dimension(ilgm) :: disp !<
-  real, dimension(ilgm) :: disps !<
-  real, dimension(ilgm) :: zomlnc !<
-  real, dimension(ilgm) :: zoelnc !<
-  real, dimension(ilgm) :: zomlng !<
-  real, dimension(ilgm) :: zoelng !<
-  real, dimension(ilgm) :: zomlcs !<
-  real, dimension(ilgm) :: zoelcs !<
-  real, dimension(ilgm) :: zomlns !<
-  real, dimension(ilgm) :: zoelns !<
-  real, dimension(ilgm) :: trsnowc !<
-  real, dimension(ilgm) :: chcap !<
-  real, dimension(ilgm) :: chcaps !<
-  real, dimension(ilgm) :: gzeroc !<
-  real, dimension(ilgm) :: gzerog !<
-  real, dimension(ilgm) :: gzrocs !<
-  real, dimension(ilgm) :: gzrogs !<
-  real, dimension(ilgm) :: g12c !<
-  real, dimension(ilgm) :: g12g !<
-  real, dimension(ilgm) :: g12cs !<
-  real, dimension(ilgm) :: g12gs !<
-  real, dimension(ilgm) :: g23c !<
-  real, dimension(ilgm) :: g23g !<
-  real, dimension(ilgm) :: g23cs !<
-  real, dimension(ilgm) :: g23gs !<
-  real, dimension(ilgm) :: qfrezc !<
-  real, dimension(ilgm) :: qfrezg !<
-  real, dimension(ilgm) :: qmeltc !<
-  real, dimension(ilgm) :: qmeltg !<
-  real, dimension(ilgm) :: evapc !<
-  real, dimension(ilgm) :: evapcg !<
-  real, dimension(ilgm) :: evapg !<
-  real, dimension(ilgm) :: evapcs !<
-  real, dimension(ilgm) :: evpcsg !<
-  real, dimension(ilgm) :: evapgs !<
-  real, dimension(ilgm) :: tcano !<
-  real, dimension(ilgm) :: tcans !<
-  real, dimension(ilgm) :: raican !<
-  real, dimension(ilgm) :: snocan !<
-  real, dimension(ilgm) :: raicns !<
-  real, dimension(ilgm) :: snocns !<
-  real, dimension(ilgm) :: cwlcap !<
-  real, dimension(ilgm) :: cwfcap !<
-  real, dimension(ilgm) :: cwlcps !<
-  real, dimension(ilgm) :: cwfcps !<
-  real, dimension(ilgm) :: tsnocs !<
-  real, dimension(ilgm) :: tsnogs !<
-  real, dimension(ilgm) :: rhoscs !<
-  real, dimension(ilgm) :: rhosgs !<
-  real, dimension(ilgm) :: wsnocs !<
-  real, dimension(ilgm) :: wsnogs !<
-  real, dimension(ilgm) :: tpondc !<
-  real, dimension(ilgm) :: tpondg !<
-  real, dimension(ilgm) :: tpndcs !<
-  real, dimension(ilgm) :: tpndgs !<
-  real, dimension(ilgm) :: zplmcs !<
-  real, dimension(ilgm) :: zplmgs !<
-  real, dimension(ilgm) :: zplimc !<
-  real, dimension(ilgm) :: zplimg !<
-  !
-  real, dimension(ilgm,nbs) :: altg !<
-  real, dimension(ilgm,nbs) :: alsno !<
-  real, dimension(ilgm,nbs) :: trsnowg !<
-  !
-  !     * diagnostic arrays used for checking energy and water
-  !     * balances.
-  !
-  real, dimension(ilgm) :: ctvstp !<
-  real, dimension(ilgm) :: ctsstp !<
-  real, dimension(ilgm) :: ct1stp !<
-  real, dimension(ilgm) :: ct2stp !<
-  real, dimension(ilgm) :: ct3stp !<
-  real, dimension(ilgm) :: wtvstp !<
-  real, dimension(ilgm) :: wtsstp !<
-  real, dimension(ilgm) :: wtgstp !<
-  !===========================================================================
-  !     * internal arrays to support 4-band solar for land surface.
-  !
-  real, dimension(ilg,nbs) :: lfsdbrol !<
-  real, dimension(ilg,nbs) :: lfsfbrol !<
-  real, dimension(ilg,nbs) :: lfssbrol !<
-  real, dimension(ilg,nbs) :: lcsdbrol !<
-  real, dimension(ilg,nbs) :: lcsfbrol !<
-  real, dimension(ilg,im,nbs) :: lfsdbrot !<
-  real, dimension(ilg,im,nbs) :: lfsfbrot !<
-  real, dimension(ilg,im,nbs) :: lfssbrot !<
-  real, dimension(ilg,im,nbs) :: lcsdbrot !<
-  real, dimension(ilg,im,nbs) :: lcsfbrot !<
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !
@@ -1414,6 +909,563 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg,ntld,ictem) :: newfrot !< Variable description\f$[units]\f$
   !
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
+  !
+  !===========================================================
+  !     * lake input fields:
+  !
+  real, intent(in), dimension(ilg)  :: hlakrow !<
+  real, intent(in), dimension(ilg)  :: llakrow !<
+  real, intent(in), dimension(ilg)  :: blakrow !<
+  !
+  !     * lake i/o fields:
+  !
+  real, intent(in), dimension(ilg)     :: lrimrow !<
+  real, intent(in), dimension(ilg)     :: lrinrow !<
+  real, intent(inout), dimension(ilg)     :: luimrow !<
+  real, intent(inout), dimension(ilg)     :: luinrow !<
+  real, intent(in), dimension(ilg)     :: ldmxrow !<
+  real, intent(in), dimension(ilg)     :: lzicrow !<
+  !
+#if defined (cslm)
+!
+real, intent(in), dimension(ilg)     :: delurow !<
+real, intent(in), dimension(ilg)     :: dtmprow !<
+real, intent(in), dimension(ilg)     :: expwrow !<
+real, intent(in), dimension(ilg)     :: gredrow !<
+real, intent(in), dimension(ilg)     :: rhomrow !<
+real, intent(in), dimension(ilg)     :: t0lkrow !<
+real, intent(in), dimension(ilg)     :: tkelrow !<
+real, intent(in), dimension(ilg)     :: nlklrow !<
+real, intent(in), dimension(ilg,nlklm) :: tlakrow !<
+
+real, intent(inout), dimension(ilg)     :: flglrow !<
+real, intent(inout), dimension(ilg)     :: fnlrow !<
+real, intent(inout), dimension(ilg)     :: fsglrow !<
+real, intent(inout), dimension(ilg)     :: hfclrow !<
+real, intent(inout), dimension(ilg)     :: hfllrow !<
+real, intent(inout), dimension(ilg)     :: hfslrow !<
+real, intent(inout), dimension(ilg)     :: hmflrow !<
+real, intent(inout), dimension(ilg)     :: pilrow !<
+real, intent(inout), dimension(ilg)     :: qflrow !<
+#endif
+
+#if defined (flake)
+real, intent(in), dimension(ilg)     :: lticrow !<
+real, intent(in), dimension(ilg)     :: ltsnrow !<
+real, intent(in), dimension(ilg)     :: ltavrow !<
+real, intent(in), dimension(ilg)     :: lshprow !<
+real, intent(in), dimension(ilg)     :: ltmxrow !<
+real, intent(in), dimension(ilg)     :: ltwbrow !<
+real, intent(in), dimension(ilg)     :: lzsnrow !<
+#endif
+  !=========================================================================
+  !     * arrays used solely for the ocean routines.
+  !
+  !     input:
+  !
+  real, intent(inout), dimension(ilg,im) :: fsdrot !<
+  real, intent(inout), dimension(ilg,im) :: csdrot !<
+  real, intent(inout), dimension(ilg,im) :: csfrot !<
+  real, intent(inout), dimension(ilg) :: gtarow !<
+  real, intent(inout), dimension(ilg) :: hsearol !<
+
+  integer, intent(in), dimension(ilg) :: ilsl !<
+  integer, intent(in), dimension(ilg) :: jl !<
+  !
+  !     input/output:
+  !
+  real, intent(inout), dimension(ilg) :: sicrow !<
+  real, intent(in), dimension(ilg) :: sicnrow !<
+  !
+! Gas-phase chemistry
+! Dry deposition for gas-phase chemistry species:
+  real, dimension(ilg,nvdep), intent(out) :: vddprow
+  real, dimension(ilg)      , intent(out) :: vdsfrow
+  !
+  !==================================================================================
+  !
+  real :: ea
+  real :: facg
+  real :: factadd
+  real :: barefrac
+  real :: bsf
+  real :: const
+  real :: fare
+  real :: farea
+  real :: fareaden
+  real :: fareat
+  integer :: i
+  integer :: ib
+  integer :: il
+  integer :: iosic
+  integer :: iowat
+  integer :: irlic
+  integer :: irlwt
+  integer :: ISNOALB
+  integer :: itc
+  integer :: itcg
+  integer :: itg
+  integer :: iulak
+  integer :: j
+  integer :: k
+  integer :: l
+  integer :: m
+  integer :: n
+  integer :: nice
+  integer :: nlandc
+  integer :: nlandcs
+  integer :: nlandg
+  integer :: nlandgs
+  integer :: nlandi
+  integer :: nmk
+  integer :: nml
+  integer :: nmw
+  integer :: ntend
+  integer :: ntstart
+  integer :: nwat
+  real :: padry
+  real :: pme
+  real :: reff0
+  real :: savectm
+  real :: slimfac
+  real :: slimlhfac
+  real :: slimshfac
+  real :: smf
+  real :: vmodsbsk
+  real :: x
+  !
+  !     * arrays to calculate soil albedo.
+  !
+  real, dimension(ilg)     :: algwvgat !<
+  real, dimension(ilg)     :: algwngat !<
+  real, dimension(ilg)     :: algdvgat !<
+  real, dimension(ilg)     :: algdngat !<
+
+  real, dimension(ilgm,ignd) :: tggat !<
+  real, dimension(ilgm,ignd) :: thlqgat !<
+  real, dimension(ilgm,ignd) :: thicgat !<
+
+  real, dimension(ilgm) :: tpndgat !<
+  real, dimension(ilgm) :: zpndgat !<
+  real, dimension(ilgm) :: tbasgat !<
+  real, dimension(ilgm) :: tvgat !<
+  real, dimension(ilgm) :: wvlgat !<
+  real, dimension(ilgm) :: wvfgat !<
+  real, dimension(ilgm) :: ttgat !<
+  real, dimension(ilgm) :: mvgat !<
+  real, dimension(ilgm) :: tacgat !<
+  real, dimension(ilgm) :: qacgat !<
+
+  real, dimension(ilgm) :: angat !<
+  real, dimension(ilgm) :: tngat !<
+  real, dimension(ilgm) :: rhongat !<
+  real, dimension(ilgm) :: fngat !<
+  real, dimension(ilgm) :: snogat !<
+  real, dimension(ilgm) :: gtgat !<
+  real, dimension(ilgm) :: wsnogat !<
+  real, dimension(ilgm) :: refgat !<
+  real, dimension(ilgm) :: bcsngat !<
+  real, dimension(ilgm) :: emisgat !<
+
+  real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
+  real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$
+  real, dimension(ilgm,4) :: tsfsgat !<
+  !
+  real, dimension(ilgm,ignd) :: gflxgat !<
+  real, dimension(ilgm) :: depbgat !<
+  real, dimension(ilgm) :: tzsgat !<
+  real, dimension(ilgm) :: tcsngat !<
+  real, dimension(ilgm) :: gsnogat !<
+  !
+  !     * local gathered arrays.
+  !
+  real, dimension(ilgm) :: pcsngat !<
+  real, dimension(ilgm) :: gcgat !<
+  real, dimension(ilgm) :: gtrowbsgat !<
+  real, dimension(ilgm) :: sfcubsgat !<
+  real, dimension(ilgm) :: sfcvbsgat !<
+  real, dimension(ilgm) :: ustarbsgat !<
+  real, dimension(ilgm) :: tislgat !<
+  real, dimension(ilgm) :: hseagat !<
+  !
+  !     * gather-scatter index arrays.
+  !
+  integer, dimension(ilgm) :: ilmos !<
+  integer, dimension(ilgm) :: jlmos !<
+  integer, dimension(ilgm) :: ikmos !<
+  integer, dimension(ilgm) :: jkmos !<
+  integer, dimension(ilgm) :: iwmos !<
+  integer, dimension(ilgm) :: jwmos !<
+  !
+  !     * canopy and soil information arrays.
+  !     * (the last dimension of most of these arrays is given by
+  !     * the number of soil layers (ignd), the number of broad
+  !     * vegetation categories (ican), or ican+1.
+  !
+  real, dimension(ilgm,icanp1)   :: fcangat !<
+  real, dimension(ilgm,icanp1)   :: lnz0gat !<
+  real, dimension(ilgm,icanp1)   :: alvcgat !<
+  real, dimension(ilgm,icanp1)   :: alicgat !<
+  !
+  real, dimension(ilgm,ican)     :: pamxgat !<
+  real, dimension(ilgm,ican)     :: pamngat !<
+  real, dimension(ilgm,ican)     :: cmasgat !<
+  real, dimension(ilgm,ican)     :: rootgat !<
+  !
+  real, dimension(ilgm,ignd)     :: porggat !<
+  real, dimension(ilgm,ignd)     :: dlzwgat !<
+  real, dimension(ilgm,ignd)     :: thrgat !<
+  real, dimension(ilgm,ignd)     :: thmgat !<
+  real, dimension(ilgm,ignd)     :: bigat !<
+  real, dimension(ilgm,ignd)     :: psisgat !<
+  real, dimension(ilgm,ignd)     :: grksgat !<
+  real, dimension(ilgm,ignd)     :: thragat !<
+  real, dimension(ilgm,ignd)     :: hcpsgat !<
+  real, dimension(ilgm,ignd)     :: tcsgat !<
+  real, dimension(ilgm,ignd)     :: thfcgat !<
+  real, dimension(ilgm,ignd)     :: thlwgat !<
+  real, dimension(ilgm,ignd)     :: psiwgat !<
+  real, dimension(ilgm,ignd)     :: zbtwgat !<
+  !
+  real, dimension(ilgm)          :: drngat !<
+
+  integer, dimension(ilgm,ignd) :: isndgat !<
+  integer, dimension(ilgm) :: igdrgat !<
+
+  real, dimension(ilgm,ignd)     :: sandgat !<
+  real, dimension(ilgm,ignd)     :: claygat !<
+
+  real, dimension(ilgm)          :: sdepgat !<
+  !
+  real, dimension(ilg,ntld,ican) :: rsmnrot !<
+  real, dimension(ilg,ntld,ican) :: qa50rot !<
+  real, dimension(ilg,ntld,ican) :: vpdarot !<
+  real, dimension(ilg,ntld,ican) :: vpdbrot !<
+  real, dimension(ilg,ntld,ican) :: psgarot !<
+  real, dimension(ilg,ntld,ican) :: psgbrot !<
+  real, dimension(ilg,ntld,ican) :: paidrot !<
+  real, dimension(ilg,ntld,ican) :: hgtdrot !<
+  real, dimension(ilg,ntld,ican) :: acvdrot !<
+  real, dimension(ilg,ntld,ican) :: acidrot !<
+  real, dimension(ilgm,ican) :: rsmngat !<
+  real, dimension(ilgm,ican) :: qa50gat !<
+  real, dimension(ilgm,ican) :: vpdagat !<
+  real, dimension(ilgm,ican) :: vpdbgat !<
+  real, dimension(ilgm,ican) :: psgagat !<
+  real, dimension(ilgm,ican) :: psgbgat !<
+  real, dimension(ilgm,ican) :: paidgat !<
+  real, dimension(ilgm,ican) :: hgtdgat !<
+  real, dimension(ilgm,ican) :: acvdgat !<
+  real, dimension(ilgm,ican) :: acidgat !<
+  !
+  real, dimension(ilg,ntld) :: xslprot !<
+  real, dimension(ilg,ntld) :: grkfrot !<
+  real, dimension(ilg,ntld) :: wfsfrot !<
+  real, dimension(ilg,ntld) :: wfcirot !<
+  real, dimension(ilg,ntld) :: agvdrot !<
+  real, dimension(ilg,ntld) :: agidrot !<
+  real, dimension(ilg,ntld) :: zsnlrot !<
+  real, dimension(ilg,ntld) :: zplgrot !<
+  real, dimension(ilg,ntld) :: zplsrot !<
+  real, dimension(ilgm) :: xslpgat !<
+  real, dimension(ilgm) :: grkfgat !<
+  real, dimension(ilgm) :: wfsfgat !<
+  real, dimension(ilgm) :: wfcigat !<
+  real, dimension(ilgm) :: agvdgat !<
+  real, dimension(ilgm) :: agidgat !<
+  real, dimension(ilgm) :: zsnlgat !<
+  real, dimension(ilgm) :: zplggat !<
+  real, dimension(ilgm) :: zplsgat !<
+  !
+  real, dimension(ilg,im) :: asvdrot !<
+  real, dimension(ilg,im) :: asidrot !<
+  real, dimension(ilgm) :: asvdgat !<
+  real, dimension(ilgm) :: asidgat !<
+  !
+  !     * atmospheric and grid-constant input variables.
+  !
+  real, dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zbldrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: z0orrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ggeorow !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: zrfmgat !<
+  real, dimension(ilgm) :: zrfhgat !<
+  real, dimension(ilgm) :: zdmgat !<
+  real, dimension(ilgm) :: zdhgat !<
+  real, dimension(ilgm) :: zbldgat !<
+  real, dimension(ilgm) :: cszgat !<
+  real, dimension(ilgm) :: thlgat !<
+  real, dimension(ilgm) :: ulgat !<
+  real, dimension(ilgm) :: vlgat !<
+  real, dimension(ilgm) :: tagat !<
+  real, dimension(ilgm) :: qagat !<
+  real, dimension(ilgm) :: presgat !<
+  real, dimension(ilgm) :: pregat !<
+  real, dimension(ilgm) :: padrgat !<
+  real, dimension(ilgm) :: vpdgat !<
+  real, dimension(ilgm) :: tadpgat !<
+  real, dimension(ilgm) :: rhoagat !<
+  real, dimension(ilgm) :: rpcpgat !<
+  real, dimension(ilgm) :: trpcgat !<
+  real, dimension(ilgm) :: spcpgat !<
+  real, dimension(ilgm) :: tspcgat !<
+  real, dimension(ilgm) :: rhsigat !<
+  real, dimension(ilgm) :: dlongat !<
+  real, dimension(ilgm) :: radjgat !<
+  real, dimension(ilgm) :: z0orgat !<
+  real, dimension(ilgm) :: ggeogat !<
+  real, dimension(ilgm) :: rpregat !<
+  real, dimension(ilgm) :: cldtgat !<
+  real, dimension(ilgm) :: vmodgat !<
+  real, dimension(ilgm) :: gustgat !<
+  real, dimension(ilgm) :: co2gat !<
+  !
+  real, dimension(ilgm,nbs) :: fsfbgat !<
+  real, dimension(ilgm,nbs) :: fssbgat !<
+  real, dimension(ilgm,nbs) :: fsdbgat !<
+  real, dimension(ilgm,nbs) :: csdbgat !<
+  real, dimension(ilgm,nbs) :: csfbgat !<
+  real, dimension(ilgm,nbs) :: wrkagat !<
+  real, dimension(ilgm,nbs) :: wrkbgat !<
+  !
+  integer, dimension(ilgm,6,50) :: itctgat !<
+  real, dimension(ilgm) :: cdhgat !<
+  real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: hfsgat !<
+  real, dimension(ilgm) :: tfxgat !<
+  real, dimension(ilgm) :: hflgat !<
+  real, dimension(ilgm) :: qfsgat !<
+  real, dimension(ilgm) :: qfxgat !<
+  real, dimension(ilgm) :: petgat !<
+  real, dimension(ilgm) :: gagat !<
+  real, dimension(ilgm) :: efgat !<
+  real, dimension(ilgm) :: qggat !<
+  real, dimension(ilgm) :: alswgat !<
+  real, dimension(ilgm) :: allwgat !<
+  real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfcugat !<
+  real, dimension(ilgm) :: sfcvgat !<
+  real, dimension(ilgm) :: sfcqgat !<
+  real, dimension(ilgm) :: sfchgat !<
+  real, dimension(ilgm) :: fsgvgat !<
+  real, dimension(ilgm) :: fsgngat !<
+  real, dimension(ilgm) :: fsgggat !<
+  real, dimension(ilgm) :: flgvgat !<
+  real, dimension(ilgm) :: flgngat !<
+  real, dimension(ilgm) :: flgggat !<
+  real, dimension(ilgm) :: hfsvgat !<
+  real, dimension(ilgm) :: hfsngat !<
+  real, dimension(ilgm) :: hfsggat !<
+  real, dimension(ilgm) :: hflvgat !<
+  real, dimension(ilgm) :: hflngat !<
+  real, dimension(ilgm) :: hflggat !<
+  real, dimension(ilgm) :: hmfvgat !<
+  real, dimension(ilgm) :: hmfngat !<
+  real, dimension(ilgm) :: hfcvgat !<
+  real, dimension(ilgm) :: hfcngat !<
+  real, dimension(ilgm) :: pivfgat !<
+  real, dimension(ilgm) :: pivlgat !<
+  real, dimension(ilgm) :: pingat !<
+  real, dimension(ilgm) :: piggat !<
+  real, dimension(ilgm) :: qfggat !<
+  real, dimension(ilgm) :: qfngat !<
+  real, dimension(ilgm) :: qfvlgat !<
+  real, dimension(ilgm) :: qfvfgat !<
+  real, dimension(ilgm) :: rofgat !<
+  real, dimension(ilgm) :: rofogat !<
+  real, dimension(ilgm) :: rofsgat !<
+  real, dimension(ilgm) :: rofbgat !<
+  real, dimension(ilgm) :: trofgat !<
+  real, dimension(ilgm) :: troogat !<
+  real, dimension(ilgm) :: trosgat !<
+  real, dimension(ilgm) :: trobgat !<
+  real, dimension(ilgm) :: rofvgat !<
+  real, dimension(ilgm) :: rofngat !<
+  real, dimension(ilgm) :: rovggat !<
+  real, dimension(ilgm) :: wtrvgat !<
+  real, dimension(ilgm) :: wtrngat !<
+  real, dimension(ilgm) :: wtrggat !<
+  real, dimension(ilgm) :: drgat !<
+  real, dimension(ilgm) :: wtabgat !<
+  real, dimension(ilgm) :: ilmogat !<
+  real, dimension(ilgm) :: uegat !<
+  real, dimension(ilgm) :: hblgat !<
+  real, dimension(ilgm) :: zngat !<
+  real, dimension(ilgm) :: smltgat !<
+  real, dimension(ilgm) :: ftemp !<
+  real, dimension(ilgm) :: fvap !<
+  real, dimension(ilgm) :: rib !<
+  real, dimension(ilgm) :: fsggat !<
+  real, dimension(ilgm) :: flggat !<
+  real, dimension(ilgm) :: fsfgat !<
+  real, dimension(ilgm) :: fsvgat !<
+  real, dimension(ilgm) :: fsigat !<
+  real, dimension(ilgm) :: fdlgat !<
+  !
+  real, dimension(ilgm,ignd)   :: hmfggat !<
+  real, dimension(ilgm,ignd)   :: hfcggat !<
+  real, dimension(ilgm,ignd)   :: qfvggat !<
+!
+! Gas-phase chemistry
+! Work arrays for CLASS variables when calculating dry deposition. Values are
+! returned by calls to classa.F90 and classt.F90.
+  real, dimension(ilgm,4) :: vdragat, vdrbgat, vdrcgat  !<
+  real, dimension(ilgm) :: vdlagat, vdlsgat  !<
+! Local work arrays for calculation of dry deposition
+  real, dimension(ilgm,nvdep) :: vdepgat  !< velocity for gas-phase chemistry
+  real, dimension(ilgm)       :: vdsfgat  !< velocity for gas-phase chemistry
+  integer :: nvdland
+  !
+  !     * arrays defined to pass information between the three major
+  !     * subsections of class ("CLASSA", "CLASST" and "CLASSW").
+  !
+  real, dimension(ilgm,ignd) :: tbarc !<
+  real, dimension(ilgm,ignd) :: tbarg !<
+  real, dimension(ilgm,ignd) :: tbarcs !<
+  real, dimension(ilgm,ignd) :: tbargs !<
+  real, dimension(ilgm,ignd) :: thliqc !<
+  real, dimension(ilgm,ignd) :: thliqg !<
+  real, dimension(ilgm,ignd) :: thicec !<
+  real, dimension(ilgm,ignd) :: thiceg !<
+  real, dimension(ilgm,ignd) :: froot !<
+  real, dimension(ilgm,ignd) :: froots !<
+  real, dimension(ilgm,ignd) :: hcpc !<
+  real, dimension(ilgm,ignd) :: hcpg !<
+  real, dimension(ilgm,ignd) :: tctopc !<
+  real, dimension(ilgm,ignd) :: tcbotc !<
+  real, dimension(ilgm,ignd) :: tctopg !<
+  real, dimension(ilgm,ignd) :: tcbotg !<
+
+  real, dimension(ilgm) :: fc !<
+  real, dimension(ilgm) :: fg !<
+  real, dimension(ilgm) :: fcs !<
+  real, dimension(ilgm) :: fgs !<
+  real, dimension(ilgm) :: rbcoef !<
+  real, dimension(ilgm) :: fsvf !<
+  real, dimension(ilgm) :: fsvfs !<
+  real, dimension(ilgm) :: alvscn !<
+  real, dimension(ilgm) :: alircn !<
+  real, dimension(ilgm) :: alvsg !<
+  real, dimension(ilgm) :: alirg !<
+  real, dimension(ilgm) :: alvscs !<
+  real, dimension(ilgm) :: alircs !<
+  real, dimension(ilgm) :: alvssn !<
+  real, dimension(ilgm) :: alirsn !<
+  real, dimension(ilgm) :: alvsgc !<
+  real, dimension(ilgm) :: alirgc !<
+  real, dimension(ilgm) :: alvssc !<
+  real, dimension(ilgm) :: alirsc !<
+  real, dimension(ilgm) :: trvscn !<
+  real, dimension(ilgm) :: trircn !<
+  real, dimension(ilgm) :: trvscs !<
+  real, dimension(ilgm) :: trircs !<
+  real, dimension(ilgm) :: rc !<
+  real, dimension(ilgm) :: rcs !<
+  real, dimension(ilgm) :: frainc !<
+  real, dimension(ilgm) :: fsnowc !<
+  real, dimension(ilgm) :: fraics !<
+  real, dimension(ilgm) :: fsnocs !<
+  real, dimension(ilgm) :: qlwavg !<
+  real, dimension(ilgm) :: cmassc !<
+  real, dimension(ilgm) :: cmascs !<
+  real, dimension(ilgm) :: disp !<
+  real, dimension(ilgm) :: disps !<
+  real, dimension(ilgm) :: zomlnc !<
+  real, dimension(ilgm) :: zoelnc !<
+  real, dimension(ilgm) :: zomlng !<
+  real, dimension(ilgm) :: zoelng !<
+  real, dimension(ilgm) :: zomlcs !<
+  real, dimension(ilgm) :: zoelcs !<
+  real, dimension(ilgm) :: zomlns !<
+  real, dimension(ilgm) :: zoelns !<
+  real, dimension(ilgm) :: trsnowc !<
+  real, dimension(ilgm) :: chcap !<
+  real, dimension(ilgm) :: chcaps !<
+  real, dimension(ilgm) :: gzeroc !<
+  real, dimension(ilgm) :: gzerog !<
+  real, dimension(ilgm) :: gzrocs !<
+  real, dimension(ilgm) :: gzrogs !<
+  real, dimension(ilgm) :: g12c !<
+  real, dimension(ilgm) :: g12g !<
+  real, dimension(ilgm) :: g12cs !<
+  real, dimension(ilgm) :: g12gs !<
+  real, dimension(ilgm) :: g23c !<
+  real, dimension(ilgm) :: g23g !<
+  real, dimension(ilgm) :: g23cs !<
+  real, dimension(ilgm) :: g23gs !<
+  real, dimension(ilgm) :: qfrezc !<
+  real, dimension(ilgm) :: qfrezg !<
+  real, dimension(ilgm) :: qmeltc !<
+  real, dimension(ilgm) :: qmeltg !<
+  real, dimension(ilgm) :: evapc !<
+  real, dimension(ilgm) :: evapcg !<
+  real, dimension(ilgm) :: evapg !<
+  real, dimension(ilgm) :: evapcs !<
+  real, dimension(ilgm) :: evpcsg !<
+  real, dimension(ilgm) :: evapgs !<
+  real, dimension(ilgm) :: tcano !<
+  real, dimension(ilgm) :: tcans !<
+  real, dimension(ilgm) :: raican !<
+  real, dimension(ilgm) :: snocan !<
+  real, dimension(ilgm) :: raicns !<
+  real, dimension(ilgm) :: snocns !<
+  real, dimension(ilgm) :: cwlcap !<
+  real, dimension(ilgm) :: cwfcap !<
+  real, dimension(ilgm) :: cwlcps !<
+  real, dimension(ilgm) :: cwfcps !<
+  real, dimension(ilgm) :: tsnocs !<
+  real, dimension(ilgm) :: tsnogs !<
+  real, dimension(ilgm) :: rhoscs !<
+  real, dimension(ilgm) :: rhosgs !<
+  real, dimension(ilgm) :: wsnocs !<
+  real, dimension(ilgm) :: wsnogs !<
+  real, dimension(ilgm) :: tpondc !<
+  real, dimension(ilgm) :: tpondg !<
+  real, dimension(ilgm) :: tpndcs !<
+  real, dimension(ilgm) :: tpndgs !<
+  real, dimension(ilgm) :: zplmcs !<
+  real, dimension(ilgm) :: zplmgs !<
+  real, dimension(ilgm) :: zplimc !<
+  real, dimension(ilgm) :: zplimg !<
+  !
+  real, dimension(ilgm,nbs) :: altg !<
+  real, dimension(ilgm,nbs) :: alsno !<
+  real, dimension(ilgm,nbs) :: trsnowg !<
+  !
+  !     * diagnostic arrays used for checking energy and water
+  !     * balances.
+  !
+  real, dimension(ilgm) :: ctvstp !<
+  real, dimension(ilgm) :: ctsstp !<
+  real, dimension(ilgm) :: ct1stp !<
+  real, dimension(ilgm) :: ct2stp !<
+  real, dimension(ilgm) :: ct3stp !<
+  real, dimension(ilgm) :: wtvstp !<
+  real, dimension(ilgm) :: wtsstp !<
+  real, dimension(ilgm) :: wtgstp !<
+  !===========================================================================
+  !     * internal arrays to support 4-band solar for land surface.
+  !
+  real, dimension(ilg,nbs) :: lfsdbrol !<
+  real, dimension(ilg,nbs) :: lfsfbrol !<
+  real, dimension(ilg,nbs) :: lfssbrol !<
+  real, dimension(ilg,nbs) :: lcsdbrol !<
+  real, dimension(ilg,nbs) :: lcsfbrol !<
+  real, dimension(ilg,im,nbs) :: lfsdbrot !<
+  real, dimension(ilg,im,nbs) :: lfsfbrot !<
+  real, dimension(ilg,im,nbs) :: lfssbrot !<
+  real, dimension(ilg,im,nbs) :: lcsdbrot !<
+  real, dimension(ilg,im,nbs) :: lcsfbrot !<
   integer :: spinfast !<
   integer :: phtsynon !<
   integer :: dynvegon !<
@@ -1593,43 +1645,18 @@ real :: ailcgsgat(ilgm,ictem) !<
 real :: fcancggat(ilgm,ictem) !<
 real :: fcancsgat(ilgm,ictem) !<
 #endif
-  !===========================================================
-  !     * lake input fields:
   !
-  real, intent(in), dimension(ilg)  :: hlakrow !<
-  real, intent(in), dimension(ilg)  :: llakrow !<
-  real, intent(in), dimension(ilg)  :: blakrow !<
+  !     * lake fields:
+  !
   real, dimension(ilgm) :: hlakgat !<
   real, dimension(ilgm) :: llakgat !<
   real, dimension(ilgm) :: blakgat !<
+  real, dimension(ilgm) :: luimgat !<
+  real, dimension(ilgm) :: luingat !<
+  real, dimension(ilgm) :: ldmxgat !<
+  real, dimension(ilgm) :: lzicgat !<
   !
-  !     * lake i/o fields:
-  !
-  real, intent(in), dimension(ilg)     :: lrimrow !<
-  real, intent(in), dimension(ilg)     :: lrinrow !<
-  real, intent(inout), dimension(ilg)     :: luimrow !<
-  real, intent(inout), dimension(ilg)     :: luinrow !<
-  real, intent(in), dimension(ilg)     :: ldmxrow !<
-  real, intent(in), dimension(ilg)     :: lzicrow !<
-  !
-  real, dimension(ilgm)    :: lrimgat !<
-  real, dimension(ilgm)    :: lringat !<
-  real, dimension(ilgm)    :: luimgat !<
-  real, dimension(ilgm)    :: luingat !<
-  real, dimension(ilgm)    :: ldmxgat !<
-  real, dimension(ilgm)    :: lzicgat !<
 #if defined (cslm)
-!
-real, intent(in), dimension(ilg)     :: delurow !<
-real, intent(in), dimension(ilg)     :: dtmprow !<
-real, intent(in), dimension(ilg)     :: expwrow !<
-real, intent(in), dimension(ilg)     :: gredrow !<
-real, intent(in), dimension(ilg)     :: rhomrow !<
-real, intent(in), dimension(ilg)     :: t0lkrow !<
-real, intent(in), dimension(ilg)     :: tkelrow !<
-real, intent(in), dimension(ilg)     :: nlklrow !<
-real, intent(in), dimension(ilg,nlklm) :: tlakrow !<
-
 real, dimension(ilgm)    :: delugat !<
 real, dimension(ilgm)    :: dtmpgat !<
 real, dimension(ilgm)    :: expwgat !<
@@ -1639,26 +1666,9 @@ real, dimension(ilgm)    :: t0lkgat !<
 real, dimension(ilgm)    :: tkelgat !<
 real, dimension(ilgm,nlklm) :: tlakgat !<
 integer, dimension(ilgm) :: nlklgat !<
-!
-real, intent(inout), dimension(ilg)     :: flglrow !<
-real, intent(inout), dimension(ilg)     :: fnlrow !<
-real, intent(inout), dimension(ilg)     :: fsglrow !<
-real, intent(inout), dimension(ilg)     :: hfclrow !<
-real, intent(inout), dimension(ilg)     :: hfllrow !<
-real, intent(inout), dimension(ilg)     :: hfslrow !<
-real, intent(inout), dimension(ilg)     :: hmflrow !<
-real, intent(inout), dimension(ilg)     :: pilrow !<
-real, intent(inout), dimension(ilg)     :: qflrow !<
 #endif
+!
 #if defined (flake)
-real, intent(in), dimension(ilg)     :: lticrow !<
-real, intent(in), dimension(ilg)     :: ltsnrow !<
-real, intent(in), dimension(ilg)     :: ltavrow !<
-real, intent(in), dimension(ilg)     :: lshprow !<
-real, intent(in), dimension(ilg)     :: ltmxrow !<
-real, intent(in), dimension(ilg)     :: ltwbrow !<
-real, intent(in), dimension(ilg)     :: lzsnrow !<
-
 real, dimension(ilgm)    :: lticgat !<
 real, dimension(ilgm)    :: ltsngat !<
 real, dimension(ilgm)    :: ltavgat !<
@@ -1668,37 +1678,16 @@ real, dimension(ilgm)    :: ltwbgat !<
 real, dimension(ilgm)    :: lzsngat !<
 #endif
   !=========================================================================
-  !     * arrays used solely for the ocean routines.
-  !
-  !     input:
+  !     * internal arrays used solely for the ocean routines.
   !
   real, dimension(ilg,im) :: gcrot !<
-  real, intent(inout), dimension(ilg,im) :: fsdrot !<
-  real, intent(inout), dimension(ilg,im) :: csdrot !<
-  real, intent(inout), dimension(ilg,im) :: csfrot !<
-  real, intent(in), dimension(ilg) :: fsdrol !<
-  real, intent(in), dimension(ilg) :: csdrol !<
-  real, intent(in), dimension(ilg) :: csfrol !<
-  real, intent(inout), dimension(ilg) :: gtarow !<
-  real, intent(inout), dimension(ilg) :: hsearol !<
-
-  integer, intent(in), dimension(ilg) :: ilsl !<
-  integer, intent(in), dimension(ilg) :: jl !<
-  !
-  !     input/output:
-  !
-  real, intent(inout), dimension(ilg) :: sicrow !<
-  real, intent(in), dimension(ilg) :: sicnrow !<
-  !
-  !     internal:
-  !
   real, dimension(ilgm) :: slimgat !<
   real, dimension(ilgm) :: gtagat !<
   real, dimension(ilgm) :: sicgat !<
-  real, dimension(ilgm) :: raingat !<
   real, dimension(ilgm) :: snowgat !<
   real, dimension(ilgm) :: vmodsogat !<
   real, dimension(ilgm) :: wcapgat !<
+
 #if defined (cslm)
 !
 !     * internal work arrays for cslm routine "CLASSL":
@@ -1708,72 +1697,7 @@ real, dimension(ilgm)    :: lzsngat !<
   real :: g0slgat(ilgm) !<
   real :: tsed(ilgm) !<
 !
-!     * class common block for cslm.
-!
-   common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
-                    tkemin,delmax,delmin,emsw,delzlk,delskin, &
-                    dhmax,tkecl,dumax
-!
-!     * define lake parameters.
-!
-  data   emsw,    dhmax,   dumax &
-  /      0.97,    2.0,     0.1  /
-
-  data   tkecn,   tkecf,   tkece,   tkecs,   tkecl &
-  /      1.33,    0.25,    1.15,    0.20,    0.2350 /
-
-  data   hdpthmin, tkemin, delmax, delmin, delzlk, delskin &
-  /      0.5,      1.0e-12, 5.0,   0.5,    0.5,    0.050  /
 #endif
-  !======================================================================
-  !     * common blocks used in class:
-  !
-  real            :: ww !<
-  real            :: tw !<
-  real            :: a !<
-  real            :: asq !<
-  real            :: grav !<
-  real            :: rgas !<
-  real            :: rgocp !<
-  real            :: rgoasq !<
-  real            :: cpres !<
-  real            :: rgasv !<
-  real            :: cpresv !<
-  real            :: pi !<
-  real            :: rvord !<
-  real            :: tfrez !<
-  real            :: hs !<
-  real            :: hv !<
-  real            :: daylnt !<
-  real            :: csno !<
-  real            :: cpack !<
-  real            :: gtfsw !<
-  real            :: rkhi !<
-  real            :: sbc !<
-  real            :: snomax !<
-  real            :: hcpw !<
-  real            :: hcpice !<
-  real            :: hcpsol !<
-  real            :: hcpom !<
-  real            :: hcpsnd !<
-  real            :: hcpcly !<
-  real            :: sphw !<
-  real            :: sphice !<
-  real            :: sphveg !<
-  real            :: sphair !<
-  real            :: rhow !<
-  real            :: rhoice !<
-  real            :: tcglac !<
-  real            :: clhmlt !<
-  real            :: clhvap !<
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                  rgoasq, cpres,  rgasv,  cpresv
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-  common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
-  common /param5/ coni,deni,sicmin,dfsic,conf
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !
   !     * common blocks to hold index of water/ice tiles.
   !
@@ -1809,7 +1733,8 @@ real, parameter :: zsnmax2=25.e-2 !<
   !     * be the case for some datasets which drive stand-alone versions
   !     * of the class subroutines.
   !
-  data ilw,idisp /1,0/
+  integer, parameter :: idisp = 0
+  integer, parameter :: ilw = 1
   !
   !     * the following switches select different run options.
   !
@@ -1858,39 +1783,55 @@ real, parameter :: zsnmax2=25.e-2 !<
   !     * these are useful mainly for specialized stand-alone class runs.
   !     * normally, they should be set to 0.
   !
-  data izref /2/
-  data islfd /0/
-  data ipcp  /4/
-  data iwf   /0/
+  integer, parameter :: izref = 2
+  integer, parameter :: islfd = 0
+  integer, parameter :: ipcp  = 4
+  integer, parameter :: iwf   = 0
   !
-  data ipai,ihgt,ialc,ials,ialg  /0,0,0,0,0/
+  integer, parameter :: ipai = 0
+  integer, parameter :: ihgt = 0
+  integer, parameter :: ialc = 0
+  integer, parameter :: ials = 0
+  integer, parameter :: ialg = 0
   !
 
-  data rsmnrot /ilgl*200.0, ilgl*125.0, ilgl* 85.0, ilgl*100.0/
-  data qa50rot /ilgl* 30.0, ilgl* 40.0, ilgl* 30.0, ilgl* 30.0/
-  data vpdarot /ilgl* 0.65, ilgl* 0.50, ilgl* 0.50, ilgl* 0.50/
-  data vpdbrot /ilgl* 1.05, ilgl* 0.60, ilgl* 1.00, ilgl* 1.00/
-  data psgarot /ilglc*100.0/
-  data psgbrot /ilglc*  5.0/
-  data paidrot /ilglc*  1.0/
-  data hgtdrot /ilglc*  1.0/
-  data acvdrot /ilglc*  1.0/
-  data acidrot /ilglc*  1.0/
-  !
-  data xslprot /ilgl*   1.0/
-  data grkfrot /ilgl*   1.0/
-  data wfsfrot /ilgl*   1.0/
-  data wfcirot /ilgl*   1.0/
-  data agvdrot /ilgl*   1.0/
-  data agidrot /ilgl*   1.0/
-  data zplgrot /ilgl*   1.0/
-  data zplsrot /ilgl*   1.0/
-  !
-  data asvdrot /ilgim*  1.0/
-  data asidrot /ilgim*  1.0/
-
-  !=======================================================================
+  rsmnrot(:, :, 1) = 200.0
+  rsmnrot(:, :, 2) = 125.0
+  rsmnrot(:, :, 3) = 85.0
+  rsmnrot(:, :, 4) = 100.0
+!
+  qa50rot(:, :, 1) = 30.0
+  qa50rot(:, :, 2) = 40.0
+  qa50rot(:, :, 3:4) = 30.0
+!
+  vpdarot(:, :, 1) = 0.65
+  vpdarot(:, :, 2:4) = 0.50
+!
+  vpdbrot(:, :, 1) = 1.05
+  vpdbrot(:, :, 2) = 0.60
+  vpdbrot(:, :, 3:4) = 1.00
+!
+  psgarot = 100.0
+  psgbrot =   5.0
+  paidrot =   1.0
+  hgtdrot =   1.0
+  acvdrot =   1.0
+  acidrot =   1.0
+!
+  xslprot = 1.0
+  grkfrot = 1.0
+  wfsfrot = 1.0
+  wfcirot = 1.0
+  agvdrot = 1.0
+  agidrot = 1.0
+  zplgrot = 1.0
+  zplsrot = 1.0
+!
+  asvdrot = 1.0
+  asidrot = 1.0
+!
   balcheck = .false.
+  !=======================================================================
   !
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
@@ -2132,39 +2073,6 @@ real, parameter :: zsnmax2=25.e-2 !<
   fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
   !
-#if defined (agcm_ctem)
-  cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
-  clairow=0.
-  cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
-  curfrow=0.
-!
-! additional cmip6 ctem output variables
-! name in code        cmip6 name
-!
-  brfrrow=0.          ! baresoilfrac
-  c3crrow=0.          ! cropfracc3
-  c4crrow=0.          ! cropfracc4
-  crpfrow=0.          ! cropfrac
-  c3grrow=0.          ! grassfracc3
-  c4grrow=0.          ! grassfracc4
-  grsfrow=0.          ! grassfrac
-  bdtfrow=0.          ! treefracbdldcd
-  betfrow=0.          ! treefracbdlevg
-  ndtfrow=0.          ! treefracndldcd
-  netfrow=0.          ! treefracndlevg
-  treerow=0.          ! treefrac
-  vegfrow=0.          ! vegfrac
-  c3pfrow=0.          ! c3pftfrac
-  c4pfrow=0.          ! c4pftfrac
-
-  clndrow=0.          ! cland
-
-  cfgprol=0.0
-  cfrvrol=0.0
-  cfrhrol=0.0
-  cfrdrol=0.0
-
-#endif
   !-----------------------------------------------------------------------
   !     * calculate indices for land gather/scatter in mosaic framework.
   !
@@ -2208,7 +2116,7 @@ real, parameter :: zsnmax2=25.e-2 !<
                        dlzwrot,zbtwrot, &
                        algwvrot,algwnrot,algdvrot,algdnrot, &
                        sandrot,clayrot,orgmrot,socirot,delz,zbot, &
-                       sdeprot,isndrot,igdrrot, &
+                       sdeprot,isndrot,igdrrot,tcsand, &
                        ilg,ntld,il1,il2,ntld,ignd)
     end if
     !-----------------------------------------------------------------------
@@ -2784,6 +2692,43 @@ real, parameter :: zsnmax2=25.e-2 !<
     spinfast = 1  ! default value = 1. use higher values for faster
 !   ! spin up of soil c pool
 !
+
+!following agcm_ctem block moved from the beginning of this subroutine
+!to this place in order to output ctem variables inside GEM dynamics.
+#if defined (agcm_ctem)
+      cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
+      clairow=0.
+      cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
+      curfrow=0.
+!
+!     additional cmip6 ctem output variables
+!     name in code        cmip6 name
+!
+      brfrrow=0.          ! baresoilfrac
+      c3crrow=0.          ! cropfracc3
+      c4crrow=0.          ! cropfracc4
+      crpfrow=0.          ! cropfrac
+      c3grrow=0.          ! grassfracc3
+      c4grrow=0.          ! grassfracc4
+      grsfrow=0.          ! grassfrac
+      bdtfrow=0.          ! treefracbdldcd
+      betfrow=0.          ! treefracbdlevg
+      ndtfrow=0.          ! treefracndldcd
+      netfrow=0.          ! treefracndlevg
+      treerow=0.          ! treefrac
+      vegfrow=0.          ! vegfrac
+      c3pfrow=0.          ! c3pftfrac
+      c4pfrow=0.          ! c4pftfrac
+
+      clndrow=0.          ! cland
+
+      cfgprol=0.0
+      cfrvrol=0.0
+      cfrhrol=0.0
+      cfrdrol=0.0
+
+#endif
+
     call   ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                      ican,      ilgm,         1,       nml, &
                      ignd,     ictem,      iday,   radjgat, &
@@ -3431,7 +3376,7 @@ real, parameter :: zsnmax2=25.e-2 !<
     !
     !       * initialize lake-specific gathered work arrays.
     !
-    flkugat=0. ; luingat=0. ; luimgat=0.
+    luingat=0. ; luimgat=0.
     hlakgat=0. ; llakgat=0. ; blakgat=0.
     ldmxgat=0. ; lzicgat=0.
     !----------------------------------------------------------------------
@@ -3689,7 +3634,7 @@ real, parameter :: zsnmax2=25.e-2 !<
         vdepgat(:,:) = 0.0
         nvdland = 0
 
-        call vdep2(vdepgat, vdsfgat, vdragat, vdrcgat, tagat, vmodgat, & 
+        call vdep2(vdepgat, vdsfgat, vdragat, vdrcgat, tagat, vmodgat, &
                    gcgat, vdlagat, vdlsgat, fc, fg, fcs, fgs, frainc,  &
                    fsnowc, nvdland,ilgm, 1, nml, nvdep)
       endif
@@ -3760,7 +3705,7 @@ real, parameter :: zsnmax2=25.e-2 !<
                snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
                hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
                rhongat, rpregat, spcpgat, &
-               delt, rhow, tw, deni, nbs, ilgm, nmk)
+               delt, nbs, ilgm, nmk)
 !
 !     * scatter back new fields from flake not done in "OCEANS".
 !
@@ -4072,7 +4017,7 @@ real, parameter :: zsnmax2=25.e-2 !<
     !----------------------------------------------------------------
     !       * hydrology preparation over water/ice.
     !
-    call oifprp10(snogat,  efgat,   qggat,  angat, &
+    call oifprp10(snogat,  efgat,   qggat,  angat, rhongat, &
                       snowgat, gtgat,   gcgat,  presgat, &
                       delt,ilgm,1,nmw)
     !----------------------------------------------------------------
@@ -4191,7 +4136,7 @@ real, parameter :: zsnmax2=25.e-2 !<
     call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
                     gcgat,reff0,delt,ilgm,1,nmw,gcmin,gcmax)
     call rdswet_seaice(snogat,rhongat,refgat,gcgat,gtgat, &
-                           reff0,delt,ilgm,1,nmw,gcmin,gcmax)
+                           reff0,delt,ilgm,1,nmw,gcmin,gcmax,pi)
     call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
                     reff0,delt,zsnmin,zsnmax2,ilgm,1,nmw,gcmin,gcmax)
     call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
@@ -4350,3 +4295,5 @@ end subroutine sfcproc2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+
+end module sfcproc2_mod

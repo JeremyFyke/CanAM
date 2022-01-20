@@ -3,14 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                              cpvf, gvf, co2vf, &
-                              effh, effsrc, to2, effo2nir, &
-                              x1chem, x2chem, dxchem, wchem, k1chem, &
-                              wwvs2, wwvs3, wco2s, wco2st, &
-                              wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                              pdr, pcd, idr, icd, &
-                              sg,ptoit,co2_ppm,ilev)
+subroutine mamrad_init3(sg, ptoit, co2_ppm)
   !
   !     * apr 30/2011 - m.lazare. new version for gcm15j, based
   !     *                         on mamrad_init:
@@ -24,62 +17,76 @@ subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   !
   !     * input data for mamrad2 (determined in thermdat2,vmrco2 and precl2).
   !
+  use mamrad_sizes
+  use msizes, only: ilev
+  !
   implicit none
-  !
-  real, intent(in) :: ptoit !< Variable description\f$[units]\f$
-  real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer :: l !< Variable description\f$[units]\f$
-  !
-  !     * output fields:
-  !
-  real, intent(in)  , dimension(3,ilev) :: pcd !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(3,67)  :: pdr !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: xvf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: pvf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: o2vf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: cn2vf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: ovf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: amuvf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: cpvf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: gvf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: co2vf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: effh !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: effsrc !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: to2 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: effo2nir !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wwvs2 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wwvs3 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wco2s !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wco2st !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wwvl3 !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wch4l !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wo3l !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilev)  :: wchem !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilev)  :: icd !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(67)    :: idr !< Variable description\f$[units]\f$
-  real, intent(in) :: x1chem !< Variable description\f$[units]\f$
-  real, intent(in) :: x2chem !< Variable description\f$[units]\f$
-  real, intent(in) :: dxchem !< Variable description\f$[units]\f$
-  integer, intent(in) :: k1chem !< Variable description\f$[units]\f$
-  integer, intent(in) :: k1co2s !< Variable description\f$[units]\f$
-  integer, intent(in)  :: k2co2s !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !
   real, intent(in), dimension(ilev) :: sg !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
+  real, intent(in) :: ptoit   !< Variable description\f$[units]\f$
+  real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  !     * output fields (saved in mamrad_sizes module):
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!   real, dimension(3,ilev) :: pcd !< Variable description\f$[units]\f$
+!   real, dimension(3,67)  :: pdr !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: xvf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: pvf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: o2vf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: cn2vf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: ovf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: amuvf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: cpvf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: gvf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: co2vf !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: effh !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: effsrc !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: to2 !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: effo2nir !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wwvs2 !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wwvs3 !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wco2s !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wco2st !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wwvl3 !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wch4l !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wo3l !< Variable description\f$[units]\f$
+!   real, dimension(ilev)  :: wchem !< Variable description\f$[units]\f$
+!   integer, dimension(ilev)  :: icd !< Variable description\f$[units]\f$
+!   integer, dimension(67)    :: idr !< Variable description\f$[units]\f$
+!   real :: x1chem !< Variable description\f$[units]\f$
+!   real :: x2chem !< Variable description\f$[units]\f$
+!   real :: dxchem !< Variable description\f$[units]\f$
+!   integer :: k1chem !< Variable description\f$[units]\f$
+!   integer :: k1co2s !< Variable description\f$[units]\f$
+!   integer  :: k2co2s !< Variable description\f$[units]\f$
+!==================================================================
+  if (.not. allocated(xvf)) then
+     allocate(pcd  (3, ilev))
+     allocate(xvf     (ilev))
+     allocate(pvf     (ilev))
+     allocate(o2vf    (ilev))
+     allocate(cn2vf   (ilev))
+     allocate(ovf     (ilev))
+     allocate(amuvf   (ilev))
+     allocate(cpvf    (ilev))
+     allocate(gvf     (ilev))
+     allocate(co2vf   (ilev))
+     allocate(effh    (ilev))
+     allocate(effsrc  (ilev))
+     allocate(to2     (ilev))
+     allocate(effo2nir(ilev))
+     allocate(wwvs2   (ilev))
+     allocate(wwvs3   (ilev))
+     allocate(wco2s   (ilev))
+     allocate(wco2st  (ilev))
+     allocate(wwvl3   (ilev))
+     allocate(wch4l   (ilev))
+     allocate(wo3l    (ilev))
+     allocate(wchem   (ilev))
+     allocate(icd     (ilev))
+  end if
   !==================================================================
 
   !========================================================================
@@ -89,12 +96,12 @@ subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   !     * essentially constant-pressure independant of location.
   !
   call thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                     cpvf, gvf, &
-                     effh, effsrc, to2, effo2nir, &
-                     x1chem, x2chem, dxchem, wchem, k1chem, &
-                     wwvs2, wwvs3, wco2s, wco2st, &
-                     wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                     sg, ilev)
+                 cpvf, gvf, &
+                 effh, effsrc, to2, effo2nir, &
+                 x1chem, x2chem, dxchem, wchem, k1chem, &
+                 wwvs2, wwvs3, wco2s, wco2st, &
+                 wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
+                 sg, ilev)
   call dpmco2
   call pco2nir
   call precl2(pdr, pcd, idr, icd, xvf, ilev)
@@ -102,7 +109,7 @@ subroutine mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
   call cco2gr(co2_ppm)
   !
   return
-end
+end subroutine mamrad_init3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

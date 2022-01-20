@@ -32,15 +32,8 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   !     *                                gcm15h to apply emissions for esot.
   !     *                                this used to be in old xteaero.
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: eoc
-  real :: fact
-  real :: grav
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -50,17 +43,9 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: pom2oc
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: ww
   real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eobbrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(inout), dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
@@ -79,8 +64,10 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
+  real :: eoc
+  real :: fact
+  integer :: il
+  real :: pom2oc
   !-------------------------------------------------------------------
   pom2oc = 1./1.4
   do il = il1,il2
@@ -95,7 +82,7 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   end do ! loop 30
   !
   return
-end
+end subroutine xtesoa3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

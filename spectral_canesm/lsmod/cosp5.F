@@ -17301,6 +17301,8 @@
       USE MOD_COSP_CERES_STATS
 !     USE MOD_COSP_IO
       USE MOD_COSP_MODIS_SIMULATOR
+      
+      USE PHYS_CONSTS, ONLY : GRAV, RGAS
       IMPLICIT NONE
 
 ! Input variables
@@ -17418,15 +17420,6 @@
       REAL, PARAMETER :: ZCDNMAX  = 500.0           ! DEFINED ELSEWHERE IN MODEL.
       REAL, PARAMETER :: RU       = 1.6487213       ! DEFINED ELSEWHERE IN MODEL.
       REAL, PARAMETER :: CUT      = 0.001           ! DEFINED ELSEWHERE IN MODEL.
-
-!
-! COMMON BLOCKS
-!
-      REAL :: WW, TWW, RAYON, ASQ, GRAV, RGAS, RGOCP, RGOASQ, CPRES,
-     1        RGASV, CPRESV
-
-      COMMON /PARAMS / WW, TWW, RAYON, ASQ, GRAV, RGAS, RGOCP,
-     1                 RGOASQ, CPRES, RGASV, CPRESV
 
 ! Set some of the the configuration flags passed in from GCM
 

@@ -32,6 +32,9 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   !     *                         sublimation and transpiration from
   !     *                         vegetation canopy.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, rhow, sphw, sphice, sphveg, clhmlt, clhvap
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -41,8 +44,6 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
   !
   !     * input/output arrays.
@@ -89,34 +90,11 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
   real :: slost !<
   real :: thtran !<
   real :: thllim !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !     * initialize arrays.
   !     * (the work array "IROOT" indicates points where transpiration
@@ -246,4 +224,4 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   end do ! loop 550
   !
   return
-end
+end subroutine canvap

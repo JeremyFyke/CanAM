@@ -7,7 +7,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
                    htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
                    gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtrans, &
                    rpcp,trpcp,spcp,tspcp,tzeros,rhosni, &
-                   fls,delskin,ilg,il1,il2,jl)
+                   fls,ilg,il1,il2,jl)
   !
   !     * jan 30/18 - m.lazare.   last element in call, "N", removed
   !     *                         because not in call statement from
@@ -17,6 +17,9 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !     *                         tspost); net surface water flux terms
   !     *                         (based on class subroutine wprep).
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, delskin, hcpw, hcpice, rhow, rhoice, clhmlt !, tcice
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -25,8 +28,6 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !< Variable description\f$[units]\f$
-  integer :: i !< Variable description\f$[units]\f$
-  integer :: j !< Variable description\f$[units]\f$
   !
   !     * output arrays.
   !
@@ -80,51 +81,16 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !==================================================================
 
   !
-  real, intent(in) :: delskin
-  !
   !     * temporary variables.
   !
   real, dimension(ilg) :: radd
   real, dimension(ilg) :: sadd
   !
+  integer :: i !< Variable description\f$[units]\f$
+  integer :: j !< Variable description\f$[units]\f$
   real :: hadd
   real :: hconv
   real :: wfrez
-  !
-  !     * common block parameters.
-  !
-  real :: delt
-  real :: tfrez
-  real :: tcw
-  real :: tcice
-  real :: tcsand
-  real :: tcclay
-  real :: tcom
-  real :: tcdrys
-  real :: rhosol
-  real :: rhoom
-  real :: hcpw
-  real :: hcpice
-  real :: hcpsol
-  real :: hcpom
-  real :: hcpsnd
-  real :: hcpcly
-  real :: sphw
-  real :: sphice
-  real :: sphveg
-  real :: sphair
-  real :: rhow
-  real :: rhoice
-  real :: tcglac
-  real :: clhmlt
-  real :: clhvap
-  !
-  common /class1/ delt,tfrez
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   do i = il1,il2
@@ -221,7 +187,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   end do ! loop 300
   !
   return
-end
+end subroutine tlspost
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

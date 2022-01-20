@@ -16,7 +16,7 @@ contains
   subroutine photolysis2 (arj, zpos, apm, asza, ozcrow, csalrol, il1,il2, nbs)
 
   ! ---------------------------------------------------------------------------
-  ! This subroutine finds appropriate values of photolysis rates in the 
+  ! This subroutine finds appropriate values of photolysis rates in the
   ! Js library and interpolates them for use in the chemical module.
   !
   ! Called by chem3.f.
@@ -25,6 +25,7 @@ contains
 
   use msizes, only          : ilg, ilev
   use chem_params_mod, only : jpntjv, jpntpl, jpntsza, qpref, qzenang
+  use sdet_mod, only : rrsq
 
   implicit none
 
@@ -43,11 +44,6 @@ contains
   integer :: i, ii, ik, n, impt
   real :: sralb, rjmin, rjmax
 
-  ! Common block to pass information of earth's eccentric orbit
-  ! Used to factor J with earth's orbit.
-  real :: rrsq
-  common /eccent/ rrsq
-
   ! Log-pressure scale height (m)
   real, parameter :: qsh=7500.0
 
@@ -64,7 +60,7 @@ contains
     zs(i) = -qsh * log( qpref(i)/qpref(1) )
   enddo
 
-  ! Divide the SZA search in two to avoid always searching through the large 
+  ! Divide the SZA search in two to avoid always searching through the large
   ! number of entries at high SZAs  [SZA = solar zenith angle]
   impt = 0
   do i = 1, jpntsza
@@ -272,13 +268,13 @@ contains
   subroutine jayno (arj, apm, airrow, cszchem, ozcrow, nocrow, qconst, il1,il2)
 
   ! ----------------------------------------------------------------------------
-  ! This subroutine calculates the photolysis rate for NO, which overwrites 
+  ! This subroutine calculates the photolysis rate for NO, which overwrites
   ! the rate taken from the original photolysis rate look-up table.
   ! See Minschwaner and Siskind, JGR, 98, 20401-20412, 1993, for the algorithm.
   !
   ! D. Plummer, July 2004
   !
-  ! Subroutine currently targeting photolysis reaction no. 36 
+  ! Subroutine currently targeting photolysis reaction no. 36
   ! Called by chem3.f.
   ! ---------------------------------------------------------------------------
 
@@ -306,7 +302,7 @@ contains
 !$OMP THREADPRIVATE (cwork)
 
   ! Constants for the NO photolysis parameterization
-  ! Parameterization sums contribution to NO photolysis from three different 
+  ! Parameterization sums contribution to NO photolysis from three different
   ! bands. The contribution from each of these three bands is calculated using
   ! a quadrature based on six sub-bands.
   real, save :: inot(3) = (/ 9.154e+11, 3.315e+11, 3.450e+11 /)
@@ -423,9 +419,9 @@ contains
   data jindx /  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12,   &
                13, 14, 15, 16, 17, 19, 22, 23, 30, 34, 42 /
 
-  ! Reaction-specific alpha parameter to tune the cloud correction for the 
-  ! different photolysis reactions. In general, alpha < 1.0 for reactions 
-  ! driven in the UV and alpha > 1.0 for reactions largely from light further 
+  ! Reaction-specific alpha parameter to tune the cloud correction for the
+  ! different photolysis reactions. In general, alpha < 1.0 for reactions
+  ! driven in the UV and alpha > 1.0 for reactions largely from light further
   ! out into the visible.
   real, save :: alpha(ncorr)
   data alpha / 0.85, 1.15, 0.90, 1.00, 1.20, 1.20, 0.90, 0.90,  &
@@ -489,7 +485,7 @@ contains
   enddo
   lengath = jyes
 
-  ! Only CMTX and the solar zenith angle are gathered as the other arrays 
+  ! Only CMTX and the solar zenith angle are gathered as the other arrays
   ! are only referenced once or twice per pass
   do k = 1, lev+1
     do j = 1, lev+1
@@ -504,7 +500,7 @@ contains
     sec(i) = 35.0 / sqrt( 1224.0*cszchem(isun(i))*cszchem(isun(i)) + 1.0 )
   enddo
 
-  ! Perform a correction to the random overlap cloud; the same calculation as 
+  ! Perform a correction to the random overlap cloud; the same calculation as
   ! is performed in SWCLDF2, called from SHORTW8.
   ! Note that here all arrays run from the top(k=1) to bottom (k=ilev)
   !
@@ -582,7 +578,7 @@ contains
     endif
   enddo
 
-  ! Find the top and bottom of the cloudy layer 
+  ! Find the top and bottom of the cloudy layer
   do i = 1, lengath
     itop(i) = lev
     ibot(i) = 2
@@ -614,7 +610,7 @@ contains
   enddo
 
   ! Correct the clear-sky photolysis rates for clouds
-  ! Note that clear-sky rates are assumed for clouds with an optical depth of 
+  ! Note that clear-sky rates are assumed for clouds with an optical depth of
   ! less than 5.0. Corrected J-values are an average of the clear-sky and
   ! cloud-corrected rates weighted by cloudy sky fraction.
   ! J  = (fc*(Cr-1) + 1)Jo
@@ -634,7 +630,7 @@ contains
         jwork(k) = arj(2,ipt,k)
       enddo
 
-      ! Calculate the below-cloud, top-of-cloud and above-cloud correction 
+      ! Calculate the below-cloud, top-of-cloud and above-cloud correction
       ! factors for each reaction
       do n = 1, ncorr
 
@@ -671,7 +667,7 @@ contains
 
       ! Apply above-cloud correction
       ! Above-cloud enhancement must be attenuated as the distance above
-      ! cloud-top increases. Attenuation follows the change in the photolysis 
+      ! cloud-top increases. Attenuation follows the change in the photolysis
       ! rates in the look-up table to a change in surface albedo.
       kpct = ifix(zpos(ipt,itop(i)))
       zfac = zpos(ipt,itop(i)) - float(kpct)

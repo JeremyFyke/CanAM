@@ -1,0 +1,11 @@
+<NODE_RESOURCES>
+  <BATCH machine="${BACKEND}"
+         memory="2G"
+         mpi="1"
+         wallclock="180"
+         catchup="1"
+         cpu="2x4x5"
+         cpu_multiplier="2"
+         soumet_args="-mpi -waste 100" />
+  <ABORT_ACTION name="stop" />
+</NODE_RESOURCES>

@@ -155,6 +155,7 @@ subroutine xtemiss10 &
   !     * johann feichter          uni/hamburg         08/91
   !     * modified  u. schlese    dkrz-hamburg        jan-95
   !
+  use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
   use phys_parm_defs, only: switch_new_duinit
@@ -222,35 +223,18 @@ subroutine xtemiss10 &
   real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
 
   real :: afac
-  real :: ai
   real :: alpha
   real :: amwr
   real :: asq
   real :: assa
   real :: assc
   real :: atune
-  real :: aw
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
   real :: cuscale
   real :: dztr
   real :: edmslnd
   real :: fact
   real :: gamma
-  real :: grav
   integer :: il
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: slp
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: zdmscon
   real :: zdmsemiss
   real :: zka
@@ -272,15 +256,18 @@ subroutine xtemiss10 &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter, dimension(7) :: apaa = [0.  , -5.49,  -30.18,   10.69,   17.55,   7.56,   7.56]
+  real, parameter, dimension(7) :: apac = [0.  , -2.63, -104.15, -239.02, -139.53, -44.08, -44.08]
+  real, parameter, dimension(7) :: apba = [.490, 1.405,   4.148,    .433,   -.095,   .571,   .571]
+  real, parameter, dimension(7) :: apbc = [.295,  .732,  12.012,  24.274,  16.621, 10.257, 10.257]
   !
-  ! here is an example,
+  !     * variable arguments for min/max intrinsics.
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: sstmax = 36.
+  real, parameter :: sstmin = -1.8
+  real, parameter :: opem4 = 0.0001
+  real, parameter :: wlt1min = 0.1
+  real, parameter :: wlt1max = 0.15
   !==================================================================
   !
   !     * internal work fields.
@@ -290,23 +277,8 @@ subroutine xtemiss10 &
   real, dimension(nats,nclass) :: srelv
   real, dimension(nats,nclass) :: su_srelv
   !
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  !
-  real, parameter, dimension(7) :: apaa = [0.  , -5.49,  -30.18,   10.69,   17.55,   7.56,   7.56]
-  real, parameter, dimension(7) :: apac = [0.  , -2.63, -104.15, -239.02, -139.53, -44.08, -44.08]
-  real, parameter, dimension(7) :: apba = [.490, 1.405,   4.148,    .433,   -.095,   .571,   .571]
-  real, parameter, dimension(7) :: apbc = [.295,  .732,  12.012,  24.274,  16.621, 10.257, 10.257]
-  !
-  !     * variable arguments for min/max intrinsics.
-  !
   real, parameter :: one = 1.
-  real, parameter :: sstmax = 36.
-  real, parameter :: sstmin = -1.8
-  real, parameter :: opem4 = 0.0001
-  real, parameter :: wlt1min = 0.1
-  real, parameter :: wlt1max = 0.15
+  !
   ! --------------------------------------------------------------
   !     * tuning parameter for bulk dust
   !     * (scale factor for wind stress threshold).

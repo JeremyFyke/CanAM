@@ -7,7 +7,7 @@
 !! description will be provided here. Additionally, this routine accepts
 !! as input the tendencies from a non-orographic GWD parameterization to
 !! update the winds and it optionally applies two types of overhead absorber.
-!!\n 
+!!\n
 !! NOTE: The vertical coordinate in CanAM5 is pressure based. All vertical
 !! derivatives are expressed in terms of a local pressure coordinate
 !! using the hydrostatic relationship, and approximated by centred finite
@@ -16,10 +16,10 @@
 !
 subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
                    alpha,delta,sigx,phie,kount,idamp, &
-                   itune,sgj,sgbj,dsgj,pressg, &
+                   sgj,sgbj,dsgj,pressg, &
                    utendgw,vtendgw,utenddw,vtenddw,utendllb,vtendllb, &
                    ftox,ftoy,tdox,tdoy, &
-                   rgas,rgocp,ztmst,ilev,il1,il2,ilg,lonsl, &
+                   rgas,rgocp,ztmst,ilev,il1,il2,ilg, &
                    lmam,dampfac,envelop,ifizgwd,ugrow,vgrow, &
                    usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !
@@ -355,6 +355,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: denom
   real :: dfac
   real :: dflx
+  real :: dfl
+  real :: dft
   real :: dmpscal
   real :: dpg
   real :: drg
@@ -403,7 +405,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: imcons
   integer :: ipsi
-  integer, intent(inout) :: itune !< 1/2 (T47/T63) excess velocity drag reference value tuning\f$[dimensionless]\f$
   integer :: iwflg
   integer :: j
   integer :: k
@@ -411,12 +412,9 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   integer :: l
   integer :: lb
   integer :: lengw
-  integer, intent(inout) :: lonsl !< Number of longitude grid points used to determine number of chained latitudes 
-                                  !! in a grid slice \f$[dimensionless]\f$
   integer :: lt
   integer :: lw
   integer :: ngam
-  integer :: nlatj
   integer :: npsi
   real :: omega2
   real :: psisve
@@ -431,6 +429,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: rmp
   real :: rog
   real :: sgnm
+  real :: spng_depth
+  real :: spng_coef
   real :: spsi
   real :: taufac
   real :: tendfac
@@ -457,6 +457,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: vtmu
   real :: vtp
   real :: vtpu
+  real :: z
+  real :: zsum
   real :: zav
   real :: zbreak
   real :: zdiff
@@ -465,6 +467,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: zex
   real :: zscht
   real :: zspong
+  real :: ztop
   real, intent(inout) :: ztmst !< Advection timestep \f$[s]\f$
 
   parameter(iwflg = 2,ibflg = 1,idflg = 1)
@@ -473,7 +476,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   real, intent(inout), dimension(ilg,ilev) :: urow !< Zonal velocity on momentum mid-levels \f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: vrow !< Meridional velocity on momentum mid-levels\f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tsg  !< Temperature on thermodynamic mid-levels\f$[K]\f$ 
+  real, intent(inout), dimension(ilg,ilev) :: tsg  !< Temperature on thermodynamic mid-levels\f$[K]\f$
   real, intent(inout), dimension(ilg,ilev) :: tsgb !< Temperature on thermodynamic base levels\f$K]\f$
   real, intent(inout), dimension(ilg,ilev) :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(inout), dimension(ilg,ilev) :: sgbj !< Eta-level for base of momentum layers \f$[unitless]\f$
@@ -512,28 +515,28 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   real, intent(in), dimension(ilg) :: env       !< Standard deviation of subgrid topography \f$[m]\f$
   real, intent(in), dimension(ilg) :: gam       !< Aspect ratio of representative ellipse 0<= GAM <=1 \f$[diemsionless]\f$
-  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate 
+  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate
                                                 !! direction \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to 
+  real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to
                                                 !! PSIM \f$[diemsionless]\f$
-  real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d 
+  real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d
                                                 !! topography -1<=DELTA<=1 \f$[diemsionless]\f$
   real, intent(in), dimension(ilg) :: sigx      !< RMS slope along principle axis of representative ellipse \f$[m/m]\f$
   real, intent(in), dimension(ilg) :: psim_east !< Angle that minor axis of ellipse makes with due East \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: phie      !< Angle that local model "i" coordinate makes with due East 
+  real, intent(in), dimension(ilg) :: phie      !< Angle that local model "i" coordinate makes with due East
                                                 !! direction \f$[radians]\f$
 
-  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Zonal-wind tendency arising from the breaking of freely 
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Zonal-wind tendency arising from the breaking of freely
                                                       !! propagating GWs \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Meridional-wind tendency arising from the breaking of 
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Meridional-wind tendency arising from the breaking of
                                                       !! freely propagating GWs \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: utenddw !< Zonal-wind tendency arising from enhanced wave drag due to 
+  real, intent(inout), dimension(ilg,ilev) :: utenddw !< Zonal-wind tendency arising from enhanced wave drag due to
                                                       !! low-level wave breaking \f$[m/s^2]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtenddw !< Meridional-wind tendency arising from enhanced wave drag due
                                                       !! to low-level wave breaking \f$[m/s^2]\f$
   real, intent(inout), dimension(ilg,ilev) :: utendllb !< Zonal-wind tendency arising from low-level blocking \f$[m/s^2]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtendllb !< Meridional-wind tendency arising from low-level blocking \f$[m/s^2]\f$
-  real, dimension(ilg,ilev) :: um 
+  real, dimension(ilg,ilev) :: um
   real, dimension(ilg,ilev) :: vm
 
   !     * work arrays to calculate component tendencies (only used if
@@ -541,13 +544,13 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   real, intent(inout), dimension(ilg,ilev) :: ugrow !< zonal-wind adjusted by all orographic drag processes \f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: vgrow !< meridional-wind adjusted by all orographic drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: usrow !< zonal-wind adjusted by all orographic and non-orographic 
+  real, intent(inout), dimension(ilg,ilev) :: usrow !< zonal-wind adjusted by all orographic and non-orographic
                                                     !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vsrow !< meridional-wind adjusted by all orographic and non-orographic 
+  real, intent(inout), dimension(ilg,ilev) :: vsrow !< meridional-wind adjusted by all orographic and non-orographic
                                                     !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ufrow !< zonal-wind adjusted by all orographic, non-orographic, and roof 
+  real, intent(inout), dimension(ilg,ilev) :: ufrow !< zonal-wind adjusted by all orographic, non-orographic, and roof
                                                     !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vfrow !< meridional-wind adjusted by all orographic, non-orographic, 
+  real, intent(inout), dimension(ilg,ilev) :: vfrow !< meridional-wind adjusted by all orographic, non-orographic,
                                                     !! and roof drag processes \f$[m/s]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -757,20 +760,12 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
     end if
   end do
 
-
-
-  !     * choose tuning constants based on resolution being run:
-  !     * itune=1 => t47  ;   itune=2 => t63
   !     * qvcrit set to low value in spinup period for mam runs (idamp=1).
   !
   if (idamp == 1) then
     qvcrit = 50.
   else
-    if (itune == 1) then
-      qvcrit = 100.
-    else
-      qvcrit = 90.
-    end if
+    qvcrit = 90.
   end if
   !
 
@@ -1344,32 +1339,54 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     and it is assummed that the horizontal wavenumber is constant
   !     the wkb component is zero on the upper level
 
-  if (imcons == 1) then
-    l = 1
-    do i = il1,il2
-      if (drag(i) > 0.) then
-        dflx = taup(i,l)
-        denom = dsgj(i,l)
-        tendfac = dflx/denom
-        utendgw(i,l) = - tendfac * uvdp(i)
-        vtendgw(i,l) = - tendfac * uvtp(i)
-        tndp_x(i,l) = utendgw(i,l)
-        tndp_y(i,l) = vtendgw(i,l)
-
-        if (iwflg == 2) then
-          dflx = taum(i,l)
-          tendfac = dflx/denom
-          utendgw(i,l) = utendgw(i,l) - tendfac * uvdm(i)
-          vtendgw(i,l) = vtendgw(i,l) - tendfac * uvtm(i)
-          tndm_x(i,l) = - tendfac * uvdm(i)
-          tndm_y(i,l) = - tendfac * uvtm(i)
-        end if
-        um(i,l) = um(i,l) + ztmst * utendgw(i,l)
-        vm(i,l) = vm(i,l) + ztmst * vtendgw(i,l)
-      end if
-    end do ! loop 375
-  end if
-
+      !     modified logic for imcons=1
+      !     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
+      !     was deposited in the top model layer to get the downward control effect
+      !     however, that amount of momentum could be too much and result in driving the mean flow
+      !     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
+      !
+      !     in this modified version, a check is put in place to ensure that the amount of momentum
+      !     being deposited does not exceed the maximum permissible for each wave. any excess momentum
+      !     is deposited in successive layers below with the same checks.
+      if(imcons == 1) then
+         do i=il1,il2
+            if(drag(i) > 0.) then
+               !     dfl - the amount of momentum we would like to deposit in the current level
+               !     dft - the amount of momentum we can deposit in the current level
+               dfl=taup(i,1)
+               do l=1,ilev
+                  !     denom - model thickness
+                  !     umag - magnitude of the wind in the direction of the wave carrying the momentum
+                  denom=dsgj(i,l)
+                  umag=max(um(i,l)*uvdp(i)+vm(i,l)*uvtp(i),zero)
+                  dft=max(min(dfl,umag*denom/ztmst),zero)
+                  !     if dft is zero all momentum has been deposited so exit the loop
+                  if (dft == zero) then
+                    exit
+                  else
+                    dfl=dfl-dft
+                    um(i,l) = um(i,l) - ztmst*dft*uvdp(i)/denom
+                    vm(i,l) = vm(i,l) - ztmst*dft*uvtp(i)/denom
+                  endif
+               enddo
+               if(iwflg == 2) then
+                  dfl=taum(i,1)
+                  do l=1,ilev
+                     denom=dsgj(i,l)
+                     umag=max(um(i,l)*uvdm(i)+vm(i,l)*uvtm(i),zero)
+                     dft=max(min(dfl,umag*denom/ztmst),zero)
+                     if (dft == zero) then
+                       exit
+                     else
+                       dfl=dfl-dft
+                       um(i,l) = um(i,l) - ztmst*dft*uvdm(i)/denom
+                       vm(i,l) = vm(i,l) - ztmst*dft*uvtm(i)/denom
+                     endif
+                  enddo
+               endif
+            endif
+         enddo
+      endif
   !
   !     * if required, get wind along principle
   !       axis (upsi) used for both low-level blocking and
@@ -1945,10 +1962,28 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       end do ! loop 310
 
     else
-
-      !       * calculate number of chained latitudes
-
-      nlatj = il2/lonsl
+!
+!     * depth of non-zonal sponge (km)
+!
+      spng_depth = 18.
+!
+!     * maximum value of non-zonal sponge coefficient (1/sec)
+!
+      spng_coef = 3.6e-5
+!
+!     * log-pressure height (km) at top level
+!
+      flonsl = float(il2-il1+1)
+      zsum = zero
+      do i=il1,il2
+        z = -7.*log(sgj(i,1))
+        zsum = z + zsum
+      enddo ! loop 604
+      ztop = zsum / flonsl
+!
+!     * log-pressure height of bottom of sponge (km)
+!
+      zspong = ztop - spng_depth
 
       !       * initialize zonal mean wind to zero.
 
@@ -1965,28 +2000,23 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       !       * the use of chained latitudes means that the zonal average
       !       * must be calculated for each latitude.
       !
-      zspong = 80.0
-      flonsl = float(lonsl)
-      do j = 1,nlatj
-        do l = 1,ilev
-          usum(l) = zero
-          vsum(l) = zero
-          dsum(l) = zero
-          do k = 1,lonsl
-            i = (j - 1) * lonsl + k
-            usum(l) = usum(l) + um(i,l)
-            vsum(l) = vsum(l) + vm(i,l)
-            zscht   = max( - 7. * log(sgj(i,l)) - zspong,zero)
-            dsum(l) = zscht + dsum(l)
-          end do ! loop 605
-          !
-          do k = 1,lonsl
-            i = (j - 1) * lonsl + k
-            umean(i,l) = usum(l) / flonsl
-            vmean(i,l) = vsum(l) / flonsl
-            dzav(i,l)  = dsum(l) / flonsl
-          end do ! loop 610
-        end do ! loop 615
+      flonsl = float(il2-il1+1)
+      do l = 1,ilev
+        usum(l) = zero
+        vsum(l) = zero
+        dsum(l) = zero
+        do i = il1,il2
+          usum(l) = usum(l) + um(i,l)
+          vsum(l) = vsum(l) + vm(i,l)
+          zscht   = max( - 7. * log(sgj(i,l)) - zspong,zero)
+          dsum(l) = zscht + dsum(l)
+        end do ! loop 605
+        !
+        do i = il1,il2
+          umean(i,l) = usum(l) / flonsl
+          vmean(i,l) = vsum(l) / flonsl
+          dzav(i,l)  = dsum(l) / flonsl
+        end do ! loop 610
       end do ! loop 620
 
 
@@ -1995,7 +2025,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
       do l = 1,ilev
         do i = il1,il2
-          dfac   = (3.6e-5) * (dzav(i,l)/20.) ** 2
+          dfac   = spng_coef*(dzav(i,l)/dzav(i,1))**2
           denom  = 1.0 + ztmst * dfac
           um(i,l)    = ( um(i,l) + ztmst * dfac * umean(i,l) ) &
                        / denom
@@ -2048,7 +2078,7 @@ end
 !!\)
 !!\endhtmlonly
 !! \section sec_2 Theoretical basis
-!!\n 
+!!\n
 !! There are three principle components of drag, \f$\ta_{total}\f$, derived in this
 !! orographic gravity-wave drag (GWD) parameterization:
 !!\n
@@ -2066,9 +2096,9 @@ end
 !! allows the fully 3D linear internal gravity-wave solutions of
 !! \cite Phillips1984 to be used to determine the surface drag and
 !! describe the behaviour of the gravity waves.
-!!\n 
+!!\n
 !! \subsection ssec_1 Representation of Subgrid Orography
-!!\n 
+!!\n
 !! Given a high-resolution datset of the Earth's topography, say \f$H\f$,
 !! the topographic height resolved in each model grid cell is essentially
 !! \f$<H>\f$, where the angle brackets denote an area average over each
@@ -2080,7 +2110,7 @@ end
 !! high-resolution dataset used for this and all previous versions of this
 !! subroutine is the 5 minute ETOPO5 dataset (ETOPO5
 !! https://www.ngdc.noaa.gov/mgg/global/etopo5.HTML)
-!!\n 
+!!\n
 !! Following \cite Lott_Miller1997, the subgrid topography \f$h\f$ is
 !! idealized by employing a representative elliptical barrier of the
 !! form:
@@ -2093,7 +2123,7 @@ end
 !! directed along the minor axis \f$a\f$ of the ellipse. The exponent \f$\nu\f$
 !! represents the curvature with which the ellipse reaches it peak along
 !! the minor axis.
-!!\n 
+!!\n
 !! Six parameters are derived from the sub-grid topography to characterize
 !! its properties in each GCM grid box. The first four these, \f$\sigma,
 !! \gamma, \psi\f$ and \f$\sigma_x\f$ are determined following the methodology
@@ -2106,16 +2136,16 @@ end
 !! represents the fraction of the topography that is ridge-like along the
 !! major axis; and \f$\delta\f$ indicates whether the ridge-like structure is
 !! predominantly up-gradient, down gradient, or centred in the GCM grid cell.
-!!\n 
+!!\n
 !! \subsection ssec_2 Inverse Froude Numbers and Orographic Flow Regimes
-!!\n 
+!!\n
 !! The surface drag (ie force on the solid earth due to the flow over
 !! \f$h'\f$) is an important quantity as it is equal and oppositely
 !! directed to the integrated momentum ultimately transferred to the flow
 !! (ie Newton's Third Law). The parameterization in a nutshell is, first
 !! determine the surface drag and then determine the vertical distribution of
 !! how that amount of momentum gets transferred to the large-scale flow.
-!!\n 
+!!\n
 !! The nondimensional parameter which primarily governs the surface drag
 !! is the inverse Froude number:
 !!\n
@@ -2133,7 +2163,7 @@ end
 !! \f$F_o\f$ progressively increases. These are related to: linear wave
 !! dynamics; nonlinear wave dynamics (downslope flows); and near
 !! surface flow dynamics (blocking).
-!!\n 
+!!\n
 !! In the first regime, at small \f$F_o\f$, the problem is linear and the
 !! parameterization models just the freely propagating mountain-wave
 !! field. Due to the ambient density decrease with height, the mountain
@@ -2148,7 +2178,7 @@ end
 !! are the local basic state buoyancy and horizontal wind (relative to
 !! wave phases) and \f$A\f$ is the amplitude (or free-stream deflection) of
 !! the wave. \f$F_{crit}\f$ is a tunable parameter.
-!!\n 
+!!\n
 !! In the second regime, at moderate values of \f$F_o\f$ which are in excess
 !! of the critical value (ie \f$ F_o > F_{crit}\f$), two additional
 !! physical processes occur: downslope windstorm amplification, and
@@ -2165,10 +2195,10 @@ end
 !! blocking height upstream of the topography is \f$h_{block} = F_o -
 !! F_{crit}\f$. A form drag formulation is used in the region below
 !! \f$h_{block}\f$ (ie \f$\ta_b\f$).
-!!\n 
+!!\n
 !! \section sec_3 Drag Components
 !! \subsection ssec_3 Freely Propagating GWD
-!!\n 
+!!\n
 !! Two sinusoidal waves are used to transport horizontal momentum
 !! vertically in this scheme. The orientation and amount of momentum
 !! contained in each wave is equal and oppositely directed to the linear
@@ -2214,7 +2244,7 @@ end
 !! topography, \f$F_o\f$, is in excess of the critical value, \f$F_{crit}\f$, a
 !! residual wave with amplitude \f$F_{crit}\f$ escapes the near surface flow
 !! and propagates aloft.
-!!\n 
+!!\n
 !! The drag vector components \f$[\,D^+,T^+,]\f$ and \f$[\,D^-,T^-,]\f$ involve a
 !! complex integration over incomplete elliptic integrals, which must be
 !! performed numerically at each timestep in each AGCM grid box. For
@@ -2223,7 +2253,7 @@ end
 !! \leq 1\f$ and \f$-\pi/2 \leq \psi \leq \pi/2\f$ and placed in a lookup table
 !! for use at runtime. The lookup table is brought into the GWDFLxx
 !! fortran routine through the common group GWDTABL.
-!!\n 
+!!\n
 !! The momentum flux in each parameterized wave is taken to be \f$\ta^+ = -
 !! \F^+_p\f$ and \f$\ta^- = - \F^-_p\f$. Expressions for the two linear waves
 !! may be written as:
@@ -2266,9 +2296,9 @@ end
 !! Once each wave is launched, the vertical transport and dissipation of
 !! the wave is modelled independently in an identical manner to that described in
 !! \cite McFarlane1987.
-!!\n 
+!!\n
 !! \subsection ssec_4 Drag due to low-level wave breaking
-!!\n 
+!!\n
 !! Following a variety of direct numerical simulations of nonlinear
 !! topographically forced flows (eg see \cite Scinocca_McFarlane2000), a
 !! defensible empirical expression for the excess surface stress induced
@@ -2296,7 +2326,7 @@ end
 !! (\U_o \cdot \xup) < 0\f$). If it is not, then we set \f$\tau_d = 0\f$ (i.e.
 !! downslope-flow effects are not allowed to occur in grid cells where
 !! the flow is essentially all up-slope).
-!!\n 
+!!\n
 !! The maximum amplification factor, \f$1+\beta_{max}\f$ say, is made to
 !! depend on the ridge-like nature of the subgrid topography by letting.
 !!\n
@@ -2320,7 +2350,7 @@ end
 !! \f}
 !!\n
 !! where \f$\hat{F} = F / F_{crit}\f$.
-!!\n 
+!!\n
 !! When the inverse Froude number falls in the range \f$F_{crit} \leq F
 !! \leq 3 F_{crit}\f$ a WKB integration of the vertical phase of the wave
 !! is performed to determine the elevation of wave breaking \f$z_b\f$ via:
@@ -2329,14 +2359,14 @@ end
 !! {N_o h_o \over U_o} + \int_{h_o}^{z_b} N(z)/U(z) dz = 3 \pi / 2.
 !! \f}
 !!\n
-!!\n 
+!!\n
 !! Finally, the excess stress is reduced linearly from a value of \f$\ta_d\f$
 !! at the surface to a value of zero at the breaking level \f$z_b\f$
 !! resulting in a constant drag force of magnitude \f$|\ta_d / z_b|\f$ below
 !! the level of wave breaking.
-!!\n 
+!!\n
 !! \subsection ssec_5 Drag due to near-surface flow dynamics
-!!\n 
+!!\n
 !! Form drag is used to model the low-level drag associated with upstream
 !! blocking and lee-vortex dynamics when \f$F \geq F_{crit}\f$. This implies a
 !! surface stress arising from \f$\Lambda\f$ identical elliptical obstacles
@@ -2358,14 +2388,14 @@ end
 !! (the major axis of the ellipse) is the width
 !! of the blocked layer, \f$L^2\f$ is the area of the GCM grid cell, and
 !! \f$\Lambda = L^2 / 4ab = L^2 \sigma_x / 4b \sigma\f$.
-!!\n 
+!!\n
 !! The magnitude, {\it and direction}, of \f$\ta_b\f$ are made to vary with
 !! the low-level flow in the following way: The low-level wind \f$\U_o\f$ is
 !! decomposed into components which are parallel (\f$\U^{\parallel}_o\f$) and
 !! perpendicular (\f$\U^{\perp}_o\f$) to the minor axis of the representative
 !! ellipse, and form drag is applied independently to each of these
 !! components of the flow.
-!!\n 
+!!\n
 !! For grid cells characterized by large values of \f$\alpha\f$, the
 !! \f$\U^{{\parallel}}_o\f$ component of the flow encounters the 2D barrier \f$h^{2D}\f$
 !! plus the 3D perturbation \f$h^{3D}\f$, while the \f$\U^{\perp}_o\f$ component
@@ -2432,7 +2462,7 @@ end
 !! \end{aligned}
 !! \f}
 !!\n
-!!\n 
+!!\n
 !! From these expressions for form drag we can see that \f$\U^{{\parallel}}_o\f$ will be
 !! retarded more strongly and over a deeper layer than \f$\U^{\perp}_o\f$ when
 !! the subgrid topography is ridge-like. This implies that this
@@ -2443,13 +2473,13 @@ end
 !! \rightarrow h_b\f$, and we recover the usual result that the form drag
 !! simply retards the the total flow \f$\U_o\f$ with no change in its
 !! direction.
-!!\n 
+!!\n
 !! \section sec_4 Additional Actions
-!!\n 
+!!\n
 !! This routine takes as input the non-orographic GWD tendencies
 !! calculated in an outside routine (gwdsatx). These are then added to
 !! the orographic GWD tendencies in loops 525.
-!!\n 
+!!\n
 !! This routine additionally applies a ``roof drag''. There are two types
 !! of roof drag referred to as, ``excess velocity drag'' and the
 !! ``non-zonal sponge''. For the typical CanAM/CanESM configuration (ie
@@ -2460,7 +2490,7 @@ end
 !! EVD restricts the wind speed from exceeding a critical value, QVCRIT.
 !! This is like a Rayleigh friction with an instantaneous relaxation
 !! timescale.
-!!\n 
+!!\n
 !! Originally, the EVD was included in the model to prevent occasional
 !! CFL crashes so that timesteps just in the edge of stability could be
 !! used However, the current timestep used for the model is ~2 times
@@ -2473,7 +2503,7 @@ end
 !! undesirable and can be avoided by turning off the EVD and using a
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
-!!\n 
+!!\n
 !! When the model is run in the high-top configuration with LMAM=true (ie
 !! CAM mode), a small enough, CFL stable, timestep is always used and
 !! the overhead absorber switches to a non-zonal sponge (NS). The NP
@@ -2482,12 +2512,12 @@ end
 !! condition and prevent downward control, which requires and zonal-mean
 !! force to occur. In the present version, the NZS is hard coded to act
 !! above 80km and requires LMAM and DAMPFAC to be true.
-!!\n 
-!!\n 
-!!\n 
+!!\n
+!!\n
+!!\n
 !! \section sec_5 Summary of Scheme
-!!\n 
-!!\n 
+!!\n
+!!\n
 !! The total surface stress arising from the three components of the new
 !! scheme are:
 !!\n
@@ -2520,13 +2550,13 @@ end
 !! \end{aligned}
 !! \f}
 !!\n
-!!\n 
-!!\n 
+!!\n
+!!\n
 !! \section sec_6 Free Parameters
-!!\n 
+!!\n
 !! The four main free parameters in the new scheme are, \f$F_{crit}\f$, \f$G\f$,
 !! \f$C^{2D}\f$ and \f$C^{3D}\f$.
-!!\n 
+!!\n
 !! The critical inverse Froude number, \f$F_{crit}\f$, is one of the most
 !! influential parameters: it sets the height of the upstream low-level
 !! blocking \f$F-F_{crit}\f$; it sets the breaking amplitude of freely
@@ -2535,7 +2565,7 @@ end
 !! smaller/larger values cause relatively higher/lower breaking); and it
 !! scales the total amount of momentum carried by the waves. The range of
 !! values may be taken to be \f$0.2 \le F_{crit} \le 1.0\f$.
-!!\n 
+!!\n
 !! The parameter \f$G\f$ (i.e. \cite Phillips1984 eq 6.6) represents the
 !! integrated radial dependence of the representative elliptical barrier.
 !! Rather than attempting to extend the ellipse analogy for the subgrid
@@ -2545,12 +2575,12 @@ end
 !! propagating waves. The range of values may be taken to be \f$0.5 \leq G
 !! \leq 2\f$ which spans the range from very broad to very sharply peaked
 !! ellipses respectively.
-!!\n 
+!!\n
 !! The final two parameters are the bulk drag coefficients \f$C^{2D}\f$ and
 !! \f$C^{3D}\f$ for which we assume \f$C^{2D} > C^{3D}\f$ and that each is O(1).
 !! The range of values may be taken to be \f$0 \le C^{2D} \le 2\f$ and \f$0 \le
 !! C^{3D} \le 1\f$.
-!!\n 
+!!\n
 !! Reasonable values for these parameters are \f$F_{crit} = (0.5)^{1/2}\f$
 !! (following the previous orographic GWD scheme \cite McFarlane1987),
 !! \f$G = 1\f$, \f$C^{2D} = 1.0\f$, and \f$C^{3D}=0.5\f$. The present scheme uses a
@@ -2564,18 +2594,18 @@ end
 !! is some support for lower than expected values for \f$F_{crit}\f$ due to
 !! transient wave effects determined from lab and numerical
 !! experiments(ie Sutherland et al, Scinocca and Sutherland 2010).
-!!\n 
-!!\n 
+!!\n
+!!\n
 !! We use the values \f$C^{2D} = 1.0\f$ and \f$C^{3D}=0.5\f$.
-!!\n 
+!!\n
 !! A reasonable default
 !! value of \f$F_{crit} = (0.5)^{1/2}\f$ has been retained from the previous
 !! scheme \cite McFarlane1987.
-!!\n 
+!!\n
 !! The
-!!\n 
-!!\n 
-!!\n 
+!!\n
+!!\n
+!!\n
 !! of \f$F_{crit} = (0.5)^{1/2}\f$ has been retained from
 !! the previous scheme \cite McFarlane1987. The parameter \f$G\f$
 !! (i.e. \cite Phillips1984 eq 6.6) represents the the integrated radial

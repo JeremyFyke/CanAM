@@ -55,45 +55,17 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !     fbcacc: fraction of bc in accum mode                             c
   !----------------------------------------------------------------------c
   !
+  use phys_consts, only : actfrc
   implicit none
   !
+  integer, parameter :: nbl = 9
+  integer, parameter :: nblm1 = nbl - 1
+  integer, parameter :: nbs = 4
 
-  real :: abs1
-  real :: abs2
-  real :: actfrc
-  real :: efcld
-  real :: exom
-  real :: exomg
-  real :: exomgg
-  real :: ext
-  real :: ext0551
-  real :: ext0552
-  real :: ext1
-  real :: ext2
-  real :: fbcacc
-  real :: fbccoa
-  real :: ga0551
-  real :: ga0552
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: j
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: nbl
-  integer :: nblm1
-  integer :: nbs
-  real :: om0551
-  real :: om0552
-  real :: ssa1
-  real :: ssa2
-  real :: tmass
-  real :: x
-  real :: y
-  real :: z
-  parameter (nbs = 4, nbl = 9, nblm1 = nbl - 1, &
-                   fbcacc = 1.0, fbccoa = 1.0 - fbcacc)
   !
   !     * output arrays.
   !
@@ -113,6 +85,11 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   real, intent(inout), dimension(ilg,lay) :: odf055 !< Extinction coefficient per mass at 0.55\f$\mu\f$m for accumulation mode \f$[m^2/gram]\f$
   real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[1]\f$
   real, intent(inout), dimension(ilg,lay) :: abs055 !< Absorption coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  !
+  !     * input arrays.
+  !
+  real, intent(in), dimension(ilg,lay) :: bcoload!< Hydrophobic black carbon aerosol loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: bcyload!< Hydrophilic black carbon aerosol loading \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: cld !< Cloud fraction \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: wcdw !< Cloud liquid water content \f$[gram/m^3]\f$
   !==================================================================
@@ -129,49 +106,60 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  !     * input arrays.
-  !
-  real, dimension(ilg,lay) :: bcload
-  real, intent(in), dimension(ilg,lay) :: bcoload!< Hydrophobic black carbon aerosol loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: bcyload!< Hydrophilic black carbon aerosol loading \f$[gram/gram]\f$
-  !
   !     * internal work arrays.
   !
+  real, dimension(ilg,lay) :: bcload
   real, dimension(ilg,lay) :: bctldacc
   real, dimension(ilg,lay) :: bctldcoa
 
-  real, dimension(nbs,6) :: sphobc
-  real, dimension(nblm1,2) :: iphobc
-  real, dimension(2) :: se055
-  real, dimension(2) :: sw055
-  real, dimension(2) :: g055
-
-  common /param4/ actfrc
+  real :: abs1
+  real :: abs2
+  real :: efcld
+  real :: exom
+  real :: exomg
+  real :: exomgg
+  real :: ext
+  real :: ext0551
+  real :: ext0552
+  real :: ext1
+  real :: ext2
+  real :: ga0551
+  real :: ga0552
+  integer :: i
+  integer :: j
+  integer :: k
+  real :: om0551
+  real :: om0552
+  real :: ssa1
+  real :: ssa2
+  real :: tmass
+  real :: x
+  real :: y
+  real :: z
   !
+  real, parameter :: fbcacc = 1.0
+  real, parameter :: fbccoa = 1.0 - fbcacc
   !  *  hydrophobic data  *
   !
   !  *  corrected data by jiangnan
   !
-  data ((sphobc(i,j), i = 1, 4), j = 1, 6)  / &
-                          11.309423, 5.300023, 2.691659, 1.354601, &
+  real, parameter, dimension(nbs,6) :: sphobc = reshape( &
+                        [11.309423, 5.300023, 2.691659, 1.354601, &
                           0.227982, 0.121912, 0.048024, 0.009951, &
                           0.357685, 0.252115, 0.160571, 0.076695, &
                           8.700115, 6.658090, 4.179159, 2.025891, &
                           0.444720, 0.401069, 0.327568, 0.208560, &
-                          0.676934, 0.574040, 0.459321, 0.315548  /
+                          0.676934, 0.574040, 0.459321, 0.315548], [nbs, 6])
   !
-  data ((iphobc(i,j), i = 1, nblm1), j = 1, 2)                     / &
-                          1.03056, .87149, .68762, .48330, .40322, .33417, .23639, .14938, &
-                          .87573, .74959, .60427, .43853, .37152, .31304, .22652, .14601 /
+  real, parameter, dimension(nblm1,2) :: iphobc = reshape( &
+                [1.03056, .87149, .68762, .48330, .40322, .33417, .23639, .14938, &
+                  .87573, .74959, .60427, .43853, .37152, .31304, .22652, .14601], [nblm1, 2])
   !
-  data (se055(j), j = 1, 2)            / &
-                      9.4789, 8.4650                      /
+  real, parameter, dimension(2) :: se055 = [9.4789, 8.4650]
   !
-  data (sw055(j), j = 1, 2)            / &
-                      0.2093, 0.4390                      /
+  real, parameter, dimension(2) :: sw055 = [0.2093, 0.4390]
   !
-  data (g055(j), j = 1, 2)             / &
-                     0.3348, 0.6577                      /
+  real, parameter, dimension(2) :: g055 = [0.3348, 0.6577]
   !
   !----------------------------------------------------------------------c
   !     10000. is the unit scaled discussed in other aerosol routines    c
@@ -312,7 +300,7 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   end do ! loop 300
   !
   return
-end
+end subroutine bcaero4
 !> \file
 !> Compute optical properties for black carbon assuming that it is 50% hydrophylic
 !! and 50% hydrophobic.

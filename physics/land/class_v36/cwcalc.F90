@@ -21,6 +21,9 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   !     *                         moisture stores for freezing/
   !     *                         thawing.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, sphw, sphice, sphveg, clhmlt, clhvap
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -29,7 +32,6 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * i/o arrays.
   !
@@ -49,6 +51,7 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
   real :: hfrez !<
   real :: hconv !<
   real :: rconv !<
@@ -56,31 +59,6 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   real :: hmelt !<
   real :: sconv !<
   real :: hwarm !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !---------------------------------------------------------------------
   do i=il1,il2
     if (fi(i)>0.) then
@@ -139,4 +117,4 @@ subroutine cwcalc(tcan,raican,snocan,frainc,fsnowc,chcap, &
   end do ! loop 100
   !
   return
-end
+end subroutine cwcalc

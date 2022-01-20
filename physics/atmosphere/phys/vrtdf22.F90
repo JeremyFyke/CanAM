@@ -239,6 +239,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
   use phys_parm_defs, only : ap_rkxmin, &
                              ap_rkmn, &
                              ap_rkhmin, &
@@ -321,6 +323,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
   !
+  !     * scalars passed in call:
   real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
   real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
@@ -436,19 +439,24 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
   !
-  !     * scalars passed in call:
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real   , parameter :: gamrh = 6.00
+  real   , parameter :: gamrm = 6.00
+  real   , parameter :: beem = 10.0
+  real   , parameter :: alfah = 1.0
+  real   , parameter :: dvmins = 7.9
+  real   , parameter :: tice = 253.
+  integer, parameter :: msg = 0
   !
-  ! here is an example,
+  real, parameter :: prandtl_min = 1.
+  real, parameter :: prandtl_max = 3.
+  real :: xlmin
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     * switch to control tiling.
+  !
+  integer, parameter :: itilvrt = 1
   !==================================================================
   !
   !     * local scalars.
@@ -518,76 +526,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   !     * common block scalars.
   !
-  real :: ww
-  real :: twx
-  real :: ax
-  real :: asq
-  real :: grav
-  real :: rgas
-  real :: rgocp
-  real :: rgoasq
-  real :: cpres
-  real :: rgasv
-  real :: cpresv
-  common /params/ ww,     twx,   ax,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-
-  real :: pi
-  real :: rvord
-  real :: tfrez
-  real :: hs
-  real :: hv
-  real :: daylnt
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-
-  real :: rgasx
-  real :: rgasvx
-  real :: gravx
-  real :: sbc
-  real :: vkc
-  real :: ct
-  real :: vmin
-  common /class2/ rgasx,rgasvx,gravx,sbc,vkc,ct,vmin
-
-  real :: ap
-  real :: bp
-  real :: eps1
-  real :: eps2
-  common /eps   / ap,bp,eps1,eps2
-
-  real :: t1s
-  real :: t2s
-  real :: ai
-  real :: bi
-  real :: aw
-  real :: bw
-  real :: slp
-  common /htcp   / t1s, t2s, ai, bi, aw, bw, slp
-
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-  !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
   !
   integer :: lev1
   common /itoplw/ lev1
-  !
-  real   , parameter :: gamrh = 6.00
-  real   , parameter :: gamrm = 6.00
-  real   , parameter :: beem = 10.0
-  real   , parameter :: alfah = 1.0
-  real   , parameter :: rayon = 6.37122e06
-  real   , parameter :: dvmins = 7.9
-  real   , parameter :: tvfa = 0.608
-  real   , parameter :: tice = 253.
-  integer, parameter :: msg = 0
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.
@@ -599,24 +543,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !
-  !     * computes the ratio of latent heat of vaporization of
-  !     * water or ice to the specific heat of air at constant
-  !     * pressure cp.
-  !
-  real    :: tw
-  real    :: ti
-  tw(ttt)     = aw - bw * ttt
-  ti(ttt)     = ai - bi * ttt
-  !
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
-  real, parameter :: prandtl_min = 1.
-  real, parameter :: prandtl_max = 3.
-  real :: xlmin
   !
-  !     * switch to control tiling.
-  !
-  integer, parameter :: itilvrt = 1
   xlmin = ap_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
@@ -842,8 +771,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
                  qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                 pressg,crh,ztmst,grav,rgas,tvfa,tfrez, &
-                 tice,hv,hs,msg,il1,il2,ilg,ilev, &
+                 pressg,crh,ztmst, &
+                 tice,msg,il1,il2,ilg,ilev, &
                  lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &
@@ -1104,8 +1033,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * done outside.
 
     todt = ztmst
-    call abcvdm6 (a,b,c,cl,cdvlm,grav,il1,il2,ilg,ilev, &
-                  rgas,rkm,sgj,sgbj,shj,tsgb,todt,.true.)
+    call abcvdm6 (a,b,c,cl,cdvlm,il1,il2,ilg,ilev, &
+                  rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
                   tend,dsgj,raus,work,vint)
@@ -1195,9 +1124,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       if (modl_tracers(n)%phs /= 0 .or. n == ilwc .or. n == iiwc) then
 
         call abcvdq6 ( &
-                      a,b,c,cl, un ,cdvlt,grav, &
+                      a,b,c,cl, un ,cdvlt, &
                       il1,il2,ilg,ilev,ilev + 1,ilev, &
-                      rgas,rkx(1,1,n),shtj,shj,dshj, &
+                      rkx(1,1,n),shtj,shj,dshj, &
                       th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(1,2,n),zer,il1,il2,ilg,ilev, &
@@ -1229,9 +1158,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * vertical diffusion.
     !
     call abcvdq6 ( &
-                  a,b,c,cl,zer ,cdvlh,grav, &
+                  a,b,c,cl,zer ,cdvlh, &
                   il1,il2,ilg,ilev,ilev + 1,ilev, &
-                  rgas,rkh,shtj,shj,dshj, &
+                  rkh,shtj,shj,dshj, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
@@ -1245,9 +1174,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       end do
     end do
     call abcvdq6 ( &
-                  a,b,c,cl,zer ,cdvlh,grav, &
+                  a,b,c,cl,zer ,cdvlh, &
                   il1,il2,ilg,ilev,ilev + 1,ilev, &
-                  rgas,rkh,shtj,shj,dshj, &
+                  rkh,shtj,shj,dshj, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
@@ -1300,7 +1229,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                     cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
                     p(1,l),z(1,l),rrl(1,l),zer,x, &
                     almix,dhldz,drwdz,idum, &
-                    grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                     l,icall)
       !
       do il = il1,il2

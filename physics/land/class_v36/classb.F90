@@ -2,7 +2,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
                         thlrat,hcps,tcs,thfc,thlw,psiwlt, &
                         delzw,zbotw,algwv,algwn,algdv,algdn, &
                         sand,clay,orgm,soci,delz,zbot,sdepth, &
-                        isand,igdr,nl,nm,il1,il2,im,ig)
+                        isand,igdr,tcsand,nl,nm,il1,il2,im,ig)
   !
   !     * feb 09/15 - d.verseghy. new version for gcm18 and class 3.6:
   !     *                         - psiwlt is now a constant value
@@ -61,6 +61,10 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   !     *                         sand, clay and organic matter
   !     *                         content.
   !
+  use hydcon, only : hcpice, hcpfin, hcpsnd, hcpom, &
+                     tcice, tcfine, tcom, rhosol, rhoom, &
+                     thporg, throrg, thmorg, borg, psisorg, grksorg
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -71,9 +75,6 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: im !<
   integer, intent(in) :: ig !<
-  integer :: i !<
-  integer :: j !<
-  integer :: m !<
   !
   !     * output arrays.
   !
@@ -96,8 +97,8 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real, intent(inout) :: algdv (nl,nm) !<
   real, intent(inout) :: algdn (nl,nm) !<
   !
-  integer, intent(inout)                 :: isand (nl,nm,ig) !<
-  integer, intent(inout)                 :: igdr  (nl,nm) !<
+  integer, intent(inout)  :: isand (nl,nm,ig) !<
+  integer, intent(inout)  :: igdr  (nl,nm) !<
   !
   !     * input arrays.
   !
@@ -107,22 +108,15 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real, intent(in) :: delz  (ig) !<
   real, intent(in) :: zbot  (ig) !<
   real, intent(in) :: sdepth(nl,nm) !<
+  real, intent(in) :: tcsand !<
   !
   real, intent(in), dimension(nl,nm) :: soci !<
   !
-  real :: thporg (3) !<
-  real :: throrg (3) !<
-  real :: thmorg (3) !<
-  real :: borg   (3) !<
-  real :: psisorg(3) !<
-  real :: grksorg(3) !<
+  integer :: i !<
+  integer :: j !<
+  integer :: m !<
   !
   !     * temporary variables.
-  !
-  real :: alwv(20) !<
-  real :: alwn(20) !<
-  real :: aldv(20) !<
-  real :: aldn(20) !<
   !
   real :: vsand !<
   real :: vorg !<
@@ -134,49 +128,17 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real :: thfine !<
   real :: thorg !<
   !
-  !     * common block parameters.
-  !
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcfine !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpfin !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class3/ tcw,tcice,tcsand,tcfine,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpfin, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /class5/ thporg,throrg,thmorg,borg,psisorg,grksorg
-  !
-  data alwv /0.25,0.23,0.21,0.20,0.19,0.18,0.17,0.16,0.15,0.14,0.13, &
-            0.12,0.11,0.10,0.09,0.08,0.07,0.06,0.05,0.04/
-  data alwn /0.50,0.46,0.42,0.40,0.38,0.36,0.34,0.32,0.30,0.28,0.26, &
-            0.24,0.22,0.20,0.18,0.16,0.14,0.12,0.10,0.08/
-  data aldv /0.36,0.34,0.32,0.31,0.30,0.29,0.28,0.27,0.26,0.25,0.24, &
-            0.23,0.22,0.20,0.18,0.16,0.14,0.12,0.10,0.08/
-  data aldn /0.61,0.57,0.53,0.51,0.49,0.48,0.45,0.43,0.41,0.39,0.37, &
-            0.35,0.33,0.31,0.29,0.27,0.25,0.23,0.21,0.16/
+  real, dimension(20), parameter :: alwv = [0.25,0.23,0.21,0.20,0.19,0.18,0.17,0.16,0.15,0.14,0.13, &
+            0.12,0.11,0.10,0.09,0.08,0.07,0.06,0.05,0.04]
+  real, dimension(20), parameter :: alwn = [0.50,0.46,0.42,0.40,0.38,0.36,0.34,0.32,0.30,0.28,0.26, &
+            0.24,0.22,0.20,0.18,0.16,0.14,0.12,0.10,0.08]
+  real, dimension(20), parameter :: aldv = [0.36,0.34,0.32,0.31,0.30,0.29,0.28,0.27,0.26,0.25,0.24, &
+            0.23,0.22,0.20,0.18,0.16,0.14,0.12,0.10,0.08]
+  real, dimension(20), parameter :: aldn = [0.61,0.57,0.53,0.51,0.49,0.48,0.45,0.43,0.41,0.39,0.37, &
+            0.35,0.33,0.31,0.29,0.27,0.25,0.23,0.21,0.16]
   !---------------------------------------------------------------------
   !
+!  write(6,*) 'classb: tcsand=', tcsand
   do m=1,im
     do i=il1,il2
       igdr(i,m)=1
@@ -306,4 +268,4 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   end do ! loop 300
   !
   return
-end
+end subroutine classb

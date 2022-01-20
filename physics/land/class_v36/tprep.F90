@@ -128,6 +128,8 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   !     *                         land surface energy budget
   !     *                         calculations.
   !
+  use hydcon, only : hcpw, hcpice, hcpsnd, rhow, rhoice, tcw, tcice, tcsand, tcglac
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -137,8 +139,6 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
-  integer :: i !<
-  integer :: j !<
   !
   !     * output arrays.
   !
@@ -291,6 +291,8 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
   real :: satrat !<
   real :: thlsat !<
   real :: thisat !<
@@ -305,49 +307,6 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   real :: tsum1 !<
   real :: tsum2 !<
   real :: zsum !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !
   !----------------------------------------------------------------------
   !     * initialize 2-d and 3-d arrays.
@@ -670,4 +629,4 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   end do ! loop 600
   !
   return
-end
+end subroutine tprep

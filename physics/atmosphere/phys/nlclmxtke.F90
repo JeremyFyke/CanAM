@@ -5,8 +5,7 @@
 !
 subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                            shflx,thflx,cdm,cvsg,sigma,pressg,x, &
-                           dt,grav,rgas,tvfa,tfrez, &
-                           tice,hv,hs,msg,il1,il2,ilg,ilev, &
+                           dt,tice,msg,il1,il2,ilg,ilev, &
                            lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                            qint,tvppbl,tau,xint,sxflx, &
                            bcr,zer,qtn,hmnn, &
@@ -92,13 +91,11 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use phys_consts, only : grav, rgas, hs, hv, tvfa
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
   real, intent(in) :: dt
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  real, intent(in) :: hs
-  real, intent(in) :: hv
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -107,10 +104,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: tfrez
   real, intent(in) :: tice
-  real, intent(in) :: tvfa
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -166,11 +160,9 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
 
   integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
 
-  real :: a
   real :: acor1
   real :: acort
   real :: aratio
-  real :: b
   real :: buoy
   real :: csigma
   real :: denf1
@@ -182,8 +174,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real :: drdqv
   real :: dst
   real :: dz
-  real :: eps1
-  real :: eps2
   real :: eta
   real :: eta1
   real :: expm1
@@ -206,12 +196,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real :: qvnef
   real :: rfx
   real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
   real :: tn
   real :: tpot
   real :: tpv
@@ -239,17 +223,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   real, parameter :: qcwcrit = 0.
   real, parameter :: tauprp = 1.0
   real, parameter :: ysec = 0.999
@@ -258,14 +231,13 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, parameter :: alph=0.6
   !*oct19/28
   !
-  common /eps  / a,b,eps1,eps2
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  real, parameter :: pz3 = 0.03
+  !
+  !=======================================================================
+  !     * constants.
   !
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
-  real, parameter :: pz3 = 0.03
-  !=======================================================================
-  !     * constants.
   !
   expm1=exp(-1.)
   csigma=0.2
@@ -393,7 +365,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                      cvsg(1,l),qtnef,hmnnef,chi(1,l),cpm(1,l), &
                      p(1,l),z(1,l),rrl(1,l),zer,x, &
                      almix,dhldz,drwdz,idum, &
-                     grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                     dt,ilev,ilg,il1,il2,icvsg,isubg, &
                      l,icall)
     !
     do il=il1,il2
@@ -585,7 +557,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                     cvsg(1,l),qtnef,hmnnef,chi(1,l),cpm(1,l), &
                     p(1,l),z(1,l),rrl(1,l),zer,x, &
                     almix,dhldz,drwdz,idum, &
-                    grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                    dt,ilev,ilg,il1,il2,icvsg,isubg, &
                     l,icall)
     !
     do il=il1,il2
@@ -631,7 +603,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine nlclmxtke
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

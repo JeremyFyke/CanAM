@@ -4,14 +4,15 @@
 !! @author Routine author name(s)
 !
 
-subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
-                    lalma,mb,pressg,pcp,dt,rrl,a,b,eps1,eps2,grav, &
-                    rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg,il1,il2, &
-                    msg,msgg,ntrac,itrac,neqp,ntraca, &
-                    inh3,ihno3,io3,ico2,ipam,&
-                    phsrow,cscbrow,cscbrol,bcsrow,tcsrow, &
-                    cvmc,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
-                    scdn,slwc,isvconv,isvchem,saverad)
+subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
+                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
+                     ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
+                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
+                     xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
+  ! Additional optional variables used by gas-phase chemistry:
+                     chnrya, chnryb, irnpos)
+
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
   !     * may 01/2015 - m.lazare.    new version for gcm18:
@@ -192,7 +193,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !  ic * rgasv    gas constant of water vapour (=461.50).
   !  ic * rgocp    rgocp=rgas/cpres (=2./7.).
   !  w  * rhoa     atmospheric air density in kg/m3.
-  !  ic * rrl      latent heat of vapourization (=2.501e+06).
+  !  ic * hv      latent heat of vapourization (=2.501e+06).
   !  w  * ru       gathered scavenging rate for tracers in kg/kg/s.
   !  w  * rua      gathered scavenging rate for additional tracers in kg/kg/s.
   !  w  * sc       gathered in-cloud sources/sinks of tracers in kg/kg/s.
@@ -246,16 +247,14 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   !     ******************************************************************
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
   use tracers_info_mod, only: modl_tracers
+  use chem_params_mod,  only: jpwetr
+  use phys_parm_defs,   only: switch_gas_chem
 
   implicit none
-  real, intent(in) :: a
-  real, intent(in) :: b
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
+
   real, intent(in) :: dt
-  real, intent(in) :: eps1
-  real, intent(in) :: eps2
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -274,10 +273,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   integer, intent(inout) :: msgg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rrl
+  integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
@@ -301,7 +297,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntraca) :: xa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntra_cnv) :: xa !< Variable description\f$[units]\f$
   !
   !     * single-level i/o fields.
   !
@@ -317,6 +313,13 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
 
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
+
+  ! Optional variables for wet deposition in gas-phase chemical species
+  real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
+  integer, dimension(jpwetr), intent(in) :: irnpos
+  ! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  integer :: jk, ndx
 
   real :: aptmp
   real :: arg1
@@ -351,7 +354,6 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !     * local constants.
   !
   real, parameter :: gamma = 5.
-  real, parameter :: tvfa  = 0.608
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
@@ -393,9 +395,9 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real, dimension(ilg,ilev,ntrac)  :: xg
   real, dimension(ilg,ilev,ntrac)  :: ru
   real, dimension(ilg,ilev,ntrac)  :: sc
-  real, dimension(ilg,ilev,ntraca) :: xga
-  real, dimension(ilg,ilev,ntraca) :: xcta
-  real, dimension(ilg,ilev,ntraca) :: rua
+  real, dimension(ilg,ilev,ntra_cnv) :: xga
+  real, dimension(ilg,ilev,ntra_cnv) :: xcta
+  real, dimension(ilg,ilev,ntra_cnv) :: rua
   real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
   real, intent(in), dimension(ilg,ntrac)       :: xsrc
@@ -481,7 +483,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
       end if
       qst = eps1 * est/( p(il,l) - est)
       dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
-      hmn(il,l) = dsn(il,l) + rrl * min( q(il,l), qst)
+      hmn(il,l) = dsn(il,l) + hv * min( q(il,l), qst)
     end do
   end do ! loop 200
   !
@@ -513,7 +515,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
         end do
       end do
     end do ! loop 280
-    do n = 1,ntraca
+    do n = 1,ntra_cnv
       do l = msg+1,ilev
         do il = 1,ilgg
           xga(il,l,n)=xa(ishall(il),l,n)
@@ -642,7 +644,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
         end do ! loop 560
       end if
     end do ! loop 562
-    do n = 1,ntraca
+    do n = 1,ntra_cnv
       do l = msgg+1,ilev
         do il = 1,ilgg
           if ( l >= lmag(il) ) then
@@ -657,7 +659,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
-               pfg,tfe,iskip,rrl,grav,cpres,eps1,eps2,a,b,rgas, &
+               pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
                rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
   !
   !     * restrict vertical domain to levels with can be reached by
@@ -734,7 +736,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
         end do ! loop 660
       end if
     end do ! loop 665
-    do n = 1,ntraca
+    do n = 1,ntra_cnv
       do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
@@ -766,14 +768,15 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   call scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
               zg,pg,dg,ilev,ilevm,ilg,ilgg,msgg,ntrac,adef, &
-              ntraca,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
+              ntra_cnv,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
               lnb,fct,qstc,pfg,cond,auto,ru,rua, &
-              rrl,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
+              hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
               rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,isvconv,isvchem, &
-              dct,dzo,dt,qlwc,scdn,ipam)
+              dct,dzo,dt,qlwc,scdn,ipam, &
+              aqfrac, chnrya, chnryb )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !
@@ -802,9 +805,34 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
               dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
               wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
               ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
-              itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
+              itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk, &
               ishall,isvconv,isvchem )
+
+  if (switch_gas_chem) then
+  ! Write temporary log files
+  ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
+
+!    if (ilgg > 5) then
+!      il = 1 + (ilgg)/2
+!      write(6,*) "transc10: wet deposition out:"
+!      write(6,'(5i4)') il, ilgg, lnb(il), lcl(il), iskip(il)
+!      write(6,*) " "
+
+!      do n = 1, jpwetr
+!        ndx = irnpos(n)
+!        if (mynode == 5) then
+!          write(6,*) "transc10: Species n (ndx)", n,ndx,modl_tracers(ndx)%phs
+!          do jk = msg+2, ilev
+!            write(6,'(i3,1p11e12.4)') jk, tfe(il,jk), mc(il,jk), qlct(il,jk), &
+!                  wc(il,jk), auto(il,jk), aqfrac(il,jk,n), xg(il,jk,ndx), &
+!                  ru(il,jk,ndx), xf(il,jk,ndx), xct(il,jk,ndx), dxdt(il,jk,ndx)
+!          enddo
+!        endif
+!      enddo
+!    endif
+  endif
+
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.
@@ -815,7 +843,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
       cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
                             + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
       chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - rrl * qlct(il,l)) &
+                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
                             - dsnfo(il,l - 1))
     end if
   end do ! loop 710

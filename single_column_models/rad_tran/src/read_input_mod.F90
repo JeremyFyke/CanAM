@@ -425,6 +425,8 @@ contains
                                
     use read_config_file_mod, only : cfg_values
     
+    use sdet_mod, only : rrsq
+    
     implicit none
     
     ! Input
@@ -440,10 +442,6 @@ contains
     integer :: itile
     integer :: ijunk
 
-    real :: rrsq, cosd, sind
-
-    common /eccent/ rrsq,cosd,sind   
-    
     ! Open the ascii file
     open(unit=15,file=trim(infilename))
     
@@ -578,6 +576,8 @@ contains
                                nbs,    &
                                nbl
                                
+    use sdet_mod, only : rrsq
+    
     use read_config_file_mod, only : cfg_values
     use netcdf
     
@@ -606,10 +606,6 @@ contains
     
     character(len=maxlen_char) :: varname
 
-    real :: rrsq, cosd, sind
-
-    common /eccent/ rrsq,cosd,sind
-    
     ! Open the input file.
     
     call check(nf90_open(trim(infilename), nf90_nowrite, ncid))
@@ -814,6 +810,9 @@ contains
                                
     use read_config_file_mod, only : cfg_values
     
+    use phys_consts, only : grav, rgas
+    use sdet_mod, only : rrsq
+    
     implicit none
     
     ! Input
@@ -827,16 +826,6 @@ contains
     real :: rog ! ratio of gas constant to gravity
     real :: sh ! specific humidity [g/g]
     
-    ! Ugh.  To get the constants consistent with that used in the CanAM physics
-    ! I'll need to access the params common block here.  To be replaced!!!
-    
-    real :: ww, tw, a, asq, grav, rgas, rgocp, rgoasq, cpres, rgasv, cpresv
-    common /params/ ww, tw, a, asq, grav, rgas, rgocp, rgoasq, cpres, rgasv, cpresv
-
-    real :: rrsq, cosd, sind
-
-    common /eccent/ rrsq,cosd,sind   
-
     ! Compute the layer thickness in sigma level and the geometric thickness
     rog = rgas/grav
     do i_lay = 1, cfg%ilev

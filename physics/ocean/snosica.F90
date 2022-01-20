@@ -7,8 +7,10 @@ subroutine snosica(salb,csal, &
                    fsd,fsf,csd,csf, &
                    sno,ts,albs,gc,gta,sic,csz, &
                    rhon,gt,refsn,bcsn, &
-                   ilg,is,if,nbs,isnoalb)
+                   ilg,iis,iif,nbs,isnoalb)
   !
+  !     * feb 13/21 - m.lazare. removed special case where rhon=0.
+  !     *                       for sno>0., since fixed in oifprp10.
   !     * aug 06/19 - s.kharin/ modify definiton of snofac to handle
   !     *             m.lazare. rhon=0. cosmetic fix for cmip6; will
   !     *                       be looked at to avoid rhon=0 in next
@@ -30,6 +32,7 @@ subroutine snosica(salb,csal, &
   !
   !     * performs albedo calculations over sea-ice.
   !
+  use phys_consts, only : gtfsw, deni
   implicit none
   !
   !     * output or i/o fields:
@@ -57,23 +60,23 @@ subroutine snosica(salb,csal, &
   real, intent(in), dimension(ilg) :: bcsn !< Variable description\f$[units]\f$
 
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: is  !< Variable description\f$[units]\f$
-  integer, intent(in) :: if  !< Variable description\f$[units]\f$
+  integer, intent(in) :: iis  !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif  !< Variable description\f$[units]\f$
   integer, intent(in) :: nbs !< Variable description\f$[units]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  !     * melt pond albedoes for 4 spectral bands (based on
+  !     * ebert and curry (1993), assuming melt pond depth of 0.2m
   !
-  ! here is an example,
+  real, parameter :: albp1 = 0.27
+  real, parameter :: albp2 = 0.05
+  real, parameter :: albp3 = 0.05
+  real, parameter :: albp4 = 0.03
+  real, parameter :: puddle_max = 0.25
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
   !
@@ -108,25 +111,6 @@ subroutine snosica(salb,csal, &
   integer :: ib, i
   real :: zsnolim, zsnow, hice, x, timfac, puddle, dpuddle
   real :: alice1, alice2, alice3, alice4, dsnofac
-
-  !
-  ! Common block declarations
-  real :: pi,     rvord, tfrez,  hs,   hv,   daylnt
-  real :: csno,   cpack, gtfsw,  rkhi, sbc,  snomax
-  real :: coni,deni,sicmin,dfsic,conf
-
-  real :: albp1,albp2,albp3,albp4
-  real :: puddle_max
-
-  common /param1/ pi,     rvord, tfrez,  hs,   hv,   daylnt
-  common /param3/ csno,   cpack, gtfsw,  rkhi, sbc,  snomax
-  common /param5/ coni,deni,sicmin,dfsic,conf
-  !
-  !     * melt pond albedoes for 4 spectral bands (based on
-  !     * ebert and curry (1993), assuming melt pond depth of 0.2m
-  !
-  data albp1,albp2,albp3,albp4 /0.27, 0.05, 0.05, 0.03/
-  data puddle_max  / 0.25   /
   !-----------------------------------------------------------------------
   !     * check that the assumed band structure, currently 4 bands,
   !     * matches that of the external radiative model.
@@ -146,7 +130,7 @@ subroutine snosica(salb,csal, &
   csf_bb(:) = 0.0
 
   do ib = 1, nbs
-    do i = is, if
+    do i = iis, iif
       wdircta(i,ib) = fsd(i,ib)/(fsd(i,ib)+fsf(i,ib)+1.e-10)
       wdirctc(i,ib) = csd(i,ib)/(csd(i,ib)+csf(i,ib)+1.e-10)
       wdiffua(i,ib) = 1.0 - wdircta(i,ib)
@@ -169,7 +153,7 @@ subroutine snosica(salb,csal, &
   end do
   !
   if (isnoalb == 1) then ! compute from band means
-    do i = is, if
+    do i = iis, iif
       wdircta_bb(i) = fsd_bb(i)/(fsd_bb(i)+fsf_bb(i)+1.e-10)
       wdiffua_bb(i) = 1.0 - wdircta_bb(i)
       wdirctc_bb(i) = csd_bb(i)/(csd_bb(i)+csf_bb(i)+1.e-10)
@@ -177,7 +161,7 @@ subroutine snosica(salb,csal, &
     end do
   else if (isnoalb == 0) then ! have only total radiation.  should have same value in
     ! each band so just use first one.
-    do i = is, if
+    do i = iis, iif
       wdircta_bb(i) = fsd(i,1)/(fsd(i,1)+fsf(i,1)+1.e-10)
       wdiffua_bb(i) = 1.0 - wdircta_bb(i)
       wdirctc_bb(i) = csd(i,1)/(csd(i,1)+csf(i,1)+1.e-10)
@@ -185,7 +169,7 @@ subroutine snosica(salb,csal, &
     end do
   end if
 
-  do i=is,if
+  do i=iis,iif
 
     ! compute the sea-ice albedos, snow water equivalent and run-off in this loop. needed
     ! to perform this loop first so that appropriate fields can be passed to snow albedo
@@ -202,15 +186,11 @@ subroutine snosica(salb,csal, &
     !
     zsnolim=0.10
     if (sno(i)>0.0) then
-      if (rhon(i)==0.) then
+      zsnow=sno(i)/rhon(i)
+      if(zsnow >= (zsnolim-0.00001)) then
         snofac(i)=1.0
       else
-        zsnow=sno(i)/rhon(i)
-        if (zsnow>=(zsnolim-0.00001)) then
-          snofac(i)=1.0
-        else
-          snofac(i)=zsnow/zsnolim
-        end if
+        snofac(i)=zsnow/zsnolim
       end if
     else
       snofac(i)=0.0
@@ -280,7 +260,7 @@ subroutine snosica(salb,csal, &
   if (isnoalb == 1 .and. sum_c_flag > 0) then
     ! convert the units of the snow grain size and bc mixing ratio
     ! snow grain size from meters to microns and bc from kg bc/kg snow to ng bc/kg snow
-    do i = is,if
+    do i = iis,iif
       refsno(i) = refsn(i)*1.0e6
       if (rhon(i) > 0.0) then
         bcsno(i)  = (bcsn(i)/rhon(i))*1.0e12
@@ -297,12 +277,12 @@ subroutine snosica(salb,csal, &
                      refsno, &
                      sno, &
                      c_flag, &
-                     is, &
-                     if, &
+                     iis, &
+                     iif, &
                      ilg, &
                      nbs)
     do ib = 1, nbs
-      do i=is,if
+      do i=iis,iif
         if (c_flag(i) == 1) then
           alsnoa(i,ib) = alsnodif (i,ib)*wdiffua(i,ib) &
                          + alsnodir(i,ib)*wdircta(i,ib)
@@ -316,7 +296,7 @@ subroutine snosica(salb,csal, &
     end do ! loop 420
   end if
   !
-  do i=is,if
+  do i=iis,iif
     !
     !       * albedo calculations (4 bands).
     !
@@ -352,7 +332,7 @@ subroutine snosica(salb,csal, &
   end do ! loop 500
   !
   return
-end
+end subroutine snosica
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

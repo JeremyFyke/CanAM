@@ -20,6 +20,9 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   !     *                         class version 2.0 (with canopy).
   !     * apr 11/89 - d.verseghy. rain infiltration into snowpack.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice, clhmlt
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -28,7 +31,6 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * input/output arrays.
   !
@@ -50,6 +52,7 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
   real :: rain !<
   real :: hrcool !<
   real :: hrfrez !<
@@ -59,31 +62,6 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   real :: zfrez !<
   real :: wsncap !<
   real :: wavail !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !
   wsncap=0.04
   !      wsncap=0.0
@@ -177,4 +155,4 @@ subroutine sninfl(r,tr,zsnow,tsnow,rhosno,hcpsno,wsnow, &
   end do ! loop 100
   !
   return
-end
+end subroutine sninfl

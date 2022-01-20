@@ -42,18 +42,11 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !     *                             interpolate the emissions to the
   !     *                             model levels.
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: dul
-  real :: fact
-  real :: grav
   integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
   integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
   integer, intent(in) :: idms  !< Tracer index for dimethyl sulfide \f$[unitless]\f$
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -61,22 +54,9 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
   integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer :: jt
-  integer :: k
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: pom2oc
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rlh
-  real :: ruh
-  real :: tw
-  real :: wgt
-  real :: ww
   real, intent(in) :: ztmst
   !
   !     * input fields
@@ -94,6 +74,16 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !
   !     * internal work fields.
   !
+  real :: dul
+  real :: fact
+  integer :: il
+  integer :: jt
+  integer :: k
+  integer :: l
+  real :: pom2oc
+  real :: rlh
+  real :: ruh
+  real :: wgt
   real  , dimension(ilg,levwf)  :: eowa
   real  ,  dimension(ilg) :: t_ebwa
   real  ,  dimension(ilg) :: t_bwa
@@ -106,27 +96,13 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
   !
   !     * local array...
-  !
-  real, dimension(6) :: zref
-  !
   !     * height levels of input field used for interpolation.
   !
-  data zref /100., 500., 1000., 2000., 3000., 6000./
+  real, dimension(6), parameter :: zref = [100., 500., 1000., 2000., 3000., 6000.]
+  !==================================================================
+  !
   !----------------------------------------------------------------------
   pom2oc = 1.4
   do k = 1,levwf
@@ -251,7 +227,7 @@ subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !   --------------------------------------------------------------
   !
   return
-end
+end subroutine xtewf5
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

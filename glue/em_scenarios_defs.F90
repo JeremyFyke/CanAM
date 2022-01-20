@@ -6,6 +6,7 @@
 module em_scenarios_defs
 
    implicit none
+
    !--- Flag for aerosol run-time options to indicate how values are to be interpolated
    !--- it has the following meaning:
    !---         =   -1     continuously update from time series

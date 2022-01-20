@@ -30,6 +30,9 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
                                ghg_n2o_scn_mode, ghg_f11_scn_mode,  &
                                ghg_f12_scn_mode, ghg_f113_scn_mode, &
                                ghg_f114_scn_mode
+  !--- ghg constants used by the radiation
+  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                          f113_ppm, f114_ppm, set_mmr
 
   implicit none
 
@@ -80,17 +83,6 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   real*8, parameter, dimension(12) :: eom = (/  31.d0,  59.d0,  90.d0, 120.d0, &
     151.d0, 181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /) !<
 
-  !--- ghg constants used by the radiation
-  real :: solar_c !<
-  real :: co2_ppm !<
-  real :: ch4_ppm !<
-  real :: n2o_ppm !<
-  real :: f11_ppm !<
-  real :: f12_ppm !<
-  real :: f113_ppm !<
-  real :: f114_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !-----------------------------------------------------------------------
 
   !--- interpolate co2
@@ -211,8 +203,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
       co2_ppm = max ( 284.317*1.e-6, 1137.*1.e-6*( 0.99**delta_time) )
 #endif
 
-  call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                   f113_ppm, f114_ppm)
+  call set_mmr()
 
   if (mynode==0) then
     write(6,*)' '

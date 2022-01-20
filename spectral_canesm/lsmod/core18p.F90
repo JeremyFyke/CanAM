@@ -1,3 +1,13 @@
+module core18p_mod
+
+use physics_mod, only : physici
+use compak
+
+implicit none; private
+
+public :: core18p
+
+contains
 #include "cppdef_config.h"
 
 !> \file
@@ -6,18 +16,17 @@
 !! @author Routine author name(s)
 !
 
-subroutine core18p (j, ioff,  joff, ioffz, joffz, &
-                          four1p, nlevi, &
-                          envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
-                          lcsw,   lclw,  lscosp, alfmod, &
-                          il1,    il2,     il1z, il2z, lev, &
-                          ntrspec,     inp, iexplvol, ivtau, itradv, &
-                          igwd, nazmth,    nhar, &
-                          kount,    gmt,     day,     dt, &
-                          xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
-                          totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                          tscalj, scalj, &
-                          fourp1,  nlevo)
+subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
+                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
+                    lmam, lcsw, lclw,  lscosp, alfmod, &
+                    il1,    il2,  il1z, il2z, lev, &
+                    ntrspec,  inp, iexplvol, ivtau, itradv, &
+                    igwd, nazmth, nhar, &
+                    kount,    gmt,     day,     dt, &
+                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
+                    qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
+                    tscalj, scalj, fourp1,  nlevo, &
+                    physici_entry_checkpoint, physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
   !     * aug 13/2018 - m.lazare.    remove iocean and icemod in call to physici.
@@ -28,7 +37,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     *                            conservation with lakes.
   !     * jan 29/2018 - m.lazare.    initialize angle to due e-w for gsd
   !     *                            launching (phierow) to zero for agcm.
-  !     * nov 01/2017 - j. cole.     - add support for cmip6 stratospheric aerosols.
+  !     * nov 01/2017 - j. cole.    add support for cmip6 stratospheric aerosols
   !     * jan 27/2014 - m.lazare.    new version for gcm18:
   !     *                            - calls new compak12,comrow12,
   !     *                              unpack10,pack10,physici,psizes_18.
@@ -215,11 +224,19 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
+  use times_mod, only : kstart
+  use phys_consts, only : grav, rgas, pi, rayon
+  use physics_checksums, only : physici_signature_type
+  use phys_arrays_mod, only : phys_spectral_type
+
+  ! This switch is needed in pack10.h
+  use phys_parm_defs, only : switch_gas_chem
+
 #if defined use_cosp
-      use cosp_defs
+  use cosp_defs
 #endif
 #if (defined(pla) && defined(pam))
-      use compar
+  use compar
 #endif
   use tracers_info_mod, only: ico2
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar
@@ -283,7 +300,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
 !
-  real :: a
   real :: a1sgj
   real :: a2sgj
   real :: acg
@@ -291,7 +307,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: afact
   real :: ag
   real :: ah
-  real :: asq
   real :: b1sgj
   real :: b2sgj
   real :: bcg
@@ -301,14 +316,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: bwgk
   real :: cg
   real :: const
-  real :: cpres
-  real :: cpresv
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real :: daylnt
   real :: db
-  real :: delt
   real :: disc
   real :: dises
   real :: disp
@@ -323,15 +334,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: esg
   real :: estg
   real :: fac
-  real :: fc
-  real :: fp
-  real :: fps
-  real :: fs
-  real :: ft
-  real :: fx
-  real :: grav
-  real :: hs
-  real :: hv
   integer :: i
   integer :: ib
   integer :: icemod
@@ -340,17 +342,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: icsw
   integer :: icutoff
   integer :: id
-  integer :: iday
   integer :: idiv
   integer :: ie
   integer :: iepr
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
   integer :: il
   integer :: ilevx
   integer :: imdh
-  integer :: incd
   integer :: iocean
   integer :: iosic
   integer :: iowat
@@ -377,11 +376,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: ixp
   integer :: iyear
   integer :: jlatpr
-  integer :: kstart
-  integer :: ktotal
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -394,24 +390,19 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: lsr
   integer :: lsrtotal
   integer :: m
-  integer :: mday
-  integer :: mdayt
   integer :: mindex
   integer :: msg
   integer :: myrssti
   integer :: n
   integer :: nc4to8
-  integer :: ndays
-  integer :: newrun
   integer :: nlatx
-  integer :: nsecs
+  type(phys_spectral_type) :: phys_arrays
   integer :: ip
   integer :: it
   integer :: isr
   integer :: ize
   integer :: ibox
   real :: pg
-  real :: pi
   real :: pressg
   real :: psdlg
   real :: psdpg
@@ -426,11 +417,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: qsrcrat
   real :: qsrcrm1
   real :: rcdt
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rvord
   real :: savemon
   real :: saverad
   real :: scrit
@@ -445,7 +431,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: tctoff
   real :: tendfac
   real :: tficqm
-  real :: tfrez
   real :: tg
   real :: tracg
   real :: tracna
@@ -453,7 +438,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: trigs
   real :: trigsd
   real :: ttg
-  real :: tw
   real :: ug
   real :: utg
   real :: vg
@@ -461,7 +445,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
   real :: wx
   real :: xold
   real :: xsfx
@@ -473,8 +456,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
 
 #include "com15i.h"
 #include "com15pg.h"
-#include "compak12.h"
-#include "comrow12.h"
   !
   !     * i/o accumulation arrays.
   !
@@ -560,6 +541,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     ncs adding the below to get around old "equivalence"
   !     problem when using openmp (equivalence not allowed here)
   real :: tmp1d(ilgd * ilev) !<
+  type(physici_signature_type) :: physici_entry_checkpoint
+  type(physici_signature_type) :: physici_exit_checkpoint
 
   !===========================================================================
   !     * define advected timestep based on dt passed into core15pf, since dt
@@ -576,13 +559,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
-  !
-  !     * unpack pak arrays into row arrays.
-  !
-#include "unpack10.h"
+  call phys_arrays%constructor()
+  call phys_arrays%setup(ioff, il1, il2, ioffz, il1z, kount, kstart)
   !
   !     * calculate relevant arrays, to be passed to physics..
   !
+
   do i = il1,il2
     jl(i)      = nint(jlpak(ioff + i))
     ilsl(i)    = nint(ilslpak(ioff + i))
@@ -591,7 +573,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     wj(i)      = wjpak(ioff + i)
     dlon(i)    = dlonpak(ioff + i)
     radjn(i)   = radj(i)
-    arearow(i) = 4.0 * pi * (a ** 2) * wj(i) * flndrow(i)/(2.0 * real(lonsl))  ! m^2
+    arearow(i) = 4.0 * pi * (rayon ** 2) * wj(i) * phys_arrays%flndrow(i)/(2.0 * real(lonsl))  ! m^2
   end do
   !
   !     * zero out physics tendencies for resulting accumulation
@@ -627,7 +609,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                  ifax,trigs,nlatj,ilat,joff, &
                  sc(ixp(1)),sc(ixp(2))          )
 
-  call imvrai2 (ug,vg,psdlg,psdpg,cosj,ilg,lonp,ilev,a)
+  call imvrai2 (ug,vg,psdlg,psdpg,cosj,ilg,lonp,ilev,rayon)
   !
   do i = 1,lonp
     pressg(i) = exp(pressg(i))
@@ -659,7 +641,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
                     ag,bg, ah,bh, acg,bcg, ach,bch, pressg, &
                     ilev,ilev + 1,ilg,il1,il2,j,ptoit)
   !
-  call calcw (wg, ometrow, &
+  call calcw (wg, phys_arrays%ometrow, &
                   cg, ug, vg, tg, psdlg, psdpg, pressg, &
                   sgj, dsgj, dshj, dlnsgj, &
                   a1sgj, b1sgj, a2sgj, b2sgj, db, &
@@ -672,7 +654,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      qtpfrom(i) = qtpfrom(i) + &
+      phys_arrays%qtpfrom(i) = phys_arrays%qtpfrom(i) + &
                       pressg(i) * del(i,l)/grav * &
                       max(smin - esg(i,l),0.) * savemon * rcdt
     end do
@@ -682,7 +664,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     if (itradv(n) /= 0) then
       do l = 1,ilev
         do i = il1,il2
-          xtpfrom(i,n) = xtpfrom(i,n) + &
+          phys_arrays%xtpfrom(i,n) = phys_arrays%xtpfrom(i,n) + &
                               pressg(i) * del(i,l)/grav * &
                               max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
         end do
@@ -705,7 +687,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           do il = il1,il2
               ds  = max( smin - esg(il,l - msg) , 0. )
               dq = ds/dsodq
-              qtpfrow(il,l) = qtpfrow(il,l) + dq * rcdt * saverad
+              phys_arrays%qtpfrow(il,l) = phys_arrays%qtpfrow(il,l) + dq * rcdt * saverad
           end do
           end do
       end if
@@ -731,7 +713,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             do il = il1,il2
               dx  = max( xmin(n) - wtracg(il,l,n) , 0. )
               dq = dx/dxodq
-              xtpfrow(il,l,n) = xtpfrow(il,l,n) + dq * rcdt * saverad
+              phys_arrays%xtpfrow(il,l,n) = phys_arrays%xtpfrow(il,l,n) + dq * rcdt * saverad
             end do
             end do
           end if
@@ -780,7 +762,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       end if
 #if defined qconsav
               do i = il1,il2
-                qtpfrow(i,l)   = qtpfrow(i,l) + &
+                phys_arrays%qtpfrow(i,l)   = phys_arrays%qtpfrow(i,l) + &
                             qaddrol(i,l) * rcdt * saverad
               end do
 #endif
@@ -801,15 +783,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     do l = msg + 1,ilev
       do il = il1,il2
         qold  = qg(il,l)
-        afact = (1. - qsclm) * qsrcm * qwfmrol(il,l) + qsclm
+        afact = (1. - qsclm) * qsrcm * phys_arrays%qwfmrol(il,l) + qsclm
         qg(il,l) = qg(il,l) * (1. + (qsrcrm1 - 1.) * afact)
         dq    = qg(il,l) - qold
         const = del(il,l) * pressg(il) * fac
-        qtphrom(il) = qtphrom(il) + const * dq * savemon
+        phys_arrays%qtphrom(il) = phys_arrays%qtphrom(il) + const * dq * savemon
 #if defined qconsav
              dq2           = dq * dq
-             qtphrow(il,1) = qtphrow(il,1) + const * dq * saverad
-             qtphrow(il,2) = qtphrow(il,2) + const * dq2 * saverad
+             phys_arrays%qtphrow(il,1) = phys_arrays%qtphrow(il,1) + const * dq * saverad
+             phys_arrays%qtphrow(il,2) = phys_arrays%qtphrow(il,2) + const * dq2 * saverad
 #endif
       end do
     end do
@@ -855,7 +837,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
           end if
 #if defined xconsav
               do i = il1,il2
-                xtpfrow(i,l,n)   = xtpfrow(i,l,n) + &
+                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
               end do
 #endif
@@ -871,16 +853,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       do l = 1,ilev
         do il = il1,il2
           xold  = xg(il,l,n)
-          afact = (1. - xsclm(n)) * xsrcm(n) * xwfmrol(il,l,n) &
+          afact = (1. - xsclm(n)) * xsrcm(n) * phys_arrays%xwfmrol(il,l,n) &
                     + xsclm(n)
           xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
           dx    = xg(il,l,n) - xold
           const = del(il,l) * pressg(il) * fac
-          xtphrom(il,n)   = xtphrom(il,n)   + const * dx * savemon
+          phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
 #if defined xconsav
             dx2             = dx * dx
-            xtphrow(il,1,n) = xtphrow(il,1,n) + const * dx * saverad
-            xtphrow(il,2,n) = xtphrow(il,2,n) + const * dx2 * saverad
+            phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
+            phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
 #endif
         end do
       end do
@@ -902,33 +884,47 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
   !
-  phierow = 0.
+  phys_arrays%phierow = 0.
+  !
+  !     * set debug "HOOKS".
+  !
+  call physici_entry_checkpoint%capture( &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
   !
   !     * perform physics calculations.
   !
-  call physici (j,                                                                    &
-                    qg,     tg,     xg,     ug,     vg, pressg, wg,                   &
-                    qorow,  xorow,                                                    &
-                    qtg,    ttg,    xtg,    utg,    vtg,                              &
-                    sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                      &
-                    radjn,    arearow,  ilsl,     jl,   dlon,                         &
-                    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
-                    nazmth,   nhar,                                                   &
-                    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,             &
-                    lmam,   lcsw,   lclw, lscosp,                                     &
-                    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,         &
-                    ivtau,                                                            &
-                    kstart,  kount,    gmt,                                           &
-                    lev,    il1,    il2, itrac)
+  call physici (j, qg,     tg,     xg,     ug,     vg, pressg, wg,    &
+                qorow,  xorow,                                    &
+                qtg,    ttg,    xtg,    utg,    vtg,              &
+                sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,      &
+                radjn,    arearow,  ilsl,     jl,   dlon, envelop,  &
+                igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
+                nazmth,   nhar,                                   &
+                lmam,   lcsw,   lclw, lscosp,                                     &
+                icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau,  &
+                dtadv,   kount,    gmt,                                           &
+                lev,    il1,    il2,                    itrac, phys_arrays)
+
+  call physici_exit_checkpoint%capture(                             &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+
   !======================================================================
+  !
+  ! save instantaneous surface pressure for output
+
+  do il=il1,il2
+    phys_arrays%psrol(il)     = pressg(il)
+  end do ! il
+  !
   if (.not.speccor) then
     !
-    !       * if not running with spectral correction for hole-filling, we
-    !       * subtract off the hole-fill quantity before calculating the
-    !       * new model variable for moisture and tracers, and then set
-    !       * {qaddrol,xaddrol}=0 so that there will be no correction in
-    !       * spectral space.
-    !       * this option is ignored for "QHYB".
+    ! * If not running with spectral correction for hole-filling, we subtract
+    ! * the hole-fill quantity before calculating the new model variable for
+    ! * moisture and tracers. Then we set {qaddrol,xaddrol}=0 so that there
+    ! * will be no correction in spectral space.
+    ! * This option is ignored for "QHYB".
     !
     if (moist == nc4to8("   Q")) then
       do l = msg + 1,ilev
@@ -952,31 +948,28 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
     end do
   end if
   !
-  !     * model variable tendencies.
-  !     * ** note ! ** if not running with hybrid variable, typically
-  !     *             estg will be identical to qtg and wtractg will
-  !     *             be identical to xtg (assuming ilev=levs for
-  !     *             moisture.
+  ! * Model variable tendencies.
+  ! * ** note ! ** If not running with hybrid variable, typically ESTG will be
+  ! *              identical to QTG and WTRACTG will be identical to XTG
+  ! *              (assuming ilev=levs for moisture).
   !
   call tendcl8(estg,esg,qorow,ilg,il1,il2,ilev,levs, &
                    dtadv,moist,sref,spow)
   !
-  !     * calculate vertical integral of absolute value of hybrid moisture
-  !     * tendency.
+  ! * Calculate vertical integral of absolute value of hybrid moisture tendency.
   !
   do l = msg + 1,ilev
     do i = il1,il2
-      qtptrom(i) = qtptrom(i) + &
-                      pressg(i) * del(i,l)/grav * &
-                      max(estg(i,l),0.) * savemon
+      phys_arrays%qtptrom(i) = phys_arrays%qtptrom(i) + &
+                      pressg(i) * del(i,l)/grav * max(estg(i,l),0.) * savemon
     end do
   end do
   !
   do n = 1,ntrac
     !
-    !       * if species is not being advected, then value represents
-    !       * mixing ratio and therefore no conversion should be
-    !       * done. we trick this by calling routine with "   Q".
+    ! * If species is not being advected, then the value represents the mixing
+    ! * ratio and therefore no conversion should be done.
+    ! * We "trick" this by calling the routine with "   Q".
     !
     if (itradv(n) == 0 .or. xref(n) == 0.) then
       itrick = nc4to8("   Q")
@@ -984,27 +977,25 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
       itrick = itrvar
     end if
     call tendcl8(wtractg(1,1,n),wtracg(1,1,n),xorow(1,1,n), &
-                     ilg,il1,il2,ilev,ilev, &
-                     dtadv,itrick,xref(n),xpow(n))
+                 ilg,il1,il2,ilev,ilev, &
+                 dtadv,itrick,xref(n),xpow(n))
     !
-    !       * calculate vertical integral of absolute value of hybrid tracer
-    !       * tendency.
+    ! * Calculate vertical integral of absolute value of hybrid tracer tendency.
     !
     do l = 1,ilev
       do il = il1,il2
-        xtptrom(il,n) = xtptrom(il,n) + &
+        phys_arrays%xtptrom(il,n) = phys_arrays%xtptrom(il,n) + &
                           pressg(il) * del(il,l)/grav * &
                           max(wtractg(il,l,n),0.) * savemon
       end do
     end do
   end do
   !=======================================================================
-  !     * moisture conservation section.
+  ! * Moisture conservation section.
   !
   if (moist /= nc4to8("   Q")) then
     !
-    !       * calculate integrated sources/sinks for moisture conservation at
-    !       * next step.
+    ! Calculate integrated sources/sinks for moisture conservation at next step.
     !
     do l = 1,ilev
       do il = il1,il2
@@ -1014,34 +1005,34 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   end if
 #if defined qconsav
 !
-!     * calculate accumulated mean and variance of physics moisture source/sinks.
+! * calculate accumulated mean and variance of physics moisture source/sinks.
 !
-      do l = 1,ilev
-      do il = il1,il2
-        const         = del(il,l) * pressg(il) * fac
-        dq            = qtg(il,l) * dtadv
-        dq2           = dq * dq
-        qaddrow(il,1) = qaddrow(il,1) + const * dq * saverad
-        qaddrow(il,2) = qaddrow(il,2) + const * dq2 * saverad
-      end do
-      end do
+  do l = 1,ilev
+    do il = il1,il2
+      const         = del(il,l) * pressg(il) * fac
+      dq            = qtg(il,l) * dtadv
+      dq2           = dq * dq
+      phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
+      phys_arrays%qaddrow(il,2) = phys_arrays%qaddrow(il,2) + const * dq2 * saverad
+    end do
+  end do
 #endif
   !
 #if defined xconsav
 !
 !     * calculate accumulated variance of physics tracer source/sinks.
 !
-      do n = 1,ntrac
-      do l = 1,ilev
+  do n = 1,ntrac
+    do l = 1,ilev
       do il = il1,il2
         const           = del(il,l) * pressg(il) * fac
         dx              = xtg(il,l,n) * dtadv
         dx2             = dx * dx
-        xaddrow(il,1,n) = xaddrow(il,1,n) + const * dx * saverad
-        xaddrow(il,2,n) = xaddrow(il,2,n) + const * dx2 * saverad
+        phys_arrays%xaddrow(il,1,n) = phys_arrays%xaddrow(il,1,n) + const * dx * saverad
+        phys_arrays%xaddrow(il,2,n) = phys_arrays%xaddrow(il,2,n) + const * dx2 * saverad
       end do
-      end do
-      end do
+    end do
+  end do
 #endif
   !
   !     * calculate global integrals of moisture/tracer to be used
@@ -1063,8 +1054,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   do l = 1,ilev
     do il = il1,il2
-      qwfmrol(il,l) = qwf0rol(il,l)
-      qwf0rol(il,l) = abs(qtg(il,l))
+      phys_arrays%qwfmrol(il,l) = phys_arrays%qwf0rol(il,l)
+      phys_arrays%qwf0rol(il,l) = abs(qtg(il,l))
     end do
   end do
   !
@@ -1072,7 +1063,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        if (abs(xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
+        if (abs(phys_arrays%xwf0rol(il,l,n)) > 1.e-20) icutoff = 0
       end do
     end do
   end do
@@ -1084,7 +1075,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
-        xwfmrol(il,l,n) = xwf0rol(il,l,n)
+        phys_arrays%xwfmrol(il,l,n) = phys_arrays%xwf0rol(il,l,n)
         !
         !         * for general tracers, the tendency used for conservation is
         !         * based on mmr, but for co2 in the context of the carbon
@@ -1096,7 +1087,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
             tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
           end if
 #endif
-        xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
+        phys_arrays%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
       end do
     end do
   end do
@@ -1110,58 +1101,53 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !     * tractg.
   !
   call fillnab(tracna(1,inp),wtractg,tractg,dtadv,ioff, &
-                   ntrac,ntracn,ntrspec,itradv, &
-                   ilev,ip0j,ilg,il1,il2)
+                   ntrac,ntracn,ntrspec,itradv, ilev,ip0j,ilg,il1,il2)
   !
-  !     * finally, compute contributions to global integrals for this pass.
+  ! * finally, compute contributions to global integrals for this pass.
   !
-  call enerqx4(totenerj(1,4,j),qmomj(1,j),  qwf0rol,scalj(1,j), &
-                   tracolj (1,1,j),tmomj(1,1,j),xwf0rol,tscalj(1,1,j), &
-                   xorow,itrac,ntrac,iten, &
-                   qorow,pressg,iqen, &
-                   dshj,il1,il2,ilg,ilev,lonsl, &
-                   wj)
+  call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_arrays%qwf0rol,scalj(1,j), &
+               tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
+               xorow,itrac,ntrac,iten, qorow,pressg,iqen, &
+               dshj,il1,il2,ilg,ilev,lonsl, wj)
   call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
-                   totenerj(1,5,j),totenerj(1,6,j), &
-                   tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
-                   xref,itrac,ntrac,itrvar, &
-                   tficqj(1,j),  qaddrol, &
-                   pg,cg,tg,ug,vg,pressg, &
-                   moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
+               totenerj(1,5,j),totenerj(1,6,j), &
+               tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
+               xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
+               pg,cg,tg,ug,vg,pressg, &
+               moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
   !
-  !     * do quadrature for bwgk and qfso.
+  ! * Do quadrature for bwgk and qfso.
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)
-    bwgk(j) = bwgk(j) + wx * bwgkrol(il) * farerot(il,iulak)
-    qfso(j) = qfso(j) + wx * qfsorol(il) * farerot(il,iowat)
+    bwgk(j) = bwgk(j) + wx * phys_arrays%bwgkrol(il) * phys_arrays%farerot(il,iulak)
+    qfso(j) = qfso(j) + wx * phys_arrays%qfsorol(il) * phys_arrays%farerot(il,iowat)
   end do
   !
-  !     * do quadrature for xsfx and sampled xtvi
+  ! * Do quadrature for xsfx and sampled xtvi
   !
   do n = 1,ntrac
     do il = 1,lonp
       wx      = 0.5 * wj(il)/real(lonsl)
-      xsfx(n,j) = xsfx(n,j) + wx * xsfxrow(il,n)
-      xtvi(n,j) = xtvi(n,j) + wx * xtviros(il,n)
+      xsfx(n,j) = xsfx(n,j) + wx * phys_arrays%xsfxrow(il,n)
+      xtvi(n,j) = xtvi(n,j) + wx * phys_arrays%xtviros(il,n)
     end do
   end do
   !
-  !     * rescale tendency terms in old tradition.
+  ! * Rescale tendency terms in old tradition.
   !
-  call vraimap(vtg,utg,ilg,lonp,ilev,cosj,a)
+  call vraimap(vtg,utg,ilg,lonp,ilev,cosj,rayon)
   !
-  !     * fourier transform of physics grid tendencies.
+  ! * Fourier transform of physics grid tendencies.
   !
-  call fourb(fourp1,ttg,nlevo, &
-                 ilh,nlatj,ilat,joff,lmtotal, &
-                 lonsl,ifax,trigs, &
-                 sc(ixp(1)),sc(ixp(2))               )
+  call fourb (fourp1,ttg,nlevo, ilh,nlatj,ilat,joff,lmtotal, &
+              lonsl,ifax,trigs, sc(ixp(1)),sc(ixp(2)) )
 
   deallocate(sc)
+  call phys_arrays%destructor()
 
   return
-end
+end subroutine core18p
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -1174,3 +1160,4 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+end module core18p_mod

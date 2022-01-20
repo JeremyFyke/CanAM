@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine init_relax_parm(mynode)
+subroutine init_relax_parm(phys_parm_iu, mynode)
   !***********************************************************************
   ! read relaxation parameter values from a file named phys_parm
   !
@@ -20,6 +20,7 @@ subroutine init_relax_parm(mynode)
 
   !--- input
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
+  integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -33,12 +34,6 @@ subroutine init_relax_parm(mynode)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !--- local
-  integer :: phys_parm_iu !<
-  common/physparmiu/ phys_parm_iu
-  logical :: ok !<
-  integer, parameter :: verbose=2 !<
 
   !-----------------------------------------------------------------------
   !--- set the relaxation parameter defaults
@@ -140,20 +135,14 @@ subroutine init_relax_parm(mynode)
 
   !--- read relaxation parameters from a namelist
 
-  inquire(file='PHYS_PARM',exist=ok)
-  if (ok) then
-    rewind(phys_parm_iu)
-    read(phys_parm_iu,nml=relax_parm)
-    !        close(iu)
-    if (mynode==0) then
-      write(6,*)' '
-      write(6,relax_parm)
-      write(6,*)' '
-      call flush(6)
-    end if
-  else
-    write(6,*)'Namelist file PHYS_PARM is missing.'
-    call xit("INIT_RELAX_PARM",-1)
+  rewind(phys_parm_iu)
+  read(phys_parm_iu,nml=relax_parm)
+  !        close(iu)
+  if (mynode==0) then
+    write(6,*)' '
+    write(6,relax_parm)
+    write(6,*)' '
+    call flush(6)
   end if
 
 end subroutine init_relax_parm

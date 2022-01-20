@@ -11,7 +11,7 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
                     nh4row, nh4rol,                  &
                     il1,il2,ilg,levox,delt,gmt,iday,mday)
   !
-  !     * apr 25,2012 - y.peng.    new versiono for gcm16:
+  !     * apr 25,2012 - y.peng.    new version for gcm16:
   !     *                          add suz0,pdsf for new dust scheme.
   !     * feb 07,09 - k.vonsalzen. previous version intchem3 for gcm15h/i:
   !     *                          eost removed (now in separate

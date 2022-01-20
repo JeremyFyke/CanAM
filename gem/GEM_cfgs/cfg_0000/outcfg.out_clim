@@ -1,0 +1,17 @@
+ grid=1,core; 
+
+ levels=1,eta,-1;
+ levels=2,pres,[1000.,925.,850.,775.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,15.,10.,6.,4.,2.,1.];
+
+ steps=2,hour,<0,87600,6>; 
+ steps=3,hour,<0,87600,24>; 
+ steps=6,month,<0,24000,1>; 
+
+ sortie([ME,P0,PN]                                                       , grid, 1, levels, 1, steps, 2)
+ sortie([TT,GZ,HU,HR,UU,VV,WW]                                   , grid, 1, levels, 1, steps, 2)
+
+
+
+ sortie_p([DMSL,EDML,OSTL,UZ0L,PDSL,TROL,LGHT]                               , grid, 1, levels, 1, steps, 2)
+ sortie_p([FWAL,FAIR,H2OL,HNOL,NH3L,NH4L,NO3L]                               , grid, 1, levels, 1, steps, 2)
+ sortie_p([O3L,OHL,O3CL]                               , grid, 1, levels, 1, steps, 2)

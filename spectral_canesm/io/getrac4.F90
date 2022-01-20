@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                   indxa,latotal,lmtotal,lsrtotal,gll)
+subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                    indxa,latotal,lmtotal,lsrtotal,gll)
   !
   !     * nov 03/03 - m.lazare.   new version based on getrac3, which
   !     *                         calls new routine "GETSPEN" using
@@ -55,21 +55,22 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !==================================================================
 
   !--------------------------------------------------------------------------
-  if (itrac == 0)return
+  if (itrac == 0) return
   !
   do na = 1,ntraca
     n = indxa(na)
     if (modl_tracers(n)%ic == 1) then
       nam = nc4to8(modl_tracers(n)%name)
       do l = 1,ilev
-        call getspn(nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                    nc4to8("SPEC"),0,nam,lh(l),ok)
+        call getspn (nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
+                     nc4to8("SPEC"),0,nam,lh(l),ok)
       end do ! loop 200
     end if
   end do ! loop 300
+
   return
   !--------------------------------------------------------------------------
-end
+end subroutine getrac4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

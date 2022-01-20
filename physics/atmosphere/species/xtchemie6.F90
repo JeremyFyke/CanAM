@@ -1,17 +1,18 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Compute oxidation and wet scavenging of chemical species
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow, &
-                     th,qv,dqldt,dshj,shj,cszrow,pressg, &
+subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                      sfrc,ohrow,h2o2row,o3row,no3row, &
                      hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
                      wdls,slo3row,slhprow,phlrow,isvchem, &
                      wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,kount,ztmst,nlatj, &
-                     saverad,ntrac,ilg,il1,il2,ilev,lev)
+                     clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
+                     saverad,ntrac,ilg,il1,il2,ilev,lev, &
+  ! Additional optional variable required by gas-phase chemistry
+                     wflxrow)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -78,10 +79,15 @@ subroutine xtchemie6(xrow, &
   !
   !      externals
   !      ------------
-  !          *wetdep4* calculates the wet deposition
+  !          *wetdep4*       calculates wet deposition
+  !          *wetdep4gasphs* calculates wet deposition for gas-phase species
   !
-  use tracers_info_mod, only: modl_tracers, iso2, iso4, idms, ihpo, &
-                              issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
+  use phys_parm_defs,    only: switch_gas_chem
+  use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
+  use wetdep4gasphs_mod, only: wetdep4gasphs
+  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
+                               issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
+  use phys_consts, only : grav, rgas, rgasv
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -91,7 +97,6 @@ subroutine xtchemie6(xrow, &
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -106,6 +111,7 @@ subroutine xtchemie6(xrow, &
   !
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: zdayl  !< fraction of sunlit hours per day\f$[unitless]\f$
   !
   !     * species passed in vmr (dimensionless).
   !
@@ -146,42 +152,27 @@ subroutine xtchemie6(xrow, &
   real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
-  real :: a
-  real :: ai
-  real :: asq
+  ! Field required for wet deposition of gas-phase chemical species:
+  real, intent(out), dimension(ilg,nwflx) :: wflxrow
+
+  ! Local variables used when switch_gas_chem is on
+  integer :: ibcwash, jp
+  real :: prx1     !< 1/R_air for air density calculation, units J/kg/K
+  real :: rgcnst   !< Universal gas constant in units of (atm*m3)/(mol*K)
+  real :: chenry, tinv1
+
+  !
   real :: asrphob
   real :: asrso4
   real :: atmp
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
   real :: factcon
-  real :: grav
-  integer :: ii
   integer :: il
-  integer :: jj
   integer :: jk
   integer :: jt
-  integer :: lonsl
   integer :: niter
   real :: pcons2
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: slp
   real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: x
   real :: y
   real :: zavo
@@ -231,7 +222,6 @@ subroutine xtchemie6(xrow, &
   real :: ztk23b
   real :: ztk3
   real :: ztpq
-  real :: zvdayl
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
@@ -273,7 +263,6 @@ subroutine xtchemie6(xrow, &
   real  ,  dimension(ilg)  :: zsumo3
   real  ,  dimension(ilg)  :: zxtp1
   real  ,  dimension(ilg)  :: zza
-  real  ,  dimension(ilg)  :: zdayl
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -300,34 +289,19 @@ subroutine xtchemie6(xrow, &
   integer, dimension(ilg)       :: ilwcp
   integer, dimension(ilg)       :: ichem
   !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  !
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
   real, parameter :: ytau = 1800.
-  !
-  real, parameter :: one = 1.
   real, parameter :: plarge = 1.e+02
-  real, parameter :: zero = 0.
   real, parameter :: zfarr1 = 8.e+04
   real, parameter :: zfarr2 = -3650.
   real, parameter :: zfarr3 = 9.7e+04
   real, parameter :: zfarr4 = 6600.
+  !==================================================================
+  !
+  real, parameter :: one = 1.
+  real, parameter :: zero = 0.
   !=======================================================================
   !
   !     define function for changing the units
@@ -445,7 +419,7 @@ subroutine xtchemie6(xrow, &
     end do ! loop 210
   end do ! loop 212
   !
-  !   calculates processes which are diferent inside and outside of clouds
+  !   calculates processes which are different inside and outside of clouds
   !
   jt = iso4
   do jk = 1,ilev
@@ -509,11 +483,11 @@ subroutine xtchemie6(xrow, &
                agthno3,  agtnh3,   achpa, antso2,  antho2, &
                antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
                zclf,   kcalc,      th,     qv,     shj, &
-               pressg,     thg,    rgas,   eps1,   dqldt, &
+               pressg,     thg,    dqldt, &
                ztmst,  zxtp1c,  zso4, za21, za22, zza, &
                ilwcp,   ichem, &
                slo3row, slhprow,  phlrow, saverad, &
-               lev, isvchem,    grav,    dshj, &
+               lev, isvchem,    dshj, &
                wrk1,    wrk2,    wrk3, zhenry)
   !
   !    calculate the wet deposition
@@ -621,27 +595,114 @@ subroutine xtchemie6(xrow, &
   end do ! loop 354
   !   end of tracer loop
   !
-  !   oxidation with oh
+  if (switch_gas_chem) then
+  ! Calculate wet deposition for the gas-phase chemical species
+
+    do jp = 1, jpwetr
+    ! Calculate in-cloud (ZXTP1C) and clear-sky (ZXTP10) concentrations
+    ! from the grid-cell average and the cloud/clear-sky ratio (SFRC)
+      jt = irnpos(jp)
+
+      do jk = 1, ilev
+        do il = il1, il2
+          zxtp10(il,jk) = xrow(il,jk+1,jt) /    &
+                        (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
+          zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+        enddo
+      enddo
+      xcld(:,:,jt) = zxtp1c(:,:)
+      xclr(:,:,jt) = zxtp10(:,:)
+     ! zdep3d(:,:)  = 0.0
+      zdep3d = 0.0
+
+      ! Calculate the fraction of gas-phase species in cloud water
+      !
+      ! The standard form of Henry's Law gives H_cp as H_cp = c_aqueous / P,
+      ! where c_aqueous has units of mol/L and P (partial pressure of the gas)
+      ! is in atmospheres.
+      !
+      ! Using the ideal gas law (P = RTn/V, with R = 8.2057E-05 atm m^3/K/mol)
+      ! Henry's Law can be expressed as: Hcp*R*T = c_aq / (n/V)
+      ! where n/V has units of mol/m^3
+      !
+      ! The amount of the species in cloud water will be c_aq * LWC,
+      ! with cloud liquid water (LWC) in units of L/m^3 (or kg-H2O/m^3 air)
+      ! and the ratio c_aq/c_gas = Hcp * R * T * LWC
+      !
+      ! Here we calculate the fraction in the aqueous phase as:
+      !                                           1.0
+      !     (1 - c_gas/(c_aq+c_gas)) = 1 - -------------------
+      !                                    1 + Hcp x R x T x LWC
+      !
+      ! Note conversion of cloud water (zmlwc) from kg H2O/kg air to kg H2O/m^3
+      ! by multiplication by air density:
+      ! rho_air (kg/m^3) = PV/RT, with R=287.058 for air
+      !
+      ! Highly soluble species are treated with the ELSE condition that assumes
+      ! almost all of the species is in the aqueous phase.
+      if (chnrya(jp) > 0.0) then
+        zhenry(:,:) = 0.0
+        rgcnst = 8.2057E-05     ! R with units of (atm m^3)/(mol K)
+        prx1   = 1.0/287.058    ! 1/R_air J/kg/K for air density calculation
+        tinv1  = 1.0/298.0
+
+        do jk = 1, ilev
+          do il = il1, il2
+            if (zmlwc(il,jk) > zmin) then
+              chenry = chnrya(jp) * exp(chnryb(jp) * (1.0/th(il,jk) - tinv1))
+              zhenry(il,jk) = 1.0 - 1.0 / (rgcnst * chenry * shj(il,jk)  &
+                            * pressg(il) * prx1 * zmlwc(il,jk) + 1.0)
+            endif
+          enddo
+        enddo
+      else
+        zhenry(:,:) = 0.999
+      endif
+
+      ! Set flag for whether below-cloud removal is to be calculated
+      ! Currently this is only done for highly soluble species to ensure
+      ! that saturation is not a problem.
+      ibcwash=1
+      if (chnrya(jp) > 0.0) ibcwash = 0
+
+      call wetdep4gasphs (zxtp10, zxtp1c, dshj, shj, pressg, th, zmratep,  &
+                          zmlwc, zfrain, zdep3d, zclf,clrfr, zhenry,zfevap, &
+                          pdclr,pdcld, ztmst,pcons2,ibcwash, ilg,il1,il2,ilev)
+
+      ! Modified approach to passing forward tendencies, reflecting the fact
+      ! that ZXTP10 and ZXTP1C are not modified in WETDEP4GASPHS
+      do jk = 1, ilev
+        do il = il1, il2
+          zxte(il,jk,jt) = -1.0 * zdep3d(il,jk) * pqtmst
+          xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
+          xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
+        enddo
+      enddo
+
+      if (jt == irnpos(5)) then  ! irnpos(5)=itn5, the tracer index for HNO3
+        do il = il1, il2
+          atmp = 0.0
+          do jk = 1, ilev
+            atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
+          enddo
+          wflxrow(il,1) = wflxrow(il,1) + saverad*atmp*pcons2*pressg(il)
+        enddo
+      endif
+
+      if (jt == irnpos(2)) then  ! irnpos(2)=itn7, the tracer index for HNO4
+        do il = il1, il2
+          atmp = 0.0
+          do jk = 1, ilev
+            atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
+          enddo
+          wflxrow(il,2) = wflxrow(il,2) + saverad*atmp*pcons2*pressg(il)
+        enddo
+      endif
+
+    enddo     ! end loop JP=1,JPWETR over gas-phase species
+  endif  ! end conditional on switch_gas_chem
   !
-  !
-  !     * calculate the day-length.
-  !
-  lonsl = il2/nlatj
-  do jj = 1,nlatj
-    zvdayl = 0.
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      if (cszrow(il) > 0.) then
-        zvdayl = zvdayl + 1.
-      end if
-    end do ! loop 401
-    if (zvdayl > 0.) zvdayl = real(lonsl)/zvdayl
-    !
-    do ii = 1,lonsl
-      il = ii + (jj - 1) * lonsl
-      zdayl(il) = zvdayl
-    end do ! loop 402
-  end do ! loop 403
+  ! Oxidation with OH
   !
   jt = iso2
   !   day-time chemistry
@@ -714,26 +775,81 @@ subroutine xtchemie6(xrow, &
     end do ! loop 414
   end do ! loop 416
   !
-  do jt = 1,ntrac
-    do jk = 1,ilev
-      do il = il1,il2
-        xrow(il,jk + 1,jt) = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
-        xrow(il,jk + 1,jt) = max(xrow(il,jk + 1,jt),zero)
-        if (modl_tracers(jt)%wet /= 0 .and. xrow(il,jk + 1,jt) > zmin &
-            .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. &
-            jt /= ihpo) then
-          if (xclr(il,jk,jt) > zmin) then
-            sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
-            sfrc(il,jk,jt) = min(plarge,max(1./plarge,sfrc(il,jk,jt)))
+  do jt = 1, ntrac
+    if (switch_gas_chem) then
+    ! Revised logic regarding the calculation of cloudy to clear sky ratios.
+    ! Update the concentrations:
+      do jk = 1, ilev
+        do il = il1, il2
+          xrow(il,jk+1,jt) = xrow(il,jk+1,jt) + zxte(il,jk,jt)*ztmst
+          xrow(il,jk+1,jt) = max(xrow(il,jk+1,jt),zero)
+        enddo
+      enddo
+
+      if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
+        do jk=1,ilev
+          do il=il1,il2
+            if (xrow(il,jk+1,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+              if (xclr(il,jk,jt) > zmin ) then
+                sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
+                sfrc(il,jk,jt) = min(plarge, max(1.0/plarge,sfrc(il,jk,jt)))
+              else
+                sfrc(il,jk,jt) = plarge
+              endif
+            else
+                sfrc(il,jk,jt) = 1.0
+            endif
+          enddo
+        enddo
+      else
+        sfrc(:,:,jt) = 1.0
+      endif
+
+    else  ! default calculation when switch_gas_chem=F
+      do jk = 1, ilev
+        do il = il1, il2
+
+          xrow(il,jk + 1,jt) = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
+          xrow(il,jk + 1,jt) = max(xrow(il,jk + 1,jt),zero)
+          if (modl_tracers(jt)%wet /= 0 .and. xrow(il,jk + 1,jt) > zmin &
+              .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. &
+              jt /= ihpo) then
+            if (xclr(il,jk,jt) > zmin) then
+              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
+            else
+              sfrc(il,jk,jt) = plarge
+            end if
           else
-            sfrc(il,jk,jt) = plarge
+            sfrc(il,jk,jt) = 1.0
           end if
-        else
-          sfrc(il,jk,jt) = 1.
-        end if
-      end do ! loop 420
-    end do ! loop 421
-  end do ! loop 422
+        enddo ! loop 420
+      enddo   ! loop 421
+    endif     ! end conditional on logical switch_gas_chem
+  enddo       ! end outer loop 422 over JT=1,NTRAC
+  !
+  if (switch_gas_chem) then
+    ! Calculate SFRC for gas-phase species that wet deposit because
+    ! these species have ITRWET=0
+
+    do jp = 1, jpwetr
+      jt = irnpos(jp)
+      do jk = 1, ilev
+        do il = il1, il2
+          if (xrow(il,jk+1,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+            if (xclr(il,jk,jt) > zmin) then
+              sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
+              sfrc(il,jk,jt) = min( plarge, max(1.0/plarge,sfrc(il,jk,jt)) )
+            else
+              sfrc(il,jk,jt) = plarge
+            endif
+          else
+            sfrc(il,jk,jt) = 1.0
+          endif
+        enddo
+      enddo
+    enddo
+  endif
   !
   return
 end subroutine xtchemie6

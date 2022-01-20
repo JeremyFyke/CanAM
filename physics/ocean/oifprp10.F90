@@ -3,10 +3,12 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine oifprp10(sno,evapf,qg,albs, & ! output
-                          snow,gt,gc,ps, & ! input
-                          delt,ilg,is,if)
+subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
+                          snow,gt,gc,ps,    &   ! input
+                          delt,ilg,iis,iif)
   !
+  !     * feb 13/21 - m.lazare. pass in snow density and define to lim2
+  !                       value when new snow falls.
   !     * may 06/14 - m.lazare. new version for gcm18+:
   !     *                       based on oifprp9 but only calculations
   !     *                       left are for evapf,qg, updating
@@ -20,14 +22,16 @@ subroutine oifprp10(sno,evapf,qg,albs, & ! output
   !
   !     * performs preliminary calculations over open water and sea-ice.
   !
+  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
   implicit none
   !
   !     * output or i/o fields:
   !
-  real, intent(inout), dimension(ilg) :: sno !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg)   :: evapf !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg)   :: qg !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg)   :: albs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sno    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: evapf  !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: qg     !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: albs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: dens   !<Variable description\f$[units]\f$
   !
   !     * input fields:
   !
@@ -37,11 +41,9 @@ subroutine oifprp10(sno,evapf,qg,albs, & ! output
   real, intent(in), dimension(ilg) :: ps !< Variable description\f$[units]\f$
   !
   real, intent(in) :: delt !< Variable description\f$[units]\f$
-  real :: fracw !< Variable description\f$[units]\f$
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: is !< Variable description\f$[units]\f$
-  integer, intent(in) :: if !< Variable description\f$[units]\f$
-  integer :: i !< Variable description\f$[units]\f$
+  integer, intent(in) :: iis !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -57,29 +59,8 @@ subroutine oifprp10(sno,evapf,qg,albs, & ! output
   !==================================================================
 
 
-  real :: a !<
-  real :: b !<
-  real :: eps1 !<
-  real :: eps2 !<
-  real :: t1s !<
-  real :: t2s !<
-  real :: ai !<
-  real :: bi !<
-  real :: aw !<
-  real :: bw !<
-  real :: slpe !<
-  common /eps/ a,b,eps1,eps2
-  common /htcp  / t1s,t2s,ai,bi,aw,bw,slpe
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  real :: rw1 !<
-  real :: rw2 !<
-  real :: rw3 !<
-  real :: ri1 !<
-  real :: ri2 !<
-  real :: ri3 !<
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  integer :: i !< Variable description\f$[units]\f$
+  real :: fracw !< Variable description\f$[units]\f$
   !
   !     * in-line functions:
   !
@@ -99,7 +80,7 @@ subroutine oifprp10(sno,evapf,qg,albs, & ! output
   esteff(ttt,uuu) = uuu*esw(ttt) + (1.-uuu)*esi(ttt)
   q(eee,p,eps1,eps2)=eps1*eee/(p-eps2*eee)
   !-----------------------------------------------------------------------
-  do i=is,if
+  do i=iis,iif
     !
     !       * ground evaporation efficiency.
     !       * =1. over open water and pack ice, gc=0.,1.
@@ -118,19 +99,23 @@ subroutine oifprp10(sno,evapf,qg,albs, & ! output
     est=esteff(gt(i),fracw)
     qg(i)=q(est, .01*ps(i), eps1, eps2)
     !
-    !       * update snow amount and possibly snow albedo.
+    !       * update snow amount and possibly snow albedo and snow density
     !       * snow accumulates over pack ice.
     !
     if (gc(i)==1.) then
-      if (snow(i)>0.) then
+      dens(i)=0.
+      if (snow(i) > 0.) then
         sno(i)=sno(i)+snow(i)*delt
         albs(i)=0.84
+      endif
+      if(sno(i) > 0.) then
+           dens(i)=330.
       end if
     end if
   end do ! loop 100
   !--------------------------------------------------------------------
   return
-end
+end subroutine oifprp10
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

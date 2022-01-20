@@ -1,41 +1,41 @@
 subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
-                         thicec, thiceg, hcpc,   hcpg,   tctopc, tcbotc, tctopg, tcbotg, &
-                         gzeroc, gzerog, gzrocs, gzrogs, g12c,   g12g,   g12cs,  g12gs, &
-                         g23c,   g23g,   g23cs,  g23gs,  qfrezc, qfrezg, qmeltc, qmeltg, &
-                         evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
-                         raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
-                         tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
-                         iterct, cdh,    cdm,    qsens,  tflux,  qevap,  evap, &
-                         evppot, acond,  evapb,  gt,     qg, &
-                         st,     su,     sv,     sq,     srh, &
-                         gtbs, sfcubs, sfcvbs, ustarbs, &
-                         fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
-                         hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg,   hmfc,   hmfn, &
-                         htcc,   htcs,   htc,    qfcf,   qfcl,   drag,   wtable, ilmo, &
-                         ue,     hbl,    tac,    qac,    zrefm,  zrefh,  zdiagm, zdiagh, &
-                         vpd,    tadp,   rhoair, qswinv, qswini, qlwin,  uwind,  vwind, &
-                         ta,     qa,     padry,  fc,     fg,     fcs,    fgs,    rbcoef, &
-                         fsvf,   fsvfs,  pressg, vmod,   alvscn, alircn, alvsg,  alirg, &
-                         alvscs, alircs, alvssn, alirsn, alvsgc, alirgc, alvssc, alirsc, &
-                         trvscn, trircn, trvscs, trircs, rc,     rcs,    wtrg,   qlwavg, &
-                         frainc, fsnowc, fraics, fsnocs, cmassc, cmascs, disp,   disps, &
-                         zomlnc, zoelnc, zomlng, zoelng, zomlcs, zoelcs, zomlns, zoelns, &
-                         tbar,   thliq,  thice,  tpond,  zpond,  tbase,  tcan,   tsnow, &
-                         zsnow,  rhosno, wsnow,  thpor,  thlret, thlmin, thfc,   thlw, &
-                         trsnowc, trsnowg, alsno, fssb,  froot,  froots, &
-                         radj,   pcpr,   hcps,   tcs,    tsfsav, delz,   delzw,  zbotw, &
-                         ftemp,  fvap,   rib, &
-                         isand, &
-                         ailcg,          ailcgs,         fcanc,          fcancs, &
-                         co2conc,        co2i1cg,        co2i1cs,        co2i2cg, &
-                         co2i2cs,        coszs,          xdiffus,        slai, &
-                         ictem,          ictemmod,       rmatctem,       fcancmx, &
-                         l2max,          nol2pfts,       cfluxcg,        cfluxcs, &
-                         ancsveg,        ancgveg,        rmlcsveg,       rmlcgveg, &
-                         tcsnow, gsnow, &
-                         itc,    itcg,   itg,    ilg,    il1,il2,jl,n,   ic, &
-                         ig,     izref,  islfd,  nlandcs,nlandgs,nlandc, nlandg, nlandi, &
-                         nbs, isnoalb)
+              thicec, thiceg, hcpc,   hcpg,   tctopc, tcbotc, tctopg, tcbotg, &
+              gzeroc, gzerog, gzrocs, gzrogs, g12c,   g12g,   g12cs,  g12gs, &
+              g23c,   g23g,   g23cs,  g23gs,  qfrezc, qfrezg, qmeltc, qmeltg, &
+              evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
+              raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
+              tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
+              iterct, cdh,    cdm,    qsens,  tflux,  qevap,  evap, &
+              evppot, acond,  evapb,  gt,     qg, &
+              st,     su,     sv,     sq,     srh, &
+              gtbs, sfcubs, sfcvbs, ustarbs, &
+              fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
+              hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg,   hmfc,   hmfn, &
+              htcc,   htcs,   htc,    qfcf,   qfcl,   drag,   wtable, ilmo, &
+              ue,     hbl,    tac,    qac,    zrefm,  zrefh,  zdiagm, zdiagh, &
+              vpd,    tadp,   rhoair, qswinv, qswini, qlwin,  uwind,  vwind, &
+              ta,     qa,     padry,  fc,     fg,     fcs,    fgs,    rbcoef, &
+              fsvf,   fsvfs,  pressg, vmod,   alvscn, alircn, alvsg,  alirg, &
+              alvscs, alircs, alvssn, alirsn, alvsgc, alirgc, alvssc, alirsc, &
+              trvscn, trircn, trvscs, trircs, rc,     rcs,    wtrg,   qlwavg, &
+              frainc, fsnowc, fraics, fsnocs, cmassc, cmascs, disp,   disps, &
+              zomlnc, zoelnc, zomlng, zoelng, zomlcs, zoelcs, zomlns, zoelns, &
+              tbar,   thliq,  thice,  tpond,  zpond,  tbase,  tcan,   tsnow, &
+              zsnow,  rhosno, wsnow,  thpor,  thlret, thlmin, thfc,   thlw, &
+              trsnowc, trsnowg, alsno, fssb,  froot,  froots, &
+              radj,   pcpr,   hcps,   tcs,    tsfsav, delz,   delzw,  zbotw, &
+              ftemp,  fvap,   rib, &
+              isand, &
+              ailcg,          ailcgs,         fcanc,          fcancs, &
+              co2conc,        co2i1cg,        co2i1cs,        co2i2cg, &
+              co2i2cs,        coszs,          xdiffus,        slai, &
+              ictem,          ictemmod,       rmatctem,       fcancmx, &
+              l2max,          nol2pfts,       cfluxcg,        cfluxcs, &
+              ancsveg,        ancgveg,        rmlcsveg,       rmlcgveg, &
+              tcsnow, gsnow, &
+              itc,    itcg,   itg,    ilg,    il1,il2,jl,n,   ic, &
+              ig,     izref,  islfd,  nlandcs,nlandgs,nlandc, nlandg, nlandi, &
+              nbs, isnoalb, vdragat, vdrbgat, vdrcgat)
   !
   !     * aug 04/15 - m.lazare.   split froot into two arrays, for canopy
   !     *                         areas with and without snow.
@@ -169,6 +169,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   !     * nov 05/93 - m.lazare.   add new diagnostic output field: drag.
   !     * jul 27/93 - d.verseghy/m.lazare. previous version classto.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, grav, cpres, sbc, vkc, vmin, &
+                     hcpw, hcpice, rhow, rhoice, sphair
+  use tsolve_mod, only : tsolve
+  use phys_parm_defs, only : switch_gas_chem
+
   implicit none
   !
   !     * integer :: constants.
@@ -178,7 +184,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(inout) :: nlandc !<
   integer, intent(inout) :: nlandg !<
   integer, intent(inout) :: nlandi !<
-  integer :: isnow !<
   integer, intent(in) :: n !<
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
@@ -194,8 +199,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: izref !<
   integer, intent(in) :: islfd !<
-  integer :: i !<
-  integer :: j !<
   !
   !     * output fields.
   !
@@ -217,7 +220,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: tsfsav(ilg,4) !<
   !
   real, intent(in) :: gzeroc(ilg) !<
-  real, intent(in) :: gzerog(ilg) !<
+  real, intent(inout) :: gzerog(ilg) !<
   real, intent(in) :: gzrocs(ilg) !<
   real, intent(in) :: gzrogs(ilg) !<
   real, intent(in) :: g12c  (ilg) !<
@@ -229,9 +232,9 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(in) :: g23cs (ilg) !<
   real, intent(in) :: g23gs (ilg) !<
   real, intent(in) :: qfrezc(ilg) !<
-  real, intent(in) :: qfrezg(ilg) !<
+  real, intent(inout) :: qfrezg(ilg) !<
   real, intent(in) :: qmeltc(ilg) !<
-  real, intent(in) :: qmeltg(ilg) !<
+  real, intent(inout) :: qmeltg(ilg) !<
   real, intent(inout) :: evapc (ilg) !<
   real, intent(inout) :: evapcg(ilg) !<
   real, intent(inout) :: evapg (ilg) !<
@@ -308,7 +311,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: fvap  (ilg) !<
   real, intent(inout) :: rib   (ilg) !<
   !
-  integer, intent(in), dimension(ilg,6,50) :: iterct !<
+  integer, intent(inout), dimension(ilg,6,50) :: iterct !<
   !
   !     * input fields.
   !
@@ -338,12 +341,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(in) :: vmod  (ilg) !<
   real, intent(in) :: alvscn(ilg) !<
   real, intent(in) :: alircn(ilg) !<
-  real, intent(in) :: alvsg (ilg) !<
-  real, intent(in) :: alirg (ilg) !<
+  real, intent(inout) :: alvsg (ilg) !<
+  real, intent(inout) :: alirg (ilg) !<
   real, intent(in) :: alvscs(ilg) !<
   real, intent(in) :: alircs(ilg) !<
-  real, intent(in) :: alvssn(ilg) !<
-  real, intent(in) :: alirsn(ilg) !<
+  real, intent(inout) :: alvssn(ilg) !<
+  real, intent(inout) :: alirsn(ilg) !<
   real, intent(in) :: alvsgc(ilg) !<
   real, intent(in) :: alirgc(ilg) !<
   real, intent(in) :: alvssc(ilg) !<
@@ -383,7 +386,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(in) :: pcpr  (ilg) !<
   !
   real, intent(in) :: trsnowg(ilg,nbs) !<
-  real, intent(in) :: alsno(ilg,nbs) !<
+  real, intent(inout) :: alsno(ilg,nbs) !<
   real, intent(in) :: fssb(ilg,nbs) !<
   !
   real, intent(in) :: tbar  (ilg,ig) !<
@@ -434,6 +437,14 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(in) :: ictemmod !<
   integer, intent(in) :: l2max !<
   integer, intent(in) :: nol2pfts(ic) !<
+
+! For gas-phase chemistry: collect the different resistances for transfer
+! between the surface and the overlying atmosphere, as calculated in CLASS.
+  real, intent(out), dimension(ilg,4), optional :: vdragat, vdrbgat, vdrcgat
+
+  !
+  real, intent(in) :: tcsnow(ilg) !<
+  real, intent(inout) :: gsnow(ilg) !<
   !
   !     * internal work arrays for this routine.
   !
@@ -451,12 +462,10 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: cphchg(ilg) !<
   real :: hcpscs(ilg) !<
   real :: hcpsgs(ilg) !<
-  real, intent(in) :: tcsnow(ilg) !<
   real :: cevap (ilg) !<
   real :: tbar1p(ilg) !<
   real :: gsnowc(ilg) !<
   real :: gsnowg(ilg) !<
-  real, intent(inout) :: gsnow(ilg) !<
   real :: gdenom(ilg) !<
   real :: gcoeff(ilg) !<
   real :: gconst(ilg) !<
@@ -570,6 +579,9 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   !
   !     * temporary variables.
   !
+  integer :: isnow !<
+  integer :: i !<
+  integer :: j !<
   real :: thtot !<
   real :: ca !<
   real :: cb !<
@@ -579,63 +591,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: ratioh !<
   real :: factm !<
   real :: facth !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: delta !<
-  real :: cgrav !<
-  real :: ckarm !<
-  real :: cpd !<
-  real :: as !<
-  real :: asx !<
-  real :: ci !<
-  real :: bs !<
-  real :: beta !<
-  real :: factn !<
-  real :: hmin !<
-  real :: angmax !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /phycon/ delta,cgrav,ckarm,cpd
-  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
   !
   !----------------------------------------------------------------------
   !
@@ -756,7 +711,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
           zrslfh(i)=zrefh(i)-zom(i)-disps(i)
           zdslm(i)=zdiagm(i)-zom(i)
           zdslh(i)=zdiagh(i)-zom(i)
-          tpota(i)=ta(i)+zrslfh(i)*grav/cpd
+          tpota(i)=ta(i)+zrslfh(i)*grav/cpres
         else
           zrsldm(i)=zrefm(i)+zom(i)
           zrsldh(i)=zrefh(i)+zom(i)
@@ -904,6 +859,13 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         cdh (i) =cdh(i)+fcs(i)*cdhx(i)
         cdm (i) =cdm(i)+fcs(i)*cdmx(i)
         tsfsav(i,1)=tsurx(i)
+
+        if (switch_gas_chem) then
+          vdragat(i,1) = 1.0 / cflux(i)
+          vdrbgat(i,1) = 1.0/ ( rbcoef(i)*sqrt(vac(i)) )
+          vdrcgat(i,1) = rcs(i)
+        endif
+
         qg(i)=qg(i)+fcs(i)*qaccs(i)
         qsens(i)=qsens(i)+fcs(i)*qsensx(i)
         qevap(i)=qevap(i)+fcs(i)*qevapx(i)
@@ -952,7 +914,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
           zrslfh(i)=zrefh(i)-zom(i)
           zdslm(i)=zdiagm(i)-zom(i)
           zdslh(i)=zdiagh(i)-zom(i)
-          tpota(i)=ta(i)+zrslfh(i)*grav/cpd
+          tpota(i)=ta(i)+zrslfh(i)*grav/cpres
         else
           zrsldm(i)=zrefm(i)+zom(i)
           zrsldh(i)=zrefh(i)+zom(i)
@@ -1074,6 +1036,13 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         cdh (i) =cdh(i)+fgs(i)*cdhx(i)
         cdm (i) =cdm(i)+fgs(i)*cdmx(i)
         tsfsav(i,2)=tsurx(i)
+
+        if (switch_gas_chem) then
+          vdragat(i,2) = 1.0 / cflux(i)
+          vdrbgat(i,2) = 0.0
+          vdrcgat(i,2) = 0.0
+        endif
+
         qg(i)=qg(i)+fgs(i)*qsurx(i)
         qsens(i)=qsens(i)+fgs(i)*qsensx(i)
         qevap(i)=qevap(i)+fgs(i)*qevapx(i)
@@ -1111,7 +1080,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
           zrslfh(i)=zrefh(i)-zom(i)-disp(i)
           zdslm(i)=zdiagm(i)-zom(i)
           zdslh(i)=zdiagh(i)-zom(i)
-          tpota(i)=ta(i)+zrslfh(i)*grav/cpd
+          tpota(i)=ta(i)+zrslfh(i)*grav/cpres
         else
           zrsldm(i)=zrefm(i)+zom(i)
           zrsldh(i)=zrefh(i)+zom(i)
@@ -1249,6 +1218,13 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         cdh (i) =cdh(i)+fc(i)*cdhx(i)
         cdm (i) =cdm(i)+fc(i)*cdmx(i)
         tsfsav(i,3)=tsurx(i)
+
+        if (switch_gas_chem) then
+          vdragat(i,3) = 1.0 / cflux(i)
+          vdrbgat(i,3) = 1.0 / ( rbcoef(i)*sqrt(vac(i)) )
+          vdrcgat(i,3) = rc(i)
+        endif
+
         qg(i)=qg(i)+fc(i)*qacco(i)
         qsens(i)=qsens(i)+fc(i)*qsensx(i)
         qevap(i)=qevap(i)+fc(i)*qevapx(i)
@@ -1292,7 +1268,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
           zrslfh(i)=zrefh(i)-zom(i)
           zdslm(i)=zdiagm(i)-zom(i)
           zdslh(i)=zdiagh(i)-zom(i)
-          tpota(i)=ta(i)+zrslfh(i)*grav/cpd
+          tpota(i)=ta(i)+zrslfh(i)*grav/cpres
         else
           zrsldm(i)=zrefm(i)+zom(i)
           zrsldh(i)=zrefh(i)+zom(i)
@@ -1410,6 +1386,13 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         cdh (i) =cdh(i)+fg(i)*cdhx(i)
         cdm (i) =cdm(i)+fg(i)*cdmx(i)
         tsfsav(i,4)=tsurx(i)
+
+        if (switch_gas_chem) then
+          vdragat(i,4) = 1.0 / cflux(i)
+          vdrbgat(i,4) = 0.0
+          vdrcgat(i,4) = 0.0
+        endif
+
         gtbs(i)=tsurx(i)
         qg(i)=qg(i)+fg(i)*qsurx(i)
         qsens(i)=qsens(i)+fg(i)*qsensx(i)
@@ -1452,4 +1435,4 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   end do ! loop 500
   !
   return
-end
+end subroutine classt

@@ -14,7 +14,12 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !     * this subroutine is effectively identical to screenrh except
   !     * it compute the relative humidity for each model layer
   !
+  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
   implicit none
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * output field:
   !
@@ -34,36 +39,14 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   real :: estref
   real :: esat
   real :: qsw
-  real :: a
-  real :: b
-  real :: eps1
-  real :: eps2
-  real :: t1s
-  real :: t2s
-  real :: ai
-  real :: bi
-  real :: aw
-  real :: bw
-  real :: slp
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: ri1
-  real :: ri2
-  real :: ri3
   real :: esw
   real :: esi
   real :: esteff
   real :: ttt
   real :: uuu
   !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
   integer :: il
   integer :: l
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -77,16 +60,6 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !
-  !     * common blocks for thermodynamic constants.
-  !
-  common /eps /  a,b,eps1,eps2
-  common /htcp/  t1s,t2s,ai,bi,aw,bw,slp
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
   !
   !     * computes the saturation vapour pressure over water or ice.
   !
@@ -124,7 +97,7 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   end do ! l
   !
   return
-end
+end subroutine layer_rh_diag
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

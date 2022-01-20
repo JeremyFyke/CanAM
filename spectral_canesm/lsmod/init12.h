@@ -122,21 +122,21 @@
 !     *               k.vonsalzen.
 !======================================================================
 !
-!     * initialize selected fields.
+!   * Initialize selected fields.
 !
   tzeroc = 273.16
 !----------------------------------------------------------------------
-!     * reset farepat if running with fractional glaciers
-!     * and re-define ground properties to those of glaciers
-!     * for this tile.
-!     * note that one just has to redefine the sand for
-!     * the first layer; there is code below to re-define
-!     * the other layers, and tg/thlq/thic, based on this.
+!   * reset farepat if running with fractional glaciers
+!   * and re-define ground properties to those of glaciers
+!   * for this tile.
+!   * note that one just has to redefine the sand for
+!   * the first layer; there is code below to re-define
+!   * the other layers, and tg/thlq/thic, based on this.
 ! ****************************************************************
-!     * note !! ! For now, the code below will only work when
-!     *         running with "general" and "land glacier" tiles,
-!     *         ie ntld=2. to generalize requires more thought
-!     *         and possibly changes to initialization.
+!   * note !! ! For now, the code below will only work when
+!   *         running with "general" and "land glacier" tiles,
+!   *         ie ntld=2. to generalize requires more thought
+!   *         and possibly changes to initialization.
 !*****************************************************************
 !
 !--------------------------------------------------------------
@@ -851,6 +851,19 @@ end do
       call pkzeros2(f2ocpak,ijpak,ilev)
 #endif
 #endif
+    if (switch_gas_chem) then
+      call pkzeros2 (wflxpak, ijpak,  nwflx)
+      call pkzeros2 (vddppak, ijpak,  nvdep)
+      call pkzeros2 (elnipak, ijpak,      1)
+      call pkzeros2 (elcgpak, ijpak,      1)
+      call pkzeros2 (elccpak, ijpak,      1)
+      call pkzeros2 (chdgpak, ijpak, nchdg*ilev)
+      call pkzeros2 (csadpak, ijpak, 2*ilev)
+      call pkzeros2 (avsppak, ijpak,      1)
+      call pkzeros2 (chltpak, ijpak,  ntrac)
+      call pkzeros2 (chlspak, ijpak,  ntrac)
+      call pkzeros2 (cmhfpak, ijpak,   ilev)
+    endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

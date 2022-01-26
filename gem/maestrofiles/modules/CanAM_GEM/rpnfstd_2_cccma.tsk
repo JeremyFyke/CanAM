@@ -59,7 +59,7 @@ EOF
      [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp0 -name es
 
      # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
-     ${TASK_BIN}/r.diag convert -opktyp PK92 -es SHUM -rpn ccctmp0 -ccrn ./ccctmp1
+     ${TASK_BIN}/r.diag convert -opktyp PK92 -es SHUM -pmslmb OUI -rpn ccctmp0 -ccrn ./ccctmp1
 
      # remove tictactoe
      ${TASK_BIN}/sortlab ccctmp1 ccctmp2
@@ -102,7 +102,7 @@ EOF
       # Rename PMSL (converted from the 'PN' field in the original RPN output format) to PNSL,
       # to avoid conflict with GCM diag PMSL
         if [[ -f PMSL ]]; then
-          echo "XLIN.           0.01           PNSL" |${TASK_BIN}/ccc xlin PMSL PNSL
+          echo "C*  NEWNAM PNSL"|${TASK_BIN}/ccc newnam PMSL PNSL
           sed -i '0,/PMSL /s//PNSL /' .VARTABLE
           rm -f PMSL
         fi

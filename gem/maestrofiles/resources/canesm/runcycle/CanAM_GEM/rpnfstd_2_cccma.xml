@@ -3,7 +3,7 @@
   <BATCH machine="${FRONTEND}"
          memory="8G"
          mpi="0"
-         wallclock="60"
+         wallclock="100"
          catchup="1"
          cpu="1x1x12"
          queue="${FRONTEND_DEFAULT_Q}"/>

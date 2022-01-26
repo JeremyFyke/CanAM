@@ -23,11 +23,12 @@ mkdir -p ${TASK_OUTPUT}/gem_inrep
 if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
    # Make a directive file for the dynamical fields
    rm -f dyn_fields.dir
+   datev=$(${TASK_BIN}/r.date ${start_dt})
    for fld in $(echo ${CANAM_GEM_dyn_fields} | xargs -n 9 -d , | tr ' ' ','); do
-      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'])" >>dyn_fields.dir
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${datev})" >>dyn_fields.dir
    done
    for fld in $(echo ${CANAM_GEM_dyn_tracers} | xargs -n 9 -d , | tr ' ' ','); do
-      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'])" >>dyn_fields.dir
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${datev})" >>dyn_fields.dir
    done
    echo " desire(-1,['^^','>>','^>','!!'])" >>dyn_fields.dir
    ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/gem_inrep/init.fst -i dyn_fields

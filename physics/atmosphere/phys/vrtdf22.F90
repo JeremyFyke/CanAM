@@ -24,7 +24,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
                    ilev,    lev,   levs,  ntrac,   ipam, &
-                   isavls,saverad,savebeg)
+                   saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
   !     *                              removed unused {esteff,htvocp} statement functions.
@@ -338,8 +338,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
   integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-
   !
   !     * internal work arrays.
   !
@@ -694,14 +692,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   !     * initialize cnd/dep arrays.
   !
-  if (isavls /= 0) then
-    do l = 1,ilev
-      do il = il1,il2
-        cndrol(il,l) = 0.
-        deprol(il,l) = 0.
-      end do
-    end do
-  end if
+  do l = 1,ilev
+  do il = il1,il2
+    cndrol(il,l) = 0.
+    deprol(il,l) = 0.
+  end do
+  end do
   !
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
@@ -778,7 +774,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                  bcr,zer,qtg,hmng, &
                  qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
                  almix,dhldz,drwdz,work(1,1),work(1,2), &
-                 ipbl,cndrolx,deprolx,xlwrol,xicrol,isavls)
+                 ipbl,cndrolx,deprolx,xlwrol,xicrol)
     !
     !-----------------------------------------------------------------------
     !     * calculate the vertical diffusion coefficients, (rkh,rkm).
@@ -1144,14 +1140,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     !     * save cloud water/ice profiles after mixing as passive tracers.
     !
-    if (isavls /= 0) then
-      do l = 1,ilev
-        do il = il1,il2
-          xlwrol(il,l) = xrow(il,l + 1,ilwc)
-          xicrol(il,l) = xrow(il,l + 1,iiwc)
-        end do
-      end do
-    end if
+    do l = 1,ilev
+    do il = il1,il2
+      xlwrol(il,l) = xrow(il,l + 1,ilwc)
+      xicrol(il,l) = xrow(il,l + 1,iiwc)
+    end do
+    end do
     !
     !     * calculate the coefficient matrix for diffusion of liquid
     !     * water static energy and total water. get tendencies from
@@ -1259,16 +1253,14 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     !     * save condensation/deposition tendencies.
     !
-    if (isavls /= 0) then
-      do l = 1,ilev
-        do il = il1,il2
-          cndrolx(il,l) = cndrolx(il,l) &
-                          + (xrow(il,l + 1,ilwc) - xlwrol(il,l))/todt
-          deprolx(il,l) = deprolx(il,l) &
-                          + (xrow(il,l + 1,iiwc) - xicrol(il,l))/todt
-        end do
-      end do ! loop 575
-    end if
+    do l = 1,ilev
+    do il = il1,il2
+      cndrolx(il,l) = cndrolx(il,l) &
+                      + (xrow(il,l + 1,ilwc) - xlwrol(il,l))/todt
+      deprolx(il,l) = deprolx(il,l) &
+                      + (xrow(il,l + 1,iiwc) - xicrol(il,l))/todt
+    end do
+    end do ! loop 575
     !
     !     * aggregate changes over all tiles.
     !
@@ -1290,10 +1282,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
         almx(il,l)  = almx(il,l) + almxx(il,l) * fare(il)
         almc(il,l)  = almc(il,l) + almcx(il,l) * fare(il)
         wsub(il,l)  = wsub(il,l) + wsubx(il,l) * fare(il)
-        if (isavls /= 0) then
-          cndrol(il,l) = cndrol(il,l) + cndrolx(il,l) * fare(il)
-          deprol(il,l) = deprol(il,l) + deprolx(il,l) * fare(il)
-        end if
+        cndrol(il,l) = cndrol(il,l) + cndrolx(il,l) * fare(il)
+        deprol(il,l) = deprol(il,l) + deprolx(il,l) * fare(il)
       end do
     end do
     !

@@ -1162,7 +1162,9 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_hmfvrow,         'VN=             N_HMFVROW ;ON=HMFV ;VD=                     HMFVROW  Energy used in melting/ freezing of ice/water on vegetation [W/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_ilmorow,         'VN=             N_ILMOROW ;ON=ILMO ;VD=                                        ILMOROW  Inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_ilmorol,         'VN=             N_ILMOROL ;ON=ILML ;VD=                                        ILMOROL  Sampled inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=v0' )  
+!
+  PHYVAR2D(n_ilmorow,         'VN=             N_ILMOROW ;ON=ILMO ;VD=                                        ILMOROW  Accumulated inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=p0' )
 !
   PHYVAR3D(n_mvrot,           'VN=               N_MVROT ;ON= MVT ;VD=                                         MVROT  Tiled (land only) vegetation canopy mass [Kg/m2] ;VS=A*'//                  C_NTLD//' ;VB=p0' )
 !
@@ -1242,7 +1244,9 @@ IF_BLOCK_END
 !
   PHYVAR3D(n_tvrot,           'VN=               N_TVROT ;ON= TVT ;VD=                                                 TVROT  Tiled (land only) canopy temperature [K] ;VS=A*'//                  C_NTLD//' ;VB=p0' )
 !
-  PHYVAR2D(n_uerow,           'VN=               N_UEROW ;ON=  UE ;VD=                                                           UEROW  Friction velocity of air [m/s] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_uerol,           'VN=               N_UEROL ;ON= UEL ;VD=                                                           UEROL  Instantaneous friction velocity of air [m/s] ;VS=A                                ;VB=v0' )
+!
+  PHYVAR2D(n_uerow,           'VN=               N_UEROW ;ON=  UE ;VD=                                                           UEROW  Accumulated friction velocity of air [m/s] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_wtabrow,         'VN=             N_WTABROW ;ON=WTAB ;VD=                                                       WTABROW  Depth of water table in soil [m] ;VS=A                                ;VB=p0' )
 !
@@ -2461,6 +2465,14 @@ IF_BLOCK(options%xtrapla2)
   PHYVAR3D(n_sewhrow,         'VN=             N_SEWHROW ;ON=SEWH ;VD=                                            SEWHROW  water for externally mixed aerosols [units] ;VS=A*'//                C_ISDNUM//' ;VB=p0' )
 IF_BLOCK_END
 IF_BLOCK_END
+!
+  PHYVAR3D(n_cndrol,          'VN=              N_CNDROL ;ON=CNDL ;VD=                                              CNDROL  Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+!
+  PHYVAR3D(n_deprol,          'VN=              N_DEPROL ;ON=DEPL ;VD=                                              DEPROL  Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+!
+  PHYVAR3D(n_rainrol,         'VN=              N_RAINROL ;ON=RANL ;VD=                                             RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+!
+  PHYVAR3D(n_snowrol,         'VN=              N_SNOWROL ;ON=SNWL ;VD=                                             SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )  
 !
 IF_BLOCK(options%xtrals)
 !

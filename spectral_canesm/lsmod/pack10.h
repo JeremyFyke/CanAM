@@ -550,10 +550,12 @@ do i=il1,il2
   gapak  (ioff+i) = phys_arrays%garow  (i)
   hblpak (ioff+i) = phys_arrays%hblrow (i)
   ilmopak(ioff+i) = phys_arrays%ilmorow(i)
+  ilmopal(ioff+i) = phys_arrays%ilmorol(i)
   petpak (ioff+i) = phys_arrays%petrow (i)
   rofbpak(ioff+i) = phys_arrays%rofbrow(i)
   rofspak(ioff+i) = phys_arrays%rofsrow(i)
   uepak  (ioff+i) = phys_arrays%uerow  (i)
+  uepal  (ioff+i) = phys_arrays%uerol  (i)
   wsnopak(ioff+i) = phys_arrays%wsnorow(i)
   wtabpak(ioff+i) = phys_arrays%wtabrow(i)
   zpndpak(ioff+i) = phys_arrays%zpndrow(i)
@@ -1745,6 +1747,15 @@ end do
       end do
 #endif
 #endif
+      do l=1,ilev
+      do i=il1,il2
+        cndpal (ioff+i,l) = phys_arrays%cndrol (i,l)
+        deppal (ioff+i,l) = phys_arrays%deprol (i,l)
+        rainpal(ioff+i,l) = phys_arrays%rainrol(i,l)
+        snowpal(ioff+i,l) = phys_arrays%snowrol(i,l)
+      end do
+      end do
+
 #if defined xtrals
       do l=1,ilev
       do i=il1,il2

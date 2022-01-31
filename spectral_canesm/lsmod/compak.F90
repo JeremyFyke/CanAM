@@ -831,6 +831,7 @@ module compak
     real, target :: hmfvpak(ip0j)
     real, target :: mvpak  (ip0j)
     real, target :: ilmopak(ip0j)
+    real, target :: ilmopal(ip0j)
     real, target :: mvpat  (ip0j,ntld)
     real, target :: pcpnpak(ip0j)
     real, target :: petpak (ip0j)
@@ -870,6 +871,7 @@ module compak
     real, target :: tvpak  (ip0j)
     real, target :: tvpat  (ip0j,ntld)
     real, target :: uepak  (ip0j)
+    real, target :: uepal  (ip0j)
     real, target :: wtabpak(ip0j)
     real, target :: wtrgpak(ip0j)
     real, target :: wtrnpak(ip0j)
@@ -1490,6 +1492,11 @@ module compak
     real, target :: siwhpak(ip0j,isdnum)
     real, target :: sewhpak(ip0j,isdnum)
 
+    real, target :: cndpal (ip0j,ilev)
+    real, target :: deppal (ip0j,ilev)
+    real, target :: rainpal(ip0j,ilev)
+    real, target :: snowpal(ip0j,ilev)
+    
     real, target :: aggpak (ip0j,ilev)
     real, target :: autpak (ip0j,ilev)
     real, target :: cndpak (ip0j,ilev)
@@ -2298,6 +2305,7 @@ common /pak/ hmfnpak
 common /pak/ hmfvpak
 common /pak/ mvpak
 common /pak/ ilmopak
+common /pak/ ilmopal
 common /pak/ mvpat
 common /pak/ pcpnpak
 common /pak/ petpak
@@ -2337,6 +2345,7 @@ common /pak/ ttpat
 common /pak/ tvpak
 common /pak/ tvpat
 common /pak/ uepak
+common /pak/ uepal
 common /pak/ wtabpak
 common /pak/ wtrgpak
 common /pak/ wtrnpak
@@ -3002,6 +3011,12 @@ common /pak/ flcdpal
       common /pak/ sewhpak
 #endif
 #endif
+
+      common /pak/ cndpal
+      common /pak/ deppal
+      common /pak/ rainpal
+      common /pak/ snowpal
+      
 #if defined xtrals
       common /pak/ aggpak
       common /pak/ autpak

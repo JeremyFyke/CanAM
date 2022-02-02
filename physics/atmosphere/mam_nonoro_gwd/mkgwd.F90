@@ -44,14 +44,14 @@ subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
   real :: critampl
   real, intent(in) :: gwkh
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: l
   integer :: l1p
-  integer, intent(in) :: levgws
+  integer, intent(in) :: levgws  !< Variable description\f$[units]\f$
   integer :: ll
   integer :: llm
   integer :: lm
@@ -92,7 +92,7 @@ subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
   real, intent(inout), dimension(ilg) :: gwkhu !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vv2 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: xx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dz !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(inout), dimension(ilg) :: bvkh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vv !< Variable description\f$[units]\f$
   !==================================================================

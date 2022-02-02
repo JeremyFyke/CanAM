@@ -5,10 +5,9 @@
 !
 
 subroutine core15di(j, joff, &
-                          four1d,   nlevi, &
-                          itrspec, ntrspec, &
-                          alfmod,    sref,    spow,    smin,   qmin, &
-                          fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
+                    four1d,   nlevi, &
+                    itrspec, ntrspec, alfmod,  &
+                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -77,17 +76,36 @@ subroutine core15di(j, joff, &
   !     -------------------------------------------------------------------
   !
   use msizes
+  use phys_consts, only : rgas, rgasv, cpres, cpresv, grav, rayon
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist
   !
   implicit none
-  real :: a
+  real, intent(in) :: alfmod
+  integer, intent(in) :: itrspec
+  integer, intent(in) :: j
+  integer, intent(in) :: joff
+  integer, intent(in) :: nlevi
+  integer, intent(in) :: nlevo1
+  integer, intent(in) :: nlevo2
+  integer, intent(in) :: nlevo3
+  integer, intent(in) :: ntrspec
+  !
+  !     * output fourier arrays (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
+  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
+  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
+  !
+  !     * input fourier array (passed and used as real).
+  !
+  real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
+  !
   real :: a1sgj
   real :: a2sgj
   real :: acg
   real :: ach
   real :: ag
   real :: ah
-  real, intent(in) :: alfmod
-  real :: asq
   real :: b1sgj
   real :: b2sgj
   real :: bcg
@@ -96,14 +114,10 @@ subroutine core15di(j, joff, &
   real :: bh
   real :: bwgk
   real :: cgd
-  real :: cpres
-  real :: cpresv
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real :: daylnt
   real :: db
-  real :: delt
   real :: disc
   real :: dises
   real :: disp
@@ -115,31 +129,19 @@ subroutine core15di(j, joff, &
   real :: eg
   real :: esgd
   real :: estgd
-  real :: fc
-  real :: fp
-  real :: fps
-  real :: fs
-  real :: ft
-  real :: fx
-  real :: grav
-  real :: hs
-  real :: hv
   integer :: i
   integer :: icemod
   integer :: iclw
   integer :: icoord
   integer :: icsw
   integer :: id
-  integer :: iday
   integer :: idiv
   integer :: ie
   integer :: iepr
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
   integer :: ilevx
   integer :: imdh
-  integer :: incd
   integer :: iocean
   integer :: ir
   integer :: isavdts
@@ -153,20 +155,12 @@ subroutine core15di(j, joff, &
   integer :: isst
   integer :: istr
   integer :: itrac
-  integer :: itrlvf
-  integer :: itrlvs
-  integer, intent(in) :: itrspec
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer, intent(in) :: j
   integer :: jlatpr
-  integer, intent(in) :: joff
-  integer :: kstart
-  integer :: ktotal
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -178,58 +172,34 @@ subroutine core15di(j, joff, &
   integer :: ls
   integer :: lsr
   integer :: lsrtotal
-  integer :: mday
-  integer :: mdayt
   integer :: mindex
-  integer :: moist
   integer :: myrssti
   integer :: n
-  integer :: ndays
-  integer :: newrun
   integer :: ni
   integer :: nj
   integer :: nlatx
-  integer, intent(in) :: nlevi
-  integer, intent(in) :: nlevo1
-  integer, intent(in) :: nlevo2
-  integer, intent(in) :: nlevo3
-  integer :: nsecs
-  integer, intent(in) :: ntrspec
   real :: pgd
-  real :: pi
   real :: pressgd
   real :: psdlgd
   real :: psdpgd
   real :: pstgd
   real :: ptoit
   real :: qfso
-  real, intent(in) :: qmin
   real :: qscl0
   real :: qsclm
   real :: qsrc0
   real :: qsrcm
   real :: qsrcrat
   real :: qsrcrm1
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rvord
   real :: scrit
   real :: sg
   real :: sgb
   real :: sh
   real :: shb
-  real, intent(in) :: smin
-  real, intent(in) :: spow
-  real, intent(in) :: sref
   real :: sutg
   real :: svtg
   real :: tficqm
-  real :: tficxm
-  real :: tfrez
   real :: tgd
-  real :: tmin
   real :: tracgd
   real :: tracna
   real :: tractgd
@@ -238,7 +208,6 @@ subroutine core15di(j, joff, &
   real :: ttgd
   real :: tutg
   real :: tvtg
-  real :: tw
   real :: ugd
   real :: utgd
   real :: utmp
@@ -248,33 +217,10 @@ subroutine core15di(j, joff, &
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
-  real :: xmin
-  real :: xp0
-  real :: xpm
-  real :: xpow
-  real :: xpp
-  real :: xref
-  real :: xscl0
-  real :: xsclm
   real :: xsfx
-  real :: xsrc0
-  real :: xsrcm
-  real :: xsrcrat
-  real :: xsrcrm1
   real :: xtvi
   real :: xutg
   real :: xvtg
-  !
-  !     * output fourier arrays (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
-  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
-  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
-  !
-  !     * input fourier array (passed and used as real).
-  !
-  real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -347,7 +293,7 @@ subroutine core15di(j, joff, &
                  ilhd,lonsld,lmtotal, &
                  ifaxd,trigsd,nlatjd,ilatd,joff, &
                  sc(ixd(1)),sc(ixd(2))          )
-  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,a)
+  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,rayon)
   !
   do i = 1,lond
     pressgd(i) = exp(pressgd(i))
@@ -384,7 +330,7 @@ subroutine core15di(j, joff, &
   !     * rescale tendency terms in old tradition.
   !
   call vraima3(vtgd,utgd,tutg,tvtg,eg,ttgd,sutg,svtg,xutg,xvtg, &
-                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,a)
+                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,rayon)
   !
   !     * fourier transform of dynamics grid tendencies.
   !
@@ -404,7 +350,7 @@ subroutine core15di(j, joff, &
   deallocate(sc)
 
   return
-end
+end subroutine core15di
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

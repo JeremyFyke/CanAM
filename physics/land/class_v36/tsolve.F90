@@ -1,3 +1,10 @@
+module tsolve_mod
+
+implicit none; private
+
+public :: tsolve
+
+contains
 subroutine tsolve(isnow,fi, &
                         qswnet,qlwout,qtrans,qsens,qevap,evap, &
                         tzero,qzero,gzero,qmelt,cdh,cdm,rib,cflux, &
@@ -101,6 +108,9 @@ subroutine tsolve(isnow,fi, &
   !     * apr 11/89 - d.verseghy. iterative surface temperature
   !     *                         calculations for snow/soil.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, sbc, sphair, rhow
+  !
   implicit none
 
   !     * integer :: constants.
@@ -108,20 +118,13 @@ subroutine tsolve(isnow,fi, &
   integer, intent(in) :: isnow !<
   integer, intent(in) :: islfd !<
   integer, intent(in) :: itg !<
-  integer, intent(in) :: ilg !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ig !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: ib !<
-  integer, intent(in) :: nbs !<
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
-  !
-  integer :: numit !<
-  integer :: nit !<
-  integer :: ibad !<
-  integer :: itermx !<
   !
   !     * output arrays.
   !
@@ -216,6 +219,13 @@ subroutine tsolve(isnow,fi, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: ib !<
+  integer :: numit !<
+  integer :: nit !<
+  integer :: ibad !<
+  integer :: itermx !<
+  !
   real :: qswnv !<
   real :: qswni !<
   real :: dcflux !<
@@ -224,53 +234,6 @@ subroutine tsolve(isnow,fi, &
   real :: qevapt !<
   real :: bowen !<
   real :: ezero !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: delta !<
-  real :: cgrav !<
-  real :: ckarm !<
-  real :: cpd !<
-  real :: as !<
-  real :: asx !<
-  real :: ci !<
-  real :: bs !<
-  real :: beta !<
-  real :: factn !<
-  real :: hmin !<
-  real :: angmax !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /phycon/ delta,cgrav,ckarm,cpd
-  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
   !-----------------------------------------------------------------------
   !     * initialization and pre-iteration sequence.
   !
@@ -674,4 +637,6 @@ subroutine tsolve(isnow,fi, &
   end do ! loop 350
   !
   return
-end
+end subroutine tsolve
+
+end module tsolve_mod

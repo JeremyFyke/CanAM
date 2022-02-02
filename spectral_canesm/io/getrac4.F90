@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                   indxa,itrnam,itric, &
-                   latotal,lmtotal,lsrtotal,gll)
+subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                    indxa,latotal,lmtotal,lsrtotal,gll)
   !
   !     * nov 03/03 - m.lazare.   new version based on getrac3, which
   !     *                         calls new routine "GETSPEN" using
@@ -14,11 +13,12 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !     * oct 31/02 - j.scinocca. previous version getrac3.
   !
   !     * selectively gets the input spectral tracer fields, under control
-  !     * of "ITRIC".
+  !     * of "IC" attribute of tracers' properties.
   !
+  use tracers_info_mod, only: modl_tracers
   implicit none
-  integer, intent(in) :: ilev
-  integer, intent(in) :: itrac
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
@@ -28,16 +28,14 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   integer :: na
   integer :: nam
   integer, intent(in) :: nf
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca !< Variable description\f$[units]\f$
   integer :: nc4to8
 
   complex, intent(inout) :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
   complex, intent(inout) :: gll(latotal)         !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(ntrac) :: indxa !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itric !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
   !
@@ -57,21 +55,22 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !==================================================================
 
   !--------------------------------------------------------------------------
-  if (itrac == 0)return
+  if (itrac == 0) return
   !
   do na = 1,ntraca
     n = indxa(na)
-    if (itric(n) == 1) then
-      nam = itrnam(n)
+    if (modl_tracers(n)%ic == 1) then
+      nam = nc4to8(modl_tracers(n)%name)
       do l = 1,ilev
-        call getspn(nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                    nc4to8("SPEC"),0,nam,lh(l),ok)
+        call getspn (nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
+                     nc4to8("SPEC"),0,nam,lh(l),ok)
       end do ! loop 200
     end if
   end do ! loop 300
+
   return
   !--------------------------------------------------------------------------
-end
+end subroutine getrac4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -94,18 +94,19 @@ subroutine wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
   !     * apr 11/89 - d.verseghy. preparation and initialization for
   !     *                         land surface water budget calculations.
 
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
   integer, intent(in) :: igp1 !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: nlandcs !<
   integer, intent(in) :: nlandgs !<
   integer, intent(in) :: nlandc !<
@@ -292,40 +293,8 @@ subroutine wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
   real, intent(inout) :: radd  (ilg) !<
   real, intent(inout) :: sadd  (ilg) !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
+  integer :: i !<
+  integer :: j !<
   !-----------------------------------------------------------------------
   !     * initialize 2-d arrays.
   !
@@ -834,4 +803,4 @@ subroutine wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
   end if
   !
   return
-end
+end subroutine wprep

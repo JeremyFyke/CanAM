@@ -22,7 +22,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                           utendgw,vtendgw,   tsgb,     tf,    sgj, &
                           sgbj, shtxkj,  shxkj,   shtj,   shbj, &
                           shj,   dsgj,   dshj,   cvsg, &
-                          itrphs,   ilwc,   iiwc,  iowat,  iosic, &
+                          iowat,  iosic, &
                           ztmst,   delt,    ilg,    il1,    il2, &
                           ntile,   ilev,    lev,   levs,  ntrac, &
                           ipam, isavls,saverad,savebeg)
@@ -66,6 +66,10 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, vkc, vmin, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, eps1, eps2, rmos1
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+
   implicit none
   !
   !     * i/o arrays.
@@ -113,7 +117,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(in)   :: cdmagg (ilg) !<
   real, intent(in)   :: qfsagg (ilg) !<
   real, intent(in)   :: hfsagg  (ilg) !<
-  real, intent(in)   :: pressg (ilg) !<
+  real, intent(in)   :: pressg (ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in)   :: crh    (ilg) !<
   real, intent(in)   :: zspd    (ilg) !<
   real, intent(in)   :: cqfxrow(ilg) !<
@@ -126,23 +130,40 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(in)   :: vtendcv(ilg,ilev) !<
   real, intent(in)   :: tsgb   (ilg,ilev) !<
   real, intent(in)   :: tf     (ilg,ilev) !<
-  real, intent(in)   :: sgj    (ilg,ilev) !<
-  real, intent(in)   :: sgbj   (ilg,ilev) !<
+  real, intent(in)   :: sgj    (ilg,ilev)   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in)   :: sgbj   (ilg,ilev)   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in)   :: shtxkj (ilg,ilev) !<
   real, intent(in)   :: shxkj  (ilg,ilev) !<
-  real, intent(in)   :: shtj   (ilg, lev) !<
+  real, intent(in)   :: shtj   (ilg, lev)   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in)   :: shbj   (ilg,ilev) !<
-  real, intent(in)   :: shj    (ilg,ilev) !<
-  real, intent(in)   :: dsgj   (ilg,ilev) !<
-  real, intent(in)   :: dshj   (ilg,ilev) !<
+  real, intent(in)   :: shj    (ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in)   :: dsgj   (ilg,ilev)   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in)   :: dshj   (ilg,ilev)   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in)   :: cvsg   (ilg,ilev) !<
   ! tkeprog
   real, intent(inout)   :: tkeitm (ilg,ilev) !<
   real, intent(inout)   :: xlmtke (ilg,ilev) !<
   real, intent(inout)   :: svar  (ilg,ilev) !<
   real, intent(inout), dimension(ilg,ntile,ilev) :: xlmrot !<
-
-  integer, intent(in), dimension(ntrac) :: itrphs !<
+  !
+  !     * scalars passed in call:
+  !
+  real, intent(in)      :: ztmst !<
+  real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
+  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
+  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
+  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -301,26 +322,32 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   integer, dimension(ilg) :: ipbl !<
   integer, dimension(ilg) :: ipblc !<
   !
-  !     * scalars passed in call:
+  !==================================================================
+  ! physical (adjustable) parameters
   !
-  real, intent(in)      :: ztmst !<
-  real, intent(in)      :: delt !<
-  real, intent(in)      :: savebeg !<
-  real, intent(in)      :: saverad !<
-  integer, intent(in)   :: ilwc !<
-  integer, intent(in)   :: iiwc !<
-  integer, intent(in)   :: ilg !<
-  integer, intent(in)   :: il1 !<
-  integer, intent(in)   :: il2 !<
-  integer, intent(in)   :: ntile !<
-  integer, intent(in)   :: ilev !<
-  integer, intent(in)   :: lev !<
-  integer, intent(in)   :: levs !<
-  integer, intent(in)   :: ntrac !<
-  integer, intent(in)   :: iowat !<
-  integer, intent(in)   :: iosic !<
-  integer, intent(in)   :: ipam !<
-  integer, intent(in)   :: isavls !<
+  real   , parameter :: gamrh = 4.00
+  real   , parameter :: gamrm = 4.00
+  real   , parameter :: beem = 10.0
+  real   , parameter :: alfah = 1.0
+  real   , parameter :: dvmins = 7.9
+  real   , parameter :: tice = 253.
+  real   , parameter :: auns = 5.00
+  real   , parameter :: betam = 4.27
+  real   , parameter :: betah = 2.6
+  integer, parameter :: msg = 0
+  !
+  real, parameter :: prandtl_min = 0.5
+  real, parameter :: prandtl_max = 3.
+  !*1204a
+  real, parameter :: xlmin = 10.
+  real, parameter :: xlinf = 30. !<
+
+  real, parameter :: zbmax = 2500. !<
+  !
+  !     * switch to control tiling (general).
+  !
+  integer, parameter :: itilvrt = 1
+  !==================================================================
   !
   !     * local scalars.
   !
@@ -538,7 +565,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: wgt !<
   real      :: xinf !<
   real      :: zblr !<
-  real      :: zbmax !<
   real      :: zetaest !<
   real      :: zetfac !<
   real      :: zetfin !<
@@ -546,90 +572,12 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
   !     * common block scalars.
   !
-  real :: ww !<
-  real :: twx !<
-  real :: ax !<
-  real :: asq !<
-  real :: grav !<
-  real :: rgas !<
-  real :: rgocp !<
-  real :: rgoasq !<
-  real :: cpres !<
-  real :: rgasv !<
-  real :: cpresv !<
-  common /params/ ww,     twx,   ax,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-
-  real :: pi !<
-  real :: rvord !<
-  real :: tfrez !<
-  real :: hs !<
-  real :: hv !<
-  real :: daylnt !<
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-
-  real :: rgasx !<
-  real :: rgasvx !<
-  real :: gravx !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  common /class2/ rgasx,rgasvx,gravx,sbc,vkc,ct,vmin
-
-  real :: ap !<
-  real :: bp !<
-  real :: eps1 !<
-  real :: eps2 !<
-  common /eps   / ap,bp,eps1,eps2
-
-  real :: t1s !<
-  real :: t2s !<
-  real :: ai !<
-  real :: bi !<
-  real :: aw !<
-  real :: bw !<
-  real :: slp !<
-  common /htcp   / t1s, t2s, ai, bi, aw, bw, slp
-
-  real :: rw1 !<
-  real :: rw2 !<
-  real :: rw3 !<
-  real :: ri1 !<
-  real :: ri2 !<
-  real :: ri3 !<
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-
-  !     * monin-obukov stability theory parameters.
-  real :: rmos1 !<
-  real :: rmos2 !<
-  common /rmos/ rmos1,rmos2
-  !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
   !
   integer :: lev1 !<
   common /itoplw/ lev1
-  !
-  real    :: gamrh !<
-  real    :: gamrm !<
-  real    :: beem !<
-  real    :: alfah !<
-  real    :: rayon !<
-  real    :: dvmins !<
-  real    :: tvfa !<
-  real    :: tice !<
-  real    :: auns !<
-  real    :: betam !<
-  real    :: betah !<
-  integer :: msg !<
-  data      gamrh,      gamrm,      beem,       alfah &
-        /  4.00,       4.00,       10.0,       1.0    /
-  data rayon/6.37122e06/,  dvmins/7.9/
-  data tvfa / 0.608 /, tice/253./, msg/0/
-  data auns, betam, betah &
-     /5.  , 4.27   , 2.6  /
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.
@@ -641,24 +589,9 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   esw(ttt)    = exp(rw1+rw2/ttt)*ttt**rw3
   esi(ttt)    = exp(ri1+ri2/ttt)*ttt**ri3
   !
-  real :: zero !<
-  real :: one !<
-  real :: prandtl_min !<
-  real :: prandtl_max !<
-  real :: xlmin !<
-  real :: xlinf !<
-  data zero,one /0., 1./
-  data prandtl_min,prandtl_max /0.5, 3./
-  !*1204a
-  data xlmin,xlinf /10.,30./
-  !     data xlmin,xlinf /5.,10./
-
-  data zbmax /2500./
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
-  !     * switch to control tiling (general).
-  !
-  integer :: itilvrt !<
-  data itilvrt /1/
   !---------------------------------------------------------------
   ! itke
   !
@@ -1010,8 +943,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !-----------------------------------------------------------------
     call nlclmxtke(xrow,q,th,p,z,zf,dshj,shxkj, &
                      qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                     pressg,crh,itrphs,ztmst,grav,rgas,tvfa,tfrez, &
-                     tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                     pressg,crh,ztmst, &
+                     tice,msg,il1,il2,ilg,ilev, &
                      lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                      qint,wrkr,wrkrl,xint,sxflx, &
                      bcr,zer,qtg,hmng, &
@@ -1491,7 +1424,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
             tkeadj = zz - xx1/3.
           else
             discmod=sqrt(max(-disc,0.))
-            pi=4.*atan(1.)
             if (qcub>0.) then
               angl=atan(2.*discmod/abs(qcub))
             else
@@ -1647,7 +1579,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
               tkeadj = zz - xx1/3.
             else
               discmod=sqrt(max(-disc,0.))
-              pi=4.*atan(1.)
               if (qcub>0.) then
                 angl=atan(2.*discmod/abs(qcub))
               else
@@ -1840,8 +1771,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !     * done outside.
 
     todt=ztmst
-    call abcvdm6 (a,b,c,cl,cdvlm,grav,il1,il2,ilg,ilev, &
-                    rgas,rkm,sgj,sgbj,shj,tsgb,todt,.true.)
+    call abcvdm6 (a,b,c,cl,cdvlm,il1,il2,ilg,ilev, &
+                  rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
                     tend,dsgj,raus,work,vint)
@@ -1924,12 +1855,11 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !     * evaluate tracsfs.
     !
     do n=1,ntrac
-      if (itrphs(n)/=0 .or. n==ilwc .or. n==iiwc) then
+      if (modl_tracers(n)%phs/=0 .or. n==ilwc .or. n==iiwc) then
 
-        call abcvdq6 ( &
-                       a,b,c,cl, un ,cdvlt,grav, &
+        call abcvdq6 ( a,b,c,cl, un ,cdvlt, &
                        il1,il2,ilg,ilev,ilev+1,ilev, &
-                       rgas,rkx(1,1,n),shtj,shj,dshj, &
+                       rkx(1,1,n),shtj,shj,dshj, &
                        th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(1,2,n),zer,il1,il2,ilg,ilev, &
@@ -1960,11 +1890,10 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !     * water static energy and total water. get tendencies from
     !     * vertical diffusion.
     !
-    call abcvdq6 ( &
-                    a,b,c,cl,zer ,cdvlh,grav, &
-                    il1,il2,ilg,ilev,ilev+1,ilev, &
-                    rgas,rkh,shtj,shj,dshj, &
-                    th(1,ilev),tf,todt)
+    call abcvdq6 (a,b,c,cl,zer ,cdvlh, &
+                  il1,il2,ilg,ilev,ilev+1,ilev, &
+                  rkh,shtj,shj,dshj, &
+                  th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
                    todt,tend,dshj,raus,work,vint)
@@ -1976,11 +1905,10 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
         hmn(il,l)=hmn(il,l)+todt*tend(il,l)
       end do
     end do
-    call abcvdq6 ( &
-                    a,b,c,cl,zer ,cdvlh,grav, &
-                    il1,il2,ilg,ilev,ilev+1,ilev, &
-                    rgas,rkh,shtj,shj,dshj, &
-                    th(1,ilev),tf,todt)
+    call abcvdq6 (a,b,c,cl,zer ,cdvlh, &
+                  il1,il2,ilg,ilev,ilev+1,ilev, &
+                  rkh,shtj,shj,dshj, &
+                  th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
                    todt,tend,dshj,raus,work,vint)
@@ -2029,11 +1957,11 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
       idum=0
       icall=2
       call statcld5(qcw,zclf,sigma(1,l),zcraut,work(1,1),ssh, &
-                      cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
-                      p(1,l),z(1,l),rrl(1,l),zer,x, &
-                      almix,dhldz,drwdz,idum, &
-                      grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
-                      l,icall)
+                    cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
+                    p(1,l),z(1,l),rrl(1,l),zer,x, &
+                    almix,dhldz,drwdz,idum, &
+                    ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    l,icall)
       !
       do il=il1,il2
         if (x(il)>0.) then
@@ -2131,7 +2059,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine vrtdftke
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -42,7 +42,7 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
 
   implicit none
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: imdh
   integer :: imo
   integer :: imot
@@ -54,12 +54,12 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   integer :: iyrmot
   integer :: jour
   integer :: jour1
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: m
   integer :: m1
   integer :: mbuf1
   integer :: mbuf2
-  integer, intent(inout) :: mday
+  integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer :: mday1
   integer :: myrssti
   integer :: n

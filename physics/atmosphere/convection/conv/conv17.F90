@@ -4,27 +4,23 @@
 !! @author Routine author name(s)
 !
 
-subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
-                  sgj,shbj,sgbj, tf, wst, utg, vtg, shtj, xh, &
-                  dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
-                  co2row,o3row,sso3row,sshprow, &
-                  sdo3row,sdhprow, phsrow, phdrow, &
-                  caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
-                  cscbrow,depbrol, bcdrol, tcdrol, &
-                  wdd4row,wdd6row,wds4row,wds6row, &
-                  clcvrow,qfxrow,tfxrow,wdddrow, &
-                  wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
-                  wdssrow, &
-                  cbmf,cqfxrow,chfxrow,sclf,scdn,slwc, &
-                  cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
-                  ttpm,ttpc,qtpm,qtpc,xtpm,xtpc, &
-                  cscbrol, cdcbrol, dmcrol, &
-                  ilev,ilevm,lev,ilg,il1,il2, &
-                  rgas,grav,cpres,delt,ztmst,jlat,kount, &
-                  isvchem,isvconv,saverad,ifizcon, &
-                  ntrac,itrac,itrphs,itrcch, &
-                  iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
-                  ioco,iocy,ipam,lstag)
+subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
+                   sgj, shbj, sgbj, tf, wst, utg, vtg, shtj, xh,        &
+                   dqldt, zxql, hno3row, nh3row, nh4row,                &
+                   co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
+                   phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
+                   tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,    &
+                   wdd4row, wdd6row, wds4row, wds6row, clcvrow, qfxrow, &
+                   tfxrow, wdddrow, wddbrow, wddorow, wddsrow, wdsdrow, &
+                   wdsbrow, wdsorow, wdssrow, cbmf, cqfxrow, chfxrow,   &
+                   sclf, scdn, slwc, cvmcrow, dmcrow, smcrow,           &
+                   dmcurow, dmcdrow, cinhrow, ttpm, ttpc, qtpm, qtpc,   &
+                   xtpm, xtpc, cscbrol, cdcbrol, dmcrol,                &
+                   ilev, ilevm, lev, ilg, il1, il2,                     &
+                   delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
+                   ifizcon, ntrac, itrac, ipam, lstag,                  &
+  ! Additional optional variable used by gas-phase chemistry:
+                   wflxrow)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -265,104 +261,31 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-      use phys_parm_defs, only : ap_c0fac
+  use phys_consts, only : grav, rgas, rgasv, cpres, hv, depth
+  use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
+  use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
+                              idua, iduc, ibco, ibcy, ioco, iocy
   implicit none
-  real :: a
-  real :: aa
-  real :: aconv
-  real :: acort
-  real :: afs
-  real :: ai
-  real :: atempo
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: c0fac
-  real :: capelmt
-  real :: cldcvm
-  real, intent(in) :: cpres
-  real, intent(in) :: delt
-  real :: depth
-  real :: dqdtmin
-  real :: dsdtmin
-  real :: dxdtmin
-  real :: eps1
-  real :: eps2
-  real, intent(in) :: grav
-  real :: hc
-  real :: hf
-  real :: hm
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer :: ico2
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ifizcon
-  integer :: ihno3
-  integer, intent(in) :: ihpo
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer :: ilgg
-  integer :: inh3
-  integer :: io3
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
-  integer :: iu
-  integer :: iv
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  integer, intent(in) :: ifizcon  !< Switch to save convective tracer tendency terms (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
-  integer :: jno
-  integer :: jyes
-  integer :: k
-  integer, intent(in) :: kount
-  integer :: l
-  integer :: lengath
-  integer, intent(in) :: lev
-  integer :: lheat
-  integer :: moiadj
-  integer :: moiflx
-  integer :: msg
-  integer :: msgg
-  integer :: n
-  integer :: neqp
-  integer, intent(in) :: ntrac
-  integer :: ntraca
-  real :: qdifr
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
-  real :: rgocp
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rog
-  real :: rrl
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real, intent(in) :: saverad
-  real :: sdifr
-  real :: slp
-  real :: t2s
-  real :: tfreez
-  real :: ttt
-  real :: tvfa
-  real :: zero
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
 
-  parameter (ntraca = 6)
-  parameter (neqp = 13)
+  logical, intent(in) :: lstag
   !
   !     * general i/o fields:
   !
@@ -375,33 +298,32 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: shj !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)        :: sgj
-  real, intent(inout), dimension(ilg,ilev)        :: sgbj
+  real, intent(inout)  , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pressg !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: shtj !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in)     , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
-
-  integer, intent(in),dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ntrac)           :: itrcch !< Variable description\f$[units]\f$
-
+  !
+  ! Fields required for wet deposition of gas-phase chemical species:
+  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -428,7 +350,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
 
   real, intent(in)  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev)        :: cdphrow !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dmcrow !< Variable description\f$[units]\f$
@@ -443,18 +366,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   real, intent(inout)  , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)             :: scmtrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: wds4row !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: wds6row !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: sdhprow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: caperow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: bcdrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcdrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcsrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cdcbrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cinhrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cqfxrow !< Variable description\f$[units]\f$
@@ -473,27 +393,59 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+
+  logical, parameter :: momentm = .false.
+  logical, parameter :: balcheck = .false.
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: capelmt = 0.
+  real, parameter :: cldcvm = 0.35
+
   !==================================================================
 
-
+  real, parameter :: zero = 0.
   !
   !***************************************************
   !     * internal work fields:
   !***************************************************
   !
+  real :: aconv
+  real :: acort
+  real :: afs
+  real :: atempo
+  real :: c0fac
+  real :: dqdtmin
+  real :: dsdtmin
+  real :: dxdtmin
+  integer :: ico2
+  integer :: ihno3
+  integer :: il
+  integer :: ilgg
+  integer :: inh3
+  integer :: io3
+  integer :: iu
+  integer :: iv
+  integer :: jno
+  integer :: jyes
+  integer :: k
+  integer :: l
+  integer :: lengath
+  integer :: msg
+  integer :: msgg
+  integer :: n
+  real :: qdifr
+  real :: rog
+  real :: sdifr
+  real :: ttt
+
+  integer, parameter :: ntra_cnv = 6
+  integer, parameter :: neqp = 13
+  real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)         :: scmtrow !< Variable description\f$[units]\f$
+  !
   !     * general work fields:
   !
   real  , dimension(ilg,ilev,ntrac)  :: x
-  real  , dimension(ilg,ilev,ntraca) :: xga
+  real  , dimension(ilg,ilev,ntra_cnv) :: xga
   real  , dimension(ilg,ntrac)       :: acorx
   real  , dimension(ilg,ntrac)       :: xsrc
   real  , dimension(ilg,ntrac)       :: xsnk
@@ -613,25 +565,6 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
 
-  common /adjpcp/ hc,hf,hm,aa,depth,lheat,moiadj,moiflx
-  common /eps   / a,b,eps1,eps2
-  common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-
-  logical :: momentm, balcheck, lstag
-  !
-  parameter (rgocp = 2./7. )
-  parameter (rrl   = 2.501e+06)
-  parameter (tvfa  = 0.608)
-
-  data capelmt / 0.    /
-  data momentm  /.false./
-  data balcheck /.false./
-  data zero    / 0.    /
-  data cldcvm  / 0.35  /
   c0fac = ap_c0fac
   !-----------------------------------------------------------------------
   !     * initialize necessary arrays.
@@ -703,9 +636,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   if (itrac /= 0) then
     !
-    !       * copy xh into the work array. it is assumed that xh is in units
-    !       * of kg-tracer per kg of total (wet) air. in the following, the
-    !       * tracer mixing ratios are in units of kg-tracer per kg of dry air.
+    ! * Copy xh into the work array. It is assumed that xh is in units
+    ! * of kg-tracer per kg of total (wet) air. In the following, the
+    ! * tracer mixing ratios are in units of kg-tracer per kg of dry air.
     !
     do n = 1,ntrac
       do l = 1,ilev
@@ -752,10 +685,10 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   msg = 0
   !
-  !    * store incoming specific humidity field for subsequent calculation
-  !    * of precipitation (through change in storage).
-  !    * convert from specific humidity to mixing ratio.
-  !    * define dry static energy (normalized by cp).
+  ! * Store incoming specific humidity field for subsequent calculation
+  ! * of precipitation (through change in storage).
+  ! * Convert from specific humidity to mixing ratio.
+  ! * Define dry static energy (normalized by cp).
   !
   do l = 1,ilev
     do il = il1,il2
@@ -774,8 +707,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-               msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
-               tvfa,rgocp,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
                tp,qstp,hmn,pblt)
   !
   !     *****************************************************************
@@ -831,7 +763,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do  n = 1,ntrac
         do  l = 1,ilev
           do  k = 1,lengath
-            xg   (k,l,n) = x   (ideep(k),l,n)
+            xg(k,l,n) = x(ideep(k),l,n)
           end do
         end do
       end do ! loop 158
@@ -902,8 +834,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
                  hmn,hsat,alpha,shat,ql, &
                  euo,edo,dzo,duo,mdo,eps0, &
-                 maxg,lelg,jt,maxg,j0,jd,wrk,itrphs, &
-                 ilev,ilg,1,lengath,c0fac,rgas,grav,cpres,msg)
+                 maxg,lelg,jt,maxg,j0,jd,wrk, &
+                 ilev,ilg,1,lengath,c0fac,msg)
     !
     !     * determine cloud base mass flux.
     !
@@ -929,7 +861,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
-                  delt,ilev,ilg,1,lengath,rgas,grav,cpres,msg,capelmt)
+                  delt,ilev,ilg,1,lengath,msg,capelmt)
     !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
@@ -979,7 +911,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
                           * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
                           - mc(k,l) * qg(k,l - 1))
       chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
-                          * (mu(k,l) * (su(k,l) - rrl * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                          * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
                           - mc(k,l) * sg(k,l - 1))
     end do ! loop 305
     !
@@ -988,7 +920,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &
-                 ztmst,ilev,ilg,1,lengath,cpres,msg)
+                 ztmst,ilev,ilg,1,lengath,msg)
     !
     !     * determine change in column storage due to deep convection.
     !
@@ -1067,12 +999,12 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       end do ! loop 360
       call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
-                    dp,pressgg,mb,eps0,maxg,jt,maxg,jd,itrphs,itrcch, &
+                    dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
-                    ntraca,iu,iv,inh3,ihno3, &
-                    io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
-                    c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
-                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag )
+                    ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
+                    c0fac,rog,ilg,ilev,1,lengath, &
+                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    chnrya, chnryb, irnpos)
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
@@ -1082,7 +1014,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       call moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
                    pg,qd,qu,qhat,sd,su,shat,tg,ug,vg,zg,zfg, &
                    dsrg,dsubcld,maxg,jd,jt, &
-                   msg,ztmst,grav,cpres,rgas,ilev,1,lengath,ilg,jlat)
+                   msg,ztmst,ilev,1,lengath,ilg,jlat)
     end if
     do l = msg + 1,ilev
       do k = 1,lengath
@@ -1141,7 +1073,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !
     if (itrac /= 0) then
       do n = 1,ntrac
-        if (itrphs(n) > 0) then
+        if (modl_tracers(n)%phs > 0) then
           do l = msg + 1,ilev
             do k = 1,lengath
               dxfdt(ideep(k),l,n) = dxfdt(ideep(k),l,n) + dxdt(k,l,n)
@@ -1157,7 +1089,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !     * diagnose residual source/sink terms.
     !
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do k = 1,lengath
           sumdx(k,n) = 0.
         end do ! loop 486
@@ -1213,6 +1145,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end if
   end if
   !
+  if (switch_gas_chem) then
+  ! * Wet deposition of nitrogen compounds by deep convection.
+    do k = 1, lengath
+      il = ideep(k)
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+    enddo
+  endif
+  !
 500 continue
   !
   !     * set cloud-base mass flux to zero when not gathered.
@@ -1225,8 +1166,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * define gathered points upon which shallow will act.
   !
   call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-               eps1,rgas,rgasv,rgocp,tvfa,wst)
+               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1270,22 +1210,19 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end if
     !
     !
-    call transc10(t,q,x,xga,p,pf,z,zf,dsdt,dqdt,dxdt,mct,ishall, &
-                  maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
-                  grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
-                  il1,il2,msg,msgg,ntrac,itrac,neqp,itrphs, &
-                  ntraca,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
-                  issc,ipam, &
-                  phsrow,cscbrow,cscbrol, &
-                  bcsrow,tcsrow, &
-                  cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
-                  scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad)
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
+                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
+                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                   bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
+                   xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
+                   chnrya, chnryb, irnpos)
     !
-    !       * calculate correction factor for shallow tendencies
-    !       * in order to avoid negative values if it happens that the
-    !       * total tendencies (deep+shallow) are excessive.
+    ! * Calculate correction factor for shallow tendencies in order to avoid
+    ! * negative values, in the event that the total tendencies (deep+shallow)
+    ! * are excessive.
     !
-    afs = 0.999999999
+    afs = 1. - 1.e-7
     do il = 1,ilg
       acor (il) = 1.
     end do ! loop 520
@@ -1314,7 +1251,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end do ! loop 525
     if (itrac /= 0) then
       do n = 1,ntrac
-        if (itrphs(n) > 0) then
+        if (modl_tracers(n)%phs > 0) then
           do l = msg + 1,ilev
             do il = 1,ilgg
               dxdtmin = - (afs * (x(ishall(il),l,n) &
@@ -1361,7 +1298,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !
     if (itrac /= 0) then
       do n = 1,ntrac
-        if (itrphs(n) > 0) then
+        if (modl_tracers(n)%phs > 0) then
           do l = msg + 1,ilev
             do il = 1,ilgg
               dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
@@ -1424,6 +1361,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       end do
     end if
     !
+    if (switch_gas_chem) then
+    ! Wet deposition of nitrogen compounds by shallow convection.
+      do k = 1, ilgg
+        il = ishall(k)
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+      enddo
+    endif
+    !
     !       * update tendencies if in "FIZ" mode.
     !
     do l = msg + 1,ilev
@@ -1436,7 +1382,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     if (ifizcon /= 0) then
       if (itrac /= 0) then
         do n = 1,ntrac
-          if (itrphs(n) > 0) then
+          if (modl_tracers(n)%phs > 0) then
             do l = msg + 1,ilev
               do il = 1,ilgg
                 xtpm(ishall(il),l,n) = dxdt(il,l,n) * acorx(il,n)
@@ -1464,7 +1410,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = msg + 1,ilev
           do il = il1,il2
             x (il,l,n)   = x(il,l,n) + ztmst * dxfdt(il,l,n)
@@ -1531,7 +1477,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
 
   end if
   return
-end
+end subroutine conv17
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

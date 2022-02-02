@@ -10,17 +10,17 @@ subroutine intranoz(ozrow,ozrol, &
   !     *                            of transient ozone.
   !
   implicit none
-  real, intent(inout) :: delt
+  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: fmsec
-  real, intent(inout) :: gmt
+  real, intent(inout) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer :: i
-  integer, intent(inout) :: iday
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
-  integer, intent(inout) :: levoz
-  integer, intent(inout) :: mday
+  integer, intent(inout) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   real :: sec0
   real :: secsm
   !

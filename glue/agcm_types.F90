@@ -1,0 +1,301 @@
+!> Contains gcm18 types that hold configureable items
+module agcm_types_mod
+
+ implicit none; private
+
+ type, public :: phys_options_type
+
+   logical :: carbon
+   logical :: mam
+   logical :: flake
+   logical :: cslm
+   logical :: transient_aerosol_emissions
+   logical :: emists
+   logical :: agcm_ctem
+   logical :: explvol
+   logical :: radforce
+   logical :: tprhs
+   logical :: qprhs
+   logical :: uprhs
+   logical :: vprhs
+   logical :: qconsav
+   logical :: tprhsc
+   logical :: qprhsc
+   logical :: uprhsc
+   logical :: vprhsc
+   logical :: xconsav
+   logical :: xprhs
+   logical :: xprhsc
+   logical :: xtraconv
+   logical :: xtrachem
+   logical :: xtrapla1
+   logical :: xtrapla2
+   logical :: xtrals
+   logical :: aodpth
+   logical :: use_cosp
+   logical :: xtradust
+   logical :: x01
+   logical :: x02
+   logical :: x03
+   logical :: x04
+   logical :: x05
+   logical :: x06
+   logical :: x07
+   logical :: x08
+   logical :: x09
+   logical :: pla
+   logical :: pam
+   logical :: pfrc
+   logical :: rad_flux_profs
+   logical :: use_gem
+
+   contains
+
+   procedure, public :: initialize => initialize_phys_options
+ end type phys_options_type
+
+!> Contains various dimensions associated with arrays in phys_arrays. Default values should NOT be set here
+ type, public :: phys_dims_type
+
+  ! Defined in cppdef_sizes.h
+   integer :: nrfp
+   integer :: ntld
+   integer :: ilev
+   integer :: ilg
+   integer :: ntrac
+   integer :: levoz
+   integer :: levox
+   integer :: ntlk
+   integer :: ntwt
+
+  ! Derived from other variables
+   integer :: im
+
+  ! Defined based on configuration
+   integer :: levsa
+
+   contains
+
+   procedure, public :: initialize => initialize_phys_dims
+ end type phys_dims_type
+
+  !> Contains runtime options and various dimensions used throughout the physics
+ type, public :: phys_config_type
+   type(phys_options_type), pointer :: options !< Runtime configurable options
+   type(phys_dims_type)   , pointer :: dims    !< Dimensions of arrays in the physics
+
+   contains
+
+   procedure, public :: initialize => initialize_config
+ end type phys_config_type
+
+!> The main configuration type for gcm18
+ type, public :: agcm_config_type
+   type(phys_config_type) ::  phys_config !< Dimensions used within the physics
+ end type agcm_config_type
+
+! Module variables
+ type(phys_dims_type),    public, target, save :: phys_dims
+ type(phys_options_type), public, target, save :: phys_options
+
+ contains
+
+!> Read in dimensions associated with all arrays in phys_arrays. Currently these are still being set
+!! from CPP macros, but will someday be replaced with namelists
+subroutine initialize_phys_dims( self, nml_unit )
+  class(phys_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
+  integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
+
+  ! Defined in a namelist, set default values here
+  integer :: nrfp  = 1
+  integer :: ntld  = 1
+  integer :: ilev  = 49
+  integer :: ilg   = 131
+  integer :: ntrac = 16
+  integer :: levoz = 49
+  integer :: levox = 19
+  integer :: ntlk  = 3
+  integer :: ntwt  = 2
+
+  namelist /phys_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox, ntlk, ntwt
+
+  if (present(nml_unit)) then
+    rewind(nml_unit)
+    read(nml_unit, phys_dims)
+  endif
+
+  ! All code within this block can be deleted once we move away from cppdef_sizes
+# ifdef _PAR_NRFP
+  nrfp = _PAR_NRFP
+# endif
+# ifdef _PAR_NTLD
+  ntld = _PAR_NTLD
+# endif
+# ifdef _PAR_ILG
+  ilg = _PAR_ILG
+# endif
+# ifdef _PAR_ILEV
+  ilev = _PAR_ILEV
+# endif
+# ifdef _PAR_NTRAC
+  ntrac = _PAR_NTRAC
+# endif
+# ifdef _PAR_LEVOZ
+  levoz = _PAR_LEVOZ
+# endif
+# ifdef _PAR_LEVOX
+  levox = _PAR_LEVOX
+# endif
+# ifdef _PAR_NTLK
+  ntlk = _PAR_NTLK
+# endif
+# ifdef _PAR_NTWT
+  ntwt = _PAR_NTWT
+# endif
+  ! All above code can be deleted once we move away from cppdef_sizes
+
+  ! Set fields from namelist
+  self%nrfp = nrfp
+  self%ntld = ntld
+  self%ilev = ilev
+  self%ilg  = ilg
+  self%ntrac = ntrac
+  self%levoz = levoz
+  self%levox = levox
+  self%ntlk = ntlk
+  self%ntwt = ntwt
+
+  ! Derived fom other variables
+  self%im = ntld + ntlk + ntwt
+
+  ! Configuration dependent
+  if (phys_options%explvol) then
+    self%levsa = 70
+  else
+    self%levsa = 1
+  endif
+
+end subroutine initialize_phys_dims
+
+!> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
+!! there is hope that they may actually be set from a namelist
+subroutine initialize_phys_options( self, nml_unit )
+  class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
+  integer, optional,        intent(in   ) :: nml_unit !< Handle to the namelist file
+
+  logical :: carbon = .false.
+  logical :: mam = .false.
+  logical :: flake = .false.
+  logical :: cslm = .false.
+  logical :: transient_aerosol_emissions = .false.
+  logical :: emists = .false.
+  logical :: agcm_ctem = .false.
+  logical :: explvol = .false.
+  logical :: radforce = .false.
+  logical :: tprhs = .false.
+  logical :: qprhs = .false.
+  logical :: uprhs = .false.
+  logical :: vprhs = .false.
+  logical :: qconsav = .false.
+  logical :: tprhsc = .false.
+  logical :: qprhsc = .false.
+  logical :: uprhsc = .false.
+  logical :: vprhsc = .false.
+  logical :: xconsav = .false.
+  logical :: xprhs = .false.
+  logical :: xprhsc = .false.
+  logical :: xtraconv = .false.
+  logical :: xtrachem = .false.
+  logical :: xtrapla1 = .false.
+  logical :: xtrapla2 = .false.
+  logical :: xtrals = .false.
+  logical :: aodpth = .false.
+  logical :: use_cosp = .false.
+  logical :: xtradust = .false.
+  logical :: x01 = .false.
+  logical :: x02 = .false.
+  logical :: x03 = .false.
+  logical :: x04 = .false.
+  logical :: x05 = .false.
+  logical :: x06 = .false.
+  logical :: x07 = .false.
+  logical :: x08 = .false.
+  logical :: x09 = .false.
+  logical :: pla = .false.
+  logical :: pam = .false.
+  logical :: pfrc = .false.
+  logical :: rad_flux_profs = .false.
+  logical :: use_gem = .false.
+
+  namelist / phys_options / &
+    carbon, mam, flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
+    radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
+    xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
+    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
+    use_gem
+
+  if (present(nml_unit)) then
+    rewind(nml_unit)
+    read(nml_unit,nml=phys_options)
+  endif
+
+  ! -- The following line can be removed once we start using namelists
+# include "config_phys_from_macros.inc"
+  self%carbon = carbon
+  self%mam = mam
+  self%flake = flake
+  self%cslm = cslm
+  self%transient_aerosol_emissions = transient_aerosol_emissions
+  self%emists = emists
+  self%agcm_ctem = agcm_ctem
+  self%explvol = explvol
+  self%radforce = radforce
+  self%tprhs = tprhs
+  self%qprhs = qprhs
+  self%uprhs = uprhs
+  self%vprhs = vprhs
+  self%qconsav = qconsav
+  self%tprhsc = tprhsc
+  self%qprhsc = qprhsc
+  self%uprhsc = uprhsc
+  self%vprhsc = vprhsc
+  self%xconsav = xconsav
+  self%xprhs = xprhs
+  self%xprhsc = xprhsc
+  self%xtraconv = xtraconv
+  self%xtrachem = xtrachem
+  self%xtrapla1 = xtrapla1
+  self%xtrapla2 = xtrapla2
+  self%xtrals = xtrals
+  self%aodpth = aodpth
+  self%use_cosp = use_cosp
+  self%xtradust = xtradust
+  self%x01 = x01
+  self%x02 = x02
+  self%x03 = x03
+  self%x04 = x04
+  self%x05 = x05
+  self%x06 = x06
+  self%x07 = x07
+  self%x08 = x08
+  self%x09 = x09
+  self%pla = pla
+  self%pam = pam
+  self%pfrc = pfrc
+  self%rad_flux_profs = rad_flux_profs
+  self%use_gem = use_gem
+
+end subroutine initialize_phys_options
+
+subroutine initialize_config( self, nml_unit )
+  class(phys_config_type), intent(inout) :: self
+  integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist
+
+  self%options => phys_options
+  call self%options%initialize(nml_unit)
+  self%dims => phys_dims
+  call self%dims%initialize(nml_unit)
+
+end subroutine initialize_config
+
+end module agcm_types_mod

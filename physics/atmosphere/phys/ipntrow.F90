@@ -31,9 +31,9 @@ subroutine ipntrow (ifld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !
   implicit none
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: jlat
   integer :: l
   integer :: lind

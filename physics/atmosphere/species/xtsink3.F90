@@ -4,7 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
-                   ibco,ibcy,ioco,iocy,issc,iduc, &
                    ilg,il1,il2,ilev,lev,ntrac,ztmst)
   !
   !     * may 24/2017 - m.lazare. for conversion to xc40 supercomputer:
@@ -34,45 +33,63 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     * calculates change due to sedimentation for black/organic carbon,
   !     * coarse-mode dust and coarse-mode seasalt.
   !
+  use phys_consts, only : grav, rgas
+  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, iduc
+
   implicit none
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+
+  real, intent(in) :: ztmst
+  !
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  !
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  real, parameter, dimension(0:6) :: acoef = &
+             [ .8077e+01, -.2060e+01, -.3918e+00, -.2110e+01, &
+              -.2180e+01, -.7830e+00, -.9358e-01 ]
+
+  real, parameter :: ymasna = 22.98977e-03  ! molecular weight na
+  real, parameter :: ymascl = 35.453e-03    ! molecular weight cl
+  real, parameter :: yrhod  = 2.165         ! density dry nacl
+  real, parameter :: yrhow  = 1.            ! density h2o2
+  real, parameter :: yrdry  = 1.750         ! mode radius (dry) coarse sea salt
+  !
+  real, parameter :: rhmax = 0.99
+  !
+  !==================================================================
+  !
+  !     * the following are internal work fields:
+  !
   real :: adens
   real :: afac
   real :: afakt
   real :: aratr
-  real :: asq
   real :: atmp
   real :: cfactd
   real :: cfacts
-  real :: cpres
-  real :: cpresv
   real :: dfac
   real :: fact
-  real :: grav
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer, intent(in) :: iduc
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
   integer :: inc
   integer :: ind
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
   integer :: isd
-  integer, intent(in) :: issc
   integer :: iv
   integer :: jk
-  integer, intent(in) :: lev
-  integer, intent(in) :: ntrac
   real :: p
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rhmax
   real :: rsddensd
   real :: rsddenss
   real :: rsdmdn
@@ -81,19 +98,12 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: rsdmsn
   real :: sfac
   real :: sqrtzpi
-  real :: tw
   real :: vsd
   real :: vsrd
   real :: vsrs
   real :: vss
-  real :: ww
   real :: xxd
   real :: xxs
-  real :: ymascl
-  real :: ymasna
-  real :: yrdry
-  real :: yrhod
-  real :: yrhow
   real :: z1
   real :: z2
   real :: za
@@ -127,34 +137,9 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: zszs2
   real :: zszs3
   real :: ztc
-  real, intent(in) :: ztmst
   real :: ztref
   real :: zxnewb
   real :: zxnewo
-  !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shtj !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  !     * the following are internal work fields:
   !
   real  ,  dimension(10)  :: rsdmd
   !
@@ -181,27 +166,12 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !
   real, dimension(ilg,ilev) :: awrk
   real, dimension(ilg) :: rsdmss
-  real, dimension(0:6) :: acoef
   !
   integer, dimension(8) :: date_time
   !
   !     * for vector mass intrinsics usage, need integer(4) length passed !
   !
   integer*4 :: len
-  !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  !
-  data acoef / .8077e+01, - .2060e+01, - .3918e+00, - .2110e+01, &
-             - .2180e+01, - .7830e+00, - .9358e-01 /
-
-  data ymasna / 22.98977e-03 / ! molecular weight na
-  data ymascl / 35.453e-03   / ! molecular weight cl
-  data yrhod  / 2.165        / ! density dry nacl
-  data yrhow  / 1.           / ! density h2o2
-  data yrdry  / 1.750        / ! mode radius (dry) coarse sea salt
-  !
-  data rhmax /0.99/
   !
   integer :: machine
   integer :: intsize
@@ -411,7 +381,7 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   end do ! loop 350
   !
   return
-end
+end subroutine xtsink3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

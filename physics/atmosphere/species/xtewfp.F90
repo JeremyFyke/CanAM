@@ -7,36 +7,16 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
                   doc, dbc, dsu, psuef, &
                   levwf, ntrac, ztmst, ilev, il1, il2, ilg, iso2)
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: dul
-  real :: fact
-  real :: grav
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
-  integer :: jt
-  integer :: k
-  integer :: l
-  integer, intent(in) :: levwf
-  integer, intent(in) :: ntrac
-  real :: pom2oc
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: psuef
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rlh
-  real :: ruh
-  real :: tw
-  real :: wgt
-  real :: ww
   real, intent(in) :: ztmst
   !
   !     * input fields
@@ -47,8 +27,8 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !
   !     * i/o fields.
   !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
@@ -57,19 +37,31 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: wso2 = 64.059
+  real, parameter :: wh2so4 = 98.073
+  real, parameter :: wnh3 = 17.030
+  real, parameter :: wamsul = wh2so4 + 2. * wnh3
+  real, parameter :: wrat = wamsul/wso2
   !
-  ! here is an example,
+  !     * local array...
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     * height levels of input field used for interpolation.
+  !
+  real, dimension(6), parameter :: zref = [100., 500., 1000., 2000., 3000., 6000.]
   !==================================================================
   !
   !     * internal work fields.
   !
+  real :: dul
+  real :: fact
+  integer :: il
+  integer :: jt
+  integer :: k
+  integer :: l
+  real :: pom2oc
+  real :: rlh
+  real :: ruh
+  real :: wgt
   real  , dimension(ilg,levwf)  :: eowa
   real  ,  dimension(ilg) :: t_ebwa
   real  ,  dimension(ilg) :: t_bwa
@@ -79,22 +71,7 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   real  ,  dimension(ilg) :: t_swa
   integer, dimension(ilg) :: lso2
   integer, dimension(ilg) :: hso2
-  real, parameter :: wso2 = 64.059
-  real, parameter :: wh2so4 = 98.073
-  real, parameter :: wnh3 = 17.030
-  real, parameter :: wamsul = wh2so4 + 2. * wnh3
-  real, parameter :: wrat = wamsul/wso2
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  !
-  !     * local array...
-  !
-  real, dimension(6) :: zref
-  !
-  !     * height levels of input field used for interpolation.
-  !
-  data zref /100., 500., 1000., 2000., 3000., 6000./
   !----------------------------------------------------------------------
   pom2oc = 1.4
   do k = 1,levwf
@@ -219,7 +196,7 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   !   --------------------------------------------------------------
   !
   return
-end
+end subroutine xtewfp
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

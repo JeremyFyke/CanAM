@@ -4,23 +4,25 @@
 !! @author Routine author name(s)
 !
 subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
-                         reff0,delt,ilg,il1,il2,gc_min,gc_max)
+                         reff0,delt,ilg,il1,il2,gc_min,gc_max,pi)
 
   !
   !     * 26 april 2018 - j. cole -> modified version of rdswet for sea-ice
   !     *                            that estimate amount of liquid in snow.
 
   !
+  ! use phys_consts, only : pi !, hs, hv, cice
   implicit none
 
   !     * input scalars
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gc_min !< Variable description\f$[units]\f$
   real, intent(in) :: gc_max !< Variable description\f$[units]\f$
-  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
+  real, intent(in) :: reff0 !< Variable description\f$[units]\f$
+  real, intent(in) :: pi
 
   !     * input arrays.
   real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
@@ -32,6 +34,13 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
   !==================================================================
   ! physical (adjustable) parameters
   !
+  real, parameter :: c1 = 4.22e-13
+  real, parameter :: cr_min = 0.03 ! kg/m^3
+  real, parameter :: cr_max = 0.1 ! kg/m^3
+  real, parameter :: rho_t = 200.0 ! kg/m^3
+  real, parameter :: tfrez_lim = 273.15 ! k
+  real, parameter :: eps = 1.0e-7
+
   ! define and document here any adjustable parameters.
   ! this should be variable described using the doxygen format above as
   ! well as a description of its minimum/default/maximum.
@@ -46,43 +55,14 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
   !     * internal scalar variables
   real :: fliq
   real :: fliq_max
-  real :: melt
-  real :: hf
-  real :: hc
+  ! real :: melt
+  ! real :: hf
   integer :: i
-
-  !     * parameters
-  real, parameter :: c1 = 4.22e-13
-  real, parameter :: cr_min = 0.03 ! kg/m^3
-  real, parameter :: cr_max = 0.1 ! kg/m^3
-  real, parameter :: rho_t = 200.0 ! kg/m^3
-  real, parameter :: tfrez_lim = 273.15 ! k
-  real, parameter :: eps = 1.0e-7
-
-  real :: pi
-  real :: rvord
-  real :: tfrez
-  real :: hs
-  real :: hv
-  real :: daylnt
-  real :: csno
-  real :: cpack
-  real :: gtfsw
-  real :: rkhi
-  real :: sbc
-  real :: snomax
-
-  common /param1/pi,rvord,tfrez,hs,hv,daylnt
-  common /param3/csno,cpack,gtfsw,rkhi,sbc,snomax
 
   !----------------------------------------------------------------------
 
   ! latent heat of fusion (j kg-1) of snow or sea ice = hs-hv
-  hf = hs - hv
-
-  ! heat capacity of pack ice (normalized by sqrt(2)).
-  !
-  hc = cpack * sqrt(2.)
+  ! hf = hs - hv
 
   do i = il1,il2
 
@@ -94,7 +74,8 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
 
           ! reuse some code from oifpst10 to compute the amount of melt that can occur.
 
-          melt = (gt(i) - tfrez_lim) * hc/hf
+         ! melt = (gt(i) - tfrez_lim) * cice/hf
+         ! fliq = melt/snow(i)
 
           ! andersen, 1975 provides a simple parameterization of maximum liquid water
           ! retention for a snow pack as a function of snow density.
@@ -105,8 +86,6 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
             fliq_max = cr_min &
                        + (cr_max - cr_min) * (rho_t - dens(i))/rho_t
           end if
-
-          fliq = melt/snow(i)
 
           !               if (fliq > fliq_max) fliq=fliq_max
 
@@ -132,7 +111,7 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
   end do ! i
 
   return
-end
+end subroutine rdswet_seaice
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

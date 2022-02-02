@@ -5,8 +5,7 @@
 !
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-                   eps1,rgas,rgasv,rgocp,tvfa,wst)
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
   !-------------------------------------------------------------------------
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -35,32 +34,15 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * parameterization of cloud-base mass flux according to
   !     * grant (2001) from pbl instability.
   !-------------------------------------------------------------------------
+  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
-  real :: drdqv
-  real, intent(in) :: eps1
-  real, intent(in) :: grav
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(inout) :: ilgg
-  integer :: jno
-  integer :: jyes
-  integer :: l
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: msg
-  real :: rfx
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
-  real, intent(in) :: rgocp
-  real :: tpot
-  real, intent(in) :: tvfa
-  real :: tvp
-  real :: vptflx
-  real :: wstar
-  real :: zero
-  real :: zrho
   !
   !     * multi-level i/o fields.
   !
@@ -69,7 +51,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real, intent(in)  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)  :: dz !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
   !
   !     * single-level i/o fields.
@@ -101,11 +83,23 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !
   !     * internal workspace.
   !
+  real :: drdqv
+  integer :: il
+  integer :: jno
+  integer :: jyes
+  integer :: l
+  real :: rfx
+  real :: tpot
+  real :: tvp
+  real :: vptflx
+  real :: wstar
+  real :: zrho
+
   real  , dimension(ilg)  :: tvppbl
   real  , dimension(ilg)  :: dpbl
   integer,dimension(ilg)  :: lptmp
   !
-  data zero   / 0.    /
+  real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
   !     * initializations.
@@ -180,7 +174,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   ilgg = jyes
   !
   return
-end
+end subroutine evalsc3
 
 !> \file
 !> This is an example of adding text at the end of the routine.

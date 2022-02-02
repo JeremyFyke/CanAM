@@ -42,13 +42,14 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   !     *   zt  : height of output temperature and humidity
   !     *   ilg : number of points to be treated
   !
+  use hydcon, only : grav, vkc, vmin
+  !
   implicit none
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   real, intent(inout)  :: sut(ilg) !<
   real, intent(inout)  :: svt(ilg) !<
@@ -69,6 +70,7 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   real, intent(in)  :: zu(ilg) !<
   real, intent(in)  :: zt(ilg) !<
   !
+  integer :: i !<
   real :: pr !<
   real :: wspd !<
   real :: cm !<
@@ -82,14 +84,6 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   real :: tta !<
   real :: ce !<
   !
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  !
   real :: psm !<
   real :: pse !<
   real :: y !<
@@ -97,7 +91,6 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   real :: pie !<
   real :: x !<
   !
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
 
   !     * stability functions for the stable case
 
@@ -176,4 +169,4 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   end do ! loop 100
 
   return
-end
+end subroutine sldiag

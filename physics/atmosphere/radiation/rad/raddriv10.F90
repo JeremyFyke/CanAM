@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Driver to call radiative transfer routines (solar, thermal, LTE and non-LTE)
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      hrsh2o, hrso3, hrsco2, hrso2, hrsch4, &
@@ -40,7 +40,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      lcsw, lclw, il1, il2, ilg, lay, lev, nxloc, &
                      ntile, solar_c, cldwatmin, ivers, jlat, kount, &
                      mcica, iradforce, irad_flux_profs, iactive_rt, &
-                     itilerad)
+                     itilerad, lrefract, l_zero_lwsrc )
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
   !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
@@ -154,14 +154,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     *               j.li/
   !     *               p.vaillancourt.
   !
+  use sdet_mod, only : rrsq
   implicit none
   real :: absc
   real :: am3loads
   real :: aodrmn
   real :: aodrmx
   real, dimension(4) :: band_gw
-  real, intent(in) :: cldwatmin
-  real :: cosd
+  real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
   real :: cut
   real :: dfnet
   real :: dfnetc
@@ -177,58 +177,55 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, intent(in) :: iactive_rt
   integer :: ib
   integer, intent(in) :: idimr
-  integer, intent(in) :: iexplvol
+  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ig
   integer :: igh
   integer :: igtmp
   integer :: il
-  integer, intent(in) :: il1
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer :: il1g
-  integer, intent(in) :: il2
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: il2g
-  integer, intent(in) :: ilg
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: imam
   integer :: ind1
-  integer, intent(in) :: ipam
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iradforce
   integer, intent(in) :: irad_flux_profs
   integer :: isample
-  integer, intent(in) :: isvaod
+  integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itilerad
   integer, intent(in) :: ivers
-  integer, intent(in) :: ivtau
+  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: jlat
   integer :: jyes
   integer :: k
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: kp1
   integer :: l
-  integer, intent(in) :: lay
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer :: lengath
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: lev1
   integer :: m
   integer :: maxc
   integer :: maxng
   integer, intent(in) :: max_sam
-  integer, intent(in) :: mcica
+  integer, intent(in) :: mcica  !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   integer :: mcont
   integer :: nbl
   integer :: nbs
-  integer, intent(in) :: ntile
-  integer, intent(in) :: nxloc
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   real :: pfullp
   real :: pgw
   real :: pi
   real :: qmin
   real :: qmr
   real :: rgw
-  real :: rrsq
-  real :: rsolarc
   real :: scale_solar
   real :: scale_x
-  real :: sind
   real :: solarc
   real, intent(in) :: solar_c
   real :: specirr
@@ -255,83 +252,83 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !
   !     * output arrays.
   !
-  real, intent(inout), dimension(ilg,lay) :: hrs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrsc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrlc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrln2o !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)   :: exta055
+  real, intent(inout), dimension(ilg,lay) :: hrs !< All sky solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay) :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay) :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay) :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
+  real, intent(inout), dimension(ilg,lay)   :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
 
-  real, intent(inout), dimension(ilg)     :: fsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsi !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fdl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: flg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fdlc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: csb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: clb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: par !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsrc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: olr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: olrc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: csd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: csf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fslo !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fsamoon !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: flamoon !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: fso !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsdb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsfb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csdb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csfb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fssb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsscb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrka !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrkb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg)     :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg)     :: fso !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fsscb !< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
+  real, intent(inout), dimension(ilg,nbs) :: wrkb !< Vertical integral of aerosol absorption depth for each wavelength band \f$[1]\f$
   !
   !     * tiled radiation arrays.
   !
   !     * input:
   !
-  real, intent(in), dimension(ilg,ntile,nbs) :: salbt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile,nbs) :: csalt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: faret !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: gtt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile,nbs) :: salbt !< Tiled all sky surface albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile,nbs) :: csalt !< Tiled clear sky surface albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile) :: faret !< Fraction area of each tile \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile) :: em0t !< Tiled surface emisivity \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile) :: gtt !< Tiled surface temperature \f$[K]\f$
   !
   !     * output:
   !
-  real, intent(inout), dimension(ilg,ntile) :: fsgt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsdt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsft !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsvt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsit !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: flgt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlct !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: clbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csdt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csft !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile) :: part !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: fdlct !< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile) :: part !< Photosynthetically active radiation at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt !< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
   !
   !     * work arrays.
   !
@@ -352,129 +349,139 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !
   !     * input arrays.
   !
-  real, intent(in), dimension(ilg,lev)       :: shtj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev)       :: tfull !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: dz !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: t !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: o3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: ch4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: an2o !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: f11 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: f12 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: f113 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: f114 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: cld !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: rh !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: anu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay)       :: eta !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay)       :: tbnd !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,nbs)       :: salb !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,nbs)       :: csal !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: gt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: o3top !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: rmu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: em0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: cldt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: radj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: vtau !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg)           :: trop !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ext_sa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ssa_sa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_g_sa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nbl)   :: lw_abs_sa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(12)            :: solv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exb1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exb2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exb3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exb4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exb5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odb1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odb2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odb3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odb4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odb5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odbv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofb1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofb2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofb3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofb4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofb5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofbt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abb1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abb2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abb3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abb4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abb5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abbt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev)       :: shtj   !< Eta-level for top of thermodynamic layer,
+                                                       !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
+  real, intent(in), dimension(ilg,lev)       :: tfull !< Temperature at a layer upper level \f$[K]\f$
+  real, intent(in), dimension(ilg,lay)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)       :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real, intent(in), dimension(ilg,lay)       :: t !< Temperature at the middle of a model layer \f$[K]\f$
+  real, intent(in), dimension(ilg,lay)       :: o3 !< O3 for layer between model top and top of atmosphere \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)       :: q !< H2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: an2o !< N2O mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: f11 !< CFC114 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: f12 !< CFC12 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: f113 !< CFC113 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: f114 !< CFC114 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay)       :: cld !< Total vertically projected cloud fraction \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)       :: rh !< Relative humidity \f$[\%]\f$
+  real, intent(in), dimension(ilg,lay)       :: anu !< \f$\nu\f$ factor for \f$\Gamma\f$-distribution used in
+                                                    !! cloud horizontal variability \f$[1]\f$
+  real, intent(in), dimension(ilg,lay)       :: eta !< Volume fraction of black carbon in cloud droplet
+                                                    !! (for semi-direct effect) \f$[m^3/m^3]\f$
+  real, intent(inout), dimension(ilg,lay)       :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+  real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,nbs)       :: salb !< All sky surface albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,nbs)       :: csal !< Clear sky surface albedo \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
+  real, intent(in), dimension(ilg)           :: gt !< Surface temperature \f$[K]\f$
+  real, intent(in), dimension(ilg)           :: o3top !< O3 for layer between model top and top of atmosphere \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: rmu !< Cosine of solar zenith angle \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: em0 !< Surface emisivity \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: cldt !< Total vertically projected cloud fraction \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: radj   !< Not used
+  real, intent(in), dimension(ilg)           :: vtau !< Stratospheric aerosol optical depth at 0.55\f$\mu\f$m \f$[1]\f$
+  real, intent(in), dimension(ilg)           :: trop !< Height of tropopause \f$[m]\f$
+  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ext_sa !< Input solar stratospheric aerosol extinction coefficient \f$[m^2/gram]\f$
+  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ssa_sa !< Input solar stratospheric aerosol single scattering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay,nbs)   :: sw_g_sa !< Input solar stratospheric aerosol asymmetry factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay,nbl)   :: lw_abs_sa !< Input thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
+  real, intent(in), dimension(12)            :: solv !< Variability of incident solar radiation at top of atmosphere for each band \f$[1]\f$
+  real, intent(inout), dimension(ilg)     :: exb1 !<
+  real, intent(inout), dimension(ilg)     :: exb2 !<
+  real, intent(inout), dimension(ilg)     :: exb3 !<
+  real, intent(inout), dimension(ilg)     :: exb4 !<
+  real, intent(inout), dimension(ilg)     :: exb5 !<
+  real, intent(inout), dimension(ilg)     :: exbt !<
+  real, intent(inout), dimension(ilg)     :: odb1 !<
+  real, intent(inout), dimension(ilg)     :: odb2 !<
+  real, intent(inout), dimension(ilg)     :: odb3 !<
+  real, intent(inout), dimension(ilg)     :: odb4 !<
+  real, intent(inout), dimension(ilg)     :: odb5 !<
+  real, intent(inout), dimension(ilg)     :: odbt !<
+  real, intent(inout), dimension(ilg)     :: odbv !<
+  real, intent(inout), dimension(ilg)     :: ofb1 !<
+  real, intent(inout), dimension(ilg)     :: ofb2 !<
+  real, intent(inout), dimension(ilg)     :: ofb3 !<
+  real, intent(inout), dimension(ilg)     :: ofb4 !<
+  real, intent(inout), dimension(ilg)     :: ofb5 !<
+  real, intent(inout), dimension(ilg)     :: ofbt !<
+  real, intent(inout), dimension(ilg)     :: abb1 !<
+  real, intent(inout), dimension(ilg)     :: abb2 !<
+  real, intent(inout), dimension(ilg)     :: abb3 !<
+  real, intent(inout), dimension(ilg)     :: abb4 !<
+  real, intent(inout), dimension(ilg)     :: abb5 !<
+  real, intent(inout), dimension(ilg)     :: abbt !<
   !
-  real, intent(inout), dimension(ilg)     :: exs1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exs2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exs3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exs4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exs5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: exst !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ods1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ods2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ods3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ods4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ods5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odst !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: odsv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofs1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofs2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofs3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofs4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofs5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: ofst !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abs1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abs2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abs3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abs4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abs5 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg)     :: abst !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg)     :: exs1 !<
+  real, intent(inout), dimension(ilg)     :: exs2 !<
+  real, intent(inout), dimension(ilg)     :: exs3 !<
+  real, intent(inout), dimension(ilg)     :: exs4 !<
+  real, intent(inout), dimension(ilg)     :: exs5 !<
+  real, intent(inout), dimension(ilg)     :: exst !<
+  real, intent(inout), dimension(ilg)     :: ods1 !<
+  real, intent(inout), dimension(ilg)     :: ods2 !<
+  real, intent(inout), dimension(ilg)     :: ods3 !<
+  real, intent(inout), dimension(ilg)     :: ods4 !<
+  real, intent(inout), dimension(ilg)     :: ods5 !<
+  real, intent(inout), dimension(ilg)     :: odst !<
+  real, intent(inout), dimension(ilg)     :: odsv !<
+  real, intent(inout), dimension(ilg)     :: ofs1 !<
+  real, intent(inout), dimension(ilg)     :: ofs2 !<
+  real, intent(inout), dimension(ilg)     :: ofs3 !<
+  real, intent(inout), dimension(ilg)     :: ofs4 !<
+  real, intent(inout), dimension(ilg)     :: ofs5 !<
+  real, intent(inout), dimension(ilg)     :: ofst !<
+  real, intent(inout), dimension(ilg)     :: abs1 !<
+  real, intent(inout), dimension(ilg)     :: abs2 !<
+  real, intent(inout), dimension(ilg)     :: abs3 !<
+  real, intent(inout), dimension(ilg)     :: abs4 !<
+  real, intent(inout), dimension(ilg)     :: abs5 !<
+  real, intent(inout), dimension(ilg)     :: abst !<
   !
   !     * input arrays for mcica.
   !
-  real, intent(in), dimension(ilg,lay,nxloc) :: rel_sub !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nxloc) :: rei_sub !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nxloc) :: clw_sub !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay,nxloc) :: cic_sub !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: ncldy !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay,nxloc) :: rel_sub !< Subgrid-scale effective radius for water cloud \f$[\mu m]\f$
+  real, intent(in), dimension(ilg,lay,nxloc) :: rei_sub !< Subgrid-scale effective radius for ice cloud \f$[\mu m]\f$
+  real, intent(in), dimension(ilg,lay,nxloc) :: clw_sub !< Subgrid-scale liquid water content \f$[gram/m^2]\f$
+  real, intent(in), dimension(ilg,lay,nxloc) :: cic_sub !< Subgrid-scale ice water content \f$[gram/m^2]\f$
+  integer, intent(in), dimension(ilg) :: ncldy !< Number of subgrid-scale cloudy columns \f$[1]\f$
   !
   !     * input array for bc calculations.
   !
-  real, intent(in), dimension(ilg,lay)       :: wcdw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay)       :: wcdw !<
   !
   !     * radiative flux profiles under control of "irad_flux_profs"
   !
   !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
   !--- upward and downward
-  real, intent(inout), dimension(ilg,lay + 2) :: fsau !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fsad !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flau !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flad !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
   ! inout arrays used for random number generator
-  integer, intent(in), dimension(ilg,4) :: iseedrow !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,4) :: iseedrow !< Components of the the "seeds" for the random number
+                                                    !! generator \f$[1]\f$
 
   ! arrays containing the indices of the subcolumns used for the
   ! sw and lw radiative transfer calculations
 
-  real, intent(inout), dimension(ilg,max_sam) :: colnum_sw
-  real, intent(inout), dimension(ilg,max_sam) :: colnum_lw
+  real, intent(inout), dimension(ilg,max_sam) :: colnum_sw !< Sequence of subgrid columns used for solar radiative
+                                                           !! transfer calculations \f$[1]\f$
+  real, intent(inout), dimension(ilg,max_sam) :: colnum_lw !< Sequence of subgrid columns used for solar radiative
+                                                           !! transfer calculations \f$[1]\f$
   integer :: icolumn
+
+  !Logical used mostly for offline calculations
+  logical, intent(in) :: lrefract     !< Account for refraction in solar rt (.true.) or not (.false.)
+  logical, intent(in) :: l_zero_lwsrc !< Zero thermal sources (.true.) or not (.false.)
   !
   !****************************
   !     * internal work arrays:
@@ -722,12 +729,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, dimension(nbl) :: kgl
   integer, dimension(nbl) :: kglgh
   !
-  logical, intent(in) :: lcsw
-  logical, intent(in) :: lclw
+  logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: gh
   logical :: radust
   !
-  common /eccent/ rrsq,cosd,sind
   common /itoplw/ lev1
   !
   data kgs   / 6, 4, 6, 4 /
@@ -1868,8 +1874,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         !     c1 and c2 are coefficients for swtran                            c
         !----------------------------------------------------------------------c
         !
-        rmug(i)                 = (2.0 * rmu(j) + sqrt(498.5225 * &
-                                  rmu(j) * rmu(j) + 1.0)) / 24.35
+        if (lrefract) then ! Account for refraction
+          rmug(i) = (2.0 * rmu(j) + sqrt(498.5225 * &
+                     rmu(j) * rmu(j) + 1.0)) / 24.35
+        else ! Don't account for refraction
+          rmug(i) = rmu(j)
+        end if ! lrefract
+
         c1(i)                   =  0.75 * rmug(i)
         c2(i)                   =  2.0 * c1(i) * rmug(i)
         !
@@ -2908,7 +2919,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       !     energy of 11.9096 * fracs is totally absorbed in longwave part   c
       !----------------------------------------------------------------------c
       !
-      rsolarc = rrsq * solarc
       do i = il1g, il2g
         j = isun(i)
         fsg(j)                  =  flxd(i,lev) - flxu(i,lev)
@@ -3110,7 +3120,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       call planck3(bf, bst, urbf, a1(1,2), a1(1,3), o3g, tf_clip,gttl, &
                    ib, itile, &
                    il1, il2, ilg, lay, lev, ntile)
-      !
+
+      if(l_zero_lwsrc) then ! zero the thermal source
+          bf      = 0.0
+          bst     = 0.0
+          urbf    = 0.0
+          a1(:,2) = 0.0
+          a1(:,3) = 0.0
+      end if ! llwsrc
 
       do igtmp = 1, kgl(ib) + kglgh(ib)
 
@@ -3774,14 +3791,22 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   return
 end
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+!> radiation driver, we used CKD method for gaseous transimision.
+!! For solar radiation, there are two parts: swtran calculates the
+!! ckd sectors with lower values of extinction coefficients but
+!! contains main radiation energy, swtragh calculates the the sectors
+!! with higher values of extinction coefficients, in this part
+!! because the optical depth is very large the scattering becaomes
+!! very weak, the radiative transfer can be much simlified. The same
+!! is longwave. This method saves a lot of computing time.
+!!\n
+!!\n
+!! The McICA is used to deal with cloud overlap and and internal
+!! inhomogenity
+!! There are two schemes for aerosol radiative treatment, bulk and
+!! PLA, in bulk scheme the aerosol size is considered for only two
+!! modes, in PLA the spectral size distribution is considered. Five
+!! types of aerosols of so4, bc, oc, sea salt and dust are included,
+!! for PLA the internal mixing of so4, bc and oc is used.
+!! For solar and longwave radiation there is a moon layer to deal
+!! with the space from toa to teh top level of the cloud.

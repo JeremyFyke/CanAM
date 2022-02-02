@@ -38,8 +38,8 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
 
   implicit none
 
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
   integer, intent(in) :: maxng !< Variable description\f$[units]\f$
   integer, intent(in) :: ivers !< Variable description\f$[units]\f$
   integer, intent(in) :: iradforce !< Variable description\f$[units]\f$

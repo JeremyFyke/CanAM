@@ -6,7 +6,7 @@
 subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
                     qt,hmn,zfrac,cpm,p,z,rrl,cons,crh, &
                     almix,dhldz,drwdz,i2ndie, &
-                    grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                     lvl,icall)
   !
   !     * aug 16/2013 - k.vonsalzen. cosmetic change to abort condition
@@ -99,79 +99,19 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !     * drwdz:  liquid static energy gradient in joules/(kg-m).
   !********************************************************************
   !
+  use phys_consts, only : grav, eps1, eps2, pi, rw1, rw2, rw3, ri1, ri2, ri3
   use phys_parm_defs, only : ap_csigma, ap_scale_cvsg
 
   implicit none
-  real :: aexp
-  real :: ap
-  real :: apa
-  real :: apb
-  real :: ar
-  real :: bp
-  real :: csigma
-  real :: dhmnpr
-  real :: drssdt
-  real :: drssdtl
-  real :: eps1
-  real :: eps2
-  real :: est
-  real :: expm1
-  real, intent(inout) :: grav
-  real :: hmnpr
   integer, intent(inout) :: i2ndie
   integer, intent(inout) :: icall
   integer, intent(inout) :: icvsg
-  integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer :: ilbad
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer :: indx
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: isubg
   integer, intent(inout) :: lvl
-  real :: one
-  real :: pi
-  real :: q1
-  real :: q1m
-  real :: q1max
-  real :: q1maxm
-  real :: q1min
-  real :: q1min1
-  real :: q1min2
-  real :: q1minm
-  real :: qcwmax
-  real :: qcwt
-  real :: qcwtbad
-  real :: qdelt
-  real :: ql
-  real :: qlvar
-  real :: rc
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rss
-  real :: rsstl
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: sigcbbad
-  real :: sigfac
-  real :: sigmacb
-  real :: sigmamax
-  real :: sigmasum
-  real :: sigmaxbad
-  real :: sqrt2
-  real :: sqrt2pi
-  real :: tausig
-  real :: tl
-  real :: ttt
-  real :: tx
-  real :: yfr
-  real :: zcr
-  real :: zepclc
-  real :: zero
-  real :: zsec
   real, intent(inout) :: ztmst
   !
   real  , dimension(ilg), intent(out) :: qcw !< Variable description\f$[units]\f$
@@ -207,11 +147,58 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
+  real :: aexp
+  real :: apa
+  real :: apb
+  real :: ar
+  real :: csigma
+  real :: dhmnpr
+  real :: drssdt
+  real :: drssdtl
+  real :: est
+  real :: expm1
+  real :: hmnpr
+  integer :: il
+  integer :: ilbad
+  integer :: indx
+  real :: q1
+  real :: q1m
+  real :: q1max
+  real :: q1maxm
+  real :: q1min
+  real :: q1min1
+  real :: q1min2
+  real :: q1minm
+  real :: qcwmax
+  real :: qcwt
+  real :: qcwtbad
+  real :: qdelt
+  real :: ql
+  real :: qlvar
+  real :: rc
+  real :: rss
+  real :: rsstl
+  real :: sigcbbad
+  real :: sigfac
+  real :: sigmacb
+  real :: sigmamax
+  real :: sigmasum
+  real :: sigmaxbad
+  real :: sqrt2
+  real :: sqrt2pi
+  real :: tausig
+  real :: tl
+  real :: ttt
+  real :: tx
+  real :: yfr
+  real :: zcr
+  real :: zepclc
+  real :: zsec
+  !
   real*4 :: r4val
   real*8 :: r8val
-  !
-  common /eps  / ap,bp,eps1,eps2
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
   !     * common block to hold word size.
   !
@@ -224,7 +211,6 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !
-  data zero,one /0., 1./
   !==============================================================================================
   !     * parameters.
   !
@@ -233,7 +219,6 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   csigma = ap_csigma
   yfr = 0.50
   sqrt2 = sqrt(2.)
-  pi = 3.141592653589793
   sqrt2pi = sqrt(2. * pi)
   q1min1 = - 3.
   q1min2 = tan((zepclc - 0.5)/0.36)/1.55
@@ -509,7 +494,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   end if
   !
   return
-end
+end subroutine statcld5
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

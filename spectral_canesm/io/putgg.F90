@@ -33,14 +33,14 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
   ! inputs
   !========
   ! css : do we want to assign a kind for these?
-  integer, intent(in) :: ilg1 !< Number of longitudes to write out
+  integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !< Number of latitudes to write out
   integer, intent(in) :: khem !< Switch for domain associated with array to write out - 0: global, 1: N. Hem., 2: S. Hem.
   integer, intent(in) :: npgg !< Internal packing density (generally 0) CSS: Doesn't look used.
-  integer, intent(in) :: kount !< Time step counter
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: nf !< File unit
   integer, intent(in) :: name !< Integer name identifier (see nc4to8) CSS: Documentation needs to be improved for this..
-  integer, intent(in) :: lev !< Level to be output CSS: CONFIRM
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, dimension(ilat * (ilg1 - 1)), intent(in) :: ggpak !< Packed gaussian grid array to be output in gridded format
 
@@ -61,9 +61,8 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer :: lrlmt
   integer :: icoord
   integer :: lay
-  integer :: moist
   real    :: ptoit
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   ! mpi/communicator vars
   integer*4 :: mynode

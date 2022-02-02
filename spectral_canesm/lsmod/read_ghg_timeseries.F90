@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine read_ghg_timeseries()
+subroutine read_ghg_timeseries(nughg)
 
   ! purpose:
   !
@@ -35,11 +35,12 @@ subroutine read_ghg_timeseries()
   ! f114 - cfc-114
   !-----------------------------------------------------------
 
-  use ghgts2_defs
+  use ghgts_defs
 
   implicit none
 
   ! input
+  integer, intent(in) :: nughg !<
 
   ! output
 
@@ -54,24 +55,9 @@ subroutine read_ghg_timeseries()
 
   ! scalar
 
-  integer :: nughg !<
-  integer :: newunit !<
   integer :: nc4to8 !<
 
-  logical :: found !<
   logical :: ok !<
-
-  ! open the file
-
-  inquire(file=ghgts_fn,exist=found)
-
-  if (found) then
-    nughg=newunit(70)
-    open(nughg,file=ghgts_fn,form='UNFORMATTED')
-  else
-    write(6,*)'FILE GHGTS IS MISSING.'
-    call xit('GCM:GHGTS',-1)
-  end if
 
   ! read in the time
 

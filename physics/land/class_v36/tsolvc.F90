@@ -140,6 +140,10 @@ subroutine tsolvc(isnow,fi, &
   !     *                         for vegetation canopy and underlying
   !     *                         surface.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, grav, cpres, sbc, rhow, clhmlt, clhvap, &
+                     sphair, sphice, sphveg, sphw
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -148,19 +152,11 @@ subroutine tsolvc(isnow,fi, &
   integer, intent(in) :: islfd !<
   integer, intent(in) :: itc !<
   integer, intent(in) :: itcg !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
-  integer :: kk !<
-  !
-  integer :: numit !<
-  integer :: ibad !<
-  integer :: nit !<
-  integer :: itermx !<
   !
   !     * output arrays.
   !
@@ -288,7 +284,7 @@ subroutine tsolvc(isnow,fi, &
   real, intent(in) :: co2i1(ilg,ictem) !<
   real, intent(in) :: co2i2(ilg,ictem) !<
   real, intent(in) :: coszs(ilg) !<
-  real, intent(in) :: pressg(ilg) !<
+  real, intent(in) :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: xdiffus(ilg) !<
   real, intent(in) :: slai(ilg,ictem) !<
   real, intent(in) :: rmatctem(ilg,ictem,ig) !<
@@ -299,7 +295,6 @@ subroutine tsolvc(isnow,fi, &
   real, intent(in) :: fieldsm(ilg,ig) !<
   real, intent(in) :: wiltsm(ilg,ig) !<
   real, intent(inout) :: cfluxv(ilg) !<
-  real :: cfluxv_in(ilg) !<
 
   integer, intent(in), dimension(ilg,ig) :: isand !<
   !
@@ -309,11 +304,6 @@ subroutine tsolvc(isnow,fi, &
   integer, intent(in) :: nol2pfts(ic) !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: ig !<
-  !
-  !     * local work arrays for ctem.
-  !
-  real :: rcphtsyn(ilg) !<
-  real :: qswnvc(ilg) !<
   !
   !     * general internal work arrays.
   !
@@ -352,11 +342,6 @@ subroutine tsolvc(isnow,fi, &
   real, intent(inout) :: cfevap(ilg) !<
   real, intent(inout) :: qsgadd(ilg) !<
   real, intent(inout) :: cflx  (ilg) !<
-  real :: evpmax(ilg) !<
-  real :: wtrtot(ilg) !<
-  !
-  real :: wavail(ilg,ig) !<
-  real :: wroot (ilg,ig) !<
   !
   integer, intent(inout)              :: iter  (ilg) !<
   integer, intent(inout)              :: niter (ilg) !<
@@ -364,8 +349,27 @@ subroutine tsolvc(isnow,fi, &
   integer, intent(inout)              :: kf1   (ilg) !<
   integer, intent(inout)              :: kf2   (ilg) !<
   !
+  !     * local work arrays for ctem.
+  !
+  real :: cfluxv_in(ilg) !<
+  real :: rcphtsyn(ilg) !<
+  real :: qswnvc(ilg) !<
+  real :: evpmax(ilg) !<
+  real :: wtrtot(ilg) !<
+  !
+  real :: wavail(ilg,ig) !<
+  real :: wroot (ilg,ig) !<
+  !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: kk !<
+  !
+  integer :: numit !<
+  integer :: ibad !<
+  integer :: nit !<
+  integer :: itermx !<
   real :: qswnvg !<
   real :: qswnig !<
   real :: qswnic !<
@@ -391,53 +395,6 @@ subroutine tsolvc(isnow,fi, &
   real :: ezero !<
   real :: wtransp !<
   real :: wtest !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: delta !<
-  real :: cgrav !<
-  real :: ckarm !<
-  real :: cpd !<
-  real :: as !<
-  real :: asx !<
-  real :: ci !<
-  real :: bs !<
-  real :: beta !<
-  real :: factn !<
-  real :: hmin !<
-  real :: angmax !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /phycon/ delta,cgrav,ckarm,cpd
-  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
   !
   !-----------------------------------------------------------------------
   !     * initialization and pre-iteration sequence.
@@ -586,7 +543,7 @@ subroutine tsolvc(isnow,fi, &
         end if
       end if
       !
-      tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpd
+      tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpres
       tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
       if (tvirtg(i)>tvrtac(i)+1.) then
         raginv(i)=ragco*(tvirtg(i)-tvrtac(i))**0.333333
@@ -734,7 +691,7 @@ subroutine tsolvc(isnow,fi, &
         tzero(i)=tfrez
         wzero(i)=0.622*611.0/padry(i)
         qzero(i)=wzero(i)/(1.0+wzero(i))
-        tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpd
+        tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpres
         tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
         !
         qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
@@ -1422,4 +1379,4 @@ subroutine tsolvc(isnow,fi, &
   end do ! loop 950
   !
   return
-end
+end subroutine tsolvc

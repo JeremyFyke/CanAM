@@ -23,6 +23,7 @@ C      *                              PROPERTIES ASSUMED BY MCICA.
 C      * JAN 09/2007 - JASON COLE.  PREVIOUS VERSION ISCCP_SIM_DRIVER
 C      *                            FOR GCM15F.
 
+      USE PHYS_CONSTS, ONLY : GRAV, RGAS
       IMPLICIT NONE
 
 !---------------------------------------------------------------------------------
@@ -218,15 +219,6 @@ C==================================================================
       REAL, PARAMETER :: TAU_BNDS(7) = (/0.0 ,0.3 ,1.3,3.6,9.4,
      1                                      23.0,60.0/)
 
-!
-! COMMON BLOCKS
-!
-      REAL :: WW, TWW, RAYON, ASQ, GRAV, RGAS, RGOCP, RGOASQ, CPRES, 
-     1        RGASV, CPRESV
-
-      COMMON /PARAMS / WW, TWW, RAYON, ASQ, GRAV, RGAS, RGOCP,
-     1                 RGOASQ, CPRES, RGASV, CPRESV
-      
       REAL TAUTAB(0:255)
       INTEGER INVTAU(-20:45000)
 

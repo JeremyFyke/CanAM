@@ -40,15 +40,15 @@ subroutine scadr15 (ir,ie,ixd,ixp,id, &
   !
   implicit none
   integer, intent(in) :: ilatp
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilgd
-  integer, intent(in) :: ilgp
-  integer, intent(in) :: ilgsld
-  integer, intent(in) :: ilgslp
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilgd  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilgp  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilgsld  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilgslp  !< Variable description\f$[units]\f$
   integer, intent(in) :: la
   integer :: last
   integer, intent(in) :: length
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer :: nilhd
   integer :: nilhp
   integer, intent(in) :: nlatjd
@@ -57,7 +57,7 @@ subroutine scadr15 (ir,ie,ixd,ixp,id, &
   integer :: nlev2e
   integer :: nlev3e
   integer :: nleve
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntrspec
   integer, intent(inout) :: ir (*) !< Variable description\f$[units]\f$
   integer, intent(inout) :: ie (*) !< Variable description\f$[units]\f$

@@ -42,32 +42,19 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !     * jlat   = index of current latitude(s).
   !     * moist  = moisture variable.
   !
+  use phys_consts, only : grav, cpres
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: grav
-  integer :: il
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(inout) :: itrvar
-  integer :: l
   integer, intent(inout) :: lon
   integer, intent(inout) :: lonsl
   integer, intent(inout) :: moist
-  integer :: n
-  integer, intent(inout) :: ntrac
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: ww
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qadd !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xadd !< Variable description\f$[units]\f$
@@ -80,7 +67,7 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real*8, intent(in) , dimension(ilg) :: wj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tkine !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tcpt !< Variable description\f$[units]\f$
@@ -105,8 +92,9 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
+  integer :: il
+  integer :: l
+  integer :: n
   !-----------------------------------------------------------------------
   !     * set up array of "EFFECTIVE" weights used in quadrature.
   !
@@ -158,7 +146,7 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine ener9
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

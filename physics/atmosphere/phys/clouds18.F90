@@ -43,50 +43,14 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !     *                            - removal of unused parameters.
   !     * jan 13/2007 - m.lazare.    previous version clouds15 for gcm15f.
   !
+  use phys_consts, only : rgas, actfrc
   implicit none
-  real :: actfrc
-  real :: asq
-  real :: beta
-  real :: betas
-  real :: cdd
-  real :: cldmin
-  real :: cpres
-  real :: cpresv
-  real :: cut
-  real :: cvol
-  real :: grav
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ipam
-  integer :: j
-  integer :: jp1
-  integer :: k
-  integer, intent(inout) :: lay
-  integer, intent(inout) :: lev
-  integer :: lev1
-  real :: one
-  real :: p
-  real :: pcdnc
-  real :: pifac
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rieffmax
-  real :: rweffmax
-  real :: rweffmin
-  real :: tclf
-  real :: third
-  real :: tww
-  real :: wcfac
-  real :: wcmin
-  real :: ww
-  real :: zcdnmax
-  real :: zcdnmin
-  real :: zero
-  real :: zrieff
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
   !     * output arrays...
   !
@@ -105,8 +69,8 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
 
   !     * input arrays...
 
-  real, intent(in), dimension(ilg,lay) :: shj !< Variable description \f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dz !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lay) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(in), dimension(ilg,lay) :: qlwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: qiwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: t !< Variable description \f$[units]\f$
@@ -123,17 +87,33 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: wcmin = 0.00001, cut = 0.001
+  real, parameter :: zcdnmin = 1.0, zcdnmax =500.0
+  real, parameter :: third = 0.3333333333333
+  real, parameter :: cldmin = 1.e-9
+  real, parameter :: rieffmax = 50.0
+  real, parameter :: rweffmin = 2.0, rweffmax = 30.0
   !
-  ! here is an example,
+  !     * coefficients for liquid equivilent radius.
+  !     * note that these values are defined in cld_particle_size_cld_gen2.
+  !     * make sure they are consistent !
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: pifac = 62.035
+  real, parameter :: beta  = 1.3
   !==================================================================
 
+  real :: betas
+  real :: cdd
+  real :: cvol
+  integer :: j
+  integer :: jp1
+  integer :: k
+  integer :: lev1
+  real :: p
+  real :: pcdnc
+  real :: tclf
+  real :: wcfac
+  real :: zrieff
   !
   !     * internal work arrays...
   !
@@ -143,9 +123,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real, dimension(ilg,lay) :: wcli
   real, dimension(ilg,lay) :: rho
   !
-  common /params/ ww, tww, rayon, asq, grav, rgas, rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  common /param4/ actfrc
+  real, parameter :: zero = 0.0, one = 1.0
   !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
@@ -153,20 +131,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !
   common /itoplw/ lev1
   !
-  data wcmin /0.00001/, cut /0.001/
-  data zcdnmin /1./, zcdnmax /500./
-  data third /0.3333333333333/
-  data cldmin /1.e-9/
-  data rieffmax /50./
-  data rweffmin,rweffmax /2., 30./
-  data zero,one /0., 1./
-  !
-  !     * coefficients for liquid equivilent radius.
-  !     * note that these values are defined in cld_particle_size_cld_gen2.
-  !     * make sure they are consistent !
-  !
-  data pifac / 62.035 /
-  data beta  / 1.3 /
   !=======================================================================
   !     * initialize arrays and calculate layer thickness.
   !
@@ -282,7 +246,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   end do ! loop 190
   !
   return
-end
+end subroutine clouds18
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -28,10 +28,10 @@ subroutine interp_specified_anncycle_co2(result, & ! output
   implicit none
 
   real, intent(inout)    :: result !< Variable description\f$[units]\f$
-  real, intent(in)    :: delt !< Variable description\f$[units]\f$
-  real, intent(in)    :: gmt !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday !< Variable description\f$[units]\f$
-  integer, intent(in) :: mdayt !< Variable description\f$[units]\f$
+  real, intent(in)    :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in)    :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: mdayt   !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -5,16 +5,18 @@
 !
 subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   zg,pg,dg,ilev,ilevm,ilg,ilgg,msg,ntrac,adef, &
-                  ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
-                  idua,iduc,issa,issc,itrac,lcl,lmag,ltm, &
-                  lnb,fct,qstc,pf,cond,auto,ru,rua,itrcch, &
+                  ntraca,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
+                  lnb,fct,qstc,pf,cond,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar, &
                   tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
                   xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
-                  rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax,itrphs, &
+                  rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax, &
                   iskip,phsrow,ishall,isvconv,isvchem, &
-                  dct,dzo,dto,qlwc,scdn,ipam)
+                  dct,dzo,dto,qlwc,scdn,ipam,  &
+  ! Optional; used when gas-phase chemistry is active:
+                  aqfrac, chnrya, chnryb)
+
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
   !     *               K.VONSALZEN. - GCROW removed (wasn't being used).
@@ -47,14 +49,131 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * calculates cloud properties and fluxes in transient shallow
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
+
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+  use chem_params_mod, only : jpwetr
+  use phys_parm_defs, only : switch_gas_chem
+
   implicit none
   real, intent(in) :: a
+  real, intent(in) :: adef
+  real, intent(in) :: b
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: dto
+  real, intent(in) :: eps1
+  real, intent(in) :: eps2
+  real, intent(in) :: gamma
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
+  integer, intent(in) :: ihno3
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
+  integer, intent(in) :: inh3
+  integer, intent(in) :: io3
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: msg
+  integer, intent(in) :: neqp
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rrl
+  real, intent(in) :: tvfa
+  !
+  !     * work fields (first set are promoted for consistency
+  !     * with rest of shallow).
+  !
+  real*8, intent(inout),  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qct !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: hct !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: dg !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: pe !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: pd !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: alpha !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
+
+
+  real*8, intent(inout),  dimension(ilg)              :: fct !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg)              :: tauc !< Variable description\f$[units]\f$
+
+  !
+  real, intent(inout),   dimension(ilg,ilev)         :: auto !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: ec !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: rhoa !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: mc !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: dadzf !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: alphm !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: hmng !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: cond !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qlct !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: afmax !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: dct !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: dzo   !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qlwc !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: scdn !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: phsrow !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: dc !< Variable description\f$[units]\f$
+
+  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: sc !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
+  !
+  !
+  ! * Default chemistry-related fields. Gas-phase fields follow.
+  !
+  real, intent(in),    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
+  !
+  ! Optional variables required by gas-phase chemistry for wet deposition.
+  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  real, intent(out), dimension(ilg,ilev,jpwetr), optional :: aqfrac
+  ! Local variables used for gas-phase chemistry:
+  real :: chenry, rgcnst, tinv1
+  !
+  real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  !
+  !     * single-level work fields.
+  !
+  real, intent(inout), dimension(ilg) :: amhval !< Variable description\f$[units]\f$
+  !
+  integer, intent(in), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ltm !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: lnb !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+
+  !
   real :: aco2
   real :: actmp
-  real, intent(in) :: adef
   real :: adelta
   real :: adfun
-  real :: aeps
   real :: af1
   real :: af2
   real :: af2c
@@ -85,7 +204,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: amr2m
   real :: amso3
   real :: amso4
-  real :: amu
   real :: anh3
   real :: ap1
   real :: ap2
@@ -97,16 +215,12 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: apb
   real :: apc
   real :: apdmax
-  real :: aphi
   real :: arat
-  real :: asrco2
   real :: asrhno
   real :: asrhpo
   real :: asrnh3
   real :: asro3
-  real :: asrphob
   real :: asrso2
-  real :: asrso4
   real :: atc
   real :: atmp
   real :: atqc
@@ -114,9 +228,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: atval
   real :: atvo3
   real :: autcf
-  real, intent(in) :: b
-  real :: beta
-  real, intent(in) :: cpres
   real :: cso4
   real :: css
   real :: dbcdz
@@ -132,50 +243,15 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: drtdz
   real :: dt
   real :: dtedz
-  real, intent(in) :: dto
   real :: dtpdz
-  real, intent(in) :: eps1
-  real, intent(in) :: eps2
-  real, intent(in) :: gamma
-  real, intent(in) :: grav
   real :: hpot
-  integer, intent(in) :: ico2
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ihno3
-  integer, intent(in) :: ihpo
   integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilgg
-  integer, intent(in) :: inh3
-  integer, intent(in) :: io3
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
   integer :: l
   integer :: ldef
-  integer, intent(in) :: msg
   integer :: n
-  integer, intent(in) :: neqp
-  integer, intent(in) :: ntrac
-  integer, intent(in) :: ntraca
-  real :: one
-  real :: opem1
-  real :: opem10
-  real :: opem2
   real :: pcdnc
   real :: plyh
   real :: plyl
-  real, intent(in) :: rgas
-  real, intent(in) :: rgasv
-  real, intent(in) :: rrl
   real :: rufac
   real :: so2t
   real :: so4mass
@@ -183,53 +259,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: ssamass
   real :: sscmass
   real :: suraer
-  real :: tfhun
   real :: tpv
   real :: tv
-  real, intent(in) :: tvfa
   real :: tvfap1
-  real :: yapn
-  real :: yautex
-  real :: ycom3l
-  real :: ycuth
-  real :: ycutl
-  real :: yeps
-  real :: yna
-  real :: yrhowat
-  real :: ysmall
-  real :: ysmass
-  real :: zcdnmin
-  real :: zcraut
-  real :: zero
   real :: zrho0
-  !
-  !     * work fields (first set are promoted for consistency
-  !     * with rest of shallow).
-  !
-  real*8, intent(inout),  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: hct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: dg !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: pe !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: pd !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: alpha !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
-
-
-  real*8, intent(inout),  dimension(ilg)              :: fct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg)              :: tauc !< Variable description\f$[units]\f$
 
   real*8   :: atl
   real*8   :: ath
@@ -238,60 +271,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8   :: dtdf
   real*8   :: dqdf
   real*8   :: dqsdt
-
   !
-  real, intent(inout),   dimension(ilg,ilev)         :: auto !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: ec !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: rhoa !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: mc !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: dadzf !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: alphm !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: hmng !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: cond !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qlct !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: afmax !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: dct !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: dzo !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: qlwc !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: scdn !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: phsrow !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilg,ilev)         :: dc !< Variable description\f$[units]\f$
-
-  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: sc !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
-  !
-  !
-  !     * chemistry-related fields.
-  !
-  real, intent(in),    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
-
-  !
-  real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
-  !
-  !     * single-level work fields.
-  !
-  real, intent(inout), dimension(ilg) :: amhval !< Variable description\f$[units]\f$
-  !
-  integer, intent(in), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: ltm !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: lnb !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
-
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -309,35 +289,44 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * other fields and parameters.
   !
-  logical :: kctdet
-  logical :: keqprob
   logical :: kchem
   logical :: krit1
   logical :: krit2
   !
   !     * local constants.
   !
-  parameter (amu    = 4.5)    ! determines lateral mixing
-  parameter (aphi   = 4.e-04)    ! determines cloud-top mixing
-  parameter (aeps   = 0.      )
-  parameter (kctdet = .false. )    ! switch for cloud-top detrainmen
-  parameter (keqprob = .false. )    ! switch for version eqprob
-  parameter (ycom3l = 1.e+03)
-  parameter (yeps   = 1.e-20)
-  parameter (ysmall = 1.e-03)
-  parameter (yrhowat = 1.e+03)
-  parameter (ysmass = 32.06e-03)
-  parameter (yna    = 6.022045e+23)
-  parameter (beta   = .5)
-  parameter (zcraut = 1.          )
-  parameter (yautex = 4.7)
-  parameter (yapn   = 0.02)
-  parameter (asrso4 = 0.90)
-  parameter (asrco2 = 0.          )
-  parameter (asrphob = 0.          )
-  parameter (ycutl  = - 3.05e-02)  ! accuracy 3% for exponential
-  parameter (ycuth  =  2.96e-02)  ! accuracy 3% for exponential
-  parameter (zcdnmin = 1.e6)
+  real, parameter :: amu    = 4.5         ! determines lateral mixing
+  real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+  real, parameter :: aeps   = 0.
+  logical, parameter :: kctdet = .false.     ! switch for cloud-top detrainmen
+  logical, parameter :: keqprob = .false.    ! switch for version eqprob
+  real, parameter :: ycom3l = 1.e+03
+  real, parameter :: yeps   = 1.e-20
+  real, parameter :: ysmall = 1.e-03
+  real, parameter :: yrhowat = 1.e+03
+  real, parameter :: ysmass = 32.06e-03
+  real, parameter :: yna    = 6.022045e+23
+  real, parameter :: beta   = .5
+  real, parameter :: zcraut = 1.
+  real, parameter :: yautex = 4.7
+  real, parameter :: yapn   = 0.02
+  real, parameter :: asrso4 = 0.90
+  real, parameter :: asrco2 = 0.
+  real, parameter :: asrphob = 0.
+  real, parameter :: ycutl  = - 3.05e-02  ! accuracy 3% for exponential
+  real, parameter :: ycuth  =  2.96e-02   ! accuracy 3% for exponential
+  real, parameter :: zcdnmin = 1.e6
+  !
+  real*8, parameter :: yfpa = - 2.1066
+  real*8, parameter :: yfpb = 1.0443
+  real*8, parameter :: yfpc = - 0.87296
+  !
+  real, parameter :: zero   =  0.
+  real, parameter :: one    =  1.
+  real, parameter :: opem1  = 1.e-1
+  real, parameter :: opem2  = 1.e-2
+  real, parameter :: opem10 = 1.e-10
+  real, parameter :: tfhun  = 2400.
   !
   real*8 :: zinte
   real*8 :: arg1
@@ -351,20 +340,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8 :: atempo
   real*8 :: aetmp
   real*8 :: smallzinte
-  real*8 :: yfpa
-  real*8 :: yfpb
-  real*8 :: yfpc
-  !
-  data yfpa / - 2.1066  /
-  data yfpb / 1.0443   /
-  data yfpc / - 0.87296 /
-  !
-  data zero   / 0.    /
-  data one    / 1.    /
-  data opem1  /1.e-1  /
-  data opem2  /1.e-2  /
-  data opem10 /1.e-10 /
-  data tfhun  /2400.  /
   !
   !     * internal functions.
   !
@@ -839,7 +814,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   do n = 1,ntrac
     if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
-        .and. itrphs(n) > 0) then
+        .and. modl_tracers(n)%phs > 0) then
       do l = ilevm,msg + 2, - 1
         do il = 1,ilgg
           if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
@@ -1141,11 +1116,11 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
     !
     do n = 1,ntrac
       if (ipam == 0) then
-        krit1 = itrphs(n) > 0 &
+        krit1 = modl_tracers(n)%phs > 0 &
                 .and. ( (n /= iso2 .and. n /= iso4 .and. n /= ihpo) &
                 .or. .not.kchem)
       else
-        krit1 = itrphs(n) > 0
+        krit1 = modl_tracers(n)%phs > 0
       end if
       if (krit1) then
         do l = ilevm,msg + 2, - 1
@@ -1168,13 +1143,13 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
                 !
                 if (ipam == 0) then
-                  krit2 = itrcch(n) == - 1
+                  krit2 = modl_tracers(n)%cch == - 1
                 else
-                  krit2 = itrcch(n) == - 1 .or. n == ihpo
+                  krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
                 end if
                 if (krit2) then
                   rufac = asrphob
-                else if (itrcch(n) == 1) then
+                else if (modl_tracers(n)%cch == 1) then
                   rufac = asrso4
                 else
                   rufac = 0.
@@ -1198,6 +1173,62 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         end do ! loop 430
       end if
     end do ! loop 420
+
+    if (switch_gas_chem) then
+!   Calculate the fraction of each soluble species in the aqueous phase
+!   for the gas-phase chemistry chemical species.
+!   NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
+!   Gas constant in units suitable for use in the aqueous phase: 
+!   0.082057 atm. L /(mole K)
+
+      aqfrac(:,:,:) = 0.0
+      rgcnst = 0.082057
+      tinv1 = 1.0/298.0
+
+      do n = 1, jpwetr
+        do l = ilevm, msg+2, -1
+          do il = 1, ilgg
+            if (l <= lcl(il) .and. l >= (lnb(il)-1) .and. iskip(il) == 0 ) then
+              atl=pe(il,l+1)-(alpha(il,l+1)/(1.+alpha(il,l+1))) *pd(il,l+1)
+              ath=pe(il,l  )-(alpha(il,l  )/(1.+alpha(il,l  ))) *pd(il,l  )
+
+  !           Preliminary scavenging rates in 1/S.
+              alwcvmr = ( beta * qlct(il,l+1) * rhoa(il,l+1)  &
+                      + (1.0 - beta) * qlct(il,l) * rhoa(il,l)) / yrhowat
+
+              if (l < lcl(il) .and. wc(il,l) > 0.0 .and. alwcvmr > yeps) then
+                apa = beta * qlct(il,l+1) + (1.-beta) * qlct(il,l)
+                apb = beta * auto(il,l+1) + (1.-beta) * auto(il,l)
+
+                if (chnrya(n) > 0.0) then
+                  chenry = chnrya(n) *  &
+                           exp( chnryb(n)*(1.0/tfe(il,l) - tinv1) )
+                  aqfrac(il,l,n) = 1.0 - 1.0/  &
+                                   (alwcvmr*chenry*rgcnst*tfe(il,l) + 1.0)
+                else
+                  aqfrac(il,l,n) = 0.99
+                endif
+                ru(il,l,n) = aqfrac(il,l,n) * apb / apa
+              endif
+
+              if (atl*ath > 0.0 .and. dg(il,l) /= 1.0) then
+                apa = 0.5 * (wc(il,l+1)*atl + wc(il,l)*ath)
+                apb= 1.0 - dg(il,l)
+                xct(il,l,n) = apa * ( xg(il,l,n) + (xct(il,l+1,n) &
+                            - xg(il,l,n))*dg(il,l) ) / (apa+apb*ru(il,l,n))
+                xct(il,l,n) = max(xct(il,l,n),zero)
+              else
+                dt = 2.0 * dz(il,l) / (wc(il,l+1) + wc(il,l))
+                xct(il,l,n) = xct(il,l+1,n) / (1.+dt*ru(il,l,n))
+              endif
+              ru(il,l,n) = ru(il,l,n) * xct(il,l,n)
+            endif
+
+          enddo
+        enddo
+      enddo
+    endif  ! end conditional on switch_gas_chem
+
     if (ipam == 0) then
       !
       !        * s(iv) oxidation. chemical sources/sinks are considered
@@ -1506,7 +1537,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       end if
     end if
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = ilev,msg + 2, - 1
           do il = 1,ilgg
             if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
@@ -1646,7 +1677,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end if
   !
   return
-end
+end subroutine scprp8
 
 !> \file
 !> This is an example of adding text at the end of the routine.

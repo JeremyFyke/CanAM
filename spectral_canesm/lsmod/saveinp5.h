@@ -1,7 +1,7 @@
 #include "cppdef_config.h"
 
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Save invariant fields at the first timestep
 !!
 !! @author Routine author name(s)
 !
@@ -164,7 +164,7 @@ if (ntraca>0) then
 #endif
   call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
                 lsrtotal,latotal,lmtotal,gll, &
-                itrspec,ntrspec,ntrac,itrnam,indxa)
+                itrspec,ntrspec,ntrac,indxa)
 end if
 
 !
@@ -175,7 +175,7 @@ isavna=1
 if(ntracn > 0 .and. isavna /= 0) then
    call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
                  lh,kount,lstr,khem,ntrac, &
-                 itrnam,itrlvs,itrlvf,indxna,ntracn,gll,wrks)
+                 indxna,ntracn,gll,wrks)
 end if
 !
 if (ls3hr) then
@@ -238,11 +238,19 @@ if (lsgg) then
             call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                  nc4to8("QWFM"),lh(l),gll,wrks)
 #endif
-  end do
+!
+    if (switch_gas_chem) then
+      ! * Write the instantaneous chemical heating rates.
+
+      call putgg (cmhfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                    nc4to8("CMHF"),lh(l),gll,wrks)
+    endif
+
+  enddo  ! end loop L over ilev
   !
   ! * tke fields.
   !
-  if(itke == 1) then
+  if(switch_use_tke) then
     do l=1,ilev
       call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
                               nc4to8(" XLM"),lh(l),gll,wrks)
@@ -313,7 +321,7 @@ if (lsgg) then
 end if
 if (lshf) then
   ! * save high-frequency fields on file nupr every isgg steps, if requested.
-  if(itke == 1) then
+  if(switch_use_tke) then
     k=kount
     do l=1,ilev
       call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &

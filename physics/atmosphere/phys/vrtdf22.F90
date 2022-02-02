@@ -21,7 +21,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    utendgw,vtendgw,   tsgb,     tf,    sgj, &
                    sgbj, shtxkj,  shxkj,   shtj,   shbj, &
                    shj,   dsgj,   dshj,   cvsg,  zclfc, &
-                   itrphs,   ilwc,   iiwc,  iowat,  iosic, &
+                   iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
                    ilev,    lev,   levs,  ntrac,   ipam, &
                    isavls,saverad,savebeg)
@@ -239,12 +239,15 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
   use phys_parm_defs, only : ap_rkxmin, &
                              ap_rkmn, &
                              ap_rkhmin, &
                              ap_rkqmin, &
                              ap_xlmin, &
                              ap_almc_min
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
   !
@@ -295,7 +298,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg) :: cdmagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: qfsagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hfsagg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: crh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zspd !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
@@ -308,19 +311,34 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg,ilev) :: vtendcv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
-
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !
+  !     * scalars passed in call:
+  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
+  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
+  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
+  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
+  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
 
   !
   !     * internal work arrays.
@@ -421,37 +439,24 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
   !
-  !     * scalars passed in call:
-  !
-  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
-  real, intent(in)      :: savebeg !< Variable description\f$[units]\f$
-  real, intent(in)      :: saverad !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilwc !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iiwc !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in)   :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)   :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ntile !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilev !< Variable description\f$[units]\f$
-  integer, intent(in)   :: lev !< Variable description\f$[units]\f$
-  integer, intent(in)   :: levs !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ntrac !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iowat !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iosic !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ipam !< Variable description\f$[units]\f$
-  integer, intent(in)   :: isavls !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real   , parameter :: gamrh = 6.00
+  real   , parameter :: gamrm = 6.00
+  real   , parameter :: beem = 10.0
+  real   , parameter :: alfah = 1.0
+  real   , parameter :: dvmins = 7.9
+  real   , parameter :: tice = 253.
+  integer, parameter :: msg = 0
   !
-  ! here is an example,
+  real, parameter :: prandtl_min = 1.
+  real, parameter :: prandtl_max = 3.
+  real :: xlmin
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     * switch to control tiling.
+  !
+  integer, parameter :: itilvrt = 1
   !==================================================================
   !
   !     * local scalars.
@@ -521,80 +526,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   !     * common block scalars.
   !
-  real :: ww
-  real :: twx
-  real :: ax
-  real :: asq
-  real :: grav
-  real :: rgas
-  real :: rgocp
-  real :: rgoasq
-  real :: cpres
-  real :: rgasv
-  real :: cpresv
-  common /params/ ww,     twx,   ax,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-
-  real :: pi
-  real :: rvord
-  real :: tfrez
-  real :: hs
-  real :: hv
-  real :: daylnt
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-
-  real :: rgasx
-  real :: rgasvx
-  real :: gravx
-  real :: sbc
-  real :: vkc
-  real :: ct
-  real :: vmin
-  common /class2/ rgasx,rgasvx,gravx,sbc,vkc,ct,vmin
-
-  real :: ap
-  real :: bp
-  real :: eps1
-  real :: eps2
-  common /eps   / ap,bp,eps1,eps2
-
-  real :: t1s
-  real :: t2s
-  real :: ai
-  real :: bi
-  real :: aw
-  real :: bw
-  real :: slp
-  common /htcp   / t1s, t2s, ai, bi, aw, bw, slp
-
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-  !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
   !
   integer :: lev1
   common /itoplw/ lev1
-  !
-  real    :: gamrh
-  real    :: gamrm
-  real    :: beem
-  real    :: alfah
-  real    :: rayon
-  real    :: dvmins
-  real    :: tvfa
-  real    :: tice
-  integer :: msg
-  data      gamrh,      gamrm,      beem,       alfah &
-        /  6.00,       6.00,       10.0,       1.0    /
-  data rayon/6.37122e06/,  dvmins/7.9/
-  data tvfa / 0.608 /, tice/253./, msg/0/
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.
@@ -606,28 +543,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !
-  !     * computes the ratio of latent heat of vaporization of
-  !     * water or ice to the specific heat of air at constant
-  !     * pressure cp.
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
-  real    :: tw
-  real    :: ti
-  tw(ttt)     = aw - bw * ttt
-  ti(ttt)     = ai - bi * ttt
-  !
-  real    :: zero
-  real    :: one
-  real    :: prandtl_min
-  real    :: prandtl_max
-  real    :: xlmin
-  data zero,one /0., 1./
-  data prandtl_min,prandtl_max /1., 3./
-  data xlmin /10./
-  !
-  !     * switch to control tiling.
-  !
-  integer :: itilvrt
-  data itilvrt /1/
   xlmin = ap_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
@@ -853,8 +771,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
                  qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                 pressg,crh,itrphs,ztmst,grav,rgas,tvfa,tfrez, &
-                 tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                 pressg,crh,ztmst, &
+                 tice,msg,il1,il2,ilg,ilev, &
                  lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &
@@ -1115,8 +1033,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * done outside.
 
     todt = ztmst
-    call abcvdm6 (a,b,c,cl,cdvlm,grav,il1,il2,ilg,ilev, &
-                  rgas,rkm,sgj,sgbj,shj,tsgb,todt,.true.)
+    call abcvdm6 (a,b,c,cl,cdvlm,il1,il2,ilg,ilev, &
+                  rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
                   tend,dsgj,raus,work,vint)
@@ -1203,12 +1121,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * evaluate tracsfs.
     !
     do n = 1,ntrac
-      if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
+      if (modl_tracers(n)%phs /= 0 .or. n == ilwc .or. n == iiwc) then
 
         call abcvdq6 ( &
-                      a,b,c,cl, un ,cdvlt,grav, &
+                      a,b,c,cl, un ,cdvlt, &
                       il1,il2,ilg,ilev,ilev + 1,ilev, &
-                      rgas,rkx(1,1,n),shtj,shj,dshj, &
+                      rkx(1,1,n),shtj,shj,dshj, &
                       th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(1,2,n),zer,il1,il2,ilg,ilev, &
@@ -1240,9 +1158,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * vertical diffusion.
     !
     call abcvdq6 ( &
-                  a,b,c,cl,zer ,cdvlh,grav, &
+                  a,b,c,cl,zer ,cdvlh, &
                   il1,il2,ilg,ilev,ilev + 1,ilev, &
-                  rgas,rkh,shtj,shj,dshj, &
+                  rkh,shtj,shj,dshj, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
@@ -1256,9 +1174,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       end do
     end do
     call abcvdq6 ( &
-                  a,b,c,cl,zer ,cdvlh,grav, &
+                  a,b,c,cl,zer ,cdvlh, &
                   il1,il2,ilg,ilev,ilev + 1,ilev, &
-                  rgas,rkh,shtj,shj,dshj, &
+                  rkh,shtj,shj,dshj, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
@@ -1311,7 +1229,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                     cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
                     p(1,l),z(1,l),rrl(1,l),zer,x, &
                     almix,dhldz,drwdz,idum, &
-                    grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                     l,icall)
       !
       do il = il1,il2
@@ -1409,7 +1327,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine vrtdf22
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

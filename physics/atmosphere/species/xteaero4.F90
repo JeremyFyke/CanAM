@@ -43,50 +43,29 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
   !     * jan 18/08 - x.ma/     previous version xteaero for gcm15g.
   !                   m.lazare.
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: ebc
-  real :: eoc
-  real :: esdt
-  real :: eso2
-  real :: espi
-  real :: fact
-  real :: grav
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
-  integer :: jt
-  integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: ntrac
-  real :: pom2oc
+  integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: ibcy  !< Tracer index for black carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
+  integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: psuef2
   real, intent(in) :: psuef3
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: wgt
-  real :: ww
   real, intent(in) :: ztmst
   !
   !     * i/o fields.
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: docem1 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dbcem1 !< Variable description\f$[units]\f$
@@ -108,30 +87,29 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
   !
   !     * internal work fields.
   !
+  real :: ebc
+  real :: eoc
+  real :: esdt
+  real :: eso2
+  real :: espi
+  real :: fact
+  integer :: il
+  integer :: jt
+  integer :: l
+  real :: pom2oc
+  real :: wgt
   integer, dimension(ilg) :: lso2 !< Variable description\f$[units]\f$
   integer, dimension(ilg) :: hso2
   !==================================================================
   ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
   !
   real, parameter :: wso2 = 64.059
   real, parameter :: wh2so4 = 98.073
   real, parameter :: wnh3 = 17.030
   real, parameter :: wamsul = wh2so4 + 2. * wnh3
   real, parameter :: wrat = wamsul/wso2
+  !==================================================================
+  !
   !-------------------------------------------------------------------
   !
   !     * ebbt, ebft, eobt, and eoft
@@ -210,7 +188,7 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
   end do ! loop 110
   !
   return
-end
+end subroutine xteaero4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

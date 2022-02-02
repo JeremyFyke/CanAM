@@ -62,6 +62,8 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   !     *                         ponded water or rainfall occurring
   !     *                         within current timestep).
   !
+  use times_mod, only : delt
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -70,12 +72,10 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: igp1 !<
   integer, intent(in) :: igp2 !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
   !
   !     * input/output fields.
@@ -111,8 +111,6 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   !
   real, intent(inout) :: wmove (ilg,igp2) !<
   real, intent(inout) :: tmove (ilg,igp2) !<
-  real :: grksatf(ilg,ig) !<
-  real :: thporf(ilg,ig) !<
   !
   real, intent(inout) :: thliqx(ilg,igp1) !<
   real, intent(inout) :: thicex(ilg,igp1) !<
@@ -168,12 +166,6 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(in) :: xdrain(ilg) !<
   real, intent(in) :: delz(ig) !<
   !
-  !     * temporary variables.
-  !
-  real :: psiinf !<
-  real :: grk !<
-  real :: psi !<
-  !
   !     * various integer :: arrays.
   !
   integer, intent(in)              :: isand (ilg,ig) !<
@@ -189,30 +181,15 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   integer, intent(in)              :: isimp (ilg) !<
   integer, intent(in)              :: igdr  (ilg) !<
   !
-  !     * common block parameters.
+  !     * temporary variables.
   !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
+  integer :: i !<
+  integer :: j !<
+  real :: grksatf(ilg,ig) !<
+  real :: thporf(ilg,ig) !<
+  real :: psiinf !<
+  real :: grk !<
+  real :: psi !<
   !-----------------------------------------------------------------------
   !     * determine points which satisfy conditions for these calculations
   !     * and store them as having non-zero values for work array "IGRN".
@@ -427,4 +404,4 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
                   ig,igp1,igp2,ilg,il1,il2,jl,n)
   !
   return
-end
+end subroutine grinfl

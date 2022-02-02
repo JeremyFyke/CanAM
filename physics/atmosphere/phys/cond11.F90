@@ -9,7 +9,7 @@
                         clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
                         clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs,      &
-                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp,itke,      &
+                        ipam,isavls,icosp,                                    &
                         rmixrol,smixrol,rrefrol,srefrol,                      &
                         aggrol,autrol,cndrol,deprol,                          &
                         evprol,frhrol,frkrol,frsrol,                          &
@@ -218,251 +218,28 @@
   !
   !     modifications.
   !
+  use phys_consts, only : grav, rgas, rgasv, cpres, hs, hv, eps1, eps2, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
                              ap_cdnc_fac, &
                              ap_cdnc_exp, &
-                             ap_cdnc_scale
+                             ap_cdnc_scale, &
+                             switch_use_tke
+  use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
-  real :: a
-  real :: a19
-  real :: aaaa
-  real :: acor
-  real :: adfun
-  real :: aexpf
-  real :: afun
-  real :: ai
-  real :: akr
-  real :: alambr
-  real :: alpha
-  real :: api
-  real :: apk
-  real :: aqhat
-  real :: aqhat1
-  real :: aqhat2
-  real :: ascl
-  real :: asq
-  real :: asum
-  real :: aterm1
-  real :: aterm2
-  real :: aterm3
-  real :: aterm4
-  real :: aw
-  real :: b
-  real :: bbbb
-  real :: beta6
-  real :: bi
-  real :: bw
-  real :: cccc
-  real :: cddfix
-  real :: cfac4c
-  real :: clambs
-  real :: coacc
-  real :: coaut
-  real :: coeff
-  real :: cotmp1
-  real :: cotmp2
-  real :: cp
-  real :: cpres
-  real :: cpresv
-  real :: csigma
-  real :: cso4
-  real :: daylnt
-  real :: dqhdq
-  real :: dsr
-  real :: dst
-  real :: dz
-  real :: ep
-  real :: eps1
-  real :: eps2
-  real :: epslim
-  real :: esat
-  real :: est
-  real :: estref
-  real :: etmp
-  real :: ev
-  real :: expm1
-  real :: fa
-  real :: faacc
-  real :: faaut
-  real :: facacc
-  real :: facaut
-  real :: facautn
-  real :: fact
-  real :: facte
-  real :: fb
-  real :: fracw
-  real :: frktemp
-  real :: frstemp
-  real :: grav
-  real :: hs
-  real :: hv
-  integer :: i2ndie
-  integer :: icall
   integer, intent(inout) :: icosp
-  integer, intent(inout) :: itke
-  integer :: icvsg
-  integer, intent(inout) :: iiwc
-  integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer :: ilevm
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ilwc
-  integer, intent(inout) :: ipam
-  integer, intent(inout) :: isavls
-  integer, intent(inout) :: iso4
-  integer, intent(inout) :: issa
-  integer, intent(inout) :: issc
-  integer :: isubg
-  integer :: itotevp
-  integer :: itotsub
-  integer :: jk
-  integer :: jkp
-  integer :: l
-  integer, intent(inout) :: lev
-  integer :: lev1
-  integer, intent(inout) :: levs
-  integer :: msg
-  integer :: nex
-  integer, intent(inout) :: ntrac
-  real :: one
-  real :: pcdnc
-  real :: pi
-  real :: pref
-  real :: psi
-  real :: qcwi
-  real :: qcwl
-  real :: qcwx
-  real :: qr
-  real :: qsi
-  real :: qsw
-  real :: r6
-  real :: r6c
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rhci
-  real :: rhcw
-  real :: rhodz
-  real :: rhoh2o
-  real :: rhosno
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rnzeros
-  real :: rog
-  real :: rrlx
-  real :: rvol
-  real :: rvord
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: sce
-  real :: slp
-  real :: so4mass
-  real :: ssamass
-  real :: sscmass
-  real :: susati
-  real :: susatw
-  real :: t1s
-  real :: t2s
-  real :: tfrez
-  real :: therco
-  real :: ttt
-  real :: tww
-  real :: tx
-  real :: uice
-  real :: uicefac
-  real :: uuu
-  real :: wcfac
-  real :: wcmin
-  real :: ww
-  real :: xsum
-  real :: yfr
-  real :: zast
-  real :: zbst
-  real :: zc1
-  real :: zcdnmin
-  real :: zcgamma
-  real :: zcloia
-  real :: zcnd
-  real :: zcoleff
-  real :: zcons
-  real :: zcons2
-  real :: zcp
-  real :: zcsaut
-  real :: zcxu
-  real :: zdep
-  real :: zdt
-  real :: zdt2
-  real :: zdv
-  real :: zdxicor
-  real :: zdxlcor
-  real :: zeac
-  real :: zepclc
-  real :: zero
-  real :: zf1
-  real :: zka
-  real :: zlams
-  real :: zlfdcp
-  real :: zlsdcp
-  real :: zlv
-  real :: zlvdcp
-  real :: zmeltp2
-  real :: zn0f
-  real :: zn0s
-  real :: znu
-  real :: znzeros
-  real :: zplim
-  real :: zqest
-  real :: zqest1
-  real :: zqest2
-  real :: zqrho0
-  real :: zqte
-  real :: zqtmst
-  real :: zradl
-  real :: zrflnl
-  real :: zrflnl_max
-  real :: zrho0
-  real :: zrhoi
-  real :: zrhsc
-  real :: zri
-  real :: zrieff0
-  real :: zrih0
-  real :: zrimin
-  real :: zrs
-  real :: zrt
-  real :: zsatsc
-  real :: zsec
-  real :: zsec2
-  real :: zsecfrl
-  real :: zsflnl
-  real :: zsnmlt
-  real :: zsr
-  real :: zss
-  real :: zthomi
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(inout) :: ztmst
-  real :: ztte
-  real :: zxibic
-  real :: zxima
-  real :: zxiold
-  real :: zxite
-  real :: zxlma
-  real :: zxlold
-  real :: zxlte
-  real :: zxrp1
-  real :: zxsec
-  real :: zxsp1
-  real :: zzdrr
-  real :: zzdrs
-  real :: zzepr
-  real :: zzepr1
-  real :: zzeps
   !
   !     * arrays shared with physics.
   !
@@ -473,12 +250,12 @@
   real, intent(inout), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !
@@ -533,20 +310,202 @@
   real, dimension(ilg,ilev), intent(out) :: smixrol !< Snow mixing ratio (kg/kg)\f$[units]\f$
   real, dimension(ilg,ilev), intent(out) :: rrefrol !< Effective raindrop size (meters)\f$[units]\f$
   real, dimension(ilg,ilev), intent(out) :: srefrol !< Effective snow particle size (meters)\f$[units]\f$
+  !
+
+  real :: a19
+  real :: aaaa
+  real :: acor
+  real :: adfun
+  real :: aexpf
+  real :: afun
+  real :: akr
+  real :: alambr
+  real :: alpha
+  real :: api
+  real :: apk
+  real :: aqhat
+  real :: aqhat1
+  real :: aqhat2
+  real :: ascl
+  real :: asum
+  real :: aterm1
+  real :: aterm2
+  real :: aterm3
+  real :: aterm4
+  real :: bbbb
+  real :: beta6
+  real :: cccc
+  real :: cddfix
+  real :: cfac4c
+  real :: clambs
+  real :: coacc
+  real :: coaut
+  real :: coeff
+  real :: cotmp1
+  real :: cotmp2
+  real :: cp
+  real :: csigma
+  real :: cso4
+  real :: dqhdq
+  real :: dsr
+  real :: dst
+  real :: dz
+  real :: ep
+  real :: epslim
+  real :: esat
+  real :: est
+  real :: estref
+  real :: etmp
+  real :: ev
+  real :: expm1
+  real :: fa
+  real :: faacc
+  real :: faaut
+  real :: facacc
+  real :: facaut
+  real :: facautn
+  real :: fact
+  real :: facte
+  real :: fb
+  real :: fracw
+  real :: frktemp
+  real :: frstemp
+  integer :: i2ndie
+  integer :: icall
+  integer :: icvsg
+  integer :: il
+  integer :: ilevm
+  integer :: isubg
+  integer :: itotevp
+  integer :: itotsub
+  integer :: jk
+  integer :: jkp
+  integer :: l
+  integer :: lev1
+  integer :: msg
+  integer :: nex
+  real :: pcdnc
+  real :: pi
+  real :: pref
+  real :: psi
+  real :: qcwi
+  real :: qcwl
+  real :: qcwx
+  real :: qr
+  real :: qsi
+  real :: qsw
+  real :: r6
+  real :: r6c
+  real :: rhci
+  real :: rhcw
+  real :: rhodz
+  real :: rhoh2o
+  real :: rhosno
+  real :: rnzeros
+  real :: rog
+  real :: rrlx
+  real :: rvol
+  real :: sce
+  real :: so4mass
+  real :: ssamass
+  real :: sscmass
+  real :: susati
+  real :: susatw
+  real :: therco
+  real :: ttt
+  real :: tx
+  real :: uice
+  real :: uicefac
+  real :: uuu
+  real :: wcfac
+  real :: wcmin
+  real :: xsum
+  real :: yfr
+  real :: zast
+  real :: zbst
+  real :: zc1
+  real :: zcdnmin
+  real :: zcgamma
+  real :: zcloia
+  real :: zcnd
+  real :: zcoleff
+  real :: zcons
+  real :: zcons2
+  real :: zcp
+  real :: zcsaut
+  real :: zcxu
+  real :: zdep
+  real :: zdt
+  real :: zdt2
+  real :: zdv
+  real :: zdxicor
+  real :: zdxlcor
+  real :: zeac
+  real :: zepclc
+  real :: zf1
+  real :: zka
+  real :: zlams
+  real :: zlfdcp
+  real :: zlsdcp
+  real :: zlv
+  real :: zlvdcp
+  real :: zmeltp2
+  real :: zn0f
+  real :: zn0s
+  real :: znu
+  real :: znzeros
+  real :: zplim
+  real :: zqest
+  real :: zqest1
+  real :: zqest2
+  real :: zqrho0
+  real :: zqte
+  real :: zqtmst
+  real :: zradl
+  real :: zrflnl
+  real :: zrho0
+  real :: zrhoi
+  real :: zrhsc
+  real :: zri
+  real :: zrieff0
+  real :: zrih0
+  real :: zrs
+  real :: zrt
+  real :: zsatsc
+  real :: zsec
+  real :: zsec2
+  real :: zsecfrl
+  real :: zsflnl
+  real :: zsnmlt
+  real :: zsr
+  real :: zss
+  real :: zthomi
+  real :: ztte
+  real :: zxibic
+  real :: zxima
+  real :: zxiold
+  real :: zxite
+  real :: zxlma
+  real :: zxlold
+  real :: zxlte
+  real :: zxrp1
+  real :: zxsec
+  real :: zxsp1
+  real :: zzdrr
+  real :: zzdrs
+  real :: zzepr
+  real :: zzepr1
+  real :: zzeps
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: zrimin = 1.e-5
+  real, parameter :: zrflnl_max = 0.028
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
   !     * internal work arrays.
   !
@@ -600,11 +559,6 @@
   logical :: lo
   logical :: lo1
   logical :: lo2
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  common /params/ ww,tww,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-  common /eps   / a,b,eps1,eps2
   !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
@@ -612,13 +566,9 @@
   !
   common /itoplw/ lev1
   !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-
-  !     * b) computes the ratio of latent heat of vaporization of
-  !     *    water or ice to the specific heat of air at constant
-  !     *    pressure cp.
+  !     * computes the ratio of latent heat of vaporization of
+  !     * water or ice to the specific heat of air at constant
+  !     * pressure cp.
   real :: esi
   real :: esw
   real :: htvocp
@@ -634,8 +584,6 @@
   esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !     esteff(ttt,uuu) = (1.-uuu)*esw(ttt) + uuu*esi(ttt)
   !
-  data zero,one /0., 1./
-  data zrimin,zrflnl_max/1.e-5, 0.028/
   !=======================================================================
   !
   !*    security parameters.
@@ -843,13 +791,11 @@
    !* definition of mixing length for statistical
    !* cloud scheme depends on whether tke is being used or not.
    !
-   if(itke == 1) then
-      almix(il)=xlmtke(il,jk)
-   else if(itke == 0) then
-      almix(il)=max(almc(il,jk),almx(il,jk),10.)
-   else
-      call xit('cond11',-1)
-   endif
+      if(switch_use_tke) then
+        almix(il)=xlmtke(il,jk)
+      else
+        almix(il)=max(almc(il,jk),almx(il,jk),10.)
+      endif
 
       if (jk > 1) then
         dz       = z   (il,jk - 1) - z  (il,jk)
@@ -876,7 +822,7 @@
                   hmnn(1,jk),zfrac(1,jk),cpm, &
                   pmbs,z(1,jk),rrl,cvdu(1,jk),flagest, &
                   almix,dhldz,drwdz,i2ndie, &
-                  grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                  ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                   jk,icall)
     !
     do il = il1,il2
@@ -1678,7 +1624,7 @@
   end do ! loop 700
   !
   return
-end
+end subroutine cond11
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

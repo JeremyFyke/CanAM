@@ -15,7 +15,7 @@ subroutine pkzeros2(pkfld,ijpak,ilev)
   integer :: l
   integer :: ij
   integer, intent(in) :: ijpak !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   real, intent(inout), dimension(ijpak,ilev) :: pkfld !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

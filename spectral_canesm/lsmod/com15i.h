@@ -266,18 +266,12 @@ logical :: lrcm !<
 common /fftrig/ ifax(10),trigs(ilgsl)
 common/fftrigd/ ifaxd(10),trigsd(ilgsld)
 common /proces/ idiv
-common /param2/ fp,  fc,  ft,   fs,  fx, fps
 common /parahd/ disp,disc,dist,dises,disx, scrit
 common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
-                 ptoit,moist
+                 ptoit
 common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
 common /ihfsave/ishf,ismon,isst
 common/ioption/ iocean,icemod,itrac
-common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
-                 rgasv,cpresv
-common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
-common /times/  delt,ifdiff,kstart,ktotal,newrun, &
-                 ndays,nsecs,iday,lday,mday,mdayt,incd
 common /model/  lrcm
 !
 !     * common block for moisture conservation (shared with
@@ -291,26 +285,7 @@ common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
 !
 common /keeptim/ iyear,imdh,myrssti,isavdts
 !
-!     * control arrays used to selectively advect, operate
-!     * physics, specify surface fluxes, name and initialize each tracer.
-!
-integer :: itrnam !<
-integer :: itradv !<
-integer :: itrphs !<
-integer :: itrsrf !<
-integer :: itric !<
-integer :: itrwet !<
-integer :: itrcch !<
-integer :: itrdry !<
-real :: contrac !<
-real :: mw !<
-common /ixcont/ itrnam (ntrac), itradv(ntrac), itrphs(ntrac), &
-                 itrsrf (ntrac), itric (ntrac), itrwet(ntrac), &
-                 itrcch (ntrac), itrdry(ntrac), &
-                 itrlvs (ntrac), itrlvf(ntrac), &
-                 contrac(ntrac), mw    (ntrac)
-!
-!     * indxna,indxa - index values of nonadvected/advected spectral tracers
+! * indxna, indxa - index values of nonadvected/advected spectral tracers
 !
 integer :: indxna !<
 integer :: indxa !<
@@ -320,17 +295,6 @@ common /index/ indxa (ntraca)
 !     * tracna - two time-level storage of non-advected tracers on the grid.
 !
 common /naflds/tracna(ip0j * ilev * ntracn + 1,2)
-!
-!     * common block for tracer conservation (itrvar/="   Q").
-!
-common /constr/xsrcrat(ntrac),xsrcrm1(ntrac),xpp(ntrac), &
-                xp0(ntrac),xpm(ntrac),tficxm(ntrac), &
-                xref(ntrac),xpow(ntrac),xmin(ntrac), &
-                tmin(ntrac),xsrc0(ntrac),xsrcm(ntrac), &
-                xscl0(ntrac),xsclm(ntrac)
-
-integer :: phys_parm_iu !<
-common /physparmiu/phys_parm_iu
 
 !> \file
 !> This is an example of adding text at the end of the routine.

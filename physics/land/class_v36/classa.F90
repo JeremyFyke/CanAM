@@ -1,37 +1,43 @@
-subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
-                        alvsg,  alirg,  alvscs, alircs, alvssn, alirsn, &
-                        alvsgc, alirgc, alvssc, alirsc, trvscn, trircn, &
-                        trvscs, trircs, fsvf,   fsvfs, &
-                        raican, raicns, snocan, snocns, frainc, fsnowc, &
-                        fraics, fsnocs, disp,   disps,  zomlnc, zomlcs, &
-                        zoelnc, zoelcs, zomlng, zomlns, zoelng, zoelns, &
-                        chcap,  chcaps, cmassc, cmascs, cwlcap, cwfcap, &
-                        cwlcps, cwfcps, rc,     rcs,    rbcoef, froot, &
-                        froots, zplimc, zplimg, zplmcs, zplmgs, zsnow, &
-                        wsnow,  alvs,   alir,   htcc,   htcs,   htc, &
-                        altg,   alsno,  trsnowc,trsnowg, &
-                        wtrc,   wtrs,   wtrg,   cmai,   fsnow, &
-                        fcanmx, zoln,   alvsc,  alirc,  paimax, paimin, &
-                        cwgtmx, zrtmax, rsmin,  qa50,   vpda,   vpdb, &
-                        psiga,  psigb,  paidat, hgtdat, acvdat, acidat, &
-                        asvdat, asidat, agvdat, agidat, &
-                        algwv,  algwn,  algdv,  algdn, &
-                        thliq,  thice,  tbar,   rcan,   sncan,  tcan, &
-                        growth, sno,    tsnow,  rhosno, albsno, zblend, &
-                        z0oro,  snolim, zplmg0, zplms0, &
-                        fcloud, ta,     vpd,    rhoair, coszs, &
-                        fsdb, fsfb, refsno, bcsno, &
-                        qswinv, radj,   dlon,   rhosni, delz,   delzw, &
-                        zbotw,  thpor,  thlmin, psisat, bi,     psiwlt, &
-                        hcps,   isand, &
-                        fcancmx,ictem,  ictemmod, rmatc, &
-                        ailc,   paic,   l2max,  nol2pfts, slaic, &
-                        ailcg,  ailcgs, fcanc,  fcancs, &
-                        iday,   ilg,    il1,    il2, nbs, &
-                        jl,n,   ic,     icp1,   ig,     idisp,  izref, &
-                        iwf,    ipai,   ihgt,   ialc,   ials,   ialg, &
-                        isnoalb)
-  !
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
+  subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
+                    alvsg,  alirg,  alvscs, alircs, alvssn, alirsn, &
+                    alvsgc, alirgc, alvssc, alirsc, trvscn, trircn, &
+                    trvscs, trircs, fsvf,   fsvfs, &
+                    raican, raicns, snocan, snocns, frainc, fsnowc, &
+                    fraics, fsnocs, disp,   disps,  zomlnc, zomlcs, &
+                    zoelnc, zoelcs, zomlng, zomlns, zoelng, zoelns, &
+                    chcap,  chcaps, cmassc, cmascs, cwlcap, cwfcap, &
+                    cwlcps, cwfcps, rc,     rcs,    rbcoef, froot, &
+                    froots, zplimc, zplimg, zplmcs, zplmgs, zsnow, &
+                    wsnow,  alvs,   alir,   htcc,   htcs,   htc, &
+                    altg,   alsno,  trsnowc,trsnowg, &
+                    wtrc,   wtrs,   wtrg,   cmai,   fsnow, &
+                    fcanmx, zoln,   alvsc,  alirc,  paimax, paimin, &
+                    cwgtmx, zrtmax, rsmin,  qa50,   vpda,   vpdb, &
+                    psiga,  psigb,  paidat, hgtdat, acvdat, acidat, &
+                    asvdat, asidat, agvdat, agidat, &
+                    algwv,  algwn,  algdv,  algdn, &
+                    thliq,  thice,  tbar,   rcan,   sncan,  tcan, &
+                    growth, sno,    tsnow,  rhosno, albsno, zblend, &
+                    z0oro,  snolim, zplmg0, zplms0, &
+                    fcloud, ta,     vpd,    rhoair, coszs, &
+                    fsdb, fsfb, refsno, bcsno, &
+                    qswinv, radj,   dlon,   rhosni, delz,   delzw, &
+                    zbotw,  thpor,  thlmin, psisat, bi,     psiwlt, &
+                    hcps,   isand, &
+                    fcancmx,ictem,  ictemmod, rmatc, &
+                    ailc,   paic,   l2max,  nol2pfts, slaic, &
+                    ailcg,  ailcgs, fcanc,  fcancs, &
+                    iday,   ilg,    il1,    il2, nbs, &
+                    jl,n,   ic,     icp1,   ig,     idisp,  izref, &
+                    iwf,    ipai,   ihgt,   ialc,   ials,   ialg, &
+                    isnoalb, vdlagat, vdlsgat)
+  
   !     * feb 09/15 - d.verseghy. new version for gcm18 and class 3.6:
   !     *                         - {algwv,algwn,algdv,algdn} are passed
   !     *                           in (originating in classb) and then
@@ -111,15 +117,17 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   !     * apr 11/89 - d.verseghy. visible and near-ir albedos and
   !     *                         transmissivities for components of
   !     *                         land surface.
-  !
+  ! ---------------------------------------------------------------------------
+
+  use phys_parm_defs, only : switch_gas_chem
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: iday !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
@@ -132,10 +140,8 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   integer, intent(in) :: ialc !<
   integer, intent(in) :: ials !<
   integer, intent(in) :: ialg !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
-  integer, intent(in) :: nbs !<
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
   !
   !     * output arrays.
@@ -215,6 +221,9 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   real, intent(in) :: froot (ilg,ig) !<
   real, intent(in) :: froots(ilg,ig) !<
   real, intent(in) :: htc   (ilg,ig) !<
+!
+! Output arrays for gas-phase chemistry
+  real, intent(out), dimension(ilg), optional :: vdlagat, vdlsgat
   !
   !     * input arrays dependent on longitude.
   !
@@ -269,7 +278,7 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   real, intent(in) :: snolim(ilg) !<
   real, intent(in) :: zplmg0(ilg) !<
   real, intent(in) :: zplms0(ilg) !<
-  real, intent(in) :: radj  (ilg) !<
+  real, intent(in) :: radj  (ilg)   !< Latitude \f$[radians]\f$
   real, intent(in) :: refsno(ilg) !<
   real, intent(in) :: bcsno(ilg) !<
   !
@@ -288,14 +297,7 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   real, intent(in) :: hcps  (ilg,ig) !<
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
-  !
-  !     * other data arrays with non-varying values.
-  !
-  real :: growyr(18,4,2) !<
   real, intent(in) :: delz  (ig) !<
-  real :: zorat (4) !<
-  real :: canext(4) !<
-  real :: xleaf (4) !<
   !
   !     * ctem-related fields.
 
@@ -355,61 +357,8 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
   real :: paican(ilg) !<
   real :: paicns(ilg) !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: rgas !<
-  real :: rgasv !<
-  real :: grav !<
-  real :: sbc !<
-  real :: vkc !<
-  real :: ct !<
-  real :: vmin !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: pi !<
-  real :: zolng !<
-  real :: zolns !<
-  real :: zolni !<
-  real :: zoratg !<
-  real :: alvsi !<
-  real :: aliri !<
-  real :: alvso !<
-  real :: aliro !<
-  real :: albrck !<
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
-  common /class7/ canext,xleaf
-  common /class8/ alvsi,aliri,alvso,aliro,albrck
+  integer :: i !<
+  integer :: j !<
 
   !------------------------------------------------------------------
   !     * calculation of snow depth zsnow and fractional snow cover
@@ -536,5 +485,11 @@ subroutine classa(fc,     fg,     fcs,    fgs,    alvscn, alircn, &
     end do ! i
   end if ! isnoalb
 
+  if (switch_gas_chem) then
+! Collect canopy LAI (leaf area index) for dry deposition:
+    vdlagat(il1:il2) = paican(il1:il2)
+    vdlsgat(il1:il2) = paicns(il1:il2)
+  endif
+
   return
-end
+end subroutine classa

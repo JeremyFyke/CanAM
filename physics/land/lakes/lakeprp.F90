@@ -5,7 +5,7 @@
 !
 subroutine lakeprp (sno,sic,dens, &
                     gc,snow,hlat, &
-                    delt,ilg,is,if)
+                    delt,ilg,iis,iif)
   !.......................................................................
   !     * sep 06/16 - m.lazare.    new version for gcm19+:
   !     *                          - based on oifpst10 but much simplified
@@ -25,41 +25,12 @@ subroutine lakeprp (sno,sic,dens, &
   !  sno   - snow amount (kg m-2)
   !  snow  - snowfall rate (kg/m2-s)
   !
+  use phys_consts, only : snomax, hs
   implicit none
-  real :: a
-  real :: asq
-  real :: conf
-  real :: coni
-  real :: cpack
-  real :: cpres
-  real :: csno
-  real :: daylnt
-  real :: dele
-  real, intent(in) :: delt
-  real :: deni
-  real :: dfsic
-  real :: evapr
-  real :: grav
-  real :: gtfsw
-  real :: hs
-  real :: hv
-  integer :: i
-  integer, intent(in) :: if
-  integer, intent(in) :: ilg
-  integer, intent(in) :: is
-  real :: pi
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rkhi
-  real :: rvord
-  real :: sbc
-  real :: snomax
-  real :: tfrez
-  real :: tw
-  real :: ww
-  real :: xxx
+  real, intent(in) :: delt  !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iis
   !
   !     * output fields:
   !
@@ -72,6 +43,10 @@ subroutine lakeprp (sno,sic,dens, &
   real, intent(in)  , dimension(ilg)  :: gc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)  :: snow !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)  :: hlat !< Variable description\f$[units]\f$
+  !
+  real :: dele
+  real :: evapr
+  integer :: i
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -87,13 +62,8 @@ subroutine lakeprp (sno,sic,dens, &
   !==================================================================
 
   !
-  common /params/ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
-                rgasv
-  common /param1/pi,rvord,tfrez,hs,hv,daylnt
-  common /param3/csno,cpack,gtfsw,rkhi,sbc,snomax
-  common /param5/coni,deni,xxx,dfsic,conf
   !-------------------------------------------------------------------
-  do i = is,if
+  do i = iis,iif
     if (gc(i) > 0.5) then
       !
       !         * snow accumulation over ice.
@@ -125,7 +95,7 @@ subroutine lakeprp (sno,sic,dens, &
   end do ! loop 100
   !-----------------------------------------------------------------------
   return
-end
+end subroutine lakeprp
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -2,7 +2,7 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
                         albsno,rhosno,hcpsno,tbase,ovrflw,tovrfl, &
                         runoff,trunof,hmfg,htc,htcs,wtrs,wtrg, &
                         fi,tbarw,gzero,g12,g23,ggeo,ta,wsnow, &
-                        tctop,tcbot,gflux,zplim,thpor,thlmin,hcps, &
+                        tctop,tcbot,gflux,zplim,thpor,thlmin,hcps,hcpice, &
                         delzw,delzz,delz,isand,iwf,ig,ilg,il1,il2,jl,n)
   !
   !     * feb 22/08 - d.verseghy. streamline some calculations.
@@ -61,19 +61,22 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   !     *                         calculated at top and bottom
   !     *                         of each layer.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpsnd, rhow, rhoice, clhmlt
   implicit none
   !
   !     * integer :: constants.
   !
   integer, intent(in) :: iwf !<
   integer, intent(in) :: ig !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
   integer, intent(in) :: n !<
+  !
+  ! Pass in the parameters as an argument from classw, to maintain bit-identity
+  real, intent(in) :: hcpice 
   !
   !     * input/output arrays.
   !
@@ -103,7 +106,7 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   !     * input arrays.
   !
   real, intent(in) :: fi    (ilg) !<
-  real, intent(inout) :: tbarw (ilg,ig) !<
+  real, intent(in) :: tbarw (ilg,ig) !<
   real, intent(inout) :: gzero (ilg) !<
   real, intent(in) :: g12   (ilg) !<
   real, intent(in) :: g23   (ilg) !<
@@ -118,7 +121,7 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   !
   real, intent(in) :: thpor (ilg,ig) !<
   real, intent(in) :: thlmin(ilg,ig) !<
-  real, intent(inout) :: hcps  (ilg,ig) !<
+  real, intent(in) :: hcps  (ilg,ig) !<
   real, intent(in) :: delzw (ilg,ig) !<
   real, intent(in) :: delzz (ilg,ig) !<
   real, intent(in) :: delz  (ig) !<
@@ -129,6 +132,8 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   !
   real, intent(inout), dimension(ilg,ig) :: gflux !<
   !
+  integer :: i !<
+  integer :: j !<
   real :: gp1 !<
   real :: zfrez !<
   real :: hadd !<
@@ -140,30 +145,6 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   real :: thmelt !<
   real :: g3b !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   !     * calculate subsurface and overland runoff terms; adjust
@@ -442,4 +423,4 @@ subroutine tmcalc(tbar,thliq,thice,hcp,tpond,zpond,tsnow,zsnow, &
   end do ! loop 700
   !
   return
-end
+end subroutine tmcalc

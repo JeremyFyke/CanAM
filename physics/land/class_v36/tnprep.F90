@@ -48,17 +48,17 @@ subroutine tnprep(a1,a2,b1,b2,c2,gdenom,gcoeff, &
   !     *                         the starting temperature for the
   !     *                         iteration in "TSOLVC"/"TSOLVE".
   !
+  use hydcon, only : clhmlt, clhvap
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
-  integer :: i !<
-  integer :: j !<
   !
   !     * output arrays.
   !
@@ -92,43 +92,13 @@ subroutine tnprep(a1,a2,b1,b2,c2,gdenom,gcoeff, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
   real :: delz1 !<
   real :: a3 !<
   real :: b3 !<
   real :: c3 !<
   real :: tczero !<
-  !
-  !     * common block parameters.
-  !
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !     * initialization of arrays.
   !
@@ -174,4 +144,4 @@ subroutine tnprep(a1,a2,b1,b2,c2,gdenom,gcoeff, &
   end do ! loop 100
   !
   return
-end
+end subroutine tnprep

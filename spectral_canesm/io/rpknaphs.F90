@@ -14,7 +14,7 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
   integer, intent(in) :: itrlvf
   integer, intent(in) :: itrlvs
   integer :: l
-  integer, intent(in) :: lev
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lon
   integer :: lon1
   integer, intent(in) :: nf

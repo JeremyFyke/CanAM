@@ -5,14 +5,14 @@
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                    thflx,cdm,cvsg,sigma,pressg,x, &
-                   itrphs,dt,grav,rgas,tvfa,tfrez, &
-                   tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                   dt,tice,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
                    qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
                    almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
                    imxl,cndrol,deprol,xlwrol,xicrol,isavls)
+
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
   !     *                            removed unused {esw,esi} statement functions.
@@ -89,90 +89,25 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use phys_consts, only : grav, rgas, hs, hv, tvfa
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+
   implicit none
-  real :: a
-  real :: acor1
-  real :: acort
-  real :: b
-  real :: buoy
-  real :: csigma
-  real :: dpbl
-  real :: dq1
-  real :: dq2
-  real :: dqsum
-  real :: drdqv
-  real :: dst
   real, intent(inout) :: dt
-  real :: dz
-  real :: eps1
-  real :: eps2
-  real :: expm1
-  real :: fac
-  real, intent(inout) :: grav
-  real, intent(inout) :: hs
-  real, intent(inout) :: hv
-  integer :: icall
-  integer :: icvsg
-  integer :: idum
-  integer, intent(inout) :: iiwc
-  integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer, intent(inout) :: ilwc
-  integer, intent(inout) :: isavls
-  integer :: isubg
-  integer :: l
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
-  integer :: n
-  integer, intent(inout) :: ntrac
-  real :: one
-  real :: pz3
-  real :: qcwcrit
-  real :: qcwe
-  real :: qcwx
-  real :: qiwc
-  real :: qlwc
-  real :: qtnadj
-  real :: qv
-  real :: qve
-  real :: qvn
-  real :: rfx
-  real, intent(inout) :: rgas
-  real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: tauprp
-  real, intent(inout) :: tfrez
-  real :: thflxt
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(inout) :: tice
-  real :: tn
-  real :: tpot
-  real :: tpv
-  real :: tqflxt
-  real :: tv
-  real, intent(inout) :: tvfa
-  real :: tvpot
-  real :: ustar
-  real :: vptflx
-  real :: weigh
-  real :: wstar
-  real :: yfr
-  real :: ysec
-  real :: zepclc
-  real :: zero
-  real :: zsecfrl
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
@@ -181,12 +116,12 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: sqflx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tqflx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shflx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: thflx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tqflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shflx !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
@@ -207,51 +142,84 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: rrl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: hmn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xlwrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xicrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dsmix !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hint !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qint !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cndrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: deprol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: xlwrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: xicrol   !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hint         !<Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qint         !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tau !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
 
   integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !
+  real :: acor1
+  real :: acort
+  real :: buoy
+  real :: csigma
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dz
+  real :: expm1
+  real :: fac
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: il
+  integer :: isubg
+  integer :: l
+  integer :: n
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: rfx
+  real :: rho
+  real :: thflxt
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tqflxt
+  real :: tv
+  real :: tvpot
+  real :: ustar
+  real :: vptflx
+  real :: weigh
+  real :: wstar
+  real :: yfr
+  real :: zepclc
+  real :: zsecfrl
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter :: qcwcrit = 0.
+  real, parameter :: tauprp = 1.0
+  real, parameter :: ysec = 0.999
+  real, parameter :: pz3 = 0.03
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
   !     * internal work array.
   !
   real, dimension(ilg) :: qcwvar
+  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   !
-  parameter (qcwcrit = 0. )
-  parameter (tauprp = 1.0)
-  parameter (ysec = 0.999)
-  !
-  common /eps  / a,b,eps1,eps2
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
-  !
-  data zero,one /0., 1./
-  data pz3  /0.03/
   !=======================================================================
   !     * constants.
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
   expm1 = exp( - 1.)
   csigma = 0.2
@@ -345,7 +313,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                   cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
                   p(1,l),z(1,l),rrl(1,l),zer,x, &
                   almix,dhldz,drwdz,idum, &
-                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  dt,ilev,ilg,il1,il2,icvsg,isubg, &
                   l,icall)
     !
     do il = il1,il2
@@ -394,7 +362,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !     tracers.
   !
   do n = 1,ntrac
-    if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
+    if (modl_tracers(n)%phs /= 0 .or. n == ilwc .or. n == iiwc) then
       do il = il1,il2
         xint (il,n) = 0.
         sxflx(il,n) = 0.
@@ -494,7 +462,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
                   cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
                   p(1,l),z(1,l),rrl(1,l),zer,x, &
                   almix,dhldz,drwdz,idum, &
-                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  dt,ilev,ilg,il1,il2,icvsg,isubg, &
                   l,icall)
     !
     do il = il1,il2
@@ -530,7 +498,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine nlclmx8
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

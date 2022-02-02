@@ -11,7 +11,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
                          f1,f2,f3,naz,levbot,levtop,il1,il2, &
                          nlons,nlevs,nazmth,n_over_m,sigfac)
   !
-  !  this routine calculates the cutoff vertical wavenumber and velocity
+  !  This routine calculates the cutoff vertical wavenumber and velocity
   !  variances on a longitude by altitude grid needed for the Hines' Doppler
   !  spread gravity wave drag parameterization scheme.
   !
@@ -26,7 +26,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !                             calculated at half level; logical :: flags
   !                             new print routine)
   !
-  !  output arguements:
+  !  output arguments:
   !  ------------------
   !
   !     * m_alpha      = cutoff wavenumber at each azimuth (1/m).
@@ -78,10 +78,10 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !
   implicit none
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
-  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levbot   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop   !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$

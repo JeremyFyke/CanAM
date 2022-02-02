@@ -64,10 +64,10 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
   !
   implicit none
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: lev1 !< Variable description\f$[units]\f$
-  integer, intent(in)  :: lev2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: lev1   !< Variable description\f$[units]\f$ 
+  integer, intent(in)  :: lev2   !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
   integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$

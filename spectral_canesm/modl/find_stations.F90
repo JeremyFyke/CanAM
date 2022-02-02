@@ -30,7 +30,7 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   integer, intent(in) :: invar !< FLAG IF THE POINTS ARE NOT CHANGING (GROUND SITES)
   ! invar=0 or they are moving (satellite path) invar=1\f$[units]\f$
   integer, intent(in) :: nstations !< NUMBER OF STATIONS\f$[units]\f$
-  integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg1   !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !< Variable description\f$[units]\f$
 
   real, intent(in) , dimension(ng) :: latd !< LOWER LATITUDE IN DEGREES\f$[units]\f$
@@ -76,7 +76,6 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   ! common block data
 
   real :: ptoit !<
-  real :: moist !<
   integer :: lonsl !<
   integer :: nlat !<
   integer :: ilev !<
@@ -85,7 +84,7 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   integer :: icoord !<
   integer :: lay !<
 
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   maxx = ilg1*nlat
 

@@ -1,7 +1,7 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!>\brief Longwave radiative transfer calculation with no subgrid-scale horizontal variability.
 !!
-!! @author Routine author name(s)
+!! @author Jiangnan Li
 !
 subroutine lwtran_mcica2(fut, fdt, &
                          slwf, tauc, omc, gc, fl, taual, &
@@ -89,20 +89,20 @@ subroutine lwtran_mcica2(fut, fdt, &
   real :: epsd
   real :: epsu
   integer :: i
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer :: km1
   integer :: kp1
   integer :: l1
   integer :: l2
-  integer, intent(in) :: lay
-  integer, intent(in) :: lev
-  integer, intent(in) :: lev1
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer :: m
   integer, intent(in) :: maxc
-  integer, intent(in) :: ntile
+  integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   real :: rtaul1
   real :: ru
   real :: sf
@@ -117,28 +117,28 @@ subroutine lwtran_mcica2(fut, fdt, &
   real :: x
   real :: zeta
   !
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: slwf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: omc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: gc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Tiled upward infrared flux \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Tiled downward infrared flux \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg) :: slwf !< Input solar flux at model top level \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg,lay) :: tauc !< Cloud optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: omc !< Cloud single sacttering albedo \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: gc !< Cloud symmetry factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: fl !< Cloud optical depth scaling factor \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taual !< Aerosol optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Gaseous optical depth \f$[1]\f$
+  real, intent(in), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each
+  real, intent(in), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of
+  real, intent(in), dimension(ilg,lay) :: dbf !< Difference of bf for two neighbor levels
+  real, intent(in), dimension(ilg,lay) :: cld !< Cloud fraction \f$[1]\f$
+  real, intent(in), dimension(ilg,ntile) :: bst !< Tiled blackbody intensity integrated over
+  real, intent(in), dimension(ilg,ntile) :: em0t !< Tiled surface emisivity \f$[1]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
   real, dimension(ilg,2,lay) :: scatsm
   real, dimension(ilg,2,lay) :: taum
   real, dimension(ilg,2,lay) :: xd
   real, dimension(ilg,2,lay) :: xu
   real, dimension(ilg,2,lay) :: dtr
-  integer, intent(in), dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: nct !< Highest cloud level \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

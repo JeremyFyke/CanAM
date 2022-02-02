@@ -44,9 +44,9 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   integer :: i
   integer :: ig
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: im
   integer :: is
   integer :: j

@@ -11,7 +11,7 @@ subroutine swaps(s,wrks,la,ilev)
   !
   implicit none
   integer :: i
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: la
 

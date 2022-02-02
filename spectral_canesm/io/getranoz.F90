@@ -21,16 +21,16 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   real :: day2
   real :: day3
   integer :: i
-  integer, intent(in) :: iday
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer :: imdh
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
   integer :: isavdts
   integer :: iyear
-  integer, intent(in) :: kount
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
-  integer, intent(in) :: levoz
+  integer, intent(in) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
   integer :: myrssti
   integer, intent(in) :: name
   integer, intent(in) :: nlat

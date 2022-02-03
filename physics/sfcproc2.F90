@@ -58,7 +58,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
                      hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
                      hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
-                     rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
+                     rofsrow,rofbrow,wtabrow, hblrow, &
                      fcanrot,alvcrot,alicrot,lnz0rot,pamxrot,pamnrot, &
                      cmasrot,rootrot,sandrot,clayrot,orgmrot, &
                      dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
@@ -710,8 +710,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: wtrgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: uerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: uerow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$

@@ -3743,7 +3743,7 @@ real :: eplaunch
                    phys_arrays%hfcgrow,phys_arrays%qfvgrow,phys_arrays%hmfgrow,&
                    phys_arrays%gflxrow, phys_arrays%petrow,  phys_arrays%garow,&
                    phys_arrays%rofsrow,phys_arrays%rofbrow,phys_arrays%wtabrow,&
-                   phys_arrays%ilmorow,  phys_arrays%uerow, phys_arrays%hblrow,&
+                   phys_arrays%hblrow,&
                    phys_arrays%fcanrot,phys_arrays%alvcrot,phys_arrays%alicrot,&
                    phys_arrays%lnz0rot,phys_arrays%lamxrot,phys_arrays%lamnrot,&
                    phys_arrays%cmasrot,phys_arrays%rootrot,phys_arrays%sandrot,&
@@ -4030,7 +4030,7 @@ real :: eplaunch
                phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
                phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
                phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-               phys_arrays%pbltrow, &
+               phys_arrays%pbltrow,    phys_arrays%uerol,     phys_arrays%ilmorol, &
                cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
                phys_arrays%xlmrow,     phys_arrays%tkemrow,   phys_arrays%svarrow,   phys_arrays%xlmrot, &
 
@@ -4054,7 +4054,8 @@ real :: eplaunch
                phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
                phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
                phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-               phys_arrays%almxrow,    phys_arrays%almcrow,   phys_arrays%pbltrow, &
+               phys_arrays%almxrow,    phys_arrays%almcrow, &
+               phys_arrays%pbltrow,    phys_arrays%uerol,     phys_arrays%ilmorol, &
                cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
 
      !-------- outputs or updated inputs are above this line,
@@ -4072,6 +4073,11 @@ real :: eplaunch
                ilev,       ilev+1,    levs,      ntrac,   ipam, &
                saverad,   savebeg                      )
   endif
+!
+      do il=il1,il2
+        phys_arrays%uerow  (il)=phys_arrays%uerow  (il)+phys_arrays%uerol  (il) * saverad
+        phys_arrays%ilmorow(il)=phys_arrays%ilmorow(il)+phys_arrays%ilmorol(il) * saverad
+      end do
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !

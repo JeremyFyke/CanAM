@@ -8,7 +8,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                           ufsirol,vfsirol,ufsorol,vfsorol, &
                           ufsrol, vfsrol,    ufs,    vfs, &
                           ufsinst,vfsinst, &
-                          pblt, &
+                          pbltrow, uerol,  ilmorol,  &
                           cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
                           xlmtke, tkeitm, svar, xlmrot, &
   !
@@ -94,7 +94,9 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(inout)   :: vfsinst (ilg) !<
   real, intent(inout)   :: ufs    (ilg) !<
   real, intent(inout)   :: vfs    (ilg) !<
-  real, intent(inout), dimension(ilg) :: pblt !<
+  real, intent(inout), dimension(ilg) :: pbltrow  !< Aggregate PBL top index \f$[unitless]\f$
+  real, intent(inout), dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
+  real, intent(inout), dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
   real, intent(inout)   :: cndrol (ilg,ilev) !<
   real, intent(inout)   :: deprol (ilg,ilev) !<
@@ -284,6 +286,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,lev)   :: buoyf_nl ! should this now be ilev instead of lev???
 
   real  ,  dimension(ilg)       :: moleninv !<
+  real  ,  dimension(ilg)       :: ustar
   real  ,  dimension(ilg)       :: tkesf_he !<
   real  ,  dimension(ilg)       :: tausf_he !<
   real  ,  dimension(ilg)       :: an2cld_he !<
@@ -481,7 +484,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: sfact !<
   real      :: sfcfac !<
   real      :: taueff !<
-  real      :: ustar !<
   real      :: velref !<
   real      :: vellsq !<
   real      :: velusq !<
@@ -708,7 +710,9 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     raus (i)=pressg(i)/grav
     cdvlh(i)=0.
     cdvlt(i)=0.
-    pblt (i)=0.
+    pbltrow(i)=0.
+    uerol(i)=0.
+    ilmorol(i)=0.
   end do
   !
   do l=1,ilev
@@ -877,6 +881,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
 
     do il=il1,il2
       moleninv(il)=0.
+      ustar(il)=0. 
       tkesf_he(il)=0.
       tausf_he(il)=0.
       an2cld_he(il)=0.
@@ -1023,6 +1028,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
       tpot = th(i,ilev)/shxkj(i,ilev)
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       aa = cdm(i)*(vmodl(i)**2)
+      ustar(i)=vmodl(i)*sqrt(cdm(i))
       moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
       !
       !  surface scaling and matching
@@ -1031,22 +1037,20 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
         slscalfac(i)=1.
         afascalfac(i)=1.  ! 09182017 exp3
         !            afascalfac(i)=0.5 ! 09142017
-        ustar=sqrt(cdm(i))*vmodl(i)
-        tkesf_he(i)=c0_he*ustar**2
-        velref=sqrt(c0_he*ustar**2)
+        tkesf_he(i)=c0_he*ustar(i)**2
+        velref=sqrt(c0_he*ustar(i)**2)
         tausf_he(i)=zf(i,l_ent(i))/velref
       else
         dpbl=zf(i,l_ent(i))
         aa = grav*vptflx_he(i)/(tvpot/dpbl)
         wstar=max(aa,zero)**(1./3.)
-        ustar=sqrt(cdm(i))*vmodl(i)
-        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar**2))
+        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar(i)**2))
         !            slscalfac(i)=1./(bcndfac**1.5)
         slscalfac(i)=1. ! 1010ref2
         !
-        !            denom=sqrt(c0_he*ustar**2+0.2*wstar**2)
-        denom=sqrt(c0_he*ustar**2) ! 1109ref1
-        velref=max(ustar+0.6*wstar, 1.e-3)
+        !            denom=sqrt(c0_he*ustar(i)**2+0.2*wstar**2)
+        denom=sqrt(c0_he*ustar(i)**2) ! 1109ref1
+        velref=max(ustar(i)+0.6*wstar, 1.e-3)
         afascalfac(i)=1.0 ! 09182017 exp3
         !            afascalfac(i)=0.5 ! 09142017
         tkesf_he(i)=denom**2
@@ -2020,10 +2024,12 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
       end do
     end do
     !
-    !     * calculate the aggregate pbl vertical index.
+    !     * calculate the remaining aggregate fields.
     !
     do il=il1,il2
-      pblt(il) = pblt(il) + pbltx(il)*fare(il)
+       pbltrow(il) = pbltrow(il) + pbltx   (il)*fare(il)
+       uerol  (il) = uerol  (il) + ustar   (il)*fare(il)
+       ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
 800 continue   ! end of tiling loop !

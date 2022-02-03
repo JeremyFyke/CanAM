@@ -8,7 +8,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    ufsirol,vfsirol,ufsorol,vfsorol, &
                    ufsrol, vfsrol,    ufs,    vfs, &
                    ufsinst, vfsinst, &
-                   almx,   almc,   pblt, &
+                   almx,   almc,   pbltrow, uerol,  ilmorol,  &
                    cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
                    !
                    !    -------------- outputs or updated inputs are above this line,
@@ -273,7 +273,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(inout), dimension(ilg) :: vfsinst !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: ufs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vfs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pbltrow !< Aggregate PBL top index \f$[unitless]\f$
+  real, intent(inout), dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
+  real, intent(inout), dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
@@ -432,6 +434,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg)   :: dhldz
   real  ,  dimension(ilg)   :: drwdz
   real  ,  dimension(ilg)   :: atune
+  real  ,  dimension(ilg)   :: ustar
+  real  ,  dimension(ilg)   :: moleninv
   real  ,  dimension(ntrac) :: rkxmin
 
   integer, dimension(ilg) :: ipbl
@@ -509,6 +513,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real      :: acor
   real      :: acort
   real      :: acor1
+  real      :: rho
+  real      :: rfx
+  real      :: tpot
+  real      :: tvpot
+  real      :: vptflx
   integer   :: ntilend
   integer   :: l
   integer   :: i
@@ -622,14 +631,16 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     * initialize other fields.
   !
   do i = il1,il2
-    ugwts(i) = 0.
-    vgwts(i) = 0.
-    ucvts(i) = 0.
-    vcvts(i) = 0.
-    raus (i) = pressg(i)/grav
-    cdvlh(i) = 0.
-    cdvlt(i) = 0.
-    pblt (i) = 0.
+    ugwts(i)  = 0.
+    vgwts(i)  = 0.
+    ucvts(i)  = 0.
+    vcvts(i)  = 0.
+    raus (i)  = pressg(i)/grav
+    cdvlh(i)  = 0.
+    cdvlt(i)  = 0.
+    pbltrow(i)= 0.
+    uerol(i)  = 0.
+    ilmorol(i)= 0.
   end do
   !
   do l = 1,ilev
@@ -790,6 +801,17 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       dvds(i,ilev - 1) = sqrt((utmp - u(i,ilev - 1)) ** 2 + &
                          (vtmp - v(i,ilev - 1)) ** 2)/(sgj(i,ilev) - sgj(i,ilev - 1))
     end do ! loop 110
+    !
+    !  update friction velocity calculation and the inverse of the Monin-Obukhov length.
+    do i=il1,il2
+      ustar(i)=vmodl(i)*sqrt(cdm(i))
+      rho=100.*p(i,ilev)/(rgas*th(i,ilev))
+      rfx = qfs(i)/rho
+      tpot = th(i,ilev)/shxkj(i,ilev)
+      tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
+      vptflx=(hfs(i)/(rho*cpm(i,ilev)))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
+      moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
+    end do
     !
     !     * evaluate dttds=d(theta)/d(sigma) at interface of thermodynamic
     !     * layers.
@@ -1287,10 +1309,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       end do
     end do
     !
-    !     * calculate the aggregate pbl vertical index.
+    !     * calculate the remaining aggregate fields.
     !
-    do il = il1,il2
-      pblt(il) = pblt(il) + pbltx(il) * fare(il)
+    do il=il1,il2
+       pbltrow(il) = pbltrow(il) + pbltx   (il)*fare(il)
+       uerol  (il) = uerol  (il) + ustar   (il)*fare(il)
+       ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
 800 continue   ! end of tiling loop !

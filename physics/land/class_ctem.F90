@@ -100,7 +100,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
-                       pregat & ! used in lakes/oceans components ...
+                       pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow)

@@ -1015,6 +1015,7 @@ real, intent(in), dimension(ilg)     :: lzsnrow !<
   integer :: itg
   integer :: iulak
   integer :: k
+  integer :: l
   integer :: m
   integer :: n
   integer :: nice
@@ -1596,113 +1597,110 @@ real, parameter :: zsnmax2=25.e-2 !<
 
 #else
 
-    call class_ctem( &
-                      hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
-                      hfsrot, cdmrot, qgrot,  qfsrot, &
-                      qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
-                      rof3hrol, &
-                      fcrol,   fgrol,   fcsrol,       fgsrol, &
-                      sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
-                      csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
-                      gtrot, snorot,  anrot,rhonrot, fnrot, &
-                      tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
-                      znrol, gtrow, &
-                      flndrow, &
-
-    algdvrot,algdnrot,algwvrot,algwnrot, &
-  hmfnrol, dzgrow,porgrow,fcaprow, &
-  beglrol,begrol, &
-  bwglrol, &
-  qfslrol, &
-  rofrol, rofrow, roforol,roforow, &
-  qfnrol, qfvfrol, &
-  fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
-  hmfvrow,hmfnrow,hfcnrow,        pivfrow,pivlrow, &
-  pinrow, pigrow, qfgrow, qfnrow,qfvlrow,qfvfrow, &
-  fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
-  wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
-  hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
-  hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
-  rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
-  fcanrot,alvcrot,alicrot,lnz0rot,pamxrot,pamnrot, &
-  cmasrot,rootrot,sandrot,clayrot,orgmrot, &
-  dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
-  grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
-  thlwrot, socirot,zbtwrot,isndrot,igdrrot, &
-  ulrow,   vlrow, &
-  vmodl,   gustrol,  co2row, dlonrow, &
-  bsfrac, smfrac, gtrowl,snorowl,fnrol, &
-  vmodsbs,gtrowbs,ustarbs,cdml, &
-  fcanrow, lnz0row, &
-  tarow,  qarow,   zrfmrow,zrfhrow, &
-  prerow, sdeprot, drnrot, &
-  tbasrot, fnrow,smltrol, &
-  fsfrot, fdlrot, fsvrot, fsirot, fsgrot, flgrot, &
-
-    fvgrow, fvnrow,skygrow,skynrow, &
-  cszrow,presrow,  drrow,cldtrol, &
-  tpndrot,zpndrot, tacrot, qacrot,wsnorot,tsfsrot, &
-  tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
-  snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
-  mvrow,wsnorow,farerot, &
-  radj,arearow, &
-
-    rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
-  slaicrot,  fcancrot,  todfcrot, &
-  ailcgrot,  slairot, &
-  cfcanrot,  calvcrot,  calicrot, &
-  zolncrot,  cmascrot, &
-  co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
-  cfluxcsrot,cfluxcgrot, &
-  tartl,    fsnowrtl, tcanortl,  tcansrtl, &
-  tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
-  tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
-  ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
-  soilcrot, litrcrot, rootcrot,  stemcrot, &
-  gleafcrot,bleafcrot,fallhrot,  posphrot, &
-  leafsrot, growtrot, lastrrot,  lastsrot, &
-  thisylrot,stemhrot, roothrot,  tempcrot, &
-  ailcbrot, bmasvrot, veghrot,   rootdrot, &
-  cvegrot,  cdebrot,  chumrot, &
-  prefrot,  newfrot,  fcolrot, &
-  cvegrow,  cdebrow,  chumrow, &
-  clairow,  cfnprow,  cfnerow, &
-  cfrvrow,  cfgprow,  cfnbrow, &
-  cffvrow,  cffdrow,  cflvrow, &
-  cfldrow,  cflhrow,  cbrnrow, &
-  cfrhrow,  cfhtrow,  cflfrow, &
-  cfrdrow,  cfrgrow,  cfrmrow, &
-  cvglrow,  cvgsrow,  cvgrrow, &
-  cfnlrow,  cfnsrow,  cfnrrow, &
-  ch4hrow,  ch4nrow,  wfrarow, &
-  cw1drow,  cw2drow,  fcolrow,   curfrow, &
-  wetfrow,  wetsrow,  lghtrow, &
-  cfgprol, cfrvrol, cfrhrol, cfrdrol, &
-  refrow, refrot, bcsnrow, bcsnrot, depbrow, &
-    !
-   zdmrow,  zdhrow, zbldrow, &
-   vpdrow, tadprow, padrrow, rhoarow, rhsirow, &
-  rpcprow, trpcrow, spcprow, tspcrow, &
-  lfsdbrot,lfsfbrot,lfssbrot, &
-    !
-    !    following are cmip6 ctem related land cover output variables
-    !
-  brfrrow, c3crrow, c4crrow, crpfrow, &
-  c3grrow, c4grrow, grsfrow, bdtfrow, &
-  betfrow, ndtfrow, netfrow, treerow, &
-  vegfrow, c3pfrow, c4pfrow, &
-    !
-    !    more additional ctem related cmip6 output
-    !
-  clndrow, &
-    !
-  islfd, itc, itg, itcg, izref, ials, ictemmod, ISNOALB, &
-  kstart, kount, gmt, delt, iday, il1, il2, jlat, &
-  savebeg,saverad,save3hr, &
-  asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
-  pregat & ! used in lakes/oceans components ...
-  )
-
+    call class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
+                     hfsrot, cdmrot, qgrot,  qfsrot, &
+                     qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
+                     rof3hrol, &
+                     fcrol,   fgrol,   fcsrol,       fgsrol, &
+                     sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
+                     csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
+                     gtrot, snorot,  anrot,rhonrot, fnrot, &
+                     tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
+                     znrol, gtrow, &
+                     flndrow, &
+                     algdvrot,algdnrot,algwvrot,algwnrot, &
+                     hmfnrol, dzgrow,porgrow,fcaprow, &
+                     beglrol,begrol, &
+                     bwglrol, &
+                     qfslrol, &
+                     rofrol, rofrow, roforol,roforow, &
+                     qfnrol, qfvfrol, &
+                     fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
+                     hmfvrow,hmfnrow,hfcnrow,        pivfrow,pivlrow, &
+                     pinrow, pigrow, qfgrow, qfnrow,qfvlrow,qfvfrow, &
+                     fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
+                     wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
+                     hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
+                     hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
+                     rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
+                     fcanrot,alvcrot,alicrot,lnz0rot,pamxrot,pamnrot, &
+                     cmasrot,rootrot,sandrot,clayrot,orgmrot, &
+                     dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
+                     grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
+                     thlwrot, socirot,zbtwrot,isndrot,igdrrot, &
+                     ulrow,   vlrow, &
+                     vmodl,   gustrol,  co2row, dlonrow, &
+                     bsfrac, smfrac, gtrowl,snorowl,fnrol, &
+                     vmodsbs,gtrowbs,ustarbs,cdml, &
+                     fcanrow, lnz0row, &
+                     tarow,  qarow,   zrfmrow,zrfhrow, &
+                     prerow, sdeprot, drnrot, &
+                     tbasrot, fnrow,smltrol, &
+                     fsfrot, fdlrot, fsvrot, fsirot, fsgrot, flgrot, &
+                     fvgrow, fvnrow,skygrow,skynrow, &
+                     cszrow,presrow,  drrow,cldtrol, &
+                     tpndrot,zpndrot, tacrot, qacrot,wsnorot,tsfsrot, &
+                     tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
+                     snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
+                     mvrow,wsnorow,farerot, &
+                     radj,arearow, &
+                     rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
+                     slaicrot,  fcancrot,  todfcrot, &
+                     ailcgrot,  slairot, &
+                     cfcanrot,  calvcrot,  calicrot, &
+                     zolncrot,  cmascrot, &
+                     co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
+                     cfluxcsrot,cfluxcgrot, &
+                     tartl,    fsnowrtl, tcanortl,  tcansrtl, &
+                     tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
+                     tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
+                     ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
+                     soilcrot, litrcrot, rootcrot,  stemcrot, &
+                     gleafcrot,bleafcrot,fallhrot,  posphrot, &
+                     leafsrot, growtrot, lastrrot,  lastsrot, &
+                     thisylrot,stemhrot, roothrot,  tempcrot, &
+                     ailcbrot, bmasvrot, veghrot,   rootdrot, &
+                     cvegrot,  cdebrot,  chumrot, &
+                     prefrot,  newfrot,  fcolrot, &
+                     cvegrow,  cdebrow,  chumrow, &
+                     clairow,  cfnprow,  cfnerow, &
+                     cfrvrow,  cfgprow,  cfnbrow, &
+                     cffvrow,  cffdrow,  cflvrow, &
+                     cfldrow,  cflhrow,  cbrnrow, &
+                     cfrhrow,  cfhtrow,  cflfrow, &
+                     cfrdrow,  cfrgrow,  cfrmrow, &
+                     cvglrow,  cvgsrow,  cvgrrow, &
+                     cfnlrow,  cfnsrow,  cfnrrow, &
+                     ch4hrow,  ch4nrow,  wfrarow, &
+                     cw1drow,  cw2drow,  fcolrow,   curfrow, &
+                     wetfrow,  wetsrow,  lghtrow, &
+                     cfgprol, cfrvrol, cfrhrol, cfrdrol, &
+                     refrow, refrot, bcsnrow, bcsnrot, depbrow, &
+                     !
+                     zdmrow,  zdhrow, zbldrow, &
+                     vpdrow, tadprow, padrrow, rhoarow, rhsirow, &
+                     rpcprow, trpcrow, spcprow, tspcrow, &
+                     lfsdbrot,lfsfbrot,lfssbrot, &
+                     !
+                     !    following are cmip6 ctem related land cover output variables
+                     !
+                     brfrrow, c3crrow, c4crrow, crpfrow, &
+                     c3grrow, c4grrow, grsfrow, bdtfrow, &
+                     betfrow, ndtfrow, netfrow, treerow, &
+                     vegfrow, c3pfrow, c4pfrow, &
+                     !
+                     !    more additional ctem related cmip6 output
+                     !
+                     clndrow, &
+                     !
+                     islfd, itc, itg, itcg, izref, ials, ictemmod, ISNOALB, &
+                     kstart, kount, gmt, delt, iday, il1, il2, jlat, &
+                     savebeg,saverad,save3hr, &
+                     asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
+                     pregat, & ! used in lakes/oceans components ...
+                     !
+                     ! For gas-phase chemistry, if needed:
+                     vddprow, vdsfrow)
 #endif
   !
   !***********************************************************************

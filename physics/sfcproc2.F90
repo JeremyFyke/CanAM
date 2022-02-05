@@ -515,10 +515,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: refrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im,nbs) :: csalrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im,nbs) :: salbrot !< Variable description\f$[units]\f$
@@ -1832,7 +1832,10 @@ real, parameter :: zsnmax2=25.e-2 !<
 !
   balcheck = .false.
   !=======================================================================
+  !     * zero out rot work arrays for initialization.
   !
+  cdmrot=0.  ; hfsrot=0.  ; qfsrot=0.  ; qgrot=0.
+  !  
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
   !

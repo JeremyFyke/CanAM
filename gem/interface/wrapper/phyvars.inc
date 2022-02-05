@@ -2470,9 +2470,9 @@ IF_BLOCK_END
 !
   PHYVAR3D(n_deprol,          'VN=              N_DEPROL ;ON=DEPL ;VD=                                              DEPROL  Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
 !
-  PHYVAR3D(n_rainrol,         'VN=              N_RAINROL ;ON=RANL ;VD=                                             RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+  PHYVAR3D(n_rainrol,         'VN=              N_RAINROL ;ON=RAIN ;VD=                                             RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_snowrol,         'VN=              N_SNOWROL ;ON=SNWL ;VD=                                             SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )  
+  PHYVAR3D(n_snowrol,         'VN=              N_SNOWROL ;ON=SNOW ;VD=                                             SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )  
 !
 IF_BLOCK(options%xtrals)
 !
@@ -2498,13 +2498,13 @@ IF_BLOCK(options%xtrals)
 !
   PHYVAR3D(n_raclrow,         'VN=             N_RACLROW ;ON=RACL ;VD=                                         RACLROW  Accretion of cloud water by rain [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_rainrow,         'VN=             N_RAINROW ;ON=RAIN ;VD=                       RAINROW  Rainfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
+  PHYVAR3D(n_rainrow,         'VN=             N_RAINROW ;ON=RACC ;VD=                       RAINROW  Rainfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_sacirow,         'VN=             N_SACIROW ;ON=SACI ;VD=                                           SACIROW  Accretion of cloud ice by snow [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_saclrow,         'VN=             N_SACLROW ;ON=SACL ;VD=                                         SACLROW  Accretion of cloud water by snow [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_snowrow,         'VN=             N_SNOWROW ;ON=SNOW ;VD=                       SNOWROW  Snowfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
+  PHYVAR3D(n_snowrow,         'VN=             N_SNOWROW ;ON=SACC ;VD=                       SNOWROW  Snowfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_subrow,          'VN=              N_SUBROW ;ON= SUB ;VD=                                          SUBROW  Sublimation of snow (T ? 275.16) [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !

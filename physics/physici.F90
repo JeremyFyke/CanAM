@@ -3908,9 +3908,6 @@ real :: eplaunch
     phys_arrays%hfsirol (il) = hfsrol(il)
     phys_arrays%pmslirol(il) = pmsl(il)
     phys_arrays%gtrol(il)    = phys_arrays%gtrow(il)
-
-    !     * sample the precipitation (for cf3hr data request)
-    phys_arrays%qfsirol(il) = qfsrol(il)
   end do ! loop 400
   do m  = 1, im
     do il = il1, il2

@@ -530,14 +530,12 @@ if (lsgg) then
                        nc4to8(" WGF"),lg(l),gll,wrks)
   end do
   !
-#if defined xtrals
-         do l=1,ilev
-            call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("RAIN"),lh(l),gll,wrks)
-            call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("SNOW"),lh(l),gll,wrks)
-         end do
-#endif
+  do l=1,ilev
+    call putgg(rainpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("RAIN"),lh(l),gll,wrks)
+    call putgg(snowpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("SNOW"),lh(l),gll,wrks)
+  end do
   !
 #if (defined(pla) && defined(pam))
 #if defined (xtraplafrc)
@@ -1777,10 +1775,14 @@ endif
                       nc4to8("MLTS"),lh(l),gll,wrks)
               call putgg(raclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("RACL"),lh(l),gll,wrks)
+	      call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RACC"),lh(l),gll,wrks)
               call putgg(sacipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACI"),lh(l),gll,wrks)
               call putgg(saclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACL"),lh(l),gll,wrks)
+	      call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SACC"),lh(l),gll,wrks)
               call putgg(subpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8(" SUB"),lh(l),gll,wrks)
               call putgg(sedipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
@@ -1851,8 +1853,10 @@ endif
           call pkzeros2(mltipak,ijpak,ilev)
           call pkzeros2(mltspak,ijpak,ilev)
           call pkzeros2(raclpak,ijpak,ilev)
+          call pkzeros2(rainpak,ijpak,ilev)
           call pkzeros2(sacipak,ijpak,ilev)
           call pkzeros2(saclpak,ijpak,ilev)
+          call pkzeros2(snowpak,ijpak,ilev)
           call pkzeros2(subpak, ijpak,ilev)
           call pkzeros2(sedipak,ijpak,ilev)
           call pkzeros2(rliqpak,ijpak,ilev)

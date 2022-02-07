@@ -545,7 +545,7 @@ contains
 
   ! ---------------------------------------------------------------------------
   ! Array AN(NSP) is a local array of all gaseous and condensed species 
-  ! involved in the heterogeneous reactions
+  ! involved in the heterogeneous reactions.
   isafe = 0
 
   do k = jphcsta, jphcsto
@@ -662,17 +662,18 @@ contains
             fbhet(n,nsp+1) = -an(n) + an1(n) + dt*(p(n)-an(n)*zl(n))
           enddo
 
-          ! Make left, square matrix an upper triangular matrix.
           ier = -1
 
+          ! Make left, square matrix an upper triangular matrix.
           do n = 1, nsp-1
-            if (abs(fbhet(n,n)) <= anval) exit !goto 99
-            do nrw = n+1, nsp
-              xfac = fbhet(nrw,n) / fbhet(n,n)
-              do ncl = n, nsp+1
-                fbhet(nrw,ncl) = fbhet(nrw,ncl) - fbhet(n,ncl)*xfac
+            if (abs(fbhet(n,n)) > anval) then
+              do nrw = n+1, nsp
+                xfac = fbhet(nrw,n) / fbhet(n,n)
+                do ncl = n, nsp+1
+                  fbhet(nrw,ncl) = fbhet(nrw,ncl) - fbhet(n,ncl)*xfac
+                enddo
               enddo
-            enddo
+            endif
           enddo
 
           ! Back substitution
@@ -687,8 +688,7 @@ contains
 
             ier = 0
           endif
-
-  !99      continue
+ 
           if (ier == -1) write(6,*) 'het_newton: SINGULAR MATRIX '
 
           iert = 0
@@ -702,11 +702,13 @@ contains
 
         enddo  ! end iteration loop 45 over jk=1,maxcy
 
-        write(6,*) "het_newton: WARNING non-convergence, emcy="
-        write(6,*) (emcy(n), n=1,nsp)
-        write(6,*) "het_newton, i, k, isafe=", i, k, isafe
-        isafe = isafe + 1
-        if (isafe > 5) stop
+        if (iert /= 0) then
+          write(6,*) "het_newton: WARNING non-convergence, emcy="
+          write(6,*) (emcy(n), n=1,nsp)
+          write(6,*) "het_newton, i, k, isafe=", i, k, isafe
+          isafe = isafe + 1
+          if (isafe > 5) stop
+        endif
 
         gclono2(i,k) = an(1)
         ghocl(i,k)   = an(2)
@@ -722,7 +724,7 @@ contains
       endif   ! end conditional on h2ocpy<=2.0e-05
 
     enddo ! inner loop over i=il1,il2
-  enddo   ! outer loop 400 k=jphcsta,jphcsto over the grids points
+  enddo   ! outer loop 400 k=jphcsta,jphcsto over the grid points
 
   end subroutine het_newton
 

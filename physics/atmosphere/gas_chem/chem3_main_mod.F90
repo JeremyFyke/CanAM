@@ -11,9 +11,11 @@ public :: chem3
 
 contains
 
-  subroutine chem3 (xrow, qrow, heatch, chltrow, chlsrow, chdgrow, csadrow,  &
-                    wflxrow, emisln, acemphs, sfemrow, vddprow, vdsfrow,     &
-                    sfsaphs, clifrow, csalrol, ssadphs, pressg, shj, shtj,   &
+  subroutine chem3 (xrow, qrow, heatch, chltrow, chlsrow,  &
+                    chdgrow, csadrow, wflxrow,             &
+                    emisln, acemphs, sfemrow, vddprow,     &
+                    vdsfrow, sfsaphs, clifrow,             &
+                    csalrol, ssadphs, pressg, shj, shtj,   &
                     throw, tfrow, cszchem, dtadv, savetr,  &
                     iday, kount, il1, il2, lev, msg, nbs)
 
@@ -21,6 +23,7 @@ contains
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
+  use phys_parm_defs, only  : switch_gas_chem
   use msizes, only          : ilg, ilev, ntrac
   use tracers_info_mod, only: ntracgas, modl_tracers,    &
 ! Formerly common block ITRIND
@@ -37,8 +40,7 @@ contains
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
-                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, &
-                              linto3, lpphc
+                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, linto3
   use phys_consts, only : grav, rgas
 
   implicit none
@@ -75,7 +77,17 @@ contains
   integer :: i, k, n, idx, intwv, kst1, kst2
   real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
 
+  ! For debugging only
+  integer*4 :: mynode
+  common /mpinfo/ mynode
+
 ! -----------------------------------------------------------------------------
+
+  ! Reality check...
+  !if (switch_gas_chem .and. mynode == 0 .and. kount == 0) then
+  !  write(6,*) "chem3.F90: total tracers:", ntrac
+  !  write(6,*) "            chem tracers:", ntracgas
+  !endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then
@@ -253,7 +265,7 @@ contains
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw(1,2), airrow, delm, delzi, oxlfr, indxtrp, &
-                 indxlst, dtadv, savetr, kount, il1, il2, msg, lpphc,      &
+                 indxlst, dtadv, savetr, kount, il1, il2, msg,             &
           xrow(1,2,itox),xrow(1,2,itnx),  xrow(1,2,itc9),  xrow(1,2,itbx), &
           xrow(1,2,itn5),xrow(1,2,ithx),  xrow(1,2,itn7),  xrow(1,2,itt5), &
           xrow(1,2,ithb),xrow(1,2,itmm),  xrow(1,2,itco),  xrow(1,2,itha), &

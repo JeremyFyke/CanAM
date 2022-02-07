@@ -809,8 +809,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk, &
               ishall,isvconv,isvchem )
 
-  if (switch_gas_chem) then
-  ! Write temporary log files
+  !if (switch_gas_chem) then
+  ! Write temporary log files for debugging
   ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
 
 !    if (ilgg > 5) then
@@ -831,7 +831,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
 !        endif
 !      enddo
 !    endif
-  endif
+  !endif
 
   !
   !     * fluxes of total water mixing ratio and liquid water static energy

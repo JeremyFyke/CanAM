@@ -96,6 +96,7 @@
   !-----------------------------------------------------------------------------
 
   if (mynode == 0) then
+    write(6,*) " "
     write(6,*) "trinfo.F90: total number of tracers as on cppdef:", ntrac
     write(6,*) " "
   endif
@@ -280,8 +281,8 @@
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
  1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
  1005 format('moist=" ', a4, '" ; itrvar="', a4, '";')
- 1006 format(' Moisture variables: ', /2x, 'SREF=', e10.3, ', SPOW=',F0.3, &
-              ', MOIST=',a4,', ITRVAR=',a4)
+ 1006 format(' trinfo.F90: Moisture variables: ', /2x, 'SREF=', e10.3, ', &
+             SPOW=',F0.3, ', MOIST=',a4,', ITRVAR=',a4)
 
   return
 end subroutine trinfo

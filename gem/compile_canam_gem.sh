@@ -25,7 +25,7 @@ EOF
 fi
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
-CANAM=${DIR}/../
+CANAM=${DIR}/../ ; export CANAM
 rpnphy=${CANAM}/gem/interface ; export rpnphy
 
 # First build CanAM-GEM library (libcccmaphy)

@@ -5,7 +5,7 @@ $(info ## )
 endif
 
 # VERBOSE = 1
-OPTIL   = 2
+OPTIL   = 4
 OMP     = -openmp
 MPI     = -mpi
 

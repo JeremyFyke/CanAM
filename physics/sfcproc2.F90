@@ -126,7 +126,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For gas-phase chemistry, if needed:
                      vddprow, vdsfrow)
   ! ===========================================================================
-  !     *
+  !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
   !     * Jun 23/2021 - E. Chan.    - Apply syntax update/linter, remove redundant 
   !     *                             declarations and modified intent(in)
   !     *                             to intent(inout) as appropriate.
@@ -480,13 +480,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !*************************************************************************
   !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
   !*************************************************************************
-  !
-
-  !     * gathered array sizes.
-  !
-  !integer, parameter :: ilgim=ilg*im !<
-  !
-  logical :: classic !<
   !
   !     * surface type information arrays (fractions).
   !
@@ -1340,7 +1333,6 @@ real, parameter :: zsnmax2=25.e-2 !<
   integer, parameter :: izref = 2
   integer, parameter :: islfd = 0
   integer, parameter :: ipcp  = 4
-  !     data iwf   /0/
   !     data ipai,ihgt,ialc,ials,ialg  /0,0,0,0,0/
   !     * ials is passed to classl. the rest are defined in class_ctem.
   integer, parameter :: ials = 0

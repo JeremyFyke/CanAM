@@ -1183,7 +1183,6 @@ module compak
     real, target :: ttpcpak(ip0j,ilev)
     real, target :: ttpkpak(ip0j,ilev)
     real, target :: ttpmpak(ip0j,ilev)
-    real, target :: ttpnpak(ip0j,ilev)
     real, target :: ttpppak(ip0j,ilev)
     real, target :: ttpvpak(ip0j,ilev)
     real, target :: ttplpak(ip0j,ilev)
@@ -2678,7 +2677,6 @@ common /pak/ flcdpal
       common /pak/ ttpcpak
       common /pak/ ttpkpak
       common /pak/ ttpmpak
-      common /pak/ ttpnpak
       common /pak/ ttpppak
       common /pak/ ttpvpak
 #endif

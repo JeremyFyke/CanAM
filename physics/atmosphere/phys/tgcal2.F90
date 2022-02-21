@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
-                   ilev,lev, ilg,is,if)
+subroutine tgcal2 (tsg, tsgb, tsh, sg, sgb, sh, ilev, ilg, il1, il2)
   !
   !     * jul 15/88 - m.lazare - change (nk,i) arrays to proper (i,nk).
   !     * jan 29/88 - r.laprise.
@@ -13,13 +12,11 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !     * sgb are momentum layer interfaces,
   !     * sg  are momentum mid layer positions.
   !     * sh  are thermodynamics mid layer positions.
-  !     * lev = ilev+1.
   !     *
   !     *     momentum            thermodynamics
   !     * mid layer  interface  mid layer   tsh(th)
   !     *
   !     */////////////////////////////////////////////////////////////////
-  !     *                         moon layer tsh(1)
   !     *                      ---------------------
   !     *......sg(1)..........
   !     *                      ...sh(1)......tsh(2)
@@ -43,15 +40,14 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !     *////////////// sgb(5)=1. ////////////////////////////////////////
 
   implicit none
-  integer, intent(in) :: if
+  integer, intent(in) :: il1
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: is
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il2
 
-  real, intent(inout), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sgb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
@@ -70,18 +66,17 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !==================================================================
   integer :: i
   integer :: l
-  integer :: nc4to8
   !-----------------------------------------------------------------------
   !     * momentum mid layer temperatures.
   !
-  do i = is,if
-    tsg(i,1) = tsh(i,2)
+  do i = il1,il2
+    tsg(i,1) = tsh(i,1)
   end do ! loop 400
   !
   do l = 2,ilev
-    do i = is,if
-      tsg(i,l)   = (tsh(i,l) * log(sh(i  ,l)/sg(i  ,l)) &
-                   + tsh(i,l + 1) * log(sg(i  ,l)/sh(i,l - 1))) &
+    do i = il1,il2
+      tsg(i,l)   = (tsh(i,l-1) * log(sh(i  ,l)/sg(i  ,l)) &
+                   + tsh(i,l) * log(sg(i  ,l)/sh(i,l - 1))) &
                    /log(sh(i  ,l)/sh(i,l - 1))
     end do
   end do ! loop 450
@@ -89,17 +84,17 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !     * momentum layer interface temperatures.
   !
   do l = 1,ilev - 1
-    do i = is,if
-      tsgb(i,l) = (tsh(i,l + 1) * log(sh (i,l + 1)/sgb(i  ,l)) &
-                  + tsh(i,l + 2) * log(sgb(i  ,l)/sh (i  ,l))) &
+    do i = il1,il2
+      tsgb(i,l) = (tsh(i,l) * log(sh (i,l + 1)/sgb(i  ,l)) &
+                  + tsh(i,l + 1) * log(sgb(i  ,l)/sh (i  ,l))) &
                   /log(sh (i,l + 1)/sh (i  ,l))
     end do
   end do ! loop 500
   !
   !     * for compatibility with former staggered model...
   !
-  do  i = is,if
-    tsgb(i,ilev) = tsh(i,ilev + 1)
+  do  i = il1,il2
+    tsgb(i,ilev) = tsh(i,ilev)
     !
   end do ! loop 550
   return

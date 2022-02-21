@@ -289,9 +289,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$

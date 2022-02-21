@@ -235,7 +235,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * sumq     row of vertically-integrated mixing ratio change.
   ! i/o * t        grid slice of temperature at mid-layer.
   !  o  * tcv      row of top-of-deep-convection indices passed out.
-  !  w  * tf       grid slice of temperature at interface.
+  !  i  * tf       grid slice of temperature at interface.
   !  wg * tg       grid slice of gathered values of t.
   !  w  * tl       row of parcel temperature at lcl.
   !  wg * tlg      grid slice of gathered values of tl.
@@ -298,16 +298,16 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(in)     , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 

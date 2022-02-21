@@ -832,11 +832,9 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real,   dimension(ilg,ilev+1)       :: throw !<
   real,   dimension(ilg,ilev+1)       :: tfrow !<
   real,   dimension(ilg,ilev+1)       :: qrow !<
-  real,   dimension(ilg,ilev+1)       :: ozphs !<
+  real,   dimension(ilg,ilev)         :: ozphs !<
   real,   dimension(ilg,ilev+1)       :: hrow !<
-  real,   dimension(ilg,ilev+1)       :: dummy1 !<
   real,   dimension(ilg,ilev+1)       :: zfs !<
-  real,   dimension(ilg,ilev+1)       :: throwx !<
   real,   dimension(ilg,ilev)         :: utendgw !<
   real,   dimension(ilg,ilev)         :: vtendgw !<
   real,   dimension(ilg,ilev)         :: utendcv !<
@@ -894,7 +892,12 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real,   dimension(ilg,ilev)         :: hrllte !<
   real,   dimension(ilg,ilev)         :: ohphs,h2o2phs,o3phs,no3phs, &
                                          hno3phs,nh3phs,nh4phs
-  !
+  real,   dimension(ilg,ilev)         :: bcyload !<
+  real,   dimension(ilg,ilev)         :: sclfrow_pre !<
+  real,   dimension(ilg,ilev)         :: scdnrow_pre !<
+  real,   dimension(ilg,ilev)         :: slwcrow_pre !<
+  real,   dimension(ilg)              :: tcvrow_pre !<
+ !
   !     * internal work arrays to determine reference level information
   !     * to be passed to class.
   !
@@ -1089,7 +1092,7 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: wstrol !<
   real,   dimension(ilg)              :: gustrol !<
   real,   dimension(ilg)              :: pmsl !<
-  real,   dimension(ilg)              :: dummy2 !<
+  real,   dimension(ilg)              :: dummy !<
   real,   dimension(ilg)              :: rainls !<
   real,   dimension(ilg)              :: raindc !<
   real,   dimension(ilg)              :: rainsc !<
@@ -1235,9 +1238,9 @@ real, dimension(ilg)     :: csfrol_r !<
 real, dimension(ilg)     :: fsamrol_r !<
 real, dimension(ilg)     :: flamrol_r !<
 
-real, dimension(ilg,ilev+1) :: throw_r !<
+real, dimension(ilg,ilev) :: throw_r !<
 real, dimension(ilg,ilev+1) :: tfrow_r !<
-real, dimension(ilg,ilev+1) :: wrk_r !<
+real, dimension(ilg,ilev) :: wrk_r !<
 real, dimension(ilg,nbs) :: fsdbrol_r !<
 real, dimension(ilg,nbs) :: fsfbrol_r !<
 real, dimension(ilg,nbs) :: csdbrol_r !<
@@ -1769,8 +1772,10 @@ real :: eplaunch
 
   !     * prepare slice of temperature.
 
-  call thcal4 (throw,tfrow, tg,phys_arrays%gtrow, &
-                   shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+  throw(il1:il2, 1)     = tg(il1:il2, 1)
+  throw(il1:il2, 2:lev) = tg(il1:il2, 1:ilev)
+  call thcal4 (tfrow, tg, phys_arrays%gtrow, &
+               shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
 
   !     * prepare slice of specific humidity on physics grid.
 
@@ -1845,8 +1850,7 @@ real :: eplaunch
       vxrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
 #endif
 
-  call tgcal2 (tsg,tsgb,throw,sgj,sgbj,shj, &
-                   ilev,ilev+1,ilg,il1,il2)
+  call tgcal2 (tsg, tsgb, tg, sgj, sgbj, shj, ilev, ilg, il1, il2)
   !
   !     * gravity-wave drag.
   !
@@ -2022,23 +2026,6 @@ real :: eplaunch
       psuef3=0.
       psuef4=0.
 #endif
-  !======================================================================
-  !     * dry convective adjustment.
-  !
-  !
-  do l=1,ilev
-    do il=il1,il2
-#if defined (tprhsc)
-          dtodt         = (throw(il,l+1)-tprow(il,l))*rcdt
-          phys_arrays%ttpnrow(il,l) = phys_arrays%ttpnrow(il,l) + dtodt*saverad
-          tprow(il,l)   = throw(il,l+1)
-#endif
-#if defined (qprhsc)
-          qprow(il,l)   =  qrow(il,l+1)
-#endif
-    end do
-  end do
-
   !====================================================================
   !     * cloud microphysics.
   !
@@ -2100,8 +2087,8 @@ real :: eplaunch
   !
   !     * updating tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
-                   shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+  call thcal4 (tfrow, throw(1,2), phys_arrays%gtrow, &
+               shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
   call cond11(xrow,throw(1,2),qrow(1,2),hrow(1,2),zclf,zcdn, &
               dshj,shj,shtj,rainls,snow,pressg,qlwc, &
               qiwc,tfrow(1,2),dqldt,zfevap,zmratep,zfsnow,zmlwc, &
@@ -2197,19 +2184,12 @@ real :: eplaunch
   else
     !
     !       * interpolate chemical ozone to model levels every step.
-    !       * note !! ! USE DUMMY ARRAYS SINCE USING SAME OZON13
-    !       *         ROUTINE AS FOR RADIATION, AND DON'T WANT TO OVERWRITE
-    !       *         equivilent ones used there ! also, the first field
-    !       *         in the call to ozon13 is "LEV" levels but we want
-    !       *         ozchm to have "ILEV" levels, hence must use extra
-    !       *         step on dummy output array. finally, note that
-    !       *         this is ioztyp=4 and has "LEVOZC" levels irrespective
+    !       * note !! Note that this is ioztyp=4 and has "LEVOZC" levels irrespective
     !       *         of choice for "IOZTYP" which applies to radiative ozone.
     !
     ioztyp4=4
-    call ozon15(dummy1,dummy2,phys_arrays%o3crow,pressg,shtj,shj, &
-                    levozc,lev,il1,il2,ilg,ioztyp4)
-    ozchm(il1:il2,1:ilev) = dummy1(il1:il2,2:ilev+1)
+    call ozon15(ozchm,dummy,phys_arrays%o3crow,pressg,shtj,shj, &
+                    levozc,ilev,il1,il2,ilg,ioztyp4)
   end if
   !
 #if defined (pla)
@@ -2257,33 +2237,21 @@ real :: eplaunch
       dz    (i,l) = rog * unotnd(i,l) * log(shtj(i,l+1)/shtj(i,l))
     end do
   end do
-  !=======================================================================
-  !     * set clouds (done every icsw steps).
   !
-  !      if (lcsw .or. lclw)                                            then
-  call clouds18(ccld, phys_arrays%cldrow, phys_arrays%rhrow, phys_arrays%clwrow, phys_arrays%cicrow, &
-                      wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
-                      shj, dz, qlwc, qiwc, throw(1,2), hrow(1,2), &
-                      zclf, zcdn, phys_arrays%sclfrow, phys_arrays%scdnrow, phys_arrays%slwcrow, &
 #if defined (pla)
 #if defined (pfrc)
-                 pressg, phys_arrays%tcvrow, phys_arrays%bcicfrow, &
+    bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
 #else
-                 pressg, phys_arrays%tcvrow, phys_arrays%bcicrow, &
+    bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
 #endif
 #else
-                 pressg, phys_arrays%tcvrow, xrow(1,2,ibcy), &
+    bcyload(il1:il2, 1:ilev) = xrow(il1:il2,2:lev,ibcy)
 #endif
-                      il1,il2,ilg,ilev,lev,ipam)
   !
-  call calcanu2 (anu, & ! output
-                 ccld, qcwvar, il1, il2, ilg, ilev, lev, mcica)  ! input
-  !
-  if (switch_gas_chem) then
-  ! * Save cloud fractions for chemistry in case radiation is not called
-  ! * at every timestep.
-    phys_arrays%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
-  endif
+  sclfrow_pre(il1:il2, 1:ilev) = phys_arrays%sclfrow(il1:il2, 1:ilev)
+  scdnrow_pre(il1:il2, 1:ilev) = phys_arrays%scdnrow(il1:il2, 1:ilev)
+  slwcrow_pre(il1:il2, 1:ilev) = phys_arrays%slwcrow(il1:il2, 1:ilev)
+  tcvrow_pre(il1:il2) = phys_arrays%tcvrow(il1:il2)
   !
   do l = 1, ilev
     do il = il1, il2
@@ -2350,8 +2318,8 @@ real :: eplaunch
   !
   ! * Update tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
-                   shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+  call thcal4 (tfrow, throw(1,2), phys_arrays%gtrow, &
+               shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
 #if (defined(pla) && defined(pam))
 !
 !     * save aerosol burdens before convection.
@@ -2510,37 +2478,27 @@ real :: eplaunch
         xrow(1:ilg,2:ilev+1,ico2) = rmco2
 #endif
 #endif
-!
-! =============================================================================
-! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
+  !
+  !=======================================================================
+  !     * set clouds (done every icsw steps).
+  !
+  !      if (lcsw .or. lclw)                                            then
+  call clouds18(ccld, phys_arrays%cldrow, phys_arrays%rhrow, phys_arrays%clwrow, phys_arrays%cicrow, &
+                      wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
+                      shj, dz, qlwc, qiwc, unotnd, hrow(1,2), &
+                      zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, &
+                      pressg, tcvrow_pre, bcyload, &
+                      il1,il2,ilg,ilev,lev,ipam)
+  !
+  call calcanu2 (anu, & ! output
+                 ccld, qcwvar, il1, il2, ilg, ilev, mcica)  ! input
+  !
   if (switch_gas_chem) then
-
-    ! Distribute the aircraft emissions across the model levels
-    call acemlev (acemphs, phys_arrays%acemrow, pressg, shtj, throw, rgas, &
-                  grav, ilg, il1, il2, ilev, lev)
-
-    ! Interpolate specified stratospheric aerosols onto model levels
-    call ssadlev (ssadphs, phys_arrays%ssadrow, pressg, shj, ilev,il1,il2,ilg)
-
-    ! Interpolate sulphate field onto model levels
-    call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev,il1,il2,ilg)
-
-    ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
-    ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
-    ! The gas-phase chemistry includes emissions and dry deposition.
-    phys_arrays%wflxrow = wflxrow_ch
-    call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
-                phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
-                emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
-                phys_arrays%vdsfrow, sfsaphs, phys_arrays%clifrow, &
-                phys_arrays%csalrol, ssadphs, pressg, shj, shtj,  &
-                throw, tfrow, cszchem, dtadv, savetr, &
-                iday, kount, il1, il2, lev, msg, nbs)
-
-    ! Take copy of ozone in lowest model layer for high-frequency output
-    phys_arrays%schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
+  ! * Save cloud fractions for chemistry in case radiation is not called
+  ! * at every timestep.
+    phys_arrays%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
   endif
-
+  !
   !=======================================================================
   !     * compute the cloud subcolumns and properties every timestep.
   !       only used to compute the vertically integrated optical thickness
@@ -2595,7 +2553,7 @@ real :: eplaunch
   !
   if (lcsw .or. lclw) then
     call ozon15(ozphs,oztop,phys_arrays%ozrow,pressg,shtj,shj, &
-                    levoz,lev,il1,il2,ilg,ioztyp)
+                levoz,ilev,il1,il2,ilg,ioztyp)
     !
 #if defined (explvol)
       if (ivtau == 2) then
@@ -2711,11 +2669,6 @@ real :: eplaunch
 
     iactive_rt = 1
     !
-    !
-    !     * updating tfrow to be consistent with modified throw.
-    !
-    call thcal4 (throwx,tfrow,unotnd,phys_arrays%gtrow, &
-                   shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 #if defined (pla)
 #if defined (pfrc)
 #if defined (amradfrc)
@@ -2817,7 +2770,7 @@ real :: eplaunch
                      phys_arrays%parrot, phys_arrays%csdrot, phys_arrays%csfrot,                        &
                      phys_arrays%fsdbrot, phys_arrays%fsfbrot, phys_arrays%csdbrot, phys_arrays%csfbrot,&
                      phys_arrays%fssbrot, phys_arrays%fsscbrot,phys_arrays%tbndrol,phys_arrays%ea55rol, &
-                     shtj, tfrow, shj, dshj, dz, unotnd, ozphs(1,2), &
+                     shtj, tfrow, shj, dshj, dz, unotnd, ozphs, &
                      qc, co2rox, ch4rox, n2orox, &
                      f11rox, f12rox, f113rox, f114rox, &
                      ccld, rhc, anu, eta, aerin, idimr, ipam, &
@@ -2867,7 +2820,7 @@ real :: eplaunch
  qc, & ! specific humidity
  hrow(1,2), & ! relative humidity
  unotnd, & ! temperature consistent with radiation
- ozphs(1,2), & ! ozone
+ ozphs, & ! ozone
  shj, &
                          shtj, &
                          cldcdd, & ! liquid cloud droplet number concentration
@@ -2929,11 +2882,6 @@ real :: eplaunch
         hrllte(il,l)=phys_arrays%hrlrow(il,l)
       end do
       end do
-!
-!     * updating tfrow to be consistent with modified throw.
-!
-      call thcal4 (throwx,tfrow,unotnd,phys_arrays%gtrow, &
-              shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
 !
       call mamrad4(phys_arrays%hrsrow, phys_arrays%hrlrow, &
               hrsh2orow, hrso3row, hrsco2row, hrso2row, &
@@ -3016,11 +2964,13 @@ real :: eplaunch
             !--- using wrk_r as temporary space
             wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
                              + phys_arrays%rdtrom_r(il1:il2,1:ilev,nrf)
-            call thcal4 (throw_r, tfrow_r, wrk_r, phys_arrays%gtrow, &
-                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+            call thcal4 (tfrow_r, wrk_r, phys_arrays%gtrow, &
+                         shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
+            throw_r(il1:il2,1:ilev) = wrk_r(il1:il2,1:ilev)
           else
-            call thcal4 (throw_r, tfrow_r, unotnd, phys_arrays%gtrow, &
-                    shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+            call thcal4 (tfrow_r, unotnd, phys_arrays%gtrow, &
+                         shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
+            throw_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev)
           end if
 
         !--- get ghg concentrations in mass mixing ratios for this scenario type
@@ -3233,7 +3183,7 @@ real :: eplaunch
                parrot_r, csdrot_r, csfrot_r, &
                fsdbrot_r, fsfbrot_r, csdbrot_r, csfbrot_r, &
                fssbrot_r, fsscbrot_r, tbndrol_r, ea55rol_r, &
-               shtj,tfrow_r, shj,dshj,dz,throw_r(1,2), ozphs(1,2), &
+               shtj,tfrow_r, shj,dshj,dz,throw_r, ozphs, &
                qc, co2rox, ch4rox, n2orox, &
                f11rox, f12rox, f113rox, f114rox, &
                ccld, rhc, anu, eta, aerin, idimr, ipam, &
@@ -3564,6 +3514,37 @@ real :: eplaunch
          end do ! il
       end do ! l
 #endif
+!
+! =============================================================================
+! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
+  if (switch_gas_chem) then
+
+    ! Distribute the aircraft emissions across the model levels
+    call acemlev (acemphs, phys_arrays%acemrow, pressg, shtj, throw, rgas, &
+                  grav, ilg, il1, il2, ilev, lev)
+
+    ! Interpolate specified stratospheric aerosols onto model levels
+    call ssadlev (ssadphs, phys_arrays%ssadrow, pressg, shj, ilev, il1, il2, ilg)
+
+    ! Interpolate sulphate field onto model levels
+    call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev, il1, il2, ilg)
+
+    ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
+    ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
+    ! The gas-phase chemistry includes emissions and dry deposition.
+    phys_arrays%wflxrow = wflxrow_ch
+    call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
+                phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
+                emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
+                phys_arrays%vdsfrow, sfsaphs, phys_arrays%clifrow, &
+                phys_arrays%csalrol, ssadphs, pressg, shj, shtj,  &
+                throw, tfrow, cszchem, dtadv, savetr, &
+                iday, kount, il1, il2, lev, msg, nbs)
+
+    ! Take copy of ozone in lowest model layer for high-frequency output
+    phys_arrays%schmrow(il1:il2) = xrow(il1:il2,lev,ito3)
+  endif
+  !
 #if defined (agcm_ctem)
 !
 !     * take co2 concentration from the lowest atmosphere layer for
@@ -4021,8 +4002,8 @@ real :: eplaunch
   !
   !     * updating tfrow to be consistent with modified throw.
   !
-  call thcal4 (throwx,tfrow,throw(1,2),phys_arrays%gtrow, &
-                   shj,shtj,shxkj,ilev,ilev+1,ilg,il1,il2)
+  call thcal4 (tfrow, throw(1,2), phys_arrays%gtrow, &
+               shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
    if (switch_use_tke) then
       call vrtdftke(throw(1,2), qrow(1,2), urow,     vrow,     xrow, utg,        vtg, &
                phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &

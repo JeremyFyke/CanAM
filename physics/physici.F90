@@ -1347,6 +1347,13 @@ real :: eplaunch
   real :: f12_ppm_t !<
   real :: f113_ppm_t !<
   real :: f114_ppm_t !<
+  real :: rmco2_t !<
+  real :: rmch4_t !<
+  real :: rmn2o_t !<
+  real :: rmf11_t !<
+  real :: rmf12_t !<
+  real :: rmf113_t !<
+  real :: rmf114_t !<
   !
   !     * shared with init_surface_albedo, ksalb flags the type of
   !     * surface albedo calculation to be employed

@@ -662,9 +662,8 @@ contains
             fbhet(n,nsp+1) = -an(n) + an1(n) + dt*(p(n)-an(n)*zl(n))
           enddo
 
-          ier = -1
-
           ! Make left, square matrix an upper triangular matrix.
+          ier = 0
           do n = 1, nsp-1
             if (abs(fbhet(n,n)) > anval) then
               do nrw = n+1, nsp
@@ -673,11 +672,14 @@ contains
                   fbhet(nrw,ncl) = fbhet(nrw,ncl) - fbhet(n,ncl)*xfac
                 enddo
               enddo
+            else
+              ier = -1
+              exit
             endif
           enddo
 
           ! Back substitution
-          if (abs(fbhet(n,n)) > anval) then
+          if (ier == 0) then
             do nrw = nsp, 1, -1
               tempp = 0.0
               do ncl = nrw+1, nsp
@@ -685,10 +687,7 @@ contains
               enddo
               fbhet(nrw,nsp+1) = (fbhet(nrw,nsp+1)-tempp) / fbhet(nrw,nrw)
             enddo
-
-            ier = 0
           endif
- 
           if (ier == -1) write(6,*) 'het_newton: SINGULAR MATRIX '
 
           iert = 0

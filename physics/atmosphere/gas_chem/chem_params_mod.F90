@@ -85,8 +85,8 @@ module chem_params_mod
   integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
   integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
   integer, parameter :: jppsc2=6
-  integer, parameter :: jphcsta = 32  !< domain of heterogenous chemistry
-  integer, parameter :: jphcsto = 49  !< domain of heterogenous chemistry
+  integer, parameter :: jphcsta = 32  !< top of heterogeneous chemistry layer
+  integer, parameter :: jphcsto = 49  !< bottom of heterogeneous chemistry layer
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
   ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.

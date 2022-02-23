@@ -3730,7 +3730,7 @@ real :: eplaunch
                    phys_arrays%hfcgrow,phys_arrays%qfvgrow,phys_arrays%hmfgrow,&
                    phys_arrays%gflxrow, phys_arrays%petrow,  phys_arrays%garow,&
                    phys_arrays%rofsrow,phys_arrays%rofbrow,phys_arrays%wtabrow,&
-                   phys_arrays%ilmorow,  phys_arrays%uerow, phys_arrays%hblrow,&
+                   phys_arrays%hblrow,&
                    phys_arrays%fcanrot,phys_arrays%alvcrot,phys_arrays%alicrot,&
                    phys_arrays%lnz0rot,phys_arrays%lamxrot,phys_arrays%lamnrot,&
                    phys_arrays%cmasrot,phys_arrays%rootrot,phys_arrays%sandrot,&

@@ -57,7 +57,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
                      hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
                      hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
-                     rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
+                     rofsrow,rofbrow,wtabrow, hblrow, &
                      fcanrot,alvcrot,alicrot,lnz0rot,pamxrot,pamnrot, &
                      cmasrot,rootrot,sandrot,clayrot,orgmrot, &
                      dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
@@ -521,10 +521,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: refrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im,nbs) :: csalrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im,nbs) :: salbrot !< Variable description\f$[units]\f$
@@ -716,8 +716,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: wtrgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: uerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: uerow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
@@ -1340,6 +1340,9 @@ real, parameter :: zsnmax2=25.e-2 !<
   asvdrot = 1.0
   asidrot = 1.0
   !=======================================================================
+  !     * zero out rot work arrays for initialization.
+  !
+  cdmrot=0.  ; hfsrot=0.  ; qfsrot=0.  ; qgrot=0.
   !
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
@@ -2010,9 +2013,7 @@ real, parameter :: zsnmax2=25.e-2 !<
         !          running over water/ice -- the CLASS variables are passed in but not used.
         !       2) With CLASS/CTEM split out of sfcproc2, fc, fg, fcs, fgs, frainc, fsnowc 
         !          are declared (but not defined) just for this routine.
-        !       3) Bug - why nml? Shouldn't it be nmk for lakes?
-        !       4) Also, why is this routine here (lakes component) but the scatter
-        !          of vdepgat to vddprow is in the ocean component?
+        !       3) Bugfix: nml should be nmk for lakes.
         call vdep2(vdepgat, vdsfgat, vdragat, vdrcgat, tagat, vmodgat, &
                    gcgat, vdlagat, vdlsgat, fc, fg, fcs, fgs, frainc,  &
                    fsnowc, nvdland,ilgm, 1, nmk, nvdep)

@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine intranoz(ozrow,ozrol, &
-                    ilg,il1,il2,levoz,delt,gmt,iday,mday)
+subroutine intranoz(ozrow, ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mday)
   !
   !     * mike lazare - jul 31,2009. new routine to do interpolation
   !     *                            of transient ozone.

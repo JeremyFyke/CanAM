@@ -14,7 +14,7 @@ contains
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
-                       indxlst, dtadv, savetr, kount, il1, il2, msg, lpphc,   &
+                       indxlst, dtadv, savetr, kount, il1, il2, msg,          &
             qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
@@ -48,10 +48,10 @@ contains
   use msizes, only          : ilg, ilev, ntrac
   use chem_params_mod, only : jpntjv, jpnrks, nsfcem, nvdep, nchdg, nwflx, &
                               jpspcs, jpnewt, jphnewt, jpsrxn, jppsc2,     &
-                              jphcsta, jphcsto, vpbltz, vppi
+                              jphcsta, jphcsto, vpbltz, vppi, lpphc
   use mam_chem_mod
   use chemistry_mod, only   : hetchem
-  use radcons_mod, only : co2_ppm
+  use radcons_mod, only     : co2_ppm
 
   implicit none
 
@@ -69,8 +69,6 @@ contains
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow  !< nsfcem different emission fields for CO and NOx arranged in a preassumed order
   real, dimension(ilg,nvdep), intent(in) :: vddprow  !<
   real, dimension(ilg,ilev), intent(in) :: airrow, delm, qtemp
-
-  logical, intent(in) :: lpphc
 
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
@@ -114,9 +112,13 @@ contains
   real, dimension(jpnewt,jpnewt+1) :: fb
   real, dimension(2,ilg,ilev) :: csadwrk
 
-  ! Variables for BLAS/LAPACK routines
-  !integer (kind=4) :: ijacdim, info, inrhs, ipiv(100)    !< for Dgetrs, Dgetrf
-  integer :: ijacdim, info, inrhs, ipiv(100)    !< for Sgetrs, Sgetrf
+  ! Variables for BLAS/LAPACK routines. The function being called depends on the
+  ! precision of the model run, eg: Dgetrf for 64-bit, Sgetrf for 32-bit
+  integer :: ijacdim, info, inrhs, ipiv(100)
+  !
+  ! Common block to hold word size
+  integer :: machine, intsize !<
+  common /machtyp/ machine, intsize
   !
   integer :: i, iclcl, idamp, it, j, k, n, nrep
   real :: cOxold, cHOxold, cNOxold, cClOxold, cBrOxold, hcmin, xf1, xf2, xmin
@@ -459,10 +461,14 @@ contains
                         dtadv, co2_ppm )
 
         ijacdim = jpnewt
-        call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
+        if (machine==1 .and. intsize==1) then
+          call dgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
+        else
+          call sgetrf (ijacdim, ijacdim, fb, ijacdim, ipiv, info)
+        endif
 
         if (info /= 0) then
-          write(6,*) "mamchmf2 (sgetrF):"
+          write(6,*) "mamchmf2 (getrF):"
           write(6,*) "SINGULAR MATRIX - stopping", k, i, it
           call flush(6)
           call xit ('MAMCHMF2',-16)
@@ -470,10 +476,15 @@ contains
         endif
 
         inrhs = 1
-        call sgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
-                     fb(:,jpnewt+1), ijacdim, info)
+        if (machine==1 .and. intsize==1) then
+          call dgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
+                       fb(:,jpnewt+1), ijacdim, info)
+        else
+          call sgetrs ('N', ijacdim, inrhs, fb, ijacdim, ipiv,  &
+                       fb(:,jpnewt+1), ijacdim, info)
+        endif
         if (info /= 0) then
-          write(6,*) "mamchmf2 (sgetrS):"
+          write(6,*) "mamchmf2 (getrS):"
           write(6,*) "SINGULAR MATRIX - stopping", k, i, it
           call flush(6)
           call xit ('MAMCHMF',-16)

@@ -85,9 +85,13 @@ module chem_params_mod
   integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
   integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
   integer, parameter :: jppsc2=6
-  integer, parameter :: jphcsta = 32  !< domain of heterogenous chemistry
-  integer, parameter :: jphcsto = 49  !< domain of heterogenous chemistry
+  integer, parameter :: jphcsta = 32  !< top of heterogeneous chemistry layer
+  integer, parameter :: jphcsto = 49  !< bottom of heterogeneous chemistry layer
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
+
+  ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
+  logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
+  logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.
@@ -118,8 +122,5 @@ module chem_params_mod
              11451.9, 12447.7, 13530.1, 14706.7, 15985.5,  &
              17375.5, 18886.5, 20528.8, 22313.9, 24254.2,  &
              26363.3, 28655.7, 31147.5, 33856.0, 36800.0, 40000.0 /
-
-  logical :: linto3 = .true. !< Flag for interactive ozone (Default = .true.)
-  logical :: lpphc  = .true. !< Flag for heteregeneous chemistry (Default = .true.)
 
 end module chem_params_mod

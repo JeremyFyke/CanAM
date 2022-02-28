@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
+subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
                   levoz, ilev, il1, il2, ilg, ioztyp)
   !
   !     * this routine interpolates the input ozone volume mixing ratio
@@ -60,7 +60,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   integer, intent(in) :: ioztyp   !< Switch to control the type of ozone input data \f$[unitless]\f$
   real, intent(in) , dimension(ilg,levoz) :: ozzxj !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in) , dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) , dimension(ilg) :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in) :: shj(ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -271,7 +271,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
     !       * usual calculation.
     !
     do i = il1, il2
-      ptop = shtj(i,1) * pressg(i)
+      ptop = shtj1(i) * pressg(i)
       !
       if (pref(1) <= ptop) then
         do k = 1, levoz

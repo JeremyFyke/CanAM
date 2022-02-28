@@ -3,19 +3,15 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
-                   neqp,    itrac, &
-                   roarow,  nh3row,  nh4row, hno3row,   zzo3, &
-                   ogtso2,  agtso4,   agto3, ogtco2,  agtho2, &
-                   ogthno3,  ogtnh3,   achpa, antso2,  antho2, &
-                   antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
-                   zclf,   kcalc,      th,     qv,     shj, &
-                   pressg,     thg,    dqldt, &
-                   ztmst,  zxtp1c,    zso4,   af1v,    af2v, &
-                   amhv,  ilwcp,  ichem, &
-                   slo3row, slhprow,  phlrow, saverad, &
-                   lev, isvchem,    dshj, &
-                   wrk1,    wrk2,    wrk3, zhenry)
+subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
+                   roarow,  nh3row,  nh4row, hno3row, zzo3,   &
+                   ogtso2,  agtso4,  agto3,  ogtco2,  agtho2, &
+                   ogthno3, ogtnh3,  achpa,  antso2,  antho2, &
+                   antso4,  xrow,    aoh2o2, aresid,  zmlwc,  &
+                   zclf,    th,      qv,     shj,     pressg, thg,  dqldt, &
+                   ztmst,   zxtp1c,  zso4,   af1v,    af2v,   amhv, ilwcp,  &
+                   slo3row, slhprow, phlrow, saverad, &
+                   lev,     isvchem, zmtof,  zhenry)
   !-------------------------------------------------------------------------
   !     * apr 25/10 -  k. vonsalzen/     new version for gcm15i:
   !     *              m. lazare.        - diagnostic array clphrow removed
@@ -55,7 +51,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !     * in stratiform clouds (i.e. mixing processes are not considered).
   !
   !-----------------------------------------------------------------------
-  use phys_consts, only : grav, rgas, eps1
+  use phys_consts, only : rgas, eps1
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   implicit none
 
@@ -72,7 +68,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: aresid !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: ogtso2 !< Variable description\f$[units]\f$
@@ -98,19 +94,14 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zxtp1c !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zso4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: thg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zhenry !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: af1v !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: af2v !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: amhv !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
-  integer, intent(inout), dimension(ilg) :: ichem !< Variable description\f$[units]\f$
-  logical, intent(inout), dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
   !
   !     * i/o fields.
   !
@@ -118,6 +109,11 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
   !
+  integer, dimension(ilg) :: ichem !< Variable description\f$[units]\f$
+  logical, dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
   real :: adeltax
   real :: adeltx
   real :: afact
@@ -216,8 +212,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !
   do l = 1,ilev
     do il = il1,il2
-      if (zmlwc(il,l) > 0.1e-06 &
-          .and. zclf(il,l) > 0.                  ) then
+      if (zmlwc(il,l) > 0.1e-06 .and. zclf(il,l) > 0.) then
         kcalc(il,l) = kchem
         ilwcp(il) = 1
         qmr = qv(il,l)/(1. - qv(il,l))
@@ -273,7 +268,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
                         /(6.022045e+23 * ycom3l)
           !
           !              hydrogen peroxide. conversion kg-s/kg -> mol/l.
-          agtho2(il,l) = xrow(ichem(il),l + 1,ihpo) * roarow(ichem(il),l) &
+          agtho2(il,l) = xrow(ichem(il),l,ihpo) * roarow(ichem(il),l) &
                          /(ymass * ycom3l)
           aoh2o2(il,l) = agtho2(il,l)
           !
@@ -344,7 +339,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
           !
           !             sea salt species.
           !
-          assmr = xrow(ichem(il),l + 1,issa) + xrow(ichem(il),l + 1,issc)
+          assmr = xrow(ichem(il),l,issa) + xrow(ichem(il),l,issc)
           aconvf = roarow(ichem(il),l)/(alwcvmr * ycom3l)
           !
           !             calculate molarities of sea salt species assuming a typical
@@ -516,8 +511,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
     do l = 1,ilev
       do il = 1,ilgg
         if (kcalc(ichem(il),l) ) then
-          afact = wrk3(ichem(il),l) * pressg(ichem(il)) * zclf(ichem(il),l) &
-                  * dshj(ichem(il),l)/grav/ztmst
+          afact = wrk3(ichem(il),l) * zclf(ichem(il),l) * zmtof(ichem(il),l)
           asum = wrk1(il,l) + wrk2(il,l)
           if (asum /= 0. ) then
             slo3row(ichem(il)) = slo3row(ichem(il)) + wrk1(il,l) * afact &
@@ -540,7 +534,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
         !
         adeltax = zclf(ichem(il),l) * (agtho2(il,l) - aoh2o2(il,l)) &
                   * ycom3l * ymass/roarow(ichem(il),l)
-        xrow(ichem(il),l + 1,ihpo) = xrow(ichem(il),l + 1,ihpo) + adeltax
+        xrow(ichem(il),l,ihpo) = xrow(ichem(il),l,ihpo) + adeltax
       end if
     end do
   end do ! loop 550

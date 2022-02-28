@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine xtemiss10 &
-    (xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,ztmst,kount,th, &
+    (xemis,xrow,ilg,il1,il2,ilev,ntrac,ztmst,kount,th, &
     gtrowbs,ustarbs,gtroww,pressg,dshj,dmsorow,edmsrow, &
     shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
     flndrow,fwatrow,fnrol,spotrow,st01row, &
@@ -169,7 +169,6 @@ subroutine xtemiss10 &
   integer, intent(in) :: isvchem
   integer, intent(in) :: isvdust
   integer, intent(in) :: kount
-  integer, intent(in) :: lev
   integer, intent(in) :: ntrac
   real, intent(in) :: saverad
   real, intent(in) :: sicn_crt
@@ -185,7 +184,7 @@ subroutine xtemiss10 &
   real, intent(in), dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zspdso !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zspdsbs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
@@ -322,9 +321,9 @@ subroutine xtemiss10 &
           assc = (apac(7) + apbc(7) * zspdgust)/zrho0 * 1.e-09
         end if
         xemis(il,ilev,issa) = xemis(il,ilev,issa) + &
-                              afac * (atune * assa - xrow(il,lev,issa))
+                              afac * (atune * assa - xrow(il,ilev,issa))
         xemis(il,ilev,issc) = xemis(il,ilev,issc) + &
-                              afac * (atune * assc - xrow(il,lev,issc))
+                              afac * (atune * assc - xrow(il,ilev,issc))
       end if
     end do ! loop 10
     !
@@ -342,7 +341,7 @@ subroutine xtemiss10 &
      esdrow,xemis,idua,iduc,saverad,isvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
-     ilg,il1,il2,ilev,lev,ntrac,ztmst,cuscale)
+     ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
   end if
   !
   !     * calculate dms emissions following liss+merlivat

@@ -6,9 +6,9 @@
 module wetdep4gasphs_mod
 contains
 
-  subroutine wetdep4gasphs (pxtp10, pxtp1c, dshj, shj, pressg, th, pmratep,  &
+  subroutine wetdep4gasphs (pxtp10, pxtp1c, zmtof, shj, pressg, th, pmratep,  &
                             zmlwc, pfrain, pdep3d, zclf,clrfr, phenry,pfevap,&
-                            pdclr,pdcld, ztmst,pcons2,ibcwash, ilg,il1,il2,ilev)
+                            pdclr,pdcld, ztmst, ibcwash, ilg,il1,il2,ilev)
 
 ! ------------------------------------------------------------------------------
 ! * July 19 2021 - B. Winter  - adjusted for CanAM5 with F90 syntax
@@ -18,14 +18,13 @@ contains
 ! * Purpose  : Calculate the wet scavenging of gas-phase species in clouds.
 ! * Interface: This routine is called from xtchemie6.F90 when switch_gas_chem=T
 ! ------------------------------------------------------------------------------
-  use phys_consts, only : rgas, rgasv
   implicit none
 
   integer, intent(in) :: ibcwash, ilg, il1, il2, ilev
-  real, intent(in) :: ztmst, pcons2
+  real, intent(in) :: ztmst
 
   real, dimension(ilg), intent(in) :: pressg
-  real, dimension(ilg,ilev), intent(in) :: clrfr, dshj, pfevap, pfrain, phenry
+  real, dimension(ilg,ilev), intent(in) :: clrfr, zmtof, pfevap, pfrain, phenry
   real, dimension(ilg,ilev), intent(in) :: pmratep, shj, th, zclf, zmlwc
   real, dimension(ilg,ilev), intent(inout) :: pdep3d, pxtp10, pxtp1c
   real, dimension(ilg,ilev), intent(out) :: pdclr, pdcld
@@ -35,14 +34,12 @@ contains
   real, dimension(ilg,ilev) :: pdepr, pdeps
 
   integer :: jk, il, ipt
-  real :: vtmpc1, zicscav, tinv1, zbcscav, zmtof, zftom
+  real :: zicscav, tinv1, zbcscav, zftom
 
   !* Physical constants
   real, parameter :: zmin=1.0E-20
   real, parameter :: zep=1.0
 ! ------------------------------------------------------------------------------
-
-  vtmpc1 = rgasv / rgas - 1.0
 
   pdclr(:,:) = 0.0
   pdcld(:,:) = 0.0
@@ -104,8 +101,7 @@ contains
     endif
 
     do il = il1, il2
-      zmtof = dshj(il,jk) * pressg(il) * pcons2
-      zdepr(il) = zdepr(il) + pdepr(il,jk) * zmtof
+      zdepr(il) = zdepr(il) + pdepr(il,jk) * zmtof(il,jk)
     enddo
 
     ! Re-evaporation.
@@ -115,7 +111,7 @@ contains
     ! into the environment.
 
     do il = il1, il2
-      zftom = 1.0 / (dshj(il,jk)*pressg(il)*pcons2)
+      zftom = 1.0 / zmtof(il,jk)
       pdepr(il,jk) = pdepr(il,jk) - zdepr(il)*zftom*pfevap(il,jk)
       if (zclf(il,jk) < 0.99 ) then
         pdclr(il,jk) = pdclr(il,jk) - zdepr(il) * zftom*pfevap(il,jk) &

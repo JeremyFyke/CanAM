@@ -19,11 +19,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    farerot, pressg,    zspd,   flnd, &
                    cqfxrow,chfxrow,utendcv,vtendcv, &
                    utendgw,vtendgw,   tsgb,     tf,    sgj, &
-                   sgbj, shtxkj,  shxkj,   shtj,   shbj, &
+                   sgbj, shtxkj,  shxkj,   shtj, &
                    shj,   dsgj,   dshj,   cvsg,  zclfc, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
-                   ilev,    lev,   levs,  ntrac,   ipam, &
+                   ilev,    lev,   ntrac,   ipam, &
                    xtrals_l, canam_mach_l, saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
@@ -257,7 +257,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(inout), dimension(ilg,ilev) :: qio !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: uio !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vio !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xio !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xio !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
@@ -317,7 +317,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: shbj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
@@ -334,7 +333,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in)   :: levs   !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
@@ -344,8 +342,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   !     * internal work arrays.
   !
-  real  ,  dimension(ilg, lev,ntrac) :: xrow
-  real  ,  dimension(ilg, lev,ntrac) :: chgx
+  real  ,  dimension(ilg,ilev,ntrac) :: xrow
+  real  ,  dimension(ilg,ilev,ntrac) :: chgx
   real  ,  dimension(ilg,ilev,ntrac) :: rkx
   real  ,  dimension(ilg,ilev)  :: th
   real  ,  dimension(ilg,ilev)  :: q
@@ -574,15 +572,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !
   !     * calculate local pressure (mbs) and heights (m).
   !
-  do il = il1,il2
-    p (il,1) = shj (il,1) * pressg(il) * 0.01
-    pf(il,1) = shtj(il,1) * pressg(il) * 0.01
-  end do ! loop 10
-
-  do l = 2,ilev
+  do l = 1,ilev
     do il = il1,il2
       p (il,l) = shj (il,l) * pressg(il) * 0.01
-      pf(il,l) = shbj(il,l - 1) * pressg(il) * 0.01
+      pf(il,l) = shtj(il,l) * pressg(il) * 0.01
     end do
   end do ! loop 20
   !
@@ -605,10 +598,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   do l = 1,ilev
     do il = il1,il2
       dsr(il,l) = 1.
-      if (xio(il,l + 1,iiwc) > zsecfrl) then
-        chi(il,l) = 1./(1. + xio(il,l + 1,ilwc)/xio(il,l + 1,iiwc))
+      if (xio(il,l,iiwc) > zsecfrl) then
+        chi(il,l) = 1./(1. + xio(il,l,ilwc)/xio(il,l,iiwc))
       else
-        if (xio(il,l + 1,ilwc) > zsecfrl) then
+        if (xio(il,l,ilwc) > zsecfrl) then
           chi(il,l) = 0.
         else
           !
@@ -668,7 +661,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     * initialize "CHG" arrays.
   !
   do n = 1,ntrac
-    do l = 1,lev
+    do l = 1,ilev
       do il = il1,il2
         chgx(il,l,n) = 0.
       end do
@@ -758,7 +751,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * reset work fields to input fields.
     !
     do n = 1,ntrac
-      do l = 1,lev
+      do l = 1,ilev
         do il = il1,il2
           xrow(il,l,n) = xio(il,l,n)
         end do
@@ -780,7 +773,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                  qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
                  pressg,ztmst, &
                  msg,il1,il2,ilg,ilev, &
-                 lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                 ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &
                  qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
@@ -818,14 +811,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     do l = 2,ilev
       do i = il1,il2
-        alwc = xrow(i,l + 1,ilwc) + xrow(i,l + 1,iiwc)
+        alwc = xrow(i,l,ilwc) + xrow(i,l,iiwc)
         thetvp = th(i,l) * (1. + tvfa * q(i,l)/(1. - q(i,l)) - (1. + tvfa) * alwc) &
                  /shxkj(i,l)
-        alwc = xrow(i,l,ilwc) + xrow(i,l,iiwc)
+        alwc = xrow(i,l-1,ilwc) + xrow(i,l-1,iiwc)
         thetvm = th(i,l - 1) * (1. + tvfa * q(i,l - 1)/(1. - q(i,l)) - (1. + tvfa) * alwc) &
                  /shxkj(i,l - 1)
-        dttds(i,l) = (thetvp - thetvm) &
-                     /(shj(i,l) - shj(i,l - 1))
+        dttds(i,l) = (thetvp - thetvm) /(shj(i,l) - shj(i,l - 1))
       end do
     end do ! loop 120
     !
@@ -852,12 +844,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     do l = ilev,2, - 1
       do i = il1,il2
-        dvds(i,l) = max( dvmins/shbj(i,l - 1), &
-                    (dvds(i,l - 1) * (sgbj(i,  l) - shbj(i,l - 1)) &
-                    + dvds(i,l) * (shbj(i,l - 1) - sgbj(i,l - 1))) &
-                    / dsgj(i,  l) )
+        dvds(i,l) = max( dvmins/shtj(i,l), &
+                    (dvds(i,l - 1) * (sgbj(i,  l) - shtj(i,l)) &
+                    + dvds(i,l) * (shtj(i,l) - sgbj(i,l - 1))) / dsgj(i,l) )
         ri  (i,l) = - rgas * shtxkj(i,l) * dttds(i,l) &
-                    /(shbj(i,l - 1) * dvds(i,l) ** 2)
+                    /(shtj(i,l) * dvds(i,l) ** 2)
         if (ri(i,l) < 1.00 .and. ipbl(i) == 1) then
           pblx = real(l - 1)
           pbltx(i) = min(pbltx(i), pblx)
@@ -884,11 +875,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       !        * unstable case (ri <= 0.) - stable case (ri > 0.) .
       !
       do i = il1,il2
-        dvdz(i) = dvds(i,l) * grav * shbj(i,l - 1) / (rgas * tf(i,l))
+        dvdz(i) = dvds(i,l) * grav * shtj(i,l) / (rgas * tf(i,l))
       end do ! loop 220
       !
       do i = il1,il2
-        fact0 = fact * log(shbj(i,l - 1))
+        fact0 = fact * log(shtj(i,l))
         sari = sqrt(abs(ri(i,l)))
         lpbl = nint(pbltx(i))
         !
@@ -1114,7 +1105,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       do il = il1,il2
         est = (1. - chi(il,l)) * esw(th(il,l)) + chi(il,l) * esi(th(il,l))
         if (est < p(il,l) ) then
-          qcwx = (xrow(il,l + 1,ilwc) + xrow(il,l + 1,iiwc)) * dsr(il,l)
+          qcwx = (xrow(il,l,ilwc) + xrow(il,l,iiwc)) * dsr(il,l)
           qt(il,l) = q(il,l) * dsr(il,l) + qcwx
           hmn(il,l) = cpm(il,l) * th(il,l) + grav * z(il,l) - rrl(il,l) * qcwx
         else
@@ -1147,14 +1138,14 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                       rkx(1,1,n),shtj,shj,dshj, &
                       th(1,ilev),tf,todt)
 
-        call implvd7(a,b,c,cl,xrow(1,2,n),zer,il1,il2,ilg,ilev, &
+        call implvd7(a,b,c,cl,xrow(:,:,n),zer,il1,il2,ilg,ilev, &
                      todt,tend,dshj,raus,work,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
         do l = 1,ilev
           do i = il1,il2
-            xrow(i,l + 1,n) = xrow(i,l + 1,n) + todt * tend(i,l)
+            xrow(i,l,n) = xrow(i,l,n) + todt * tend(i,l)
           end do
         end do
       end if
@@ -1163,10 +1154,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * save cloud water/ice profiles after mixing as passive tracers.
     !
     do l = 1,ilev
-    do il = il1,il2
-      xlwrol(il,l) = xrow(il,l + 1,ilwc)
-      xicrol(il,l) = xrow(il,l + 1,iiwc)
-    end do
+      do il = il1,il2
+        xlwrol(il,l) = xrow(il,l,ilwc)
+        xicrol(il,l) = xrow(il,l,iiwc)
+      end do
     end do
     !
     !     * calculate the coefficient matrix for diffusion of liquid
@@ -1257,8 +1248,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
           !
           th(il,l) = (hmn(il,l) - grav * z(il,l) + rrl(il,l) * qcw(il))/cpm(il,l)
           q (il,l) = (qt(il,l) - qcw(il))/dsr(il,l)
-          xrow(il,l + 1,ilwc) = qcwl
-          xrow(il,l + 1,iiwc) = qcwi
+          xrow(il,l,ilwc) = qcwl
+          xrow(il,l,iiwc) = qcwi
         else
           !
           !         * update temperature, specific humidity, and cloud water in dry
@@ -1267,8 +1258,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
           !
           th(il,l) = (hmn(il,l) - grav * z(il,l))/cpm(il,l)
           q (il,l) = qt(il,l)
-          xrow(il,l + 1,ilwc) = 0.
-          xrow(il,l + 1,iiwc) = 0.
+          xrow(il,l,ilwc) = 0.
+          xrow(il,l,iiwc) = 0.
         end if
       end do
     end do
@@ -1276,18 +1267,16 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * save condensation/deposition tendencies.
     !
     do l = 1,ilev
-    do il = il1,il2
-      cndrolx(il,l) = cndrolx(il,l) &
-                      + (xrow(il,l + 1,ilwc) - xlwrol(il,l))/todt
-      deprolx(il,l) = deprolx(il,l) &
-                      + (xrow(il,l + 1,iiwc) - xicrol(il,l))/todt
-    end do
+      do il = il1,il2
+        cndrolx(il,l) = cndrolx(il,l) + (xrow(il,l,ilwc) - xlwrol(il,l))/todt
+        deprolx(il,l) = deprolx(il,l) + (xrow(il,l,iiwc) - xicrol(il,l))/todt
+      end do
     end do ! loop 575
     !
     !     * aggregate changes over all tiles.
     !
     do n = 1,ntrac
-      do l = 1,lev
+      do l = 1,ilev
         do il = il1,il2
           chgx(il,l,n) = chgx(il,l,n) + (xrow(il,l,n) - xio(il,l,n)) * fare(il)
         end do
@@ -1325,7 +1314,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     * calculate the new prognostic thermodynamic values.
   !
   do n = 1,ntrac
-    do l = 1,lev
+    do l = 1,ilev
       do il = il1,il2
         xio(il,l,n) = xio(il,l,n) + chgx(il,l,n)
       end do

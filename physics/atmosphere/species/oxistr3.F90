@@ -3,15 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
-                   roarow,  nh3row,  nh4row, hno3row, zzo3,   &
-                   ogtso2,  agtso4,  agto3,  ogtco2,  agtho2, &
-                   ogthno3, ogtnh3,  achpa,  antso2,  antho2, &
-                   antso4,  xrow,    aoh2o2, aresid,  zmlwc,  &
-                   zclf,    th,      qv,     shj,     pressg, thg,  dqldt, &
-                   ztmst,   zxtp1c,  zso4,   af1v,    af2v,   amhv, ilwcp,  &
-                   slo3row, slhprow, phlrow, saverad, &
-                   lev,     isvchem, zmtof,  zhenry)
+subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
+                   nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
+                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
+                   saverad, lev,     isvchem, zmtof,   zhenry)
   !-------------------------------------------------------------------------
   !     * apr 25/10 -  k. vonsalzen/     new version for gcm15i:
   !     *              m. lazare.        - diagnostic array clphrow removed
@@ -51,8 +47,7 @@ subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
   !     * in stratiform clouds (i.e. mixing processes are not considered).
   !
   !-----------------------------------------------------------------------
-  use phys_consts, only : rgas, eps1
-  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+  use tracers_info_mod, only: ihpo, issa, issc
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -60,48 +55,28 @@ subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
+  logical, intent(in) :: kchem !< Variable description\f$[units]\f$
   !
+  integer, intent(in), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
+  logical, intent(in), dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: aresid !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ogtso2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: agtso4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: agto3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ogtco2 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zzo3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: agtho2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ogthno3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ogtnh3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: antso2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: antho2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: antso4 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: aoh2o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zxtp1c !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zso4 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: thg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zhenry !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: af1v !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: af2v !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: amhv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
   !
   !     * i/o fields.
   !
@@ -109,11 +84,28 @@ subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
   real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
   !
+  integer, parameter :: neqp = 13
   integer, dimension(ilg) :: ichem !< Variable description\f$[units]\f$
-  logical, dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: aresid !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ogtso2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: agtso4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: agto3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ogtco2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: agtho2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ogthno3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ogtnh3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: antso2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: antho2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: antso4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: aoh2o2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: thg !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: af1v !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: af2v !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: amhv !< Variable description\f$[units]\f$
   real :: adeltax
   real :: adeltx
   real :: afact
@@ -134,10 +126,7 @@ subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
   integer :: jno
   integer :: jyes
   integer :: l
-  real :: qmr
-  real :: rgasa
   !
-  logical :: kchem !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -192,35 +181,14 @@ subroutine oxistr3(il1,     il2,     ilev,   ilg,     ntrac, neqp,  itrac, &
   !     * initializations.
   !
   atimst = ztmst/real(ysub)
-  do il = il1,il2
-    ilwcp(il) = 0
-  end do ! loop 3
   do l = 1,ilev
     do il = il1,il2
-      kcalc(il,l)  = .false.
       aresid(il,l) = 0.
       wrk1(il,l)   = 0.
       wrk2(il,l)   = 0.
       wrk3(il,l)   = 0.
     end do
   end do ! loop 5
-  if (itrac /= 0) then
-    kchem = modl_tracers(iso2)%phs > 0 .and. modl_tracers(iso4)%phs > 0
-  end if
-  !
-  !     * test if sufficient liquid water is available.
-  !
-  do l = 1,ilev
-    do il = il1,il2
-      if (zmlwc(il,l) > 0.1e-06 .and. zclf(il,l) > 0.) then
-        kcalc(il,l) = kchem
-        ilwcp(il) = 1
-        qmr = qv(il,l)/(1. - qv(il,l))
-        rgasa = rgas * (1. + qmr/eps1)/(1. + qmr)
-        roarow(il,l) = shj(il,l) * pressg(il)/(rgasa * th(il,l))
-      end if
-    end do
-  end do ! loop 10
   !
   !     * determine grid points at which the situation permits
   !     * chemical calculations.

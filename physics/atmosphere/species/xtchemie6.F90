@@ -87,7 +87,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
-  use phys_consts, only : grav, rgas, rgasv
+  use phys_consts, only : grav, rgas, rgasv, eps1
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -250,8 +250,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   real  ,  dimension(ilg,ilev)  :: zdep3d
   real  ,  dimension(ilg,ilev)  :: pdclr
   real  ,  dimension(ilg,ilev)  :: pdcld
-  real  ,  dimension(ilg)  :: za21
-  real  ,  dimension(ilg)  :: za22
   real  ,  dimension(ilg)  :: zdt
   real  ,  dimension(ilg)  :: ze3
   real  ,  dimension(ilg)  :: zfac1
@@ -265,25 +263,12 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   real  ,  dimension(ilg)  :: zxtp1
   real  ,  dimension(ilg)  :: zza
   !
-  !     * work arrays used in oxistr3 only.
-  !
-  integer, parameter :: neqp = 13
-  real  ,  dimension(ilg,ilev,neqp)  :: achpa
-  real  ,  dimension(ilg,ilev)  :: roarow
-  real  ,  dimension(ilg,ilev)  :: thg
-  real  ,  dimension(ilg,ilev)  :: agtso2
-  real  ,  dimension(ilg,ilev)  :: agtso4
-  real  ,  dimension(ilg,ilev)  :: agto3
-  real  ,  dimension(ilg,ilev)  :: agtco2
-  real  ,  dimension(ilg,ilev)  :: agtho2
-  real  ,  dimension(ilg,ilev)  :: agthno3
-  real  ,  dimension(ilg,ilev)  :: agtnh3
-  real  ,  dimension(ilg,ilev)  :: antso2
-  real  ,  dimension(ilg,ilev)  :: antho2
-  real  ,  dimension(ilg,ilev)  :: antso4
-  real  ,  dimension(ilg,ilev)  :: aoh2o2
-  real  ,  dimension(ilg,ilev)  :: aresid
-  integer, dimension(ilg)       :: ilwcp
+  real :: qmr
+  real :: rgasa
+  logical :: kchem !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
+  logical, dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
+  real   , dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -472,15 +457,38 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
     end do
   end do
   !
-  call oxistr3(il1,     il2,     ilev,   ilg,     ntrac,  neqp, itrac, &
-               roarow,  nh3row,  nh4row, hno3row, zzo3,   &
-               agtso2,  agtso4,  agto3,  agtco2,  agtho2, &
-               agthno3, agtnh3,  achpa,  antso2,  antho2, &
-               antso4,  xrow,    aoh2o2, aresid,  zmlwc,  &
-               zclf,    th,      qv,     shj,     pressg, thg,  dqldt, &
-               ztmst,   zxtp1c,  zso4,   za21,    za22,   zza,  ilwcp, &
-               slo3row, slhprow, phlrow, saverad, &
-               lev,     isvchem, zmtof,  zhenry)
+  do il = il1,il2
+    ilwcp(il) = 0
+  end do
+  if (itrac /= 0) then
+    kchem = modl_tracers(iso2)%phs > 0 .and. modl_tracers(iso4)%phs > 0
+  else
+    kchem = .false.
+  end if
+  !
+  !     * test if sufficient liquid water is available.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      if (zmlwc(il,jk) > 0.1e-06 .and. zclf(il,jk) > 0.) then
+        kcalc(il,jk) = kchem
+        ilwcp(il) = 1
+        qmr = qv(il,jk)/(1. - qv(il,jk))
+        rgasa = rgas * (1. + qmr/eps1)/(1. + qmr)
+        roarow(il,jk) = shj(il,jk) * pressg(il)/(rgasa * th(il,jk))
+      else
+        kcalc(il,jk)  = .false.
+        roarow(il,jk) = 0.0
+      end if
+    end do
+  end do
+  if (any(ilwcp == 1)) then
+     call oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
+                  nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
+                  zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                  ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
+                  saverad, lev,     isvchem, zmtof,   zhenry)
+  end if
   !
   !    calculate the wet deposition
   !
@@ -765,8 +773,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
     end do ! loop 414
   end do ! loop 416
   !
-  do jt = 1, ntrac
-    if (switch_gas_chem) then
+  if (switch_gas_chem) then
+    do jt = 1, ntrac
     ! Revised logic regarding the calculation of cloudy to clear sky ratios.
     ! Update the concentrations:
       do jk = 1, ilev
@@ -794,8 +802,10 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
       else
         sfrc(:,:,jt) = 1.0
       endif
+    enddo       ! end outer loop 422 over JT=1,NTRAC
 
-    else  ! default calculation when switch_gas_chem=F
+  else  ! default calculation when switch_gas_chem=F
+    do jt = 1, ntrac
       do jk = 1, ilev
         do il = il1, il2
 
@@ -814,8 +824,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           end if
         enddo ! loop 420
       enddo   ! loop 421
-    endif     ! end conditional on logical switch_gas_chem
-  enddo       ! end outer loop 422 over JT=1,NTRAC
+    enddo       ! end outer loop 422 over JT=1,NTRAC
+  endif     ! end conditional on logical switch_gas_chem
   !
   if (switch_gas_chem) then
     ! Calculate SFRC for gas-phase species that wet deposit because

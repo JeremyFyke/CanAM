@@ -582,6 +582,7 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   use solvar, only : solv
   use sfcproc2_mod, only : sfcproc2
   use phys_arrays_mod, only : phys_arrays_type
+  use agcm_types_mod, only : phys_options
   use chem3_main_mod, only : chem3
 #if defined (mam)
   use mamrad_sizes
@@ -1105,6 +1106,8 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: fcs !<
   real,   dimension(ilg)              :: fgs !<
   real,   dimension(ilg)              :: fwatrow !<
+  real,   dimension(ilg)              :: ilmorox !<
+  real,   dimension(ilg)              :: uerox !<
   real,   dimension(ilg,im)           :: cdmrot !<
   real,   dimension(ilg,im)           :: qgrot !<
   real,   dimension(ilg,im)           :: hfsrot !<
@@ -1679,8 +1682,8 @@ real :: eplaunch
 
   ! Time interpolation for surface emissions
   ! While it would be better programming practise to call intranoz for the
-  ! surface emissions field sfemrow (just as is done for all other arrays in 
-  ! this section), the type of input data used for sfemrow requires greater 
+  ! surface emissions field sfemrow (just as is done for all other arrays in
+  ! this section), the type of input data used for sfemrow requires greater
   ! flexibility in which interpolation is called.
     do n = 1, nsfcem
       call intfld (phys_arrays%sfemrow(1,n), phys_arrays%sfemrol(1,n), &
@@ -1698,7 +1701,7 @@ real :: eplaunch
     ! Time interpolation for specified tropospheric sulphate aerosol.
     call intranoz (phys_arrays%sfsarow, phys_arrays%sfsarol, &
                    ilg, il1, il2, nlso4, delt, gmt, iday, mdayt)
- 
+
     wflxrow_ch = phys_arrays%wflxrow
   endif
   !
@@ -1947,7 +1950,7 @@ real :: eplaunch
   !     * The saved cszrol array is used by the solar radiation only for
   !     * positive values of cszrow, while the land-surface scheme
   !     * APPLIES ITS OWN LOWER BOUND OF 0.0001 FOR ALBEDO CALCULATIONS.
-  !     * The cszchem array for use in the gas-phase chemistry does not limit 
+  !     * The cszchem array for use in the gas-phase chemistry does not limit
   !     * the value of cszrow.
   do il = il1, il2
     cszrow = sin(radj(il))*sinsd - cos(radj(il))*cossd* &
@@ -2048,9 +2051,7 @@ real :: eplaunch
         aggrox (il,l) = 0.
         autrox (il,l) = 0.
         cndrox_cond (il,l) = 0.
-        cndrox_vrtd (il,l) = 0.
         deprox_cond (il,l) = 0.
-        deprox_vrtd (il,l) = 0.
         evprox (il,l) = 0.
         frhrox (il,l) = 0.
         frkrox (il,l) = 0.
@@ -2066,9 +2067,9 @@ real :: eplaunch
         sedirox(il,l) = 0.
       end do
    end do
-  ! 
+  !
   ! sampling for diagnostics
-  ! 
+  !
   phys_arrays%rkmrol (il1:il2,1:ilev) = 0.
   phys_arrays%rkhrol (il1:il2,1:ilev) = 0.
   phys_arrays%rkqrol (il1:il2,1:ilev) = 0.
@@ -2115,17 +2116,20 @@ real :: eplaunch
               mltirox,mltsrox,raclrox,rainrox, &
               sacirox,saclrox,snowrox,subrox,sedirox,qtn,hmn)
 
-      do l=1,ilev
-      do il=il1,il2
-         phys_arrays%rainrol(il,l) = rainrox(il,l)
-         phys_arrays%snowrol(il,l) = snowrox(il,l)
-      enddo
-      enddo
-  
+  if (phys_options%canam_mach .or. phys_options%xtrals) then
+     do l=1,ilev
+        do il=il1,il2
+           phys_arrays%rainrol(il,l) = rainrox(il,l)
+           phys_arrays%snowrol(il,l) = snowrox(il,l)
+        enddo
+     enddo
+  end if
+
 #if defined (xtrals)
 !
 !     * accumulate into diagnostic output arrays.
 !
+      isavls = 1
       do l=1,ilev
       do il=il1,il2
         phys_arrays%aggrow (il,l) = phys_arrays%aggrow (il,l) + aggrox (il,l)*saverad
@@ -4027,7 +4031,7 @@ real :: eplaunch
                phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
                phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
                phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-               phys_arrays%pbltrow,    phys_arrays%uerol,     phys_arrays%ilmorol, &
+               phys_arrays%pbltrow,    uerox,     ilmorox, &
                cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
                phys_arrays%xlmrow,     phys_arrays%tkemrow,   phys_arrays%svarrow,   phys_arrays%xlmrot, &
 
@@ -4041,10 +4045,10 @@ real :: eplaunch
                utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
                sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
                shj,        dsgj,      dshj,      phys_arrays%cvsgrow, &
-               iowat,   iosic, &
+               iowat,      iosic, &
                dtadv,      delt,      ilg,       il1,     il2, &
                im,         ilev,      ilev+1,    levs,    ntrac, &
-               ipam,       saverad,   savebeg           )
+               ipam,       phys_options%xtrals,  phys_options%canam_mach, saverad, savebeg)
   else
      call vrtdf22(throw(1,2), qrow(1,2), urow,     vrow,     xrow, &
                utg,        vtg, &
@@ -4052,7 +4056,7 @@ real :: eplaunch
                phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
                phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
                phys_arrays%almxrow,    phys_arrays%almcrow, &
-               phys_arrays%pbltrow,    phys_arrays%uerol,     phys_arrays%ilmorol, &
+               phys_arrays%pbltrow,    uerox,     ilmorox, &
                cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
 
      !-------- outputs or updated inputs are above this line,
@@ -4068,22 +4072,29 @@ real :: eplaunch
                iowat,   iosic, &
                dtadv,      ilg,       il1,       il2,     im, &
                ilev,       ilev+1,    levs,      ntrac,   ipam, &
-               saverad,   savebeg                      )
+               phys_options%xtrals, phys_options%canam_mach, saverad,   savebeg)
   endif
 !
       do il=il1,il2
-        phys_arrays%uerow  (il)=phys_arrays%uerow  (il)+phys_arrays%uerol  (il) * saverad
-        phys_arrays%ilmorow(il)=phys_arrays%ilmorow(il)+phys_arrays%ilmorol(il) * saverad
+        phys_arrays%uerow  (il)=phys_arrays%uerow  (il)+uerox  (il) * saverad
+        phys_arrays%ilmorow(il)=phys_arrays%ilmorow(il)+ilmorox(il) * saverad
       end do
+!
+      if (phys_options%canam_mach) then
+         do il=il1,il2
+            phys_arrays%uerol  (il)=uerox  (il)
+            phys_arrays%ilmorol(il)=ilmorox(il)
+         end do
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !
-      do l=1,ilev
-      do il=il1,il2
-         phys_arrays%cndrol (il,l) = cndrox_cond (il,l) + cndrox_vrtd (il,l)
-         phys_arrays%deprol (il,l) = deprox_cond (il,l) + deprox_vrtd (il,l)
-      enddo
-      enddo
+         do l=1,ilev
+            do il=il1,il2
+               phys_arrays%cndrol (il,l) = cndrox_cond (il,l) + cndrox_vrtd (il,l)
+               phys_arrays%deprol (il,l) = deprox_cond (il,l) + deprox_vrtd (il,l)
+            enddo
+         enddo
+      end if
 !
 #if defined (xtrals)
 !     * accumulate condensation and deposition from mixing

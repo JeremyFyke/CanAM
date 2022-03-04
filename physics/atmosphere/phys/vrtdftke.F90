@@ -25,7 +25,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                           iowat,  iosic, &
                           ztmst,   delt,    ilg,    il1,    il2, &
                           ntile,   ilev,    lev,   levs,  ntrac, &
-                          ipam,saverad,savebeg)
+                          ipam, xtrals_l, canam_mach_l, saverad, savebeg)
   !
   !     * jun 2020    - y.he and n. mcfarlane, new tke scheme version 1.
   !
@@ -165,6 +165,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
   integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
+  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -881,7 +883,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
 
     do il=il1,il2
       moleninv(il)=0.
-      ustar(il)=0. 
+      ustar(il)=0.
       tkesf_he(il)=0.
       tausf_he(il)=0.
       an2cld_he(il)=0.
@@ -2019,8 +2021,10 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
         tkeitm(il,l)= tkeitm(il,l) + tkeitmx(il,l)*fare(il)
         svar  (il,l)= svar  (il,l) + sigma  (il,l)*fare(il)
         wsub(il,l)  = wsub(il,l) + wsubx(il,l)*fare(il)
-        cndrol(il,l) = cndrol(il,l) + cndrolx(il,l)*fare(il)
-        deprol(il,l) = deprol(il,l) + deprolx(il,l)*fare(il)
+        if (xtrals_l .or. canam_mach_l) then
+           cndrol(il,l) = cndrol(il,l) + cndrolx(il,l)*fare(il)
+           deprol(il,l) = deprol(il,l) + deprolx(il,l)*fare(il)
+        end if
       end do
     end do
     !

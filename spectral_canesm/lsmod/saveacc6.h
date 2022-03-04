@@ -530,12 +530,14 @@ if (lsgg) then
                        nc4to8(" WGF"),lg(l),gll,wrks)
   end do
   !
-  do l=1,ilev
-    call putgg(rainpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+#if defined xtrals
+    do l=1,ilev
+      call putgg(rainpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                         nc4to8("RAIN"),lh(l),gll,wrks)
-    call putgg(snowpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+      call putgg(snowpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                         nc4to8("SNOW"),lh(l),gll,wrks)
   end do
+#endif
   !
 #if (defined(pla) && defined(pam))
 #if defined (xtraplafrc)
@@ -1775,13 +1777,13 @@ endif
                       nc4to8("MLTS"),lh(l),gll,wrks)
               call putgg(raclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("RACL"),lh(l),gll,wrks)
-	      call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+	          call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("RACC"),lh(l),gll,wrks)
               call putgg(sacipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACI"),lh(l),gll,wrks)
               call putgg(saclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACL"),lh(l),gll,wrks)
-	      call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+	          call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACC"),lh(l),gll,wrks)
               call putgg(subpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8(" SUB"),lh(l),gll,wrks)

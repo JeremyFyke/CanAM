@@ -24,7 +24,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
                    ilev,    lev,   levs,  ntrac,   ipam, &
-                   saverad,savebeg)
+                   xtrals_l, canam_mach_l, saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
   !     *                              removed unused {esteff,htvocp} statement functions.
@@ -274,13 +274,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(inout), dimension(ilg) :: ufs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vfs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: pbltrow !< Aggregate PBL top index \f$[unitless]\f$
-  real, intent(inout), dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
-  real, intent(inout), dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
+  real, intent(out)  , dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
+  real, intent(out)  , dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: wsub !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: rkmrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: rkhrol !< Variable description\f$[units]\f$
@@ -340,6 +340,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
   integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
+  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -1304,8 +1306,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
         almx(il,l)  = almx(il,l) + almxx(il,l) * fare(il)
         almc(il,l)  = almc(il,l) + almcx(il,l) * fare(il)
         wsub(il,l)  = wsub(il,l) + wsubx(il,l) * fare(il)
-        cndrol(il,l) = cndrol(il,l) + cndrolx(il,l) * fare(il)
-        deprol(il,l) = deprol(il,l) + deprolx(il,l) * fare(il)
+        if (xtrals_l .or. canam_mach_l) then
+           cndrol(il,l) = cndrol(il,l) + cndrolx(il,l) * fare(il)
+           deprol(il,l) = deprol(il,l) + deprolx(il,l) * fare(il)
+        end if
       end do
     end do
     !

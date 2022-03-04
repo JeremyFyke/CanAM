@@ -225,6 +225,10 @@ module phy_options
    namelist /physics_cfgs_p/ lmam
 #endif
 !
+   logical, save, public           :: canam_mach_l = .true.
+   namelist /physics_cfgs/ canam_mach_l
+   namelist /physics_cfgs_p/ canam_mach_l
+!
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin
    namelist /physics_cfgs_p/ qmin

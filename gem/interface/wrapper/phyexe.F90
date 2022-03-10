@@ -277,6 +277,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 !#if defined (use_cosp)
 !#include cosp_defs
 !#endif
+  !
+  !     * define whether running with CanAM-MACH or not.
+  !
+  options%canam_mach = canam_mach_l
 
   !
   !     * initial preparation.

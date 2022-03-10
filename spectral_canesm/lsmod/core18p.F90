@@ -901,9 +901,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                 radjn,    arearow,  ilsl,     jl,   dlon, envelop,  &
                 igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
                 nazmth,   nhar,                                   &
-                lmam,   lcsw,   lclw, lscosp,                                     &
-                icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau,  &
-                dtadv,   kount,    gmt,                                           &
+                lmam,   lcsw,   lclw, lscosp,                     &
+                icsw,   isgg,  isbeg,  israd,  ismon,  ishf,  iexplvol, ivtau, &
+                dtadv,   kount,    gmt,                           &
                 lev,    il1,    il2,                    itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
@@ -1107,8 +1107,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_arrays%qwf0rol,scalj(1,j), &
                tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
-               xorow,itrac,ntrac,iten, qorow,pressg,iqen, &
-               dshj,il1,il2,ilg,ilev,lonsl, wj)
+               xorow, itrac, ntrac, iten, qorow, pressg, iqen, &
+               dshj, il1, il2, ilg, ilev, lonsl, wj)
+
   call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
                totenerj(1,5,j),totenerj(1,6,j), &
                tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &

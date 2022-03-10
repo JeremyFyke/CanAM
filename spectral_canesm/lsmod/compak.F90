@@ -831,6 +831,7 @@ module compak
     real, target :: hmfvpak(ip0j)
     real, target :: mvpak  (ip0j)
     real, target :: ilmopak(ip0j)
+    real, target :: ilmopal(ip0j)
     real, target :: mvpat  (ip0j,ntld)
     real, target :: pcpnpak(ip0j)
     real, target :: petpak (ip0j)
@@ -870,6 +871,7 @@ module compak
     real, target :: tvpak  (ip0j)
     real, target :: tvpat  (ip0j,ntld)
     real, target :: uepak  (ip0j)
+    real, target :: uepal  (ip0j)
     real, target :: wtabpak(ip0j)
     real, target :: wtrgpak(ip0j)
     real, target :: wtrnpak(ip0j)
@@ -1320,12 +1322,6 @@ module compak
     real, target :: psvvpak (ip0j,ilev)
     real, target :: svmbpak (ip0j,ilev,nrmfld)
     real, target :: svcbpak (ip0j,ilev,nrmfld)
-    real, target :: pnvbpak (ip0j,ilev,isaintt)
-    real, target :: pnmbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: pncbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: psvbpak (ip0j,ilev,isaintt,kintt)
-    real, target :: psmbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: pscbpak (ip0j,ilev,isaintt,kintt,nrmfld)
     real, target :: qnvbpak (ip0j,ilev,isaintt)
     real, target :: qnmbpak (ip0j,ilev,isaintt,nrmfld)
     real, target :: qncbpak (ip0j,ilev,isaintt,nrmfld)
@@ -1338,15 +1334,6 @@ module compak
     real, target :: qdvbpak (ip0j,ilev)
     real, target :: qdmbpak (ip0j,ilev,nrmfld)
     real, target :: qdcbpak (ip0j,ilev,nrmfld)
-    real, target :: onvbpak (ip0j,ilev,isaintt)
-    real, target :: onmbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: oncbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: osvbpak (ip0j,ilev,isaintt,kintt)
-    real, target :: osmbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: oscbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: ogvbpak (ip0j,ilev)
-    real, target :: ogmbpak (ip0j,ilev,nrmfld)
-    real, target :: ogcbpak (ip0j,ilev,nrmfld)
     real, target :: devbpak (ip0j,ilev,kextt)
     real, target :: pdevpak (ip0j,ilev,kextt)
     real, target :: dembpak (ip0j,ilev,kextt,nrmfld)
@@ -1505,6 +1492,11 @@ module compak
     real, target :: siwhpak(ip0j,isdnum)
     real, target :: sewhpak(ip0j,isdnum)
 
+    real, target :: cndpal (ip0j,ilev)
+    real, target :: deppal (ip0j,ilev)
+    real, target :: rainpal(ip0j,ilev)
+    real, target :: snowpal(ip0j,ilev)
+    
     real, target :: aggpak (ip0j,ilev)
     real, target :: autpak (ip0j,ilev)
     real, target :: cndpak (ip0j,ilev)
@@ -2313,6 +2305,7 @@ common /pak/ hmfnpak
 common /pak/ hmfvpak
 common /pak/ mvpak
 common /pak/ ilmopak
+common /pak/ ilmopal
 common /pak/ mvpat
 common /pak/ pcpnpak
 common /pak/ petpak
@@ -2352,6 +2345,7 @@ common /pak/ ttpat
 common /pak/ tvpak
 common /pak/ tvpat
 common /pak/ uepak
+common /pak/ uepal
 common /pak/ wtabpak
 common /pak/ wtrgpak
 common /pak/ wtrnpak
@@ -2844,12 +2838,6 @@ common /pak/ flcdpal
       common /pak/ psvvpak
       common /pak/ svmbpak
       common /pak/ svcbpak
-      common /pak/ pnvbpak
-      common /pak/ pnmbpak
-      common /pak/ pncbpak
-      common /pak/ psvbpak
-      common /pak/ psmbpak
-      common /pak/ pscbpak
       common /pak/ qnvbpak
       common /pak/ qnmbpak
       common /pak/ qncbpak
@@ -2862,15 +2850,6 @@ common /pak/ flcdpal
       common /pak/ qdvbpak
       common /pak/ qdmbpak
       common /pak/ qdcbpak
-      common /pak/ onvbpak
-      common /pak/ onmbpak
-      common /pak/ oncbpak
-      common /pak/ osvbpak
-      common /pak/ osmbpak
-      common /pak/ oscbpak
-      common /pak/ ogvbpak
-      common /pak/ ogmbpak
-      common /pak/ ogcbpak
       common /pak/ devbpak
       common /pak/ pdevpak
       common /pak/ dembpak
@@ -3032,6 +3011,12 @@ common /pak/ flcdpal
       common /pak/ sewhpak
 #endif
 #endif
+
+      common /pak/ cndpal
+      common /pak/ deppal
+      common /pak/ rainpal
+      common /pak/ snowpal
+      
 #if defined xtrals
       common /pak/ aggpak
       common /pak/ autpak

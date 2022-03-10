@@ -4,7 +4,8 @@
 !! @author David Plummer, Barbara Winter (sept 2021)
 !
 module mam_chem_mod
-  ! Parameters used in the formulation of the saturation vapour pressure:
+
+! Parameters used in the formulation of the saturation vapour pressure:
 use phys_consts, only : ri1, ri2, ri3, rw1, rw2, rw3
 
 implicit none ; private
@@ -14,14 +15,14 @@ implicit none ; private
 
 contains
 
-  !Compute the saturation vapour pressure over water
+  ! Compute the saturation vapour pressure over water
   real function esw(ttt) result(esw_result)
   real, intent(in) :: ttt
 
   esw_result = exp(rw1 + rw2/ttt) * ttt ** rw3
   end function esw
 
-  !Compute the saturation vapour pressure over ice
+  ! Compute the saturation vapour pressure over ice
   real function esi(ttt) result(esi_result)
   real, intent(in) :: ttt
 
@@ -776,7 +777,7 @@ contains
 
   use msizes, only: ilg, ilev
   use chem_params_mod, only : jphcsta, jpnrks, nchdg, vpbltz, vpugc, vppi
- use phys_consts, only : t1s
+  use phys_consts, only : t1s
 
   implicit none
 
@@ -822,7 +823,7 @@ contains
 
         fracw = merge( 1.0,                                                 &
                        0.0059 + 0.9941*exp(-0.003102*(t1s-qtemp(i,k))**2),  &
-                       qtemp(i,k).GE.t1s )
+                       qtemp(i,k) >= t1s )
 
         relh = min(1.0,                                                   &
                    1.0e4 * h2ocpy(i,k) * qmair(i,k) * vpbltz * qtemp(i,k) &

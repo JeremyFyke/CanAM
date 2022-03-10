@@ -11,7 +11,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                            bcr,zer,qtn,hmnn, &
                            qcw,zclf,zcraut,ssh,vmodl, &
                            almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
-                           imxl,cndrol,deprol,xlwrol,xicrol,isavls, &
+                           imxl,cndrol,deprol,xlwrol,xicrol, &
                            xlmtke,cld_he)
   !
   !     * sep 2020 - y.he,m.lazare,n. mcfarlane. updated with tke related mixing length
@@ -100,7 +100,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -482,14 +481,12 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   !     * save cloud water/ice profiles after mixing as passive tracers.
   !
-  if (isavls/=0) then
-    do l=msg+1,ilev
-      do il=il1,il2
-        xlwrol(il,l)=xrow(il,l+1,ilwc)
-        xicrol(il,l)=xrow(il,l+1,iiwc)
-      end do
-    end do ! loop 470
-  end if
+  do l=msg+1,ilev
+  do il=il1,il2
+    xlwrol(il,l)=xrow(il,l+1,ilwc)
+    xicrol(il,l)=xrow(il,l+1,iiwc)
+  end do
+  end do ! loop 470
   !
   do il=il1,il2
     acor(il)=1.
@@ -592,14 +589,12 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   !     * save condensation/deposition tendencies.
   !
-  if (isavls/=0) then
-    do l=msg+1,ilev
-      do il=il1,il2
-        cndrol(il,l)=(xrow(il,l+1,ilwc)-xlwrol(il,l))/dt
-        deprol(il,l)=(xrow(il,l+1,iiwc)-xicrol(il,l))/dt
-      end do
-    end do ! loop 600
-  end if
+  do l=msg+1,ilev
+  do il=il1,il2
+    cndrol(il,l)=(xrow(il,l+1,ilwc)-xlwrol(il,l))/dt
+    deprol(il,l)=(xrow(il,l+1,iiwc)-xicrol(il,l))/dt
+  end do
+  end do ! loop 600
   !
   return
   !-----------------------------------------------------------------------

@@ -9,7 +9,7 @@
                         clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
                         clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs,      &
-                        ipam,isavls,icosp,                                    &
+                        ipam,icosp,                                           &
                         rmixrol,smixrol,rrefrol,srefrol,                      &
                         aggrol,autrol,cndrol,deprol,                          &
                         evprol,frhrol,frkrol,frsrol,                          &
@@ -235,7 +235,6 @@
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -281,7 +280,7 @@
   real, intent(in), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
-  !     * diagnostic output arrays, under control of "ISAVLS".
+  !     * diagnostic output arrays.
   !
   real, intent(inout), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
@@ -694,10 +693,8 @@
       zfrain (il,jk) = 0.
       clrfr  (il,jk) = 0.
       clrfs  (il,jk) = 0.
-      if (isavls /= 0) then
-        rainrol(il,jk) = 0.
-        snowrol(il,jk) = 0.
-      end if
+      rainrol(il,jk) = 0.
+      snowrol(il,jk) = 0.
     end do
   end do ! loop 201
   !
@@ -851,10 +848,8 @@
       qv(il,jk) = qv(il,jk) - zcnd - zdep
       xrow(il,jkp,ilwc) = xrow(il,jkp,ilwc) + zcnd
       xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + zdep
-      if (isavls /= 0) then
-        cndrol (il,jk) = zcnd * zqtmst
-        deprol (il,jk) = zdep * zqtmst
-      end if
+      cndrol (il,jk) = zcnd * zqtmst
+      deprol (il,jk) = zdep * zqtmst
       !
       !       * relative humidity for all- and clear-sky. the relative
       !       * humidity is calculated based on the vapour pressure if the
@@ -957,9 +952,7 @@
       !         * update ice mixing ratio.
       !
       xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + ztfall(il) * ztmst
-      if (isavls /= 0) then
-        sedirol(il,jk) = ztfall(il)
-      end if
+      sedirol(il,jk) = ztfall(il)
     end do
   end do
   !
@@ -1048,9 +1041,7 @@
       zsfln(il) = max(zsfl(il) - zsnmlt,zero)
       zdt = - zsnmlt/zcons
       th(il,jk) = th(il,jk) + zdt
-      if (isavls /= 0) then
-        mltsrol(il,jk) = zsnmlt * grav/zdp(il)
-      end if
+      mltsrol(il,jk) = zsnmlt * grav/zdp(il)
       !
       !*       3.2    instantenous melting of cloud ice and
       !
@@ -1059,9 +1050,7 @@
         th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
         zxlb(il) = zxlb(il) + zxib(il,jk)
         zxib(il,jk) = 0.
-        if (isavls /= 0) then
-          mltirol(il,jk) = zimlt(il) * zqtmst
-        end if
+        mltirol(il,jk) = zimlt(il) * zqtmst
       end if
       !
       !*       3.3    instantenous freezing of cloud water
@@ -1071,9 +1060,7 @@
         th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
         zxib(il,jk) = zxib(il,jk) + zxlb(il)
         zxlb(il) = 0.
-        if (isavls /= 0) then
-          frhrol (il,jk) = - zimlt(il) * zqtmst
-        end if
+        frhrol (il,jk) = - zimlt(il) * zqtmst
       end if
       zxlb(il) = zxlb(il) + (1. - zfrac(il,jk)) * dqldt(il,jk)
       zxib(il,jk) = zxib(il,jk) + zfrac(il,jk) * dqldt(il,jk)
@@ -1095,9 +1082,7 @@
         !
         !*******************************************************************
         zfrl(il) = zfrl(il) * zxlb(il) * zxlb(il)/(1. + zfrl(il) * zxlb(il))
-        if (isavls /= 0) then
-          frktemp = zfrl(il) * zqtmst
-        end if
+        frktemp = zfrl(il) * zqtmst
         zradl = (0.75 * zxlb(il) * zrho0/(api * rhoh2o * zqnl(il))) ** (1./3.)
         zf1 = 4. * api * zradl * zqnl(il) * 2.e5 * (270.16 - th(il,jk))/zrho0
         zf1 = max(zero,zf1)
@@ -1107,13 +1092,11 @@
         zxib(il,jk) = zxib(il,jk) + zfrl(il)
         zfrl(il) = zclf(il,jk) * zfrl(il)
         zxlb(il) = max(zxlb(il),zero)
-        if (isavls /= 0) then
-          frstemp = 1.4e-20 * zf1
-          xsum = zclf(il,jk) * (frktemp + frstemp) * ztmst
-          if (xsum > 0. ) then
-            frkrol(il,jk) = frktemp * (zfrl(il)/xsum) * zclf(il,jk)
-            frsrol(il,jk) = frstemp * (zfrl(il)/xsum) * zclf(il,jk)
-          end if
+        frstemp = 1.4e-20 * zf1
+        xsum = zclf(il,jk) * (frktemp + frstemp) * ztmst
+        if (xsum > 0. ) then
+          frkrol(il,jk) = frktemp * (zfrl(il)/xsum) * zclf(il,jk)
+          frsrol(il,jk) = frstemp * (zfrl(il)/xsum) * zclf(il,jk)
         end if
       end if
       !
@@ -1241,15 +1224,13 @@
         end if
         zrpr(il) = min(zclf(il,jk) * zxlb(il), &
                    max( - zclf(il,jk) * (zqest - zxlb(il)),zero))
-        if (isavls /= 0) then
-          apk = - log(zqest/zxlb(il))/ztmst
-          if (apk > 0. ) then
-            fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
-                 /(apk * coaut * ztmst)
-            fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
-                 /(apk * coacc * ztmst)
-            if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
-          end if
+        apk = - log(zqest/zxlb(il))/ztmst
+        if (apk > 0. ) then
+          fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
+               /(apk * coaut * ztmst)
+          fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
+               /(apk * coacc * ztmst)
+          if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
         end if
       else
         zrpr(il) = zclf(il,jk) * zxlb(il)
@@ -1268,10 +1249,8 @@
         acor = (zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc))/zrpr(il)
         zrpr(il) = min(max(acor,zero),one) * zrpr(il)
       end if
-      if (isavls /= 0) then
-        raclrol(il,jk) = zrpr(il) * zqtmst * (1. - rat(il))
-        autrol (il,jk) = zrpr(il) * zqtmst * rat(il)
-      end if
+      raclrol(il,jk) = zrpr(il) * zqtmst * (1. - rat(il))
+      autrol (il,jk) = zrpr(il) * zqtmst * rat(il)
       !
       !        * 4.2  cold cloud physics
       !
@@ -1326,15 +1305,12 @@
         zspr(il) = min(max(acor,zero),one) * zspr(il)
       end if
       !
-      if (isavls /= 0) then
-        !
-        !        * weight terms to get true picture.
-        !
-        xsum = zclf(il,jk) * (zsaci(il) + zsaut(il))
-        if (xsum  > 0.) then
-          aggrol (il,jk) = zclf(il,jk) * zsaut(il) * (zspr(il)/xsum) * zqtmst
-          sacirol(il,jk) = zclf(il,jk) * zsaci(il) * (zspr(il)/xsum) * zqtmst
-        end if
+      !        * weight terms to get true picture.
+      !
+      xsum = zclf(il,jk) * (zsaci(il) + zsaut(il))
+      if (xsum  > 0.) then
+        aggrol (il,jk) = zclf(il,jk) * zsaut(il) * (zspr(il)/xsum) * zqtmst
+        sacirol(il,jk) = zclf(il,jk) * zsaci(il) * (zspr(il)/xsum) * zqtmst
       end if
       !
       !      * accretion on of snow by cloud droplets (rotstayn, 1997)
@@ -1357,9 +1333,7 @@
                  /zsacl(il)
           zsacl(il) = min(max(acor,zero),one) * zsacl(il)
         end if
-        if (isavls /= 0) then
-          saclrol(il,jk) = zsacl(il) * zqtmst
-        end if
+        saclrol(il,jk) = zsacl(il) * zqtmst
       end if
     end do ! loop 425
     !
@@ -1430,10 +1404,8 @@
             zfevap(il,jk) = min(max(0., - zzepr/zrfln(il)),1.)
           end if
           zrfln(il) = zrfln(il) + zzepr
-          if (isavls /= 0) then
-            evprol (il,jk) = zevp(il) * zqtmst
-            rainrol(il,jk) = zrfln(il) - rainrol(il,jk - 1)
-          end if
+          evprol (il,jk) = zevp(il) * zqtmst
+          rainrol(il,jk) = zrfln(il) - rainrol(il,jk - 1)
         end if
       end do ! loop 530
     end if
@@ -1496,10 +1468,8 @@
             zfsubl(il,jk) = min(max(0., - zzeps/zsfln(il)),1.)
           end if
           zsfln(il) = zsfln(il) + zzeps
-          if (isavls /= 0) then
-            subrol (il,jk) = zsub(il) * zqtmst
-            snowrol(il,jk) = zsfln(il) - snowrol(il,jk - 1)
-          end if
+          subrol (il,jk) = zsub(il) * zqtmst
+          snowrol(il,jk) = zsfln(il) - snowrol(il,jk - 1)
         end if
       end do ! loop 540
     end if

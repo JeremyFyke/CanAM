@@ -86,7 +86,7 @@ subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
   real :: f11_ppm_t
   real :: f12_ppm_t
   real :: n2o_ppm_t
-  real :: solar_c_t
+  real, intent(out) :: solar_c_t
   !
   !=================================================================
   !     * initialize output trace GHG gas and aerosol values so always exist regardless

@@ -8,7 +8,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                           ufsirol,vfsirol,ufsorol,vfsorol, &
                           ufsrol, vfsrol,    ufs,    vfs, &
                           ufsinst,vfsinst, &
-                          pblt, &
+                          pbltrow, uerol,  ilmorol,  &
                           cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
                           xlmtke, tkeitm, svar, xlmrot, &
   !
@@ -25,7 +25,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                           iowat,  iosic, &
                           ztmst,   delt,    ilg,    il1,    il2, &
                           ntile,   ilev,    lev,   levs,  ntrac, &
-                          ipam, isavls,saverad,savebeg)
+                          ipam, xtrals_l, canam_mach_l, saverad, savebeg)
   !
   !     * jun 2020    - y.he and n. mcfarlane, new tke scheme version 1.
   !
@@ -94,7 +94,9 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(inout)   :: vfsinst (ilg) !<
   real, intent(inout)   :: ufs    (ilg) !<
   real, intent(inout)   :: vfs    (ilg) !<
-  real, intent(inout), dimension(ilg) :: pblt !<
+  real, intent(inout), dimension(ilg) :: pbltrow  !< Aggregate PBL top index \f$[unitless]\f$
+  real, intent(inout), dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
+  real, intent(inout), dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
   real, intent(inout)   :: cndrol (ilg,ilev) !<
   real, intent(inout)   :: deprol (ilg,ilev) !<
@@ -163,7 +165,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
   integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in)   :: isavls   !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
+  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -285,6 +288,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,lev)   :: buoyf_nl ! should this now be ilev instead of lev???
 
   real  ,  dimension(ilg)       :: moleninv !<
+  real  ,  dimension(ilg)       :: ustar
   real  ,  dimension(ilg)       :: tkesf_he !<
   real  ,  dimension(ilg)       :: tausf_he !<
   real  ,  dimension(ilg)       :: an2cld_he !<
@@ -482,7 +486,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: sfact !<
   real      :: sfcfac !<
   real      :: taueff !<
-  real      :: ustar !<
   real      :: velref !<
   real      :: vellsq !<
   real      :: velusq !<
@@ -709,7 +712,9 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     raus (i)=pressg(i)/grav
     cdvlh(i)=0.
     cdvlt(i)=0.
-    pblt (i)=0.
+    pbltrow(i)=0.
+    uerol(i)=0.
+    ilmorol(i)=0.
   end do
   !
   do l=1,ilev
@@ -764,14 +769,12 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
   !     * initialize cnd/dep arrays.
   !
-  if (isavls/=0) then
-    do l=1,ilev
-      do il=il1,il2
-        cndrol(il,l) = 0.
-        deprol(il,l) = 0.
-      end do
-    end do
-  end if
+  do l=1,ilev
+  do il=il1,il2
+    cndrol(il,l) = 0.
+    deprol(il,l) = 0.
+  end do
+  end do
   !
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
@@ -880,6 +883,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
 
     do il=il1,il2
       moleninv(il)=0.
+      ustar(il)=0.
       tkesf_he(il)=0.
       tausf_he(il)=0.
       an2cld_he(il)=0.
@@ -950,7 +954,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
                      bcr,zer,qtg,hmng, &
                      qcw,zclf,zcraut,ssh,vmodl, &
                      almix,dhldz,drwdz,work(1,1),work(1,2), &
-                     ipbl,cndrolx,deprolx,xlwrol,xicrol,isavls, &
+                     ipbl,cndrolx,deprolx,xlwrol,xicrol, &
                      xlmtkex,cld_he)
     !
     do i=il1,il2
@@ -1026,6 +1030,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
       tpot = th(i,ilev)/shxkj(i,ilev)
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       aa = cdm(i)*(vmodl(i)**2)
+      ustar(i)=vmodl(i)*sqrt(cdm(i))
       moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
       !
       !  surface scaling and matching
@@ -1034,22 +1039,20 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
         slscalfac(i)=1.
         afascalfac(i)=1.  ! 09182017 exp3
         !            afascalfac(i)=0.5 ! 09142017
-        ustar=sqrt(cdm(i))*vmodl(i)
-        tkesf_he(i)=c0_he*ustar**2
-        velref=sqrt(c0_he*ustar**2)
+        tkesf_he(i)=c0_he*ustar(i)**2
+        velref=sqrt(c0_he*ustar(i)**2)
         tausf_he(i)=zf(i,l_ent(i))/velref
       else
         dpbl=zf(i,l_ent(i))
         aa = grav*vptflx_he(i)/(tvpot/dpbl)
         wstar=max(aa,zero)**(1./3.)
-        ustar=sqrt(cdm(i))*vmodl(i)
-        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar**2))
+        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar(i)**2))
         !            slscalfac(i)=1./(bcndfac**1.5)
         slscalfac(i)=1. ! 1010ref2
         !
-        !            denom=sqrt(c0_he*ustar**2+0.2*wstar**2)
-        denom=sqrt(c0_he*ustar**2) ! 1109ref1
-        velref=max(ustar+0.6*wstar, 1.e-3)
+        !            denom=sqrt(c0_he*ustar(i)**2+0.2*wstar**2)
+        denom=sqrt(c0_he*ustar(i)**2) ! 1109ref1
+        velref=max(ustar(i)+0.6*wstar, 1.e-3)
         afascalfac(i)=1.0 ! 09182017 exp3
         !            afascalfac(i)=0.5 ! 09142017
         tkesf_he(i)=denom**2
@@ -1877,14 +1880,12 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !
     !     * save cloud water/ice profiles after mixing as passive tracers.
     !
-    if (isavls/=0) then
-      do l=1,ilev
-        do il=il1,il2
-          xlwrol(il,l)=xrow(il,l+1,ilwc)
-          xicrol(il,l)=xrow(il,l+1,iiwc)
-        end do
-      end do
-    end if
+    do l=1,ilev
+    do il=il1,il2
+      xlwrol(il,l)=xrow(il,l+1,ilwc)
+      xicrol(il,l)=xrow(il,l+1,iiwc)
+    end do
+    end do
     !
     !     * calculate the coefficient matrix for diffusion of liquid
     !     * water static energy and total water. get tendencies from
@@ -1990,16 +1991,14 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !
     !     * save condensation/deposition tendencies.
     !
-    if (isavls/=0) then
-      do l=1,ilev
-        do il=il1,il2
-          cndrolx(il,l)=cndrolx(il,l) &
-                 +(xrow(il,l+1,ilwc)-xlwrol(il,l))/todt
-          deprolx(il,l)=deprolx(il,l) &
-                 +(xrow(il,l+1,iiwc)-xicrol(il,l))/todt
-        end do
-      end do ! loop 575
-    end if
+    do l=1,ilev
+    do il=il1,il2
+      cndrolx(il,l)=cndrolx(il,l) &
+             +(xrow(il,l+1,ilwc)-xlwrol(il,l))/todt
+      deprolx(il,l)=deprolx(il,l) &
+             +(xrow(il,l+1,iiwc)-xicrol(il,l))/todt
+    end do
+    end do ! loop 575
     !
     !     * aggregate changes over all tiles.
     !
@@ -2022,17 +2021,19 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
         tkeitm(il,l)= tkeitm(il,l) + tkeitmx(il,l)*fare(il)
         svar  (il,l)= svar  (il,l) + sigma  (il,l)*fare(il)
         wsub(il,l)  = wsub(il,l) + wsubx(il,l)*fare(il)
-        if (isavls/=0) then
-          cndrol(il,l) = cndrol(il,l) + cndrolx(il,l)*fare(il)
-          deprol(il,l) = deprol(il,l) + deprolx(il,l)*fare(il)
+        if (xtrals_l .or. canam_mach_l) then
+           cndrol(il,l) = cndrol(il,l) + cndrolx(il,l)*fare(il)
+           deprol(il,l) = deprol(il,l) + deprolx(il,l)*fare(il)
         end if
       end do
     end do
     !
-    !     * calculate the aggregate pbl vertical index.
+    !     * calculate the remaining aggregate fields.
     !
     do il=il1,il2
-      pblt(il) = pblt(il) + pbltx(il)*fare(il)
+       pbltrow(il) = pbltrow(il) + pbltx   (il)*fare(il)
+       uerol  (il) = uerol  (il) + ustar   (il)*fare(il)
+       ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
 800 continue   ! end of tiling loop !

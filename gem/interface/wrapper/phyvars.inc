@@ -955,28 +955,28 @@ IF_BLOCK_END
   ! The following are required for gas-phase chemistry
   !
 IF_BLOCK(switch_gas_chem)
-  PHYVAR3D(n_ssadrow,        'VN= N_SSADROW ;ON=SADI ;VD= GAS-PAHSE CHEMISTRY SSADROW ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
-  PHYVAR3D(n_ssadrol,        'VN= N_SSADROL ;ON=SADM ;VD= GAS-PAHSE CHEMISTRY SSADROL ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
-  PHYVAR3D(n_wflxrow,        'VN= N_WFLXROW ;ON=WFx  ;VD= GAS-PAHSE CHEMISTRY WFLXROW ;VS=A*'// C_NWFLX  //' ;VB=p0' )
-  PHYVAR2D(n_schmrow,        'VN= N_SCHMROW ;ON=SCHM ;VD= GAS-PAHSE CHEMISTRY SCHMROW ;VS=A                  ;VB=p0' )
-  PHYVAR3D(n_vddprow,        'VN= N_VDDPROW ;ON=VDx  ;VD= GAS-PAHSE CHEMISTRY VDDPROW ;VS=A*'// C_NVDEP  //' ;VB=p0' )
-  PHYVAR2D(n_vdsfrow,        'VN= N_VDSFROW ;ON=VDSF ;VD= GAS-PAHSE CHEMISTRY VDSFROW ;VS=A                  ;VB=p0' )
-  PHYVAR3D(n_sfemrow,        'VN= N_SFEMROW ;ON=SEx  ;VD= GAS-PAHSE CHEMISTRY SFEMROW ;VS=A*'// C_NSFCEM //' ;VB=p0' )
-  PHYVAR3D(n_sfemrol,        'VN= N_SFEMROL ;ON=SLx  ;VD= GAS-PAHSE CHEMISTRY SFEMROL ;VS=A*'// C_NSFCEM //' ;VB=p0' )
-  PHYVAR3D(n_acemrow,        'VN= N_ACEMROW ;ON=ACEK ;VD= GAS-PAHSE CHEMISTRY ACEMROW ;VS=A*'// C_NLVARC //' ;VB=p0' )
-  PHYVAR3D(n_acemrol,        'VN= N_ACEMROL ;ON=ACEL ;VD= GAS-PAHSE CHEMISTRY ACEMROL ;VS=A*'// C_NLVARC //' ;VB=p0' )
-  PHYVAR2D(n_elnirow,        'VN= N_ELNIROW ;ON=ELNI ;VD= GAS-PAHSE CHEMISTRY ELNIROW ;VS=A                  ;VB=p0' )
-  PHYVAR2D(n_elcgrow,        'VN= N_ELCGROW ;ON=ELCG ;VD= GAS-PAHSE CHEMISTRY ELCGROW ;VS=A                  ;VB=p0' )
-  PHYVAR2D(n_elccrow,        'VN= N_ELCCROW ;ON=ELCC ;VD= GAS-PAHSE CHEMISTRY ELCCROW ;VS=A                  ;VB=p0' )
-  PHYVAR3D(n_chdgrow,        'VN= N_CHDGROW ;ON=CHx  ;VD= GAS-PAHSE CHEMISTRY CHDGROW ;VS=T*'// C_NCHDG  //' ;VB=p0' )
-  PHYVAR3D(n_csadrow,        'VN= N_CSADROW ;ON=CSDx ;VD= GAS-PAHSE CHEMISTRY CSADROW ;VS=T*'// C_2      //' ;VB=p0' )
-  PHYVAR2D(n_avsprow,        'VN= N_AVSPROW ;ON=AVSP ;VD= GAS-PAHSE CHEMISTRY AVSPROW ;VS=A                  ;VB=p0' )
-  PHYVAR3D(n_sfsarow,        'VN= N_SFSAROW ;ON=SFSP ;VD= GAS-PAHSE CHEMISTRY SFSAROW ;VS=A*'// C_NLSO4  //' ;VB=p0' )
-  PHYVAR3D(n_sfsarol,        'VN= N_SFSAROL ;ON=SFSL ;VD= GAS-PAHSE CHEMISTRY SFSAROL ;VS=A*'// C_NLSO4  //' ;VB=p0' )
-  PHYVAR3D(n_chltrow,        'VN= N_CHLTROW ;ON=LTx  ;VD= GAS-PAHSE CHEMISTRY CHLTROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
-  PHYVAR3D(n_chlsrow,        'VN= N_CHLSROW ;ON=LSx  ;VD= GAS-PAHSE CHEMISTRY CHLSROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
-  PHYVAR3D(n_cmhfrow,        'VN= N_CMHFROW ;ON=CMHF ;VD= GAS-PAHSE CHEMISTRY CMHFROW ;VS=T                  ;VB=p0' )
-  PHYVAR3D(n_clifrow,        'VN= N_CLIFROW ;ON=CLIF ;VD= GAS-PAHSE CHEMISTRY CLIFROW ;VS=T                  ;VB=p0' )
+  PHYVAR3D(n_ssadrow,        'VN= N_SSADROW ;ON=SADI ;VD= GAS-PHASE CHEMISTRY SSADROW ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
+  PHYVAR3D(n_ssadrol,        'VN= N_SSADROL ;ON=SADM ;VD= GAS-PHASE CHEMISTRY SSADROL ;VS=A*'// C_LEVSSAD//' ;VB=p0' )
+  PHYVAR3D(n_wflxrow,        'VN= N_WFLXROW ;ON=WFx  ;VD= GAS-PHASE CHEMISTRY WFLXROW ;VS=A*'// C_NWFLX  //' ;VB=p0' )
+  PHYVAR2D(n_schmrow,        'VN= N_SCHMROW ;ON=SCHM ;VD= GAS-PHASE CHEMISTRY SCHMROW ;VS=A                  ;VB=p0' )
+  PHYVAR3D(n_vddprow,        'VN= N_VDDPROW ;ON=VDx  ;VD= GAS-PHASE CHEMISTRY VDDPROW ;VS=A*'// C_NVDEP  //' ;VB=p0' )
+  PHYVAR2D(n_vdsfrow,        'VN= N_VDSFROW ;ON=VDSF ;VD= GAS-PHASE CHEMISTRY VDSFROW ;VS=A                  ;VB=p0' )
+  PHYVAR3D(n_sfemrow,        'VN= N_SFEMROW ;ON=SEx  ;VD= GAS-PHASE CHEMISTRY SFEMROW ;VS=A*'// C_NSFCEM //' ;VB=p0' )
+  PHYVAR3D(n_sfemrol,        'VN= N_SFEMROL ;ON=SLx  ;VD= GAS-PHASE CHEMISTRY SFEMROL ;VS=A*'// C_NSFCEM //' ;VB=p0' )
+  PHYVAR3D(n_acemrow,        'VN= N_ACEMROW ;ON=ACEK ;VD= GAS-PHASE CHEMISTRY ACEMROW ;VS=A*'// C_NLVARC //' ;VB=p0' )
+  PHYVAR3D(n_acemrol,        'VN= N_ACEMROL ;ON=ACEL ;VD= GAS-PHASE CHEMISTRY ACEMROL ;VS=A*'// C_NLVARC //' ;VB=p0' )
+  PHYVAR2D(n_elnirow,        'VN= N_ELNIROW ;ON=ELNI ;VD= GAS-PHASE CHEMISTRY ELNIROW ;VS=A                  ;VB=p0' )
+  PHYVAR2D(n_elcgrow,        'VN= N_ELCGROW ;ON=ELCG ;VD= GAS-PHASE CHEMISTRY ELCGROW ;VS=A                  ;VB=p0' )
+  PHYVAR2D(n_elccrow,        'VN= N_ELCCROW ;ON=ELCC ;VD= GAS-PHASE CHEMISTRY ELCCROW ;VS=A                  ;VB=p0' )
+  PHYVAR3D(n_chdgrow,        'VN= N_CHDGROW ;ON=CHx  ;VD= GAS-PHASE CHEMISTRY CHDGROW ;VS=T*'// C_NCHDG  //' ;VB=p0' )
+  PHYVAR3D(n_csadrow,        'VN= N_CSADROW ;ON=CSDx ;VD= GAS-PHASE CHEMISTRY CSADROW ;VS=T*'// C_2      //' ;VB=p0' )
+  PHYVAR2D(n_avsprow,        'VN= N_AVSPROW ;ON=AVSP ;VD= GAS-PHASE CHEMISTRY AVSPROW ;VS=A                  ;VB=p0' )
+  PHYVAR3D(n_sfsarow,        'VN= N_SFSAROW ;ON=SFSP ;VD= GAS-PHASE CHEMISTRY SFSAROW ;VS=A*'// C_NLSO4  //' ;VB=p0' )
+  PHYVAR3D(n_sfsarol,        'VN= N_SFSAROL ;ON=SFSL ;VD= GAS-PHASE CHEMISTRY SFSAROL ;VS=A*'// C_NLSO4  //' ;VB=p0' )
+  PHYVAR3D(n_chltrow,        'VN= N_CHLTROW ;ON=LTx  ;VD= GAS-PHASE CHEMISTRY CHLTROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
+  PHYVAR3D(n_chlsrow,        'VN= N_CHLSROW ;ON=LSx  ;VD= GAS-PHASE CHEMISTRY CHLSROW ;VS=A*'// C_NTRAC  //' ;VB=p0' )
+  PHYVAR3D(n_cmhfrow,        'VN= N_CMHFROW ;ON=CMHF ;VD= GAS-PHASE CHEMISTRY CMHFROW ;VS=T                  ;VB=p0' )
+  PHYVAR3D(n_clifrow,        'VN= N_CLIFROW ;ON=CLIF ;VD= GAS-PHASE CHEMISTRY CLIFROW ;VS=T                  ;VB=p0' )
 IF_BLOCK_END
 !
 !     * General tracer arrays.
@@ -1162,7 +1162,7 @@ IF_BLOCK_END
 !
   PHYVAR2D(n_hmfvrow,         'VN=             N_HMFVROW ;ON=HMFV ;VD=                     HMFVROW  Energy used in melting/ freezing of ice/water on vegetation [W/m2] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_ilmorow,         'VN=             N_ILMOROW ;ON=ILMO ;VD=                                        ILMOROW  Inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_ilmorow,         'VN=             N_ILMOROW ;ON=ILMO ;VD=                                        ILMOROW  Accumulated inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=p0' )
 !
   PHYVAR3D(n_mvrot,           'VN=               N_MVROT ;ON= MVT ;VD=                                         MVROT  Tiled (land only) vegetation canopy mass [Kg/m2] ;VS=A*'//                  C_NTLD//' ;VB=p0' )
 !
@@ -1242,7 +1242,7 @@ IF_BLOCK_END
 !
   PHYVAR3D(n_tvrot,           'VN=               N_TVROT ;ON= TVT ;VD=                                                 TVROT  Tiled (land only) canopy temperature [K] ;VS=A*'//                  C_NTLD//' ;VB=p0' )
 !
-  PHYVAR2D(n_uerow,           'VN=               N_UEROW ;ON=  UE ;VD=                                                           UEROW  Friction velocity of air [m/s] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_uerow,           'VN=               N_UEROW ;ON=  UE ;VD=                                                           UEROW  Accumulated friction velocity of air [m/s] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_wtabrow,         'VN=             N_WTABROW ;ON=WTAB ;VD=                                                       WTABROW  Depth of water table in soil [m] ;VS=A                                ;VB=p0' )
 !
@@ -2118,18 +2118,6 @@ IF_BLOCK(options%pla .and. options%pam)
 !
   PHYVAR3D(n_svcbrow,         'VN=             N_SVCBROW ;ON=S3xx ;VD=                                                                    SVCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
-  PHYVAR3D(n_pnvbrow,         'VN=             N_PNVBROW ;ON=P1xx ;VD=                                                                    PNVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_pnmbrow,         'VN=             N_PNMBROW ;ON=P3xx ;VD=                                                                    PNMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_pncbrow,         'VN=             N_PNCBROW ;ON=P4xx ;VD=                                                                    PNCBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_psvbrow,         'VN=             N_PSVBROW ;ON=P2xx ;VD=                                                                    PSVBROW  Description [units] ;VS=T*'//         C_ISAINTT_KINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_psmbrow,         'VN=             N_PSMBROW ;ON=P5xx ;VD=                                                                    PSMBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_pscbrow,         'VN=             N_PSCBROW ;ON=P6xx ;VD=                                                                    PSCBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
   PHYVAR3D(n_qnvbrow,         'VN=             N_QNVBROW ;ON=Q1xx ;VD=                                                                    QNVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
 !
   PHYVAR3D(n_qnmbrow,         'VN=             N_QNMBROW ;ON=Q3xx ;VD=                                                                    QNMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
@@ -2153,24 +2141,6 @@ IF_BLOCK(options%pla .and. options%pam)
   PHYVAR3D(n_qdmbrow,         'VN=             N_QDMBROW ;ON=D2xx ;VD=                                                                    QDMBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
   PHYVAR3D(n_qdcbrow,         'VN=             N_QDCBROW ;ON=D3xx ;VD=                                                                    QDCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_onvbrow,         'VN=             N_ONVBROW ;ON=O1xx ;VD=                                                                    ONVBROW  Description [units] ;VS=T*'//               C_ISAINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_onmbrow,         'VN=             N_ONMBROW ;ON=O3xx ;VD=                                                                    ONMBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_oncbrow,         'VN=             N_ONCBROW ;ON=O4xx ;VD=                                                                    ONCBROW  Description [units] ;VS=T*'//        C_ISAINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_osvbrow,         'VN=             N_OSVBROW ;ON=O6xx ;VD=                                                                    OSVBROW  Description [units] ;VS=T*'//         C_ISAINTT_KINTT//' ;VB=p0' )
-!
-  PHYVAR3D(n_osmbrow,         'VN=             N_OSMBROW ;ON=O5xx ;VD=                                                                    OSMBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_oscbrow,         'VN=             N_OSCBROW ;ON=O6xx ;VD=                                                                    OSCBROW  Description [units] ;VS=T*'//  C_ISAINTT_KINTT_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_ogvbrow,         'VN=             N_OGVBROW ;ON=H100 ;VD=                                                                    OGVBROW  Description [units] ;VS=T                                ;VB=p0' )
-!
-  PHYVAR3D(n_ogmbrow,         'VN=             N_OGMBROW ;ON=H2xx ;VD=                                                                    OGMBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
-!
-  PHYVAR3D(n_ogcbrow,         'VN=             N_OGCBROW ;ON=H3xx ;VD=                                                                    OGCBROW  Description [units] ;VS=T*'//                C_NRMFLD//' ;VB=p0' )
 !
   PHYVAR3D(n_devbrow,         'VN=             N_DEVBROW ;ON=DEVB ;VD=                                                                    DEVBROW  Description [units] ;VS=T*'//                 C_KEXTT//' ;VB=p0' )
 !
@@ -2492,6 +2462,24 @@ IF_BLOCK(options%xtrapla2)
 IF_BLOCK_END
 IF_BLOCK_END
 !
+IF_BLOCK(options%canam_mach)
+!
+  PHYVAR2D(n_ilmorol,         'VN=             N_ILMOROL ;ON=ILML ;VD=                                ILMOROL  Sampled inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=v0' )
+!
+  PHYVAR2D(n_uerol,           'VN=               N_UEROL ;ON= UEL ;VD=                                             UEROL  Instantaneous friction velocity of air [m/s] ;VS=A                                ;VB=v0' )
+!
+  PHYVAR3D(n_cndrol,          'VN=              N_CNDROL ;ON=CNDL ;VD=                                CNDROL  Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+!
+  PHYVAR3D(n_deprol,          'VN=              N_DEPROL ;ON=DEPL ;VD=                                     DEPROL  Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+IF_BLOCK_END
+!
+IF_BLOCK(options%canam_mach .or. options%xtrals)
+!
+  PHYVAR3D(n_rainrol,         'VN=             N_RAINROL ;ON=RAIN ;VD=                                RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+!
+  PHYVAR3D(n_snowrol,         'VN=             N_SNOWROL ;ON=SNOW ;VD=                                     SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+IF_BLOCK_END
+!
 IF_BLOCK(options%xtrals)
 !
   PHYVAR3D(n_aggrow,          'VN=              N_AGGROW ;ON= AGG ;VD=                                          AGGROW  Aggregation of cloud ice to snow [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
@@ -2516,13 +2504,13 @@ IF_BLOCK(options%xtrals)
 !
   PHYVAR3D(n_raclrow,         'VN=             N_RACLROW ;ON=RACL ;VD=                                         RACLROW  Accretion of cloud water by rain [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_rainrow,         'VN=             N_RAINROW ;ON=RAIN ;VD=                       RAINROW  Rainfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
+  PHYVAR3D(n_rainrow,         'VN=             N_RAINROW ;ON=RACC ;VD=                       RAINROW  Rainfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_sacirow,         'VN=             N_SACIROW ;ON=SACI ;VD=                                           SACIROW  Accretion of cloud ice by snow [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_saclrow,         'VN=             N_SACLROW ;ON=SACL ;VD=                                         SACLROW  Accretion of cloud water by snow [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_snowrow,         'VN=             N_SNOWROW ;ON=SNOW ;VD=                       SNOWROW  Snowfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
+  PHYVAR3D(n_snowrow,         'VN=             N_SNOWROW ;ON=SACC ;VD=                       SNOWROW  Snowfall rate from cloud microphysics (diagnostic) [Kg/(m2-sec)] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_subrow,          'VN=              N_SUBROW ;ON= SUB ;VD=                                          SUBROW  Sublimation of snow (T ? 275.16) [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !

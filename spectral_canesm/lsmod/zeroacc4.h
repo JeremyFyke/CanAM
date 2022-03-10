@@ -97,6 +97,7 @@ call pkzeros2(clwtpak,ijpak,   1)
 call pkzeros2(cictpak,ijpak,   1)
 call pkzeros2(hflpak,ijpak,   1)
 call pkzeros2(hfspak,ijpak,   1)
+call pkzeros2(ilmopak,ijpak,   1)								       
 call pkzeros2(qfspak,ijpak,   1)
 call pkzeros2(pcppak,ijpak,   1)
 call pkzeros2(pcpcpak,ijpak,   1)
@@ -106,6 +107,7 @@ call pkzeros2(pivfpak,ijpak,   1)
 call pkzeros2(pivlpak,ijpak,   1)
 call pkzeros2(pinpak,ijpak,   1)
 call pkzeros2(pigpak,ijpak,   1)
+call pkzeros2(uepak, ijpak,   1)  
 call pkzeros2(ufspak,ijpak,   1)
 call pkzeros2(vfspak,ijpak,   1)
 call pkzeros2(begpal,ijpak,   1)
@@ -833,7 +835,6 @@ call pkzeros2(flcdpal,ijpak,ilev + 2)
 gapak = 0.
 gflxpak = 0.
 petpak = 0.
-uepak = 0.
 !
 !> \file
 !> This is an example of adding text at the end of the routine.

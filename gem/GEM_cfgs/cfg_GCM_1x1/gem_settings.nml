@@ -139,6 +139,8 @@
  israd  = 21600,
 
  gspong = .true.
+
+ indiag_list_s = ' ',
 /
 
 &em_scenario_cfgs

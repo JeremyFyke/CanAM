@@ -5,32 +5,34 @@
 set -x
 #monthly diagnostics job
 
+export PATH=$PATH:${TASK_BIN}
+
 runyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 
-# Retrieve the needed model settings
-  # get delt (time step of model run)
-delt=1800.0 #$(rpy.nml_get Step_dt -n step -f ${TASK_INPUT}/cfg_settings | sed 's/\.//')
+# Retrieve the needed CanDIAG settings (set in canesm.cfg and/or CanDIAG.cfg)
+delt=${CanAM_delt}
 
 # get issp (output frequency of dynamic variables
-issp=6 #$(rpy.nml_get issp -n canam_cfgs -f ${TASK_INPUT}/cfg_settings | sed 's/\.//')
+issp=${issp}
 [[ $unit == day ]] && issp=$((issp*24))
 
 issp=$((issp*3600/delt))
 
 # get israd (output frequency of accumulated variables
-israd=6 #$(rpy.nml_get israd -n canam_cfgs -f ${TASK_INPUT}/cfg_settings | sed 's/\.//')
+israd=${israd}
 [[ $unit == day ]] && israd=$((israd*24))
 
 israd=$((israd*3600/delt))
 
 # get ishp
-ishp=0
+ishp=${ishp}
 
 # get isgg and isbeg
-isgg="   24"; isbeg="   12";
+isgg="$(printf "%5d" $isgg)"
+isbeg="$(printf "%5d" $isbeg)"
 
 # get vertical levels and plid
-ilev=49 #
+ilev=${ilev} #
 #ilevte=$(cat ${TASK_INPUT}/cfg_settings | sed -n '/hyb/,/=/p'|sed -e '$d' -e 's/, /, \n/g' -e '/^$/d' -e 's/hyb.*=//' -e 's/ //g'|wc -l)
 
 g1=0.001080000 #
@@ -48,40 +50,44 @@ if [ $agcm_diag_parallel -eq 1 ] ; then
   if [ $chunk_size -gt 12 ] ; then
     chunk_size=12
   fi
+
+  # Limit the chuck size to maximum of 6 months for the RCM because of large memory requirements.
+  if [[ "${CANESM_mode}" = "RCM" && $chunk_size -gt 4 ]] ; then
+     chunk_size=4
+  fi
 else
   chunk_size=1
 fi
 echo chunk_size=$chunk_size
 
 year=${runyear}
-mon=${RUNCYCLE_stop_month}
 diag_uxxx=da
 diagpath=${DATAPATH}
-datatype="gridsig"
+datatype=${CANESM_datatype}
 plid="$(printf "%10.2f" $plid)" # 10-character plid
-join=1
+join=${join}
 # auto=on
-stat2nd=off
-nextjob=on
-noprint=on
-gcmtsav=on
-gssave=on
-gpxsave=on
-gempsav=off
-gcm2plus=on
-wxstats=on
-xtracld=off
-xtradif=on
+stat2nd=${stat2nd}
+nextjob=${nextjob}
+noprint=${noprint}
+gcmtsav=${gcmtsav}
+gssave=${gssave}
+gpxsave=${gpxsave}
+gempsav=${gempsav}
+gcm2plus=${gcm2plus}
+wxstats=${wxstats}
+xtracld=${xtracld}
+xtradif=${xtradif}
 
-debug=off
+debug=${CanDIAG_debug}
 
-splitfiles=on       # switch on the splitting mode.
+splitfiles=${splitfiles}   # switch on the splitting mode.
 
-vorstat=on     # =on to save vorticity (to output rv850 in CMIP6 6hrPlevPt table)
-spsave=off     # =on to save subdaily main prognostic spectral variables on pressure levels (in gpintstats2.dk)
-dxsave=on      # =on to save daily zonal (mean) data (in epflux_cmip6.dk and gwdiag_cmip6.dk)
-nocleanup=off  # =on to deactivate cleanall.dk and leave all subdaily files saved as ${flabel}_* on disk
-tdfiles=on    # =on means AGCM creates tendency files, =off does not create them
+vorstat=${vorstat}         # =on to save vorticity (to output rv850 in CMIP6 6hrPlevPt table)
+spsave=${spsave}           # =on to save subdaily main prognostic spectral variables on pressure levels (in gpintstats2.dk)
+dxsave=${dxsave}           # =on to save daily zonal (mean) data (in epflux_cmip6.dk and gwdiag_cmip6.dk)
+nocleanup=${nocleanup}     # =on to deactivate cleanall.dk and leave all subdaily files saved as ${flabel}_* on disk
+tdfiles=${tdfiles}         # =on means AGCM creates tendency files, =off does not create them
 
 username=${CANESM_user}; user=${CANESM_lastname};
 CCRNTMP_agcm_diag="$CCRNTMP"; TMPFS_agcm_diag="";
@@ -90,14 +96,17 @@ CCRNTMP="${CCRNTMP_agcm_diag}"; TMPFS="${TMPFS_agcm_diag}";
 oldiag="diag4";
 
 #
-  mask=land_mask_${resol};
+mask=land_mask_${resol};
 #
 
-trac=" BCO  BCY  OCO  OCY  SSA  SSC  DUA  DUC  DMS  SO2  SO4";
+trac=${CanDIAG_trac}
+
+lon="$(printf "%5d" ${CanDIAG_lon})"
+lat="$(printf "%5d" ${CanDIAG_lat})"
 
 t1="        1"; t2="999999999"; t3="   1"; s3="   1";
 r1="        1"; r2="999999999"; r3="   1";
-g1='$(printf "04d" $g1)' ; g2='$(printf "04d" $g2)' ; g3="   1";
+g1="$(printf "%4d" $g1)" ; g2="$(printf "%4d" $g2)" ; g3="   1";
 a1="        1"; a2="999999999"; a3="   1";
 lml="  995";  d="B";
 lay="    2";   coord=" ET15"; topsig="-1.00";
@@ -114,8 +123,7 @@ plv="   44"; p01="-0100"; p02="-0150"; p03="-0200"; p04="-0300"; p05="-0500";
 kax="    1"; kin="    1"; lxp="    0"; map="    0"; b="  +";
 
 lrt="   63"; lmt="   63"; typ="    2";
-lon="  128"; lat="   64"; npg="    2";
-ncx="    2"; ncy="    2";
+npg="    2"; ncx="    2"; ncy="    2";
 
  # daily data tiers (default tier is "1")
  # 0: exit, i.e., not output daily files
@@ -137,7 +145,13 @@ ncx="    2"; ncy="    2";
  nsavesgw_per_day="   4" ### NB FOR RUNS DONE PRIOR TO ~FEB 18, 2019 this parameter should be set to 1
 
 
-${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_REF_PATH}/diag4 -o ${TASK_BIN}/merged_diag_decks.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh cleanall.sh
-###  merge_diag_scripts -o /home/aya001/ovbin/merged_diag_decks_4gem.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh xtrachem.sh xtraconv2.sh effrdsrbc1.sh aodpth_volc1.sh lakestats.sh sfctile.sh xtradust_bulk.sh tmstats.sh daily_cmip6.sh epflux_cmip6.sh gwdiag_cmip6.sh cosp4_monthly.sh radprof_radforce_cmip6.sh cldmic2.sh rhs_cmip6.sh cleanall.sh
+${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_REF_PATH}/diag4 -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh cleanall.sh
+chmod +x ${TASK_BIN}/merged_diag_deck.sh
+###  ${TASK_BIN}/merge_diag_scripts -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh xtrachem.sh xtraconv2.sh effrdsrbc1.sh aodpth_volc1.sh lakestats.sh sfctile.sh xtradust_bulk.sh tmstats.sh daily_cmip6.sh epflux_cmip6.sh gwdiag_cmip6.sh cosp4_monthly.sh radprof_radforce_cmip6.sh cldmic2.sh rhs_cmip6.sh cleanall.sh
 #
-source ${TASK_BIN}/merged_diag_decks_parallel # >mg_diagjob_${runyear}.log 2>&1
+mon=${RUNCYCLE_stop_month}
+while [ "$mon" -gt 0 ] ; do
+#for segments in $(seq ${RUNCYCLE_start_month} ${chunk_size} ${RUNCYCLE_stop_month}) ; do
+  source ${TASK_BIN}/merged_diag_decks_parallel # >mg_diagjob_${runyear}.log 2>&1
+  mon=$(( mon - chunk_size ))
+done

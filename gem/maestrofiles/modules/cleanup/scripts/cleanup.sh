@@ -1,4 +1,4 @@
-#!/bin/ksh
+#!/bin/bash
 
 set -ex
 
@@ -33,22 +33,22 @@ for fic in $(find ${thispath} -type f); do
     pattern_matched=""
     while read line; do ## On lit toutes les lignes du fichier ${TASK_INPUT}/filter
 	eval pattern=$(echo ${line} | cut -d' ' -f1)
-	    
+
 	delay=$(echo ${line} | cut -d' ' -f2)
 	if [[ "${delay}" = *infinite* ]]; then
 	    continue
 	fi
 	erase_date=$(r.date ${thisdate} -${delay} | cut -c-10)
-	
+
 	if [[ "${fic}" = *${pattern}* ]]; then
 	    pattern_matched="yes"
 	    if [[ "${fic}" = *${erase_date}* ]]; then
-		$TASK_BIN/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${fic} because of pattern ${line}"
+		${SEQ_BIN}/nodelogger -n $SEQ_NODE -s infox -m  "Erasing ${TRUE_HOST}:${fic} because of pattern ${line}"
 		${DELETE_COMMAND} ${fic}
 	    fi
 	fi
     done < ${filter}
-    
+
     if [ -z "${pattern_matched}" ]; then
 	if [[ "${fic}" = *${DEFAULT_ERASE_DATE}* ]]; then
 	    ${DELETE_COMMAND} ${fic}

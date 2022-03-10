@@ -7,8 +7,19 @@
 #.
 #.*****************************************************************************
 
-# Update the input gem_setting with needed modifications
+# Update the input gem_setting outcfg.out with needed modifications
 cp ${TASK_INPUT}/gem_settings ${TASK_WORK}/gem_settings.nml
+cp ${TASK_INPUT}/outcfg ${TASK_WORK}/outcfg.out
+
+# set delt (time step of model run)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_dt=${CanAM_delt}
+## set issp (output frequency of dynamic variables
+#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/issp=\'${issp}\'
+## get israd (output frequency of accumulated variables
+#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/israd=\'${israd}\'
+#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/ishp=\'${ishp}\'
+#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/isgg=\'${isgg}\'
+#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/isbeg=\'${isbeg}\'
 
 eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
 Fcst_start_S=${Fcst_start_S:-'0'}
@@ -18,6 +29,23 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_runstrt_S=\'$
 
 cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
 
+# Update the output setting (outcfg.out);
+# First get the length of model run in hours
+eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_WORK}/gem_settings.nml -k)
+runlength=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
+if [[ $runlength == *D ]] ; then
+  runlength=$((${runlength%D}*24))
+else
+  runlength=${runlength%H}
+fi
+runlength_m1=$(( runlength - __CANAM_GEM_outfreq ))
+sed -i 's/laststep_m1/'"${runlength_m1}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/laststep/'"${runlength}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/outfreq/'"${__CANAM_GEM_outfreq}"'/g' ${TASK_WORK}/outcfg.out
+
+cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
+
+#
 # Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)
 mkdir -p ${TASK_OUTPUT}/gem_inrep
 if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then

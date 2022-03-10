@@ -1,15 +1,25 @@
  grid=1,core;
+ grid=2,model;
 
  levels=1,eta,-1;
  levels=2,pres,[1000.,925.,850.,775.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,15.,10.,6.,4.,2.,1.];
 
- steps=2,hour,<0,70080,6>;
- steps=3,hour,<0,70080,24>;
- steps=6,month,<0,24000,1>;
+ steps=1,hour,outfreq;
+ steps=2,hour,<0,laststep,6>;
+ steps=3,hour,<0,laststep,24>;
+ steps=4,hour,<0,laststep_m1,6>;
+ steps=5,hour,<0,laststep_m1,24>;
+ steps=6,hour,laststep;
+ steps=7,month,<0,24000,1>;
 
- sortie([ME,P0,PN,TT,GZ,HU,HR,UU,VV,WW,APM,APT]                              , grid, 1, levels, 1, steps, 2)
+ sortie([ME,P0,PN,TT,GZ,HU,HR,UU,VV,WW,APM,APT]                              , grid, 1, levels, 1, steps, 4)
 
- sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY]                        , grid, 1, levels, 1, steps, 3)
+ sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]                    , grid, 1, levels, 1, steps, 5)
+
+ sortie([P0,TT,GZ,HU,UU,VV,
+         SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]                    , grid, 2, levels, 1, steps, 6)
+
+ sortie_p([LA,LO,FLND,FLKU,FLKR,DZG,PORG]                                    , grid, 1, levels, 1, steps, 1)
 
  sortie_p([SICN,TBAS,GTO,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
            QFX,CHFX,CQFX,FTOX,FTOY,TDOX,TDOY,
@@ -27,7 +37,7 @@
            FSGN,FLGN,ROF,ROFV,ROFN,ROFO,ROVG,WTRV,WTRN,WTRG,OUFS,OVFS,
            HFLV,HFLN,HFLG,ZN,PSA,FVN,DD4,DD6,DDB,DDD,DDO,DDS,DOX4,
            FVG,SKYG,SKYN,HFCG,QFVG,HMFG,RFOL,SWAL,PSLL,BEGL,BEGK,BEGO,BEGI,
-           DOXD,EAIB,ESVE,NOXD,SDHP,SDO3,SLHP,SLO3,SSHP,SSO3]                , grid, 1, levels, 1, steps, 2, accum)
+           DOXD,EAIB,ESVE,NOXD,SDHP,SDO3,SLHP,SLO3,SSHP,SSO3]               , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([EAIO,EAIS,EDSL,EDSO ,ESD,ESFB,ESFO,ESFS,ESTB,ESTO,ESTS,ESVC,
            WDD4,WDD6,WDDB,WDDD,WDDO,WDDS,WDL4,WDL6,WDLB,WDLD,WDLO,WDLS,
            WDS4,WDS6,WDSB,WDSD,WDSO,WDSS,
@@ -40,5 +50,5 @@
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                                , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 6, accum)
+ sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 7, accum)
 

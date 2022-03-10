@@ -3,9 +3,9 @@
   <BATCH machine="${FRONTEND}"
          memory="8G"
          mpi="0"
-         wallclock="100"
+         wallclock="80"
          catchup="1"
-         cpu="1x1x12"
+         cpu="12"
          queue="${FRONTEND_DEFAULT_Q}"/>
   <ABORT_ACTION name="stop"/>
 </NODE_RESOURCES>

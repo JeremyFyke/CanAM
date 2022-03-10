@@ -1,4 +1,2 @@
 gridpt/restart/* ${INCREMENT}
-gridpt/restart_2p5/* ${INCREMENT}
-gridpt/prog/* 0
-gridpt/os2p5km/* 0
+gridpt/prog/model/* 0

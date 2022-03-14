@@ -17,7 +17,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
                           gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
                           gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                          farerot, pressg,    crh,   zspd,   flnd, &
+                          farerot, pressg,    zspd,   flnd, &
                           cqfxrow,chfxrow,utendcv,vtendcv, &
                           utendgw,vtendgw,   tsgb,     tf,    sgj, &
                           sgbj, shtxkj,  shxkj,   shtj,   shbj, &
@@ -120,7 +120,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real, intent(in)   :: qfsagg (ilg) !<
   real, intent(in)   :: hfsagg  (ilg) !<
   real, intent(in)   :: pressg (ilg)   !< Surface pressure \f$[Pa]\f$
-  real, intent(in)   :: crh    (ilg) !<
   real, intent(in)   :: zspd    (ilg) !<
   real, intent(in)   :: cqfxrow(ilg) !<
   real, intent(in)   :: chfxrow(ilg) !<
@@ -334,7 +333,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real   , parameter :: beem = 10.0
   real   , parameter :: alfah = 1.0
   real   , parameter :: dvmins = 7.9
-  real   , parameter :: tice = 253.
   real   , parameter :: auns = 5.00
   real   , parameter :: betam = 4.27
   real   , parameter :: betah = 2.6
@@ -947,8 +945,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     !-----------------------------------------------------------------
     call nlclmxtke(xrow,q,th,p,z,zf,dshj,shxkj, &
                      qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                     pressg,crh,ztmst, &
-                     tice,msg,il1,il2,ilg,ilev, &
+                     pressg,ztmst, &
+                     msg,il1,il2,ilg,ilev, &
                      lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                      qint,wrkr,wrkrl,xint,sxflx, &
                      bcr,zer,qtg,hmng, &

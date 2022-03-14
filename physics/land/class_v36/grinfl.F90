@@ -84,12 +84,12 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(inout) :: thice (ilg,ig) !<
   real, intent(inout) :: tbarw (ilg,ig) !<
   !
-  real, intent(in) :: basflw(ilg) !<
-  real, intent(in) :: tbasfl(ilg) !<
-  real, intent(in) :: runoff(ilg) !<
-  real, intent(in) :: trunof(ilg) !<
-  real, intent(in) :: qfg   (ilg) !<
-  real, intent(in) :: wlost (ilg) !<
+  real, intent(inout) :: basflw(ilg) !<
+  real, intent(inout) :: tbasfl(ilg) !<
+  real, intent(inout) :: runoff(ilg) !<
+  real, intent(inout) :: trunof(ilg) !<
+  real, intent(inout) :: qfg   (ilg) !<
+  real, intent(inout) :: wlost (ilg) !<
   real, intent(inout) :: zfav  (ilg) !<
   real, intent(inout) :: thlinv(ilg) !<
   !
@@ -122,11 +122,11 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(inout) :: psif  (ilg,igp1) !<
   real, intent(inout) :: thlinf(ilg,igp1) !<
   real, intent(inout) :: grkinf(ilg,igp1) !<
-  real, intent(in) :: thlmax(ilg,ig) !<
-  real, intent(in) :: thtest(ilg,ig) !<
+  real, intent(inout) :: thlmax(ilg,ig) !<
+  real, intent(inout) :: thtest(ilg,ig) !<
   real, intent(in) :: zrmdr (ilg,igp1) !<
-  real, intent(in) :: fdummy(ilg,igp1) !<
-  real, intent(in) :: tdummy(ilg,igp1) !<
+  real, intent(inout) :: fdummy(ilg,igp1) !<
+  real, intent(inout) :: tdummy(ilg,igp1) !<
   real, intent(in) :: thldum(ilg,ig) !<
   real, intent(in) :: thidum(ilg,ig) !<
   real, intent(in) :: tdumw (ilg,ig) !<
@@ -137,7 +137,7 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(in) :: tused (ilg) !<
   real, intent(inout) :: rdummy(ilg) !<
   real, intent(in) :: zero  (ilg) !<
-  real, intent(in) :: wexces(ilg) !<
+  real, intent(inout) :: wexces(ilg) !<
   real, intent(inout) :: fdtbnd(ilg) !<
   real, intent(in) :: wadd  (ilg) !<
   real, intent(in) :: tadd  (ilg) !<
@@ -170,7 +170,7 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   !
   integer, intent(in)              :: isand (ilg,ig) !<
   integer, intent(inout)              :: igrn  (ilg) !<
-  integer, intent(in)              :: igrd  (ilg) !<
+  integer, intent(inout)              :: igrd  (ilg) !<
   integer, intent(inout)              :: ifill (ilg) !<
   integer, intent(in)              :: izero (ilg) !<
   integer, intent(inout)              :: lzf   (ilg) !<

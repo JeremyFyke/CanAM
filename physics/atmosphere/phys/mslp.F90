@@ -18,9 +18,9 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   !
   use phys_consts, only : grav, rgas
   implicit none
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg) :: pmsl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tl !< Variable description\f$[units]\f$

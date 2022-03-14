@@ -13,7 +13,7 @@
 !
 !  Local variable declarations
 !
-   integer   :: nml_read_status, istatus
+   integer   :: nml_read_status
    character(len=128) :: line
 !
 !    Assign default values for the em_scenario_cfgs namelist variables
@@ -120,8 +120,6 @@
       integer,          intent(in) :: funit, onode  !
       integer,          intent(in) :: read_status
       character(len=*), intent(in) :: nml_S
-
-      integer :: nml_read_status
 
       em_nml_check = 1
 

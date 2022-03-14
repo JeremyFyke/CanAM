@@ -107,7 +107,7 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   real, intent(in), dimension(ilg) :: af1v !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: af2v !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: amhv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilg) :: ilwcp   !< Tracer index for cloud liquid water \f$[unitless]\f$
   integer, intent(inout), dimension(ilg) :: ichem !< Variable description\f$[units]\f$
   logical, intent(inout), dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$

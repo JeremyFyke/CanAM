@@ -66,7 +66,7 @@
               ioco,iocy,ilg,il1,il2,ilev,lev,ntrac,dtadv)
       call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,dtadv,kount, &
                 throw(1,2),gtrowbs, &
-                ustarbs,phys_arrays%gtrot(1,iowat),pressg,dshj,phys_arrays%dmsorow,phys_arrays%edmsrow, &
+                ustarbs,phys_arrays%gtrot(:,iowat),pressg,dshj,phys_arrays%dmsorow,phys_arrays%edmsrow, &
                 shj,phys_arrays%sicnrow,phys_arrays%edsorow,phys_arrays%edslrow,zspdso,zspdsbs, &
                 phys_arrays%flndrow,fwatrow,fnrol, &
                 phys_arrays%spotrow,phys_arrays%st01row, &

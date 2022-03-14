@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                   thflx,cdm,cvsg,sigma,pressg,x, &
-                   dt,tice,msg,il1,il2,ilg,ilev, &
+                   thflx,cdm,cvsg,sigma,pressg, &
+                   dt,msg,il1,il2,ilg,ilev, &
                    lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
@@ -101,7 +101,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: tice
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -121,7 +120,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
@@ -212,6 +210,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   !     * internal work array.
   !
+  real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   !

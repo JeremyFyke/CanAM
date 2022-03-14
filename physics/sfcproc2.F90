@@ -495,29 +495,29 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg)     :: algdvrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg)     :: algdnrot !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg,ntld,ignd) :: tgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thlqrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thicrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thlqrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thicrot !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld) :: tpndrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: zpndrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: tbasrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: tvrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: wvlrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: wvfrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: ttrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: mvrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: tacrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: qacrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tpndrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: zpndrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tbasrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tvrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: wvlrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: wvfrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: ttrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: mvrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tacrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: qacrot !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im) :: anrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: tnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: rhonrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: fnrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: fnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: snorot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: gtrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: farerot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,im) :: wsnorot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: wsnorot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: refrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
@@ -534,7 +534,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,nbs) :: csalrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nbs) :: salbrol !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld,4) :: tsfsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,4) :: tsfsrot !< Variable description\f$[units]\f$
   !
   !     * grid-averaged versions of land surface prognostic variables (output).
   !
@@ -593,26 +593,26 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg,ntld,ican) :: cmasrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ican) :: rootrot !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld,ignd) :: porgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: dlzwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thrrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thmrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: birot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: psisrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: grksrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thrarot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: hcpsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tcsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thfcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thlwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: psiwrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: zbtwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: porgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: dlzwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thrrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: birot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: psisrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: grksrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thrarot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: hcpsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tcsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thfcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thlwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: psiwrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: zbtwrot !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ntld)      :: drnrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld)      :: socirot !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ntld,ignd) :: sandrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntld,ignd) :: clayrot !< Variable description\f$[units]\f$
@@ -771,80 +771,80 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !
-  real, intent(in), dimension(ilg,ntld,ican,ignd) :: rmatcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem,ignd) :: rtctmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican,ignd) :: rmatcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem,ignd) :: rtctmrot !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,ntld,icanp1) :: cfcanrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,icanp1) :: calvcrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,icanp1) :: calicrot !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg,ntld,ican) :: ailcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ican) :: paicrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ican) :: slaicrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ican) :: zolncrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ican) :: cmascrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: ailcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: paicrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: slaicrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: zolncrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: cmascrot !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg,ntld,ictem) :: fcancrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: todfcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: ailcgrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: slairot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: co2cg1rot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: co2cg2rot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: co2cs1rot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: co2cs2rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: fcancrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: todfcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: ailcgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: slairot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: co2cg1rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: co2cg2rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: co2cs1rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: co2cs2rot !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg,ntld) :: cfluxcsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: cfluxcgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: cfluxcsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: cfluxcgrot !< Variable description\f$[units]\f$
   !
   !     * input fields to main ctem routine from average over
   !     * coupling period of previous coupling cycle.
   !
-  real, intent(in), dimension(ilg,ntld,ignd) :: tbarrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tbarcrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tbarcsrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tbargrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: tbargsrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thliqcrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thliqgrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ignd) :: thicecrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tbarrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tbarcrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tbarcsrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tbargrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: tbargsrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thliqcrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thliqgrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ignd) :: thicecrtl !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld,ictem) :: ancsrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: ancgrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: rmlcsrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: rmlcgrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: ancsrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: ancgrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: rmlcsrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: rmlcgrtl !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld) :: tartl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: fsnowrtl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: tcanortl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: tcansrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tartl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: fsnowrtl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tcanortl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: tcansrtl !< Variable description\f$[units]\f$
   !
   !     * input/output fields from main ctem routine.
   !
-  real, intent(in), dimension(ilg,ntld,ictemp1) :: soilcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictemp1) :: litrcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: rootcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: stemcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: gleafcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: bleafcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: fallhrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: posphrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: leafsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: growtrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: lastrrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: lastsrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: thisylrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: stemhrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: roothrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,2) :: tempcrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: rootdrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: ailcbrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: bmasvrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: veghrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictemp1) :: soilcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictemp1) :: litrcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: rootcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: stemcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: gleafcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: bleafcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: fallhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: posphrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: leafsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: growtrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: lastrrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: lastsrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: thisylrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: stemhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: roothrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,2) :: tempcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: rootdrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: ailcbrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: bmasvrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: veghrot !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ntld) :: cvegrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: cdebrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: chumrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld) :: fcolrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: cvegrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: cdebrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: chumrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld) :: fcolrot !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg) :: cvegrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdebrow !< Variable description\f$[units]\f$
@@ -911,8 +911,8 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * ctem pft fractions.
   !
-  real, intent(in), dimension(ilg,ntld,ictem) :: prefrot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntld,ictem) :: newfrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: prefrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ictem) :: newfrot !< Variable description\f$[units]\f$
   !
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
   !
@@ -925,34 +925,34 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * lake i/o fields:
   !
-  real, intent(in), dimension(ilg)     :: lrimrow !<
-  real, intent(in), dimension(ilg)     :: lrinrow !<
+  real, intent(in),    dimension(ilg)     :: lrimrow !<
+  real, intent(in),    dimension(ilg)     :: lrinrow !<
   real, intent(inout), dimension(ilg)     :: luimrow !<
   real, intent(inout), dimension(ilg)     :: luinrow !<
-  real, intent(in), dimension(ilg)     :: ldmxrow !<
-  real, intent(in), dimension(ilg)     :: lzicrow !<
+  real, intent(inout), dimension(ilg)     :: ldmxrow !<
+  real, intent(inout), dimension(ilg)     :: lzicrow !<
   !
 #if defined (cslm)
 !
-real, intent(in), dimension(ilg)     :: delurow !<
-real, intent(in), dimension(ilg)     :: dtmprow !<
-real, intent(in), dimension(ilg)     :: expwrow !<
-real, intent(in), dimension(ilg)     :: gredrow !<
-real, intent(in), dimension(ilg)     :: rhomrow !<
-real, intent(in), dimension(ilg)     :: t0lkrow !<
-real, intent(in), dimension(ilg)     :: tkelrow !<
-real, intent(in), dimension(ilg)     :: nlklrow !<
-real, intent(in), dimension(ilg,nlklm) :: tlakrow !<
+real, intent(inout), dimension(ilg)       :: delurow !<
+real, intent(inout), dimension(ilg)       :: dtmprow !<
+real, intent(inout), dimension(ilg)       :: expwrow !<
+real, intent(inout), dimension(ilg)       :: gredrow !<
+real, intent(inout), dimension(ilg)       :: rhomrow !<
+real, intent(inout), dimension(ilg)       :: t0lkrow !<
+real, intent(inout), dimension(ilg)       :: tkelrow !<
+real, intent(in)   , dimension(ilg)       :: nlklrow !<
+real, intent(inout), dimension(ilg,nlklm) :: tlakrow !<
 
-real, intent(inout), dimension(ilg)     :: flglrow !<
-real, intent(inout), dimension(ilg)     :: fnlrow !<
-real, intent(inout), dimension(ilg)     :: fsglrow !<
-real, intent(inout), dimension(ilg)     :: hfclrow !<
-real, intent(inout), dimension(ilg)     :: hfllrow !<
-real, intent(inout), dimension(ilg)     :: hfslrow !<
-real, intent(inout), dimension(ilg)     :: hmflrow !<
-real, intent(inout), dimension(ilg)     :: pilrow !<
-real, intent(inout), dimension(ilg)     :: qflrow !<
+real, intent(inout), dimension(ilg)       :: flglrow !<
+real, intent(inout), dimension(ilg)       :: fnlrow !<
+real, intent(inout), dimension(ilg)       :: fsglrow !<
+real, intent(inout), dimension(ilg)       :: hfclrow !<
+real, intent(inout), dimension(ilg)       :: hfllrow !<
+real, intent(inout), dimension(ilg)       :: hfslrow !<
+real, intent(inout), dimension(ilg)       :: hmflrow !<
+real, intent(inout), dimension(ilg)       :: pilrow !<
+real, intent(inout), dimension(ilg)       :: qflrow !<
 #endif
 
 #if defined (flake)
@@ -972,8 +972,8 @@ real, intent(in), dimension(ilg)     :: lzsnrow !<
   real, intent(inout), dimension(ilg,im) :: fsdrot !<
   real, intent(inout), dimension(ilg,im) :: csdrot !<
   real, intent(inout), dimension(ilg,im) :: csfrot !<
-  real, intent(inout), dimension(ilg) :: gtarow !<
-  real, intent(inout), dimension(ilg) :: hsearol !<
+  real, intent(inout), dimension(ilg)    :: gtarow !<
+  real, intent(inout), dimension(ilg)    :: hsearol !<
 
   integer, intent(in), dimension(ilg) :: ilsl !<
   integer, intent(in), dimension(ilg) :: jl !<

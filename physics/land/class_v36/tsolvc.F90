@@ -184,17 +184,17 @@ subroutine tsolvc(isnow,fi, &
   real, intent(inout) :: qmeltg(ilg) !<
   real, intent(inout) :: raican(ilg) !<
   real, intent(inout) :: snocan(ilg) !<
-  real, intent(in) :: cdh   (ilg) !<
-  real, intent(in) :: cdm   (ilg) !<
-  real, intent(in) :: rib   (ilg) !<
+  real, intent(inout) :: cdh   (ilg) !<
+  real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: rib   (ilg) !<
   real, intent(inout) :: tac   (ilg) !<
   real, intent(inout) :: qac   (ilg) !<
-  real, intent(in) :: cflux (ilg) !<
-  real, intent(in) :: ftemp (ilg) !<
-  real, intent(in) :: fvap  (ilg) !<
-  real, intent(in) :: ilmo  (ilg) !<
-  real, intent(in) :: ue    (ilg) !<
-  real, intent(in) :: h     (ilg) !<
+  real, intent(inout) :: cflux (ilg) !<
+  real, intent(inout) :: ftemp (ilg) !<
+  real, intent(inout) :: fvap  (ilg) !<
+  real, intent(inout) :: ilmo  (ilg) !<
+  real, intent(inout) :: ue    (ilg) !<
+  real, intent(inout) :: h     (ilg) !<
   real, intent(inout) :: qfcf  (ilg) !<
   real, intent(inout) :: qfcl  (ilg) !<
   real, intent(inout) :: htcc  (ilg) !<
@@ -281,8 +281,8 @@ subroutine tsolvc(isnow,fi, &
   real, intent(inout) :: ailcg(ilg,ictem) !<
   real, intent(in) :: fcanc(ilg,ictem) !<
   real, intent(in) :: co2conc(ilg) !<
-  real, intent(in) :: co2i1(ilg,ictem) !<
-  real, intent(in) :: co2i2(ilg,ictem) !<
+  real, intent(inout) :: co2i1(ilg,ictem) !<
+  real, intent(inout) :: co2i2(ilg,ictem) !<
   real, intent(in) :: coszs(ilg) !<
   real, intent(in) :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: xdiffus(ilg) !<
@@ -290,7 +290,7 @@ subroutine tsolvc(isnow,fi, &
   real, intent(in) :: rmatctem(ilg,ictem,ig) !<
   real, intent(in) :: fcancmx(ilg,ictem) !<
   real, intent(inout) :: anveg(ilg,ictem) !<
-  real, intent(in) :: rmlveg(ilg,ictem) !<
+  real, intent(inout) :: rmlveg(ilg,ictem) !<
   real, intent(in) :: thliq(ilg,ig) !<
   real, intent(in) :: fieldsm(ilg,ig) !<
   real, intent(in) :: wiltsm(ilg,ig) !<
@@ -328,10 +328,10 @@ subroutine tsolvc(isnow,fi, &
   real, intent(inout) :: qstor (ilg) !<
   real, intent(inout) :: a     (ilg) !<
   real, intent(inout) :: b     (ilg) !<
-  real, intent(in) :: lzz0  (ilg) !<
-  real, intent(in) :: lzz0t (ilg) !<
-  real, intent(in) :: fm    (ilg) !<
-  real, intent(in) :: fh    (ilg) !<
+  real, intent(inout) :: lzz0  (ilg) !<
+  real, intent(inout) :: lzz0t (ilg) !<
+  real, intent(inout) :: fm    (ilg) !<
+  real, intent(inout) :: fh    (ilg) !<
   real, intent(inout) :: wzero (ilg) !<
   real, intent(inout) :: xevapm(ilg) !<
   real, intent(inout) :: dcflxm(ilg) !<

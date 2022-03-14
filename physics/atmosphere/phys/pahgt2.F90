@@ -17,19 +17,14 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !     *                                height at model levels.
   !
   implicit none
-  real, intent(inout) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ilevm
-  integer, intent(inout) :: ilevp1  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: ilt
-  integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: rog
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevp1  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   !
   real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
@@ -55,6 +50,12 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  !
+  integer :: i
+  integer :: ilevm
+  integer :: ilt
+  integer :: l
+  real :: rog
   !
   integer*4 :: len
   integer :: machine

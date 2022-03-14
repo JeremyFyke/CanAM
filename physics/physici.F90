@@ -646,9 +646,9 @@ subroutine physici(jlat, qg,     tg,     xg,     ug,     vg, pressg, wg, &
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev)       :: ug !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: utg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev)       :: utg !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev)       :: vg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: vtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev)       :: vtg !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev)       :: tg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev)       :: ttg !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev)       :: wg !< Variable description\f$[units]\f$
@@ -1088,7 +1088,6 @@ real,dimension(ilg) :: abstrol_r !<
   real,   dimension(ilg)              :: qfsrol !<
   real,   dimension(ilg)              :: wstrol !<
   real,   dimension(ilg)              :: gustrol !<
-  real,   dimension(ilg)              :: chtop !<
   real,   dimension(ilg)              :: pmsl !<
   real,   dimension(ilg)              :: dummy2 !<
   real,   dimension(ilg)              :: rainls !<
@@ -1669,7 +1668,7 @@ real :: eplaunch
     !
     do n = 1, ntrac
       if (modl_tracers(n)%srf == 1) then
-        call intfld (phys_arrays%xsfxrow(1,n), phys_arrays%xsfxrol(1,n), &
+        call intfld (phys_arrays%xsfxrow(:,n), phys_arrays%xsfxrol(:,n), &
                      il1, il2, ilg, delt, gmt, iday, mdayt)
       end if
     end do
@@ -1686,7 +1685,7 @@ real :: eplaunch
   ! this section), the type of input data used for sfemrow requires greater
   ! flexibility in which interpolation is called.
     do n = 1, nsfcem
-      call intfld (phys_arrays%sfemrow(1,n), phys_arrays%sfemrol(1,n), &
+      call intfld (phys_arrays%sfemrow(:,n), phys_arrays%sfemrol(:,n), &
                    il1, il2, ilg, delt, gmt, iday, mdayt)
     enddo
 
@@ -2554,9 +2553,7 @@ real :: eplaunch
 !     * few numbers.
 
          do ii = 1, 30
-            call kissvec(phys_arrays%iseedrow(1,1),phys_arrays%iseedrow(1,2), &
-                    phys_arrays%iseedrow(1,3),phys_arrays%iseedrow(1,4), &
-                    randumb,il1,il2,ilg)
+            call kissvec(phys_arrays%iseedrow, randumb, il1, il2, ilg)
          end do
 
 !        * define the information needed to describe the subgrid-scale
@@ -4040,7 +4037,7 @@ real :: eplaunch
 
                phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
                phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-               phys_arrays%farerot,    pressg,    chtop,     zspd,    phys_arrays%flndrow, &
+               phys_arrays%farerot,    pressg,    zspd,    phys_arrays%flndrow, &
                phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
                utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
                sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &
@@ -4064,7 +4061,7 @@ real :: eplaunch
 
                phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
                phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-               phys_arrays%farerot,    pressg,    chtop,     zspd,   phys_arrays%flndrow, &
+               phys_arrays%farerot,    pressg,    zspd,   phys_arrays%flndrow, &
                phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
                utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
                sgbj,       shtxkj,    shxkj,     shtj,    shtj(1,2), &

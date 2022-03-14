@@ -43,14 +43,11 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !     *////////////// sgb(5)=1. ////////////////////////////////////////
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: if
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: is
-  integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: nc4to8
+  integer, intent(in) :: if
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: is
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
@@ -71,6 +68,9 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
+  integer :: nc4to8
   !-----------------------------------------------------------------------
   !     * momentum mid layer temperatures.
   !
@@ -104,7 +104,7 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   end do ! loop 550
   return
   !-----------------------------------------------------------------------
-end
+end subroutine tgcal2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

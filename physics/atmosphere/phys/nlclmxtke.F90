@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
-                           shflx,thflx,cdm,cvsg,sigma,pressg,x, &
-                           dt,tice,msg,il1,il2,ilg,ilev, &
+                           shflx,thflx,cdm,cvsg,sigma,pressg, &
+                           dt,msg,il1,il2,ilg,ilev, &
                            lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                            qint,tvppbl,tau,xint,sxflx, &
                            bcr,zer,qtn,hmnn, &
@@ -103,7 +103,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: tice
   !
   real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -121,7 +120,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg) :: thflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
@@ -219,6 +217,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, dimension(ilg) :: hmnnef !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ustar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wstar !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

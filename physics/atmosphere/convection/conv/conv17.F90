@@ -308,22 +308,22 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)     , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
+  real, dimension(ilg,nwflx), intent(out)           :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -349,7 +349,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
 
   real, intent(in)  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$

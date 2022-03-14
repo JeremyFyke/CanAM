@@ -40,13 +40,11 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !     * sht(6)=shb(5)=1. /////////////////////////////// tshb(6)
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: if
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: is
-  integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: if
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: is
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
@@ -68,6 +66,8 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
   !-----------------------------------------------------------------------
   !     * mid layer temperatures, with extra one at top.
   !
@@ -104,7 +104,7 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine thcal4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

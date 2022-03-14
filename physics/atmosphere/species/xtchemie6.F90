@@ -148,9 +148,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   !
   !     * optional diagnostic arrays under control of "isvchem":
   !
-  real, intent(in), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
   ! Field required for wet deposition of gas-phase chemical species:
   real, intent(out), dimension(ilg,nwflx) :: wflxrow

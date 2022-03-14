@@ -11,11 +11,15 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   !
   implicit none
 
-  real, intent(inout) :: reff0
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i
+  real, intent(in) :: reff0
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in)  :: zsnmin !< Variable description\f$[units]\f$
+  real, intent(in)  :: zsnmax !< Variable description\f$[units]\f$
+  real, intent(in)  :: gcmin !< Variable description\f$[units]\f$
+  real, intent(in)  :: gcmax !< Variable description\f$[units]\f$
   !
   !     * input/output arrays.
   !
@@ -25,14 +29,6 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
-  real, parameter :: spcmin = 1.157407407e-8
-  real, parameter :: tauinf = 1.e+20
-  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(in)  :: zsnmin !< Variable description\f$[units]\f$
-  real, intent(in)  :: zsnmax !< Variable description\f$[units]\f$
-  real, intent(in)  :: gcmin !< Variable description\f$[units]\f$
-  real, intent(in)  :: gcmax !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -46,6 +42,10 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
+  real, parameter :: spcmin = 1.157407407e-8
+  real, parameter :: tauinf = 1.e+20
   !------------------------------------------------------------------------------
   do i = il1,il2
     if (gcrow(i) > gcmin .and. gcrow(i) < gcmax) then

@@ -16,7 +16,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
                    !
                    gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
                    gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                   farerot, pressg,    crh,   zspd,   flnd, &
+                   farerot, pressg,    zspd,   flnd, &
                    cqfxrow,chfxrow,utendcv,vtendcv, &
                    utendgw,vtendgw,   tsgb,     tf,    sgj, &
                    sgbj, shtxkj,  shxkj,   shtj,   shbj, &
@@ -301,7 +301,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real, intent(in), dimension(ilg) :: qfsagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hfsagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg) :: crh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zspd !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
@@ -451,7 +450,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real   , parameter :: beem = 10.0
   real   , parameter :: alfah = 1.0
   real   , parameter :: dvmins = 7.9
-  real   , parameter :: tice = 253.
   integer, parameter :: msg = 0
   !
   real, parameter :: prandtl_min = 1.
@@ -780,8 +778,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
                  qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                 pressg,crh,ztmst, &
-                 tice,msg,il1,il2,ilg,ilev, &
+                 pressg,ztmst, &
+                 msg,il1,il2,ilg,ilev, &
                  lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &

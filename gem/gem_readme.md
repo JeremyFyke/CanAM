@@ -2,7 +2,7 @@
 
 **WARNING** : this document and code is in alpha. There are no guarantees whatsoever!
 
-These are initial instructions to attempt to compile CanAM5-GEM off the `canam_gem` branch.
+These are initial instructions to attempt to compile CanAM5-GEM off the `develop_canesm` branch.
 
 1. **Basic profile setup.**
     See One-time setup below
@@ -14,11 +14,11 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     # note that we clone down the super repo for dependencies in the CanDIAG and CanCPL repos
     git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git mytest
 
-    # checkout the canam gem development branch
+    # checkout the CanESM5 development branch
     cd mytest
-    git scheckout canam_gem     # note the 's'
+    git scheckout develop_canesm     # note the 's'
     ```
-    This pulls down the CanESM5 super-repo from the central repo. and checks out the `canam_gem` branch.
+    This pulls down the CanESM5 super-repo from the central repo. and checks out the `develop_canesm` branch.
     You might use your fork instead in future.
 
 3. **Setup for compilation**
@@ -26,7 +26,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
 
     ```bash
      cd CanAM
-     . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.0 # set GEM environment
+     . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.1 # set GEM environment
 
     # Where the build is done. Change as appropriate for you. Gets large!
     export storage_model=/space/hall3/work/eccc/crd/ccrn/users/ncs001/storage_model/
@@ -41,32 +41,23 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     ```
 
 
-5. **Lunch with maestro**
+5. **Setup the maestro suite and lunch with maestro**
 
     ```bash
-    cd ~/.suites/gem/5.1.0
-    ln -sfn /home/ords/crd/ccrn/$USER/mytest/CanAM/gem/maestrofiles mytest
-    cd mytest
+    mkdir -p ~/.suites/gem/5.1.1
+    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs maestrofiles/ ~/.suites/gem/5.1.1/mytest
+    cd ~/.suites/gem/5.1.1/mytest
     export SEQ_EXP_HOME=$(pwd)
-    mkdir hub listings sequencing logs
+    mkdir -p hub listings sequencing logs
     makelinks -f
 
-    #
-    cd ~/.suites/gem/5.1.0/mytest; bin/start_exp $PWD
+    # Lunch the run with maestro
+    bin/start_exp $PWD
 
     # If you want to launch xflow at a later time after the initial launch
-    xflow -exp ~/.suites/gem/5.1.0/mytest &
+    xflow -exp ~/.suites/gem/5.1.1/mytest &
     ```
 
-6. **Create links to run CCCma pooling/ploting job string**
-
-   ```bash
-   cd ~/bin
-
-   ln -sf ~ryj001/bin/plotmix15gu.dk         # plotmix deck on GU grid
-   ln -sf ~ryj001/bin/anomaly15gu.dk         # anomaly deck on GU grid
-   ln -sf ~ryj001/bin/heatrans16.dk          # standard deck, nothing changed
-   ```
 ### One-time setup
 
 The nominal things you need are, in `~./profile` make sure you have ORDENV setup, eg:

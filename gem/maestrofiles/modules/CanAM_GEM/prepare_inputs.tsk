@@ -13,6 +13,12 @@ cp ${TASK_INPUT}/outcfg ${TASK_WORK}/outcfg.out
 
 # set delt (time step of model run)
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_dt=${CanAM_delt}
+
+# Set initial model run start datetime
+run_start_yyyymm=$(printf "%04d%02d" ${run_start_time%%:*} ${start_time##*:})
+CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/run_start_s=\'${CANAM_STRT_DT}\'
+
 ## set issp (output frequency of dynamic variables
 #${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/issp=\'${issp}\'
 ## get israd (output frequency of accumulated variables

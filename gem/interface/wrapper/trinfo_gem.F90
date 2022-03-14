@@ -24,7 +24,7 @@
 
    ! -- Local variables
    integer :: err
-   integer :: ind, nn, nt, ntt, i, nn1, nn2
+   integer :: ind, nn, nt, ntt, nn1, nn2
    integer :: phs, adv, srf, wet, dry, cch, ic
    integer :: out_funit !< Output file's (for tracers info) file unit
    real    :: xref, xpow, mw_lcl, bndc

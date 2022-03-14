@@ -225,10 +225,6 @@ module phy_options
    namelist /physics_cfgs_p/ lmam
 #endif
 !
-   logical, save, public           :: canam_mach_l = .true.
-   namelist /physics_cfgs/ canam_mach_l
-   namelist /physics_cfgs_p/ canam_mach_l
-!
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin
    namelist /physics_cfgs_p/ qmin
@@ -267,6 +263,17 @@ module phy_options
    !-------------------------------------------------------------
    namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd, tr_min
 
+   !-------------------------------------------------------------
+   !--- Set up namelists to hold general CanAM-GEM settings
+   !-------------------------------------------------------------
+   ! Logical to control CanAM-GEM-MACH
+   logical           :: canam_mach_l = .false.
+   ! Logical to indicate if model execution is an initialization run
+   logical           :: canam_init_run_l = .true.
+   ! CanAM run starting date (YYYYMMDD.HHMMSS)
+   character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
+!
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l
 
  contains
 

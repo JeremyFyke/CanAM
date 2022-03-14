@@ -30,7 +30,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use physics_mod,  only : physici
   use tracers_info_mod, only: modl_tracers
   use phys_consts, only : pi, grav, rgas
-  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt
+  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
+                              phys_step_kount
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd
   use msizes,    only : ilev, levs, ntrac, ntraca, ntracn, ntld
@@ -278,11 +279,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 !#include cosp_defs
 !#endif
   !
-  !     * define whether running with CanAM-MACH or not.
-  !
-  options%canam_mach = canam_mach_l
-
-  !
   !     * initial preparation.
   !
   dtadv   = delt
@@ -397,7 +393,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      nazmth,   nhar,                                                    &
        lmam,   lcsw,   lclw, lscosp,                                    &
        icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau, &
-       dtadv,  kount,    gmt,                                           &
+       dtadv,  phys_step_kount,    gmt,                                           &
          nk,      1, ni,  itrac, phys_arrays)
   !======================================================================
   do k=1,nk-1

@@ -94,6 +94,8 @@ contains
       character(len=1024) :: msg_S, namelist_S, name_S
       integer :: istat, unf
       integer :: mynode
+
+      integer, external :: canam_nml
       !----------------------------------------------------------------
       m_istat = RMN_ERR
       name_S = '(phy_nml)'
@@ -136,31 +138,7 @@ contains
 
       call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
 
-       !# Read CanAM's PHYS_PARM namelists
-      call init_phys_parm(unf, mynode)
-
-      ! * read CAnAM's aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelists
-      call init_em_scenarios(unf, mynode)
-
-       !# Read CanAM's surface tile info from the Namelist
-      call sfc_tileinfo(unf, mynode)
-
-      !  Read the tracer_config input namelist
-      rewind(unf)
-      read(unf, nml = tracer_config, iostat = istat)
-      namelist_S = ' &tracer_config'
-      if (istat > 0) then
-         backspace(unf)
-         read(unf, '(a)') name_S
-         write(msg_S, '(a,a,a,a)') '(phy_nml): Error in reading namelist ', &
-                                    trim(namelist_S), &
-                                    'Invalid line is: ', trim(name_S)
-         call msg(MSG_ERROR, msg_S)
-      else if (istat < 0) then
-         write(msg_S,'(a,a,a,a)') trim(name_S), &
-              trim(namelist_S), ' not available in file: ', trim(m_namelist)
-         call msg(MSG_ERROR, msg_S)
-      end if
+      istat = min(canam_nml(unf, mynode), m_istat)
 
       istat = fclos(unf)
       !----------------------------------------------------------------

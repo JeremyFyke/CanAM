@@ -21,7 +21,7 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
   # ploting string
   chunk=$(echo ${pool_start}_${pool_stop}|sed 's/:/m/g')
   ${TASK_BIN}/cccjob --out=${runid}_plotjob --job="${TASK_INPUT}/plotdef" runid=${runid} datatype="gridsig" \
-         chunk=$chunk resol="128_64"  uxxx=ma pool_uxxx=pa RUNPATH=${RUNPATH} \
+         chunk=$chunk resol=${resol}  uxxx=ma pool_uxxx=pa RUNPATH=${RUNPATH} \
          run_start_year=${run_start_time} run_start_month=${RUNCYCLE_start_month} \
          run_stop_year=${run_stop_time} run_stop_month=${RUNCYCLE_stop_month}
 

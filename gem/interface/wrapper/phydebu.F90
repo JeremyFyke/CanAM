@@ -20,13 +20,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo
+   use phy_options, only: delt, jdateo, canam_mach_l
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
-   use agcm_types_mod, only : agcm_config_type, phys_dims
+   use agcm_types_mod, only : agcm_config_type, phys_dims, phys_options
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
@@ -182,6 +182,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! Set dimension over-rides
    phys_dims%ilg = p_ni
    phys_dims%ilev = p_nk -1
+  !
+  !* define whether running with CanAM-MACH or not.
+  ! (Set here until phys_options is fully configurable via input namelist
+   phys_options%canam_mach = canam_mach_l
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !

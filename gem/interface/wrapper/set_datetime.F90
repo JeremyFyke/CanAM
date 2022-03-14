@@ -8,14 +8,15 @@
  subroutine set_datetime (F_stepcount, F_dt)
    use phy_options, only: jdateo, &
                           lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp
+                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                          run_start_s
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon, mynode
+   use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
-   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
+   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use sdet_mod, only : sdet4
 
    !GEMDYN module
@@ -26,7 +27,7 @@
    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
    real,    intent(in) :: F_dt            !< Time step length (secs)
 
-   integer(kind=8) :: jdatev
+   integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical :: lsday
    logical, save:: first_call_L = .true.
@@ -127,6 +128,14 @@
 !
 
    if (first_call_L) then
+    ! Set the initial physics step count
+    ! TODO: Below assumes an initialization run, which starts with phys_step_kount=0,
+    !       needs to make provision for non-initialization run.
+      jdate_init = jdate_from_print(run_start_s)
+      phys_step_kount = int(jdatev - jdate_init) / nint(delt)
+      kstart = phys_step_kount
+      if (mynode == 0) write (*, *) 'Initial physics step count = ', phys_step_kount
+
       icsw   =max(1,nint( icsw/delt))  ! 1 hour
       iclw   =max(1,nint( iclw/delt))  ! 1 hour
       isbeg  =max(1,nint( isbeg/delt)) ! 1 day
@@ -135,12 +144,14 @@
       issp   =max(1,nint( issp/delt))  ! 1/2 day
       istr   =max(1,nint( istr/delt))  ! 1 day
 
-      kstart = F_stepcount
-
       ! Save the TRACERS_INFO file is a suitable output directory
       if (mynode == 0) then
          call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
       end if
+
+   else
+      ! Increment physics step count
+      phys_step_kount = phys_step_kount + 1
    endif
 
    call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &

@@ -1162,24 +1162,11 @@ real, intent(in), dimension(ilg)     :: lzsnrow !<
 ! Gas-phase chemistry
 ! Work arrays for CLASS variables when calculating dry deposition. Values are
 ! returned by calls to classa.F90 and classt.F90.
-  real, dimension(ilgm,4) :: vdragat, vdrbgat, vdrcgat  !<
-  real, dimension(ilgm) :: vdlagat, vdlsgat  !<
+  real, dimension(ilgm,4) :: vdragat  !<
 ! Local work arrays for calculation of dry deposition
   real, dimension(ilgm,nvdep) :: vdepgat  !< velocity for gas-phase chemistry
   real, dimension(ilgm)       :: vdsfgat  !< velocity for gas-phase chemistry
-  integer :: nvdland
   !
-  !     * arrays defined to pass information between the three major
-  !     * subsections of class ("CLASSA", "CLASST" and "CLASSW").
-  !
-  ! FLAG: These are only defined because they are passed into call to vdep2
-  !       (in lakes component), but not defined/used.
-  real, dimension(ilgm) :: fc !<
-  real, dimension(ilgm) :: fg !<
-  real, dimension(ilgm) :: fcs !<
-  real, dimension(ilgm) :: fgs !<
-  real, dimension(ilgm) :: frainc !<
-  real, dimension(ilgm) :: fsnowc !<
 
   real, dimension(ilgm) :: qlwavg ! also used outside of land component.
   !===========================================================================
@@ -1990,7 +1977,7 @@ real, parameter :: zsnmax2=25.e-2 !<
 !       * calculate ground specific humidity over water/ice
 !       * for use in oiflux11.
 !
-      call qglake(qggat, gtgat, presgat, delt,ilgm,1,nmk)
+        call qglake(qggat, gtgat, presgat, delt,ilgm,1,nmk)
 !----------------------------------------------------------------
 !       * latent and sensible fluxes over lake water/ice.
 !
@@ -2004,21 +1991,6 @@ real, parameter :: zsnmax2=25.e-2 !<
                  zdmgat,  zdhgat,   zrfmgat, &
                  ilgm,1,nmk,jlat,islfd, vdragat )
 
-      if (switch_gas_chem) then
-!     * Calculate dry deposition velocities for the gas-phase chemistry species
-!     * over ocean/sea-ice points.
-        vdepgat(:,:) = 0.0
-        nvdland = 0
-        ! FLAG: 1) Note that vdep2 only needs vdragat, tagat, vmodgat, gcgat when
-        !          running over water/ice -- the CLASS variables are passed in but not used.
-        !       2) With CLASS/CTEM split out of sfcproc2, fc, fg, fcs, fgs, frainc, fsnowc
-        !          are declared (but not defined) just for this routine.
-        !       3) Bugfix: nml should be nmk for lakes.
-        call vdep2(vdepgat, vdsfgat, vdragat, vdrcgat, tagat, vmodgat, &
-                   gcgat, vdlagat, vdlsgat, fc, fg, fcs, fgs, frainc,  &
-                   fsnowc, nvdland,ilgm, 1, nmk, nvdep)
-                   !fsnowc, nvdland,ilgm, 1, nml, nvdep)
-      endif
 !----------------------------------------------------------------
         nice=0
         do k=1,nmk
@@ -2413,6 +2385,20 @@ real, parameter :: zsnmax2=25.e-2 !<
                       gtgat,   qggat, &
                       zdmgat,  zdhgat,   zrfmgat, &
                       ilgm,1,nmw,jlat,islfd, vdragat )
+
+    if (switch_gas_chem) then
+!     * Calculate dry deposition velocities for the gas-phase chemistry species
+!     * over ocean/sea-ice points.
+       call vdep2(vdepgat, vdragat, tagat, vmodgat, gcgat, ilgm, 1, nmw, nvdep)
+       !
+       do l = 1, nvdep
+         do k = 1, nmw
+           farea = farerot(iwmos(k),jwmos(k))
+           vddprow(iwmos(k),l) = vddprow(iwmos(k),l) + farea*vdepgat(k,l)
+         enddo
+       enddo
+
+    endif
     !----------------------------------------------------------------
     !        * lim2 sensitivity fields.
     !
@@ -2634,15 +2620,6 @@ real, parameter :: zsnmax2=25.e-2 !<
       end if
       drrow  (iwmos(k)) = drrow  (iwmos(k)) + drgat(k)*farea*saverad
     end do
-
-    if (switch_gas_chem) then
-      do l = 1, nvdep
-        do k = 1, nmw
-          farea = farerot(iwmos(k),jwmos(k))
-          vddprow(iwmos(k),l) = vddprow(iwmos(k),l) + farea*vdepgat(k,l)
-        enddo
-      enddo
-    endif
 
   end if ! nmw>0
   !-----------------------------------------------------------------

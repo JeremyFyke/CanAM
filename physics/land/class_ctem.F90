@@ -131,9 +131,20 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
 
   integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
+  integer, intent(in) :: ials
+  integer, intent(in) :: islfd
+  integer, intent(in) :: ISNOALB
+  integer, intent(in) :: itc
+  integer, intent(in) :: itcg
+  integer, intent(in) :: itg
+  integer, intent(in) :: izref
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real, intent(in) :: savebeg  !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real, intent(in) :: reff0_land
+  real, intent(in) :: zsnmax1
+  real, intent(in) :: zsnmax2
+  real, intent(in) :: zsnmin
 
   !*****************************************************************************
   !     * class (canadian land surface scheme)
@@ -535,7 +546,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: c3pfrow !< c3PftFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: c4pfrow !< c4PftFrac\f$[units]\f$
   real, intent(inout), dimension(ilg) :: clndrow !< cLand\f$[units]\f$
-
   !
   real, intent(in), dimension(ilg) :: wetfrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: wetsrow !< Variable description\f$[units]\f$
@@ -546,8 +556,28 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,ntld,ictem) :: prefrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,ictem) :: newfrot !< Variable description\f$[units]\f$
   !
-  integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,im) :: asvdrot !<
+  real, intent(in), dimension(ilg,im) :: asidrot !<
+  !
+  !     * atmospheric and grid-constant input variables.
+  !
+  real, intent(in), dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zbldrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
+  !
+  real, intent(inout), dimension(ilgm) :: pregat !<
 
+  integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
+  
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, dimension(ilg,nvdep), intent(inout) :: vddprow
@@ -561,14 +591,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: factadd
   real :: farea
   integer :: i
-  integer, intent(in) :: ials
   integer :: ib
-  integer, intent(in) :: islfd
-  integer, intent(in) :: ISNOALB
-  integer, intent(in) :: itc
-  integer, intent(in) :: itcg
-  integer, intent(in) :: itg
-  integer, intent(in) :: izref
   integer :: j
   integer :: k
   integer :: l
@@ -582,13 +605,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: ntend
   integer :: ntstart
   real :: reff0
-  real, intent(in) :: reff0_land
   real :: savectm
   real :: smf
   real :: vmodsbsk
-  real, intent(in) :: zsnmax1
-  real, intent(in) :: zsnmax2
-  real, intent(in) :: zsnmin
   !
   !     * arrays to calculate soil albedo.
   !
@@ -727,25 +746,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: zplggat !<
   real, dimension(ilgm) :: zplsgat !<
   !
-  real, intent(in), dimension(ilg,im) :: asvdrot !<
-  real, intent(in), dimension(ilg,im) :: asidrot !<
   real, dimension(ilgm) :: asvdgat !<
   real, dimension(ilgm) :: asidgat !<
   !
-  !     * atmospheric and grid-constant input variables.
-  !
-  real, intent(in), dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zbldrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: z0orrow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ggeorow !< Variable description\f$[units]\f$
 
@@ -760,7 +763,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: tagat !<
   real, dimension(ilgm) :: qagat !<
   real, dimension(ilgm) :: presgat !<
-  real, intent(inout), dimension(ilgm) :: pregat !<
   real, dimension(ilgm) :: padrgat !<
   real, dimension(ilgm) :: vpdgat !<
   real, dimension(ilgm) :: tadpgat !<
@@ -870,7 +872,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 ! Local work arrays for calculation of dry deposition
   real, dimension(ilgm,nvdep) :: vdepgat  !< velocity for gas-phase chemistry
   real, dimension(ilgm)       :: vdsfgat  !< velocity for gas-phase chemistry
-  integer :: nvdland
   !
   !     * arrays defined to pass information between the three major
   !     * subsections of class ("CLASSA", "CLASST" and "CLASSW").
@@ -1745,13 +1746,10 @@ real :: fcancsgat(ilgm,ictem) !<
     if (switch_gas_chem) then
     ! Calculate dry deposition velocities for the gas-phase chemistry species
     ! over land points.
-      vdepgat(:,:) = 0.0
-      vdsfgat(:)   = 0.0
-      nvdland = 1
 
-      call vdep2(vdepgat, vdsfgat, vdragat, vdrcgat, tagat, vmodgat, &
-                 gcgat, vdlagat, vdlsgat, fc, fg, fcs, fgs, frainc,  &
-                 fsnowc, nvdland, ilgm, 1, nml, nvdep)
+      call vdep2(vdepgat, vdragat, tagat, vmodgat, gcgat, ilgm, 1, nml, nvdep, &
+                 vdsfgat, vdrcgat, vdlagat, vdlsgat, fc, fg, fcs, fgs, frainc,  &
+                 fsnowc)
     endif
     !-----------------------------------------------------------------------
     !        * water budget calculations.

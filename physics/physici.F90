@@ -4133,7 +4133,7 @@ real :: eplaunch
                 phys_arrays%divbrow,phys_arrays%pdivrow,phys_arrays%dimbrow,phys_arrays%dicbrow,phys_arrays%revbrow, &
                 phys_arrays%prevrow,phys_arrays%rembrow,phys_arrays%recbrow,phys_arrays%rivbrow,phys_arrays%privrow, &
                 phys_arrays%rimbrow,phys_arrays%ricbrow, &
-                xrow,phys_arrays%sfrcrol,iaindt,ilg,ntrac,msgp2, &
+                xrow,phys_arrays%sfrcrol,iaindt,ilg,ntrac, &
                 il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                 ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                 qtn,hmn,rhc,hrow,wg,wsub,zmratep,zmlwc,zfsnow, &

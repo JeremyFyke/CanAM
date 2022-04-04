@@ -60,7 +60,7 @@ contains
   real, dimension(ilg,ilev), intent(inout)  :: qrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
-  real, dimension(ilg,lev, ntrac), intent(inout) :: xrow
+  real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
   real, dimension(ilg,ilev), intent(out) :: heatch
@@ -340,7 +340,7 @@ contains
   prx1 = 0.5 * pre90em * rdelt
   do k = ilev-1, ilev
     do i = il1, il2
-      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k-1)
+      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
     enddo
   enddo
 
@@ -356,7 +356,7 @@ contains
   prx1 = 0.5 * pre90em * rdelt
   do k = ilev-1, ilev
     do i = il1, il2
-      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k-1)
+      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
     enddo
   enddo
 

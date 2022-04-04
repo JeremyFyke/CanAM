@@ -162,7 +162,7 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
   real, intent(out), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nazmth) :: k_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$

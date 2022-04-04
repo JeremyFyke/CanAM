@@ -36,63 +36,54 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * from the pbl to its level of neutral buoyancy.
   !-------------------------------------------------------------------------
   implicit none
-  real, intent(in) :: a
-  real, intent(in) :: adef
-  real :: atmp
-  real, intent(in) :: b
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: dxdg
-  real, intent(in) :: eps1
-  real, intent(in) :: eps2
-  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
-  integer :: il
+  real,    intent(in) :: a
+  real,    intent(in) :: adef
+  real,    intent(in) :: b
+  real,    intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
+  real,    intent(in) :: eps1
+  real,    intent(in) :: eps2
+  real,    intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: msg
-  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rrl
-  real :: tpv
-  real :: tv
-  real, intent(in) :: tvfa
+  real,    intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real,    intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
+  real,    intent(in) :: rrl
+  real,    intent(in) :: tvfa
   !
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(inout),  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: buoy !< Variable description\f$[units]\f$
+  real*8, intent(in),     dimension(ilg,ilev) :: qf !< Variable description\f$[units]\f$
+  real*8, intent(in),     dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: qstc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: tc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: tdry !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: hmnc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev) :: tstar !< Variable description\f$[units]\f$
 
 
-  real*8, intent(inout),  dimension(ilg)              :: fcb !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg)      :: fcb !< Variable description\f$[units]\f$
 
-  real*8                                  :: zero
-  real*8                                  :: p999999
-  !
-  real, intent(in),    dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
-  real, intent(inout),    dimension(ilg,ilev)         :: fact !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg,ilev) :: tfe !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev) :: fact !< Variable description\f$[units]\f$
 
-  real, intent(in),    dimension(ilg)         :: hmnm !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)         :: qm !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)         :: mb !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg)      :: hmnm !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg)      :: qm !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg)      :: mb !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: ltm !< Variable description\f$[units]\f$
+  integer, intent(in),    dimension(ilg)      :: lmag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg)      :: lcl !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg)      :: iskip !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg)      :: ltm !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -107,10 +98,17 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
   !
-  data zero    / 0.     /
-  data p999999 /0.999999/
+  real*8, parameter                                  :: zero = 0.0
+  real*8, parameter                                  :: p999999 = 0.999999
+  !
+  !-----------------------------------------------------------------------
+  real :: atmp
+  real :: dxdg
+  integer :: il
+  integer :: l
+  real :: tpv
+  real :: tv
   !-----------------------------------------------------------------------
   !
   !    * calculate temperature of undiluted air parcel.

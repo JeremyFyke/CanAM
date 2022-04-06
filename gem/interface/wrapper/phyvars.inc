@@ -2464,20 +2464,20 @@ IF_BLOCK_END
 !
 IF_BLOCK(options%canam_mach)
 !
-  PHYVAR2D(n_ilmorol,         'VN=             N_ILMOROL ;ON=ILML ;VD=                                ILMOROL  Sampled inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=v0' )
+  PHYVAR2D(n_ilmorol,         'VN=             N_ILMOROL ;ON=ILML ;VD=                                ILMOROL  Sampled inverse of Monin-Obukhov roughness length [1/m] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_uerol,           'VN=               N_UEROL ;ON= UEL ;VD=                                             UEROL  Instantaneous friction velocity of air [m/s] ;VS=A                                ;VB=v0' )
+  PHYVAR2D(n_uerol,           'VN=               N_UEROL ;ON= UEL ;VD=                                             UEROL  Instantaneous friction velocity of air [m/s] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR3D(n_cndrol,          'VN=              N_CNDROL ;ON=CNDL ;VD=                                CNDROL  Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+  PHYVAR3D(n_cndrol,          'VN=              N_CNDROL ;ON=CNDL ;VD=                                CNDROL  Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_deprol,          'VN=              N_DEPROL ;ON=DEPL ;VD=                                     DEPROL  Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+  PHYVAR3D(n_deprol,          'VN=              N_DEPROL ;ON=DEPL ;VD=                                     DEPROL  Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 IF_BLOCK_END
 !
 IF_BLOCK(options%canam_mach .or. options%xtrals)
 !
-  PHYVAR3D(n_rainrol,         'VN=             N_RAINROL ;ON=RAIN ;VD=                                RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+  PHYVAR3D(n_rainrol,         'VN=             N_RAINROL ;ON=RAIN ;VD=                                RAINROL Instantaneous condensation and evaporation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_snowrol,         'VN=             N_SNOWROL ;ON=SNOW ;VD=                                     SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=v0' )
+  PHYVAR3D(n_snowrol,         'VN=             N_SNOWROL ;ON=SNOW ;VD=                                     SNOWROL Instantaneous removal and sublimation [(Kg/Kg)/sec] ;VS=T                                ;VB=p0' )
 IF_BLOCK_END
 !
 IF_BLOCK(options%xtrals)

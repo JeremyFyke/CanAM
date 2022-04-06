@@ -29,7 +29,15 @@ CANAM=${DIR}/../ ; export CANAM
 rpnphy=${CANAM}/gem/interface ; export rpnphy
 
 # First build CanAM-GEM library (libcccmaphy)
-cd ${CANAM}/gem/interface ; make distclean ; ./ouv_exp_canam ; make -j8 cccmaphy >../canam_build.log 2>&1
+cd ${CANAM}/gem/interface
+if [ -f Makefile ] ; then
+  make distclean
+fi
+./ouv_exp_canam ; make -j8 cccmaphy >../canam_build.log 2>&1
 
 # Now build the GEM executable
-cd ${CANAM}/gem ; make distclean ; ouv_exp_gem ; linkit ; make dep ; make -j obj ; make gemdm
+cd ${CANAM}/gem
+if [ -f Makefile ] ; then
+  make distclean
+fi
+ouv_exp_gem ; linkit ; make dep ; make -j obj ; make gemdm

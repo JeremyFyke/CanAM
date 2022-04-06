@@ -45,12 +45,12 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !
   use phys_consts, only : rgas, actfrc
   implicit none
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
   !     * output arrays...
   !

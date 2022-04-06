@@ -63,7 +63,7 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   real, intent(in), dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: ubot !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

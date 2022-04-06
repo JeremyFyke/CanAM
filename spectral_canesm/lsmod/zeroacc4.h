@@ -287,7 +287,6 @@ end do
       call pkzeros2(ttpcpak,ijpak,ilev)
       call pkzeros2(ttpppak,ijpak,ilev)
       call pkzeros2(ttpkpak,ijpak,ilev)
-      call pkzeros2(ttpnpak,ijpak,ilev)
 #endif
 #if (defined (tprhsc) || defined (radforce))
       call pkzeros2(ttpspak,ijpak,ilev)

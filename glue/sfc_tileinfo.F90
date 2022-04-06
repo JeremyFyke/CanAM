@@ -1,4 +1,3 @@
-#include "cppdef_config.h"
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -17,7 +16,6 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   integer, intent(in) :: nml_funit  !< Namelist input file unit
   integer, intent(in) :: mynode     !<
 
-  integer :: i
   integer :: iktric
   integer :: iktrwt
   integer :: iktulk

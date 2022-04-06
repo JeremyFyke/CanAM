@@ -98,7 +98,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real*8, intent(in),  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: qct !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hct !< Variable description\f$[units]\f$
@@ -151,8 +151,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
   !
   ! Optional variables required by gas-phase chemistry for wet deposition.
-  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
-  real, intent(out), dimension(ilg,ilev,jpwetr), optional :: aqfrac
+  real, dimension(jpwetr), intent(in) :: chnrya, chnryb
+  real, intent(out), dimension(ilg,ilev,jpwetr) :: aqfrac
   ! Local variables used for gas-phase chemistry:
   real :: chenry, rgcnst, tinv1
   !
@@ -1178,7 +1178,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 !   Calculate the fraction of each soluble species in the aqueous phase
 !   for the gas-phase chemistry chemical species.
 !   NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
-!   Gas constant in units suitable for use in the aqueous phase: 
+!   Gas constant in units suitable for use in the aqueous phase:
 !   0.082057 atm. L /(mole K)
 
       aqfrac(:,:,:) = 0.0

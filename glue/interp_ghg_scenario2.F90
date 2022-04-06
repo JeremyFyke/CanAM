@@ -389,7 +389,8 @@ contains
     integer*4 :: mynode !--- mpi node (used to restrict i/o)
 
     !--- local/output
-    real :: xval !--- function value interpolated at xtime
+    real, dimension(1) :: xval !--- function value interpolated at xtime
+    real, dimension(1,nt) :: fval_tmp !--- function values
     !-------------------------------------------------------------
 
     if (nt<=0) then
@@ -399,11 +400,12 @@ contains
     end if
     if (xtime>=ftime(1) .and. xtime<=ftime(nt)) then
       !--- interpolate to xtime
-      call tsint(xval,xtime,ftime,fval,1,1,nt)
+      fval_tmp(1, :) = fval(:)
+      call tsint(xval,xtime,ftime,fval_tmp,1,1,nt)
     else if (xtime < ftime(1)) then
       !--- for times out of range set equal to the nearest
       !--- end point value and issue a warning
-      xval = fval(1)
+      xval(1) = fval(1)
       if (mynode==0) then
         write(6,*)'INTERP_GHG: *** WARNING *** GHG value fixed ', &
                    'prior to the beginning of available data. ', &
@@ -414,7 +416,7 @@ contains
     else if (xtime > ftime(nt)) then
       !--- for times out of range set equal to the nearest
       !--- end point value and issue a warning
-      xval = fval(nt)
+      xval(1) = fval(nt)
       if (mynode==0) then
         write(6,*)'INTERP_GHG: *** WARNING *** GHG value fixed ', &
                    'beyond the end of available data. ', &
@@ -424,7 +426,7 @@ contains
       end if
     end if
 
-    interp_ghg = xval
+    interp_ghg = xval(1)
 
   end function interp_ghg
 

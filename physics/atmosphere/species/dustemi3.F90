@@ -10,7 +10,7 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
                     esdrow,xemis,idua,iduc,saverad,isvdust, &
                     uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
                     duwdrow,dustrow,duthrow,usmkrow, &
-                    ilg,il1,il2,ilev,lev,ntrac,ztmst,cuscale)
+                    ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
   !
   !     * this routine calculates the surface dust emission flux
   !     * in accumulation and coarse modes
@@ -52,7 +52,6 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
   integer, intent(in) :: isvdust
-  integer, intent(in) :: lev
   integer, intent(in) :: ntrac
   real, intent(in) :: saverad
   real, intent(in) :: ztmst

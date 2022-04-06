@@ -17,12 +17,12 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,il1,il2,ilg,ilev, &
 
   use phys_consts, only : grav, rgas
   implicit none
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  real, intent(inout) :: todt
-  logical, intent(inout) :: nogwdrg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: todt
+  logical, intent(in) :: nogwdrg
 
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$

@@ -3207,8 +3207,6 @@ endif
                                  nc4to8("TTPP"),lh(l),gll,wrks)
               call putgg(ttpkpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
                                  nc4to8("TTPK"),lh(l),gll,wrks)
-              call putgg(ttpnpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
-                                 nc4to8("TTPN"),lh(l),gll,wrks)
   end do ! loop 570
 
           call pkzeros2(ttpvpak,ijpak,ilev)
@@ -3216,7 +3214,6 @@ endif
           call pkzeros2(ttpcpak,ijpak,ilev)
           call pkzeros2(ttpppak,ijpak,ilev)
           call pkzeros2(ttpkpak,ijpak,ilev)
-          call pkzeros2(ttpnpak,ijpak,ilev)
        end if
 #endif
 #if (defined (tprhsc) || defined (radforce))

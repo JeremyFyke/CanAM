@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine calcanu2(anu, & ! output
-                    cld, qcwvar, il1, il2, ilg, lay, lev, & ! input
-                    mcica)                                ! input
+                    cld, qcwvar, il1, il2, ilg, lay, mcica)     ! input
 
   !     * feb 13/2008 - jason cole. new version for gcm15h:
   !     *                           no cloud block minimum anu if mcica.
@@ -29,7 +28,6 @@ subroutine calcanu2(anu, & ! output
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -108,7 +106,7 @@ subroutine calcanu2(anu, & ! output
   end if ! mcica
 
   return
-end
+end subroutine calcanu2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

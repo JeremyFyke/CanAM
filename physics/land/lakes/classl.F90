@@ -108,7 +108,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: sno !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: albsno !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: albsno !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: fice
@@ -178,7 +178,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: htcs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: pcpl !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: qfl !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: qfl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: pcpn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qfn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: rofn !< Variable description\f$[units]\f$
@@ -200,7 +200,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: su !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sv !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sq !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: sh !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: sh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$

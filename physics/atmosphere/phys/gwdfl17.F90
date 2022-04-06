@@ -345,6 +345,116 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !   turn-on of the drag by one level).
 
   implicit none
+  integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
+                                  !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
+  integer, intent(in) :: ifizgwd !< 1/0 on/off switch to control whether calculting component tendencies \f$[dimensionless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
+  real, intent(in) :: ztmst !< Advection timestep \f$[s]\f$
+  !     * i/o arrays passed from main.
+
+  real, intent(inout), dimension(ilg,ilev) :: urow !< Zonal velocity on momentum mid-levels \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vrow !< Meridional velocity on momentum mid-levels\f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tsg  !< Temperature on thermodynamic mid-levels\f$[K]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tsgb !< Temperature on thermodynamic base levels\f$K]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg    !< Surface pressure \f$[Pa]\f$
+
+
+  real, intent(inout), dimension(ilg,ilev) :: ftox !< Net eastward gravity wave momentum fluxes\f$[Nm]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ftoy !< Net northward gravity wave momentum fluxes\f$[Nm]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tdox !< Net eastward gravity wave tendencies\f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tdoy !< Net northward gravity wave tendencies\f$[m/s^2]\f$
+
+
+  !     * arrays which specify sub-grid scale topography
+
+  !     env  - sub-grid standard deviation field
+  !     gam  - aspect ratio of representative ellipse 0<= gam <=1
+  !     psim_east - angle that minor axis is rotated from x axis
+  !            (ie due east) -pi/2<= psim_east <= pi/2
+  !     alpha - fraction of env**2 that is associated with 2d ridge
+  !             which is normal to psim_east direction 0<= alpha <=1
+  !     delta - normalized net slope of 2d ridge  -1 <= delta <= 1
+  !     sigx - rms slope along principle axis
+
+  real, intent(in), dimension(ilg) :: env       !< Standard deviation of subgrid topography \f$[m]\f$
+  real, intent(in), dimension(ilg) :: gam       !< Aspect ratio of representative ellipse 0<= GAM <=1 \f$[diemsionless]\f$
+  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate
+                                                !! direction \f$[radians]\f$
+  real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to
+                                                !! PSIM \f$[diemsionless]\f$
+  real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d
+                                                !! topography -1<=DELTA<=1 \f$[diemsionless]\f$
+  real, intent(in), dimension(ilg) :: sigx      !< RMS slope along principle axis of representative ellipse \f$[m/m]\f$
+  real, intent(in), dimension(ilg) :: psim_east !< Angle that minor axis of ellipse makes with due East \f$[radians]\f$
+  real, intent(in), dimension(ilg) :: phie      !< Angle that local model "i" coordinate makes with due East
+                                                !! direction \f$[radians]\f$
+
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Zonal-wind tendency arising from the breaking of freely
+                                                      !! propagating GWs \f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Meridional-wind tendency arising from the breaking of
+                                                      !! freely propagating GWs \f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utenddw !< Zonal-wind tendency arising from enhanced wave drag due to
+                                                      !! low-level wave breaking \f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtenddw !< Meridional-wind tendency arising from enhanced wave drag due
+                                                      !! to low-level wave breaking \f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendllb !< Zonal-wind tendency arising from low-level blocking \f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendllb !< Meridional-wind tendency arising from low-level blocking \f$[m/s^2]\f$
+
+  !     * work arrays to calculate component tendencies (only used if
+  !     * ifizgwd=1).
+
+  real, intent(inout), dimension(ilg,ilev) :: ugrow !< zonal-wind adjusted by all orographic drag processes \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vgrow !< meridional-wind adjusted by all orographic drag processes \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: usrow !< zonal-wind adjusted by all orographic and non-orographic
+                                                    !! drag processes \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vsrow !< meridional-wind adjusted by all orographic and non-orographic
+                                                    !! drag processes \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ufrow !< zonal-wind adjusted by all orographic, non-orographic, and roof
+                                                    !! drag processes \f$[m/s]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vfrow !< meridional-wind adjusted by all orographic, non-orographic,
+                                                    !! and roof drag processes \f$[m/s]\f$
+
+  !     * logical :: switches to control roof drag and envelop gw drag.
+
+  logical, intent(in) :: dampfac
+  logical, intent(in) :: envelop
+  logical, intent(in) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
+
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     keep these as work arrays.  if we want to output them later
+  !     they can be added to the call with pack and row arrays for output
+  real, dimension(ilg,ilev) :: tndp_x
+  real, dimension(ilg,ilev) :: tndp_y
+  real, dimension(ilg,ilev) :: tndm_x
+  real, dimension(ilg,ilev) :: tndm_y
+  real, dimension(ilg,ilev) :: taup_x
+  real, dimension(ilg,ilev) :: taup_y
+  real, dimension(ilg,ilev) :: taum_x
+  real, dimension(ilg,ilev) :: taum_y
+
+
   real :: bfac
   real :: brklev
   real :: bvfmin
@@ -391,24 +501,13 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: hsq
   real :: hsqmax
   integer :: i
-  integer :: ibflg
-  integer, intent(inout) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
-                                  !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
-  integer :: idflg
-  integer, intent(inout) :: ifizgwd !< 1/0 on/off switch to control whether calculting component tendencies \f$[dimensionless]\f$
   integer :: igam
   integer :: il
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ilevm
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: imcons
   integer :: ipsi
-  integer :: iwflg
   integer :: j
   integer :: k
-  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: l
   integer :: lb
   integer :: lengw
@@ -423,8 +522,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: ratio
   real :: rfct
   real :: rft
-  real, intent(inout) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: rmm
   real :: rmp
   real :: rog
@@ -468,105 +565,11 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: zscht
   real :: zspong
   real :: ztop
-  real, intent(inout) :: ztmst !< Advection timestep \f$[s]\f$
 
-  parameter(iwflg = 2,ibflg = 1,idflg = 1)
+  integer, parameter :: iwflg = 2, ibflg = 1, idflg = 1
 
-  !     * i/o arrays passed from main.
-
-  real, intent(inout), dimension(ilg,ilev) :: urow !< Zonal velocity on momentum mid-levels \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vrow !< Meridional velocity on momentum mid-levels\f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tsg  !< Temperature on thermodynamic mid-levels\f$[K]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tsgb !< Temperature on thermodynamic base levels\f$K]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sgbj !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dsgj !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(inout), dimension(ilg) :: pressg    !< Surface pressure \f$[Pa]\f$
-
-
-  real, intent(inout), dimension(ilg,ilev) :: ftox !< Net eastward gravity wave momentum fluxes\f$[Nm]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ftoy !< Net northward gravity wave momentum fluxes\f$[Nm]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tdox !< Net eastward gravity wave tendencies\f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tdoy !< Net northward gravity wave tendencies\f$[m/s^2]\f$
-
-  !     keep these as work arrays.  if we want to output them later
-  !     they can be added to the call with pack and row arrays for output
-  real, dimension(ilg,ilev) :: tndp_x
-  real, dimension(ilg,ilev) :: tndp_y
-  real, dimension(ilg,ilev) :: tndm_x
-  real, dimension(ilg,ilev) :: tndm_y
-  real, dimension(ilg,ilev) :: taup_x
-  real, dimension(ilg,ilev) :: taup_y
-  real, dimension(ilg,ilev) :: taum_x
-  real, dimension(ilg,ilev) :: taum_y
-
-
-
-  !     * arrays which specify sub-grid scale topography
-
-  !     env  - sub-grid standard deviation field
-  !     gam  - aspect ratio of representative ellipse 0<= gam <=1
-  !     psim_east - angle that minor axis is rotated from x axis
-  !            (ie due east) -pi/2<= psim_east <= pi/2
-  !     alpha - fraction of env**2 that is associated with 2d ridge
-  !             which is normal to psim_east direction 0<= alpha <=1
-  !     delta - normalized net slope of 2d ridge  -1 <= delta <= 1
-  !     sigx - rms slope along principle axis
-
-  real, intent(in), dimension(ilg) :: env       !< Standard deviation of subgrid topography \f$[m]\f$
-  real, intent(in), dimension(ilg) :: gam       !< Aspect ratio of representative ellipse 0<= GAM <=1 \f$[diemsionless]\f$
-  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate
-                                                !! direction \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to
-                                                !! PSIM \f$[diemsionless]\f$
-  real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d
-                                                !! topography -1<=DELTA<=1 \f$[diemsionless]\f$
-  real, intent(in), dimension(ilg) :: sigx      !< RMS slope along principle axis of representative ellipse \f$[m/m]\f$
-  real, intent(in), dimension(ilg) :: psim_east !< Angle that minor axis of ellipse makes with due East \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: phie      !< Angle that local model "i" coordinate makes with due East
-                                                !! direction \f$[radians]\f$
-
-  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Zonal-wind tendency arising from the breaking of freely
-                                                      !! propagating GWs \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Meridional-wind tendency arising from the breaking of
-                                                      !! freely propagating GWs \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: utenddw !< Zonal-wind tendency arising from enhanced wave drag due to
-                                                      !! low-level wave breaking \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vtenddw !< Meridional-wind tendency arising from enhanced wave drag due
-                                                      !! to low-level wave breaking \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: utendllb !< Zonal-wind tendency arising from low-level blocking \f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vtendllb !< Meridional-wind tendency arising from low-level blocking \f$[m/s^2]\f$
   real, dimension(ilg,ilev) :: um
   real, dimension(ilg,ilev) :: vm
-
-  !     * work arrays to calculate component tendencies (only used if
-  !     * ifizgwd=1).
-
-  real, intent(inout), dimension(ilg,ilev) :: ugrow !< zonal-wind adjusted by all orographic drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vgrow !< meridional-wind adjusted by all orographic drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: usrow !< zonal-wind adjusted by all orographic and non-orographic
-                                                    !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vsrow !< meridional-wind adjusted by all orographic and non-orographic
-                                                    !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ufrow !< zonal-wind adjusted by all orographic, non-orographic, and roof
-                                                    !! drag processes \f$[m/s]\f$
-  real, intent(inout), dimension(ilg,ilev) :: vfrow !< meridional-wind adjusted by all orographic, non-orographic,
-                                                    !! and roof drag processes \f$[m/s]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-
-  !     * work arrays passed in from main
 
   !     * vertical elevation arrays
 
@@ -639,11 +642,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   real, dimension(ilg) :: drag
 
-  !     * logical :: switches to control roof drag and envelop gw drag.
-
-  logical, intent(inout) :: dampfac
-  logical, intent(inout) :: envelop
-
   !     * work arrays (also passed from main).
 
   real, dimension(ilg,ilev) :: bvfreq
@@ -706,8 +704,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, intent(inout), dimension(ilg,ilev) :: unotnd !< Zonal-wind adjusted by non-orographic drag processes\f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: vnotnd !< Meridional-wind adjusted by non-orographic drag processes\f$[m/s]\f$
   !
-  logical, intent(inout) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
-
   !     work arrays for winds on base levels
   real, dimension(ilg,ilev) :: u
   real, dimension(ilg,ilev) :: v

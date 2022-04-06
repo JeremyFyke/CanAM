@@ -26,7 +26,7 @@ subroutine savingx (lsav,isav,idt,numsec)
   integer*8 :: modnxt !<
   integer, intent(in)   :: isav !< Variable description\f$[units]\f$
   integer, intent(in)   :: idt !< Variable description\f$[units]\f$
-  logical, intent(inout)   :: lsav !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsav !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

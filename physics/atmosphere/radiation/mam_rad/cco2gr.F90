@@ -106,6 +106,7 @@ subroutine cco2gr(rco2)
 
   real :: uref(4) !<
   real :: co2int(4) !<
+  real, dimension(1) :: y2_1 !<
 
   ! interplolate coefficients for the matrix paramerization:
 
@@ -131,7 +132,8 @@ subroutine cco2gr(rco2)
         co2int(4) = log(co2int(4))
         a = exp(a18lin(rco2,co2o,co2int,1,4))
       else
-        call a18int(co2o,co2int,rco2,a,4,1)
+        call a18int(co2o,co2int,[rco2],y2_1,4,1)
+        a = y2_1(1)
       end if
       amat(i,j)=a*rco2
 
@@ -154,7 +156,8 @@ subroutine cco2gr(rco2)
         co2int(4) = log(co2int(4))
         a = exp(a18lin(rco2,co2o,co2int,1,4))
       else
-        call a18int(co2o,co2int,rco2,a,4,1)
+        call a18int(co2o,co2int,[rco2],y2_1,4,1)
+        a = y2_1(1)
       end if
       bmat(i,j)=a*rco2
     end do

@@ -51,16 +51,16 @@ contains
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
 
   real, dimension(ilg,ilev), intent(in) :: acemphs, clifrow, emisln, sfsaphs
-  real, dimension(ilg,ilev), intent(in) :: shj, ssadphs
-  real, dimension(ilg, lev), intent(in) :: shtj, throw, tfrow
+  real, dimension(ilg,ilev), intent(in) :: shj, ssadphs, throw
+  real, dimension(ilg, lev), intent(in) :: shtj, tfrow
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
 
-  real, dimension(ilg,lev), intent(inout) :: qrow
+  real, dimension(ilg,ilev), intent(inout)  :: qrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
-  real, dimension(ilg,lev, ntrac), intent(inout) :: xrow
+  real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
   real, dimension(ilg,ilev), intent(out) :: heatch
@@ -97,7 +97,7 @@ contains
   endif
 
   ! Convert water vapour from specific humidity to VMR
-  do k = 2, lev
+  do k = 1, ilev
     do i = il1, il2
       xrow(i,k,itt6) = (qrow(i,k) / (1.0 - qrow(i,k)))/vpcv
     enddo
@@ -119,7 +119,7 @@ contains
   ! Calculate the number density (molecules / cm^3)
   do k = 1, ilev
     do i = il1, il2
-      airrow(i,k) = apm(i,k) * 1.e-06 / (vpbltz*throw(i,k+1))
+      airrow(i,k) = apm(i,k) * 1.e-06 / (vpbltz*throw(i,k))
     enddo
   enddo
 
@@ -130,8 +130,8 @@ contains
   prx1 = -0.001*vpugc/(vpmma*grav)
   do k = 2, ilev
     do i = il1, il2
-      delm(i,k) = (throw(i,k+1) - throw(i,k)) / ( prx1*0.5*(throw(i,k+1) &
-                + throw(i,k))*log(shj(i,k)/shj(i,k-1)) )
+      delm(i,k) = (throw(i,k) - throw(i,k-1)) / ( prx1*0.5*(throw(i,k)+throw(i,k-1)) &
+                  *log(shj(i,k)/shj(i,k-1)) )
     enddo
   enddo
 
@@ -178,7 +178,7 @@ contains
   ! the bottom layer (in units of m-1)
   prx1 = rgas / grav
   do i = il1, il2
-    delzi(i) = 1.0 / ( prx1*throw(i,ilev+1)*log(1.0/shtj(i,ilev)) )
+    delzi(i) = 1.0 / ( prx1*throw(i,ilev)*log(1.0/shtj(i,ilev)) )
   enddo
 
   ! Get solar zenith angle from cosine array (units=degrees)
@@ -192,25 +192,25 @@ contains
   qconst = vpavno * 1.0e-4 / (grav*vpmma)
 
   do i = il1, il2
-    ozcrow(i,1) = xrow(i,2,ito3) * qconst * pressg(i) * shj(i,1)
+    ozcrow(i,1) = xrow(i,1,ito3) * qconst * pressg(i) * shj(i,1)
   enddo
   do k = 2, ilev
     do i = il1, il2
-      ozcrow(i,k) = ozcrow(i,k-1) + 0.5*(xrow(i,k,ito3)  &
-                  + xrow(i,k+1,ito3))*qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
+      ozcrow(i,k) = ozcrow(i,k-1) + 0.5*(xrow(i,k-1,ito3)  &
+                  + xrow(i,k,ito3))*qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
     enddo
   enddo
 
   ! Calculate NO column at each point for use in J(NO) calculation
   ! (calculated in units of molecules/cm^2)
   do i = il1, il2
-    nocrow(i,1) = xrow(i,2,itn1) * qconst * pressg(i) * shj(i,1)
+    nocrow(i,1) = xrow(i,1,itn1) * qconst * pressg(i) * shj(i,1)
   enddo
 
   do k = 2, ilev
     do i = il1, il2
-      nocrow(i,k) = nocrow(i,k-1) + 0.5*(xrow(i,k,itn1)   &
-                  + xrow(i,k+1,itn1)) * qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
+      nocrow(i,k) = nocrow(i,k-1) + 0.5*(xrow(i,k-1,itn1)   &
+                  + xrow(i,k,itn1)) * qconst*pressg(i) * (shj(i,k)-shj(i,k-1))
     enddo
   enddo
 
@@ -222,7 +222,7 @@ contains
     case default
       do k = 1, ilev
         do i = il1, il2
-          xrow(i,k+1,idx) = xrow(i,k+1,idx) * airrow(i,k)
+          xrow(i,k,idx) = xrow(i,k,idx) * airrow(i,k)
         enddo
       enddo
     end select
@@ -264,26 +264,26 @@ contains
 
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
-                 ssadphs, throw(1,2), airrow, delm, delzi, oxlfr, indxtrp, &
+                 ssadphs, throw, airrow, delm, delzi, oxlfr, indxtrp,      &
                  indxlst, dtadv, savetr, kount, il1, il2, msg,             &
-          xrow(1,2,itox),xrow(1,2,itnx),  xrow(1,2,itc9),  xrow(1,2,itbx), &
-          xrow(1,2,itn5),xrow(1,2,ithx),  xrow(1,2,itn7),  xrow(1,2,itt5), &
-          xrow(1,2,ithb),xrow(1,2,itmm),  xrow(1,2,itco),  xrow(1,2,itha), &
-          xrow(1,2,itmh),xrow(1,2,ithd),  xrow(1,2,itc7),  xrow(1,2,itc4), &
-          xrow(1,2,itf1),xrow(1,2,itf2),  xrow(1,2,itf3),  xrow(1,2,itf4), &
-          xrow(1,2,itf5),xrow(1,2,itf6),  xrow(1,2,itcb),  xrow(1,2,itbf), &
-          xrow(1,2,itdb),xrow(1,2,ito1),  xrow(1,2,itoo),  xrow(1,2,ito3), &
-          xrow(1,2,itn1),xrow(1,2,itn2),  xrow(1,2,itn3),  xrow(1,2,itn4), &
-          xrow(1,2,itc1),xrow(1,2,itc6),  xrow(1,2,itoc),  xrow(1,2,itc3), &
-          xrow(1,2,itc5),xrow(1,2,itbr),  xrow(1,2,itbo),  xrow(1,2,itob), &
-          xrow(1,2,itbc),xrow(1,2,itbn),  xrow(1,2,itt6),  xrow(1,2,ith0), &
-          xrow(1,2,ithh),xrow(1,2,ith1),  xrow(1,2,ith2),  xrow(1,2,itm2), &
-          xrow(1,2,itc2),xrow(1,2,itbga1),xrow(1,2,itshno),xrow(1,2,itsh2o))
+          xrow(:,:,itox),xrow(:,:,itnx),  xrow(:,:,itc9),  xrow(:,:,itbx), &
+          xrow(:,:,itn5),xrow(:,:,ithx),  xrow(:,:,itn7),  xrow(:,:,itt5), &
+          xrow(:,:,ithb),xrow(:,:,itmm),  xrow(:,:,itco),  xrow(:,:,itha), &
+          xrow(:,:,itmh),xrow(:,:,ithd),  xrow(:,:,itc7),  xrow(:,:,itc4), &
+          xrow(:,:,itf1),xrow(:,:,itf2),  xrow(:,:,itf3),  xrow(:,:,itf4), &
+          xrow(:,:,itf5),xrow(:,:,itf6),  xrow(:,:,itcb),  xrow(:,:,itbf), &
+          xrow(:,:,itdb),xrow(:,:,ito1),  xrow(:,:,itoo),  xrow(:,:,ito3), &
+          xrow(:,:,itn1),xrow(:,:,itn2),  xrow(:,:,itn3),  xrow(:,:,itn4), &
+          xrow(:,:,itc1),xrow(:,:,itc6),  xrow(:,:,itoc),  xrow(:,:,itc3), &
+          xrow(:,:,itc5),xrow(:,:,itbr),  xrow(:,:,itbo),  xrow(:,:,itob), &
+          xrow(:,:,itbc),xrow(:,:,itbn),  xrow(:,:,itt6),  xrow(:,:,ith0), &
+          xrow(:,:,ithh),xrow(:,:,ith1),  xrow(:,:,ith2),  xrow(:,:,itm2), &
+          xrow(:,:,itc2),xrow(:,:,itbga1),xrow(:,:,itshno),xrow(:,:,itsh2o))
 
   ! Chemical heating is calculated to correct the solar heating. If there is no
   ! chemical heating, use chemical potential (see switch CHHSWTCH in RADNEW6).
-  call chemheat (heatch, xrow(1,2,itoo), xrow(1,2,ito3), xrow(1,2,ith0), &
-                 xrow(1,2,ith1), xrow(1,2,ith2), airrow, ark, il1, il2 )
+  call chemheat (heatch, xrow(:,:,itoo), xrow(:,:,ito3), xrow(:,:,ith0), &
+                 xrow(:,:,ith1), xrow(:,:,ith2), airrow, ark, il1, il2 )
 
   ! Convert species molecules/cm^3 back to volume mixing ratio
   do idx = ntrac-ntracgas+1, ntrac
@@ -293,7 +293,7 @@ contains
     case default
       do k = 1, ilev
         do i = il1, il2
-          xrow(i,k+1,idx) = xrow(i,k+1,idx) / airrow(i,k)
+          xrow(i,k,idx) = xrow(i,k,idx) / airrow(i,k)
         enddo
       enddo
     end select
@@ -304,26 +304,26 @@ contains
   ! Stratospheric Ox: set to Ox in the stratosphere; decays as Ox and
   ! deposits as ozone in the troposphere
   do i = il1, il2
-    do k = 2, indxtrp(i)
+    do k = 1, indxtrp(i)-1
       xrow(i,k,itx1) = xrow(i,k,itox)
     enddo
   enddo
 
   ! Half-step of dry deposition
    do i = il1, il2
-     xrow(i,lev,itx1) = xrow(i,lev,itx1)*exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+     xrow(i,ilev,itx1) = xrow(i,ilev,itx1)*exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
    enddo
 
   ! Full step of chemistry in the troposphere
   do i = il1, il2
     do k = indxtrp(i), ilev
-      xrow(i,k+1,itx1) = xrow(i,k+1,itx1) * exp(-2.0*rdelt*oxlfr(i,k))
+      xrow(i,k,itx1) = xrow(i,k,itx1) * exp(-2.0*rdelt*oxlfr(i,k))
     enddo
   enddo
 
   ! Half-step of dry deposition
   do i = il1, il2
-    xrow(i,lev,itx1) = xrow(i,lev,itx1) * exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+    xrow(i,ilev,itx1) = xrow(i,ilev,itx1) * exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
   enddo
   !
   ! The E90 tracer
@@ -338,15 +338,15 @@ contains
 
   ! Half-step of emissions into the bottom two layers
   prx1 = 0.5 * pre90em * rdelt
-  do k = lev-1, lev
+  do k = ilev-1, ilev
     do i = il1, il2
-      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k-1)
+      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
     enddo
   enddo
 
   ! Full step of chemistry
   prx2 = exp( -2.0*rdelt/(90.0*86400.0) )
-  do k = 2, lev
+  do k = 1, ilev
     do i = il1, il2
       if(xrow(i,k,itx2) > 1.0e-16) xrow(i,k,itx2) = prx2*xrow(i,k,itx2)
     enddo
@@ -354,16 +354,16 @@ contains
 
   ! Half-step of emissions into the bottom two layers
   prx1 = 0.5 * pre90em * rdelt
-  do k = lev-1, lev
+  do k = ilev-1, ilev
     do i = il1, il2
-      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k-1)
+      xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
     enddo
   enddo
 
   ! Modified age of air tracer: now using inert SF6-like tracer with a
   ! linearly increasing concentration at the surface.
   sf6bc = 2.0e-12 + 2.0e-12*float(kount)*rdelt/(365.0*86400.0)
-  do k = lev-6, lev
+  do k = ilev-6, ilev
     do i = il1, il2
       xrow(i,k,itx3) = sf6bc
     enddo
@@ -371,7 +371,7 @@ contains
 
   ! Return updated chemical water to model water
   if (intwv == 1) then
-    do k = 2, lev
+    do k = 1, ilev
       do i = il1, il2
         qrow(i,k) = vpcv * xrow(i,k,itt6) / (1.0 + vpcv*xrow(i,k,itt6))
       enddo

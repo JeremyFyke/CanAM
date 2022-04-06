@@ -1326,7 +1326,6 @@ do l=1,ilev
           ttpcpak(ioff+i,l) = phys_arrays%ttpcrow(i,l)
           ttpkpak(ioff+i,l) = phys_arrays%ttpkrow(i,l)
           ttpmpak(ioff+i,l) = phys_arrays%ttpmrow(i,l)
-          ttpnpak(ioff+i,l) = phys_arrays%ttpnrow(i,l)
           ttpppak(ioff+i,l) = phys_arrays%ttpprow(i,l)
           ttpvpak(ioff+i,l) = phys_arrays%ttpvrow(i,l)
 #endif

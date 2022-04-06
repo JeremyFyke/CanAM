@@ -142,8 +142,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition for gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in), optional :: irnpos
-  real, dimension(jpwetr), intent(in), optional :: chnrya, chnryb
+  integer, dimension(jpwetr), intent(in)         :: irnpos
+  real, dimension(jpwetr), intent(in)            :: chnrya, chnryb
   !
   !==================================================================
   ! physical (adjustable) parameters

@@ -1853,8 +1853,6 @@ IF_BLOCK(options%tprhsc)
 !
   PHYVAR3D(n_ttpmrow,         'VN=             N_TTPMROW ;ON=TTPM ;VD=                             TTPMROW  Physics temperature tendency due to shallow mixing [K/sec] ;VS=T                                ;VB=p0' )
 !
-  PHYVAR3D(n_ttpnrow,         'VN=             N_TTPNROW ;ON=TTPN ;VD=                  TTPNROW  Physics temperature tendency due to dry convective adjustment [K/sec] ;VS=T                                ;VB=p0' )
-!
   PHYVAR3D(n_ttpprow,         'VN=             N_TTPPROW ;ON=TTPP ;VD=                   TTPPROW  Physics temperature tendency due to large-scale condensation [K/sec] ;VS=T                                ;VB=p0' )
 !
   PHYVAR3D(n_ttpvrow,         'VN=             N_TTPVROW ;ON=TTPV ;VD=                         TTPVROW  Physics temperature tendency due to vertical diffusion [K/sec] ;VS=T                                ;VB=p0' )

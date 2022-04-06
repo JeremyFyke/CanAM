@@ -165,23 +165,23 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(inout) :: albsno(ilg) !<
   real, intent(inout) :: zpond (ilg) !<
   real, intent(inout) :: tpond (ilg) !<
-  real, intent(in) :: growth(ilg) !<
+  real, intent(inout) :: growth(ilg) !<
   real, intent(inout) :: tbase (ilg) !<
   real, intent(inout) :: trunof(ilg) !<
   real, intent(inout) :: wsnow (ilg) !<
   !
   !     * diagnostic arrays.
   !
-  real, intent(in) :: pcfc  (ilg) !<
-  real, intent(in) :: pclc  (ilg) !<
-  real, intent(in) :: pcpn  (ilg) !<
+  real, intent(inout) :: pcfc  (ilg) !<
+  real, intent(inout) :: pclc  (ilg) !<
+  real, intent(inout) :: pcpn  (ilg) !<
   real, intent(inout) :: pcpg  (ilg) !<
-  real, intent(in) :: qfcf  (ilg) !<
-  real, intent(in) :: qfcl  (ilg) !<
-  real, intent(in) :: qfn   (ilg) !<
-  real, intent(in) :: qfg   (ilg) !<
-  real, intent(in) :: hmfc  (ilg) !<
-  real, intent(in) :: hmfn  (ilg) !<
+  real, intent(inout) :: qfcf  (ilg) !<
+  real, intent(inout) :: qfcl  (ilg) !<
+  real, intent(inout) :: qfn   (ilg) !<
+  real, intent(inout) :: qfg   (ilg) !<
+  real, intent(inout) :: hmfc  (ilg) !<
+  real, intent(inout) :: hmfn  (ilg) !<
   real, intent(inout) :: htcc  (ilg) !<
   real, intent(inout) :: htcs  (ilg) !<
   real, intent(inout) :: rofc  (ilg) !<
@@ -193,13 +193,13 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(inout) :: subflw(ilg) !<
   real, intent(inout) :: basflw(ilg) !<
   real, intent(inout) :: tovrfl(ilg) !<
-  real, intent(in) :: tsubfl(ilg) !<
-  real, intent(in) :: tbasfl(ilg) !<
+  real, intent(inout) :: tsubfl(ilg) !<
+  real, intent(inout) :: tbasfl(ilg) !<
   real, intent(inout) :: evap  (ilg) !<
   real, intent(inout) :: qflux (ilg) !<
   real, intent(in) :: rhoair(ilg) !<
   !
-  real, intent(in) :: qfc   (ilg,ig) !<
+  real, intent(inout) :: qfc   (ilg,ig) !<
   real, intent(inout) :: hmfg  (ilg,ig) !<
   real, intent(inout) :: htc   (ilg,ig) !<
   !
@@ -228,7 +228,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: tcbotg(ilg,ig) !<
   real, intent(in) :: froot (ilg,ig) !<
   real, intent(in) :: froots(ilg,ig) !<
-  real, intent(in) :: tsfsav(ilg,4) !<
+  real, intent(inout) :: tsfsav(ilg,4) !<
   !
   real, intent(in) :: fc    (ilg) !<
   real, intent(in) :: fg    (ilg) !<
@@ -242,15 +242,15 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(inout) :: evapcg(ilg) !<
   real, intent(inout) :: evapg (ilg) !<
   real, intent(inout) :: evapcs(ilg) !<
-  real, intent(in) :: evpcsg(ilg) !<
+  real, intent(inout) :: evpcsg(ilg) !<
   real, intent(inout) :: evapgs(ilg) !<
-  real, intent(in) :: qfrezc(ilg) !<
-  real, intent(in) :: qfrezg(ilg) !<
-  real, intent(in) :: qmeltc(ilg) !<
-  real, intent(in) :: qmeltg(ilg) !<
-  real, intent(in) :: raican(ilg) !<
+  real, intent(inout) :: qfrezc(ilg) !<
+  real, intent(inout) :: qfrezg(ilg) !<
+  real, intent(inout) :: qmeltc(ilg) !<
+  real, intent(inout) :: qmeltg(ilg) !<
+  real, intent(inout) :: raican(ilg) !<
   real, intent(inout) :: snocan(ilg) !<
-  real, intent(in) :: raicns(ilg) !<
+  real, intent(inout) :: raicns(ilg) !<
   real, intent(inout) :: snocns(ilg) !<
   real, intent(in) :: fsvf  (ilg) !<
   real, intent(in) :: fsvfs (ilg) !<
@@ -260,12 +260,12 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: cwfcps(ilg) !<
   real, intent(inout) :: tcano (ilg) !<
   real, intent(inout) :: tcans (ilg) !<
-  real, intent(in) :: chcap (ilg) !<
-  real, intent(in) :: chcaps(ilg) !<
+  real, intent(inout) :: chcap (ilg) !<
+  real, intent(inout) :: chcaps(ilg) !<
   real, intent(in) :: cmassc(ilg) !<
   real, intent(in) :: cmascs(ilg) !<
   real, intent(inout) :: zsnow (ilg) !<
-  real, intent(in) :: rhosni(ilg) !<
+  real, intent(inout) :: rhosni(ilg) !<
   real, intent(inout) :: gzeroc(ilg) !<
   real, intent(inout) :: gzerog(ilg) !<
   real, intent(inout) :: gzrocs(ilg) !<
@@ -280,8 +280,8 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: g23gs (ilg) !<
   real, intent(inout) :: tsnocs(ilg) !<
   real, intent(inout) :: tsnogs(ilg) !<
-  real, intent(in) :: wsnocs(ilg) !<
-  real, intent(in) :: wsnogs(ilg) !<
+  real, intent(inout) :: wsnocs(ilg) !<
+  real, intent(inout) :: wsnogs(ilg) !<
   real, intent(inout) :: rhoscs(ilg) !<
   real, intent(inout) :: rhosgs(ilg) !<
   real, intent(in) :: zplimc(ilg) !<
@@ -300,7 +300,7 @@ subroutine classw(thliq,  thice,  tbar,   tcan,   rcan,   sncan, &
   real, intent(in) :: psisat(ilg,ig) !<
   real, intent(in) :: thlrat(ilg,ig) !<
   real, intent(in) :: thfc  (ilg,ig) !<
-  real, intent(in) :: hcps  (ilg,ig) !<
+  real, intent(inout) :: hcps  (ilg,ig) !<
   real, intent(in) :: delzw (ilg,ig) !<
   real, intent(in) :: zbotw (ilg,ig) !<
   real, intent(in) :: xdrain(ilg) !<

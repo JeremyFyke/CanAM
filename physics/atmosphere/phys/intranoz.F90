@@ -9,22 +9,21 @@ subroutine intranoz(ozrow, ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mday)
   !     *                            of transient ozone.
   !
   implicit none
-  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: fmsec
-  real, intent(inout) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer :: i
-  integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
-  integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  real :: sec0
-  real :: secsm
-  !
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   real, intent(inout), dimension(ilg,levoz) :: ozrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,levoz) :: ozrol !< Variable description\f$[units]\f$
+  real :: fmsec
+  integer :: i
+  integer :: l
+  real :: sec0
+  real :: secsm
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -58,7 +57,7 @@ subroutine intranoz(ozrow, ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mday)
   end do ! loop 20
   !
   return
-end
+end subroutine intranoz
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

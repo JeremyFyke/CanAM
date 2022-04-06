@@ -68,8 +68,8 @@
   real, intent(out), dimension(ilg) :: qevap !<
   real, intent(out), dimension(ilg) :: evap !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qflux !<
-  real, intent(in) , dimension(ilg) :: cdh !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cdh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: slim !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: st !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: su !< Variable description\f$[units]\f$
@@ -78,7 +78,7 @@
   real, intent(out), dimension(ilg) :: srh !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: drag !< Variable description\f$[units]\f$
 ! * For gas-phase chemistry
-  real, dimension(ilg,4), intent(out), optional :: vdra !<
+  real, dimension(ilg,4), intent(out) :: vdra !<
 !
 ! * Input arrays.
 !

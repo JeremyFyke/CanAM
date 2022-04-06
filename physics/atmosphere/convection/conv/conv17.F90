@@ -5,7 +5,7 @@
 !
 
 subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
-                   sgj, shbj, sgbj, tf, wst, utg, vtg, shtj, xh,        &
+                   sgj, shtj, sgbj, tf, wst, utg, vtg, xh,              &
                    dqldt, zxql, hno3row, nh3row, nh4row,                &
                    co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
                    phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
@@ -16,7 +16,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                    sclf, scdn, slwc, cvmcrow, dmcrow, smcrow,           &
                    dmcurow, dmcdrow, cinhrow, ttpm, ttpc, qtpm, qtpc,   &
                    xtpm, xtpc, cscbrol, cdcbrol, dmcrol,                &
-                   ilev, ilevm, lev, ilg, il1, il2,                     &
+                   ilev, ilevm, ilg, il1, il2,                          &
                    delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
                    ifizcon, ntrac, itrac, ipam, lstag,                  &
   ! Additional optional variable used by gas-phase chemistry:
@@ -180,7 +180,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * lelg     gathered values of lel.
   !  w  * lon      index of onset level for deep convection.
   !  wg * long     gathered values of lon.
-  ! ic  * lev      ilev+1.
   !  w  * maxi     index of level with largest moist static energy.
   !  wg * maxg     gathered values of maxi.
   !  wg * mb       cloud base mass flux.
@@ -219,11 +218,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * sdb      row of sd at cloud base.
   !  wg * sg       grid slice of gathered values of s.
   !  wg * shat     grid slice of upper interface dry static energy.
-  !  i  * shbj     grid slice of local bottom interface sigma values.
+  !  i  * shtj     grid slice of local top interface sigma values.
   !  i  * shj      grid slice of local half-level sigma values.
   !  i  * sgj      grid slice of staggered half-level sigma values
   !  i  * sgbj     grid slice of staggered bottom interface sigma values
-  !  i  * shtj     row of local top interfaces of first level.
   !  o  * slwc     grid-cell mean cloud water content in kg/kg.
   ! i/o * smcrow   grid slice of shallow mass flux in kg/m2-s (isvconv).
   !  wg * su       grid slice of dry static energy in updraft.
@@ -235,7 +233,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * sumq     row of vertically-integrated mixing ratio change.
   ! i/o * t        grid slice of temperature at mid-layer.
   !  o  * tcv      row of top-of-deep-convection indices passed out.
-  !  w  * tf       grid slice of temperature at interface.
+  !  i  * tf       grid slice of temperature at interface.
   !  wg * tg       grid slice of gathered values of t.
   !  w  * tl       row of parcel temperature at lcl.
   !  wg * tlg      grid slice of gathered values of tl.
@@ -280,7 +278,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -289,7 +286,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   !     * general i/o fields:
   !
-  real, intent(inout)  , dimension(ilg,lev,ntrac)   :: xh !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xh !< Variable description\f$[units]\f$
 
   real, intent(inout)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: qh !< Variable description\f$[units]\f$
@@ -298,32 +295,31 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(in)     , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev+1)      :: shtj !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev+1)      :: tf !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)     , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(out)    , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
+  real, dimension(ilg,nwflx), intent(out)           :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -338,20 +334,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !     * chemistry constituent input fields:
   !
 
-  real, intent(in)  , dimension(ilg,ilev)        :: hno3row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: nh3row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: nh4row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: co2row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: o3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: hno3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: nh3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: nh4row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: co2row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: o3row !< Variable description\f$[units]\f$
 
   !
   !     * other optionally-saved fields:
   !
 
-  real, intent(in)  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dmcrow !< Variable description\f$[units]\f$
@@ -643,7 +639,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
-          x(il,l,n) = xh(il,l + 1,n) * dsr(il,l)
+          x(il,l,n) = xh(il,l,n) * dsr(il,l)
         end do
       end do
     end do ! loop 54
@@ -654,30 +650,30 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   do il = il1,il2
     p (il,1) = shj (il,1) * pressg(il) * 0.01
-    pf(il,1) = shtj(il)   * pressg(il) * 0.01
-    psta(il,1) = sgj(il,1) * pressg(il) *0.01
-    pfsta(il,1) = shtj(il) * pressg(il) *0.01
+    pf(il,1) = shtj(il,1) * pressg(il) * 0.01
+    psta(il,1) = sgj(il,1) * pressg(il) * 0.01
+    pfsta(il,1) = shtj(il,1) * pressg(il) * 0.01
   end do ! loop 55
   !
   do l = 2,ilev
     do il = il1,il2
       p (il,l)   = shj (il,l)   * pressg(il) * 0.01
-      pf(il,l)   = shbj(il,l - 1) * pressg(il) * 0.01
-      psta(il,l) = sgj(il,l) * pressg(il)*0.01
-      pfsta(il,l) = sgbj(il,l-1)*pressg(il)*0.01
+      pf(il,l)   = shtj(il,l) * pressg(il) * 0.01
+      psta(il,l) = sgj(il,l) * pressg(il) * 0.01
+      pfsta(il,l) = sgbj(il,l-1) * pressg(il) * 0.01
     end do
   end do ! loop 60
 
   rog = rgas/grav
   do il = il1,il2
-    z (il,ilev) = rog * tf(il,ilev) * log(0.01 * pressg(il)/p (il,ilev))
+    z (il,ilev) = rog * tf(il,ilev+1) * log(0.01 * pressg(il)/p (il,ilev))
     zf(il,ilev) = rog * t (il,ilev) * log(0.01 * pressg(il)/pf(il,ilev))
     dz(il,ilev) = zf(il,ilev)
   end do ! loop 70
 
   do l = ilevm,1, - 1
     do il = il1,il2
-      z (il,l) = z (il,l + 1) + rog * tf(il,l) * log(p (il,l + 1)/p (il,l))
+      z (il,l) = z (il,l + 1) + rog * tf(il,l+1) * log(p (il,l + 1)/p (il,l))
       zf(il,l) = zf(il,l + 1) + rog * t (il,l) * log(pf(il,l + 1)/pf(il,l))
       dz(il,l) = zf(il,l) - zf(il,l + 1)
     end do
@@ -1414,7 +1410,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
         do l = msg + 1,ilev
           do il = il1,il2
             x (il,l,n)   = x(il,l,n) + ztmst * dxfdt(il,l,n)
-            xh(il,l + 1,n) = x(il,l,n)/dsr(il,l)
+            xh(il,l,n) = x(il,l,n)/dsr(il,l)
           end do
         end do ! loop 560
       end if

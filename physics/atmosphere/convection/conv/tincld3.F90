@@ -31,19 +31,19 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !     * multi-level work fields.
   !
 
-  real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Parcel temperature \f$[K]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: zf !< Local height above ground of model levels \f$[m]\f$
-  real*8, intent(inout),  dimension(ilg,ilev)         :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
+  real*8, intent(inout), dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
+  real*8, intent(inout), dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
+  real*8, intent(in),    dimension(ilg,ilev) :: zf !< Local height above ground of model levels \f$[m]\f$
+  real*8, intent(inout), dimension(ilg,ilev) :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
+  real*8, intent(in),    dimension(ilg,ilev) :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
+  real*8, intent(in),    dimension(ilg,ilev) :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
+  real*8, intent(in),    dimension(ilg,ilev) :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
 
   !
   !     * single-level work fields.
   !
-  integer, intent(in), dimension(ilg)              :: lal !< Lowest model level for saturation conditions to be evaluated \f$[1]\f$
-  integer, intent(in), dimension(ilg)              :: iskip !< Switch to control execution of calculations in subroutine \f$[1]\f$
+  integer, intent(in),   dimension(ilg)      :: lal !< Lowest model level for saturation conditions to be evaluated \f$[1]\f$
+  integer, intent(in),   dimension(ilg)      :: iskip !< Switch to control execution of calculations in subroutine \f$[1]\f$
 
   !
   !     * scalar quantities passed in.

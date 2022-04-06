@@ -2517,8 +2517,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
     call oxilab(lx,levox,ioxtyp)
   endif
   !
-  ! * Define lochem for randel chemistry ozone regardless of whether it is 
-  ! * being used in physics or not (ie regardless of choice for "IOZCHEM" in 
+  ! * Define lochem for randel chemistry ozone regardless of whether it is
+  ! * being used in physics or not (ie regardless of choice for "IOZCHEM" in
   ! * physics). This is ioztyp=4 and has "LEVOZC" levels irrespective of choice
   ! * for "LEVOZ" which applies to radiative ozone.
   !
@@ -2551,7 +2551,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   endif
   !
 #if defined rad_flux_profs
-! * Call routine to get level values for saving radiative forcing 
+! * Call routine to get level values for saving radiative forcing
 ! * diagnostic flux arrays.
 !
   call radflab(lrp,levrf,ptoit,lh,ilev)
@@ -3452,7 +3452,7 @@ endif  ! end conditional on kstart<=0
 #endif
   !
 #ifdef with_COUPLED_
-! * If a coupled ocean is used, get the updated fields from the coupler. 
+! * If a coupled ocean is used, get the updated fields from the coupler.
 ! * Also reset mday for interpolation within AGCM.
 !
 #if defined (agcm_ctem)
@@ -4049,8 +4049,8 @@ endif  ! end conditional on kstart<=0
     end do ! i
   end do  ! l
   !
-  ! * Ensure calculating shortwave radiation if this is a full longwave 
-  ! * radiation step, since the full longwave radiation calculation requires 
+  ! * Ensure calculating shortwave radiation if this is a full longwave
+  ! * radiation step, since the full longwave radiation calculation requires
   ! * ozone, which is calculated at each shortwave radiation step.
   !
   if (lclw) lcsw=.true.
@@ -4160,12 +4160,12 @@ endif  ! end conditional on kstart<=0
 
   if (kount<=kstart .or. kount==1) then
 
-    ! * Calculate alp/dalp/delalp for all latitudes for both physics and 
-    ! * dynamics transform grids (forward transform). Also calculate the 
+    ! * Calculate alp/dalp/delalp for all latitudes for both physics and
+    ! * dynamics transform grids (forward transform). Also calculate the
     ! * versions used for the transform back to spectral space ("X" values).
-    ! * These need to be calculated for all nodes in the usual triangular 
+    ! * These need to be calculated for all nodes in the usual triangular
     ! * order for each node, due to the incrementing of "A" and "B" in alpst3x.
-    ! * The proper starting address  into these arrays is passed in the 
+    ! * The proper starting address  into these arrays is passed in the
     ! * legendre transform loops.
 
     call alpst3x (alpd,lsrtotal,lmtotal,slda,epsi,nlatd,iram)
@@ -4198,9 +4198,9 @@ endif  ! end conditional on kstart<=0
   end if
 
   ! * Add linear terms to t-1 values.
-  ! * "SEMI-IMPLICIT" trick used to add l(x0) terms to both this routine and 
+  ! * "SEMI-IMPLICIT" trick used to add l(x0) terms to both this routine and
   ! * to dyncalh.
-  ! * Calculate complex rhs's for t,ps from resulting real work arrays 
+  ! * Calculate complex rhs's for t,ps from resulting real work arrays
   ! * calculated in lincal.
 
   allocate(sc(len_maxd))
@@ -4312,7 +4312,7 @@ endif  ! end conditional on kstart<=0
     end do ! loop 239
   end do ! loop 240
   !
-  ! * Swap prognostic spectral data to a format more suitable for transforms. 
+  ! * Swap prognostic spectral data to a format more suitable for transforms.
   ! * The result is stored in work arrays "SPEC1"/"SPEC2".
   !
   call swapf(spec1,spec2, &
@@ -4385,7 +4385,7 @@ endif  ! end conditional on kstart<=0
   !
   ! * At this point, the Fourier arrays contain all the m-space information
   ! * for the subset of latitudes (ilatd) on each node.
-  ! * We can now proceed with the grid calculations in the ensuing "CORE" 
+  ! * We can now proceed with the grid calculations in the ensuing "CORE"
   ! * dynamics loop.
   !
   ! * Abort if running with sublatitudes.
@@ -4442,9 +4442,9 @@ endif  ! end conditional on kstart<=0
   wc_specbxd = wc_specbxd + (w2_specbxd - w1_specbxd)
 #endif
   !
-  ! * At this point, the Fourier arrays contain all the latitude information 
+  ! * At this point, the Fourier arrays contain all the latitude information
   ! * for the subset of m-space (lm) on each node.
-  ! * We can now proceed with the Legendre transformation back to spectral 
+  ! * We can now proceed with the Legendre transformation back to spectral
   ! * space.
   !
   ! * Get the memory dynamically for the local array sptp.
@@ -4453,8 +4453,8 @@ endif  ! end conditional on kstart<=0
   nlev=3*ilev+levs+ntrspec*ilev+2
   allocate(sptp(nlev,la))
   !
-  ! * Legendre transform to spectral space, distributed in parallel over 
-  ! * m-space. Note that "STATIC" scheduling is used to ensure that the work 
+  ! * Legendre transform to spectral space, distributed in parallel over
+  ! * m-space. Note that "STATIC" scheduling is used to ensure that the work
   ! * is divided equally among the openmp processors.
   !
   !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)

@@ -8,7 +8,7 @@ subroutine drydep6(xrow, &
                    shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
                    zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
                    saverad,isvchem,ipam,ztmst, &
-                   ilg,il1,il2,ilev,lev,ntrac)
+                   ilg,il1,il2,ilev,ntrac)
   !
   !    this routine calculates the  dry deposition flux.
   !
@@ -78,7 +78,6 @@ subroutine drydep6(xrow, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -92,7 +91,7 @@ subroutine drydep6(xrow, &
   real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
@@ -262,33 +261,33 @@ subroutine drydep6(xrow, &
     !
     !      * sulphate is done regardless of "ipam".
     !
-    xrow(il,lev,iso2) = xrow(il,lev,iso2) * fac1
+    xrow(il,ilev,iso2) = xrow(il,ilev,iso2) * fac1
     if (isvchem /= 0) then
-      dd4(il) = dd4(il) + xrow(il,lev,iso2) * zvdrd1 * zrho0 * saverad
+      dd4(il) = dd4(il) + xrow(il,ilev,iso2) * zvdrd1 * zrho0 * saverad
     end if
     !
     if (ipam == 0) then
-      depb(il) = depb(il) + (xrow(il,lev,ibco) * zvdphob &
-                 + xrow(il,lev,ibcy) * zvdrd2) * zrho0
-      xrow(il,lev,iso4) = xrow(il,lev,iso4) * fac2
-      xrow(il,lev,ibcy) = xrow(il,lev,ibcy) * fac2
-      xrow(il,lev,iocy) = xrow(il,lev,iocy) * fac2
-      xrow(il,lev,ibco) = xrow(il,lev,ibco) * fac3
-      xrow(il,lev,ioco) = xrow(il,lev,ioco) * fac3
-      xrow(il,lev,idua) = xrow(il,lev,idua) * fac2
-      xrow(il,lev,iduc) = xrow(il,lev,iduc) * fac4
-      xrow(il,lev,issa) = xrow(il,lev,issa) * fac5
-      xrow(il,lev,issc) = xrow(il,lev,issc) * fac6
+      depb(il) = depb(il) + (xrow(il,ilev,ibco) * zvdphob &
+                 + xrow(il,ilev,ibcy) * zvdrd2) * zrho0
+      xrow(il,ilev,iso4) = xrow(il,ilev,iso4) * fac2
+      xrow(il,ilev,ibcy) = xrow(il,ilev,ibcy) * fac2
+      xrow(il,ilev,iocy) = xrow(il,ilev,iocy) * fac2
+      xrow(il,ilev,ibco) = xrow(il,ilev,ibco) * fac3
+      xrow(il,ilev,ioco) = xrow(il,ilev,ioco) * fac3
+      xrow(il,ilev,idua) = xrow(il,ilev,idua) * fac2
+      xrow(il,ilev,iduc) = xrow(il,ilev,iduc) * fac4
+      xrow(il,ilev,issa) = xrow(il,ilev,issa) * fac5
+      xrow(il,ilev,issc) = xrow(il,ilev,issc) * fac6
       if (isvchem /= 0) then
-        dd6(il) = dd6(il) + xrow(il,lev,iso4) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,lev,idua) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,lev,iduc) * zvddust * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,lev,ibco) * zvdphob * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,lev,ibcy) * zvdrd2 * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,lev,ioco) * zvdphob * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,lev,iocy) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,lev,issa) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,lev,issc) * zvddust * zrho0 * saverad
+        dd6(il) = dd6(il) + xrow(il,ilev,iso4) * zvdrd2 * zrho0 * saverad
+        ddd(il) = ddd(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0 * saverad
+        ddd(il) = ddd(il) + xrow(il,ilev,iduc) * zvddust * zrho0 * saverad
+        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0 * saverad
+        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0 * saverad
+        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0 * saverad
+        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0 * saverad
+        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0 * saverad
+        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0 * saverad
       end if
     end if
   end do ! loop 205

@@ -96,9 +96,9 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   real, intent(in)    :: f2 !< Variable description\f$[units]\f$
   real, intent(in)    :: f3 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
@@ -110,9 +110,11 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   real, intent(in), dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: n_over_m
+  real, intent(inout), dimension(nlons) :: sigfac
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -134,8 +136,6 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   ! ccc      integer  :: ibig
   ! ccc      parameter  ( ibig = 1000)
   ! ccc      real  :: n_over_m(ibig), sigfac(ibig)
-  real, intent(inout), dimension(nlons) :: n_over_m
-  real, intent(inout), dimension(nlons) :: sigfac
   integer  :: i
   integer  :: l
   integer  :: n

@@ -77,9 +77,9 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     * diffco = gw diffusion coefficient (m^2/s)
   !     * urms   = total rms gw horizontal wind (m/s)
 
-  real, intent(in), dimension(ilg,ilev) :: heat !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: diffco !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: heat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: diffco !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

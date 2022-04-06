@@ -280,29 +280,28 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   real, intent(in), dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cldsrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntra_cnv) :: xa !< Variable description\f$[units]\f$
   !
   !     * single-level i/o fields.
   !
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
@@ -314,11 +313,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
-  ! Optional variables for wet deposition in gas-phase chemical species
+  real, intent(inout), dimension(ilg,ntrac)       :: xsrc
+  real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  ! Variables for wet deposition in gas-phase chemical species
   real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
   integer, dimension(jpwetr), intent(in) :: irnpos
-  ! Local variables needed for gas-phase chemistry
-  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  !
   integer :: jk, ndx
 
   real :: aptmp
@@ -400,8 +400,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilg,ilev,ntra_cnv) :: rua
   real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
-  real, intent(in), dimension(ilg,ntrac)       :: xsrc
-  real, intent(in), dimension(ilg,ntrac)       :: xsnk
   real, dimension(ilg,ilev)        :: hmng
   real, dimension(ilg,ilev)        :: pg
   real, dimension(ilg,ilev)        :: dsnfo
@@ -442,6 +440,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer,dimension(ilg)           :: lmag
   integer,dimension(ilg)           :: ltm
   integer,dimension(ilg)           :: iskip
+  ! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
   real :: zintp
   !
   !     * internal functions.

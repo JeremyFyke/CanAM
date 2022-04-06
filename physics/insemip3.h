@@ -35,8 +35,8 @@
 !---------------------------------------------------------------------
 !     * calculate height and pressure.
 !
-      call pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
-             grav,ilg,ilev,lev,il1,il2,ilevp1)
+      call pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg, &
+                  ilg,ilev,lev,il1,il2,ilevp1)
       do l=1,ilev
         dp(il1:il2,l)=pressg(il1:il2)*dshj(il1:il2,l)
       end do
@@ -64,9 +64,8 @@
                ilg,il1,il2,ilev,lev,ntrac,dtadv)
       call xtesoa3(xemis,pressg,dshj,phys_arrays%eostrow,ipam,ogpp, &
               ioco,iocy,ilg,il1,il2,ilev,lev,ntrac,dtadv)
-      call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,dtadv,kount, &
-                throw(1,2),gtrowbs, &
-                ustarbs,phys_arrays%gtrot(1,iowat),pressg,dshj,phys_arrays%dmsorow,phys_arrays%edmsrow, &
+      call xtemiss10(xemis,xrow,ilg,il1,il2,ilev,ntrac,dtadv,kount,throw,gtrowbs, &
+                ustarbs,phys_arrays%gtrot(:,iowat),pressg,dshj,phys_arrays%dmsorow,phys_arrays%edmsrow, &
                 shj,phys_arrays%sicnrow,phys_arrays%edsorow,phys_arrays%edslrow,zspdso,zspdsbs, &
                 phys_arrays%flndrow,fwatrow,fnrol, &
                 phys_arrays%spotrow,phys_arrays%st01row, &
@@ -100,8 +99,7 @@
 !
 !     * adjust tracer mixing ratios to account for emissions.
 !
-      xrow(il1:il2,2:lev,:)=xrow(il1:il2,2:lev,:) &
-                                          +xemis(il1:il2,1:ilev,:)
+      xrow(il1:il2,1:ilev,:)=xrow(il1:il2,1:ilev,:) +xemis(il1:il2,1:ilev,:)
 !
 !     * diagnose emissions.
 !

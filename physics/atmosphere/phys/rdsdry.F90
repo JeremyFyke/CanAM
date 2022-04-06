@@ -18,14 +18,7 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: k
-  integer :: i
-  integer :: l
-  integer :: m
-  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
-  integer, parameter :: kmax = 11
-  integer, parameter :: lmax = 31
-  integer, parameter :: mmax = 8
+  real, intent(in) :: reff0 !< Variable description\f$[units]\f$
 
   !     * input/output arrays.
   real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
@@ -41,11 +34,6 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gcmin !< Variable description\f$[units]\f$
   real, intent(in) :: gcmax !< Variable description\f$[units]\f$
-  real*8 :: kappa
-  real*8 :: tau
-  real*8 :: drdt
-  real*8 :: refdif
-  real*8 :: fact
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -59,6 +47,18 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: k
+  integer :: i
+  integer :: l
+  integer :: m
+  real*8 :: kappa
+  real*8 :: tau
+  real*8 :: drdt
+  real*8 :: refdif
+  real*8 :: fact
+  integer, parameter :: kmax = 11
+  integer, parameter :: lmax = 31
+  integer, parameter :: mmax = 8
   !     * data arrays.
   real, dimension(kmax,lmax,mmax) :: taus
   real, dimension(kmax,lmax,mmax) :: kappas

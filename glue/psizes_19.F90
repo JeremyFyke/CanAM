@@ -230,13 +230,6 @@ module psizes_19
 #else if defined use_gem
       integer :: levrf
 #endif
-#if (defined(pla) && defined(pam))
-!     * array dimensions for pla aerosol calculations
-
-      integer, parameter :: msgt = ilev - levs
-      integer, parameter :: msgp1 = msgt + 1
-      integer, parameter :: msgp2 = msgt + 2
-#endif
 
 contains
 

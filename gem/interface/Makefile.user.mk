@@ -13,7 +13,7 @@ LIBPHY = libcccmaphy
 
 DEFINE         =     # User pre-processor definitions (e.g. DEFINE = -DLINUX)
 INCLUDES       =     # User add on to the include PATH
-DEFINE_DEBUG   =     #-DDEBUG_OUTPUT
+DEFINE_DEBUG   = -DECCCGEM    #-DDEBUG_OUTPUT
 INCLUDES_DEBUG =
 RDE_OPTF_MODULE = -module $(BUILDMOD)
 

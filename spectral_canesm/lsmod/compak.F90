@@ -214,8 +214,8 @@
 module compak
 
   use psizes_19
-  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
-  use chem_params_mod, only: levssad,nlvarc,nchdg, nlso4,nsfcem,nvdep,nwflx
+  use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
+  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none
 
@@ -1321,18 +1321,6 @@ module compak
     real, target :: psvvpak (ip0j,ilev)
     real, target :: svmbpak (ip0j,ilev,nrmfld)
     real, target :: svcbpak (ip0j,ilev,nrmfld)
-    real, target :: qnvbpak (ip0j,ilev,isaintt)
-    real, target :: qnmbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: qncbpak (ip0j,ilev,isaintt,nrmfld)
-    real, target :: qsvbpak (ip0j,ilev,isaintt,kintt)
-    real, target :: qsmbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: qscbpak (ip0j,ilev,isaintt,kintt,nrmfld)
-    real, target :: qgvbpak (ip0j,ilev)
-    real, target :: qgmbpak (ip0j,ilev,nrmfld)
-    real, target :: qgcbpak (ip0j,ilev,nrmfld)
-    real, target :: qdvbpak (ip0j,ilev)
-    real, target :: qdmbpak (ip0j,ilev,nrmfld)
-    real, target :: qdcbpak (ip0j,ilev,nrmfld)
     real, target :: devbpak (ip0j,ilev,kextt)
     real, target :: pdevpak (ip0j,ilev,kextt)
     real, target :: dembpak (ip0j,ilev,kextt,nrmfld)
@@ -1495,7 +1483,7 @@ module compak
     real, target :: deppal (ip0j,ilev)
     real, target :: rainpal(ip0j,ilev)
     real, target :: snowpal(ip0j,ilev)
-    
+
     real, target :: aggpak (ip0j,ilev)
     real, target :: autpak (ip0j,ilev)
     real, target :: cndpak (ip0j,ilev)
@@ -2730,6 +2718,11 @@ common /pak/ flcdpal
 #if defined xtrachem
 !
       common /pak/ dd4pak
+      common /pak/ dd6pak
+      common /pak/ dddpak
+      common /pak/ ddbpak
+      common /pak/ ddopak
+      common /pak/ ddspak
       common /pak/ dox4pak
       common /pak/ doxdpak
       common /pak/ esdpak
@@ -2751,38 +2744,33 @@ common /pak/ flcdpal
       common /pak/ esvepak
       common /pak/ noxdpak
       common /pak/ wdd4pak
-      common /pak/ wdl4pak
-      common /pak/ wds4pak
-#ifndef pla
-      common /pak/ dddpak
-      common /pak/ ddbpak
-      common /pak/ ddopak
-      common /pak/ ddspak
-      common /pak/ wdldpak
-      common /pak/ wdlbpak
-      common /pak/ wdlopak
-      common /pak/ wdlspak
+      common /pak/ wdd6pak
       common /pak/ wdddpak
       common /pak/ wddbpak
       common /pak/ wddopak
       common /pak/ wddspak
+      common /pak/ wds4pak
+      common /pak/ wds6pak
       common /pak/ wdsdpak
       common /pak/ wdsbpak
       common /pak/ wdsopak
       common /pak/ wdsspak
-      common /pak/ dd6pak
       common /pak/ phdpak
-      common /pak/ phlpak
       common /pak/ phspak
       common /pak/ sdhppak
       common /pak/ sdo3pak
-      common /pak/ slhppak
-      common /pak/ slo3pak
       common /pak/ sshppak
       common /pak/ sso3pak
-      common /pak/ wdd6pak
+#ifndef pla
+      common /pak/ wdl4pak
       common /pak/ wdl6pak
-      common /pak/ wds6pak
+      common /pak/ wdldpak
+      common /pak/ wdlbpak
+      common /pak/ wdlopak
+      common /pak/ wdlspak
+      common /pak/ phlpak
+      common /pak/ slhppak
+      common /pak/ slo3pak
 #endif
 #endif
 #if (defined(pla) && defined(pam))
@@ -2813,18 +2801,6 @@ common /pak/ flcdpal
       common /pak/ psvvpak
       common /pak/ svmbpak
       common /pak/ svcbpak
-      common /pak/ qnvbpak
-      common /pak/ qnmbpak
-      common /pak/ qncbpak
-      common /pak/ qsvbpak
-      common /pak/ qsmbpak
-      common /pak/ qscbpak
-      common /pak/ qgvbpak
-      common /pak/ qgmbpak
-      common /pak/ qgcbpak
-      common /pak/ qdvbpak
-      common /pak/ qdmbpak
-      common /pak/ qdcbpak
       common /pak/ devbpak
       common /pak/ pdevpak
       common /pak/ dembpak
@@ -2991,7 +2967,7 @@ common /pak/ flcdpal
       common /pak/ deppal
       common /pak/ rainpal
       common /pak/ snowpal
-      
+
 #if defined xtrals
       common /pak/ aggpak
       common /pak/ autpak

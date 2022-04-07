@@ -44,7 +44,14 @@ module agcm_types_mod
    logical :: pla
    logical :: pam
    logical :: pfrc
+   logical :: cdncfrc
    logical :: rad_flux_profs
+   logical :: specified_co2
+   logical :: with_solvar
+   logical :: use_mcica
+   logical :: transient_ozone_concentrations
+   logical :: salbtable
+   logical :: salbform1
    logical :: use_gem
    logical :: canam_mach
 
@@ -158,7 +165,7 @@ subroutine initialize_phys_dims( self, nml_unit )
   self%ntld = ntld
   self%ilev = ilev
   self%ilg  = ilg
-  self%ntrac = ntrac
+  self%ntrac = ntrac   ! Reset in the trinfo* routine to total model resolved tracers
   self%levoz = levoz
   self%levox = levox
   self%ntlk = ntlk
@@ -221,7 +228,14 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: pla = .false.
   logical :: pam = .false.
   logical :: pfrc = .false.
+  logical :: cdncfrc = .false.
   logical :: rad_flux_profs = .false.
+  logical :: specified_co2 = .false.
+  logical :: with_solvar = .false.
+  logical :: use_mcica = .false.
+  logical :: transient_ozone_concentrations = .false.
+  logical :: salbtable = .false.
+  logical :: salbform1 = .false.
   logical :: use_gem = .false.
   logical :: canam_mach = .false.
 
@@ -229,7 +243,8 @@ subroutine initialize_phys_options( self, nml_unit )
     carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
-    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
+    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, cdncfrc, rad_flux_profs, &
+    with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     use_gem, canam_mach
 
   if (present(nml_unit)) then
@@ -278,7 +293,14 @@ subroutine initialize_phys_options( self, nml_unit )
   self%pla = pla
   self%pam = pam
   self%pfrc = pfrc
+  self%cdncfrc = cdncfrc
   self%rad_flux_profs = rad_flux_profs
+  self%specified_co2 = specified_co2
+  self%with_solvar = with_solvar
+  self%use_mcica = use_mcica
+  self%transient_ozone_concentrations = transient_ozone_concentrations
+  self%salbtable = salbtable
+  self%salbform1 = salbform1
   self%use_gem = use_gem
   self%canam_mach = canam_mach
 

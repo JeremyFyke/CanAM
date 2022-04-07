@@ -177,7 +177,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
         wgt = 1.
       else if (l == lhgh(il) ) then
         wgt = (zmax - zf(il,l))/dz
-      else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+      else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zf(il,l))/dz
       else if (l == llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zmin)/dz
@@ -224,7 +224,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zf(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zf(il,l - 1) - zf(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zf(il,l - 1) - rlh)/dul
@@ -274,7 +274,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zfs(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zfs(il,l - 1) - zfs(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zfs(il,l - 1) - rlh)/dul

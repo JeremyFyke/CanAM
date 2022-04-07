@@ -377,12 +377,12 @@
 ../external/PAM/iface/pamdriv.F90
 ../external/PAM/iface/trburd.F90
 ../external/PAM/iface/pam_tracers_init.F90
-../external/PAM/iface/rdmod_mod.F90
 ../external/PAM/rad/effrv.F90
 ../external/PAM/rad/effrve.F90
 ../external/PAM/rad/radpare.F90
 ../external/PAM/rad/radpari.F90
 ../external/PAM/rad/rdconf.F90
+../external/PAM/rad/rdmod_mod.F90
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
 ../physics/atmosphere/species/dustemi3.F90
@@ -602,6 +602,7 @@
 ../glue/physics_io/getctemf.F90
 ../glue/physics_io/getcteman.F90
 ../glue/interp_ghg_scenario2.F90
+../glue/init_pla_pam.F90
 ../glue/init_ghg_scenario2.F90
 ../glue/init_em_scenarios.F90
 ../glue/init_phys_parm.F90

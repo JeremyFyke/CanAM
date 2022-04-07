@@ -1473,12 +1473,6 @@ integer, dimension(12) :: start_days_of_months !<
   data rhow   /  1.0e3/
   data rhoice /0.917e3/
   !
-  !     * parameters for additional pla tracers.
-  !
-  logical :: kcoagd !<
-  logical :: kactd !<
-  logical :: krad !<
-  logical :: pffrc !<
 #if defined use_cosp
 integer :: llidar !<
 integer :: lradar !<
@@ -2691,42 +2685,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call ckdlw4
   call datcldop3
   call aeromx3data
-#if defined (pla)
-#if defined (pfrc)
-  inquire(file="PLAFRC",exist=pffrc)
-  if ( .not.pffrc) then
-    call xit('GCM:PLA',-2)
-  end if
-  open(nupf,file='PLAFRC',form='UNFORMATTED')
-#endif
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
-      inquire(file="SSDAT",exist=krad)
-      if ( .not.krad) then
-        call xit('GCM:PLA',-3)
-      end if
-      open(nurad1,file='SSDAT')
-      call rdconf(nurad1)
-      close(nurad1)
-#if defined (pam)
-      inquire(file="COAGDAT",exist=kcoagd)
-      if ( .not.kcoagd) then
-        call xit('GCM:PLA',-4)
-      end if
-      open(nucoa,file='COAGDAT')
-      inquire(file="ACTDAT1",exist=kactd)
-      if ( .not.kactd) then
-        call xit('GCM:PLA',-5)
-      end if
-      open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(modl_dat_iu,nucoa,mynode)
-      call sdpemi
-      call scconf
-      call cnconf(nuact)
-      close(nucoa)
-      close(nuact)
-#endif
+#if defined (pla)
+      call sdread(modl_dat_iu)
+      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
 #endif
   !
   if (switch_gas_chem) then

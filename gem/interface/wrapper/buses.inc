@@ -1,4 +1,4 @@
-      integer, parameter :: maxbus=1000
+      integer, parameter :: maxbus=1200
       integer, parameter :: BUSNM_VN=1
       integer, parameter :: BUSNM_ON=2
       integer, parameter :: BUSNM_IN=3

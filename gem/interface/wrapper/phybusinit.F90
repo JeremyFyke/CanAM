@@ -19,7 +19,7 @@
   use phybus
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : dims => phys_dims
-  use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+  use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
   use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa !, levox, levoz, nrfp
   use msizes,    only : ntraca, ntracn
   use psizes_19, only : nbs, nbl
@@ -38,9 +38,7 @@
 
   character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
-                      c_kextt_nrmfld, c_nrmfld, c_isaintt,          &
-                      c_isaintt_nrmfld, c_isaintt_kintt,            &
-                      c_isaintt_kintt_nrmfld, c_isdnum,             &
+                      c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
                       c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
 
@@ -97,10 +95,6 @@
   end if
 
   if (options%pla .and. options%pam) then
-     write(c_isaintt,              '(i4)') isaintt
-     write(c_isaintt_kintt,        '(i4)') isaintt * kintt
-     write(c_isaintt_kintt_nrmfld, '(i4)') isaintt * kintt * nrmfld
-     write(c_isaintt_nrmfld,       '(i4)') isaintt * nrmfld
      write(c_kextt,                '(i4)') kextt
      write(c_kextt_nrmfld,         '(i4)') kextt * nrmfld
      write(c_nrmfld,               '(i4)') nrmfld

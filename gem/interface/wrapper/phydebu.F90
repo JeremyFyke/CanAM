@@ -13,7 +13,6 @@
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------
-#include "cppdef_config.h"
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
@@ -121,6 +120,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
    type(agcm_config_type) :: gcm_config
+   !
+   ! Unit number for PLA input files
+   integer :: nucoa
+   integer :: nuact
+   integer :: nurad
+   integer :: nupf
 
    integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
    integer :: machine
@@ -203,15 +208,28 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    call datcldop3
    call aeromx3data
 !
+!     * initialize aerosol properties and set up pla calculations.
+!
+   if (phys_options%pla) then
+      ! Set unit numbers for PLA/PAM input files
+      if (mynode == 0) then
+         nucoa = 77 ; nuact = 78 ; nurad = 79 ; nupf = 81
+      else
+         nucoa = -1 ; nuact = -1 ; nurad = -1 ; nupf = -1
+      end if
+      call init_pla_pam(nucoa, nuact, nurad, nupf, &
+                        trim(F_path_S)//'/MODEL_INPUT', mynode)
+   end if
+!
 !     * call subroutines that fills look-up table for new gwd and
 !     * define land-surface parameters.
 !
    call gwlooku3
 !
-#if defined (use_mcica)
+   if (phys_options%use_mcica) then
 ! jnsc add call to read xcw
-   call calc_xcw_data
-#endif
+      call calc_xcw_data
+   end if
 !
 !
 ! Open the input file containing the surface albedo forcing fields.
@@ -222,21 +240,16 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * ksalb = 0 ...surface albedo is calculated in class_
 !     * ksalb = 1 ...surface albedo is calculated from a lookup table
 !     * ksalb = 2 ...surface albedo is calculated from a formula
-   ksalb=0
-#if defined (salbtable)
-#if defined (salbform1)
-   write(6,*)'GCM: both salbtable and salbform1 are defined.'
-   call xit('GCM', -28)
-#endif
-   ksalb=1
-#endif
-#if defined (salbform1)
-#if defined (salbtable)
-   write(6,*)'GCM: both salbtable and salbform1 are defined.'
-   call xit('GCM',-29)
-#endif
-   ksalb=2
-#endif
+   if (phys_options%salbform1 .and. phys_options%salbtable) then
+      write(6,*)'GCM: both salbtable and salbform1 are defined.'
+      call xit('GCM', -28)
+   else if (phys_options%salbtable) then
+      ksalb=1
+   else if (phys_options%salbform1) then
+      ksalb=2
+   else
+      ksalb=0
+   end if
 
    call init_surface_albedo_gem(ksalb, rad_iu, mynode)
    call init_snow_rt_lut_gem(rad_iu, mynode)
@@ -251,33 +264,32 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call set_mmr()
    end if
 
-#if defined (mam)
-   call mamrad_init3(hybm, ptoit, co2_ppm)
-#endif
+   if (phys_options%mam) then
+      call mamrad_init3(hybm, ptoit, co2_ppm)
+   end if
 
-#if !defined (transient_aerosol_emissions)
+   if (phys_options%transient_aerosol_emissions) then
       ! Reset the model namelist input value
-   irefyra=0
-#endif
+      irefyra=0
+   end if
 
-#if !defined (transient_ozone_concentrations)
+   if (phys_options%transient_ozone_concentrations) then
       ! Reset the model namelist input value
-   irefyro=0
-#endif
+      irefyro=0
+   end if
 
 ! Close the input file containing the radiation forcing fields.
    call open_close_fstfile(rad_iu, fstfile, 'C')
 
-#if defined (with_solvar)
+   if (phys_options%with_solvar) then
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
     ! Open the input file containing the radiation forcing fields.
-    fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
-    call open_close_fstfile(sv_iu, fstfile, 'O')
-    call read_solar_variability_gem(sv_iu, mynode)
-    call open_close_fstfile(sv_iu, fstfile, 'C')
-
-#endif
+      fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
+      call open_close_fstfile(sv_iu, fstfile, 'O')
+      call read_solar_variability_gem(sv_iu, mynode)
+      call open_close_fstfile(sv_iu, fstfile, 'C')
+   end if
 
    ! Set PE (MPI tile) grid indices
    ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
@@ -293,7 +305,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    nullify(entbus, perbus, dynbus, volbus)
    ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
-   if (phy_error_L .or. .not.RMN_IS_OK(ier)) return
+   if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK
    !----------------------------------------------------------------------

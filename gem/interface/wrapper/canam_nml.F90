@@ -42,6 +42,9 @@
        write(6, nml = canam_gem_cfgs)
     end if
 !
+    !# Read PLA/PAM namelist settings
+    call sdread(unf)
+
     return
 
  contains

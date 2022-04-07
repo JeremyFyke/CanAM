@@ -744,29 +744,9 @@ end do
       oircpak = yna
       call pkzeros2(svvbpak,ijpak,ilev)
       psvvpak = yna
-      call pkzeros2(qgvbpak,ijpak,ilev)
-      call pkzeros2(qdvbpak,ijpak,ilev)
-      do isi = 1,isaintt
-        call pkzeros2(qnvbpak(1,1,isi),ijpak,ilev)
-        do k = 1,kintt
-          call pkzeros2(qsvbpak(1,1,isi,k),ijpak,ilev)
-        end do
-      end do
       do isf = 1,nrmfld
         call pkzeros2(svmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdmbpak(1,1,isf),ijpak,ilev)
         call pkzeros2(svcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdcbpak(1,1,isf),ijpak,ilev)
-        do isi = 1,isaintt
-          call pkzeros2(qnmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(qncbpak(1,1,isi,isf),ijpak,ilev)
-          do k = 1,kintt
-            call pkzeros2(qsmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(qscbpak(1,1,isi,k,isf),ijpak,ilev)
-          end do
-        end do
       end do
       do isf = 1,kextt
         call pkzeros2(devbpak(1,1,isf),ijpak,ilev)

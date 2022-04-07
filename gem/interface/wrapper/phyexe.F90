@@ -110,7 +110,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: ug       (ni,nk-1) !<
   real :: vg       (ni,nk-1) !<
   real :: wg       (ni,nk-1) !<
-  real :: omeg     (ni,nk-1) !<
   !
   real, dimension(ni,nk) :: shtj !<
   real :: shj      (ni,nk-1) !<
@@ -187,11 +186,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
 
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  call phys_arrays%constructor(f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
   if (.not. debug_mem_l) v = 0.0
 
-  call phystepinit(phys_arrays, f, fsiz, ni, nk, kount, trnch)
+  call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
 
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
@@ -215,8 +214,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
       esg  (i,k) = d(huplus +ik(i,k))
       ug   (i,k) = d(uplus  +ik(i,k))
       vg   (i,k) = d(vplus  +ik(i,k))
-      !         omeg (i,k) = d(omegap +ik(i,k))
-      omeg (i,k) = 0.
+      wg   (i,k) = d(wplus  +ik(i,k))
     end do
   end do
 
@@ -334,9 +332,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   do k=1,nk-1
     do i=1,ni
-      p            = pressg(i)*shj(i,k)
-      wg     (i,k) = -1.*(rgas*tempg(i,k)/(p*grav)) * omeg(i,k)
-      phys_arrays%ometrow(i,k) = omeg(i,k)
+      p                        = pressg(i)*shj(i,k)
+      phys_arrays%ometrow(i,k) = -1. * wg(i,k) * p * grav / (rgas*tempg(i,k))
     end do
   end do
 

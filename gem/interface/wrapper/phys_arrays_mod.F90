@@ -19,10 +19,10 @@ module phys_arrays_mod
  contains
 
 !> Sets up the arrays in phys_arrays_vars.
-  subroutine constructor(self, fbus, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  subroutine constructor(self, fbus, fsiz, vbus, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 ! Dimensions that are defined in other modules
     use phybus
-    use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+    use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,    only : lonsz
     use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm
     use rdmod,     only : nbs, nbl
@@ -33,7 +33,9 @@ module phys_arrays_mod
     class(phys_arrays_type), intent(inout) :: self
 
     integer, intent(in) :: fsiz !<
+    integer, intent(in) :: vsiz !<
     real, target, dimension(fsiz), intent(in) :: fbus !< Physics permanent bus
+    real, target, dimension(vsiz), intent(in) :: vbus !< Physics volatile bus
     real, dimension(dims%ilg, dims%ntld, ignd), intent(in) :: isndrot_fp
     real, dimension(dims%ilg, dims%ntld),       intent(in) :: igdrrot_fp
     real, dimension(dims%ilg, 4),               intent(in) :: iseedrow_fp

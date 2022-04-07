@@ -4114,10 +4114,8 @@ real :: eplaunch
         leva=22
         tmin(:) = modl_tracers(:) % tmin
         call pamdriv(phys_arrays%oednrow,phys_arrays%oercrow,phys_arrays%oidnrow,phys_arrays%oircrow,phys_arrays%svvbrow, &
-                phys_arrays%psvvrow,phys_arrays%svmbrow,phys_arrays%svcbrow,phys_arrays%qnvbrow, &
-                phys_arrays%qnmbrow,phys_arrays%qncbrow,phys_arrays%qsvbrow,phys_arrays%qsmbrow,phys_arrays%qscbrow, &
-                phys_arrays%qgvbrow,phys_arrays%qgmbrow,phys_arrays%qgcbrow,phys_arrays%qdvbrow,phys_arrays%qdmbrow, &
-                phys_arrays%qdcbrow,phys_arrays%devbrow,phys_arrays%pdevrow,phys_arrays%dembrow,phys_arrays%decbrow, &
+                phys_arrays%psvvrow,phys_arrays%svmbrow,phys_arrays%svcbrow, &
+                phys_arrays%devbrow,phys_arrays%pdevrow,phys_arrays%dembrow,phys_arrays%decbrow, &
                 phys_arrays%divbrow,phys_arrays%pdivrow,phys_arrays%dimbrow,phys_arrays%dicbrow,phys_arrays%revbrow, &
                 phys_arrays%prevrow,phys_arrays%rembrow,phys_arrays%recbrow,phys_arrays%rivbrow,phys_arrays%privrow, &
                 phys_arrays%rimbrow,phys_arrays%ricbrow, &

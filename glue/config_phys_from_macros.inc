@@ -117,8 +117,29 @@
 # ifdef pfrc
   ENABLE(PFRC)
 # endif
+# ifdef cdncfrc
+  ENABLE(CDNCFRC)
+# endif
 # ifdef rad_flux_profs
   ENABLE(RAD_FLUX_PROFS)
+# endif
+# ifdef specified_co2
+  ENABLE(SPECIFIED_CO2)
+# endif
+# ifdef with_solvar
+  ENABLE(WITH_SOLVAR)
+# endif
+# ifdef use_mcica
+  ENABLE(USE_MCICA)
+# endif
+# ifdef transient_ozone_concentrations
+  ENABLE(TRANSIENT_OZONE_CONCENTRATIONS)
+# endif
+# ifdef salbtable
+  ENABLE(SALBTABLE)
+# endif
+# ifdef salbform1
+  ENABLE(SALBFORM1)
 # endif
 # ifdef use_gem
   ENABLE(USE_GEM)
@@ -163,5 +184,12 @@
 #undef pla
 #undef pam
 #undef pfrc
+#undef cdncfrc
 #undef rad_flux_profs
+#undef specified_co2
+#undef with_solvar
+#undef use_mcica
+#undef transient_ozone_concentrations
+#undef salbtable
+#undef salbform1
 #undef use_gem

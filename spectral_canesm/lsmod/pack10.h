@@ -1425,6 +1425,11 @@ end do
 #if defined xtrachem
       do i=il1,il2
         dd4pak (ioff+i) = phys_arrays%dd4row (i)
+        dd6pak (ioff+i) = phys_arrays%dd6row (i)
+        dddpak (ioff+i) = phys_arrays%dddrow (i)
+        ddbpak (ioff+i) = phys_arrays%ddbrow (i)
+        ddopak (ioff+i) = phys_arrays%ddorow (i)
+        ddspak (ioff+i) = phys_arrays%ddsrow (i)
         dox4pak(ioff+i) = phys_arrays%dox4row(i)
         doxdpak(ioff+i) = phys_arrays%doxdrow(i)
         esdpak (ioff+i) = phys_arrays%esdrow (i)
@@ -1446,44 +1451,44 @@ end do
         esvepak(ioff+i) = phys_arrays%esverow(i)
         noxdpak(ioff+i) = phys_arrays%noxdrow(i)
         wdd4pak(ioff+i) = phys_arrays%wdd4row(i)
-        wdl4pak(ioff+i) = phys_arrays%wdl4row(i)
-        wds4pak(ioff+i) = phys_arrays%wds4row(i)
-      end do
-#ifndef pla
-      do i=il1,il2
-        dddpak (ioff+i) = phys_arrays%dddrow (i)
-        ddbpak (ioff+i) = phys_arrays%ddbrow (i)
-        ddopak (ioff+i) = phys_arrays%ddorow (i)
-        ddspak (ioff+i) = phys_arrays%ddsrow (i)
-        wdldpak(ioff+i) = phys_arrays%wdldrow(i)
-        wdlbpak(ioff+i) = phys_arrays%wdlbrow(i)
-        wdlopak(ioff+i) = phys_arrays%wdlorow(i)
-        wdlspak(ioff+i) = phys_arrays%wdlsrow(i)
+        wdd6pak(ioff+i) = phys_arrays%wdd6row(i)
         wdddpak(ioff+i) = phys_arrays%wdddrow(i)
         wddbpak(ioff+i) = phys_arrays%wddbrow(i)
         wddopak(ioff+i) = phys_arrays%wddorow(i)
         wddspak(ioff+i) = phys_arrays%wddsrow(i)
+        wds4pak(ioff+i) = phys_arrays%wds4row(i)
+        wds6pak(ioff+i) = phys_arrays%wds6row(i)
         wdsdpak(ioff+i) = phys_arrays%wdsdrow(i)
         wdsbpak(ioff+i) = phys_arrays%wdsbrow(i)
         wdsopak(ioff+i) = phys_arrays%wdsorow(i)
         wdsspak(ioff+i) = phys_arrays%wdssrow(i)
-        dd6pak (ioff+i) = phys_arrays%dd6row (i)
         sdhppak(ioff+i) = phys_arrays%sdhprow(i)
         sdo3pak(ioff+i) = phys_arrays%sdo3row(i)
-        slhppak(ioff+i) = phys_arrays%slhprow(i)
-        slo3pak(ioff+i) = phys_arrays%slo3row(i)
         sshppak(ioff+i) = phys_arrays%sshprow(i)
         sso3pak(ioff+i) = phys_arrays%sso3row(i)
-        wdd6pak(ioff+i) = phys_arrays%wdd6row(i)
-        wdl6pak(ioff+i) = phys_arrays%wdl6row(i)
-        wds6pak(ioff+i) = phys_arrays%wds6row(i)
       end do
 !
       do l=1,ilev
         do i=il1,il2
           phdpak (ioff+i,l) = phys_arrays%phdrow (i,l)
-          phlpak (ioff+i,l) = phys_arrays%phlrow (i,l)
           phspak (ioff+i,l) = phys_arrays%phsrow (i,l)
+        end do
+      end do
+#ifndef pla
+      do i=il1,il2
+        wdl4pak(ioff+i) = phys_arrays%wdl4row(i)
+        wdl6pak(ioff+i) = phys_arrays%wdl6row(i)
+        wdldpak(ioff+i) = phys_arrays%wdldrow(i)
+        wdlbpak(ioff+i) = phys_arrays%wdlbrow(i)
+        wdlopak(ioff+i) = phys_arrays%wdlorow(i)
+        wdlspak(ioff+i) = phys_arrays%wdlsrow(i)
+        slhppak(ioff+i) = phys_arrays%slhprow(i)
+        slo3pak(ioff+i) = phys_arrays%slo3row(i)
+      end do
+!
+      do l=1,ilev
+        do i=il1,il2
+          phlpak (ioff+i,l) = phys_arrays%phlrow (i,l)
         end do
       end do
 #endif
@@ -1534,18 +1539,6 @@ end do
         psvvpak(ioff+i,l)   = phys_arrays%psvvrow(i,l)
         svmbpak(ioff+i,l,:) = phys_arrays%svmbrow(i,l,:)
         svcbpak(ioff+i,l,:) = phys_arrays%svcbrow(i,l,:)
-        qnvbpak(ioff+i,l,:)  =phys_arrays%qnvbrow(i,l,:)
-        qnmbpak(ioff+i,l,:,:)=phys_arrays%qnmbrow(i,l,:,:)
-        qncbpak(ioff+i,l,:,:)=phys_arrays%qncbrow(i,l,:,:)
-        qsvbpak(ioff+i,l,:,:)  =phys_arrays%qsvbrow(i,l,:,:)
-        qsmbpak(ioff+i,l,:,:,:)=phys_arrays%qsmbrow(i,l,:,:,:)
-        qscbpak(ioff+i,l,:,:,:)=phys_arrays%qscbrow(i,l,:,:,:)
-        qgvbpak(ioff+i,l)   = phys_arrays%qgvbrow(i,l)
-        qgmbpak(ioff+i,l,:) = phys_arrays%qgmbrow(i,l,:)
-        qgcbpak(ioff+i,l,:) = phys_arrays%qgcbrow(i,l,:)
-        qdvbpak(ioff+i,l)   = phys_arrays%qdvbrow(i,l)
-        qdmbpak(ioff+i,l,:) = phys_arrays%qdmbrow(i,l,:)
-        qdcbpak(ioff+i,l,:) = phys_arrays%qdcbrow(i,l,:)
         devbpak(ioff+i,l,:) = phys_arrays%devbrow(i,l,:)
         pdevpak(ioff+i,l,:) = phys_arrays%pdevrow(i,l,:)
         dembpak(ioff+i,l,:,:)=phys_arrays%dembrow(i,l,:,:)

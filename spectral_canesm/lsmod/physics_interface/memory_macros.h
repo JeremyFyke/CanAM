@@ -18,12 +18,10 @@
 #  define ICAN_DIM_   ican
 #  define ICAN_DIM_PLUS_ONE ican+1
 #  define IGND_DIM_   ignd
-#  define ISAINTT_DIM_ isaintt
 #  define KEXTT_DIM_  kextt
 #  define ISDUST_DIM_ isdust
 #  define ISDIAG_DIM_ isdiag
 #  define ISDNUM_DIM_ isdnum
-#  define KINTT_DIM_  kintt
 #  define LEVOZ_DIM_  levoz
 #  define LEVOZC_DIM_ levozc
 #  define LEVWF_DIM_  levwf
@@ -85,12 +83,10 @@
 #  define LEVAIR_DIM_ 25
 #  define NLKLM_DIM_ 200
 !   Defined in compar_mod
-#  define ISAINTT_DIM_ 3
 #  define KEXTT_DIM_ 4
 #  define ISDUST_DIM_ 96
 #  define ISDIAG_DIM_ 22
 #  define ISDNUM_DIM_ 30
-#  define KINTT_DIM_ 3
 #endif
 ! Gas-pase chemistry parameter sizes, defined in chem_params_mod
 #  define LEVSSAD_DIM_ levssad

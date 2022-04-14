@@ -1617,50 +1617,6 @@ IF_BLOCK(options%explvol)
 !
   PHYVAR2D(n_troprol,         'VN=             N_TROPROL ;ON=TROL ;VD=                                               TROPROL  Target interpolation field for TROP [m]  ;VS=A                                ;VB=p1 ;IN= TROL ')
 !
-  PHYVAR3D(n_sws1_row, 'VN= SWS1_ROW ;ON=SWS1 ;VD=  SWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS1 ')
-  PHYVAR3D(n_sws2_row, 'VN= SWS2_ROW ;ON=SWS2 ;VD=  SWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS2 ')
-  PHYVAR3D(n_sws3_row, 'VN= SWS3_ROW ;ON=SWS3 ;VD=  SWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS3 ')
-  PHYVAR3D(n_sws4_row, 'VN= SWS4_ROW ;ON=SWS4 ;VD=  SWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS4 ')
-
-  PHYVAR3D(n_swe1_row, 'VN= SWE1_ROW ;ON=SWE1 ;VD=  SWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE1 ')
-  PHYVAR3D(n_swe2_row, 'VN= SWE2_ROW ;ON=SWE2 ;VD=  SWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE2 ')
-  PHYVAR3D(n_swe3_row, 'VN= SWE3_ROW ;ON=SWE3 ;VD=  SWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE3 ')
-  PHYVAR3D(n_swe4_row, 'VN= SWE4_ROW ;ON=SWE4 ;VD=  SWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE4 ')
-
-  PHYVAR3D(n_swg1_row, 'VN= SWG1_ROW ;ON=SWG1 ;VD=  SWG1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG1 ')
-  PHYVAR3D(n_swg2_row, 'VN= SWG2_ROW ;ON=SWG2 ;VD=  SWG2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG2 ')
-  PHYVAR3D(n_swg3_row, 'VN= SWG3_ROW ;ON=SWG3 ;VD=  SWG3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG3 ')
-  PHYVAR3D(n_swg4_row, 'VN= SWG4_ROW ;ON=SWG4 ;VD=  SWG4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG4 ')
-
-  PHYVAR3D(n_lws1_row, 'VN= LWS1_ROW ;ON=LWS1 ;VD=  LWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS1 ')
-  PHYVAR3D(n_lws2_row, 'VN= LWS2_ROW ;ON=LWS2 ;VD=  LWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS2 ')
-  PHYVAR3D(n_lws3_row, 'VN= LWS3_ROW ;ON=LWS3 ;VD=  LWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS3 ')
-  PHYVAR3D(n_lws4_row, 'VN= LWS4_ROW ;ON=LWS4 ;VD=  LWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS4 ')
-  PHYVAR3D(n_lws5_row, 'VN= LWS5_ROW ;ON=LWS5 ;VD=  LWS5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS5 ')
-  PHYVAR3D(n_lws6_row, 'VN= LWS6_ROW ;ON=LWS6 ;VD=  LWS6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS6 ')
-  PHYVAR3D(n_lws7_row, 'VN= LWS7_ROW ;ON=LWS7 ;VD=  LWS7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS7 ')
-  PHYVAR3D(n_lws8_row, 'VN= LWS8_ROW ;ON=LWS8 ;VD=  LWS8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS8 ')
-  PHYVAR3D(n_lws9_row, 'VN= LWS9_ROW ;ON=LWS9 ;VD=  LWS9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS9 ')
-
-  PHYVAR3D(n_lwe1_row, 'VN= LWE1_ROW ;ON=LWE1 ;VD=  LWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE1 ')
-  PHYVAR3D(n_lwe2_row, 'VN= LWE2_ROW ;ON=LWE2 ;VD=  LWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE2 ')
-  PHYVAR3D(n_lwe3_row, 'VN= LWE3_ROW ;ON=LWE3 ;VD=  LWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE3 ')
-  PHYVAR3D(n_lwe4_row, 'VN= LWE4_ROW ;ON=LWE4 ;VD=  LWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE4 ')
-  PHYVAR3D(n_lwe5_row, 'VN= LWE5_ROW ;ON=LWE5 ;VD=  LWE5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE5 ')
-  PHYVAR3D(n_lwe6_row, 'VN= LWE6_ROW ;ON=LWE6 ;VD=  LWE6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE6 ')
-  PHYVAR3D(n_lwe7_row, 'VN= LWE7_ROW ;ON=LWE7 ;VD=  LWE7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE7 ')
-  PHYVAR3D(n_lwe8_row, 'VN= LWE8_ROW ;ON=LWE8 ;VD=  LWE8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE8 ')
-  PHYVAR3D(n_lwe9_row, 'VN= LWE9_ROW ;ON=LWE9 ;VD=  LWE9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE9 ')
-
-  PHYVAR3D(n_lwg1_row, 'VN= LWG1_ROW ;ON=LWG1 ;VD=  LWG1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG1 ')
-  PHYVAR3D(n_lwg2_row, 'VN= LWG2_ROW ;ON=LWG2 ;VD=  LWG2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG2 ')
-  PHYVAR3D(n_lwg3_row, 'VN= LWG3_ROW ;ON=LWG3 ;VD=  LWG3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG3 ')
-  PHYVAR3D(n_lwg4_row, 'VN= LWG4_ROW ;ON=LWG4 ;VD=  LWG4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG4 ')
-  PHYVAR3D(n_lwg5_row, 'VN= LWG5_ROW ;ON=LWG5 ;VD=  LWG5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG5 ')
-  PHYVAR3D(n_lwg6_row, 'VN= LWG6_ROW ;ON=LWG6 ;VD=  LWG6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG6 ')
-  PHYVAR3D(n_lwg7_row, 'VN= LWG7_ROW ;ON=LWG7 ;VD=  LWG7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG7 ')
-  PHYVAR3D(n_lwg8_row, 'VN= LWG8_ROW ;ON=LWG8 ;VD=  LWG8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG8 ')
-  PHYVAR3D(n_lwg9_row, 'VN= LWG9_ROW ;ON=LWG9 ;VD=  LWG9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWG9 ')
 IF_BLOCK_END
 !
   PHYVAR2D(n_spotrow,         'VN=             N_SPOTROW ;ON=SPOT ;VD=                                      SPOTROW  Fraction of paleo lake bed soils [dimensionless]  ;VS=A                                ;VB=p1 ;IN= SPOT ')
@@ -2905,7 +2861,47 @@ IF_BLOCK_END
   PHYVAR2D(sic_ent ,          'VN=SIC_ENT     ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 
   PHYVAR2D(sicn_ent,          'VN=SICN_ENT    ;ON=SCNW ;VD=Entry bus for reading sicn                     ;VS=A  ;VB=e1 ;IN=SCN0' )
+!
+IF_BLOCK(options%explvol)
+! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'
+! is greater than number of model levels
+  PHYVAR3D(n_sws1_row, 'VN= SWS1_ROW ;ON=SWS1 ;VD=  SWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS1 ')
+  PHYVAR3D(n_sws2_row, 'VN= SWS2_ROW ;ON=SWS2 ;VD=  SWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS2 ')
+  PHYVAR3D(n_sws3_row, 'VN= SWS3_ROW ;ON=SWS3 ;VD=  SWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS3 ')
+  PHYVAR3D(n_sws4_row, 'VN= SWS4_ROW ;ON=SWS4 ;VD=  SWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWS4 ')
 
+  PHYVAR3D(n_swe1_row, 'VN= SWE1_ROW ;ON=SWE1 ;VD=  SWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE1 ')
+  PHYVAR3D(n_swe2_row, 'VN= SWE2_ROW ;ON=SWE2 ;VD=  SWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE2 ')
+  PHYVAR3D(n_swe3_row, 'VN= SWE3_ROW ;ON=SWE3 ;VD=  SWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE3 ')
+  PHYVAR3D(n_swe4_row, 'VN= SWE4_ROW ;ON=SWE4 ;VD=  SWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWE4 ')
+
+  PHYVAR3D(n_swg1_row, 'VN= SWG1_ROW ;ON=SWG1 ;VD=  SWG1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG1 ')
+  PHYVAR3D(n_swg2_row, 'VN= SWG2_ROW ;ON=SWG2 ;VD=  SWG2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG2 ')
+  PHYVAR3D(n_swg3_row, 'VN= SWG3_ROW ;ON=SWG3 ;VD=  SWG3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG3 ')
+  PHYVAR3D(n_swg4_row, 'VN= SWG4_ROW ;ON=SWG4 ;VD=  SWG4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= SWG4 ')
+
+  PHYVAR3D(n_lws1_row, 'VN= LWS1_ROW ;ON=LWS1 ;VD=  LWS1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS1 ')
+  PHYVAR3D(n_lws2_row, 'VN= LWS2_ROW ;ON=LWS2 ;VD=  LWS2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS2 ')
+  PHYVAR3D(n_lws3_row, 'VN= LWS3_ROW ;ON=LWS3 ;VD=  LWS3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS3 ')
+  PHYVAR3D(n_lws4_row, 'VN= LWS4_ROW ;ON=LWS4 ;VD=  LWS4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS4 ')
+  PHYVAR3D(n_lws5_row, 'VN= LWS5_ROW ;ON=LWS5 ;VD=  LWS5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS5 ')
+  PHYVAR3D(n_lws6_row, 'VN= LWS6_ROW ;ON=LWS6 ;VD=  LWS6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS6 ')
+  PHYVAR3D(n_lws7_row, 'VN= LWS7_ROW ;ON=LWS7 ;VD=  LWS7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS7 ')
+  PHYVAR3D(n_lws8_row, 'VN= LWS8_ROW ;ON=LWS8 ;VD=  LWS8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS8 ')
+  PHYVAR3D(n_lws9_row, 'VN= LWS9_ROW ;ON=LWS9 ;VD=  LWS9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWS9 ')
+
+  PHYVAR3D(n_lwe1_row, 'VN= LWE1_ROW ;ON=LWE1 ;VD=  LWE1_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE1 ')
+  PHYVAR3D(n_lwe2_row, 'VN= LWE2_ROW ;ON=LWE2 ;VD=  LWE2_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE2 ')
+  PHYVAR3D(n_lwe3_row, 'VN= LWE3_ROW ;ON=LWE3 ;VD=  LWE3_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE3 ')
+  PHYVAR3D(n_lwe4_row, 'VN= LWE4_ROW ;ON=LWE4 ;VD=  LWE4_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE4 ')
+  PHYVAR3D(n_lwe5_row, 'VN= LWE5_ROW ;ON=LWE5 ;VD=  LWE5_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE5 ')
+  PHYVAR3D(n_lwe6_row, 'VN= LWE6_ROW ;ON=LWE6 ;VD=  LWE6_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE6 ')
+  PHYVAR3D(n_lwe7_row, 'VN= LWE7_ROW ;ON=LWE7 ;VD=  LWE7_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE7 ')
+  PHYVAR3D(n_lwe8_row, 'VN= LWE8_ROW ;ON=LWE8 ;VD=  LWE8_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE8 ')
+  PHYVAR3D(n_lwe9_row, 'VN= LWE9_ROW ;ON=LWE9 ;VD=  LWE9_ROW explvol variable ;VS=A*'//C_LEVSA//' ;VB=p1 ;IN= LWE9 ')
+!
+IF_BLOCK_END
+!
 !!> \file
 !!> This is an example of adding text at the end of the routine.
 !!! Your detailed description of the routine can be put here, including scientific

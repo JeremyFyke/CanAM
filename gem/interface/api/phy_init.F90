@@ -269,9 +269,6 @@ contains
          ier = RMN_ERR
       endif
 
-      zu = 10.0
-      zt = 2.0
-
       ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)
       ier = min(wb_put('phy/zt',zt,options),ier)

@@ -95,13 +95,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: rad2deg !<
   real :: dtadv !<
 
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-  integer :: iulak
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-
   !
   !***********************************************************************
   !     automatic arrays
@@ -188,8 +181,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   integer :: lght !<
   integer :: soit !<
 
-  v=0.
-
 !  Workarounds for integer-values isndrot and igdrrot
   nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
   nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
@@ -198,8 +189,12 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! Point the Physics arrays to the appropriate locations on the permanent bus
   call phys_arrays%constructor(f, fsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
+  if (.not. debug_mem_l) v = 0.0
+
+  call phystepinit(phys_arrays, f, fsiz, ni, nk, kount, trnch)
+
+  ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
-     ! Set the minimum concentration for the non-advected tracers
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
@@ -209,18 +204,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
            end do
         end do
      end do
-
-  else
-
-     do i = 1, ni
-        if (phys_arrays%farerot(i, iowat) > 0.0) then
-           phys_arrays%gtrot(i, iowat) = f(wrk_sst +i - 1)
-        end if
-     end do
-
   end if
-
-  call phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   !***********************************************************************
   !     obtain fields from dynamics bus

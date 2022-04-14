@@ -273,7 +273,12 @@ module phy_options
    ! CanAM run starting date (YYYYMMDD.HHMMSS)
    character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
 !
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l
+   !# Height at which to compute screen-level temperature (m)
+   real              :: zt = 2.0
+   !# Height at which to compute anemomenter-level winds (m)
+   real              :: zu = 10.0
+
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l, zt, zu
 
  contains
 

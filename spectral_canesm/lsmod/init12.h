@@ -183,15 +183,6 @@
           tlakpak(:,l) = 0.
         end do
 #endif
-#if defined (flake)
-        lshppak = 0.
-        ltavpak = 0.
-        lticpak = 0.
-        ltmxpak = 0.
-        ltsnpak = 0.
-        ltwbpak = 0.
-        lzsnpak = 0.
-#endif
      where (flkupak /= 0.)
         lzicpak = luimpak/913.
 #if defined (cslm)
@@ -211,16 +202,6 @@
           expwpak(:) = - 1.0 * ( - 2. * 999.975 * 8.2545e-6 * &
                 ((t0lkpak(:) - tfrez) - 3.9816))/rhompak(:)
           gredpak(:) = grav * abs(rhow - rhompak(:))/rhow
-#endif
-#if defined (flake)
-          hlakpak = min(hlakpak,60.)
-          ldmxpak = min(0.25 * hlakpak,10.)
-          lshppak = 0.5              ! the value used for c_t_min in flake.
-          ltavpak = 283.15
-          lticpak = 273.15
-          ltmxpak = 283.15
-          ltsnpak = 273.15
-          ltwbpak = 283.15
 #endif
      end where
 #if defined (cslm)

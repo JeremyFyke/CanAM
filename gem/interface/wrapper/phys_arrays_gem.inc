@@ -437,15 +437,6 @@ IF_BLOCK(options%cslm)
   MKPTR1DN(pilrow ,         n_pilrow, ilg,  fbus)
   MKPTR1DN(qflrow ,         n_qflrow, ilg,  fbus)
 IF_BLOCK_END(options%cslm)
-IF_BLOCK(options%flake)
-  MKPTR1DN(lshprow,        n_lshprow, ilg,  fbus)
-  MKPTR1DN(ltavrow,        n_ltavrow, ilg,  fbus)
-  MKPTR1DN(lticrow,        n_lticrow, ilg,  fbus)
-  MKPTR1DN(ltmxrow,        n_ltmxrow, ilg,  fbus)
-  MKPTR1DN(ltsnrow,        n_ltsnrow, ilg,  fbus)
-  MKPTR1DN(ltwbrow,        n_ltwbrow, ilg,  fbus)
-  MKPTR1DN(lzsnrow,        n_lzsnrow, ilg,  fbus)
-IF_BLOCK_END(options%flake)
   !
   !     * emissions.
   !

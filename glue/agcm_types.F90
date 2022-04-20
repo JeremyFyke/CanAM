@@ -7,7 +7,6 @@ module agcm_types_mod
 
    logical :: carbon
    logical :: mam
-   logical :: flake
    logical :: cslm
    logical :: transient_aerosol_emissions
    logical :: emists
@@ -186,7 +185,6 @@ subroutine initialize_phys_options( self, nml_unit )
 
   logical :: carbon = .false.
   logical :: mam = .false.
-  logical :: flake = .false.
   logical :: cslm = .false.
   logical :: transient_aerosol_emissions = .false.
   logical :: emists = .false.
@@ -230,7 +228,7 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: canam_mach = .false.
 
   namelist / phys_options / &
-    carbon, mam, flake, cslm, flake, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
+    carbon, mam, cslm, transient_aerosol_emissions, emists, agcm_ctem, explvol, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
@@ -245,7 +243,6 @@ subroutine initialize_phys_options( self, nml_unit )
 # include "config_phys_from_macros.inc"
   self%carbon = carbon
   self%mam = mam
-  self%flake = flake
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists

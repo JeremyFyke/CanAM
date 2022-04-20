@@ -262,16 +262,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
               phys_arrays%tlakrow(i, l) = max(phys_arrays%gtrow(i), 277.16)
            end do
 #endif
-#if defined (flake)
-           phys_arrays%hlakrow(i) = min(phys_arrays%hlakrow(i), 60.)
-           phys_arrays%ldmxrow(i) = min(0.25 * phys_arrays%hlakrow(i), 10.)
-           phys_arrays%lshprow(i) = 0.5             ! the value used for c_t_min in flake.
-           phys_arrays%ltavrow(i) = 283.15
-           phys_arrays%lticrow(i) = 273.15
-           phys_arrays%ltmxrow(i) = 283.15
-           phys_arrays%ltsnrow(i) = 273.15
-           phys_arrays%ltwbrow(i) = 283.15
-#endif
         end if
      end do
 

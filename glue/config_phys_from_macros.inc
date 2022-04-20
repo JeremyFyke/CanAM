@@ -6,9 +6,6 @@
 # ifdef mam
   ENABLE(MAM)
 # endif
-# ifdef flake
-  ENABLE(FLAKE)
-# endif
 # ifdef cslm
   ENABLE(CSLM)
 # endif
@@ -133,7 +130,6 @@
 #undef carbon
 #undef mam
 #undef cslm
-#undef flake
 #undef transient_aerosol_emissions
 #undef emists
 #undef agcm_ctem

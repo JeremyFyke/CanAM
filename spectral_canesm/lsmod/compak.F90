@@ -2079,15 +2079,6 @@ common /pak/ lzicpak
       common /pak/ pilpak
       common /pak/ qflpak
 #endif
-#if defined (flake)
-      common /pak/ lshppak
-      common /pak/ ltavpak
-      common /pak/ lticpak
-      common /pak/ ltmxpak
-      common /pak/ ltsnpak
-      common /pak/ ltwbpak
-      common /pak/ lzsnpak
-#endif
 !
 !     * emissions.
 !

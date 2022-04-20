@@ -2162,27 +2162,14 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #if defined (cslm)
         call xit('GCM',-35)
 #endif
-#if defined (flake)
+  end if
+  !
+  ! 2) There are lake tiles but the lake cpp definition
+  !    is not activated !
+  !
+  if (ntlk/=0) then
+#if (! defined cslm)
         call xit('GCM',-36)
-#endif
-  end if
-  !
-  ! 2) There are lake tiles but neither of the two lake cpp definitions
-  !    is activated !
-  !
-  if (ntlk/=0) then
-#if (! defined cslm && ! defined flake)
-        call xit('GCM',-37)
-#endif
-  end if
-  !
-  ! 3) There are lake tiles and **both* lake cpp definitions are activated !
-  !
-  if (ntlk/=0) then
-#if defined (cslm)
-#if defined (flake)
-    call xit('GCM',-38)
-#endif
 #endif
   end if
   !

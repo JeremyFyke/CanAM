@@ -98,11 +98,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsrc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsnk !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
 
   !
   !     * input tracer fields.

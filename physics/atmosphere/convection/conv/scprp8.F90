@@ -96,7 +96,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hmnf !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(in),  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
+  real*8, intent(in),     dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
@@ -117,15 +117,15 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),   dimension(ilg,ilev)         :: auto !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: ec !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
+  real, intent(in),      dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: rhoa !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: mc !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: dadzf !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
+  real, intent(in),      dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
+  real, intent(in),      dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: alphm !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: hmng !< Variable description\f$[units]\f$
+  real, intent(in),      dimension(ilg,ilev)         :: hmng !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: cond !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: qlct !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilg,ilev)         :: afmax !< Variable description\f$[units]\f$
@@ -139,14 +139,14 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: sc !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
   !
   !
   ! * Default chemistry-related fields. Gas-phase fields follow.
   !
-  real, intent(in),    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
+  real, intent(in),       dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
   !

@@ -602,6 +602,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use radcons_mod, only : co2_ppm, rmco2
 
   use condensation_mod, only : condensation
+  use convection_mod,   only : convection
   use radiation_mod,    only : radiation
   !
   implicit none
@@ -671,8 +672,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
   logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   !
-  real :: air_mwg
-  real :: beta
   real :: co2_mwg
   real :: cszrow
   real :: dqodt
@@ -691,16 +690,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: facsf
   real :: fact1
   real :: fact2
-  real :: gust1
-  real :: gust2
-  real :: gustfac
 
   integer :: i
   integer :: ib
   integer :: icosp
   integer :: ictemmod
   integer :: idamp
-  integer :: ifizcon
   integer :: ifizgwd
   integer :: ii
   integer :: il
@@ -719,7 +714,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: irlwt
   integer :: istagg
   integer :: isvchem
-  integer :: isvconv
   integer :: isvdust
   integer :: iulak
   integer :: iunstagg
@@ -730,6 +724,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: kountt
   integer :: ksalb
   integer :: l
+  integer :: lev1
   integer :: lptbad
   logical :: lstag !< Variable description\f$[units]\f$
   integer :: m
@@ -739,7 +734,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: p
   real :: pbot1
   real :: pbot2
-  real :: pcptmp
   real :: psuef1
   real :: psuef2
   real :: psuef3
@@ -766,11 +760,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: sigdiff3
   real :: swmod
   real :: tauscal
-  real :: tbad
   real :: ufac
   real :: x
   real :: xmmr
   real :: xsfxinj
+  !
+  !     * molecular weight of dry air for conversion between vmr and mmr.
+  real, parameter :: air_mwg = 28.970
   real, parameter :: zero = 0.0
 
 #if defined(pla)
@@ -785,7 +781,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real, dimension(ilg, ilev)  :: acemphs, ssadphs, sfsaphs, heatch
   real, dimension(ilg, ilev)  :: emisln
   real, dimension(ilg)        :: cszchem
-  real, dimension(ilg, nwflx) :: wflxrow_ch
+  real, dimension(ilg, nwflx) :: wflxrox
   real, dimension(ilg)        :: vdsfrow_ch
   real, dimension(ilg, nvdep) :: vddprow_ch
   ! That's it for gas-chemistry variables
@@ -813,10 +809,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: zfsnow !<
   real,   dimension(ilg,ilev)         :: zmlwc !<
   real,   dimension(ilg,ilev)         :: zcdn !<
-  real,   dimension(ilg,ilev)         :: dqldt !<
   real,   dimension(ilg,ilev)         :: dzth !<
   real,   dimension(ilg,ilev)         :: ccld !<
-  real,   dimension(ilg,ilev)         :: zxql !<
   real,   dimension(ilg,ilev)         :: shtxkj !<
   real,   dimension(ilg,ilev)         :: eta !<
   real,   dimension(ilg,ilev)         :: wsub !<
@@ -909,16 +903,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
   real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
-  real,   dimension(ilg)              :: voabrd1 !< Load of organic aerosol mass before convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vbcbrd1 !< Load of black carbon aerosol mass before convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vasbrd1 !< Load of ammonium sulphate aerosol mass before convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vmdbrd1 !< Load of mineral dust aerosol mass before convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vssbrd1 !< Load of seai salt aerosol mass before convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: voabrd2 !< Load of organic aerosol mass after convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vbcbrd2 !< Load of black carbon aerosol mass after convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vasbrd2 !< Load of ammonium sulphate aerosol mass after convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vmdbrd2 !< Load of mineral dust aerosol mass after convection \f$[kg/m^2]\f$
-  real,   dimension(ilg)              :: vssbrd2 !< Load of seai salt aerosol mass after convection \f$[kg/m^2]\f$
   real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
 #endif
   real,   dimension(ilg,ilev)         :: ph !<
@@ -947,7 +931,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg)              :: zspd !<
   real,   dimension(ilg)              :: zspdso !<
   real,   dimension(ilg)              :: zspdsbs !<
-  real,   dimension(ilg)              :: zdep !<
   real,   dimension(ilg)              :: zsoi !<
   real,   dimension(ilg)              :: zfor !<
   real,   dimension(ilg)              :: zsnm !<
@@ -960,13 +943,10 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: hflrol !<
   real,   dimension(ilg)              :: qfsrol !<
-  real,   dimension(ilg)              :: wstrol !<
   real,   dimension(ilg)              :: gustrol !<
   real,   dimension(ilg)              :: pmsl !<
   real,   dimension(ilg)              :: dummy !<
   real,   dimension(ilg)              :: rainls !<
-  real,   dimension(ilg)              :: raindc !<
-  real,   dimension(ilg)              :: rainsc !<
   real,   dimension(ilg)              :: rain !<
   real,   dimension(ilg)              :: snow !<
   real,   dimension(ilg)              :: depbrol !<
@@ -1001,11 +981,7 @@ real, dimension(ilg,ntrac) :: x2demisf !<
 #endif
   !
   real,   dimension(ilg,ilev)         :: txrow !<
-  real,   dimension(ilg,ilev)         :: tprow !<
-  real,   dimension(ilg,ilev)         :: tcrow !<
   real,   dimension(ilg,ilev)         :: qxrow !<
-  real,   dimension(ilg,ilev)         :: qprow !<
-  real,   dimension(ilg,ilev)         :: qcrow !<
 
   real,   dimension(ilg,ilev)         :: usrow !<
   real,   dimension(ilg,ilev)         :: ugrow !<
@@ -1013,18 +989,17 @@ real, dimension(ilg,ntrac) :: x2demisf !<
   real,   dimension(ilg,ilev)         :: vsrow !<
   real,   dimension(ilg,ilev)         :: vgrow !<
   real,   dimension(ilg,ilev)         :: vfrow !<
-  real,   dimension(ilg,ilev,ntrac)   :: xcrow !<
-  real,   dimension(ilg,ilev,ntrac)   :: xprow !<
 #if defined (uprhsc)
-real,   dimension(ilg,ilev)         :: uxrow !<
-real,   dimension(ilg,ilev)         :: ucrow !<
+  real,   dimension(ilg,ilev)         :: uxrow !<
+  real,   dimension(ilg,ilev)         :: ucrow !<
 #endif
 #if defined (vprhsc)
-real,   dimension(ilg,ilev)         :: vxrow !<
-real,   dimension(ilg,ilev)         :: vcrow !<
+  real,   dimension(ilg,ilev)         :: vxrow !<
+  real,   dimension(ilg,ilev)         :: vcrow !<
 #endif
 #if defined (xprhsc)
-real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xprow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
 #endif
 !
 !     * internal workspace for cloud microphysics/vertical diffusion output:
@@ -1035,11 +1010,7 @@ real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
   real,   dimension(ilg,ilev)         :: deprox_cond !<
   real,   dimension(ilg,ilev)         :: deprox_vrtd !<
   !
-  !     * these arrays will contain concentration.
-  !     * the first one is for chemistry in convection, in ppv.
-  !     * the others are lowest-level values for ctem, in ppmv.
-  !
-  real, dimension(ilg,ilev) :: co2chm !<
+  !     * Lowest-level CO2 concentration values for ctem, in ppmv.
   !
   real, dimension(ilg) :: co2row !<
   !
@@ -1087,10 +1058,6 @@ real :: eplaunch
   !
   common /ideb/ kountt,jlatt
   !$omp threadprivate (/ideb/)
-  !
-  !     * molecular weight of dry air for conversion between vmr and mmr.
-  !
-  data air_mwg /28.970/
   !
   !     * switch to control whether mozart (iozchem=0) or randel (iozchem=1)
   !     * chemistry ozone is being used for the chemistry. until the randel
@@ -1167,11 +1134,7 @@ real :: eplaunch
   do l = 1, ilev
     do il=il1,il2
       txrow(il,l) = 0.0
-      tprow(il,l) = 0.0
-      tcrow(il,l) = 0.0
       qxrow(il,l) = 0.0
-      qprow(il,l) = 0.0
-      qcrow(il,l) = 0.0
     end do ! il
   end do ! l
 
@@ -1385,8 +1348,6 @@ real :: eplaunch
     ! Time interpolation for specified tropospheric sulphate aerosol.
     call intranoz (phys_arrays%sfsarow, phys_arrays%sfsarol, &
                    ilg, il1, il2, nlso4, delt, gmt, iday, mdayt)
-
-    wflxrow_ch = phys_arrays%wflxrow
   endif
   !
   ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
@@ -1432,6 +1393,7 @@ real :: eplaunch
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
   !
+  ! zero out BC deposition at the start of the Physics step
   depbrol(il1:il2)=0.
 
   !     * define slice of dry-adiabatic layer definition for physics.
@@ -1644,14 +1606,10 @@ real :: eplaunch
   !     * and/or diagnostic fields.
   !
   isvchem = 0
-  isvconv = 0
   isvdust = 0
   !
 #if defined (xtrachem)
       isvchem = 1
-#endif
-#if defined (xtraconv)
-      isvconv = 1
 #endif
 #if defined (xtradust)
       isvdust = 1
@@ -1741,6 +1699,10 @@ real :: eplaunch
                  saverad,ntrac,ilg,il1,il2,ilev,lev        )
 #endif
 #else
+   if (switch_gas_chem) then
+      wflxrox = phys_arrays%wflxrow 
+   end if
+  !
    call xtchemie6(xrow, throw,qrow,phys_arrays%zdetrow, &
                   dshj,shj,phys_arrays%cszrol,zdayl,pressg, &
                   phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
@@ -1751,7 +1713,7 @@ real :: eplaunch
                   clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
                   saverad,ntrac,ilg,il1,il2,ilev,lev, &
   ! The following is used by gas-phase chemistry when it is active.
-                  wflxrow_ch )
+                  wflxrox)
 #endif
   !
 #if defined (xprhsc)
@@ -1771,44 +1733,9 @@ real :: eplaunch
   !     * mass flux convergence penetrative deep scheme.
   !       ----------------------------------------------
   !
-  !     * first set appropriate co2 value in ppv for chemistry in
-  !     * convection.
-  !
-  co2_mwg = 44.011
-  do l  = 1,ilev
-    do il = il1, il2
-#if defined (carbon)
-#if defined (specified_co2)
-         co2chm(il,l)=co2_ppm
-#else
-         co2chm(il,l)=(air_mwg/co2_mwg)*xrow(il,l,ico2)
-#endif
-#else
-         co2chm(il,l)=co2_ppm
-#endif
-    end do
-  end do
-  !
-#if defined (uprhsc)
-      ucrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
-#endif
-#if defined (vprhsc)
-      vcrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
-#endif
-  !
-  !     * set switch to control whether calculting component tendencies
-  !     * in conv routine.
-  !
-  ifizcon = 0
-  !
-#if (defined(tprhsc) || defined(qprhsc) || defined(xprhsc))
-      ifizcon = 1
-#endif
-  !
   !=======================================================================
-  !     * store temperature in unotnd prior to convection, to
-  !     * be passed as input to radiation which is consistent with
-  !     * cloud optical properties.
+  !     * store temperature in unotnd prior to convection, to be passed
+  !     * as input to radiation which is consistent with cloud optical properties.
   !     * also calculate layer thickness to be used in several places.
   !
   rog=rgas/grav
@@ -1838,100 +1765,23 @@ real :: eplaunch
   !
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
-#if (defined(pla) && defined(pam))
-!
-!     * save aerosol burdens before convection.
-!
-      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                   dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
-#endif
   !
-  !     * deep and shallow convection driver.
-  !
-      call conv17(throw,qrow,urow,vrow,raindc,                                                     &
-                  rainsc,pressg,phys_arrays%tcvrow,phys_arrays%pbltrow,dshj,shj,                   &
-                  sgj,shtj,sgbj,tfrow,wstrol,utendcv,vtendcv,xrow,                                 &
-                  dqldt,zxql,hno3phs,nh3phs,nh4phs,                                                &
-                  co2chm,ozchm,phys_arrays%sso3row,phys_arrays%sshprow,                            &
-                  phys_arrays%sdo3row,phys_arrays%sdhprow, phys_arrays%phsrow, phys_arrays%phdrow, &
-                  phys_arrays%caperow, phys_arrays%bcdrow, phys_arrays%bcsrow, phys_arrays%tcdrow, &
-                  phys_arrays%tcsrow,phys_arrays%cdcbrow,                                          &
-                  phys_arrays%cscbrow,depbrol, phys_arrays%bcdrol, phys_arrays%tcdrol,             &
-                  phys_arrays%wdd4row,phys_arrays%wdd6row,phys_arrays%wds4row,phys_arrays%wds6row, &
-                  phys_arrays%clcvrow,phys_arrays%qfxrow,phys_arrays%tfxrow,phys_arrays%wdddrow,   &
-                  phys_arrays%wddbrow,phys_arrays%wddorow,phys_arrays%wddsrow,phys_arrays%wdsdrow, &
-                  phys_arrays%wdsbrow,phys_arrays%wdsorow,phys_arrays%wdssrow,                     &
-                  phys_arrays%cbmfrol,phys_arrays%cqfxrow,phys_arrays%chfxrow,phys_arrays%sclfrow, &
-                  phys_arrays%scdnrow,phys_arrays%slwcrow,phys_arrays%cvmcrow,phys_arrays%dmcrow,  &
-                  phys_arrays%smcrow,phys_arrays%dmcurow,phys_arrays%dmcdrow,phys_arrays%cinhrow,  &
-                  tprow,tcrow,qprow,qcrow,xprow,xcrow,                                             &
-                  phys_arrays%cscbrol, phys_arrays%cdcbrol, phys_arrays%dmcrol,                    &
-                  ilev,ilev-1,ilg,il1,il2,                                                         &
-                  delt,dtadv,jlat,kount,                                                           &
-                  isvchem,isvconv,saverad,ifizcon,                                                 &
-                  ntrac,itrac,ipam,lstag,                                                          &
-                  ! Optional variable for gas-phase chemistry
-                  wflxrow_ch)
-
-#if (defined(pla) && defined(pam))
-!
-! * Save aerosol burdens after convection.
-!
-  call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-               dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
-!
-!     * diagnose vertical integral of convective aerosol sources/sinks.
-!
-      voabrd2(il1:il2)=(voabrd2(il1:il2)-voabrd1(il1:il2))/(2.*delt)
-      vbcbrd2(il1:il2)=(vbcbrd2(il1:il2)-vbcbrd1(il1:il2))/(2.*delt)
-      vasbrd2(il1:il2)=(vasbrd2(il1:il2)-vasbrd1(il1:il2))/(2.*delt)
-      vmdbrd2(il1:il2)=(vmdbrd2(il1:il2)-vmdbrd1(il1:il2))/(2.*delt)
-      vssbrd2(il1:il2)=(vssbrd2(il1:il2)-vssbrd1(il1:il2))/(2.*delt)
-!
-!     * deposition of black carbon.
-!
-      depbrol(il1:il2)=max(-vbcbrd2(il1:il2),0.)
-#if defined (xtrapla1)
-      do il=il1,il2
-        phys_arrays%voacrow(il)=phys_arrays%voacrow(il)+min(voabrd2(il),0.)*saverad
-        phys_arrays%vbccrow(il)=phys_arrays%vbccrow(il)+min(vbcbrd2(il),0.)*saverad
-        phys_arrays%vascrow(il)=phys_arrays%vascrow(il)+min(vasbrd2(il),0.)*saverad
-        phys_arrays%vmdcrow(il)=phys_arrays%vmdcrow(il)+min(vmdbrd2(il),0.)*saverad
-        phys_arrays%vsscrow(il)=phys_arrays%vsscrow(il)+min(vssbrd2(il),0.)*saverad
-      end do
-#endif
-#endif
-  !
-  ! * Store detrained water in this timestep.
-  !
-  phys_arrays%zdetrow(il1:il2, 1:ilev) = dtadv * dqldt(il1:il2, 1:ilev)
+  call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,  &
+                  dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, wflxrox,      &
+                  depbrol, gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
+                  il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,             &
+                  isvchem, saverad, save3hr, ishf, msg)
 
   do l=1,ilev
     do il=il1,il2
-#if defined (tprhsc)
-          phys_arrays%ttpmrow(il,l) = phys_arrays%ttpmrow(il,l) + tprow(il,l)*saverad
-          phys_arrays%ttpcrow(il,l) = phys_arrays%ttpcrow(il,l) + tcrow(il,l)*saverad
-#endif
        txrow  (il,l)    = throw(il,l)
-#if defined (qprhsc)
-          phys_arrays%qtpmrow(il,l) = phys_arrays%qtpmrow(il,l) + qprow(il,l)*saverad
-          phys_arrays%qtpcrow(il,l) = phys_arrays%qtpcrow(il,l) + qcrow(il,l)*saverad
-#endif
        qxrow  (il,l)    = qrow(il,l)
 #if defined (uprhsc)
-          duodt         = ( urow(il,l)-ucrow(il,l))*rcdt
-          phys_arrays%utpcrow(il,l) = phys_arrays%utpcrow(il,l) + duodt*saverad
           uxrow  (il,l) = urow(il,l)
 #endif
 #if defined (vprhsc)
-          dvodt         = ( vrow(il,l)-vcrow(il,l))*rcdt
-          phys_arrays%vtpcrow(il,l) = phys_arrays%vtpcrow(il,l) + dvodt*saverad
           vxrow  (il,l) = vrow(il,l)
 #endif
-      phys_arrays%ttpmrol(il,l) = tprow(il,l)
-      phys_arrays%ttpcrol(il,l) = tcrow(il,l)
-      phys_arrays%qtpmrol(il,l) = qprow(il,l)
-      phys_arrays%qtpcrol(il,l) = qcrow(il,l)
     end do
   end do
   !
@@ -1939,57 +1789,12 @@ real :: eplaunch
       do n=1,ntrac
         do l=1,ilev
           do il=il1,il2
-            phys_arrays%xtpmrow(il,l,n) = phys_arrays%xtpmrow(il,l,n) + xprow(il,l,n)*saverad
-            phys_arrays%xtpcrow(il,l,n) = phys_arrays%xtpcrow(il,l,n) + xcrow(il,l,n)*saverad
             xxrow  (il,l,n) = xrow (il,l,n)
           end do
         end do
       end do
 #endif
-  !=======================================================================
-  !     * accumulate the latest precipitation rates (mm s-1 = kg m-2 s-1).
-  !
-  beta=0.55
-  ufac=0.1*86400.   ! to convert from mm/sec to cm/day
-  do i=il1,il2
-    raindc (i) = max (zero, raindc(i)*1000./dtadv)
-    rainsc (i) = max (zero, rainsc(i)*1000./dtadv)
-    rainls (i) = max (zero, rainls(i))
-    rain   (i) = rainls(i) + raindc(i) + rainsc(i)
-    snow   (i) = max (zero, snow(i))
-    prerow (i) = rain(i) + snow(i)
-    phys_arrays%pcprow (i) = phys_arrays%pcprow (i) + prerow(i)*saverad
-    phys_arrays%pcpcrow(i) = phys_arrays%pcpcrow(i) + raindc(i)*saverad
-    phys_arrays%pcpsrow(i) = phys_arrays%pcpsrow(i) + rainsc(i)*saverad
-    !
-    phys_arrays%pcp3hrow (i) = phys_arrays%pcp3hrow (i) + prerow(i)*save3hr
-    phys_arrays%pcpc3hrow(i) = phys_arrays%pcpc3hrow(i) + raindc(i)*save3hr
-    phys_arrays%pcpl3hrow(i) = phys_arrays%pcpl3hrow(i) + rainls(i)*save3hr
-    phys_arrays%pcps3hrow(i) = phys_arrays%pcps3hrow(i) + rainsc(i)*save3hr
-
-    !         * sample the precipitation
-
-    phys_arrays%pcprol(i)  = prerow(i)
-    phys_arrays%pcpcrol(i) = raindc(i)
-    !
-    !         * surface wind speed with gustiness factor (now only
-    !         * done once and used else where consistently).
-    !
-    gust1=beta*wstrol(i)
-    pcptmp=min( (raindc(i)+rainsc(i))*ufac , 6.)
-    gust2=log(1.+6.69*pcptmp-0.476*pcptmp**2)
-    gustfac=gust1**2+gust2**2
-    gustrol(i)=sqrt(gustfac)
-  end do
-  !
-  if (ishf/=0) then
-    savehf         = 1./real(ishf)
-    do i=il1,il2
-      phys_arrays%pchfrow(i)    = phys_arrays%pchfrow(i) + raindc(i)*savehf
-      phys_arrays%plhfrow(i)    = phys_arrays%plhfrow(i) + rainls(i)*savehf
-      phys_arrays%pshfrow(i)    = phys_arrays%pshfrow(i) + rainsc(i)*savehf
-    end do
-  end if
+!
 #if defined (carbon)
 #if defined (specified_co2)
         xrow(1:ilg,1:ilev,ico2) = rmco2
@@ -2025,10 +1830,10 @@ real :: eplaunch
     ! Interpolate sulphate field onto model levels
     call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev, il1, il2, ilg)
 
+    phys_arrays%wflxrow = wflxrox
     ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
     ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
     ! The gas-phase chemistry includes emissions and dry deposition.
-    phys_arrays%wflxrow = wflxrow_ch
     call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
                 phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
                 emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
@@ -2615,6 +2420,14 @@ real :: eplaunch
 #endif
 #if (defined(pla) && defined(pam))
 !
+        kxtra1=.false.
+        kxtra2=.false.
+#if defined (xtrapla1)
+        kxtra1=.true.
+#endif
+#if defined (xtrapla2)
+        kxtra2=.true.
+#endif
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !

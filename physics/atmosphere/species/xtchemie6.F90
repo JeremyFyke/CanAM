@@ -803,6 +803,26 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
         sfrc(:,:,jt) = 1.0
       endif
     enddo       ! end outer loop 422 over JT=1,NTRAC
+    !
+    ! Calculate SFRC for gas-phase species that wet deposit because
+    ! these species have ITRWET=0
+    do jp = 1, jpwetr
+      jt = irnpos(jp)
+      do jk = 1, ilev
+        do il = il1, il2
+          if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+            if (xclr(il,jk,jt) > zmin) then
+              sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
+              sfrc(il,jk,jt) = min( plarge, max(1.0/plarge,sfrc(il,jk,jt)) )
+            else
+              sfrc(il,jk,jt) = plarge
+            endif
+          else
+            sfrc(il,jk,jt) = 1.0
+          endif
+        enddo
+      enddo
+    enddo
 
   else  ! default calculation when switch_gas_chem=F
     do jt = 1, ntrac
@@ -826,29 +846,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
       enddo   ! loop 421
     enddo       ! end outer loop 422 over JT=1,NTRAC
   endif     ! end conditional on logical switch_gas_chem
-  !
-  if (switch_gas_chem) then
-    ! Calculate SFRC for gas-phase species that wet deposit because
-    ! these species have ITRWET=0
-
-    do jp = 1, jpwetr
-      jt = irnpos(jp)
-      do jk = 1, ilev
-        do il = il1, il2
-          if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
-            if (xclr(il,jk,jt) > zmin) then
-              sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
-              sfrc(il,jk,jt) = min( plarge, max(1.0/plarge,sfrc(il,jk,jt)) )
-            else
-              sfrc(il,jk,jt) = plarge
-            endif
-          else
-            sfrc(il,jk,jt) = 1.0
-          endif
-        enddo
-      enddo
-    enddo
-  endif
   !
   return
 end subroutine xtchemie6

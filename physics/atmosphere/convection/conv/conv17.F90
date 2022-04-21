@@ -6,7 +6,7 @@
 
 subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                    sgj, shtj, sgbj, tf, wst, utg, vtg, xh,              &
-                   dqldt, zxql, hno3row, nh3row, nh4row,                &
+                   dqldt, hno3row, nh3row, nh4row,                      &
                    co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
                    phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
                    tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,    &
@@ -298,7 +298,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
@@ -323,13 +322,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xtpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xtpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev,ntrac)  :: xtpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev,ntrac)  :: xtpc !< Variable description\f$[units]\f$
 
-  real, intent(inout)  , dimension(ilg,ilev)        :: ttpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: ttpc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: qtpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: qtpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: ttpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: ttpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: qtpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: qtpc !< Variable description\f$[units]\f$
   !
   !     * chemistry constituent input fields:
   !
@@ -344,10 +343,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !     * other optionally-saved fields:
   !
 
-  real, intent(in)     , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dmcrow !< Variable description\f$[units]\f$
@@ -463,6 +462,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real  , dimension(ilg)             :: cape
   real  , dimension(ilg)             :: tl
   real  , dimension(ilg)             :: sumq
+  real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real  , dimension(ilg)             :: pcpdh
   real  , dimension(ilg)             :: rl
   real  , dimension(ilg)             :: sumdt

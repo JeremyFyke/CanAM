@@ -20,8 +20,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
                     lmam, lcsw, lclw,  lscosp, alfmod, &
                     il1,    il2,  il1z, il2z, lev, &
-                    ntrspec,  inp, iexplvol, ivtau, itradv, &
-                    igwd, nazmth, nhar, &
+                    ntrspec,  inp, ivtau, itradv, &
+                    nazmth, nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
                     qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
@@ -192,7 +192,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * ntrspec  : integer  : number of spectrally-advected tracers.
   !     * inp      : integer  : t+1 time-index of non-advected tracers.
   !
-  !     * igwd     : integer  | choice of orographic gwd scheme.
   !     * nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
   !     * nhar     : integer  : number of harmonics for orographic gwd.
 
@@ -246,8 +245,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real, intent(in) :: day
   real, intent(in) :: dt
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
-  integer, intent(in) :: igwd
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il1z  !<
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -871,15 +868,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * add offset at kount=0.
   !
-  do n = 1,ntrac
-    do l = 1,ilev
-      do il = il1,il2
-        if (kount == 0) then
-          xg(il,l,n) = xg(il,l,n) + tmin(n)
-        end if
+  if (kount == 0) then
+    do n = 1,ntrac
+      do l = 1,ilev
+        do il = il1,il2
+            xg(il,l,n) = xg(il,l,n) + tmin(n)
+        end do
       end do
     end do
-  end do
+  end if
   !
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
@@ -894,17 +891,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg,     tg,     xg,     ug,     vg, pressg, wg,    &
-                qorow,  xorow,                                    &
-                qtg,    ttg,    xtg,    utg,    vtg,              &
-                sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,      &
-                radjn,    arearow,  ilsl,     jl,   dlon, envelop,  &
-                igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,  &
-                nazmth,   nhar,                                   &
-                lmam,   lcsw,   lclw, lscosp,                     &
-                icsw,   isgg,  isbeg,  israd,  ismon,  ishf,  iexplvol, ivtau, &
-                dtadv,   kount,    gmt,                           &
-                lev,    il1,    il2,                    itrac, phys_arrays)
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,            &
+                qtg,   ttg,    xtg,    utg,    vtg,                         &
+                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,                &
+                radjn, arearow,  ilsl, jl,     dlon, envelop,               &
+                gspong,gnogwds,gnogwdh,gnogwdm, ncdim, nadim, nazmth, nhar, &
+                lmam,   lcsw,  lclw, lscosp,                                &
+                icsw,   isgg,  isbeg,  israd,  ismon,  ishf, ivtau,         &
+                dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &

@@ -166,9 +166,6 @@ module phy_options
    integer, save, public           :: istr = 86400
    namelist /physics_cfgs/ istr
    namelist /physics_cfgs_p/ istr
-   integer, save, public           :: igwd = 1
-   namelist /physics_cfgs/ igwd
-   namelist /physics_cfgs_p/ igwd
    integer, save, public           :: nadim = 4
    namelist /physics_cfgs/ nadim
    namelist /physics_cfgs_p/ nadim

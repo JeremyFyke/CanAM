@@ -242,6 +242,7 @@
 ../physics/atmosphere/radiation/radforce/ghg_scenario3.F90
 ../physics/atmosphere/radiation/radforce/radflab.F90
 ../physics/atmosphere/radiation/radforce/tsint.F90
+../physics/radiation.F90
 ../physics/atmosphere/clouds/isccp_simulator/gser.f
 ../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
 ../physics/atmosphere/clouds/isccp_simulator/root_limit.f

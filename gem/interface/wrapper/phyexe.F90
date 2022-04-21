@@ -26,7 +26,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use phybus
   use em_scenarios_defs, only : ivtau
   use phys_arrays_mod, only : phys_arrays_type
-  use agcm_types_mod, only : options => phys_options
   use physics_mod,  only : physici
   use tracers_info_mod, only: modl_tracers
   use phys_consts, only : pi, grav, rgas
@@ -90,7 +89,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   integer :: k !<
   integer :: n !<
   integer :: nn !<
-  integer :: iexplvol !<
   real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
@@ -159,7 +157,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       lscosp   : logical  : cosp saving switch.
   !
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       igwd     : integer  | choice of orographic gwd scheme.
   !       nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
   !       nhar     : integer  : number of harmonics for orographic gwd.
   !       kount    : integer  : current timestep number.
@@ -246,14 +243,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      end do
   end do
 
-  !
-  !     * define whether running with explosive volcanoes or not.
-  !
-  if (options%explvol) then
-     iexplvol=1
-  else
-     iexplvol=0
-  end if
   !
   !     * setup for cosp.
   !
@@ -364,18 +353,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     perform physics calculations.
   !
 
-  call physici(trnch,                                                   &
-         qg,  tempg,     xg,     ug,     vg, pressg, wg,                &
-      qorow,  xorow,                                                    &
-        qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
-        sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                    &
-       radj,   arearow, ilsl,     jl, deglon,                           &
-    envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim,    &
-     nazmth,   nhar,                                                    &
-       lmam,   lcsw,   lclw, lscosp,                                    &
-       icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol, ivtau, &
-       dtadv,  phys_step_kount,    gmt,                                           &
-         nk,      1, ni,  itrac, phys_arrays)
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,        &
+               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
+               sgj, shj, sgbj, shtj, dsgj, dshj,                              &
+               radj, arearow, ilsl, jl, deglon, envelop,                      &
+               gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
+               lmam, lcsw, lclw, lscosp,                                      &
+               icsw, isgg, isbeg, israd, ismon, ishf, ivtau,                  &
+               dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
   !======================================================================
   do k=1,nk-1
     do i=1,ni

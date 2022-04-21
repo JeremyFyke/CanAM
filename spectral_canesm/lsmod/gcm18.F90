@@ -572,10 +572,8 @@ program gcm18
   integer :: idummy
   integer :: ie
   integer :: iepr
-  integer :: iexplvol
   integer :: ifax
   integer :: ifaxd
-  integer :: igwd
   integer :: ihh
   integer :: ij
   integer :: ijend
@@ -1416,7 +1414,6 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data fx     /   0.05/
 
   data scrit  / 0.100 /
-  data igwd   /1/
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
@@ -1726,9 +1723,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_em_scenarios(modl_dat_iu, mynode)
 
 !
-  iexplvol=0
 #if defined explvol
-      iexplvol=1
 !
 !     * open the file containing volcanic optical depth values
 !
@@ -5349,8 +5344,8 @@ endif  ! end conditional on kstart<=0
                     envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim,lmam, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    ntrspec, inp, iexplvol, ivtau, itradv, &
-                    igwd, nazmth,    nhar, &
+                    ntrspec, inp,  ivtau, itradv, &
+                    nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &

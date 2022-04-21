@@ -601,7 +601,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use sdet_mod, only : cossd, sinsd
   use radcons_mod, only : co2_ppm, rmco2
 
-  use radiation_mod, only : radiation
+  use condensation_mod, only : condensation
+  use radiation_mod,    only : radiation
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -729,7 +730,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: kountt
   integer :: ksalb
   integer :: l
-  integer :: lev1
   integer :: lptbad
   logical :: lstag !< Variable description\f$[units]\f$
   integer :: m
@@ -1027,28 +1027,13 @@ real,   dimension(ilg,ilev)         :: vcrow !<
 real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
 #endif
 !
-!     * internal workspace for optional cloud microphysics output:
+!     * internal workspace for cloud microphysics/vertical diffusion output:
 !       (xtrals CPP definition)
 !
-real,   dimension(ilg,ilev)         :: aggrox !<
-real,   dimension(ilg,ilev)         :: autrox !<
-real,   dimension(ilg,ilev)         :: cndrox_cond !<
-real,   dimension(ilg,ilev)         :: cndrox_vrtd !<
-real,   dimension(ilg,ilev)         :: deprox_cond !<
-real,   dimension(ilg,ilev)         :: deprox_vrtd !<
-real,   dimension(ilg,ilev)         :: evprox !<
-real,   dimension(ilg,ilev)         :: frhrox !<
-real,   dimension(ilg,ilev)         :: frkrox !<
-real,   dimension(ilg,ilev)         :: frsrox !<
-real,   dimension(ilg,ilev)         :: mltirox !<
-real,   dimension(ilg,ilev)         :: mltsrox !<
-real,   dimension(ilg,ilev)         :: raclrox !<
-real,   dimension(ilg,ilev)         :: rainrox !<
-real,   dimension(ilg,ilev)         :: sacirox !<
-real,   dimension(ilg,ilev)         :: saclrox !<
-real,   dimension(ilg,ilev)         :: snowrox !<
-real,   dimension(ilg,ilev)         :: subrox !<
-real,   dimension(ilg,ilev)         :: sedirox !<
+  real,   dimension(ilg,ilev)         :: cndrox_cond !<
+  real,   dimension(ilg,ilev)         :: cndrox_vrtd !<
+  real,   dimension(ilg,ilev)         :: deprox_cond !<
+  real,   dimension(ilg,ilev)         :: deprox_vrtd !<
   !
   !     * these arrays will contain concentration.
   !     * the first one is for chemistry in convection, in ppv.
@@ -1097,12 +1082,6 @@ real :: eplaunch
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   common /non_oro/ ilaun
-  !
-  !     * there must be no cloud within first "LEV1" layers for radiation
-  !     * to work properly. this is defined in the "TOPLW" subroutine
-  !     * called at the beginning of the model.
-  !
-  common /itoplw/ lev1
   !
   !     * debug "HOOKS" (set to kount and jlat, respectively).
   !
@@ -1635,17 +1614,6 @@ real :: eplaunch
     end do
   end do
   !
-#if defined (tprhsc)
-      tprow(il1:il2, 1:ilev) = throw(il1:il2, 1:ilev)
-#endif
-
-#if defined (qprhsc)
-      qprow(il1:il2, 1:ilev) =  qrow(il1:il2, 1:ilev)
-#endif
-
-#if defined (xprhsc)
-      xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 1:ilev, 1:ntrac)
-#endif
   !=======================================================================
   !     * Compute cosine of current local zenith angle.
   !     * The saved cszrol array is used by the solar radiation only for
@@ -1661,14 +1629,6 @@ real :: eplaunch
   end do
 
   !=======================================================================
-  !     * calculate fraction of sunlit hours per day (zdayl).
-  !
-  call sunlit_hours_per_day(radj,sinsd,cossd, il1,il2,ilg,zdayl)
-  !=======================================================================
-  !     * restore dqldt from zdetrow prior to use in cond.
-  !
-  dqldt(il1:il2, 1:ilev) = phys_arrays%zdetrow(il1:il2, 1:ilev)/dtadv
-  !
   !     * set switch to select type of aerosol scheme.
   !
   ipam=0
@@ -1677,16 +1637,6 @@ real :: eplaunch
       ipam=1
 #if (! defined(pam) && ! defined(pfrc))
       call xit('PHYSICI',-3)
-#endif
-#endif
-#if (defined(pla) && defined(pam))
-      kxtra1=.false.
-      kxtra2=.false.
-#if defined (xtrapla1)
-      kxtra1=.true.
-#endif
-#if defined (xtrapla2)
-      kxtra2=.true.
 #endif
 #endif
   !
@@ -1724,131 +1674,19 @@ real :: eplaunch
   !====================================================================
   !     * cloud microphysics.
   !
-!
-!     * initialize instantaneous microphysics work fields to zero.
-!
-      do l=1,ilev
-      do il=il1,il2
-        aggrox (il,l) = 0.
-        autrox (il,l) = 0.
-        cndrox_cond (il,l) = 0.
-        deprox_cond (il,l) = 0.
-        evprox (il,l) = 0.
-        frhrox (il,l) = 0.
-        frkrox (il,l) = 0.
-        frsrox (il,l) = 0.
-        mltirox(il,l) = 0.
-        mltsrox(il,l) = 0.
-        raclrox(il,l) = 0.
-        rainrox(il,l) = 0.
-        sacirox(il,l) = 0.
-        saclrox(il,l) = 0.
-        snowrox(il,l) = 0.
-        subrox (il,l) = 0.
-        sedirox(il,l) = 0.
-      end do
-   end do
-  !
-  ! sampling for diagnostics
-  !
-  phys_arrays%rkmrol (il1:il2,1:ilev) = 0.
-  phys_arrays%rkhrol (il1:il2,1:ilev) = 0.
-  phys_arrays%rkqrol (il1:il2,1:ilev) = 0.
-
-#if defined (use_cosp)
-      icosp = 1
-! zero work arrays
-      do l=1,ilev
-         do il=il1,il2
-            rmixrol(il,l) = 0.0
-            smixrol(il,l) = 0.0
-            rrefrol(il,l) = 0.0
-            srefrol(il,l) = 0.0
-         end do ! il
-      end do  ! l
-#else
-      icosp = 0
-#endif
-#if defined (pla)
-!
-!     * overwrite emiprically-based cdnc by results from pla calculations.
-!
-#if (defined (pfrc) && defined(cdncfrc))
-      zcdn=max(phys_arrays%zcdnfrow,1.e+06)
-#else
-      zcdn=max(phys_arrays%zcdnrow,1.e+06)
-#endif
+#if defined (xprhsc)
+      xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 1:ilev, 1:ntrac)
 #endif
   !
   !     * updating tfrow to be consistent with modified throw.
   !
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
-  call cond11(xrow,throw,qrow,hrow,zclf,zcdn, &
-              dshj,shj,shtj,rainls,snow,pressg,qlwc, &
-              qiwc,tfrow,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-              clrfr,zfrain,phys_arrays%cvarrow,phys_arrays%cvmcrow,phys_arrays%cvsgrow,phys_arrays%pbltrow,qc,rhc, &
-              clrfs,zfsubl,qcwvar,phys_arrays%xlmrow,phys_arrays%svarrow, &
-              phys_arrays%almcrow,phys_arrays%almxrow,dtadv,ntrac,ilg,il1,il2,ilev,lev, &
-              ipam,icosp, &
-              rmixrol,smixrol,rrefrol,srefrol, &
-              aggrox,autrox,cndrox_cond,deprox_cond, &
-              evprox,frhrox,frkrox,frsrox, &
-              mltirox,mltsrox,raclrox,rainrox, &
-              sacirox,saclrox,snowrox,subrox,sedirox,qtn,hmn)
-
-  if (phys_options%canam_mach .or. phys_options%xtrals) then
-     do l=1,ilev
-        do il=il1,il2
-           phys_arrays%rainrol(il,l) = rainrox(il,l)
-           phys_arrays%snowrol(il,l) = snowrox(il,l)
-        enddo
-     enddo
-  end if
-
-#if defined (xtrals)
-!
-!     * accumulate into diagnostic output arrays.
-!
-      isavls = 1
-      do l=1,ilev
-      do il=il1,il2
-        phys_arrays%aggrow (il,l) = phys_arrays%aggrow (il,l) + aggrox (il,l)*saverad
-        phys_arrays%autrow (il,l) = phys_arrays%autrow (il,l) + autrox (il,l)*saverad
-        phys_arrays%cndrow (il,l) = phys_arrays%cndrow (il,l) + cndrox_cond (il,l)*saverad
-        phys_arrays%deprow (il,l) = phys_arrays%deprow (il,l) + deprox_cond (il,l)*saverad
-        phys_arrays%evprow (il,l) = phys_arrays%evprow (il,l) + evprox (il,l)*saverad
-        phys_arrays%frhrow (il,l) = phys_arrays%frhrow (il,l) + frhrox (il,l)*saverad
-        phys_arrays%frkrow (il,l) = phys_arrays%frkrow (il,l) + frkrox (il,l)*saverad
-        phys_arrays%frsrow (il,l) = phys_arrays%frsrow (il,l) + frsrox (il,l)*saverad
-        phys_arrays%mltirow(il,l) = phys_arrays%mltirow(il,l) + mltirox(il,l)*saverad
-        phys_arrays%mltsrow(il,l) = phys_arrays%mltsrow(il,l) + mltsrox(il,l)*saverad
-        phys_arrays%raclrow(il,l) = phys_arrays%raclrow(il,l) + raclrox(il,l)*saverad
-        phys_arrays%rainrow(il,l) = phys_arrays%rainrow(il,l) + rainrox(il,l)*saverad
-        phys_arrays%sacirow(il,l) = phys_arrays%sacirow(il,l) + sacirox(il,l)*saverad
-        phys_arrays%saclrow(il,l) = phys_arrays%saclrow(il,l) + saclrox(il,l)*saverad
-        phys_arrays%snowrow(il,l) = phys_arrays%snowrow(il,l) + snowrox(il,l)*saverad
-        phys_arrays%subrow (il,l) = phys_arrays%subrow (il,l) + subrox (il,l)*saverad
-        phys_arrays%sedirow(il,l) = phys_arrays%sedirow(il,l) + sedirox(il,l)*saverad
-!
-        phys_arrays%vaggrow(il) = phys_arrays%vaggrow(il) + dzth(il,l)*aggrox (il,l)*saverad
-        phys_arrays%vautrow(il) = phys_arrays%vautrow(il) + dzth(il,l)*autrox (il,l)*saverad
-        phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + dzth(il,l)*cndrox_cond (il,l)*saverad
-        phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + dzth(il,l)*deprox_cond (il,l)*saverad
-        phys_arrays%vevprow(il) = phys_arrays%vevprow(il) + dzth(il,l)*evprox (il,l)*saverad
-        phys_arrays%vfrhrow(il) = phys_arrays%vfrhrow(il) + dzth(il,l)*frhrox (il,l)*saverad
-        phys_arrays%vfrkrow(il) = phys_arrays%vfrkrow(il) + dzth(il,l)*frkrox (il,l)*saverad
-        phys_arrays%vfrsrow(il) = phys_arrays%vfrsrow(il) + dzth(il,l)*frsrox (il,l)*saverad
-        phys_arrays%vmlirow(il) = phys_arrays%vmlirow(il) + dzth(il,l)*mltirox(il,l)*saverad
-        phys_arrays%vmlsrow(il) = phys_arrays%vmlsrow(il) + dzth(il,l)*mltsrox(il,l)*saverad
-        phys_arrays%vrclrow(il) = phys_arrays%vrclrow(il) + dzth(il,l)*raclrox(il,l)*saverad
-        phys_arrays%vscirow(il) = phys_arrays%vscirow(il) + dzth(il,l)*sacirox(il,l)*saverad
-        phys_arrays%vsclrow(il) = phys_arrays%vsclrow(il) + dzth(il,l)*saclrox(il,l)*saverad
-        phys_arrays%vsubrow(il) = phys_arrays%vsubrow(il) + dzth(il,l)*subrox (il,l)*saverad
-        phys_arrays%vsedirow(il) = phys_arrays%vsedirow(il) + dzth(il,l)*sedirox (il,l)*saverad
-      end do
-      end do
-#endif
+  call condensation(phys_arrays, throw, qrow, xrow, pressg, tfrow, hrow, zclf,    &
+                    qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
+                    qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
+                    clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
+                    il1, il2, lev, dtadv, ipam, saverad, cndrox_cond, deprox_cond)
 !
 !     * interpolate oxidants to model levels every timestep.
 !     * for ioxtyp=0, they are already on model levels and don't
@@ -1886,6 +1724,11 @@ real :: eplaunch
                 levozc,ilev,il1,il2,ilg,ioztyp4)
   end if
   !
+  !=======================================================================
+  !     * calculate fraction of sunlit hours per day (zdayl).
+  !
+  call sunlit_hours_per_day(radj,sinsd,cossd, il1,il2,ilg,zdayl)
+  !
 #if defined (pla)
 #if defined (pam)
   call xtchempam(xrow,throw,qrow,                   &
@@ -1910,11 +1753,58 @@ real :: eplaunch
   ! The following is used by gas-phase chemistry when it is active.
                   wflxrow_ch )
 #endif
-
-  !     * zero out liquid/ice and cloud amount in upper stratosphere.
-
-  qlwc(il1:il2, 1:lev1) = 0.0
-  qiwc(il1:il2, 1:lev1) = 0.0
+  !
+#if defined (xprhsc)
+      do n=1,ntrac
+        do l=1,ilev
+          do il=il1,il2
+            dxodt           = ( xrow(il,l,n)-xprow(il,l,n))*rcdt
+            phys_arrays%xtpprow(il,l,n) = phys_arrays%xtpprow(il,l,n) + dxodt*saverad
+          end do
+        end do
+      end do
+#endif
+  !=======================================================================
+  !
+! =============================================================================
+  !
+  !     * mass flux convergence penetrative deep scheme.
+  !       ----------------------------------------------
+  !
+  !     * first set appropriate co2 value in ppv for chemistry in
+  !     * convection.
+  !
+  co2_mwg = 44.011
+  do l  = 1,ilev
+    do il = il1, il2
+#if defined (carbon)
+#if defined (specified_co2)
+         co2chm(il,l)=co2_ppm
+#else
+         co2chm(il,l)=(air_mwg/co2_mwg)*xrow(il,l,ico2)
+#endif
+#else
+         co2chm(il,l)=co2_ppm
+#endif
+    end do
+  end do
+  !
+#if defined (uprhsc)
+      ucrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
+#endif
+#if defined (vprhsc)
+      vcrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
+#endif
+  !
+  !     * set switch to control whether calculting component tendencies
+  !     * in conv routine.
+  !
+  ifizcon = 0
+  !
+#if (defined(tprhsc) || defined(qprhsc) || defined(xprhsc))
+      ifizcon = 1
+#endif
+  !
   !=======================================================================
   !     * store temperature in unotnd prior to convection, to
   !     * be passed as input to radiation which is consistent with
@@ -1943,69 +1833,6 @@ real :: eplaunch
   scdnrow_pre(il1:il2, 1:ilev) = phys_arrays%scdnrow(il1:il2, 1:ilev)
   slwcrow_pre(il1:il2, 1:ilev) = phys_arrays%slwcrow(il1:il2, 1:ilev)
   tcvrow_pre(il1:il2) = phys_arrays%tcvrow(il1:il2)
-  !
-  do l = 1, ilev
-    do il = il1, il2
-      dtodt = (throw(il,l)-tprow(il,l))*rcdt
-      dqodt = ( qrow(il,l)-qprow(il,l))*rcdt
-#if defined (tprhsc)
-          phys_arrays%ttpprow(il,l) = phys_arrays%ttpprow(il,l) + dtodt*saverad
-#endif
-#if defined (qprhsc)
-          phys_arrays%qtpprow(il,l) = phys_arrays%qtpprow(il,l) + dqodt*saverad
-#endif
-      phys_arrays%ttpprol(il,l) = dtodt
-      phys_arrays%qtpprol(il,l) = dqodt
-    end do
-  end do
-  !
-#if defined (xprhsc)
-      do n=1,ntrac
-        do l=1,ilev
-          do il=il1,il2
-            dxodt           = ( xrow(il,l,n)-xprow(il,l,n))*rcdt
-            phys_arrays%xtpprow(il,l,n) = phys_arrays%xtpprow(il,l,n) + dxodt*saverad
-          end do
-        end do
-      end do
-#endif
-  !=======================================================================
-#if defined (uprhsc)
-      ucrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
-#endif
-#if defined (vprhsc)
-      vcrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
-#endif
-  !
-  !     * set switch to control whether calculting component tendencies
-  !     * in conv routine.
-  !
-  ifizcon = 0
-  !
-#if (defined(tprhsc) || defined(qprhsc) || defined(xprhsc))
-      ifizcon = 1
-#endif
-  !
-  !     * mass flux convergence penetrative deep scheme.
-  !       ----------------------------------------------
-  !
-  !     * first set appropriate co2 value in ppv for chemistry in
-  !     * convection.
-  !
-  co2_mwg = 44.011
-  do l  = 1,ilev
-    do il = il1, il2
-#if defined (carbon)
-#if defined (specified_co2)
-         co2chm(il,l)=co2_ppm
-#else
-         co2chm(il,l)=(air_mwg/co2_mwg)*xrow(il,l,ico2)
-#endif
-#else
-         co2chm(il,l)=co2_ppm
-#endif
-    end do
-  end do
   !
   ! * Update tfrow to be consistent with modified throw.
   !
@@ -2172,8 +1999,8 @@ real :: eplaunch
 ! =============================================================================
 !
   call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, dshj, dz, qc, &
-                 tfrow, qlwc, qiwc, zclf, zcdn, rmixrol, smixrol, rrefrol, srefrol, &
-                 hrow, qcwvar, sclfrow_pre, scdnrow_pre, slwcrow_pre, tcvrow_pre, bcyload, &
+                 tfrow, hrow, qlwc, qiwc, rmixrol, smixrol, rrefrol, srefrol, &
+                 zclf, zcdn, qcwvar, sclfrow_pre, scdnrow_pre, slwcrow_pre, tcvrow_pre, bcyload, &
                  lclw, lcsw, radj, kount, jlat, ipam, ivtau, israd, &
                  saverad, savebeg, save3hr, il1, il2, lev)
 !
@@ -2655,6 +2482,12 @@ real :: eplaunch
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.
   !       ----------------------------------------------------------------
+  !
+  ! sampling for diagnostics
+  !
+  phys_arrays%rkmrol (il1:il2,1:ilev) = 0.
+  phys_arrays%rkhrol (il1:il2,1:ilev) = 0.
+  phys_arrays%rkqrol (il1:il2,1:ilev) = 0.
   !
   !     * updating tfrow to be consistent with modified throw.
   !

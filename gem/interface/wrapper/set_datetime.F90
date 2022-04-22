@@ -48,13 +48,9 @@
    integer :: isst
    logical :: ls3hr,lsst
 
-#if defined (agcm_ctem)
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
 #include "ctem_time.h"
-#else
-   integer month
-#endif
    !
    !---------------------------------------------------------------
    !
@@ -96,8 +92,7 @@
    newrun = 1
    if (jdatev > jdateo) newrun = 0
 
-#if defined (agcm_ctem)
-!     * get land cover for first step of each job (current and next month).
+!  * get land cover for first step of each job (current and next month).
 
 !   if (ctem_done_L) then
       lndcvryr2 = year + lndcvr_offset ! year for which we want to get the land cover
@@ -114,7 +109,6 @@
 !        lndcvrmod == 12345) then
 !      call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 !   end if
-#endif
 
 #if defined (with_solvar)
 !

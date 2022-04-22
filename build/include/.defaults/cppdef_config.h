@@ -85,12 +85,6 @@
 !   ---- Flag for using river routing scheme in AGCM
 #define agcm_river_routing
 
-!   ---- Check to see if either of the above options are set to run in
-!   ---- carbon cycle mode. If so, set the "carbon" flag
-
-#undef carbon
-#if defined biogeochem || defined coupler_ctem || defined agcm_ctem
-!   ---- Include carbon model specific code in AGCM
 #define carbon
 
 !   ---- Flag for using cmoc cholorophyll for solar heating (defined)

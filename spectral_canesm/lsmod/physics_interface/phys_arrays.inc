@@ -703,7 +703,6 @@ IF_BLOCK_END(switch_gas_chem)
 !
 !     * ctem related variables
 !
-IF_BLOCK(options%agcm_ctem)
   MKARR3DN(cfcanrot  ,       cfcanpat, ILG_DIM_, NTLD_DIM_, ICAN_DIM_PLUS_ONE)
   MKARR3DN(calvcrot  ,       calvcpat, ILG_DIM_, NTLD_DIM_, ICAN_DIM_PLUS_ONE)
   MKARR3DN(calicrot  ,       calicpat, ILG_DIM_, NTLD_DIM_, ICAN_DIM_PLUS_ONE)
@@ -852,7 +851,6 @@ IF_BLOCK(options%agcm_ctem)
   MKARR1DN(cfrvrol,        cfrvpal, ILG_DIM_)
   MKARR1DN(cfrhrol,        cfrhpal, ILG_DIM_)
   MKARR1DN(cfrdrol,        cfrdpal, ILG_DIM_)
-IF_BLOCK_END(options%agcm_ctem)
   !
   MKARR1DN(vtaurow       ,        vtaupak, ILG_DIM_)
   MKARR1DN(troprow       ,        troppak, ILG_DIM_)

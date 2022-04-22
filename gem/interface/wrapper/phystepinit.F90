@@ -603,7 +603,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                   phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
 
-#if defined (agcm_ctem)
   if (kstart == kount) then
 !
 !ctem - initialize intercellular co2 concentrations to zero
@@ -643,7 +642,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
         end do
      end do
   end if
-#endif
 
   return
 end subroutine phystepinit

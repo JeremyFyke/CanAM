@@ -1282,7 +1282,6 @@ IF_BLOCK_END
   PHYVAR3D(n_farerot,         'VN=             N_FAREROT ;ON=FARE ;VD=                                                  FAREROT  Areal fracton of each tile [fraction] ;VS=A*'//                    C_IM//' ;VB=p0' )
 !
   PHYVAR3D(n_tsfsrot,         'VN=             N_TSFSROT ;ON=TSFS ;VD=                               TSFSROT  Ground surface temperature over each CLASSIC subarea [K] ;VS=A*'//                C_NTLD_4//' ;VB=p0' )
-IF_BLOCK(options%agcm_ctem)
 !
 !     * CTEM RELATED VARIABLES
 !
@@ -1553,7 +1552,6 @@ IF_BLOCK(options%agcm_ctem)
   PHYVAR2D(n_cfrhrol,         'VN=             N_CFRHROL ;ON=FRHL ;VD=         CFRHROL  Grid-averaged heterotrophic respiration from soil carbon pool [u-mol CO2/m2.s] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_cfrdrol,         'VN=             N_CFRDROL ;ON=FRDL ;VD=              CFRDROL  Grid-averaged heterotrophic respiration from litter pool [u-mol CO2/m2.s] ;VS=A                                ;VB=p0' )
-IF_BLOCK_END
 !
   PHYVAR2D(n_vtaurow,         'VN=             N_VTAUROW ;ON=VTAU ;VD=                                    VTAUROW  Explosive volcano optical thickness [dimensionless] ;VS=A                                ;VB=p0' )
 !

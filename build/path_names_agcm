@@ -6,6 +6,7 @@
 ../physics/ocean/snosica.F90
 ../physics/ocean/oceang.F90
 ../physics/ocean/ocnalb.F90
+../physics/input_interp.F90
 ../physics/insemip3.F90
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90

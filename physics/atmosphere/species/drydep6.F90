@@ -3,12 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drydep6(xrow, &
-                   flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
-                   shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
+subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
+                   shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
                    zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
-                   saverad,isvchem,ipam,ztmst, &
-                   ilg,il1,il2,ilev,ntrac)
+                   saverad, isvchem, ipam, ztmst, &
+                   ilg, il1, il2, ilev, ntrac)
   !
   !    this routine calculates the  dry deposition flux.
   !
@@ -87,10 +86,10 @@ subroutine drydep6(xrow, &
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
+  real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$

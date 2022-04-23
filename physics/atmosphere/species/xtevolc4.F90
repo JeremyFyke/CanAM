@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtevolc4(xemis,pressg,dshj,zf, &
-                    escvrow,ehcvrow,esevrow,ehevrow,esvcrow, &
-                    esverow,dsu,psuef,iso2,saverad,isvchem,ipam, &
-                    ilg,il1,il2,ilev,lev,ntrac,ztmst)
+subroutine xtevolc4(xemis, pressg, dshj, zf, &
+                    escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
+                    esverow, dsu, psuef, iso2, saverad, isvchem, ipam, &
+                    ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
   !     *               m.lazare.    - add condition to set wgt=1. for
@@ -64,7 +64,6 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: psuef
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$

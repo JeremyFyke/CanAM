@@ -583,7 +583,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 #if (defined(pla) && defined(pam))
   use duparm1, only : cuscpla
   use compar
-  use sdemi
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
                              switch_use_tke,             &
@@ -604,6 +603,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use condensation_mod, only : condensation
   use convection_mod,   only : convection
   use radiation_mod,    only : radiation
+  use insemip_mod,      only : insemip3
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -731,22 +731,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: msg
   integer :: mtop
   integer :: n
-  real :: p
   real :: pbot1
   real :: pbot2
-  real :: psuef1
-  real :: psuef2
-  real :: psuef3
-  real :: psuef4
   real :: ptop1
   real :: ptop2
   real :: qmr
   real :: qmra
   real :: qreff
   real :: rcdt
-  real :: rden
   real :: rhoair
-  real :: rnum
   real :: rog
   real :: save3hr
   real :: savebeg
@@ -794,7 +787,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev+1)       :: tfrow !<
   real,   dimension(ilg,ilev)         :: qrow !<
   real,   dimension(ilg,ilev)         :: hrow !<
-  real,   dimension(ilg,ilev+1)       :: zfs !<
   real,   dimension(ilg,ilev)         :: utendgw !<
   real,   dimension(ilg,ilev)         :: vtendgw !<
   real,   dimension(ilg,ilev)         :: utendcv !<
@@ -886,11 +878,13 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: ogpp !<
   real,   dimension(ilg,ilev)         :: qtn !<
   real,   dimension(ilg,ilev)         :: hmn !<
-  real,   dimension(ilg,ilev)         :: dsuem2 !<
 #if (defined(pla) && defined(pam))
   integer :: leva
   real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
   real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
+  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
+  real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
+#endif
   real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
@@ -900,11 +894,9 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg,ilev)         :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,ilev)         :: dsuem2 !<
   real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
-  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
-  real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
-#endif
   real,   dimension(ilg,ilev)         :: ph !<
   real,   dimension(ilg,ilev)         :: zh !<
   real,   dimension(ilg,ilev)         :: dp !<
@@ -931,8 +923,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg)              :: zspd !<
   real,   dimension(ilg)              :: zspdso !<
   real,   dimension(ilg)              :: zspdsbs !<
-  real,   dimension(ilg)              :: zsoi !<
-  real,   dimension(ilg)              :: zfor !<
   real,   dimension(ilg)              :: zsnm !<
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: pblhrol !<
@@ -952,8 +942,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   real,   dimension(ilg)              :: depbrol !<
   real,   dimension(ilg)              :: znrol !<
   real,   dimension(ilg)              :: smlt !<
-  real,   dimension(ilg)              :: ticn !<
-  real,   dimension(ilg)              :: gtrowi !<
   real,   dimension(ilg)              :: fc !<
   real,   dimension(ilg)              :: fg !<
   real,   dimension(ilg)              :: fcs !<
@@ -970,15 +958,6 @@ real, parameter :: lw_sa_weight(nbl) = (/0.0573556, 0.0552949, 0.0532003, 0.1229
   !
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
-!
-#if defined (emists)
-#ifndef pla
-real, dimension(ilg,ntrac) :: x2demisa !<
-real, dimension(ilg,ntrac) :: x2demiss !<
-real, dimension(ilg,ntrac) :: x2demisk !<
-real, dimension(ilg,ntrac) :: x2demisf !<
-#endif
-#endif
   !
   real,   dimension(ilg,ilev)         :: txrow !<
   real,   dimension(ilg,ilev)         :: qxrow !<
@@ -1032,7 +1011,6 @@ real :: eplaunch
 #endif
 #endif
 
-  real, dimension(ilg,ilev,ntrac) :: xemis !<
   !
   !     * shared with init_surface_albedo, ksalb flags the type of
   !     * surface albedo calculation to be employed
@@ -1380,7 +1358,29 @@ real :: eplaunch
   !
   !     * interpolate emission fields.
   !
-#include "intemip2.h"
+  !---------------------------------------------------------------------
+  !     * interpolate basic tracer emission arrays.
+  !
+  call intcac(phys_arrays%eostrow, phys_arrays%eostrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
+!
+#if defined transient_aerosol_emissions
+      call intprf(phys_arrays%fbbcrow, phys_arrays%fbbcrol, phys_arrays%fairrow, phys_arrays%fairrol, &
+                  ilg, il1, il2, levwf, levair, delt, gmt, iday, mdayt)
+#endif
+
+#if defined emists
+!     * interpolate emissions.
+!
+      call inttemi2(                                                                                             &
+            phys_arrays%sairrow,phys_arrays%sairrol,phys_arrays%ssfcrow,phys_arrays%ssfcrol,phys_arrays%sbiorow, &
+            phys_arrays%sbiorol,phys_arrays%sshirow,phys_arrays%sshirol,phys_arrays%sstkrow,phys_arrays%sstkrol, &
+            phys_arrays%sfirrow,phys_arrays%sfirrol,phys_arrays%oairrow,phys_arrays%oairrol,phys_arrays%osfcrow, &
+            phys_arrays%osfcrol,phys_arrays%obiorow,phys_arrays%obiorol,phys_arrays%oshirow,phys_arrays%oshirol, &
+            phys_arrays%ostkrow,phys_arrays%ostkrol,phys_arrays%ofirrow,phys_arrays%ofirrol,phys_arrays%bairrow, &
+            phys_arrays%bairrol,phys_arrays%bsfcrow,phys_arrays%bsfcrol,phys_arrays%bbiorow,phys_arrays%bbiorol, &
+            phys_arrays%bshirow,phys_arrays%bshirol,phys_arrays%bstkrow,phys_arrays%bstkrol,phys_arrays%bfirrow, &
+            phys_arrays%bfirrol,ilg,il1,il2,delt,gmt,iday,mdayt)
+#endif
   !=======================================================================
   !     * scaling factors for saving accumulated fields.
   !
@@ -1439,6 +1439,13 @@ real :: eplaunch
   call layer_rh_diag(phys_arrays%rhrol,phys_arrays%tarol,phys_arrays%qarol,pressg,throw, &
                          ilg,ilev,il1,il2)
 
+  !
+  !* calculate pressure.
+  do l = 1,ilev
+     dp(il1:il2,l) = pressg(il1:il2) * dshj(il1:il2,l)
+     ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
+  end do
+  !
   !==================================================================
   !     * modify specific humidity to proxy methane oxidation.
   !     * note that below pref=50 mbs, there is no change.
@@ -1456,22 +1463,21 @@ real :: eplaunch
   ptop2=0.1
   do l=1,ilev
     do il=il1,il2
-      p=shj(il,l)*pressg(il)
-      dzth(il,l) = dshj(il,l)*pressg(il)/grav
-      if (p<=pbot1) then
-        qmr=qrow(il,l)/(1.-qrow(il,l))
-        x=((max(p,ptop1))/ptop1)**1.50
-        fact1=1./(tauscal*daylnt*x)
+      dzth(il,l) = dp(il,l) / grav
+      if (ph(il,l) <= pbot1) then
+        qmr = qrow(il,l) / (1. - qrow(il,l))
+        x = ((max(ph(il,l), ptop1)) / ptop1)**1.50
+        fact1 = 1. / (tauscal*daylnt*x)
         !
-        fact2=0.0
-        if (p<pbot2) then
-          x = 6000.0*(p/pbot2)**4 + &
-                  0.4*(max(p,ptop2)/ptop2)**1.5 + 2.6
+        fact2 = 0.0
+        if (ph(il,l) < pbot2) then
+          x = 6000.0*(ph(il,l) / pbot2)**4 + &
+                  0.4*(max(ph(il,l), ptop2) / ptop2)**1.5 + 2.6
           fact2 = 1./(x*daylnt)
         end if
         !
-        qmra=(qmr+fact1*dtadv*qreff)/(1.+(fact1+fact2)*dtadv)
-        qrow(il,l)=qmra/(1.+qmra)
+        qmra = (qmr+fact1*dtadv*qreff) / (1.+(fact1+fact2)*dtadv)
+        qrow(il,l) = qmra / (1.+qmra)
       end if
     end do
   end do
@@ -1614,20 +1620,6 @@ real :: eplaunch
 #if defined (xtradust)
       isvdust = 1
 #endif
-  !======================================================================
-  !     * primary particle emission efficiencies.
-  !
-#if (defined(pla) && defined(pam))
-      psuef1=sue1%cnveff
-      psuef2=sue2%cnveff
-      psuef3=sue3%cnveff
-      psuef4=sue4%cnveff
-#else
-      psuef1=0.
-      psuef2=0.
-      psuef3=0.
-      psuef4=0.
-#endif
   !
   !====================================================================
   !     * cloud microphysics.
@@ -1700,7 +1692,7 @@ real :: eplaunch
 #endif
 #else
    if (switch_gas_chem) then
-      wflxrox = phys_arrays%wflxrow 
+      wflxrox = phys_arrays%wflxrow
    end if
   !
    call xtchemie6(xrow, throw,qrow,phys_arrays%zdetrow, &
@@ -1864,24 +1856,6 @@ real :: eplaunch
 #endif
       end do
   !=======================================================================
-#if (defined(pla) && defined(pam))
-!
-!     * initializations of pam emission fields.
-!
-      docem1(il1:il2,:)=0.
-      docem2(il1:il2,:)=0.
-      docem3(il1:il2,:)=0.
-      docem4(il1:il2,:)=0.
-      dbcem1(il1:il2,:)=0.
-      dbcem2(il1:il2,:)=0.
-      dbcem3(il1:il2,:)=0.
-      dbcem4(il1:il2,:)=0.
-      dsuem1(il1:il2,:)=0.
-      dsuem2(il1:il2,:)=0.
-      dsuem3(il1:il2,:)=0.
-      dsuem4(il1:il2,:)=0.
-      ogpp  (il1:il2,:)=0.
-#endif
   !   * perform land surface processes calculations.
   !     --------------------------------------------
   !
@@ -2153,8 +2127,6 @@ real :: eplaunch
     phys_arrays%swarow (il)=phys_arrays%swarow (il)+swmod   *saverad
     phys_arrays%swarol (il)=phys_arrays%swarol (il)+swmod   *savebeg
     phys_arrays%pmslrol(il)=phys_arrays%pmslrol(il)+pmsl(il)*savebeg
-    zsoi(il)=merge(1., 0., prerow(il)>0.)
-    zfor(il)=fcanrow(il,1)+fcanrow(il,2)
     !
     phys_arrays%hfs3hrow (il)=phys_arrays%hfs3hrow (il)+hfsrol (il)*save3hr
     phys_arrays%hfl3hrow (il)=phys_arrays%hfl3hrow (il)+hflrol (il)*save3hr
@@ -2198,8 +2170,7 @@ real :: eplaunch
           xsfxinj=0.
 #endif
         end if
-        xrow(il,ilev,n) = xrow(il,ilev,n) + xsfxinj * &
-                                facsf/(dshj(il,ilev)*pressg(il))
+        xrow(il,ilev,n) = xrow(il,ilev,n) + xsfxinj * facsf / dp(il,ilev)
       end do
 
 #if defined carbon
@@ -2210,8 +2181,7 @@ real :: eplaunch
 !
            if (n==ico2.and.mod(kount,isbeg)==0) then
              do il=il1,il2
-               xrow(il,ilev,n) = xrow(il,ilev,n) + co2_xsfxcorr* &
-                           facsf/(dshj(il,ilev)*pressg(il))
+               xrow(il,ilev,n) = xrow(il,ilev,n) + co2_xsfxcorr * facsf / dp(il,ilev)
              end do
            end if
 #endif
@@ -2219,62 +2189,34 @@ real :: eplaunch
 #endif
     else if (modl_tracers(n)%srf==-1) then
       do il=il1,il2
-        phys_arrays%xsfxrow(il,n)     = (xmmr-xrow(il,ilev,n))* &
-                                (dshj(il,ilev)*pressg(il))/facsf
+        phys_arrays%xsfxrow(il,n)     = (xmmr-xrow(il,ilev,n)) * dp(il,ilev) / facsf
         xrow(il,ilev,n) = xmmr
       end do
     else if (modl_tracers(n)%srf==-2) then
       do il=il1,il2
-        phys_arrays%xsfxrow(il,n) = (xmmr-xrow(il,1,n))* &
-                            (dshj(il,1)*pressg(il))/facsf
+        phys_arrays%xsfxrow(il,n) = (xmmr-xrow(il,1,n)) * dp(il,1) / facsf
         xrow(il,1,n)  = xmmr
       end do
     end if
-  end do ! loop 146
-  !=======================================================================
-  !     * tracer-specific injections.
-  !
-#include "insemip3.h"
-#if ((defined(pla) && defined(pam)) || ! defined(pla))
-!=======================================================================
-! * tracer sinks.
-!
-#ifndef pla
-  call xtsink3(xrow,pressg,dshj,shj,throw,hrow,shtj1, &
-               ilg,il1,il2,ilev,ntrac,dtadv)
-#endif
-!
-! * total ice concentration and average gt over ice now passed in to drydep6.
-!
-  do i=il1,il2
-    ticn(i)=0.
-    gtrowi(i)=273.16  ! dummy value not used in drydep6.
-    if (phys_arrays%flndrow(i)<1.) then
-      rnum = phys_arrays%farerot(i,iosic)*phys_arrays%gtrot(i,iosic)
-      rden = phys_arrays%farerot(i,iosic)
-      if (iulak>0) then
-        rnum = rnum + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)*phys_arrays%gtrot(i,iulak)
-        rden = rden + phys_arrays%farerot(i,iulak)*phys_arrays%luinrow(i)
-      end if
-      if (irlic>0) then
-        rnum = rnum + phys_arrays%farerot(i,irlic)*phys_arrays%gtrot(i,irlic)
-        rden = rden + phys_arrays%farerot(i,irlic)
-      end if
-      ticn(i)=rden/(1.-phys_arrays%flndrow(i))
-!
-      if (rden>0.) then
-        gtrowi(i)=rnum/rden
-      end if
-    end if
   end do
-!
-  call drydep6(xrow, phys_arrays%flndrow,gtrowl,gtrowi, &
-              pressg,dshj,throw, &
-              shj,ticn,snorowl,zsoi,qrow,zsnm, &
-              zfor,depbrol,phys_arrays%dd4row,phys_arrays%dd6row, &
-              phys_arrays%dddrow,phys_arrays%ddbrow,phys_arrays%ddorow,phys_arrays%ddsrow, &
-              saverad,isvchem,ipam,dtadv, &
-              ilg,il1,il2,ilev,ntrac)
+
+#if ((defined(pla) && defined(pam)) || ! defined(pla))
+  !=======================================================================
+  !     * tracer-specific injections and sinks.
+  !
+  !* calculate height and pressure.
+  !
+  call pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
+              ilg, ilev, il1, il2, ilevp1)
+
+  call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, depbrol,     &
+                dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,  &
+                docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
+                dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
+                prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
+                iosic, iowat, irlic, iulak,                                    &
+                sicn_crt, saverad, isvchem, ipam, dtadv, il1, il2, ilg)
+
 #if defined (xtradust)
       do il=il1,il2
         phys_arrays%zspdrow(il)=phys_arrays%zspdrow(il)+zspd(il)       *saverad
@@ -2284,6 +2226,7 @@ real :: eplaunch
       end do
 #endif
 #endif
+  !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.
   !       ----------------------------------------------------------------
@@ -2557,7 +2500,7 @@ real :: eplaunch
   !
   do n=1,ntrac
     do il=il1,il2
-      rhoair = shj(il,ilev)*pressg(il)/(rgas*throw(il,ilev))
+      rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
       phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,ilev,n)*rhoair*saverad
 #if defined decoupled_bgc_co2
 !        for c4mip radiatively coupled simulation make ocean see pi co2

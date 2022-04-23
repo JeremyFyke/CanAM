@@ -12,7 +12,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
                    bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
                    obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
                    fairrow,pressg,dshj,zf,zfs,ztmst,levwf, &
-                   levair,iso2,il1,il2,lev,ilg,ilev,ntrac)
+                   levair,iso2,il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts, only : grav
   implicit none
@@ -21,7 +21,6 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$

@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
-                   ioco,iocy,ilg,il1,il2,ilev,lev, &
-                   ntrac,ztmst)
+subroutine xtesoa3(xemis, pressg, dshj, eostrow, ipam, doc, &
+                   ioco, iocy, ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
   !     *               m.lazare.    - add condition to set wgt=1. for
@@ -41,7 +40,6 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
   integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: ztmst
   !

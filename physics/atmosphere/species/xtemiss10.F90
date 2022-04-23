@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine xtemiss10 &
-    (xemis,xrow,ilg,il1,il2,ilev,ntrac,ztmst,kount,th, &
+    (xemis,xrow,ilg,il1,il2,ilev,ntrac,ztmst,th, &
     gtrowbs,ustarbs,gtroww,pressg,dshj,dmsorow,edmsrow, &
     shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
     flndrow,fwatrow,fnrol,spotrow,st01row, &
@@ -168,7 +168,6 @@ subroutine xtemiss10 &
   integer, intent(in) :: ipam
   integer, intent(in) :: isvchem
   integer, intent(in) :: isvdust
-  integer, intent(in) :: kount
   integer, intent(in) :: ntrac
   real, intent(in) :: saverad
   real, intent(in) :: sicn_crt

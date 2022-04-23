@@ -6,7 +6,7 @@
 ../physics/ocean/snosica.F90
 ../physics/ocean/oceang.F90
 ../physics/ocean/ocnalb.F90
-../physics/insemip3.h
+../physics/insemip3.F90
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90
 ../physics/diagnostics/layer_rh_diag.F90
@@ -102,7 +102,6 @@
 ../physics/land/river_routing/lenstr.F90
 ../physics/land/river_routing/do_surface_routing.F90
 ../physics/land/river_routing/getlakes.F90
-../physics/intemip2.h
 ../physics/atmosphere/mam_nonoro_gwd/hines_wind.F90
 ../physics/atmosphere/mam_nonoro_gwd/gwdsat3.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_heat2.F90

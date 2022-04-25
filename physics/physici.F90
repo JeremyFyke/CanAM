@@ -579,7 +579,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use sfcproc2_mod, only : sfcproc2
   use phys_arrays_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
-  use chem3_main_mod, only : chem3
 #if (defined(pla) && defined(pam))
   use duparm1, only : cuscpla
   use compar
@@ -588,11 +587,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                              switch_use_tke,             &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iaindt, co2_xsfxcorr, &
-                              iiwc, ilwc, ih2o, ico2, iso2, iso4, ibco, ibcy, &
-                              ioco, iocy, igs6, igsp, &
-                              ihpo, ntracp, ito3
+                              iiwc, ilwc, ih2o, ico2, iso2, iso4, ibcy, &
+                              igs6, igsp, ihpo, ntracp
   use chem_params_mod, only:  nwflx, nvdep
-  use chem_input_interp_mod, only : acemlev, ssadlev, sfsalev
   use sdet_mod, only : cossd, sinsd
   use radcons_mod, only : co2_ppm, rmco2
 
@@ -601,6 +598,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use radiation_mod,    only : radiation
   use insemip_mod,      only : insemip3
   use input_interp_mod, only : input_interp
+  use gas_chem_mod,     only : gas_chem
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -766,8 +764,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: savetr
   !
   ! Local gas-phase chemistry variables
-  real, dimension(ilg, ilev)  :: acemphs, ssadphs, sfsaphs, heatch
-  real, dimension(ilg, ilev)  :: emisln
   real, dimension(ilg)        :: cszchem
   real, dimension(ilg, nwflx) :: wflxrox
   real, dimension(ilg)        :: vdsfrow_ch
@@ -1572,7 +1568,7 @@ real :: eplaunch
                  zclf, zcdn, qcwvar, sclfrow_pre, scdnrow_pre, slwcrow_pre, tcvrow_pre, bcyload, &
                  lclw, lcsw, radj, kount, jlat, ipam, ivtau, israd, &
                  saverad, savebeg, save3hr, il1, il2, lev)
-!
+  !
   !=======================================================================
   !     * accumulate the physical effects contributions.
   do l=1,ilev
@@ -1580,35 +1576,15 @@ real :: eplaunch
       ttg(il,l) = ttg(il,l) + phys_arrays%hrsrow(il,l) + phys_arrays%hrlrow(il,l)
     end do
   end do ! loop 350
+!
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
   if (switch_gas_chem) then
 
-    ! Distribute the aircraft emissions across the model levels
-    call acemlev (acemphs, phys_arrays%acemrow, pressg, shtj, throw, rgas, &
-                  grav, ilg, il1, il2, ilev, lev)
-
-    ! Interpolate specified stratospheric aerosols onto model levels
-    call ssadlev (ssadphs, phys_arrays%ssadrow, pressg, shj, ilev, il1, il2, ilg)
-
-    ! Interpolate sulphate field onto model levels
-    call sfsalev (sfsaphs, phys_arrays%sfsarow, pressg, shj, ilev, il1, il2, ilg)
-
-    phys_arrays%wflxrow = wflxrox
-    ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
-    ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
-    ! The gas-phase chemistry includes emissions and dry deposition.
-    call chem3 (xrow, qrow, heatch, phys_arrays%chltrow, phys_arrays%chlsrow, &
-                phys_arrays%chdgrow, phys_arrays%csadrow, phys_arrays%wflxrow, &
-                emisln, acemphs, phys_arrays%sfemrow, phys_arrays%vddprow, &
-                phys_arrays%vdsfrow, sfsaphs, phys_arrays%clifrow, &
-                phys_arrays%csalrol, ssadphs, pressg, shj, shtj,  &
-                throw, tfrow, cszchem, dtadv, savetr, &
-                iday, kount, il1, il2, lev, msg, nbs)
-
-    ! Take copy of ozone in lowest model layer for high-frequency output
-    phys_arrays%schmrow(il1:il2) = xrow(il1:il2,ilev,ito3)
-  endif
+     phys_arrays%wflxrow = wflxrox
+     call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
+                   cszchem, savetr, dtadv, kount, msg, il1, il2, ilg)
+  end if
 !
 !   * take co2 concentration from the lowest atmosphere layer for
 !   * passing it to class for use in phtsyn.

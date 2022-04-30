@@ -2973,6 +2973,13 @@ vtaupal=0.
       call xit('GCM',-35)
 #endif
 #if defined mam
+      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+          (gnogwds .and. gnogwdm)) then
+         write(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !'
+         write(6,*)' MODEL WILL NOT FUNCTION'
+         call xit('GCM',-39)
+      end if
+      !
       call mamrad_init3(sg,ptoit,co2_ppm)
 #endif
 #if defined with_solvar

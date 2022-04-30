@@ -581,8 +581,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use duparm1, only : cuscpla
   use compar
 #endif
-  use phys_parm_defs, only : pp_mam_damp_gw_time,        &
-                             switch_gas_chem
+  use phys_parm_defs, only : switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iaindt, &
                               iiwc, ilwc, ih2o, ico2, iso2, iso4, ibcy, &
                               igs6, igsp, ihpo, ntracp
@@ -598,6 +597,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use gas_chem_mod,     only : gas_chem
   use vrtdf_mod,        only : vrtdf
   use surface_mod,      only : surface
+  use gwd_mod,          only : gwd
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -669,12 +669,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: co2_mwg
   real :: cszrow
   real :: dtodt
-  real :: duodtg
-  real :: duodtn
-  real :: duodts
-  real :: dvodtg
-  real :: dvodtn
-  real :: dvodts
   real :: dxodt
 
   real :: fac
@@ -682,14 +676,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: fact2
 
   integer :: i
-  integer :: idamp
-  integer :: ifizgwd
   integer :: ii
   integer :: il
-  integer :: ilaun
   integer :: ilbad
   integer :: ilen
-  integer :: imam
   integer :: iosic
   integer :: iowat
   integer :: iozchem
@@ -766,10 +756,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: vtendgw !<
   real,   dimension(ilg,ilev)         :: utendcv !<
   real,   dimension(ilg,ilev)         :: vtendcv !<
-  real,   dimension(ilg,ilev)         :: utenddw !<
-  real,   dimension(ilg,ilev)         :: vtenddw !<
-  real,   dimension(ilg,ilev)         :: utendlb !<
-  real,   dimension(ilg,ilev)         :: vtendlb !<
   real,   dimension(ilg,ilev)         :: zfevap !<
   real,   dimension(ilg,ilev)         :: zclf !<
   real,   dimension(ilg,ilev)         :: zmratep !<
@@ -787,10 +773,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: urow !<
   real,   dimension(ilg,ilev)         :: vrow !<
   real,   dimension(ilg,ilev)         :: unotnd !<
-  real,   dimension(ilg,ilev)         :: vnotnd !<
-  real,   dimension(ilg,ilev)         :: rmsgw !<
-  real,   dimension(ilg,ilev)         :: diffgw !<
-  real,   dimension(ilg,ilev)         :: heatgw !<
   real,   dimension(ilg,ilev)         :: qlwc !<
   real,   dimension(ilg,ilev)         :: qiwc !<
   real,   dimension(ilg,ilev)         :: qc !<
@@ -892,24 +874,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
   !
-  real,   dimension(ilg,ilev)         :: usrow !<
-  real,   dimension(ilg,ilev)         :: ugrow !<
-  real,   dimension(ilg,ilev)         :: ufrow !<
-  real,   dimension(ilg,ilev)         :: vsrow !<
-  real,   dimension(ilg,ilev)         :: vgrow !<
-  real,   dimension(ilg,ilev)         :: vfrow !<
-#if defined (uprhsc)
-  real,   dimension(ilg,ilev)         :: uxrow !<
-#endif
-#if defined (vprhsc)
-  real,   dimension(ilg,ilev)         :: vxrow !<
-#endif
 #if defined (xprhsc)
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
-#endif
-  !
-#if defined (mam)
-real :: eplaunch
 #endif
   !
 
@@ -940,7 +906,6 @@ real :: eplaunch
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  common /non_oro/ ilaun
   !
   !     * debug "HOOKS" (set to kount and jlat, respectively).
   !
@@ -1017,26 +982,6 @@ real :: eplaunch
   end if
   !
   !=======================================================================
-#if defined (mam)
-!
-!     * set integer :: switch to be passed to correlated-k in
-!     * conjunction with cpp switch.
-!
-!     * set flag to put strong overhead absorber on in first two weeks
-!     * of mam run with initsp=on.
-!
-      if(kount*delt < pp_mam_damp_gw_time) then
-         idamp=1
-      else
-         idamp=0
-      end if
-      imam=1
-#else
-      idamp=0
-      imam=0
-#endif
-
-  !=======================================================================
   !     * interpolate selected Physics input fields to current timestep.
   !
   call input_interp(phys_arrays, gmt, ivtau, il1, il2, ilg)
@@ -1054,7 +999,7 @@ real :: eplaunch
   msg     = ilev-levs
   !
   ! zero out BC deposition at the start of the Physics step
-  depbrol(il1:il2)=0.
+  depbrol(il1:il2) = 0.
 
   !     * define slice of dry-adiabatic layer definition for physics.
 
@@ -1066,10 +1011,6 @@ real :: eplaunch
   !
   urow   (il1:il2, 1:ilev) = ug(il1:il2, 1:ilev)
   vrow   (il1:il2, 1:ilev) = vg(il1:il2, 1:ilev)
-  utendgw(il1:il2, 1:ilev) = 0.
-  vtendgw(il1:il2, 1:ilev) = 0.
-  utendcv(il1:il2, 1:ilev) = 0.
-  vtendcv(il1:il2, 1:ilev) = 0.
 
   !     * prepare slice of temperature.
 
@@ -1144,103 +1085,11 @@ real :: eplaunch
   !=======================================================================
   !     * envelope gravity-wave drag and roof drag.
   !
-  !     * set switch to control whether calculting component tendencies
-  !     * in gwd routine.
-  !
-  ifizgwd = 0
-  !
-#if (defined(uprhsc) || defined(vprhsc))
-      ifizgwd = 1
-      uxrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
-      vxrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
-#endif
-
-  call tgcal2 (tsg, tsgb, tg, sgj, sgbj, shj, ilev, ilg, il1, il2)
-  !
-  !     * gravity-wave drag.
-  !
-  !     * zero unotnd,vnotnd since these are used to aquire tendency in
-  !     * non-orographic schemes
-
-  unotnd(il1:il2, 1:ilev) = 0.0
-  vnotnd(il1:il2, 1:ilev) = 0.0
-
-#if defined (mam)
-!
-!     * non-oro gwd.
-!
-      if ( (gnogwdh .and. gnogwdm) .or. &
-      (gnogwdh .and. gnogwds) .or. &
-      (gnogwds .and. gnogwdm)  ) then
-         write(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !'
-         write(6,*)' MODEL WILL NOT FUNCTION'
-         call xit('PHYSICI',-999)
-      end if
-!
-      if (gnogwds) then
-!
-!       * eplaunch - total e-p flux in (n,s,e,w) direction.
-!
-       eplaunch = 3.e-04*1.4142
-       call gwdsat3(urow,vrow,tsg,tsgb,sgj,sgbj,pressg,radj, &
-               rgas,rgocp,ilev,il1,il2,ilg,ilaun,eplaunch, &
-               phys_arrays%ftnerow,phys_arrays%ftnwrow,phys_arrays%ftnyrow, &
-               phys_arrays%tdnxrow,phys_arrays%tdnyrow,phys_arrays%rhogrow, &
-               nadim,ncdim,unotnd,vnotnd,rcdt)
-
-      end if
-      if (gnogwdm) then
-!
-!       * use medvedev-klaassen scheme.
-!
-        call mkgwintr2(urow,vrow,tfrow,throw,shxkj,shj,tsg,rgocp, &
-                  sgj,sgbj,unotnd,vnotnd,rmsgw, &
-                  pressg,rgas,cpres,ilev,ilg,il1,il2,nhar)
-
-      end if
-!
-      if (gnogwdh) then
-!
-!       * USE HINES' DOPPLER SPREAD SCHEME.
-!
-        call hinesgw3 (urow,vrow,throw,tsg,pressg,sgj,shj,shxkj, &
-                  dsgj,radj,unotnd,vnotnd,heatgw,diffgw,rmsgw, &
-                  rgas,rgocp,ilev,il1,il2,ilg,nazmth)
-
-      end if
-#endif
-  !
-  !     * orographic gravity-wave drag.
-  !
-  call gwdfl17(urow,vrow,tsg,tsgb,phys_arrays%envrow,phys_arrays%gamrow,phys_arrays%psirow, &
-               phys_arrays%alphrow,phys_arrays%deltrow,phys_arrays%sigxrow,phys_arrays%phierow, &
-               kount,idamp,sgj,sgbj,dsgj,pressg, &
-               utendgw,vtendgw,utenddw,vtenddw,utendlb,vtendlb, &
-               phys_arrays%ftoxrow,phys_arrays%ftoyrow,phys_arrays%tdoxrow,phys_arrays%tdoyrow, &
-               rgas,rgocp,dtadv,ilev,il1,il2,ilg, &
-               lmam,gspong,envelop,ifizgwd,ugrow,vgrow, &
-               usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
-  !
-  do l=1,ilev
-    do il=il1,il2
-#if defined (uprhsc)
-          duodtg        = (ugrow(il,l)-uxrow(il,l))*rcdt
-          duodtn        = (usrow(il,l)-ugrow(il,l))*rcdt
-          duodts        = (ufrow(il,l)-usrow(il,l))*rcdt
-          phys_arrays%utpgrow(il,l) = phys_arrays%utpgrow(il,l) + duodtg*saverad
-          phys_arrays%utpnrow(il,l) = phys_arrays%utpnrow(il,l) + duodtn*saverad
-          phys_arrays%utpsrow(il,l) = phys_arrays%utpsrow(il,l) + duodts*saverad
-#endif
-#if defined (vprhsc)
-          dvodtg        = (vgrow(il,l)-vxrow(il,l))*rcdt
-          dvodtn        = (vsrow(il,l)-vgrow(il,l))*rcdt
-          dvodts        = (vfrow(il,l)-vsrow(il,l))*rcdt
-          phys_arrays%vtpgrow(il,l) = phys_arrays%vtpgrow(il,l) + dvodtg*saverad
-          phys_arrays%vtpnrow(il,l) = phys_arrays%vtpnrow(il,l) + dvodtn*saverad
-          phys_arrays%vtpsrow(il,l) = phys_arrays%vtpsrow(il,l) + dvodts*saverad
-#endif
-    end do
-  end do
+  call gwd(phys_arrays, throw, urow, vrow, tfrow, tsgb, &
+           pressg, shj, sgj, sgbj, shxkj, dsgj, &
+           radj, utendcv, utendgw, vtendcv, vtendgw, &
+           gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
+           envelop, lmam, kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * Compute cosine of current local zenith angle.

@@ -19,7 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l
+   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -241,8 +241,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * ksalb = 1 ...surface albedo is calculated from a lookup table
 !     * ksalb = 2 ...surface albedo is calculated from a formula
    if (phys_options%salbform1 .and. phys_options%salbtable) then
-      write(6,*)'GCM: both salbtable and salbform1 are defined.'
-      call xit('GCM', -28)
+      call msg(MSG_ERROR,'(phydebu) both salbtable and salbform1 are defined.')
    else if (phys_options%salbtable) then
       ksalb=1
    else if (phys_options%salbform1) then
@@ -265,6 +264,11 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    end if
 
    if (phys_options%mam) then
+      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+          (gnogwds .and. gnogwdm)) then
+         call msg(MSG_ERROR,'(phydebu) TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !')
+      end if
+      !
       call mamrad_init3(hybm, ptoit, co2_ppm)
    end if
 

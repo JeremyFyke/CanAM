@@ -180,6 +180,7 @@
 ../physics/atmosphere/phys/sdet_mod.F90
 ../physics/atmosphere/phys/angles.F90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.F90
+../physics/gwd.F90
 ../physics/vrtdf.F90
 ../physics/condensation.F90
 ../physics/atmosphere/radiation/mam_rad/spheric1.F90

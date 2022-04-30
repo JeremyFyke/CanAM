@@ -141,6 +141,12 @@
 # ifdef salbform1
   ENABLE(SALBFORM1)
 # endif
+# ifdef specified_anncycle_co2_lowlev
+  ENABLE(SPECIFIED_ANNCYCLE_CO2_LOWLEV)
+# endif
+# ifdef decoupled_bgc_co2
+  ENABLE(DECOUPLED_BGC_CO2)
+# endif
 # ifdef use_gem
   ENABLE(USE_GEM)
 # endif
@@ -192,4 +198,6 @@
 #undef transient_ozone_concentrations
 #undef salbtable
 #undef salbform1
+#undef specified_anncycle_co2_lowlev
+#undef decoupled_bgc_co2
 #undef use_gem

@@ -10,13 +10,13 @@
  public :: insemip3
 
  contains
- subroutine insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, depbrol,      &
+ subroutine insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
                      dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                      docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
                      prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
                      iosic, iowat, irlic, iulak,                                     &
-                     sicn_crt, saverad, isvchem, ipam, dtadv, il1, il2, ilg)
+                     sicn_crt, saverad, isvchem, isbeg, kount, ipam, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -41,7 +41,7 @@
   use agcm_types_mod,   only: phys_options
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican
   use phys_consts,      only: grav
-  use tracers_info_mod, only: iso2, ibco, ibcy,  ioco, iocy
+  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
   use sdemi,            only: sue1, sue2, sue3, sue4
   implicit none
 
@@ -50,10 +50,12 @@
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: iosic
   integer, intent(in) :: iowat
   integer, intent(in) :: irlic
   integer, intent(in) :: iulak
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: dtadv
   real, intent(in) :: sicn_crt
@@ -65,8 +67,9 @@
   real, intent(in)   , dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
   real, intent(in)   , dimension(ilg)        :: pressg !< Surface pressure \f$[Pa]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: dp     !< Pressure thickness of thermodynamic layers \f$[Pa]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in)   , dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: hrow !<
   real, intent(in)   , dimension(ilg,ican+1) :: fcanrow !<
   real, intent(in)   , dimension(ilg)        :: bsfrac !<
@@ -111,15 +114,71 @@
   real, dimension(ilg,ntrac) :: x2demisk !<
   real, dimension(ilg,ntrac) :: x2demisf !<
 
+  !     * molecular weight of dry air for conversion between vmr and mmr.
+  real, parameter :: air_mwg = 28.970
+  !
+  real :: facsf
   real :: psuef1
   real :: psuef2
   real :: psuef3
   real :: psuef4
   real :: rden
   real :: rnum
+  real :: xmmr
+  real :: xsfxinj
   integer :: il
   integer :: jk
+  integer :: nn
   integer :: isvdust  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
+  !
+  !=======================================================================
+  !     * inject general tracer.
+  !
+  facsf = dtadv * grav
+  do nn = 1, ntrac
+    xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg
+    if (modl_tracers(nn)%srf >= 1) then
+      do il = il1, il2
+        xsfxinj = phys_arrays%xsfxrow(il,nn)
+        if (nn == ico2 .and. phys_options%specified_co2) then
+          xsfxinj = 0.
+        end if
+        xrow(il,ilev,nn) = xrow(il,ilev,nn) + xsfxinj * facsf / dp(il,ilev)
+      end do
+
+      if (phys_options%carbon) then
+         if ((.not. phys_options%specified_co2) .and. &
+             (.not. phys_options%specified_anncycle_co2_lowlev)) then
+!
+!     * apply correction every isbeg time step
+!
+            if (nn == ico2 .and. mod(kount, isbeg) == 0) then
+              do il = il1,il2
+                xrow(il,ilev,nn) = xrow(il,ilev,nn) + co2_xsfxcorr * facsf / dp(il,ilev)
+              end do
+            end if
+         end if
+      end if
+    !
+    else if (modl_tracers(nn)%srf == -1) then
+      do il = il1, il2
+        phys_arrays%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
+        xrow(il,ilev,nn) = xmmr
+      end do
+    !
+    else if (modl_tracers(nn)%srf == -2) then
+      do il = il1, il2
+        phys_arrays%xsfxrow(il,nn) = (xmmr - xrow(il,1,nn)) * dp(il,1) / facsf
+        xrow(il,1,nn)  = xmmr
+      end do
+    end if
+  end do
+!
+! Return if running PLA without PAM
+  if (.not. ((phys_options%pla .and. phys_options%pam) .or. &
+            (.not. phys_options%pla))) then
+     return
+  end if
 !---------------------------------------------------------------------
 !     * initialization.
 !

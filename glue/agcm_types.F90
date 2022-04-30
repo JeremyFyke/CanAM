@@ -52,6 +52,8 @@ module agcm_types_mod
    logical :: transient_ozone_concentrations
    logical :: salbtable
    logical :: salbform1
+   logical :: specified_anncycle_co2_lowlev
+   logical :: decoupled_bgc_co2
    logical :: use_gem
    logical :: canam_mach
 
@@ -236,6 +238,8 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: transient_ozone_concentrations = .false.
   logical :: salbtable = .false.
   logical :: salbform1 = .false.
+  logical :: specified_anncycle_co2_lowlev = .false.
+  logical :: decoupled_bgc_co2 = .false.
   logical :: use_gem = .false.
   logical :: canam_mach = .false.
 
@@ -245,7 +249,7 @@ subroutine initialize_phys_options( self, nml_unit )
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, cdncfrc, rad_flux_profs, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
-    use_gem, canam_mach
+    specified_anncycle_co2_lowlev, decoupled_bgc_co2, use_gem, canam_mach
 
   if (present(nml_unit)) then
     rewind(nml_unit)
@@ -301,6 +305,8 @@ subroutine initialize_phys_options( self, nml_unit )
   self%transient_ozone_concentrations = transient_ozone_concentrations
   self%salbtable = salbtable
   self%salbform1 = salbform1
+  self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
+  self%decoupled_bgc_co2 = decoupled_bgc_co2
   self%use_gem = use_gem
   self%canam_mach = canam_mach
 

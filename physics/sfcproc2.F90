@@ -30,14 +30,12 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      lrinrow, lrimrow, luinrow, luimrow, &
                      hlakrow, llakrow, blakrow, &
                      ldmxrow, lzicrow, &
-#if defined (cslm)
                      delurow, dtmprow, expwrow, gredrow, &
                      nlklrow, rhomrow, t0lkrow, tkelrow, &
                      tlakrow, &
                      flglrow, fnlrow,  fsglrow, &
                      hfclrow, hfllrow, hfslrow, hmflrow, &
                      pilrow,  qflrow, &
-#endif
                      algdvrot,algdnrot,algwvrot,algwnrot, &
                      hmfnrol, dzgrow,porgrow,fcaprow, &
                      begirol,begkrol,beglrol,begorol,begrol, &
@@ -76,8 +74,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
                      mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
                      csdbrot,csfbrot,wrkarol,wrkbrol, &
-                     radj,   arearow, ilsl,     jl, &
-                     jlat,    il1,    il2, &
+                     radj,   arearow,  jlat,    il1,    il2, &
                      delt,   iday,    kstart, kount,   gmt, &
                      savebeg,saverad,save3hr,ictemmod,sicn_crt,ksalb, &
                      rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
@@ -961,8 +958,6 @@ real, intent(inout), dimension(ilg)       :: qflrow !<
   real, intent(inout), dimension(ilg)    :: gtarow !<
   real, intent(inout), dimension(ilg)    :: hsearol !<
 
-  integer, intent(in), dimension(ilg) :: ilsl !<
-  integer, intent(in), dimension(ilg) :: jl !<
   !
   !     input/output:
   !
@@ -1207,6 +1202,7 @@ real, dimension(ilgm)    :: tkelgat !<
 real, dimension(ilgm,nlklm) :: tlakgat !<
 integer, dimension(ilgm) :: nlklgat !<
 #endif
+!
   !=========================================================================
   !     * internal arrays used solely for the ocean routines.
   !
@@ -1778,7 +1774,7 @@ real, parameter :: zsnmax2=25.e-2 !<
               asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
               refgat,  bcsngat, &
               ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
-              ials, nbs, ISNOALB, igl, kount)
+              ials, nbs, ISNOALB, igl)
 !
 !       * calculation of other fields about to be scattered back.
 !

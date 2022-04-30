@@ -578,13 +578,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, sbc, eps1
   use sfcproc2_mod, only : sfcproc2
   use phys_arrays_mod, only : phys_arrays_type
-  use agcm_types_mod, only : phys_options
 #if (defined(pla) && defined(pam))
   use duparm1, only : cuscpla
   use compar
 #endif
   use phys_parm_defs, only : pp_mam_damp_gw_time,        &
-                             switch_use_tke,             &
                              switch_gas_chem
   use tracers_info_mod, only: modl_tracers, iaindt, co2_xsfxcorr, &
                               iiwc, ilwc, ih2o, ico2, iso2, iso4, ibcy, &
@@ -599,6 +597,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use insemip_mod,      only : insemip3
   use input_interp_mod, only : input_interp
   use gas_chem_mod,     only : gas_chem
+  use vrtdf_mod,        only : vrtdf
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -640,12 +639,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   !     * vertical levelling information.
   !
-  real, intent(in),   dimension(ilg,lev)          :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)         :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,lev)         :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)        :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)        :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)        :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev)        :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   !
   !     * other i/o arrays/variables passed through call.
   !
@@ -669,13 +668,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   real :: co2_mwg
   real :: cszrow
-  real :: dqodt
   real :: dtodt
-  real :: duodt
   real :: duodtg
   real :: duodtn
   real :: duodts
-  real :: dvodt
   real :: dvodtg
   real :: dvodtn
   real :: dvodts
@@ -773,7 +769,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !     * general internal work space.
   !
   real,   dimension(ilg,ilev,ntrac)   :: xrow !<
-  real,   dimension(ilg,ilev,ntrac)   :: rkx !<
   real,   dimension(ilg,ilev)         :: throw !<
   real,   dimension(ilg,ilev+1)       :: tfrow !<
   real,   dimension(ilg,ilev)         :: qrow !<
@@ -926,8 +921,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg)              :: fcs !<
   real,   dimension(ilg)              :: fgs !<
   real,   dimension(ilg)              :: fwatrow !<
-  real,   dimension(ilg)              :: ilmorox !<
-  real,   dimension(ilg)              :: uerox !<
   real,   dimension(ilg,im)           :: cdmrot !<
   real,   dimension(ilg,im)           :: qgrot !<
   real,   dimension(ilg,im)           :: hfsrot !<
@@ -938,9 +931,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
   !
-  real,   dimension(ilg,ilev)         :: txrow !<
-  real,   dimension(ilg,ilev)         :: qxrow !<
-
   real,   dimension(ilg,ilev)         :: usrow !<
   real,   dimension(ilg,ilev)         :: ugrow !<
   real,   dimension(ilg,ilev)         :: ufrow !<
@@ -949,24 +939,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: vfrow !<
 #if defined (uprhsc)
   real,   dimension(ilg,ilev)         :: uxrow !<
-  real,   dimension(ilg,ilev)         :: ucrow !<
 #endif
 #if defined (vprhsc)
   real,   dimension(ilg,ilev)         :: vxrow !<
-  real,   dimension(ilg,ilev)         :: vcrow !<
 #endif
 #if defined (xprhsc)
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
-  real,   dimension(ilg,ilev,ntrac)   :: xxrow !<
 #endif
-!
-!     * internal workspace for cloud microphysics/vertical diffusion output:
-!       (xtrals CPP definition)
-!
-  real,   dimension(ilg,ilev)         :: cndrox_cond !<
-  real,   dimension(ilg,ilev)         :: cndrox_vrtd !<
-  real,   dimension(ilg,ilev)         :: deprox_cond !<
-  real,   dimension(ilg,ilev)         :: deprox_vrtd !<
   !
   !     * Lowest-level CO2 concentration values for ctem, in ppmv.
   !
@@ -1084,17 +1063,7 @@ real :: eplaunch
     call flush(6)
     call xit('PHYSICI',-2)
   end if
-!
-! Initilize to zero "right-hand side" terms that are sampled instantaneously.
-! It is possible that they will not be computed unless the correct cpp keys
-! are used which will cause problems for accumulation of these variables.
-  do l = 1, ilev
-    do il=il1,il2
-      txrow(il,l) = 0.0
-      qxrow(il,l) = 0.0
-    end do ! il
-  end do ! l
-
+  !
   !=======================================================================
 #if defined (mam)
 !
@@ -1404,7 +1373,7 @@ real :: eplaunch
                     qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
                     qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                     clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                    il1, il2, lev, dtadv, ipam, saverad, cndrox_cond, deprox_cond)
+                    il1, il2, lev, dtadv, ipam, saverad)
 !
 !     * interpolate oxidants to model levels every timestep.
 !     * for ioxtyp=0, they are already on model levels and don't
@@ -1532,28 +1501,6 @@ real :: eplaunch
                   il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,             &
                   isvchem, saverad, save3hr, ishf, msg)
 
-  do l=1,ilev
-    do il=il1,il2
-       txrow  (il,l)    = throw(il,l)
-       qxrow  (il,l)    = qrow(il,l)
-#if defined (uprhsc)
-          uxrow  (il,l) = urow(il,l)
-#endif
-#if defined (vprhsc)
-          vxrow  (il,l) = vrow(il,l)
-#endif
-    end do
-  end do
-  !
-#if defined (xprhsc)
-      do n=1,ntrac
-        do l=1,ilev
-          do il=il1,il2
-            xxrow  (il,l,n) = xrow (il,l,n)
-          end do
-        end do
-      end do
-#endif
 !
 #if defined (carbon)
 #if defined (specified_co2)
@@ -1979,136 +1926,19 @@ real :: eplaunch
   !     * vertical diffusion, surface fluxes and screen-level fields.
   !       ----------------------------------------------------------------
   !
-  ! sampling for diagnostics
-  !
-  phys_arrays%rkmrol (il1:il2,1:ilev) = 0.
-  phys_arrays%rkhrol (il1:il2,1:ilev) = 0.
-  phys_arrays%rkqrol (il1:il2,1:ilev) = 0.
-  !
   !     * updating tfrow to be consistent with modified throw.
   !
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
-   if (switch_use_tke) then
-      call vrtdftke(throw, qrow, urow,     vrow,     xrow, utg,        vtg, &
-               phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
-               phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
-               phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-               phys_arrays%pbltrow,    uerox,     ilmorox, &
-               cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
-               phys_arrays%xlmrow,     phys_arrays%tkemrow,   phys_arrays%svarrow,   phys_arrays%xlmrot, &
-
-      !-------- outputs or updated inputs are above this line,
-      !-------- inputs are below.
-
-               phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-               phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-               phys_arrays%farerot,    pressg,    zspd,    phys_arrays%flndrow, &
-               phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
-               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-               sgbj,       shtxkj,    shxkj,     shtj, &
-               shj,        dsgj,      dshj,      phys_arrays%cvsgrow, &
-               iowat,      iosic, &
-               dtadv,      delt,      ilg,       il1,     il2, &
-               im,         ilev,      ilev+1,    ntrac, &
-               ipam,       phys_options%xtrals,  phys_options%canam_mach, saverad, savebeg)
-  else
-     call vrtdf22(throw, qrow, urow,     vrow,     xrow, &
-               utg,        vtg, &
-               phys_arrays%ufsirol,    phys_arrays%vfsirol,   phys_arrays%ufsorol,  phys_arrays%vfsorol, &
-               phys_arrays%ufsrol,     phys_arrays%vfsrol,    phys_arrays%ufsrow,   phys_arrays%vfsrow, &
-               phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-               phys_arrays%almxrow,    phys_arrays%almcrow, &
-               phys_arrays%pbltrow,    uerox,     ilmorox, &
-               cndrox_vrtd,     deprox_vrtd,    wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
-
-     !-------- outputs or updated inputs are above this line,
-     !-------- inputs are below.
-
-               phys_arrays%gtrot,      qgrot,     cdmrot,    qfsrot,  hfsrot, &
-               phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-               phys_arrays%farerot,    pressg,    zspd,   phys_arrays%flndrow, &
-               phys_arrays%cqfxrow,    phys_arrays%chfxrow,   utendcv,   vtendcv, &
-               utendgw,    vtendgw,   tsgb,      tfrow,   sgj, &
-               sgbj,       shtxkj,    shxkj,     shtj, &
-               shj,        dsgj,      dshj,      phys_arrays%cvsgrow, zclf, &
-               iowat,   iosic, &
-               dtadv,      ilg,       il1,       il2,     im, &
-               ilev,       ilev+1,    ntrac,   ipam, &
-               phys_options%xtrals, phys_options%canam_mach, saverad,   savebeg)
-  endif
-!
-      do il=il1,il2
-        phys_arrays%uerow  (il)=phys_arrays%uerow  (il)+uerox  (il) * saverad
-        phys_arrays%ilmorow(il)=phys_arrays%ilmorow(il)+ilmorox(il) * saverad
-      end do
-!
-      if (phys_options%canam_mach) then
-         do il=il1,il2
-            phys_arrays%uerol  (il)=uerox  (il)
-            phys_arrays%ilmorol(il)=ilmorox(il)
-         end do
-!
-!     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
-!
-         do l=1,ilev
-            do il=il1,il2
-               phys_arrays%cndrol (il,l) = cndrox_cond (il,l) + cndrox_vrtd (il,l)
-               phys_arrays%deprol (il,l) = deprox_cond (il,l) + deprox_vrtd (il,l)
-            enddo
-         enddo
-      end if
-!
-#if defined (xtrals)
-!     * accumulate condensation and deposition from mixing
-!     * into diagnostic output arrays.
-!
-      do l=1,ilev
-      do il=il1,il2
-        phys_arrays%cndrow (il,l) = phys_arrays%cndrow (il,l) + cndrox_vrtd (il,l)*saverad
-        phys_arrays%deprow (il,l) = phys_arrays%deprow (il,l) + deprox_vrtd (il,l)*saverad
-        phys_arrays%vcndrow(il)   = phys_arrays%vcndrow(il) + dzth(il,l)*cndrox_vrtd (il,l)*saverad
-        phys_arrays%vdeprow(il)   = phys_arrays%vdeprow(il) + dzth(il,l)*deprox_vrtd (il,l)*saverad
-      end do
-      end do
-#endif
-
-  do l=1,ilev
-    do il=il1,il2
-      phys_arrays%rkmrow(il,l)  = phys_arrays%rkmrow(il,l) + phys_arrays%rkmrol(il,l)*saverad
-      phys_arrays%rkhrow(il,l)  = phys_arrays%rkhrow(il,l) + phys_arrays%rkhrol(il,l)*saverad
-      phys_arrays%rkqrow(il,l)  = phys_arrays%rkqrow(il,l) + phys_arrays%rkqrol(il,l)*saverad
-      dtodt         = (throw(il,l)-txrow(il,l))*rcdt
-      dqodt         = ( qrow(il,l)-qxrow(il,l))*rcdt
-#if defined (tprhsc)
-             phys_arrays%ttpvrow(il,l) = phys_arrays%ttpvrow(il,l) + dtodt*saverad
-#endif
-#if defined (qprhsc)
-             phys_arrays%qtpvrow(il,l) = phys_arrays%qtpvrow(il,l) + dqodt*saverad
-#endif
-#if defined (uprhsc)
-             duodt         = ( urow(il,l)-uxrow(il,l))*rcdt
-             phys_arrays%utpvrow(il,l) = phys_arrays%utpvrow(il,l) + duodt*saverad
-#endif
-#if defined (vprhsc)
-             dvodt         = ( vrow(il,l)-vxrow(il,l))*rcdt
-             phys_arrays%vtpvrow(il,l) = phys_arrays%vtpvrow(il,l) + dvodt*saverad
-#endif
-      phys_arrays%ttpvrol(il,l) = dtodt
-      phys_arrays%qtpvrol(il,l) = dqodt
-    end do
-  end do ! loop 520
+  call vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
+             pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,     &
+             utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
+             zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
+             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
   !
-#if defined (xprhsc)
-  do n=1,ntrac
-    do l=1,ilev
-      do il=il1,il2
-        dxodt           = ( xrow(il,l,n)-xxrow(il,l,n))*rcdt
-        phys_arrays%xtpvrow(il,l,n) = phys_arrays%xtpvrow(il,l,n) + dxodt*saverad
-      end do
-    end do
-  end do ! loop 521
-#endif
+!=====================================================================
+!     * piecewise lognormal approximation (pla) aerosol model (pam).
+!
 #if (defined(pla) && defined(pam))
 !
         kxtra1=.false.
@@ -2119,9 +1949,6 @@ real :: eplaunch
 #if defined (xtrapla2)
         kxtra2=.true.
 #endif
-!=====================================================================
-!     * piecewise lognormal approximation (pla) aerosol model (pam).
-!
         zfsh(il1:il2)=0.
         leva=22
         tmin(:) = modl_tracers(:) % tmin

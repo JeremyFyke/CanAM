@@ -14,7 +14,7 @@
                          qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                         il1, il2, lev, dtadv, ipam, saverad, cndrox_cond, deprox_cond)
+                         il1, il2, lev, dtadv, ipam, saverad)
   use phys_arrays_mod,  only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use psizes_19,        only : ilg, ilev, ntrac
@@ -55,8 +55,6 @@
   real, intent(out)  , dimension(ilg,ilev)       :: smixrol !<
   real, intent(out)  , dimension(ilg,ilev)       :: rrefrol !<
   real, intent(out)  , dimension(ilg,ilev)       :: srefrol !<
-  real, intent(out)  , dimension(ilg,ilev)       :: cndrox_cond !<
-  real, intent(out)  , dimension(ilg,ilev)       :: deprox_cond !<
   real, intent(out)  , dimension(ilg,ilev)       :: qtn !<
   real, intent(out)  , dimension(ilg,ilev)       :: hmn !<
   !
@@ -87,6 +85,8 @@
   real,   dimension(ilg,ilev)         :: snowrox !<
   real,   dimension(ilg,ilev)         :: subrox !<
   real,   dimension(ilg,ilev)         :: sedirox !<
+  real,   dimension(ilg,ilev)         :: cndrox !<
+  real,   dimension(ilg,ilev)         :: deprox !<
   !
   real,   dimension(ilg,ilev)         :: tprow !<
   real,   dimension(ilg,ilev)         :: qprow !<
@@ -106,20 +106,18 @@
   common /itoplw/ lev1
 !
 ! Initilize to zero "right-hand side" terms that are sampled instantaneously.
-! It is possible that they will not be computed unless the correct cpp keys
-! are used which will cause problems for accumulation of these variables.
-  do jk = 1, ilev
-    do il=il1,il2
-      tprow(il,jk) = 0.0
-      qprow(il,jk) = 0.0
-    end do ! il
-  end do ! l
+! It is possible that they will not be computed unless the correct tendencies options
+! are set which will cause problems for accumulation of these variables.
   if (phys_options%tprhsc) then
       tprow(il1:il2, 1:ilev) = throw(il1:il2, 1:ilev)
+  else
+      tprow(il1:il2, 1:ilev) = 0.0
   end if
 !
   if (phys_options%qprhsc) then
       qprow(il1:il2, 1:ilev) =  qrow(il1:il2, 1:ilev)
+  else
+      qprow(il1:il2, 1:ilev) = 0.0
   end if
 !
   if (phys_options%use_cosp) then
@@ -162,7 +160,7 @@
               phys_arrays%almcrow,phys_arrays%almxrow,&
               dtadv,ntrac,ilg,il1,il2,ilev,lev,ipam,icosp, &
               rmixrol,smixrol,rrefrol,srefrol, &
-              aggrox,autrox,cndrox_cond,deprox_cond, &
+              aggrox,autrox,cndrox,deprox, &
               evprox,frhrox,frkrox,frsrox, &
               mltirox,mltsrox,raclrox,rainrox, &
               sacirox,saclrox,snowrox,subrox,sedirox,qtn,hmn)
@@ -176,6 +174,15 @@
      enddo
   end if
 
+  if (phys_options%canam_mach) then
+     do jk = 1, ilev
+        do il = il1, il2
+           phys_arrays%cndrol(il,jk) = cndrox(il,jk)
+           phys_arrays%deprol(il,jk) = deprox(il,jk)
+        end do
+     end do
+  end if
+!
   if (phys_options%xtrals) then
 !
 !     * accumulate into diagnostic output arrays.
@@ -184,8 +191,8 @@
       do il=il1,il2
         phys_arrays%aggrow (il,jk) = phys_arrays%aggrow (il,jk) + aggrox (il,jk)*saverad
         phys_arrays%autrow (il,jk) = phys_arrays%autrow (il,jk) + autrox (il,jk)*saverad
-        phys_arrays%cndrow (il,jk) = phys_arrays%cndrow (il,jk) + cndrox_cond (il,jk)*saverad
-        phys_arrays%deprow (il,jk) = phys_arrays%deprow (il,jk) + deprox_cond (il,jk)*saverad
+        phys_arrays%cndrow (il,jk) = phys_arrays%cndrow (il,jk) + cndrox (il,jk)*saverad
+        phys_arrays%deprow (il,jk) = phys_arrays%deprow (il,jk) + deprox (il,jk)*saverad
         phys_arrays%evprow (il,jk) = phys_arrays%evprow (il,jk) + evprox (il,jk)*saverad
         phys_arrays%frhrow (il,jk) = phys_arrays%frhrow (il,jk) + frhrox (il,jk)*saverad
         phys_arrays%frkrow (il,jk) = phys_arrays%frkrow (il,jk) + frkrox (il,jk)*saverad
@@ -202,8 +209,8 @@
 !
         phys_arrays%vaggrow(il) = phys_arrays%vaggrow(il) + dzth(il,jk)*aggrox (il,jk)*saverad
         phys_arrays%vautrow(il) = phys_arrays%vautrow(il) + dzth(il,jk)*autrox (il,jk)*saverad
-        phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + dzth(il,jk)*cndrox_cond (il,jk)*saverad
-        phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + dzth(il,jk)*deprox_cond (il,jk)*saverad
+        phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + dzth(il,jk)*cndrox (il,jk)*saverad
+        phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + dzth(il,jk)*deprox (il,jk)*saverad
         phys_arrays%vevprow(il) = phys_arrays%vevprow(il) + dzth(il,jk)*evprox (il,jk)*saverad
         phys_arrays%vfrhrow(il) = phys_arrays%vfrhrow(il) + dzth(il,jk)*frhrox (il,jk)*saverad
         phys_arrays%vfrkrow(il) = phys_arrays%vfrkrow(il) + dzth(il,jk)*frkrox (il,jk)*saverad

@@ -410,15 +410,6 @@ IF_BLOCK(options%cslm)
   MKARR1DN(pilrow ,         pilpak, ILG_DIM_)
   MKARR1DN(qflrow ,         qflpak, ILG_DIM_)
 IF_BLOCK_END(options%cslm)
-IF_BLOCK(options%flake)
-  MKARR1DN(lshprow,        lshppak, ILG_DIM_)
-  MKARR1DN(ltavrow,        ltavpak, ILG_DIM_)
-  MKARR1DN(lticrow,        lticpak, ILG_DIM_)
-  MKARR1DN(ltmxrow,        ltmxpak, ILG_DIM_)
-  MKARR1DN(ltsnrow,        ltsnpak, ILG_DIM_)
-  MKARR1DN(ltwbrow,        ltwbpak, ILG_DIM_)
-  MKARR1DN(lzsnrow,        lzsnpak, ILG_DIM_)
-IF_BLOCK_END(options%flake)
   !
   !     * emissions.
   !

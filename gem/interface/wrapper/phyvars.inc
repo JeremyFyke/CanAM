@@ -752,22 +752,6 @@ IF_BLOCK(options%cslm)
 !
   PHYVAR2D(n_qflrow,          'VN=              N_QFLROW ;ON= QFL ;VD=    QFLROW  Average evaporation rate from surface of unresolved lakes in grid cell [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 IF_BLOCK_END
-IF_BLOCK(options%flake)
-!
-  PHYVAR2D(n_lshprow,         'VN=             N_LSHPROW ;ON=LSHP ;VD=                                             LSHPROW  Shape factor (thermocline) [dimensionless] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ltavrow,         'VN=             N_LTAVROW ;ON=LTAV ;VD=                                               LTAVROW  Mean temperature of the water column [K] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_lticrow,         'VN=             N_LTICROW ;ON=LTIC ;VD=                                   LTICROW  Temperature at the snow-ice or air-ice interface [K] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ltmxrow,         'VN=             N_LTMXROW ;ON=LTMX ;VD=                                                            LTMXROW  Mixed-layer temperature [K] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ltsnrow,         'VN=             N_LTSNROW ;ON=LTSN ;VD=                                              LTSNROW  Temperature at the air-snow interface [K] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ltwbrow,         'VN=             N_LTWBROW ;ON=LTWB ;VD=                                 LTWBROW  Temperature at the water-bottom sediment interface [K] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_lzsnrow,         'VN=             N_LZSNROW ;ON=LZSN ;VD=                                                                     LZSNROW  Snow thickness [m] ;VS=A                                ;VB=p0' )
-IF_BLOCK_END
 !
 !
 !     * Emissions.

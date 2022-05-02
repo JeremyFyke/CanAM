@@ -38,10 +38,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      hfclrow, hfllrow, hfslrow, hmflrow, &
                      pilrow,  qflrow, &
 #endif
-#if defined (flake)
-                     lshprow, lticrow, ltsnrow, &
-                     ltavrow, ltwbrow, ltmxrow, lzsnrow, &
-#endif
                      algdvrot,algdnrot,algwvrot,algwnrot, &
                      hmfnrol, dzgrow,porgrow,fcaprow, &
                      begirol,begkrol,beglrol,begorol,begrol, &
@@ -954,16 +950,6 @@ real, intent(inout), dimension(ilg)       :: hmflrow !<
 real, intent(inout), dimension(ilg)       :: pilrow !<
 real, intent(inout), dimension(ilg)       :: qflrow !<
 #endif
-
-#if defined (flake)
-real, intent(in), dimension(ilg)     :: lticrow !<
-real, intent(in), dimension(ilg)     :: ltsnrow !<
-real, intent(in), dimension(ilg)     :: ltavrow !<
-real, intent(in), dimension(ilg)     :: lshprow !<
-real, intent(in), dimension(ilg)     :: ltmxrow !<
-real, intent(in), dimension(ilg)     :: ltwbrow !<
-real, intent(in), dimension(ilg)     :: lzsnrow !<
-#endif
   !=========================================================================
   !     * arrays used solely for the ocean routines.
   !
@@ -1220,16 +1206,6 @@ real, dimension(ilgm)    :: t0lkgat !<
 real, dimension(ilgm)    :: tkelgat !<
 real, dimension(ilgm,nlklm) :: tlakgat !<
 integer, dimension(ilgm) :: nlklgat !<
-#endif
-!
-#if defined (flake)
-real, dimension(ilgm)    :: lticgat !<
-real, dimension(ilgm)    :: ltsngat !<
-real, dimension(ilgm)    :: ltavgat !<
-real, dimension(ilgm)    :: lshpgat !<
-real, dimension(ilgm)    :: ltmxgat !<
-real, dimension(ilgm)    :: ltwbgat !<
-real, dimension(ilgm)    :: lzsngat !<
 #endif
   !=========================================================================
   !     * internal arrays used solely for the ocean routines.
@@ -1901,219 +1877,6 @@ real, parameter :: zsnmax2=25.e-2 !<
 !
            petrow (ikmos(k))=petrow (ikmos(k)) +petgat (k)*farea*saverad
         end do
-#endif
-#if defined (flake)
-        do i=il1,il2
-         if (lzicrow(i)>1.0e-9) then
-            luinrow(i)=1.
-          else
-            luinrow(i)=0.
-          end if
-!
-          if (luinrow(i)==1.) then
-            gcrot(i,iulak)=1.
-          else
-            gcrot(i,iulak)=0.
-          end if
-        end do
-!-----------------------------------------------------------------------
-!       * initialize lake-specific gathered work arrays.
-!
-        lshpgat=0.   ; ltmxgat=0.   ; ltwbgat=0.   ; ltavgat=0.
-        lticgat=0.   ; ltsngat=0.   ; lzsngat=0.
-!
-        tislgat=0.
-!-----------------------------------------------------------------------
-!       * obtain gathered fields.
-!
-        call flakeg (snogat,  gtgat,   angat,   rhongat, tngat, &
-                refgat,  bcsngat, gcgat, &
-                fsvgat,  fsigat,  fdlgat,  fsggat,  flggat, &
-                hlakgat, llakgat, blakgat, &
-                radjgat, lticgat, ltsngat, ldmxgat, ltavgat, &
-                ltmxgat, ltwbgat, lshpgat, lzicgat, lzsngat, &
-                snowgat, tagat,   ulgat,   vlgat,   presgat, &
-                qagat,   thlgat, &
-                vmodgat, gustgat, rhoagat, gtagat,  cszgat, &
-                zrfmgat, zrfhgat, zdmgat,  zdhgat, &
-                depbgat, rpregat, spcpgat, rhsigat, pregat, &
-                fsdbgat, fsfbgat, csdbgat, csfbgat, &
-                ikmos,   jkmos, &
-                nmk,ilg,im,ilgm,nbs, &
-                snorot,  gtrot,   anrot,   rhonrot, tnrot, &
-                refrot,  bcsnrot, gcrot, &
-                fsvrot,  fsirot,  fdlrot,  fsgrot,  flgrot, &
-                hlakrow, llakrow, blakrow, &
-                radj,    lticrow, ltsnrow, ldmxrow, ltavrow, &
-                ltmxrow, ltwbrow, lshprow, lzicrow, lzsnrow, &
-                sprerow, tarow,   ulrow,   vlrow,   presrow, &
-                qarow,   thlrow, &
-                vmodl,   gustrol, rhoarow, gtarow,  cszrow, &
-                zrfmrow, zrfhrow, zdmrow,  zdhrow, &
-                depbrow, rprerow, spcprow, rhsirow, prerow, &
-                lfsdbrot,lfsfbrot,lcsdbrot,lcsfbrot)
-!
-!       * set snow-related "GAT" fields to zero over water.
-!
-        do k=1,nmk
-          if (gcgat(k)==0.) then
-            snogat (k)=0.
-            bcsngat(k)=0.
-            angat  (k)=0.
-            tngat  (k)=0.
-            rhongat(k)=0.
-            refgat (k)=0.
-          end if
-        end do
-!-----------------------------------------------------------------------
-!       * define lake/ice specific "GAT" fields.
-!
-        do k=1,nmk
-          if (gcgat(k)==1.) then
-            luimgat(k)=luimrow(ikmos(k))/luinrow(ikmos(k)) ! value over ice-covered portion
-          end if
-        end do
-!----------------------------------------------------------------
-!       * calculate ground specific humidity over water/ice
-!       * for use in oiflux11.
-!
-        call qglake(qggat, gtgat, presgat, delt,ilgm,1,nmk)
-!----------------------------------------------------------------
-!       * latent and sensible fluxes over lake water/ice.
-!
-        call oiflux11(hfsgat,  tfxgat,   hflgat,   qfsgat, &
-                 qfxgat,  cdhgat,   cdmgat,   slimgat, &
-                 sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
-                 sfchgat, drgat,    gcgat,    ulgat, &
-                 vlgat,   vmodgat,  thlgat, &
-                 tagat,   qagat,    presgat, &
-                 gtgat,   qggat, &
-                 zdmgat,  zdhgat,   zrfmgat, &
-                 ilgm,1,nmk,jlat,islfd, vdragat )
-
-!----------------------------------------------------------------
-        nice=0
-        do k=1,nmk
-          if (gcgat(k)==1.) then
-            nice=nice+1
-          end if
-        end do
-!-------------------------------------------------------------
-!       * define surface emissivity.
-!       * for lake ice, it is 0.99.
-!       * also define evaporation efficiency and snow fraction
-!       * consistent with flake.
-!
-        do k=1,nmk
-          emisgat(k) = 0.99
-          efgat  (k) = 1.
-          if (lzsngat(k)>=1.e-5) then
-            fngat(k) = 1.
-          else
-            fngat(k) = 0.
-          end if
-        end do
-!--------------------------------------------------------------
-!       * sublimation/deposition and snowfall change to sic and sno.
-!       * also obtain initial "REF" and "BCSN" as usual. note
-!       * that albedoes will be overwritten later on !
-
-        if (nice>0) then
-
-          call snosica(salbgat, csalgat, &
-                  fsdbgat, fsfbgat, csdbgat, csfbgat, &
-                  snogat,  tagat,   angat,   gcgat, &
-                  gtagat,  luimgat, cszgat, &
-                  rhongat, gtgat,   refgat,  bcsngat, &
-                  ilgm,1,nmk,nbs,ISNOALB)
-!
-!         * need to add code here to calculate "FLING" this amount.
-!
-          call lakeprp (snogat,luimgat,rhongat, &
-                   gcgat,snowgat,hflgat, &
-                   delt,ilgm,1,nmk)
-        end if
-!
-!       * ensure consistency between sno and {an,rhon}.
-!
-        do k=1,nmk
-          if (snogat(k)<=0.) then
-            angat  (k)=0.
-            rhongat(k)=0.
-            tngat  (k)=0.
-            zngat  (k)=0.
-            bcsngat(k)=0.
-            refgat (k)=0.
-          end if
-        end do
-!
-!       * main flake calculations.
-!
-        call flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
-               lshpgat, lzsngat, lzicgat, ldmxgat, gtgat, &
-               snogat,  angat,   salbgat, csalgat, zngat, &
-               tislgat, smltgat, rofngat, rofgat,  luimgat, &
-               pcsngat, &
-               hlakgat, pregat,  qfsgat,  gcgat,   rhsigat, &
-               snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
-               hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
-               rhongat, rpregat, spcpgat, &
-               delt, nbs, ilgm, nmk)
-!
-!       * scatter back new fields from flake not done in "OCEANS".
-!
-        call flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
-               ltwbrow,lshprow,lzicrow,lzsnrow, &
-               ikmos,jkmos,nmk,ilg,ilgm, &
-               lticgat,ltsngat,ldmxgat,ltavgat,ltmxgat, &
-               ltwbgat,lshpgat,lzicgat,lzsngat)
-!
-!       * define ice fields based on value of ice thickness compared
-!       * to flake threshold:
-!       * h_ice_min_flk  = 1.0e-9_ireals         , & ! minimum ice thickness [m]
-!
-        do k=1,nmk
-          if (lzicgat(k)>1.0e-9) then
-            luinrow(ikmos(k))=1.
-            luimrow(ikmos(k))=luimgat(k)*luinrow(ikmos(k))
-          else
-            luinrow(ikmos(k))=0.
-            luimrow(ikmos(k))=0.
-          end if
-        end do
-!
-!       * calculate tn and tzs.
-!
-        do k=1,nmk
-!
-          if (snogat(k)<=0.) then
-            angat  (k)=0.
-            rhongat(k)=0.
-            tngat  (k)=0.
-            zngat  (k)=0.
-            bcsngat(k)=0.
-            refgat (k)=0.
-          end if
-!
-          if (gcgat(k)==1. .and. zngat(k)>zsnmin) then
-            tngat(k) = ltsngat(k)
-            tzsgat(k) = abs( (tislgat(k)-gtgat(k))/ &
-                         min(2.e-1,zngat(k)))
-          else
-            tzsgat(k) = 0.
-          end if
-        end do
-
-        gcmin=0.5
-        gcmax=1.5
-
-        reff0 = reff0_land
-        call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
-               gcgat,reff0,delt,ilgm,1,nmk,gcmin,gcmax)
-        call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
-               reff0,delt,zsnmin,zsnmax2,ilgm,1,nmk,gcmin,gcmax)
-        call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
-               rhongat,delt,zsnmin,zsnmax1,ilgm,1,nmk,gcmin,gcmax)
 #endif
       !
       !       * the following loops are scattered in "GAT" space because

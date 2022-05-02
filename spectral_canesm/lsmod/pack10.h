@@ -958,15 +958,6 @@ do i=il1,il2
           tlakpak(ioff+i,l) = phys_arrays%tlakrow(i,l)
         end do
 #endif
-#if defined (flake)
-        lshppak(ioff+i) = phys_arrays%lshprow(i)
-        ltavpak(ioff+i) = phys_arrays%ltavrow(i)
-        lticpak(ioff+i) = phys_arrays%lticrow(i)
-        ltmxpak(ioff+i) = phys_arrays%ltmxrow(i)
-        ltsnpak(ioff+i) = phys_arrays%ltsnrow(i)
-        ltwbpak(ioff+i) = phys_arrays%ltwbrow(i)
-        lzsnpak(ioff+i) = phys_arrays%lzsnrow(i)
-#endif
 end do
 !
 !     * emission fields.

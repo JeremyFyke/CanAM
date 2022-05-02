@@ -1071,25 +1071,6 @@ if (lsrad) then
           pilpak =0.
           qflpak =0.
 #endif
-#if defined (flake)
-!
-!        * sampled fields.
-!
-          call putgg(lshppak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LSHP"),1,gll,wrks)
-          call putgg(ltavpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTAV"),1,gll,wrks)
-          call putgg(lticpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTIC"),1,gll,wrks)
-          call putgg(ltmxpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTMX"),1,gll,wrks)
-          call putgg(ltsnpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTSN"),1,gll,wrks)
-          call putgg(ltwbpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTWB"),1,gll,wrks)
-          call putgg(lzsnpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LZSN"),1,gll,wrks)
-#endif
 #if defined xtraconv
 !
           call putgg(capepak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CAPE") &

@@ -84,12 +84,10 @@
 ../physics/land/class_v36/hydcon.F90
 ../physics/land/lakes/lakez.F90
 ../physics/land/lakes/freeconv.F90
-../physics/land/lakes/flakeg.F90
 ../physics/land/lakes/qglake.F90
 ../physics/land/lakes/tlspost.F90
 ../physics/land/lakes/tsolvl.F90
 ../physics/land/lakes/tlsprep.F90
-../physics/land/lakes/flakes.F90
 ../physics/land/lakes/cslms.F90
 ../physics/land/lakes/mixlyr.F90
 ../physics/land/lakes/eqnst.F90

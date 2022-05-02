@@ -3690,11 +3690,6 @@ real :: eplaunch
                    phys_arrays%hfclrow, phys_arrays%hfllrow, phys_arrays%hfslrow, phys_arrays%hmflrow,      &
                    phys_arrays%pilrow,  phys_arrays%qflrow,                         &
 #endif
-#if defined (flake)
-                   phys_arrays%lshprow, phys_arrays%lticrow, phys_arrays%ltsnrow, &
-                   phys_arrays%ltavrow, phys_arrays%ltwbrow, phys_arrays%ltmxrow, &
-                   phys_arrays%lzsnrow, &
-#endif
                    phys_arrays%algdvrot,phys_arrays%algdnrot,phys_arrays%algwvrot,phys_arrays%algwnrot, &
                    zsnm, phys_arrays%dzgrow,phys_arrays%porgrow,phys_arrays%fcaprow, &
                    phys_arrays%begirol,phys_arrays%begkrol,phys_arrays%beglrol,phys_arrays%begorol,phys_arrays%begrol, &

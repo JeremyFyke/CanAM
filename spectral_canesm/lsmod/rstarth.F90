@@ -1252,64 +1252,6 @@ integer, dimension(nlklm) :: llake !<
             go to 500
           end if
 #endif
-#if defined (flake)
-
-          ibuf(3) = nc4to8("LSHP")
-          call rpkphs4(lu,lshppak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LTAV")
-          call rpkphs4(lu,ltavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LTIC")
-          call rpkphs4(lu,lticpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LTMX")
-          call rpkphs4(lu,ltmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LTSN")
-          call rpkphs4(lu,ltsnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LTWB")
-          call rpkphs4(lu,ltwbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-
-          ibuf(3) = nc4to8("LZSN")
-          call rpkphs4(lu,lzsnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
-                  ok)
-          if (.not.ok) then
-            ibufbad=ibuf(3)
-            go to 500
-          end if
-#endif
 
     ibuf(3) = nc4to8(" SNO")
     call rpkphs4(lu, snopak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, &
@@ -5330,28 +5272,6 @@ integer, dimension(nlklm) :: llake !<
           ibuf(3) = nc4to8("TLAK")
           call wpkphs4(lu,tlakpak,nlklm,ibuf,lonsl,nlat,ilat,ilev, &
                   lev,llake)
-#endif
-#if defined (flake)
-          ibuf(3) = nc4to8("LSHP")
-          call wpkphs4(lu,lshppak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LTAV")
-          call wpkphs4(lu,ltavpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LTIC")
-          call wpkphs4(lu,lticpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LTMX")
-          call wpkphs4(lu,ltmxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LTSN")
-          call wpkphs4(lu,ltsnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LTWB")
-          call wpkphs4(lu,ltwbpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("LZSN")
-          call wpkphs4(lu,lzsnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 #endif
 
     ibuf(3) = nc4to8(" SNO")

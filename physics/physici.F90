@@ -587,7 +587,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                               igs6, igsp, ihpo, ntracp
   use chem_params_mod, only:  nwflx
   use sdet_mod, only : cossd, sinsd
-  use radcons_mod, only : co2_ppm, rmco2
+  use radcons_mod, only : rmco2
 
   use condensation_mod, only : condensation
   use convection_mod,   only : convection
@@ -598,6 +598,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use vrtdf_mod,        only : vrtdf
   use surface_mod,      only : surface
   use gwd_mod,          only : gwd
+  use pam_driver_mod,   only : pam_driver
   !
   implicit none
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -686,12 +687,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: ioztyp4
   integer :: ipam
   integer :: iptbad
-  integer :: iradforce
   integer :: irlic
   integer :: irlwt
   integer :: istagg
   integer :: isvchem
-  integer :: isvdust
   integer :: iulak
   integer :: iunstagg
   integer :: jk
@@ -719,8 +718,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: rog
   real :: save3hr
   real :: savebeg
-  real :: savegg
-  real :: savehf
   real :: savemon
   real :: saverad
   real :: sicn_crt
@@ -733,11 +730,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   real, parameter :: zero = 0.0
 
-#if defined(pla)
-  !     * processor ID
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-#endif
   ! Used with gas-phase chemistry:
   real :: savetr
   !
@@ -765,7 +757,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: dzth !<
   real,   dimension(ilg,ilev)         :: ccld !<
   real,   dimension(ilg,ilev)         :: shtxkj !<
-  real,   dimension(ilg,ilev)         :: eta !<
   real,   dimension(ilg,ilev)         :: wsub !<
   real,   dimension(ilg,ilev)         :: shxkj !<
   real,   dimension(ilg,ilev)         :: tsg !<
@@ -809,11 +800,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: qtn !<
   real,   dimension(ilg,ilev)         :: hmn !<
 #if (defined(pla) && defined(pam))
-  integer :: leva
   real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
   real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
-  real,   dimension(ilg)              :: zfsh !< height of surface (bottom of atmosphere) (m)
-  real,   dimension(ntrac)            :: tmin !< Minimum tracers concentration \f$[s]\f$
 #endif
   real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
@@ -989,7 +977,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !=======================================================================
   !     * scaling factors for saving accumulated fields.
   !
-  savegg  = 1./real(isgg)
   savebeg = 1./real(isbeg)
   saverad = 1./real(israd)
   savemon = 1./real(ismon)
@@ -1112,22 +1099,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
 #if defined(pla)
       ipam=1
-#if (! defined(pam) && ! defined(pfrc))
-      call xit('PHYSICI',-3)
-#endif
 #endif
   !
   !     * set switches to control whether saving extra convection
   !     * and/or diagnostic fields.
   !
   isvchem = 0
-  isvdust = 0
   !
 #if defined (xtrachem)
       isvchem = 1
-#endif
-#if defined (xtradust)
-      isvdust = 1
 #endif
   !
   !====================================================================
@@ -1350,84 +1330,17 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
 #if (defined(pla) && defined(pam))
+   call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
+                   cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
+                   fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &
+                   zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp, &
+                   qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
+                   zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
+                   atau, sgpp, ogpp, docem1, docem2, docem3, docem4, &
+                   dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,  &
+                   dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, &
+                   il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
 !
-        kxtra1=.false.
-        kxtra2=.false.
-#if defined (xtrapla1)
-        kxtra1=.true.
-#endif
-#if defined (xtrapla2)
-        kxtra2=.true.
-#endif
-        zfsh(il1:il2)=0.
-        leva=22
-        tmin(:) = modl_tracers(:) % tmin
-        call pamdriv(phys_arrays%oednrow,phys_arrays%oercrow,phys_arrays%oidnrow,phys_arrays%oircrow,phys_arrays%svvbrow, &
-                phys_arrays%psvvrow,phys_arrays%svmbrow,phys_arrays%svcbrow, &
-                phys_arrays%devbrow,phys_arrays%pdevrow,phys_arrays%dembrow,phys_arrays%decbrow, &
-                phys_arrays%divbrow,phys_arrays%pdivrow,phys_arrays%dimbrow,phys_arrays%dicbrow,phys_arrays%revbrow, &
-                phys_arrays%prevrow,phys_arrays%rembrow,phys_arrays%recbrow,phys_arrays%rivbrow,phys_arrays%privrow, &
-                phys_arrays%rimbrow,phys_arrays%ricbrow, &
-                xrow,phys_arrays%sfrcrol,iaindt,ilg,ntrac, &
-                il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
-                ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
-                qtn,hmn,rhc,hrow,wg,wsub,zmratep,zmlwc,zfsnow, &
-                zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
-                phys_arrays%pbltrow,smfrac,fcs,fgs,fc,fg, &
-                zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
-                phys_arrays%flndrow,fwatrow,phys_arrays%sicnrow,gtrowbs,fnrol, &
-                fcanrow,phys_arrays%spotrow,phys_arrays%st02row,phys_arrays%st03row,phys_arrays%st04row, &
-                phys_arrays%st06row,phys_arrays%st13row,phys_arrays%st14row,phys_arrays%st15row,phys_arrays%st16row, &
-                phys_arrays%st17row,phys_arrays%suz0row,bsfrac,phys_arrays%pdsfrow,atau,zfsh,pressg, &
-                sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
-                dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                dsuem4,o3phs,hno3phs,nh3phs,nh4phs,dtadv, &
-                co2_ppm,kount,tmin,phys_arrays%zcdnrow,phys_arrays%bcicrow,depbrol, &
-                phys_arrays%cornrow,phys_arrays%cormrow,phys_arrays%rsn1row,phys_arrays%rsm1row, &
-                phys_arrays%vrn1row,phys_arrays%vrm1row,phys_arrays%rsn2row,phys_arrays%rsm2row,phys_arrays%vrn2row, &
-                phys_arrays%vrm2row,phys_arrays%rsn3row,phys_arrays%rsm3row,phys_arrays%vrn3row,phys_arrays%vrm3row, &
-                phys_arrays%vncnrow,phys_arrays%vasnrow,phys_arrays%vscdrow,phys_arrays%vgsprow,phys_arrays%sncnrow, &
-                phys_arrays%ssunrow,phys_arrays%scndrow,phys_arrays%sgsprow,phys_arrays%defxrow,phys_arrays%defnrow, &
-                phys_arrays%acasrow,phys_arrays%acoarow,phys_arrays%acbcrow,phys_arrays%acssrow,phys_arrays%acmdrow, &
-                phys_arrays%ntrow,phys_arrays%n20row,phys_arrays%n50row,phys_arrays%n100row,phys_arrays%n200row, &
-                phys_arrays%wtrow,phys_arrays%w20row,phys_arrays%w50row,phys_arrays%w100row,phys_arrays%w200row, &
-                phys_arrays%ccnrow, &
-                phys_arrays%ccnerow,phys_arrays%cc02row,phys_arrays%cc04row,phys_arrays%cc08row,phys_arrays%cc16row, &
-                phys_arrays%rcrirow,phys_arrays%supsrow,phys_arrays%voaerow,phys_arrays%vbcerow,phys_arrays%vaserow, &
-                phys_arrays%vmderow,phys_arrays%vsserow,phys_arrays%voawrow,phys_arrays%vbcwrow,phys_arrays%vaswrow, &
-                phys_arrays%vmdwrow,phys_arrays%vsswrow,phys_arrays%voadrow,phys_arrays%vbcdrow,phys_arrays%vasdrow, &
-                phys_arrays%vmddrow,phys_arrays%vssdrow,phys_arrays%voagrow,phys_arrays%vbcgrow,phys_arrays%vasgrow, &
-                phys_arrays%vmdgrow,phys_arrays%vssgrow,phys_arrays%vasirow,phys_arrays%vas1row,phys_arrays%vas2row, &
-                phys_arrays%vas3row,phys_arrays%henrrow,phys_arrays%o3frrow,phys_arrays%h2o2frrow,phys_arrays%wparrow, &
-                phys_arrays%vccnrow,phys_arrays%vcnerow,phys_arrays%dmacrow,phys_arrays%dmcorow,phys_arrays%dnacrow, &
-                phys_arrays%dncorow,phys_arrays%duwdrow,phys_arrays%dustrow,phys_arrays%duthrow,phys_arrays%fallrow, &
-                phys_arrays%fa10row,phys_arrays%fa2row ,phys_arrays%fa1row ,phys_arrays%usmkrow,phys_arrays%defarow, &
-                phys_arrays%defcrow,sicn_crt,saverad,isvdust,leva,mynode)
-!
-!     * diagnostic calculations for aerosol optical and other
-!     * properties.
-!
-#if defined (radforce)
-      iradforce=1
-#else
-      iradforce=0
-#endif
-      call pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
-              ilev,dp,throw,rhc,ph,phys_arrays%cldtrol,phys_arrays%cszrol, &
-              phys_arrays%ssldrow,phys_arrays%ressrow,phys_arrays%vessrow,phys_arrays%dsldrow,phys_arrays%redsrow, &
-              phys_arrays%vedsrow,phys_arrays%bcldrow,phys_arrays%rebcrow,phys_arrays%vebcrow,phys_arrays%ocldrow, &
-              phys_arrays%reocrow,phys_arrays%veocrow,phys_arrays%amldrow,phys_arrays%reamrow,phys_arrays%veamrow, &
-              phys_arrays%fr1row,phys_arrays%fr2row,phys_arrays%sulirow,phys_arrays%rsuirow,phys_arrays%vsuirow, &
-              phys_arrays%f1surow,phys_arrays%f2surow,phys_arrays%bclirow,phys_arrays%rbcirow,phys_arrays%vbcirow, &
-              phys_arrays%f1bcrow,phys_arrays%f2bcrow,phys_arrays%oclirow,phys_arrays%rocirow,phys_arrays%vocirow, &
-              phys_arrays%f1ocrow,phys_arrays%f2ocrow,phys_arrays%sdvlrow,phys_arrays%sdnurow,phys_arrays%sdmarow, &
-              phys_arrays%sdacrow,phys_arrays%sdcorow,phys_arrays%sssnrow,phys_arrays%smdnrow,phys_arrays%sianrow, &
-              phys_arrays%sssmrow,phys_arrays%smdmrow,phys_arrays%sewmrow,phys_arrays%ssumrow,phys_arrays%socmrow, &
-              phys_arrays%sbcmrow,phys_arrays%siwmrow,phys_arrays%tnssrow,phys_arrays%tnmdrow,phys_arrays%tniarow, &
-              phys_arrays%tmssrow,phys_arrays%tmmdrow,phys_arrays%tmocrow,phys_arrays%tmbcrow,phys_arrays%tmsprow, &
-              phys_arrays%snssrow,phys_arrays%snmdrow,phys_arrays%sniarow,phys_arrays%smssrow,phys_arrays%smmdrow, &
-              phys_arrays%smocrow,phys_arrays%smbcrow,phys_arrays%smsprow,phys_arrays%siwhrow,phys_arrays%sewhrow, &
-              phys_arrays%pm25row,phys_arrays%pm10row,phys_arrays%dm25row,phys_arrays%dm10row,saverad,iradforce)
 #endif
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.

@@ -4,8 +4,7 @@
 !! @author D. Akingunola (Spring, 2022)
 !
  subroutine init_pla_pam(nucoa, nuact, nurad, nupf, input_dir, mynode)
-   use compar
-   use sdparm
+   use compar,         only : kxtra1, kxtra2
    use agcm_types_mod, only : phys_options
    implicit none
 
@@ -27,7 +26,7 @@
    if (phys_options%pfrc) then
       inquire(file=trim(input_dir)//"/PLAFRC", exist=pffrc)
       if (.not. pffrc) then
-         call xit('GCM:PLA',-2)
+         call xit('GCM:PLA_INIT',-2)
       end if
      ! open(nupf,file=trim(input_dir)//"/PLAFRC", form="UNFORMATTED")
       !TODO: read plafrc file
@@ -37,7 +36,7 @@
 !
    inquire(file=trim(input_dir)//"/SSDAT", exist=krad)
    if (.not. krad) then
-      call xit('GCM:PLA',-3)
+      call xit('GCM:PLA_INIT',-3)
    end if
    open(nurad, file=trim(input_dir)//'/SSDAT')
    call rdconf(nurad)
@@ -46,13 +45,13 @@
    if (phys_options%pam) then
       inquire(file=trim(input_dir)//"/COAGDAT", exist=kcoagd)
       if (.not. kcoagd) then
-         call xit('GCM:PLA',-4)
+         call xit('GCM:PLA_INIT',-4)
       end if
       open(nucoa, file=trim(input_dir)//'/COAGDAT')
       !
       inquire(file=trim(input_dir)//"/ACTDAT1", exist=kactd)
       if (.not. kactd) then
-         call xit('GCM:PLA',-5)
+         call xit('GCM:PLA_INIT',-5)
       end if
       open(nuact, file=trim(input_dir)//'/ACTDAT1')
       !
@@ -62,6 +61,14 @@
       call cnconf(nuact)
       close(nucoa)
       close(nuact)
+
+      kxtra1 = phys_options%xtrapla1
+      kxtra2 = phys_options%xtrapla2
+
+   end if
+
+   if ((.not. phys_options%pam) .and. (.not. phys_options%pfrc)) then
+      call xit('GCM:PLA_INIT', -6)
    end if
 
    return

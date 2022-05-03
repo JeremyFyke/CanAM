@@ -113,7 +113,6 @@
 !   ---- carbon cycle model
 !   ---- NOTE: Only active when "carbon" switch is!!!
 #undef decoupled_rad_co2
-#endif
 
 !   ---- Flag to set instantaneous doubling of CO2
 #undef co2_x2

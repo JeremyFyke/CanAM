@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -18,8 +16,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                    sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,                    &
                    radj,   arearow,  ilsl, jl,  dlonrow, envelop,                 &
                    gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-                   lmam,   lcsw,  lclw, lscosp,                                   &
-                   icsw,   isgg,  isbeg,  israd, ismon, ishf, ivtau,              &
+                   lcsw,  lclw,  lscosp, icsw, isbeg,  israd, ismon, ishf, ivtau, &
                    dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
@@ -574,20 +571,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
-  use times_mod, only : delt, kstart, iday, lday
+  use times_mod,   only : delt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
-  use phys_arrays_mod, only : phys_arrays_type
-#if (defined(pla) && defined(pam))
-  use duparm1, only : cuscpla
-  use compar
-#endif
-  use phys_parm_defs, only : switch_gas_chem
-  use tracers_info_mod, only: modl_tracers, iaindt, &
-                              iiwc, ilwc, ih2o, ico2, iso2, iso4, ibcy, &
-                              igs6, igsp, ihpo, ntracp
-  use chem_params_mod, only:  nwflx
-  use sdet_mod, only : cossd, sinsd
-  use radcons_mod, only : rmco2
+  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_options
+  use phys_parm_defs,   only: switch_gas_chem
+  use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy
+  use chem_params_mod,  only: nwflx
+  use sdet_mod,         only: cossd, sinsd
+  use radcons_mod,      only: rmco2
 
   use condensation_mod, only : condensation
   use convection_mod,   only : convection
@@ -607,19 +599,19 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
-  integer, intent(in) :: isgg  !< Timestep interval to save general physics fields \f$[unitless]\f$
-  integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
+  integer, intent(in) :: ishf   !< Timestep interval to save high frequency output \f$[unitless]\f$
   integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
   integer, intent(in) :: nhar
+  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * i/o arrays transformed from spectral domain.
   !
@@ -660,14 +652,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
-  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   !
-  real :: co2_mwg
   real :: cszrow
   real :: dtodt
   real :: dxodt
@@ -677,7 +666,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: fact2
 
   integer :: i
-  integer :: ii
+  integer :: idimr !<
   integer :: il
   integer :: ilbad
   integer :: ilen
@@ -686,7 +675,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: iozchem
   integer :: ioztyp4
   integer :: ipam
-  integer :: iptbad
   integer :: irlic
   integer :: irlwt
   integer :: istagg
@@ -695,16 +683,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: iunstagg
   integer :: jk
   integer :: jlatt
-  integer :: jptbad
-  integer :: k
   integer :: kountt
   integer :: l
-  integer :: lev1
-  integer :: lptbad
   logical :: lstag !< Variable description\f$[units]\f$
-  integer :: m
   integer :: msg
-  integer :: mtop
   integer :: n
   real :: pbot1
   real :: pbot2
@@ -725,7 +707,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: sigdiff2
   real :: sigdiff3
   real :: tauscal
-  real :: ufac
   real :: x
   !
   real, parameter :: zero = 0.0
@@ -755,11 +736,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: zmlwc !<
   real,   dimension(ilg,ilev)         :: zcdn !<
   real,   dimension(ilg,ilev)         :: dzth !<
-  real,   dimension(ilg,ilev)         :: ccld !<
   real,   dimension(ilg,ilev)         :: shtxkj !<
   real,   dimension(ilg,ilev)         :: wsub !<
   real,   dimension(ilg,ilev)         :: shxkj !<
-  real,   dimension(ilg,ilev)         :: tsg !<
   real,   dimension(ilg,ilev)         :: tsgb !<
   real,   dimension(ilg,ilev)         :: urow !<
   real,   dimension(ilg,ilev)         :: vrow !<
@@ -799,10 +778,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: ogpp !<
   real,   dimension(ilg,ilev)         :: qtn !<
   real,   dimension(ilg,ilev)         :: hmn !<
-#if (defined(pla) && defined(pam))
   real,   dimension(ilg)              :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
   real,   dimension(ilg,ilev)         :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
-#endif
   real,   dimension(ilg,ilev)         :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
@@ -820,7 +797,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,ilev)         :: dp !<
   real,   dimension(ilg)              :: shtj1 !<
   real,   dimension(ilg)              :: qgrow !<
-  real,   dimension(ilg)              :: oztop !<
   real,   dimension(ilg)              :: bsfrac !<
   real,   dimension(ilg)              :: gtrowl !<
   real,   dimension(ilg)              :: snorowl !<
@@ -862,13 +838,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   class(phys_arrays_type), intent(inout) :: phys_arrays
   !
-#if defined (xprhsc)
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
-#endif
   !
 
-#if defined carbon
-#if defined (specified_anncycle_co2_lowlev)
 !
 !     * common block to hold interpolated lowlevel co2 mmr
 !     * value under this option, passed from model driver.
@@ -877,9 +849,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
       real :: offset_co2_mmr_lowlevp
       common /lowlco2/ offset_co2_mmr_lowlev, &
                   offset_co2_mmr_lowlevp
-#endif
-#endif
-
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -990,8 +959,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 
   !     * define slice of dry-adiabatic layer definition for physics.
 
-  call sigxk2x (shtxkj,shxkj, shj,shtj, &
-                    ilev,ilev+1, ilg, il1,il2, rgocp)
+  call sigxk2x (shtxkj,shxkj, shj,shtj, ilev,ilev+1, ilg, il1,il2, rgocp)
   !
   !     * initialize momentum work fields (urow,vrow) to incoming (ug,vg)
   !     * and initialize momentum tendency fields.
@@ -1020,12 +988,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 
   ! geopotential
 
-  call calc_gph(phys_arrays%zgrol,throw,shtj,pressg,phys_arrays%phisrow,rgas,ilg, &
-                ilev,lev,il1,il2)
+  call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
+                ilev, lev, il1, il2)
 
   ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol,phys_arrays%tarol,phys_arrays%qarol,pressg,throw, &
-                         ilg,ilev,il1,il2)
+  call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, pressg, throw, &
+                     ilg, ilev, il1, il2)
 
   !
   !* calculate pressure.
@@ -1076,7 +1044,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
            pressg, shj, sgj, sgbj, shxkj, dsgj, &
            radj, utendcv, utendgw, vtendcv, vtendgw, &
            gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-           envelop, lmam, kount, saverad, dtadv, il1, il2, ilg)
+           envelop, kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * Compute cosine of current local zenith angle.
@@ -1095,27 +1063,29 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !=======================================================================
   !     * set switch to select type of aerosol scheme.
   !
-  ipam=0
-  !
-#if defined(pla)
-      ipam=1
-#endif
+  if (phys_options%pla) then
+     ipam = 1
+     idimr = 17
+  else
+     ipam = 0
+     idimr = 9
+  end if
   !
   !     * set switches to control whether saving extra convection
   !     * and/or diagnostic fields.
   !
   isvchem = 0
   !
-#if defined (xtrachem)
-      isvchem = 1
-#endif
+  if (phys_options%xtrachem) then
+     isvchem = 1
+  end if
   !
   !====================================================================
   !     * cloud microphysics.
   !
-#if defined (xprhsc)
+  if (phys_options%xprhsc) then
       xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 1:ilev, 1:ntrac)
-#endif
+  end if
   !
   !     * updating tfrow to be consistent with modified throw.
   !
@@ -1131,7 +1101,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !     * for ioxtyp=0, they are already on model levels and don't
 !     * have to be interpolated.
 !
-      if(ioxtyp.eq.0) then
+      if (ioxtyp == 0) then
         ohphs  (il1:il2,1:ilev) = phys_arrays%ohrow  (il1:il2,1:ilev)
         h2o2phs(il1:il2,1:ilev) = phys_arrays%h2o2row(il1:il2,1:ilev)
         o3phs  (il1:il2,1:ilev) = phys_arrays%o3row  (il1:il2,1:ilev)
@@ -1150,7 +1120,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                    pressg,shj,levox,ilev,il1,il2,ilg,ioxtyp)
       endif
 !
-  if (iozchem==0) then
+  if (iozchem == 0) then
     ozchm(il1:il2,1:ilev) = o3phs(il1:il2,1:ilev)
   else
     !
@@ -1158,7 +1128,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
     !       * note !! Note that this is ioztyp=4 and has "LEVOZC" levels irrespective
     !       *         of choice for "IOZTYP" which applies to radiative ozone.
     !
-    ioztyp4=4
+    ioztyp4 = 4
     call ozon15(ozchm,dummy,phys_arrays%o3crow,pressg,shtj1,shj, &
                 levozc,ilev,il1,il2,ilg,ioztyp4)
   end if
@@ -1166,38 +1136,41 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !=======================================================================
   !     * calculate fraction of sunlit hours per day (zdayl).
   !
-  call sunlit_hours_per_day(radj,sinsd,cossd, il1,il2,ilg,zdayl)
+  call sunlit_hours_per_day(radj, sinsd, cossd, il1, il2, ilg, zdayl)
   !
-#if defined (pla)
-#if defined (pam)
-  call xtchempam(xrow,throw,qrow,                   &
-                 sgpp,dshj,shj,phys_arrays%cszrol,zdayl,pressg,    &
-                 phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs,          &
-                 hno3phs,nh3phs,nh4phs,isvchem,               &
-                 phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow,zclf,zmratep,zfsnow, &
-                 zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                 kount,dtadv,     &
-                 saverad,ntrac,ilg,il1,il2,ilev,lev        )
-#endif
-#else
-   if (switch_gas_chem) then
-      wflxrox = phys_arrays%wflxrow
-   end if
+  if (phys_options%pla) then
+     if (phys_options%pam) then
+        call xtchempam(xrow, throw, qrow, &
+                 sgpp, dshj, shj, phys_arrays%cszrol, zdayl, pressg, &
+                 phys_arrays%sfrcrol, ohphs, h2o2phs, ozchm, no3phs, &
+                 hno3phs, nh3phs, nh4phs, isvchem,               &
+                 phys_arrays%dox4row, phys_arrays%doxdrow, phys_arrays%noxdrow,  &
+                 zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
+                 clrfr, clrfs, zfsubl, atau, kount, dtadv,     &
+                 saverad, ntrac, ilg, il1, il2, ilev, lev)
+     end if
+  else
+     if (switch_gas_chem) then
+        wflxrox = phys_arrays%wflxrow
+     end if
   !
-   call xtchemie6(xrow, throw,qrow,phys_arrays%zdetrow, &
-                  dshj,shj,phys_arrays%cszrol,zdayl,pressg, &
-                  phys_arrays%sfrcrol,ohphs,h2o2phs,ozchm,no3phs, &
-                  hno3phs,nh3phs,nh4phs,phys_arrays%wdldrow,phys_arrays%wdlbrow,phys_arrays%wdlorow, &
-                  phys_arrays%wdlsrow,phys_arrays%slo3row,phys_arrays%slhprow,phys_arrays%phlrow,isvchem, &
-                  phys_arrays%wdl4row,phys_arrays%wdl6row,depbrol,phys_arrays%dox4row,phys_arrays%doxdrow,phys_arrays%noxdrow, &
-                  zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                  clrfr,clrfs,zfsubl,itrac,kount,dtadv,&
-                  saverad,ntrac,ilg,il1,il2,ilev,lev, &
+     call xtchemie6(xrow, throw, qrow, phys_arrays%zdetrow, &
+                  dshj, shj, phys_arrays%cszrol, zdayl, pressg, &
+                  phys_arrays%sfrcrol, ohphs, h2o2phs, ozchm, no3phs, &
+                  hno3phs, nh3phs, nh4phs, &
+                  phys_arrays%wdldrow, phys_arrays%wdlbrow, phys_arrays%wdlorow, &
+                  phys_arrays%wdlsrow, phys_arrays%slo3row, phys_arrays%slhprow, &
+                  phys_arrays%phlrow, isvchem, &
+                  phys_arrays%wdl4row, phys_arrays%wdl6row, depbrol, &
+                  phys_arrays%dox4row, phys_arrays%doxdrow, phys_arrays%noxdrow, &
+                  zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
+                  clrfr, clrfs, zfsubl, itrac, kount, dtadv, &
+                  saverad, ntrac, ilg, il1, il2, ilev, lev, &
   ! The following is used by gas-phase chemistry when it is active.
                   wflxrox)
-#endif
+  end if
   !
-#if defined (xprhsc)
+  if (phys_options%xprhsc) then
       do n=1,ntrac
         do l=1,ilev
           do il=il1,il2
@@ -1206,7 +1179,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
           end do
         end do
       end do
-#endif
+  end if
   !=======================================================================
   !
 ! =============================================================================
@@ -1227,15 +1200,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
     end do
   end do
   !
-#if defined (pla)
-#if defined (pfrc)
-    bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
-#else
-    bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
-#endif
-#else
-    bcyload(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ibcy)
-#endif
+  if (phys_options%pla) then
+     if (phys_options%pfrc) then
+        bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
+     else
+        bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
+     end if
+  else
+     bcyload(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ibcy)
+  end if
   !
   sclfrow_pre(il1:il2, 1:ilev) = phys_arrays%sclfrow(il1:il2, 1:ilev)
   scdnrow_pre(il1:il2, 1:ilev) = phys_arrays%scdnrow(il1:il2, 1:ilev)
@@ -1254,18 +1227,17 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                   isvchem, saverad, save3hr, ishf, msg)
 
 !
-#if defined (carbon)
-#if defined (specified_co2)
+  if (phys_options%carbon .and. phys_options%specified_co2) then
         xrow(1:ilg,1:ilev,ico2) = rmco2
-#endif
-#endif
+  end if
 !
 ! =============================================================================
 !
-  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, dshj, dz, qc, &
-                 tfrow, hrow, qlwc, qiwc, rmixrol, smixrol, rrefrol, srefrol, &
-                 zclf, zcdn, qcwvar, sclfrow_pre, scdnrow_pre, slwcrow_pre, tcvrow_pre, bcyload, &
-                 lclw, lcsw, radj, kount, jlat, ipam, ivtau, israd, &
+  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,     &
+                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,    &
+                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, tcvrow_pre, bcyload, &
+                 dlonrow, qc, &
+                 lclw, lcsw,  lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd,      &
                  saverad, savebeg, save3hr, il1, il2, lev)
   !
   !=======================================================================
@@ -1329,30 +1301,30 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
-#if (defined(pla) && defined(pam))
-   call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
-                   cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
-                   fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &
-                   zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp, &
-                   qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
-                   zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-                   atau, sgpp, ogpp, docem1, docem2, docem3, docem4, &
-                   dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,  &
-                   dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, &
-                   il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
+   if (phys_options%pla .and. phys_options%pam) then
+      call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
+                      cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
+                      fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &
+                      zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp, &
+                      qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
+                      zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
+                      atau, sgpp, ogpp, docem1, docem2, docem3, docem4, &
+                      dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,  &
+                      dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, &
+                      il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
 !
-#endif
+  end if
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.
   !
-#if defined (carbon)
-#if defined (specified_co2)
+  if (phys_options%carbon) then
+     if (phys_options%specified_co2) then
         xrow(1:ilg,1:ilev,ico2) = rmco2
-#endif
-#if defined (specified_anncycle_co2_lowlev)
+     end if
+     if (phys_options%specified_anncycle_co2_lowlev) then
         xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
-#endif
-#endif
+     end if
+  end if
   !====================================================================
   !     * calculate the diagnostic vertically-integrated tracers.
   !
@@ -1396,22 +1368,24 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !====================================================================
   ! * Accumulate the lowest model level ("SURFACE") tracer field.
   !
-  do n=1,ntrac
-    do il=il1,il2
-      rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
-      phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,ilev,n)*rhoair*saverad
-#if defined decoupled_bgc_co2
+  do il = il1, il2
+     rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
+     do n = 1, ntrac
+        phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,ilev,n)*rhoair*saverad
+     end do
+  end do
+  do n = 1, ntrac
+     if (n == ico2 .and. phys_options%decoupled_bgc_co2) then
 !        for c4mip radiatively coupled simulation make ocean see pi co2
 !        i.e. biogeochemistry is decoupled
-      if(n == ico2) then
-        phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
-      else
-        phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,ilev,n)*savebeg
-      endif
-#else
-         phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,ilev,n)*savebeg
-#endif
-    end do
+        do il = il1, il2
+           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
+        end do
+     else
+        do il = il1, il2
+           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,ilev,n)*savebeg
+        end do
+     end if
   end do
   !=====================================================================
   !     * calculate total water.
@@ -1466,15 +1440,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   do l=ilev,1,-1
     do il=il1,il2
-      dtodt         = - (ug(il,l)*utg(il,l) + &
-                          vg(il,l)*vtg(il,l) )/cpres
+      dtodt         = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
       ttg(il,l)     = ttg(il,l) + dtodt
-      if (l>=nint(phys_arrays%pbltrow(il))) then
+      if (l >= nint(phys_arrays%pbltrow(il))) then
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
-#if defined (tprhsc)
-          phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
-#endif
+      if (phys_options%tprhsc) then
+         phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
+      end if
     end do
   end do ! loop 975
   !
@@ -1484,59 +1457,58 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   do il=il1,il2
     phys_arrays%pblhrow(il) = pblhrol(il)
   end do ! loop 976
-
-#if defined (tprhs)
 !
 !     * accumulate temperature tendency.
 !
-      do l=1,ilev
-      do il=il1,il2
-          phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
-  end do
-  end do ! loop 992
-#endif
-#if defined (qprhs)
+  if (phys_options%tprhs) then
+     do l = 1, ilev
+        do il = il1, il2
+           phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
+        end do
+     end do ! loop 992
+  end if
 !
 !     * accumulate specific humidity tendency.
 !
-      do l=1,ilev
-      do il=il1,il2
-          phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
-  end do
-  end do ! loop 993
-#endif
-#if defined (uprhs)
+  if (phys_options%qprhs) then
+     do l = 1, ilev
+        do il = il1, il2
+           phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
+        end do
+     end do ! loop 993
+  end if
 !
 !     * accumulate u-wind tendency.
 !
-      do l=1,ilev
-      do il=il1,il2
-          phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
-  end do
-  end do ! loop 994
-#endif
-#if defined (vprhs)
+  if (phys_options%uprhs) then
+     do l = 1, ilev
+        do il = il1, il2
+           phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
+        end do
+     end do ! loop 994
+  end if
 !
 !     * accumulate v-wind tendency.
 !
-      do l=1,ilev
-      do il=il1,il2
-          phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
-  end do
-  end do ! loop 995
-#endif
-#if defined (xprhs)
+  if (phys_options%vprhs) then
+     do l = 1, ilev
+        do il = il1, il2
+           phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
+        end do
+     end do ! loop 995
+  end if
 !
 !     * accumulate tracer tendency.
 !
-      do n=1,ntrac
-      do l=1,ilev
-        do il=il1,il2
-          phys_arrays%xtprow(il,l,n) = phys_arrays%xtprow(il,l,n) + xtg(il,l,n)*saverad
+  if (phys_options%xprhs) then
+     do n = 1, ntrac
+        do l = 1, ilev
+           do il = il1, il2
+              phys_arrays%xtprow(il,l,n) = phys_arrays%xtprow(il,l,n) + xtg(il,l,n)*saverad
+           end do
         end do
-      end do
-      end do
-#endif
+     end do
+  end if
   ! instantaneous samples for diagnostics
   do l=1,ilev
     do il=il1,il2
@@ -1551,7 +1523,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   6010 format(' NEGATIVE PRECIPITATION DETECTED =',e12.2,', (LON,LAT)=', &
           2i10)
   6020 format(' GT RESET AT ',2i10,e12.3)
-end
+end subroutine physici
 
 !> \file
 !> This is an example of adding text at the end of the routine.

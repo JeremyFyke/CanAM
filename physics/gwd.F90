@@ -14,7 +14,7 @@
                 pressg, shj, sgj, sgbj, shxkj, dsgj, &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
                 gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-                envelop, lmam, kount, saverad, dtadv, il1, il2, ilg)
+                envelop, kount, saverad, dtadv, il1, il2, ilg)
 !
   use phys_arrays_mod,  only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -30,7 +30,6 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
-  logical, intent(in) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   integer, intent(in) :: nadim
   integer, intent(in) :: nazmth
   integer, intent(in) :: ncdim
@@ -106,15 +105,15 @@
 !     * set flag to put strong overhead absorber on in first two weeks
 !     * of mam run with initsp=on.
 !
-      if(kount*delt < pp_mam_damp_gw_time) then
-         idamp=1
-      else
-         idamp=0
-      end if
-      imam=1
+     if (kount * delt < pp_mam_damp_gw_time) then
+        idamp = 1
+     else
+         idamp = 0
+     end if
+     imam = 1
   else
-      idamp=0
-      imam=0
+     idamp = 0
+     imam = 0
   end if
   !
   !     * and initialize momentum tendency fields.
@@ -192,7 +191,7 @@
                utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb, &
                phys_arrays%ftoxrow, phys_arrays%ftoyrow, phys_arrays%tdoxrow, phys_arrays%tdoyrow, &
                rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg, &
-               lmam,  gspong, envelop, ifizgwd, ugrow,  vgrow, &
+               phys_options%mam,  gspong, envelop, ifizgwd, ugrow,  vgrow, &
                usrow, vsrow,  ufrow,   vfrow,   unotnd, vnotnd)
   !
   if (phys_options%uprhsc) then

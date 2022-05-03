@@ -4,13 +4,18 @@
 !! @author Deji Akingunola
 !
   function canam_nml(unf, mynode) result(istat)
-    use phy_options
+    use agcm_types_mod, only : agcm_config_type, phys_options
+    use phy_options,    only : canam_gem_cfgs, tracer_config
     implicit none
 
     integer, intent(in) :: unf
     integer, intent(in) :: mynode
 
     integer :: istat
+    type(agcm_config_type) :: gcm_config
+
+    ! Initialize (read from the namelist) the Physics' sizes and configuration options
+    call gcm_config%phys_config%initialize(unf, mynode)
 
      !# Read CanAM's PHYS_PARM namelists
     call init_phys_parm(unf, mynode)
@@ -43,7 +48,10 @@
     end if
 !
     !# Read PLA/PAM namelist settings
-    call sdread(unf)
+    if (phys_options%pam) then
+       rewind(unf)
+       call sdread(unf)
+    end if
 
     return
 

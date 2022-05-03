@@ -8,7 +8,6 @@ implicit none; private
 public :: core18p
 
 contains
-#include "cppdef_config.h"
 
 !> \file
 !> \brief Brief description of the routine purpose.
@@ -18,7 +17,7 @@ contains
 
 subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
-                    lmam, lcsw, lclw,  lscosp, alfmod, &
+                    lcsw, lclw,  lscosp, alfmod, &
                     il1,    il2,  il1z, il2z, lev, &
                     ntrspec,  inp, ivtau, itradv, &
                     nazmth, nhar, &
@@ -223,22 +222,19 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
-  use times_mod, only : kstart
-  use phys_consts, only : grav, rgas, pi, rayon
+  use times_mod,         only : kstart
+  use phys_consts,       only : grav, rgas, pi, rayon
+  use agcm_types_mod,    only : phys_options
   use physics_checksums, only : physici_signature_type
-  use phys_arrays_mod, only : phys_spectral_type
+  use phys_arrays_mod,   only : phys_spectral_type
 
   ! This switch is needed in pack10.h
-  use phys_parm_defs, only : switch_gas_chem
+  use phys_parm_defs,    only : switch_gas_chem
 
-#if defined use_cosp
   use cosp_defs
-#endif
-#if (defined(pla) && defined(pam))
   use compar
-#endif
-  use tracers_info_mod, only: ico2
-  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar
+  use tracers_info_mod,  only: ico2
+  use tracers_defs_mod,  only: sref, spow, smin, qmin, moist, itrvar
   !
   implicit none
   real, intent(in) :: alfmod
@@ -292,7 +288,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   logical, intent(in) :: gnogwds !<
   logical, intent(in) :: gnogwdh !<
   logical, intent(in) :: gnogwdm !<
-  logical, intent(in) :: lmam   !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -324,10 +319,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: disx
   real :: dlnsgj
   real :: dq
+  real :: dq2
+  real :: ds
   real :: dsgj
   real :: dshj
+  real :: dsodq
   real :: dtadv
   real :: dx
+  real :: dx2
+  real :: dxodq
   real :: esg
   real :: estg
   real :: fac
@@ -669,7 +669,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     end if
   end do
   !==================================================================
-#if defined qconsav
+  if (phys_options%qconsav) then
+
 !     * for hybrid moisture variable, keep track of amount of
 !     * specific humidity used in filling holes of hybrid
 !     * moisture variable (incoming esg < smin, where smin is
@@ -688,8 +689,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           end do
           end do
       end if
-#endif
-#if defined xconsav
+  end if
+  if (phys_options%xconsav) then
 !     * for hybrid tracer variable, keep track of amount of
 !     * mixing ratio used in filling holes of hybrid
 !     * tracer variable (incoming wtracg < xmin, where xmin is
@@ -716,7 +717,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           end if
         end do
       end if
-#endif
+  end if
   !=================================================================
   !     * get specific humidity on grid from moisture variable.
   !
@@ -757,12 +758,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           qg(i,l)      = max(qg(i,l),qmin)
         end do
       end if
-#if defined qconsav
-              do i = il1,il2
-                phys_arrays%qtpfrow(i,l)   = phys_arrays%qtpfrow(i,l) + &
-                            qaddrol(i,l) * rcdt * saverad
-              end do
-#endif
+     if (phys_options%qconsav) then
+        do i = il1,il2
+           phys_arrays%qtpfrow(i,l) = phys_arrays%qtpfrow(i,l) + qaddrol(i,l) * rcdt * saverad
+        end do
+     end if
     end do
 
   else if (moist == nc4to8("QHYB")) then
@@ -785,11 +785,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         dq    = qg(il,l) - qold
         const = del(il,l) * pressg(il) * fac
         phys_arrays%qtphrom(il) = phys_arrays%qtphrom(il) + const * dq * savemon
-#if defined qconsav
-             dq2           = dq * dq
-             phys_arrays%qtphrow(il,1) = phys_arrays%qtphrow(il,1) + const * dq * saverad
-             phys_arrays%qtphrow(il,2) = phys_arrays%qtphrow(il,2) + const * dq2 * saverad
-#endif
+        if (phys_options%qconsav) then
+           dq2           = dq * dq
+           phys_arrays%qtphrow(il,1) = phys_arrays%qtphrow(il,1) + const * dq * saverad
+           phys_arrays%qtphrow(il,2) = phys_arrays%qtphrow(il,2) + const * dq2 * saverad
+        end if
       end do
     end do
   end if
@@ -811,11 +811,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   do n = 1,ntrac
     if (itradv(n) /= 0) then
-#if defined specified_co2
+       if (phys_options%specified_co2) then
           if (n == ico2) then
             cycle
           end if
-#endif
+        end if
       if (itrvar == nc4to8("   Q") .or. xref(n) == 0.) then
         !
         !           * fill in "HOLES" in tracer field if tracer variable is
@@ -832,12 +832,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
               xg     (i,l,n) = max(xg(i,l,n),tmin(n))
             end do
           end if
-#if defined xconsav
-              do i = il1,il2
-                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
+          if (phys_options%xconsav) then
+             do i = il1,il2
+               phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
-              end do
-#endif
+             end do
+          end if
         end do
       end if
       !
@@ -856,11 +856,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           dx    = xg(il,l,n) - xold
           const = del(il,l) * pressg(il) * fac
           phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
-#if defined xconsav
+          if (phys_options%xconsav) then
             dx2             = dx * dx
             phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
             phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
-#endif
+          end if
         end do
       end do
     end if
@@ -896,8 +896,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                 sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,                &
                 radjn, arearow,  ilsl, jl,     dlon, envelop,               &
                 gspong,gnogwds,gnogwdh,gnogwdm, ncdim, nadim, nazmth, nhar, &
-                lmam,   lcsw,  lclw, lscosp,                                &
-                icsw,   isgg,  isbeg,  israd,  ismon,  ishf, ivtau,         &
+                lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau, &
                 dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
@@ -997,37 +996,36 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
       end do
     end do
   end if
-#if defined qconsav
 !
 ! * calculate accumulated mean and variance of physics moisture source/sinks.
 !
-  do l = 1,ilev
-    do il = il1,il2
-      const         = del(il,l) * pressg(il) * fac
-      dq            = qtg(il,l) * dtadv
-      dq2           = dq * dq
-      phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
-      phys_arrays%qaddrow(il,2) = phys_arrays%qaddrow(il,2) + const * dq2 * saverad
+  if (phys_options%qconsav) then
+    do l = 1,ilev
+      do il = il1,il2
+        const         = del(il,l) * pressg(il) * fac
+        dq            = qtg(il,l) * dtadv
+        dq2           = dq * dq
+        phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
+        phys_arrays%qaddrow(il,2) = phys_arrays%qaddrow(il,2) + const * dq2 * saverad
+      end do
     end do
-  end do
-#endif
-  !
-#if defined xconsav
+  end if
 !
 !     * calculate accumulated variance of physics tracer source/sinks.
 !
-  do n = 1,ntrac
-    do l = 1,ilev
-      do il = il1,il2
-        const           = del(il,l) * pressg(il) * fac
-        dx              = xtg(il,l,n) * dtadv
-        dx2             = dx * dx
-        phys_arrays%xaddrow(il,1,n) = phys_arrays%xaddrow(il,1,n) + const * dx * saverad
-        phys_arrays%xaddrow(il,2,n) = phys_arrays%xaddrow(il,2,n) + const * dx2 * saverad
+  if (phys_options%xconsav) then
+    do n = 1,ntrac
+      do l = 1,ilev
+        do il = il1,il2
+          const           = del(il,l) * pressg(il) * fac
+          dx              = xtg(il,l,n) * dtadv
+          dx2             = dx * dx
+          phys_arrays%xaddrow(il,1,n) = phys_arrays%xaddrow(il,1,n) + const * dx * saverad
+          phys_arrays%xaddrow(il,2,n) = phys_arrays%xaddrow(il,2,n) + const * dx2 * saverad
+        end do
       end do
     end do
-  end do
-#endif
+  end if
   !
   !     * calculate global integrals of moisture/tracer to be used
   !     * in conservation. note that this is done else where (core15si)
@@ -1076,11 +1074,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         !         * cycle, it is based on tracer density (kg/m3).
         !
         tendfac = xtg(il,l,n)
-#if defined carbon
+        if (phys_options%carbon) then
           if (n == ico2) then
             tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
           end if
-#endif
+        end if
         phys_arrays%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
       end do
     end do

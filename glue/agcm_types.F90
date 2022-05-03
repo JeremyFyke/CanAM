@@ -5,6 +5,7 @@ module agcm_types_mod
 
  type, public :: phys_options_type
 
+   real    :: co2_mult
    logical :: carbon
    logical :: mam
    logical :: cslm
@@ -45,6 +46,16 @@ module agcm_types_mod
    logical :: pam
    logical :: pfrc
    logical :: cdncfrc
+   logical :: amradfrc
+   logical :: ssradfrc
+   logical :: dsradfrc
+   logical :: bcradfrc
+   logical :: ocradfrc
+   logical :: agcm_classic
+   logical :: cfc11_effective
+   logical :: co2_1ppy
+   logical :: co2_rev1ppy
+   logical :: isnoalb
    logical :: rad_flux_profs
    logical :: specified_co2
    logical :: with_solvar
@@ -54,6 +65,7 @@ module agcm_types_mod
    logical :: salbform1
    logical :: specified_anncycle_co2_lowlev
    logical :: decoupled_bgc_co2
+   logical :: decoupled_rad_co2
    logical :: use_gem
    logical :: canam_mach
 
@@ -127,10 +139,10 @@ subroutine initialize_phys_dims( self, nml_unit )
 
   namelist /phys_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox, ntlk, ntwt
 
-  if (present(nml_unit)) then
-    rewind(nml_unit)
-    read(nml_unit, phys_dims)
-  endif
+!  if (present(nml_unit)) then
+!    rewind(nml_unit)
+!    read(nml_unit, phys_dims)
+!  endif
 
   ! All code within this block can be deleted once we move away from cppdef_sizes
 # ifdef _PAR_NRFP
@@ -187,10 +199,12 @@ end subroutine initialize_phys_dims
 
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
-subroutine initialize_phys_options( self, nml_unit )
+subroutine initialize_phys_options( self, nml_unit, mynode )
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
   integer, optional,        intent(in   ) :: nml_unit !< Handle to the namelist file
+  integer, optional,        intent(in   ) :: mynode   !< MPI CPU tile
 
+  real    :: co2_mult = 1.0
   logical :: carbon = .false.
   logical :: mam = .false.
   logical :: cslm = .false.
@@ -231,6 +245,16 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: pam = .false.
   logical :: pfrc = .false.
   logical :: cdncfrc = .false.
+  logical :: amradfrc = .false.
+  logical :: ssradfrc = .false.
+  logical :: dsradfrc = .false.
+  logical :: bcradfrc = .false.
+  logical :: ocradfrc = .false.
+  logical :: agcm_classic = .false.
+  logical :: cfc11_effective = .false.
+  logical :: co2_1ppy = .false.
+  logical :: co2_rev1ppy = .false.
+  logical :: isnoalb = .false.
   logical :: rad_flux_profs = .false.
   logical :: specified_co2 = .false.
   logical :: with_solvar = .false.
@@ -240,24 +264,34 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: salbform1 = .false.
   logical :: specified_anncycle_co2_lowlev = .false.
   logical :: decoupled_bgc_co2 = .false.
+  logical :: decoupled_rad_co2 = .false.
   logical :: use_gem = .false.
   logical :: canam_mach = .false.
 
   namelist / phys_options / &
-    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, &
+    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
-    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, cdncfrc, rad_flux_profs, &
+    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
+    cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, cfc11_effective, isnoalb, &
+    co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
-    specified_anncycle_co2_lowlev, decoupled_bgc_co2, use_gem, canam_mach
-
-  if (present(nml_unit)) then
-    rewind(nml_unit)
-    read(nml_unit,nml=phys_options)
-  endif
+    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, use_gem, canam_mach
 
   ! -- The following line can be removed once we start using namelists
 # include "config_phys_from_macros.inc"
+
+  if (present(nml_unit)) then
+    rewind(nml_unit)
+    read(nml_unit, nml=phys_options)
+
+    if (mynode == 0) then
+       write(6, *) "Final model's Physics options:"
+       write(6, nml = phys_options)
+    end if
+  end if
+
+  self%co2_mult = co2_mult
   self%carbon = carbon
   self%mam = mam
   self%cslm = cslm
@@ -298,6 +332,16 @@ subroutine initialize_phys_options( self, nml_unit )
   self%pam = pam
   self%pfrc = pfrc
   self%cdncfrc = cdncfrc
+  self%amradfrc = amradfrc
+  self%ssradfrc = ssradfrc
+  self%dsradfrc = dsradfrc
+  self%bcradfrc = bcradfrc
+  self%bcradfrc = ocradfrc
+  self%agcm_classic = agcm_classic
+  self%cfc11_effective = cfc11_effective
+  self%co2_1ppy = co2_1ppy
+  self%co2_rev1ppy = co2_rev1ppy
+  self%isnoalb = isnoalb
   self%rad_flux_profs = rad_flux_profs
   self%specified_co2 = specified_co2
   self%with_solvar = with_solvar
@@ -307,17 +351,19 @@ subroutine initialize_phys_options( self, nml_unit )
   self%salbform1 = salbform1
   self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
   self%decoupled_bgc_co2 = decoupled_bgc_co2
+  self%decoupled_rad_co2 = decoupled_rad_co2
   self%use_gem = use_gem
   self%canam_mach = canam_mach
 
 end subroutine initialize_phys_options
 
-subroutine initialize_config( self, nml_unit )
+subroutine initialize_config( self, nml_unit, mynode )
   class(phys_config_type), intent(inout) :: self
   integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist
+  integer, optional,       intent(in   ) :: mynode   !< MPI CPU tile
 
   self%options => phys_options
-  call self%options%initialize(nml_unit)
+  call self%options%initialize(nml_unit, mynode)
   self%dims => phys_dims
   call self%dims%initialize(nml_unit)
 

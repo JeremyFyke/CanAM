@@ -33,7 +33,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                               phys_step_kount
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd
-  use msizes,    only : ilev, levs, ntrac, ntraca, ntracn, ntld
+  use msizes,    only : ilev, ntrac, ntraca, ntracn, ntld
   implicit none
   !
   integer :: dsiz !<
@@ -85,7 +85,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     general variables:
   !
   integer :: i !<
-  integer :: j !<
   integer :: k !<
   integer :: n !<
   integer :: nn !<
@@ -151,7 +150,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       gspong   : logical  : mam sponge switch.
   !       gnogwdh  : logical  : orography switch.
   !       gnogwdm  : logical  : orography switch.
-  !       lmam     : logical  : mam switch.
   !       lcsw     : logical  : shortwave radiation calculation switch.
   !       lclw     : logical  : longwave  radiation calculation switch.
   !       lscosp   : logical  : cosp saving switch.
@@ -174,8 +172,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ik(i,k) = (k-1)*ni + i -1
 
   integer :: indx !<
-  integer :: lght !<
-  integer :: soit !<
 
 !  Workarounds for integer-values isndrot and igdrrot
   nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
@@ -358,8 +354,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                sgj, shj, sgbj, shtj, dsgj, dshj,                              &
                radj, arearow, ilsl, jl, deglon, envelop,                      &
                gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-               lmam, lcsw, lclw, lscosp,                                      &
-               icsw, isgg, isbeg, israd, ismon, ishf, ivtau,                  &
+               lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau,    &
                dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
   !======================================================================
   do k=1,nk-1

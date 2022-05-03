@@ -1417,9 +1417,9 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
-!  
+!
 ! For CTEM:
-!  
+!
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
@@ -2958,7 +2958,8 @@ vtaupal=0.
       call xit('GCM:GHGTS',-1)
     end if
 
-    call init_ghg_scenario2(nughg, mynode)
+    call read_ghg_timeseries(nughg, mynode)
+    call init_ghg_scenario2(mynode)
   else
     !-- Set GHG trace gas mass mixing ratios based on default ppmv values
     call set_mmr()
@@ -5348,7 +5349,7 @@ endif  ! end conditional on kstart<=0
 #ifndef with_MPI_
                     four1p,    nlevi, &
 #endif
-                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim,lmam, &
+                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
                     ntrspec, inp,  ivtau, itradv, &

@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !>\file
 !>\brief brief description of the routine purpose.
 !!

@@ -25,7 +25,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
-   use agcm_types_mod, only : agcm_config_type, phys_dims, phys_options
+   use agcm_types_mod, only : phys_dims, phys_options
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
@@ -119,7 +119,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: ier, n
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
-   type(agcm_config_type) :: gcm_config
    !
    ! Unit number for PLA input files
    integer :: nucoa
@@ -183,7 +182,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
 !--
-   call gcm_config%phys_config%initialize()
    ! Set dimension over-rides
    phys_dims%ilg = p_ni
    phys_dims%ilev = p_nk -1
@@ -257,13 +255,18 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       !--- Initialize GHG time series arrays
       !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-      call init_ghg_scenario2(rad_iu, mynode)
+      call read_ghg_timeseries_gem(rad_iu, mynode)
+      call init_ghg_scenario2(mynode)
    else
       !-- Use default trace gas species' concentrations
       call set_mmr()
    end if
 
    if (phys_options%mam) then
+      gnogwds = .true.    ! Scinocca non-oro scheme
+      gnogwdh = .false.   ! Hines non-oro scheme
+      gnogwdm = .false.   ! Medvedev-klassen non-orographic gwd scheme
+
       if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
           (gnogwds .and. gnogwdm)) then
          call msg(MSG_ERROR,'(phydebu) TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !')

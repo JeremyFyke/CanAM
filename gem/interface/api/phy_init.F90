@@ -129,7 +129,6 @@ contains
       integer :: mini, maxi, lni, lnimax, li0
       integer :: minj, maxj, lnj, lnjmax, lj0
 
-      real :: zu,zt
       ! --------------------------------------------------------------------
       F_istat = RMN_ERR
 

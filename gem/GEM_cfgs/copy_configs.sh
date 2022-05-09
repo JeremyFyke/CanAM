@@ -4,11 +4,11 @@ dircfg=$(pwd)
 
 ### make sure machine names are correctly defined
 FRONTEND=${TRUE_HOST}
-[[ $TRUE_HOST == banting ]] && FRONTEND=eccc-ppp3
-[[ $TRUE_HOST == daley   ]] && FRONTEND=eccc-ppp4
+[[ $TRUE_HOST == underhill ]] && FRONTEND=ppp5
+[[ $TRUE_HOST == robert   ]] && FRONTEND=ppp6
 BACKEND=${TRUE_HOST}
-[[ $TRUE_HOST == *ppp3 ]] && BACKEND=banting
-[[ $TRUE_HOST == *ppp4 ]] && BACKEND=daley
+[[ $TRUE_HOST == *ppp5 ]] && BACKEND=underhill
+[[ $TRUE_HOST == *ppp6 ]] && BACKEND=robert
 sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" $dircfg/resources.def
 
 cp canesm.cfg          ${dircfg%/GEM_cfgs*}/maestrofiles/config

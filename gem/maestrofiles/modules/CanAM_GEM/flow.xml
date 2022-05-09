@@ -5,8 +5,7 @@
   <TASK name="prepare_inputs">
     <SUBMITS sub_name="gem"/>
     <SUBMITS sub_name="restart"/>
-    <SUBMITS sub_name="clean_frontend"/>
-    <SUBMITS sub_name="clean_backend"/>
+    <SUBMITS sub_name="clean"/>
   </TASK>
 
   <MODULE name="gem"/>
@@ -16,13 +15,9 @@
   </TASK>
   <TASK name="rpnfstd_2_cccma"/>
 
-  <TASK name="clean_frontend">
+  <TASK name="clean">
     <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
     <DEPENDS_ON dep_name="./rpnfstd_2_cccma" status="end" type="node"/>
   </TASK>
-  <TASK name="clean_backend">
-     <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
-  </TASK>
-
 
 </MODULE>

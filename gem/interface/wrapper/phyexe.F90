@@ -25,14 +25,21 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use phy_options
   use phybus
   use em_scenarios_defs, only : ivtau
-  use phys_arrays_mod, only : phys_arrays_type
-  use physics_mod,  only : physici
-  use tracers_info_mod, only: modl_tracers
-  use phys_consts, only : pi, grav, rgas
-  use gem_wrapper_mod, only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
-                              phys_step_kount
+  use phys_arrays_mod,   only : phys_arrays_type
+  use agcm_types_mod,    only : phys_options
+  use physics_mod,       only : physici
+  use tracers_info_mod,  only : modl_tracers
+  use phys_consts,       only : pi, grav, rgas
+  use gem_wrapper_mod,   only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
+                                phys_step_kount
+  use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
+                                deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
+                                nceres, misr_n_cth, &
+                                a_nummodistaubins, a_nummodispressurebins, &
+                                a_nummodisreffliqbins, a_nummodisrefficebins
+
 ! Dimensions that are defined in other modules
-  use psizes_19, only : ignd
+  use psizes_19, only : ignd, nxloc
   use msizes,    only : ilev, ntrac, ntraca, ntracn, ntld
   implicit none
   !
@@ -238,13 +245,18 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
         end do
      end do
   end do
-
   !
   !     * setup for cosp.
   !
-!#if defined (use_cosp)
-!#include cosp_defs
-!#endif
+  if (phys_options%use_cosp) then
+     call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
+                                   nceres, misr_n_cth, &
+                                   a_nummodistaubins, &
+                                   a_nummodispressurebins, &
+                                   a_nummodisreffliqbins, &
+                                   a_nummodisrefficebins)
+      call allocate_cosp_swath_acc_arrays(ni, nk - 1, nxloc, nceres)
+  end if
   !
   !     * initial preparation.
   !
@@ -357,6 +369,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau,    &
                dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
   !======================================================================
+
   do k=1,nk-1
     do i=1,ni
       qorow  (i,k) = qorow(i,k) - qaddrol(i,k)
@@ -417,6 +430,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
         end do
      end do
   end do
+
+  if (phys_options%use_cosp) then
+     call deallocate_cosp_acc_arrays()
+     call deallocate_cosp_swath_acc_arrays()
+  end if
 
 ! Restore integer valued phys_mpi types back to FP bus locations
   isndrot_fp = real(phys_arrays%isndrot)

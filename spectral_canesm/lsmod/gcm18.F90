@@ -464,6 +464,7 @@ program gcm18
 #endif
 #if defined use_cosp
       use cosp_defs
+      use phys_cosp_itf, only : llidar, lradar
 #endif
 #if defined with_solvar
       use solvar
@@ -1470,13 +1471,6 @@ integer, dimension(12) :: start_days_of_months !<
   data rhow   /  1.0e3/
   data rhoice /0.917e3/
   !
-#if defined use_cosp
-integer :: llidar !<
-integer :: lradar !<
-integer :: llidartemp !<
-      common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
-                 llidartemp(temp_cosp_max)
-#endif
 
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
@@ -2834,10 +2828,22 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! jnsc add call to read xcw
       call calc_xcw_data()
 #endif
+
   iscosp=0
 #if defined use_cosp
   iscosp=icsw
-  call init_cosp(mynode,ip0j,ilev,nxloc)
+  inquire(file='INLINE_DIAG_NL',exist=ok)
+  if (ok) then
+     iu=newunit(0)
+     open(iu,file='INLINE_DIAG_NL',form='formatted')
+     call read_cosp_namelist(mynode, iu)
+     close(iu)
+  else
+     write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
+     call xit("GCM",-85)
+  endif
+
+  call init_cosp(ip0j,ilev,nxloc)
 #endif
   if (mod(iscosp, icsw)/=0)  call xit ('GCM', -17)
   !

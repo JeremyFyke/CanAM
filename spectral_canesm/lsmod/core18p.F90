@@ -179,7 +179,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * gnogwdm  : logical  : orography switch.
   !     * lmam     : logical  : mam switch.
   !     * lcsw     : logical  : shortwave radiation switch.
-  !     * lscosp     : logical  : cosp simulator switch.
+  !     * lscosp   : logical  : cosp simulator switch.
   !     * alfmod   : real     : weight use in vertical discretization.
   !     * il1      : integer  : starting longitude index for this pass.
   !     * il2      : integer  : ending   longitude index for this pass.
@@ -231,7 +231,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   ! This switch is needed in pack10.h
   use phys_parm_defs,    only : switch_gas_chem
 
-  use cosp_defs
+  use phys_cosp_itf,     only : canam_cosp_output
   use compar
   use tracers_info_mod,  only: ico2
   use tracers_defs_mod,  only: sref, spow, smin, qmin, moist, itrvar
@@ -394,11 +394,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: nc4to8
   integer :: nlatx
   type(phys_spectral_type) :: phys_arrays
-  integer :: ip
-  integer :: it
-  integer :: isr
-  integer :: ize
-  integer :: ibox
   real :: pg
   real :: pressg
   real :: psdlg
@@ -1088,6 +1083,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
 #include "pack10.h"
   !
+! cosp output
+! put the accumulating arrays from cosp into the output arrays
+  if (phys_options%use_cosp) then
+     call canam_cosp_output(ioff, il1, il2, ilev)
+  end if
+
   !     * call fillnab even if there are no non-advected tracers for spectral
   !     * option since the advected tracers in wtractg must be copied into
   !     * tractg.

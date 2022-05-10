@@ -28,6 +28,7 @@
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
+  use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use phys_parm_defs,   only : switch_solar_refraction, switch_zero_thermal_source, &
                                switch_gas_chem
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
@@ -368,13 +369,8 @@
   common /istind/ iulak, irlwt, irlic, iowat, iosic
 
   integer :: iswath !<
-  integer :: llidar !<
-  integer :: lradar !<
-  integer :: llidartemp !<
   integer :: nsubcol
   integer, dimension(ilg)            :: iceres !<
-  common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
-                  llidartemp(temp_cosp_max)
   real    :: savecosp
   !
   if (phys_options%aodpth) then

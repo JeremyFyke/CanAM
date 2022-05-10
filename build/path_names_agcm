@@ -392,6 +392,7 @@
 ../external/PAM/rad/rdmod_mod.F90
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
+../external/COSP/cosp5.F
 ../physics/atmosphere/species/dustemi3.F90
 ../physics/atmosphere/species/drydep6.F90
 ../physics/atmosphere/species/xtewf5.F90
@@ -525,7 +526,6 @@
 ../spectral_canesm/lsmod/init12.h
 ../spectral_canesm/lsmod/com15i.h
 ../spectral_canesm/lsmod/saveacc6.h
-../spectral_canesm/lsmod/cosp5.F
 ../spectral_canesm/lsmod/comopen10.h
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
@@ -614,6 +614,7 @@
 ../glue/init_ghg_scenario2.F90
 ../glue/init_em_scenarios.F90
 ../glue/init_phys_parm.F90
+../glue/phys_cosp_itf.F90
 ../glue/ghgts_defs.F90
 ../glue/phys_tracers_init.F90
 ../glue/tracers_info_mod.F90

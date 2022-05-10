@@ -19,7 +19,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds
+   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds, &
+                          icsw, iscosp
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -29,10 +30,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19, only : idist, ican, ilglc, ilgim, levrf
+   use psizes_19, only : idist, ican, ilglc, ilgim, levrf, nxloc
    use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
    use xcw_data, only: calc_xcw_data
    use radcons_mod, only : co2_ppm, set_mmr
+   use cosp_defs, only : use_vgrid
+   use phys_cosp_itf, only : llidar, lradar
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -116,7 +119,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real    :: pinv
    real*8  :: ptoit_8
 
-   integer :: ier, n
+   integer :: ier, ii
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
    !
@@ -197,7 +200,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
-   call toplw(hybm,ptoit,p_nk-1)
+   call toplw(hybm, ptoit, p_nk-1)
 !
 !     * define radiation constants and data here.
 !
@@ -224,7 +227,24 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call gwlooku3
 !
-   if (phys_options%use_mcica) then
+   if (phys_options%use_cosp) then
+! If use_vgrid=.true. then grid defined in cosp_sim_driver
+! If not, need to put "flipped" levels in lh into llidar and lradar
+      if (.not. use_vgrid) then
+         do ii = 1, p_nk - 1
+            llidar(ii) = nint(hybm(ilev - ii + 1) * 1000.0)
+            lradar(ii) = llidar(ii)
+         end do
+      end if
+!
+! Initialize COSP
+      iscosp = icsw
+      call init_cosp(p_ni*p_nj, ilev, nxloc)
+   end if
+   if (mod(iscosp, icsw) /= 0) &
+      call msg(MSG_ERROR,'(phydebu) Model interval for COSP not set properly !')
+
+   if (phys_options%use_mcica .or. phys_options%use_cosp) then
 ! jnsc add call to read xcw
       call calc_xcw_data
    end if

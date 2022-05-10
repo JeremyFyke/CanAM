@@ -56,3 +56,11 @@ $(LIBDIR)/lib$(CCCMAPHY_LIBS).a: $(OBJECTS) $(CCCMAPHY_VFILES)
 ifneq (,$(DEBUGMAKE))
 $(info ## ==== Makefile.user.mk [END] ========================================)
 endif
+
+#.SUFFIXES :
+
+# Add this rule to handle CanAM5 files labelled a ".F"
+
+.F.o:
+	$(FC77) $<
+

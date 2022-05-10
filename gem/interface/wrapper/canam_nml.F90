@@ -52,6 +52,12 @@
        rewind(unf)
        call sdread(unf)
     end if
+!
+    !  Read COSP namelist settings
+    if (phys_options%use_cosp) then
+       rewind(unf)
+       call read_cosp_namelist(mynode, unf)
+    end if
 
     return
 

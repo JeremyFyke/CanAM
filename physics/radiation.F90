@@ -30,10 +30,11 @@
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use phys_parm_defs,   only : switch_solar_refraction, switch_gas_chem, &
-                               switch_zero_thermal_source
+                               switch_mam, switch_zero_thermal_source
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
   use tileinfo_mod,     only : iowat, iosic
+  use strat_aerosol_mod, only: strat_aerosol_optics
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -105,17 +106,12 @@
   real,    dimension(ilg,ilev)       :: radeqvi !<
   real,    dimension(ilg,ilev)       :: delp !<
   !
-  !     * arrays needed to handle stratospheric aerosols.
+  !     * stratospheric aerosols optical properties.
   !
-  real, dimension(ilg,ilev,nbs) :: sw_ext_sa !<
-  real, dimension(ilg,ilev,nbs) :: sw_ssa_sa !<
-  real, dimension(ilg,ilev,nbs) :: sw_g_sa !<
-  real, dimension(ilg,ilev,nbl) :: lw_abs_sa !<
-  real, dimension(ilg,ilev,nbs) :: sw_ext_sa_r !<
-  real, dimension(ilg,ilev,nbs) :: sw_ssa_sa_r !<
-  real, dimension(ilg,ilev,nbs) :: sw_g_sa_r !<
-  real, dimension(ilg,ilev,nbl) :: lw_abs_sa_r !<
-  real, dimension(ilg) :: vtaurow_r !<
+  real,    dimension(ilg,ilev,nbs)   :: vstau !< stratospheric aerosol optical depth
+  real,    dimension(ilg,ilev,nbs)   :: vsssa !< stratospheric aerosol single scattering albedo
+  real,    dimension(ilg,ilev,nbs)   :: vsg   !< stratospheric aerosol assymetric factor
+  real,    dimension(ilg,ilev,nbl)   :: vsabs !< stratospheric aerosol absorption coefficient
   !
   real,    dimension(ilg,ilev,nxloc) :: clw_sub !<
   real,    dimension(ilg,ilev,nxloc) :: cic_sub !<
@@ -295,7 +291,6 @@
   real,dimension(ilg) :: odb4rol_r !<
   real,dimension(ilg) :: odb5rol_r !<
   real,dimension(ilg) :: odbtrol_r !<
-  real,dimension(ilg) :: odbvrol_r !<
   real,dimension(ilg) :: ofb1rol_r !<
   real,dimension(ilg) :: ofb2rol_r !<
   real,dimension(ilg) :: ofb3rol_r !<
@@ -320,7 +315,6 @@
   real,dimension(ilg) :: ods4rol_r !<
   real,dimension(ilg) :: ods5rol_r !<
   real,dimension(ilg) :: odstrol_r !<
-  real,dimension(ilg) :: odsvrol_r !<
   real,dimension(ilg) :: ofs1rol_r !<
   real,dimension(ilg) :: ofs2rol_r !<
   real,dimension(ilg) :: ofs3rol_r !<
@@ -340,7 +334,6 @@
   real :: fsgcfact
   real :: fssfact
   integer :: iactive_rt
-  integer :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ii
   integer :: il
   integer :: irad_flux_profs
@@ -439,8 +432,42 @@
                                      il1, il2, ilg, ilev, lev, nxloc, ipph_re)
 
   end if
+  !
+  ! * Stratospheric aerosols optical depth, single scattering albedo and absorption coefficients.
+  !
+  if (phys_options%explvol) then
+     call strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
+                               pa%vtaurow, pa%troprow, pa%sw_ext_sa_row, &
+                               pa%sw_ssa_sa_row, pa%sw_g_sa_row, &
+                               pa%lw_ext_sa_row, pa%lw_ssa_sa_row, &
+                               pa%w055_ext_sa_row, pa%w110_ext_sa_row, &
+                               pa%pressure_sa_row, pa%pressure_sa_rol, &
+                               pa%vtaurol, pa%troprol, pa%sw_ext_sa_rol, &
+                               pa%sw_ssa_sa_rol, pa%sw_g_sa_rol, &
+                               pa%lw_ext_sa_rol, pa%lw_ssa_sa_rol, &
+                               pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
+                               pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
+                               pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
+                               ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw)
+     if (ipam == 0 .and. isvaod /= 0 .and. (lcsw .or. lclw)) then
+        do il = il1, il2
+           pa%odbvrol(il) = 0.0
+           pa%odsvrol(il) = pa%vtaurow(il)
+           do jk = 1, ilev
+              pa%odbvrol(il) = pa%odbvrol(il) + vstau(il, jk, 1)
+           end do
+        end do
+     end if
+  else
+     vstau(:, :, :) = 0.0
+     vsssa(:, :, :) = 0.0
+     vsg(:, :, :)   = 0.0
+     vsabs(:, :, :) = 0.0
 
-
+     pa%odsvrol(il1:il2) = 0.0
+     pa%odbvrol(il1:il2) = 0.0
+  end if
+  !
   !=======================================================================
   !     * interpolate radiative ozone to model levels every radiation step.
   !
@@ -448,48 +475,6 @@
     call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
                 levoz,ilev,il1,il2,ilg,ioztyp)
     !
-    iexplvol = 0
-    if (phys_options%explvol) then
-      iexplvol = 1
-
-      if (ivtau == 2) then
-!=======================================================================
-!     * interpolate ethz stratospheric aerosols to model levels every
-!     * radiation step.
-!
-         call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output
-                                    sw_ssa_sa, &
-                                    sw_g_sa, &
-                                    lw_abs_sa, &
-                                    pa%w055_vtau_sa_rol, &
-                                    pa%w110_vtau_sa_rol, &
-                                    pa%w055_gcm_sa_rol, &
-                                    pa%w110_gcm_sa_rol, &
-                                    pa%sw_ext_sa_row, & ! input
-                                    pa%sw_ssa_sa_row, &
-                                    pa%sw_g_sa_row, &
-                                    pa%lw_ext_sa_row, &
-                                    pa%lw_ssa_sa_row, &
-                                    pa%w055_ext_sa_row, &
-                                    pa%w110_ext_sa_row, &
-                                    pa%pressure_sa_row, &
-                                    shtj, &
-                                    shj, &
-                                    dz, &
-                                    pa%troprow, &
-                                    pressg, &
-                                    ilg, &
-                                    il1, &
-                                    il2, &
-                                    lev, &
-                                    ilev, &
-                                    levsa, &
-                                    nbs, &
-                                    nbl)
-      end if
-
-    end if
-
     if (phys_options%use_mcica .or. phys_options%use_cosp) then
 
        if (phys_options%xtrals) then
@@ -668,11 +653,11 @@
                    pa%tbndrol, pa%ea55rol, shtj, tfrow, shj, dshj,  &
                    dz, unotnd, ozphs, qc, co2rox, ch4rox, n2orox, &
                    f11rox, f12rox, f113rox, f114rox, &
-                   ccld, rhc, anu, eta, aerin, idimr, ipam, &
+                   ccld, rhc, anu, eta, aerin, idimr, ipam, switch_mam, &
                    pa%exb1rol, pa%exb2rol, pa%exb3rol, &
                    pa%exb4rol, pa%exb5rol, pa%exbtrol, &
                    pa%odb1rol, pa%odb2rol, pa%odb3rol, &
-                   pa%odb4rol, pa%odb5rol, pa%odbtrol, pa%odbvrol, &
+                   pa%odb4rol, pa%odb5rol, pa%odbtrol, &
                    pa%ofb1rol, pa%ofb2rol, pa%ofb3rol, &
                    pa%ofb4rol, pa%ofb5rol, pa%ofbtrol, &
                    pa%abb1rol, pa%abb2rol, pa%abb3rol, &
@@ -680,14 +665,13 @@
                    pa%exs1rol, pa%exs2rol, pa%exs3rol, &
                    pa%exs4rol, pa%exs5rol, pa%exstrol, &
                    pa%ods1rol, pa%ods2rol, pa%ods3rol, &
-                   pa%ods4rol, pa%ods5rol, pa%odstrol, pa%odsvrol, &
+                   pa%ods4rol, pa%ods5rol, pa%odstrol, &
                    pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, &
                    pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
                    pa%abs1rol, pa%abs2rol, pa%abs3rol, &
                    pa%abs4rol, pa%abs5rol, pa%abstrol, &
                    isvaod, pa%salbrol, pa%csalrol, pressg, pa%gtrow, &
-                   oztop, pa%cszrol, solv, iexplvol, ivtau, pa%vtaurow, &
-                   pa%troprow, sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa, &
+                   oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs, &
                    pa%emisrow, pa%cldtrol, radj, wcdw, rel_sub, rei_sub, &
                    clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,  &
                    pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
@@ -1000,48 +984,24 @@
           end if
 
 ! for "VOL" radiative forcing zero out the optical properties
-
           if (trim(adjustl(rf_scenario))=='VOL') then
-             sw_ext_sa_r(:,:,:)  = 0.0
-             sw_ssa_sa_r(:,:,:)  = 0.0
-             sw_g_sa_r(:,:,:)    = 0.0
-             lw_abs_sa_r(:,:,:)  = 0.0
-
-             vtaurow_r(:)        = 0.0
-          else
-             sw_ext_sa_r(:,:,:)  = sw_ext_sa(:,:,:)
-             sw_ssa_sa_r(:,:,:)  = sw_ssa_sa(:,:,:)
-             sw_g_sa_r(:,:,:)    = sw_g_sa(:,:,:)
-             lw_abs_sa_r(:,:,:)  = lw_abs_sa(:,:,:)
-
-             vtaurow_r(:)        = pa%vtaurow(:)
+             vstau = 0.0
+             vsssa = 0.0
+             vsg   = 0.0
+             vsabs = 0.0
           end if
 
 ! for the "GHAN" radiative forcing zero out aerin (no aerosols, "clean-clear" forcing).
+! and stratospheric (volcanic) aerosols
 ! if "4XCO2_GHAN" and nrf=2 the zero out aerin
 
-          if (trim(adjustl(rf_scenario))=='GHAN') then
+          if ((trim(adjustl(rf_scenario)) == 'GHAN') .or. &
+              (trim(adjustl(rf_scenario)) == '4XCO2_GHAN' .and. nrf == 2)) then
              aerin(:,:,:) = 0.0
-
-! stratospheric (volcanic) aerosols
-             sw_ext_sa_r(:,:,:)  = 0.0
-             sw_ssa_sa_r(:,:,:)  = 0.0
-             sw_g_sa_r(:,:,:)    = 0.0
-             lw_abs_sa_r(:,:,:)  = 0.0
-
-             vtaurow_r(:)        = 0.0
-          end if
-
-          if (trim(adjustl(rf_scenario)) == '4XCO2_GHAN' .and. nrf == 2) then
-             aerin(:,:,:) = 0.0
-
-! stratospheric (volcanic) aerosols
-             sw_ext_sa_r(:,:,:)  = 0.0
-             sw_ssa_sa_r(:,:,:)  = 0.0
-             sw_g_sa_r(:,:,:)    = 0.0
-             lw_abs_sa_r(:,:,:)  = 0.0
-
-             vtaurow_r(:)        = 0.0
+             vstau = 0.0
+             vsssa = 0.0
+             vsg   = 0.0
+             vsabs = 0.0
           end if
 
           itilerad = 1
@@ -1065,20 +1025,18 @@
                csdbrot_r,    csfbrot_r,    fssbrot_r,    fsscbrot_r,   &
                tbndrol_r,    ea55rol_r, shtj, tfrow_r, shj, dshj,      &
                dz, throw_r, ozphs, qc, co2rox, ch4rox, n2orox, f11rox, &
-               f12rox,f113rox,f114rox, ccld, rhc, anu, eta, aerin, idimr, ipam,&
+               f12rox, f113rox, f114rox, ccld, rhc, anu, eta, aerin,   &
+               idimr, ipam, switch_mam, &
                exb1rol_r,exb2rol_r, exb3rol_r,exb4rol_r, exb5rol_r,exbtrol_r, &
                odb1rol_r,odb2rol_r, odb3rol_r,odb4rol_r, odb5rol_r,odbtrol_r, &
-               odbvrol_r, &
                ofb1rol_r,ofb2rol_r, ofb3rol_r,ofb4rol_r, ofb5rol_r,ofbtrol_r, &
                abb1rol_r,abb2rol_r, abb3rol_r,abb4rol_r, abb5rol_r,abbtrol_r, &
                exs1rol_r,exs2rol_r, exs3rol_r,exs4rol_r, exs5rol_r,exstrol_r, &
                ods1rol_r,ods2rol_r, ods3rol_r,ods4rol_r, ods5rol_r,odstrol_r, &
-               odsvrol_r, &
                ofs1rol_r,ofs2rol_r, ofs3rol_r,ofs4rol_r, ofs5rol_r,ofstrol_r, &
                abs1rol_r,abs2rol_r, abs3rol_r,abs4rol_r, abs5rol_r,abstrol_r, &
-               isvaod, pa%salbrol, pa%csalrol, pressg, pa%gtrow,   &
-               oztop, pa%cszrol, solv, iexplvol, ivtau, vtaurow_r, &
-               pa%troprow, sw_ext_sa_r, sw_ssa_sa_r, sw_g_sa_r, lw_abs_sa_r, &
+               isvaod, pa%salbrol, pa%csalrol, pressg, pa%gtrow, &
+               oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs, &
                pa%emisrow, pa%cldtrol, radj, wcdw, rel_sub, rei_sub, &
                clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,      &
                pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
@@ -1133,7 +1091,6 @@
   !     * compute the cloud optical thickness at 550 nm.  to be used to compute the
   !       ocean albedo, aka the wrkb field.
   !
-
   if (phys_options%use_mcica) then
      call compute_cld_tau(pa%wrkbrol, pa%cldarol, & ! output
                           clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
@@ -1231,23 +1188,23 @@
   end if
 
   if (phys_options%explvol) then
-      if (ivtau == 2) then
-         do il = il1, il2
-            pa%w055_vtau_sa_row(il) = pa%w055_vtau_sa_row(il) &
-                            + pa%w055_vtau_sa_rol(il)*saverad
-            pa%w110_vtau_sa_row(il) = pa%w110_vtau_sa_row(il) &
-                            + pa%w110_vtau_sa_rol(il)*saverad
-         end do ! il
+     if (ivtau == 2) then
+        do il = il1, il2
+           pa%w055_vtau_sa_row(il) = pa%w055_vtau_sa_row(il) + &
+                                     pa%w055_vtau_sa_rol(il) * saverad
+           pa%w110_vtau_sa_row(il) = pa%w110_vtau_sa_row(il) + &
+                                     pa%w110_vtau_sa_rol(il) * saverad
+        end do ! il
 
-         do jk = 1, ilev
+        do jk = 1, ilev
           do il = il1, il2
             pa%w055_gcm_sa_row(il,jk) = pa%w055_gcm_sa_row(il,jk) &
                                 + pa%w055_gcm_sa_rol(il,jk)*saverad
             pa%w110_gcm_sa_row(il,jk) = pa%w110_gcm_sa_row(il,jk) &
                                 + pa%w110_gcm_sa_rol(il,jk)*saverad
           end do ! il
-         end do ! jk
-       end if
+        end do ! jk
+     end if
   end if
 
   if (phys_options%aodpth) then

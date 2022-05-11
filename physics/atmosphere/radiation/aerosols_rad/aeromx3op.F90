@@ -2,55 +2,99 @@
 !>\brief Calculate optical property for internal mixing of sulfate (NH4)2SO4,
 !! black carbon and organic carbon
 !!
-!! @author Jiangnan Li
+!! @author Jiangnan Li and K. Von Salzen
 !
 subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                       absa055, taua086, rhin, so4load, bcoload, &
                       bcyload, ocoload, ocyload, ream3, veam3, &
                       reso4, veso4, rebcy, vebcy, reocy, veocy, &
-                      rebco, vebco, reoco, veoco, &
-                      il1, il2, ilg, lay)
+                      rebco, vebco, il1, il2, ilg, lay)
   !
   !     july. 2017, j. li & k.von salzen
-  !----------------------------------------------------------------------c
-  !     internal mixing of sulfate (nh4)2so4, bc and oc and also considerc
-  !     parial internal mixing effect, apply to bulk and pla             c
-  !     new bc refractive index (following bond) is used                 c
-  !                                                                      c
-  !     exta:    extinction coefficient                                  c
-  !     exoma:   extinction coefficient times single scattering albedo   c
-  !     exomga:  exoma times asymmetry factor                            c
-  !     fa:      square of asymmetry factor                              c
-  !     taua055: optical depth at 0.55/0.86 um, 4: total of three as     c
-  !        /086  mixing + hydrophobic, 1, 2, 3: pure sulfate, bc, oc     c
-  !     absa:    absorption coefficient                                  c
-  !              with dp factor                                          c
-  !     rhin:    input relative humidity                                 c
-  !     so4load, bcoload, bcyload, ocoload, ocyload,                     c
-  !              y/o: hydrophylic/hydrophobic                            c
-  !     re:      effective radius, like reso4 is the effective r for so4 c
-  !     ve:      effective variance                                      c
-  !     ream3/veam3:   effective radius for the mixed three              c
-  !     rh:      relative humidity                                       c
-  !                                                                      c
-  !     sext:    aeromx3s(1:17,irec), 1 the growth factor, 2-5 ext for 4 c
-  !              solar bands, 6-7 for 0.55 and 0.86 um, 8-11 single scattc
-  !              albedo for 4 bands, 12 for 0.55 um, 13-16 g for 4 bands c
-  !              17 g for 0.55 um                                        c
-  !     labs:    first 9 are results for 9 lw bands                      c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     internal mixing of sulfate (nh4)2so4, bc and oc and also consider
+  !     parial internal mixing effect, apply to bulk and pla
+  !     new bc refractive index (following bond) is used
   !
+  !     exta:    extinction coefficient
+  !     exoma:   extinction coefficient times single scattering albedo
+  !     exomga:  exoma times asymmetry factor
+  !     fa:      square of asymmetry factor
+  !     taua055: optical depth at 0.55/0.86 um, 4: total of three as
+  !        /086  mixing + hydrophobic, 1, 2, 3: pure sulfate, bc, oc
+  !     absa:    absorption coefficient
+  !              with dp factor
+  !     rhin:    input relative humidity
+  !     so4load, bcoload, bcyload, ocoload, ocyload,
+  !              y/o: hydrophylic/hydrophobic
+  !     re:      effective radius, like reso4 is the effective r for so4
+  !     ve:      effective variance
+  !     ream3/veam3:   effective radius for the mixed three
+  !     rh:      relative humidity
+  !
+  !     sext:    aeromx3s(1:17,irec), 1 the growth factor, 2-5 ext for 4
+  !              solar bands, 6-7 for 0.55 and 0.86 um, 8-11 single scatt
+  !              albedo for 4 bands, 12 for 0.55 um, 13-16 g for 4 bands
+  !              17 g for 0.55 um
+  !     labs:    first 9 are results for 9 lw bands
+  !----------------------------------------------------------------------
+  !
+  use psizes_19, only : nbs, nbl
+  use aeromx3data, only : aeromx3l, aeromx3s
   implicit none
-  integer, external :: mvidx
-  integer :: i
-  integer :: j
-  integer :: k
+
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: nf1
-  integer :: nf2
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: so4load !< SO4 loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: bcoload !< Hydrophobic black carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: bcyload !< Hydrophylic black carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ocoload !< Hydrophobic organic carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ocyload !< Hydrophylic organic carbon loading \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ream3 !< Effective radius for the mixed aerosol\f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veam3 !< Effective variance for the mixed aerosol \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: reso4 !< Effective radius for SO4 \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veso4 !< Effective variance for SO4 \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: rebcy !< Effective radius for hydrophylic black carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: vebcy !< Effective variance for hydrophylic black carbon \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: reocy !< Effective radius for hydrophylic organic carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: veocy !< Effective variance for hydrophylic organic carbon \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: rebco !< Effective radius for hydrophobic black carbon \f$[um]\f$
+  real, intent(in), dimension(ilg,lay) :: vebco !< Effective variance for hydrophobic black carbon \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua055 !< Optical depth at 0.55um for mixed aerosol
+                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: absa055 !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua086 !< Optical depth at 0.86um for mixed aerosol
+                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
+  !
+  !=======================================================================
+  !     Calculation of optical property for 3 internal mixing of sulfate
+  !     (nh4)2so4, bc and oc. The interoplation is based on seven dimensional
+  !     spheriod of relative humidity, effective radius and variance.
+  !
+  !     parial internal mixing effect, apply to bulk and pla
+  !     new bc refractive index (following Bond et al) is used
+  !
+  !     taua055: optical depth at 0.55/0.86 um, 4: total of three as
+  !        /086  mixing + hydrophobic, 1, 2, 3: pure sulfate, bc, oc
+  !     aeromx3s(1:17,irec): 1 the growth factor, 2-5 ext for 4
+  !              solar bands, 6-7 for 0.55 and 0.86 um, 8-11 single scatt
+  !              albedo for 4 bands, 12 for 0.55 um, 13-16 g for 4 bands
+  !              17 g for 0.55 um
+  !     AEROMX3L(9,2592): first 9 are rsults for 9 lw bands
+  !=======================================================================
+  !
+  integer, external :: mvidx
+  integer :: i
+  integer :: j
+  integer :: k
   integer :: if1
   integer :: if2
   integer :: iff1
@@ -62,13 +106,6 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   integer :: irr
   integer :: iv
   integer :: ivv
-  integer :: nbl
-  integer :: nbs
-  integer :: nh
-  integer :: nr
-  integer :: nv
-  real, dimension(9,2592) :: aeromx3l
-  real, dimension(17,2592) :: aeromx3s
   real :: bco
   real :: bcym
   real :: bcyn
@@ -112,57 +149,9 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   real :: xo
   real :: xs
   real :: ytiny
-  parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, &
-                   nf2 = 6)
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient of mixed aerosol \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo of mixed aerosol \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymmetry factor of mixed aerosol \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
   real, dimension(nbs,6) :: sexta !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: somga !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: sga !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: so4load !< SO4 loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: bcoload !< Hydrophobic black carbon loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: bcyload !< Hydrophylic black carbon loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: ocoload !< Hydrophobic organic carbon loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: ocyload !< Hydrophylic organic carbon loading \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: ream3 !< Effective radius for the mixed aerosol\f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: veam3 !< Effective variance for the mixed aerosol \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: reso4 !< Effective radius for SO4 \f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: veso4 !< Effective variance for SO4 \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: rebcy !< Effective radius for hydrophylic black carbon \f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: vebcy !< Effective variance for hydrophylic black carbon \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: reocy !< Effective radius for hydrophylic organic carbon \f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: veocy !< Effective variance for hydrophylic organic carbon \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: rebco !< Effective radius for hydrophobic black carbon \f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: vebco !< Effective variance for hydrophobic black carbon \f$[1]\f$
-  real, intent(in), dimension(ilg,lay) :: reoco !< Effective radius for hydrophobic organic carbon \f$[um]\f$
-  real, intent(in), dimension(ilg,lay) :: veoco !< Effective variance for hydrophobic organic carbon \f$[1]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: taua055 !< Optical depth at 0.55um for mixed aerosol
-                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: absa055 !< Absorption depth at 0.55um for mixed aerosol \f$[1]\f$
-  real, intent(inout), dimension(ilg,lay,4) :: taua086 !< Optical depth at 0.86um for mixed aerosol
-                                                       !! 1-sulfate, 2- black carbon, 3- organic carbon, 4- all \f$[1]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  real, dimension(nh) :: rhnode
-  real, dimension(nr) :: renode
-  real, dimension(nv) :: venode
-  real, dimension(nf1) :: fr1node
-  real, dimension(nf2) :: fr2node
   real, dimension(6) :: sext
   real, dimension(5) :: somg
   real, dimension(5) :: sg
@@ -180,13 +169,16 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   real :: rea1
 
   !
-  data rhnode  /0.1, 0.6, 0.8, 0.9, 0.94, 0.98/
-  data renode  /0.06, 0.14, 0.22, 0.3/
-  data venode  /0.6, 1.5, 2.4/
-  data fr1node /1.0, 0.8, 0.6, 0.4, 0.2, 0.0/
-  data fr2node /0.0, 0.05, 0.1, 0.3, 0.7, 1.0/
-  !
-  common /amix3opt/aeromx3s, aeromx3l
+  integer, parameter :: nh = 6
+  integer, parameter :: nr = 4
+  integer, parameter :: nv = 3
+  integer, parameter :: nf1 = 6
+  integer, parameter :: nf2 = 6
+  real, parameter, dimension(nh) :: rhnode = [0.1, 0.6, 0.8, 0.9, 0.94, 0.98]
+  real, parameter, dimension(nr) :: renode = [0.06, 0.14, 0.22, 0.3]
+  real, parameter, dimension(nv) :: venode = [0.6, 1.5, 2.4]
+  real, parameter, dimension(nf1) :: fr1node = [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]
+  real, parameter, dimension(nf2) :: fr2node = [0.0, 0.05, 0.1, 0.3, 0.7, 1.0]
   !
   !----------------------------------------------------------------------c
   !     factor 10000, because the unit of specific extinction for aerosolc
@@ -690,10 +682,10 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
     end do
   end do ! loop 200
   return
-end
+end subroutine aeromx3op
 !> \file
 !> Calculation of optical property for 3 internal mixing of sulfate
-! (NH4)2SO4, black carbon and organic carbon. The interoplation is based on 7 
+! (NH4)2SO4, black carbon and organic carbon. The interoplation is based on 7
 ! dimensional spheriod of relative humidity, effective radius and variance.  The
-! partial internal mixing effect is applied to bulk and pla new black carbon 
+! partial internal mixing effect is applied to bulk and pla new black carbon
 ! refractive index (following Bond et al).

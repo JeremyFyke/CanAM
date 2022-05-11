@@ -90,7 +90,6 @@
   call ckdsw4
   call ckdlw4
   call datcldop3
-  call aeromx3data
 !
 !     * initialize aerosol properties and set up pla calculations.
 !

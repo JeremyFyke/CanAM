@@ -2356,153 +2356,139 @@ common /pak/ wsnopat
 
 common /pak/ farepat
 common /pak/ tsfspat
-#if defined (agcm_ctem)
 !
-!     * ctem related variables
+! * ctem related variables
 !
-      common /pak/ cfcanpat
-      common /pak/ calvcpat
-      common /pak/ calicpat
+common /pak/ cfcanpat
+common /pak/ calvcpat
+common /pak/ calicpat
 
-      common /pak/ zolncpat
-      common /pak/ cmascpat
-      common /pak/ rmatcpat
-      common /pak/ rtctmpat
+common /pak/ zolncpat
+common /pak/ cmascpat
+common /pak/ rmatcpat
+common /pak/ rtctmpat
 
-      common /pak/ ailcpat
-      common /pak/ paicpat
-      common /pak/ slaicpat
-      common /pak/ fcancpat
-      common /pak/ todfcpat
-      common /pak/ ailcgpat
-      common /pak/ slaipat
-      common /pak/ co2cg1pat
-      common /pak/ co2cg2pat
-      common /pak/ co2cs1pat
-      common /pak/ co2cs2pat
-      common /pak/ ancgptl
-      common /pak/ ancsptl
-      common /pak/ rmlcgptl
-      common /pak/ rmlcsptl
-
-      common /pak/ fsnowptl
-      common /pak/ tcanoptl
-      common /pak/ tcansptl
-      common /pak/ taptl
-      common /pak/ cfluxcspat
-      common /pak/ cfluxcgpat
-
-      common /pak/ tbarptl
-      common /pak/ tbarcptl
-      common /pak/ tbarcsptl
-      common /pak/ tbargptl
-      common /pak/ tbargsptl
-      common /pak/ thliqcptl
-      common /pak/ thliqgptl
-      common /pak/ thicecptl
+common /pak/ ailcpat
+common /pak/ paicpat
+common /pak/ slaicpat
+common /pak/ fcancpat
+common /pak/ todfcpat
+common /pak/ ailcgpat
+common /pak/ slaipat
+common /pak/ co2cg1pat
+common /pak/ co2cg2pat
+common /pak/ co2cs1pat
+common /pak/ co2cs2pat
+common /pak/ ancgptl
+common /pak/ ancsptl
+common /pak/ rmlcgptl
+common /pak/ rmlcsptl
+common /pak/ fsnowptl
+common /pak/ tcanoptl
+common /pak/ tcansptl
+common /pak/ taptl
+common /pak/ cfluxcspat
+common /pak/ cfluxcgpat
+common /pak/ tbarptl
+common /pak/ tbarcptl
+common /pak/ tbarcsptl
+common /pak/ tbargptl
+common /pak/ tbargsptl
+common /pak/ thliqcptl
+common /pak/ thliqgptl
+common /pak/ thicecptl
 !
-!     * invariant.
+!* invariant.
 !
-      common /pak/ wetfpak
-      common /pak/ wetspak
-      common /pak/ lghtpak
+common /pak/ wetfpak
+common /pak/ wetspak
+common /pak/ lghtpak
 !
-!     * time varying.
+common /pak/ soilcpat
+common /pak/ litrcpat
+common /pak/ rootcpat
+common /pak/ stemcpat
+common /pak/ gleafcpat
+common /pak/ bleafcpat
+common /pak/ fallhpat
+common /pak/ posphpat
+common /pak/ leafspat
+common /pak/ growtpat
+common /pak/ lastrpat
+common /pak/ lastspat
+common /pak/ thisylpat
+common /pak/ stemhpat
+common /pak/ roothpat
+common /pak/ tempcpat
+common /pak/ ailcbpat
+common /pak/ bmasvpat
+common /pak/ veghpat
+common /pak/ rootdpat
 !
-      common /pak/ soilcpat
-      common /pak/ litrcpat
-      common /pak/ rootcpat
-      common /pak/ stemcpat
-      common /pak/ gleafcpat
-      common /pak/ bleafcpat
-      common /pak/ fallhpat
-      common /pak/ posphpat
-      common /pak/ leafspat
-      common /pak/ growtpat
-      common /pak/ lastrpat
-      common /pak/ lastspat
-      common /pak/ thisylpat
-      common /pak/ stemhpat
-      common /pak/ roothpat
-      common /pak/ tempcpat
-      common /pak/ ailcbpat
-      common /pak/ bmasvpat
-      common /pak/ veghpat
-      common /pak/ rootdpat
+common /pak/ prefpat
+common /pak/ newfpat
 !
-      common /pak/ prefpat
-      common /pak/ newfpat
+common /pak/ cvegpat
+common /pak/ cdebpat
+common /pak/ chumpat
+common /pak/ fcolpat
 !
-      common /pak/ cvegpat
-      common /pak/ cdebpat
-      common /pak/ chumpat
-      common /pak/ fcolpat
+common /pak/ cvegpak
+common /pak/ cdebpak
+common /pak/ chumpak
+common /pak/ claipak
+common /pak/ cfnppak
+common /pak/ cfnepak
+common /pak/ cfrvpak
+common /pak/ cfgppak
+common /pak/ cfnbpak
+common /pak/ cffvpak
+common /pak/ cffdpak
+common /pak/ cflvpak
+common /pak/ cfldpak
+common /pak/ cflhpak
+common /pak/ cbrnpak
+common /pak/ cfrhpak
+common /pak/ cfhtpak
+common /pak/ cflfpak
+common /pak/ cfrdpak
+common /pak/ cfrgpak
+common /pak/ cfrmpak
+common /pak/ cvglpak
+common /pak/ cvgspak
+common /pak/ cvgrpak
+common /pak/ cfnlpak
+common /pak/ cfnspak
+common /pak/ cfnrpak
+common /pak/ ch4hpak
+common /pak/ ch4npak
+common /pak/ wfrapak
+common /pak/ cw1dpak
+common /pak/ cw2dpak
+common /pak/ fcolpak
+common /pak/ curfpak
 !
-!     * ctem diagnostic output fields.
+common /pak/ brfrpak
+common /pak/ c3crpak
+common /pak/ c4crpak
+common /pak/ crpfpak
+common /pak/ c3grpak
+common /pak/ c4grpak
+common /pak/ grsfpak
+common /pak/ bdtfpak
+common /pak/ betfpak
+common /pak/ ndtfpak
+common /pak/ netfpak
+common /pak/ treepak
+common /pak/ vegfpak
+common /pak/ c3pfpak
+common /pak/ c4pfpak
+common /pak/ clndpak
 !
-      common /pak/ cvegpak
-      common /pak/ cdebpak
-      common /pak/ chumpak
-      common /pak/ claipak
-      common /pak/ cfnppak
-      common /pak/ cfnepak
-      common /pak/ cfrvpak
-      common /pak/ cfgppak
-      common /pak/ cfnbpak
-      common /pak/ cffvpak
-      common /pak/ cffdpak
-      common /pak/ cflvpak
-      common /pak/ cfldpak
-      common /pak/ cflhpak
-      common /pak/ cbrnpak
-      common /pak/ cfrhpak
-      common /pak/ cfhtpak
-      common /pak/ cflfpak
-      common /pak/ cfrdpak
-      common /pak/ cfrgpak
-      common /pak/ cfrmpak
-      common /pak/ cvglpak
-      common /pak/ cvgspak
-      common /pak/ cvgrpak
-      common /pak/ cfnlpak
-      common /pak/ cfnspak
-      common /pak/ cfnrpak
-      common /pak/ ch4hpak
-      common /pak/ ch4npak
-      common /pak/ wfrapak
-      common /pak/ cw1dpak
-      common /pak/ cw2dpak
-      common /pak/ fcolpak
-      common /pak/ curfpak
-
-!     additional ctem related cmip6 output
-
-      common /pak/ brfrpak
-      common /pak/ c3crpak
-      common /pak/ c4crpak
-      common /pak/ crpfpak
-      common /pak/ c3grpak
-      common /pak/ c4grpak
-      common /pak/ grsfpak
-      common /pak/ bdtfpak
-      common /pak/ betfpak
-      common /pak/ ndtfpak
-      common /pak/ netfpak
-      common /pak/ treepak
-      common /pak/ vegfpak
-      common /pak/ c3pfpak
-      common /pak/ c4pfpak
-      common /pak/ clndpak
-
-!
-! instantaneous output (used for subdaily output)
-!
-      common /pak/ cfgppal
-      common /pak/ cfrvpal
-      common /pak/ cfrhpal
-      common /pak/ cfrdpal
-
-#endif
+common /pak/ cfgppal
+common /pak/ cfrvpal
+common /pak/ cfrhpal
+common /pak/ cfrdpal
 #if defined explvol
       common /pak/ vtaupak
       common /pak/ vtaupal
@@ -2534,7 +2520,7 @@ common /pak/ tsfspat
       common /pak/ pressure_sa_pal
       common /pak/ troppak
       common /pak/ troppal
-#endif
+#endif      
 
 common /pak/ spotpak
 common /pak/ st01pak

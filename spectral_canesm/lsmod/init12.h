@@ -652,39 +652,36 @@ call pkzeros2(zdetpak,ijpak,ilev)
 call pkzeros2(clcvpak,ijpak,ilev)
 call pkzeros2(qwf0pal,ijpak,ilev)
 call pkzeros2(qwfmpal,ijpak,ilev)
-
-#if defined (agcm_ctem)
 !
-!     * time varying.
+! * time varying CTEM.
 !
-      soilcpat  = 0.
-      litrcpat  = 0.
-      rootcpat  = 0.
-      stemcpat  = 0.
-      gleafcpat = 0.
-      bleafcpat = 0.
-      fallhpat  = 0.
-      posphpat  = 0.
-      leafspat  = 0.
-      growtpat  = 0.
-      lastrpat  = 0.
-      lastspat  = 0.
-      thisylpat = 0.
-      stemhpat  = 0.
-      roothpat  = 0.
-      tempcpat  = 0.
-      ailcbpat  = 0.
-      bmasvpat  = 0.
-      veghpat   = 0.
-      rootdpat  = 0.
+soilcpat  = 0.
+litrcpat  = 0.
+rootcpat  = 0.
+stemcpat  = 0.
+gleafcpat = 0.
+bleafcpat = 0.
+fallhpat  = 0.
+posphpat  = 0.
+leafspat  = 0.
+growtpat  = 0.
+lastrpat  = 0.
+lastspat  = 0.
+thisylpat = 0.
+stemhpat  = 0.
+roothpat  = 0.
+tempcpat  = 0.
+ailcbpat  = 0.
+bmasvpat  = 0.
+veghpat   = 0.
+rootdpat  = 0.
 !
-      prefpat   = 0.
-      newfpat   = 0.
+prefpat   = 0.
+newfpat   = 0.
 !
-      cvegpat   = 0.
-      cdebpat   = 0.
-      chumpat   = 0.
-#endif
+cvegpat   = 0.
+cdebpat   = 0.
+chumpat   = 0.
 
 sfrcpal = 1.
 qsrcrat = 1.

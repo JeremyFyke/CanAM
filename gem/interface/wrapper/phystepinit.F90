@@ -666,46 +666,44 @@ subroutine phystepinit(phys_arrays, fbus, fsiz, ni, nk, kount, trnch)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                   phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
 
-  if (options%agcm_ctem) then
-     if (kstart == kount) then
+  if (kstart == kount) then
 !
 !ctem - initialize intercellular co2 concentrations to zero
 !
+     do n = 1, ntld
+        do i = 1, ni
+           phys_arrays%fsnowrtl(i, n) = 0.
+           phys_arrays%tcanortl(i, n) = 0.
+           phys_arrays%tcansrtl(i, n) = 0.
+              phys_arrays%tartl(i, n) = 0.
+        end do
+     end do
+
+     do k = 1, ictem
         do n = 1, ntld
            do i = 1, ni
-              phys_arrays%fsnowrtl(i, n) = 0.
-              phys_arrays%tcanortl(i, n) = 0.
-              phys_arrays%tcansrtl(i, n) = 0.
-                 phys_arrays%tartl(i, n) = 0.
+               phys_arrays%ancgrtl(i, n, k) = 0.
+               phys_arrays%ancsrtl(i, n, k) = 0.
+              phys_arrays%rmlcgrtl(i, n, k) = 0.
+              phys_arrays%rmlcsrtl(i, n, k) = 0.
            end do
         end do
+     end do
 
-        do k = 1, ictem
-           do n = 1, ntld
-              do i = 1, ni
-                  phys_arrays%ancgrtl(i, n, k) = 0.
-                  phys_arrays%ancsrtl(i, n, k) = 0.
-                 phys_arrays%rmlcgrtl(i, n, k) = 0.
-                 phys_arrays%rmlcsrtl(i, n, k) = 0.
-              end do
+     do k = 1, ignd
+        do n = 1, ntld
+           do i = 1, ni
+                phys_arrays%tbarrtl(i, n, k) = 0.
+               phys_arrays%tbarcrtl(i, n, k) = 0.
+              phys_arrays%tbarcsrtl(i, n, k) = 0.
+               phys_arrays%tbargrtl(i, n, k) = 0.
+              phys_arrays%tbargsrtl(i, n, k) = 0.
+              phys_arrays%thliqcrtl(i, n, k) = 0.
+              phys_arrays%thliqgrtl(i, n, k) = 0.
+              phys_arrays%thicecrtl(i, n, k) = 0.
            end do
         end do
-
-        do k = 1, ignd
-           do n = 1, ntld
-              do i = 1, ni
-                   phys_arrays%tbarrtl(i, n, k) = 0.
-                  phys_arrays%tbarcrtl(i, n, k) = 0.
-                 phys_arrays%tbarcsrtl(i, n, k) = 0.
-                  phys_arrays%tbargrtl(i, n, k) = 0.
-                 phys_arrays%tbargsrtl(i, n, k) = 0.
-                 phys_arrays%thliqcrtl(i, n, k) = 0.
-                 phys_arrays%thliqgrtl(i, n, k) = 0.
-                 phys_arrays%thicecrtl(i, n, k) = 0.
-              end do
-           end do
-        end do
-     end if
+     end do
   end if
 
  return

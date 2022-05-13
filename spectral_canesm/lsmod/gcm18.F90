@@ -829,10 +829,9 @@ logical :: last_loop !<
 #endif
 
   external ccopy
-#if defined (agcm_ctem)
 !
 integer :: iymd ! timestamp to use in output file (yyyymmdd)
-#endif
+
 #if defined agcm_river_routing
 !
 !     * dimensions for river routing.
@@ -1247,9 +1246,8 @@ integer, dimension(levrf) :: lrp !<
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
   integer :: nfirst(lm+1) !<
-#if defined (agcm_ctem)
+
 #include "ctem_time.h"
-#endif
 
   !     * rsmxsz common block holds the maximum size of all restart input
   !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
@@ -1422,12 +1420,13 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
-#if defined (agcm_ctem)
-!
+!  
+! For CTEM:
+!  
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
-#endif
+
 #if defined mam
 
 !     * in mam mode gspong=true/false means non-zonal spong on/off
@@ -1748,7 +1747,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
       open(nutp,file='TROPC',form='UNFORMATTED')
 #endif
   !
-#if defined (agcm_ctem)
 !
 !     * open the input ctem restart file.
 !
@@ -1760,7 +1758,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       nucteman=newunit(70)
       open(nucteman,file='CTEM_AN_FILE',form='UNFORMATTED')
 !
-!     * open the land-use-change input file.
+!     * open the ctem land-use-change input file.
 !
       nuluc=newunit(70)
       open(nuluc,file='LNDCVR18502100',form='UNFORMATTED')
@@ -1769,7 +1767,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !     * for "OUTTS", ie "..._ts".
 !
       nuts=newunit(70)
-#endif
+
 #if defined agcm_river_routing
 !
 !     * open the file containing river-routing target info.
@@ -3442,8 +3440,6 @@ endif  ! end conditional on kstart<=0
 ! * If a coupled ocean is used, get the updated fields from the coupler.
 ! * Also reset mday for interpolation within AGCM.
 !
-#if defined (agcm_ctem)
-!
 ! CTEM - initialize intercellular co2 concentrations to zero
 !
           taptl = 0.
@@ -3486,7 +3482,6 @@ endif  ! end conditional on kstart<=0
                     month,iyear,iday,                             &
                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-#endif
 
   !--- define agcm coordinates and grid cell area for use in the coupler
   call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -3602,9 +3597,7 @@ endif  ! end conditional on kstart<=0
       open(nutd, file=tname(1:nlngth),form='UNFORMATTED')
       open(nuinv,file=iname(1:nlngth),form='UNFORMATTED')
       open(nu3hr,file=hname(1:nlngth),form='UNFORMATTED')
-#if defined (agcm_ctem)
       open(nutm, file=cname(1:nlngth),form='UNFORMATTED')
-#endif
     end if
 !
 !   * Initialize coupling accumulation fields.
@@ -3710,24 +3703,22 @@ endif  ! end conditional on kstart<=0
     end do
 #if defined (biogeochem)
 !
-!     * add co2 flux from coupler over non-land.
+!   * add co2 flux from coupler over non-land.
 !
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
-                     fcoopak(i)*(1.-flndpak(i)-flkupak(i))
-      end do
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+                   fcoopak(i)*(1.-flndpak(i)-flkupak(i))
+    end do
 #endif
-#if defined (agcm_ctem)
 !
-!     * add co2 flux from ctem to that (passed from the coupler) for the ocean.
+!   * add co2 flux from ctem to that (passed from the coupler) for the ocean.
 !
-      do m=1,ntld
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+    do m=1,ntld
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
                      (fcolpat(i,m)*0.044011)*farepat(i,m)
-      end do
-      end do
-#endif
+    end do
+    end do
 #endif
 #endif
   !---------------------------------------------------------------------
@@ -3899,18 +3890,15 @@ endif  ! end conditional on kstart<=0
   gmt = float(nsecs)
   day = float(iday)+gmt/daylnt
   call sdet4(month,day)
-  !
-#if defined (agcm_ctem)
 !
-!     * get new ctem vegegation fraction set if have reached
-!     * new mid-month on final coupling step of day.
+! * get new ctem vegegation fraction set if have reached
+! * new mid-month on final coupling step of day.
 !
-    if (gmt==0. .and. iday==start_days_of_months(month)+14 &
-                .and. lndcvrmod==12345) then
-      call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
+  if (gmt==0. .and. iday==start_days_of_months(month)+14 &
+              .and. lndcvrmod==12345) then
+    call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
                   lndcvryr1,lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-    endif
-#endif
+  endif
 #if defined with_solvar
       !
       ! * interpolate solar constant variability to current time step.
@@ -6267,14 +6255,12 @@ endif  ! end conditional on kstart<=0
                       pmb,cmb,tmb,esmb,psmb,tracmb, &
                       itrspec,ntrspec,ilev,levspec,la)
       !
-#if defined (agcm_ctem)
 !
 !     * write out ctem restart.
 !
       call restart_ctem(-1, nuts, &
                    lct, lgt, lctem, lctg, lctemg, &
                    lev, ibuf, idat, iymd, khem, gll)
-#endif
 
       !     * restart data is saved on file nurs before ending job.
 

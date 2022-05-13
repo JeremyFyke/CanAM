@@ -719,9 +719,8 @@ IF_BLOCK_END(switch_gas_chem)
   MKPTR3DN(tsfsrot,         n_tsfsrot, ilg, ntld, 4, fbus)
 
 !
-!     * ctem related variables
+! * ctem related variables
 !
-IF_BLOCK(options%agcm_ctem)
   MKPTR3DN(cfcanrot  ,       n_cfcanrot, ilg, ntld, ican+1,  fbus)
   MKPTR3DN(calvcrot  ,       n_calvcrot, ilg, ntld, ican+1,  fbus)
   MKPTR3DN(calicrot  ,       n_calicrot, ilg, ntld, ican+1,  fbus)
@@ -870,7 +869,6 @@ IF_BLOCK(options%agcm_ctem)
   MKPTR1DN(cfrvrol,        n_cfrvrol, ilg,  fbus)
   MKPTR1DN(cfrhrol,        n_cfrhrol, ilg,  fbus)
   MKPTR1DN(cfrdrol,        n_cfrdrol, ilg,  fbus)
-IF_BLOCK_END(options%agcm_ctem)
   !
   MKPTR1DN(vtaurow       ,        n_vtaurow, ilg,  fbus)
   MKPTR1DN(troprow       ,        n_troprow, ilg,  fbus)

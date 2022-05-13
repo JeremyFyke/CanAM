@@ -1031,9 +1031,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-#if defined (agcm_ctem)
 !
-!     * ctem gathered fields (exist only if running ctem).
+! * ctem gathered fields.
 !
 real, dimension(ilgm,ican,ignd) :: rmatcgat !<
 real, dimension(ilgm,ictem,ignd) :: rtctmgat !<
@@ -1186,10 +1185,8 @@ real :: popdin(ilgm) !<
 real :: ailcgsgat(ilgm,ictem) !<
 real :: fcancggat(ilgm,ictem) !<
 real :: fcancsgat(ilgm,ictem) !<
-#endif
-#if defined (agcm_ctem)
+!
 #include "ctem_time.h"
-#endif
   !
   !     * additional control switches. "IDISP" controls whether a canopy
   !     * displacement height is used in determining surface roughness
@@ -1366,18 +1363,16 @@ real :: fcancsgat(ilgm,ictem) !<
     itctgat=0.
 
     qfnrol=0.0 ; qfvfrol=0.0
-#if defined (agcm_ctem)
 !
-!        * zero out internal work fields for main ctem subroutine.
+!          * zero out internal work fields for main ctem subroutine.
 !
-         pfcancmx =0. ;   nfcancmx=0.
-         tltrleaf =0  ;   tltrroot=0. ;  tltrstem=0.
-         leaflitr =0. ;   roottemp=0.
+    pfcancmx =0. ;   nfcancmx=0.
+    tltrleaf =0  ;   tltrroot=0. ;  tltrstem=0.
+    leaflitr =0. ;   roottemp=0.
 !
-         rml      =0. ;   rmr     =0. ;  rms     =0.
-         probfire =0. ;   hetrores=0. ;  soilresp=0.
-         ancsgat=0. ; ancggat=0. ; rmlcsgat=0. ; rmlcggat=0.
-#endif
+    rml      =0. ;   rmr     =0. ;  rms     =0.
+    probfire =0. ;   hetrores=0. ;  soilresp=0.
+    ancsgat=0. ; ancggat=0. ; rmlcsgat=0. ; rmlcggat=0.
     !--------------------------------------------------------------------
     !        * gather required fields.
     !
@@ -1433,7 +1428,6 @@ real :: fcancsgat(ilgm,ictem) !<
     end do
     !
     drngat = ap_drngat
-#if defined (agcm_ctem)
 !
 !   * put ctem quantities into proper form (all land cells in the
 !   * beginning) just like class quantities.
@@ -1641,7 +1635,6 @@ real :: fcancsgat(ilgm,ictem) !<
         xdiffus(k)=0.0
       end if
     end do
-#endif
     !-----------------------------------------------------------------------
     if (balcheck) then
       !
@@ -1808,7 +1801,6 @@ real :: fcancsgat(ilgm,ictem) !<
       end do
     end do
     !---------------------------------------------------------------
-#if defined (agcm_ctem)
 !
 !   * accumulate ctem variables over a day.
 !
@@ -1904,9 +1896,9 @@ real :: fcancsgat(ilgm,ictem) !<
       spinfast = 1  ! default value = 1. use higher values for faster
 !                   ! spin up of soil c pool
 !
-!following agcm_ctem block moved from the beginning of this subroutine
-!to this place in order to output ctem variables inside GEM dynamics.
-#if defined (agcm_ctem)
+! following agcm_ctem block moved from the beginning of this subroutine
+! to this place in order to output ctem variables inside GEM dynamics.
+!
       cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
       clairow=0.
       cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
@@ -1937,8 +1929,6 @@ real :: fcancsgat(ilgm,ictem) !<
       cfrvrol=0.0
       cfrhrol=0.0
       cfrdrol=0.0
-
-#endif
 
     call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                    ican,      ilgm,         1,       nml, &
@@ -2114,7 +2104,6 @@ real :: fcancsgat(ilgm,ictem) !<
     end do
 
   end if  ! end conditional nml>0
-#endif
   !-----------------------------------------------------------------------
   !
   if (balcheck) then
@@ -2179,9 +2168,8 @@ real :: fcancsgat(ilgm,ictem) !<
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
                  cdmgat, qggat,  hfsgat, qfsgat, fngat)
-    !
-#if defined (agcm_ctem)
-         call ctems (rmatcrot,rtctmrot, &
+
+    call ctems (rmatcrot,rtctmrot, &
                 ailcrot,paicrot,slaicrot, &
                 fcancrot,todfcrot,ailcgrot,slairot, &
                 cfcanrot,calvcrot,calicrot, &
@@ -2220,19 +2208,18 @@ real :: fcancsgat(ilgm,ictem) !<
                 cveggat,cdebgat,chumgat,fcolgat, &
                 prefgat,newfgat)
 !
-!        * zero out urban fields for {cfcan,calvc,calic}.
-!        * these are always zero **for now**.
-!        * note: remove this restriction and gather/scatter over
-!        *       icanp1 when vivek has urban in ctem !! !! !
+!   * zero out urban fields for {cfcan,calvc,calic}.
+!   * these are always zero **for now**.
+!   * note: remove this restriction and gather/scatter over
+!   *       icanp1 when vivek has urban in ctem !! !! !
 !
-         do m=1,ntld
-           do i=1,ilg
-             cfcanrot(i,m,icanp1)=0.
-             calvcrot(i,m,icanp1)=0.
-             calicrot(i,m,icanp1)=0.
-           end do
-         end do
-#endif
+    do m=1,ntld
+      do i=1,ilg
+        cfcanrot(i,m,icanp1)=0.
+        calvcrot(i,m,icanp1)=0.
+        calicrot(i,m,icanp1)=0.
+      end do
+    end do
     !=================================================================
     !        * final post-processing section common to all land tiles.
     !

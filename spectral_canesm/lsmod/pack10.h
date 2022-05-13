@@ -731,7 +731,6 @@ do l=1,ilev
     svarpak (ioff+i,l) = phys_arrays%svarrow (i,l)
   enddo
 enddo
-#if defined (agcm_ctem)
 
       rmatcpat  (ioff+il1:ioff+il2,:,:,:) = phys_arrays%rmatcrot  (il1:il2,:,:,:)
       rtctmpat  (ioff+il1:ioff+il2,:,:,:) = phys_arrays%rtctmrot  (il1:il2,:,:,:)
@@ -773,7 +772,7 @@ enddo
       thliqgptl (ioff+il1:ioff+il2,:,:) = phys_arrays%thliqgrtl (il1:il2,:,:)
       thicecptl (ioff+il1:ioff+il2,:,:) = phys_arrays%thicecrtl (il1:il2,:,:)
 !
-!     * time varying.
+!     * time varying ctem fields.
 !
       soilcpat  (ioff+il1:ioff+il2,:,:)   = phys_arrays%soilcrot  (il1:il2,:,:)
       litrcpat  (ioff+il1:ioff+il2,:,:)   = phys_arrays%litrcrot  (il1:il2,:,:)
@@ -861,14 +860,13 @@ enddo
       clndpak(ioff+il1:ioff+il2) = phys_arrays%clndrow(il1:il2)   ! cland
 
 !
-! instantaneous output (used for subdaily output)
+! instantaneous ctem output (used for subdaily output)
 !
       cfgppal(ioff+il1:ioff+il2) = phys_arrays%cfgprol(il1:il2)
       cfrvpal(ioff+il1:ioff+il2) = phys_arrays%cfrvrol(il1:il2)
       cfrhpal(ioff+il1:ioff+il2) = phys_arrays%cfrhrol(il1:il2)
       cfrdpal(ioff+il1:ioff+il2) = phys_arrays%cfrdrol(il1:il2)
 
-#endif
 #if defined explvol
 !
 !     * explosive volcano fields.

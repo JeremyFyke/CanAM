@@ -3538,27 +3538,24 @@ real :: eplaunch
     ! Take copy of ozone in lowest model layer for high-frequency output
     phys_arrays%schmrow(il1:il2) = xrow(il1:il2,ilev,ito3)
   endif
-  !
-#if defined (agcm_ctem)
 !
-!     * take co2 concentration from the lowest atmosphere layer for
-!     * passing it to class for use in phtsyn.
+!   * take co2 concentration from the lowest atmosphere layer for
+!   * passing it to class for use in phtsyn.
 !
-      co2_mwg = 44.011
-      do il = il1, il2
+    co2_mwg = 44.011
+    do il = il1, il2
 #if defined decoupled_bgc_co2
-!        for c4mip radiatively coupled simulation make land see pi co2
-!        i.e. biogeochemistry is decoupled
-         co2row(il)=284.317
+!      for c4mip radiatively coupled simulation make land see pi co2
+!      i.e. biogeochemistry is decoupled
+       co2row(il)=284.317
 #else
-         co2row(il)=(air_mwg/co2_mwg)*xrow(il,ilev,ico2)*1.0e+06
-         if (co2row(il)<=0.) then
-           write(6,*)'IN PHYSICI.DK: IL,CO2ROW=',il,co2row(il)
-           call xit('PHYSICI',-43)
-         end if
+       co2row(il)=(air_mwg/co2_mwg)*xrow(il,ilev,ico2)*1.0e+06
+       if (co2row(il)<=0.) then
+         write(6,*)'IN PHYSICI.DK: IL,CO2ROW=',il,co2row(il)
+         call xit('PHYSICI',-43)
+       end if
 #endif
       end do
-#endif
   !=======================================================================
 #if (defined(pla) && defined(pam))
 !
@@ -3578,21 +3575,17 @@ real :: eplaunch
       dsuem4(il1:il2,:)=0.
       ogpp  (il1:il2,:)=0.
 #endif
-  !     * perform land surface processes calculations.
-  !       --------------------------------------------
+  !   * perform land surface processes calculations.
+  !     --------------------------------------------
   !
-#if defined (agcm_ctem)
-        ictemmod = 1
-#else
-        ictemmod = 0
-#endif
+      ictemmod = 1
   !
-  !     * define critical threshold of sea-ice concentration above which
-  !     * grid point is considered to be sea-ice.
+  !   * define critical threshold of sea-ice concentration above which
+  !   * grid point is considered to be sea-ice.
   !
   sicn_crt=tiny(sicn_crt)
   !===================================================================
-  !     * calculation of reference values.
+  !   * calculation of reference values.
   !
   !
   do i=il1,il2

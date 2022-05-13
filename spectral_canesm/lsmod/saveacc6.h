@@ -120,19 +120,17 @@
          imdh=imdo*100 + 24
       end if
 #endif
-#if defined (agcm_ctem)
 !
-!     * define time label for ctem restart and output files.
-!     * save ctem output.
+!* define time label for ctem restart and output files.
+!* save ctem output.
 !
-      iymd = iyearo*10000+imdho/100
-      if (lsday) then
+ iymd = iyearo*10000+imdho/100
+ if (lsday) then
 #include "save_ctem.h"
-      end if
-#endif
-
+ end if
+!  
 !     * save screen level fields on file nupr every israd steps.
-
+!  
 if (lsrad) then
   k=kount
   call putgg(srhnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHN") &
@@ -343,16 +341,14 @@ if (ls3hr) then
   call putgg(gtpal,lon1,ilat,khem,npgg,k,nu3hr, &
                     nc4to8(" GTI"),1,gll,wrks)
 
-#if defined (agcm_ctem)
-         call putgg(cfgppal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFGP"),1,gll,wrks)
-         call putgg(cfrvpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRV"),1,gll,wrks)
-         call putgg(cfrhpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRH"),1,gll,wrks)
-         call putgg(cfrdpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRD"),1,gll,wrks)
-#endif
+  call putgg(cfgppal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFGP"),1,gll,wrks)
+  call putgg(cfrvpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRV"),1,gll,wrks)
+  call putgg(cfrhpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRH"),1,gll,wrks)
+  call putgg(cfrdpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRD"),1,gll,wrks)
 
 end if ! ls3hr
 !

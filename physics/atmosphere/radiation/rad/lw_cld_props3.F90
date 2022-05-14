@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
+subroutine lw_cld_props3(tauci, omci, gci, f2, & ! output
                          dz, cld, clw, cic, radeqvw, radeqvi, & ! input
                          cut, uu3, il1, il2, ilg, lay, ib)       ! control
   !
@@ -29,15 +29,11 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !     *                         note that this means {taucl,omcl,gcl}
   !     *                         merely become scalars.
   !
+  use datcldop3, only :  awl, bwl, cwl, ail, bil, cil
   implicit none
-  !
-  integer :: nbs
-  integer :: nbl
-  parameter (nbs = 4, nbl = 9)
   !
   !     * output data.
   !
-  real, intent(out) , dimension(ilg,lay) :: cldg !< Output cloud fraction in each model layer to be used in radiative transfer \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: omci !< Cloud single scattering albedo \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: gci !< Cloud asymmetry factor \f$[1]\f$
@@ -76,18 +72,6 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !
   !     * local data (scalar)
   !
-  real  :: aws
-  real  :: bws
-  real  :: cws
-  real  :: awl
-  real  :: bwl
-  real  :: cwl
-  real  :: ais
-  real  :: bis
-  real  :: cis
-  real  :: ail
-  real  :: bil
-  real  :: cil
   real  :: wcdw
   real  :: wcdi
   real  :: wclw
@@ -113,10 +97,6 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   integer :: i
   integer :: k
   !
-  common / watop / aws(4,nbs), bws(4,nbs), cws(4,nbs), &
-                  awl(5,nbl), bwl(4,nbl), cwl(4,nbl)
-  common / iceop / ais(3,nbs), bis(4,nbs), cis(4,nbs), &
-                  ail(3,nbl), bil(4,nbl), cil(4,nbl)
   !----------------------------------------------------------------------c
   !     cloud radiative properties for radiation.                        c
   !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single       c
@@ -139,7 +119,6 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !
   do k = 1, lay
     do i = il1, il2
-      cldg(i,k) = cld(i,k)
       if (cld(i,k) <= cut) then
         tauci(i,k)          =  0.0
         omci(i,k)           =  0.0
@@ -190,16 +169,14 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
         tauci(i,k) =  taucl
         omci(i,k)  =  omcl * tauci(i,k)
         f2(i,k)    =  gcl * gcl
-        gci(i,k)   = (gcl - f2(i,k)) / &
-                     (1.0 - f2(i,k))
-        gci(i,k)   =  - 0.5 * (1.0 - uu3 &
-                     * gci(i,k))
+        gci(i,k)   = (gcl - f2(i,k)) / (1.0 - f2(i,k))
+        gci(i,k)   =  - 0.5 * (1.0 - uu3 * gci(i,k))
       end if
     end do
   end do
 
   return
-end
+end subroutine lw_cld_props3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

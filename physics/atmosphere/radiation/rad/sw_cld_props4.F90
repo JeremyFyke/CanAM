@@ -8,7 +8,7 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
                          dz, cld, clw, cic, radeqvw, radeqvi, & ! input
                          taua, tauoma, tauomga, f1, anu, & ! input
                          cldt, rmug, eta, isun, & ! input
-                         mcica, cut, lengath, & ! control
+                         use_mcica, cut, lengath, & ! control
                          il1, il2, ilg, lay, ib)              ! control
   !
   !     * feb 10/2015 - j.li.     new version for gcm18+:
@@ -39,11 +39,8 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   !     *                         note that this means {taucs,omcs,gcs}
   !     *                         merely become internal work arrays.
   !
+  use datcldop3, only :  aws, bws, cws, ais, bis, cis, som, sg
   implicit none
-  !
-  integer :: nbs
-  integer :: nbl
-  parameter (nbs = 4, nbl = 9)
   !
   !     * output data.
   !
@@ -78,7 +75,7 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
 
   real, intent(in) :: cut !< Threshold minimum cloud fraction \f$[1]\f$
 
-  integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
+  logical, intent(in) :: use_mcica   !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
   integer, intent(in) :: lengath !< Number of sunlit atmospheric columns <\f$[1]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -106,23 +103,10 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   real, dimension(ilg,lay) :: gcs
   real, dimension(ilg)     :: vi_taucs
   !
-  real  :: aws
-  real  :: bws
-  real  :: cws
-  real  :: awl
-  real  :: bwl
-  real  :: cwl
-  real  :: ais
-  real  :: bis
-  real  :: cis
-  real  :: ail
-  real  :: bil
-  real  :: cil
   real  :: wcdw
   real  :: wcdi
   real  :: wclw
   real  :: wcli
-  real  :: rew1
   real  :: rew2
   real  :: rew3
   real  :: dg
@@ -138,13 +122,10 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   real  :: y2
   real  :: omsm
   real  :: gsm
-  real  :: som
-  real  :: sg
   real  :: seta
   real  :: x1
   real  :: x2
   real  :: dlt
-  real, dimension(6) :: eta_tab
   real  :: c20
   real  :: c30
   real  :: taucsi
@@ -159,31 +140,25 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   integer :: l
   integer :: lp1
   !
-  common / watop / aws(4,nbs), bws(4,nbs), cws(4,nbs), &
-                  awl(5,nbl), bwl(4,nbl), cwl(4,nbl)
-  common / iceop / ais(3,nbs), bis(4,nbs), cis(4,nbs), &
-                  ail(3,nbl), bil(4,nbl), cil(4,nbl)
-  common / cldsm / som(3,nbs,6), sg(3,nbs,6)
-  !
-  data eta_tab/1.e-08, 1.e-07, 1.e-06, 1.e-05, 1.e-04, 1.e-03/
-  !----------------------------------------------------------------------c
-  !     cloud radiative properties for radiation.                        c
-  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single       c
-  !     scattering albedo, asymmetry factor for solar (infrared).        c
-  !     radeqvw: effective radius(in micrometer) for water cloud         c
-  !     radeqvi: effective radius(in micrometer) for ice cloud           c
-  !     dg: geometry length for ice cloud                                c
-  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)          c
-  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)      c
-  !     ccld: cloud fraction                                             c
-  !     parameterization for water cloud:                                c
-  !     dobbie, etc. 1999, jgr, 104, 2067-2079                           c
-  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.        c
-  !     parameterization for ice cloud:                                  c
-  !     ice cloud optical property based on yang et al. (2012) jas       c
-  !     and a serirs papers by group of u a &m and u wisconsin            c
-  !     dg is the effective diameter                                     c
-  !----------------------------------------------------------------------c
+  real, parameter, dimension(6) :: eta_tab = [1.e-08, 1.e-07, 1.e-06, 1.e-05, 1.e-04, 1.e-03]
+  !----------------------------------------------------------------------
+  !     cloud radiative properties for radiation.
+  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single
+  !     scattering albedo, asymmetry factor for solar (infrared).
+  !     radeqvw: effective radius(in micrometer) for water cloud
+  !     radeqvi: effective radius(in micrometer) for ice cloud
+  !     dg: geometry length for ice cloud
+  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)
+  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)
+  !     ccld: cloud fraction
+  !     parameterization for water cloud:
+  !     dobbie, etc. 1999, jgr, 104, 2067-2079
+  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.
+  !     parameterization for ice cloud:
+  !     ice cloud optical property based on yang et al. (2012) jas
+  !     and a serirs papers by group of u a &m and u wisconsin
+  !     dg is the effective diameter
+  !----------------------------------------------------------------------
   !
   do k = 1, lay
     do i = il1, il2
@@ -203,9 +178,9 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
         dg2  =  dg  * dg
         dg3  =  dg2 * dg
         !
-        !----------------------------------------------------------------------c
-        !     add semi-direct effect inside cloud                              c
-        !----------------------------------------------------------------------c
+        !----------------------------------------------------------------------
+        !     add semi-direct effect inside cloud
+        !----------------------------------------------------------------------
         !
         if (eta(i,k) > 1.e-03 .or. eta(i,k) < 1.e-08) then
           omsm =  0.0
@@ -214,10 +189,8 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
           seta =  log10(eta(i,k)) + 9.
           l    =  int(seta)
           lp1  =  l + 1
-          x1   =  som(1,ib,l) + som(2,ib,l) * radeqvw(i,k) + &
-                 som(3,ib,l) * rew2
-          y1   =  sg(1,ib,l) + sg(2,ib,l) * radeqvw(i,k) + &
-                 sg(3,ib,l) * rew2
+          x1   =  som(1,ib,l) + som(2,ib,l) * radeqvw(i,k) + som(3,ib,l) * rew2
+          y1   =  sg(1,ib,l) + sg(2,ib,l) * radeqvw(i,k) + sg(3,ib,l) * rew2
           if (lp1 <= 6) then
             x2 =  som(1,ib,lp1) + som(2,ib,lp1) * radeqvw(i,k) + &
                  som(3,ib,lp1) * rew2
@@ -227,8 +200,7 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
             x2 =  0.
             y2 =  0.
           end if
-          dlt  = (eta(i,k) - eta_tab(l)) / &
-                 (eta_tab(lp1) - eta_tab(l))
+          dlt  = (eta(i,k) - eta_tab(l)) / (eta_tab(lp1) - eta_tab(l))
           omsm =  x1 + dlt * (x2 - x1)
           gsm  =  y1 + dlt * (y2 - y1)
         end if
@@ -241,12 +213,10 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
         gsw   = cws(1,ib) + cws(2,ib) * radeqvw(i,k) + &
                 cws(3,ib) * rew2 + cws(4,ib) * rew3 + gsm
         !
-        tausi = wcli * ( ais(1,ib) + ais(2,ib) / dg + &
-                ais(3,ib) / dg2)
+        tausi = wcli * ( ais(1,ib) + ais(2,ib) / dg + ais(3,ib) / dg2)
         omsi  = 1.0 - (bis(1,ib) + bis(2,ib) * dg + &
                 bis(3,ib) * dg2 + bis(4,ib) * dg3)
-        gsi   = cis(1,ib) + cis(2,ib) * dg + cis(3,ib) * dg2 + &
-                cis(4,ib) * dg3
+        gsi   = cis(1,ib) + cis(2,ib) * dg + cis(3,ib) * dg2 + cis(4,ib) * dg3
         !
         taucs(i,k)  =  tausw + tausi
         if (taucs(i,k) > 0.) then
@@ -274,25 +244,24 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
       j = isun(i)
       cldg(i,k) = cld(j,k)
       !
-      !----------------------------------------------------------------------c
-      !     scaling the cloud optical properties                             c
-      !----------------------------------------------------------------------c
+      !----------------------------------------------------------------------
+      !     scaling the cloud optical properties
+      !----------------------------------------------------------------------
       !
       taucsi                 =  taucs(j,k)
       if (cldg(i,k) >= cut) then
         vi_taucsm           =  vi_taucs(i)
         vi_taucs(i)         =  vi_taucs(i) + taucsi
-        if (mcica == 0) then
+        if (.not. use_mcica) then
           rmugfac           =  (2.0 - rmug(i)) ** 0.40
           anufac            =  1.0 / (1.0 + 5.68 * anu(j,k) ** 1.4)
           x                 =  taucsi + 9.2 * sqrt(vi_taucsm)
-          taucsg(i,k)       =  taucsi / (1.0 + 0.185 * &
-                              x * rmugfac * anufac)
+          taucsg(i,k)       =  taucsi / (1.0 + 0.185 * x * rmugfac * anufac)
         else
           taucsg(i,k)       =  taucsi
         end if
         if (cldt(j) > 0.) then
-          x_cas = max(min(cldg(i,k)/cldt(j),1.),0.)
+          x_cas = max(min(cldg(i,k) / cldt(j),1.),0.)
         else
           x_cas = 0.0
         end if
@@ -316,10 +285,10 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   end do
 
   return
-end
+end subroutine sw_cld_props4
 !> \file
 !> !! Computation of cloud solar optical properties. It contains three parts:
-!! 1. Parameterization for solar optical properties based on effective 
+!! 1. Parameterization for solar optical properties based on effective
 !! radius and cloud liquid (ice) water contents, the effective
 !! variance is fixed, which shown in \cite Dobbie1999 for liquid clouds and
 !! \cite Yang2013 for ice clouds.

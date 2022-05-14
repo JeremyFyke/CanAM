@@ -3,8 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
-                   il1, il2, ilg, lay, lev)
+subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, levc, cut, il1, il2, ilg, lay, lev)
   !
   !     * dec 05/07 - k.vonsalzen/ new version for gcm15g:
   !     *             m.lazare.    - calculation of "anu" moved out to
@@ -19,7 +18,6 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Level of the highest cloud level over longitude loop \f$[1]\f$
-  integer, intent(inout) :: maxc ! Topmost cloud level \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg,lay) :: cldmin !< Minimum cloud fraction for each cloud block \f$[1]\f$
   real, intent(inout), dimension(ilg,lay) :: cldmax !< Maximum cloud fraction for each cloud block \f$[1]\f$
@@ -27,7 +25,6 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
   real, intent(inout), dimension(ilg,10)  :: a1 !< Parameters for cloud overlap \f$[1]\f$
   !
   integer, intent(inout), dimension(ilg,lay) :: nblk !< Number of cloud blocks accounted from the surface \f$[1]\f$
-  integer, intent(inout), dimension(ilg)     :: nct  !< Level of the highest cloud level at local column \f$[1]\f$
   integer, intent(inout), dimension(ilg,lay) :: levc !< Level of the highest cloud level over longitude loop \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -52,7 +49,6 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
   !     * internal work arrasy.
   !
   integer, dimension(ilg) :: intg1
-  integer, dimension(ilg) :: intg2
   real, parameter :: alf = - 3.e-05
   !
   integer :: i
@@ -69,18 +65,7 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
   !     for gaseous calculation
   !----------------------------------------------------------------------
   !
-  do i = il1, il2
-    intg1(i) =  0
-    intg2(i) =  0
-    nct(i)   =  lev
-  end do ! loop 10
-  !
-  !----------------------------------------------------------------------
-  !     determine the highest cloud location. nct is the upper level of
-  !     the highest cloud,
-  !----------------------------------------------------------------------
-  !
-  maxc = lev
+  intg1(:) = 0.0
   !
   do k = 1, lay
     km1 = k - 1
@@ -99,16 +84,12 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
         else
           cldmax(i,k) =  max (cldmax(i,km1), cld(i,k))
         end if
-        !
-        intg2(i)      =  intg2(i) + 1
-        if (intg2(i) == 1) nct(i) = k
       end if
       !
     end do ! loop 20
   end do ! loop 25
   !
   do i = il1, il2
-    maxc       =  min (nct(i), maxc)
     levc(i,1)  =  0
     levc(i,2)  =  0
     a1(i,1)    =  0.
@@ -122,7 +103,6 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, nct, levc, cut, maxc, &
   !     determine the total cloud fractions looking from top and surface
   !     for one cloud block (a cloud occupy several layers, choose the
   !     minimum value of nu for the block.
-  !     nct is the top level number for the highest cloud
   !----------------------------------------------------------------------
   !
   do k = 2, lev

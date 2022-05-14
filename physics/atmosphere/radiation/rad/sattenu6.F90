@@ -45,34 +45,14 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   !     dt:    layer temperature - 250 k                                 c
   !     dt0:   temperature in moon layer - 250 k                         c
   !----------------------------------------------------------------------c
+  use ckdsw4, only : cs1o21, cs1o2gh3, cs1o3, cs1o3gh, &
+                     cs2o2gh, cs3co2gh, cs4ch4gh, cs4co2gh, ntl
   implicit none
-  real :: cs1o21
-  real :: cs1o2gh3
-  real, dimension(3,6) :: cs1o3
-  real, dimension(3,3) :: cs1o3gh
-  real, dimension(5,28) :: cs2h2ogh
-  real, dimension(5,28,3) :: cs2o2gh
-  real, dimension(5,28,4) :: cs3co2gh
-  real, dimension(5,28,2) :: cs3h2ogh
-  real, dimension(5,28) :: cs4ch4gh
-  real, dimension(5,28,6) :: cs4co2gh
-  real, dimension(5,28,6) :: cs4h2ogh
-  real :: dto3
-  real, dimension(6) :: gws1
-  real, dimension(3) :: gws1gh
-  real, dimension(4) :: gws2gh
-  real, dimension(4) :: gws3gh
-  real, dimension(9) :: gws4gh
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: im
-  integer :: isl
-  integer :: ntl
-  real :: tau
   !
   real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar \f$[1]\f$
   real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle \f$[1]\f$
@@ -100,18 +80,24 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /bands1/ gws1, cs1o3, cs1o21
+  real :: dto3
+  integer :: i
+  integer :: im
+  integer :: isl
+  real :: tau
+  real, pointer, dimension(:, :) :: coeff
   !
-  common /bands1gh/ gws1gh, cs1o3gh, cs1o2gh3
-  common /bands2gh/ gws2gh, cs2h2ogh, cs2o2gh
-  common /bands3gh/ gws3gh, cs3h2ogh, cs3co2gh
-  common /bands4gh/ gws4gh, cs4h2ogh, cs4co2gh, cs4ch4gh
-  !
-  !     * number of vertical levels in absorber pressure-based coefficient
-  !     * array.
-  !
-  data ntl /28/
   !=======================================================================
+  !
+  !     * set the radiative effect of the moon layer to one (full
+  !     * transmission).
+  !
+  do i = il1, il2
+    atten(i) =  1.0
+  end do
+
+  return
+  !
   if (ib == 1) then
     if (gh) then
       if (ig == 3) then
@@ -159,13 +145,15 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     else
       im = ig - 1
       isl = 1
-      call attenue5 (atten, cs2o2gh(1,1,im), o2, dp, dip, dt, &
+      coeff => cs2o2gh(:, :, im)
+      call attenue5 (atten, coeff, o2, dp, dip, dt, &
                      dt0, rmu, inpt, ntl, isl, il1, il2, ilg)
     end if
     !
   else if (ib == 3) then
     isl = 1
-    call attenue5 (atten, cs3co2gh(1,1,ig), co2, dp, dip, dt, dt0, &
+    coeff => cs3co2gh(:, :, ig)
+    call attenue5 (atten, coeff, co2, dp, dip, dt, dt0, &
                    rmu, inpt, ntl, isl, il1, il2, ilg)
     !
   else if (ib == 4) then
@@ -175,7 +163,8 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       if (ig == 5)  im =  ig - 1
       if (ig == 7)  im =  ig - 2
       if (ig == 9)  im =  ig - 3
-      call attenue5 (atten, cs4co2gh(1,1,im), co2, dp, dip, dt, &
+      coeff => cs4co2gh(:, :, im)
+      call attenue5 (atten, coeff, co2, dp, dip, dt, &
                      dt0, rmu, inpt, ntl, isl, il1, il2, ilg)
     else if (ig == 4) then
       call attenue5 (atten, cs4ch4gh, ch4, dp, dip, dt, dt0, rmu, &
@@ -187,16 +176,9 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     end if
   end if
   !
-  !     * set the radiative effect of the moon layer to one (full
-  !     * transmission).
-  !
-  do i = il1, il2
-    atten(i) =  1.0
-  end do
-  !
   return
-end
+end subroutine sattenu6
 !> \file
-!>  Calculation of solar attenuation above the model top level. for  
-!! band1 only o3 and o2 are considered, the contribution of other   
+!>  Calculation of solar attenuation above the model top level. for
+!! band1 only o3 and o2 are considered, the contribution of other
 !! gases is small. for band 3 and 4, co2 is considered for gh.

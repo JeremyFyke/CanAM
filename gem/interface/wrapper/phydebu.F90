@@ -199,12 +199,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call toplw(hybm, ptoit, p_nk-1)
 !
-!     * define radiation constants and data here.
-!
-   call ckdsw4
-   call ckdlw4
-   call datcldop3
-!
 !     * initialize aerosol properties and set up pla calculations.
 !
    if (phys_options%pla) then

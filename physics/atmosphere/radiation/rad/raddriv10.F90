@@ -15,14 +15,16 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt, &
                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q,        &
                      co2, ch4, an2o, f11, f12, f113, f114, &
-                     cld, anu, eta, switch_mam, salb, csal, pressg, gt, &
-                     o3top, rmu, solv, vstau, vsssa, vsg, vsabs, &
+                     cld, anu, eta, switch_mam, &
+                     salb, csal, pressg, gt, o3top, rmu, solv, &
+                     vstau, vsssa, vsg, vsabs, &
                      exta, exoma, exomga, fa, absa, &
-                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub,  &
-                     ncldy, salbt, csalt, em0t, gtt, faret, colnum_sw, colnum_lw, &
-                     max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, lay, &
-                     lev, nxloc, ntile, solar_c, cldwatmin, ivers, jlat, &
-                     kount, mcica, iradforce, irad_flux_profs, iactive_rt, &
+                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
+                     salbt, csalt, em0t, gtt, faret, &
+                     colnum_sw, colnum_lw, max_sam, iseedrow, &
+                     lcsw, lclw, il1, il2, ilg, lay, lev, lev1, nxloc, ntile, &
+                     cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c,  &
+                     use_mcica, lradforce, lrad_flux_profs, iactive_rt, &
                      itilerad, lrefract, l_zero_lwsrc )
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
@@ -137,29 +139,33 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     *               j.li/
   !     *               p.vaillancourt.
   !
-  use psizes_19, only: nbs, nbl
-  use sdet_mod, only : rrsq
-
+  use ckdsw4, only : gws1, gws1gh, gws2, gws2gh, gws3, gws3gh, gws4, gws4gh
   implicit none
+
   real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+  real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
+                                !< (due eccentricc orbit) to the current value \f$[unitless]\f$
+  real, intent(in) :: solar_c   !< Solar constant \f$[unitless]\f$
   integer, intent(in) :: iactive_rt
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: iradforce
-  integer, intent(in) :: irad_flux_profs
   integer, intent(in) :: itilerad
   integer, intent(in) :: ivers
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lev1 !< Index of topmost layer for full l/w radiation \f$[unitless]\f$
   integer, intent(in) :: max_sam
-  integer, intent(in) :: mcica  !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
+  integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   logical, intent(in) :: switch_mam
-  real, intent(in) :: solar_c
+  logical, intent(in) :: lradforce
+  logical, intent(in) :: lrad_flux_profs
+  logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
   !
   !     * output arrays.
   !
@@ -290,7 +296,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(in), dimension(ilg,lay,nxloc) :: cic_sub !< Subgrid-scale ice water content \f$[gram/m^2]\f$
   integer, intent(in), dimension(ilg)        :: ncldy !< Number of subgrid-scale cloudy columns \f$[1]\f$
   !
-  !     * radiative flux profiles under control of "irad_flux_profs"
+  !     * radiative flux profiles under control of "lrad_flux_profs"
   !
   !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
   !--- upward and downward
@@ -348,15 +354,12 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer :: kp1
   integer :: l
   integer :: lengath
-  integer :: lev1
   integer :: m
-  integer :: maxc
   integer :: mcont
   real :: pgw
   real :: qmr
   real :: rgw
   real :: scale_x
-  real :: solarc
   real :: tau
   real :: tran0
   real :: ubeta0
@@ -499,11 +502,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     * band information.
   !
   real, dimension(nbl) :: sfinptl
-  integer, parameter, dimension(nbs) :: kgs = [6, 4, 6, 4]
-  integer, parameter, dimension(nbl) :: kgl = [1, 1, 2, 5, 2, 3, 3, 6, 4]
+  integer, parameter, dimension(4) :: kgs = [6, 4, 6, 4]
+  integer, parameter, dimension(9) :: kgl = [1, 1, 2, 5, 2, 3, 3, 6, 4]
   !     * for maximum height about 0.005 mb (100 km).
-  integer, parameter, dimension(nbs) :: kgsgh = [3, 4, 4, 9]
-  integer, parameter, dimension(nbl) :: kglgh = [5, 1, 3, 5, 4, 0, 7, 3, 6]
+  integer, parameter, dimension(4) :: kgsgh = [3, 4, 4, 9]
+  integer, parameter, dimension(9) :: kglgh = [5, 1, 3, 5, 4, 0, 7, 3, 6]
   !
   !----------------------------------------------------------------------
   !     this code can be extended to about 100 km, if the model top level
@@ -533,9 +536,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, parameter :: qmin = 2.e-6
 
   real, dimension(4) :: band_gw
-  common /swband/ band_gw
-  !
-  common /itoplw/ lev1
   !
   !=======================================================================
   real, parameter :: pi =  3.1415926
@@ -554,8 +554,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     1356.0300, the solar fractions for each band are set in gasopts2
   !----------------------------------------------------------------------
   !
-  solarc                    =  solar_c
-  fracs                     =  rrsq * solarc / specirr
+  fracs                     =  rrsq * solar_c / specirr
   x                         =  fracs / pi
   !
   sfinptl(1)                =  3.67839 * x
@@ -713,15 +712,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !----------------------------------------------------------------------
   !
   call initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
-                      maxng, ivers, iradforce, max_sam)
+                      maxng, ivers, lradforce, max_sam)
   !
   !----------------------------------------------------------------------
   !     calculate the cloud parameters for swtran and lwtran
   !     reusing inptg, inptmg, tauomgc space
   !----------------------------------------------------------------------
   !
-  call cldifm5(cldm, tauomgc, cld, a1, nblk, nct, inptmg, cut, maxc, &
-               il1, il2, ilg, lay, lev)
+  call cldifm5(cldm, tauomgc, cld, a1, nblk, inptmg, cut, il1, il2, ilg, lay, lev)
   !
   !----------------------------------------------------------------------
   !     determination of the interpretation points in pressure. inpt for
@@ -770,6 +768,16 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
     reflt (il1:il2,1:ntile,1:2,1:lev) = 0.0
     trant (il1:il2,1:ntile,1:2,1:lev) = 0.0
     !
+    ! NOTE: Using 'band_gw' directly from the ckdsw4 module changes the bit-pattern;
+    !       add direct computation until next development cycle.
+    !--------------------------------------------------------------------
+    ! compute the total energy incident at toa in each of the solar bands
+    !--------------------------------------------------------------------
+    band_gw(1) = sum(gws1(:)) + sum(gws1gh(:))
+    band_gw(2) = sum(gws2(:)) + sum(gws2gh(:))
+    band_gw(3) = sum(gws3(:)) + sum(gws3gh(:))
+    band_gw(4) = sum(gws4(:)) + sum(gws4gh(:))
+    !
     do i = il1, il2
       fslo(i)                 =  11.9096 * rmu(i) * fracs
       !
@@ -804,7 +812,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       end do
     end do
 
-    if (irad_flux_profs /= 0) then
+    if (lrad_flux_profs) then
       ! initialize radiative flux profiles to zero
       do l = 1, lay + 2
         do il = il1, il2
@@ -883,7 +891,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         end if
         !
         a1g(i,12)               =  a1(j,12)
-        nctg(i)                 =  nct(j)
         flxu(i,lev)             =  0.0
         flxd(i,lev)             =  0.0
         pfullg(i,lev)           =  pfull(j,lev)
@@ -1064,7 +1071,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               if (ind1 > ncldy(i)) ind1 = ncldy(i)
               if (ind1 < 1)        ind1 = 1
               ran_index(i) = ind1
-              if (iradforce /= 0) then ! radiative forcing on
+              if (lradforce) then ! radiative forcing on
                 if (iactive_rt == 1) then ! interactive computation
                   colnum_sw(i,icolumn) = ind1
                 else           ! diagnostic computation
@@ -1092,14 +1099,12 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               end do          ! k
             end do             ! i
             !-----------------------------------------------------------------
-            ! compute nct and maxc for the selected subcolumns.
+            ! compute nct for the selected subcolumns.
             !-----------------------------------------------------------------
             do i = il1,il2
               nct(i)       = lev
               tmp_count(i) = 0
             end do             ! i
-
-            maxc = lev
 
             do k = 1, lay
               do i = il1, il2
@@ -1112,10 +1117,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end if
               end do          ! i
             end do             ! k
-
-            do i = il1, il2
-              maxc =  min (nct(i), maxc)
-            end do
             !
             !------------------------------------------------------------------
             ! compute the shortwave cloud properties for this wavelength band
@@ -1127,7 +1128,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                                dz, cf_mcica, lwc, iwc, rel, rei, & ! input
                                taua, tauoma, tauomga, f1, anu, & ! input
                                cldt, rmug, eta, isun, & ! input
-                               mcica, cut, lengath, il1, il2, ilg, lay, ib) ! control
+                               use_mcica, cut, lengath, il1, il2, ilg, lay, ib) ! control
             !
             do k = 1, ntile
               do i = il1g, il2g
@@ -1297,7 +1298,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 fsscb(j,ib)         =  fsscb(j,ib) + tran(i,1,lev) * a1(i,2)
               end do ! loop 350
 
-              if (irad_flux_profs /= 0) then
+              if (lrad_flux_profs) then
                 do i = il1g, il2g
                   j = isun(i)
                   a1(i,2) =  rgw * rmu(j)
@@ -1310,7 +1311,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   fscu(j,2) = fscu(j,2) + refl(i,1,1) * a1(i,2)
                   fscd(j,2) = fscd(j,2) + tran(i,1,1) * a1(i,2)
                 end do ! i
-              end if ! irad_flux_profs
+              end if ! lrad_flux_profs
               !
               !----------------------------------------------------------------
               ! Heating rate calculation. For stability in calculation, each
@@ -1339,7 +1340,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                                      dp(i,k)
                   end if
                   !
-                  if (irad_flux_profs /= 0) then
+                  if (lrad_flux_profs) then
                     fscu(j,kp1 + 1) = fscu(j,kp1 + 1) + refl(i,1,kp1) * a1(i,2)
                     fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
                   end if
@@ -1389,7 +1390,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   a1(i,4)           =  a1(i,4) - x * refl(i,2,1)
                 end do ! loop 380
               end if
-
+              !
               if (switch_mam) then
                 !
                 !--------------------------------------------------------------
@@ -1615,7 +1616,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 !
               end do ! loop 430
 
-              if (irad_flux_profs /= 0) then
+              if (lrad_flux_profs) then
                 do i = il1g, il2g
                   j = isun(i)
                   a1(i,2) =  rgw * rmu(j)
@@ -1645,7 +1646,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                                         max(dfnetc,0.) / dpg(i,k)
                   end if
                   !
-                  if (irad_flux_profs /= 0) then
+                  if (lrad_flux_profs) then
                     fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
                   end if
 
@@ -1893,7 +1894,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         end do
       end do ! loop 495
       !
-      if (irad_flux_profs /= 0) then
+      if (lrad_flux_profs) then
         do k = 1, lev
           do i = il1g, il2g
             j = isun(i)
@@ -1925,7 +1926,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             hrsc(j,k) = hrs(j,k)
           end do
         end do
-      end if ! end conditional on switch_mam
+      end if ! switch_mam
     end if
   end if
   !     (lcsw)
@@ -2107,7 +2108,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             if (ind1 > ncldy(i)) ind1 = ncldy(i)
             if (ind1 < 1)        ind1 = 1
             ran_index(i) = ind1
-            if (iradforce /= 0) then ! radiative forcing on
+            if (lradforce) then ! radiative forcing on
               if (iactive_rt == 1) then ! interactive computation
                 colnum_lw(i,icolumn) = ind1
               else           ! diagnostic computation
@@ -2135,14 +2136,12 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             end do        ! k
           end do           ! i
           !----------------------------------------------------------------------
-          ! compute nct and maxc for the selected subcolumns.
+          ! compute nct for the selected subcolumns.
           !----------------------------------------------------------------------
           do i = il1,il2
             nct(i)       = lev
             tmp_count(i) = 0
-          end do            ! i
-
-          maxc = lev
+          end do
 
           do k = 1, lay
             do i = il1, il2
@@ -2153,17 +2152,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 nct(i) = k
                 tmp_count(i) = tmp_count(i) + 1
               end if
-            end do         ! i
-          end do            ! k
-
-          do i = il1, il2
-            maxc =  min (nct(i), maxc)
+            end do
           end do
           !
           !          * compute the longwave cloud properties for this
           !          * wavelength band.
           !
-          call lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
+          call lw_cld_props3(tauci, omci, gci, f2, & ! output
                              dz, cf_mcica, lwc, iwc, rel, rei, & ! input
                              cut, uu3, il1, il2, ilg, lay, ib) ! control
           !
@@ -2176,7 +2171,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             call lwtran_mcica2(reflt, trant, &
                                c1, tauci, omci, gci, f2, taua, &
                                taug, bf, bst, urbf, o3g, em0tl, &
-                               cldg, nct, lev1, cut, maxc, itile, &
+                               cf_mcica, nct, lev1, cut, itile, &
                                il1, il2, ilg, lay, lev, ntile)
 
             !
@@ -2259,7 +2254,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end if
                 !
 
-                if (irad_flux_profs /= 0) then
+                if (lrad_flux_profs) then
                   flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
                   flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
                 end if
@@ -2271,7 +2266,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               flxu(i,lev)         =  flxu(i,lev) + refl(i,2,lev) * pgw
               flxd(i,lev)         =  flxd(i,lev) + tran(i,2,lev) * pgw
 
-              if (irad_flux_profs /= 0) then
+              if (lrad_flux_profs) then
                 flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
                 flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
               end if
@@ -2312,7 +2307,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   flxu(i,k)       =  flxu(i,k) + refl(i,2,lev1) * pgw
                   flxd(i,k)       =  flxd(i,k) + c1(i) * pgw
                   !
-                  if (irad_flux_profs /= 0) then
+                  if (lrad_flux_profs) then
                     flcu(i,kp1) = flcu(i,kp1) + refl(i,1,lev1) * pgw
                     flcd(i,kp1) = flcd(i,kp1) + c1(i) * pgw
                   end if
@@ -2320,7 +2315,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end do ! loop 670
               end do ! loop 680
             end if
-            if (irad_flux_profs /= 0) then
+            if (lrad_flux_profs) then
               do i = il1, il2
                 ! top of atmosphere
                 flcu(i,1) = flcu(i,1) + refl(i,1,lev1) * pgw
@@ -2432,7 +2427,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             !
             call lwtragh4(reflt, trant, &
                           c2, tauci, omci, taua, taug, &
-                          bf, urbf, cldg, em0tl, bst, itile, cut, &
+                          bf, urbf, cf_mcica, em0tl, bst, itile, cut, &
                           il1, il2, ilg, lay, lev, ntile)
             !
             !----------------------------------------------------------------------
@@ -2497,7 +2492,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               do i = il1, il2
                 flxu(i,k)       =  flxu(i,k) + refl(i,2,k) * pgw
                 flxd(i,k)       =  flxd(i,k) + tran(i,2,k) * pgw
-                if (irad_flux_profs /= 0) then
+                if (lrad_flux_profs) then
                   flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
                   flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
                 end if
@@ -2560,7 +2555,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             do i = il1, il2
               flxu(i,lev)       =  flxu(i,lev) + refl(i,2,lev) * pgw
               flxd(i,lev)       =  flxd(i,lev) + tran(i,2,lev) * pgw
-              if (irad_flux_profs /= 0) then
+              if (lrad_flux_profs) then
                 flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
                 flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
                 flcu(i,1) = flcu(i,1) + toa_olr(i,1) * pgw
@@ -2719,9 +2714,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      + hrlch4(i,k) + hrln2o(i,k)
         end do
       end do
-    end if ! end conditional on switch_mam
+    end if ! switch_mam
     !
-    if (irad_flux_profs /= 0) then
+    if (lrad_flux_profs) then
       do k = 1, lev
         kp1 = k + 1
         do i = il1, il2

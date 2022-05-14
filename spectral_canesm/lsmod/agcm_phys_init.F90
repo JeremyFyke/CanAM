@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
  subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, mcica
+  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
   use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
@@ -83,16 +83,8 @@
   !
   call toplw(shb, ptoit, ilev)
   !
-  !     * define radiation constants and data here. note that for time-
-  !     * varying constants, one can use these as values at kount=0, then
-  !     * modify in time at start of section 2, based on values of kount,delt.
+  !     * initialize aerosol properties and set up pla calculations.
   !
-  call ckdsw4
-  call ckdlw4
-  call datcldop3
-!
-!     * initialize aerosol properties and set up pla calculations.
-!
   if (phys_options%pla) then
       call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
   end if

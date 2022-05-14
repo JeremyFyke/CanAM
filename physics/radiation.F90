@@ -17,7 +17,7 @@
                       saverad, savebeg, save3hr, il1, il2, lev)
 
   use times_mod,        only : delt
-  use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, mcica, levoz, levsa, ioztyp, &
+  use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
                                nrfp, nxloc, ipph, ipph_re, ioverlap, ivers, max_sam
   use phys_consts,      only : grav, cpres
   use solvar,           only : solv
@@ -26,6 +26,7 @@
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
+  use sdet_mod,         only : rrsq
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
@@ -34,6 +35,7 @@
                                ioco, iocy, issa, issc, idua, iduc
   use tileinfo_mod,     only : iowat, iosic
   use strat_aerosol_mod, only: strat_aerosol_optics
+  use aerosols_optics_mod, only: aerosols_optics
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -73,7 +75,7 @@
   real,    intent(in), dimension(ilg,ilev+1)       :: shtj !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: shj  !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: dshj !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)         :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
+  real,    intent(in), dimension(ilg,ilev)         :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: dz    !<
 
   real,    intent(in), dimension(ilg)              :: dlonrow !< Longitide \f$[degrees]\f$
@@ -91,7 +93,7 @@
 
   real,    intent(in),   dimension(ilg)            :: radj   !< Latitude \f$[radians]\f$
 
-  real,   dimension(ilg,ilev,idimr)   :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
+  real,    dimension(ilg,ilev,idimr)   :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
 
   real,    dimension(ilg,ilev)       :: ozphs !<
   real,    dimension(ilg)            :: oztop !<
@@ -291,8 +293,6 @@
   integer :: iactive_rt
   integer :: ii
   integer :: il
-  integer :: irad_flux_profs
-  integer :: iradforce
   integer :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer :: itilerad
   integer :: jk
@@ -309,6 +309,12 @@
   !
   real, dimension(nbs), parameter :: sun = [0.46288996, 0.32269499, 0.18182821, 0.032586781]
   !
+  integer :: lev1
+  !
+  !     * common blocks to hold index of topmost layer for full l/w radiation.
+  !
+  common /itoplw/ lev1
+
   integer :: iswath !<
   integer :: nsubcol
   integer, dimension(ilg)            :: iceres !<
@@ -328,10 +334,10 @@
                 pa%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
-                il1, il2, ilg, ilev, lev,ipam)
+                il1, il2, ilg, ilev, lev, ipam)
   !
   call calcanu2 (anu, & ! output
-                 ccld, qcwvar, il1, il2, ilg, ilev, mcica)  ! input
+                 ccld, qcwvar, il1, il2, ilg, ilev, phys_options%use_mcica)  ! input
   !
   if (phys_options%gas_chem) then
   ! * Save cloud fractions for chemistry in case radiation is not called
@@ -492,17 +498,6 @@
        end if
     end if
     !
-    if (phys_diag%radforce) then
-      iradforce = 1
-    else
-      iradforce = 0
-    end if
-    if (phys_diag%rad_flux_profs) then
-      irad_flux_profs = 1 ! save radiative flux profiles
-    else
-      irad_flux_profs = 0 ! Don't save radiative flux profiles
-    end if
-
     iactive_rt = 1
     !
     if (phys_options%pla) then
@@ -620,36 +615,38 @@
     !
     itilerad=1
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
-    call raddriv10(pa%hrsrow, pa%hrlrow, pa%hrscrow, pa%hrlcrow, &
-                   hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row, &
-                   hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow, &
-                   pa%fsaurol, pa%fsadrol, pa%flaurol, pa%fladrol, &
-                   pa%fscurol, pa%fscdrol, pa%flcurol, pa%flcdrol, &
-                   pa%fsgrol, pa%fsdrol, pa%fsfrol, pa%fsvrol,     &
-                   pa%fsirol, pa%fdlrol, pa%flgrol, pa%fdlcrol,    &
-                   pa%csbrol, pa%clbrol, pa%fsrrol, pa%fsrcrol,    &
-                   pa%olrrol, pa%olrcrol, pa%parrol, pa%csdrol,    &
-                   pa%csfrol, pa%fslorol, pa%fsamrol, pa%flamrol,  &
-                   pa%fsorol, pa%fsdbrol, pa%fsfbrol, pa%csdbrol,  &
-                   pa%csfbrol, pa%fssbrol,pa%fsscbrol,pa%wrkarol,  &
-                   pa%wrkbrol, pa%fsgrot, pa%fsdrot, pa%fsfrot,    &
-                   pa%fsvrot, pa%fsirot, pa%fdlrot, pa%flgrot,     &
-                   pa%fdlcrot, pa%csbrot, pa%clbrot, pa%csdrot,    &
-                   pa%csfrot, pa%fsdbrot, pa%fsfbrot, pa%csdbrot,  &
-                   pa%csfbrot, pa%fssbrot, pa%fsscbrot, &
-                   pa%tbndrol, shtj, tfrow, shj, delp, dz, unotnd, ozphs, &
-                   qc, co2rox, ch4rox, n2orox, &
-                   f11rox, f12rox, f113rox, f114rox, &
-                   ccld, anu, eta, phys_options%mam, &
-                   pa%salbrol, pa%csalrol, pressg, pa%gtrow, oztop, &
-                   pa%cszrol, solv, vstau, vsssa, vsg, vsabs, &
-                   exta, exoma, exomga, fa, absa, &
-                   pa%emisrow, pa%cldtrol, rel_sub, rei_sub, &
-                   clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,  &
-                   pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
-                   max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,     &
-                   lev, nxloc, im, solar_c, cldwatmin, ivers, jlat,  kount, &
-                   mcica, iradforce, irad_flux_profs, iactive_rt, itilerad, &
+    call raddriv10(pa%hrsrow, pa%hrlrow, pa%hrscrow, pa%hrlcrow,             &
+                   hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,      &
+                   hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow,      &
+                   pa%fsaurol, pa%fsadrol, pa%flaurol, pa%fladrol,           &
+                   pa%fscurol, pa%fscdrol, pa%flcurol, pa%flcdrol,           &
+                   pa%fsgrol, pa%fsdrol, pa%fsfrol, pa%fsvrol,               &
+                   pa%fsirol, pa%fdlrol, pa%flgrol, pa%fdlcrol,              &
+                   pa%csbrol, pa%clbrol, pa%fsrrol, pa%fsrcrol,              &
+                   pa%olrrol, pa%olrcrol, pa%parrol, pa%csdrol,              &
+                   pa%csfrol, pa%fslorol, pa%fsamrol, pa%flamrol,            &
+                   pa%fsorol, pa%fsdbrol, pa%fsfbrol, pa%csdbrol,            &
+                   pa%csfbrol, pa%fssbrol,pa%fsscbrol,pa%wrkarol,            &
+                   pa%wrkbrol, pa%fsgrot, pa%fsdrot, pa%fsfrot,              &
+                   pa%fsvrot, pa%fsirot, pa%fdlrot, pa%flgrot,               &
+                   pa%fdlcrot, pa%csbrot, pa%clbrot, pa%csdrot,              &
+                   pa%csfrot, pa%fsdbrot, pa%fsfbrot, pa%csdbrot,            &
+                   pa%csfbrot, pa%fssbrot, pa%fsscbrot, pa%tbndrol,          &
+                   shtj, tfrow, shj, delp, dz, unotnd,                       &
+                   ozphs, qc, co2rox, ch4rox, n2orox,                        &
+                   f11rox, f12rox, f113rox, f114rox,                         &
+                   ccld, anu, eta, phys_options%mam,                         &
+                   pa%salbrol, pa%csalrol, pressg, pa%gtrow, oztop,          &
+                   pa%cszrol, solv, vstau, vsssa, vsg, vsabs,                &
+                   exta, exoma, exomga, fa, absa,                            &
+                   pa%emisrow, pa%cldtrol,                                   &
+                   rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                &
+                   pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot, &
+                   colnum_sw, colnum_lw, max_sam, iseedrow,                  &
+                   lcsw, lclw, il1, il2, ilg, ilev, lev, lev1, nxloc, im,    &
+                   cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c,   &
+                   phys_options%use_mcica, phys_diag%radforce,               &
+                   phys_diag%rad_flux_profs, iactive_rt, itilerad,           &
                    phys_options%solar_refraction, phys_options%zero_thermal_source)
     !
     if (phys_diag%use_cosp) then
@@ -988,37 +985,38 @@
           end if
 
           itilerad = 1
-
-          call raddriv10 (pa_hrsrow_r, pa_hrlrow_r, pa_hrscrow_r, pa_hrlcrow_r,&
-               hrsh2orow_r, hrso3row_r, hrsco2row_r, hrso2row_r,  hrsch4row_r, &
-               hrlh2orow_r, hrlo3row_r, hrlco2row_r, hrlch4row_r, hrln2orow_r, &
-               pa_fsaurol_r, pa_fsadrol_r, pa_flaurol_r, pa_fladrol_r, &
-               pa_fscurol_r, pa_fscdrol_r, pa_flcurol_r, pa_flcdrol_r, &
-               pa_fsgrol_r,  fsdrol_r,     fsfrol_r,     fsvrol_r, &
-               fsirol_r,     pa_fdlrol_r,  pa_flgrol_r,  pa_fdlcrol_r, &
-               pa_csbrol_r,  pa_clbrol_r,  pa_fsrrol_r,  pa_fsrcrol_r, &
-               pa_olrrol_r,  pa_olrcrol_r, parrol_r,     csdrol_r,     &
-               csfrol_r,     pa_fslorol_r, fsamrol_r,    flamrol_r,    &
-               pa_fsorol_r,  fsdbrol_r,    fsfbrol_r,    csdbrol_r,    &
-               csfbrol_r,    fssbrol_r,    fsscbrol_r,   wrkarol_r,    &
-               wrkbrol_r,    pa_fsgrot_r,  fsdrot_r,     fsfrot_r,     &
-               fsvrot_r,     fsirot_r,     fdlrot_r,     pa_flgrot_r,  &
-               fdlcrot_r,    pa_csbrot_r,  pa_clbrot_r,  csdrot_r,     &
-               csfrot_r,     fsdbrot_r,    fsfbrot_r,    &
-               csdbrot_r,    csfbrot_r,    fssbrot_r,    fsscbrot_r,   &
-               tbndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs,&
-               qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox, &
-               ccld, anu, eta, phys_options%mam, &
-               pa%salbrol, pa%csalrol, pressg, pa%gtrow, &
-               oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs, &
-               exta, exoma, exomga, fa, absa, &
-               pa%emisrow, pa%cldtrol, rel_sub, rei_sub,    &
-               clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,        &
-               pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
-               max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,     &
-               lev, nxloc, im, solar_c_t, cldwatmin, ivers, jlat, kount, &
-               mcica, iradforce, irad_flux_profs, iactive_rt, &
-               itilerad, phys_options%solar_refraction, phys_options%zero_thermal_source)
+          call raddriv10 (pa_hrsrow_r, pa_hrlrow_r, pa_hrscrow_r, pa_hrlcrow_r,           &
+                          hrsh2orow_r, hrso3row_r, hrsco2row_r, hrso2row_r,  hrsch4row_r, &
+                          hrlh2orow_r, hrlo3row_r, hrlco2row_r, hrlch4row_r, hrln2orow_r, &
+                          pa_fsaurol_r, pa_fsadrol_r, pa_flaurol_r, pa_fladrol_r,         &
+                          pa_fscurol_r, pa_fscdrol_r, pa_flcurol_r, pa_flcdrol_r,         &
+                          pa_fsgrol_r,  fsdrol_r,     fsfrol_r,     fsvrol_r,             &
+                          fsirol_r,     pa_fdlrol_r,  pa_flgrol_r,  pa_fdlcrol_r,         &
+                          pa_csbrol_r,  pa_clbrol_r,  pa_fsrrol_r,  pa_fsrcrol_r,         &
+                          pa_olrrol_r,  pa_olrcrol_r, parrol_r,     csdrol_r,             &
+                          csfrol_r,     pa_fslorol_r, fsamrol_r,    flamrol_r,            &
+                          pa_fsorol_r,  fsdbrol_r,    fsfbrol_r,    csdbrol_r,            &
+                          csfbrol_r,    fssbrol_r,    fsscbrol_r,   wrkarol_r,            &
+                          wrkbrol_r,    pa_fsgrot_r,  fsdrot_r,     fsfrot_r,             &
+                          fsvrot_r,     fsirot_r,     fdlrot_r,     pa_flgrot_r,          &
+                          fdlcrot_r,    pa_csbrot_r,  pa_clbrot_r,  csdrot_r,             &
+                          csfrot_r,     fsdbrot_r,    fsfbrot_r,                          &
+                          csdbrot_r,    csfbrot_r,    fssbrot_r,    fsscbrot_r,           &
+                          tbndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs,        &
+                          qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox,   &
+                          ccld, anu, eta, phys_options%mam,                               &
+                          pa%salbrol, pa%csalrol, pressg, pa%gtrow,                       &
+                          oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs,               &
+                          exta, exoma, exomga, fa, absa,                                  &
+                          pa%emisrow, pa%cldtrol,                                         &
+                          rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                      &
+                          pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot,       &
+                          colnum_sw, colnum_lw, max_sam, iseedrow,                        &
+                          lcsw, lclw, il1, il2, ilg, ilev, lev, lev1, nxloc, im,          &
+                          cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c_t,       &
+                          phys_options%use_mcica, phys_diag%radforce,                     &
+                          phys_diag%rad_flux_profs, iactive_rt, itilerad,                 &
+                          phys_options%solar_refraction, phys_options%zero_thermal_source)
 
           do il = il1, il2
             !--- assign "ROL_R" variables as needed.

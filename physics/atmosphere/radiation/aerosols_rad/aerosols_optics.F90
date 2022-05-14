@@ -3,6 +3,13 @@
 !!
 !! @author
 !
+ module aerosols_optics_mod
+
+ implicit none
+
+ public :: aerosols_optics
+
+ contains
  subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
                      rh, dp, ipam, isvaod, idimr, il1, il2, ilg, lay,      &
                      exb1, exb2, exb3, exb4, exb5, exbt, odb1, odb2, odb3, odb4, odb5, odbt, &
@@ -629,3 +636,5 @@
 
   return
  end subroutine aerosols_optics
+
+ end module aerosols_optics_mod

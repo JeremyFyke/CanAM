@@ -257,7 +257,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, mcica, nxloc, ntlkd
+                        im, levsa, nxloc, ntlkd
   implicit none
 
   class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
@@ -310,8 +310,6 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica) mcica = 1
-
   if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
 
 end subroutine initialize_phys_dims
@@ -319,7 +317,6 @@ end subroutine initialize_phys_dims
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
 subroutine initialize_phys_options( self, nml_unit, mynode )
-  use psizes_19, only : levsa, mcica, nxloc
   implicit none
 
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays

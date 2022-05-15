@@ -7,6 +7,8 @@
 
 module rad_tran_calc_mod
   use strat_aerosol_mod, only: calc_strat_aerosol_optics
+  use aerosols_optics_mod, only: aerosols_optics
+  use radiation_mod, only: raddriv
   implicit none
 
   private rt_rfmip
@@ -15,7 +17,7 @@ contains
 
   subroutine rad_tran_calc(cfg) ! input
 
-    use parameters_mod, only : maxlen_char
+    use parameters_mod, only : maxlen_char, pi
 
     use read_config_file_mod, only : cfg_values
 
@@ -59,7 +61,8 @@ contains
                                nbl,         &
                                cldwatmin,   &
                                r_zero,      &
-                               r_one
+                               r_one,       &
+                               pi
     use arrays_mod
 
     use read_config_file_mod, only : cfg_values
@@ -358,38 +361,38 @@ contains
                            il1, il2, ilg_loc, cfg%ilev)
       ea55roll(:, :) = exta055(:, :)
 
-      call raddriv10(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
-                     hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
-                     hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
-                     fsauroll,fsadroll,flauroll,fladroll,                         &
-                     fscuroll,fscdroll,flcuroll,flcdroll,                         &
-                     fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
-                     fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
-                     fsrroll, fsrcroll, olrroll, olrcroll,                        &
-                     parroll, csdroll, csfroll, fsloroll,                         &
-                     fsamroll, flamroll, fsoroll,                                 &
-                     fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
-                     fsscbroll,wrkaroll,wrkbroll,                                 &
-                     fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
-                     fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
-                     csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
-                     csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
-                     shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
-                     qcl, co2roxl, ch4roxl, n2oroxl,                              &
-                     f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                     ccldl, anul, etal, cfg%mam,                                  &
-                     salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
-                     solv, vstau, vsssa, vsg, vsabs,                              &
-                     exta, exoma, exomga, fa, absa,                               & ! input
-                     emisrowl, cldtroll,                                          &
-                     rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
-                     salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                     colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
-                     lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
-                     cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
-                     nbl, nbs, rrsq, solar_c,                                     &
-                     cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                     cfg%itilerad, lrefract, l_zero_lwsrc                         )
+      call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
+                   hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
+                   hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
+                   fsauroll,fsadroll,flauroll,fladroll,                         &
+                   fscuroll,fscdroll,flcuroll,flcdroll,                         &
+                   fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
+                   fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
+                   fsrroll, fsrcroll, olrroll, olrcroll,                        &
+                   parroll, csdroll, csfroll, fsloroll,                         &
+                   fsamroll, flamroll, fsoroll,                                 &
+                   fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
+                   fsscbroll,wrkaroll,wrkbroll,                                 &
+                   fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
+                   fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
+                   csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
+                   csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
+                   shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
+                   qcl, co2roxl, ch4roxl, n2oroxl,                              &
+                   f11roxl, f12roxl, f113roxl, f114roxl,                        &
+                   ccldl, anul, etal, cfg%mam,                                  &
+                   salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
+                   solv, vstau, vsssa, vsg, vsabs,                              &
+                   exta, exoma, exomga, fa, absa,                               & ! input
+                   emisrowl, cldtroll,                                          &
+                   rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
+                   salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
+                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
+                   cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
+                   nbl, nbs, rrsq, solar_c, pi                                  &
+                   cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadroll(1,:)
@@ -407,38 +410,38 @@ contains
       emisrowl = r_one-salbroll(1,1)
       emisrotl = r_one-salbroll(1,1)
 
-      call raddriv10(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
-                     hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
-                     hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
-                     fsauroll,fsadroll,flauroll,fladroll,                         &
-                     fscuroll,fscdroll,flcuroll,flcdroll,                         &
-                     fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
-                     fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
-                     fsrroll, fsrcroll, olrroll, olrcroll,                        &
-                     parroll, csdroll, csfroll, fsloroll,                         &
-                     fsamroll, flamroll, fsoroll,                                 &
-                     fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
-                     fsscbroll,wrkaroll,wrkbroll,                                 &
-                     fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
-                     fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
-                     csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
-                     csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
-                     shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
-                     qcl, co2roxl, ch4roxl, n2oroxl,                              &
-                     f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                     ccldl, anul, etal, cfg%ipam,                                 &
-                     salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
-                     solv, vstau, vsssa, vsg, vsabs,                              &
-                     exta, exoma, exomga, fa, absa,                               & ! input
-                     emisrowl, cldtroll,                                          &
-                     rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
-                     salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                     colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
-                     lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
-                     cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
-                     nbl, nbs, rrsq, solar_c,                                     &
-                     cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                     cfg%itilerad, lrefract, l_zero_lwsrc                         )
+      call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
+                   hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
+                   hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
+                   fsauroll,fsadroll,flauroll,fladroll,                         &
+                   fscuroll,fscdroll,flcuroll,flcdroll,                         &
+                   fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
+                   fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
+                   fsrroll, fsrcroll, olrroll, olrcroll,                        &
+                   parroll, csdroll, csfroll, fsloroll,                         &
+                   fsamroll, flamroll, fsoroll,                                 &
+                   fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
+                   fsscbroll,wrkaroll,wrkbroll,                                 &
+                   fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
+                   fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
+                   csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
+                   csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
+                   shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
+                   qcl, co2roxl, ch4roxl, n2oroxl,                              &
+                   f11roxl, f12roxl, f113roxl, f114roxl,                        &
+                   ccldl, anul, etal, cfg%ipam,                                 &
+                   salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
+                   solv, vstau, vsssa, vsg, vsabs,                              &
+                   exta, exoma, exomga, fa, absa,                               & ! input
+                   emisrowl, cldtroll,                                          &
+                   rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
+                   salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
+                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
+                   cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
+                   nbl, nbs, rrsq, solar_c, pi,                                 &
+                   cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
@@ -454,38 +457,38 @@ contains
       emisrowl(ilg_loc)   = emisrow(il)
       emisrotl(ilg_loc,:) = emisrot(il,:)
 
-      call raddriv10(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
-                     hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
-                     hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
-                     fsauroll,fsadroll,flauroll,fladroll,                         &
-                     fscuroll,fscdroll,flcuroll,flcdroll,                         &
-                     fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
-                     fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
-                     fsrroll, fsrcroll, olrroll, olrcroll,                        &
-                     parroll, csdroll, csfroll, fsloroll,                         &
-                     fsamroll, flamroll, fsoroll,                                 &
-                     fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
-                     fsscbroll,wrkaroll,wrkbroll,                                 &
-                     fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
-                     fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
-                     csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
-                     csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
-                     shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! input
-                     qcl, co2roxl, ch4roxl, n2oroxl,                              &
-                     f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                     ccldl, anul, etal, cfg%ipam,                                 &
-                     salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
-                     solv, vstau, vsssa, vsg, vsabs,                              &
-                     exta, exoma, exomga, fa, absa,                               & ! input
-                     emisrowl, cldtroll,                                          &
-                     rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
-                     salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                     colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
-                     lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
-                     cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
-                     nbl, nbs, rrsq, solar_c,                                     &
-                     cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                     cfg%itilerad, lrefract, l_zero_lwsrc                         )
+      call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
+                   hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
+                   hrlh2orowl, hrlo3rowl, hrlco2rowl, hrlch4rowl,hrln2orowl,    &
+                   fsauroll,fsadroll,flauroll,fladroll,                         &
+                   fscuroll,fscdroll,flcuroll,flcdroll,                         &
+                   fsgroll, fsdroll, fsfroll, fsvroll, fsiroll,                 &
+                   fdlroll, flgroll, fdlcroll, csbroll, clbroll,                &
+                   fsrroll, fsrcroll, olrroll, olrcroll,                        &
+                   parroll, csdroll, csfroll, fsloroll,                         &
+                   fsamroll, flamroll, fsoroll,                                 &
+                   fsdbroll, fsfbroll, csdbroll, csfbroll, fssbroll,            &
+                   fsscbroll,wrkaroll,wrkbroll,                                 &
+                   fsgrotl, fsdrotl, fsfrotl, fsvrotl, fsirotl,                 &
+                   fdlrotl, flgrotl, fdlcrotl, csbrotl, clbrotl,                &
+                   csdrotl, csfrotl, fsdbrotl, fsfbrotl,                        &
+                   csdbrotl, csfbrotl, fssbrotl, fsscbrotl, tbndroll,           &
+                   shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! input
+                   qcl, co2roxl, ch4roxl, n2oroxl,                              &
+                   f11roxl, f12roxl, f113roxl, f114roxl,                        &
+                   ccldl, anul, etal, cfg%ipam,                                 &
+                   salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
+                   solv, vstau, vsssa, vsg, vsabs,                              &
+                   exta, exoma, exomga, fa, absa,                               & ! input
+                   emisrowl, cldtroll,                                          &
+                   rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
+                   salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
+                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
+                   cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
+                   nbl, nbs, rrsq, solar_c, pi,                                 &
+                   cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
 
       ! Now accumulate the appropriate output
       fladrol(il,:) = fladroll(1,:)
@@ -506,7 +509,8 @@ contains
                                nbl,         &
                                cldwatmin,   &
                                r_zero,      &
-                               r_one
+                               r_one,       &
+                               pi
 
     use arrays_mod
 
@@ -597,38 +601,38 @@ contains
                          abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol)
     ea55rol(:, :) = exta055(:, :)
 
-    call raddriv10(hrsrow, hrlrow, hrscrow, hrlcrow,                            & ! Output
-                   hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,         &
-                   hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow,         &
-                   fsaurol,fsadrol,flaurol,fladrol,                             &
-                   fscurol,fscdrol,flcurol,flcdrol,                             &
-                   fsgrol, fsdrol, fsfrol, fsvrol, fsirol,                      &
-                   fdlrol, flgrol, fdlcrol, csbrol, clbrol,                     &
-                   fsrrol, fsrcrol, olrrol, olrcrol,                            &
-                   parrol, csdrol, csfrol, fslorol,                             &
-                   fsamrol, flamrol, fsorol,                                    &
-                   fsdbrol, fsfbrol, csdbrol, csfbrol, fssbrol,                 &
-                   fsscbrol,wrkarol,wrkbrol,                                    &
-                   fsgrot, fsdrot, fsfrot, fsvrot, fsirot,                      &
-                   fdlrot, flgrot, fdlcrot, csbrot, clbrot,                     &
-                   csdrot, csfrot, fsdbrot, fsfbrot,                            &
-                   csdbrot, csfbrot, fssbrot, fsscbrot, tbndrol,                &
-                   shtj, tfrow, shj, delp, dz, unotnd, ozphs,                   & ! Input
-                   qc, co2rox, ch4rox, n2orox,                                  &
-                   f11rox, f12rox, f113rox, f114rox,                            &
-                   ccld, anu, eta, cfg%ipam,                                    &
-                   salbrol, csalrol, pressg, gtrow, oztop, cszrow,              &
-                   solv, vstau, vsssa, vsg, vsabs,                              &
-                   exta, exoma, exomga, fa, absa,                               & ! input
-                   emisrow, cldtrol,                                            &
-                   rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                   &
-                   salbrot, csalrot, emisrot, gtrot, farerot,                   &
-                   colnum_sw, colnum_lw, cfg%max_sam, iseedrow,                 &
-                   lcsw, lclw, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev,    &
-                   lev1, cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,  &
-                   nbl, nbs, rrsq, solar_c,                                     &
-                   cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                   cfg%itilerad, lrefract, l_zero_lwsrc                         )
+    call raddriv(hrsrow, hrlrow, hrscrow, hrlcrow,                            & ! Output
+                 hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,         &
+                 hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow,         &
+                 fsaurol,fsadrol,flaurol,fladrol,                             &
+                 fscurol,fscdrol,flcurol,flcdrol,                             &
+                 fsgrol, fsdrol, fsfrol, fsvrol, fsirol,                      &
+                 fdlrol, flgrol, fdlcrol, csbrol, clbrol,                     &
+                 fsrrol, fsrcrol, olrrol, olrcrol,                            &
+                 parrol, csdrol, csfrol, fslorol,                             &
+                 fsamrol, flamrol, fsorol,                                    &
+                 fsdbrol, fsfbrol, csdbrol, csfbrol, fssbrol,                 &
+                 fsscbrol,wrkarol,wrkbrol,                                    &
+                 fsgrot, fsdrot, fsfrot, fsvrot, fsirot,                      &
+                 fdlrot, flgrot, fdlcrot, csbrot, clbrot,                     &
+                 csdrot, csfrot, fsdbrot, fsfbrot,                            &
+                 csdbrot, csfbrot, fssbrot, fsscbrot, tbndrol,                &
+                 shtj, tfrow, shj, delp, dz, unotnd, ozphs,                   & ! Input
+                 qc, co2rox, ch4rox, n2orox,                                  &
+                 f11rox, f12rox, f113rox, f114rox,                            &
+                 ccld, anu, eta, cfg%ipam,                                    &
+                 salbrol, csalrol, pressg, gtrow, oztop, cszrow,              &
+                 solv, vstau, vsssa, vsg, vsabs,                              &
+                 exta, exoma, exomga, fa, absa,                               & ! input
+                 emisrow, cldtrol,                                            &
+                 rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                   &
+                 salbrot, csalrot, emisrot, gtrot, farerot,                   &
+                 colnum_sw, colnum_lw, cfg%max_sam, iseedrow,                 &
+                 lcsw, lclw, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev,    &
+                 lev1, cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,  &
+                 nbl, nbs, rrsq, solar_c, pi,                                 &
+                 cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
+                 cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
 
        return
      end subroutine rt_full_gcm

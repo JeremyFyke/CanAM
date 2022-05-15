@@ -44,6 +44,8 @@ MODULE read_config_file_mod
 
     ! Control if certain things are done in the simulation
     logical :: compute_subgrid_clouds !< If we should simulate subgrid-scale clouds (.true.) or use directly fields read in (.false.)
+
+    character(len=16) :: rad_scheme  !< character string for the radiative transfer scheme option
   end type cfg_values
 
 CONTAINS
@@ -106,7 +108,9 @@ CONTAINS
     integer :: iu
     logical :: ok
 
-    ! Define the configuration namelist
+     character(len=16) :: rad_scheme  !< character string for the radiative transfer scheme option
+
+   ! Define the configuration namelist
     namelist /configuration/ isvaod,          &
                              mam,             &
                              explvol,         &
@@ -136,7 +140,8 @@ CONTAINS
                              output_type,     &
                              num_profile,     &
                              num_experiment,  &
-                             compute_subgrid_clouds
+                             compute_subgrid_clouds, &
+                             rad_scheme
 
     ! Some defaults, just in case values are not defined in the namelist
     compute_subgrid_clouds = .true.
@@ -186,6 +191,7 @@ CONTAINS
     cfg_settings%num_profile     = num_profile
     cfg_settings%num_experiment  = num_experiment
     cfg_settings%compute_subgrid_clouds = compute_subgrid_clouds
+    cfg_settings%rad_scheme      = rad_scheme
 
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
     if (ipam == 0) then ! bulk

@@ -51,6 +51,9 @@ module agcm_types_mod
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
    character (len=10) :: scheme_nogwd
+! Character string indicating the choice of radiative transfer scheme.
+! Current options are 'RADDRIV10' and 'RADDRIV11'
+   character (len=16) :: scheme_rad
 
    contains
 
@@ -360,6 +363,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default value for the non-orographic GWD scheme
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+  !--- Set the default radiative transfer scheme
+  character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
 
 
   namelist / phys_options / &
@@ -368,7 +373,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem
+    gas_chem, scheme_nogwd, scheme_rad, new_duinit, envelop, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -411,6 +416,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%new_duinit = new_duinit
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
+  self%scheme_rad = scheme_rad
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

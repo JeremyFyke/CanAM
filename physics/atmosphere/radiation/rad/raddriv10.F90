@@ -3,29 +3,27 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
-                     hrsh2o, hrso3, hrsco2, hrso2, hrsch4, &
-                     hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o, &
-                     fsau, fsad, flau, flad, fscu, fscd, flcu, flcd, &
-                     fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc, &
-                     csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,  &
-                     csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb, &
-                     csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft, &
-                     fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt, &
-                     csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt, &
-                     tbnd, shtj, tfull, shj, dp, dz, t, o3, q,        &
-                     co2, ch4, an2o, f11, f12, f113, f114, &
-                     cld, anu, eta, switch_mam, &
-                     salb, csal, pressg, gt, o3top, rmu, solv, &
-                     vstau, vsssa, vsg, vsabs, &
-                     exta, exoma, exomga, fa, absa, &
-                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
-                     salbt, csalt, em0t, gtt, faret, &
-                     colnum_sw, colnum_lw, max_sam, iseedrow, &
-                     lcsw, lclw, il1, il2, ilg, lay, lev, lev1, nxloc, ntile, &
-                     cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c,  &
-                     use_mcica, lradforce, lrad_flux_profs, iactive_rt, &
-                     itilerad, lrefract, l_zero_lwsrc )
+subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
+                     hrsch4, hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o,         &
+                     fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,        &
+                     fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,        &
+                     csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,         &
+                     csf, fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,    &
+                     csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,       &
+                     fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,       &
+                     csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,       &
+                     tbnd, shtj, tfull, shj, dp, dz, t, o3, q, co2, ch4,    &
+                     an2o, f11, f12, f113, f114, cld, anu, eta, switch_mam, &
+                     salb, csal, pressg, gt, o3top, rmu, solv,              &
+                     vstau, vsssa, vsg, vsabs,                              &
+                     exta, exoma, exomga, fa, absa,                         &
+                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,  &
+                     salbt, csalt, em0t, gtt, faret,                        &
+                     colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
+                     il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
+                     ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
+                     use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
+                     itilerad, lrefract, l_zero_lwsrc)
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
   !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.

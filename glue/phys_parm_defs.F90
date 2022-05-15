@@ -28,8 +28,6 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 logical :: print_phys_checksums
 
 
-! For now "switches" are being added to this module.  To be updated later.
-
 real :: ap_uicefac
 real :: ap_facaut
 real :: ap_facacc

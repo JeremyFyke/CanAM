@@ -4,7 +4,7 @@
 !! @author Jiangnan Li
 !
 subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
-                    inpt, il1, il2, ilg)
+                    inpt, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
   !     *                         layer to zero at end (atten=0.),
@@ -49,16 +49,17 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
-  real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for longwave \f$[1]\f$
-  real, intent(in), dimension(ilg) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: q !< Water vapor \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: co2 !< CO2 \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
-  real, intent(in), dimension(ilg) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
-  real, intent(in), dimension(ilg) :: dt !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
-  real, intent(in), dimension(ilg) :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
-  integer, intent(in), dimension(ilg) :: inpt !< Level number of the selected standard input pressures \f$[1]\f$
+  real, intent(inout), dimension(ilg)   :: atten !< Attenuated transmission factor for longwave \f$[1]\f$
+  real, intent(in), dimension(ilg)      :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg, lay) :: q !< Water vapor \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg, lay) :: co2 !< CO2 \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg, lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg, lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg, lay) :: dt !< Temperature profile - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg)      :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg)   :: inpt !< Level number of the selected standard input pressures \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -76,6 +77,9 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   integer :: i
   integer :: isl
   real, dimension(ilg) :: rmu !< Cosine of zenith angle \f$[unitless]\f$
+  real, dimension(ilg) :: mmr !< Placeholder for gas concentration (mixing ratio) at model top
+  real, dimension(ilg) :: dp0 !< Pressure in layer between model top and top of atmosphere
+  real, dimension(ilg) :: tt0 !< Temperature in layer between model top and top of atmosphere - 250K
   real, pointer, dimension(:, :) :: coeff
   !
   !=======================================================================
@@ -88,52 +92,46 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
 
   return
   !
+  nullify(coeff)
   if (ib == 1) then
     isl = 2
     coeff => cl1co2gh(:, :, ig)
-    call attenue5(atten, coeff, co2, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
-    !
-  else if (ib == 2) then
-    do i = il1, il2
-      atten(i) =  0.0
-    end do ! loop 200
+    mmr = co2(:, 1)
     !
   else if (ib == 3) then
     isl = 2
     coeff => cl3h2ogh(:, :, ig)
-    call attenue5(atten, coeff, q, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
-    !
-  else if (ib == 4) then
-    do i = il1, il2
-      atten(i) =  0.0
-    end do ! loop 400
+    mmr = q(:, 1)
     !
   else if (ib == 5) then
     isl = 2
     coeff => cl5o3gh(:, :, ig)
-    call attenue5(atten, coeff, o3, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
+    mmr = o3
     !
   else if (ib == 7) then
     isl = 2
     coeff => cl7co2gh(:, :, ig)
-    call attenue5(atten, coeff, co2, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
+    mmr = co2(:, 1)
     !
   else if (ib == 8) then
     isl = 2
     coeff => cl8h2ogh(:, :, ig)
-    call attenue5(atten, coeff, q, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
+    mmr = q(:, 1)
     !
   else if (ib == 9) then
     isl = 2
     coeff => cl9h2ogh(:, :, ig)
-    call attenue5(atten, coeff, q, dp, dip, dt, dt0, &
-                  rmu, inpt, ntl, isl, il1, il2, ilg)
+    mmr = q(:, 1)
     !
+  end if
+
+  if (associated(coeff)) then
+     dp0 = dp(:, 1)
+     tt0 = dt(:, 1)
+     call attenue5(atten, coeff, mmr, dp0, dip, tt0, dt0, &
+                   rmu, inpt, ntl, isl, il1, il2, ilg)
+  else
+     atten = 0.0
   end if
   !
   return

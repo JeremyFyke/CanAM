@@ -70,31 +70,26 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
   !
   !     ISL = 1 for solar, ISL = 2 for infrared.
   !     NG = 1, H2O; NG = 2, O3; NG = 3, CO2; NG = 6, O2
-  !     assuming the temperature at 0.0005 mb is 210 K
-  !     0.501 = 1.02 * 0.5,  we assume that the gas amount at the top of moon
-  !     layer is zero, therefore the average is 0.5 * s1
   !==================================================================
   !
-  real, parameter :: ru = 1.6487213
-  !=======================================================================
   !
   if (isl == 1) then
      do i = il1, il2
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
-              coef1(5,1)))) ) * 0.501 * s1(i) * dp(i)
+              coef1(5,1)))) ) * s1(i) * dp(i)
         !
         atten(i) = exp( - tau / rmu(i))
-     end do ! loop 1002
+     end do 
   !
   else if (isl == 2) then
      do i = il1, il2
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
-              coef1(5,1)))) ) * 0.501 * s1(i) * dp(i)
+              coef1(5,1)))) ) * s1(i) * dp(i)
         !
-        atten(i) =  exp( - tau * ru)
-     end do ! loop 2000
+        atten(i) =  tau 
+     end do 
   end if
   !
   return

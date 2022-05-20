@@ -97,10 +97,10 @@
         do k = 1, lay
           kp1 = k + 1
           do i = il1g, il2g
-            if (pfull(i,k) < 100.0) then
+            j = isun(i)
+            if (pfull(j,k) < 100.0) then
               tau           = (0.511e-04 - 0.881e-05 * rmu3(i)) * o2g(i,k) * dp(i,k)
               tran(i,2,kp1) =  tran(i,2,k) * exp( - tau / rmug(i))
-              j = isun(i)
               dfnet         = (tran(i,2,k) - tran(i,2,kp1)) * sgwt(i)
               x             =  hrcoef * max(dfnet,0.) / dp(i,k)
               hrso3(j,k,12) =  hrso3(j,k,12) - x

@@ -107,4 +107,8 @@
 ../../../physics/atmosphere/radiation/rad/radcons_mod.F90
 ../../../physics/atmosphere/radiation/rad/radlabt.F90
 ../../../physics/atmosphere/radiation/rad/raylei.F90
-../../../physics/atmosphere/radiation/rad/datcldop3.F90
+../../../physics/atmosphere/radiation/rad/datcldop4.F90
+../../../physics/atmosphere/radiation/rad/lwtragh4st.F90
+../../../physics/atmosphere/radiation/rad/lwtran4st.F90
+.../.././physics/atmosphere/radiation/rad/planck4st.F90
+../../../physics/atmosphere/radiation/rad/swtran4st.F90

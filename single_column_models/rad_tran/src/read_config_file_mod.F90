@@ -27,6 +27,7 @@ MODULE read_config_file_mod
     logical :: mcica           !< Indicate using mcica method [T]
     logical :: radforce        !< Is the calculation a radiative forcing calculation [T] ! never is for offline
     logical :: rad_flux_profs  !< Output the radiative flux profiles [T]
+    integer :: rad_flux_nstrm  !< RT flux approximation type [0], 0=(Default) Legacy method; 2= 2-stream approximation; 4= 4-stream approximation.
     integer :: iactive_rt      !< Is call to raddriv for active (1) or diagnostic (0) calculation [1] ! always active in offline mode
     integer :: itilerad        !< Is the surface tiled (1) or not (0) [1]
     integer :: ipam            !< Using bulk aerosols (0) or pam aerosols (1) [1]
@@ -87,6 +88,7 @@ CONTAINS
     logical :: mcica           !< Indicate using mcica method [T]
     logical :: radforce        !< Is the calculation a radiative forcing calculation [T] ! never is for offline
     logical :: rad_flux_profs  !< Output the radiative flux profiles [T]
+    integer :: rad_flux_nstrm  !< RT flux approximation type [0], 0=(Default) Legacy method; 2= 2-stream approximation; 4= 4-stream approximation.
     integer :: iactive_rt      !< Is call to raddriv for active (1) or diagnostic (0) calculation [1] ! always active in offline mode
     integer :: itilerad        !< Is the surface tiled (1) or not (0) [1]
     integer :: ipam            !< Using bulk aerosols (0) or pam aerosols (1) [1]
@@ -141,7 +143,8 @@ CONTAINS
                              num_profile,     &
                              num_experiment,  &
                              compute_subgrid_clouds, &
-                             rad_scheme
+                             rad_scheme,      &
+                             rad_flux_nstrm
 
     ! Some defaults, just in case values are not defined in the namelist
     compute_subgrid_clouds = .true.
@@ -192,6 +195,7 @@ CONTAINS
     cfg_settings%num_experiment  = num_experiment
     cfg_settings%compute_subgrid_clouds = compute_subgrid_clouds
     cfg_settings%rad_scheme      = rad_scheme
+    cfg_settings%rad_flux_nstrm  = rad_flux_nstrm
 
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
     if (ipam == 0) then ! bulk

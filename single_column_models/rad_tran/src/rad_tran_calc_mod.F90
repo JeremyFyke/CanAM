@@ -85,6 +85,7 @@ contains
     logical :: lclw ! Switch to perform thermal radiative transfer calculation
     logical :: lrefract ! Switch to account for refraction of the solar beam (.true. is yes, .false. is no)
     logical :: l_zero_lwsrc ! Switch to zero out thermal sources (.true. is yes, .false. is no).  used for offline calculations.
+    integer :: nstrm  ! Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
 
     real :: solar_c ! "solar constant", aka the total solar irradiance
 
@@ -392,7 +393,8 @@ contains
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi                                  &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
+                   cfg%rad_flux_nstrm)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadroll(1,:)
@@ -441,7 +443,8 @@ contains
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
+                   cfg%rad_flux_nstrm)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
@@ -488,7 +491,8 @@ contains
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
+                   cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
+                   cfg%rad_flux_nstrm)
 
       ! Now accumulate the appropriate output
       fladrol(il,:) = fladroll(1,:)
@@ -528,6 +532,7 @@ contains
     logical :: lclw ! Switch to perform thermal radiative transfer calculation
     logical :: lrefract ! Switch to account for refraction of the solar beam (.true. is yes, .false. is no)
     logical :: l_zero_lwsrc ! Switch to zero out thermal sources (.true. is yes, .false. is no).  used for offline calculations.
+    integer :: nstrm  ! Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
 
     integer :: il ! Counter for columns
     integer :: l   ! Counter for levels
@@ -632,7 +637,8 @@ contains
                  lev1, cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,  &
                  nbl, nbs, rrsq, solar_c, pi,                                 &
                  cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
-                 cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme         )
+                 cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
+                 cfg%rad_flux_nstrm)
 
        return
      end subroutine rt_full_gcm

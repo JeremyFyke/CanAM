@@ -23,7 +23,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
                      use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
-                     itilerad, lrefract, l_zero_lwsrc)
+                     itilerad, lrefract, l_zero_lwsrc, nstrm)
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
   !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
@@ -157,6 +157,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   integer, intent(in) :: lev1 !< Index of topmost layer for full l/w radiation \f$[unitless]\f$
   integer, intent(in) :: max_sam
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nstrm  !< Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
@@ -383,6 +384,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   real  ,  dimension(ilg,ntile)         :: em0tl
   real  ,  dimension(ilg,ntile)         :: gttl
   real  ,  dimension(ilg,ntile)         :: farel
+  real  ,  dimension(ilg,ntile)         :: farelg
   real  ,  dimension(ilg,ntile,nbs)     :: salbtl
   real  ,  dimension(ilg,ntile,nbs)     :: csaltl
   integer, dimension(ilg,ntile)         :: itile
@@ -455,31 +457,39 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !
   real  ,  dimension(ilg,lay)     :: taucsg
   real  ,  dimension(ilg,lay)     :: tauomgc
+  real  ,  dimension(ilg,lay,2)   :: tauomgc_4str
   real  ,  dimension(ilg,lay)     :: tg
   real  ,  dimension(ilg,lay)     :: tauoma
   real  ,  dimension(ilg,lay)     :: tauomga
-  real  ,  dimension(ilg,lev)     :: pfullg
+  real  ,  dimension(ilg,lay,2)   :: tauomga_4str
+  real  ,  dimension(ilg,lay)     :: f2_4str
   real  ,  dimension(ilg,2,lev)   :: cumdtr
   real  ,  dimension(ilg,12)      :: a1g
+  real  ,  dimension(ilg)         :: dp0g
   real  ,  dimension(ilg)         :: o3topg
   real  ,  dimension(ilg)         :: rmug
   real  ,  dimension(ilg)         :: wrkag
   real  ,  dimension(ilg)         :: wrkbg
+  real  ,  dimension(ilg)         :: cldtg
   integer, dimension(ilg,lay)     :: inptg
   integer, dimension(ilg,lay)     :: inptmg
   integer, dimension(ilg,lay)     :: nblk
   integer, dimension(ilg,lay)     :: nblkg
   integer, dimension(ilg)         :: isun
-  integer, dimension(ilg)         :: nctg
   !
   !     * work arrays used generally by longwave.
   !
   real  ,  dimension(ilg,lay)     :: tauci
   real  ,  dimension(ilg,lay)     :: omci
   real  ,  dimension(ilg,lay)     :: gci
+  real  ,  dimension(ilg,lay,6)   :: psi
   real  ,  dimension(ilg,lay)     :: cldm   ! Un-used
   real  ,  dimension(ilg,lay)     :: urbf
+  real  ,  dimension(ilg,lay,2)   :: urbf4
+  real  ,  dimension(ilg,lay)     :: dbf
   real  ,  dimension(ilg,lev)     :: bf
+  real  ,  dimension(ilg)         :: urbf0
+  real  ,  dimension(ilg)         :: bf0
   integer, dimension(ilg,lay)     :: inpt
   integer, dimension(ilg,lay)     :: inptm
   integer, dimension(ilg,lay)     :: inpr
@@ -490,8 +500,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !
   real(8), dimension(ilg)         :: ran_num
   real, dimension(ilg,lay)        :: cf_mcica
-  real, dimension(ilg,lay)        :: lwc
-  real, dimension(ilg,lay)        :: iwc
+  real, dimension(ilg,lay)        :: wclw
+  real, dimension(ilg,lay)        :: wcli
   real, dimension(ilg,lay)        :: rel
   real, dimension(ilg,lay)        :: rei
   integer, dimension(ilg)         :: ran_index
@@ -520,12 +530,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !     for hrcoef, 9.80665 / 1004.64 / 100 = 9.761357e-05, in (k / sec),
   !     since we use dp (diff in pressure) instead of diff in meter,
   !     there is a factor 1.02. thus 9.761357e-05 * 1.02 = 9.9565841e-05
-  !     uu3 = 3 * u * u, u = 1 / e0.5
   !     WETUV is the weight of each solar beam to UV index
   !----------------------------------------------------------------------
   !
   real, parameter :: hrcoef = 9.9565841e-05
-  real, parameter :: uu3 = 1.1036383
   real, parameter :: cut = 0.001
   !     the value for scale_solar was taken from lean's recommendation
   !     in the cmip5 documentation.
@@ -846,6 +854,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
       do i = il1g, il2g
         j = isun(i)
         o3topg(i)               =  o3top(j)
+        cldtg(i)                =  cldt(j)
+        dp0g(i)                 =  1.02 * pfull(j,1)
         !
         !----------------------------------------------------------------------
         !     c1 and c2 are coefficients for swtran
@@ -891,7 +901,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         a1g(i,12)               =  a1(j,12)
         flxu(i,lev)             =  0.0
         flxd(i,lev)             =  0.0
-        pfullg(i,lev)           =  pfull(j,lev)
         !
         !----------------------------------------------------------------------
         !     using a1(i,3) for rmu3
@@ -910,7 +919,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
           j = isun(i)
           flxu(i,k)             =  0.0
           flxd(i,k)             =  0.0
-          pfullg(i,k)           =  pfull(j,k)
           !
           !------------------------------------------------------------
           ! convert from specific humidity to mixing ratio (bounded).
@@ -920,7 +928,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
           qmr                   =  q(j,k) / (1.0 - q(j,k))
           qg(i,k)               =  max (qmr, qmin)
           !
-          cldg(i,k)             =  cld(j,k)
           nblkg(i,k)            =  nblk (j,k)
           !
           o2g(i,k)              =  o2(j,k)
@@ -942,6 +949,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         do i = il1g, il2g
           j = isun(i)
           itileg(i,m) = itile(j,m)
+          farelg(i,m) = farel(j,m)
         end do ! i
       end do ! m
       !
@@ -1009,6 +1017,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
 
       do ib = 1, nbs
         !
+        do k = 1, ntile
+           do i = il1g, il2g
+              j = isun(i)
+              albsurt(i,k) = salbtl(j,k,ib)
+              csalgt (i,k) = csaltl(j,k,ib)
+           end do
+        end do
+        !
         !----------------------------------------------------------------------
         ! scaling aerosol optical properties. taua is aerosol optical depth
         !----------------------------------------------------------------------
@@ -1029,6 +1045,25 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             !
           end do
         end do
+
+        if (nstrm == 2 .or. nstrm == 4) then
+          do k = 1, lay
+            do i = il1g, il2g
+              if (taua(i,k) > 1.0e-12) then
+                j = isun(i)
+                tauomga_4str(i,k,1) =  exomga(j,k,ib) ** 2 * dpg(i,k) + x3 * vsg(j,k,ib)
+                tauomga_4str(i,k,2) =  exomga(j,k,ib) ** 3 * dpg(i,k) + x3 * vsg(j,k,ib) ** 2
+                f1(i,k)             =  exomga(j,k,ib) ** 4 * dpg(i,k) + x3 * vsg(j,k,ib) ** 3
+              else
+                tauomga(i,k)        =  0.0
+                tauomga_4str(i,k,:) =  0.0
+                f1(i,k)             =  0.0
+              end if
+            end do
+          end do
+        else
+          tauomga_4str(:, :, :)     =  0.0
+        end if
         !
         !----------------------------------------------------------------------
         !     raylei, near-ir rayleigh scattering, it is independent of ig.
@@ -1084,29 +1119,33 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             do i = il1, il2
               ind1 = ran_index(i)
               do k = 1, lay
-                lwc(i,k)     = clw_sub(i,k,ind1)
-                iwc(i,k)     = cic_sub(i,k,ind1)
+                wclw(i,k)    = clw_sub(i,k,ind1) * dz(i,k)
+                wcli(i,k)    = cic_sub(i,k,ind1) * dz(i,k)
                 rel(i,k)     = rel_sub(i,k,ind1)
                 rei(i,k)     = rei_sub(i,k,ind1)
-                if (lwc(i,k) * dz(i,k) > cldwatmin .or. &
-                    iwc(i,k) * dz(i,k) > cldwatmin) then
+                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                   cf_mcica(i,k) = 1.0
                 else
                   cf_mcica(i,k) = 0.0
                 end if
               end do          ! k
             end do             ! i
+
+            if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
+
             !-----------------------------------------------------------------
             ! compute nct for the selected subcolumns.
             !-----------------------------------------------------------------
-            do i = il1,il2
+            do i = il1g, il2g
+              j = isun(i)
               nct(i)       = lev
               tmp_count(i) = 0
+              cldg(i,:)    = cf_mcica(j,:)
             end do             ! i
 
             do k = 1, lay
-              do i = il1, il2
-                if (cf_mcica(i,k) > cut) then
+              do i = il1g, il2g
+                if (cldg(i,k) > cut) then
                   tmp_count(i) = tmp_count(i) + 1
                 end if
                 if (tmp_count(i) == 1) then
@@ -1121,24 +1160,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             ! and cloudy sub-column
             !------------------------------------------------------------------
             !
-            call sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
-                               wrkag,wrkbg, & ! output
-                               dz, cf_mcica, lwc, iwc, rel, rei, & ! input
-                               taua, tauoma, tauomga, f1, anu, & ! input
-                               cldt, rmug, eta, isun, & ! input
-                               use_mcica, cut, lengath, il1, il2, ilg, lay, ib) ! control
-            !
-            do k = 1, ntile
-              do i = il1g, il2g
-                j = isun(i)
-                albsurt(i,k) = salbtl(j,k,ib)
-                csalgt (i,k) = csaltl(j,k,ib)
-              end do
-            end do
-            !
-            do i = il1g, il2g
-              nctg(i)   =  nct(isun(i))
-            end do
+            call sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str, & ! output
+                               wrkag, wrkbg,                                       & ! output
+                               cf_mcica, wclw, wcli, rel, rei, taua, tauoma,       & ! input
+                               tauomga, tauomga_4str, f1, anu, cldtg, rmug, eta,   & ! input
+                               isun, use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm) ! control
             !
             if (.not. gh) then ! perform integration over these ig values
 
@@ -1157,8 +1183,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 !-------------------------------------------------------------
                 !
                 call sattenu6(a1, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
-                              pfullg, a1g(1,12), dt, a1(1,5), inptg, gh, &
-                              il1g, il2g, ilg)
+                              dp0g, a1g(1,12), dt, a1(1,5), inptg, gh,   &
+                              il1g, il2g, ilg, lay)
               else
                 do i = il1g, il2g
                   a1(i,1)           =  1.0
@@ -1185,13 +1211,22 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                             inptmg, mcont, omci, dt, a1(1,3), lev1, gh, &
                             il1g, il2g, ilg, lay)
               !
-              call swtran_mcica(reflt, trant, itileg, &
-                                cumdtr, bs, taua, taur, taug, &
-                                tauoma, tauomga, f1, f2, taucsg, &
-                                tauomc, tauomgc, cldg, &
-                                rmug, c1, c2, albsurt, csalgt, nctg, &
-                                cut, lev1, il1g, il2g, ilg, lay, lev, &
-                                ntile)
+              if (nstrm == 2 .or. nstrm == 0) then
+                 if (nstrm == 2) then
+                    f1(:, :) =  tauomga_4str(:, :, 1)
+                    f2(:, :) =  tauomgc_4str(:, :, 1)
+                 end if
+                 call swtran_mcica(reflt, trant, itileg, cumdtr, bs, taua, taur, taug, &
+                                   tauoma, tauomga, f1, f2, taucsg, tauomc, tauomgc, &
+                                   cldg, rmug, c1, c2, albsurt, csalgt, nct, &
+                                   cut, lev1, il1g, il2g, ilg, lay, lev, ntile)
+              else
+                 call swtran4st(reflt, trant, cumdtr, bs, taua, taur, taug, &
+                                tauoma, tauomga, tauomga_4str, f1, f2_4str, &
+                                taucsg, tauomc, tauomgc, tauomgc_4str,      &
+                                cldg, rmug, albsurt, csalgt, nct, cut,      &
+                                il1g, il2g, ilg, lay, lev, ntile)
+              end if
               !
               if (lev1 > 1) then
                 call stranup3(reflt, itileg, dpg, dt, o3g, o2g, ib, ig, &
@@ -1209,16 +1244,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do k = 1, lev
                 do m = 1, ntile
                   do i = il1g, il2g
-                    j = isun(i)
                     if (itileg(i,m) > 0) then
-                      refl(i,1,k) = refl(i,1,k) &
-                                    + reflt(i,m,1,k) * farel(j,m)
-                      refl(i,2,k) = refl(i,2,k) &
-                                    + reflt(i,m,2,k) * farel(j,m)
-                      tran(i,1,k) = tran(i,1,k) &
-                                    + trant(i,m,1,k) * farel(j,m)
-                      tran(i,2,k) = tran(i,2,k) &
-                                    + trant(i,m,2,k) * farel(j,m)
+                      refl(i,1,k) = refl(i,1,k) + reflt(i,m,1,k) * farelg(i,m)
+                      refl(i,2,k) = refl(i,2,k) + reflt(i,m,2,k) * farelg(i,m)
+                      tran(i,1,k) = tran(i,1,k) + trant(i,m,1,k) * farelg(i,m)
+                      tran(i,2,k) = tran(i,2,k) + trant(i,m,2,k) * farelg(i,m)
                     end if
                   end do ! i
                 end do ! m
@@ -1229,12 +1259,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               !
               do k = 1, lev
                 do i = il1g, il2g
-                  j = isun(i)
-                  if (cldt(j) < 1.0) then
-                    refl(i,2,k) = (1.0 - cldt(j)) * refl(i,1,k) + &
-                                  cldt(j)  * refl(i,2,k)
-                    tran(i,2,k) = (1.0 - cldt(j)) * tran(i,1,k) + &
-                                  cldt(j)  * tran(i,2,k)
+                  if (cldtg(i) < 1.0) then
+                    refl(i,2,k) = (1.0 - cldtg(i)) * refl(i,1,k) + &
+                                  cldtg(i)  * refl(i,2,k)
+                    tran(i,2,k) = (1.0 - cldtg(i)) * tran(i,1,k) + &
+                                  cldtg(i)  * tran(i,2,k)
                   end if
                 end do ! i
               end do ! k
@@ -1242,13 +1271,12 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do k = 1, lev
                 do m = 1, ntile
                   do i = il1g, il2g
-                    j = isun(i)
                     if (itileg(i,m) > 0) then
-                      if (cldt(j) < 1.0) then
-                        reflt(i,m,2,k) = (1.0 - cldt(j)) * reflt(i,m,1,k) &
-                                         + cldt(j) * reflt(i,m,2,k)
-                        trant(i,m,2,k) = (1.0 - cldt(j)) * trant(i,m,1,k) &
-                                         + cldt(j) * trant(i,m,2,k)
+                      if (cldtg(i) < 1.0) then
+                        reflt(i,m,2,k) = (1.0 - cldtg(i)) * reflt(i,m,1,k) &
+                                         + cldtg(i) * reflt(i,m,2,k)
+                        trant(i,m,2,k) = (1.0 - cldtg(i)) * trant(i,m,1,k) &
+                                         + cldtg(i) * trant(i,m,2,k)
                       end if
                     end if
                   end do ! i
@@ -1272,34 +1300,31 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               end do ! i
               do i = il1g, il2g
                 j = isun(i)
-                x                 =  (1.0 - cldt(j)) * cumdtr(i,1,lev) + &
+                x               =  (1.0 - cldt(j)) * cumdtr(i,1,lev) + &
                                     cldt(j) * cumdtr(i,2,lev)
-                a1(i,2)             =  rgw * rmu(j)
-                wrka(j,ib)          =  wrka(j,ib) + wrkag(i) * www/real(kgs(ib))
-                wrkb(j,ib)          =  wrkb(j,ib) + wrkbg(i) * www/real(kgs(ib))
-                fsd(j)              =  fsd(j) + x * bs(i) * a1(i,2)
+                a1(i,2)         =  rgw * rmu(j)
+                wrka(j,ib)      =  wrka(j,ib) + wrkag(i) * www/real(kgs(ib))
+                wrkb(j,ib)      =  wrkb(j,ib) + wrkbg(i) * www/real(kgs(ib))
+                fsd(j)          =  fsd(j) + x * bs(i) * a1(i,2)
                 fsr(j)          =  fsr (j) + refl(i,2,1) * a1(i,1) * a1(i,2)
                 fsrc(j)         =  fsrc(j) + refl(i,1,1) * a1(i,1) * a1(i,2)
-                csb(j)              =  csb(j) + (tran(i,1,lev) - &
-                                      refl(i,1,lev)) * a1(i,2)
+                csb(j)          =  csb(j) + (tran(i,1,lev) - &
+                                   refl(i,1,lev)) * a1(i,2)
                 !
-                csd(j)              =  csd(j) + &
-                                      cumdtr(i,1,lev) * bs(i) * a1(i,2)
-                csf(j)              =  csf(j) + tran(i,1,lev) * a1(i,2)
-                flxu(i,1)           =  flxu(i,1) + refl(i,2,1) * a1(i,2)
-                flxd(i,1)           =  flxd(i,1) + tran(i,2,1) * a1(i,2)
+                csd(j)          =  csd(j) + cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                csf(j)          =  csf(j) + tran(i,1,lev) * a1(i,2)
+                flxu(i,1)       =  flxu(i,1) + refl(i,2,1) * a1(i,2)
+                flxd(i,1)       =  flxd(i,1) + tran(i,2,1) * a1(i,2)
                 !
-                fsdb(j,ib)          =  fsdb(j,ib) + x * bs(i) * a1(i,2)
-                fssb(j,ib)          =  fssb(j,ib) + tran(i,2,lev) * a1(i,2)
-                csdb(j,ib)          =  csdb(j,ib) + &
-                                      cumdtr(i,1,lev) * bs(i) * a1(i,2)
-                fsscb(j,ib)         =  fsscb(j,ib) + tran(i,1,lev) * a1(i,2)
+                fsdb(j,ib)      =  fsdb(j,ib) + x * bs(i) * a1(i,2)
+                fssb(j,ib)      =  fssb(j,ib) + tran(i,2,lev) * a1(i,2)
+                csdb(j,ib)      =  csdb(j,ib) + cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                fsscb(j,ib)     =  fsscb(j,ib) + tran(i,1,lev) * a1(i,2)
               end do ! loop 350
 
               if (lrad_flux_profs) then
                 do i = il1g, il2g
                   j = isun(i)
-                  a1(i,2) =  rgw * rmu(j)
                   ! top of atmosphere
                   fscu(j,1) = fscu(j,1) + refl(i,1,1) * a1(i,1) * a1(i,2)
                   fscd(j,1) = fscd(j,1) + a1(i,2)
@@ -1487,7 +1512,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                         !     zero the h2o above 100 mb for non-lte consideration
                         !-------------------------------------------------------------------
                         !
-                        if (pfull(i,k) > 100.0) then
+                        if (pfull(j,k) > 100.0) then
                           hrsh2o(j,k,1) = hrsh2o(j,k,1) + &
                                           hrcoef * max(dfnet,0.) / dpg(i,k)
                         end if
@@ -1532,8 +1557,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               !----------------------------------------------------------------------
               !
               call sattenu6(a1, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
-                            pfullg, a1g(1,12), dt, a1(1,5), inptg, gh, &
-                            il1g, il2g, ilg)
+                            dp0g, a1g(1,12), dt, a1(1,5), inptg, gh,   &
+                            il1g, il2g, ilg, lay)
               !
               call strandngh4(trant, itileg, &
                               gwgh, a1, taua, tauoma, taucsg, tauomc, &
@@ -1552,12 +1577,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do k = 1, lev
                 do m = 1, ntile
                   do i = il1g, il2g
-                    j = isun(i)
                     if (itileg(i,m) > 0) then
-                      tran(i,1,k) = tran(i,1,k) &
-                                    + trant(i,m,1,k) * farel(j,m)
-                      tran(i,2,k) = tran(i,2,k) &
-                                    + trant(i,m,2,k) * farel(j,m)
+                      tran(i,1,k) = tran(i,1,k) + trant(i,m,1,k) * farelg(i,m)
+                      tran(i,2,k) = tran(i,2,k) + trant(i,m,2,k) * farelg(i,m)
                     end if
                   end do ! i
                 end do ! m
@@ -1569,10 +1591,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               !
               do k = 1, lev
                 do i = il1g, il2g
-                  j = isun(i)
-                  if (cldt(j) < 1.0) then
-                    tran(i,2,k) = (1.0 - cldt(j)) * tran(i,1,k) + &
-                                  cldt(j)  * tran(i,2,k)
+                  if (cldtg(i) < 1.0) then
+                    tran(i,2,k) = (1.0 - cldtg(i)) * tran(i,1,k) + &
+                                  cldtg(i)  * tran(i,2,k)
                   end if
                 end do ! i
               end do ! k
@@ -1580,11 +1601,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do k = 1, lev
                 do m = 1, ntile
                   do i = il1g, il2g
-                    j = isun(i)
                     if (itileg(i,m) > 0) then
-                      if (cldt(j) < 1.0) then
-                        trant(i,m,2,k) = (1.0 - cldt(j)) * trant(i,m,1,k) &
-                                         + cldt(j) * trant(i,m,2,k)
+                      if (cldtg(i) < 1.0) then
+                        trant(i,m,2,k) = (1.0 - cldtg(i)) * trant(i,m,1,k) &
+                                         + cldtg(i) * trant(i,m,2,k)
                       end if
                     end if
                   end do ! i
@@ -1605,19 +1625,17 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               !
               do i = il1g, il2g
                 j = isun(i)
-                a1(i,2)             =  rgw * rmu(j)
-                csb(j)              =  csb(j) + tran(i,1,lev) * a1(i,2)
+                a1(i,2)     =  rgw * rmu(j)
+                csb(j)      =  csb(j) + tran(i,1,lev) * a1(i,2)
                 !
-                fsamoon(j)          =  fsamoon(j) + &
-                                      a1(i,2) * (1.0 - tran(i,2,1))
-                flxd(i,1)           =  flxd(i,1) + a1(i,2) * tran(i,2,1)
+                fsamoon(j)  =  fsamoon(j) + a1(i,2) * (1.0 - tran(i,2,1))
+                flxd(i,1)   =  flxd(i,1) + a1(i,2) * tran(i,2,1)
                 !
               end do ! loop 430
 
               if (lrad_flux_profs) then
                 do i = il1g, il2g
                   j = isun(i)
-                  a1(i,2) =  rgw * rmu(j)
                   ! top of atmosphere
                   fscd(j,1) = fscd(j,1) + a1(i,2)
                   fsad(j,1) = fsad(j,1) + a1(i,2)
@@ -1636,11 +1654,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                   ! * the usual manner.
                   !
                   if (.not. switch_mam) then
-                    dfnet             =  tran(i,2,k) - tran(i,2,kp1)
-                    hrs(j,k)          =  hrs(j,k) + hrcoef * a1(i,2) * &
+                    dfnet           =  tran(i,2,k) - tran(i,2,kp1)
+                    hrs(j,k)        =  hrs(j,k) + hrcoef * a1(i,2) * &
                                         max(dfnet,0.) / dpg(i,k)
-                    dfnetc            =  tran(i,1,k) - tran(i,1,kp1)
-                    hrsc(j,k)         =  hrsc(j,k) + hrcoef * a1(i,2) * &
+                    dfnetc          =  tran(i,1,k) - tran(i,1,kp1)
+                    hrsc(j,k)       =  hrsc(j,k) + hrcoef * a1(i,2) * &
                                         max(dfnetc,0.) / dpg(i,k)
                   end if
                   !
@@ -1737,7 +1755,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                         !     zero the h2o above 100 mb for non-lte consideration
                         !----------------------------------------------------------------
                         !
-                        if (pfull(i,k) > 100.) then
+                        if (pfull(j,k) > 100.) then
                           dfnet       =  tran(i,2,k) - tran(i,2,kp1)
                           hrsh2o(j,k,1) = hrsh2o(j,k,1) + hrcoef * a1(i,2) * &
                                           dfnet / dpg(i,k)
@@ -2063,20 +2081,21 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         end do
       end do
       !
-      !----------------------------------------------------------------------
-      !    reusing space o3g for dbf
-      !----------------------------------------------------------------------
-      !
-      call planck3(bf, bst, urbf, a1(1,2), a1(1,3), o3g, tf_clip,gttl, &
-                   ib, itile, &
-                   il1, il2, ilg, lay, lev, ntile)
+      if (nstrm == 0) then
+         call planck3(bf, bst, urbf, bf0, urbf0, dbf, tf_clip, gttl, &
+                      ib, itile, il1, il2, ilg, lay, lev, ntile)
+      else if (nstrm == 4 .or. nstrm == 2) then
+         call planck4st(bf, bf0, bst, urbf4, urbf, urbf0, dbf, tf_clip, gttl, &
+                        ib, itile, il1, il2, ilg, lay, lev, ntile)
+      end if
 
-      if(l_zero_lwsrc) then ! zero the thermal source
+      if (l_zero_lwsrc) then ! zero the thermal source
           bf      = 0.0
           bst     = 0.0
           urbf    = 0.0
-          a1(:,2) = 0.0
-          a1(:,3) = 0.0
+          urbf4   = 0.0
+          bf0     = 0.0
+          urbf0   = 0.0
       end if ! llwsrc
 
       do igtmp = 1, kgl(ib) + kglgh(ib)
@@ -2121,22 +2140,23 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
           do i = il1, il2
             ind1 = ran_index(i)
             do k = 1, lay
-              lwc(i,k) = clw_sub(i,k,ind1)
-              iwc(i,k) = cic_sub(i,k,ind1)
+              wclw(i,k) = clw_sub(i,k,ind1) * dz(i,k)
+              wcli(i,k) = cic_sub(i,k,ind1) * dz(i,k)
               rel(i,k) = rel_sub(i,k,ind1)
               rei(i,k) = rei_sub(i,k,ind1)
-              if (lwc(i,k) * dz(i,k) > cldwatmin .or. &
-                  iwc(i,k) * dz(i,k) > cldwatmin) then
+              if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                 cf_mcica(i,k) = 1.0
               else
                 cf_mcica(i,k) = 0.0
               end if
             end do        ! k
           end do           ! i
+          if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
+
           !----------------------------------------------------------------------
           ! compute nct for the selected subcolumns.
           !----------------------------------------------------------------------
-          do i = il1,il2
+          do i = il1, il2
             nct(i)       = lev
             tmp_count(i) = 0
           end do
@@ -2156,9 +2176,15 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
           !          * compute the longwave cloud properties for this
           !          * wavelength band.
           !
-          call lw_cld_props3(tauci, omci, gci, f2, & ! output
-                             dz, cf_mcica, lwc, iwc, rel, rei, & ! input
-                             cut, uu3, il1, il2, ilg, lay, ib) ! control
+          if (nstrm == 0) then
+             call lw_cld_props3(tauci, omci, gci, f2,             & ! output
+                                cf_mcica, wclw, wcli, rel, rei,   & ! input
+                                cut, il1, il2, ilg, lay, ib) ! control
+          else
+             call lw_cld_props_4str(tauci, omci, gci, psi, f2,  & ! output
+                                cf_mcica, wclw, wcli, rel, rei, & ! input
+                                cut, il1, il2, ilg, lay, ib, nstrm) ! control
+          end if
           !
           if (.not. gh) then      ! perform integration over these ig values
             !
@@ -2166,11 +2192,17 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                           f11, f12, f113, f114, inpr, inptm, mcont, pg, &
                           dip, dt, lev1, gh, il1, il2, ilg, lay)
             !
-            call lwtran_mcica2(reflt, trant, &
+            if (nstrm == 2 .or. nstrm == 0) then
+               call lwtran_mcica2(reflt, trant, &
                                c1, tauci, omci, gci, f2, taua, &
-                               taug, bf, bst, urbf, o3g, em0tl, &
+                               taug, bf, bst, urbf, dbf, em0tl, &
                                cf_mcica, nct, lev1, cut, itile, &
                                il1, il2, ilg, lay, lev, ntile)
+            else if (nstrm == 4) then
+               call lwtran4st(reflt, trant, c1, tauci, omci, psi, f2, taua, taug, &
+                              bf, bst, urbf4, dbf, em0tl, cf_mcica, &
+                              nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
+            end if
 
             !
             !----------------------------------------------------------------------
@@ -2184,14 +2216,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do m = 1, ntile
                 do i = il1, il2
                   if (itile(i,m) > 0) then
-                    tran(i,1,k) = tran(i,1,k) &
-                                  + trant(i,m,1,k) * farel(i,m)
-                    tran(i,2,k) = tran(i,2,k) &
-                                  + trant(i,m,2,k) * farel(i,m)
-                    refl(i,1,k) = refl(i,1,k) &
-                                  + reflt(i,m,1,k) * farel(i,m)
-                    refl(i,2,k) = refl(i,2,k) &
-                                  + reflt(i,m,2,k) * farel(i,m)
+                    tran(i,1,k) = tran(i,1,k) + trant(i,m,1,k) * farel(i,m)
+                    tran(i,2,k) = tran(i,2,k) + trant(i,m,2,k) * farel(i,m)
+                    refl(i,1,k) = refl(i,1,k) + reflt(i,m,1,k) * farel(i,m)
+                    refl(i,2,k) = refl(i,2,k) + reflt(i,m,2,k) * farel(i,m)
                   end if
                 end do ! i
               end do ! m
@@ -2402,31 +2430,36 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             !     necessary
             !----------------------------------------------------------------------
             !
-            call lattenu6(a1, ib, ig, o3top, qg, co2, pfull, a1(1,12), &
-                          dt, a1(1,5), inpt, il1, il2, ilg)
+            call lattenu6(a1, ib, ig, o3top, qg, co2, dp, a1(1,12), &
+                          dt, a1(1,5), inpt, il1, il2, ilg, lay)
             !
             do i = il1, il2
               tran0             =  exp( - a1(i,1))
               !
               if (pfull(i,1) > 0.001) then
                 x               =  max(a1(i,1), 1.e-10)
-                ubeta0          =  1.6487213 * a1(i,3) / x
+                ubeta0          =  1.6487213 * urbf0(i) / x
                 epsd0           =  ubeta0 + 1.0
                 if (abs(epsd0) > 0.001) then
-                  c2(i)         =  c1(i) * tran0 + (bf(i,1) - a1(i,2) * &
+                  c2(i)         =  c1(i) * tran0 + (bf(i,1) - bf0(i) * &
                                   tran0) / epsd0
                 else
-                  c2(i)         =  c1(i) * tran0 + x * a1(i,2) * tran0
+                  c2(i)         =  c1(i) * tran0 + x * bf0(i) * tran0
                 end if
               else
                 c2(i)           =  c1(i) * tran0
               end if
             end do ! loop 710
             !
-            call lwtragh4(reflt, trant, &
-                          c2, tauci, omci, taua, taug, &
+            if (nstrm == 2 .or. nstrm == 0) then
+               call lwtragh4(reflt, trant, c2, tauci, omci, taua, taug, &
                           bf, urbf, cf_mcica, em0tl, bst, itile, cut, &
                           il1, il2, ilg, lay, lev, ntile)
+            else if (nstrm == 4) then
+               call lwtragh4st(reflt, trant, c2, tauci, omci, taua, taug, &
+                               bf, urbf4, cf_mcica, em0tl, bst, itile, cut, &
+                               il1, il2, ilg, lay, lev, ntile)
+            endif
             !
             !----------------------------------------------------------------------
             ! compute the gridbox mean refl and tran using reflt, trant and the
@@ -2440,14 +2473,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               do m = 1, ntile
                 do i = il1, il2
                   if (itile(i,m) > 0) then
-                    tran(i,1,k) = tran(i,1,k) &
-                                  + trant(i,m,1,k) * farel(i,m)
-                    tran(i,2,k) = tran(i,2,k) &
-                                  + trant(i,m,2,k) * farel(i,m)
-                    refl(i,1,k) = refl(i,1,k) &
-                                  + reflt(i,m,1,k) * farel(i,m)
-                    refl(i,2,k) = refl(i,2,k) &
-                                  + reflt(i,m,2,k) * farel(i,m)
+                    tran(i,1,k) = tran(i,1,k) + trant(i,m,1,k) * farel(i,m)
+                    tran(i,2,k) = tran(i,2,k) + trant(i,m,2,k) * farel(i,m)
+                    refl(i,1,k) = refl(i,1,k) + reflt(i,m,1,k) * farel(i,m)
+                    refl(i,2,k) = refl(i,2,k) + reflt(i,m,2,k) * farel(i,m)
                   end if
                 end do ! i
               end do ! m
@@ -2488,8 +2517,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             do k = 1, lay
               kp1 = k + 1
               do i = il1, il2
-                flxu(i,k)       =  flxu(i,k) + refl(i,2,k) * pgw
-                flxd(i,k)       =  flxd(i,k) + tran(i,2,k) * pgw
+                flxu(i,k)     =  flxu(i,k) + refl(i,2,k) * pgw
+                flxd(i,k)     =  flxd(i,k) + tran(i,2,k) * pgw
                 if (lrad_flux_profs) then
                   flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
                   flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
@@ -2499,15 +2528,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 ! * the usual manner.
                 !
                 if (.not. switch_mam) then
-                  dfnet           =  tran(i,2,k) - tran(i,2,kp1) - &
-                                    refl(i,2,k) + refl(i,2,kp1)
-                  hrl(i,k)        =  hrl(i,k) + &
-                                    hrcoef * dfnet / dp(i,k) * pgw
+                  dfnet       =  tran(i,2,k) - tran(i,2,kp1) - &
+                                 refl(i,2,k) + refl(i,2,kp1)
+                  hrl(i,k)    =  hrl(i,k) + hrcoef * dfnet / dp(i,k) * pgw
 
-                  dfnetc          =  tran(i,1,k) - tran(i,1,kp1) - &
-                                    refl(i,1,k) + refl(i,1,kp1)
-                  hrlc(i,k)       =  hrlc(i,k) + &
-                                    hrcoef * dfnetc / dp(i,k) * pgw
+                  dfnetc      =  tran(i,1,k) - tran(i,1,kp1) - &
+                                 refl(i,1,k) + refl(i,1,kp1)
+                  hrlc(i,k)   =  hrlc(i,k) + hrcoef * dfnetc / dp(i,k) * pgw
                 end if
                 !
 
@@ -2526,13 +2553,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               !
               if (pfull(i,1) > 0.001) then
                 x               =  max(a1(i,1), 1.e-10)
-                ubeta0          =  1.6487213 * a1(i,3) / x
+                ubeta0          =  1.6487213 * urbf0(i) / x
                 epsd0           =  ubeta0 - 1.0
                 if (abs(epsd0) > 0.001) then
                   toa_olr(i,1)  =  refl(i,1,1) * tran0 &
-                                  + (bf(i,1) * tran0 - a1(i,2))/epsd0
+                                  + (bf(i,1) * tran0 - bf0(i))/epsd0
                   toa_olr(i,2)  =  refl(i,2,1) * tran0 &
-                                  + (bf(i,1) * tran0 - a1(i,2))/epsd0
+                                  + (bf(i,1) * tran0 - bf0(i))/epsd0
                 else
                   toa_olr(i,1)  =  refl(i,1,1) * tran0 &
                                   +  x * bf(i,1) * tran0
@@ -2575,10 +2602,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             do m = 1, ntile
               do i = il1, il2
                 if (itile(i,m) > 0) then
-                  flxut(i,m,lev) = flxut(i,m,lev) &
-                                   + reflt(i,m,2,lev) * pgw
-                  flxdt(i,m,lev) = flxdt(i,m,lev) &
-                                   + trant(i,m,2,lev) * pgw
+                  flxut(i,m,lev) = flxut(i,m,lev) + reflt(i,m,2,lev) * pgw
+                  flxdt(i,m,lev) = flxdt(i,m,lev) + trant(i,m,2,lev) * pgw
                   flgt(i,m)      = flgt(i,m) &
                                    - (reflt(i,m,2,lev) - trant(i,m,2,lev)) &
                                    * pgw

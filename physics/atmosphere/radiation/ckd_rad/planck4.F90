@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine planck4(bf, bst, urbf, dbf, tfull, gtt, ib, itile, &
+subroutine planck4(bf, bf0, bst, urbf, urbf0, dbf, tfull, gtt, ib, itile, &
                    il1, il2, ilg, lay, lev, ntile)
   !
   !     * may 01,2012 - m.lazare. new version for gcm16:
@@ -21,15 +21,18 @@ subroutine planck4(bf, bst, urbf, dbf, tfull, gtt, ib, itile, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   !
-  real, intent(inout), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each
-                                                !! band at each level \f$[W/m^2/sr]\f$
-  real, intent(inout), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of
-                                                  !! log(BF) for two neighbor levels used in
-                                                  !! exponential source function \f$[units]\f$
-  real, intent(out)  , dimension(ilg,lay) :: dbf !< Difference of bf for two neighbor levels
-                                                 !! used in linear source function \f$[W/m^2/sr]\f$
+  real, intent(inout), dimension(ilg,lev) :: bf    !< Blackbody intensity integrated over each
+                                                   !! band at each level \f$[W/m^2/sr]\f$
+  real, intent(inout), dimension(ilg)     :: bf0    !< bf at TOA
+  real, intent(inout), dimension(ilg,lay) :: urbf  !< Diffuse factor times the difference of
+                                                   !! log(BF) for two neighbor levels used in
+                                                   !! exponential source function \f$[units]\f$
+  real, intent(inout), dimension(ilg)     :: urbf0 !< urbf at TOA
+  real, intent(out)  , dimension(ilg,lay) :: dbf   !< Difference of bf for two neighbor levels
+                                                   !! used in linear source function \f$[W/m^2/sr]\f$
   real, intent(in)   , dimension(ilg,lev) :: tfull !< Temperature at each level \f$[K]\f$
-  real, intent(inout), dimension(ilg,ntile) :: bst !< Blackbody intensity integrated over each band for each tiled surface \f$[W/m^2/sr]\f$
+  real, intent(inout), dimension(ilg,ntile) :: bst !< Blackbody intensity integrated over each band
+                                                   !! for each tiled surface \f$[W/m^2/sr]\f$
   real, intent(in)   , dimension(ilg,ntile) :: gtt !< Ground temperature for each tile \f$[K]\f$
   integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
   !==================================================================
@@ -51,7 +54,8 @@ subroutine planck4(bf, bst, urbf, dbf, tfull, gtt, ib, itile, &
   integer :: km1
   integer :: kp1
   integer :: m
-  real :: xx0
+  real    :: xx0
+  real    :: xxt
   !
   !     * internal work array.
   !
@@ -80,10 +84,15 @@ subroutine planck4(bf, bst, urbf, dbf, tfull, gtt, ib, itile, &
         1.1484948e+00,   - 1.5975564e+00,    1.7791135e+00], [6,9])
   !
   do i = il1, il2
+    dt          =  235. * rtstand - 1.0
+    xxt         =  xp(1,ib) + dt * (xp(2,ib) + dt * (xp(3,ib) + &
+                   dt * (xp(4,ib) + dt * (xp(5,ib) + &
+                   dt *  xp(6,ib) ))))
+  !
     dt          =  tfull(i,1) * rtstand - 1.0
     xx0         =  xp(1,ib) + dt * (xp(2,ib) + dt * (xp(3,ib) + &
-                  dt * (xp(4,ib) + dt * (xp(5,ib) + &
-                  dt *  xp(6,ib) ))))
+                   dt * (xp(4,ib) + dt * (xp(5,ib) + &
+                   dt *  xp(6,ib) ))))
     dt          =  tfull(i,2) * rtstand - 1.
     xx(i,1)     =  xp(1,ib) + dt * (xp(2,ib) + dt * (xp(3,ib) + &
                   dt * (xp(4,ib) + dt * (xp(5,ib) + &
@@ -91,7 +100,9 @@ subroutine planck4(bf, bst, urbf, dbf, tfull, gtt, ib, itile, &
     !
     bf(i,1)     =  exp(xx0)
     bf(i,2)     =  exp(xx(i,1))
+    bf0(i)      =  exp(xxt)
     dbf(i,1)    =  bf(i,2) - bf(i,1)
+    urbf0(i)    =  u * (xx0 - xxt)
     urbf(i,1)   =  u * (xx(i,1) - xx0)
   end do ! loop 100
   do m = 1, ntile

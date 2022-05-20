@@ -4,7 +4,7 @@
 !! @author Jiangnan Li
 !
 subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
-                     dip, dt, dt0, inpt, gh, il1, il2, ilg)
+                     dip, dt, dt0, inpt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
   !     *                         layer to zero at end (atten=1.),
@@ -53,18 +53,19 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay    !< Number of vertical layers \f$[unitless]\f$
   !
-  real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar \f$[1]\f$
-  real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle \f$[1]\f$
-  real, intent(in), dimension(ilg) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
-  real, intent(in), dimension(ilg) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
-  real, intent(in), dimension(ilg) :: dt !< Layer temperature - 250 K \f$[K]\f$
-  real, intent(in), dimension(ilg) :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
-  integer, intent(in), dimension(ilg) :: inpt !< Level number of the slected standard input pressures \f$[1]\f$
+  real, intent(inout), dimension(ilg)  :: atten !< Attenuated transmission factor for solar \f$[1]\f$
+  real, intent(in), dimension(ilg)     :: rmu !< Cosine of zenith angle \f$[1]\f$
+  real, intent(in), dimension(ilg)     :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg)     :: dp !< Airmass path of layer layer between model top and top of atmosphere \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg)     :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  real, intent(in), dimension(ilg)     :: dt0 !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg)  :: inpt !< Level number of the slected standard input pressures \f$[1]\f$
   logical, intent(in) :: gh !< If true use optically thick gas group \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -85,6 +86,8 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer :: im
   integer :: isl
   real :: tau
+  real, dimension(ilg) :: mmr !< Placeholder for gas concentration (mixing ratio) at model top
+  real, dimension(ilg) :: tt0 !< Temperature in layer between model top and top of atmosphere - 250K
   real, pointer, dimension(:, :) :: coeff
   !
   !=======================================================================
@@ -102,18 +105,17 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     if (gh) then
       if (ig == 3) then
         do i = il1, il2
-          dto3     =  dt(i) + 23.13
+          dto3     =  dt(i,1) + 23.13
           tau      =  1.02 * ((cs1o3gh(1,ig) + dto3 * &
                      (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * &
-                     o3(i) +  cs1o2gh3 * o2(i)) * dp(i)
+                     o3(i) +  cs1o2gh3 * o2(i,1)) * dp(i)
           atten(i) =  exp( - tau / rmu(i))
         end do ! loop 100
       else
         do i = il1, il2
-          dto3     =  dt(i) + 23.13
+          dto3     =  dt(i,1) + 23.13
           tau      =  1.02 * (cs1o3gh(1,ig) + dto3 * &
-                     (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * &
-                     o3(i) * dp(i)
+                     (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * o3(i) * dp(i)
           atten(i) =  exp( - tau / rmu(i))
         end do ! loop 110
       end if
@@ -121,15 +123,15 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       !
       if (ig == 1) then
         do i = il1, il2
-          dto3     =  dt(i) + 23.13
+          dto3     =  dt(i,1) + 23.13
           tau      =  1.02 * ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                      dto3 * cs1o3(3,ig))) * o3(i) + &
-                     cs1o21 * o2(i)) * dp(i)
+                     cs1o21 * o2(i,1)) * dp(i)
           atten(i) =  exp( - tau / rmu(i))
         end do ! loop 120
       else
         do i = il1, il2
-          dto3     =  dt(i) + 23.13
+          dto3     =  dt(i,1) + 23.13
           tau      =  1.02 * (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                      dto3 * cs1o3(3,ig))) * o3(i) * dp(i)
           atten(i) =  exp( - tau / rmu(i))
@@ -146,14 +148,18 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       im = ig - 1
       isl = 1
       coeff => cs2o2gh(:, :, im)
-      call attenue5 (atten, coeff, o2, dp, dip, dt, &
+      mmr = o2(:, 1)
+      tt0 = dt(:, 1)
+      call attenue5 (atten, coeff, mmr, dp, dip, tt0, &
                      dt0, rmu, inpt, ntl, isl, il1, il2, ilg)
     end if
     !
   else if (ib == 3) then
     isl = 1
+    mmr = co2(:, 1)
+    tt0 = dt(:, 1)
     coeff => cs3co2gh(:, :, ig)
-    call attenue5 (atten, coeff, co2, dp, dip, dt, dt0, &
+    call attenue5 (atten, coeff, mmr, dp, dip, tt0, dt0, &
                    rmu, inpt, ntl, isl, il1, il2, ilg)
     !
   else if (ib == 4) then
@@ -164,10 +170,14 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       if (ig == 7)  im =  ig - 2
       if (ig == 9)  im =  ig - 3
       coeff => cs4co2gh(:, :, im)
-      call attenue5 (atten, coeff, co2, dp, dip, dt, &
+      mmr = co2(:, 1)
+      tt0 = dt(:, 1)
+      call attenue5 (atten, coeff, mmr, dp, dip, tt0, &
                      dt0, rmu, inpt, ntl, isl, il1, il2, ilg)
     else if (ig == 4) then
-      call attenue5 (atten, cs4ch4gh, ch4, dp, dip, dt, dt0, rmu, &
+      mmr = ch4(:, 1)
+      tt0 = dt(:, 1)
+      call attenue5 (atten, cs4ch4gh, mmr, dp, dip, tt0, dt0, rmu, &
                      inpt, ntl, isl, il1, il2, ilg)
     else
       do i = il1, il2

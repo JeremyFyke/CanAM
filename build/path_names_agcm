@@ -231,7 +231,12 @@
 ../physics/atmosphere/radiation/rad/radcons_mod.F90
 ../physics/atmosphere/radiation/rad/raylei.F90
 ../physics/atmosphere/radiation/rad/radlabt.F90
-../physics/atmosphere/radiation/rad/datcldop3.F90
+../physics/atmosphere/radiation/rad/datcldop4.F90
+../physics/atmosphere/radiation/rad/lw_cld_props_4str.F90
+../physics/atmosphere/radiation/rad/lwtragh4st.F90
+../physics/atmosphere/radiation/rad/lwtran4st.F90
+../physics/atmosphere/radiation/rad/planck4st.F90
+../physics/atmosphere/radiation/rad/swtran4st.F90
 ../physics/atmosphere/radiation/aerosols_rad/aeros4.F90
 ../physics/atmosphere/radiation/aerosols_rad/sulfaero5.F90
 ../physics/atmosphere/radiation/aerosols_rad/bcaero4.F90

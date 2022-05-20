@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
+subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     dt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
@@ -39,13 +39,13 @@ subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
-  real, intent(inout), dimension(ilg) :: attenl !< Attenuated transmission factor for longwave \f$[1]\f$
-  real, intent(in), dimension(ilg) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
+  real, intent(out), dimension(ilg)     :: tau0 !< lw optical depth in moon layer \f$[1]\f$
+  real, intent(in), dimension(ilg)      :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: q !< Water vapor \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: co2 !< CO2 \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: ch4 !<ch4 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: an2o !<n2o mixing ratio \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg, lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
+  real, intent(in), dimension(ilg)      :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg, lay) :: dt !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
   logical, intent(in)  :: gh   !< logical variable, if is true, use large
                                !< gaseous optical depth group \f$[0]\f$
@@ -53,13 +53,16 @@ subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
   !     calculation of the attenuation for the downward flux above the
   !     model top level. since the temperature at 0.005 mb is unknown we
   !     assume it is the same as that of model top level
-  !
+  !     co2 effect in moon can not be fully catched by single layer radiative transfer
+  !     in such think region, we adjust co2 amount at band 7 for better downward flux
+  !     at the model top level, making a better lw transfer from TOA to model top
   !==================================================================
   !
   integer :: isl
   !
   real, dimension(ilg) :: rmu  !< Cosine of zenith angle \f$[unitless]\f$
   real, dimension(ilg) :: mmr  !< Placeholder for gas concentration (mixing ratio) at model top
+  real, dimension(ilg) :: dt0  !< Temperature in layer between model top and top of atmosphere - 250 K \f$[K]\f$
   real, pointer, dimension(:, :) :: coeff
   !
   isl = 2
@@ -102,7 +105,7 @@ subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
   !
     else if (ib == 7) then
       coeff => cl7co2u(:, :, ig)
-      mmr = co2(:, 1)
+      mmr = 1.3 * co2(:, 1)
   !
     else if (ib == 8) then
       coeff => cl8h2o(:, :, ig)
@@ -141,7 +144,7 @@ subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
   !
     else if (ib == 7) then
       coeff => cl7co2gh(:, :, ig)
-      mmr = co2(:, 1)
+      mmr = 1.3 * co2(:, 1)
   !
     else if (ib == 8) then
       coeff => cl8h2ogh(:, :, ig)
@@ -154,8 +157,12 @@ subroutine lattenu7(attenl, ib, ig, o3, q, co2, ch4, an2o, dp, &
     endif
   endif
 
-  if (associated(coeff)) &
-     call attenue6(attenl, coeff, mmr, dp(:, 1), dt(:, 1), rmu, isl, ntl, il1, il2, ilg)
+  if (associated(coeff)) then
+     dt0 = dt(:, 1)
+     call attenue6(tau0, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+  else
+     tau0 = 0.0
+  end if
   !
   return
 end subroutine lattenu7

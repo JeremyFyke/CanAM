@@ -16,6 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: ilaun
+   integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -328,6 +329,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   integer :: ilaun = 0
+  integer :: rad_flux_nstrm = 0
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -373,7 +375,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, scheme_rad, new_duinit, envelop, use_gem
+    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, envelop, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -384,6 +386,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   end if
 
   self%co2_mult = co2_mult
+  self%rad_flux_nstrm = rad_flux_nstrm
   self%carbon = carbon
   self%mam = mam
   self%envelop = envelop

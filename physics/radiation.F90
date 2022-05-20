@@ -651,7 +651,8 @@
                  phys_options%use_mcica, phys_diag%radforce,               &
                  phys_diag%rad_flux_profs, iactive_rt, itilerad,           &
                  phys_options%solar_refraction,                            &
-                 phys_options%zero_thermal_source, rad_scheme_s)
+                 phys_options%zero_thermal_source, rad_scheme_s,           &
+                 phys_options%rad_flux_nstrm)
     !
     if (phys_diag%use_cosp) then
       savecosp = 1./real(israd/iscosp)
@@ -1024,7 +1025,7 @@
                        phys_options%use_mcica, phys_diag%radforce,                     &
                        phys_diag%rad_flux_profs, iactive_rt, itilerad,                 &
                        phys_options%solar_refraction, phys_options%zero_thermal_source,&
-                       rad_scheme_s)
+                       rad_scheme_s, phys_options%rad_flux_nstrm)
 
           do il = il1, il2
             !--- assign "ROL_R" variables as needed.
@@ -1381,7 +1382,8 @@
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile,          &
                      cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq,        &
                      solar_c, pi, use_mcica, lradforce, lrad_flux_profs,   &
-                     iactive_rt, itilerad, lrefract, l_zero_lwsrc, rt_scheme_s)
+                     iactive_rt, itilerad, lrefract, l_zero_lwsrc,         &
+                     rt_scheme_s, nstrm)
 
     implicit none
     real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
@@ -1402,6 +1404,7 @@
     integer, intent(in) :: lev1 !< Index of topmost layer for full l/w radiation \f$[unitless]\f$
     integer, intent(in) :: max_sam
     integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+    integer, intent(in) :: nstrm  !< Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
     integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
     integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
     integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
@@ -1594,7 +1597,7 @@
                       il1, il2, ilg, lay, lev, nxloc, ntile, cldwatmin,     &
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,      &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,    &
-                      itilerad, lrefract, l_zero_lwsrc)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm)
 
     else
 
@@ -1618,7 +1621,7 @@
                       il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
-                      itilerad, lrefract, l_zero_lwsrc)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm)
     end if
 
     return

@@ -95,7 +95,7 @@ fi
 if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
    mkdir -p ${TASK_OUTPUT}/gem_inrep
 
-   for mnt_c in {${RUNCYCLE_start_month}..$(( RUNCYCLE_stop_month + 1 ))} ; do
+   for mnt_c in $(seq ${RUNCYCLE_start_month} $(( RUNCYCLE_stop_month + 1 ))) ; do
       if [ ${mnt_c} -gt 12 ] ; then
          mnt=$(( mnt_c % 12 ))
          yyyy=$(( yyyy + 1 ))

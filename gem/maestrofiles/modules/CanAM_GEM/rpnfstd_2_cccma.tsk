@@ -33,7 +33,7 @@ function monthly_convert {
      modfile=${CANAM_GEM_DATE}_$(printf "%08d" ${file_out_suffix})
      rm -f ccctmp* griddesc.tmp
 
-     if [[ $modgrid == U || ${file_out_suffix} == ${laststep} ]]; then
+     if [[ $modgrid == U || ${file_out_suffix} == ${runlength} ]]; then
         # for GYY output on U grid, interpolate data to target GU/GG grid
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
@@ -62,7 +62,7 @@ EOF
         rm -f liste p1.dir
 
      else
-        cp ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
+        ln -s ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
      fi
 
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then

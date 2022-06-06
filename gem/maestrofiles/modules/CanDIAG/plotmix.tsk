@@ -29,25 +29,20 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
 #  * ............................ Condef Parameters ............................
 
   nocldo=off
-  gcm2plus=on
-  gcmtsav=on
   datatype=gridsig
-  stat2nd=off
-  wxstats=on
   blckcld=on
   debug=off
   obsdat=on
-  xtradif=on
   colourplots=on
   shade=off
-  plunit="vic"; plpfn="${run}_djf_";
+  plunit="vic";
 
   range=${pool_start_year}"m"${RUNCYCLE_start_month}"_"${RUNCYCLE_year}"m"${RUNCYCLE_stop_month}
   for days in MAM JJA SON DJF ; do
     obsday=$days
     season=$(echo "$days" | tr '[:upper:]' '[:lower:]')
-    plpfn="${run}_${range}_${season}_";
-    flabel="${pool_uxxx}_${runid}_${range}_"
+    plpfn="${run}_${range}_${season}_plotmix";
+    flabel="${pool_uxxx}_${runid}_${range}_${season}_"
 
     erafile=pd_era_int_200309_200808_${season}_;
     obspcp_cmap=pd_cmap_month_200309_200808_144x72_pcpn_${season};
@@ -72,10 +67,14 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
   for days in MAM JJA SON DJF ANN ; do
     obsday=$days
     season=$(echo "$days" | tr '[:upper:]' '[:lower:]')
-    plpfn="${run}_${range}_${season}_";
-    flabel="${pool_uxxx}_${runid}_${range}_"
+    plpfn="${run}_${range}_${season}_anomaly";
+    flabel="${pool_uxxx}_${runid}_${range}_${season}_"
 
-    model1="pd_era_int_200309_200808_${season}_"
+    if [[ "$season" == "ann" ]] ; then
+       model1="pd_era_int_2004_2008_ann_"
+    else
+       model1="pd_era_int_200309_200808_${season}_"
+    fi
     model2="${pool_uxxx}_${runid}_${range}_${season}_"
 
     obspcp_cmap=pd_cmap_month_200309_200808_144x72_pcpn_${season};
@@ -105,7 +104,7 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
   values1="               -100.      -50.      -0.1      +.01       50.      100.";
   kax="    1"; kin="    1"; lxp="    0"; map="    0"; b="  +";
 
-  plpfn="$run_${range}_";
+  plpfn="${run}_${range}_heatrans";
 
   #  * ............................ Condef Parameters ............................
   noggsave=off

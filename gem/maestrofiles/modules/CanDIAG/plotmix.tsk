@@ -1,3 +1,4 @@
+#!/bin/bash
 
 printf "\n=====>  CanAM_Plotmix starts: $(date) ###########\n\n"
 
@@ -12,34 +13,103 @@ RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
 
 if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} ]] ; then
 
-  crawork=${runid}_`date +%Y%m%d%H%M%S`
+  pool_uxxx=pa
+  run=${runid}
   USER=${CANESM_user}
   JOBNAME=${runid}
 
-  rm -f ${runid}_plotjob
+  m01="  012";  d="B";
+  kax="    1"; kin="    1"; lxp="    0"; map="    0"; b="  +";
 
-  # ploting string
-  chunk=$(echo ${pool_start}_${pool_stop}|sed 's/:/m/g')
-  ${TASK_BIN}/cccjob --out=${runid}_plotjob --job="${TASK_INPUT}/plotdef" runid=${runid} datatype="gridsig" \
-         chunk=$chunk resol=${resol}  uxxx=ma pool_uxxx=pa RUNPATH=${RUNPATH} \
-         run_start_year=${run_start_time} run_start_month=${RUNCYCLE_start_month} \
-         run_stop_year=${run_stop_time} run_stop_month=${RUNCYCLE_stop_month}
+  lrt="   63"; lmt="   63"; typ="    2";
+  lon="  128"; lat="   64"; npg="    3";
+  ncx="    2"; ncy="    2";
+  resol=128_64;
 
-  sed -i "s/plotmix16.dk/plotmix16.sh/g" ${runid}_plotjob
-  sed -i "s/anomaly15.dk/anomaly15.sh/g" ${runid}_plotjob
-  sed -i "s/heatrans16.dk/heatrans16.sh/g" ${runid}_plotjob
+#  * ............................ Condef Parameters ............................
 
-  # Run string
-  chmod +x ${runid}_plotjob
-  jobtmpdir=tmp_plotmix$$
-  mkdir -p $jobtmpdir
-  cd $jobtmpdir
-  ../${runid}_plotjob >../js_${runid}_plotmix_log.txt 2>&1
-  cd ../
+  nocldo=off
+  datatype=gridsig
+  blckcld=on
+  debug=off
+  obsdat=on
+  colourplots=on
+  shade=off
+  plunit="vic";
 
-  #cleanup
-  #rm -f ${runid}_plotjob
-  rm -rf $jobtmpdir
+  range=${pool_start_year}"m"${RUNCYCLE_start_month}"_"${RUNCYCLE_year}"m"${RUNCYCLE_stop_month}
+  for days in MAM JJA SON DJF ; do
+    obsday=$days
+    season=$(echo "$days" | tr '[:upper:]' '[:lower:]')
+    plpfn="${run}_${range}_${season}_plotmix";
+    flabel="${pool_uxxx}_${runid}_${range}_${season}_"
+
+    erafile=pd_era_int_200309_200808_${season}_;
+    obspcp_cmap=pd_cmap_month_200309_200808_144x72_pcpn_${season};
+    obspcp_gpcp=pd_gpcp2.3_month_200309_200808_144x72_pcp_${season};
+    obsceres=pd_ceres_ebaf_toa_v2_7_200309-200808_grid_${season};
+    obsceres_msk=pd_ceres_ebaf_toa_v2_7_200309-200808_grid_tmask_${season};
+    ceres_cld=pd_ceres_syn1deg_terra_ed2_5_subset_200309_200808_grid_${season};
+    obsisccp=pd_isccp_d2_200309_200808_cloud_data_${season};
+    obsuwisc=pd_uwisc_200309_200808_lwp_${season};
+    obsuwisc_msk=pd_uwisc_200309_200808_lwp_tmask_${season};
+    obsssmi=pd_ssmi_1987_2007_${season};
+    obsssmi_msk=pd_ssmi_1987_2007_tmask_${season};
+    warren_cld=pd_warren_cld_73_37;
+    obssnow=pd_blended_mean4_gl_200309_200808_gp_sno_${season};
+    mask=gcm3.5_landmask_128x64v5;
+#
+    join=3
+    source plotmix16.sh
+  done
+
+  gpcp=on
+  for days in MAM JJA SON DJF ANN ; do
+    obsday=$days
+    season=$(echo "$days" | tr '[:upper:]' '[:lower:]')
+    plpfn="${run}_${range}_${season}_anomaly";
+    flabel="${pool_uxxx}_${runid}_${range}_${season}_"
+
+    if [[ "$season" == "ann" ]] ; then
+       model1="pd_era_int_2004_2008_ann_"
+    else
+       model1="pd_era_int_200309_200808_${season}_"
+    fi
+    model2="${pool_uxxx}_${runid}_${range}_${season}_"
+
+    obspcp_cmap=pd_cmap_month_200309_200808_144x72_pcpn_${season};
+    obspcp_gpcp=pd_gpcp2.3_month_200309_200808_144x72_pcp_${season};
+    obsceres=pd_ceres_ebaf_toa_v2_7_200309-200808_grid_${season};
+    obsceres_msk=pd_ceres_ebaf_toa_v2_7_200309-200808_grid_tmask_${season};
+    ceres_cld=pd_ceres_syn1deg_terra_ed2_5_subset_200309_200808_grid_${season};
+    obsuwisc=pd_uwisc_200309_200808_lwp_${season};
+    obsuwisc_msk=pd_uwisc_200309_200808_lwp_tmask_${season};
+    obssnow=pd_blended_mean4_gl_200309_200808_gp_sno_${season};
+
+    source anomaly15.sh
+  done
+
+#  *      Implied heat transport calculations
+
+  model="${pool_uxxx}_${runid}_${range}_";
+
+  obs_ceres=pd_ceres_ebaf_toa_v2_7_200309-200808_grid_;
+  obs_era="pd_era_int_200309_200808_";
+#
+  day1="WINTER";  day2="SPRING"; day3="SUMMER"; day4="FALL"; days="ANN";
+
+  ocean_mask_file="uwl_mhbasin_128_64";
+  land_mask="new_mask_128_64";
+  shades1="              7  186  183  180  140  105  103  101";
+  values1="               -100.      -50.      -0.1      +.01       50.      100.";
+  kax="    1"; kin="    1"; lxp="    0"; map="    0"; b="  +";
+
+  plpfn="${run}_${range}_heatrans";
+
+  #  * ............................ Condef Parameters ............................
+  noggsave=off
+
+  source heatrans16.sh
 
   printf "\n=====>  CanDIAG Plotmix ends: $(date) ###########\n\n"
 

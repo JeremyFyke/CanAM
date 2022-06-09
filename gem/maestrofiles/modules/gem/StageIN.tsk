@@ -3,6 +3,7 @@
 
 _checkpoint 0 "GEM_module StageIN.tsk"
 
+scp_cmd_opt1="$(echo ' '${MOD_GEM_scp_opt} | sed 's/ -/ =-/g')"
 nthreads=$(nodeinfo -n ${SEQ_NODE} | grep node.cpu= | cut -d '=' -f 2)
 nthreads=${nthreads##*x}
 if [[ ${nthreads} -lt 1 ]] ; then nthreads=1 ; fi
@@ -19,7 +20,9 @@ file=${TASK_INPUT}/shared
 bname=$(basename ${file})
 listing=StageIN_${bname}.lis
 _checkpoint "StageIN.tsk"
-${TASK_BIN}/Um_upload.sh -inrep ${file} -nthreads ${sub_par} -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1
+${TASK_BIN}/Um_upload.sh -inrep ${file} -nthreads ${sub_par} \
+           -rsync_cmd ${TASK_BIN}/rsync_cmd \
+           -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1
 _checkpoint "StageIN.tsk"
 
 # Loop to treat multi-domains
@@ -29,14 +32,17 @@ for directory in $(ls -1d ${TASK_INPUT}/cfg_*) ${TASK_INPUT}/prep_task ; do
    count=$(( count + 1 ))
    bname=$(basename ${directory})
    listing=StageIN_${bname}.lis
-   ${TASK_BIN}/Um_upload.sh -inrep ${directory} -nthreads ${sub_par} -abortf ${abort_prefix}upload_${bname} 1> ${listing} 2>&1 &
+   ${TASK_BIN}/Um_upload.sh -inrep ${directory} -nthreads ${sub_par} \
+              -rsync_cmd ${TASK_BIN}/rsync_cmd \
+              -abortf ${abort_prefix}upload_${bname} 1> ${listing} 2>&1 &
    if [[ ${count} -eq ${nthreads} ]]; then
       _checkpoint "StageIN.tsk" ; wait ; _checkpoint "StageIN.tsk"
       count=0
    fi
 done
 
-${TASK_BIN}/Upload_binaries.sh -bindir ${MOD_GEM_bindir} -destination ${TASK_OUTPUT}/shared/ATM_MOD
+${TASK_BIN}/Upload_binaries.sh -bindir ${MOD_GEM_bindir} -destination ${TASK_OUTPUT}/shared/ATM_MOD -scp_cmd ${TASK_BIN}/scp_cmd -scp_opt "${scp_cmd_opt1}"
+
 
 _checkpoint "StageIN.tsk" ; wait ; _checkpoint "StageIN.tsk"
 abort_prefix=UploadTSK_abort_

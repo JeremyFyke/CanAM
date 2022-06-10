@@ -3358,9 +3358,8 @@ else
                 -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                lay, icoord,  ptoit,  moist, itrvar,                          &
-             indxa,                                                          &
-            indxna, tracna(1,inp), tracna(1,inm),                            &
-             ivtau,                                                          &
+             indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
+             ivtau, with_agcm_river_routing,                                 &
                  p,      c,      t,     es,                                  &
                 pm,     cm,     tm,    esm,                                  &
                 ps,    psm,   phis,   trac,   tracm,                         &
@@ -6231,9 +6230,8 @@ endif  ! end conditional on kstart<=0
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
             lay, icoord,  ptoit,  moist, itrvar,                           &
-          indxa,                                                           &
-         indxna, tracna(1,inp), tracna(1,inm),                             &
-         ivtau,                                                            &
+          indxa, indxna,  tracna(1,inp), tracna(1,inm),                    &
+          ivtau, with_agcm_river_routing,                                  &
               p,      c,      t,     es,                                   &
              pm,     cm,     tm,    esm,                                   &
              ps,    psm,   phis,   trac,   tracm,                          &

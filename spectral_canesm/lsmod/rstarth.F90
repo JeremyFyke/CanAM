@@ -221,7 +221,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !     * in = -1, write-out
   !
   use psizes_19
-  use tracers_info_mod, only: ico2
+  use tracers_info_mod, only: ico2, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: itrlvf, itrlvs
   use phys_parm_defs, only: switch_gas_chem
 
@@ -302,8 +302,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   real :: xppcon
   real :: xxref
   real :: ygswgrd
-  real :: offset_co2_mmr_lowlev
-  real :: offset_co2_mmr_lowlevp
   parameter (imx=2000)
 !
 #if defined(pla)
@@ -439,16 +437,6 @@ integer, dimension(nlklm) :: llake !<
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !
-#if defined carbon
-#if defined (specified_anncycle_co2_lowlev)
-!
-!     * common block to hold interpolated lowlevel co2 mmr
-!     * value under this option, passed from model driver.
-!
-      common /lowlco2/ offset_co2_mmr_lowlev, &
-                  offset_co2_mmr_lowlevp
-#endif
-#endif
   integer :: ntket
 
   data mx/imx/

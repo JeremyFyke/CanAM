@@ -576,7 +576,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use phys_arrays_mod,  only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use phys_parm_defs,   only: switch_gas_chem
-  use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy
+  use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use chem_params_mod,  only: nwflx
   use sdet_mod,         only: cossd, sinsd
   use radcons_mod,      only: rmco2
@@ -839,16 +839,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   class(phys_arrays_type), intent(inout) :: phys_arrays
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
-  !
-
-!
-!     * common block to hold interpolated lowlevel co2 mmr
-!     * value under this option, passed from model driver.
-!
-      real :: offset_co2_mmr_lowlev
-      real :: offset_co2_mmr_lowlevp
-      common /lowlco2/ offset_co2_mmr_lowlev, &
-                  offset_co2_mmr_lowlevp
   !
   !==================================================================
   ! physical (adjustable) parameters

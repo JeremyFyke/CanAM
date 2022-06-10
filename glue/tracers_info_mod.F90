@@ -134,16 +134,20 @@ module tracers_info_mod
   integer :: num_agcm_tracers = 0
   integer :: num_phys_tracers = 0
 
-  !  Summed indices to determine whether there are any tracers with prescribed 
-  !  surface fluxes or initial conditions. If not, certain parts of the code 
+  !  Summed indices to determine whether there are any tracers with prescribed
+  !  surface fluxes or initial conditions. If not, certain parts of the code
   !  can be skipped to improve performance.
   integer :: itrinit = 0
   integer :: itraflx = 0
   integer :: tracers_indx_last = 0
 
-  ! CO2 correction computed as the difference between CO2 burdens and 
+  ! CO2 correction computed as the difference between CO2 burdens and
   ! cumulative surface flux.
   real*8 :: co2_xsfxcorr = 0.0d0
+
+  ! Interpolated lowlevel CO2 mmr.
+  real :: offset_co2_mmr_lowlev = 0.0
+  real :: offset_co2_mmr_lowlevp = 0.0
 
   contains
 
@@ -187,8 +191,8 @@ module tracers_info_mod
                              F_dry, F_cch, F_ic, F_xref, F_xpow, F_mw,   &
                              F_bndc) result(F_istat)
   !@objective:
-  ! Split each user-defined tracer attribute namelist input into individual 
-  ! variables. The input 'F_attributes_S' is a string of comma-separated 
+  ! Split each user-defined tracer attribute namelist input into individual
+  ! variables. The input 'F_attributes_S' is a string of comma-separated
   ! tracer key-value pairs.
   ! The permitted keys are as follows;
   ! ADV:  Integer flag: is tracer advected (1) or not (0)

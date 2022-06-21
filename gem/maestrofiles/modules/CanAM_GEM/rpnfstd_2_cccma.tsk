@@ -8,6 +8,7 @@ function monthly_convert {
 
   gsfile=${uxxx}_${runid}_${RUNCYCLE_year}_m${mnt}_gs
   tempdir=${TASK_WORK}/monthly_convert_${mnt}
+  mnt=10#${mnt}
   mkdir -p ${tempdir}
   cd ${tempdir}
   rm -f $gsfile
@@ -19,9 +20,9 @@ function monthly_convert {
   # Note: This assumes the output are requested from outcfg.out in hourly steps
   if [[ $mnt -gt 0 ]] ; then
      prev_mnt=$(( mnt - 1 ))
-     file_out_start=$(expr ${nmd[${prev_mnt}]} * 24)
-     file_out_start=$(( file_out_start + outfreq ))
-     file_out_stop=$(expr ${nmd[${mnt}]} * 24)
+     file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
+#     file_out_start=$(( file_out_start + outfreq ))
+     file_out_stop=$(expr ${nmd[$mnt]} * 24)
   else
      #special case, only for the initial hour to obtain grid description fields
      file_out_start=${outfreq}
@@ -32,7 +33,7 @@ function monthly_convert {
      modfile=${CANAM_GEM_DATE}_$(printf "%08d" ${file_out_suffix})
      rm -f ccctmp* griddesc.tmp
 
-     if [[ $modgrid == U || ${file_out_suffix} == ${laststep} ]]; then
+     if [[ $modgrid == U || ${file_out_suffix} == ${runlength} ]]; then
         # for GYY output on U grid, interpolate data to target GU/GG grid
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
@@ -61,7 +62,7 @@ EOF
         rm -f liste p1.dir
 
      else
-        cp ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
+        ln -s ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
      fi
 
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
@@ -95,6 +96,9 @@ EOF
     ###
 
     ### convert data from rpn format into ccc format
+     # generate px (in hPa) on-the-fly
+     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") ]] && ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
+
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp0 -name es
 
@@ -302,7 +306,7 @@ thismnt=00
 monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1
 
 # Run the file format conversion script in parallel
-for mm in {${RUNCYCLE_start_month}..${RUNCYCLE_stop_month}} ; do
+for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
   thismnt=$(printf "%02d" ${mm})
   (monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1) &
   sleep 3

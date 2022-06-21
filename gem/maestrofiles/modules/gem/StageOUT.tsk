@@ -3,27 +3,35 @@ _checkpoint 0 "GEM_module StageOUT.tsk"
 nthreads=$(nodeinfo -n ${SEQ_NODE} | grep node.cpu= | cut -d '=' -f 2)
 nthreads=${nthreads##*x}
 if [[ ${nthreads} -lt 1 ]] ; then nthreads=1 ; fi
+scp_cmd_opt1="$(echo ' '${MOD_GEM_scp_opt} | sed 's/ -/ =-/g')"
 
 abort_prefix=abort_StageOUT_
 
 #target=$(r.read_link ${TASK_OUTPUT}/remote_location)
 target=$(readlink ${TASK_OUTPUT}/remote_location)
 dst_mach=$(echo ${target} | cut -d":" -f1)
-dst_dir=$( echo ${target} | cut -d":" -f2)/${DOMAIN}
-ssh ${dst_mach} mkdir -p ${dst_dir}
+dst_dir0=$( echo ${target} | cut -d":" -f2)
+dst_dir=${dst_dir0}/${DOMAIN}
+if [[ "x${dst_mach}" == "x${dst_dir0}" ]] ; then
+   mkdir -p ${dst_dir}
+   dst_mach=${ORDENV_TRUEHOST}
+else
+   ssh ${dst_mach} mkdir -p ${dst_dir}
+fi
 
 count=0
-DOMAIN_number=$(printf "%04d" ${SLICE_start})
-while [[ ${DOMAIN_number} -le ${SLICE_end} ]] ; do
-
+DOMAIN_number=${SLICE_start}
+while [[ $DOMAIN_number -le $SLICE_end ]] ; do
   count=$(( count + 1 ))
-  bname=cfg_$(printf "%04d" ${DOMAIN_number})
-  listing=Um_output_${DOMAIN_number}.lis
+  DOMAIN_number4=$(printf "%04d" ${DOMAIN_number})
+  bname=cfg_${DOMAIN_number4}
+  listing=Um_output_${DOMAIN_number4}.lis
   ${TASK_BIN}/Um_download.sh -src ${TASK_INPUT}/${bname}  \
         -dst_mach ${dst_mach} -dst_dir ${dst_dir}          \
+        -scp_cmd ${TASK_BIN}/scp_cmd -scp_opt "${scp_cmd_opt1}" \
         -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1 &
 
-  DOMAIN_number=$(printf "%04d" $((DOMAIN_number+1)))
+  DOMAIN_number=$((DOMAIN_number+1))
   if [[ ${count} -eq ${nthreads} ]]; then
     _checkpoint 0 "StageOUT.tsk" ; wait ; _checkpoint 0 "StageOUT.tsk"
     count=0
@@ -33,8 +41,17 @@ _checkpoint 0 "StageOUT.tsk" ; wait ; _checkpoint 0 "StageOUT.tsk"
 
 # Check for aborted functions
 if [[ $(find . -name "${abort_prefix}*" | wc -l) -gt 0 ]] ; then
-  echo "ERROR: One or more function calls aborted ... see work/Um_output_*.lis listings for details"
-  exit 1
+   echo "ERROR: One or more function calls aborted ... see work/Um_output_*.lis listings for details"
+   if [[ $(find . -name "${abort_prefix}*" | wc -l) -lt 9 ]] ; then
+      for item in $(find . -name "${abort_prefix}*") ; do
+         item1=${item%_*}
+         item1=${item1##*_}
+         echo ==== Um_output_${item1}.lis
+         cat Um_output_${item1}.lis
+         echo ----
+      done
+   fi
+   exit 1
 fi
 
 if [ -n "${Model_npass}" ] ; then
@@ -44,13 +61,13 @@ if [ -n "${Model_npass}" ] ; then
       date ; sleep $wait_period ; cnt=$((cnt+1))
    done
    if [ -f "${Model_npass}" ] ; then
-      scp ${Model_npass} ${target}
+      ${TASK_BIN}/scp_cmd ${MOD_GEM_scp_opt} ${Model_npass} ${target}
    else
       printf "\n   WARNING - FILE ${Model_npass} NOT available\n\n"
    fi
 fi
 #if [[ -h ${TASK_INPUT}/Model_npass ]] ; then
-#  scp $(readlink ${TASK_INPUT}/Model_npass) ${target}
+#  ${TASK_BIN}/scp_cmd ${MOD_GEM_scp_opt} $(readlink ${TASK_INPUT}/Model_npass) ${target}
 #fi
 
 # Launch child npass task

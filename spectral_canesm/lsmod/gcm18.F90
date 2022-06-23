@@ -476,7 +476,9 @@ program gcm18
       use mpi
 #endif
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-  use cpl_agcm
+  use cpl_agcm, only :  init_common_coupler_parameters, &
+                        define_group, cpl_master, atm_master, &
+                        send_data_rec, recv_data_rec
   !
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &

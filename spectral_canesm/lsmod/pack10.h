@@ -1430,14 +1430,8 @@
    if (phys_options%xtrachem) then
       do i=il1,il2
         dd4pak (ioff+i) = phys_arrays%dd4row (i)
-        dd6pak (ioff+i) = phys_arrays%dd6row (i)
-        dddpak (ioff+i) = phys_arrays%dddrow (i)
-        ddbpak (ioff+i) = phys_arrays%ddbrow (i)
-        ddopak (ioff+i) = phys_arrays%ddorow (i)
-        ddspak (ioff+i) = phys_arrays%ddsrow (i)
         dox4pak(ioff+i) = phys_arrays%dox4row(i)
         doxdpak(ioff+i) = phys_arrays%doxdrow(i)
-        esdpak (ioff+i) = phys_arrays%esdrow (i)
         esfspak(ioff+i) = phys_arrays%esfsrow(i)
         eaispak(ioff+i) = phys_arrays%eaisrow(i)
         estspak(ioff+i) = phys_arrays%estsrow(i)
@@ -1482,6 +1476,11 @@
 
       if (.not. phys_options%pla) then
          do i=il1,il2
+            dd6pak (ioff+i) = phys_arrays%dd6row (i)
+            dddpak (ioff+i) = phys_arrays%dddrow (i)
+            ddbpak (ioff+i) = phys_arrays%ddbrow (i)
+            ddopak (ioff+i) = phys_arrays%ddorow (i)
+            ddspak (ioff+i) = phys_arrays%ddsrow (i)
             wdl4pak(ioff+i) = phys_arrays%wdl4row(i)
             wdl6pak(ioff+i) = phys_arrays%wdl6row(i)
             wdldpak(ioff+i) = phys_arrays%wdldrow(i)
@@ -1502,6 +1501,7 @@
 
    if (phys_options%xtradust) then
       do i=il1,il2
+        esdpak (ioff+i) = phys_arrays%esdrow (i)
         duwdpak(ioff+i) = phys_arrays%duwdrow(i)
         dustpak(ioff+i) = phys_arrays%dustrow(i)
         duthpak(ioff+i) = phys_arrays%duthrow(i)

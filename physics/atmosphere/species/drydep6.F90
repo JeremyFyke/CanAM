@@ -5,9 +5,8 @@
 !
 subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
                    shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
-                   zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
-                   saverad, isvchem, ipam, ztmst, &
-                   ilg, il1, il2, ilev, ntrac)
+                   zfor, depb, dd4, dd6, ddd, ddb, ddo, dds, &
+                   lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
   !
   !    this routine calculates the  dry deposition flux.
   !
@@ -75,10 +74,9 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: ztmst
 
   real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
@@ -95,12 +93,12 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dds !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !
   real :: fac
@@ -182,6 +180,11 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
     zvdrd1l = 0.
     zvdrd2l = 0.
     !
+    ddd(il) = 0.0
+    ddb(il) = 0.0
+    ddo(il) = 0.0
+    dds(il) = 0.0
+    !
     !      * dry deposition of so2, so4.
     !
     !      - sea(water or seaice) -
@@ -258,14 +261,14 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
     fac5   = flndrow(il) * fac2l + (1. - flndrow(il)) * fac3nl
     fac6   = flndrow(il) * fac4  + (1. - flndrow(il)) * fac4nl
     !
-    !      * sulphate is done regardless of "ipam".
+    !      * sulphate is done regardless of "lpam".
     !
     xrow(il,ilev,iso2) = xrow(il,ilev,iso2) * fac1
-    if (isvchem /= 0) then
-      dd4(il) = dd4(il) + xrow(il,ilev,iso2) * zvdrd1 * zrho0 * saverad
+    if (lsvchem) then
+      dd4(il) = xrow(il,ilev,iso2) * zvdrd1 * zrho0
     end if
     !
-    if (ipam == 0) then
+    if (.not. lpam) then
       depb(il) = depb(il) + (xrow(il,ilev,ibco) * zvdphob &
                  + xrow(il,ilev,ibcy) * zvdrd2) * zrho0
       xrow(il,ilev,iso4) = xrow(il,ilev,iso4) * fac2
@@ -277,16 +280,16 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
       xrow(il,ilev,iduc) = xrow(il,ilev,iduc) * fac4
       xrow(il,ilev,issa) = xrow(il,ilev,issa) * fac5
       xrow(il,ilev,issc) = xrow(il,ilev,issc) * fac6
-      if (isvchem /= 0) then
-        dd6(il) = dd6(il) + xrow(il,ilev,iso4) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,ilev,iduc) * zvddust * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0 * saverad
+      if (lsvchem) then
+        dd6(il) = xrow(il,ilev,iso4) * zvdrd2 * zrho0
+        ddd(il) = ddd(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0
+        ddd(il) = ddd(il) + xrow(il,ilev,iduc) * zvddust * zrho0
+        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0
+        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0
       end if
     end if
   end do ! loop 205

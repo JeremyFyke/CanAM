@@ -1892,21 +1892,9 @@ IF_BLOCK(options%xtrachem)
 !
   PHYVAR2D(n_dd4row,          'VN=              N_DD4ROW ;ON= DD4 ;VD=                                                       DD4ROW  SO2 dry deposition [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_dd6row,          'VN=              N_DD6ROW ;ON= DD6 ;VD=                                                       DD6ROW  Sulfate dry removal [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_dddrow,          'VN=              N_DDDROW ;ON= DDD ;VD=                                               DDDROW  Mineral dust dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ddbrow,          'VN=              N_DDBROW ;ON= DDB ;VD=                                               DDBROW  Black carbon dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ddorow,          'VN=              N_DDOROW ;ON= DDO ;VD=                                            DDOROW  Organic carbon dry deposition [KgC/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_ddsrow,          'VN=              N_DDSROW ;ON= DDS ;VD=                                                   DDSROW  Sea salt dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
   PHYVAR2D(n_dox4row,         'VN=             N_DOX4ROW ;ON=DOX4 ;VD=                                         DOX4ROW  Sulfate production in gas phase [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_doxdrow,         'VN=             N_DOXDROW ;ON=DOXD ;VD=                                 DOXDROW  Daytime oxidation of DMS via OH radical [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_esfsrow,         'VN=             N_ESFSROW ;ON=ESFS ;VD=                                                ESFSROW  Sulfur surface emissions [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
@@ -1979,6 +1967,16 @@ IF_BLOCK(options%xtrachem)
   PHYVAR2D(n_sso3row,         'VN=             N_SSO3ROW ;ON=SSO3 ;VD=                    SSO3ROW  Sulfate production in shallow convection due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
 IF_BLOCK(.not. options%pla)
+!
+  PHYVAR2D(n_dd6row,          'VN=              N_DD6ROW ;ON= DD6 ;VD=                                                       DD6ROW  Sulfate dry removal [Kg/(m2-sec)] ;VS=A                                                 ;VB=p0' )
+!
+  PHYVAR2D(n_dddrow,          'VN=              N_DDDROW ;ON= DDD ;VD=                                               DDDROW  Mineral dust dry deposition [Kg/(m2-sec)] ;VS=A                                         ;VB=p0' )
+!
+  PHYVAR2D(n_ddbrow,          'VN=              N_DDBROW ;ON= DDB ;VD=                                               DDBROW  Black carbon dry deposition [Kg/(m2-sec)] ;VS=A                                         ;VB=p0' )
+!
+  PHYVAR2D(n_ddorow,          'VN=              N_DDOROW ;ON= DDO ;VD=                                            DDOROW  Organic carbon dry deposition [KgC/(m2-sec)] ;VS=A                                       ;VB=p0' )
+!
+  PHYVAR2D(n_ddsrow,          'VN=              N_DDSROW ;ON= DDS ;VD=                                                   DDSROW  Sea salt dry deposition [Kg/(m2-sec)] ;VS=A                                             ;VB=p0' )
 !
   PHYVAR2D(n_wdl4row,         'VN=             N_WDL4ROW ;ON=WDL4 ;VD=                                WDL4ROW  SO2 wet removal due to stratiform clouds [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
@@ -2725,6 +2723,8 @@ IF_BLOCK(options%use_cosp)
   PHYVAR3D(n_srefrow,         'VN=             N_SREFROW ;ON=SREF ;VD=                                                     SREFROW  SNOW EFFECTIVE PARTICLE RADIUS [m] ;VS=T                                ;VB=p0' )
 IF_BLOCK_END
 IF_BLOCK(options%xtradust)
+!
+  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_duwdrow,         'VN=             N_DUWDROW ;ON=DUWD ;VD=                                    DUWDROW  Wind speed used to calculate dust emissions [m/sec] ;VS=A                                ;VB=p0' )
 !

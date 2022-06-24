@@ -16,7 +16,7 @@
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
                      prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
                      iosic, iowat, irlic, iulak,                                     &
-                     sicn_crt, saverad, isvchem, isbeg, kount, ipam, dtadv, il1, il2, ilg)
+                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -48,8 +48,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: iosic
   integer, intent(in) :: iowat
@@ -101,6 +99,29 @@
   real, intent(out)  , dimension(ilg,ilev) :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
 
+  ! Extra chemistry diagnostic ('xtrachem') local arrays
+  real, dimension(ilg) :: edslrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: edsorox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esvcrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esverox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dd4rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dd6rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddbrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dddrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddorox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddsrox !< Variable description\f$[units]\f$
+
+  ! Extra dust aerosol diagnostic ('xtradust') local arrays
+  real, dimension(ilg) :: esdrox !< Instantaneous Mineral dust emission\f$[g/s]\f$
+  real, dimension(ilg) :: fallrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fa10rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fa2rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fa1rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: duwdrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dustrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: duthrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: usmkrox !< Variable description\f$[units]\f$
+
   real, dimension(ilg,ilev,ntrac) :: xemis !<
   real, dimension(ilg,ilev+1)     :: zfs !<
   real, dimension(ilg)            :: gtroww !<
@@ -129,7 +150,6 @@
   integer :: il
   integer :: jk
   integer :: nn
-  integer :: isvdust  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   !
   !=======================================================================
   !     * inject general tracer.
@@ -275,19 +295,13 @@
 !---------------------------------------------------------------------
 !     * natural emissions.
 !
-  if (phys_options%xtradust) then
-     isvdust = 1
-  else
-     isvdust = 0
-  end if
-
   call xtevolc4(xemis, pressg, dshj, zf, &
                 phys_arrays%escvrow, phys_arrays%ehcvrow, phys_arrays%esevrow, &
-                phys_arrays%ehevrow, phys_arrays%esvcrow, &
-                phys_arrays%esverow, dsuem2, psuef2, iso2, saverad, isvchem, ipam, &
+                phys_arrays%ehevrow, esvcrox, esverox, dsuem2, psuef2, &
+                iso2, phys_options%xtrachem, phys_options%pla, &
                 ilg, il1, il2, ilev, ntrac, dtadv)
-  call xtesoa3(xemis, pressg, dshj, phys_arrays%eostrow, ipam, ogpp, ioco, iocy, &
-               ilg, il1, il2, ilev, ntrac, dtadv)
+  call xtesoa3(xemis, pressg, dshj, phys_arrays%eostrow, phys_options%pla, ogpp, &
+               ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
 
   gtroww(il1:il2) = phys_arrays%gtrot(il1:il2, iowat)
   call xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, dtadv, throw, gtrowbs, &
@@ -297,10 +311,24 @@
                  phys_arrays%spotrow, phys_arrays%st01row, &
                  phys_arrays%st02row, phys_arrays%st03row, phys_arrays%st04row, phys_arrays%st06row, &
                  phys_arrays%st13row, phys_arrays%st14row, phys_arrays%st15row, phys_arrays%st16row, &
-                 phys_arrays%st17row, phys_arrays%suz0row, phys_arrays%pdsfrow, isvdust, &
-                 phys_arrays%fallrow, phys_arrays%fa10row, phys_arrays%fa2row, phys_arrays%fa1row, &
-                 phys_arrays%duwdrow, phys_arrays%dustrow, phys_arrays%duthrow, phys_arrays%usmkrow, &
-                 bsfrac, smfrac, phys_arrays%esdrow, ipam, sicn_crt, saverad, isvchem)
+                 phys_arrays%st17row, phys_arrays%suz0row, phys_arrays%pdsfrow, phys_options%xtradust, &
+                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox, usmkrox, esdrox, &
+                 bsfrac, smfrac, phys_options%pla, sicn_crt, phys_options%xtrachem)
+
+  if (phys_options%xtradust) then
+     do il = il1, il2
+        phys_arrays%fallrow(il) = phys_arrays%fallrow(il) + fallrox(il) * saverad
+        phys_arrays%fa10row(il) = phys_arrays%fa10row(il) + fa10rox(il) * saverad
+        phys_arrays%fa2row(il)  = phys_arrays%fa2row(il)  + fa2rox(il)  * saverad
+        phys_arrays%fa1row(il)  = phys_arrays%fa1row(il)  + fa1rox(il)  * saverad
+        phys_arrays%duwdrow(il) = phys_arrays%duwdrow(il) + duwdrox(il) * saverad
+        phys_arrays%dustrow(il) = phys_arrays%dustrow(il) + dustrox(il) * saverad
+        phys_arrays%duthrow(il) = phys_arrays%duthrow(il) + duthrox(il) * saverad
+        phys_arrays%usmkrow(il) = phys_arrays%usmkrow(il) + usmkrox(il) * saverad
+        phys_arrays%esdrow(il)  = phys_arrays%esdrow(il)  + esdrox(il)  * saverad
+     end do
+  end if
+
 !
 !     * anthropogenic and anthropogenically influenced emissions.
 !
@@ -377,10 +405,33 @@
 !
   call drydep6(xrow, phys_arrays%flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
                shj, ticn, snorowl, zsoi, qrow, zsnm, &
-               zfor, depbrol, phys_arrays%dd4row, phys_arrays%dd6row, &
-               phys_arrays%dddrow, phys_arrays%ddbrow, phys_arrays%ddorow, phys_arrays%ddsrow, &
-               saverad, isvchem, ipam, dtadv, &
-               ilg, il1, il2, ilev, ntrac)
+               zfor, depbrol, dd4rox, dd6rox, dddrox, ddbrox, ddorox, ddsrox, &
+               phys_options%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
+!
+  if (phys_options%xtrachem) then
+     do il = il1, il2
+        ! Emissions
+        phys_arrays%esvcrow(il) = phys_arrays%esvcrow(il) + esvcrox(il) * saverad
+        phys_arrays%esverow(il) = phys_arrays%esverow(il) + esverox(il) * saverad
+
+        phys_arrays%edslrow(il) = phys_arrays%edslrow(il) + edslrox(il) * saverad
+        phys_arrays%edsorow(il) = phys_arrays%edsorow(il) + edsorox(il) * saverad
+
+        ! Dry deposition
+        phys_arrays%dd4row(il) = phys_arrays%dd4row(il) + dd4rox(il) * saverad
+     end do
+     if (.not. phys_options%pla) then
+        ! Dry deposition
+        do il = il1, il2
+           phys_arrays%dd6row(il) = phys_arrays%dd6row(il) + dd6rox(il) * saverad
+           phys_arrays%ddbrow(il) = phys_arrays%ddbrow(il) + ddbrox(il) * saverad
+           phys_arrays%dddrow(il) = phys_arrays%dddrow(il) + dddrox(il) * saverad
+           phys_arrays%ddorow(il) = phys_arrays%ddorow(il) + ddorox(il) * saverad
+           phys_arrays%ddsrow(il) = phys_arrays%ddsrow(il) + ddsrox(il) * saverad
+        end do
+     end if
+  end if
+
   return
  end subroutine insemip3
 

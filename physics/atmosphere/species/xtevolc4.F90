@@ -5,7 +5,7 @@
 !
 subroutine xtevolc4(xemis, pressg, dshj, zf, &
                     escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
-                    esverow, dsu, psuef, iso2, saverad, isvchem, ipam, &
+                    esverow, dsu, psuef, iso2, lsvchem, lpam, &
                     ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
@@ -61,12 +61,11 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: psuef
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
   !     * i/o fields.
@@ -82,8 +81,8 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   real, intent(in), dimension(ilg) :: esevrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ehevrow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: esvcrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: esverow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esvcrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esverow !< Variable description\f$[units]\f$
   !
   !     * internal work fields.
   !
@@ -120,6 +119,8 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   do il = il1,il2
     lso2(il) = ilev
     hso2(il) = ilev
+    esvcrow(il) = 0.0
+    esverow(il) = 0.0
   end do ! loop 200
   !
   do l = ilev,1, - 1
@@ -149,11 +150,10 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
         end if
         xemis(il,l,jt) = xemis(il,l,jt) + wgt * escvrow(il) * fact &
                          * 32.064/64.059 * (1. - psueft)
-        if (ipam == 1) dsu(il,l) = dsu(il,l) &
+        if (lpam) dsu(il,l) = dsu(il,l) &
             + wgt * escvrow(il) * fact * wrat * psueft/ztmst
-        if (isvchem > 0) then
-          esvcrow(il) = esvcrow(il) + wgt * escvrow(il) &
-                        * 32.064/64.059 * saverad
+        if (lsvchem) then
+          esvcrow(il) = wgt * escvrow(il) * 32.064/64.059
         end if
       end if
     end do
@@ -194,11 +194,10 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
           end if
           xemis(il,l,jt) = xemis(il,l,jt) + wgt * esevrow(il) * fact &
                            * 32.064/64.059 * (1. - psueft)
-          if (ipam == 1) dsu(il,l) = dsu(il,l) &
+          if (lpam) dsu(il,l) = dsu(il,l) &
               + wgt * esevrow(il) * fact * wrat * psueft/ztmst
-          if (isvchem > 0) then
-            esverow(il) = esverow(il) + wgt * esevrow(il) &
-                          * 32.064/64.059 * saverad
+          if (lsvchem) then
+            esverow(il) = wgt * esevrow(il) * 32.064/64.059
           end if
         end if
       end do

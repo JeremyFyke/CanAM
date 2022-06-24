@@ -1701,20 +1701,6 @@
            vrm3pak(ioff+i) = phys_arrays%vrm3row(i)
          end do
          do i=il1,il2
-           defapak(ioff+i) = phys_arrays%defarow(i)
-           defcpak(ioff+i) = phys_arrays%defcrow(i)
-           do isf=1,isdust
-             dmacpak(ioff+i,isf) = phys_arrays%dmacrow(i,isf)
-             dmcopak(ioff+i,isf) = phys_arrays%dmcorow(i,isf)
-             dnacpak(ioff+i,isf) = phys_arrays%dnacrow(i,isf)
-             dncopak(ioff+i,isf) = phys_arrays%dncorow(i,isf)
-           end do
-           do isf=1,isdiag
-             defxpak(ioff+i,isf) = phys_arrays%defxrow(i,isf)
-             defnpak(ioff+i,isf) = phys_arrays%defnrow(i,isf)
-           end do
-         end do
-         do i=il1,il2
            tnsspak(ioff+i) = phys_arrays%tnssrow(i)
            tnmdpak(ioff+i) = phys_arrays%tnmdrow(i)
            tniapak(ioff+i) = phys_arrays%tniarow(i)
@@ -1734,6 +1720,23 @@
              smsppak(ioff+i,n) = phys_arrays%smsprow(i,n)
              siwhpak(ioff+i,n) = phys_arrays%siwhrow(i,n)
              sewhpak(ioff+i,n) = phys_arrays%sewhrow(i,n)
+           end do
+         end do
+      end if
+
+      if (phys_options%xtradust) then
+         do i=il1,il2
+           defapak(ioff+i) = phys_arrays%defarow(i)
+           defcpak(ioff+i) = phys_arrays%defcrow(i)
+           do isf=1,isdust
+             dmacpak(ioff+i,isf) = phys_arrays%dmacrow(i,isf)
+             dmcopak(ioff+i,isf) = phys_arrays%dmcorow(i,isf)
+             dnacpak(ioff+i,isf) = phys_arrays%dnacrow(i,isf)
+             dncopak(ioff+i,isf) = phys_arrays%dncorow(i,isf)
+           end do
+           do isf=1,isdiag
+             defxpak(ioff+i,isf) = phys_arrays%defxrow(i,isf)
+             defnpak(ioff+i,isf) = phys_arrays%defnrow(i,isf)
            end do
          end do
       end if

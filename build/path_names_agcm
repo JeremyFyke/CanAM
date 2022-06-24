@@ -366,7 +366,6 @@
 ../external/PAM/gen/trc2nm.F90
 ../external/PAM/gen/wrn.F90
 ../external/PAM/gen/intfrc.F90
-../external/PAM/gen/xtchempam.F90
 ../external/PAM/gtpconv/bhnucl.F90
 ../external/PAM/gtpconv/dunnepar.F90
 ../external/PAM/gtpconv/dunucl.F90
@@ -412,6 +411,7 @@
 ../physics/atmosphere/species/oxistr3.F90
 ../physics/atmosphere/species/oequip2.F90
 ../physics/atmosphere/species/xtemiss10.F90
+../physics/atmosphere/species/xtchempam.F90
 ../physics/atmosphere/species/xtchemie6.F90
 ../physics/atmosphere/species/xtevolc4.F90
 ../physics/atmosphere/species/xttemi2.F90

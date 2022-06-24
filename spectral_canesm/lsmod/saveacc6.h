@@ -1597,34 +1597,6 @@ if (lsrad) then
                   nc4to8("VRN3"),1,gll,wrks)
           call putgg(vrm3pak,lon1,ilat,khem,npgg,k,nupr, &
                   nc4to8("VRM3"),1,gll,wrks)
-          call putgg(defapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFA") &
-                          ,1,gll,wrks)
-          call putgg(defcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFC") &
-                          ,1,gll,wrks)
-          do isf=1,isdust
-            call name2(nam,'MA',isf)
-            call putgg(dmacpak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-            call name2(nam,'MC',isf)
-            call putgg(dmcopak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-            call name2(nam,'NA',isf)
-            call putgg(dnacpak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-            call name2(nam,'NC',isf)
-            call putgg(dncopak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-          end do
-          if (isdiag > 1) then
-           do isf=1,isdiag
-            call name2(nam,'EF',isf)
-            call putgg(defxpak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-            call name2(nam,'EN',isf)
-            call putgg(defnpak(1,isf),lon1,ilat,khem,npgg,k, &
-                                          nupr,nam,1,gll,wrks)
-           end do
-          end if
 !
           call pkzeros2(cornpak,ijpak,ilev)
           call pkzeros2(cormpak,ijpak,ilev)
@@ -1659,6 +1631,37 @@ if (lsrad) then
           call pkzeros2(vrm2pak,ijpak,   1)
           call pkzeros2(vrn3pak,ijpak,   1)
           call pkzeros2(vrm3pak,ijpak,   1)
+#endif
+#if defined (xtradust)
+          call putgg(defapak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFA") &
+                          ,1,gll,wrks)
+          call putgg(defcpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DEFC") &
+                          ,1,gll,wrks)
+          do isf=1,isdust
+            call name2(nam,'MA',isf)
+            call putgg(dmacpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'MC',isf)
+            call putgg(dmcopak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'NA',isf)
+            call putgg(dnacpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'NC',isf)
+            call putgg(dncopak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+          end do
+          if (isdiag > 1) then
+           do isf=1,isdiag
+            call name2(nam,'EF',isf)
+            call putgg(defxpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+            call name2(nam,'EN',isf)
+            call putgg(defnpak(1,isf),lon1,ilat,khem,npgg,k, &
+                                          nupr,nam,1,gll,wrks)
+           end do
+          end if
+!
           call pkzeros2(defapak,ijpak,   1)
           call pkzeros2(defcpak,ijpak,   1)
           do isf=1,isdust

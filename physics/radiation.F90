@@ -12,7 +12,7 @@
  contains
  subroutine radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
                       tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
-                      zclf, zcdn, sclfrow, scdnrow, slwcrow, tcvrow, bcyload, dlonrow, qc, &
+                      zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,         &
                       lclw, lcsw, lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd,    &
                       saverad, savebeg, save3hr, il1, il2, lev)
 
@@ -80,7 +80,6 @@
   real,    intent(in), dimension(ilg,ilev)         :: sclfrow !< cloud fraction (0..1.)
   real,    intent(in), dimension(ilg,ilev)         :: scdnrow !< cloud droplet number concentration in 1/m3.
   real,    intent(in), dimension(ilg,ilev)         :: slwcrow !< grid-cell mean cloud water content in kg/kg
-  real,    intent(in), dimension(ilg)              :: tcvrow  !< row of top-of-deep-convection indices
 
   real,    intent(in), dimension(ilg,ilev)         :: rmixrol !< rain mixing ratios   (3d input)
   real,    intent(in), dimension(ilg,ilev)         :: smixrol !< snow mixing ratios
@@ -394,7 +393,7 @@
   call clouds18(ccld, phys_arrays%cldrow, phys_arrays%rhrow, phys_arrays%clwrow, &
                 phys_arrays%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
-                sclfrow, scdnrow, slwcrow, pressg, tcvrow, bcyload, &
+                sclfrow, scdnrow, slwcrow, pressg, bcyload, &
                 il1, il2, ilg, ilev, lev,ipam)
   !
   call calcanu2 (anu, & ! output

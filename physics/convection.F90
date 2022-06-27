@@ -10,13 +10,14 @@
  public :: convection
 
  contains
- subroutine convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,  &
-                       dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, wflxrox,      &
-                       depbrol, gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
-                       il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,             &
-                       isvchem, saverad, save3hr, ishf, msg)
+ subroutine convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
+                       dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
+                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
+                       il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,            &
+                       saverad, save3hr, ishf, msg)
   use phys_arrays_mod,  only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
+  use phys_parm_defs,   only : switch_gas_chem
   use psizes_19,        only : ilg, ilev, ntrac
   use tracers_info_mod, only : iaindt, ico2
   use chem_params_mod,  only : nwflx
@@ -27,7 +28,6 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
@@ -60,9 +60,6 @@
   real, intent(in)   , dimension(ilg,ilev)       :: nh3phs !<
   real, intent(in)   , dimension(ilg,ilev)       :: nh4phs !<
   !
-  ! Fields required for wet deposition of gas-phase chemical species:
-  real, intent(out)  , dimension(ilg,nwflx)      :: wflxrox
-  !
   !     * vertical levelling information.
   !
   real, intent(in),    dimension(ilg,ilev+1)     :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
@@ -81,7 +78,38 @@
   !     * CO2 concentration in ppv.
   real,   dimension(ilg,ilev)       :: co2chm !<
 
+  ! Fields required for wet deposition of gas-phase chemical species:
+  real, dimension(ilg, nwflx) :: wflxrox
   !
+  ! Local arrays for extra chemistry diagnostic fields
+  real, dimension(ilg,ilev) :: phdrox !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: phsrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sdhprox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sdo3rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sshprox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sso3rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdd4rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdd6rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddbrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdddrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddorox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddsrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wds4rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wds6rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdsbrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdsdrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
+  !
+  ! Local arrays for extra convection diagnostic fields
+  real,   dimension(ilg,ilev)       :: smcrox
+  real,   dimension(ilg,ilev)       :: dmcurox
+  real,   dimension(ilg,ilev)       :: dmcdrox
+  real,   dimension(ilg)            :: cinhrox
+  real,   dimension(ilg)            :: caperox
+  real,   dimension(ilg)            :: bcsrox
+  real,   dimension(ilg)            :: tcsrox
+
   real,   dimension(ilg,ilev)       :: tprow !<
   real,   dimension(ilg,ilev)       :: tcrow !<
   real,   dimension(ilg,ilev)       :: qprow !<
@@ -116,18 +144,10 @@
   integer :: il
   integer :: jk
   integer :: nn
-  integer :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
 
   real, parameter :: air_mwg = 28.970
   real, parameter :: co2_mwg = 44.011
   real, parameter :: zero = 0.0
-  !
-  !     * set switches to control whether saving extra convection
-  if (phys_options%xtraconv) then
-     isvconv = 1
-  else
-     isvconv = 0
-  end if
   !
   !     * first set appropriate co2 value in ppv for chemistry in
   !     * convection.
@@ -167,30 +187,69 @@
   !
   !     * deep and shallow convection driver.
   !
-  call conv17(throw,qrow,urow,vrow,raindc,                                                     &
-              rainsc,pressg,phys_arrays%tcvrow,phys_arrays%pbltrow,dshj,shj,                   &
-              sgj,shtj,sgbj,tfrow,wstrol,utendcv,vtendcv,xrow,                                 &
-              dqldt,hno3phs,nh3phs,nh4phs,                                                     &
-              co2chm,ozchm,phys_arrays%sso3row,phys_arrays%sshprow,                            &
-              phys_arrays%sdo3row,phys_arrays%sdhprow, phys_arrays%phsrow, phys_arrays%phdrow, &
-              phys_arrays%caperow, phys_arrays%bcdrow, phys_arrays%bcsrow, phys_arrays%tcdrow, &
-              phys_arrays%tcsrow,phys_arrays%cdcbrow,                                          &
-              phys_arrays%cscbrow,depbrol, phys_arrays%bcdrol, phys_arrays%tcdrol, &
-              phys_arrays%wdd4row,phys_arrays%wdd6row,phys_arrays%wds4row,phys_arrays%wds6row, &
-              phys_arrays%clcvrow,phys_arrays%qfxrow,phys_arrays%tfxrow,phys_arrays%wdddrow,   &
-              phys_arrays%wddbrow,phys_arrays%wddorow,phys_arrays%wddsrow,phys_arrays%wdsdrow, &
-              phys_arrays%wdsbrow,phys_arrays%wdsorow,phys_arrays%wdssrow,                     &
-              phys_arrays%cbmfrol,phys_arrays%cqfxrow,phys_arrays%chfxrow,phys_arrays%sclfrow, &
-              phys_arrays%scdnrow,phys_arrays%slwcrow,phys_arrays%cvmcrow,phys_arrays%dmcrow,  &
-              phys_arrays%smcrow,phys_arrays%dmcurow,phys_arrays%dmcdrow,phys_arrays%cinhrow,  &
-              tprow,tcrow,qprow,qcrow,xprow,xcrow,                                             &
-              phys_arrays%cscbrol, phys_arrays%cdcbrol, phys_arrays%dmcrol,                    &
-              ilev,ilev-1,ilg,il1,il2,                                                         &
-              delt,dtadv,jlat,kount,                                                           &
-              isvchem,isvconv,saverad,ifizcon,                                                 &
-              ntrac,itrac,ipam,lstag,                                                          &
+  call conv17(throw, qrow, urow, vrow, raindc,                               &
+              rainsc, pressg, phys_arrays%tcvrow, phys_arrays%pbltrow, dshj, &
+              shj, sgj, shtj, sgbj, tfrow, wstrol, utendcv, vtendcv, xrow,   &
+              dqldt, hno3phs, nh3phs, nh4phs, co2chm, ozchm,                 &
+              sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,            &
+              depbrol, phys_arrays%bcdrol, phys_arrays%tcdrol,               &
+              phys_arrays%clcvrow, phys_arrays%qfxrow, phys_arrays%tfxrow,   &
+              wdd4rox, wdd6rox, wds4rox, wds6rox, wdddrox, wddbrox,          &
+              wddorox, wddsrox, wdsdrox, wdsbrox, wdsorox, wdssrox,          &
+              phys_arrays%cbmfrol, phys_arrays%cqfxrow, phys_arrays%chfxrow, &
+              phys_arrays%sclfrow, phys_arrays%scdnrow, phys_arrays%slwcrow, &
+              phys_arrays%cvmcrow,                                           &
+              smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox, tcsrox,    &
+              phys_arrays%cscbrol, phys_arrays%cdcbrol, phys_arrays%dmcrol,  &
+              tprow, tcrow, qprow, qcrow, xprow, xcrow,                      &
+              ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,         &
+              phys_options%xtrachem, phys_options%xtraconv, ifizcon,         &
+              ntrac, itrac, ipam, lstag,                                     &
               ! Optional variable for gas-phase chemistry
               wflxrox)
+
+  if (phys_options%xtrachem) then
+     phys_arrays%wdd4row =  phys_arrays%wdd4row + wdd4rox * saverad
+     phys_arrays%wds4row =  phys_arrays%wds4row + wds4rox * saverad
+     if (ipam == 0) then
+        phys_arrays%phsrow = phsrox
+        phys_arrays%phdrow = phdrox
+        phys_arrays%sdo3row = phys_arrays%sdo3row + sdo3rox * saverad
+        phys_arrays%sdhprow = phys_arrays%sdhprow + sdhprox * saverad
+        phys_arrays%wdd6row = phys_arrays%wdd6row + wdd6rox * saverad
+        phys_arrays%wdddrow = phys_arrays%wdddrow + wdddrox * saverad
+        phys_arrays%wddbrow = phys_arrays%wddbrow + wddbrox * saverad
+        phys_arrays%wddorow = phys_arrays%wddorow + wddorox * saverad
+        phys_arrays%wddsrow = phys_arrays%wddsrow + wddsrox * saverad
+        phys_arrays%sso3row = phys_arrays%sso3row + sso3rox * saverad
+        phys_arrays%sshprow = phys_arrays%sshprow + sshprox * saverad
+        phys_arrays%wds6row = phys_arrays%wds6row + wds6rox * saverad
+        phys_arrays%wdsdrow = phys_arrays%wdsdrow + wdsdrox * saverad
+        phys_arrays%wdsbrow = phys_arrays%wdsbrow + wdsbrox * saverad
+        phys_arrays%wdsorow = phys_arrays%wdsorow + wdsorox * saverad
+        phys_arrays%wdssrow = phys_arrays%wdssrow + wdssrox * saverad
+     end if
+  end if
+
+  if (phys_options%xtraconv) then
+     phys_arrays%dmcrow  = phys_arrays%dmcrow  + phys_arrays%dmcrol  * saverad
+     phys_arrays%bcdrow  = phys_arrays%bcdrow  + phys_arrays%bcdrol  * saverad
+     phys_arrays%cdcbrow = phys_arrays%cdcbrow + phys_arrays%cdcbrol * saverad
+     phys_arrays%cscbrow = phys_arrays%cscbrow + phys_arrays%cscbrol * saverad
+     phys_arrays%tcdrow  = phys_arrays%tcdrow  + phys_arrays%tcdrol  * saverad
+
+     phys_arrays%bcsrow  = phys_arrays%bcsrow  + bcsrox  * saverad
+     phys_arrays%smcrow  = phys_arrays%smcrow  + smcrox  * saverad
+     phys_arrays%tcsrow  = phys_arrays%tcsrow  + tcsrox  * saverad
+     phys_arrays%dmcurow = phys_arrays%dmcurow + dmcurox * saverad
+     phys_arrays%dmcdrow = phys_arrays%dmcdrow + dmcdrox * saverad
+     phys_arrays%caperow = phys_arrays%caperow + caperox * saverad
+     phys_arrays%cinhrow = phys_arrays%cinhrow + cinhrox * saverad
+  end if
+
+  if (switch_gas_chem) then
+     phys_arrays%wflxrow(:, 1:2) = phys_arrays%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+  end if
 
   if (phys_options%pla .and. phys_options%pam) then
 !

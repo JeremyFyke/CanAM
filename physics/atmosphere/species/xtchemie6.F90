@@ -3,14 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
-                     sfrc,ohrow,h2o2row,o3row,no3row, &
-                     hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
-                     wdls,slo3row,slhprow,phlrow,isvchem, &
-                     wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
+subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
+                     ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
+                     wdld,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
+                     wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
-                     saverad,ntrac,ilg,il1,il2,ilev,lev, &
+                     ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow)
   !
@@ -93,12 +92,11 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
@@ -123,18 +121,18 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   real, intent(in), dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: wdl4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wdl6 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dox4row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: doxdrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: noxdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdl4 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdl6 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dox4row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: doxdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: noxdrow !< Variable description\f$[units]\f$
   !
   !     * arrays shared with cond in physics.
   !
-  real, intent(inout), dimension(ilg) :: wdld !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdld !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
@@ -148,9 +146,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   !
   !     * optional diagnostic arrays under control of "isvchem":
   !
-  real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
   ! Field required for wet deposition of gas-phase chemical species:
   real, intent(out), dimension(ilg,nwflx) :: wflxrow
@@ -362,7 +360,23 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
       zzno3 (il,jk) = no3row (il,jk) * factcon
     end do
   end do ! loop 115
+  !
   if (kount < 2) return
+  !
+  !     * initializations.
+  !
+  if (lsvchem) then
+     wdl4 = 0.0
+     wdl6 = 0.0
+     wdlb = 0.0
+     wdld = 0.0
+     wdlo = 0.0
+     wdls = 0.0
+     dox4row = 0.0
+     doxdrow = 0.0
+     noxdrow  = 0.0
+  end if
+  !
   !-----------------------------------------------------------------
   !  calculate hydrogen peroxide production and initialize fields.
   !
@@ -487,7 +501,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
                   nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
-                  saverad, lev,     isvchem, zmtof,   zhenry)
+                  lev,     lsvchem, zmtof,   zhenry)
   end if
   !
   !    calculate the wet deposition
@@ -510,9 +524,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
       zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk,jt)) * pqtmst
       xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
       xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
-      if (isvchem /= 0) then
-        atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il) &
-               * saverad,0.)
+      if (lsvchem) then
+        atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il),0.)
         wdl4(il) = wdl4(il) + atmp
       end if
     end do ! loop 324
@@ -575,8 +588,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
           atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il),0.)
           if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
-          atmp = atmp * saverad
-          if (isvchem /= 0) then
+          if (lsvchem) then
             if (jt == iso4) &
                 wdl6(il) = wdl6(il) + atmp
             if (jt == idua .or. jt == iduc) &
@@ -597,6 +609,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
   !
   if (switch_gas_chem) then
   ! Calculate wet deposition for the gas-phase chemical species
+
+    wflxrow(:, 1:2) = 0.0  ! initialize
 
     do jp = 1, jpwetr
     ! Calculate in-cloud (ZXTP1C) and clear-sky (ZXTP10) concentrations
@@ -685,7 +699,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,1) = wflxrow(il,1) + saverad*atmp*pcons2*pressg(il)
+          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il)
         enddo
       endif
 
@@ -695,7 +709,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,2) = wflxrow(il,2) + saverad*atmp*pcons2*pressg(il)
+          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il)
         enddo
       endif
 
@@ -740,11 +754,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
         end if
         !
-        if (isvchem /= 0) then
-          dox4row(il) = dox4row(il) + zso2 * dshj(il,jk) * pressg(il) &
-                        /grav * saverad
-          doxdrow(il) = doxdrow(il) + zdms * dshj(il,jk) * pressg(il) &
-                        /grav * saverad
+        if (lsvchem) then
+          dox4row(il) = dox4row(il) + zso2 * dshj(il,jk) * pressg(il) / grav
+          doxdrow(il) = doxdrow(il) + zdms * dshj(il,jk) * pressg(il) / grav
         end if
       end if
     end do ! loop 410
@@ -764,9 +776,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg, &
           zdms = min(zdms,zxtp1dms * pqtmst)
           zxte(il,jk,idms) = zxte(il,jk,idms) - zdms
           zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
-          if (isvchem /= 0) then
-            noxdrow(il) = noxdrow(il) + zdms * dshj(il,jk) * pressg(il) &
-                          /grav * saverad
+          if (lsvchem) then
+            noxdrow(il) = noxdrow(il) + zdms * dshj(il,jk) * pressg(il) / grav
           end if
         end if
       end if

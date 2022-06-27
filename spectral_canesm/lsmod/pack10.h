@@ -1450,28 +1450,7 @@
         esvepak(ioff+i) = phys_arrays%esverow(i)
         noxdpak(ioff+i) = phys_arrays%noxdrow(i)
         wdd4pak(ioff+i) = phys_arrays%wdd4row(i)
-        wdd6pak(ioff+i) = phys_arrays%wdd6row(i)
-        wdddpak(ioff+i) = phys_arrays%wdddrow(i)
-        wddbpak(ioff+i) = phys_arrays%wddbrow(i)
-        wddopak(ioff+i) = phys_arrays%wddorow(i)
-        wddspak(ioff+i) = phys_arrays%wddsrow(i)
         wds4pak(ioff+i) = phys_arrays%wds4row(i)
-        wds6pak(ioff+i) = phys_arrays%wds6row(i)
-        wdsdpak(ioff+i) = phys_arrays%wdsdrow(i)
-        wdsbpak(ioff+i) = phys_arrays%wdsbrow(i)
-        wdsopak(ioff+i) = phys_arrays%wdsorow(i)
-        wdsspak(ioff+i) = phys_arrays%wdssrow(i)
-        sdhppak(ioff+i) = phys_arrays%sdhprow(i)
-        sdo3pak(ioff+i) = phys_arrays%sdo3row(i)
-        sshppak(ioff+i) = phys_arrays%sshprow(i)
-        sso3pak(ioff+i) = phys_arrays%sso3row(i)
-      end do
-!
-      do l=1,ilev
-        do i=il1,il2
-          phdpak (ioff+i,l) = phys_arrays%phdrow (i,l)
-          phspak (ioff+i,l) = phys_arrays%phsrow (i,l)
-        end do
       end do
 
       if (.not. phys_options%pla) then
@@ -1481,6 +1460,18 @@
             ddbpak (ioff+i) = phys_arrays%ddbrow (i)
             ddopak (ioff+i) = phys_arrays%ddorow (i)
             ddspak (ioff+i) = phys_arrays%ddsrow (i)
+            sdhppak(ioff+i) = phys_arrays%sdhprow(i)
+            sdo3pak(ioff+i) = phys_arrays%sdo3row(i)
+            wdd6pak(ioff+i) = phys_arrays%wdd6row(i)
+            wdddpak(ioff+i) = phys_arrays%wdddrow(i)
+            wddbpak(ioff+i) = phys_arrays%wddbrow(i)
+            wddopak(ioff+i) = phys_arrays%wddorow(i)
+            wddspak(ioff+i) = phys_arrays%wddsrow(i)
+            wds6pak(ioff+i) = phys_arrays%wds6row(i)
+            wdsdpak(ioff+i) = phys_arrays%wdsdrow(i)
+            wdsbpak(ioff+i) = phys_arrays%wdsbrow(i)
+            wdsopak(ioff+i) = phys_arrays%wdsorow(i)
+            wdsspak(ioff+i) = phys_arrays%wdssrow(i)
             wdl4pak(ioff+i) = phys_arrays%wdl4row(i)
             wdl6pak(ioff+i) = phys_arrays%wdl6row(i)
             wdldpak(ioff+i) = phys_arrays%wdldrow(i)
@@ -1489,11 +1480,15 @@
             wdlspak(ioff+i) = phys_arrays%wdlsrow(i)
             slhppak(ioff+i) = phys_arrays%slhprow(i)
             slo3pak(ioff+i) = phys_arrays%slo3row(i)
+            sshppak(ioff+i) = phys_arrays%sshprow(i)
+            sso3pak(ioff+i) = phys_arrays%sso3row(i)
          end do
 !
          do l=1,ilev
             do i=il1,il2
+               phdpak (ioff+i,l) = phys_arrays%phdrow (i,l)
                phlpak (ioff+i,l) = phys_arrays%phlrow (i,l)
+               phspak (ioff+i,l) = phys_arrays%phsrow (i,l)
             end do
          end do
       end if

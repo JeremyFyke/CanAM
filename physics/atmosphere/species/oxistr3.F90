@@ -7,7 +7,7 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                    nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
                    zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
                    ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
-                   saverad, lev,     isvchem, zmtof,   zhenry)
+                   lev,     lsvchem, zmtof,   zhenry)
   !-------------------------------------------------------------------------
   !     * apr 25/10 -  k. vonsalzen/     new version for gcm15i:
   !     *              m. lazare.        - diagnostic array clphrow removed
@@ -54,10 +54,9 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: ztmst
   logical, intent(in) :: kchem !< Variable description\f$[units]\f$
   !
@@ -78,11 +77,11 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: zhenry !< Variable description\f$[units]\f$
   !
-  !     * i/o fields.
+  !     * output diagnostic fields.
   !
-  real, intent(inout), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
   !
   integer, parameter :: neqp = 13
   integer, dimension(ilg) :: ichem !< Variable description\f$[units]\f$
@@ -189,6 +188,12 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
       wrk3(il,l)   = 0.
     end do
   end do ! loop 5
+  !
+  if (lsvchem) then
+     slo3row = 0.0
+     slhprow = 0.0
+     phlrow  = 0.0
+  end if
   !
   !     * determine grid points at which the situation permits
   !     * chemical calculations.
@@ -419,7 +424,7 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
       !
       !         * diagnostic fields, saved optionally.
       !
-      if (isvchem > 0) then
+      if (lsvchem) then
         do il = 1,ilgg
           if (kcalc(ichem(il),l) ) then
             if (amhv(il) > 1.e-20) then
@@ -475,17 +480,15 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   !
   !     * diagnostics of production rates.
   !
-  if (isvchem > 0) then
+  if (lsvchem) then
     do l = 1,ilev
       do il = 1,ilgg
         if (kcalc(ichem(il),l) ) then
           afact = wrk3(ichem(il),l) * zclf(ichem(il),l) * zmtof(ichem(il),l)
           asum = wrk1(il,l) + wrk2(il,l)
           if (asum /= 0. ) then
-            slo3row(ichem(il)) = slo3row(ichem(il)) + wrk1(il,l) * afact &
-                                 * saverad/asum
-            slhprow(ichem(il)) = slhprow(ichem(il)) + wrk2(il,l) * afact &
-                                 * saverad/asum
+            slo3row(ichem(il)) = slo3row(ichem(il)) + wrk1(il,l) * afact / asum
+            slhprow(ichem(il)) = slhprow(ichem(il)) + wrk2(il,l) * afact / asum
           end if
         end if
       end do

@@ -1892,9 +1892,21 @@ IF_BLOCK(options%xtrachem)
 !
   PHYVAR2D(n_dd4row,          'VN=              N_DD4ROW ;ON= DD4 ;VD=                                                       DD4ROW  SO2 dry deposition [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
+  PHYVAR2D(n_dd6row,          'VN=              N_DD6ROW ;ON= DD6 ;VD=                                                       DD6ROW  Sulfate dry removal [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_dddrow,          'VN=              N_DDDROW ;ON= DDD ;VD=                                               DDDROW  Mineral dust dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_ddbrow,          'VN=              N_DDBROW ;ON= DDB ;VD=                                               DDBROW  Black carbon dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_ddorow,          'VN=              N_DDOROW ;ON= DDO ;VD=                                            DDOROW  Organic carbon dry deposition [KgC/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_ddsrow,          'VN=              N_DDSROW ;ON= DDS ;VD=                                                   DDSROW  Sea salt dry deposition [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
   PHYVAR2D(n_dox4row,         'VN=             N_DOX4ROW ;ON=DOX4 ;VD=                                         DOX4ROW  Sulfate production in gas phase [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_doxdrow,         'VN=             N_DOXDROW ;ON=DOXD ;VD=                                 DOXDROW  Daytime oxidation of DMS via OH radical [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_esfsrow,         'VN=             N_ESFSROW ;ON=ESFS ;VD=                                                ESFSROW  Sulfur surface emissions [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
@@ -1932,6 +1944,28 @@ IF_BLOCK(options%xtrachem)
 !
   PHYVAR2D(n_wdd4row,         'VN=             N_WDD4ROW ;ON=WDD4 ;VD=                                  WDD4ROW  SO2 wet removal due to deep convection [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
+  PHYVAR2D(n_wds4row,         'VN=             N_WDS4ROW ;ON=WDS4 ;VD=                               WDS4ROW  SO2 wet removal due to shallow convection [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+IF_BLOCK(.not. options%pla)
+!
+  PHYVAR3D(n_phdrow,          'VN=              N_PHDROW ;ON= PHD ;VD=                            PHDROW  PH of cloud water for deep convective clouds [dimensionless] ;VS=T                                ;VB=p0' )
+!
+  PHYVAR3D(n_phlrow,          'VN=              N_PHLROW ;ON= PHL ;VD=                                PHLROW  PH of cloud water for large-scale clouds [dimensionless] ;VS=T                                ;VB=p0' )
+!
+  PHYVAR3D(n_phsrow,          'VN=              N_PHSROW ;ON= PHS ;VD=                         PHSROW  PH of cloud water for shallow convective clouds [dimensionless] ;VS=T                                ;VB=p0' )
+!
+  PHYVAR2D(n_sdhprow,         'VN=             N_SDHPROW ;ON=SDHP ;VD=           SDHPROW  Sulfate production in deep convection due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_sdo3row,         'VN=             N_SDO3ROW ;ON=SDO3 ;VD=                       SDO3ROW  Sulfate production in deep convection due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_slhprow,         'VN=             N_SLHPROW ;ON=SLHP ;VD=         SLHPROW  Sulfate production in stratiform clouds due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_slo3row,         'VN=             N_SLO3ROW ;ON=SLO3 ;VD=                     SLO3ROW  Sulfate production in stratiform clouds due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_sshprow,         'VN=             N_SSHPROW ;ON=SSHP ;VD=        SSHPROW  Sulfate production in shallow convection due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_sso3row,         'VN=             N_SSO3ROW ;ON=SSO3 ;VD=                    SSO3ROW  Sulfate production in shallow convection due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
   PHYVAR2D(n_wdd6row,         'VN=             N_WDD6ROW ;ON=WDD6 ;VD=                               WDD6ROW  Sulfate wet removal due to deep convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_wdddrow,         'VN=             N_WDDDROW ;ON=WDDD ;VD=                          WDDDROW  Mineral dust wet removal due to deep convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
@@ -1941,42 +1975,6 @@ IF_BLOCK(options%xtrachem)
   PHYVAR2D(n_wddorow,         'VN=             N_WDDOROW ;ON=WDDO ;VD=                       WDDOROW  Organic carbon wet removal due to deep convection [KgC/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_wddsrow,         'VN=             N_WDDSROW ;ON=WDDS ;VD=                              WDDSROW  Sea salt wet removal due to deep convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wds4row,         'VN=             N_WDS4ROW ;ON=WDS4 ;VD=                               WDS4ROW  SO2 wet removal due to shallow convection [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wds6row,         'VN=             N_WDS6ROW ;ON=WDS6 ;VD=                            WDS6ROW  Sulfate wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wdsdrow,         'VN=             N_WDSDROW ;ON=WDSD ;VD=                       WDSDROW  Mineral dust wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wdsbrow,         'VN=             N_WDSBROW ;ON=WDSB ;VD=                       WDSBROW  Black carbon wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wdsorow,         'VN=             N_WDSOROW ;ON=WDSO ;VD=                    WDSOROW  Organic carbon wet removal due to shallow convection [KgC/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_wdssrow,         'VN=             N_WDSSROW ;ON=WDSS ;VD=                            WDSSROW  Sea salt wet removal due to shallow convection [Kg/(m2-sec) ;VS=A                                ;VB=p0' )
-!
-  PHYVAR3D(n_phdrow,          'VN=              N_PHDROW ;ON= PHD ;VD=                            PHDROW  PH of cloud water for deep convective clouds [dimensionless] ;VS=T                                ;VB=p0' )
-!
-  PHYVAR3D(n_phsrow,          'VN=              N_PHSROW ;ON= PHS ;VD=                         PHSROW  PH of cloud water for shallow convective clouds [dimensionless] ;VS=T                                ;VB=p0' )
-!
-  PHYVAR2D(n_sdhprow,         'VN=             N_SDHPROW ;ON=SDHP ;VD=           SDHPROW  Sulfate production in deep convection due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_sdo3row,         'VN=             N_SDO3ROW ;ON=SDO3 ;VD=                       SDO3ROW  Sulfate production in deep convection due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_sshprow,         'VN=             N_SSHPROW ;ON=SSHP ;VD=        SSHPROW  Sulfate production in shallow convection due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_sso3row,         'VN=             N_SSO3ROW ;ON=SSO3 ;VD=                    SSO3ROW  Sulfate production in shallow convection due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-IF_BLOCK(.not. options%pla)
-!
-  PHYVAR2D(n_dd6row,          'VN=              N_DD6ROW ;ON= DD6 ;VD=                                                       DD6ROW  Sulfate dry removal [Kg/(m2-sec)] ;VS=A                                                 ;VB=p0' )
-!
-  PHYVAR2D(n_dddrow,          'VN=              N_DDDROW ;ON= DDD ;VD=                                               DDDROW  Mineral dust dry deposition [Kg/(m2-sec)] ;VS=A                                         ;VB=p0' )
-!
-  PHYVAR2D(n_ddbrow,          'VN=              N_DDBROW ;ON= DDB ;VD=                                               DDBROW  Black carbon dry deposition [Kg/(m2-sec)] ;VS=A                                         ;VB=p0' )
-!
-  PHYVAR2D(n_ddorow,          'VN=              N_DDOROW ;ON= DDO ;VD=                                            DDOROW  Organic carbon dry deposition [KgC/(m2-sec)] ;VS=A                                       ;VB=p0' )
-!
-  PHYVAR2D(n_ddsrow,          'VN=              N_DDSROW ;ON= DDS ;VD=                                                   DDSROW  Sea salt dry deposition [Kg/(m2-sec)] ;VS=A                                             ;VB=p0' )
 !
   PHYVAR2D(n_wdl4row,         'VN=             N_WDL4ROW ;ON=WDL4 ;VD=                                WDL4ROW  SO2 wet removal due to stratiform clouds [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
@@ -1990,11 +1988,15 @@ IF_BLOCK(.not. options%pla)
 !
   PHYVAR2D(n_wdlsrow,         'VN=             N_WDLSROW ;ON=WDLS ;VD=                            WDLSROW  Sea salt wet removal due to stratiform clouds [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR3D(n_phlrow,          'VN=              N_PHLROW ;ON= PHL ;VD=                                PHLROW  PH of cloud water for large-scale clouds [dimensionless] ;VS=T                                ;VB=p0' )
+  PHYVAR2D(n_wds6row,         'VN=             N_WDS6ROW ;ON=WDS6 ;VD=                            WDS6ROW  Sulfate wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_slhprow,         'VN=             N_SLHPROW ;ON=SLHP ;VD=         SLHPROW  Sulfate production in stratiform clouds due to hydrogen peroxide [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_wdsdrow,         'VN=             N_WDSDROW ;ON=WDSD ;VD=                       WDSDROW  Mineral dust wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_slo3row,         'VN=             N_SLO3ROW ;ON=SLO3 ;VD=                     SLO3ROW  Sulfate production in stratiform clouds due to ozone [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+  PHYVAR2D(n_wdsbrow,         'VN=             N_WDSBROW ;ON=WDSB ;VD=                       WDSBROW  Black carbon wet removal due to shallow convection [Kg/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_wdsorow,         'VN=             N_WDSOROW ;ON=WDSO ;VD=                    WDSOROW  Organic carbon wet removal due to shallow convection [KgC/(m2-sec)] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_wdssrow,         'VN=             N_WDSSROW ;ON=WDSS ;VD=                            WDSSROW  Sea salt wet removal due to shallow convection [Kg/(m2-sec) ;VS=A                                ;VB=p0' )
 !
 IF_BLOCK_END
 IF_BLOCK_END
@@ -2723,8 +2725,6 @@ IF_BLOCK(options%use_cosp)
   PHYVAR3D(n_srefrow,         'VN=             N_SREFROW ;ON=SREF ;VD=                                                     SREFROW  SNOW EFFECTIVE PARTICLE RADIUS [m] ;VS=T                                ;VB=p0' )
 IF_BLOCK_END
 IF_BLOCK(options%xtradust)
-!
-  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_duwdrow,         'VN=             N_DUWDROW ;ON=DUWD ;VD=                                    DUWDROW  Wind speed used to calculate dust emissions [m/sec] ;VS=A                                ;VB=p0' )
 !

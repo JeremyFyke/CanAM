@@ -1182,7 +1182,7 @@ real :: tnc_wg1(ip0j) !<
   integer :: lgt(ntld*ignd) !<
   integer :: lctem(ntld*ictemp1) !<
   integer :: lctg(ntld*ignd*ican) !<
-  integer :: lctemg(ntld*ignd*ictem) !<
+  integer :: lctemg(ntld*ignd*ictemp2) !<
   integer, dimension(nbs) :: lsw !<
   integer, dimension(nbl) :: llw !<
   integer :: lswt(im*nbs) !<
@@ -3472,7 +3472,7 @@ endif  ! end conditional on kstart<=0
 
 !   * read ctem restart.
     call restart_ctem(+1, luts,                        &
-                       lct, lgt, lctem, lctg, lctemg,  &
+                       lct, lgt, lctem, lctg,          &
                        lev, ibuf, idat, iymd, khem, gll)
 
 !   * initialize ctem timekeeping variables.
@@ -6259,7 +6259,7 @@ endif  ! end conditional on kstart<=0
 !     * write out ctem restart.
 !
       call restart_ctem(-1, nuts, &
-                   lct, lgt, lctem, lctg, lctemg, &
+                   lct, lgt, lctem, lctg, &
                    lev, ibuf, idat, iymd, khem, gll)
 
       !     * restart data is saved on file nurs before ending job.

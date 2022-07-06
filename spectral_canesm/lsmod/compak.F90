@@ -5,6 +5,7 @@
 !! @author Routine author name(s)
 !
 
+!     * Jul 05/2022 - E. Chan     - Add variables for CLASSIC
 !     * mar 16/2019 - j. cole     - add  3-hour 2d fields (cf3hr,e3hr)
 !     * nov 29/2018 - j. cole     - add/adjust tendencies
 !     * nov 02/2018 - j. cole     - add radiative flux profiles
@@ -935,22 +936,87 @@ module compak
     real, target :: thliqcptl (ip0j,ntld,ignd)
     real, target :: thliqgptl (ip0j,ntld,ignd)
     real, target :: thicecptl (ip0j,ntld,ignd)
+
+#if defined agcm_classic
+    real, target :: dmosspat     (ip0j,ntld)
+    real, target :: ipeatlandpat (ip0j,ntld)
+#endif
 !
 !     * invariant.
 !
+#if defined agcm_classic
+    real, target :: wetfpat  (ip0j,ntld)
+    real, target :: wetspat  (ip0j,ntld,8)
+#else
     real, target :: wetfpak  (ip0j)
     real, target :: wetspak  (ip0j)
+#endif
     real, target :: lghtpak  (ip0j)
 !
 !     * time varying.
 !
+#if defined agcm_classic
+    real, target :: soilcpat (ip0j,ntld,ictemp2,ignd)
+    real, target :: litrcpat (ip0j,ntld,ictemp2,ignd)
+
+    real, target :: maxAnnualActLyrpat   (ip0j,ntld)
+    real, target :: anndefctpat          (ip0j,ntld)
+    real, target :: annpcppat            (ip0j,ntld)
+    real, target :: ariditypat           (ip0j,ntld)
+    real, target :: annsrplspat          (ip0j,ntld)
+    real, target :: bnf_antpat           (ip0j,ntld,ictem)
+    real, target :: bnf_natpat           (ip0j,ntld,ictem)
+    real, target :: gleafmas_nspat       (ip0j,ntld,ictem)
+    real, target :: gleafmas_spat        (ip0j,ntld,ictem)
+    real, target :: litrmsmosspat        (ip0j,ntld)
+    real, target :: Cmossmaspat          (ip0j,ntld)
+    real, target :: peatSoilCpat         (ip0j,ntld)
+    real, target :: rootmass_nspat       (ip0j,ntld,ictem)
+    real, target :: rootmass_spat        (ip0j,ntld,ictem)
+    real, target :: stemmass_nspat       (ip0j,ntld,ictem)
+    real, target :: stemmass_spat        (ip0j,ntld,ictem)
+    real, target :: defctmonpat          (ip0j,ntld)
+    real, target :: dry_season_lengthpat (ip0j,ntld)
+    real, target :: gdd5pat              (ip0j,ntld)
+    real, target :: colddays_harvestpat  (ip0j,ntld)
+    real, target :: colddays_leaffallpat (ip0j,ntld)
+    real, target :: flhrloss_nspat       (ip0j,ntld,ictem)
+    real, target :: flhrloss_spat        (ip0j,ntld,ictem)
+    real, target :: lygleafmasmaxpat     (ip0j,ntld,ictem)
+    real, target :: lyrootmassmaxpat     (ip0j,ntld,ictem)
+    real, target :: lystemmassmaxpat     (ip0j,ntld,ictem)
+    real, target :: nbleafmaspat         (ip0j,ntld,ictem)
+    real, target :: ngleafmas_nspat      (ip0j,ntld,ictem)
+    real, target :: ngleafmas_spat       (ip0j,ntld,ictem)
+    real, target :: nlitrmasspat         (ip0j,ntld,ictemp2)
+    real, target :: nh4_masspat          (ip0j,ntld,ictemp2)
+    real, target :: no3_masspat          (ip0j,ntld,ictemp2)
+    real, target :: nrootmass_nspat      (ip0j,ntld,ictem)
+    real, target :: nrootmass_spat       (ip0j,ntld,ictem)
+    real, target :: soilnmaspat          (ip0j,ntld,ictemp2)
+    real, target :: nstemmass_nspat      (ip0j,ntld,ictem)
+    real, target :: nstemmass_spat       (ip0j,ntld,ictem)
+    real, target :: srplsmonpat          (ip0j,ntld)
+    real, target :: tracerBLeafMasspat   (ip0j,ntld,ictem)
+    real, target :: tcoldmpat            (ip0j,ntld)
+    real, target :: tracerGLeafMasspat   (ip0j,ntld,ictem)
+    real, target :: tracerLitrMasspat    (ip0j,ntld,ictemp2,ignd)
+    real, target :: tracerMossLitrMasspat(ip0j,ntld)
+    real, target :: tracerMossCMasspat   (ip0j,ntld)
+    real, target :: tracerRootMasspat    (ip0j,ntld,ictem)
+    real, target :: tracerSoilCMasspat   (ip0j,ntld,ictemp2,ignd)
+    real, target :: tracerStemMasspat    (ip0j,ntld,ictem)
+    real, target :: twarmmpat            (ip0j,ntld)
+#else
     real, target :: soilcpat (ip0j,ntld,ictemp1)
     real, target :: litrcpat (ip0j,ntld,ictemp1)
     real, target :: rootcpat (ip0j,ntld,ictem)
     real, target :: stemcpat (ip0j,ntld,ictem)
     real, target :: gleafcpat(ip0j,ntld,ictem)
-    real, target :: bleafcpat(ip0j,ntld,ictem)
     real, target :: fallhpat (ip0j,ntld,ictem)
+    real, target :: tempcpat (ip0j,ntld,2)
+#endif
+    real, target :: bleafcpat(ip0j,ntld,ictem)
     real, target :: posphpat (ip0j,ntld,ictem)
     real, target :: leafspat (ip0j,ntld,ictem)
     real, target :: growtpat (ip0j,ntld,ictem)
@@ -959,7 +1025,6 @@ module compak
     real, target :: thisylpat(ip0j,ntld,ictem)
     real, target :: stemhpat (ip0j,ntld,ictem)
     real, target :: roothpat (ip0j,ntld,ictem)
-    real, target :: tempcpat (ip0j,ntld,2)
     real, target :: ailcbpat (ip0j,ntld,ictem)
     real, target :: bmasvpat (ip0j,ntld,ictem)
     real, target :: veghpat  (ip0j,ntld,ictem)
@@ -2389,6 +2454,58 @@ common /pak/ tcansptl
 common /pak/ taptl
 common /pak/ cfluxcspat
 common /pak/ cfluxcgpat
+
+#if defined agcm_classic
+  common /pak/ maxAnnualActLyrpat
+  common /pak/ anndefctpat
+  common /pak/ annpcppat
+  common /pak/ ariditypat
+  common /pak/ annsrplspat
+  common /pak/ bnf_antpat
+  common /pak/ bnf_natpat
+  common /pak/ gleafmas_nspat
+  common /pak/ gleafmas_spat
+  common /pak/ litrmsmosspat
+  common /pak/ Cmossmaspat
+  common /pak/ peatSoilCpat
+  common /pak/ stemmass_nspat
+  common /pak/ stemmass_spat
+  common /pak/ defctmonpat
+  common /pak/ dmosspat
+  common /pak/ dry_season_lengthpat
+  common /pak/ gdd5pat
+  common /pak/ colddays_harvestpat
+  common /pak/ colddays_leaffallpat
+  common /pak/ flhrloss_nspat
+  common /pak/ flhrloss_spat
+  common /pak/ lygleafmasmaxpat
+  common /pak/ lyrootmassmaxpat
+  common /pak/ lystemmassmaxpat
+  common /pak/ ipeatlandpat
+  common /pak/ nbleafmaspat
+  common /pak/ ngleafmas_nspat 
+  common /pak/ ngleafmas_spat
+  common /pak/ nlitrmasspat
+  common /pak/ nh4_masspat
+  common /pak/ no3_masspat
+  common /pak/ nrootmass_nspat
+  common /pak/ nrootmass_spat
+  common /pak/ soilnmaspat
+  common /pak/ nstemmass_nspat
+  common /pak/ nstemmass_spat
+  common /pak/ srplsmonpat
+  common /pak/ tracerBLeafMasspat
+  common /pak/ tcoldmpat
+  common /pak/ tracerGLeafMasspat
+  common /pak/ tracerLitrMasspat
+  common /pak/ tracerMossLitrMasspat
+  common /pak/ tracerMossCMasspat
+  common /pak/ tracerRootMasspat
+  common /pak/ tracerSoilCMasspat
+  common /pak/ tracerStemMasspat
+  common /pak/ twarmmpat
+#endif
+
 common /pak/ tbarptl
 common /pak/ tbarcptl
 common /pak/ tbarcsptl
@@ -2400,17 +2517,25 @@ common /pak/ thicecptl
 !
 !* invariant.
 !
-common /pak/ wetfpak
-common /pak/ wetspak
+#if defined agcm_classic
+  common /pak/ wetfpat
+  common /pak/ wetspat
+#else
+  common /pak/ wetfpak
+  common /pak/ wetspak
+#endif
 common /pak/ lghtpak
 !
 common /pak/ soilcpat
 common /pak/ litrcpat
-common /pak/ rootcpat
-common /pak/ stemcpat
-common /pak/ gleafcpat
+#ifndef agcm_classic
+  common /pak/ rootcpat
+  common /pak/ stemcpat
+  common /pak/ gleafcpat
+  common /pak/ fallhpat
+  common /pak/ tempcpat
+#endif
 common /pak/ bleafcpat
-common /pak/ fallhpat
 common /pak/ posphpat
 common /pak/ leafspat
 common /pak/ growtpat
@@ -2419,7 +2544,6 @@ common /pak/ lastspat
 common /pak/ thisylpat
 common /pak/ stemhpat
 common /pak/ roothpat
-common /pak/ tempcpat
 common /pak/ ailcbpat
 common /pak/ bmasvpat
 common /pak/ veghpat

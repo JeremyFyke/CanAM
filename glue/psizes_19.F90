@@ -94,14 +94,21 @@ module psizes_19
   !
   !     * number of soil layers in class
   !
+#if defined agcm_classic
+  integer, parameter :: ignd = 20
+  real, parameter , dimension(ignd) :: delz = (/0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.4,0.5,1.0,3.0,5.0,15.0,30.0,5.0/)
+  real, parameter , dimension(ignd) :: zbot = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.2,1.5,1.9,2.4,3.4,6.4,11.4,26.4,56.4,61.4/)
+#else
   integer, parameter :: ignd = 3
   real, parameter , dimension(ignd) :: delz = (/0.10,0.25,3.75/)
   real, parameter , dimension(ignd) :: zbot = (/0.10,0.35,4.10/)
+#endif
   !
   !     * number of vegetation types
   !
   integer, parameter :: ictem = 9
   integer, parameter :: ictemp1 = ictem + 1
+  integer, parameter :: ictemp2 = ictem + 2 ! iccp2 in classicParams (CLASSIC)
 
   integer, dimension(4), parameter :: nol2pfts = (/ 2, 3, 2, 2 /)
   integer, parameter :: l2max = 3

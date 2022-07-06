@@ -7,7 +7,7 @@
 !
 
 subroutine restart_ctem(in, lu, &
-                              lct, lgt, lctem, lctg, lctemg, &
+                              lct, lgt, lctem, lctg, &
                               lev, ibuf, idat, kount, khem, gll)
   !
   !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
@@ -56,7 +56,6 @@ subroutine restart_ctem(in, lu, &
   integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
   integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
   integer, intent(in) :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
   !
   !     * work field for i/o.
   !

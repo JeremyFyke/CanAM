@@ -7,7 +7,7 @@
 !
 
 subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
-                    lsw, llw, lct, lgt, lctem, lswt, llwt, ltket, lsa, &
+                    lsw, llw, lct, lgt, lswt, llwt, ltket, lsa, &
                     lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
                     delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
                     lay, icoord,  ptoit,  moist, itrvar, indxa, &
@@ -388,7 +388,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntld*icanp1) :: lct !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntld*ignd) :: lgt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*ictemp1) :: lctem !< Variable description\f$[units]\f$
   integer, intent(in), dimension(im*nbs) :: lswt !< Variable description\f$[units]\f$
   integer, intent(in), dimension(im*nbl) :: llwt !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(im*ilev) :: ltket !<Variable description\f$[units]\f$

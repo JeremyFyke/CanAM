@@ -1,6 +1,11 @@
 subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
                          ican,icanp1,ignd,ictem,ictemp1,ntld)
 
+  !     * Jul 05/22 - E. Chan   - Initial update for use with CLASSIC. 
+  !     *                       - lctem still dimensioned ictemp1 but can switch
+  !     *                         to ictemp2 when CLASS/CTEM no longer needed.
+  !     *                       - lctemg dimensioned using ictemp1+1 for now
+  !     *                         (not used for CLASS/CTEM).
   !     * feb 15/16 - m.lazare. new version for gcm19:
   !     *                       - ictemp1 passed in and used to dimension lctem
   !     *                         to handle extra "level" for soilcmas and litrcmas
@@ -28,8 +33,9 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
   integer, intent(in) :: icanp1 !<
   integer, intent(in) :: ignd !<
   integer, intent(in) :: ictem !<
-  integer, intent(in) :: ictemp1 !<
+  integer, intent(in) :: ictemp1 !< Consider passing in ictemp2 for CLASSIC
   integer, intent(in) :: ntld !<
+
   integer :: k !<
   integer :: l !<
   integer :: m !<
@@ -42,10 +48,13 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
   integer, intent(inout) :: lg(ignd) !<
   integer, intent(inout) :: lct(ntld*icanp1) !<
   integer, intent(inout) :: lgt(ntld*ignd) !<
-  integer, intent(inout) :: lctem(ntld*ictemp1) !<
+  integer, intent(inout) :: lctem(ntld*ictemp1) !< Use ictemp2 if passed in 
   integer, intent(inout) :: lctg(ntld*ignd*ican) !<
-  integer, intent(inout) :: lctemg(ntld*ignd*ictem) !<
+  !integer, intent(inout) :: lctemg(ntld*ignd*ictem) !<
+  integer, intent(inout) :: lctemg(ntld*ignd*(ictemp1+1)) !< Only used in restart_classic
   !-----------------------------------------------------------------------
+
+
   !     * non-tiled usual input/output.
   !
   do l=1,icanp1
@@ -90,7 +99,13 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
     end do
     !
     mlcg=0
-    do l=1,ican
+    !do l=1,ican    ! FLAG: Bug, should be ictem? lctemg is not actually used ... 
+    !  do k=1,ignd
+    !    mlcg         = mlcg+1
+    !    lctemg(mlcg) = 1000*l + k
+    !  end do
+    !end do
+    do l=1,ictemp1+1
       do k=1,ignd
         mlcg         = mlcg+1
         lctemg(mlcg) = 1000*l + k
@@ -106,7 +121,7 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
     end do
     !
     mlcg=0
-    do l=1,ictem
+    do l=1,ictemp1+1
       do k=1,ignd
         do m=1,ntld
           mlcg         = mlcg+1

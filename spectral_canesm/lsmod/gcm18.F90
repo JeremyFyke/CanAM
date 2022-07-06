@@ -3392,7 +3392,7 @@ else
   !     the one in the restart (this is already done in ingcm)
 
   call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,  &
+               lsw,    llw,    lct,    lgt,  lswt,   llwt,  ltket,           &
                lsa,    lev,   ibuf,   idat,  ijpak,                          &
                 -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
@@ -6265,7 +6265,7 @@ endif  ! end conditional on kstart<=0
       !     * restart data is saved on file nurs before ending job.
 
       call rstarth(-1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-            lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,   &
+            lsw,    llw,    lct,    lgt,  lswt,   llwt,  ltket,            &
             lsa,    lev,   ibuf,   idat,  ijpak,                           &
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &

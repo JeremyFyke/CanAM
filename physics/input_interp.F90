@@ -1,5 +1,5 @@
-!> \file phystep_intfld_mod.F90
-!> \brief Brief description of the routine purpose.
+!> \file input_interp.F90
+!> \brief CanAM interface to Physics' input field time interpolation routines.
 !!
 !! @author Routine author name(s)
 !
@@ -10,7 +10,7 @@
  public :: input_interp
 
  contains
- subroutine input_interp(phys_arrays, gmt, ivtau, il1, il2, ilg)
+ subroutine input_interp(pa, gmt, ivtau, il1, il2, ilg)
 !
   use phys_arrays_mod,  only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -30,8 +30,8 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  
-  class(phys_arrays_type), intent(inout) :: phys_arrays
+
+  class(phys_arrays_type), intent(inout) :: pa
 
   integer :: il
   integer :: jk
@@ -52,8 +52,8 @@
   !     * interpolate ozone to current timestep.
   !
   if (phys_options%transient_ozone_concentrations) then
-     call intranoz(phys_arrays%ozrow,phys_arrays%ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mdayt)
-     call intranoz(phys_arrays%o3crow,phys_arrays%o3crol, ilg, il1, il2, levozc, &
+     call intranoz(pa%ozrow, pa%ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mdayt)
+     call intranoz(pa%o3crow, pa%o3crol, ilg, il1, il2, levozc, &
                    delt, gmt, iday, mdayt)
   end if
   !
@@ -62,24 +62,24 @@
 !
 !     * interpolate tropopause pressure to current time step
 !
-     call intfld(phys_arrays%troprow,phys_arrays%troprol, il1, il2, ilg, delt, gmt, iday, mdayt)
+     call intfld(pa%troprow, pa%troprol, il1, il2, ilg, delt, gmt, iday, mdayt)
 
      if (ivtau == 1) then
         if (switch_decay_strat_aerosol) then
           sa_decay_rate = exp(-delt/pp_e_folding_strat_aerosol)
           ! Exponential decay of initial optical depth to a user specified background
           do il = il1, il2
-            if (phys_arrays%vtaurow(il) > 0.0) then
-               phys_arrays%vtaurow(il) = max(sa_decay_rate*phys_arrays%vtaurow(il), &
+            if (pa%vtaurow(il) > 0.0) then
+               pa%vtaurow(il) = max(sa_decay_rate*pa%vtaurow(il), &
                                          pp_vtau_background)
-               phys_arrays%vtaurol(il) = pp_vtau_background
+               pa%vtaurol(il) = pp_vtau_background
             end if
           end do ! il
         else
 !
 !     * interpolate sato volcanic optical depth to current time step
 !
-        call intfld(phys_arrays%vtaurow, phys_arrays%vtaurol, il1, il2, ilg, delt, gmt, iday, mdayt)
+        call intfld(pa%vtaurow, pa%vtaurol, il1, il2, ilg, delt, gmt, iday, mdayt)
         end if
 
      else if (ivtau == 2) then
@@ -93,13 +93,13 @@
            do ib = 1, nbs
              do jk = 1, levsa
                do il = il1, il2
-                  if (phys_arrays%sw_ext_sa_row(il,jk,ib) > 0.0) then
-                      phys_arrays%sw_ext_sa_row(il,jk,ib) = &
-                           max(sa_decay_rate*phys_arrays%sw_ext_sa_row(il,jk,ib), &
+                  if (pa%sw_ext_sa_row(il,jk,ib) > 0.0) then
+                      pa%sw_ext_sa_row(il,jk,ib) = &
+                           max(sa_decay_rate*pa%sw_ext_sa_row(il,jk,ib), &
                                pp_ext_sa_background*sw_sa_weight(ib))
-                      phys_arrays%sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background &
+                      pa%sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background &
                                         * sw_sa_weight(ib)
-                  end if ! phys_arrays%sw_ext_sa_row
+                  end if ! pa%sw_ext_sa_row
                end do ! il
              end do ! l
            end do ! ib
@@ -107,11 +107,11 @@
            do ib = 1, nbl
              do jk = 1, levsa
                do il = il1, il2
-                  if (phys_arrays%lw_ext_sa_row(il,jk,ib) > 0.0) then
-                     phys_arrays%lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate*phys_arrays%lw_ext_sa_row(il,jk,ib), &
+                  if (pa%lw_ext_sa_row(il,jk,ib) > 0.0) then
+                     pa%lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate*pa%lw_ext_sa_row(il,jk,ib), &
                                           pp_ext_sa_background * lw_sa_weight(ib))
-                     phys_arrays%lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
-                  end if ! phys_arrays%lw_ext_sa_row
+                     pa%lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                  end if ! pa%lw_ext_sa_row
                end do ! il
              end do ! l
            end do ! ib
@@ -121,15 +121,15 @@
 
            do jk = 1, levsa
              do il = il1, il2
-               phys_arrays%w055_ext_sa_row(il,jk) = &
-                       max(sa_decay_rate*phys_arrays%w055_ext_sa_row(il,jk), pp_ext_sa_background)
+               pa%w055_ext_sa_row(il,jk) = &
+                       max(sa_decay_rate*pa%w055_ext_sa_row(il,jk), pp_ext_sa_background)
 
-               phys_arrays%w110_ext_sa_row(il,jk) = &
-                        max(sa_decay_rate*phys_arrays%w110_ext_sa_row(il,jk), &
+               pa%w110_ext_sa_row(il,jk) = &
+                        max(sa_decay_rate*pa%w110_ext_sa_row(il,jk), &
                    pp_ext_sa_background*lw_sa_weight(ib))
 
-               phys_arrays%w055_ext_sa_rol(il,jk) = pp_ext_sa_background
-               phys_arrays%w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
+               pa%w055_ext_sa_rol(il,jk) = pp_ext_sa_background
+               pa%w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
 
              end do ! il
            end do ! l
@@ -138,22 +138,22 @@
 !
 !     * interpolate eth volcanic optical depth to current time step
 !
-           call int_time_strat_aerosol_eth(phys_arrays%sw_ext_sa_row, & ! output
-                                     phys_arrays%sw_ssa_sa_row, &
-                                     phys_arrays%sw_g_sa_row, &
-                                     phys_arrays%lw_ext_sa_row, &
-                                     phys_arrays%lw_ssa_sa_row, &
-                                     phys_arrays%w055_ext_sa_row, &
-                                     phys_arrays%w110_ext_sa_row, &
-                                     phys_arrays%pressure_sa_row, &
-                                     phys_arrays%sw_ext_sa_rol, & ! input
-                                     phys_arrays%sw_ssa_sa_rol, &
-                                     phys_arrays%sw_g_sa_rol, &
-                                     phys_arrays%lw_ext_sa_rol, &
-                                     phys_arrays%lw_ssa_sa_rol, &
-                                     phys_arrays%w055_ext_sa_rol, &
-                                     phys_arrays%w110_ext_sa_rol, &
-                                     phys_arrays%pressure_sa_rol, &
+           call int_time_strat_aerosol_eth(pa%sw_ext_sa_row, & ! output
+                                     pa%sw_ssa_sa_row, &
+                                     pa%sw_g_sa_row, &
+                                     pa%lw_ext_sa_row, &
+                                     pa%lw_ssa_sa_row, &
+                                     pa%w055_ext_sa_row, &
+                                     pa%w110_ext_sa_row, &
+                                     pa%pressure_sa_row, &
+                                     pa%sw_ext_sa_rol, & ! input
+                                     pa%sw_ssa_sa_rol, &
+                                     pa%sw_g_sa_rol, &
+                                     pa%lw_ext_sa_rol, &
+                                     pa%lw_ssa_sa_rol, &
+                                     pa%w055_ext_sa_rol, &
+                                     pa%w110_ext_sa_rol, &
+                                     pa%pressure_sa_rol, &
                                      ilg, &
                                      il1, &
                                      il2, &
@@ -176,7 +176,7 @@
     !
     do nn = 1, ntrac
       if (modl_tracers(nn)%srf == 1) then
-        call intfld (phys_arrays%xsfxrow(:,nn), phys_arrays%xsfxrol(:,nn), &
+        call intfld (pa%xsfxrow(:,nn), pa%xsfxrol(:,nn), &
                      il1, il2, ilg, delt, gmt, iday, mdayt)
       end if
     end do
@@ -193,32 +193,32 @@
   ! this section), the type of input data used for sfemrow requires greater
   ! flexibility in which interpolation is called.
      do nn = 1, nsfcem
-        call intfld (phys_arrays%sfemrow(:,nn), phys_arrays%sfemrol(:,nn), &
+        call intfld (pa%sfemrow(:,nn), pa%sfemrol(:,nn), &
                      il1, il2, ilg, delt, gmt, iday, mdayt)
      end do
 
     ! Time interpolation for aircraft emissions:
-     call intranoz (phys_arrays%acemrow, phys_arrays%acemrol, &
+     call intranoz (pa%acemrow, pa%acemrol, &
                     ilg, il1, il2, nlvarc, delt, gmt, iday, mdayt)
 
     ! Time interpolation for stratospheric aerosol fields.
-    call intranoz (phys_arrays%ssadrow, phys_arrays%ssadrol, &
+    call intranoz (pa%ssadrow, pa%ssadrol, &
                    ilg, il1, il2, levssad, delt, gmt, iday, mdayt)
 
     ! Time interpolation for specified tropospheric sulphate aerosol.
-    call intranoz (phys_arrays%sfsarow, phys_arrays%sfsarol, &
+    call intranoz (pa%sfsarow, pa%sfsarol, &
                    ilg, il1, il2, nlso4, delt, gmt, iday, mdayt)
   endif
   !
   ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
   ! * to interpolate to the current timestep.
   !
-  call intchem4(phys_arrays%dmsorow, phys_arrays%dmsorol, phys_arrays%edmsrow, phys_arrays%edmsrol, &
-                phys_arrays%suz0row, phys_arrays%suz0rol, phys_arrays%pdsfrow, phys_arrays%pdsfrol, &
-                phys_arrays%ohrow,  phys_arrays%ohrol, phys_arrays%h2o2row, phys_arrays%h2o2rol, &
-                phys_arrays%o3row,  phys_arrays%o3rol, phys_arrays%no3row, phys_arrays%no3rol, &
-                phys_arrays%hno3row, phys_arrays%hno3rol, phys_arrays%nh3row, phys_arrays%nh3rol, &
-                phys_arrays%nh4row, phys_arrays%nh4rol, &
+  call intchem4(pa%dmsorow, pa%dmsorol, pa%edmsrow, pa%edmsrol, &
+                pa%suz0row, pa%suz0rol, pa%pdsfrow, pa%pdsfrol, &
+                pa%ohrow,   pa%ohrol,   pa%h2o2row, pa%h2o2rol, &
+                pa%o3row,   pa%o3rol,   pa%no3row,  pa%no3rol,  &
+                pa%hno3row, pa%hno3rol, pa%nh3row,  pa%nh3rol,  &
+                pa%nh4row, pa%nh4rol, &
                 il1, il2, ilg, levox, delt, gmt, iday, mdayt)
   !
   if (phys_options%pla) then
@@ -226,20 +226,20 @@
 !
 !     * interpolate forcing data sets.
 !
-         call intfrc(phys_arrays%amldfrow, phys_arrays%reamfrow, phys_arrays%veamfrow, &
-                     phys_arrays%fr1frow, phys_arrays%fr2frow, phys_arrays%ssldfrow,   &
-                     phys_arrays%ressfrow, phys_arrays%vessfrow, phys_arrays%dsldfrow, &
-                     phys_arrays%redsfrow, phys_arrays%vedsfrow, phys_arrays%bcldfrow, &
-                     phys_arrays%rebcfrow, phys_arrays%vebcfrow, phys_arrays%ocldfrow, &
-                     phys_arrays%reocfrow, phys_arrays%veocfrow, phys_arrays%zcdnfrow, &
-                     phys_arrays%bcicfrow, phys_arrays%bcdpfrow, phys_arrays%amldfrol, &
-                     phys_arrays%reamfrol, phys_arrays%veamfrol, phys_arrays%fr1frol,  &
-                     phys_arrays%fr2frol, phys_arrays%ssldfrol, phys_arrays%ressfrol,  &
-                     phys_arrays%vessfrol, phys_arrays%dsldfrol, phys_arrays%redsfrol, &
-                     phys_arrays%vedsfrol, phys_arrays%bcldfrol, phys_arrays%rebcfrol, &
-                     phys_arrays%vebcfrol, phys_arrays%ocldfrol, phys_arrays%reocfrol, &
-                     phys_arrays%veocfrol, phys_arrays%zcdnfrol, phys_arrays%bcicfrol, &
-                     phys_arrays%bcdpfrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
+         call intfrc(pa%amldfrow, pa%reamfrow, pa%veamfrow, &
+                     pa%fr1frow,  pa%fr2frow, pa%ssldfrow,  &
+                     pa%ressfrow, pa%vessfrow, pa%dsldfrow, &
+                     pa%redsfrow, pa%vedsfrow, pa%bcldfrow, &
+                     pa%rebcfrow, pa%vebcfrow, pa%ocldfrow, &
+                     pa%reocfrow, pa%veocfrow, pa%zcdnfrow, &
+                     pa%bcicfrow, pa%bcdpfrow, pa%amldfrol, &
+                     pa%reamfrol, pa%veamfrol, pa%fr1frol,  &
+                     pa%fr2frol,  pa%ssldfrol, pa%ressfrol, &
+                     pa%vessfrol, pa%dsldfrol, pa%redsfrol, &
+                     pa%vedsfrol, pa%bcldfrol, pa%rebcfrol, &
+                     pa%vebcfrol, pa%ocldfrol, pa%reocfrol, &
+                     pa%veocfrol, pa%zcdnfrol, pa%bcicfrol, &
+                     pa%bcdpfrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
      end if
   end if
   !
@@ -248,28 +248,28 @@
   !---------------------------------------------------------------------
   !     * interpolate basic tracer emission arrays.
   !
-  call intcac(phys_arrays%eostrow, phys_arrays%eostrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
+  call intcac(pa%eostrow, pa%eostrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
   !
   if (phys_options%transient_aerosol_emissions) then
-     call intprf(phys_arrays%fbbcrow, phys_arrays%fbbcrol, phys_arrays%fairrow, phys_arrays%fairrol, &
+     call intprf(pa%fbbcrow, pa%fbbcrol, pa%fairrow, pa%fairrol, &
                  ilg, il1, il2, levwf, levair, delt, gmt, iday, mdayt)
   end if
 
 !     * interpolate emissions.
 !
   if (phys_options%emists) then
-     call inttemi2(phys_arrays%sairrow, phys_arrays%sairrol, phys_arrays%ssfcrow, &
-                   phys_arrays%ssfcrol, phys_arrays%sbiorow, phys_arrays%sbiorol, &
-                   phys_arrays%sshirow, phys_arrays%sshirol, phys_arrays%sstkrow, &
-                   phys_arrays%sstkrol, phys_arrays%sfirrow, phys_arrays%sfirrol, &
-                   phys_arrays%oairrow, phys_arrays%oairrol, phys_arrays%osfcrow, &
-                   phys_arrays%osfcrol, phys_arrays%obiorow, phys_arrays%obiorol, &
-                   phys_arrays%oshirow, phys_arrays%oshirol, phys_arrays%ostkrow, &
-                   phys_arrays%ostkrol, phys_arrays%ofirrow, phys_arrays%ofirrol, &
-                   phys_arrays%bairrow, phys_arrays%bairrol, phys_arrays%bsfcrow, &
-                   phys_arrays%bsfcrol, phys_arrays%bbiorow, phys_arrays%bbiorol, &
-                   phys_arrays%bshirow, phys_arrays%bshirol, phys_arrays%bstkrow, &
-                   phys_arrays%bstkrol, phys_arrays%bfirrow, phys_arrays%bfirrol, &
+     call inttemi2(pa%sairrow, pa%sairrol, pa%ssfcrow, &
+                   pa%ssfcrol, pa%sbiorow, pa%sbiorol, &
+                   pa%sshirow, pa%sshirol, pa%sstkrow, &
+                   pa%sstkrol, pa%sfirrow, pa%sfirrol, &
+                   pa%oairrow, pa%oairrol, pa%osfcrow, &
+                   pa%osfcrol, pa%obiorow, pa%obiorol, &
+                   pa%oshirow, pa%oshirol, pa%ostkrow, &
+                   pa%ostkrol, pa%ofirrow, pa%ofirrol, &
+                   pa%bairrow, pa%bairrol, pa%bsfcrow, &
+                   pa%bsfcrol, pa%bbiorow, pa%bbiorol, &
+                   pa%bshirow, pa%bshirol, pa%bstkrow, &
+                   pa%bstkrol, pa%bfirrow, pa%bfirrol, &
                    ilg, il1, il2, delt, gmt, iday, mdayt)
   end if
 

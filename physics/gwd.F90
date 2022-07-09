@@ -1,5 +1,5 @@
-!> \file gwd_mod.F90
-!> \brief Brief description of the routine purpose.
+!> \file gwd.F90
+!> \brief CanAM interface to the gravity wave drag scheme.
 !!
 !! @author Routine author name(s)
 !
@@ -10,8 +10,8 @@
  public :: gwd
 
  contains
- subroutine gwd(phys_arrays, throw, urow, vrow, tfrow, tsgb, &
-                pressg, shj, sgj, sgbj, shxkj, dsgj, &
+ subroutine gwd(pa, throw, urow, vrow, tfrow, tsgb,       &
+                pressg, shj, sgj, sgbj, shxkj, dsgj,      &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
                 gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
                 envelop, kount, saverad, dtadv, il1, il2, ilg)
@@ -40,7 +40,7 @@
   logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
 
-  class(phys_arrays_type), intent(inout) :: phys_arrays
+  class(phys_arrays_type), intent(inout) :: pa
 
   real, intent(inout), dimension(ilg,ilev)   :: urow !< u-wind (real).
   real, intent(inout), dimension(ilg,ilev)   :: vrow !< v-wind (real).
@@ -155,10 +155,10 @@
 !       * eplaunch - total e-p flux in (n,s,e,w) direction.
 !
        eplaunch = 3.e-04*1.4142
-       call gwdsat3(urow, vrow, tsg, tsgb, sgj, sgbj, pressg, radj, &
+       call gwdsat3(urow, vrow, tsg, tsgb, sgj, sgbj, pressg, radj,    &
                     rgas, rgocp, ilev, il1, il2, ilg, ilaun, eplaunch, &
-                    phys_arrays%ftnerow, phys_arrays%ftnwrow, phys_arrays%ftnyrow, &
-                    phys_arrays%tdnxrow, phys_arrays%tdnyrow, phys_arrays%rhogrow, &
+                    pa%ftnerow, pa%ftnwrow, pa%ftnyrow, &
+                    pa%tdnxrow, pa%tdnyrow, pa%rhogrow, &
                     nadim, ncdim, unotnd, vnotnd, rcdt)
 
      end if
@@ -176,7 +176,7 @@
 !
 !       * USE HINES' DOPPLER SPREAD SCHEME.
 !
-        call hinesgw3 (urow, vrow, throw, tsg, pressg, sgj, shj, shxkj, &
+        call hinesgw3 (urow, vrow, throw, tsg, pressg, sgj, shj, shxkj,   &
                        dsgj, radj, unotnd, vnotnd, heatgw, diffgw, rmsgw, &
                        rgas, rgocp, ilev, il1, il2, ilg, nazmth)
 
@@ -185,14 +185,14 @@
   !
   !     * orographic gravity-wave drag.
   !
-  call gwdfl17(urow, vrow, tsg, tsgb, phys_arrays%envrow, phys_arrays%gamrow, phys_arrays%psirow, &
-               phys_arrays%alphrow, phys_arrays%deltrow, phys_arrays%sigxrow, phys_arrays%phierow, &
-               kount, idamp, sgj, sgbj, dsgj, pressg, &
-               utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb, &
-               phys_arrays%ftoxrow, phys_arrays%ftoyrow, phys_arrays%tdoxrow, phys_arrays%tdoyrow, &
-               rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg, &
-               phys_options%mam,  gspong, envelop, ifizgwd, ugrow,  vgrow, &
-               usrow, vsrow,  ufrow,   vfrow,   unotnd, vnotnd)
+  call gwdfl17(urow, vrow, tsg, tsgb, pa%envrow, pa%gamrow, pa%psirow, &
+               pa%alphrow, pa%deltrow, pa%sigxrow, pa%phierow,         &
+               kount, idamp, sgj, sgbj, dsgj, pressg,                  &
+               utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb,   &
+               pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
+               rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
+               phys_options%mam, gspong, envelop, ifizgwd, ugrow, vgrow, &
+               usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
   !
   if (phys_options%uprhsc) then
      do jk = 1, ilev
@@ -200,9 +200,9 @@
           duodtg        = (ugrow(il,jk)-uxrow(il,jk))*rcdt
           duodtn        = (usrow(il,jk)-ugrow(il,jk))*rcdt
           duodts        = (ufrow(il, jk)-usrow(il,jk))*rcdt
-          phys_arrays%utpgrow(il,jk) = phys_arrays%utpgrow(il,jk) + duodtg*saverad
-          phys_arrays%utpnrow(il,jk) = phys_arrays%utpnrow(il,jk) + duodtn*saverad
-          phys_arrays%utpsrow(il,jk) = phys_arrays%utpsrow(il,jk) + duodts*saverad
+          pa%utpgrow(il,jk) = pa%utpgrow(il,jk) + duodtg*saverad
+          pa%utpnrow(il,jk) = pa%utpnrow(il,jk) + duodtn*saverad
+          pa%utpsrow(il,jk) = pa%utpsrow(il,jk) + duodts*saverad
         end do
      end do
   end if
@@ -212,9 +212,9 @@
           dvodtg        = (vgrow(il,jk)-vxrow(il,jk))*rcdt
           dvodtn        = (vsrow(il,jk)-vgrow(il,jk))*rcdt
           dvodts        = (vfrow(il,jk)-vsrow(il,jk))*rcdt
-          phys_arrays%vtpgrow(il,jk) = phys_arrays%vtpgrow(il,jk) + dvodtg*saverad
-          phys_arrays%vtpnrow(il,jk) = phys_arrays%vtpnrow(il,jk) + dvodtn*saverad
-          phys_arrays%vtpsrow(il,jk) = phys_arrays%vtpsrow(il,jk) + dvodts*saverad
+          pa%vtpgrow(il,jk) = pa%vtpgrow(il,jk) + dvodtg*saverad
+          pa%vtpnrow(il,jk) = pa%vtpnrow(il,jk) + dvodtn*saverad
+          pa%vtpsrow(il,jk) = pa%vtpsrow(il,jk) + dvodts*saverad
         end do
      end do
   end if

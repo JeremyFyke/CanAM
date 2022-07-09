@@ -1,5 +1,5 @@
-!>\file xtchem_mod.F90
-!>\brief Mass flux convergence penetrative deep scheme
+!>\file xtchem.F90
+!>\brief Interface for chemical tracers oxidation and wet deposition
 !!
 !! @author
 !
@@ -11,10 +11,10 @@
 
  contains
 
-  subroutine xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj,   &
-                    shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,     &
-                    sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,   &
-                    clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad, &
+  subroutine xtchem(pa, throw, qrow, xrow, pressg, dlonrow, radj, dshj,          &
+                    shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
+                    sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
+                    clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
                     kount, il1, il2, lev)
 
   use phys_arrays_mod,  only : phys_arrays_type
@@ -34,7 +34,7 @@
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)         :: phys_arrays
+  class(phys_arrays_type), intent(inout)         :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(inout), dimension(ilg,ilev) :: throw !< Temperature at mid-layer.
@@ -106,7 +106,7 @@
   do il = il1, il2
     cszrow = sin(radj(il))*sinsd - cos(radj(il))*cossd* &
              cos(2.*pi*(gmt/daylnt + dlonrow(il)/360.))
-    phys_arrays%cszrol(il) = max(cszrow, 0.0)
+    pa%cszrol(il) = max(cszrow, 0.0)
     cszchem(il) = cszrow
   end do
 
@@ -115,21 +115,20 @@
 !     * have to be interpolated.
 !
   if (ioxtyp == 0) then
-     ohphs  (il1:il2,1:ilev) = phys_arrays%ohrow  (il1:il2,1:ilev)
-     h2o2phs(il1:il2,1:ilev) = phys_arrays%h2o2row(il1:il2,1:ilev)
-     o3phs  (il1:il2,1:ilev) = phys_arrays%o3row  (il1:il2,1:ilev)
-     no3phs (il1:il2,1:ilev) = phys_arrays%no3row (il1:il2,1:ilev)
-     hno3phs(il1:il2,1:ilev) = phys_arrays%hno3row(il1:il2,1:ilev)
-     nh3phs (il1:il2,1:ilev) = phys_arrays%nh3row (il1:il2,1:ilev)
-     nh4phs (il1:il2,1:ilev) = phys_arrays%nh4row (il1:il2,1:ilev)
+     ohphs  (il1:il2,1:ilev) = pa%ohrow  (il1:il2,1:ilev)
+     h2o2phs(il1:il2,1:ilev) = pa%h2o2row(il1:il2,1:ilev)
+     o3phs  (il1:il2,1:ilev) = pa%o3row  (il1:il2,1:ilev)
+     no3phs (il1:il2,1:ilev) = pa%no3row (il1:il2,1:ilev)
+     hno3phs(il1:il2,1:ilev) = pa%hno3row(il1:il2,1:ilev)
+     nh3phs (il1:il2,1:ilev) = pa%nh3row (il1:il2,1:ilev)
+     nh4phs (il1:il2,1:ilev) = pa%nh4row (il1:il2,1:ilev)
   else
 !
 !   * interpolate oxidants to model thermodynamic levels.
 !
-    call oxp2e(ohphs, h2o2phs, o3phs, no3phs, hno3phs, nh3phs, nh4phs,    &
-               phys_arrays%ohrow, phys_arrays%h2o2row, phys_arrays%o3row, &
-               phys_arrays%no3row, phys_arrays%hno3row,                   &
-               phys_arrays%nh3row, phys_arrays%nh4row,                    &
+    call oxp2e(ohphs, h2o2phs, o3phs, no3phs, hno3phs, nh3phs, nh4phs, &
+               pa%ohrow, pa%h2o2row, pa%o3row, pa%no3row, pa%hno3row,  &
+               pa%nh3row, pa%nh4row,                                   &
                pressg, shj, levox, ilev, il1, il2, ilg, ioxtyp)
   endif
 !
@@ -142,7 +141,7 @@
     !       *         of choice for "IOZTYP" which applies to radiative ozone.
     !
     ioztyp4 = 4
-    call ozon15(ozchm, dummy, phys_arrays%o3crow, pressg, shtj1, shj, &
+    call ozon15(ozchm, dummy, pa%o3crow, pressg, shtj1, shj, &
                 levozc, ilev, il1, il2, ilg, ioztyp4)
   end if
   !
@@ -153,55 +152,54 @@
   !
   if (phys_options%pla) then
      if (phys_options%pam) then
-        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj, &
-                       phys_arrays%cszrol, zdayl, pressg, phys_arrays%sfrcrol, &
+        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,                     &
+                       pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                        ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
-                       phys_options%xtrachem, dox4rox, doxdrox, noxdrox,  &
-                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-                       clrfr, clrfs, zfsubl, atau, kount, dtadv,     &
+                       phys_options%xtrachem, dox4rox, doxdrox, noxdrox,       &
+                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
+                       clrfr, clrfs, zfsubl, atau, kount, dtadv,               &
                        ntrac, ilg, il1, il2, ilev, lev)
      !
         if (phys_options%xtrachem) then
-           phys_arrays%dox4row = phys_arrays%dox4row + dox4rox * saverad
-           phys_arrays%doxdrow = phys_arrays%doxdrow + doxdrox * saverad
-           phys_arrays%noxdrow = phys_arrays%noxdrow + noxdrox * saverad
+           pa%dox4row = pa%dox4row + dox4rox * saverad
+           pa%doxdrow = pa%doxdrow + doxdrox * saverad
+           pa%noxdrow = pa%noxdrow + noxdrox * saverad
         end if
      end if
   else
   !
-     call xtchemie6(xrow, throw, qrow, phys_arrays%zdetrow, dshj, shj, &
-                    phys_arrays%cszrol, zdayl, pressg, phys_arrays%sfrcrol, &
+     call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
+                    pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlbrox, wdlorox, wdlsrox, slo3rox, slhprox,   &
                     phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
-                    depbrol, phys_options%xtrachem, &
-                    zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-                    clrfr, clrfs, zfsubl, itrac, kount, dtadv, &
-                    ntrac, ilg, il1, il2, ilev, lev, &
+                    depbrol, phys_options%xtrachem,                         &
+                    zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
+                    clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
+                    ntrac, ilg, il1, il2, ilev, lev,                        &
   ! The following is used by gas-phase chemistry when it is active.
                     wflxrox)
      !
      if (phys_options%xtrachem) then
-        phys_arrays%phlrow = phlrox
-        phys_arrays%wdldrow = phys_arrays%wdldrow + wdldrox * saverad
-        phys_arrays%wdlbrow = phys_arrays%wdlbrow + wdlbrox * saverad
-        phys_arrays%wdlorow = phys_arrays%wdlorow + wdlorox * saverad
-        phys_arrays%wdlsrow = phys_arrays%wdlsrow + wdlsrox * saverad
-        phys_arrays%slo3row = phys_arrays%slo3row + slo3rox * saverad
-        phys_arrays%slhprow = phys_arrays%slhprow + slhprox * saverad
-        phys_arrays%wdl4row = phys_arrays%wdl4row + wdl4rox * saverad
-        phys_arrays%wdl6row = phys_arrays%wdl6row + wdl6rox * saverad
-        phys_arrays%dox4row = phys_arrays%dox4row + dox4rox * saverad
-        phys_arrays%doxdrow = phys_arrays%doxdrow + doxdrox * saverad
-        phys_arrays%noxdrow = phys_arrays%noxdrow + noxdrox * saverad
+        pa%phlrow = phlrox
+        pa%wdldrow = pa%wdldrow + wdldrox * saverad
+        pa%wdlbrow = pa%wdlbrow + wdlbrox * saverad
+        pa%wdlorow = pa%wdlorow + wdlorox * saverad
+        pa%wdlsrow = pa%wdlsrow + wdlsrox * saverad
+        pa%slo3row = pa%slo3row + slo3rox * saverad
+        pa%slhprow = pa%slhprow + slhprox * saverad
+        pa%wdl4row = pa%wdl4row + wdl4rox * saverad
+        pa%wdl6row = pa%wdl6row + wdl6rox * saverad
+        pa%dox4row = pa%dox4row + dox4rox * saverad
+        pa%doxdrow = pa%doxdrow + doxdrox * saverad
+        pa%noxdrow = pa%noxdrow + noxdrox * saverad
      end if
 
      if (switch_gas_chem) then
-        phys_arrays%wflxrow(:, 1:2) = phys_arrays%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+        pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
      end if
   end if
   !
-
   return
 
   end subroutine xtchem

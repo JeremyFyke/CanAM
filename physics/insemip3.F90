@@ -1,5 +1,5 @@
-!> \file insemip_mod.F90
-!> \brief Brief description of the routine purpose.
+!> \file insemip.F90
+!> \brief CanAM Physics interface for emissions input and dry deposition routines.
 !!
 !! @author Routine author name(s)
 !
@@ -10,7 +10,7 @@
  public :: insemip3
 
  contains
- subroutine insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
+ subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
                      dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                      docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
@@ -58,7 +58,7 @@
   real, intent(in) :: dtadv
   real, intent(in) :: sicn_crt
 
-  class(phys_arrays_type), intent(inout)         :: phys_arrays
+  class(phys_arrays_type), intent(inout)         :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: zf !<
@@ -159,7 +159,7 @@
     xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg
     if (modl_tracers(nn)%srf >= 1) then
       do il = il1, il2
-        xsfxinj = phys_arrays%xsfxrow(il,nn)
+        xsfxinj = pa%xsfxrow(il,nn)
         if (nn == ico2 .and. phys_options%specified_co2) then
           xsfxinj = 0.
         end if
@@ -182,13 +182,13 @@
     !
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
-        phys_arrays%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
+        pa%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
         xrow(il,ilev,nn) = xmmr
       end do
     !
     else if (modl_tracers(nn)%srf == -2) then
       do il = il1, il2
-        phys_arrays%xsfxrow(il,nn) = (xmmr - xrow(il,1,nn)) * dp(il,1) / facsf
+        pa%xsfxrow(il,nn) = (xmmr - xrow(il,1,nn)) * dp(il,1) / facsf
         xrow(il,1,nn)  = xmmr
       end do
     end if
@@ -249,28 +249,28 @@
 !---------------------------------------------------------------------
 !     * fill 2d tracer emisssion arrays with interpolated results.
 !
-        x2demisa(il1:il2,iso2) = phys_arrays%sairrow(il1:il2)
-        x2demiss(il1:il2,iso2) = phys_arrays%ssfcrow(il1:il2)
-        x2demisk(il1:il2,iso2) = phys_arrays%sstkrow(il1:il2)
-        x2demisf(il1:il2,iso2) = phys_arrays%sfirrow(il1:il2)
+        x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2)
+        x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2)
+        x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2)
+        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2)
 !
-        x2demisa(il1:il2,ioco) = .5 * phys_arrays%oairrow(il1:il2)
-        x2demiss(il1:il2,ioco) = .5 * phys_arrays%osfcrow(il1:il2)
-        x2demisk(il1:il2,ioco) = .5 * phys_arrays%ostkrow(il1:il2)
-        x2demisf(il1:il2,ioco) = .5 * phys_arrays%ofirrow(il1:il2)
-        x2demisa(il1:il2,iocy) = .5 * phys_arrays%oairrow(il1:il2)
-        x2demiss(il1:il2,iocy) = .5 * phys_arrays%osfcrow(il1:il2)
-        x2demisk(il1:il2,iocy) = .5 * phys_arrays%ostkrow(il1:il2)
-        x2demisf(il1:il2,iocy) = .5 * phys_arrays%ofirrow(il1:il2)
+        x2demisa(il1:il2,ioco) = .5 * pa%oairrow(il1:il2)
+        x2demiss(il1:il2,ioco) = .5 * pa%osfcrow(il1:il2)
+        x2demisk(il1:il2,ioco) = .5 * pa%ostkrow(il1:il2)
+        x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2)
+        x2demisa(il1:il2,iocy) = .5 * pa%oairrow(il1:il2)
+        x2demiss(il1:il2,iocy) = .5 * pa%osfcrow(il1:il2)
+        x2demisk(il1:il2,iocy) = .5 * pa%ostkrow(il1:il2)
+        x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2)
 !
-        x2demisa(il1:il2,ibco) = .8 * phys_arrays%bairrow(il1:il2)
-        x2demiss(il1:il2,ibco) = .8 * phys_arrays%bsfcrow(il1:il2)
-        x2demisk(il1:il2,ibco) = .8 * phys_arrays%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibco) = .8 * phys_arrays%bfirrow(il1:il2)
-        x2demisa(il1:il2,ibcy) = .2 * phys_arrays%bairrow(il1:il2)
-        x2demiss(il1:il2,ibcy) = .2 * phys_arrays%bsfcrow(il1:il2)
-        x2demisk(il1:il2,ibcy) = .2 * phys_arrays%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibcy) = .2 * phys_arrays%bfirrow(il1:il2)
+        x2demisa(il1:il2,ibco) = .8 * pa%bairrow(il1:il2)
+        x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2)
+        x2demisk(il1:il2,ibco) = .8 * pa%bstkrow(il1:il2)
+        x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2)
+        x2demisa(il1:il2,ibcy) = .2 * pa%bairrow(il1:il2)
+        x2demiss(il1:il2,ibcy) = .2 * pa%bsfcrow(il1:il2)
+        x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
+        x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2)
      end if
   end if
 !
@@ -279,53 +279,52 @@
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
   end do
   do jk = 1, ilev
-     zfs(il1:il2, jk) = zf(il1:il2, jk) + phys_arrays%phisrow(il1:il2) / grav
+     zfs(il1:il2, jk) = zf(il1:il2, jk) + pa%phisrow(il1:il2) / grav
   end do
   zfs(il1:il2,ilev+1)=0.
 !
 !     * save altitude.
 !
-  phys_arrays%altirow(il1:il2, 1) = phys_arrays%altirow(il1:il2, 1) + (zfs(il1:il2, 1) + &
+  pa%altirow(il1:il2, 1) = pa%altirow(il1:il2, 1) + (zfs(il1:il2, 1) + &
                     0.5 * (zfs(il1:il2, 1) - zfs(il1:il2, 2))) * saverad
   do jk = 2, ilev
-     phys_arrays%altirow(il1:il2, jk) = phys_arrays%altirow(il1:il2, jk) + &
-                                        0.5 * (zfs(il1:il2, jk) + zfs(il1:il2, jk-1)) * saverad
+     pa%altirow(il1:il2, jk) = pa%altirow(il1:il2, jk) + &
+                    0.5 * (zfs(il1:il2, jk) + zfs(il1:il2, jk-1)) * saverad
   end do
 !
 !---------------------------------------------------------------------
 !     * natural emissions.
 !
-  call xtevolc4(xemis, pressg, dshj, zf, &
-                phys_arrays%escvrow, phys_arrays%ehcvrow, phys_arrays%esevrow, &
-                phys_arrays%ehevrow, esvcrox, esverox, dsuem2, psuef2, &
+  call xtevolc4(xemis, pressg, dshj, zf,                       &
+                pa%escvrow, pa%ehcvrow, pa%esevrow,            &
+                pa%ehevrow, esvcrox, esverox, dsuem2, psuef2,  &
                 iso2, phys_options%xtrachem, phys_options%pla, &
                 ilg, il1, il2, ilev, ntrac, dtadv)
-  call xtesoa3(xemis, pressg, dshj, phys_arrays%eostrow, phys_options%pla, ogpp, &
+  call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
 
-  gtroww(il1:il2) = phys_arrays%gtrot(il1:il2, iowat)
+  gtroww(il1:il2) = pa%gtrot(il1:il2, iowat)
   call xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, dtadv, throw, gtrowbs, &
-                 ustarbs, gtroww, pressg, dshj, phys_arrays%dmsorow, phys_arrays%edmsrow, &
-                 shj, phys_arrays%sicnrow, phys_arrays%edsorow, phys_arrays%edslrow, zspdso, zspdsbs, &
-                 phys_arrays%flndrow, fwatrow, fnrol, &
-                 phys_arrays%spotrow, phys_arrays%st01row, &
-                 phys_arrays%st02row, phys_arrays%st03row, phys_arrays%st04row, phys_arrays%st06row, &
-                 phys_arrays%st13row, phys_arrays%st14row, phys_arrays%st15row, phys_arrays%st16row, &
-                 phys_arrays%st17row, phys_arrays%suz0row, phys_arrays%pdsfrow, phys_options%xtradust, &
+                 ustarbs, gtroww, pressg, dshj, pa%dmsorow, pa%edmsrow,          &
+                 shj, pa%sicnrow, pa%edsorow, pa%edslrow, zspdso, zspdsbs,       &
+                 pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
+                 pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
+                 pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
+                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_options%xtradust,      &
                  fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox, usmkrox, esdrox, &
                  bsfrac, smfrac, phys_options%pla, sicn_crt, phys_options%xtrachem)
 
   if (phys_options%xtradust) then
      do il = il1, il2
-        phys_arrays%fallrow(il) = phys_arrays%fallrow(il) + fallrox(il) * saverad
-        phys_arrays%fa10row(il) = phys_arrays%fa10row(il) + fa10rox(il) * saverad
-        phys_arrays%fa2row(il)  = phys_arrays%fa2row(il)  + fa2rox(il)  * saverad
-        phys_arrays%fa1row(il)  = phys_arrays%fa1row(il)  + fa1rox(il)  * saverad
-        phys_arrays%duwdrow(il) = phys_arrays%duwdrow(il) + duwdrox(il) * saverad
-        phys_arrays%dustrow(il) = phys_arrays%dustrow(il) + dustrox(il) * saverad
-        phys_arrays%duthrow(il) = phys_arrays%duthrow(il) + duthrox(il) * saverad
-        phys_arrays%usmkrow(il) = phys_arrays%usmkrow(il) + usmkrox(il) * saverad
-        phys_arrays%esdrow(il)  = phys_arrays%esdrow(il)  + esdrox(il)  * saverad
+        pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
+        pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad
+        pa%fa2row(il)  = pa%fa2row(il)  + fa2rox(il)  * saverad
+        pa%fa1row(il)  = pa%fa1row(il)  + fa1rox(il)  * saverad
+        pa%duwdrow(il) = pa%duwdrow(il) + duwdrox(il) * saverad
+        pa%dustrow(il) = pa%dustrow(il) + dustrox(il) * saverad
+        pa%duthrow(il) = pa%duthrow(il) + duthrox(il) * saverad
+        pa%usmkrow(il) = pa%usmkrow(il) + usmkrox(il) * saverad
+        pa%esdrow(il)  = pa%esdrow(il)  + esdrox(il)  * saverad
      end do
   end if
 
@@ -334,19 +333,19 @@
 !
   if (phys_options%emists) then
      if (.not. phys_options%pla) then
-        call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
-                     phys_arrays%fbbcrow, phys_arrays%fairrow, pressg, dshj, zf, zfs, dtadv, &
+        call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
+                     pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
                      levwf, levair, il1, il2, ilg, ilev, ntrac)
      else
-        call xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
-              dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-              dsuem4,psuef1,psuef2,psuef3,psuef4, &
-              phys_arrays%sairrow,phys_arrays%ssfcrow,phys_arrays%sbiorow,phys_arrays%sshirow, &
-              phys_arrays%sstkrow,phys_arrays%sfirrow,phys_arrays%bairrow,phys_arrays%bsfcrow,phys_arrays%bbiorow, &
-              phys_arrays%bshirow,phys_arrays%bstkrow,phys_arrays%bfirrow,phys_arrays%oairrow,phys_arrays%osfcrow, &
-              phys_arrays%obiorow,phys_arrays%oshirow,phys_arrays%ostkrow,phys_arrays%ofirrow,phys_arrays%fbbcrow, &
-              phys_arrays%fairrow,pressg,dshj,zf,zfs,dtadv,levwf, &
-              levair,iso2,il1,il2,ilg,ilev,ntrac)
+        call xttemip(xemis, docem1, docem2, docem3, docem4, dbcem1,       &
+              dbcem2, dbcem3, dbcem4, dsuem1, dsuem2, dsuem3,             &
+              dsuem4, psuef1, psuef2, psuef3, psuef4,                     &
+              pa%sairrow, pa%ssfcrow, pa%sbiorow, pa%sshirow,             &
+              pa%sstkrow, pa%sfirrow, pa%bairrow, pa%bsfcrow, pa%bbiorow, &
+              pa%bshirow, pa%bstkrow, pa%bfirrow, pa%oairrow, pa%osfcrow, &
+              pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
+              pa%fairrow, pressg, dshj, zf, zfs, dtadv, levwf,            &
+              levair, iso2, il1, il2, ilg, ilev, ntrac)
      end if
   end if
 !
@@ -357,18 +356,18 @@
 !     * diagnose emissions.
 !
   if (phys_options%xtrachem .and. phys_options%emists) then
-     phys_arrays%eaisrow(il1:il2)=phys_arrays%eaisrow(il1:il2)+phys_arrays%sairrow(il1:il2)*saverad
-     phys_arrays%esfsrow(il1:il2)=phys_arrays%esfsrow(il1:il2)+phys_arrays%ssfcrow(il1:il2)*saverad
-     phys_arrays%estsrow(il1:il2)=phys_arrays%estsrow(il1:il2)+phys_arrays%sstkrow(il1:il2)*saverad
-     phys_arrays%efisrow(il1:il2)=phys_arrays%efisrow(il1:il2)+phys_arrays%sfirrow(il1:il2)*saverad
-     phys_arrays%eaibrow(il1:il2)=phys_arrays%eaibrow(il1:il2)+phys_arrays%bairrow(il1:il2)*saverad
-     phys_arrays%esfbrow(il1:il2)=phys_arrays%esfbrow(il1:il2)+phys_arrays%bsfcrow(il1:il2)*saverad
-     phys_arrays%estbrow(il1:il2)=phys_arrays%estbrow(il1:il2)+phys_arrays%bstkrow(il1:il2)*saverad
-     phys_arrays%efibrow(il1:il2)=phys_arrays%efibrow(il1:il2)+phys_arrays%bfirrow(il1:il2)*saverad
-     phys_arrays%eaiorow(il1:il2)=phys_arrays%eaiorow(il1:il2)+phys_arrays%oairrow(il1:il2)*saverad
-     phys_arrays%esforow(il1:il2)=phys_arrays%esforow(il1:il2)+phys_arrays%osfcrow(il1:il2)*saverad
-     phys_arrays%estorow(il1:il2)=phys_arrays%estorow(il1:il2)+phys_arrays%ostkrow(il1:il2)*saverad
-     phys_arrays%efiorow(il1:il2)=phys_arrays%efiorow(il1:il2)+phys_arrays%ofirrow(il1:il2)*saverad
+     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
+     pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
+     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
+     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
+     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
+     pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
+     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
+     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
+     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
+     pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
+     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
+     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
   end if
 
 !=======================================================================
@@ -384,18 +383,18 @@
   do il = il1, il2
     ticn(il) = 0.
     gtrowi(il) = 273.16  ! dummy value not used in drydep6.
-    if (phys_arrays%flndrow(il) < 1.) then
-      rnum = phys_arrays%farerot(il,iosic) * phys_arrays%gtrot(il,iosic)
-      rden = phys_arrays%farerot(il,iosic)
+    if (pa%flndrow(il) < 1.) then
+      rnum = pa%farerot(il,iosic) * pa%gtrot(il,iosic)
+      rden = pa%farerot(il,iosic)
       if (iulak > 0) then
-        rnum = rnum + phys_arrays%farerot(il,iulak)*phys_arrays%luinrow(il)*phys_arrays%gtrot(il,iulak)
-        rden = rden + phys_arrays%farerot(il,iulak)*phys_arrays%luinrow(il)
+        rnum = rnum + pa%farerot(il,iulak)*pa%luinrow(il)*pa%gtrot(il,iulak)
+        rden = rden + pa%farerot(il,iulak)*pa%luinrow(il)
       end if
       if (irlic > 0) then
-        rnum = rnum + phys_arrays%farerot(il,irlic)*phys_arrays%gtrot(il,irlic)
-        rden = rden + phys_arrays%farerot(il,irlic)
+        rnum = rnum + pa%farerot(il,irlic)*pa%gtrot(il,irlic)
+        rden = rden + pa%farerot(il,irlic)
       end if
-      ticn(il) = rden / (1. - phys_arrays%flndrow(il))
+      ticn(il) = rden / (1. - pa%flndrow(il))
 !
       if (rden > 0.) then
         gtrowi(il) = rnum / rden
@@ -403,31 +402,31 @@
     end if
   end do
 !
-  call drydep6(xrow, phys_arrays%flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
-               shj, ticn, snorowl, zsoi, qrow, zsnm, &
+  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,         &
+               shj, ticn, snorowl, zsoi, qrow, zsnm,                          &
                zfor, depbrol, dd4rox, dd6rox, dddrox, ddbrox, ddorox, ddsrox, &
                phys_options%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
 !
   if (phys_options%xtrachem) then
      do il = il1, il2
         ! Emissions
-        phys_arrays%esvcrow(il) = phys_arrays%esvcrow(il) + esvcrox(il) * saverad
-        phys_arrays%esverow(il) = phys_arrays%esverow(il) + esverox(il) * saverad
+        pa%esvcrow(il) = pa%esvcrow(il) + esvcrox(il) * saverad
+        pa%esverow(il) = pa%esverow(il) + esverox(il) * saverad
 
-        phys_arrays%edslrow(il) = phys_arrays%edslrow(il) + edslrox(il) * saverad
-        phys_arrays%edsorow(il) = phys_arrays%edsorow(il) + edsorox(il) * saverad
+        pa%edslrow(il) = pa%edslrow(il) + edslrox(il) * saverad
+        pa%edsorow(il) = pa%edsorow(il) + edsorox(il) * saverad
 
         ! Dry deposition
-        phys_arrays%dd4row(il) = phys_arrays%dd4row(il) + dd4rox(il) * saverad
+        pa%dd4row(il) = pa%dd4row(il) + dd4rox(il) * saverad
      end do
      if (.not. phys_options%pla) then
         ! Dry deposition
         do il = il1, il2
-           phys_arrays%dd6row(il) = phys_arrays%dd6row(il) + dd6rox(il) * saverad
-           phys_arrays%ddbrow(il) = phys_arrays%ddbrow(il) + ddbrox(il) * saverad
-           phys_arrays%dddrow(il) = phys_arrays%dddrow(il) + dddrox(il) * saverad
-           phys_arrays%ddorow(il) = phys_arrays%ddorow(il) + ddorox(il) * saverad
-           phys_arrays%ddsrow(il) = phys_arrays%ddsrow(il) + ddsrox(il) * saverad
+           pa%dd6row(il) = pa%dd6row(il) + dd6rox(il) * saverad
+           pa%ddbrow(il) = pa%ddbrow(il) + ddbrox(il) * saverad
+           pa%dddrow(il) = pa%dddrow(il) + dddrox(il) * saverad
+           pa%ddorow(il) = pa%ddorow(il) + ddorox(il) * saverad
+           pa%ddsrow(il) = pa%ddsrow(il) + ddsrox(il) * saverad
         end do
      end if
   end if

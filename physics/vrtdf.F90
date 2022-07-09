@@ -1,5 +1,5 @@
-!> \file vrtdf_mod.F90
-!> \brief Brief description of the routine purpose.
+!> \file vrtdf.F90
+!> \brief CanAM interface to the vertical diffusion schemes.
 !!
 !! @author Routine author name(s)
 !
@@ -10,10 +10,10 @@
  public :: vrtdf
 
  contains
- subroutine vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,     &
-                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
+ subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
+                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
+                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
                   iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use phys_arrays_mod,  only: phys_arrays_type
@@ -34,7 +34,7 @@
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout) :: phys_arrays
+  class(phys_arrays_type), intent(inout) :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev)   :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
@@ -119,71 +119,69 @@
 
   if (switch_use_tke) then
   !
-     call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg, &
-                   phys_arrays%ufsirol,phys_arrays%vfsirol,phys_arrays%ufsorol,phys_arrays%vfsorol, &
-                   phys_arrays%ufsrol, phys_arrays%vfsrol, phys_arrays%ufsrow, phys_arrays%vfsrow, &
-                   phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-                   phys_arrays%pbltrow, uerox, ilmorox,&
-                   cndrox, deprox, wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
-                   phys_arrays%xlmrow, phys_arrays%tkemrow, phys_arrays%svarrow, phys_arrays%xlmrot, &
+     call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
+                   pa%ufsirol, pa%vfsirol, pa%ufsorol, pa%vfsorol, &
+                   pa%ufsrol,  pa%vfsrol,  pa%ufsrow,  pa%vfsrow,  &
+                   pa%ufsinstrol, pa%vfsinstrol,                   &
+                   pa%pbltrow, uerox, ilmorox, cndrox,             &
+                   deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
+                   pa%xlmrow, pa%tkemrow, pa%svarrow, pa%xlmrot,   &
 
       !-------- outputs or updated inputs are above this line,
       !-------- inputs are below.
 
-                   phys_arrays%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
-                   phys_arrays%gtrow,      qgrow,     cdm,       qfsrol,  hfsrol, &
-                   phys_arrays%farerot,    pressg,    zspd,    phys_arrays%flndrow, &
-                   phys_arrays%cqfxrow,    phys_arrays%chfxrow, tsgb,      tfrow,   &
-                   utendcv,    vtendcv,    utendgw,   vtendgw, &
-                   sgj,        sgbj,       shtxkj,    shxkj,     shtj, &
-                   shj,        dsgj,      dshj,      phys_arrays%cvsgrow, &
-                   iowat,      iosic, &
-                   dtadv,      delt,      ilg,       il1,     il2, &
-                   im,         ilev,      ilev+1,    ntrac, &
-                   phys_options%xtrals,  phys_options%canam_mach, saverad, savebeg)
+                   pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
+                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,    &
+                   pa%farerot, pressg, zspd, pa%flndrow,    &
+                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,     &
+                   utendcv, vtendcv, utendgw, vtendgw,      &
+                   sgj, sgbj, shtxkj, shxkj, shtj, shj,     &
+                   dsgj, dshj, pa%cvsgrow, iowat, iosic,    &
+                   dtadv, delt, ilg, il1, il2, im, ilev,    &
+                   ilev+1, ntrac,                           &
+                   phys_options%xtrals, phys_options%canam_mach, saverad, savebeg)
 !
   else
 !
-     call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg, &
-                  phys_arrays%ufsirol,phys_arrays%vfsirol,phys_arrays%ufsorol,phys_arrays%vfsorol, &
-                  phys_arrays%ufsrol, phys_arrays%vfsrol, phys_arrays%ufsrow, phys_arrays%vfsrow, &
-                  phys_arrays%ufsinstrol, phys_arrays%vfsinstrol, &
-                  phys_arrays%almxrow, phys_arrays%almcrow, phys_arrays%pbltrow, uerox, ilmorox, &
-                  cndrox, deprox, wsub, phys_arrays%rkmrol, phys_arrays%rkhrol, phys_arrays%rkqrol, &
+     call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg,               &
+                  pa%ufsirol,pa%vfsirol,pa%ufsorol,pa%vfsorol,           &
+                  pa%ufsrol, pa%vfsrol, pa%ufsrow, pa%vfsrow,            &
+                  pa%ufsinstrol, pa%vfsinstrol,                          &
+                  pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
+                  cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  phys_arrays%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
-                  phys_arrays%gtrow,     qgrow,     cdm,    qfsrol,  hfsrol, &
-                  phys_arrays%farerot,   pressg,    zspd,   phys_arrays%flndrow, &
-                  phys_arrays%cqfxrow,   phys_arrays%chfxrow, tsgb,      tfrow,  &
-                  utendcv,    vtendcv,   utendgw,   vtendgw,   &
-                  sgj,        sgbj,      shtxkj,    shxkj,     shtj, &
-                  shj,        dsgj,      dshj,      phys_arrays%cvsgrow, zclf, &
-                  iowat,      iosic, &
-                  dtadv,      ilg,       il1,       il2,     im, &
-                  ilev,       ilev+1,    ntrac,   ipam, &
-                  phys_options%xtrals, phys_options%canam_mach, saverad,   savebeg)
+                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
+                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
+                  pa%farerot, pressg, zspd, pa%flndrow,       &
+                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
+                  utendcv, vtendcv, utendgw, vtendgw,         &
+                  sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
+                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic, &
+                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
+                  ntrac, ipam, &
+                  phys_options%xtrals, phys_options%canam_mach, saverad, savebeg)
   end if
 !
   do il=il1,il2
-     phys_arrays%uerow  (il)=phys_arrays%uerow  (il)+uerox  (il) * saverad
-     phys_arrays%ilmorow(il)=phys_arrays%ilmorow(il)+ilmorox(il) * saverad
+     pa%uerow  (il)=pa%uerow  (il)+uerox  (il) * saverad
+     pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
   if (phys_options%canam_mach) then
      do il = il1,il2
-        phys_arrays%uerol(il)   = uerox(il)
-        phys_arrays%ilmorol(il) = ilmorox(il)
+        pa%uerol(il)   = uerox(il)
+        pa%ilmorol(il) = ilmorox(il)
      end do
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !
      do jk = 1, ilev
         do il = il1, il2
-           phys_arrays%cndrol(il,jk) = phys_arrays%cndrol(il,jk) + cndrox(il,jk)
-           phys_arrays%deprol(il,jk) = phys_arrays%deprol(il,jk) + deprox(il,jk)
+           pa%cndrol(il,jk) = pa%cndrol(il,jk) + cndrox(il,jk)
+           pa%deprol(il,jk) = pa%deprol(il,jk) + deprox(il,jk)
         end do
      end do
   end if
@@ -193,37 +191,37 @@
 !
      do jk = 1, ilev
         do il = il1, il2
-           phys_arrays%cndrow (il,jk) = phys_arrays%cndrow(il,jk) + cndrox(il,jk) * saverad
-           phys_arrays%deprow (il,jk) = phys_arrays%deprow(il,jk) + deprox(il,jk) * saverad
-           phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
-           phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
+           pa%cndrow (il,jk) = pa%cndrow(il,jk) + cndrox(il,jk) * saverad
+           pa%deprow (il,jk) = pa%deprow(il,jk) + deprox(il,jk) * saverad
+           pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
+           pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
         end do
      end do
   end if
 
   do jk = 1, ilev
     do il = il1, il2
-      phys_arrays%rkmrow(il,jk)  = phys_arrays%rkmrow(il,jk) + phys_arrays%rkmrol(il,jk)*saverad
-      phys_arrays%rkhrow(il,jk)  = phys_arrays%rkhrow(il,jk) + phys_arrays%rkhrol(il,jk)*saverad
-      phys_arrays%rkqrow(il,jk)  = phys_arrays%rkqrow(il,jk) + phys_arrays%rkqrol(il,jk)*saverad
+      pa%rkmrow(il,jk)  = pa%rkmrow(il,jk) + pa%rkmrol(il,jk)*saverad
+      pa%rkhrow(il,jk)  = pa%rkhrow(il,jk) + pa%rkhrol(il,jk)*saverad
+      pa%rkqrow(il,jk)  = pa%rkqrow(il,jk) + pa%rkqrol(il,jk)*saverad
       dtodt         = (throw(il,jk) - txrow(il,jk)) * rcdt
       dqodt         = (qrow(il,jk) - qxrow(il,jk)) * rcdt
       if (phys_options%tprhsc) then
-             phys_arrays%ttpvrow(il,jk) = phys_arrays%ttpvrow(il,jk) + dtodt * saverad
+             pa%ttpvrow(il,jk) = pa%ttpvrow(il,jk) + dtodt * saverad
       end if
       if (phys_options%qprhsc) then
-             phys_arrays%qtpvrow(il,jk) = phys_arrays%qtpvrow(il,jk) + dqodt * saverad
+             pa%qtpvrow(il,jk) = pa%qtpvrow(il,jk) + dqodt * saverad
       end if
       if (phys_options%uprhsc) then
              duodt         = (urow(il,jk) - uxrow(il,jk)) * rcdt
-             phys_arrays%utpvrow(il,jk) = phys_arrays%utpvrow(il,jk) + duodt * saverad
+             pa%utpvrow(il,jk) = pa%utpvrow(il,jk) + duodt * saverad
       end if
       if (phys_options%vprhsc) then
              dvodt         = (vrow(il,jk) - vxrow(il,jk)) * rcdt
-             phys_arrays%vtpvrow(il,jk) = phys_arrays%vtpvrow(il,jk) + dvodt * saverad
+             pa%vtpvrow(il,jk) = pa%vtpvrow(il,jk) + dvodt * saverad
       end if
-      phys_arrays%ttpvrol(il,jk) = dtodt
-      phys_arrays%qtpvrol(il,jk) = dqodt
+      pa%ttpvrol(il,jk) = dtodt
+      pa%qtpvrol(il,jk) = dqodt
     end do
   end do ! loop 520
   !
@@ -232,7 +230,7 @@
        do jk = 1, ilev
          do il = il1, il2
            dxodt = ( xrow(il,jk,nn) - xxrow(il,jk,nn))*rcdt
-           phys_arrays%xtpvrow(il,jk,nn) = phys_arrays%xtpvrow(il,jk,nn) + dxodt*saverad
+           pa%xtpvrow(il,jk,nn) = pa%xtpvrow(il,jk,nn) + dxodt*saverad
          end do
        end do
      end do ! loop 521

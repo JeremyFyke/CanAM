@@ -10,7 +10,7 @@
  public :: condensation
 
  contains
- subroutine condensation(phys_arrays, throw, qrow, xrow, pressg, tfrow, hrow, zclf,    &
+ subroutine condensation(pa, throw, qrow, xrow, pressg, tfrow, hrow, zclf,             &
                          qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
@@ -26,7 +26,7 @@
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)         :: phys_arrays
+  class(phys_arrays_type), intent(inout)         :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(in)   , dimension(ilg)            :: pressg  !< Surface pressure \f$[Pa]\f$
@@ -140,36 +140,36 @@
 !     * overwrite emiprically-based cdnc by results from pla calculations.
 !
      if (phys_options%pfrc .and. phys_options%cdncfrc) then
-        zcdn=max(phys_arrays%zcdnfrow,1.e+06)
+        zcdn=max(pa%zcdnfrow,1.e+06)
      else
-        zcdn=max(phys_arrays%zcdnrow,1.e+06)
+        zcdn=max(pa%zcdnrow,1.e+06)
      end if
   end if
   !
   !     * restore dqldt from zdetrow prior to use in cond.
   !
-  dqldt(il1:il2, 1:ilev) = phys_arrays%zdetrow(il1:il2, 1:ilev) / dtadv
+  dqldt(il1:il2, 1:ilev) = pa%zdetrow(il1:il2, 1:ilev) / dtadv
   !
   !     * updating tfrow to be consistent with modified throw.
   !
-  call cond11(xrow,throw,qrow,hrow,zclf,zcdn, &
-              dshj,shj,shtj,rainls,snow,pressg,qlwc, &
-              qiwc,tfrow,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-              clrfr,zfrain,phys_arrays%cvarrow,phys_arrays%cvmcrow,phys_arrays%cvsgrow,&
-              phys_arrays%pbltrow,qc,rhc, clrfs,zfsubl,qcwvar,phys_arrays%xlmrow, &
-              phys_arrays%almcrow,phys_arrays%almxrow,&
-              dtadv,ntrac,ilg,il1,il2,ilev,lev,ipam,icosp, &
-              rmixrol,smixrol,rrefrol,srefrol, &
-              aggrox,autrox,cndrox,deprox, &
-              evprox,frhrox,frkrox,frsrox, &
-              mltirox,mltsrox,raclrox,rainrox, &
-              sacirox,saclrox,snowrox,subrox,sedirox,qtn,hmn)
+  call cond11(xrow, throw, qrow, hrow, zclf, zcdn,                 &
+              dshj, shj, shtj, rainls, snow, pressg, qlwc,         &
+              qiwc, tfrow, dqldt, zfevap, zmratep, zfsnow, zmlwc,  &
+              clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
+              pa%pbltrow, qc, rhc, clrfs, zfsubl, qcwvar,          &
+              pa%xlmrow, pa%almcrow, pa%almxrow,                   &
+              dtadv, ntrac, ilg, il1, il2, ilev, lev, ipam, icosp, &
+              rmixrol, smixrol, rrefrol, srefrol,                  &
+              aggrox, autrox, cndrox, deprox,                      &
+              evprox, frhrox, frkrox, frsrox,                      &
+              mltirox, mltsrox, raclrox, rainrox,                  &
+              sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn)
 
   if (phys_options%canam_mach .or. phys_options%xtrals) then
      do jk=1,ilev
         do il=il1,il2
-           phys_arrays%rainrol(il,jk) = rainrox(il,jk)
-           phys_arrays%snowrol(il,jk) = snowrox(il,jk)
+           pa%rainrol(il,jk) = rainrox(il,jk)
+           pa%snowrol(il,jk) = snowrox(il,jk)
         enddo
      enddo
   end if
@@ -177,8 +177,8 @@
   if (phys_options%canam_mach) then
      do jk = 1, ilev
         do il = il1, il2
-           phys_arrays%cndrol(il,jk) = cndrox(il,jk)
-           phys_arrays%deprol(il,jk) = deprox(il,jk)
+           pa%cndrol(il,jk) = cndrox(il,jk)
+           pa%deprol(il,jk) = deprox(il,jk)
         end do
      end do
   end if
@@ -189,39 +189,39 @@
 !
       do jk=1,ilev
       do il=il1,il2
-        phys_arrays%aggrow (il,jk) = phys_arrays%aggrow (il,jk) + aggrox (il,jk)*saverad
-        phys_arrays%autrow (il,jk) = phys_arrays%autrow (il,jk) + autrox (il,jk)*saverad
-        phys_arrays%cndrow (il,jk) = phys_arrays%cndrow (il,jk) + cndrox (il,jk)*saverad
-        phys_arrays%deprow (il,jk) = phys_arrays%deprow (il,jk) + deprox (il,jk)*saverad
-        phys_arrays%evprow (il,jk) = phys_arrays%evprow (il,jk) + evprox (il,jk)*saverad
-        phys_arrays%frhrow (il,jk) = phys_arrays%frhrow (il,jk) + frhrox (il,jk)*saverad
-        phys_arrays%frkrow (il,jk) = phys_arrays%frkrow (il,jk) + frkrox (il,jk)*saverad
-        phys_arrays%frsrow (il,jk) = phys_arrays%frsrow (il,jk) + frsrox (il,jk)*saverad
-        phys_arrays%mltirow(il,jk) = phys_arrays%mltirow(il,jk) + mltirox(il,jk)*saverad
-        phys_arrays%mltsrow(il,jk) = phys_arrays%mltsrow(il,jk) + mltsrox(il,jk)*saverad
-        phys_arrays%raclrow(il,jk) = phys_arrays%raclrow(il,jk) + raclrox(il,jk)*saverad
-        phys_arrays%rainrow(il,jk) = phys_arrays%rainrow(il,jk) + rainrox(il,jk)*saverad
-        phys_arrays%sacirow(il,jk) = phys_arrays%sacirow(il,jk) + sacirox(il,jk)*saverad
-        phys_arrays%saclrow(il,jk) = phys_arrays%saclrow(il,jk) + saclrox(il,jk)*saverad
-        phys_arrays%snowrow(il,jk) = phys_arrays%snowrow(il,jk) + snowrox(il,jk)*saverad
-        phys_arrays%subrow (il,jk) = phys_arrays%subrow (il,jk) + subrox (il,jk)*saverad
-        phys_arrays%sedirow(il,jk) = phys_arrays%sedirow(il,jk) + sedirox(il,jk)*saverad
+        pa%aggrow (il,jk) = pa%aggrow (il,jk) + aggrox (il,jk)*saverad
+        pa%autrow (il,jk) = pa%autrow (il,jk) + autrox (il,jk)*saverad
+        pa%cndrow (il,jk) = pa%cndrow (il,jk) + cndrox (il,jk)*saverad
+        pa%deprow (il,jk) = pa%deprow (il,jk) + deprox (il,jk)*saverad
+        pa%evprow (il,jk) = pa%evprow (il,jk) + evprox (il,jk)*saverad
+        pa%frhrow (il,jk) = pa%frhrow (il,jk) + frhrox (il,jk)*saverad
+        pa%frkrow (il,jk) = pa%frkrow (il,jk) + frkrox (il,jk)*saverad
+        pa%frsrow (il,jk) = pa%frsrow (il,jk) + frsrox (il,jk)*saverad
+        pa%mltirow(il,jk) = pa%mltirow(il,jk) + mltirox(il,jk)*saverad
+        pa%mltsrow(il,jk) = pa%mltsrow(il,jk) + mltsrox(il,jk)*saverad
+        pa%raclrow(il,jk) = pa%raclrow(il,jk) + raclrox(il,jk)*saverad
+        pa%rainrow(il,jk) = pa%rainrow(il,jk) + rainrox(il,jk)*saverad
+        pa%sacirow(il,jk) = pa%sacirow(il,jk) + sacirox(il,jk)*saverad
+        pa%saclrow(il,jk) = pa%saclrow(il,jk) + saclrox(il,jk)*saverad
+        pa%snowrow(il,jk) = pa%snowrow(il,jk) + snowrox(il,jk)*saverad
+        pa%subrow (il,jk) = pa%subrow (il,jk) + subrox (il,jk)*saverad
+        pa%sedirow(il,jk) = pa%sedirow(il,jk) + sedirox(il,jk)*saverad
 !
-        phys_arrays%vaggrow(il) = phys_arrays%vaggrow(il) + dzth(il,jk)*aggrox (il,jk)*saverad
-        phys_arrays%vautrow(il) = phys_arrays%vautrow(il) + dzth(il,jk)*autrox (il,jk)*saverad
-        phys_arrays%vcndrow(il) = phys_arrays%vcndrow(il) + dzth(il,jk)*cndrox (il,jk)*saverad
-        phys_arrays%vdeprow(il) = phys_arrays%vdeprow(il) + dzth(il,jk)*deprox (il,jk)*saverad
-        phys_arrays%vevprow(il) = phys_arrays%vevprow(il) + dzth(il,jk)*evprox (il,jk)*saverad
-        phys_arrays%vfrhrow(il) = phys_arrays%vfrhrow(il) + dzth(il,jk)*frhrox (il,jk)*saverad
-        phys_arrays%vfrkrow(il) = phys_arrays%vfrkrow(il) + dzth(il,jk)*frkrox (il,jk)*saverad
-        phys_arrays%vfrsrow(il) = phys_arrays%vfrsrow(il) + dzth(il,jk)*frsrox (il,jk)*saverad
-        phys_arrays%vmlirow(il) = phys_arrays%vmlirow(il) + dzth(il,jk)*mltirox(il,jk)*saverad
-        phys_arrays%vmlsrow(il) = phys_arrays%vmlsrow(il) + dzth(il,jk)*mltsrox(il,jk)*saverad
-        phys_arrays%vrclrow(il) = phys_arrays%vrclrow(il) + dzth(il,jk)*raclrox(il,jk)*saverad
-        phys_arrays%vscirow(il) = phys_arrays%vscirow(il) + dzth(il,jk)*sacirox(il,jk)*saverad
-        phys_arrays%vsclrow(il) = phys_arrays%vsclrow(il) + dzth(il,jk)*saclrox(il,jk)*saverad
-        phys_arrays%vsubrow(il) = phys_arrays%vsubrow(il) + dzth(il,jk)*subrox (il,jk)*saverad
-        phys_arrays%vsedirow(il) = phys_arrays%vsedirow(il) + dzth(il,jk)*sedirox (il,jk)*saverad
+        pa%vaggrow(il) = pa%vaggrow(il) + dzth(il,jk)*aggrox (il,jk)*saverad
+        pa%vautrow(il) = pa%vautrow(il) + dzth(il,jk)*autrox (il,jk)*saverad
+        pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk)*cndrox (il,jk)*saverad
+        pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk)*deprox (il,jk)*saverad
+        pa%vevprow(il) = pa%vevprow(il) + dzth(il,jk)*evprox (il,jk)*saverad
+        pa%vfrhrow(il) = pa%vfrhrow(il) + dzth(il,jk)*frhrox (il,jk)*saverad
+        pa%vfrkrow(il) = pa%vfrkrow(il) + dzth(il,jk)*frkrox (il,jk)*saverad
+        pa%vfrsrow(il) = pa%vfrsrow(il) + dzth(il,jk)*frsrox (il,jk)*saverad
+        pa%vmlirow(il) = pa%vmlirow(il) + dzth(il,jk)*mltirox(il,jk)*saverad
+        pa%vmlsrow(il) = pa%vmlsrow(il) + dzth(il,jk)*mltsrox(il,jk)*saverad
+        pa%vrclrow(il) = pa%vrclrow(il) + dzth(il,jk)*raclrox(il,jk)*saverad
+        pa%vscirow(il) = pa%vscirow(il) + dzth(il,jk)*sacirox(il,jk)*saverad
+        pa%vsclrow(il) = pa%vsclrow(il) + dzth(il,jk)*saclrox(il,jk)*saverad
+        pa%vsubrow(il) = pa%vsubrow(il) + dzth(il,jk)*subrox (il,jk)*saverad
+        pa%vsedirow(il) = pa%vsedirow(il) + dzth(il,jk)*sedirox (il,jk)*saverad
       end do
       end do
   end if
@@ -232,13 +232,13 @@
       dtodt = (throw(il,jk)-tprow(il,jk))*rcdt
       dqodt = ( qrow(il,jk)-qprow(il,jk))*rcdt
       if (phys_options%tprhsc) then
-         phys_arrays%ttpprow(il,jk) = phys_arrays%ttpprow(il,jk) + dtodt*saverad
+         pa%ttpprow(il,jk) = pa%ttpprow(il,jk) + dtodt*saverad
       end if
       if (phys_options%qprhsc) then
-          phys_arrays%qtpprow(il,jk) = phys_arrays%qtpprow(il,jk) + dqodt*saverad
+          pa%qtpprow(il,jk) = pa%qtpprow(il,jk) + dqodt*saverad
       end if
-      phys_arrays%ttpprol(il,jk) = dtodt
-      phys_arrays%qtpprol(il,jk) = dqodt
+      pa%ttpprol(il,jk) = dtodt
+      pa%qtpprol(il,jk) = dqodt
     end do
   end do
   !

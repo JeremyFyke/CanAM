@@ -1,5 +1,5 @@
-!> \file pam_driver_mod.F90
-!> \brief Brief description of the routine purpose.
+!> \file pam_driver.F90
+!> \brief CanAM interface to the PLA/PAM aerosol scheme.
 !!
 !! @author Routine author name(s)
 !
@@ -10,15 +10,15 @@
  public :: pam_driver
 
  contains
- subroutine pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
-                       cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
-                       fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &
-                       zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp, &
-                       qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
-                       zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-                       atau, sgpp, ogpp, docem1, docem2, docem3, docem4, &
-                       dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,  &
-                       dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, &
+ subroutine pam_driver(pa, xrow, throw, qrow, hrow, pressg, rhc,           &
+                       cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac,      &
+                       fwatrow, fcanrow, fnrol, gtrowbs, ustarbs,          &
+                       zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp,          &
+                       qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc,        &
+                       zfsnow, zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
+                       atau, sgpp, ogpp, docem1, docem2, docem3, docem4,   &
+                       dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,     &
+                       dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs,     &
                        il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
 !
   use phys_arrays_mod,  only: phys_arrays_type
@@ -37,7 +37,7 @@
   real,    intent(in) :: saverad !<
   real,    intent(in) :: sicn_crt !<
 
-  class(phys_arrays_type), intent(inout) :: phys_arrays
+  class(phys_arrays_type), intent(inout) :: pa
 
   real, intent(inout),   dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
@@ -124,52 +124,52 @@
   zfsh(il1:il2) = 0.
   leva = 22
   tmin(:) = modl_tracers(:) % tmin
-  call pamdriv(phys_arrays%oednrow, phys_arrays%oercrow, phys_arrays%oidnrow, &
-               phys_arrays%oircrow, phys_arrays%svvbrow, &
-               phys_arrays%psvvrow, phys_arrays%svmbrow, phys_arrays%svcbrow, &
-               phys_arrays%devbrow, phys_arrays%pdevrow, phys_arrays%dembrow, phys_arrays%decbrow, &
-               phys_arrays%divbrow, phys_arrays%pdivrow, phys_arrays%dimbrow, &
-               phys_arrays%dicbrow, phys_arrays%revbrow, &
-               phys_arrays%prevrow, phys_arrays%rembrow, phys_arrays%recbrow, &
-               phys_arrays%rivbrow, phys_arrays%privrow, phys_arrays%rimbrow, phys_arrays%ricbrow, &
-               xrow, phys_arrays%sfrcrol, iaindt, ilg, ntrac, &
+  call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, &
+               pa%oircrow, pa%svvbrow, &
+               pa%psvvrow, pa%svmbrow, pa%svcbrow, &
+               pa%devbrow, pa%pdevrow, pa%dembrow, pa%decbrow, &
+               pa%divbrow, pa%pdivrow, pa%dimbrow, &
+               pa%dicbrow, pa%revbrow, &
+               pa%prevrow, pa%rembrow, pa%recbrow, &
+               pa%rivbrow, pa%privrow, pa%rimbrow, pa%ricbrow, &
+               xrow, pa%sfrcrol, iaindt, ilg, ntrac, &
                il1, il2, iso2, ihpo, igs6, igsp, ntracp, &
                ilev, ican, zh, zf, ph, pf, dp, throw, qrow, &
                qtn, hmn, rhc, hrow, wg, wsub, zmratep, zmlwc, zfsnow, &
                zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-               phys_arrays%pbltrow, smfrac, fcs, fgs, fc, fg, &
+               pa%pbltrow, smfrac, fcs, fgs, fc, fg, &
                zspd, zspdso, zspdsbs, cdml, cdmnl, ustarbs, &
-               phys_arrays%flndrow, fwatrow, phys_arrays%sicnrow, gtrowbs, fnrol, fcanrow, &
-               phys_arrays%spotrow, phys_arrays%st02row, phys_arrays%st03row, phys_arrays%st04row, &
-               phys_arrays%st06row, phys_arrays%st13row, phys_arrays%st14row, phys_arrays%st15row, &
-               phys_arrays%st16row, phys_arrays%st17row, phys_arrays%suz0row, bsfrac, &
-               phys_arrays%pdsfrow, atau, zfsh, pressg, &
+               pa%flndrow, fwatrow, pa%sicnrow, gtrowbs, fnrol, fcanrow, &
+               pa%spotrow, pa%st02row, pa%st03row, pa%st04row, &
+               pa%st06row, pa%st13row, pa%st14row, pa%st15row, &
+               pa%st16row, pa%st17row, pa%suz0row, bsfrac, &
+               pa%pdsfrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
                dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
-               co2_ppm, kount, tmin, phys_arrays%zcdnrow, phys_arrays%bcicrow, depbrol, &
-               phys_arrays%cornrow, phys_arrays%cormrow, phys_arrays%rsn1row, phys_arrays%rsm1row, &
-               phys_arrays%vrn1row, phys_arrays%vrm1row, phys_arrays%rsn2row, phys_arrays%rsm2row, &
-               phys_arrays%vrn2row, phys_arrays%vrm2row, phys_arrays%rsn3row, phys_arrays%rsm3row, &
-               phys_arrays%vrn3row, phys_arrays%vrm3row, phys_arrays%vncnrow, phys_arrays%vasnrow, &
-               phys_arrays%vscdrow, phys_arrays%vgsprow, phys_arrays%sncnrow, phys_arrays%ssunrow, &
-               phys_arrays%scndrow, phys_arrays%sgsprow, phys_arrays%defxrow, phys_arrays%defnrow, &
-               phys_arrays%acasrow, phys_arrays%acoarow, phys_arrays%acbcrow, phys_arrays%acssrow, &
-               phys_arrays%acmdrow, phys_arrays%ntrow,   phys_arrays%n20row,  phys_arrays%n50row,  &
-               phys_arrays%n100row, phys_arrays%n200row, phys_arrays%wtrow,   phys_arrays%w20row,  &
-               phys_arrays%w50row,  phys_arrays%w100row, phys_arrays%w200row, phys_arrays%ccnrow,  &
-               phys_arrays%ccnerow, phys_arrays%cc02row, phys_arrays%cc04row, phys_arrays%cc08row, &
-               phys_arrays%cc16row, phys_arrays%rcrirow, phys_arrays%supsrow, phys_arrays%voaerow, &
-               phys_arrays%vbcerow, phys_arrays%vaserow, phys_arrays%vmderow, phys_arrays%vsserow, &
-               phys_arrays%voawrow, phys_arrays%vbcwrow, phys_arrays%vaswrow, phys_arrays%vmdwrow, &
-               phys_arrays%vsswrow, phys_arrays%voadrow, phys_arrays%vbcdrow, phys_arrays%vasdrow, &
-               phys_arrays%vmddrow, phys_arrays%vssdrow, phys_arrays%voagrow, phys_arrays%vbcgrow, &
-               phys_arrays%vasgrow, phys_arrays%vmdgrow, phys_arrays%vssgrow, phys_arrays%vasirow, &
-               phys_arrays%vas1row, phys_arrays%vas2row, phys_arrays%vas3row, phys_arrays%henrrow, &
-               phys_arrays%o3frrow, phys_arrays%h2o2frrow, phys_arrays%wparrow, phys_arrays%vccnrow, &
-               phys_arrays%vcnerow, phys_arrays%dmacrow, phys_arrays%dmcorow, phys_arrays%dnacrow, &
-               phys_arrays%dncorow, phys_arrays%duwdrow, phys_arrays%dustrow, phys_arrays%duthrow, &
-               phys_arrays%fallrow, phys_arrays%fa10row, phys_arrays%fa2row , phys_arrays%fa1row,  &
-               phys_arrays%usmkrow, phys_arrays%defarow, phys_arrays%defcrow, &
+               co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
+               pa%cornrow, pa%cormrow, pa%rsn1row, pa%rsm1row, &
+               pa%vrn1row, pa%vrm1row, pa%rsn2row, pa%rsm2row, &
+               pa%vrn2row, pa%vrm2row, pa%rsn3row, pa%rsm3row, &
+               pa%vrn3row, pa%vrm3row, pa%vncnrow, pa%vasnrow, &
+               pa%vscdrow, pa%vgsprow, pa%sncnrow, pa%ssunrow, &
+               pa%scndrow, pa%sgsprow, pa%defxrow, pa%defnrow, &
+               pa%acasrow, pa%acoarow, pa%acbcrow, pa%acssrow, &
+               pa%acmdrow, pa%ntrow,   pa%n20row,  pa%n50row,  &
+               pa%n100row, pa%n200row, pa%wtrow,   pa%w20row,  &
+               pa%w50row,  pa%w100row, pa%w200row, pa%ccnrow,  &
+               pa%ccnerow, pa%cc02row, pa%cc04row, pa%cc08row, &
+               pa%cc16row, pa%rcrirow, pa%supsrow, pa%voaerow, &
+               pa%vbcerow, pa%vaserow, pa%vmderow, pa%vsserow, &
+               pa%voawrow, pa%vbcwrow, pa%vaswrow, pa%vmdwrow, &
+               pa%vsswrow, pa%voadrow, pa%vbcdrow, pa%vasdrow, &
+               pa%vmddrow, pa%vssdrow, pa%voagrow, pa%vbcgrow, &
+               pa%vasgrow, pa%vmdgrow, pa%vssgrow, pa%vasirow, &
+               pa%vas1row, pa%vas2row, pa%vas3row, pa%henrrow, &
+               pa%o3frrow, pa%h2o2frrow, pa%wparrow, pa%vccnrow, &
+               pa%vcnerow, pa%dmacrow, pa%dmcorow, pa%dnacrow, &
+               pa%dncorow, pa%duwdrow, pa%dustrow, pa%duthrow, &
+               pa%fallrow, pa%fa10row, pa%fa2row , pa%fa1row,  &
+               pa%usmkrow, pa%defarow, pa%defcrow, &
                sicn_crt, saverad, isvdust, leva, mynode)
 !
 !     * diagnostic calculations for aerosol optical and other
@@ -181,25 +181,25 @@
      iradforce = 0
   end if
   call pamdiag(xrow, ilg, ntrac, iaindt, il1, il2, ilev, dp, throw, rhc, ph, &
-              phys_arrays%cldtrol, phys_arrays%cszrol, &
-              phys_arrays%ssldrow, phys_arrays%ressrow, phys_arrays%vessrow, phys_arrays%dsldrow, &
-              phys_arrays%redsrow, phys_arrays%vedsrow, phys_arrays%bcldrow, phys_arrays%rebcrow, &
-              phys_arrays%vebcrow, phys_arrays%ocldrow, phys_arrays%reocrow, phys_arrays%veocrow, &
-              phys_arrays%amldrow, phys_arrays%reamrow, phys_arrays%veamrow, phys_arrays%fr1row,  &
-              phys_arrays%fr2row,  phys_arrays%sulirow, phys_arrays%rsuirow, phys_arrays%vsuirow, &
-              phys_arrays%f1surow, phys_arrays%f2surow, phys_arrays%bclirow, phys_arrays%rbcirow, &
-              phys_arrays%vbcirow, phys_arrays%f1bcrow, phys_arrays%f2bcrow, phys_arrays%oclirow, &
-              phys_arrays%rocirow, phys_arrays%vocirow, phys_arrays%f1ocrow, phys_arrays%f2ocrow, &
-              phys_arrays%sdvlrow, phys_arrays%sdnurow, phys_arrays%sdmarow, phys_arrays%sdacrow, &
-              phys_arrays%sdcorow, phys_arrays%sssnrow, phys_arrays%smdnrow, phys_arrays%sianrow, &
-              phys_arrays%sssmrow, phys_arrays%smdmrow, phys_arrays%sewmrow, phys_arrays%ssumrow, &
-              phys_arrays%socmrow, phys_arrays%sbcmrow, phys_arrays%siwmrow, phys_arrays%tnssrow, &
-              phys_arrays%tnmdrow, phys_arrays%tniarow, phys_arrays%tmssrow, phys_arrays%tmmdrow, &
-              phys_arrays%tmocrow, phys_arrays%tmbcrow, phys_arrays%tmsprow, phys_arrays%snssrow, &
-              phys_arrays%snmdrow, phys_arrays%sniarow, phys_arrays%smssrow, phys_arrays%smmdrow, &
-              phys_arrays%smocrow, phys_arrays%smbcrow, phys_arrays%smsprow, phys_arrays%siwhrow, &
-              phys_arrays%sewhrow, phys_arrays%pm25row, phys_arrays%pm10row, phys_arrays%dm25row, &
-              phys_arrays%dm10row, saverad, iradforce)
+              pa%cldtrol, pa%cszrol, &
+              pa%ssldrow, pa%ressrow, pa%vessrow, pa%dsldrow, &
+              pa%redsrow, pa%vedsrow, pa%bcldrow, pa%rebcrow, &
+              pa%vebcrow, pa%ocldrow, pa%reocrow, pa%veocrow, &
+              pa%amldrow, pa%reamrow, pa%veamrow, pa%fr1row,  &
+              pa%fr2row,  pa%sulirow, pa%rsuirow, pa%vsuirow, &
+              pa%f1surow, pa%f2surow, pa%bclirow, pa%rbcirow, &
+              pa%vbcirow, pa%f1bcrow, pa%f2bcrow, pa%oclirow, &
+              pa%rocirow, pa%vocirow, pa%f1ocrow, pa%f2ocrow, &
+              pa%sdvlrow, pa%sdnurow, pa%sdmarow, pa%sdacrow, &
+              pa%sdcorow, pa%sssnrow, pa%smdnrow, pa%sianrow, &
+              pa%sssmrow, pa%smdmrow, pa%sewmrow, pa%ssumrow, &
+              pa%socmrow, pa%sbcmrow, pa%siwmrow, pa%tnssrow, &
+              pa%tnmdrow, pa%tniarow, pa%tmssrow, pa%tmmdrow, &
+              pa%tmocrow, pa%tmbcrow, pa%tmsprow, pa%snssrow, &
+              pa%snmdrow, pa%sniarow, pa%smssrow, pa%smmdrow, &
+              pa%smocrow, pa%smbcrow, pa%smsprow, pa%siwhrow, &
+              pa%sewhrow, pa%pm25row, pa%pm10row, pa%dm25row, &
+              pa%dm10row, saverad, iradforce)
 
 
   return

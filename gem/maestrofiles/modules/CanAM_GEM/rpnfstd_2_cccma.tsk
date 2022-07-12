@@ -97,7 +97,7 @@ EOF
 
     ### convert data from rpn format into ccc format
      # generate px (in hPa) on-the-fly
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") ]] && ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
+     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") && $(r.fstliste -izfst $modfile -nomvar "TT") ]] && ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
 
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp0 -name es

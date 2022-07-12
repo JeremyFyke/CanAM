@@ -336,10 +336,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   qg = esg
 
-  if(any(qg < 0.0)) then
-    write(*,*) "STOP due to negative HU"
-    stop
-  endif
+! if(any(qg < 0.0)) then
+!   write(*,*) "STOP due to negative HU"
+!   stop
+! endif
 
   do k = 1, nk-1
     do i = 1, ni

@@ -515,6 +515,7 @@ program gcm18
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
+  use tileinfo_mod, only : sfc_tileinfo, iosic, iowat, iulak, irlic, irlwt
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm, rmco2, set_mmr
@@ -600,14 +601,10 @@ program gcm18
   integer :: ioff
   integer :: ioffz
   integer :: ios
-  integer :: iosic
   integer :: iother
-  integer :: iowat
   integer :: ioztyp4
   integer :: ipio
   integer :: ir
-  integer :: irlic
-  integer :: irlwt
   integer :: isavdts
   integer :: isavna
   integer :: isbeg
@@ -624,7 +621,6 @@ program gcm18
   integer :: itrac
   integer :: itrspec
   integer :: iu
-  integer :: iulak
   integer :: ix
   integer :: ixd
   integer :: ixp
@@ -1216,8 +1212,6 @@ integer, dimension(levrf) :: lrp !<
 #endif
   !
   !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-  !
   common /icom/ ibuf(8), idat(ip0f)
   !
   !     * "WRKS" used to be in the "VHOLD2" common block with size
@@ -1700,7 +1694,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
   nuvt=0
   nutp=0
   !
-! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+
+  ! * Initialize Physics configuration options
+  call gcm_config%phys_config%initialize()
+
+  ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
 
   call init_em_scenarios(modl_dat_iu, mynode)
 
@@ -2127,20 +2125,20 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   ! 1) There are no lake tiles but one of lake cpp definitions is turned on !
   !
-  if (ntlk==0) then
 #if defined (cslm)
+  if (ntlk==0) then
         call xit('GCM',-35)
-#endif
   end if
+#endif
   !
   ! 2) There are lake tiles but the lake cpp definition
   !    is not activated !
   !
-  if (ntlk/=0) then
 #if (! defined cslm)
+  if (ntlk/=0) then
         call xit('GCM',-36)
-#endif
   end if
+#endif
   !
   ! * Calculate index arrays for advected / nonadvected species in
   ! * spectral space only, and the respective total numbers.
@@ -2647,7 +2645,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
-  call gcm_config%phys_config%initialize()
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").

@@ -8,6 +8,7 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   use clip_boundary_values
   use times_mod, only: kstart
   use agcm_types_mod, only : options => phys_options
+  use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
   use phys_arrays_mod, only : phys_arrays_type
   use phybus
@@ -46,13 +47,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-  integer :: iulak
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-
   integer :: m !<
 
   real, dimension(ni) :: gtano !<

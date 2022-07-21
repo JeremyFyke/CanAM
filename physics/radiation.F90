@@ -33,6 +33,7 @@
                                switch_gas_chem
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
+  use tileinfo_mod,     only : iowat, iosic
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -357,16 +358,6 @@
   !
   real, dimension(nbs), parameter :: sun = [0.46288996, 0.32269499, 0.18182821, 0.032586781]
   !
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-  integer :: iulak
-  !
-  !     * common blocks to hold index of water/ice tiles.
-  !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-
   integer :: iswath !<
   integer :: nsubcol
   integer, dimension(ilg)            :: iceres !<

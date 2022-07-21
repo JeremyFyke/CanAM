@@ -233,8 +233,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 
   use phys_cosp_itf,     only : canam_cosp_output
   use compar
-  use tracers_info_mod,  only: ico2
-  use tracers_defs_mod,  only: sref, spow, smin, qmin, moist, itrvar
+  use tracers_info_mod,  only : ico2
+  use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar
+  use tileinfo_mod,      only : iowat, iulak
   !
   implicit none
   real, intent(in) :: alfmod
@@ -348,12 +349,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: ilevx
   integer :: imdh
   integer :: iocean
-  integer :: iosic
-  integer :: iowat
   integer :: iqen
   integer :: ir
-  integer :: irlic
-  integer :: irlwt
   integer :: isavdts
   integer :: isbeg
   integer :: isen
@@ -368,7 +365,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: iten
   integer :: itrac
   integer :: itrick
-  integer :: iulak
   integer :: ixd
   integer :: ixp
   integer :: iyear
@@ -522,11 +518,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * the following equivilence is necessary since dshj is 1-d through
   !     * common block /gr/ while 2-d reference is needed in vertical
   !     * integration loops.
-  !
-  !     * common block needed for tile indices for areal :: fractions in
-  !     * quadrature for lakes fresh water conservation.
-  !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
   !
   real, dimension(ilg,ilev) :: del !<
 
@@ -1110,7 +1101,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                pg,cg,tg,ug,vg,pressg, &
                moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
   !
-  ! * Do quadrature for bwgk and qfso.
+  ! * Do quadrature for bwgk and qfso. fractions in
+  ! * quadrature for lakes fresh water conservation.
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)

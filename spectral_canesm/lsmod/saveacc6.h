@@ -2932,6 +2932,7 @@ endif
         do l=1,ilev
           call putgg( tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOY"),lh(l),gll,wrks)
         enddo
+# if defined mam
         do l=1,ilev
           call putgg( ftnepak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNE"),lhb(l),gll,wrks)
         enddo
@@ -2950,6 +2951,7 @@ endif
         do l=1,ilev
           call putgg( rhogpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("RHOG"),lh(l),gll,wrks)
         enddo
+# endif
       endif
 
 #if defined rad_flux_profs

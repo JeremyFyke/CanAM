@@ -1073,6 +1073,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * save physics grid results into pak arrays.
   !
 #include "pack10.h"
+  ! call phys_arrays%pack11(ioff, il1, il2, ioffz, il1z)
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays

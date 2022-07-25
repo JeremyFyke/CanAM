@@ -23,7 +23,8 @@ module phys_arrays_mod
     contains
     procedure, public :: constructor
     procedure, public :: destructor
-    procedure, public:: setup
+    procedure, public :: setup
+    procedure, public :: pack11
   end type phys_spectral_type
 
   contains
@@ -111,5 +112,33 @@ module phys_arrays_mod
      if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
 
   end subroutine setup
+
+  !> Pack the physics array back into the PAK/PAL arrays (only needed for non-pointer mode).
+  subroutine pack11(self, ioff, il1, il2, ioffz, il1z)
+    use compak
+
+    class(phys_spectral_type), intent(inout) :: self
+    integer,                   intent(in   ) :: ioff   !< The offset from the beginning of the array
+                                                       !! that the thread is working on
+    integer,                   intent(in   ) :: il1    !< Starting index for the thread to work on
+    integer,                   intent(in   ) :: il2    !< Ending index for the thread to work on
+    integer,                   intent(in   ) :: ioffz  !< Offset for the explosive volcano forcing
+    integer,                   intent(in   ) :: il1z   !< Index for the explosive volcano forcing
+
+#undef PHYARRDCL
+#undef ALLOC_
+#undef DEALLOC_
+#if defined(_DYNAMIC_ALLOCATION) || defined(_STATIC_ALLOCATION)
+#define PACK_
+#undef ASSIGN_
+#undef POINT_
+#else
+      stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
+           'for phys_arrays must be specified at compile time'
+#endif
+#include "array_operations.inc"
+#include "phys_arrays.inc"
+
+  end subroutine pack11
 
 end module phys_arrays_mod

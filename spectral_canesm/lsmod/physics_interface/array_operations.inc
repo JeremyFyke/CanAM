@@ -41,6 +41,21 @@
 
 #  endif
 
+#elif defined(PAKARRDCL)
+
+#  define IF_BLOCK(OPTION)
+#  define IF_BLOCK_END(OPTION)
+
+#  define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), allocatable :: PTAR
+#  define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), allocatable :: PTAR
+#  define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), allocatable :: PTAR
+#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), allocatable :: PTAR
+#  define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), allocatable :: PTAR
+#  define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), allocatable :: PTAR
+
+#  define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), allocatable :: PTAR
+#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), allocatable :: PTAR
+
 #else
 
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
@@ -97,6 +112,17 @@
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) deallocate(self%PNAME)
 #    define MKINTARR(PNAME,PTAR,NI,NK) deallocate(self%PNAME)
 #    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) deallocate(self%PNAME)
+
+#  elif defined(PAKALLOC_)
+#    define MKARR1DN(PNAME,PTAR,NI) allocate(PTAR(ip0j))
+#    define MKARR2DN(PNAME,PTAR,NI,NK) allocate(PTAR(ip0j,NK))
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0j,NK,NN))
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) allocate(PTAR(ip0j,NK,NN,NM))
+#    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(PTAR(ip0jz,NK))
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0jz,NK,NN))
+#    define MKINTARR(PNAME,PTAR,NI,NK) allocate(PTAR(ip0j,NK))
+#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0j,NK,NN))
+
 #  endif
 
 #endif

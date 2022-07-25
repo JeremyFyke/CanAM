@@ -1697,6 +1697,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
   ! * Initialize Physics configuration options
   call gcm_config%phys_config%initialize()
+  !
+  !     * Allocate the Physics PAK/PAL arrays
+  !
+  call allocate_pak_arrays()
 
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
 

@@ -224,9 +224,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   use psizes_19
   use times_mod,         only : kstart
   use phys_consts,       only : grav, rgas, pi, rayon
+  use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
   use physics_checksums, only : physici_signature_type
-  use phys_arrays_mod,   only : phys_spectral_type
 
   ! This switch is needed in pack10.h
   use phys_parm_defs,    only : switch_gas_chem
@@ -389,7 +389,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: n
   integer :: nc4to8
   integer :: nlatx
-  type(phys_spectral_type) :: phys_arrays
+  type(phys_arrays_type) :: phys_arrays
   real :: pg
   real :: pressg
   real :: psdlg
@@ -542,8 +542,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
-  call phys_arrays%constructor()
-  call phys_arrays%setup(ioff, il1, il2, ioffz, il1z, kount, kstart)
+  call phys_arrays_constructor(phys_arrays)
+  call phys_arrays_setup(phys_arrays, ioff, il1, il2, ioffz, il1z, kount, kstart)
   !
   !     * calculate relevant arrays, to be passed to physics..
   !
@@ -1073,7 +1073,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * save physics grid results into pak arrays.
   !
 #include "pack10.h"
-  ! call phys_arrays%pack11(ioff, il1, il2, ioffz, il1z)
+  ! call phys_arrays_pack(phys_arrays, ioff, il1, il2, ioffz, il1z)
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
@@ -1131,7 +1131,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
               lonsl,ifax,trigs, sc(ixp(1)),sc(ixp(2)) )
 
   deallocate(sc)
-  call phys_arrays%destructor()
+!  call phys_arrays_destructor(phys_arrays)
 
   return
 end subroutine core18p

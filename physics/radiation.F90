@@ -23,7 +23,7 @@
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
                                rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
-  use phys_arrays_mod,  only : phys_arrays_type
+  use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
@@ -53,7 +53,7 @@
   real,    intent(in) :: savebeg !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real,    intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)           :: pa
+  type(phys_arrays_type), intent(inout)            :: pa
 
   real,    intent(in), dimension(ilg,ilev,ntrac)   :: xrow    !< Tracers concentration
   real,    intent(in), dimension(ilg)              :: pressg  !< Surface pressure \f$[Pa]\f$

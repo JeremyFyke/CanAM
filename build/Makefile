@@ -61,7 +61,7 @@ deps/CanDIAG/libCanDIAG.a: $(TARGET_DEPS) $(CANDIAG_SOURCE)
 
 # Routines that MUST be compiled with 64bit
 deps/64bit/lib64bit.a: $(TARGET_DEPS) $(ALWAYS64_SOURCE)
-	$(MKMF) -t $(abspath mkmf.template) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -o "-I$(AGCM_INCLUDE_DIR) -D_STATIC_ALLOCATION" $(ALWAYS64_SOURCE)
+	$(MKMF) -t $(abspath mkmf.template) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -o "-I$(AGCM_INCLUDE_DIR) -D_DYNAMIC_ALLOCATION" $(ALWAYS64_SOURCE)
 	cd $(@D); make -j$(JOBS) -f Makefile.64bit COMPILE_32BIT=0
 
 # AGCM
@@ -72,7 +72,7 @@ bin/path_names_agcm: folders
 bin/$(AGCM_EXE):  deps/CanDIAG/libCanDIAG.a deps/64bit/lib64bit.a bin/path_names_agcm $(AGCM_SOURCE) $(TARGET_DEPS)
 	cd  $(@D); $(MKMF) -t $(abspath mkmf.template) -p $(notdir $(@)) -m Makefile.AGCM		\
 		-l "-L../deps/CanDIAG/ -L../deps/64bit/ -lCanDIAG -l64bit"							\
-		-o "-I$(AGCM_INCLUDE_DIR) -I../deps/64bit/ -I../deps/CanDIAG -D_STATIC_ALLOCATION"	\
+		-o "-I$(AGCM_INCLUDE_DIR) -I../deps/64bit/ -I../deps/CanDIAG -D_DYNAMIC_ALLOCATION"	\
 		path_names_agcm
 	cd $(@D); make -j$(JOBS) -f Makefile.AGCM COMPILE_32BIT=$(AGCM_32BIT)
 

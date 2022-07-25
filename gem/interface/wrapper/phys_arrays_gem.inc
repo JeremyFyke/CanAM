@@ -30,12 +30,12 @@
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
 #  define IF_BLOCK_END(OPTION) endif
 
-#define MKPTR1DN(PNAME,PIDX,NI,PBUS) nullify(self%PNAME); self%PNAME(1:NI) => PBUS(PIDX:)
-#define MKPTR2DN(PNAME,PIDX,NI,NK,PBUS) nullify(self%PNAME); self%PNAME(1:NI,1:NK) => PBUS(PIDX:)
-#define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) nullify(self%PNAME); self%PNAME(1:NI,1:NK,1:NN) => PBUS(PIDX:)
-#define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) nullify(self%PNAME); self%PNAME(1:NI,1:NK,1:NN,1:NM) => PBUS(PIDX:)
-#define MKINTPTR(PNAME,PNAMEFP,NI,NK) allocate(self%PNAME(NI,NK)) ; self%PNAME = nint(PNAMEFP)
-#define MKINTPTR3D(PNAME,PNAMEFP,NI,NK,NN) allocate(self%PNAME(NI,NK,NN)) ; self%PNAME = nint(PNAMEFP)
+#define MKPTR1DN(PNAME,PIDX,NI,PBUS) nullify(pa%PNAME); pa%PNAME(1:NI) => PBUS(PIDX:)
+#define MKPTR2DN(PNAME,PIDX,NI,NK,PBUS) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK) => PBUS(PIDX:)
+#define MKPTR3DN(PNAME,PIDX,NI,NK,NN,PBUS) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN) => PBUS(PIDX:)
+#define MKPTR4DN(PNAME,PIDX,NI,NK,NN,NM,PBUS) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN,1:NM) => PBUS(PIDX:)
+#define MKINTPTR(PNAME,PNAMEFP,NI,NK) allocate(pa%PNAME(NI,NK)) ; pa%PNAME = nint(PNAMEFP)
+#define MKINTPTR3D(PNAME,PNAMEFP,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN)) ; pa%PNAME = nint(PNAMEFP)
 
 #endif
 

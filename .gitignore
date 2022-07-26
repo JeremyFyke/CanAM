@@ -11,3 +11,4 @@ docs/documentation/html/*
 docs/documentation/latex/*
 docs/bib*.aux
 docs/citelist.doc*
+*.mod 

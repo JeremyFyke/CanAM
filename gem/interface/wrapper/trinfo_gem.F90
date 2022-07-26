@@ -10,6 +10,7 @@
 !
    use msizes,           only: ntrac, ntraca, ntracn
    use phy_options,      only: tracers_inp_list, max_ntrac_nml, tr_min, moistc, itrvarc
+   use agcm_types_mod,   only: phys_dims
    use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
                                num_agcm_tracers, num_phys_tracers,  &
                                tracers_indx_last, itrinit, itraflx, &
@@ -101,6 +102,7 @@
 
    ! * Set ntrac
    ntrac = num_agcm_tracers
+   phys_dims%ntrac = ntrac
 
    ntraca = 0
    ntracn = 0

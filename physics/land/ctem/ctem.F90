@@ -483,10 +483,10 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: stcaemls(ilg,icc) !<
   real         :: ltrcemls(ilg,icc) !<
   real         :: pftareaa(ilg,icc) !<
-  real, intent(in)         :: burnfrac(ilg) !<
+  real, intent(inout)      :: burnfrac(ilg) !<
   real         :: dscemlv1(ilg,icc) !<
   real         :: dscemlv2(ilg,icc) !<
-  real, intent(in)         :: probfire(ilg) !<
+  real, intent(inout)      :: probfire(ilg) !<
   real         :: burnveg(ilg,icc) !<
   !
   real     :: emit_co2(ilg) !<

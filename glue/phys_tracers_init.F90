@@ -1,4 +1,3 @@
-#include "cppdef_config.h"
 !>\file
 !>\brief Initialization function for atmospheric (Physics) tracers.
 !!
@@ -10,6 +9,7 @@
 
    use tracers_info_mod
    use phys_parm_defs,  only: switch_gas_chem
+   use agcm_types_mod,  only: phys_options
    implicit none
 
    integer :: idx
@@ -23,17 +23,17 @@
    call tracer_add(idx, ilwc, ' LWC', 'Liquid Water Content      ', 0,  0,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, iiwc, ' IWC', 'Ice Water Content         ', 0,  0,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
 
-#if (defined(pla) && defined(pam))
+   if (phys_options%pla .and. phys_options%pam) then
 
-   ! The pam_tracers_init function sets up the PLA/PAM tracer indices and sets
-   ! their Physics and dynamics attributes. It returns the index of the last
-   ! tracer defined in PLA/PAM.
-   idx = pam_tracers_init(idx)
+     ! The pam_tracers_init function sets up the PLA/PAM tracer indices and sets
+     ! their Physics and dynamics attributes. It returns the index of the last
+     ! tracer defined in PLA/PAM.
+     idx = pam_tracers_init(idx)
 
-#else
+   else
 
-   ntracp = 0
-   iaindt = tracers_indx_last + 1
+     ntracp = 0
+     iaindt = tracers_indx_last + 1
 
    !  Set tracer indices for bulk aerosols.
    call tracer_add(idx, ibco, ' BCO', 'Hydrophobic Black Carbon  ', 1,  1,  0, -1,  1, -1, 0 , -1.000, 4.40e-10, 1.0)
@@ -44,13 +44,13 @@
    call tracer_add(idx, issc, ' SSC', 'Sea Salt (Coarse)         ', 1,  1,  0,  1,  1,  1, 0 , 58.443, 1.01e-07, 1.0)
    call tracer_add(idx, idua, ' DUA', 'Dust (Accumulation)       ', 1,  1,  0,  1,  1,  1, 0 , -1.000, 4.30e-07, 1.0)
    call tracer_add(idx, iduc, ' DUC', 'Dust (Coarse)             ', 1,  1,  0,  1,  1,  1, 0 , -1.000, 3.08e-06, 1.0)
-#endif
+   end if
 
    call tracer_add(idx, idms, ' DMS', 'Dimethyl Sulfide          ', 1,  1,  0,  0,  0,  0, 0 , 62.140, 1.25e-10, 1.0)
    call tracer_add(idx, iso2, ' SO2', 'Sulphur Dioxide           ', 1,  1,  0,  1,  1,  1, 0 , 64.000, 6.80e-09, 1.0)
-#ifndef pla
+   if (.not. phys_options%pla) then
    call tracer_add(idx, iso4, ' SO4', 'Sulphuric Acid (gas)      ', 1,  1,  0,  1,  1,  1, 0 , 96.000, 1.39e-09, 1.0)
-#endif
+   end if
    call tracer_add(idx, ihpo, ' HPO', 'Hydrogen Peroxide         ', 0,  1,  0,  0,  0,  1, 0 , -1.000, 0.0     , 1.0)
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)

@@ -10,7 +10,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,il1g,il2g, &
-                    msg,dt,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
   ! Additional optional signature variables for gas-phase chemistry:
                     chnrya, chnryb, irnpos)
   !-----------------------------------------------------------------------
@@ -77,13 +77,13 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
   integer, intent(in) :: msg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: rog
   !
   logical, intent(in) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
@@ -98,11 +98,11 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsrc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsnk !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
 
   !
   !     * input tracer fields.
@@ -808,7 +808,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     !
     !      *** diagnostic calculations for ph.
     !
-    if (isvchem /= 0 .and. ipam == 0) then
+    if (lsvchem .and. ipam == 0) then
       do il = il1g,il2g
         if (amhval(il) > 1.e-20) then
           phdrow(ideep(il),l) = - log10(amhval(il))

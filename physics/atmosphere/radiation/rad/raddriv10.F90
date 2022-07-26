@@ -249,6 +249,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, parameter :: min_temp = 120.0 ! minimum temperature in kelvins
   real, parameter :: max_temp = 400.0 ! maximum temperature in kelvins
 
+  real :: angstr_ratio
+  real, parameter :: small_aod = tiny(aodrmn)
   !
   !     * output arrays.
   !
@@ -1656,9 +1658,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         !----------------------------------------------------------------------c
         !
         do j = 1, 6
-          if (      (aods(i,j)/aod86(i,j) > aodrmn) &
-              .and. (aods(i,j)/aod86(i,j) < aodrmx) ) then
-            angstr(i,j)   =  2.20843 * log (aods(i,j) / aod86(i,j))
+          angstr_ratio = aods(i,j) / (aod86(i,j) + small_aod)
+          if ( (angstr_ratio > aodrmn) .and. (angstr_ratio < aodrmx) ) then
+            angstr(i,j)   =  2.20843 * log (angstr_ratio)
           else
             angstr(i,j)   =  0.0
           end if

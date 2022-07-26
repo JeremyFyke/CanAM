@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -128,9 +126,9 @@
  if (lsday) then
 #include "save_ctem.h"
  end if
-!  
+!
 !     * save screen level fields on file nupr every israd steps.
-!  
+!
 if (lsrad) then
   k=kount
   call putgg(srhnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHN") &
@@ -1117,8 +1115,6 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(doxdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DOXD") &
                           ,1,gll,wrks)
-          call putgg(esdpak ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ESD") &
-                          ,1,gll,wrks)
           call putgg(esfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESFS") &
                           ,1,gll,wrks)
           call putgg(eaispak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EAIS") &
@@ -1155,15 +1151,12 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wdd4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD4") &
                           ,1,gll,wrks)
-          call putgg(wdl4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL4") &
-                          ,1,gll,wrks)
           call putgg(wds4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS4") &
                           ,1,gll,wrks)
 !
           call pkzeros2(dd4pak,ijpak,   1)
           call pkzeros2(dox4pak,ijpak,   1)
           call pkzeros2(doxdpak,ijpak,   1)
-          call pkzeros2(esdpak, ijpak,   1)
           call pkzeros2(esfspak,ijpak,   1)
           call pkzeros2(eaispak,ijpak,   1)
           call pkzeros2(estspak,ijpak,   1)
@@ -1182,28 +1175,9 @@ if (lsrad) then
           call pkzeros2(esvepak,ijpak,   1)
           call pkzeros2(noxdpak,ijpak,   1)
           call pkzeros2(wdd4pak,ijpak,   1)
-          call pkzeros2(wdl4pak,ijpak,   1)
           call pkzeros2(wds4pak,ijpak,   1)
 #ifndef pla
-          call putgg(slo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLO3") &
-                          ,1,gll,wrks)
-          call putgg(slhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLHP") &
-                          ,1,gll,wrks)
-          call putgg(sso3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSO3") &
-                          ,1,gll,wrks)
-          call putgg(sshppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSHP") &
-                          ,1,gll,wrks)
-          call putgg(wds6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS6") &
-                          ,1,gll,wrks)
-          call putgg(sdo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDO3") &
-                          ,1,gll,wrks)
-          call putgg(sdhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDHP") &
-                          ,1,gll,wrks)
           call putgg(dd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DD6") &
-                          ,1,gll,wrks)
-          call putgg(wdl6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL6") &
-                          ,1,gll,wrks)
-          call putgg(wdd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD6") &
                           ,1,gll,wrks)
           call putgg(dddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDD") &
                           ,1,gll,wrks)
@@ -1213,13 +1187,19 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(ddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDS") &
                           ,1,gll,wrks)
-          call putgg(wdldpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLD") &
+          call putgg(sdhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDHP") &
                           ,1,gll,wrks)
-          call putgg(wdlbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLB") &
+          call putgg(sdo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDO3") &
                           ,1,gll,wrks)
-          call putgg(wdlopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLO") &
+          call putgg(slo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLO3") &
                           ,1,gll,wrks)
-          call putgg(wdlspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLS") &
+          call putgg(slhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLHP") &
+                          ,1,gll,wrks)
+          call putgg(sshppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSHP") &
+                          ,1,gll,wrks)
+          call putgg(sso3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSO3") &
+                          ,1,gll,wrks)
+          call putgg(wdd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD6") &
                           ,1,gll,wrks)
           call putgg(wdddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDD") &
                           ,1,gll,wrks)
@@ -1229,6 +1209,8 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDS") &
                           ,1,gll,wrks)
+          call putgg(wds6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS6") &
+                          ,1,gll,wrks)
           call putgg(wdsdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSD") &
                           ,1,gll,wrks)
           call putgg(wdsbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSB") &
@@ -1237,45 +1219,60 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wdsspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSS") &
                           ,1,gll,wrks)
+          call putgg(wdl4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL4") &
+                          ,1,gll,wrks)
+          call putgg(wdl6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL6") &
+                          ,1,gll,wrks)
+          call putgg(wdldpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLD") &
+                          ,1,gll,wrks)
+          call putgg(wdlbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLB") &
+                          ,1,gll,wrks)
+          call putgg(wdlopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLO") &
+                          ,1,gll,wrks)
+          call putgg(wdlspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLS") &
+                          ,1,gll,wrks)
 !
           do l=1,ilev
+              call putgg(phdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                   nc4to8(" PHD"),lh(l),gll,wrks)
               call putgg(phlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8(" PHL"),lh(l),gll,wrks)
               call putgg(phspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8(" PHS"),lh(l),gll,wrks)
-              call putgg(phdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8(" PHD"),lh(l),gll,wrks)
-  end do ! loop 540
+          end do ! loop 540
 !
-          call pkzeros2(slo3pak,ijpak,   1)
-          call pkzeros2(slhppak,ijpak,   1)
-          call pkzeros2(sso3pak,ijpak,   1)
-          call pkzeros2(sshppak,ijpak,   1)
-          call pkzeros2(wds6pak,ijpak,   1)
-          call pkzeros2(sdo3pak,ijpak,   1)
-          call pkzeros2(sdhppak,ijpak,   1)
           call pkzeros2(dd6pak,ijpak,   1)
-          call pkzeros2(wdl6pak,ijpak,   1)
-          call pkzeros2(wdd6pak,ijpak,   1)
           call pkzeros2(dddpak ,ijpak,   1)
           call pkzeros2(ddbpak ,ijpak,   1)
           call pkzeros2(ddopak ,ijpak,   1)
           call pkzeros2(ddspak ,ijpak,   1)
-          call pkzeros2(wdldpak,ijpak,   1)
-          call pkzeros2(wdlbpak,ijpak,   1)
-          call pkzeros2(wdlopak,ijpak,   1)
-          call pkzeros2(wdlspak,ijpak,   1)
+          call pkzeros2(sdhppak,ijpak,   1)
+          call pkzeros2(sdo3pak,ijpak,   1)
+          call pkzeros2(slo3pak,ijpak,   1)
+          call pkzeros2(slhppak,ijpak,   1)
+          call pkzeros2(sshppak,ijpak,   1)
+          call pkzeros2(sso3pak,ijpak,   1)
+          call pkzeros2(wdd6pak,ijpak,   1)
           call pkzeros2(wdddpak,ijpak,   1)
           call pkzeros2(wddbpak,ijpak,   1)
           call pkzeros2(wddopak,ijpak,   1)
           call pkzeros2(wddspak,ijpak,   1)
-          call pkzeros2(wdsdpak,ijpak,   1)
+          call pkzeros2(wds6pak,ijpak,   1)
           call pkzeros2(wdsbpak,ijpak,   1)
+          call pkzeros2(wdsdpak,ijpak,   1)
           call pkzeros2(wdsopak,ijpak,   1)
           call pkzeros2(wdsspak,ijpak,   1)
+          call pkzeros2(wdl4pak,ijpak,   1)
+          call pkzeros2(wdl6pak,ijpak,   1)
+          call pkzeros2(wdldpak,ijpak,   1)
+          call pkzeros2(wdlbpak,ijpak,   1)
+          call pkzeros2(wdlopak,ijpak,   1)
+          call pkzeros2(wdlspak,ijpak,   1)
 #endif
 #endif
 #if defined (xtradust)
+          call putgg(esdpak ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ESD") &
+                          ,1,gll,wrks)
           call putgg(duwdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUWD") &
                           ,1,gll,wrks)
           call putgg(dustpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUST") &
@@ -1301,6 +1298,7 @@ if (lsrad) then
           call putgg(smfrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SMFR") &
                           ,1,gll,wrks)
 !
+          call pkzeros2(esdpak, ijpak,   1)
           call pkzeros2(duwdpak,ijpak,   1)
           call pkzeros2(dustpak,ijpak,   1)
           call pkzeros2(duthpak,ijpak,   1)

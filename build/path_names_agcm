@@ -6,10 +6,12 @@
 ../physics/ocean/snosica.F90
 ../physics/ocean/oceang.F90
 ../physics/ocean/ocnalb.F90
-../physics/insemip3.h
+../physics/input_interp.F90
+../physics/insemip3.F90
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90
 ../physics/diagnostics/layer_rh_diag.F90
+../physics/surface.F90
 ../physics/sfcproc2.F90
 ../physics/land/class_ctem.F90
 ../physics/land/ctem/hetresv.F90
@@ -102,7 +104,6 @@
 ../physics/land/river_routing/lenstr.F90
 ../physics/land/river_routing/do_surface_routing.F90
 ../physics/land/river_routing/getlakes.F90
-../physics/intemip2.h
 ../physics/atmosphere/mam_nonoro_gwd/hines_wind.F90
 ../physics/atmosphere/mam_nonoro_gwd/gwdsat3.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_heat2.F90
@@ -179,6 +180,10 @@
 ../physics/atmosphere/phys/sdet_mod.F90
 ../physics/atmosphere/phys/angles.F90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.F90
+../physics/xtchem.F90
+../physics/gwd.F90
+../physics/vrtdf.F90
+../physics/condensation.F90
 ../physics/atmosphere/radiation/mam_rad/spheric1.F90
 ../physics/atmosphere/radiation/mam_rad/detint.F90
 ../physics/atmosphere/radiation/mam_rad/o2strob.F90
@@ -242,6 +247,7 @@
 ../physics/atmosphere/radiation/radforce/ghg_scenario3.F90
 ../physics/atmosphere/radiation/radforce/radflab.F90
 ../physics/atmosphere/radiation/radforce/tsint.F90
+../physics/radiation.F90
 ../physics/atmosphere/clouds/isccp_simulator/gser.f
 ../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
 ../physics/atmosphere/clouds/isccp_simulator/root_limit.f
@@ -269,6 +275,8 @@
 ../physics/atmosphere/convection/conv/tdcal6.F90
 ../physics/atmosphere/convection/conv/tincld3.F90
 ../physics/atmosphere/convection/conv/moment2.F90
+../physics/convection.F90
+../physics/pam_driver.F90
 ../external/PAM/cloud/ccnact.F90
 ../external/PAM/cloud/ccnc.F90
 ../external/PAM/cloud/ccnpar.F90
@@ -377,14 +385,15 @@
 ../external/PAM/iface/pamdriv.F90
 ../external/PAM/iface/trburd.F90
 ../external/PAM/iface/pam_tracers_init.F90
-../external/PAM/iface/rdmod_mod.F90
 ../external/PAM/rad/effrv.F90
 ../external/PAM/rad/effrve.F90
 ../external/PAM/rad/radpare.F90
 ../external/PAM/rad/radpari.F90
 ../external/PAM/rad/rdconf.F90
+../external/PAM/rad/rdmod_mod.F90
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
+../external/COSP/cosp5.F
 ../physics/atmosphere/species/dustemi3.F90
 ../physics/atmosphere/species/drydep6.F90
 ../physics/atmosphere/species/xtewf5.F90
@@ -419,6 +428,7 @@
 ../physics/atmosphere/gas_chem/vdep_mod.F90
 ../physics/atmosphere/gas_chem/chemistry_mod.F90
 ../physics/atmosphere/gas_chem/het_chem_mod.F90
+../physics/gas_chem.F90
 ../physics/physici.F90
 ../spectral_canesm/trans/swapf3x.F90
 ../spectral_canesm/trans/swapf.F90
@@ -517,7 +527,6 @@
 ../spectral_canesm/lsmod/init12.h
 ../spectral_canesm/lsmod/com15i.h
 ../spectral_canesm/lsmod/saveacc6.h
-../spectral_canesm/lsmod/cosp5.F
 ../spectral_canesm/lsmod/comopen10.h
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
@@ -602,9 +611,11 @@
 ../glue/physics_io/getctemf.F90
 ../glue/physics_io/getcteman.F90
 ../glue/interp_ghg_scenario2.F90
+../glue/init_pla_pam.F90
 ../glue/init_ghg_scenario2.F90
 ../glue/init_em_scenarios.F90
 ../glue/init_phys_parm.F90
+../glue/phys_cosp_itf.F90
 ../glue/ghgts_defs.F90
 ../glue/phys_tracers_init.F90
 ../glue/tracers_info_mod.F90

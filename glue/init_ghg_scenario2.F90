@@ -1,12 +1,10 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-subroutine init_ghg_scenario2(nughg, mynode)
+subroutine init_ghg_scenario2(mynode)
   !***********************************************************************
   ! read ghg scenario values from a file named ghg_scenario
   !
@@ -26,20 +24,19 @@ subroutine init_ghg_scenario2(nughg, mynode)
   !
   !***********************************************************************
   use ghgts_defs
-  use em_scenarios_defs, only : interp_ghgts, &
-                                ghg_co2_scn_offset, ghg_ch4_scn_offset,  &
+  use em_scenarios_defs, only : ghg_co2_scn_offset, ghg_ch4_scn_offset,  &
                                 ghg_n2o_scn_offset, ghg_f11_scn_offset,  &
                                 ghg_f12_scn_offset, ghg_f113_scn_offset, &
                                 ghg_f114_scn_offset
   !--- ghg constants used by the radiation
-  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                          f113_ppm, f114_ppm
+  use radcons_mod,       only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                                f113_ppm, f114_ppm
+  use agcm_types_mod,    only : phys_options
 
 
   implicit none
 
   !--- input
-  integer,   intent(in) :: nughg  !< GHG input file unit\f$[unit-less]\f$
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !==================================================================
@@ -82,104 +79,52 @@ subroutine init_ghg_scenario2(nughg, mynode)
     write(6,*)'f114_scn_default=',f114_scn_default
   end if
 
-  !--- initialize all arrays to zero
-
-  n_co2_scn = 0
-  co2_scn(:)      = 0.0
-  co2_scn_time(:) = 0.0
-
-  n_ch4_scn = 0
-  ch4_scn(:)      = 0.0
-  ch4_scn_time(:) = 0.0
-
-  n_n2o_scn = 0
-  n2o_scn(:)      = 0.0
-  n2o_scn_time(:) = 0.0
-
-  n_f11_scn = 0
-  f11_scn(:)      = 0.0
-  f11_scn_time(:) = 0.0
-
-  n_f12_scn = 0
-  f12_scn(:)      = 0.0
-  f12_scn_time(:) = 0.0
-
-  n_f113_scn = 0
-  f113_scn(:)      = 0.0
-  f113_scn_time(:) = 0.0
-
-  n_f114_scn = 0
-  f114_scn(:)      = 0.0
-  f114_scn_time(:) = 0.0
-
   !--- if there is interpolation then we need to read the information
   !--- from file ghg_scenario" and assign as appropriate.
 
-  if (interp_ghgts) then
+  !--- put the data just read into the appropriate array
+  co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)
+  co2_scn_time(1:n_co2_scn) = ghgts_time(1:n_co2_scn) &
+                                    + ghg_co2_scn_offset
 
-    !--- read ghg values from a file
+  ch4_scn(1:n_ch4_scn)      = ghgts_ch4(1:n_ch4_scn)
+  ch4_scn_time(1:n_ch4_scn) = ghgts_time(1:n_ch4_scn) &
+                                    + ghg_ch4_scn_offset
 
-    if (mynode==0) then
-      write(6,*)' '
-      write(6,*) &
-       'INIT_GHG_SCENARIO: Initializing GHG time series from file.'
-      write(6,*)' '
-    end if
+  n2o_scn(1:n_n2o_scn)      = ghgts_n2o(1:n_n2o_scn)
+  n2o_scn_time(1:n_n2o_scn) = ghgts_time(1:n_n2o_scn) &
+                                    + ghg_n2o_scn_offset
 
-#ifdef use_spectral
-    call read_ghg_timeseries(nughg)
-#else if defined use_gem
-    call read_ghg_timeseries_gem(nughg, mynode)
-#endif
+  ! for cfc-11 there is an option to use it directly or to use
+  ! an "effective" cfc-11 that rolls in the effective of many
+  ! trace gases not explicitly treated in the radiative transfer.
+  ! controlled by a switch in the basefile.
 
-    !--- put the data just read into the appropriate array
-    co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)
-    co2_scn_time(1:n_co2_scn) = ghgts_time(1:n_co2_scn) &
-                                      + ghg_co2_scn_offset
-
-    ch4_scn(1:n_ch4_scn)      = ghgts_ch4(1:n_ch4_scn)
-    ch4_scn_time(1:n_ch4_scn) = ghgts_time(1:n_ch4_scn) &
-                                      + ghg_ch4_scn_offset
-
-    n2o_scn(1:n_n2o_scn)      = ghgts_n2o(1:n_n2o_scn)
-    n2o_scn_time(1:n_n2o_scn) = ghgts_time(1:n_n2o_scn) &
-                                      + ghg_n2o_scn_offset
-
-    ! for cfc-11 there is an option to use it directly or to use
-    ! an "effective" cfc-11 that rolls in the effective of many
-    ! trace gases not explicitly treated in the radiative transfer.
-    ! controlled by a switch in the basefile.
-
-#ifdef cfc11_effective
-          f11_scn(1:n_f11_scn)      = ghgts_e11(1:n_f11_scn)
-          f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
+  if (phys_options%cfc11_effective) then
+     f11_scn(1:n_f11_scn)      = ghgts_e11(1:n_f11_scn)
+     f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
                                + ghg_f11_scn_offset
-#else
-          f11_scn(1:n_f11_scn)      = ghgts_f11(1:n_f11_scn)
-          f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
+  else
+     f11_scn(1:n_f11_scn)      = ghgts_f11(1:n_f11_scn)
+     f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) &
                                + ghg_f11_scn_offset
-#endif
-
-    f12_scn(1:n_f12_scn)      = ghgts_f12(1:n_f12_scn)
-    f12_scn_time(1:n_f12_scn) = ghgts_time(1:n_f12_scn) &
-                                      + ghg_f12_scn_offset
-
-    !--- note: f113 or f114 are initialized non-zero here but the
-    !--- default mode is "0", that is, by default they will be fixed
-    !--- at a prescribed value, namely the value set in radcons2.
-
-    f113_scn(1:n_f113_scn)      = ghgts_f113(1:n_f113_scn)
-    f113_scn_time(1:n_f113_scn) = ghgts_time(1:n_f113_scn) &
-                                        + ghg_f113_scn_offset
-
-    f114_scn(1:n_f114_scn)      = ghgts_f113(1:n_f114_scn)
-    f114_scn_time(1:n_f114_scn) = ghgts_time(1:n_f114_scn) &
-                                        + ghg_f114_scn_offset
-
-  else ! interp_ghgts
-    !--- do nothing.  the ghg time-series arrays will be returned
-    !--- with all zeros.
   end if
+
+  f12_scn(1:n_f12_scn)      = ghgts_f12(1:n_f12_scn)
+  f12_scn_time(1:n_f12_scn) = ghgts_time(1:n_f12_scn) &
+                                    + ghg_f12_scn_offset
+
+  !--- note: f113 or f114 are initialized non-zero here but the
+  !--- default mode is "0", that is, by default they will be fixed
+  !--- at a prescribed value, namely the value set in radcons2.
+
+  f113_scn(1:n_f113_scn)      = ghgts_f113(1:n_f113_scn)
+  f113_scn_time(1:n_f113_scn) = ghgts_time(1:n_f113_scn) &
+                                      + ghg_f113_scn_offset
+
+  f114_scn(1:n_f114_scn)      = ghgts_f113(1:n_f114_scn)
+  f114_scn_time(1:n_f114_scn) = ghgts_time(1:n_f114_scn) &
+                                      + ghg_f114_scn_offset
 
   if (verbose>2 .and. mynode==0) then
     write(6,*)'CO2 time: n=',n_co2_scn

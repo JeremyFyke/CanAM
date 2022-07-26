@@ -2834,48 +2834,45 @@
 
       end module cosp_defs
 
-      subroutine init_cosp(mynode,ONPTS,NLEV,NXLOC)
+      subroutine read_cosp_namelist(mynode, nml_iu)
 
-! Subroutine to check the values of the COSP namelist and
-! initialize variables used by COSP
-
+! Subroutine to read and check the values of the COSP namelist
       use cosp_defs
 
       implicit none
 
 ! INPUT DATA
       integer*4, INTENT(IN) :: mynode
-      INTEGER, INTENT(IN) ::
-     1 ONPTS,
-     2 NLEV,
-     3 NXLOC
-
-! LOCAL DATA
-
-      logical :: ok
-      integer :: iu
-      integer :: newunit
+      INTEGER,   INTENT(IN) :: nml_iu
 
 !--- Read cosp_out parmsub parameters from a namelist
-      inquire(file='INLINE_DIAG_NL',exist=ok)
-      if (ok) then
-         iu=newunit(0)
-         open(iu,file='INLINE_DIAG_NL',form='formatted')
-         read(iu,nml=cosp_nl)
-         close(iu)
-         if (mynode.eq.0) then
-            write(6,*)' '
-            write(6,cosp_nl)
-            write(6,*)' '
-            call flush(6)
-         endif
-      else
-         write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
-         call xit("INIT_COSP_OUT",-1)
+      read(nml_iu,nml=cosp_nl)
+      if (mynode.eq.0) then
+         write(6,*)' '
+         write(6,cosp_nl)
+         write(6,*)' '
+         call flush(6)
       endif
 
 !-- Check that the choices made in the namelist are consistent
       CALL CHECK_COSP_NAMELIST()
+
+      RETURN
+
+      end subroutine read_cosp_namelist
+
+! Subroutine to initialize variables used by COSP
+      subroutine init_cosp(ONPTS,NLEV,NXLOC)
+
+      use cosp_defs
+
+      implicit none
+
+! INPUT DATA
+      INTEGER, INTENT(IN) ::
+     1 ONPTS,
+     2 NLEV,
+     3 NXLOC
 
 !-- Allocate the arrays based on the namelist
       CALL ALLOCATE_COSP_OUTPUT_ARRAYS(ONPTS,NLEV,NXLOC,
@@ -5471,15 +5468,15 @@
       integer, intent(in) :: nhclass ! number of hydrometeor classes in use
       integer, intent(in) :: use_gas_abs,do_ray
       real :: undef
-      real,dimension(nhclass),intent(in)     ::    hclass_dmin,
-     1                                             hclass_dmax,
-     2                                             hclass_apm,
+      real,dimension(nhclass),intent(in)     ::    hclass_apm,
      3                                             hclass_bpm,
      4                                             hclass_rho,
      5                                             hclass_p1,
      6                                             hclass_p2,
      7                                             hclass_p3
-      integer,dimension(nhclass),intent(in)  ::    hclass_type,
+      integer,dimension(nhclass),intent(in)  ::    hclass_dmin,
+     1                                             hclass_dmax,
+     2                                             hclass_type,
      1                                             hclass_phase
 
       logical, intent(in)       :: load_scale_LUTs_flag,
@@ -6097,10 +6094,11 @@
 
       integer, intent(in) :: nsizes
       integer, intent(in) :: dtype
-      real*8, intent(in)  :: Q,Re, Np,D(nsizes)
+      real*8, intent(in)  :: Q, Np,D(nsizes)
       real*8, intent(in)  :: rho_a,tk,dmin,dmax,
      1                       rho_c,p1,p2,p3
 
+      real*8, intent(inout) :: Re
       real*8, intent(inout) :: apm,bpm
 ! ----- OUTPUTS -----
 
@@ -17301,7 +17299,7 @@
       USE MOD_COSP_CERES_STATS
 !     USE MOD_COSP_IO
       USE MOD_COSP_MODIS_SIMULATOR
-      
+
       USE PHYS_CONSTS, ONLY : GRAV, RGAS
       IMPLICIT NONE
 
@@ -19419,7 +19417,7 @@
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

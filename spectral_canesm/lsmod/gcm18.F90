@@ -464,6 +464,7 @@ program gcm18
 #endif
 #if defined use_cosp
       use cosp_defs
+      use phys_cosp_itf, only : llidar, lradar
 #endif
 #if defined with_solvar
       use solvar
@@ -508,7 +509,8 @@ program gcm18
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
 
-  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr, &
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -572,10 +574,8 @@ program gcm18
   integer :: idummy
   integer :: ie
   integer :: iepr
-  integer :: iexplvol
   integer :: ifax
   integer :: ifaxd
-  integer :: igwd
   integer :: ihh
   integer :: ij
   integer :: ijend
@@ -1218,19 +1218,6 @@ integer, dimension(levrf) :: lrp !<
   !
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   !
-#if defined carbon
-#if defined (specified_anncycle_co2_lowlev)
-!
-!     * common block to hold interpolated lowlevel co2 mmr
-!     * value under this option, passed to physics.
-!
-      real :: offset_co2_mmr_lowlev
-      real :: offset_co2_mmr_lowlevp
-      common /lowlco2/ offset_co2_mmr_lowlev, &
-                  offset_co2_mmr_lowlevp
-#endif
-#endif
-  !
   common /icom/ ibuf(8), idat(ip0f)
   !
   !     * "WRKS" used to be in the "VHOLD2" common block with size
@@ -1416,13 +1403,12 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data fx     /   0.05/
 
   data scrit  / 0.100 /
-  data igwd   /1/
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
-!  
+!
 ! For CTEM:
-!  
+!
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
@@ -1473,19 +1459,6 @@ integer, dimension(12) :: start_days_of_months !<
   data rhow   /  1.0e3/
   data rhoice /0.917e3/
   !
-  !     * parameters for additional pla tracers.
-  !
-  logical :: kcoagd !<
-  logical :: kactd !<
-  logical :: krad !<
-  logical :: pffrc !<
-#if defined use_cosp
-integer :: llidar !<
-integer :: lradar !<
-integer :: llidartemp !<
-      common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
-                 llidartemp(temp_cosp_max)
-#endif
 
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
@@ -1732,9 +1705,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_em_scenarios(modl_dat_iu, mynode)
 
 !
-  iexplvol=0
 #if defined explvol
-      iexplvol=1
 !
 !     * open the file containing volcanic optical depth values
 !
@@ -2691,42 +2662,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call ckdlw4
   call datcldop3
   call aeromx3data
-#if defined (pla)
-#if defined (pfrc)
-  inquire(file="PLAFRC",exist=pffrc)
-  if ( .not.pffrc) then
-    call xit('GCM:PLA',-2)
-  end if
-  open(nupf,file='PLAFRC',form='UNFORMATTED')
-#endif
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
-      inquire(file="SSDAT",exist=krad)
-      if ( .not.krad) then
-        call xit('GCM:PLA',-3)
-      end if
-      open(nurad1,file='SSDAT')
-      call rdconf(nurad1)
-      close(nurad1)
-#if defined (pam)
-      inquire(file="COAGDAT",exist=kcoagd)
-      if ( .not.kcoagd) then
-        call xit('GCM:PLA',-4)
-      end if
-      open(nucoa,file='COAGDAT')
-      inquire(file="ACTDAT1",exist=kactd)
-      if ( .not.kactd) then
-        call xit('GCM:PLA',-5)
-      end if
-      open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(modl_dat_iu,nucoa,mynode)
-      call sdpemi
-      call scconf
-      call cnconf(nuact)
-      close(nucoa)
-      close(nuact)
-#endif
+#if defined (pla)
+      call sdread(modl_dat_iu)
+      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
 #endif
   !
   if (switch_gas_chem) then
@@ -2875,10 +2816,22 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! jnsc add call to read xcw
       call calc_xcw_data()
 #endif
+
   iscosp=0
 #if defined use_cosp
   iscosp=icsw
-  call init_cosp(mynode,ip0j,ilev,nxloc)
+  inquire(file='INLINE_DIAG_NL',exist=ok)
+  if (ok) then
+     iu=newunit(0)
+     open(iu,file='INLINE_DIAG_NL',form='formatted')
+     call read_cosp_namelist(mynode, iu)
+     close(iu)
+  else
+     write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
+     call xit("GCM",-85)
+  endif
+
+  call init_cosp(ip0j,ilev,nxloc)
 #endif
   if (mod(iscosp, icsw)/=0)  call xit ('GCM', -17)
   !
@@ -2999,7 +2952,8 @@ vtaupal=0.
       call xit('GCM:GHGTS',-1)
     end if
 
-    call init_ghg_scenario2(nughg, mynode)
+    call read_ghg_timeseries(nughg, mynode)
+    call init_ghg_scenario2(mynode)
   else
     !-- Set GHG trace gas mass mixing ratios based on default ppmv values
     call set_mmr()
@@ -3014,6 +2968,13 @@ vtaupal=0.
       call xit('GCM',-35)
 #endif
 #if defined mam
+      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+          (gnogwds .and. gnogwdm)) then
+         write(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !'
+         write(6,*)' MODEL WILL NOT FUNCTION'
+         call xit('GCM',-39)
+      end if
+      !
       call mamrad_init3(sg,ptoit,co2_ppm)
 #endif
 #if defined with_solvar
@@ -3397,9 +3358,8 @@ else
                 -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                lay, icoord,  ptoit,  moist, itrvar,                          &
-             indxa,                                                          &
-            indxna, tracna(1,inp), tracna(1,inm),                            &
-             ivtau,                                                          &
+             indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
+             ivtau, with_agcm_river_routing,                                 &
                  p,      c,      t,     es,                                  &
                 pm,     cm,     tm,    esm,                                  &
                 ps,    psm,   phis,   trac,   tracm,                         &
@@ -5382,11 +5342,11 @@ endif  ! end conditional on kstart<=0
 #ifndef with_MPI_
                     four1p,    nlevi, &
 #endif
-                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim,lmam, &
+                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    ntrspec, inp, iexplvol, ivtau, itradv, &
-                    igwd, nazmth,    nhar, &
+                    ntrspec, inp,  ivtau, itradv, &
+                    nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
@@ -6270,9 +6230,8 @@ endif  ! end conditional on kstart<=0
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
             lay, icoord,  ptoit,  moist, itrvar,                           &
-          indxa,                                                           &
-         indxna, tracna(1,inp), tracna(1,inm),                             &
-         ivtau,                                                            &
+          indxa, indxna,  tracna(1,inp), tracna(1,inm),                    &
+          ivtau, with_agcm_river_routing,                                  &
               p,      c,      t,     es,                                   &
              pm,     cm,     tm,    esm,                                   &
              ps,    psm,   phis,   trac,   tracm,                          &

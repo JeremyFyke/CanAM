@@ -3,18 +3,16 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtemiss10 &
-    (xemis,xrow,ilg,il1,il2,ilev,ntrac,ztmst,kount,th, &
-    gtrowbs,ustarbs,gtroww,pressg,dshj,dmsorow,edmsrow, &
-    shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
-    flndrow,fwatrow,fnrol,spotrow,st01row, &
-    st02row,st03row,st04row,st06row, &
-    st13row,st14row,st15row,st16row, &
-    st17row,suz0row,pdsfrow,isvdust, &
-    fallrow,fa10row,fa2row,fa1row, &
-    duwdrow,dustrow,duthrow,usmkrow, &
-    bsfrac,smfrac,esdrow,ipam,sicn_crt, &
-    saverad,isvchem)
+subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
+                     gtrowbs, ustarbs, gtroww, pressg, dshj, dmsorow, edmsrow, &
+                     shj, sicnrow, edsorow, edslrow, zspdso, zspdsbs, &
+                     flndrow, fwatrow, fnrol, spotrow, st01row, &
+                     st02row, st03row, st04row, st06row, &
+                     st13row, st14row, st15row, st16row, &
+                     st17row, suz0row, pdsfrow, lsvdust, &
+                     fallrow, fa10row, fa2row, fa1row, &
+                     duwdrow, dustrow, duthrow, usmkrow, esdrow, &
+                     bsfrac, smfrac, lpam, sicn_crt, lsvchem)
   !
   !     * this routine calculates the oceanic surface dms emission
   !     * (from specified concentrations), the surface dust emissions
@@ -165,12 +163,10 @@ subroutine xtemiss10 &
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
-  integer, intent(in) :: ipam
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvdust
-  integer, intent(in) :: kount
   integer, intent(in) :: ntrac
-  real, intent(in) :: saverad
+  logical, intent(in) :: lpam     !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvdust  !< Switch to save extra aerosol (dust) diagnostics \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: sicn_crt
   real, intent(in) :: ztmst
   !
@@ -190,21 +186,21 @@ subroutine xtemiss10 &
   real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: fwatrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: edsorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: edslrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: edsorow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: edslrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: duwdrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dustrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: duthrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: usmkrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: duwdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dustrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: duthrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: usmkrow !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
@@ -291,7 +287,7 @@ subroutine xtemiss10 &
   !     * dust source flux calculation.
   !
   atune = 1.3
-  if (ipam == 0) then
+  if (.not. lpam) then
     do il = il1,il2
       if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
         zrho0 = shj(il,ilev) * pressg(il)/(rgas * th(il,ilev))
@@ -338,7 +334,7 @@ subroutine xtemiss10 &
      zspdsbs,ustarbs,suz0row,pdsfrow, &
      spotrow,st01row,st02row,st03row,st04row,st06row, &
      st13row,st14row,st15row,st16row,st17row, &
-     esdrow,xemis,idua,iduc,saverad,isvdust, &
+     esdrow,xemis,idua,iduc,lsvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
      ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
@@ -349,6 +345,8 @@ subroutine xtemiss10 &
   !     * limit zsst so formulation for schmidt number remains
   !     * positive and reasonably so.
   !
+  edslrow = 0.0
+  edsorow = 0.0
   do il = il1,il2
     if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
       zdmscon = dmsorow(il) * fwatrow(il) * (1. - sicnrow(il))
@@ -382,8 +380,8 @@ subroutine xtemiss10 &
       !
       xemis(il,ilev,idms) = xemis(il,ilev,idms) + zdmsemiss * &
                             ztmst * grav/(dshj(il,ilev) * pressg(il))
-      if (isvchem /= 0) then
-        edsorow(il) = edsorow(il) + zdmsemiss * saverad
+      if (lsvchem) then
+        edsorow(il) = zdmsemiss
       end if
     end if
   end do ! loop 20
@@ -395,8 +393,8 @@ subroutine xtemiss10 &
       fact = ztmst * grav/(dshj(il,ilev) * pressg(il))
       edmslnd = edmsrow(il) * flndrow(il)
       xemis(il,ilev,idms) = xemis(il,ilev,idms) + edmslnd * fact
-      if (isvchem /= 0) then
-        edslrow(il) = edslrow(il) + edmslnd * saverad
+      if (lsvchem) then
+        edslrow(il) = edmslnd
       end if
     end if
   end do ! loop 30

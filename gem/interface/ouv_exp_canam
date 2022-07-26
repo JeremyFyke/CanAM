@@ -32,10 +32,10 @@ dodeps=0
 rpnphy=${CANAM}/gem/interface
 
 INCLIST="${modelutils}/include ${CANAM}/gem"
-SRCLIST="${rpnphy} ${CANAM}/physics ${CANAM}/glue ${CANAM}/external/CanCPL_open ${CANAM}/external/PAM"
+SRCLIST="${rpnphy} ${CANAM}/physics ${CANAM}/glue ${CANAM}/external/CanCPL_open ${CANAM}/external/PAM ${CANAM}/external/COSP"
 TOPDIRS="${CANAM}"
 if [[ $dodeps == 1 ]] ; then
-   SRCLIST="${modelutils}/src ${rpnphy} ${CANAM}/physics ${CANAM}/glue ${CANAM}/external/CanCPL_open ${CANAM}/external/PAM"
+   SRCLIST="${modelutils}/src ${rpnphy} ${CANAM}/physics ${CANAM}/glue ${CANAM}/external/CanCPL_open ${CANAM}/external/PAM ${CANAM}/external/COSP"
    TOPDIRS="${modelutils} ${CANAM}"
 fi
 

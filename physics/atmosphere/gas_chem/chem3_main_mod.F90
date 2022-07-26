@@ -11,13 +11,13 @@ public :: chem3
 
 contains
 
-  subroutine chem3 (xrow, qrow, heatch, chltrow, chlsrow,  &
+  subroutine chem3 (xrow, qrow, chltrow, chlsrow,          &
                     chdgrow, csadrow, wflxrow,             &
-                    emisln, acemphs, sfemrow, vddprow,     &
+                    acemphs, sfemrow, vddprow,             &
                     vdsfrow, sfsaphs, clifrow,             &
                     csalrol, ssadphs, pressg, shj, shtj,   &
                     throw, tfrow, cszchem, dtadv, savetr,  &
-                    iday, kount, il1, il2, lev, msg, nbs)
+                    iday, kount, il1, il2, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
@@ -45,14 +45,14 @@ contains
 
   implicit none
 
-  integer, intent(in) :: iday, kount, il1, il2, lev, msg, nbs
+  integer, intent(in) :: iday, kount, il1, il2, msg, nbs
 
   real, intent(in) :: dtadv, savetr
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
 
-  real, dimension(ilg,ilev), intent(in) :: acemphs, clifrow, emisln, sfsaphs
-  real, dimension(ilg,ilev), intent(in) :: shj, ssadphs, throw
-  real, dimension(ilg, lev), intent(in) :: shtj, tfrow
+  real, dimension(ilg,ilev),   intent(in) :: acemphs, clifrow, sfsaphs
+  real, dimension(ilg,ilev),   intent(in) :: shj, ssadphs, throw
+  real, dimension(ilg,ilev+1), intent(in) :: shtj, tfrow
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
@@ -63,13 +63,13 @@ contains
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
-  real, dimension(ilg,ilev), intent(out) :: heatch
   real, dimension(ilg,ilev,2), intent(out) :: csadrow
 
   ! Locally defined workspace
   real, dimension(ilg) :: asza, delzi
   real, dimension(ilg,ilev) :: apm, airrow, delm, ozcrow
   real, dimension(ilg,ilev) :: nocrow, zpos, oxlfr
+  real, dimension(ilg,ilev) :: emisln, heatch
   real, dimension(jpntjv,ilg,ilev) :: arj
   real, dimension(jpnrks,ilg,ilev) :: ark
   integer, dimension(ilg) :: indxtrp, indxlst

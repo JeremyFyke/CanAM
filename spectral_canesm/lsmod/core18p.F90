@@ -293,15 +293,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
 !
-  real :: a1sgj
-  real :: a2sgj
   real :: acg
   real :: ach
   real :: afact
   real :: ag
   real :: ah
-  real :: b1sgj
-  real :: b2sgj
   real :: bcg
   real :: bch
   real :: bg
@@ -309,21 +305,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: bwgk
   real :: cg
   real :: const
-  real :: d1sgj
   real :: d2b
-  real :: d2sgj
   real :: db
   real :: disc
   real :: dises
   real :: disp
   real :: dist
   real :: disx
-  real :: dlnsgj
   real :: dq
   real :: dq2
   real :: ds
-  real :: dsgj
-  real :: dshj
   real :: dsodq
   real :: dtadv
   real :: dx
@@ -410,12 +401,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: scrit
   real :: sg
   real :: sgb
-  real :: sgbj
-  real :: sgj
   real :: sh
   real :: shb
-  real :: shj
-  real :: shtj
   real :: tctoff
   real :: tendfac
   real :: tficqm
@@ -474,24 +461,27 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * local internal work arrays:
   !
-  !     * new output fields used in physics.
+  !     * wtracg and wtracg are added some grid point work arrays
+  !     * to combine advected and non-advected tracers.
   !
-  real, dimension(ilg,ilev)         :: wg !<
-  real, dimension(ilg,ilev)         :: omeg !<
-  !
-  !     * tracg and tractg used to hold the tracers and their tendencies
-  !     * on the grid for both the spectal and sl options.  now since only
-  !     * the advected tracers are carried into and out of the spectral
-  !     * transforms tracg cannot be the same size for both the spectral
-  !     * (ntrspec) and sl (ntrac) options. add some grid point work arrays
-  !     * to combine advected and non-advected tracers when spectal
-  !     * advection selected.  these will now be the arrays which are
-  !     * used by the sl option since these are of dimension ntrac.
-  !
+  real, dimension(ilg,ilev)         :: a1sgj
+  real, dimension(ilg,ilev)         :: a2sgj
+  real, dimension(ilg,ilev)         :: b1sgj
+  real, dimension(ilg,ilev)         :: b2sgj
+  real, dimension(ilg,ilev)         :: d1sgj
+  real, dimension(ilg,ilev)         :: d2sgj
+  real, dimension(ilg,ilev)         :: dlnsgj
+  real, dimension(ilg,ilev)         :: dshj
+  real, dimension(ilg,ilev)         :: dsgj
+  real, dimension(ilg,ilev)         :: sgj
+  real, dimension(ilg,ilev)         :: shj
+  real, dimension(ilg,ilev)         :: sgbj
+  real, dimension(ilg,ilevp1)       :: shtj
   real, dimension(ilg,ilev)         :: qaddrol !<
   real, dimension(ilg,ilev)         :: qg !<
   real, dimension(ilg,ilev)         :: qtg !<
   real, dimension(ilg,ilev)         :: qorow !<
+  real, dimension(ilg,ilev)         :: wg !<
   real, dimension(ilg,ilev,ntrac)   :: xaddrol !<
   real, dimension(ilg,ilev,ntrac)   :: wtracg !<
   real, dimension(ilg,ilev,ntrac)   :: wtractg !<
@@ -500,6 +490,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real, dimension(ilg,ilev,ntrac)   :: xorow !<
   real, dimension(ilg)              :: radjn !<
   real, dimension(ilg)              :: arearow !<
+  real, dimension(ilg)              :: dlon !<
+  real(kind=8), dimension(ilg)      :: cosj !<
+  real(kind=8), dimension(ilg)      :: wj !<
+  real(kind=8), dimension(ilg)      :: radj !<
+  integer, dimension(ilg)           :: jl !<
+  integer, dimension(ilg)           :: ilsl !<
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -515,15 +511,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   logical :: speccor !<
   data speccor/.true./
   !
-  !     * the following equivilence is necessary since dshj is 1-d through
-  !     * common block /gr/ while 2-d reference is needed in vertical
-  !     * integration loops.
-  !
-  real, dimension(ilg,ilev) :: del !<
-
-  !     ncs adding the below to get around old "equivalence"
-  !     problem when using openmp (equivalence not allowed here)
-  real :: tmp1d(ilgd * ilev) !<
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
 
@@ -606,9 +593,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     pressg,ag,bg,ah,bh,alfmod &
                     )
 
-  tmp1d(:) = dshj(:)
-  del = reshape(tmp1d(1:ilg * ilev),(/ilg, ilev/))
-
   !
   !     * overwrite of above moisture/tracer fields if using s/l option.
   !     * call this even if there are no non-advected tracers for spectral
@@ -638,7 +622,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   do l = msg + 1,ilev
     do i = il1,il2
       phys_arrays%qtpfrom(i) = phys_arrays%qtpfrom(i) + &
-                      pressg(i) * del(i,l)/grav * &
+                      pressg(i) * dshj(i,l)/grav * &
                       max(smin - esg(i,l),0.) * savemon * rcdt
     end do
   end do
@@ -648,7 +632,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
       do l = 1,ilev
         do i = il1,il2
           phys_arrays%xtpfrom(i,n) = phys_arrays%xtpfrom(i,n) + &
-                              pressg(i) * del(i,l)/grav * &
+                              pressg(i) * dshj(i,l)/grav * &
                               max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
         end do
       end do
@@ -769,7 +753,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         afact = (1. - qsclm) * qsrcm * phys_arrays%qwfmrol(il,l) + qsclm
         qg(il,l) = qg(il,l) * (1. + (qsrcrm1 - 1.) * afact)
         dq    = qg(il,l) - qold
-        const = del(il,l) * pressg(il) * fac
+        const = dshj(il,l) * pressg(il) * fac
         phys_arrays%qtphrom(il) = phys_arrays%qtphrom(il) + const * dq * savemon
         if (phys_options%qconsav) then
            dq2           = dq * dq
@@ -840,7 +824,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     + xsclm(n)
           xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
           dx    = xg(il,l,n) - xold
-          const = del(il,l) * pressg(il) * fac
+          const = dshj(il,l) * pressg(il) * fac
           phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
           if (phys_options%xconsav) then
             dx2             = dx * dx
@@ -940,7 +924,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   do l = msg + 1,ilev
     do i = il1,il2
       phys_arrays%qtptrom(i) = phys_arrays%qtptrom(i) + &
-                      pressg(i) * del(i,l)/grav * max(estg(i,l),0.) * savemon
+                      pressg(i) * dshj(i,l)/grav * max(estg(i,l),0.) * savemon
     end do
   end do
   !
@@ -964,7 +948,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     do l = 1,ilev
       do il = il1,il2
         phys_arrays%xtptrom(il,n) = phys_arrays%xtptrom(il,n) + &
-                          pressg(il) * del(il,l)/grav * &
+                          pressg(il) * dshj(il,l)/grav * &
                           max(wtractg(il,l,n),0.) * savemon
       end do
     end do
@@ -988,7 +972,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   if (phys_options%qconsav) then
     do l = 1,ilev
       do il = il1,il2
-        const         = del(il,l) * pressg(il) * fac
+        const         = dshj(il,l) * pressg(il) * fac
         dq            = qtg(il,l) * dtadv
         dq2           = dq * dq
         phys_arrays%qaddrow(il,1) = phys_arrays%qaddrow(il,1) + const * dq * saverad
@@ -1003,7 +987,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
-          const           = del(il,l) * pressg(il) * fac
+          const           = dshj(il,l) * pressg(il) * fac
           dx              = xtg(il,l,n) * dtadv
           dx2             = dx * dx
           phys_arrays%xaddrow(il,1,n) = phys_arrays%xaddrow(il,1,n) + const * dx * saverad

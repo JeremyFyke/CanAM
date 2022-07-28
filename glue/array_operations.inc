@@ -63,12 +63,12 @@
 
 #  if defined(POINT_)
 
-#    define MKARR1DN(PNAME,PTAR,NI) nullify(pa%PNAME); pa%PNAME(il1:il2) => PTAR(ioff1:ioff2)
-#    define MKARR2DN(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME(il1:il2,1:NK) => PTAR(ioff1:ioff2,:)
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME(il1:il2,1:NK,1:NN) => PTAR(ioff1:ioff2,:,:)
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) nullify(pa%PNAME); pa%PNAME(il1:il2,1:NK,1:NN,1:NM) => PTAR(ioff1:ioff2,:,:,:)
-#    define MKINTARR(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME(il1:il2,1:NK) => PTAR(ioff1:ioff2,:)
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME(il1:il2,1:NK,1:NN) => PTAR(ioff1:ioff2,:,:)
+#    define MKARR1DN(PNAME,PTAR,NI) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg)
+#    define MKARR2DN(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:)
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:)
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:,:)
+#    define MKINTARR(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:)
+#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:)
 
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(pa%PNAME(NI,NK)) ; pa%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN)) ; pa%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)

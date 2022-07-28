@@ -43,39 +43,7 @@ common /gr/ psdpg (ilg_tp)
 common /gr/ ug    (ilg_tp,ilev),vg    (ilg_tp,ilev)
 common /gr/ psdlg (ilg_tp)
 !$omp threadprivate (/gr/)
-!
-!     * note that /gr1/ contains fields used in both the physics
-!     * and dynamics parallel regions.
-!
-common /gr1/ dsgj (idlm), dshj (idlm), dlnsgj(idlm)
-common /gr1/ d1sgj(idlm), a1sgj(idlm), b1sgj (idlm)
-common /gr1/ d2sgj(idlm), a2sgj(idlm), b2sgj (idlm)
-!$omp threadprivate (/gr1/)
 !==================================================================
-!     * /gr2/ contains work fields only for physics.
-!
-common /gr2/ sgj (ilg,ilev),  shj  (ilg,ilev)
-common /gr2/ shtj(ilg,ilevp1), sgbj (ilg,ilev)
-!$omp threadprivate (/gr2/)
-!==================================================================
-!     * associated "ROW" vectors for multi-latitude formulation
-!     * (both physics and s/l init).
-!     * *** note that since these are used on both the transform
-!     *     and general computation "ROWS", the largest, namely
-!     *     the transform, is chosen.
-!
-real*8  :: cosj !<
-real*8  :: wj !<
-real*8  :: radj !<
-real    :: dlon !<
-integer :: jl !<
-integer :: ilsl !<
-
-common /gaussj/ cosj(ilg_tp), wj(ilg_tp)
-common /gaussj/ radj(ilg_tp), dlon(ilg_tp)
-common /gaussj/ jl(ilg_tp), ilsl(ilg_tp)
-!$omp threadprivate (/gaussj/)
-!======================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

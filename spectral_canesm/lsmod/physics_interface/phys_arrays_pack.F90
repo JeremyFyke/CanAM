@@ -19,19 +19,39 @@
     ioff1 = ioff + il1
     ioff2 = ioff + il2
 
-
 #undef PHYARRDCL
 #undef ALLOC_
 #undef DEALLOC_
 #undef ASSIGN_
 #undef POINT_
-#if defined(_DYNAMIC_ALLOCATION) || defined(_STATIC_ALLOCATION)
 #define PACK_
+#if defined(_DYNAMIC_ALLOCATION) || defined(_STATIC_ALLOCATION)
 #include "memory_macros.h"
 #include "array_operations.inc"
 #include "phys_arrays.inc"
 #elif defined(_POINTER_ASSIGNMENT)
-#undef PACK_
+#include "array_operations.inc"
+
+IF_BLOCK(options%explvol)
+  MKSARR3DN(sw_ext_sa_row ,  sw_ext_sa_pak, ilg, levsa, nbs)
+  MKSARR3DN(sw_ext_sa_rol ,  sw_ext_sa_pal, ilg, levsa, nbs)
+  MKSARR3DN(sw_ssa_sa_row ,  sw_ssa_sa_pak, ilg, levsa, nbs)
+  MKSARR3DN(sw_ssa_sa_rol ,  sw_ssa_sa_pal, ilg, levsa, nbs)
+  MKSARR3DN(sw_g_sa_row   ,    sw_g_sa_pak, ilg, levsa, nbs)
+  MKSARR3DN(sw_g_sa_rol   ,    sw_g_sa_pal, ilg, levsa, nbs)
+  MKSARR3DN(lw_ext_sa_row ,  lw_ext_sa_pak, ilg, levsa, nbl)
+  MKSARR3DN(lw_ext_sa_rol ,  lw_ext_sa_pal, ilg, levsa, nbl)
+  MKSARR3DN(lw_ssa_sa_row ,  lw_ssa_sa_pak, ilg, levsa, nbl)
+  MKSARR3DN(lw_ssa_sa_rol ,  lw_ssa_sa_pal, ilg, levsa, nbl)
+  MKSARR3DN(lw_g_sa_row   ,    lw_g_sa_pak, ilg, levsa, nbl)
+  MKSARR3DN(lw_g_sa_rol   ,    lw_g_sa_pal, ilg, levsa, nbl)
+  MKSARR2DN(w055_ext_sa_row, w055_ext_sa_pak, ilg, levsa)
+  MKSARR2DN(w055_ext_sa_rol, w055_ext_sa_pal, ilg, levsa)
+  MKSARR2DN(w110_ext_sa_row, w110_ext_sa_pak, ilg, levsa)
+  MKSARR2DN(w110_ext_sa_rol, w110_ext_sa_pal, ilg, levsa)
+  MKSARR2DN(pressure_sa_row, pressure_sa_pak, ilg, levsa)
+  MKSARR2DN(pressure_sa_rol, pressure_sa_pal, ilg, levsa)
+IF_BLOCK_END(options%explvol)
 #else
       stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
            'for phys_arrays must be specified at compile time'

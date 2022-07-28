@@ -18,10 +18,12 @@
     integer,                intent(in   ) :: kount  !< Current timestep of the model
     integer,                intent(in   ) :: kstart !< First timestep of the model
 
-    integer :: nil, ioff1, ioff2
+    integer :: nil, ioff1, ioff2, ioffg
 
     nil = il2-il1+1
-    ioff1 = ioff + il1 ; ioff2 = ioff + il2
+    ioff1 = ioff + il1
+    ioff2 = ioff + il2
+    ioffg = ioff + ilg
 
 
 #undef PHYARRDCL
@@ -37,6 +39,7 @@
       stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
            'for phys_arrays must be specified at compile time'
 #endif
+
 #include "memory_macros.h"
 #include "array_operations.inc"
 #include "phys_arrays.inc"

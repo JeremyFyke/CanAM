@@ -11,11 +11,13 @@
 #undef MKINTARR3D
 
 #undef IF_BLOCK
+#undef IF_BLOCK_ELSE
 #undef IF_BLOCK_END
 
 #if defined(PHYARRDCL)
 
 #  define IF_BLOCK(OPTION)
+#  define IF_BLOCK_ELSE
 #  define IF_BLOCK_END(OPTION)
 
 #  if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
@@ -47,6 +49,7 @@
 #else
 
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
+#  define IF_BLOCK_ELSE else
 #  define IF_BLOCK_END(OPTION) endif
 
 #  if defined(POINT_)

@@ -3772,7 +3772,12 @@ real :: eplaunch
          phys_arrays%cfnlrow,  phys_arrays%cfnsrow,  phys_arrays%cfnrrow, &
          phys_arrays%ch4hrow,  phys_arrays%ch4nrow,  phys_arrays%wfrarow, &
                   phys_arrays%cw1drow,  phys_arrays%cw2drow,  phys_arrays%fcolrow,   phys_arrays%curfrow, &
-                  phys_arrays%wetfrow,  phys_arrays%wetsrow,  phys_arrays%lghtrow, &
+#if defined agcm_classic
+                  phys_arrays%wetfrot,  phys_arrays%wetsrot, &
+#else
+                  phys_arrays%wetfrow,  phys_arrays%wetsrow, &
+#endif
+                  phys_arrays%lghtrow, &
                   phys_arrays%cfgprol,  phys_arrays%cfrvrol,  phys_arrays%cfrhrol,  phys_arrays%cfrdrol, &
 #if (defined(pla) && defined(pfrc))
                   phys_arrays%refrow, phys_arrays%refrot, phys_arrays%bcsnrow, phys_arrays%bcsnrot, phys_arrays%bcdpfrow, &

@@ -79,7 +79,11 @@
 #  define ICTEM_DIM_PLUS_ONE ICTEM_DIM_+1
 #  define ICAN_DIM_ 4
 #  define ICAN_DIM_PLUS_ONE ICAN_DIM_+1
+#if defined agcm_classic
+#  define IGND_DIM_ 20
+#else
 #  define IGND_DIM_ 3
+#endif
 #  define LEVOZC_DIM_ 24
 #  define LEVWF_DIM_ 6
 #  define LEVAIR_DIM_ 25

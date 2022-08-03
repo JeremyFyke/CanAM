@@ -10,6 +10,7 @@ module agcm_types_mod
    logical :: cslm
    logical :: transient_aerosol_emissions
    logical :: emists
+   logical :: agcm_classic
    logical :: explvol
    logical :: radforce
    logical :: tprhs
@@ -187,6 +188,7 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: cslm = .false.
   logical :: transient_aerosol_emissions = .false.
   logical :: emists = .false.
+  logical :: agcm_classic = .false.
   logical :: explvol = .false.
   logical :: radforce = .false.
   logical :: tprhs = .false.
@@ -226,7 +228,7 @@ subroutine initialize_phys_options( self, nml_unit )
   logical :: canam_mach = .false.
 
   namelist / phys_options / &
-    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, &
+    carbon, mam, cslm, transient_aerosol_emissions, emists, agcm_classic, explvol, &
     radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
     xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
     xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
@@ -244,6 +246,7 @@ subroutine initialize_phys_options( self, nml_unit )
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
+  self%agcm_classic = agcm_classic
   self%explvol = explvol
   self%radforce = radforce
   self%tprhs = tprhs

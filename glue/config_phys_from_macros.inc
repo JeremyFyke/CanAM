@@ -15,6 +15,9 @@
 # ifdef emists
   ENABLE(EMISTS)
 # endif
+# ifdef agcm_classic
+  ENABLE(AGCM_CLASSIC)
+# endif
 # ifdef explvol
   ENABLE(EXPLVOL)
 # endif
@@ -129,6 +132,7 @@
 #undef cslm
 #undef transient_aerosol_emissions
 #undef emists
+#undef agcm_classic
 #undef explvol
 #undef radforce
 #undef tprhs

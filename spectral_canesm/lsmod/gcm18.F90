@@ -12,6 +12,10 @@
 
 program gcm18
   !
+  !   * Nov 02, 2021 - E.Chan.  - Changes to support use of CLASSIC or previous CLASS/CTEM:
+  !   *                         - For CLASSIC, call init_classic_parm instead of hydcon5,
+  !   *                           init_pfts instead of ctem_init, and getctemf is not needed.
+  !
   !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
   !                               just before call to trinfo10.F.
   !                             - Add chem tracer option to common block ITRIND.
@@ -671,7 +675,6 @@ program gcm18
   integer :: luxsfx
   integer :: m
   integer :: machine
-  integer :: maxc
   integer :: maxlot
   integer :: maxx
   integer :: mdayt1
@@ -1246,8 +1249,9 @@ integer, dimension(levrf) :: lrp !<
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
   integer :: nfirst(lm+1) !<
-
+#ifndef agcm_classic
 #include "ctem_time.h"
+#endif
 
   !     * rsmxsz common block holds the maximum size of all restart input
   !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
@@ -1420,13 +1424,13 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
-!  
+#ifndef agcm_classic 
 ! For CTEM:
 !  
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
-
+#endif
 #if defined mam
 
 !     * in mam mode gspong=true/false means non-zonal spong on/off
@@ -1881,6 +1885,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
     write(6,*)'Namelist file PHYS_PARM is missing.'
     call xit("INIT_PHYS_PARM",-1)
   end if
+#if defined agcm_classic
+  ! * Call subroutine that defines land-surface parameters for CLASSIC.
+  ! * NB: This requires adding the CLASSIC namelist parameters to PHYS_PARM.
+  ! *     Instead, consider reading these from separate file(s).
+  call init_classic_parm(phys_parm_iu)
+#endif
 
 #if defined relax
 !     * set all relaxation parameters that should be defined in the
@@ -3462,13 +3472,28 @@ endif  ! end conditional on kstart<=0
 ! here are the time variables used for ctem:
 !   month             ! extended time month  (1, 2, 3 ...  12)
 !   iymd              ! timestamp to use in restart and output file (yyyymmdd)
-    maxc=(lonsl+1)*nlat
     month=imdh/10000
     iymd = iyear*10000+imdh/100
 
+#if defined agcm_classic
+!   * Read CLASSIC input file for wetland fractions and lightning strikes.
+    call getcteman2(nucteman,wetfpat,wetspat,lghtpak, &
+                    month,ntld,lon1,nlat,ijpak,gll)
+
+!   * Read CLASSIC restart file.
+    call restart_classic(+1, luts,                       &
+                         lct, lgt, lctem, lctg, lctemg,  &
+                         lev, ibuf, idat, iymd, khem, gll)
+
+!   * Read CLASSIC PFT file.
+    call init_pfts(nuluc,newfpat,prefpat,iyear,        &
+                   lndcvrmod,lndcvr_offset,            &
+                   lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+
+#else
 !   * read ctem an file.
     call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
+                   month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.
     call restart_ctem(+1, luts,                        &
@@ -3482,6 +3507,7 @@ endif  ! end conditional on kstart<=0
                     month,iyear,iday,                             &
                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+#endif
 
   !--- define agcm coordinates and grid cell area for use in the coupler
   call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -3548,9 +3574,11 @@ endif  ! end conditional on kstart<=0
     !
     ! * Update ctem timekeeping variables.
     !
+#ifndef agcm_classic
     if (lndcvrmod==12345) then
       lndcvryr2 = iyear + lndcvr_offset ! year for which to get the land cover
     end if
+#endif
 
     if (idd*100+ihh == 100) then
       !
@@ -3890,6 +3918,7 @@ endif  ! end conditional on kstart<=0
   gmt = float(nsecs)
   day = float(iday)+gmt/daylnt
   call sdet4(month,day)
+#ifndef agcm_classic
 !
 ! * get new ctem vegegation fraction set if have reached
 ! * new mid-month on final coupling step of day.
@@ -3899,6 +3928,7 @@ endif  ! end conditional on kstart<=0
     call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
                   lndcvryr1,lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
   endif
+#endif
 #if defined with_solvar
       !
       ! * interpolate solar constant variability to current time step.

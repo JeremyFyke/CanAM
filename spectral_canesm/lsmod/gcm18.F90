@@ -471,7 +471,6 @@ program gcm18
 #endif
 #if defined radforce
       use rad_force2, only : read_radforce_namelist, init_radforce_scenario, &
-                             interp_radforce_scenario, &
                              trop_idx, rfp_id, rfname
 #endif
   use xcw_data, only : calc_xcw_data
@@ -3853,14 +3852,6 @@ endif  ! end conditional on kstart<=0
                                             delt,gmt,iday,mdayt)
       co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
 #endif
-#endif
-
-#if defined radforce
-!
-!     * interpolation of radiative forcing scenarios.
-!
-      if ((lsday .or. kount<=kstart) &
-         call interp_radforce_scenario(mynode, kount, steps_per_year)
 #endif
   !
   ! Create the random number seed for the rng

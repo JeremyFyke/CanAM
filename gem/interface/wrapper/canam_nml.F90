@@ -7,6 +7,7 @@
     use agcm_types_mod, only : agcm_config_type, phys_options
     use phy_options,    only : canam_gem_cfgs, tracer_config
     use tileinfo_mod,   only : sfc_tileinfo
+    use rad_force2,     only : read_radforce_namelist
     implicit none
 
     integer, intent(in) :: unf
@@ -47,13 +48,22 @@
        write(6, *) 'Final read for canam_gem_cfgs namelist:'
        write(6, nml = canam_gem_cfgs)
     end if
-!
+
     !# Read PLA/PAM namelist settings
     if (phys_options%pam) then
        rewind(unf)
        call sdread(unf)
     end if
-!
+
+    !# Read radiative forcing namelist settings
+    if (phys_options%radforce) then
+       rewind(unf)
+       if (read_radforce_namelist(mynode, unf) < 0) then
+          istat = -1
+          return
+       end if
+    end if
+
     !  Read COSP namelist settings
     if (phys_options%use_cosp) then
        rewind(unf)

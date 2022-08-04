@@ -24,7 +24,6 @@
 #  define LEVWF_DIM_  levwf
 #  define LEVAIR_DIM_ levair
 #  define NLKLM_DIM_  nlklm
-#  define NRFP_DIM_   nrfp
 #  define NBL_DIM_    nbl
 #  define LEVOX_DIM_  levox
 !  Define the correct attribute for arrays
@@ -41,7 +40,6 @@
 #  define FOUR_DIM_ 4
 #  define TWO_DIM_ 2
 !   Defined in cppdef_sizes
-#  define NRFP_DIM_  _PAR_NRFP
 #  define ILEV_DIM_  _PAR_ILEV
 #  define ILG_DIM_   _PAR_ILG
 #  define ILEV_DIM_PLUS_TWO _PAR_ILEV+2
@@ -78,6 +76,7 @@
 #  define ISDIAG_DIM_ 22
 #  define ISDNUM_DIM_ 30
 #endif
+#  define NRFP_DIM_   nrfp
 ! Gas-pase chemistry parameter sizes, defined in chem_params_mod
 #  define LEVSSAD_DIM_ levssad
 #  define NWFLX_DIM_  nwflx

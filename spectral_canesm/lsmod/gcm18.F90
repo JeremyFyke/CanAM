@@ -470,7 +470,9 @@ program gcm18
       use solvar
 #endif
 #if defined radforce
-      use rad_force2
+      use rad_force2, only : read_radforce_namelist, init_radforce_scenario, &
+                             interp_radforce_scenario, &
+                             trop_idx, rfp_id, rfname
 #endif
   use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
@@ -1208,7 +1210,7 @@ real :: tnc_wg1(ip0j) !<
   real*8 :: curr_time !<
 
 #if (defined(radforce) || defined(rad_flux_profs))
-integer, dimension(levrf) :: lrp !<
+integer, allocatable, dimension(:) :: lrp !<
 #endif
   !
   !
@@ -1506,7 +1508,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! Variables for radiative flux and heating rate profiles and radiative forcing
   integer :: nuscen
   integer :: nrf
-  integer :: koff
 
 #if defined relax
   real :: cp_ocean
@@ -2508,95 +2509,38 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !
   endif
   !
-#if defined rad_flux_profs
-! * Call routine to get level values for saving radiative forcing
-! * diagnostic flux arrays.
-!
-  call radflab(lrp,levrf,ptoit,lh,ilev)
-#endif
-  !
 #if defined radforce
       !--- read radiative forcing parameters from a file
-      inquire(file='RF_RTP',exist=found_rf)
-      if (found_rf) then
+      inquire(file='RF_RTP',exist=ok)
+      if (ok) then
         nuscen=newunit(0)
         open(nuscen,file='RF_RTP',form='FORMATTED')
-        read(nuscen,nml=rf_rtp)
+        ierr = read_radforce_namelist(mynode, nuscen)
         close(nuscen)
       else
         write(6,*)'File RF_RTP is missing.', &
-   ' Set parmsub parameter RF_SCENARIO to a valid scenario.'
-        call xit('GCM:RF',-2)
+                  ' Set parmsub parameter RF_SCENARIO to a valid scenario.'
+        ierr = -1
       end if
+      if (ierr < 0)  call xit('GCM:RF',-2)
+#endif
 
-      !--- initialize green house gas time series array ghgts
-      if (trim(adjustl(rf_scenario))=='SRESA1B') then
-        ghgts(1:5,:) = ghgts_a1b(1:5,:)
-      else if (trim(adjustl(rf_scenario))=='SRESA2') then
-        ghgts(1:5,:) = ghgts_a2(1:5,:)
-      else if (trim(adjustl(rf_scenario))=='SRESB1') then
-        ghgts(1:5,:) = ghgts_b1(1:5,:)
-      else
-        !--- only certain scenarios use ghgts
-        ghgts(:,:) = 0.0
-      end if
+#if (defined(rad_flux_profs) || defined(radforce))
 
-      !--- start_year_r is used to offset kount under scenarios
-      !--- sresa1b, sresa2 or sresb1. otherwise it is not used.
-      if (start_year_r < -300 .or. start_year_r > 3000) then
-        write(6,*)'START_YEAR_R is out of range. ', &
-             'START_YEAR_R = ',start_year_r
-        call xit('GCM:RF',-3)
-      end if
+      call init_radforce_scenario(mynode, lh, ilev)
 
-      !---todo--- create a subroutine to set the tropopause height
-      !---todo--- index array. this could read from a file or calculate
-      !---todo--- tropopause height "on the fly" so that time dependent
-      !---todo--- and/or a more realistic tropopause height may be used.
+      ! * Call routine to get level values for saving radiative forcing
+      ! * diagnostic flux arrays.
+      !
+      allocate(lrp(levrf))
+      call radflab(lrp,levrf,ptoit,lh,ilev)
 
       !--- initialize the tropopause height index array kthpal
       !--- this should be set to the index of the model level that is
       !--- closest to the tropopause. setting kthpal(:)==0 will result
       !--- in instantaneous radiative forcing while any kthpal(:)/=0
-      !--- implies adjusted radiative forcing. if trop_idx < 0 then
-      !--- the following conditional block will pick a level near 200mb.
-      if (trop_idx<0) then
-        !--- determine the level index closest to 200 mb
-        !--- and use this as the tropopause height
-        trop_idx=0
-        do i=1,ilev
-          if (lh(i)<=200 .and.lh(i+1)>=200) then
-            if (abs(lh(i)-200)<abs(200-lh(i+1))) then
-              trop_idx=i
-            else
-              trop_idx=i+1
-            end if
-            exit
-          end if
-        end do
-        if (trop_idx==0) then
-          write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
-          call xit('GCM:RF',-4)
-        end if
-      end if
+      !--- implies adjusted radiative forcing.
       kthpal(:) = trop_idx
-
-      if (any(kthpal(:)>0)) then
-        rf_adj=.true.
-        rf_inst=.false.
-      else
-        rf_adj=.false.
-        rf_inst=.true.
-      end if
-
-      if (mynode==0) then
-        write(6,*)'======================================'
-        write(6,*)'RF_SCENARIO :: ',rf_scenario
-        write(6,*)'TROP_IDX    :: ',trop_idx
-        write(6,*)'START YEAR  :: ',start_year_r
-        write(6,*)'RF_ADJ=',rf_adj,'   RF_INST=',rf_inst
-        write(6,*)'======================================'
-      end if
 
 #endif
   !
@@ -3915,38 +3859,8 @@ endif  ! end conditional on kstart<=0
 !
 !     * interpolation of radiative forcing scenarios.
 !
-      if ((lsday .or. kount<=kstart) .and. &
-      (trim(adjustl(rf_scenario))=='SRESA1B' .or. &
-       trim(adjustl(rf_scenario))=='SRESA2'  .or. &
-       trim(adjustl(rf_scenario))=='SRESB1')) then
-        !--- curr_time is the time in years and must fall within the range
-        !--- of the years_ array. the years_ array begins at year 0 so the
-        !--- kount value used in the calculation of curr_time must be
-        !--- adjusted accordingly.
-        koff=steps_per_year*(start_year_r-1)
-        curr_time = float(kount-koff)/steps_per_year
-        if (mynode==0) then
-          write(6,*)'GCM: Interpolating GHG values at ', &
-               ' KOUNT = ',kount,'  CURR_TIME = ',curr_time
-        end if
-
-        if (curr_time<=years_ghg(ntghg)) then
-          !--- interpolate ghg constituents to curr_time
-          call tsint(curr_ghg,curr_time,years_ghg,ghgts,nghg,nghg,ntghg)
-        else
-          !--- for times greater than years_ghg(ntghg) set the ghg
-          !--- constituents to a fixed value equal to that at
-          !--- time years_ghg(ntghg) and issue a warning
-          curr_ghg(:) = ghgts(:,ntghg)
-          if (mynode==0) then
-            write(6,*)'GCM: *** WARNING GHG constituent values fixed ', &
-                 'beyond the end of the available GHG time series'
-          end if
-        end if
-        if (mynode==0) then
-          write(6,'(A,1P6E16.8)')'CURR_GHG(:) = ',curr_ghg(:)
-        end if
-      end if
+      if ((lsday .or. kount<=kstart) &
+         call interp_radforce_scenario(mynode, kount, steps_per_year)
 #endif
   !
   ! Create the random number seed for the rng

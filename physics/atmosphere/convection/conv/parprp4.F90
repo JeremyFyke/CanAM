@@ -109,7 +109,6 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   integer :: l
   real :: tpv
   real :: tv
-  !-----------------------------------------------------------------------
   !
   !    * calculate temperature of undiluted air parcel.
   !
@@ -249,7 +248,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 410
   !
   return
-end
+end subroutine parprp4
 
 !> \file
 !> This is an example of adding text at the end of the routine.

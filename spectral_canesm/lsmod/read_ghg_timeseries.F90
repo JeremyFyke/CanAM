@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-
-subroutine read_ghg_timeseries(nughg)
+subroutine read_ghg_timeseries(nughg, mynode)
 
   ! purpose:
   !
@@ -40,7 +39,8 @@ subroutine read_ghg_timeseries(nughg)
   implicit none
 
   ! input
-  integer, intent(in) :: nughg !<
+  integer, intent(in) :: nughg !< GHG input file unit\f$[unit-less]\f$
+  integer, intent(in) :: mynode
 
   ! output
 
@@ -58,6 +58,14 @@ subroutine read_ghg_timeseries(nughg)
   integer :: nc4to8 !<
 
   logical :: ok !<
+
+  !--- read ghg values from a file
+  if (mynode==0) then
+     write(6,*)' '
+     write(6,*) &
+       'READ_GHG_TIMESERIES: Initializing GHG time series from file.'
+     write(6,*)' '
+  end if
 
   ! read in the time
 
@@ -144,7 +152,7 @@ subroutine read_ghg_timeseries(nughg)
 
   return
 
-end
+end subroutine read_ghg_timeseries
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

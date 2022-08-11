@@ -1,4 +1,3 @@
-#include "cppdef_config.h"
 module sfcproc2_mod
 
 use psizes_19
@@ -30,14 +29,12 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      lrinrow, lrimrow, luinrow, luimrow, &
                      hlakrow, llakrow, blakrow, &
                      ldmxrow, lzicrow, &
-#if defined (cslm)
                      delurow, dtmprow, expwrow, gredrow, &
                      nlklrow, rhomrow, t0lkrow, tkelrow, &
                      tlakrow, &
                      flglrow, fnlrow,  fsglrow, &
                      hfclrow, hfllrow, hfslrow, hmflrow, &
                      pilrow,  qflrow, &
-#endif
                      algdvrot,algdnrot,algwvrot,algwnrot, &
                      hmfnrol, dzgrow,porgrow,fcaprow, &
                      begirol,begkrol,beglrol,begorol,begrol, &
@@ -76,8 +73,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
                      mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
                      csdbrot,csfbrot,wrkarol,wrkbrol, &
-                     radj,   arearow, ilsl,     jl, &
-                     jlat,    il1,    il2, &
+                     radj,   arearow,  jlat,    il1,    il2, &
                      delt,   iday,    kstart, kount,   gmt, &
                      savebeg,saverad,save3hr,ictemmod,sicn_crt,ksalb, &
                      rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
@@ -452,10 +448,11 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     *                             surface albedo.
   !     *                           - uses new psizes_15i module.
   !
-  use phys_consts, only : rgasv, deni, daylnt, gtfsw, pi
-  use hydcon, only : sphair, rhow, clhmlt, clhvap, emsw, tcsand
-  use chem_params_mod, only : nvdep
-  use vdep_mod, only : vdep2
+  use phys_consts,      only : rgasv, deni, daylnt, gtfsw, pi
+  use agcm_types_mod,   only : phys_options
+  use hydcon,           only : sphair, rhow, clhmlt, clhvap, emsw, tcsand
+  use chem_params_mod,  only : nvdep
+  use vdep_mod,         only : vdep2
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -928,28 +925,28 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg)     :: ldmxrow !<
   real, intent(inout), dimension(ilg)     :: lzicrow !<
   !
-#if defined (cslm)
-!
-real, intent(inout), dimension(ilg)       :: delurow !<
-real, intent(inout), dimension(ilg)       :: dtmprow !<
-real, intent(inout), dimension(ilg)       :: expwrow !<
-real, intent(inout), dimension(ilg)       :: gredrow !<
-real, intent(inout), dimension(ilg)       :: rhomrow !<
-real, intent(inout), dimension(ilg)       :: t0lkrow !<
-real, intent(inout), dimension(ilg)       :: tkelrow !<
-real, intent(in)   , dimension(ilg)       :: nlklrow !<
-real, intent(inout), dimension(ilg,nlklm) :: tlakrow !<
-
-real, intent(inout), dimension(ilg)       :: flglrow !<
-real, intent(inout), dimension(ilg)       :: fnlrow !<
-real, intent(inout), dimension(ilg)       :: fsglrow !<
-real, intent(inout), dimension(ilg)       :: hfclrow !<
-real, intent(inout), dimension(ilg)       :: hfllrow !<
-real, intent(inout), dimension(ilg)       :: hfslrow !<
-real, intent(inout), dimension(ilg)       :: hmflrow !<
-real, intent(inout), dimension(ilg)       :: pilrow !<
-real, intent(inout), dimension(ilg)       :: qflrow !<
-#endif
+  !  * cslm fields
+  !
+  real, intent(inout), dimension(ilg)       :: delurow !<
+  real, intent(inout), dimension(ilg)       :: dtmprow !<
+  real, intent(inout), dimension(ilg)       :: expwrow !<
+  real, intent(inout), dimension(ilg)       :: gredrow !<
+  real, intent(inout), dimension(ilg)       :: rhomrow !<
+  real, intent(inout), dimension(ilg)       :: t0lkrow !<
+  real, intent(inout), dimension(ilg)       :: tkelrow !<
+  real, intent(in)   , dimension(ilg)       :: nlklrow !<
+  real, intent(inout), dimension(ilg,nlklm) :: tlakrow !<
+  
+  real, intent(inout), dimension(ilg)       :: flglrow !<
+  real, intent(inout), dimension(ilg)       :: fnlrow !<
+  real, intent(inout), dimension(ilg)       :: fsglrow !<
+  real, intent(inout), dimension(ilg)       :: hfclrow !<
+  real, intent(inout), dimension(ilg)       :: hfllrow !<
+  real, intent(inout), dimension(ilg)       :: hfslrow !<
+  real, intent(inout), dimension(ilg)       :: hmflrow !<
+  real, intent(inout), dimension(ilg)       :: pilrow !<
+  real, intent(inout), dimension(ilg)       :: qflrow !<
+  
   !=========================================================================
   !     * arrays used solely for the ocean routines.
   !
@@ -961,8 +958,6 @@ real, intent(inout), dimension(ilg)       :: qflrow !<
   real, intent(inout), dimension(ilg)    :: gtarow !<
   real, intent(inout), dimension(ilg)    :: hsearol !<
 
-  integer, intent(in), dimension(ilg) :: ilsl !<
-  integer, intent(in), dimension(ilg) :: jl !<
   !
   !     input/output:
   !
@@ -1196,17 +1191,17 @@ real, intent(inout), dimension(ilg)       :: qflrow !<
   real, dimension(ilgm) :: ldmxgat !<
   real, dimension(ilgm) :: lzicgat !<
   !
-#if defined (cslm)
-real, dimension(ilgm)    :: delugat !<
-real, dimension(ilgm)    :: dtmpgat !<
-real, dimension(ilgm)    :: expwgat !<
-real, dimension(ilgm)    :: gredgat !<
-real, dimension(ilgm)    :: rhomgat !<
-real, dimension(ilgm)    :: t0lkgat !<
-real, dimension(ilgm)    :: tkelgat !<
-real, dimension(ilgm,nlklm) :: tlakgat !<
-integer, dimension(ilgm) :: nlklgat !<
-#endif
+  !   * cslm fields
+  real, dimension(ilgm)    :: delugat !<
+  real, dimension(ilgm)    :: dtmpgat !<
+  real, dimension(ilgm)    :: expwgat !<
+  real, dimension(ilgm)    :: gredgat !<
+  real, dimension(ilgm)    :: rhomgat !<
+  real, dimension(ilgm)    :: t0lkgat !<
+  real, dimension(ilgm)    :: tkelgat !<
+  real, dimension(ilgm,nlklm) :: tlakgat !<
+  integer, dimension(ilgm) :: nlklgat !<
+  !
   !=========================================================================
   !     * internal arrays used solely for the ocean routines.
   !
@@ -1217,8 +1212,6 @@ integer, dimension(ilgm) :: nlklgat !<
   real, dimension(ilgm) :: snowgat !<
   real, dimension(ilgm) :: vmodsogat !<
   real, dimension(ilgm) :: wcapgat !<
-
-#if defined (cslm)
 !
 !     * internal work arrays for cslm routine "CLASSL":
 !
@@ -1226,22 +1219,14 @@ integer, dimension(ilgm) :: nlklgat !<
   real :: roficeh(ilgm) !<
   real :: g0slgat(ilgm) !<
   real :: tsed(ilgm) !<
-!
-#endif
   !
   !     * common blocks to hold index of water/ice tiles.
   !
   common /istind/ iulak, irlwt, irlic, iowat, iosic
   !
-#if defined (pla)
-real, parameter :: zsnmin=5.e-2 !<
-real, parameter :: zsnmax1=20.e-2 !<
-real, parameter :: zsnmax2=25.e-2 !<
-#else
-real, parameter :: zsnmin=5.e-2 !<
-real, parameter :: zsnmax1=10.e-2 !<
-real, parameter :: zsnmax2=25.e-2 !<
-#endif
+  real, parameter :: zsnmin=5.e-2 !<
+  real            :: zsnmax1 !<
+  real, parameter :: zsnmax2=25.e-2 !<
 
   ! define parameters for "climatological" snow grain size.  use 2 values,
   ! one for sea-ice (based on discussion with josh king, eccc) and one
@@ -1300,6 +1285,12 @@ real, parameter :: zsnmax2=25.e-2 !<
   !     * ials is passed to classl. the rest are defined in class_ctem.
   integer, parameter :: ials = 0
 
+  if (phys_options%pla) then
+     zsnmax1 = 20.e-2 !<
+  else
+     zsnmax1 = 10.e-2 !<
+  end if
+
   asvdrot = 1.0
   asidrot = 1.0
   !=======================================================================
@@ -1356,11 +1347,13 @@ real, parameter :: zsnmax2=25.e-2 !<
     pcpn3hrow(i)= pcpn3hrow(i) + spcprow(i)*rhsirow(i) * save3hr
     pcpnrol(i)  = spcprow(i)*rhsirow(i)
   end do
-#if defined isnoalb
-      ISNOALB = 1 ! use new snow albedo parameterization
-#else
-      ISNOALB = 0 ! use snow albedo parameterization from class 3.6
-#endif
+  
+  if (phys_options%isnoalb) then
+     isnoalb = 1 ! use new snow albedo parameterization
+  else
+     isnoalb = 0 ! use snow albedo parameterization from class 3.6
+  end if
+  
   ! Flag: these 5 variables are not used anywhere ...
   do ib = 1,nbs
     do i = il1,il2
@@ -1547,13 +1540,13 @@ real, parameter :: zsnmax2=25.e-2 !<
   !     * land component.
   !***********************************************************************
 
-#if defined (agcm_classic)
+  if (phys_options%agcm_classic) then
 
     ! call classic_interface()
     print *,'call classic_interface not yet supported'
     stop
 
-#else
+  else
 
     call class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                      hfsrot, cdmrot, qgrot,  qfsrot, &
@@ -1659,7 +1652,7 @@ real, parameter :: zsnmax2=25.e-2 !<
                      !
                      ! For gas-phase chemistry, if needed:
                      vddprow, vdsfrow)
-#endif
+  end if
   !
   !***********************************************************************
   !     * end land component.
@@ -1719,8 +1712,8 @@ real, parameter :: zsnmax2=25.e-2 !<
     hlakgat=0. ; llakgat=0. ; blakgat=0.
     ldmxgat=0. ; lzicgat=0.
     !----------------------------------------------------------------------
-    if (nmk>0) then
-#if defined (cslm)
+    if (nmk > 0) then
+      if (phys_options%cslm) then
 !
         delugat=0. ; dtmpgat=0. ; expwgat=0. ; gredgat=0.
         rhomgat=0. ; t0lkgat=0. ; tkelgat=0. ; tlakgat=0.
@@ -1778,7 +1771,7 @@ real, parameter :: zsnmax2=25.e-2 !<
               asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
               refgat,  bcsngat, &
               ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
-              ials, nbs, ISNOALB, igl, kount)
+              ials, nbs, ISNOALB, igl)
 !
 !       * calculation of other fields about to be scattered back.
 !
@@ -1877,7 +1870,7 @@ real, parameter :: zsnmax2=25.e-2 !<
 !
            petrow (ikmos(k))=petrow (ikmos(k)) +petgat (k)*farea*saverad
         end do
-#endif
+      end if
       !
       !       * the following loops are scattered in "GAT" space because
       !       * they are output diagnostic fields and need no

@@ -10,7 +10,7 @@ export PATH=$PATH:${TASK_BIN}
 runyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 
 # Retrieve the needed CanDIAG settings (set in canesm.cfg and/or CanDIAG.cfg)
-delt=${CanAM_delt}
+delt=${CanAM_delt%.*}
 
 # get issp (output frequency of dynamic variables
 issp=${issp}
@@ -39,7 +39,7 @@ g1=0.001080000 #
 #g1te=$(cat ${TASK_INPUT}/cfg_settings | sed -n '/hyb/,/=/p'|sed -e '$d' -e 's/, /, \n/g' -e '/^$/d' -e 's/hyb.*=//' -e 's/,//g'|awk 'FNR==1')
 g2=0.001440000 #
 #g2te=$(cat ${TASK_INPUT}/cfg_settings | sed -n '/hyb/,/=/p'|sed -e '$d' -e 's/, /, \n/g' -e '/^$/d' -e 's/hyb.*=//' -e 's/,//g'|awk 'FNR==2')
-plid=$((g1*sqrt(g1/g2)*100000.0))
+plid=$(echo $g1 $g2|awk '{printf "%10.3f",$1*sqrt($1/$2)*100000.0}')
 
 uxxx="ma"
 

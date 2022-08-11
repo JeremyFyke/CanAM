@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
-                   ioco,iocy,ilg,il1,il2,ilev,lev, &
-                   ntrac,ztmst)
+subroutine xtesoa3(xemis, pressg, dshj, eostrow, lpam, doc, &
+                   ioco, iocy, ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
   !     *               m.lazare.    - add condition to set wgt=1. for
@@ -40,9 +39,8 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ioco  !< Tracer index for organic carbon (hydrophobic) \f$[unitless]\f$
   integer, intent(in) :: iocy  !< Tracer index for organic carbon (hydrophylic) \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
@@ -73,7 +71,7 @@ subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
   do il = il1,il2
     fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) * pom2oc
     eoc = eostrow(il)
-    if (ipam == 0) then
+    if (.not. lpam) then
       xemis(il,ilev,ioco) = xemis(il,ilev,ioco) + 0.5 * eoc * fact
       xemis(il,ilev,iocy) = xemis(il,ilev,iocy) + 0.5 * eoc * fact
     else

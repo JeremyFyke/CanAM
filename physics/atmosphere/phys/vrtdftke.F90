@@ -3,29 +3,27 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
-                          utg,    vtg, &
-                          ufsirol,vfsirol,ufsorol,vfsorol, &
-                          ufsrol, vfsrol,    ufs,    vfs, &
-                          ufsinst,vfsinst, &
-                          pbltrow, uerol,  ilmorol,  &
-                          cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
-                          xlmtke, tkeitm, svar, xlmrot, &
+subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
+                    ufsirol, vfsirol, ufsorol,vfsorol, &
+                    ufsrol,  vfsrol,  ufs,    vfs,    ufsinst,vfsinst, &
+                    pbltrow, uerol,   ilmorol,  &
+                    cndrol,  deprol,  wsub,   rkmrol, rkhrol, rkqrol, &
+                    xlmtke,  tkeitm,  svar,   xlmrot, &
   !
   !    -------------- outputs or updated inputs are above this line,
   !    -------------- inputs are below.
   !
-                          gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
-                          gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                          farerot, pressg,    zspd,   flnd, &
-                          cqfxrow,chfxrow,utendcv,vtendcv, &
-                          utendgw,vtendgw,   tsgb,     tf,    sgj, &
-                          sgbj, shtxkj,  shxkj,   shtj, &
-                          shj,   dsgj,   dshj,   cvsg, &
-                          iowat,  iosic, &
-                          ztmst,   delt,    ilg,    il1,    il2, &
-                          ntile,   ilev,    lev,   ntrac, &
-                          ipam, xtrals_l, canam_mach_l, saverad, savebeg)
+                    gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
+                    gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
+                    farerot, pressg,    zspd,    flnd, &
+                    cqfxrow, chfxrow,   tsgb,    tf, &
+                    utendcv, vtendcv,   utendgw, vtendgw, &
+                    sgj,   sgbj, shtxkj,  shxkj,   shtj, &
+                    shj,   dsgj,   dshj,   cvsg, &
+                    iowat,  iosic, &
+                    ztmst,   delt,    ilg,    il1,    il2, &
+                    ntile,   ilev,    lev,   ntrac, &
+                    xtrals_l, canam_mach_l, saverad, savebeg)
   !
   !     * jun 2020    - y.he and n. mcfarlane, new tke scheme version 1.
   !
@@ -74,77 +72,78 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !
   !     * i/o arrays.
   !
-  real, intent(inout)   :: tio    (ilg,ilev) !<
-  real, intent(inout)   :: qio    (ilg,ilev) !<
-  real, intent(inout)   :: uio    (ilg,ilev) !<
-  real, intent(inout)   :: vio    (ilg,ilev) !<
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xio !<
+  real, intent(inout), dimension(ilg,ilev) :: tio !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qio !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: uio !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vio !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xio !< Variable description\f$[units]\f$
 
-  real, intent(inout)   :: utg    (ilg,ilev) !<
-  real, intent(inout)   :: vtg    (ilg,ilev) !<
+  real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(inout)   :: ufsirol(ilg) !<
-  real, intent(inout)   :: vfsirol(ilg) !<
-  real, intent(inout)   :: ufsorol(ilg) !<
-  real, intent(inout)   :: vfsorol(ilg) !<
+  real, intent(inout), dimension(ilg) :: ufsirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vfsirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ufsorol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vfsorol !< Variable description\f$[units]\f$
 
-  real, intent(inout)   :: ufsrol (ilg) !<
-  real, intent(inout)   :: vfsrol (ilg) !<
-  real, intent(inout)   :: ufsinst (ilg) !<
-  real, intent(inout)   :: vfsinst (ilg) !<
-  real, intent(inout)   :: ufs    (ilg) !<
-  real, intent(inout)   :: vfs    (ilg) !<
-  real, intent(inout), dimension(ilg) :: pbltrow  !< Aggregate PBL top index \f$[unitless]\f$
-  real, intent(inout), dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
-  real, intent(inout), dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
+  real, intent(inout), dimension(ilg) :: ufsrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vfsrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ufsinst !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vfsinst !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ufs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vfs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pbltrow !< Aggregate PBL top index \f$[unitless]\f$
+  real, intent(out)  , dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
+  real, intent(out)  , dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
-  real, intent(inout)   :: cndrol (ilg,ilev) !<
-  real, intent(inout)   :: deprol (ilg,ilev) !<
-  real, intent(inout)   :: wsub   (ilg,ilev) !<
-  real, intent(inout)   :: rkmrol (ilg,ilev) !<
-  real, intent(inout)   :: rkhrol (ilg,ilev) !<
-  real, intent(inout)   :: rkqrol (ilg,ilev) !<
+  real, intent(out)  , dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: wsub !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rkmrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rkhrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rkqrol !< Variable description\f$[units]\f$
+
+  ! tkeprog
+  real, intent(inout), dimension(ilg,ilev)   :: tkeitm  !<
+  real, intent(inout), dimension(ilg,ilev)   :: xlmtke !<
+  real, intent(inout), dimension(ilg,ilev)   :: svar !<
+  real, intent(inout), dimension(ilg,ntile,ilev) :: xlmrot !<
   !
   !     * input fields.
   !
-  real, intent(in)   :: gtrot  (ilg,ntile) !<
-  real, intent(in)   :: qgrot  (ilg,ntile) !<
-  real, intent(in)   :: cdmrot (ilg,ntile) !<
-  real, intent(in)   :: qfsrot (ilg,ntile) !<
-  real, intent(in)   :: hfsrot (ilg,ntile) !<
-  real, intent(in)   :: farerot(ilg,ntile) !<
+  real, intent(in), dimension(ilg,ntile) :: gtrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: qfsrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: hfsrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: farerot !< Variable description\f$[units]\f$
 
-  real, intent(in)   :: gtagg  (ilg) !<
-  real, intent(in)   :: qgagg  (ilg) !<
-  real, intent(in)   :: cdmagg (ilg) !<
-  real, intent(in)   :: qfsagg (ilg) !<
-  real, intent(in)   :: hfsagg  (ilg) !<
-  real, intent(in)   :: pressg (ilg)   !< Surface pressure \f$[Pa]\f$
-  real, intent(in)   :: zspd    (ilg) !<
-  real, intent(in)   :: cqfxrow(ilg) !<
-  real, intent(in)   :: chfxrow(ilg) !<
-  real, intent(in)   :: flnd    (ilg) !<
+  real, intent(in), dimension(ilg) :: gtagg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qgagg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: cdmagg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qfsagg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hfsagg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: zspd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flnd !< Variable description\f$[units]\f$
 
-  real, intent(in)   :: utendgw(ilg,ilev) !<
-  real, intent(in)   :: vtendgw(ilg,ilev) !<
-  real, intent(in)   :: utendcv(ilg,ilev) !<
-  real, intent(in)   :: vtendcv(ilg,ilev) !<
-  real, intent(in)   :: tsgb   (ilg,ilev) !<
-  real, intent(in)   :: tf     (ilg,ilev) !<
-  real, intent(in)   :: sgj    (ilg,ilev)   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(in)   :: sgbj   (ilg,ilev)   !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(in)   :: shtxkj (ilg,ilev) !<
-  real, intent(in)   :: shxkj  (ilg,ilev) !<
-  real, intent(in)   :: shtj   (ilg, lev)   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in)   :: shj    (ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in)   :: dsgj   (ilg,ilev)   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in)   :: dshj   (ilg,ilev)   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in)   :: cvsg   (ilg,ilev) !<
-  ! tkeprog
-  real, intent(inout)   :: tkeitm (ilg,ilev) !<
-  real, intent(inout)   :: xlmtke (ilg,ilev) !<
-  real, intent(inout)   :: svar  (ilg,ilev) !<
-  real, intent(inout), dimension(ilg,ntile,ilev) :: xlmrot !<
+  real, intent(in), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: utendcv !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vtendcv !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   !
   !     * scalars passed in call:
   !
@@ -161,7 +160,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
-  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -191,14 +189,11 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,ilev)  :: rkh !<
   real  ,  dimension(ilg,ilev)  :: zf !<
   real  ,  dimension(ilg,ilev)  :: p !<
-  real  ,  dimension(ilg,ilev)  :: rdz !<
   real  ,  dimension(ilg,ilev)  :: chi !<
   real  ,  dimension(ilg,ilev)  :: z !<
   real  ,  dimension(ilg,ilev)  :: qt !<
   real  ,  dimension(ilg,ilev)  :: rrl !<
   real  ,  dimension(ilg,ilev)  :: hmn !<
-  real  ,  dimension(ilg,ilev)  :: ql !<
-  real  ,  dimension(ilg,ilev)  :: dst !<
   real  ,  dimension(ilg,ilev)  :: sigma !<
   real  ,  dimension(ilg,ilev)  :: dsr !<
   real  ,  dimension(ilg,ilev)  :: cpm !<
@@ -214,7 +209,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,ilev)  :: wsubx !<
   real  ,  dimension(ilg,ntrac) :: xint !<
   real  ,  dimension(ilg,ntrac) :: sxflx !<
-  real  ,  dimension(ilg,ntrac) :: xref !<
 
   real  ,  dimension(ilg)   :: gt !<
   real  ,  dimension(ilg)   :: qg !<
@@ -238,17 +232,15 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg)   :: heat !<
   real  ,  dimension(ilg)   :: raus !<
   real  ,  dimension(ilg)   :: vint !<
-  real  ,  dimension(ilg)   :: xinglf !<
-  real  ,  dimension(ilg)   :: tvref !<
   real  ,  dimension(ilg)   :: cdvlt !<
   real  ,  dimension(ilg)   :: zer !<
   real  ,  dimension(ilg)   :: un !<
   real  ,  dimension(ilg)   :: wrkrl !<
+  real  ,  dimension(ilg)   :: ucvts
+  real  ,  dimension(ilg)   :: vcvts
+  real  ,  dimension(ilg)   :: ugwts
+  real  ,  dimension(ilg)   :: vgwts
   real  ,  dimension(ilg)   :: wrkr !<
-  real  ,  dimension(ilg)   :: ucvts !<
-  real  ,  dimension(ilg)   :: vcvts !<
-  real  ,  dimension(ilg)   :: ugwts !<
-  real  ,  dimension(ilg)   :: vgwts !<
   real  ,  dimension(ilg)   :: qcw !<
   real  ,  dimension(ilg)   :: zclf !<
   real  ,  dimension(ilg)   :: zcraut !<
@@ -364,23 +356,10 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: riinf !<
   real      :: fact0 !<
   real      :: sari !<
-  real      :: all !<
-  real      :: ximin !<
-  real      :: ximint !<
   real      :: alu !<
   real      :: ald !<
-  real      :: fac !<
-  real      :: xinglh !<
-  real      :: xinglm !<
-  real      :: elh !<
-  real      :: elm !<
   real      :: epssh !<
   real      :: epssm !<
-  real      :: facth !<
-  real      :: factm !<
-  real      :: xh !<
-  real      :: xm !<
-  real      :: atmp !<
   real      :: prandtl !<
   real      :: scalf !<
   real      :: facts !<
@@ -392,9 +371,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: qcwx !<
   real      :: dz !<
   real      :: fracw !<
-  real      :: facmom !<
-  real      :: utmp !<
-  real      :: vtmp !<
   real      :: qcwi !<
   real      :: qcwl !<
   real      :: faretot !<
@@ -438,22 +414,18 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: awgt !<
   real      :: ax1 !<
   real      :: ax2 !<
-  real      :: b2 !<
   real      :: bb !<
   real      :: bb1 !<
   real      :: bb2 !<
   real      :: bcndfac !<
   real      :: betafac !<
-  real      :: beta !<
   real      :: cc !<
-  real      :: dd !<
   real      :: denom !<
   real      :: denoqq !<
   real      :: destar !<
   real      :: discmod !<
   real      :: dsig_nm !<
   real      :: dthvl !<
-  real      :: dtke !<
   real      :: dthvu !<
   real      :: elfac1 !<
   real      :: entfac !<
@@ -477,7 +449,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: rcrmean !<
   real      :: rcru !<
   real      :: restar !<
-  real      :: risl !<
   real      :: ribyprsl !<
   real      :: sfact !<
   real      :: sfcfac !<
@@ -512,8 +483,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: c0_he !<
   real      :: d_he !<
   real      :: dqtdz_he !<
-  real      :: dqtz_he !<
-  real      :: dsld_he !<
   real      :: dsldz_he !<
   real      :: dvadz_he !<
   real      :: dz_he !<
@@ -523,7 +492,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: qt2_he !<
   real      :: sv_he !<
   real      :: w0_he !<
-  real      :: y_he !<
   real      :: chs1d_he !<
   real      :: chu1d_he !<
   real      :: cqs1d_he !<
@@ -532,21 +500,13 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: alden1 !<
   real      :: alfc1 !<
   real      :: bnf !<
-  real      :: dbar !<
-  real      :: dfac !<
-  real      :: dffac !<
-  real      :: dfres !<
   real      :: disc !<
   real      :: dpbl !<
   real      :: drssdt !<
-  real      :: drsst !<
-  real      :: fres !<
   real      :: omega1 !<
   real      :: omest !<
   real      :: prden !<
-  real      :: prdfin !<
   real      :: prfac !<
-  real      :: prnfin !<
   real      :: prnum !<
   real      :: psclf !<
   real      :: qcwx2 !<
@@ -561,12 +521,8 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   real      :: tpot !<
   real      :: tvpot !<
   real      :: tx !<
-  real      :: wgt !<
   real      :: xinf !<
   real      :: zblr !<
-  real      :: zetaest !<
-  real      :: zetfac !<
-  real      :: zetfin !<
   real      :: ztp !<
   !
   !     * common block scalars.
@@ -582,7 +538,6 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
   !     * over water or ice.
   !
   real    :: ttt !<
-  real    :: uuu !<
   real    :: esw !<
   real    :: esi !<
   esw(ttt)    = exp(rw1+rw2/ttt)*ttt**rw3
@@ -692,8 +647,7 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     end do
   end do
   !
-  !     * calculate vertically-integrated gravity-wave drag effects.
-  !     * initialize other fields.
+  !     * initialize fields.
   !
   do i=il1,il2
     ugwts(i)=0.
@@ -708,24 +662,24 @@ subroutine vrtdftke(tio,    qio,    uio,    vio,    xio, &
     ilmorol(i)=0.
   end do
   !
-  do l=1,ilev
-    do i=il1,il2
-      ugwts(i) = ugwts(i)+dsgj(i,l)*utendgw(i,l)*raus(i)
-      vgwts(i) = vgwts(i)+dsgj(i,l)*vtendgw(i,l)*raus(i)
-      ucvts(i) = ucvts(i)+dsgj(i,l)*utendcv(i,l)*raus(i)
-      vcvts(i) = vcvts(i)+dsgj(i,l)*vtendcv(i,l)*raus(i)
-      utg(i,l) = utendgw(i,l)+utendcv(i,l)
-      vtg(i,l) = vtendgw(i,l)+vtendcv(i,l)
+  do l = 1,ilev
+    do i = il1,il2
+      ugwts(i) = ugwts(i) + dsgj(i,l) * utendgw(i,l) * raus(i)
+      vgwts(i) = vgwts(i) + dsgj(i,l) * vtendgw(i,l) * raus(i)
+      ucvts(i) = ucvts(i) + dsgj(i,l) * utendcv(i,l) * raus(i)
+      vcvts(i) = vcvts(i) + dsgj(i,l) * vtendcv(i,l) * raus(i)
+      utg(i,l) = utendgw(i,l) + utendcv(i,l)
+      vtg(i,l) = vtendgw(i,l) + vtendcv(i,l)
     end do
   end do
   !
   !     * initialize diagnosed stresses to that from gwd and convection above.
   !
-  do i=il1,il2
-    ufs   (i)  = ufs   (i) + (ugwts(i)+ucvts(i))*saverad
-    vfs   (i)  = vfs   (i) + (vgwts(i)+vcvts(i))*saverad
-    ufsrol(i)  = ufsrol(i) + ucvts(i)*savebeg
-    vfsrol(i)  = vfsrol(i) + vcvts(i)*savebeg
+  do i = il1,il2
+    ufs   (i)  = ufs   (i) + (ugwts(i) + ucvts(i)) * saverad
+    vfs   (i)  = vfs   (i) + (vgwts(i) + vcvts(i)) * saverad
+    ufsrol(i)  = ufsrol(i) + ucvts(i) * savebeg
+    vfsrol(i)  = vfsrol(i) + vcvts(i) * savebeg
     ufsinst(i) = ucvts(i)
     vfsinst(i) = vcvts(i)
   end do

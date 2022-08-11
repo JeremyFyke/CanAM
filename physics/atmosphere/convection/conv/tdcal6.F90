@@ -8,8 +8,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
                    wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
                    ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
                    itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
-                   auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk, &
-                   ishall,isvconv,isvchem)
+                   auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
   !     *                            - always do loop 950(not just for
@@ -46,8 +45,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: msgg

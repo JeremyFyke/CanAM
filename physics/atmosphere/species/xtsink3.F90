@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj1, &
-                   ilg,il1,il2,ilev,ntrac,ztmst)
+subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
+                   ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * may 24/2017 - m.lazare. for conversion to xc40 supercomputer:
   !                               - replace ibm intrinsics by generic
@@ -110,7 +110,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj1, &
   real :: zc
   real :: zdecay
   real :: zdelta
-  real :: zdp
   real :: zdp1
   real :: zdp2
   real :: zdxtdtb
@@ -204,10 +203,8 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj1, &
   !     * for black and organic carbon.
   !
   zdecay = exp(zfac * 1.16e-5)
-  afac = 1./grav/ztmst
   do jk = 1,ilev
     do il = il1,il2
-      fact = dshj(il,jk) * pressg(il) * afac
       zxnewb = xrow(il,jk,ibco) * zdecay
       zdxtdtb = (zxnewb - xrow(il,jk,ibco))
       zxnewo = xrow(il,jk,ioco) * zdecay
@@ -272,7 +269,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj1, &
     !
     do il = il1,il2
       p = shj(il,jk) * pressg(il)
-      zdp = dshj(il,jk) * pressg(il)/grav * ztmst
       ztc = th(il,jk) - 273.15
       zeta = (1.718 + 0.0049 * ztc - 0.000012 * ztc * ztc) * 0.0001
       zlambda(il) = zlambda0 * zpref/p * th(il,jk)/ztref

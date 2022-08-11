@@ -177,11 +177,6 @@ EOF
         if [[ -f PX ]]; then
           ${TASK_BIN}/sortvar PX TEMP tempo
 
-        # also keep apt on level 1 (to be used by OMEG)
-          printf "C*SELECT STEP           0  99999999    6 LEVS    1    1 name   PX"|${TASK_BIN}/ccc select PX px1
-          printf "C*RELABL   GRID             PX    1\nC*RELABL   GRID             PX 1000" | ${TASK_BIN}/ccc relabl px1 px1000
-          cat px1000 >> tempo
-
           echo "C*  NEWNAM  APT"|${TASK_BIN}/ccc newnam tempo APT
           sed -i -e '/ PX /p' -e '0,/  PX /s// APT /' .VARTABLE
 

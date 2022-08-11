@@ -12,7 +12,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
                    bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
                    obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
                    fairrow,pressg,dshj,zf,zfs,ztmst,levwf, &
-                   levair,iso2,il1,il2,lev,ilg,ilev,ntrac)
+                   levair,iso2,il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts, only : grav
   implicit none
@@ -21,7 +21,6 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -177,7 +176,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
         wgt = 1.
       else if (l == lhgh(il) ) then
         wgt = (zmax - zf(il,l))/dz
-      else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+      else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zf(il,l))/dz
       else if (l == llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zmin)/dz
@@ -224,7 +223,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zf(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zf(il,l - 1) - zf(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zf(il,l - 1) - rlh)/dul
@@ -274,7 +273,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zfs(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zfs(il,l - 1) - zfs(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zfs(il,l - 1) - rlh)/dul

@@ -1,6 +1,3 @@
-#include "cppdef_config.h"
-!! --- NEW: #define with_MPI_
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -18,8 +15,17 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
   !     *                         developed for conversion to ibm.
   !
   implicit none
-  integer(4) :: mynode !<
-  common /mpinfo/mynode
+  integer(4), intent(inout) :: sz(0:nnode-1) !< Variable description\f$[units]\f$
+  integer(4), intent(inout) :: soffset(0:nnode-1) !< Variable description\f$[units]\f$
+  integer(4), intent(inout) :: roffset(0:nnode-1) !< Variable description\f$[units]\f$
+  integer, intent(in)    :: nl2 !< Variable description\f$[units]\f$
+  integer, intent(in)    :: ilat !< Variable description\f$[units]\f$
+  integer, intent(in)    :: nlat !< Variable description\f$[units]\f$
+  integer, intent(in)    :: lm !< Variable description\f$[units]\f$
+  integer, intent(in)    :: lmtotal !<
+  real, intent(in), dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
+  real, intent(in)       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
+  real, intent(inout)       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
   !
   !     * common block to hold the number of nodes and communicator.
   !
@@ -34,21 +40,10 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
   integer(4) :: ierr !<
   integer(4) :: offset !<
   integer(4) :: inode !<
-  integer(4), intent(inout) :: sz(0:nnode-1) !< Variable description\f$[units]\f$
-  integer(4), intent(inout) :: soffset(0:nnode-1) !< Variable description\f$[units]\f$
-  integer(4), intent(inout) :: roffset(0:nnode-1) !< Variable description\f$[units]\f$
-  integer, intent(in)    :: nl2 !< Variable description\f$[units]\f$
-  integer, intent(in)    :: ilat !< Variable description\f$[units]\f$
-  integer, intent(in)    :: nlat !< Variable description\f$[units]\f$
-  integer, intent(in)    :: lm !< Variable description\f$[units]\f$
-  integer, intent(in)    :: lmtotal !<
   integer    :: lmhalf !<
   integer    :: mm !<
   integer    :: jj !<
   integer    :: j !<
-  real, intent(in), dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
-  real, intent(in)       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
-  real, intent(inout)       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
   real       :: val !<
   !==================================================================
   ! physical (adjustable) parameters
@@ -64,7 +59,6 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !===================================================================
-#ifdef with_MPI_
       lmhalf = lm/2
 
       offset = 0
@@ -104,9 +98,8 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
       call mpi_alltoallv(sbuf(1,1,1,0), sz, soffset, my_real_type, &
                      yy(1,1,1,0),   sz, roffset, my_real_type, &
                      agcm_commwrld, ierr)
-#endif
   return
-end
+end subroutine spec_fwd_xfer2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -7,7 +7,7 @@
                         zrfl,zsfl,pressg,qlwc,                                &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,            &
                         clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
-                        clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
+                        clrfs,zfsubl,qcwvar,xlmtke,                           &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,           &
                         ipam,icosp,                                           &
                         rmixrol,smixrol,rrefrol,srefrol,                      &
@@ -244,62 +244,61 @@
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,lev)  :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,lev)  :: tf !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(out),   dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: svartke !<variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays.
   !
-  real, intent(inout), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays, under control of "ICOSP".
@@ -690,6 +689,22 @@
       zfrain (il,jk) = 0.
       clrfr  (il,jk) = 0.
       clrfs  (il,jk) = 0.
+      
+      aggrol (il,jk) = 0.
+      autrol (il,jk) = 0.
+      cndrol (il,jk) = 0.
+      deprol (il,jk) = 0.
+      evprol (il,jk) = 0.
+      frhrol (il,jk) = 0.
+      frkrol (il,jk) = 0.
+      frsrol (il,jk) = 0.
+      mltirol(il,jk) = 0.
+      mltsrol(il,jk) = 0.
+      raclrol(il,jk) = 0.
+      sacirol(il,jk) = 0.
+      saclrol(il,jk) = 0.
+      subrol (il,jk) = 0.
+      sedirol(il,jk) = 0.
       rainrol(il,jk) = 0.
       snowrol(il,jk) = 0.
     end do

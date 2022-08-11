@@ -6,8 +6,7 @@
 subroutine clouds18(ccld, cld, rh, clw, cic, &
                     wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                     shj,  dz,   qlwc, qiwc, t, h, &
-                    zclf, zcdn, sclf, scdn, slwc, &
-                    psfc, tcv, bcyload, &
+                    zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
                     il1, il2, ilg, lay, lev, ipam)
   !
   !     * apr 26/2018 - j.cole removed calculation of clwt, cict, cldt
@@ -83,7 +82,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real, intent(in), dimension(ilg,lay) :: slwc !< Variable description \f$[units]\f$
 
   real, intent(in), dimension(ilg) :: psfc !< Variable description \f$[units]\f$
-  real, intent(in), dimension(ilg) :: tcv !< Variable description \f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

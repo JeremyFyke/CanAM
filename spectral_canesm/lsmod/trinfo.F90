@@ -59,6 +59,7 @@
 !
   use psizes_19, only : ntrac
   use phys_parm_defs,   only: switch_gas_chem
+  use agcm_types_mod,   only: phys_dims
   use tracers_defs_mod, only: tracers_nml_input, tracers_inp_list,  &
                               max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
@@ -176,6 +177,7 @@
     write(6, *) "        STOPPING"
     call xit('TRINFO', -3)
   end if
+  phys_dims%ntrac = num_agcm_tracers
 
   ! * Print all the defined tracers and their set attributes out to log file,
   ! * and also write to the TRACERS_INFO output file for postprocessing

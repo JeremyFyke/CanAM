@@ -219,3 +219,117 @@
   iwtwat=1,
   iwtsic=2,
 /
+
+&phys_options
+!   ---- Set the use of solar variability.
+    with_solvar = .true.
+!   ---- Set the use of explosive volcanoes.
+    explvol = .true.
+!   ---- Set the (possible) use of modeling inland lakes.
+!   ---- It should not be set if not running with a lake tile and an abort condition in the
+!   ---- model also checks for this.
+    cslm = .true.
+!   ---- Set the use of McICA
+    use_mcica = .true.
+!   ---- Set the choice for surface albedo calculation (NOTE: mutually exclusive!).
+    salbtable = .true.
+    salbform1 = .false.
+!   ---- Use new snow albedo paramterization (defined) or CLASS 3.6 parameterization (undef)
+    isnoalb = .true.
+!   ---- Use PAM aerosol model.
+!   ---- Note:  "pla" switches between the bulk and PLA size distributions in CanAM. The bulk aerosol
+!   -----       scheme will always be used if pla is set to off.
+    pla = .false.
+!   ---- Use prognostic PAM aerosols.
+!   ---- Note:  "pam" turns the prognostic aerosol on ("pla" must be on)
+    pam = .false.
+
+!   ---- Set the saving of results for extra PLA output.
+    xtrapla1 = .false.
+    xtrapla2 = .false.
+
+!   ---- carbon cycle mode. I
+    carbon = .true.
+!   ---- Flag for using inverse calculation of emissions from concentrations
+!   ---- NOTE: Only active when "carbon" switch is!!!
+    specified_co2 = .true.
+    co2_mult = 1.0
+    co2_1ppy = .false.
+    co2_rev1ppy = .false.
+
+    emists = .true.
+
+!   ---- Include transient_aerosol_emissions model specific code in AGCM
+    transient_aerosol_emissions = .true.
+!   ---- Include transient_ozone_concentrations model specific code in AGCM
+    transient_ozone_concentrations = .true.
+
+!   ---- Set the saving of extra chemical diagnostic fields.
+    xtrachem = .true.
+!   ---- Set the saving of extra convective diagnostic fields.
+    xtraconv = .true.
+!   ---- Set the saving of extra cloud microphysics diagnostic fields.
+    xtrals = .false.
+!   ---- Set the saving of diagnostics for updated dust emission scheme.
+    xtradust = true.
+!   ---- Set the saving of results for aerosol optical calculations.
+    aodpth= .true.
+
+!   ---- Set saving of radiative flux profiles (all and clear-sky, up and down)
+!   ---- Note that it will also save flux profiles for diagnostics radiative
+!   ---- forcing calculations as well if "radforce" defined.
+    rad_flux_profs = .false.
+!   ---- Set the calculation and saving of radiative forcing fields
+    radforce = .false.
+
+    use_cosp = .false.
+
+!   ---- Use "effective" CFC11 concentrations that are representative of
+!   ---- a combination of CFC11 and a number of other GHGs whose effects
+!   ---- are not explicit in the model
+    cfc11_effective = .true.
+
+!   ---- Diagnostics to save the "right-hand side" tendencies
+! - Save the total tendency
+    tprhs = .false.
+    qprhs = .false.
+    uprhs = .false.
+    vprhs = .false.
+    xprhs = .false.
+
+! - Save the component tendencies
+    tprhsc = .false.
+    qprhsc = .false.
+    uprhsc = .false.
+    vprhsc = .false.
+    xprhsc = .false.
+
+!   ---- Saving of select arrays
+    x01 = .false.
+    x02 = .false.
+    x03 = .false.
+    x04 = .false.
+    x05 = .false.
+    x06 = .false.
+    x07 = .false.
+    x08 = .false.
+    x09 = .false.
+
+    mam = .false.
+    qconsav = .false.
+    xconsav = .false.
+    pfrc = .false.
+    cdncfrc = .false.
+    amradfrc = .false.
+    ssradfrc = .false.
+    dsradfrc = .false.
+    bcradfrc = .false.
+    ocradfrc = .false.
+    agcm_classic = .false.
+    specified_anncycle_co2_lowlev = .false.
+    decoupled_bgc_co2 = .false.
+    decoupled_rad_co2 = .false.
+
+    use_gem = .true.
+    canam_mach = .false.
+/

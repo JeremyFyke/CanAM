@@ -15,9 +15,11 @@
 #  define NTLD_DIM_   ntld
 #  define ICTEM_DIM_  ictem
 #  define ICTEM_DIM_PLUS_ONE  ictem+1
+#  define ICTEM_DIM_PLUS_TWO  ictem+2
 #  define ICAN_DIM_   ican
 #  define ICAN_DIM_PLUS_ONE ican+1
 #  define IGND_DIM_   ignd
+#  define NSLOPES_DIM_ 8
 #  define ISAINTT_DIM_ isaintt
 #  define KEXTT_DIM_  kextt
 #  define ISDUST_DIM_ isdust
@@ -77,13 +79,15 @@
 !   Defined in psizes_19
 #  define ICTEM_DIM_ 9
 #  define ICTEM_DIM_PLUS_ONE ICTEM_DIM_+1
+#  define ICTEM_DIM_PLUS_TWO ICTEM_DIM_+2
 #  define ICAN_DIM_ 4
 #  define ICAN_DIM_PLUS_ONE ICAN_DIM_+1
 #if defined agcm_classic
-#  define IGND_DIM_ 20
+#  define IGND_DIM_   20
 #else
-#  define IGND_DIM_ 3
+#  define IGND_DIM_    3
 #endif
+#  define NSLOPES_DIM_ 8
 #  define LEVOZC_DIM_ 24
 #  define LEVWF_DIM_ 6
 #  define LEVAIR_DIM_ 25

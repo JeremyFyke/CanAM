@@ -738,20 +738,25 @@ IF_BLOCK_END(switch_gas_chem)
 !
 !     * invariant.
 !
-  IF_BLOCK(options%agcm_classic)
-!   Hard-coded number of slope fractions to 8.
-    MKARR2DN(wetfrot,        wetfpak, ILG_DIM_, NTLD_DIM_)
-    MKARR3DN(wetsrot,        wetspak, ILG_DIM_, NTLD_DIM_, 8)
-  IF_BLOCK_ELSE
+IF_BLOCK(options%agcm_classic)
+    MKARR2DN(wetfrot,        wetfpat, ILG_DIM_, NTLD_DIM_)
+    MKARR3DN(wetsrot,        wetspat, ILG_DIM_, NTLD_DIM_, NSLOPES_DIM_)
+IF_BLOCK_ELSE
     MKARR1DN(wetfrow,        wetfpak, ILG_DIM_)
     MKARR1DN(wetsrow,        wetspak, ILG_DIM_)
-  IF_BLOCK_END(options%agcm_classic)
+IF_BLOCK_END(options%agcm_classic)
   MKARR1DN(lghtrow,        lghtpak, ILG_DIM_)
 !
 !     * time varying. read from ctem restart file. the 4-letter variables names are the same as those in ctem restart file
 !
+IF_BLOCK(options%agcm_classic)
+  MKARR4DN(soilcmasrot  ,  soilcmaspat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_PLUS_TWO, IGND_DIM_)
+  MKARR4DN(litrmassrot  ,  litrmasspat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_PLUS_TWO, IGND_DIM_)
+IF_BLOCK_ELSE
   MKARR3DN(soilcrot ,       soilcpat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_PLUS_ONE)
   MKARR3DN(litrcrot ,       litrcpat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_PLUS_ONE)
+IF_BLOCK_END(options%agcm_classic)
+
   MKARR3DN(rootcrot ,       rootcpat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_)
   MKARR3DN(stemcrot ,       stemcpat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_)
   MKARR3DN(gleafcrot,      gleafcpat, ILG_DIM_, NTLD_DIM_, ICTEM_DIM_)

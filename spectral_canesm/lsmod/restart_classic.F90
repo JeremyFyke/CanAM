@@ -247,7 +247,7 @@ subroutine restart_classic(in, lu, &
     end if
 
     ibuf(3) = nc4to8("CLTR")
-    call rpkphs4(lu,litrcpat, ntlcg,ibuf,lonsl,nlat,ilat,lev,lctemg,gll,ok)
+    call rpkphs4(lu,litrmasspat, ntlcg,ibuf,lonsl,nlat,ilat,lev,lctemg,gll,ok)
     if (.not.ok) then
       print *, '0BAD RESTART ORDER FOR FIELD: ',ibuf(3)
       call xit('RESTART_CLASSIC',-50)
@@ -282,7 +282,7 @@ subroutine restart_classic(in, lu, &
     end if
 
     ibuf(3) = nc4to8("CSOC")
-    call rpkphs4(lu,soilcpat, ntlcg,ibuf,lonsl,nlat,ilat,lev,lctemg,gll,ok)
+    call rpkphs4(lu,soilcmaspat, ntlcg,ibuf,lonsl,nlat,ilat,lev,lctemg,gll,ok)
     if (.not.ok) then
       print *, '0BAD RESTART ORDER FOR FIELD: ',ibuf(3)
       call xit('RESTART_CLASSIC',-50)
@@ -669,7 +669,7 @@ subroutine restart_classic(in, lu, &
     call wpkphs4(lu,litrmsmosspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("CLTR")
-    call wpkphs4(lu,litrcpat, ntlcg,ibuf,lonsl,nlat,ilat,ilev,lev,lctemg)
+    call wpkphs4(lu,litrmasspat, ntlcg,ibuf,lonsl,nlat,ilat,ilev,lev,lctemg)
 
     ibuf(3) = nc4to8("CMOS")
     call wpkphs4(lu,Cmossmaspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
@@ -684,7 +684,7 @@ subroutine restart_classic(in, lu, &
     call wpkphs4(lu,rootmass_spat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CSOC")
-    call wpkphs4(lu,soilcpat, ntlcg,ibuf,lonsl,nlat,ilat,ilev,lev,lctemg)
+    call wpkphs4(lu,soilcmaspat, ntlcg,ibuf,lonsl,nlat,ilat,ilev,lev,lctemg)
 
     ibuf(3) = nc4to8("CSTN")
     call wpkphs4(lu,stemmass_nspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)

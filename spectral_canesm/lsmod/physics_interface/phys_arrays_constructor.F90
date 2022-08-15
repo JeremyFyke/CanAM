@@ -16,12 +16,11 @@
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated
 
-#if defined(_DYNAMIC_ALLOCATION)
+#if !defined(_POINTER_ASSIGNMENT) && !defined(ECCCGEM)
 #  undef PHYARRDCL
 #  define ALLOC_
 #  undef ASSIGN_
 #  undef DEALLOC_
-#  include "memory_macros.h"
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION

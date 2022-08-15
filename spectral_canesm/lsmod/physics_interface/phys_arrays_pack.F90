@@ -25,13 +25,8 @@
 #undef ASSIGN_
 #undef POINT_
 #define PACK_
-#if defined(_DYNAMIC_ALLOCATION) || defined(_STATIC_ALLOCATION)
-#include "memory_macros.h"
+#if defined(_POINTER_ASSIGNMENT)
 #include "array_operations.inc"
-#include "phys_arrays.inc"
-#elif defined(_POINTER_ASSIGNMENT)
-#include "array_operations.inc"
-
 IF_BLOCK(options%explvol)
   MKSARR3DN(sw_ext_sa_row ,  sw_ext_sa_pak, ilg, levsa, nbs)
   MKSARR3DN(sw_ext_sa_rol ,  sw_ext_sa_pal, ilg, levsa, nbs)
@@ -53,8 +48,8 @@ IF_BLOCK(options%explvol)
   MKSARR2DN(pressure_sa_rol, pressure_sa_pal, ilg, levsa)
 IF_BLOCK_END(options%explvol)
 #else
-      stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
-           'for phys_arrays must be specified at compile time'
+#include "array_operations.inc"
+#include "phys_arrays.inc"
 #endif
 
   end subroutine phys_arrays_pack

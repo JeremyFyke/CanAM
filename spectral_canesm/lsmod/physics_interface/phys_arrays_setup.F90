@@ -29,18 +29,14 @@
 #undef PHYARRDCL
 #undef ALLOC_
 #undef DEALLOC_
-#if defined(_DYNAMIC_ALLOCATION) || defined(_STATIC_ALLOCATION)
-#define ASSIGN_
-#undef POINT_
-#elif defined(_POINTER_ASSIGNMENT)
+#if defined(_POINTER_ASSIGNMENT)
 #define POINT_
 #undef ASSIGN_
 #else
-      stop 'Memory model (_DYNAMIC_ALLOCATION, _STATIC_ALLOCATION, or _POINTER_ASSIGNMENT)\\'//&
-           'for phys_arrays must be specified at compile time'
+#define ASSIGN_
+#undef POINT_
 #endif
 
-#include "memory_macros.h"
 #include "array_operations.inc"
 #include "phys_arrays.inc"
 

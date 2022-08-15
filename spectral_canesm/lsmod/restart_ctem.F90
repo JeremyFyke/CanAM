@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -25,33 +23,13 @@ subroutine restart_ctem(in, lu, &
   !
   use psizes_19
   use compak
-#if (defined(pla) && defined(pam))
-      use compar
-#endif
   !
   implicit none
-  integer :: ibufbad
   integer, intent(in) :: in
-  integer :: itime
   integer, intent(in) :: khem
-  integer :: kk
-  integer :: klen
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: lctemx
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
-  integer :: nc4to8
-  integer :: ntlc
-  integer :: ntlc1
-  !
-  !     * common block to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
-  integer, dimension(8) :: jbuf !<
   integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
   integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
   integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
@@ -65,6 +43,18 @@ subroutine restart_ctem(in, lu, &
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
+
+  integer :: ibufbad
+  integer :: itime
+  integer :: kk
+  integer :: klen
+  integer :: lctemx
+  integer :: nc4to8
+  integer :: ntlc
+  integer :: ntlc1
+  !
+
+  integer, dimension(8) :: jbuf !<
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -453,7 +443,7 @@ subroutine restart_ctem(in, lu, &
   end if
 
   return
-end
+end subroutine restart_ctem
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

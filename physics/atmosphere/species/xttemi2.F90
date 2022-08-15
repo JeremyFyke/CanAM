@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
-                   fbbcrow,fairrow,pressg,dshj,zf,zfs,ztmst,levwf, &
-                   levair,il1,il2,lev,ilg,ilev,ntrac)
+subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
+                   fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, levwf, &
+                   levair, il1, il2, ilg, ilev, ntrac)
   !
   !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
   !     *               m.lazare.    - initialize llow and lhgh to
@@ -24,7 +24,6 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$

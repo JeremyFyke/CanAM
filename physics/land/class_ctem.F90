@@ -1,4 +1,3 @@
-#include "cppdef_config.h"
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -114,12 +113,12 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     * Mar 17/2020 - E. Chan.    - Land component split out from sfcproc2.
   !
   use psizes_19
-  use phys_parm_defs, only : ap_drngat, switch_gas_chem
-  use classw_mod, only : classw
-  use phys_consts, only : daylnt
-  use hydcon, only : rhow, rhoice, clhmlt, tcsand
+  use phys_parm_defs,  only : ap_drngat, switch_gas_chem
+  use classw_mod,      only : classw
+  use phys_consts,     only : daylnt
+  use hydcon,          only : rhow, rhoice, clhmlt, tcsand
   use chem_params_mod, only : nvdep
-  use vdep_mod, only : vdep2
+  use vdep_mod,        only : vdep2
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -577,7 +576,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilgm) :: pregat !<
 
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
-  
+
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, dimension(ilg,nvdep), intent(inout) :: vddprow
@@ -1031,161 +1030,159 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-!
-! * ctem gathered fields.
-!
-real, dimension(ilgm,ican,ignd) :: rmatcgat !<
-real, dimension(ilgm,ictem,ignd) :: rtctmgat !<
+  !     * ctem gathered fields (exist only if running ctem).
+  !
+  real, dimension(ilgm,ican,ignd) :: rmatcgat !<
+  real, dimension(ilgm,ictem,ignd) :: rtctmgat !<
 
-real :: cfcangat(ilgm,ican) !<
-real :: calvcgat(ilgm,ican) !<
-real :: calicgat(ilgm,ican) !<
+  real :: cfcangat(ilgm,ican) !<
+  real :: calvcgat(ilgm,ican) !<
+  real :: calicgat(ilgm,ican) !<
 
-real :: ailcgat (ilgm,ican) !<
-real :: paicgat (ilgm,ican) !<
-real :: slaicgat(ilgm,ican) !<
-real :: zolncgat(ilgm,ican) !<
-real :: cmascgat(ilgm,ican) !<
+  real :: ailcgat (ilgm,ican) !<
+  real :: paicgat (ilgm,ican) !<
+  real :: slaicgat(ilgm,ican) !<
+  real :: zolncgat(ilgm,ican) !<
+  real :: cmascgat(ilgm,ican) !<
 
-real :: fcancgat (ilgm,ictem) !<
-real :: todfcgat (ilgm,ictem) !<
-real :: ailcggat (ilgm,ictem) !<
-real :: slaigat  (ilgm,ictem) !<
-real :: co2cg1gat(ilgm,ictem) !<
-real :: co2cg2gat(ilgm,ictem) !<
-real :: co2cs1gat(ilgm,ictem) !<
-real :: co2cs2gat(ilgm,ictem) !<
+  real :: fcancgat (ilgm,ictem) !<
+  real :: todfcgat (ilgm,ictem) !<
+  real :: ailcggat (ilgm,ictem) !<
+  real :: slaigat  (ilgm,ictem) !<
+  real :: co2cg1gat(ilgm,ictem) !<
+  real :: co2cg2gat(ilgm,ictem) !<
+  real :: co2cs1gat(ilgm,ictem) !<
+  real :: co2cs2gat(ilgm,ictem) !<
 
-real :: cfluxcsgat(ilgm) !<
-real :: cfluxcggat(ilgm) !<
-!
-!     * input fields to main ctem routine from average over
-!     * coupling period of previous coupling cycle.
-!
-real :: tbargtl  (ilgm,ignd) !<
-real :: tbarcgtl (ilgm,ignd) !<
-real :: tbarcsgtl(ilgm,ignd) !<
-real :: tbarggtl (ilgm,ignd) !<
-real :: tbargsgtl(ilgm,ignd) !<
-real :: thliqcgtl(ilgm,ignd) !<
-real :: thliqggtl(ilgm,ignd) !<
-real :: thicecgtl(ilgm,ignd) !<
-!
-real :: ancsgtl  (ilgm,ictem) !<
-real :: ancggtl  (ilgm,ictem) !<
-real :: rmlcsgtl (ilgm,ictem) !<
-real :: rmlcggtl (ilgm,ictem) !<
-!
-real :: tagtl    (ilgm) !<
-real :: fsnowgtl (ilgm) !<
-real :: tcanogtl (ilgm) !<
-real :: tcansgtl (ilgm) !<
-!
-!     * input/output fields from main ctem routine.
-!
-real    :: soilcgat (ilgm,ictemp1) !<
-real    :: litrcgat (ilgm,ictemp1) !<
-real    :: rootcgat (ilgm,ictem) !<
-real    :: stemcgat (ilgm,ictem) !<
-real    :: gleafcgat(ilgm,ictem) !<
-real    :: bleafcgat(ilgm,ictem) !<
-real    :: fallhgat (ilgm,ictem) !<
-real    :: growtgat (ilgm,ictem) !<
-real    :: lastrgat (ilgm,ictem) !<
-real    :: lastsgat (ilgm,ictem) !<
-real    :: thisylgat(ilgm,ictem) !<
-real    :: stemhgat (ilgm,ictem) !<
-real    :: roothgat (ilgm,ictem) !<
-real    :: rootdgat (ilgm,ictem) !<
-real    :: ailcbgat (ilgm,ictem) !<
-real    :: bmasvgat (ilgm,ictem) !<
-real    :: veghgat  (ilgm,ictem) !<
+  real :: cfluxcsgat(ilgm) !<
+  real :: cfluxcggat(ilgm) !<
+  !
+  !     * input fields to main ctem routine from average over
+  !     * coupling period of previous coupling cycle.
+  !
+  real :: tbargtl  (ilgm,ignd) !<
+  real :: tbarcgtl (ilgm,ignd) !<
+  real :: tbarcsgtl(ilgm,ignd) !<
+  real :: tbarggtl (ilgm,ignd) !<
+  real :: tbargsgtl(ilgm,ignd) !<
+  real :: thliqcgtl(ilgm,ignd) !<
+  real :: thliqggtl(ilgm,ignd) !<
+  real :: thicecgtl(ilgm,ignd) !<
+  !
+  real :: ancsgtl  (ilgm,ictem) !<
+  real :: ancggtl  (ilgm,ictem) !<
+  real :: rmlcsgtl (ilgm,ictem) !<
+  real :: rmlcggtl (ilgm,ictem) !<
+  !
+  real :: tagtl    (ilgm) !<
+  real :: fsnowgtl (ilgm) !<
+  real :: tcanogtl (ilgm) !<
+  real :: tcansgtl (ilgm) !<
+  !
+  !     * input/output fields from main ctem routine.
+  !
+  real    :: soilcgat (ilgm,ictemp1) !<
+  real    :: litrcgat (ilgm,ictemp1) !<
+  real    :: rootcgat (ilgm,ictem) !<
+  real    :: stemcgat (ilgm,ictem) !<
+  real    :: gleafcgat(ilgm,ictem) !<
+  real    :: bleafcgat(ilgm,ictem) !<
+  real    :: fallhgat (ilgm,ictem) !<
+  real    :: growtgat (ilgm,ictem) !<
+  real    :: lastrgat (ilgm,ictem) !<
+  real    :: lastsgat (ilgm,ictem) !<
+  real    :: thisylgat(ilgm,ictem) !<
+  real    :: stemhgat (ilgm,ictem) !<
+  real    :: roothgat (ilgm,ictem) !<
+  real    :: rootdgat (ilgm,ictem) !<
+  real    :: ailcbgat (ilgm,ictem) !<
+  real    :: bmasvgat (ilgm,ictem) !<
+  real    :: veghgat  (ilgm,ictem) !<
 
-integer :: posphgat (ilgm,ictem) !<
-integer :: leafsgat (ilgm,ictem) !<
-integer :: tempcgat (ilgm,2) !<
-!
-real :: cveggat(ilgm) !<
-real :: cdebgat(ilgm) !<
-real :: chumgat(ilgm) !<
-real :: claigat(ilgm) !<
-real :: cfnpgat(ilgm) !<
-real :: cfnegat(ilgm) !<
-real :: cfrvgat(ilgm) !<
-real :: cfgpgat(ilgm) !<
-real :: cfnbgat(ilgm) !<
-real :: cffvgat(ilgm) !<
-real :: cffdgat(ilgm) !<
-real :: cflvgat(ilgm) !<
-real :: cfldgat(ilgm) !<
-real :: cflhgat(ilgm) !<
-real :: cbrngat(ilgm) !<
-real :: cfrhgat(ilgm) !<
-real :: cfhtgat(ilgm) !<
-real :: cflfgat(ilgm) !<
-real :: cfrdgat(ilgm) !<
-real :: cfrggat(ilgm) !<
-real :: cfrmgat(ilgm) !<
-real :: cvglgat(ilgm) !<
-real :: cvgsgat(ilgm) !<
-real :: cvgrgat(ilgm) !<
-real :: cfnlgat(ilgm) !<
-real :: cfnsgat(ilgm) !<
-real :: cfnrgat(ilgm) !<
-real :: ch4hgat(ilgm) !<
-real :: ch4ngat(ilgm) !<
-real :: wfragat(ilgm) !<
-real :: cw1dgat(ilgm) !<
-real :: cw2dgat(ilgm) !<
-real :: fcolgat(ilgm) !<
-real :: areagat(ilgm) !<
-!
-real :: wetfgat(ilgm) !<
-real :: wetsgat(ilgm) !<
-real :: lghtgat(ilgm) !<
-!
-!     * ctem pft fractions.
-!
-real :: prefgat (ilgm,ictem) !<
-real :: newfgat (ilgm,ictem) !<
-!
-!     * internal work fields for main ctem subroutine.
-!
-real :: pfcancmx(ilgm,ictem) !<
-real :: nfcancmx(ilgm,ictem) !<
-real :: tltrleaf(ilgm,ictem) !<
-real :: tltrroot(ilgm,ictem) !<
-real :: tltrstem(ilgm,ictem) !<
-real :: leaflitr(ilgm,ictem) !<
-real :: roottemp(ilgm,ictem) !<
+  integer :: posphgat (ilgm,ictem) !<
+  integer :: leafsgat (ilgm,ictem) !<
+  integer :: tempcgat (ilgm,2) !<
+  !
+  real :: cveggat(ilgm) !<
+  real :: cdebgat(ilgm) !<
+  real :: chumgat(ilgm) !<
+  real :: claigat(ilgm) !<
+  real :: cfnpgat(ilgm) !<
+  real :: cfnegat(ilgm) !<
+  real :: cfrvgat(ilgm) !<
+  real :: cfgpgat(ilgm) !<
+  real :: cfnbgat(ilgm) !<
+  real :: cffvgat(ilgm) !<
+  real :: cffdgat(ilgm) !<
+  real :: cflvgat(ilgm) !<
+  real :: cfldgat(ilgm) !<
+  real :: cflhgat(ilgm) !<
+  real :: cbrngat(ilgm) !<
+  real :: cfrhgat(ilgm) !<
+  real :: cfhtgat(ilgm) !<
+  real :: cflfgat(ilgm) !<
+  real :: cfrdgat(ilgm) !<
+  real :: cfrggat(ilgm) !<
+  real :: cfrmgat(ilgm) !<
+  real :: cvglgat(ilgm) !<
+  real :: cvgsgat(ilgm) !<
+  real :: cvgrgat(ilgm) !<
+  real :: cfnlgat(ilgm) !<
+  real :: cfnsgat(ilgm) !<
+  real :: cfnrgat(ilgm) !<
+  real :: ch4hgat(ilgm) !<
+  real :: ch4ngat(ilgm) !<
+  real :: wfragat(ilgm) !<
+  real :: cw1dgat(ilgm) !<
+  real :: cw2dgat(ilgm) !<
+  real :: fcolgat(ilgm) !<
+  real :: areagat(ilgm) !<
+  !
+  real :: wetfgat(ilgm) !<
+  real :: wetsgat(ilgm) !<
+  real :: lghtgat(ilgm) !<
+  !
+  !     * ctem pft fractions.
+  !
+  real :: prefgat (ilgm,ictem) !<
+  real :: newfgat (ilgm,ictem) !<
+  !
+  !     * internal work fields for main ctem subroutine.
+  !
+  real :: pfcancmx(ilgm,ictem) !<
+  real :: nfcancmx(ilgm,ictem) !<
+  real :: tltrleaf(ilgm,ictem) !<
+  real :: tltrroot(ilgm,ictem) !<
+  real :: tltrstem(ilgm,ictem) !<
+  real :: leaflitr(ilgm,ictem) !<
+  real :: roottemp(ilgm,ictem) !<
 
-real :: rml     (ilgm) !<
-real :: rmr     (ilgm) !<
-real :: rms     (ilgm) !<
-real :: probfire(ilgm) !<
-real :: hetrores(ilgm) !<
-real :: soilresp(ilgm) !<
-!
-!     * internal work fields for accumulating diurnal-average
-!     * fields to be used at next timestep for class.
-!
-real :: ancggat (ilgm,ictem) !<
-real :: ancsgat (ilgm,ictem) !<
-real :: rmlcggat(ilgm,ictem) !<
-real :: rmlcsgat(ilgm,ictem) !<
-!
-!     * other internal work fields for ctem.
-!
-real :: xdiffus(ilgm) !<
-real :: fracsum(ilgm) !<
-real :: popdin(ilgm) !<
-!
-!     * internal work arrays for ctem passed between classa and classt.
-!
-real :: ailcgsgat(ilgm,ictem) !<
-real :: fcancggat(ilgm,ictem) !<
-real :: fcancsgat(ilgm,ictem) !<
-!
+  real :: rml     (ilgm) !<
+  real :: rmr     (ilgm) !<
+  real :: rms     (ilgm) !<
+  real :: probfire(ilgm) !<
+  real :: hetrores(ilgm) !<
+  real :: soilresp(ilgm) !<
+  !
+  !     * internal work fields for accumulating diurnal-average
+  !     * fields to be used at next timestep for class.
+  !
+  real :: ancggat (ilgm,ictem) !<
+  real :: ancsgat (ilgm,ictem) !<
+  real :: rmlcggat(ilgm,ictem) !<
+  real :: rmlcsgat(ilgm,ictem) !<
+  !
+  !     * other internal work fields for ctem.
+  !
+  real :: xdiffus(ilgm) !<
+  real :: fracsum(ilgm) !<
+  real :: popdin(ilgm) !<
+  !
+  !     * internal work arrays for ctem passed between classa and classt.
+  !
+  real :: ailcgsgat(ilgm,ictem) !<
+  real :: fcancggat(ilgm,ictem) !<
+  real :: fcancsgat(ilgm,ictem) !<
 #include "ctem_time.h"
   !
   !     * additional control switches. "IDISP" controls whether a canopy
@@ -1364,7 +1361,7 @@ real :: fcancsgat(ilgm,ictem) !<
 
     qfnrol=0.0 ; qfvfrol=0.0
 !
-!          * zero out internal work fields for main ctem subroutine.
+!    * zero out internal work fields for main ctem subroutine.
 !
     pfcancmx =0. ;   nfcancmx=0.
     tltrleaf =0  ;   tltrroot=0. ;  tltrstem=0.
@@ -1868,7 +1865,7 @@ real :: fcancsgat(ilgm,ictem) !<
         else
           ancsgtl (k,l)=ancsgtl (k,l) + ancsgat (k,l)*delt/daylnt
           ancggtl (k,l)=ancggtl (k,l) + ancggat (k,l)*delt/daylnt
-          rmlcsgtl(k,l)=rmlcsgtl(k,l) + rmlcsgat(k,l)*delt/daylnt 
+          rmlcsgtl(k,l)=rmlcsgtl(k,l) + rmlcsgat(k,l)*delt/daylnt
           rmlcggtl(k,l)=rmlcggtl(k,l) + rmlcggat(k,l)*delt/daylnt
         end if
       end do
@@ -2168,45 +2165,45 @@ real :: fcancsgat(ilgm,ictem) !<
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
                  cdmgat, qggat,  hfsgat, qfsgat, fngat)
-
+    !
     call ctems (rmatcrot,rtctmrot, &
-                ailcrot,paicrot,slaicrot, &
-                fcancrot,todfcrot,ailcgrot,slairot, &
-                cfcanrot,calvcrot,calicrot, &
-                zolncrot,cmascrot, &
-                cfluxcgrot,cfluxcsrot, &
-                co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
-                tartl,fsnowrtl,tcanortl,tcansrtl, &
-                tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
-                tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
-                ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
-                soilcrot,litrcrot,rootcrot,stemcrot, &
-                gleafcrot,bleafcrot,fallhrot,posphrot, &
-                leafsrot,growtrot,lastrrot,lastsrot, &
-                thisylrot,stemhrot,roothrot,tempcrot, &
-                ailcbrot,bmasvrot,veghrot,rootdrot, &
-                cvegrot,cdebrot,chumrot,fcolrot, &
-                prefrot,newfrot, &
-                ilmos,jlmos, &
-                nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
-                rmatcgat,rtctmgat, &
-                ailcgat,paicgat,slaicgat, &
-                fcancgat,todfcgat,ailcggat,slaigat, &
-                cfcangat,calvcgat,calicgat, &
-                zolncgat,cmascgat, &
-                cfluxcggat,cfluxcsgat, &
-                co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
-                tagtl,fsnowgtl,tcanogtl,tcansgtl, &
-                tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
-                tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
-                ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
-                soilcgat,litrcgat,rootcgat,stemcgat, &
-                gleafcgat,bleafcgat,fallhgat,posphgat, &
-                leafsgat,growtgat,lastrgat,lastsgat, &
-                thisylgat,stemhgat,roothgat,tempcgat, &
-                ailcbgat,bmasvgat,veghgat,rootdgat, &
-                cveggat,cdebgat,chumgat,fcolgat, &
-                prefgat,newfgat)
+           ailcrot,paicrot,slaicrot, &
+           fcancrot,todfcrot,ailcgrot,slairot, &
+           cfcanrot,calvcrot,calicrot, &
+           zolncrot,cmascrot, &
+           cfluxcgrot,cfluxcsrot, &
+           co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
+           tartl,fsnowrtl,tcanortl,tcansrtl, &
+           tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
+           tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
+           ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
+           soilcrot,litrcrot,rootcrot,stemcrot, &
+           gleafcrot,bleafcrot,fallhrot,posphrot, &
+           leafsrot,growtrot,lastrrot,lastsrot, &
+           thisylrot,stemhrot,roothrot,tempcrot, &
+           ailcbrot,bmasvrot,veghrot,rootdrot, &
+           cvegrot,cdebrot,chumrot,fcolrot, &
+           prefrot,newfrot, &
+           ilmos,jlmos, &
+           nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
+           rmatcgat,rtctmgat, &
+           ailcgat,paicgat,slaicgat, &
+           fcancgat,todfcgat,ailcggat,slaigat, &
+           cfcangat,calvcgat,calicgat, &
+           zolncgat,cmascgat, &
+           cfluxcggat,cfluxcsgat, &
+           co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
+           tagtl,fsnowgtl,tcanogtl,tcansgtl, &
+           tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
+           tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
+           ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
+           soilcgat,litrcgat,rootcgat,stemcgat, &
+           gleafcgat,bleafcgat,fallhgat,posphgat, &
+           leafsgat,growtgat,lastrgat,lastsgat, &
+           thisylgat,stemhgat,roothgat,tempcgat, &
+           ailcbgat,bmasvgat,veghgat,rootdgat, &
+           cveggat,cdebgat,chumgat,fcolgat, &
+           prefgat,newfgat)
 !
 !   * zero out urban fields for {cfcan,calvc,calic}.
 !   * these are always zero **for now**.

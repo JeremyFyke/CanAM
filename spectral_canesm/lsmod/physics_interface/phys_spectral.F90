@@ -32,7 +32,7 @@ module phys_arrays_mod
 !! For static allocation, nothing is done.
   subroutine constructor( self )
 ! Dimensions that are defined in other modules
-    use compar,    only : nrmfld, isaintt, kextt, isdust, isdiag, isdnum, kintt, isaintt
+    use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,    only : lonsz
     use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm
     use rdmod,     only : nbs, nbl

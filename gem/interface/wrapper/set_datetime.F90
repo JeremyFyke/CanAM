@@ -3,7 +3,6 @@
 !!
 !! @author Routine author name(s)
 !
-#include "cppdef_config.h"
 
  subroutine set_datetime (F_stepcount, F_dt)
    use phy_options, only: jdateo, &
@@ -14,6 +13,7 @@
    use msizes
    use em_scenarios_defs, only : interp_ghgts
    use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
+   use agcm_types_mod, only : options => phys_options
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
@@ -111,14 +111,14 @@
 !      call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 !   end if
 
-#if defined (with_solvar)
+   if (options%with_solvar) then
 !
 !     * interpolate solar constant variability to current time step.
 !
-   steps_this_year=mod(F_stepcount,nint(steps_per_year))
-   curr_time = year + steps_this_year/steps_per_year
-   call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
-#endif
+      steps_this_year=mod(F_stepcount,nint(steps_per_year))
+      curr_time = year + steps_this_year/steps_per_year
+      call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
+   end if
 !
 
    if (first_call_L) then

@@ -18,7 +18,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
                    asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
                    ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
-                   ials, nbs, isnoalb, igl, ncount)
+                   ials, nbs, isnoalb, igl)
   !
   !=======================================================================
   !     * apr 06/18 - m.mackay.   - reset sniceh if ice has completely melted
@@ -98,12 +98,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sniceh !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: roficeh !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: expw !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: expw !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: tke !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: delu !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: gred !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tsed !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sno !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
@@ -128,7 +128,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   integer, intent(in) :: igl !< Variable description\f$[units]\f$
-  integer, intent(in) :: ncount !< Variable description\f$[units]\f$
   !
   ! ----* input fields *------------------------------------------------
   !
@@ -309,7 +308,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, dimension(ilg) :: spcn
   real, dimension(ilg) :: tspcn
   !
-  real, dimension(ilg) :: qmelt
   real, dimension(ilg) :: rhomax
   real, dimension(ilg) :: ralb
   real, dimension(ilg) :: wlost
@@ -393,12 +391,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer :: jmix
   integer :: jmixp1
   integer :: isnow !< Variable description\f$[units]\f$
-  integer :: irstrt !< Variable description\f$[units]\f$
   real :: z
-  real :: day
-  real :: decl
-  real :: hour
-  real :: tke_old
   real :: zbot
   real :: tbot
   real :: wedb
@@ -438,7 +431,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real :: hcpsed
   real :: dsed
   real :: fflxsed
-  real :: icemass
   real :: icecap
   real :: pore
   real :: massl
@@ -449,8 +441,6 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real :: ice0
   real :: bblfac
   real :: mass
-  real :: tc0
-  real :: rho0
   real :: rhoiw
   real :: icetop
   real :: icebot

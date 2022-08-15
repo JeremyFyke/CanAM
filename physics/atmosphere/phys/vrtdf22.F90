@@ -3,24 +3,22 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
-                   utg,    vtg, &
-                   ufsirol,vfsirol,ufsorol,vfsorol, &
-                   ufsrol, vfsrol,    ufs,    vfs, &
-                   ufsinst, vfsinst, &
-                   almx,   almc,   pbltrow, uerol,  ilmorol,  &
-                   cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
+subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
+                   ufsirol,vfsirol, ufsorol, vfsorol, &
+                   ufsrol, vfsrol,  ufs,     vfs,    ufsinst, vfsinst, &
+                   almx,   almc,    pbltrow, uerol,  ilmorol,  &
+                   cndrol, deprol,  wsub,    rkmrol, rkhrol,  rkqrol, &
                    !
                    !    -------------- outputs or updated inputs are above this line,
                    !    -------------- inputs are below.
                    !
                    gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
                    gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                   farerot, pressg,    zspd,   flnd, &
-                   cqfxrow,chfxrow,utendcv,vtendcv, &
-                   utendgw,vtendgw,   tsgb,     tf,    sgj, &
-                   sgbj, shtxkj,  shxkj,   shtj, &
-                   shj,   dsgj,   dshj,   cvsg,  zclfc, &
+                   farerot, pressg,    zspd,    flnd, &
+                   cqfxrow, chfxrow,   tsgb,    tf,    &
+                   utendcv, vtendcv,   utendgw, vtendgw, &
+                   sgj,    sgbj,   shtxkj,  shxkj, shtj, &
+                   shj,    dsgj,   dshj,    cvsg,  zclfc, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
                    ilev,    lev,   ntrac,   ipam, &
@@ -366,14 +364,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,ilev)  :: rkh
   real  ,  dimension(ilg,ilev)  :: zf
   real  ,  dimension(ilg,ilev)  :: p
-  real  ,  dimension(ilg,ilev)  :: rdz
   real  ,  dimension(ilg,ilev)  :: chi
   real  ,  dimension(ilg,ilev)  :: z
   real  ,  dimension(ilg,ilev)  :: qt
   real  ,  dimension(ilg,ilev)  :: rrl
   real  ,  dimension(ilg,ilev)  :: hmn
-  real  ,  dimension(ilg,ilev)  :: ql
-  real  ,  dimension(ilg,ilev)  :: dst
   real  ,  dimension(ilg,ilev)  :: sigma
   real  ,  dimension(ilg,ilev)  :: dsr
   real  ,  dimension(ilg,ilev)  :: cpm
@@ -390,7 +385,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg,ilev)  :: wsubx
   real  ,  dimension(ilg,ntrac) :: xint
   real  ,  dimension(ilg,ntrac) :: sxflx
-  real  ,  dimension(ilg,ntrac) :: xref
 
   real  ,  dimension(ilg)   :: gt
   real  ,  dimension(ilg)   :: qg
@@ -414,8 +408,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   real  ,  dimension(ilg)   :: heat
   real  ,  dimension(ilg)   :: raus
   real  ,  dimension(ilg)   :: vint
-  real  ,  dimension(ilg)   :: xinglf
-  real  ,  dimension(ilg)   :: tvref
   real  ,  dimension(ilg)   :: cdvlt
   real  ,  dimension(ilg)   :: zer
   real  ,  dimension(ilg)   :: un
@@ -542,7 +534,6 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
   !     * over water or ice.
   !
   real    :: ttt
-  real    :: uuu
   real    :: esw
   real    :: esi
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3

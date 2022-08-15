@@ -7,9 +7,9 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
                     zspdsbs,ustarbs,suz0row,pdsfrow, &
                     spotrow,st01row,st02row,st03row,st04row,st06row, &
                     st13row,st14row,st15row,st16row,st17row, &
-                    esdrow,xemis,idua,iduc,saverad,isvdust, &
+                    esdrow,xemis,idua,iduc,lsvdust, &
                     uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
-                    duwdrow,dustrow,duthrow,usmkrow, &
+                    du_wind,ustar_d,du_th,ustar_acrit, &
                     ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
   !
   !     * this routine calculates the surface dust emission flux
@@ -51,9 +51,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
-  integer, intent(in) :: isvdust
   integer, intent(in) :: ntrac
-  real, intent(in) :: saverad
+  logical, intent(in) :: lsvdust
   real, intent(in) :: ztmst
   !
   !      * i/o fields.
@@ -80,17 +79,17 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   real, intent(in), dimension(ilg) :: st15row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: st16row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: duwdrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: usmkrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dustrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: duthrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: du_wind !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ustar_acrit !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ustar_d !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: du_th !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -119,10 +118,6 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   real, dimension(ntrace) :: dbmax
   real, dimension(ilg) :: barefrac
   real, dimension(ilg) :: dust_mask
-  real, dimension(ilg) :: ustar_d
-  real, dimension(ilg) :: du_wind
-  real, dimension(ilg) :: du_th
-  real, dimension(ilg) :: ustar_acrit
   real, dimension(ilg) :: duz01
   real, dimension(ilg) :: duz02
   !
@@ -691,31 +686,22 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
       xemis(il,ilev,idua) = xemis(il,ilev,idua) + flux_ai(il) * fac
       xemis(il,ilev,iduc) = xemis(il,ilev,iduc) + flux_ci(il) * fac
       !
-      if (isvdust > 0) then
-        esdrow (il) = esdrow (il) + flux_ai(il) * flndrow(il) * saverad
-        esdrow (il) = esdrow (il) + flux_ci(il) * flndrow(il) * saverad
+      if (lsvdust) then
+        esdrow (il) = flux_ai(il) * flndrow(il)
+        esdrow (il) = esdrow (il) + flux_ci(il) * flndrow(il)
         !
-        fallrow(il) = fallrow(il) + fluxall(il) * flndrow(il) * saverad
-        fa10row(il) = fa10row(il) + fluxa10(il) * flndrow(il) * saverad
-        fa2row(il) = fa2row (il) + fluxa2 (il) * flndrow(il) * saverad
-        fa1row(il) = fa1row (il) + fluxa1 (il) * flndrow(il) * saverad
+        fallrow(il) = fluxall(il) * flndrow(il)
+        fa10row(il) = fluxa10(il) * flndrow(il)
+        fa2row(il) = fluxa2 (il) * flndrow(il)
+        fa1row(il) = fluxa1 (il) * flndrow(il)
         !
       end if
-      !        write(0,*) il,saverad,xemis(il,ilev,idua)
+      !        write(0,*) il,xemis(il,ilev,idua)
       !        write(0,*) il,xemis(il,ilev,idua),xemis(il,ilev,iduc),
-      !     &         flux_ai(il),flux_ci(il),fac,esdrow(il),saverad
+      !     &         flux_ai(il),flux_ci(il),fac,esdrow(il)
       !       write(0,*) "dustem: ",il,fac,ztmst,grav
       !
     end if ! (dust_mask and c_eff)
-    !
-    !       ! save dust wind components
-    !
-    if (isvdust > 0) then
-      duwdrow(il) = duwdrow(il) + du_wind(il) * saverad
-      dustrow(il) = dustrow(il) + ustar_d(il) * saverad
-      duthrow(il) = duthrow(il) + du_th(il) * saverad
-      usmkrow(il) = usmkrow(il) + ustar_acrit(il) * saverad
-    end if
     !
   end do ! il
   !

@@ -19,30 +19,32 @@ module ghgts_defs
   !-------------------------------------------------------------
   implicit none
   !--- counters to indicate the number of values in each array
-  integer :: n_co2_scn !<
-  integer :: n_ch4_scn !<
-  integer :: n_n2o_scn !<
-  integer :: n_f11_scn !<
-  integer :: n_f12_scn !<
-  integer :: n_f113_scn !<
-  integer :: n_f114_scn !<
+  integer :: n_co2_scn = 0 !<
+  integer :: n_ch4_scn = 0 !<
+  integer :: n_n2o_scn = 0 !<
+  integer :: n_f11_scn = 0 !<
+  integer :: n_f12_scn = 0 !<
+  integer :: n_f113_scn = 0 !<
+  integer :: n_f114_scn = 0 !<
 
   !--- allocate enough space for 800 years of monthly values
+  !--- initialize all arrays to zero
+
   integer, parameter :: max_ghg_scn=9602 !<
-  real   , dimension(max_ghg_scn) :: co2_scn !<
-  real*8 , dimension(max_ghg_scn) :: co2_scn_time !<
-  real   , dimension(max_ghg_scn) :: ch4_scn !<
-  real*8 , dimension(max_ghg_scn) :: ch4_scn_time !<
-  real   , dimension(max_ghg_scn) :: n2o_scn !<
-  real*8 , dimension(max_ghg_scn) :: n2o_scn_time !<
-  real   , dimension(max_ghg_scn) :: f11_scn !<
-  real*8 , dimension(max_ghg_scn) :: f11_scn_time !<
-  real   , dimension(max_ghg_scn) :: f12_scn !<
-  real*8 , dimension(max_ghg_scn) :: f12_scn_time !<
-  real   , dimension(max_ghg_scn) :: f113_scn !<
-  real*8 , dimension(max_ghg_scn) :: f113_scn_time !<
-  real   , dimension(max_ghg_scn) :: f114_scn !<
-  real*8 , dimension(max_ghg_scn) :: f114_scn_time !<
+  real   , dimension(max_ghg_scn) :: co2_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: co2_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: ch4_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: ch4_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: n2o_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: n2o_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: f11_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: f11_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: f12_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: f12_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: f113_scn = 0.0!<
+  real*8 , dimension(max_ghg_scn) :: f113_scn_time = 0.0 !<
+  real   , dimension(max_ghg_scn) :: f114_scn = 0.0 !<
+  real*8 , dimension(max_ghg_scn) :: f114_scn_time = 0.0 !<
 
   !--- these arrays hold the variables that might be read in
   !--- from a file.

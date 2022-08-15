@@ -4,7 +4,6 @@
 #undef MKARR2DN
 #undef MKARR3DN
 #undef MKARR4DN
-#undef MKARR5DN
 #undef MKSARR2DN
 #undef MKSARR3DN
 #undef MKINTARR
@@ -25,7 +24,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) real, dimension(:,:,:,:,:), ALLOCABLE_ :: PNAME
 #    define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), ALLOCABLE_ :: PNAME
 #    define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), ALLOCABLE_ :: PNAME
 
@@ -37,7 +35,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(NI,NK) :: PNAME
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(NI,NK,NN) :: PNAME
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(NI,NK,NN,NM) :: PNAME
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) real, dimension(NI,NK,NN,NM,NP) :: PNAME
 #    define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(NI,NK) :: PNAME
 #    define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(NI,NK,NN) :: PNAME
 
@@ -58,7 +55,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:)
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:,:)
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:,:,:)
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:,:,:,:)
 #    define MKINTARR(PNAME,PTAR,NI,NK) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:)
 #    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) nullify(self%PNAME); self%PNAME => PTAR(ioff1:ioff2,:,:)
 
@@ -70,7 +66,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) self%PNAME(il1:il2,1:NK) = PTAR(ioff+il1:ioff+il2,:)
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) self%PNAME(il1:il2,1:NK,1:NN) = PTAR(ioff+il1:ioff+il2,:,:)
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) self%PNAME(il1:il2,1:NK,1:NN,1:NM) = PTAR(ioff+il1:ioff+il2,:,:,:)
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) self%PNAME(il1:il2,1:NK,1:NN,1:NM,1:NP) = PTAR(ioff+il1:ioff+il2,:,:,:,:)
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) self%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) self%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)
 #    define MKINTARR(PNAME,PTAR,NI,NK) self%PNAME(il1:il2,1:NK) = PTAR(ioff+il1:ioff+il2,:)
@@ -81,7 +76,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) PTAR(ioff+il1:ioff+il2,:) = self%PNAME(il1:il2,1:NK)
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) PTAR(ioff+il1:ioff+il2,:,:) = self%PNAME(il1:il2,1:NK,1:NN)
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) PTAR(ioff+il1:ioff+il2,:,:,:) = self%PNAME(il1:il2,1:NK,1:NN,1:NM)
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) PTAR(ioff+il1:ioff+il2,:,:,:,:) = self%PNAME(il1:il2,1:NK,1:NN,1:NM,1:NP)
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) PTAR(ioffz+il1z,:) = self%PNAME(il1,1:NK)
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) PTAR(ioffz+il1z,:,:) = self%PNAME(il1,1:NK,1:NN)
 #    define MKINTARR(PNAME,PTAR,NI,NK) PTAR(ioff+il1:ioff+il2,:) = self%PNAME(il1:il2,1:NK)
@@ -92,7 +86,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) allocate(self%PNAME(NI,NK))
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) allocate(self%PNAME(NI,NK,NN))
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) allocate(self%PNAME(NI,NK,NN,NM))
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) allocate(self%PNAME(NI,NK,NN,NM,NP))
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(self%PNAME(NI,NK))
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(self%PNAME(NI,NK,NN))
 #    define MKINTARR(PNAME,PTAR,NI,NK) allocate(self%PNAME(NI,NK))
@@ -103,7 +96,6 @@
 #    define MKARR2DN(PNAME,PTAR,NI,NK) deallocate(self%PNAME)
 #    define MKARR3DN(PNAME,PTAR,NI,NK,NN) deallocate(self%PNAME)
 #    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) deallocate(self%PNAME)
-#    define MKARR5DN(PNAME,PTAR,NI,NK,NN,NM,NP) deallocate(self%PNAME)
 #    define MKSARR2DN(PNAME,PTAR,NI,NK) deallocate(self%PNAME)
 #    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) deallocate(self%PNAME)
 #    define MKINTARR(PNAME,PTAR,NI,NK) deallocate(self%PNAME)

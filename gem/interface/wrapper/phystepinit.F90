@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine phystepinit(phys_arrays, fbus, fsiz, ni, nk, kount, trnch)
+subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   use psizes_19
   use clip_boundary_values
   use times_mod, only: kstart
@@ -25,8 +25,6 @@ subroutine phystepinit(phys_arrays, fbus, fsiz, ni, nk, kount, trnch)
   integer,               intent(in)    :: nk     !< Number of model vertical levels
   integer,               intent(in)    :: kount  !< Current time step count (from start of model integration)
   integer,               intent(in)    :: trnch  !< Latitude slice index
-  integer,               intent(in)    :: fsiz   !< Size of permanent bus
-  real, dimension(fsiz), intent(in)    :: fbus   !< Physics permanent bus
   type(phys_arrays_type), intent(inout) :: phys_arrays
 
   type(phymetaplus) :: pmeta
@@ -120,54 +118,51 @@ subroutine phystepinit(phys_arrays, fbus, fsiz, ni, nk, kount, trnch)
     !#TODO: check that memgap is still filled with NANs on all buses
   endif IF_DEBUG
 
-  if (options%explvol) then
-     indx = 0
-     do k = 1, levsa
-        do i = 1, ni
-           phys_arrays%sw_ext_sa_rol(i, k, 1) = fbus(n_swe1_row + indx)
-           phys_arrays%sw_ext_sa_rol(i, k, 2) = fbus(n_swe2_row + indx)
-           phys_arrays%sw_ext_sa_rol(i, k, 3) = fbus(n_swe3_row + indx)
-           phys_arrays%sw_ext_sa_rol(i, k, 4) = fbus(n_swe4_row + indx)
+  ! Check that the (stratospheric aerosols) fields have been read into the entry bus before assigning them
+  if (options%explvol .and. any(phyinread_list_S == 'swe1_row')) then
+     phys_arrays%sw_ext_sa_rol(:, :, 1) = read_ent_bus_2d('SWE1_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 2) = read_ent_bus_2d('SWE2_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 3) = read_ent_bus_2d('SWE3_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 4) = read_ent_bus_2d('SWE4_ROW', ni, levsa, trnch)
 
-           phys_arrays%sw_ssa_sa_rol(i, k, 1) = fbus(n_sws1_row + indx)
-           phys_arrays%sw_ssa_sa_rol(i, k, 2) = fbus(n_sws2_row + indx)
-           phys_arrays%sw_ssa_sa_rol(i, k, 3) = fbus(n_sws3_row + indx)
-           phys_arrays%sw_ssa_sa_rol(i, k, 4) = fbus(n_sws4_row + indx)
+     phys_arrays%sw_ssa_sa_rol(:, :, 1) = read_ent_bus_2d('SWS1_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 2) = read_ent_bus_2d('SWS2_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 3) = read_ent_bus_2d('SWS3_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 4) = read_ent_bus_2d('SWS4_ROW', ni, levsa, trnch)
 
-           phys_arrays%sw_g_sa_rol(i, k, 1) = fbus(n_swg1_row + indx)
-           phys_arrays%sw_g_sa_rol(i, k, 2) = fbus(n_swg2_row + indx)
-           phys_arrays%sw_g_sa_rol(i, k, 3) = fbus(n_swg3_row + indx)
-           phys_arrays%sw_g_sa_rol(i, k, 4) = fbus(n_swg4_row + indx)
+     phys_arrays%sw_g_sa_rol(:, :, 1) = read_ent_bus_2d('SWG1_ROW', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 2) = read_ent_bus_2d('SWG2_ROW', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 3) = read_ent_bus_2d('SWG3_ROW', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 4) = read_ent_bus_2d('SWG4_ROW', ni, levsa, trnch)
 
-           phys_arrays%lw_ext_sa_rol(i, k, 1) = fbus(n_lwe1_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 2) = fbus(n_lwe2_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 3) = fbus(n_lwe3_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 4) = fbus(n_lwe4_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 5) = fbus(n_lwe5_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 6) = fbus(n_lwe6_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 7) = fbus(n_lwe7_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 8) = fbus(n_lwe8_row + indx)
-           phys_arrays%lw_ext_sa_rol(i, k, 9) = fbus(n_lwe9_row + indx)
+     phys_arrays%lw_ext_sa_rol(:, :, 1) = read_ent_bus_2d('LWE1_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 2) = read_ent_bus_2d('LWE2_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 3) = read_ent_bus_2d('LWE3_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 4) = read_ent_bus_2d('LWE4_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 5) = read_ent_bus_2d('LWE5_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 6) = read_ent_bus_2d('LWE6_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 7) = read_ent_bus_2d('LWE7_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 8) = read_ent_bus_2d('LWE8_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 9) = read_ent_bus_2d('LWE9_ROW', ni, levsa, trnch)
 
-           phys_arrays%lw_ssa_sa_rol(i, k, 1) = fbus(n_lws1_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 2) = fbus(n_lws2_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 3) = fbus(n_lws3_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 4) = fbus(n_lws4_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 5) = fbus(n_lws5_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 6) = fbus(n_lws6_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 7) = fbus(n_lws7_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 8) = fbus(n_lws8_row + indx)
-           phys_arrays%lw_ssa_sa_rol(i, k, 9) = fbus(n_lws9_row + indx)
-           indx = indx + 1
-        end do
-     end do
+     phys_arrays%lw_ssa_sa_rol(:, :, 1) = read_ent_bus_2d('LWS1_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 2) = read_ent_bus_2d('LWS2_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 3) = read_ent_bus_2d('LWS3_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 4) = read_ent_bus_2d('LWS4_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 5) = read_ent_bus_2d('LWS5_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 6) = read_ent_bus_2d('LWS6_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 7) = read_ent_bus_2d('LWS7_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 8) = read_ent_bus_2d('LWS8_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_ent_bus_2d('LWS9_ROW', ni, levsa, trnch)
   end if
 
   if (kount /= 0) then
-     ! Load the SST from the bus after initial time (for non-coupled runs)
+     ! Load the SST from the entry bus after initial time (for non-coupled runs)
+     ier = phygetmetaplus(pmeta, 'WRK_SST', F_npath='V', F_bpath='P', &
+                          F_quiet=.true., F_shortmatch=.false.)
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
-           phys_arrays%gtrot(i, iowat) = fbus(wrk_sst + i - 1)
+           phys_arrays%gtrot(i, iowat) = pmeta%vptr(i, trnch)
         end if
      end do
   end if
@@ -707,6 +702,36 @@ subroutine phystepinit(phys_arrays, fbus, fsiz, ni, nk, kount, trnch)
   end if
 
  return
+
+ contains
+
+ function read_ent_bus_2d(fieldname, ni, nlev, jlat) result(array2d)
+    implicit none
+
+    integer,          intent(in) :: ni
+    integer,          intent(in) :: nlev
+    integer,          intent(in) :: jlat
+    character(len=*), intent(in) :: fieldname
+
+    real, dimension(ni, nlev) :: array2d
+    integer :: icnt, ier, ii, kk
+
+    ier = phygetmetaplus(pmeta, trim(fieldname), F_npath='V', F_bpath='E', &
+                         F_quiet=.true., F_shortmatch=.false.)
+    if (ier < 0) then
+       call xit('READ_ENT_BUS_2D', -1)
+    end if
+
+    icnt = 0
+    do kk = 1, nlev
+       do ii = 1, ni
+          icnt = icnt + 1
+          array2d(ii, kk) = pmeta%vptr(icnt, jlat)
+       end do
+    end do
+
+ end function read_ent_bus_2d
+
 end subroutine phystepinit
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -38,7 +38,7 @@
 
     implicit none
 
-    integer, intent(in) :: F_iu     !> Input FST file unit
+    integer, intent(in) :: F_iu     !> GHG input file unit\f$[unit-less]\f$
     integer, intent(in) :: mynode
 
     integer :: ier,ni,nj,nk

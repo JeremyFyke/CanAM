@@ -19,8 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds, &
-                          icsw, iscosp
+   use phy_options, only: delt, jdateo, canam_mach_l, icsw, iscosp
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -36,6 +35,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use radcons_mod, only : co2_ppm, set_mmr
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
+   use phys_parm_defs, only : switch_mam, gnogwds, gnogwdh, gnogwdm
+
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -282,17 +283,37 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call set_mmr()
    end if
 
-   if (phys_options%mam) then
-      gnogwds = .true.    ! Scinocca non-oro scheme
-      gnogwdh = .false.   ! Hines non-oro scheme
-      gnogwdm = .false.   ! Medvedev-klassen non-orographic gwd scheme
+   if (switch_mam) then
 
-      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
-          (gnogwds .and. gnogwdm)) then
-         call msg(MSG_ERROR,'(phydebu) TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !')
-      end if
+     ! GNOGWDS, GNOGWDH and GNOGWDM are three options for the non-orographic
+     ! gravity-wave drag scheme. The selection is made on PHYS_PARM and comes
+     ! into the model via "use phys_parm_defs". The final letter in each case
+     ! gives the scheme: S-> Scinocca, H-> Hines, M-> Medvedev-Klassen
+     !
+     ! One of them, and only one, must be true; this is checked below.
+     !
+     ! This is in flux. The plan is to replace the three true/false options
+     ! with a single variable (eg scheme_gwd =) on PHYS_PARM, and the user
+     ! will set the desired scheme by name.
+
+     if (gnogwdh) write(6,*) "phydebu: using Hines non-oro GWD scheme"
+     if (gnogwdm)write(6,*) "phydebu: using Medvedev-Klassen non-oro GWD scheme"
+     if (gnogwds) write(6,*) "phydebu: using Scinocca non-oro GWD scheme"
+
+     if (.not.gnogwdh .and. .not.gnogwdm .and. .not.gnogwds) then
+       write(6,*) "phydebu: You must select one non-oro gwd scheme on PHYS_PARM"
+       write(6,*) "         Bailing."
+       call xit('phydebu',-39)
+     endif
+
+     if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+         (gnogwds .and. gnogwdm)) then
+      write(6,*) "phydebu: TOO MANY NON-OROGRAPHIC GWD SCHEMES ARE TURNED ON!"
+      write(6,*) "         The model will not function - bailing"
+      call xit('phydebu',-39)
+     end if
       !
-      call mamrad_init3(hybm, ptoit, co2_ppm)
+     call mamrad_init3(hybm, ptoit, co2_ppm)
    end if
 
    if (phys_options%transient_aerosol_emissions) then

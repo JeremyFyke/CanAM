@@ -15,7 +15,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                    qtg,    ttg,  xtg,    utg,    vtg,                             &
                    sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,                    &
                    radj,   arearow,  ilsl, jl,  dlonrow, envelop,                 &
-                   gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
                    lcsw,  lclw,  lscosp, icsw, isbeg,  israd, ismon, ishf, ivtau, &
                    dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
   !
@@ -575,7 +574,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
   use phys_arrays_mod,  only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use phys_parm_defs,   only: switch_gas_chem
+  use phys_parm_defs,   only: switch_gas_chem, switch_mam, &
+                              gnogwds, gnogwdh, gnogwdm
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use radcons_mod,      only: rmco2
 
@@ -592,6 +592,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use xtchem_mod,       only : xtchem
   !
   implicit none
+
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: icsw
@@ -606,10 +607,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
-  integer, intent(in) :: ncdim
-  integer, intent(in) :: nhar
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * i/o arrays transformed from spectral domain.
@@ -651,10 +648,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
-  logical, intent(in) :: gspong !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
   !
   real :: dtodt
   real :: dxodt
@@ -705,6 +698,25 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real :: x
   !
   real, parameter :: zero = 0.0
+
+  ! * In MAM mode, GSPONG=true/false means the non-zonal sponge is on/off.
+  ! * "NAZMTH" is the number of azimuths for the Hines non-orographic gwd
+  ! * scheme and "NHAR" is the number of harmonics for the Medvedev-Klassen
+  ! * non-orographic gwd scheme.
+  !
+  ! * For the Scinocca non-orographic gwd scheme:
+  ! * NCDIM - number of phase speeds used to discretize the spectrum.
+  ! * NADIM - number of azimuthal directions.
+  !
+  logical :: gspong   !< GSPONG=true/false means the non-zonal sponge is on/off
+  data gspong  /.true./
+
+  integer :: nazmth   !< number of azimuths for the Hines non-oro gwd scheme
+  integer :: nhar     !< number of harmonics for the Medvedev-Klassen scheme
+  integer :: nadim    !< number of azimuthal directions for the Scinocca scheme
+  integer :: ncdim    !< number of phase speeds used to discretize the spectrum
+  data nazmth,nhar /8,15/
+  data ncdim,nadim /15,4/
 
   ! Used with gas-phase chemistry:
   real :: savetr
@@ -1014,13 +1026,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
     end do
   end do
   !=======================================================================
-  !     * envelope gravity-wave drag and roof drag.
+  ! * Envelope gravity-wave drag and roof drag.
   !
-  call gwd(phys_arrays, throw, urow, vrow, tfrow, tsgb, &
-           pressg, shj, sgj, sgbj, shxkj, dsgj, &
-           radj, utendcv, utendgw, vtendcv, vtendgw, &
-           gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-           envelop, kount, saverad, dtadv, il1, il2, ilg)
+  call gwd (phys_arrays, throw, urow, vrow, tfrow, tsgb, &
+            pressg, shj, sgj, sgbj, shxkj, dsgj, &
+            radj, utendcv, utendgw, vtendcv, vtendgw, &
+            gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
+            envelop, kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * set switch to select type of aerosol scheme.

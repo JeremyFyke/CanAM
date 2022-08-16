@@ -155,8 +155,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       ---------  -------   -------------
   !       envelop  : logical  : orography switch.
   !       gspong   : logical  : mam sponge switch.
-  !       gnogwdh  : logical  : orography switch.
-  !       gnogwdm  : logical  : orography switch.
   !       lcsw     : logical  : shortwave radiation calculation switch.
   !       lclw     : logical  : longwave  radiation calculation switch.
   !       lscosp   : logical  : cosp saving switch.
@@ -365,7 +363,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
                sgj, shj, sgbj, shtj, dsgj, dshj,                              &
                radj, arearow, ilsl, jl, deglon, envelop,                      &
-               gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
                lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau,    &
                dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
   !======================================================================

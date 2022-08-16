@@ -456,7 +456,7 @@ program gcm18
                           hs, hv, gtfsw
   use compak
 #if defined mam
-      use mamrad_sizes
+  use mamrad_sizes
 #endif
 #if (defined(pla) && defined(pam))
       use compar
@@ -481,7 +481,8 @@ program gcm18
   !
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
-                             switch_gas_chem, &
+                             switch_gas_chem, switch_mam, &
+                             gnogwds, gnogwdh, gnogwdm, &
                              switch_use_tke
   use agcm_types_mod, only : agcm_config_type
 
@@ -692,14 +693,10 @@ program gcm18
   integer :: n
   integer :: n_iseed
   integer :: na
-  integer :: nadim
   integer :: nadv
   integer :: nam
-  integer :: nazmth
   integer :: nc4to8
-  integer :: ncdim
   integer :: newunit
-  integer :: nhar
   integer :: nl
   integer :: nl2
   integer :: nlath
@@ -1350,11 +1347,6 @@ integer, dimension(levrf) :: lrp !<
   logical :: envelop !<
   logical :: dophys !<
   logical :: dodyn !<
-  logical :: gspong !<
-  logical :: gnogwds !<
-  logical :: gnogwdh !<
-  logical :: gnogwdm !<
-  logical :: lmam !<
   logical :: lssp !<
   logical :: lsgg !<
   logical :: lsrad !<
@@ -1412,39 +1404,6 @@ logical, parameter :: with_agcm_river_routing = .false. !<
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
-
-#if defined mam
-
-!     * in mam mode gspong=true/false means non-zonal spong on/off
-!     * put lmam=.false. with long time step to keep roof drag and
-!     * allow longer time step.
-!     * "NAZMTH" is the number of azimuths for the hines non-orographic
-!     * gwd scheme and "NHAR" is the number of harmonics for the
-!     * medvedev-klassen non-orographic gwd scheme.
-!
-!     * for scinocca non-oro scheme:
-!     * ncdim - number of phase speeds used to discretize the spectrum.
-!     * nadim - number of azimuthal directions.
-!
-
-      data lmam    /.true./
-      data gspong  /.true./
-      data gnogwds /.true./
-      data gnogwdh /.false./
-      data gnogwdm /.false./
-      data nazmth,nhar /8,15/
-      data ncdim,nadim /15,4/
-#endif
-#ifndef mam
-
-!     * gspong turns on/off old roof drag
-!     * and nazmth,nhar,ncdim,nadim are not used.
-
-      data lmam    /.false./
-      data gspong  /.true./
-      data nazmth,nhar /8,15/
-      data ncdim,nadim /15,4/
-#endif
 
   data dophys /.true./
   data alfmod/1.0/
@@ -2962,21 +2921,45 @@ vtaupal=0.
   !     * error inconsistency checks.
   !
 #ifndef transient_aerosol_emissions
-      call xit('GCM',-34)
+  call xit('GCM',-34)
 #endif
 #ifndef transient_ozone_concentrations
-      call xit('GCM',-35)
+  call xit('GCM',-35)
 #endif
-#if defined mam
-      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
-          (gnogwds .and. gnogwdm)) then
-         write(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !'
-         write(6,*)' MODEL WILL NOT FUNCTION'
-         call xit('GCM',-39)
-      end if
-      !
-      call mamrad_init3(sg,ptoit,co2_ppm)
-#endif
+
+  if (switch_mam) then
+
+    ! GNOGWDS, GNOGWDH and GNOGWDM are three options for the non-orographic 
+    ! gravity-wave drag scheme. The selection is made on PHYS_PARM and comes
+    ! into the model via "use phys_parm_defs". The final letter in each case
+    ! gives the scheme: S-> Scinocca, H-> Hines, M-> Medvedev-Klassen
+    !
+    ! One of them, and only one, must be true; this is checked below.
+    !
+    ! This is in flux. The plan is to replace the three true/false options with
+    ! a single variable (eg scheme_gwd =) on PHYS_PARM, and the user will set
+    ! the desired scheme by name.
+
+    if (gnogwdh) write(6,*) "gcm18: using Hines non-oro GWD scheme"
+    if (gnogwdm) write(6,*) "gcm18: using Medvedev-Klassen non-oro GWD scheme"
+    if (gnogwds) write(6,*) "gcm18: using Scinocca non-oro GWD scheme"
+
+    if (.not.gnogwdh .and. .not.gnogwdm .and. .not.gnogwds) then
+      write(6,*) "gcm18: You must select one non-oro gwd scheme on PHYS_PARM"
+      write(6,*) "       Bailing."
+      call xit('GCM',-39)
+    endif
+
+    if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+        (gnogwds .and. gnogwdm)) then
+      write(6,*) "gcm18: TWO OR MORE NON-OROGRAPHIC GWD SCHEMES ARE TURNED ON!"
+      write(6,*) "       The model will not function - bailing"
+      call xit('GCM',-39)
+    end if
+
+    call mamrad_init3 (sg, ptoit, co2_ppm)
+  endif
+
 #if defined with_solvar
       call read_solar_variability()
 #endif
@@ -5342,11 +5325,9 @@ endif  ! end conditional on kstart<=0
 #ifndef with_MPI_
                     four1p,    nlevi, &
 #endif
-                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim, &
-                    lcsw,   lclw,  lscosp, alfmod, &
+                    envelop, lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
                     ntrspec, inp,  ivtau, itradv, &
-                    nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
@@ -5673,7 +5654,7 @@ endif  ! end conditional on kstart<=0
                         lm,mindex,lmtotal,lsr, &
                         dt,ktr,sg,sh,itrspec,ntrspec, &
                         disp,disc,dist,dises,disx,scrit, &
-                        kfirst,klast,nfirst, lmam)
+                        kfirst,klast,nfirst)
 
       ! save the temperature and specific humidity for the last timestep
 

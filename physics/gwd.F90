@@ -21,7 +21,8 @@
   use psizes_19,        only: ilev
   use times_mod,        only: delt
   use phys_consts,      only: grav, cpres, rgas, rgocp
-  use phys_parm_defs,   only: pp_mam_damp_gw_time
+  use phys_parm_defs,   only: pp_mam_damp_gw_time, switch_mam
+
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -30,10 +31,10 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
-  integer, intent(in) :: ncdim
-  integer, intent(in) :: nhar
+  integer, intent(in) :: nadim !< No. of azimuthal directions
+  integer, intent(in) :: nazmth !< No. of azimuths for Hines non-oro GWD scheme
+  integer, intent(in) :: ncdim !< No. phase speeds used to discretize spectrum
+  integer, intent(in) :: nhar !< No. harmonics for Medvedev-Klassen non-oro GWD
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
   logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
@@ -66,7 +67,6 @@
   integer :: idamp
   integer :: ifizgwd
   integer :: ilaun
-  integer :: imam
   real :: duodtg
   real :: duodtn
   real :: duodts
@@ -97,23 +97,18 @@
 
   common /non_oro/ ilaun
   !=======================================================================
-  if (phys_options%mam) then
+  if (switch_mam) then
 !
-!     * set integer :: switch to be passed to correlated-k in
-!     * conjunction with cpp switch.
+!   * Set flag to put strong overhead absorber on in first two weeks
+!   * of MAM run with initsp=on.
 !
-!     * set flag to put strong overhead absorber on in first two weeks
-!     * of mam run with initsp=on.
-!
-     if (kount * delt < pp_mam_damp_gw_time) then
-        idamp = 1
-     else
-         idamp = 0
-     end if
-     imam = 1
+    if (kount * delt < pp_mam_damp_gw_time) then
+      idamp = 1
+    else
+      idamp = 0
+    end if
   else
-     idamp = 0
-     imam = 0
+    idamp = 0
   end if
   !
   !     * and initialize momentum tendency fields.
@@ -146,7 +141,7 @@
 
   rcdt = 1.0 / dtadv
   !
-  if (phys_options%mam) then
+  if (switch_mam) then
 !
 !     * non-oro gwd.
 !
@@ -191,7 +186,7 @@
                utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb,   &
                pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
                rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
-               phys_options%mam, gspong, envelop, ifizgwd, ugrow, vgrow, &
+               gspong, envelop, ifizgwd, ugrow, vgrow, &
                usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
   !
   if (phys_options%uprhsc) then

@@ -178,6 +178,9 @@
 &phys_parm
 /
 
+&select_nogwd
+/
+
 &switches
 /
 

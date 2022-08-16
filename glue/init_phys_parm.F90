@@ -49,13 +49,19 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
 
-  print_phys_checksums = .false.            ! If true, print checksums of physici
+  print_phys_checksums = .false.           ! If true, print checksums of physici
+
+  !--- Set the default values for selecting a non-oro GWD scheme
+  gnogwds = .false.    ! Scinocca scheme (hence final S)
+  gnogwdh = .false.    ! Hines scheme
+  gnogwdm = .false.    ! Medvedev-Klassen scheme
 
   !--- Set the default switches
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
   switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   switch_gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  switch_mam = .false.                 ! Default is .false., no high-top model
   switch_use_tke = .false.             ! Default is .false., do not use tke
   switch_new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
 

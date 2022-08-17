@@ -470,8 +470,7 @@ program gcm18
       use solvar
 #endif
 #if defined radforce
-      use rad_force2, only : read_radforce_namelist, init_radforce_scenario, &
-                             trop_idx, rfp_id, rfname
+      use rad_force2, only : init_radforce_scenario, rfp_id, rfname
 #endif
   use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
@@ -482,6 +481,7 @@ program gcm18
   !
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
+                             ap_radforce_trop_idx, &
                              switch_gas_chem, &
                              switch_use_tke
   use agcm_types_mod, only : agcm_config_type
@@ -1505,7 +1505,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #endif
 
 ! Variables for radiative flux and heating rate profiles and radiative forcing
-  integer :: nuscen
   integer :: nrf
 
 #if defined relax
@@ -2508,21 +2507,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !
   endif
   !
-#if defined radforce
-      !--- read radiative forcing parameters from a file
-      inquire(file='RF_RTP',exist=ok)
-      if (ok) then
-        nuscen=newunit(0)
-        open(nuscen,file='RF_RTP',form='FORMATTED')
-        ierr = read_radforce_namelist(mynode, nuscen)
-        close(nuscen)
-      else
-        write(6,*)'File RF_RTP is missing.', &
-                  ' Set parmsub parameter RF_SCENARIO to a valid scenario.'
-        ierr = -1
-      end if
-      if (ierr < 0)  call xit('GCM:RF',-2)
-#endif
 
 #if (defined(rad_flux_profs) || defined(radforce))
 
@@ -2534,12 +2518,15 @@ type(physici_signature_type) :: physici_exit_checkpoint
       allocate(lrp(levrf))
       call radflab(lrp,levrf,ptoit,lh,ilev)
 
+#endif
+
+#if defined radforce
       !--- initialize the tropopause height index array kthpal
       !--- this should be set to the index of the model level that is
       !--- closest to the tropopause. setting kthpal(:)==0 will result
       !--- in instantaneous radiative forcing while any kthpal(:)/=0
       !--- implies adjusted radiative forcing.
-      kthpal(:) = trop_idx
+      kthpal(:) = ap_radforce_trop_idx
 
 #endif
   !

@@ -19,53 +19,15 @@ module rad_force2
   logical :: rf_adj
   logical :: rf_inst
 
-  !--- trop_idx is the model level index at which the tropopause is
-  !--- assumed to exist. trop_idx=0 means use instantaneous radiative
-  !--- forcing while trop_idx>0 means use adjusted radiative forcing
-  integer :: trop_idx = 0
-
   !--- character variables used to form variable names for output
   character(len = 4) :: rfname = "    "
   character(len = 2) :: rfp_id
 
   contains
 
-  integer function read_radforce_namelist(mynode, nml_unit)
-  implicit none
-
-  integer, intent(in) :: mynode
-  integer, intent(in) :: nml_unit
-
-  integer :: istat
-  character(len=512)  :: name_S
-
-  !--- namelist used to modify run time parameters
-  namelist /rf_rtp/ rf_scenario, trop_idx
-
-  read_radforce_namelist = 1
-  !--- read radiative forcing parameters from input namelist file
-  read(nml_unit, nml=rf_rtp, iostat = istat)
-
-  if (istat > 0) then
-     if (mynode == 0) then
-        backspace(nml_unit)
-        read(nml_unit, '(a)') name_S
-        write(6, '(a,a,a)') 'Error in reading RFP namelist ', &
-                            'Invalid line is: ', trim(name_S)
-     end if
-     read_radforce_namelist = -1
-     return
-  else if (istat < 0) then
-     if (mynode == 0) write(6, *) 'RF_RTP section not available in input namelist file '
-     read_radforce_namelist = -1
-     return
-  end if
-
-  return
-  end function read_radforce_namelist
-
   subroutine init_radforce_scenario(mynode, lh, ilev)
   use psizes_19,      only : levrf, nrfp, max_sam
+  use phys_parm_defs, only : pp_radforce_scenario, ap_radforce_trop_idx
   use agcm_types_mod, only : phys_options
   implicit none
 
@@ -81,33 +43,43 @@ module rad_force2
   !---todo--- and/or a more realistic tropopause height may be used.
 
   !--- if trop_idx < 0 then the following conditional block will pick a level near 200mb.
-  if (trop_idx < 0) then
+  if (ap_radforce_trop_idx < 0) then
     !--- determine the level index closest to 200 mb
     !--- and use this as the tropopause height
-    trop_idx = 0
+    ap_radforce_trop_idx = 0
     do ii = 1,ilev
       if (lh(ii) <= 200 .and.lh(ii+1) >= 200) then
         if (abs(lh(ii)-200) < abs(200-lh(ii+1))) then
-          trop_idx=ii
+          ap_radforce_trop_idx=ii
         else
-          trop_idx=ii+1
+          ap_radforce_trop_idx=ii+1
         end if
         exit
       end if
     end do
-    if (trop_idx==0) then
+    if (ap_radforce_trop_idx == 0) then
       write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
-      call xit('GCM:RF',-4)
+      call xit('GCM:RF',-1)
     end if
   end if
 
-  if (trop_idx > 0) then
+  if (ap_radforce_trop_idx > 0) then
     rf_adj=.true.
     rf_inst=.false.
   else
     rf_adj=.false.
     rf_inst=.true.
   end if
+
+  if (trim(pp_radforce_scenario) == '') then
+     if (mynode == 0) then
+        write(6, *) 'Radiative forcing switch is enabled without appropriate scenario set'
+        write(6, *) 'Please set pp_radforce_scenario to a proper string in PHYS_PARM namelist'
+     end if
+     call xit('AGCM:RF', -2)
+  end if
+
+  rf_scenario = trim(pp_radforce_scenario)
 
   ! Set number of radiative forcing perturbations employed
   select case (rf_scenario)
@@ -134,8 +106,8 @@ module rad_force2
 
   if (mynode == 0) then
     write(6,*)'======================================'
-    write(6,*)'RF_SCENARIO :: ',rf_scenario
-    write(6,*)'TROP_IDX    :: ',trop_idx
+    write(6,*)'RF_SCENARIO :: ', rf_scenario
+    write(6,*)'TROP_IDX    :: ', ap_radforce_trop_idx
     write(6,*)'RF_ADJ=',rf_adj,'   RF_INST=',rf_inst
     write(6,*)'======================================'
   end if

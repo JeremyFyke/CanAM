@@ -185,9 +185,6 @@
 &adjustable_parm
 /
 
-&rf_rtp
-/
-
 ! The following namelist is related to tracers specifications in CanAM
 ! Configurations related to tracers' attributes and corrections
 ! Eg. tracers_inp_list = ' CO2,ADV=1,PHS=1,SRF=2,WET=0,DRY=0,CCH=0,IC=0,XREF=0.0,XPOW=1.0,MW=44.011,BNDC=0.0'

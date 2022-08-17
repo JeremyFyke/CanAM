@@ -15,9 +15,9 @@
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
                          il1, il2, lev, dtadv, ipam, saverad)
-  use phys_arrays_mod,  only : phys_arrays_type
-  use agcm_types_mod,   only : phys_options
-  use psizes_19,        only : ilg, ilev, ntrac
+  use agcm_types_mod, only : phys_arrays_type
+  use agcm_types_mod, only : phys_options
+  use psizes_19,      only : ilg, ilev, ntrac
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -26,7 +26,7 @@
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)         :: pa
+  type(phys_arrays_type), intent(inout)          :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(in)   , dimension(ilg)            :: pressg  !< Surface pressure \f$[Pa]\f$

@@ -7,9 +7,10 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   use psizes_19
   use clip_boundary_values
   use times_mod, only: kstart
+  use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
+  use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
-  use phys_arrays_mod, only : phys_arrays_type
   use phybus
 
   use phy_getmeta_mod, only: phy_getmeta
@@ -21,10 +22,10 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   implicit none
 
-  integer,               intent(in)    :: ni     !< Number of grid point (along x)
-  integer,               intent(in)    :: nk     !< Number of model vertical levels
-  integer,               intent(in)    :: kount  !< Current time step count (from start of model integration)
-  integer,               intent(in)    :: trnch  !< Latitude slice index
+  integer,                intent(in)    :: ni     !< Number of grid point (along x)
+  integer,                intent(in)    :: nk     !< Number of model vertical levels
+  integer,                intent(in)    :: kount  !< Current time step count (from start of model integration)
+  integer,                intent(in)    :: trnch  !< Latitude slice index
   type(phys_arrays_type), intent(inout) :: phys_arrays
 
   type(phymetaplus) :: pmeta
@@ -46,13 +47,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-  integer :: iulak
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-
   integer :: m !<
 
   real, dimension(ni) :: gtano !<

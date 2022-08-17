@@ -18,7 +18,7 @@
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                     kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
 !
-  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use psizes_19,        only: ilev, ntrac, im, ican, ignd, ntld
   use times_mod,        only: delt, iday, kstart
@@ -42,7 +42,7 @@
   real,    intent(in) :: save3hr !<
   real,    intent(out) :: sicn_crt !<
 
-  class(phys_arrays_type), intent(inout) :: pa
+  type(phys_arrays_type), intent(inout)    :: pa
 
   real, intent(in),    dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$

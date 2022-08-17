@@ -17,13 +17,13 @@
                     clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
                     kount, il1, il2, lev)
 
-  use phys_arrays_mod,  only : phys_arrays_type
-  use agcm_types_mod,   only : phys_options
-  use phys_parm_defs,   only : switch_gas_chem
-  use psizes_19,        only : ilg, ilev, ntrac, levozc, levox, ioxtyp
-  use chem_params_mod,  only : nwflx
-  use sdet_mod,         only : cossd, sinsd
-  use phys_consts,      only : pi, daylnt
+  use agcm_types_mod,  only : phys_arrays_type
+  use agcm_types_mod,  only : phys_options
+  use phys_parm_defs,  only : switch_gas_chem
+  use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
+  use chem_params_mod, only : nwflx
+  use sdet_mod,        only : cossd, sinsd
+  use phys_consts,     only : pi, daylnt
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -34,7 +34,7 @@
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)         :: pa
+  type(phys_arrays_type), intent(inout)          :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(inout), dimension(ilg,ilev) :: throw !< Temperature at mid-layer.

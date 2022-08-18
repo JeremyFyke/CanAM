@@ -35,7 +35,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use radcons_mod, only : co2_ppm, set_mmr
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
-   use phys_parm_defs, only : switch_mam, gnogwds, gnogwdh, gnogwdm
+   use phys_parm_defs, only : scheme_nogwd
 
    implicit none
 !!!#include <arch_specific.hf>
@@ -283,36 +283,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call set_mmr()
    end if
 
-   if (switch_mam) then
+   if (phys_options%mam) then
 
-     ! GNOGWDS, GNOGWDH and GNOGWDM are three options for the non-orographic
-     ! gravity-wave drag scheme. The selection is made on PHYS_PARM and comes
-     ! into the model via "use phys_parm_defs". The final letter in each case
-     ! gives the scheme: S-> Scinocca, H-> Hines, M-> Medvedev-Klassen
-     !
-     ! One of them, and only one, must be true; this is checked below.
-     !
-     ! This is in flux. The plan is to replace the three true/false options
-     ! with a single variable (eg scheme_gwd =) on PHYS_PARM, and the user
-     ! will set the desired scheme by name.
+     ! Character string "scheme_nogwd" gives the choice of non-orographic
+     ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+     ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
+     write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(scheme_nogwd)
 
-     if (gnogwdh) write(6,*) "phydebu: using Hines non-oro GWD scheme"
-     if (gnogwdm)write(6,*) "phydebu: using Medvedev-Klassen non-oro GWD scheme"
-     if (gnogwds) write(6,*) "phydebu: using Scinocca non-oro GWD scheme"
-
-     if (.not.gnogwdh .and. .not.gnogwdm .and. .not.gnogwds) then
-       write(6,*) "phydebu: You must select one non-oro gwd scheme on PHYS_PARM"
-       write(6,*) "         Bailing."
-       call xit('phydebu',-39)
-     endif
-
-     if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
-         (gnogwds .and. gnogwdm)) then
-      write(6,*) "phydebu: TOO MANY NON-OROGRAPHIC GWD SCHEMES ARE TURNED ON!"
-      write(6,*) "         The model will not function - bailing"
-      call xit('phydebu',-39)
-     end if
-      !
      call mamrad_init3(hybm, ptoit, co2_ppm)
    end if
 

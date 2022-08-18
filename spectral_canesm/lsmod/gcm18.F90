@@ -481,8 +481,8 @@ program gcm18
   !
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
-                             switch_gas_chem, switch_mam, &
-                             gnogwds, gnogwdh, gnogwdm, &
+                             switch_gas_chem, &
+                             scheme_nogwd, &
                              switch_use_tke
   use agcm_types_mod, only : agcm_config_type
 
@@ -2927,38 +2927,14 @@ vtaupal=0.
   call xit('GCM',-35)
 #endif
 
-  if (switch_mam) then
+#if defined mam
+  ! Character string "scheme_nogwd" gives the choice of non-orographic
+  ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+  ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
+  write(6,*) "gcm18: choice of non-oro GWD scheme is ", trim(scheme_nogwd)
 
-    ! GNOGWDS, GNOGWDH and GNOGWDM are three options for the non-orographic 
-    ! gravity-wave drag scheme. The selection is made on PHYS_PARM and comes
-    ! into the model via "use phys_parm_defs". The final letter in each case
-    ! gives the scheme: S-> Scinocca, H-> Hines, M-> Medvedev-Klassen
-    !
-    ! One of them, and only one, must be true; this is checked below.
-    !
-    ! This is in flux. The plan is to replace the three true/false options with
-    ! a single variable (eg scheme_gwd =) on PHYS_PARM, and the user will set
-    ! the desired scheme by name.
-
-    if (gnogwdh) write(6,*) "gcm18: using Hines non-oro GWD scheme"
-    if (gnogwdm) write(6,*) "gcm18: using Medvedev-Klassen non-oro GWD scheme"
-    if (gnogwds) write(6,*) "gcm18: using Scinocca non-oro GWD scheme"
-
-    if (.not.gnogwdh .and. .not.gnogwdm .and. .not.gnogwds) then
-      write(6,*) "gcm18: You must select one non-oro gwd scheme on PHYS_PARM"
-      write(6,*) "       Bailing."
-      call xit('GCM',-39)
-    endif
-
-    if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
-        (gnogwds .and. gnogwdm)) then
-      write(6,*) "gcm18: TWO OR MORE NON-OROGRAPHIC GWD SCHEMES ARE TURNED ON!"
-      write(6,*) "       The model will not function - bailing"
-      call xit('GCM',-39)
-    end if
-
-    call mamrad_init3 (sg, ptoit, co2_ppm)
-  endif
+  call mamrad_init3 (sg, ptoit, co2_ppm)
+#endif
 
 #if defined with_solvar
       call read_solar_variability()

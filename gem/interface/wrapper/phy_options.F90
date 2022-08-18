@@ -193,6 +193,10 @@ module phy_options
    namelist /physics_cfgs/ gspong
    namelist /physics_cfgs_p/ gspong
 !
+   character (len=*), save, public :: scheme_nogwd = "SCINOCCA"
+   namelist /physics_cfgs/ scheme_nogwd
+   namelist /physics_cfgs_p/ scheme_nogwd
+!
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin
    namelist /physics_cfgs_p/ qmin

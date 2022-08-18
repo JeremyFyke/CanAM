@@ -13,7 +13,7 @@
  subroutine gwd(pa, throw, urow, vrow, tfrow, tsgb,       &
                 pressg, shj, sgj, sgbj, shxkj, dsgj,      &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
-                gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
+                gspong, scheme_nogwd, ncdim, nadim, nazmth, nhar, &
                 envelop, kount, saverad, dtadv, il1, il2, ilg)
 !
   use phys_arrays_mod,  only: phys_arrays_type
@@ -21,7 +21,7 @@
   use psizes_19,        only: ilev
   use times_mod,        only: delt
   use phys_consts,      only: grav, cpres, rgas, rgocp
-  use phys_parm_defs,   only: pp_mam_damp_gw_time, switch_mam
+  use phys_parm_defs,   only: pp_mam_damp_gw_time
 
   implicit none
 
@@ -37,9 +37,8 @@
   integer, intent(in) :: nhar !< No. harmonics for Medvedev-Klassen non-oro GWD
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
+
+  character(len=*), intent(in) :: scheme_nogwd !< Choice of non-oro gwd scheme
 
   class(phys_arrays_type), intent(inout) :: pa
 
@@ -97,7 +96,7 @@
 
   common /non_oro/ ilaun
   !=======================================================================
-  if (switch_mam) then
+  if (phys_options%mam) then
 !
 !   * Set flag to put strong overhead absorber on in first two weeks
 !   * of MAM run with initsp=on.
@@ -141,11 +140,11 @@
 
   rcdt = 1.0 / dtadv
   !
-  if (switch_mam) then
+  if (phys_options%mam) then
 !
-!     * non-oro gwd.
+!    * Non-orographic gravity-wave drag.
 !
-     if (gnogwds) then
+     if (trim(scheme_nogwd) == "SCINOCCA") then   ! Use Scinocca scheme
 !
 !       * eplaunch - total e-p flux in (n,s,e,w) direction.
 !
@@ -157,7 +156,7 @@
                     nadim, ncdim, unotnd, vnotnd, rcdt)
 
      end if
-     if (gnogwdm) then
+     if (trim(scheme_nogwd) == "MEDKLA") then
 !
 !       * use medvedev-klaassen scheme.
 !
@@ -167,7 +166,7 @@
 
      end if
 !
-     if (gnogwdh) then
+     if (trim(scheme_nogwd) == "HINES") then
 !
 !       * USE HINES' DOPPLER SPREAD SCHEME.
 !

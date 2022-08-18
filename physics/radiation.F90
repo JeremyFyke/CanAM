@@ -30,7 +30,7 @@
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use phys_parm_defs,   only : switch_solar_refraction, switch_gas_chem, &
-                               switch_zero_thermal_source, switch_mam
+                               switch_zero_thermal_source
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
 
@@ -758,7 +758,7 @@
       end if
     end if
 !
-    if (switch_mam) then
+    if (phys_options%mam) then
 !
 !     * Since Victor has not treated ch4, put it into hrsh2o(j,k,3) for now.
 !     * When/if he does, remove this loop and pass in hrsch4 (not passed
@@ -814,7 +814,7 @@
          end do
       end do
 
-    else  ! if .not. switch_mam
+    else  ! if .not. phys_options%mam
 !
 !     * zero out field representing non-lte radiation absorbed flux, so
 !     * that subsequent vertical integral of these fields work transparently
@@ -826,7 +826,7 @@
             pa%flanrol(il) = 0.
          end do
       end do
-    end if  ! end conditional on switch_mam
+    end if  ! end conditional on phys_options%mam
     !
     if (phys_options%radforce) then
 !

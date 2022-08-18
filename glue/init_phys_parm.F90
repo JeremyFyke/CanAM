@@ -15,6 +15,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   !***********************************************************************
 
   use phys_parm_defs
+  use agcm_types_mod,   only: phys_options
   use iso_fortran_env, only : STDERR=>error_unit
   use iso_fortran_env, only : STDOUT=>output_unit
 
@@ -51,19 +52,18 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
 
   print_phys_checksums = .false.           ! If true, print checksums of physici
 
-  !--- Set the default values for selecting a non-oro GWD scheme
-  gnogwds = .false.    ! Scinocca scheme (hence final S)
-  gnogwdh = .false.    ! Hines scheme
-  gnogwdm = .false.    ! Medvedev-Klassen scheme
+  !--- Set the default value for the non-orographic GWD scheme
+  scheme_nogwd = "SCINOCCA"   ! Default is Scinocca. Other options are Hines
+                              ! (HINES) or Medvedev-Klaassen (MEDKLA)
 
   !--- Set the default switches
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
   switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   switch_gas_chem = .false.            ! Default is .false., do not run gas chemistry
-  switch_mam = .false.                 ! Default is .false., no high-top model
   switch_use_tke = .false.             ! Default is .false., do not use tke
   switch_new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+  switch_mam = .false.                 ! Default is .false. : no high-top
 
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
@@ -104,8 +104,18 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
     write(STDOUT,*) "WARNING: Unable to read phys_debug namelist from PHYS_PARM"
   endif
 
-  rewind(phys_parm_iu)
-  read(phys_parm_iu,nml=switches,iostat=phys_parm_err)
+  rewind (phys_parm_iu)
+  read (phys_parm_iu, nml=switches, iostat=phys_parm_err)
+
+  ! Workaround for having both a PHYS_PARM switch for MAM - all over the code
+  ! but incompatible with automatic tests - and a vestigial cpp key (now the
+  ! phys_options derived type). A similar fate may befall the switch_gas_chem
+  ! setting. Note that ultimately gas-phase chemistry will only be run in MAM
+  ! mode, so there will be further changes to these switches in any event.
+  if (phys_options%mam) then
+    switch_mam = .true.                ! Use high-top 80-level configuration
+  endif
+
   if (mynode == 0) then
     write(STDOUT,*)' '
     ! make sure the switches namelist was actually found

@@ -574,8 +574,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
   use phys_arrays_mod,  only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use phys_parm_defs,   only: switch_gas_chem, switch_mam, &
-                              gnogwds, gnogwdh, gnogwdm
+  use phys_parm_defs,   only: switch_gas_chem, scheme_nogwd
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use radcons_mod,      only: rmco2
 
@@ -1031,7 +1030,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   call gwd (phys_arrays, throw, urow, vrow, tfrow, tsgb, &
             pressg, shj, sgj, sgbj, shxkj, dsgj, &
             radj, utendcv, utendgw, vtendcv, vtendgw, &
-            gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
+            gspong, scheme_nogwd, ncdim, nadim, nazmth, nhar, &
             envelop, kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================

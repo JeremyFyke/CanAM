@@ -27,9 +27,10 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 !> If true, calculate, store, and print checksums at various points in the physics
 logical :: print_phys_checksums
 
-! Logical switches to allow selecting a non-orographic gravity-wave drag scheme
-! that's different from the default (gnogwds is the default)
-logical :: gnogwds, gnogwdh, gnogwdm
+! Character string indicating the choice of non-orographic gravity-wave drag
+! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
+! Klaassen). The default is SCINOCCA.
+character (len=10) :: scheme_nogwd
 
 ! For now "switches" are being added to this module.  To be updated later.
 logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
@@ -81,7 +82,7 @@ namelist /switches/ switch_decay_strat_aerosol, &
                     switch_mam,                 &
                     switch_new_duinit
 
-namelist /select_nogwd/ gnogwdh, gnogwdm, gnogwds
+namelist /select_nogwd/ scheme_nogwd
 
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &

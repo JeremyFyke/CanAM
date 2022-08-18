@@ -16,12 +16,12 @@
                 gspong, scheme_nogwd, ncdim, nadim, nazmth, nhar, &
                 envelop, kount, saverad, dtadv, il1, il2, ilg)
 !
-  use phys_arrays_mod,  only: phys_arrays_type
-  use agcm_types_mod,   only: phys_options
-  use psizes_19,        only: ilev
-  use times_mod,        only: delt
-  use phys_consts,      only: grav, cpres, rgas, rgocp
-  use phys_parm_defs,   only: pp_mam_damp_gw_time
+  use agcm_types_mod, only: phys_arrays_type
+  use agcm_types_mod, only: phys_options
+  use psizes_19,      only: ilev
+  use times_mod,      only: delt
+  use phys_consts,    only: grav, cpres, rgas, rgocp
+  use phys_parm_defs, only: pp_mam_damp_gw_time
 
   implicit none
 
@@ -40,7 +40,7 @@
 
   character(len=*), intent(in) :: scheme_nogwd !< Choice of non-oro gwd scheme
 
-  class(phys_arrays_type), intent(inout) :: pa
+  type(phys_arrays_type), intent(inout)      :: pa
 
   real, intent(inout), dimension(ilg,ilev)   :: urow !< u-wind (real).
   real, intent(inout), dimension(ilg,ilev)   :: vrow !< v-wind (real).

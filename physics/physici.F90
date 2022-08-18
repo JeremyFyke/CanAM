@@ -572,10 +572,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use psizes_19
   use times_mod,   only : delt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
-  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use phys_parm_defs,   only: switch_gas_chem, scheme_nogwd
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
+  use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use radcons_mod,      only: rmco2
 
   use condensation_mod, only : condensation
@@ -648,6 +649,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   !
+  type(phys_arrays_type), intent(inout) :: phys_arrays
+  !
   real :: dtodt
   real :: dxodt
 
@@ -660,13 +663,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer :: il
   integer :: ilbad
   integer :: ilen
-  integer :: iosic
-  integer :: iowat
   integer :: ipam
-  integer :: irlic
-  integer :: irlwt
   integer :: istagg
-  integer :: iulak
   integer :: iunstagg
   integer :: jk
   integer :: jlatt
@@ -836,11 +834,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real,   dimension(ilg,im)           :: qgrot !<
   real,   dimension(ilg,im)           :: hfsrot !<
   real,   dimension(ilg,im)           :: qfsrot !<
-  !
-  !     * common blocks to hold index of water/ice tiles.
-  !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-  class(phys_arrays_type), intent(inout) :: phys_arrays
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
   !

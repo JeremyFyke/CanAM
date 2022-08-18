@@ -15,7 +15,7 @@
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                        il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,        &
                        saverad, save3hr, ishf, msg)
-  use phys_arrays_mod,  only : phys_arrays_type
+  use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use phys_parm_defs,   only : switch_gas_chem
   use psizes_19,        only : ilg, ilev, ntrac
@@ -38,7 +38,7 @@
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)         :: pa
+  type(phys_arrays_type), intent(inout)          :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(in)   , dimension(ilg)            :: pressg  !< Surface pressure \f$[Pa]\f$

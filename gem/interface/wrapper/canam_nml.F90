@@ -6,6 +6,7 @@
   function canam_nml(unf, mynode) result(istat)
     use agcm_types_mod, only : agcm_config_type, phys_options
     use phy_options,    only : canam_gem_cfgs, tracer_config
+    use tileinfo_mod,   only : sfc_tileinfo
     implicit none
 
     integer, intent(in) :: unf

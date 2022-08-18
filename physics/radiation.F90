@@ -23,7 +23,7 @@
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
                                rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
-  use phys_arrays_mod,  only : phys_arrays_type
+  use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
@@ -33,6 +33,7 @@
                                switch_zero_thermal_source
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
+  use tileinfo_mod,     only : iowat, iosic
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -52,7 +53,7 @@
   real,    intent(in) :: savebeg !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real,    intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout)           :: pa
+  type(phys_arrays_type), intent(inout)            :: pa
 
   real,    intent(in), dimension(ilg,ilev,ntrac)   :: xrow    !< Tracers concentration
   real,    intent(in), dimension(ilg)              :: pressg  !< Surface pressure \f$[Pa]\f$
@@ -356,16 +357,6 @@
   !
   real, dimension(nbs), parameter :: sun = [0.46288996, 0.32269499, 0.18182821, 0.032586781]
   !
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-  integer :: iulak
-  !
-  !     * common blocks to hold index of water/ice tiles.
-  !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-
   integer :: iswath !<
   integer :: nsubcol
   integer, dimension(ilg)            :: iceres !<

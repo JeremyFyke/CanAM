@@ -502,6 +502,10 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                   lev,     lsvchem, zmtof,   zhenry)
+  else if (lsvchem) then
+     slo3row = 0.0
+     slhprow = 0.0
+     phlrow  = 0.0
   end if
   !
   !    calculate the wet deposition

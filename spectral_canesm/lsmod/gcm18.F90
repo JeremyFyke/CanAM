@@ -482,7 +482,7 @@ program gcm18
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
                              switch_gas_chem, &
-                             scheme_nogwd, &
+                             switch_scheme_nogwd, &
                              switch_use_tke
   use agcm_types_mod, only : agcm_config_type
 
@@ -2929,10 +2929,10 @@ vtaupal=0.
 #endif
 
 #if defined mam
-  ! Character string "scheme_nogwd" gives the choice of non-orographic
+  ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
   ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-  write(6,*) "gcm18: choice of non-oro GWD scheme is ", trim(scheme_nogwd)
+  write(6,*) "gcm18: choice of non-oro GWD scheme is ",trim(switch_scheme_nogwd)
 
   call mamrad_init3 (sg, ptoit, co2_ppm)
 #endif

@@ -52,10 +52,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
 
   print_phys_checksums = .false.           ! If true, print checksums of physici
 
-  !--- Set the default value for the non-orographic GWD scheme
-  scheme_nogwd = "SCINOCCA"   ! Default is Scinocca. Other options are Hines
-                              ! (HINES) or Medvedev-Klaassen (MEDKLA)
-
   !--- Set the default switches
   switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
   switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
@@ -64,6 +60,10 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   switch_use_tke = .false.             ! Default is .false., do not use tke
   switch_new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   switch_mam = .false.                 ! Default is .false. : no high-top
+
+  !--- Set the default value for the non-orographic GWD scheme
+  switch_scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
+                         ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
 
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0

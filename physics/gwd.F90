@@ -13,7 +13,7 @@
  subroutine gwd(pa, throw, urow, vrow, tfrow, tsgb,       &
                 pressg, shj, sgj, sgbj, shxkj, dsgj,      &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
-                gspong, scheme_nogwd, ncdim, nadim, nazmth, nhar, &
+                gspong, switch_scheme_nogwd, ncdim, nadim, nazmth, nhar, &
                 envelop, kount, saverad, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod, only: phys_arrays_type
@@ -38,7 +38,7 @@
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
 
-  character(len=*), intent(in) :: scheme_nogwd !< Choice of non-oro gwd scheme
+  character(len=*), intent(in) :: switch_scheme_nogwd !< Choice of non-oro gwd scheme
 
   type(phys_arrays_type), intent(inout)      :: pa
 
@@ -144,7 +144,7 @@
 !
 !    * Non-orographic gravity-wave drag.
 !
-     if (trim(scheme_nogwd) == "SCINOCCA") then   ! Use Scinocca scheme
+     if (trim(switch_scheme_nogwd) == "SCINOCCA") then   ! Use Scinocca scheme
 !
 !       * eplaunch - total e-p flux in (n,s,e,w) direction.
 !
@@ -156,7 +156,7 @@
                     nadim, ncdim, unotnd, vnotnd, rcdt)
 
      end if
-     if (trim(scheme_nogwd) == "MEDKLA") then
+     if (trim(switch_scheme_nogwd) == "MEDKLA") then
 !
 !       * use medvedev-klaassen scheme.
 !
@@ -166,7 +166,7 @@
 
      end if
 !
-     if (trim(scheme_nogwd) == "HINES") then
+     if (trim(switch_scheme_nogwd) == "HINES") then
 !
 !       * USE HINES' DOPPLER SPREAD SCHEME.
 !

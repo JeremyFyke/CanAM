@@ -103,16 +103,16 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   use phys_parm_defs, only : ap_csigma, ap_scale_cvsg
 
   implicit none
-  integer, intent(inout) :: i2ndie
-  integer, intent(inout) :: icall
-  integer, intent(inout) :: icvsg
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: isubg
-  integer, intent(inout) :: lvl
-  real, intent(inout) :: ztmst
+  integer, intent(in) :: i2ndie
+  integer, intent(in) :: icall
+  integer, intent(in) :: icvsg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: isubg
+  integer, intent(in) :: lvl
+  real, intent(in) :: ztmst
   !
   real  , dimension(ilg), intent(out) :: qcw !< Variable description\f$[units]\f$
   real  , dimension(ilg), intent(out) :: zclf !< Variable description\f$[units]\f$

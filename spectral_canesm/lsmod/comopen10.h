@@ -1,4 +1,3 @@
-#include "cppdef_config.h"
 !! --- NEW: #define with_COUPLED_
 !! --- NEW: #define with_MPI_
 !! --- NEW: #define gaschem
@@ -106,9 +105,7 @@ data nuinv  /21/
 #endif
 data nuch      /25/
 data nuox      /26/
-#if defined (agcm_ctem)
-  data nutm      /27/
-#endif
+data nutm      /27/
 #if defined relax
   data iorelax_spc/35/      ! spectral p/c/t/es/ps reference
   data iorelax_tspc/36/     ! spectral bias-corrections

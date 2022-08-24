@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -183,15 +181,6 @@
           tlakpak(:,l) = 0.
         end do
 #endif
-#if defined (flake)
-        lshppak = 0.
-        ltavpak = 0.
-        lticpak = 0.
-        ltmxpak = 0.
-        ltsnpak = 0.
-        ltwbpak = 0.
-        lzsnpak = 0.
-#endif
      where (flkupak /= 0.)
         lzicpak = luimpak/913.
 #if defined (cslm)
@@ -211,16 +200,6 @@
           expwpak(:) = - 1.0 * ( - 2. * 999.975 * 8.2545e-6 * &
                 ((t0lkpak(:) - tfrez) - 3.9816))/rhompak(:)
           gredpak(:) = grav * abs(rhow - rhompak(:))/rhow
-#endif
-#if defined (flake)
-          hlakpak = min(hlakpak,60.)
-          ldmxpak = min(0.25 * hlakpak,10.)
-          lshppak = 0.5              ! the value used for c_t_min in flake.
-          ltavpak = 283.15
-          lticpak = 273.15
-          ltmxpak = 283.15
-          ltsnpak = 273.15
-          ltwbpak = 283.15
 #endif
      end where
 #if defined (cslm)
@@ -671,39 +650,36 @@ call pkzeros2(zdetpak,ijpak,ilev)
 call pkzeros2(clcvpak,ijpak,ilev)
 call pkzeros2(qwf0pal,ijpak,ilev)
 call pkzeros2(qwfmpal,ijpak,ilev)
-
-#if defined (agcm_ctem)
 !
-!     * time varying.
+! * time varying CTEM.
 !
-      soilcpat  = 0.
-      litrcpat  = 0.
-      rootcpat  = 0.
-      stemcpat  = 0.
-      gleafcpat = 0.
-      bleafcpat = 0.
-      fallhpat  = 0.
-      posphpat  = 0.
-      leafspat  = 0.
-      growtpat  = 0.
-      lastrpat  = 0.
-      lastspat  = 0.
-      thisylpat = 0.
-      stemhpat  = 0.
-      roothpat  = 0.
-      tempcpat  = 0.
-      ailcbpat  = 0.
-      bmasvpat  = 0.
-      veghpat   = 0.
-      rootdpat  = 0.
+soilcpat  = 0.
+litrcpat  = 0.
+rootcpat  = 0.
+stemcpat  = 0.
+gleafcpat = 0.
+bleafcpat = 0.
+fallhpat  = 0.
+posphpat  = 0.
+leafspat  = 0.
+growtpat  = 0.
+lastrpat  = 0.
+lastspat  = 0.
+thisylpat = 0.
+stemhpat  = 0.
+roothpat  = 0.
+tempcpat  = 0.
+ailcbpat  = 0.
+bmasvpat  = 0.
+veghpat   = 0.
+rootdpat  = 0.
 !
-      prefpat   = 0.
-      newfpat   = 0.
+prefpat   = 0.
+newfpat   = 0.
 !
-      cvegpat   = 0.
-      cdebpat   = 0.
-      chumpat   = 0.
-#endif
+cvegpat   = 0.
+cdebpat   = 0.
+chumpat   = 0.
 
 sfrcpal = 1.
 qsrcrat = 1.
@@ -766,44 +742,9 @@ end do
       oircpak = yna
       call pkzeros2(svvbpak,ijpak,ilev)
       psvvpak = yna
-      call pkzeros2(qgvbpak,ijpak,ilev)
-      call pkzeros2(qdvbpak,ijpak,ilev)
-      call pkzeros2(ogvbpak,ijpak,ilev)
-      do isi = 1,isaintt
-        call pkzeros2(pnvbpak(1,1,isi),ijpak,ilev)
-        call pkzeros2(qnvbpak(1,1,isi),ijpak,ilev)
-        call pkzeros2(onvbpak(1,1,isi),ijpak,ilev)
-        do k = 1,kintt
-          call pkzeros2(psvbpak(1,1,isi,k),ijpak,ilev)
-          call pkzeros2(qsvbpak(1,1,isi,k),ijpak,ilev)
-          call pkzeros2(osvbpak(1,1,isi,k),ijpak,ilev)
-        end do
-      end do
       do isf = 1,nrmfld
         call pkzeros2(svmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(ogmbpak(1,1,isf),ijpak,ilev)
         call pkzeros2(svcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(ogcbpak(1,1,isf),ijpak,ilev)
-        do isi = 1,isaintt
-          call pkzeros2(pnmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(qnmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(onmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(pncbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(qncbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(oncbpak(1,1,isi,isf),ijpak,ilev)
-          do k = 1,kintt
-            call pkzeros2(psmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(qsmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(osmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(pscbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(qscbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(oscbpak(1,1,isi,k,isf),ijpak,ilev)
-          end do
-        end do
       end do
       do isf = 1,kextt
         call pkzeros2(devbpak(1,1,isf),ijpak,ilev)

@@ -2,10 +2,10 @@
 
 **WARNING** : this document and code is in alpha. There are no guarantees whatsoever!
 
-These are initial instructions to attempt to compile CanAM5-GEM off the `canam_gem` branch.
+These are initial instructions to attempt to compile CanAM5-GEM off the `develop_canesm` branch.
 
 1. **Basic profile setup.**
-    See One-time setup below
+    See One-time setup in https://gitlab.science.gc.ca/CanESM/cccma-u2-migration/wikis/u2-guidance/Maestro-one-time-setup
 
 2. **Clone the CanESM repo.**
     Typically we put it in /home/ords/crd/ccrn/$USER:
@@ -14,88 +14,51 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `canam_g
     # note that we clone down the super repo for dependencies in the CanDIAG and CanCPL repos
     git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git mytest
 
-    # checkout the canam gem development branch
+    # checkout the CanESM5 development branch
     cd mytest
-    git scheckout canam_gem     # note the 's'
+    git scheckout develop_canesm     # note the 's'
     ```
-    This pulls down the CanESM5 super-repo from the central repo. and checks out the `canam_gem` branch.
+    This pulls down the CanESM5 super-repo from the central repo. and checks out the `develop_canesm` branch.
     You might use your fork instead in future.
 
 3. **Setup for compilation**
-    Compilation is typically on the backend (banting/daley).
 
     ```bash
-     cd CanAM
-     . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.0 # set GEM environment
+    # Create a staging directory for GEM compilation on HOME/ORDS.
+    mkdir -p /home/ords/crd/ccrn/${USER}/storage_model
 
-    # Where to scan for code to compile.
-    export rpnphy=$(pwd)
+    cd CanAM
+    . r.load.dot eccc/mrd/rpn/MIG/GEM/5.1.2 # set GEM environment
 
     # Where the build is done. Change as appropriate for you. Gets large!
-    export storage_model=/space/hall3/work/eccc/crd/ccrn/users/ncs001/storage_model/
+    export storage_model=/home/ords/crd/ccrn/${USER}/storage_model/
     ```
 
 4. **Compile**
 
     ```bash
     cd gem
-    ouv_exp_gem -v           # setup experiment, deps
-    linkit -v                # bring in rpn scripts
-    make dep                 # build Makefile.dep.mk
-    make -j6 libcccma        # CCCma physics lib build. Note: this builds a gem_* directory in $storage_model. Delete it using "make buildclean" if you want your updated src code within your repo to be used
-    make gemdm               # GEM build
+    ./compile_canam_gem.sh   # Run the compile script to setup and build GEM executable.
+                             # Note: this builds a gem_* and interface_* directories in $storage_model.
     ```
 
 
-5. **Lunch with maestro**
+5. **Setup the maestro suite and lunch with maestro**
 
     ```bash
-    cd ~/.suites/gem/5.1.0
-    ln -sfn /home/ords/crd/ccrn/$USER/mytest/CanAM/gem/maestrofiles mytest
-    cd mytest
+    mkdir -p ~/.suites/gem/5.1.2
+    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs maestrofiles/ ~/.suites/gem/5.1.2/mytest
+    cd ~/.suites/gem/5.1.2/mytest
     export SEQ_EXP_HOME=$(pwd)
-    mkdir hub listings sequencing logs
+    mkdir -p hub listings sequencing logs
     makelinks -f
 
-    # Our masestro suites a link to maestrofiles, it's important to export SEQ_EXP_HOME correctly whenever you launch xflow.
-    cd ~/.suites/gem/5.1.0/mytest; export SEQ_EXP_HOME=$(pwd); xflow &
+    # Lunch the run with maestro
+    bin/start_exp $PWD
+
+    # If you want to launch xflow at a later time after the initial launch
+    xflow -exp ~/.suites/gem/5.1.2/mytest &
     ```
-
-6. **Create links to run CCCma diagnostics/pooling/ploting job string**
-
-   ```bash
-   cd ~/bin
-   ln -sf ~ryj001/bin/mmerged_diag_deck.sh   # modified/simplified from CanESM5 merged_diag_deck.sh for GEM output on GU grid
-   ln -sf ~ryj001/bin/mmerged_diag_deck.dk   # modified/simplified from CanESM5 merged_diag_deck.dk for GEM output on GU grid
-
-   ln -sf ~ryj001/bin/plotmix15gu.dk         # plotmix deck on GU grid
-   ln -sf ~ryj001/bin/anomaly15gu.dk         # anomaly deck on GU grid
-   ln -sf ~ryj001/bin/heatrans16.dk          # standard deck, nothing changed
-   ```
-### One-time setup
-
-The nominal things you need are, in `~./profile` make sure you have ORDENV setup, eg:
-
-   ```bash
-   export ORDENV_SITE_PROFILE=20210129
-   export ORDENV_COMM_PROFILE=eccc/20210309
-   export ORDENV_GROUP_PROFILE=eccc/cmc/1.9.4
-   . /fs/ssm/main/env/ordenv-boot-20201118.sh
-   ```
-
-You need this to be able to get the GEM lib via `r.load`. You might also choose to
-add the `storage_model` variable to avoid defining it every time.
-
-### More comprehensive setup
-
-Something like this will be needed in the future, but is likely not needed just for testing.
-
-If this is your first time running CanAM_GEM, you will need to do the one-time setup instructions: [OneTimeSetup\_readme.md] (OneTimeSetup_readme.md).
-
-In the future, you may also try running Yanjun's one-time set up script (needs updating I think):
-```
-~ryj001/bin/gem4.setenv.once
-```
 
 ### Development Notes
 

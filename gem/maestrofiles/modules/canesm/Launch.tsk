@@ -1,0 +1,32 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - Launch
+#.
+#.     DESCRIPTION - This task launches '${MAIN_start_module}' at the first date in the list.
+#.
+#.*****************************************************************************
+
+
+if [[ -n "${CANESM_start_module}" ]]; then
+    if [ -L ${TASK_INPUT}/datelist ]; then
+       full_date_file=$(${TASK_BIN}/readlink ${TASK_INPUT}/datelist)
+       first_date=$(head -1 ${full_date_file})
+       tail -n +2 ${full_date_file} > remaining
+       mv remaining ${full_date_file}
+    else
+       first_date=${SEQ_DATE}
+    fi
+
+    for mod2sub in ${CANESM_start_module}; do
+        ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${mod2sub} for date ${first_date}"
+        maestro -n ${mod2sub} -s submit -i -d ${first_date}
+    done
+    # Launch threads
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Next for date ${first_date}"
+    maestro -n ${SEQ_CONTAINER}/Next -s submit -d ${first_date}
+else
+    # Launch threads
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Next for date ${SEQ_DATE}"
+    maestro -n ${SEQ_CONTAINER}/Next -s submit -o "-args boot_threads=$((${dates_concurrent}-1))" -i
+fi

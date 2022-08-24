@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
-                   ilev,lev, ilg,is,if)
+subroutine thcal4 (tshb, tg, gt, sh, sht, shxkj, &
+                   ilev, lev, ilg, il1, il2)
   !
   !     * jan 05/2003 - m.lazare. unused "IRAD" removed from call.
   !     * mar 22/2001 - m.lazare. new version for gcmiv onward.
@@ -23,34 +23,30 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !     * lev = ilev+1.
   !     *
   !     *        thermodynamics
-  !     *     interface   mid layer  tg(model) tsh(th)     tshb(tf)
+  !     *     interface   mid layer  tg(model)   tshb(tf)
   !     *
-  !     *        sigma=0. ////////////////////////////////////////////////
-  !     *                  moon layer          tsh(1)
-  !     * sht(1)=thermo.top ------------------------------ tshb(1)
-  !     *                  sh(1)     tg(1)     tsh(2)
-  !     * sht(2)=shb(1) ---------------------------------- tshb(2)
-  !     *                  sh(2)     tg(2)     tsh(3)
-  !     * sht(3)=shb(2) ---------------------------------- tshb(3)
-  !     *                  sh(3)     tg(3)     tsh(4)
-  !     * sht(4)=shb(3) ---------------------------------- tshb(4)
-  !     *                  sh(4)     tg(4)     tsh(5)
-  !     * sht(5)=shb(4) ---------------------------------- tshb(5)
-  !     *                  sh(5)     tg(5)     tsh(6)
+  !     *        sigma=0. //////////////////////////////////////
+  !     * sht(1)=thermo.top -------------------- tshb(1)
+  !     *                  sh(1)     tg(1)     
+  !     * sht(2)=shb(1) ------------------------ tshb(2)
+  !     *                  sh(2)     tg(2)     
+  !     * sht(3)=shb(2) ------------------------ tshb(3)
+  !     *                  sh(3)     tg(3)     
+  !     * sht(4)=shb(3) ------------------------ tshb(4)
+  !     *                  sh(4)     tg(4)     
+  !     * sht(5)=shb(4) ------------------------ tshb(5)
+  !     *                  sh(5)     tg(5)     
   !     * sht(6)=shb(5)=1. /////////////////////////////// tshb(6)
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: if
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: is
-  integer :: l
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il1
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il2
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg, lev) :: tshb !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg, lev) :: tshb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg, lev) :: sht !< Variable description\f$[units]\f$
@@ -68,14 +64,8 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  !-----------------------------------------------------------------------
-  !     * mid layer temperatures, with extra one at top.
-  !
-  do l = 1,ilev
-    do i = is,if
-      tsh(i,l + 1) = tg(i,l)
-    end do
-  end do ! loop 100
+  integer :: i
+  integer :: l
   !
   !     * layer interface temperatures, with extra one at top.
   !     * temperature discontinuity at the ground based on adiabatic
@@ -83,28 +73,27 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   !     * for these cases most of the superadiabatic lapse rate is
   !     * contained very close to the surface.
   !
-  do i = is,if
-    tshb(i,lev) = min( tsh(i,lev)/shxkj(i,ilev), gt(i) )
+  do i = il1,il2
+    tshb(i,lev) = min( tg(i,ilev)/shxkj(i,ilev), gt(i) )
   end do ! loop 200
   !
   do l = 1,ilev - 1
-    do i = is,if
-      tshb(i,l + 1) = (tsh(i,l + 1) * log(sh (i,l + 1)/sht(i,l + 1)) &
-                      + tsh(i,l + 2) * log(sht(i,l + 1)/sh (i  ,l))) &
+    do i = il1,il2
+      tshb(i,l + 1) = (tg(i,l) * log(sh (i,l + 1)/sht(i,l + 1)) &
+                      + tg(i,l + 1) * log(sht(i,l + 1)/sh (i  ,l))) &
                       /log(sh (i,l + 1)/sh (i  ,l))
     end do
   end do ! loop 300
   !
   !     * top layer base and moon layer temperature.
   !
-  do i = is,if
-    tshb(i,1) = tsh(i,2)
-    tsh(i,1) = tsh(i,2)
+  do i = il1,il2
+    tshb(i,1) = tg(i,1)
   end do ! loop 400
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine thcal4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

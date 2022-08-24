@@ -11,9 +11,8 @@ public :: vdep2
 
 contains
 
-  subroutine vdep2 (vdep, vdsf, vdra, vdrc, ta, vmod,                &
-                    gc, vdlai,  vdlais, fc, fg, fcs, fgs, frainc, fsnowc,  &
-                    nvdland, ilg, il1, il2, nvdep)
+  subroutine vdep2 (vdep, vdra, ta, vmod, gc, ilg, il1, il2, nvdep, &
+                    vdsf, vdrc, vdlai, vdlais, fc, fg, fcs, fgs, frainc, fsnowc)
 
 ! ------------------------------------------------------------------------------
 ! * July 19 2021 - B. Winter  - adjusted for CanAM5 with F90 syntax
@@ -31,14 +30,16 @@ contains
 
   implicit none
 
-  real, dimension(ilg,nvdep), intent(inout) :: vdep  !< dry deposition velocity
-  real, dimension(ilg), intent(inout) :: vdsf  !< ozone deposition velocity
+  real, dimension(ilg,nvdep), intent(out) :: vdep  !< dry deposition velocity
+  real, dimension(ilg),       intent(out), optional :: vdsf  !< ozone deposition velocity
 
 ! * inputs
-  integer, intent(in) :: nvdland, il1, il2, ilg, nvdep
-  real, dimension(ilg,4), intent(in) :: vdra, vdrc
-  real, dimension(ilg), intent(in) :: fc, fcs, fg, fgs, frainc, fsnowc
-  real, dimension(ilg), intent(in) :: gc, ta, vdlai, vdlais, vmod
+  integer, intent(in) :: il1, il2, ilg, nvdep
+  real, dimension(ilg,4), intent(in) :: vdra
+  real, dimension(ilg),   intent(in) :: gc, ta, vmod
+  real, dimension(ilg,4), intent(in), optional :: vdrc
+  real, dimension(ilg),   intent(in), optional :: fc, fcs, fg, fgs, frainc, fsnowc
+  real, dimension(ilg),   intent(in), optional :: vdlai, vdlais
 
   ! Local variables and parameters:
   real, dimension(nvdep) :: difv  !< Diffusivity of deposited species relative to the diffusivity of water vapour [D(H2O)/D(i)]
@@ -105,10 +106,14 @@ contains
                  * 10**(-(hnrya(j)+hnryb(j)*1000.0/ta(i)))
     enddo
   enddo
-  !
-  ! * Deposition over land
-  !
-  if (nvdland == 1) then
+  
+  vdep(:,:) = 0.0
+  
+  if (present(vdsf)) then
+    !
+    ! * Deposition over land
+    !
+    vdsf(:) = 0.0
     !
     ! * Surface resistance has an imposed minimum value of 10 s/m to
     ! * avoid unrealistically large deposition velocities for species
@@ -198,13 +203,12 @@ contains
       endif
     enddo
     !
-  endif  ! end conditional on nvdland==1
+  else
   !
   ! * Deposition over ocean
   !
-  if (nvdland == 0) then
     do i = il1, il2
-      if (gc(i) > -0.5 .and. gc(i) < 0.5) then  ! open water
+      if (gc(i) < 0.5) then  ! open water
         prcnst = 12500.0 / max(1.0, 0.2*vmod(i))
         do j = 1, nvdep
           vdep(i,j) = vdep(i,j) + 1.0/(vdra(i,1) + prcnst*hnryc(i,j))
@@ -215,7 +219,9 @@ contains
         enddo
       endif
     enddo
-  endif
+    
+  endif  ! end conditional for deposition over land or ocean
+
   !
   end subroutine vdep2
 end module vdep_mod

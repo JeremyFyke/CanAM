@@ -1,0 +1,45 @@
+#!/bin/ksh
+#.*****************************************************************************
+#.
+#.     JOB NAME - start_cycle
+#.
+#.     DESCRIPTION - This task launches the runcycle once the database has been prepared.
+#.
+#.*****************************************************************************
+
+if [ -n "${COLDSTART_send_end_messages}" ]; then
+    for node in ${COLDSTART_send_end_messages}; do
+	${TASK_BIN}/maestro -n ${node} -s end -f stop
+    done
+fi
+
+if [[ -n "${COLDSTART_send_end_cleanup}" ]]; then
+## Fulfill cleanup dependency on time -6h
+    set ${COLDSTART_send_end_cleanup}
+    ${TASK_BIN}/maestro -n ${1} -s end -d ${COLDSTART_DATE_PREV}
+fi
+
+if [[ -n "${COLDSTART_send_end_main}" ]]; then
+## Fulfill cleanup dependency on time -6h
+    set ${COLDSTART_send_end_main}
+    node=$1
+    shift
+    if [[ $# -eq 0 ]]; then
+    ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "No end message will be sent to ${node} since the variable \${COLDSTART_send_end_main} does not contain any delay"
+    fi
+    ${TASK_BIN}/maestro -n ${node} -s end -d ${COLDSTART_DATE_PREV}
+fi
+
+## Start cycle at the same date
+if [ -n "${COLDSTART_submit}" ]; then
+    for module in ${COLDSTART_submit}; do
+    ${TASK_BIN}/maestro -n ${module} -s submit
+    done
+fi
+
+## Start cycle at the same date
+if [ -n "${COLDSTART_submit_ignore_dependencies}" ]; then
+    for module in ${COLDSTART_submit_ignore_dependencies}; do
+    ${TASK_BIN}/maestro -n ${module} -s submit -i
+    done
+fi

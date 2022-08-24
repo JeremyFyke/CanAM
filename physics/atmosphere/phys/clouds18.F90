@@ -6,8 +6,7 @@
 subroutine clouds18(ccld, cld, rh, clw, cic, &
                     wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                     shj,  dz,   qlwc, qiwc, t, h, &
-                    zclf, zcdn, sclf, scdn, slwc, &
-                    psfc, tcv, bcyload, &
+                    zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
                     il1, il2, ilg, lay, lev, ipam)
   !
   !     * apr 26/2018 - j.cole removed calculation of clwt, cict, cldt
@@ -45,12 +44,12 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !
   use phys_consts, only : rgas, actfrc
   implicit none
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
   !     * output arrays...
   !
@@ -83,7 +82,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real, intent(in), dimension(ilg,lay) :: slwc !< Variable description \f$[units]\f$
 
   real, intent(in), dimension(ilg) :: psfc !< Variable description \f$[units]\f$
-  real, intent(in), dimension(ilg) :: tcv !< Variable description \f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

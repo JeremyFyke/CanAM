@@ -3,35 +3,37 @@
 !!
 !! @author Routine author name(s)
 !
-#include "cppdef_config.h"
 
  subroutine set_datetime (F_stepcount, F_dt)
    use phy_options, only: jdateo, &
                           lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp
+                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                          run_start_s
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon
+   use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
+   use agcm_types_mod, only : options => phys_options
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
-   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
+   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use sdet_mod, only : sdet4
+
+   !GEMDYN module
+   use out_mod, only : Out_dirname_S
 
    implicit none
 
    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
    real,    intent(in) :: F_dt            !< Time step length (secs)
 
-#include <msg.h>
-
-   integer(kind=8) :: jdatev
+   integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical :: lsday
    logical, save:: first_call_L = .true.
 !   logical, save:: ctem_done_L = .true.
    real    :: rday
-   integer :: mynode, err
+   integer :: err
    real*8, parameter :: sid = 86400d0
    real*8, parameter :: hid = 24d0
    real*8 :: hours, seconds, tmp_out
@@ -43,18 +45,13 @@
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
-   integer, external :: msg_getUnit
 
    integer :: isst
    logical :: ls3hr,lsst
 
-#if defined (agcm_ctem)
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
 #include "ctem_time.h"
-#else
-   integer month
-#endif
    !
    !---------------------------------------------------------------
    !
@@ -96,8 +93,7 @@
    newrun = 1
    if (jdatev > jdateo) newrun = 0
 
-#if defined (agcm_ctem)
-!     * get land cover for first step of each job (current and next month).
+!  * get land cover for first step of each job (current and next month).
 
 !   if (ctem_done_L) then
       lndcvryr2 = year + lndcvr_offset ! year for which we want to get the land cover
@@ -114,19 +110,26 @@
 !        lndcvrmod == 12345) then
 !      call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 !   end if
-#endif
 
-#if defined (with_solvar)
+   if (options%with_solvar) then
 !
 !     * interpolate solar constant variability to current time step.
 !
-   steps_this_year=mod(F_stepcount,nint(steps_per_year))
-   curr_time = year + steps_this_year/steps_per_year
-   call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
-#endif
+      steps_this_year=mod(F_stepcount,nint(steps_per_year))
+      curr_time = year + steps_this_year/steps_per_year
+      call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
+   end if
 !
 
    if (first_call_L) then
+    ! Set the initial physics step count
+    ! TODO: Below assumes an initialization run, which starts with phys_step_kount=0,
+    !       needs to make provision for non-initialization run.
+      jdate_init = jdate_from_print(run_start_s)
+      phys_step_kount = int(jdatev - jdate_init) / nint(delt)
+      kstart = phys_step_kount
+      if (mynode == 0) write (*, *) 'Initial physics step count = ', phys_step_kount
+
       icsw   =max(1,nint( icsw/delt))  ! 1 hour
       iclw   =max(1,nint( iclw/delt))  ! 1 hour
       isbeg  =max(1,nint( isbeg/delt)) ! 1 day
@@ -135,7 +138,14 @@
       issp   =max(1,nint( issp/delt))  ! 1/2 day
       istr   =max(1,nint( istr/delt))  ! 1 day
 
-      kstart = F_stepcount
+      ! Save the TRACERS_INFO file is a suitable output directory
+      if (mynode == 0) then
+         call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
+      end if
+
+   else
+      ! Increment physics step count
+      phys_step_kount = phys_step_kount + 1
    endif
 
    call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
@@ -153,13 +163,6 @@
    end if
 
    if (interp_ghgts .and. lsday) then
-      mynode = msg_getUnit(MSG_INFO)
-      if (mynode <= 0) then
-         mynode = -1
-      else
-         mynode = 0
-      end if
-
         !--- Interpolate GHG scenario values to the current time
       curr_time = year+rday/365.     ! change this when have info!!!
       call interp_ghg_scenario2(curr_time, F_stepcount, mynode)

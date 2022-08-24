@@ -3,6 +3,4 @@
 ../spectral_canesm/lsmod/mpi_putggb2.F90
 ../external/CanCPL/com_cpl.F90
 ../external/CanCPL/cpl_agcm.F90
-../external/CanCPL/event.F90
-../external/CanCPL/canam_layer.F90
-
+../external/CanCPL/mpi_types.F90

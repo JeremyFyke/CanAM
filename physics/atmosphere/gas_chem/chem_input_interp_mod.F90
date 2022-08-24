@@ -22,7 +22,7 @@ contains
 ! ----------------------------------------------------------------------------
 
   subroutine acemlev (acemphs, acemrow, pressg, shtj, throw, rgas, &
-                      grav, ilg, il1, il2, ilev, lev)
+                      grav, ilg, il1, il2, ilev)
 
   ! --------------------------------------------------------------------------
   ! The original aircraft emissions are given on a geometric height grid
@@ -39,18 +39,19 @@ contains
 
   implicit none
 
-  integer, intent(in) :: il1, il2, ilev, ilg, lev
+  integer, intent(in) :: il1, il2, ilev, ilg
   real, intent(in) :: rgas, grav
   real, dimension(ilg), intent(in)        :: pressg
   real, dimension(ilg,nlvarc), intent(in) :: acemrow
-  real, dimension(ilg,lev), intent(in)    :: shtj, throw
+  real, dimension(ilg,ilev),   intent(in) :: throw
+  real, dimension(ilg,ilev+1), intent(in) :: shtj
 
-  real, dimension(ilg,ilev), intent(out)   :: acemphs
+  real, dimension(ilg,ilev), intent(out)  :: acemphs
 
   ! Local variables and arrays
   integer ::  i, k, itg, iz
   real :: rog, zsfc, sfac, sifac, dz1
-  real, dimension(lev)  :: xw1
+  real, dimension(ilev+1) :: xw1
   real, dimension(ilev) :: xw2
   real, dimension(nlvarc) ::  zace
   real, dimension(nlvarc+1) :: zedm, zedw
@@ -78,7 +79,7 @@ contains
     zsfc = max(7500.0 * alog(1.012E+05/pressg(i)), 0.0)
     xw1(ilev+1) = zsfc
     do k = ilev, 1, -1
-      xw1(k) = xw1(k+1) + rog*throw(i,k+1)*log(shtj(i,k+1)/shtj(i,k))
+      xw1(k) = xw1(k+1) + rog*throw(i,k)*log(shtj(i,k+1)/shtj(i,k))
     enddo
 
     ! Modify the levels of the input aircraft emissions to acount for topography

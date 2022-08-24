@@ -6,9 +6,6 @@
 # ifdef mam
   ENABLE(MAM)
 # endif
-# ifdef flake
-  ENABLE(FLAKE)
-# endif
 # ifdef cslm
   ENABLE(CSLM)
 # endif
@@ -17,9 +14,6 @@
 # endif
 # ifdef emists
   ENABLE(EMISTS)
-# endif
-# ifdef agcm_ctem
-  ENABLE(AGCM_CTEM)
 # endif
 # ifdef explvol
   ENABLE(EXPLVOL)
@@ -123,8 +117,80 @@
 # ifdef pfrc
   ENABLE(PFRC)
 # endif
+# ifdef cdncfrc
+  ENABLE(CDNCFRC)
+# endif
+# ifdef amradfrc
+  ENABLE(AMRADFRC)
+# endif
+# ifdef ssradfrc
+  ENABLE(SSRADFRC)
+# endif
+# ifdef dsradfrc
+  ENABLE(DSRADFRC)
+# endif
+# ifdef bcradfrc
+  ENABLE(BCRADFRC)
+# endif
+# ifdef ocradfrc
+  ENABLE(OCRADFRC)
+# endif
+# ifdef agcm_classic
+  ENABLE(AGCM_CLASSIC)
+# endif
+# ifdef cfc11_effective
+  ENABLE(CFC11_EFFECTIVE)
+# endif
+# ifdef co2_1ppy
+  ENABLE(CO2_1PPY)
+# endif
+# ifdef co2_rev1ppy
+  ENABLE(CO2_REV1PPY)
+# endif
+# ifdef co2_x0d5
+  co2_mult = 0.5
+# endif
+# ifdef co2_x2
+  co2_mult = 2.0
+# endif
+# ifdef co2_x4
+  co2_mult = 4.0
+# endif
+# ifdef co2_x8
+  co2_mult = 8.0
+# endif
+# ifdef isnoalb
+  ENABLE(ISNOALB)
+# endif
 # ifdef rad_flux_profs
   ENABLE(RAD_FLUX_PROFS)
+# endif
+# ifdef specified_co2
+  ENABLE(SPECIFIED_CO2)
+# endif
+# ifdef with_solvar
+  ENABLE(WITH_SOLVAR)
+# endif
+# ifdef use_mcica
+  ENABLE(USE_MCICA)
+# endif
+# ifdef transient_ozone_concentrations
+  ENABLE(TRANSIENT_OZONE_CONCENTRATIONS)
+# endif
+# ifdef salbtable
+  ENABLE(SALBTABLE)
+# endif
+# ifdef salbform1
+  ENABLE(SALBFORM1)
+# endif
+# ifdef specified_anncycle_co2_lowlev
+  ENABLE(SPECIFIED_ANNCYCLE_CO2_LOWLEV)
+# endif
+# ifdef decoupled_bgc_co2
+  ENABLE(DECOUPLED_BGC_CO2)
+# endif
+# ifdef decoupled_rad_co2
+  ENABLE(DECOUPLED_RAD_CO2)
 # endif
 # ifdef use_gem
   ENABLE(USE_GEM)
@@ -133,10 +199,8 @@
 #undef carbon
 #undef mam
 #undef cslm
-#undef flake
 #undef transient_aerosol_emissions
 #undef emists
-#undef agcm_ctem
 #undef explvol
 #undef radforce
 #undef tprhs
@@ -171,5 +235,29 @@
 #undef pla
 #undef pam
 #undef pfrc
+#undef cdncfrc
+#undef amradfrc
+#undef ssradfrc
+#undef dsradfrc
+#undef bcradfrc
+#undef ocradfrc
+#undef agcm_classic
+#undef cfc11_effective
+#undef co2_1ppy
+#undef co2_rev1ppy
+#undef co2_x0d5
+#undef co2_x2
+#undef co2_x4
+#undef co2_x8
+#undef isnoalb
 #undef rad_flux_profs
+#undef specified_co2
+#undef with_solvar
+#undef use_mcica
+#undef transient_ozone_concentrations
+#undef salbtable
+#undef salbform1
+#undef specified_anncycle_co2_lowlev
+#undef decoupled_bgc_co2
+#undef decoupled_rad_co2
 #undef use_gem

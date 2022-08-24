@@ -249,6 +249,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, parameter :: min_temp = 120.0 ! minimum temperature in kelvins
   real, parameter :: max_temp = 400.0 ! maximum temperature in kelvins
 
+  real :: angstr_ratio
+  real, parameter :: small_aod = tiny(aodrmn)
   !
   !     * output arrays.
   !
@@ -467,7 +469,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
   ! inout arrays used for random number generator
-  integer, intent(in), dimension(ilg,4) :: iseedrow !< Components of the the "seeds" for the random number
+  integer, intent(inout), dimension(ilg,4) :: iseedrow !< Components of the the "seeds" for the random number
                                                     !! generator \f$[1]\f$
 
   ! arrays containing the indices of the subcolumns used for the
@@ -1656,9 +1658,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         !----------------------------------------------------------------------c
         !
         do j = 1, 6
-          if (      (aods(i,j)/aod86(i,j) > aodrmn) &
-              .and. (aods(i,j)/aod86(i,j) < aodrmx) ) then
-            angstr(i,j)   =  2.20843 * log (aods(i,j) / aod86(i,j))
+          angstr_ratio = aods(i,j) / (aod86(i,j) + small_aod)
+          if ( (angstr_ratio > aodrmn) .and. (angstr_ratio < aodrmx) ) then
+            angstr(i,j)   =  2.20843 * log (angstr_ratio)
           else
             angstr(i,j)   =  0.0
           end if
@@ -2100,9 +2102,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             !          * randomly select a subcolumn upon which to perform
             !          * radiative transfer for this timestep and integration point.
             !
-            call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                         iseedrow(1,3),iseedrow(1,4), &
-                         ran_num,il1,il2,ilg)
+            call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
             do i = il1, il2
               ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
@@ -3149,9 +3149,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
           !          * randomly select a subcolumn upon which to perform
           !          * radiative transfer for this timestep and integration point.
           !
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       ran_num,il1,il2,ilg)
+          call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
           do i = il1, il2
             ind1 = floor(ran_num(i) * real(ncldy(i))) + 1

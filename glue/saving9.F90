@@ -45,18 +45,18 @@ subroutine saving9(lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw, &
   integer   :: is3hr !< Variable description\f$[units]\f$
   integer, intent(in)   :: iscosp   !< Timestep interval to save COSP output \f$[unitless]\f$
   integer, intent(in)   :: isst !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lssp !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsgg !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsrad !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsbeg !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsday !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lstr !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lshf !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in)   :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in)   :: ls3hr !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in)   :: lsst !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lssp !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsgg !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsrad !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsbeg !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsday !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lstr !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lshf !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: ls3hr !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: lsst !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

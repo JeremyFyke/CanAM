@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -26,6 +24,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   ! larry solheim  ...jul 15,2009. initial version interp_ghg_scenario.
   !***********************************************************************
   use ghgts_defs
+  use agcm_types_mod, only : phys_options
   use em_scenarios_defs, only: ghg_co2_scn_mode, ghg_ch4_scn_mode,  &
                                ghg_n2o_scn_mode, ghg_f11_scn_mode,  &
                                ghg_f12_scn_mode, ghg_f113_scn_mode, &
@@ -122,28 +121,11 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   f113_ppm=ghg_vals(6)
   f114_ppm=ghg_vals(7)
 
-#if defined co2_x0d5
-      !--- apply instanteous 0.5xco2.
-      co2_ppm = 0.5*co2_ppm
-#endif
+  !--- apply instanteous co2 multiplicative factor.
+  co2_ppm = phys_options%co2_mult * co2_ppm
 
-#if defined co2_x2
-      !--- apply instanteous 2xco2.
-      co2_ppm = 2.*co2_ppm
-#endif
-
-#if defined co2_x4
-      !--- apply instanteous 4xco2.
-      co2_ppm = 4.*co2_ppm
-#endif
-
-#if defined co2_x8
-      !--- apply instanteous 8xco2.
-      co2_ppm = 8.*co2_ppm
-#endif
-
-#ifdef co2_1ppy
-      if (ghg_co2_scn_mode>0) then
+  if (phys_options%co2_1ppy) then
+     if (ghg_co2_scn_mode>0) then
         !--- ghg_co2_scn_mode is assumed to be of the form yyyymmdd
         year = ghg_co2_scn_mode/10000
         mon  = (ghg_co2_scn_mode - 10000*year)/100
@@ -160,20 +142,20 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
         !--- interpolate to the start of the specified day
         day8  = dble(day)-1.d0
         run_start_time = year8 + (som(mon) + day8)/365.d0
-      else
+     else
         write(6,*)'Cannot define co2_1ppy with ghg_co2=',ghg_co2_scn_mode
         call xit("INTERP_GHG_SCENARIO",-5)
-      end if
+     end if
 
-      !--- number of years since the start of the run
-      delta_time = at_time - run_start_time
+     !--- number of years since the start of the run
+     delta_time = at_time - run_start_time
 
-      !--- one percent per year increase in co2
-      co2_ppm = co2_ppm*(1.01**delta_time)
-#endif
+     !--- one percent per year increase in co2
+     co2_ppm = co2_ppm*(1.01**delta_time)
+  end if
 
-#ifdef co2_rev1ppy
-      if (ghg_co2_scn_mode>0) then
+  if (phys_options%co2_rev1ppy) then
+     if (ghg_co2_scn_mode>0) then
         !--- ghg_co2_scn_mode is assumed to be of the form yyyymmdd
         year = ghg_co2_scn_mode/10000
         mon  = (ghg_co2_scn_mode - 10000*year)/100
@@ -190,18 +172,18 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
         !--- interpolate to the start of the specified day
         day8  = dble(day)-1.d0
         run_start_time = year8 + (som(mon) + day8)/365.d0
-      else
+     else
         write(6,*)'Cannot define co2_rev1ppy with ghg_co2=',ghg_co2_scn_mode
         call xit("INTERP_GHG_SCENARIO",-8)
-      end if
+     end if
 
-      !--- number of years since the start of the run
-      delta_time = at_time - run_start_time
+     !--- number of years since the start of the run
+     delta_time = at_time - run_start_time
 
-      !--- one percent per year decrease in co2 relative to 1137 ppm
-      !--- and then keep at 284.317 ppm once reached.
-      co2_ppm = max ( 284.317*1.e-6, 1137.*1.e-6*( 0.99**delta_time) )
-#endif
+     !--- one percent per year decrease in co2 relative to 1137 ppm
+     !--- and then keep at 284.317 ppm once reached.
+     co2_ppm = max ( 284.317*1.e-6, 1137.*1.e-6*( 0.99**delta_time) )
+  end if
 
   call set_mmr()
 
@@ -389,7 +371,8 @@ contains
     integer*4 :: mynode !--- mpi node (used to restrict i/o)
 
     !--- local/output
-    real :: xval !--- function value interpolated at xtime
+    real, dimension(1) :: xval !--- function value interpolated at xtime
+    real, dimension(1,nt) :: fval_tmp !--- function values
     !-------------------------------------------------------------
 
     if (nt<=0) then
@@ -399,11 +382,12 @@ contains
     end if
     if (xtime>=ftime(1) .and. xtime<=ftime(nt)) then
       !--- interpolate to xtime
-      call tsint(xval,xtime,ftime,fval,1,1,nt)
+      fval_tmp(1, :) = fval(:)
+      call tsint(xval,xtime,ftime,fval_tmp,1,1,nt)
     else if (xtime < ftime(1)) then
       !--- for times out of range set equal to the nearest
       !--- end point value and issue a warning
-      xval = fval(1)
+      xval(1) = fval(1)
       if (mynode==0) then
         write(6,*)'INTERP_GHG: *** WARNING *** GHG value fixed ', &
                    'prior to the beginning of available data. ', &
@@ -414,7 +398,7 @@ contains
     else if (xtime > ftime(nt)) then
       !--- for times out of range set equal to the nearest
       !--- end point value and issue a warning
-      xval = fval(nt)
+      xval(1) = fval(nt)
       if (mynode==0) then
         write(6,*)'INTERP_GHG: *** WARNING *** GHG value fixed ', &
                    'beyond the end of available data. ', &
@@ -424,7 +408,7 @@ contains
       end if
     end if
 
-    interp_ghg = xval
+    interp_ghg = xval(1)
 
   end function interp_ghg
 

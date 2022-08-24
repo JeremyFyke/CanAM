@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
-                   ilg,il1,il2,ilev,lev,ntrac,ztmst)
+subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
+                   ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * may 24/2017 - m.lazare. for conversion to xc40 supercomputer:
   !                               - replace ibm intrinsics by generic
@@ -41,19 +41,18 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
 
   real, intent(in) :: ztmst
   !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -111,7 +110,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: zc
   real :: zdecay
   real :: zdelta
-  real :: zdp
   real :: zdp1
   real :: zdp2
   real :: zdxtdtb
@@ -169,16 +167,6 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !
   integer, dimension(8) :: date_time
   !
-  !     * for vector mass intrinsics usage, need integer(4) length passed !
-  !
-  integer*4 :: len
-  !
-  integer :: machine
-  integer :: intsize
-  !
-  !     * common block to hold word size.
-  !
-  common /machtyp/ machine,intsize
   !=================================================================
   zfac = log(0.5) * ztmst
   !
@@ -215,18 +203,16 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     * for black and organic carbon.
   !
   zdecay = exp(zfac * 1.16e-5)
-  afac = 1./grav/ztmst
   do jk = 1,ilev
     do il = il1,il2
-      fact = dshj(il,jk) * pressg(il) * afac
-      zxnewb = xrow(il,jk + 1,ibco) * zdecay
-      zdxtdtb = (zxnewb - xrow(il,jk + 1,ibco))
-      zxnewo = xrow(il,jk + 1,ioco) * zdecay
-      zdxtdto = (zxnewo - xrow(il,jk + 1,ioco))
-      xrow(il,jk + 1,ibco) = xrow(il,jk + 1,ibco) + zdxtdtb
-      xrow(il,jk + 1,ibcy) = xrow(il,jk + 1,ibcy) - zdxtdtb
-      xrow(il,jk + 1,ioco) = xrow(il,jk + 1,ioco) + zdxtdto
-      xrow(il,jk + 1,iocy) = xrow(il,jk + 1,iocy) - zdxtdto
+      zxnewb = xrow(il,jk,ibco) * zdecay
+      zdxtdtb = (zxnewb - xrow(il,jk,ibco))
+      zxnewo = xrow(il,jk,ioco) * zdecay
+      zdxtdto = (zxnewo - xrow(il,jk,ioco))
+      xrow(il,jk,ibco) = xrow(il,jk,ibco) + zdxtdtb
+      xrow(il,jk,ibcy) = xrow(il,jk,ibcy) - zdxtdtb
+      xrow(il,jk,ioco) = xrow(il,jk,ioco) + zdxtdto
+      xrow(il,jk,iocy) = xrow(il,jk,iocy) - zdxtdto
     end do
   end do ! loop 200
   !
@@ -279,12 +265,10 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !     *** calculate viscosity and mean free path.
   !
   afac = 2. * grav * 100./9.
-  len = il2 - il1 + 1
   do jk = 1,ilev - 1
     !
     do il = il1,il2
       p = shj(il,jk) * pressg(il)
-      zdp = dshj(il,jk) * pressg(il)/grav * ztmst
       ztc = th(il,jk) - 273.15
       zeta = (1.718 + 0.0049 * ztc - 0.000012 * ztc * ztc) * 0.0001
       zlambda(il) = zlambda0 * zpref/p * th(il,jk)/ztref
@@ -351,31 +335,31 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
       !       fact2=dshj(il,jk+1)*pressg(il)/grav
       !
       if (jk == 1) then
-        zdz = rgas * th(il,jk)/grav * (log(shj(il,1)/shtj(il)))
+        zdz = rgas * th(il,jk)/grav * (log(shj(il,1)/shtj1(il)))
       else
         zdz = rgas * th(il,jk)/grav * (log(shj(il,jk + 1)/shj(il,jk)))
       end if
       !
       vsrd = vsedd(il)/rsdmsd
-      zmass = xrow(il,jk + 1,iduc)
+      zmass = xrow(il,jk,iduc)
       if (zmass <= zmin) then
         zsed = 0.
       else
         zsed = zmass * vsrd/zdz
         zsed = min(zsed,zmass/ztmst)
-        xrow(il,jk + 1,iduc) = xrow(il,jk + 1,iduc) - zsed * ztmst
-        xrow(il,jk + 2,iduc) = xrow(il,jk + 2,iduc) + zsed * ztmst * zdp1/zdp2
+        xrow(il,jk,iduc) = xrow(il,jk,iduc) - zsed * ztmst
+        xrow(il,jk + 1,iduc) = xrow(il,jk + 1,iduc) + zsed * ztmst * zdp1/zdp2
       end if
       !
       vsrs = vseds(il)/rsdmss(il)
-      zmass = xrow(il,jk + 1,issc)
+      zmass = xrow(il,jk,issc)
       if (zmass <= zmin) then
         zsed = 0.
       else
         zsed = zmass * vsrs/zdz
         zsed = min(zsed,zmass/ztmst)
-        xrow(il,jk + 1,issc) = xrow(il,jk + 1,issc) - zsed * ztmst
-        xrow(il,jk + 2,issc) = xrow(il,jk + 2,issc) + zsed * ztmst * zdp1/zdp2
+        xrow(il,jk,issc) = xrow(il,jk,issc) - zsed * ztmst
+        xrow(il,jk + 1,issc) = xrow(il,jk + 1,issc) + zsed * ztmst * zdp1/zdp2
       end if
     end do ! loop 330
   end do ! loop 350

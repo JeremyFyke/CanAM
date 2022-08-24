@@ -129,7 +129,6 @@ contains
       integer :: mini, maxi, lni, lnimax, li0
       integer :: minj, maxj, lnj, lnjmax, lj0
 
-      real :: zu,zt
       ! --------------------------------------------------------------------
       F_istat = RMN_ERR
 
@@ -268,9 +267,6 @@ contains
          call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_get #2')
          ier = RMN_ERR
       endif
-
-      zu = 10.0
-      zt = 2.0
 
       ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)

@@ -7,9 +7,9 @@
                         zrfl,zsfl,pressg,qlwc,                                &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,            &
                         clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
-                        clrfs,zfsubl,qcwvar,xlmtke,svartke,                   &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs,      &
-                        ipam,isavls,icosp,                                    &
+                        clrfs,zfsubl,qcwvar,xlmtke,                           &
+                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,           &
+                        ipam,icosp,                                           &
                         rmixrol,smixrol,rrefrol,srefrol,                      &
                         aggrol,autrol,cndrol,deprol,                          &
                         evprol,frhrol,frkrol,frsrol,                          &
@@ -229,79 +229,76 @@
                              switch_use_tke
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
-  integer, intent(inout) :: icosp
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: ztmst
+  integer, intent(in) :: icosp
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: ztmst
   !
   !     * arrays shared with physics.
   !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,lev)  :: tf !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(out),   dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: svartke !<variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
-  !     * diagnostic output arrays, under control of "ISAVLS".
+  !     * diagnostic output arrays.
   !
-  real, intent(inout), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays, under control of "ICOSP".
@@ -379,10 +376,8 @@
   integer :: itotevp
   integer :: itotsub
   integer :: jk
-  integer :: jkp
   integer :: l
   integer :: lev1
-  integer :: msg
   integer :: nex
   real :: pcdnc
   real :: pi
@@ -694,10 +689,24 @@
       zfrain (il,jk) = 0.
       clrfr  (il,jk) = 0.
       clrfs  (il,jk) = 0.
-      if (isavls /= 0) then
-        rainrol(il,jk) = 0.
-        snowrol(il,jk) = 0.
-      end if
+      
+      aggrol (il,jk) = 0.
+      autrol (il,jk) = 0.
+      cndrol (il,jk) = 0.
+      deprol (il,jk) = 0.
+      evprol (il,jk) = 0.
+      frhrol (il,jk) = 0.
+      frkrol (il,jk) = 0.
+      frsrol (il,jk) = 0.
+      mltirol(il,jk) = 0.
+      mltsrol(il,jk) = 0.
+      raclrol(il,jk) = 0.
+      sacirol(il,jk) = 0.
+      saclrol(il,jk) = 0.
+      subrol (il,jk) = 0.
+      sedirol(il,jk) = 0.
+      rainrol(il,jk) = 0.
+      snowrol(il,jk) = 0.
     end do
   end do ! loop 201
   !
@@ -719,14 +728,13 @@
   !
   !*         2.1    calculate water/ice fraction.
   !
-  msg = ilev - levs
   do jk = ilev,1, - 1
     do il = il1,il2
       p(il,jk)   = shj(il,jk) * pressg(il)
-      if (xrow(il,jk + 1,iiwc) > zsecfrl) then
-        zfrac(il,jk) = 1./(1. + xrow(il,jk + 1,ilwc)/xrow(il,jk + 1,iiwc))
+      if (xrow(il,jk,iiwc) > zsecfrl) then
+        zfrac(il,jk) = 1./(1. + xrow(il,jk,ilwc)/xrow(il,jk,iiwc))
       else
-        if (xrow(il,jk + 1,ilwc) > zsecfrl) then
+        if (xrow(il,jk,ilwc) > zsecfrl) then
           zfrac(il,jk) = 0.
         else
           !
@@ -747,26 +755,25 @@
   !
   rog = rgas/grav
   do il = il1,il2
-    z(il,ilev)     = rog * tf(il,ilev) * log(pressg(il)/p(il,ilev))
+    z(il,ilev)     = rog * tf(il,lev) * log(pressg(il)/p(il,ilev))
   end do ! loop 30
   ilevm = ilev - 1
   !
   do jk = ilevm,1, - 1
     do il = il1,il2
-      z(il,jk) = z (il,jk + 1) + rog * tf(il,jk) * log(p(il,jk + 1)/p(il,jk))
+      z(il,jk) = z (il,jk + 1) + rog * tf(il,jk+1) * log(p(il,jk + 1)/p(il,jk))
     end do
   end do ! loop 40
   !
   dsr = 1.
   csigma = 0.2
   do jk = 1,ilev
-    jkp = jk + 1
     do il = il1,il2
       !
       !         * total water mixing ratio and liquid water static energy,
       !         * and dry static energy.
       !
-      qcwx = (xrow(il,jkp,ilwc) + xrow(il,jkp,iiwc)) * dsr
+      qcwx = (xrow(il,jk,ilwc) + xrow(il,jk,iiwc)) * dsr
       qr = qv(il,jk) * dsr
       qtn(il,jk) = qr + qcwx
       if (qtn(il,jk) <= 0. ) call wrn('COND10', - 1)
@@ -783,11 +790,10 @@
   icvsg = 1
   isubg = 1
   do jk = 1,ilev
-    jkp = jk + 1
     do il = il1,il2
       pmbs(il) = 0.01 * p(il,jk)
       rrl(il) = (1. - zfrac(il,jk)) * hv + zfrac(il,jk) * hs
-   cpm(il) = cpres
+      cpm(il) = cpres
    !* definition of mixing length for statistical
    !* cloud scheme depends on whether tke is being used or not.
    !
@@ -831,10 +837,10 @@
       !
       !       * condensation and evaporation.
       !
-      zcnd = qcwl - xrow(il,jkp,ilwc)
-      zdep = qcwi - xrow(il,jkp,iiwc)
-      zcnd = max(zcnd, - xrow(il,jkp,ilwc))
-      zdep = max(zdep, - xrow(il,jkp,iiwc))
+      zcnd = qcwl - xrow(il,jk,ilwc)
+      zdep = qcwi - xrow(il,jk,iiwc)
+      zcnd = max(zcnd, - xrow(il,jk,ilwc))
+      zdep = max(zdep, - xrow(il,jk,iiwc))
       asum = zcnd + zdep
       ascl = 1.
       if (asum > 0. ) then
@@ -849,12 +855,10 @@
       !
       th(il,jk) = th(il,jk) + zcnd * zlvdcp + zdep * zlsdcp
       qv(il,jk) = qv(il,jk) - zcnd - zdep
-      xrow(il,jkp,ilwc) = xrow(il,jkp,ilwc) + zcnd
-      xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + zdep
-      if (isavls /= 0) then
-        cndrol (il,jk) = zcnd * zqtmst
-        deprol (il,jk) = zdep * zqtmst
-      end if
+      xrow(il,jk,ilwc) = xrow(il,jk,ilwc) + zcnd
+      xrow(il,jk,iiwc) = xrow(il,jk,iiwc) + zdep
+      cndrol (il,jk) = zcnd * zqtmst
+      deprol (il,jk) = zdep * zqtmst
       !
       !       * relative humidity for all- and clear-sky. the relative
       !       * humidity is calculated based on the vapour pressure if the
@@ -905,13 +909,13 @@
     !       * calculate cloud droplet number concentration (in droplets/m**3)
     !       * using semi-empirical parameterization.
     !
-    do l = 1,ilev
+    do jk = 1,ilev
       do il = il1,il2
-        zrho0 = p(il,l)/(rgas * th(il,l))
-        cso4 = xrow(il,l + 1,iso4) * so4mass * zrho0 * 1.e+09
+        zrho0 = p(il,jk)/(rgas * th(il,jk))
+        cso4 = xrow(il,jk,iso4) * so4mass * zrho0 * 1.e+09
         pcdnc=ap_cdnc_fac*cso4**ap_cdnc_exp
         pcdnc=pcdnc*ap_cdnc_scale
-        zcdn(il,l) = max(1.e+06 * pcdnc,zcdnmin)
+        zcdn(il,jk) = max(1.e+06 * pcdnc,zcdnmin)
       end do
     end do ! loop 300
   end if
@@ -919,7 +923,6 @@
   !     * sedimentation of ice crystals.
   !
   do jk = lev1,ilev
-    jkp = jk + 1
     do il = il1,il2
       !
       !         * density of wet air and layer depth.
@@ -931,9 +934,9 @@
       !         * calculation (kept as scalar to avoid unnecessary
       !         * memory movement !)
       !
-      zxibic = xrow(il,jkp,iiwc)
-      if (zclf(il,jk) > zepclc .and. xrow(il,jkp,iiwc) > zsec) &
-          zxibic = xrow(il,jkp,iiwc)/zclf(il,jk)
+      zxibic = xrow(il,jk,iiwc)
+      if (zclf(il,jk) > zepclc .and. xrow(il,jk,iiwc) > zsec) &
+          zxibic = xrow(il,jk,iiwc)/zclf(il,jk)
       !
       !         * ice particle size.
       !
@@ -949,22 +952,19 @@
       !         * ice tendency from falling of ice.
       !
       zfallo(il) = zfalli(il)
-      zfalli(il) = min(uice,.99 * dz/ztmst) * xrow(il,jkp,iiwc) * zrho0
+      zfalli(il) = min(uice,.99 * dz/ztmst) * xrow(il,jk,iiwc) * zrho0
       if (jk == ilev) zfalli(il) = 0.  ! ensure zero flux at surface
       ztfall(il) = grav * (zfallo(il) - zfalli(il)) &
                    /(dshj(il,jk) * pressg(il))
       !
       !         * update ice mixing ratio.
       !
-      xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + ztfall(il) * ztmst
-      if (isavls /= 0) then
-        sedirol(il,jk) = ztfall(il)
-      end if
+      xrow(il,jk,iiwc) = xrow(il,jk,iiwc) + ztfall(il) * ztmst
+      sedirol(il,jk) = ztfall(il)
     end do
   end do
   !
   do jk = lev1,ilev
-    jkp = jk + 1
     zsr = 0.
     zss = 0.
     do il = il1,il2
@@ -1022,19 +1022,19 @@
       !*       3.0    calculation of cloud water and cloud ice in the
       !*              cloudy and cloud free part of the grid box for t-1
       !
-      zxlb(il) = xrow(il,jk + 1,ilwc)
-      zxib(il,jk) = xrow(il,jk + 1,iiwc)
+      zxlb(il) = xrow(il,jk,ilwc)
+      zxib(il,jk) = xrow(il,jk,iiwc)
 
       zxlma = zxlb(il)
       zxima = zxib(il,jk)
       zqnl(il) = zcdn(il,jk)
 
-      if (zclf(il,jk) > zepclc .and. xrow(il,jk + 1,ilwc) > zsec) then
-        zxlb(il) = xrow(il,jk + 1,ilwc)/zclf(il,jk)
+      if (zclf(il,jk) > zepclc .and. xrow(il,jk,ilwc) > zsec) then
+        zxlb(il) = xrow(il,jk,ilwc)/zclf(il,jk)
         zxlma = 0.
       end if
-      if (zclf(il,jk) > zepclc .and. xrow(il,jk + 1,iiwc) > zsec) then
-        zxib(il,jk) = xrow(il,jk + 1,iiwc)/zclf(il,jk)
+      if (zclf(il,jk) > zepclc .and. xrow(il,jk,iiwc) > zsec) then
+        zxib(il,jk) = xrow(il,jk,iiwc)/zclf(il,jk)
         zxima = 0.
       end if
       !
@@ -1048,9 +1048,7 @@
       zsfln(il) = max(zsfl(il) - zsnmlt,zero)
       zdt = - zsnmlt/zcons
       th(il,jk) = th(il,jk) + zdt
-      if (isavls /= 0) then
-        mltsrol(il,jk) = zsnmlt * grav/zdp(il)
-      end if
+      mltsrol(il,jk) = zsnmlt * grav/zdp(il)
       !
       !*       3.2    instantenous melting of cloud ice and
       !
@@ -1059,9 +1057,7 @@
         th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
         zxlb(il) = zxlb(il) + zxib(il,jk)
         zxib(il,jk) = 0.
-        if (isavls /= 0) then
-          mltirol(il,jk) = zimlt(il) * zqtmst
-        end if
+        mltirol(il,jk) = zimlt(il) * zqtmst
       end if
       !
       !*       3.3    instantenous freezing of cloud water
@@ -1071,9 +1067,7 @@
         th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
         zxib(il,jk) = zxib(il,jk) + zxlb(il)
         zxlb(il) = 0.
-        if (isavls /= 0) then
-          frhrol (il,jk) = - zimlt(il) * zqtmst
-        end if
+        frhrol (il,jk) = - zimlt(il) * zqtmst
       end if
       zxlb(il) = zxlb(il) + (1. - zfrac(il,jk)) * dqldt(il,jk)
       zxib(il,jk) = zxib(il,jk) + zfrac(il,jk) * dqldt(il,jk)
@@ -1095,9 +1089,7 @@
         !
         !*******************************************************************
         zfrl(il) = zfrl(il) * zxlb(il) * zxlb(il)/(1. + zfrl(il) * zxlb(il))
-        if (isavls /= 0) then
-          frktemp = zfrl(il) * zqtmst
-        end if
+        frktemp = zfrl(il) * zqtmst
         zradl = (0.75 * zxlb(il) * zrho0/(api * rhoh2o * zqnl(il))) ** (1./3.)
         zf1 = 4. * api * zradl * zqnl(il) * 2.e5 * (270.16 - th(il,jk))/zrho0
         zf1 = max(zero,zf1)
@@ -1107,13 +1099,11 @@
         zxib(il,jk) = zxib(il,jk) + zfrl(il)
         zfrl(il) = zclf(il,jk) * zfrl(il)
         zxlb(il) = max(zxlb(il),zero)
-        if (isavls /= 0) then
-          frstemp = 1.4e-20 * zf1
-          xsum = zclf(il,jk) * (frktemp + frstemp) * ztmst
-          if (xsum > 0. ) then
-            frkrol(il,jk) = frktemp * (zfrl(il)/xsum) * zclf(il,jk)
-            frsrol(il,jk) = frstemp * (zfrl(il)/xsum) * zclf(il,jk)
-          end if
+        frstemp = 1.4e-20 * zf1
+        xsum = zclf(il,jk) * (frktemp + frstemp) * ztmst
+        if (xsum > 0. ) then
+          frkrol(il,jk) = frktemp * (zfrl(il)/xsum) * zclf(il,jk)
+          frsrol(il,jk) = frstemp * (zfrl(il)/xsum) * zclf(il,jk)
         end if
       end if
       !
@@ -1241,15 +1231,13 @@
         end if
         zrpr(il) = min(zclf(il,jk) * zxlb(il), &
                    max( - zclf(il,jk) * (zqest - zxlb(il)),zero))
-        if (isavls /= 0) then
-          apk = - log(zqest/zxlb(il))/ztmst
-          if (apk > 0. ) then
-            fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
-                 /(apk * coaut * ztmst)
-            fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
-                 /(apk * coacc * ztmst)
-            if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
-          end if
+        apk = - log(zqest/zxlb(il))/ztmst
+        if (apk > 0. ) then
+          fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
+               /(apk * coaut * ztmst)
+          fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
+               /(apk * coacc * ztmst)
+          if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
         end if
       else
         zrpr(il) = zclf(il,jk) * zxlb(il)
@@ -1263,15 +1251,12 @@
       !      * liquid water content.
       !
       zxlte = - zrpr(il) + zimlt(il) - zfrl(il)
-      if (xrow(il,jk + 1,ilwc) + zxlte < 0. .and. zrpr(il) > 0. &
-          ) then
-        acor = (zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc))/zrpr(il)
+      if (xrow(il,jk,ilwc) + zxlte < 0. .and. zrpr(il) > 0.) then
+        acor = (zimlt(il) - zfrl(il) + xrow(il,jk,ilwc))/zrpr(il)
         zrpr(il) = min(max(acor,zero),one) * zrpr(il)
       end if
-      if (isavls /= 0) then
-        raclrol(il,jk) = zrpr(il) * zqtmst * (1. - rat(il))
-        autrol (il,jk) = zrpr(il) * zqtmst * rat(il)
-      end if
+      raclrol(il,jk) = zrpr(il) * zqtmst * (1. - rat(il))
+      autrol (il,jk) = zrpr(il) * zqtmst * rat(il)
       !
       !        * 4.2  cold cloud physics
       !
@@ -1320,21 +1305,17 @@
       !      * ice water content.
       !
       zxite = - zspr(il) - zimlt(il) + zfrl(il)
-      if (xrow(il,jk + 1,iiwc) + zxite < 0. .and. zspr(il) > 0. &
-          ) then
-        acor = ( - zimlt(il) + zfrl(il) + xrow(il,jk + 1,iiwc))/zspr(il)
+      if (xrow(il,jk,iiwc) + zxite < 0. .and. zspr(il) > 0.) then
+        acor = ( - zimlt(il) + zfrl(il) + xrow(il,jk,iiwc))/zspr(il)
         zspr(il) = min(max(acor,zero),one) * zspr(il)
       end if
       !
-      if (isavls /= 0) then
-        !
-        !        * weight terms to get true picture.
-        !
-        xsum = zclf(il,jk) * (zsaci(il) + zsaut(il))
-        if (xsum  > 0.) then
-          aggrol (il,jk) = zclf(il,jk) * zsaut(il) * (zspr(il)/xsum) * zqtmst
-          sacirol(il,jk) = zclf(il,jk) * zsaci(il) * (zspr(il)/xsum) * zqtmst
-        end if
+      !        * weight terms to get true picture.
+      !
+      xsum = zclf(il,jk) * (zsaci(il) + zsaut(il))
+      if (xsum  > 0.) then
+        aggrol (il,jk) = zclf(il,jk) * zsaut(il) * (zspr(il)/xsum) * zqtmst
+        sacirol(il,jk) = zclf(il,jk) * zsaci(il) * (zspr(il)/xsum) * zqtmst
       end if
       !
       !      * accretion on of snow by cloud droplets (rotstayn, 1997)
@@ -1351,15 +1332,12 @@
         !        * liquid water content.
         !
         zxlte = - zrpr(il) + zimlt(il) - zfrl(il) - zsacl (il)
-        if (xrow(il,jk + 1,ilwc) + zxlte < 0. .and. zsacl(il) > 0. &
-            ) then
-          acor = ( - zrpr(il) + zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc)) &
+        if (xrow(il,jk,ilwc) + zxlte < 0. .and. zsacl(il) > 0.) then
+          acor = ( - zrpr(il) + zimlt(il) - zfrl(il) + xrow(il,jk,ilwc)) &
                  /zsacl(il)
           zsacl(il) = min(max(acor,zero),one) * zsacl(il)
         end if
-        if (isavls /= 0) then
-          saclrol(il,jk) = zsacl(il) * zqtmst
-        end if
+        saclrol(il,jk) = zsacl(il) * zqtmst
       end if
     end do ! loop 425
     !
@@ -1430,10 +1408,8 @@
             zfevap(il,jk) = min(max(0., - zzepr/zrfln(il)),1.)
           end if
           zrfln(il) = zrfln(il) + zzepr
-          if (isavls /= 0) then
-            evprol (il,jk) = zevp(il) * zqtmst
-            rainrol(il,jk) = zrfln(il) - rainrol(il,jk - 1)
-          end if
+          evprol (il,jk) = zevp(il) * zqtmst
+          rainrol(il,jk) = zrfln(il) - rainrol(il,jk - 1)
         end if
       end do ! loop 530
     end if
@@ -1496,10 +1472,8 @@
             zfsubl(il,jk) = min(max(0., - zzeps/zsfln(il)),1.)
           end if
           zsfln(il) = zsfln(il) + zzeps
-          if (isavls /= 0) then
-            subrol (il,jk) = zsub(il) * zqtmst
-            snowrol(il,jk) = zsfln(il) - snowrol(il,jk - 1)
-          end if
+          subrol (il,jk) = zsub(il) * zqtmst
+          snowrol(il,jk) = zsfln(il) - snowrol(il,jk - 1)
         end if
       end do ! loop 540
     end if
@@ -1526,20 +1500,20 @@
       !
       th(il,jk) = th(il,jk) + ztte
       qv(il,jk) = qv(il,jk) + zqte
-      xrow(il,jk + 1,ilwc) = xrow(il,jk + 1,ilwc) + zxlte
-      xrow(il,jk + 1,iiwc) = xrow(il,jk + 1,iiwc) + zxite
+      xrow(il,jk,ilwc) = xrow(il,jk,ilwc) + zxlte
+      xrow(il,jk,iiwc) = xrow(il,jk,iiwc) + zxite
       !
       !       * correction: avoid small or negative cloud water and ice.
       !
-      zxlold = xrow(il,jk + 1,ilwc)
-      lo = (xrow(il,jk + 1,ilwc) < zsec)
-      if (lo) xrow(il,jk + 1,ilwc) = 0.
-      zdxlcor = (xrow(il,jk + 1,ilwc) - zxlold)
+      zxlold = xrow(il,jk,ilwc)
+      lo = (xrow(il,jk,ilwc) < zsec)
+      if (lo) xrow(il,jk,ilwc) = 0.
+      zdxlcor = (xrow(il,jk,ilwc) - zxlold)
       !
-      zxiold = xrow(il,jk + 1,iiwc)
-      lo = (xrow(il,jk + 1,iiwc) < zsec)
-      if (lo) xrow(il,jk + 1,iiwc) = 0.
-      zdxicor = (xrow(il,jk + 1,iiwc) - zxiold)
+      zxiold = xrow(il,jk,iiwc)
+      lo = (xrow(il,jk,iiwc) < zsec)
+      if (lo) xrow(il,jk,iiwc) = 0.
+      zdxicor = (xrow(il,jk,iiwc) - zxiold)
       !
       qv(il,jk) = qv(il,jk) - zdxlcor - zdxicor
       th(il,jk) = th(il,jk) + zdxlcor * zlvdcp + zdxicor * zlsdcp
@@ -1558,8 +1532,8 @@
     !
     do il = il1,il2
       if (zclf(il,jk) > 0.) then
-        qlwc(il,jk) = xrow(il,jk + 1,ilwc)
-        qiwc(il,jk) = xrow(il,jk + 1,iiwc)
+        qlwc(il,jk) = xrow(il,jk,ilwc)
+        qiwc(il,jk) = xrow(il,jk,iiwc)
       else
         qlwc(il,jk) = 0.
         qiwc(il,jk) = 0.

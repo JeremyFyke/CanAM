@@ -7,6 +7,9 @@
  module gem_wrapper_mod
   implicit none
 
+  ! Physics step counter
+  integer :: phys_step_kount
+
   ! Indices of the first local (Physics) grid point in the CPU tile, within the global grid
   integer :: lcl_i0
   integer :: lcl_j0
@@ -22,6 +25,9 @@
 !     * indxna,indxa - index values of nonadvected/advected model tracers
   integer, dimension(:), allocatable :: indxna !<
   integer, dimension(:), allocatable :: indxa  !<
+
+  ! MPI rank
+  integer :: mynode
 
   save
 

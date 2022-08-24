@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<NODE_RESOURCES>
+  <BATCH catchup="1"
+         cpu="${RUNMOD_MPI}x${RUNMOD_OMP}"
+         cpu_multiplier="${RUNMOD_CPU_MULT}"
+         machine="${BACKEND}"
+         memory="${RUNMOD_MEM}"
+         mpi="1"
+         queue="${BACKEND_DEFAULT_Q}"
+         soumet_args="-mpi -waste 100 -project eccc_crd"
+         wallclock="${RUNMOD_TIME}"/>
+  <ABORT_ACTION name="stop" />
+</NODE_RESOURCES>

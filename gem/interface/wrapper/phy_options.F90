@@ -13,8 +13,6 @@
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END ---------------------------
-#include "cppdef_config.h"
-
 module phy_options
    use, intrinsic :: iso_fortran_env, only: INT64
    implicit none
@@ -166,9 +164,6 @@ module phy_options
    integer, save, public           :: istr = 86400
    namelist /physics_cfgs/ istr
    namelist /physics_cfgs_p/ istr
-   integer, save, public           :: igwd = 1
-   namelist /physics_cfgs/ igwd
-   namelist /physics_cfgs_p/ igwd
    integer, save, public           :: nadim = 4
    namelist /physics_cfgs/ nadim
    namelist /physics_cfgs_p/ nadim
@@ -197,20 +192,6 @@ module phy_options
    logical, save, public           :: gspong = .false.
    namelist /physics_cfgs/ gspong
    namelist /physics_cfgs_p/ gspong
-#if defined (mam)
-   logical, save, public           :: gnogwds = .true.
-   namelist /physics_cfgs/ gnogwds
-   namelist /physics_cfgs_p/ gnogwds
-   logical, save, public           :: gnogwdh = .false.
-   namelist /physics_cfgs/ gnogwdh
-   namelist /physics_cfgs_p/ gnogwdh
-   logical, save, public           :: gnogwdm = .false.
-   namelist /physics_cfgs/ gnogwdm
-   namelist /physics_cfgs_p/ gnogwdm
-   logical, save, public           :: lmam = .true.
-   namelist /physics_cfgs/ lmam
-   namelist /physics_cfgs_p/ lmam
-#else
    logical, save, public           :: gnogwds = .false.
    namelist /physics_cfgs/ gnogwds
    namelist /physics_cfgs_p/ gnogwds
@@ -220,10 +201,6 @@ module phy_options
    logical, save, public           :: gnogwdm = .false.
    namelist /physics_cfgs/ gnogwdm
    namelist /physics_cfgs_p/ gnogwdm
-   logical, save, public           :: lmam = .false.
-   namelist /physics_cfgs/ lmam
-   namelist /physics_cfgs_p/ lmam
-#endif
 !
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin
@@ -263,6 +240,22 @@ module phy_options
    !-------------------------------------------------------------
    namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd, tr_min
 
+   !-------------------------------------------------------------
+   !--- Set up namelists to hold general CanAM-GEM settings
+   !-------------------------------------------------------------
+   ! Logical to control CanAM-GEM-MACH
+   logical           :: canam_mach_l = .false.
+   ! Logical to indicate if model execution is an initialization run
+   logical           :: canam_init_run_l = .true.
+   ! CanAM run starting date (YYYYMMDD.HHMMSS)
+   character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
+!
+   !# Height at which to compute screen-level temperature (m)
+   real              :: zt = 2.0
+   !# Height at which to compute anemomenter-level winds (m)
+   real              :: zu = 10.0
+
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l, zt, zu
 
  contains
 

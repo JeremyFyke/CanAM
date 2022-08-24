@@ -187,7 +187,7 @@ integer function gaschem_tracers_init (start_idx)
     end select
   enddo
 
-! * Set index names for species that are rained out (wet deposition).
+! Set positional indices for species that are rained out (wet deposition).
   irnpos(1) = ithx    !HOx - to get H2O2
   irnpos(2) = itn7    !HNO4
   irnpos(3) = itha    !HCHO

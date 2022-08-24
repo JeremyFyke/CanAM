@@ -1,0 +1,15 @@
+<MODULE name="canesm">
+
+  <SUBMITS sub_name="BuildDates"/>
+  <TASK name="BuildDates"/>
+
+  <SUBMITS sub_name="Launch"/>
+  <TASK name="Launch"/>
+
+  <SUBMITS sub_name="Next"/>
+  <TASK name="Next"/>
+
+  <SUBMITS sub_name="runcycle"/>
+  <MODULE  name="runcycle"/>
+
+</MODULE>

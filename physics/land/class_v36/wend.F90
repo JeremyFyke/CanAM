@@ -73,7 +73,7 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   !     * output fields.
   !
   real, intent(inout) :: thliqx(ilg,igp1) !<
-  real, intent(in) :: thicex(ilg,igp1) !<
+  real, intent(in)    :: thicex(ilg,igp1) !<
   real, intent(inout) :: tbarwx(ilg,igp1) !<
   real, intent(inout) :: zpond (ilg) !<
   real, intent(inout) :: tpond (ilg) !<
@@ -91,9 +91,9 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   real, intent(in) :: trmdr (ilg) !<
   real, intent(in) :: delzx (ilg,igp1) !<
   !
-  integer, intent(in)                :: lzf   (ilg) !<
-  integer, intent(inout)                :: ninf  (ilg) !<
-  integer, intent(in)                :: igrn  (ilg) !<
+  integer, intent(in)    :: lzf   (ilg) !<
+  integer, intent(inout) :: ninf  (ilg) !<
+  integer, intent(in)    :: igrn  (ilg) !<
   !
   !     * internal work arrays.
   !
@@ -107,22 +107,22 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   !     * internal arrays used in calling grdran.
   !
   real, intent(inout) :: fdt   (ilg,igp1) !<
-  real, intent(in) :: tfdt  (ilg,igp1) !<
+  real, intent(inout) :: tfdt  (ilg,igp1) !<
   !
-  real, intent(in) :: thlmax(ilg,ig) !<
-  real, intent(in) :: thtest(ilg,ig) !<
+  real, intent(inout) :: thlmax(ilg,ig) !<
+  real, intent(inout) :: thtest(ilg,ig) !<
   real, intent(inout) :: thldum(ilg,ig) !<
   real, intent(inout) :: thidum(ilg,ig) !<
   real, intent(inout) :: tdumw (ilg,ig) !<
   !
   real, intent(inout) :: tused (ilg) !<
-  real, intent(in) :: rdummy(ilg) !<
-  real, intent(in) :: zero  (ilg) !<
-  real, intent(in) :: wexces(ilg) !<
+  real, intent(inout) :: rdummy(ilg) !<
+  real, intent(in)    :: zero  (ilg) !<
+  real, intent(inout) :: wexces(ilg) !<
   !
-  integer, intent(in)              :: igrd  (ilg) !<
-  integer, intent(in)              :: izero (ilg) !<
-  integer, intent(in)              :: igdr  (ilg) !<
+  integer, intent(inout) :: igrd  (ilg) !<
+  integer, intent(in)    :: izero (ilg) !<
+  integer, intent(in)    :: igdr  (ilg) !<
   !
   !     * temporary variables.
   !

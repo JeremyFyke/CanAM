@@ -1,3 +1,0 @@
-<?xml version="1.0" ?><NODE_RESOURCES>
-    <BATCH catchup="1" machine="${FRONTEND}" queue="${FRONTEND_DEFAULT_Q}" soumet_args="-waste 100"/>
-</NODE_RESOURCES>

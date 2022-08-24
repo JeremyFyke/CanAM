@@ -7,9 +7,9 @@
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
                      ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
-                     xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
+                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
   ! Additional optional variables used by gas-phase chemistry:
                      chnrya, chnryb, irnpos)
 
@@ -129,8 +129,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                at initial time.
   !  w  * hmnmg    gathered moist static energy in parcel launching layer
   !                in m^2/sec^2.
-  ! ic  * isvchem  switch to save diagnostic chemistry fields.
-  ! ic  * isvconv  switch to save diagnostics shallow convection fields.
+  ! ic  * lsvchem  switch to save diagnostic chemistry fields.
+  ! ic  * lsvconv  switch to save diagnostics shallow convection fields.
   ! ic  * ilev     number of model levels, excluding moon layer.
   ! ic  * ilevm    ilevm=ilev-1.
   ! ic  * ilg      ilg=lon+2 => size of horizontal grid slice.
@@ -266,59 +266,57 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
   !
   real, intent(in), dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cldsrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: sclf !< cloud fraction (0..1.)\f$[unitless]\f$
+  real, intent(out), dimension(ilg,ilev) :: scdn !<  cloud droplet number concentration \f$[1/m3]\f$
+  real, intent(out), dimension(ilg,ilev) :: slwc !< grid-cell mean cloud water content \f$[kg/kg]\f$
   real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntra_cnv) :: xa !< Variable description\f$[units]\f$
   !
   !     * single-level i/o fields.
   !
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: mb !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(inout), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg) :: mb !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: cscbrol !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg) :: cscbrol !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
-  ! Optional variables for wet deposition in gas-phase chemical species
+  real, intent(inout), dimension(ilg,ntrac)       :: xsrc
+  real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  ! Variables for wet deposition in gas-phase chemical species
   real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
   integer, dimension(jpwetr), intent(in) :: irnpos
-  ! Local variables needed for gas-phase chemistry
-  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  !
   integer :: jk, ndx
 
   real :: aptmp
@@ -400,8 +398,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilg,ilev,ntra_cnv) :: rua
   real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
-  real, intent(in), dimension(ilg,ntrac)       :: xsrc
-  real, intent(in), dimension(ilg,ntrac)       :: xsnk
   real, dimension(ilg,ilev)        :: hmng
   real, dimension(ilg,ilev)        :: pg
   real, dimension(ilg,ilev)        :: dsnfo
@@ -442,6 +438,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer,dimension(ilg)           :: lmag
   integer,dimension(ilg)           :: ltm
   integer,dimension(ilg)           :: iskip
+  ! Local variables needed for gas-phase chemistry
+  real, dimension(ilg,ilev,jpwetr) :: aqfrac
   real :: zintp
   !
   !     * internal functions.
@@ -467,6 +465,14 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
         end do
       end do
     end do ! loop 100
+  end if
+  !
+  if (lsvconv) then
+     do il = il1,il2
+        cscbrol(il) = 0.0
+        bcsrow(il)  = 0.0
+        tcsrow(il)  = 0.0
+     end do
   end if
   !
   !     * define moist static energy.
@@ -774,7 +780,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
               rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3, &
-              iskip,phsrow,ishall,isvconv,isvchem, &
+              iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
               aqfrac, chnrya, chnryb )
   !
@@ -806,11 +812,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
               ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
               itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
-              auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk, &
-              ishall,isvconv,isvchem )
+              auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
 
-  if (switch_gas_chem) then
-  ! Write temporary log files
+  !if (switch_gas_chem) then
+  ! Write temporary log files for debugging
   ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
 
 !    if (ilgg > 5) then
@@ -831,7 +836,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
 !        endif
 !      enddo
 !    endif
-  endif
+  !endif
 
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
@@ -872,7 +877,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end if
   end do
   !
-  if (isvconv /= 0) then
+  if (lsvconv) then
     !
     !      * get maximum cloud cover and precipitation.
     !
@@ -894,11 +899,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     !
     do il = 1,ilgg
       if (iskip(il) == 0) then
-        cscbrow(ishall(il)) = cscbrow(ishall(il)) + 1. * saverad
-        bcsrow(ishall(il)) = bcsrow(ishall(il)) + &
-                             100. * pfg(il,lcl(il) + 1) * saverad
-        tcsrow(ishall(il)) = tcsrow(ishall(il)) + &
-                             100. * pfg(il,lnb(il) - 1) * saverad
+        bcsrow(ishall(il)) = 100. * pfg(il,lcl(il) + 1)
+        tcsrow(ishall(il)) = 100. * pfg(il,lnb(il) - 1)
       end if
     end do ! loop 740
   end if

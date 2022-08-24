@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
-                   rgocp)
+subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2,rgocp)
   !
   !     * jun 10/03 - mlazare.  change 1,lon to il1,il2 (passed in).
   !     * jul 15/88 - m.lazare. previous version sigxk2.
@@ -12,14 +11,12 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
   !     * define sigma**(rgas/cpres) at layers centres and tops.
   !
   implicit none
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nk1
-  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: nk
+  integer, intent(in) :: nk1
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
 
   real, intent(inout), dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$
@@ -38,6 +35,8 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: k
   !-----------------------------------------------------------------------
   do  k = 1,nk
     do i = il1,il2
@@ -48,7 +47,7 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine sigxk2x
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

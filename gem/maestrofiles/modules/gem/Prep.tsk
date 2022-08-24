@@ -6,6 +6,7 @@
 _checkpoint 0 "GEM_module Prep.tsk"
 
 ## Definitions
+scp_cmd_opt1="$(echo ' '${MOD_GEM_scp_opt} | sed 's/ -/ =-/g')"
 nthreads=$(nodeinfo -n ${SEQ_NODE} | grep node.cpu= | cut -d= -f2)
 nthreads=${nthreads##*x}
 if [[ ${nthreads} -lt 1 ]] ; then nthreads=1 ; fi
@@ -39,7 +40,9 @@ for file in $(ls -1d ${TASK_INPUT}/cfg_*) ; do
       count=$(( count + 1 ))
       bname=$(basename ${file})
       listing=Um_upload_${bname}.lis
-      ${TASK_BIN}/Um_upload.sh -inrep ${file} -nthreads ${sub_par} -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1 &
+      ${TASK_BIN}/Um_upload.sh -inrep ${file} -nthreads ${sub_par} \
+                 -rsync_cmd ${TASK_BIN}/rsync_cmd \
+                 -abortf ${abort_prefix}${bname} 1> ${listing} 2>&1 &
       if [[ ${count} -eq ${nthreads} ]]; then
          _checkpoint "Prep.tsk"; wait ; _checkpoint "Prep.tsk"
          count=0
@@ -50,7 +53,8 @@ done
 ## Upload bin
 _checkpoint "Prep.tsk Upload Bin"
 ${TASK_BIN}/Upload_binaries.sh \
-           -bindir ${MOD_GEM_bindir} -destination ${TASK_WORK}/BINMOD
+           -bindir ${MOD_GEM_bindir} -destination ${TASK_WORK}/BINMOD \
+           -scp_cmd ${TASK_BIN}/scp_cmd -scp_opt "${scp_cmd_opt1}"
 # _status=$?
 # #TODO: if [[ ${_status} -gt 0 ]] ; then  
 if [[ -d ${TASK_WORK}/BINMOD ]] ; then
@@ -152,7 +156,7 @@ if [[ -L ${TASK_BIN}/headscript ]] ; then
       HEAD_script=${TASK_BIN}/headscript
    else
       src_head=$(echo ${src_head} | cut -d: -f2)
-      scp ${mach_head}:${src_head} ${TASK_WORK}/headscript
+      ${TASK_BIN}/scp_cmd ${MOD_GEM_scp_opt} ${mach_head}:${src_head} ${TASK_WORK}/headscript
       HEAD_script=${TASK_WORK}/headscript
    fi
 fi

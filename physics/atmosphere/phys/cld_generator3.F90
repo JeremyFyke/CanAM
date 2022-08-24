@@ -207,21 +207,13 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
 
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
         do il = il1, il2
 
@@ -283,20 +275,12 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
         do il = il1, il2
           if (x(il) < 1.0 - avg_cf(il,k - 1)) then ! it is clear above
@@ -358,27 +342,15 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x2,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y2,il1,il2,ilg)
+        call kissvec(iseedrow, x2, il1, il2, ilg)
+        call kissvec(iseedrow, y2, il1, il2, ilg)
 
         do il = il1, il2
 

@@ -59,7 +59,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real, intent(inout)  , dimension(ilg)  :: mb !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
 
   integer, intent(inout),dimension(ilg)  :: maxi !< Variable description\f$[units]\f$
   integer, intent(inout),dimension(ilg)  :: iclos !< Variable description\f$[units]\f$

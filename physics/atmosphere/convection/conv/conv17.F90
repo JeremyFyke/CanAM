@@ -4,21 +4,20 @@
 !! @author Routine author name(s)
 !
 
-subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
-                   sgj, shbj, sgbj, tf, wst, utg, vtg, shtj, xh,        &
-                   dqldt, zxql, hno3row, nh3row, nh4row,                &
-                   co2row, o3row, sso3row, sshprow, sdo3row, sdhprow,   &
-                   phsrow, phdrow, caperow, bcdrow, bcsrow, tcdrow,     &
-                   tcsrow, cdcbrow, cscbrow,depbrol, bcdrol, tcdrol,    &
-                   wdd4row, wdd6row, wds4row, wds6row, clcvrow, qfxrow, &
-                   tfxrow, wdddrow, wddbrow, wddorow, wddsrow, wdsdrow, &
-                   wdsbrow, wdsorow, wdssrow, cbmf, cqfxrow, chfxrow,   &
-                   sclf, scdn, slwc, cvmcrow, dmcrow, smcrow,           &
-                   dmcurow, dmcdrow, cinhrow, ttpm, ttpc, qtpm, qtpc,   &
-                   xtpm, xtpc, cscbrol, cdcbrol, dmcrol,                &
-                   ilev, ilevm, lev, ilg, il1, il2,                     &
-                   delt, ztmst, jlat, kount, isvchem, isvconv, saverad, &
-                   ifizcon, ntrac, itrac, ipam, lstag,                  &
+subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
+                   sgj, shtj, sgbj, tf, wst, utg, vtg, xh,               &
+                   dqldt, hno3row, nh3row, nh4row, co2row, o3row,        &
+                   sso3row, sshprow, sdo3row, sdhprow, phsrow, phdrow,   &
+                   depbrol, bcdrol, tcdrol, clcvrow, qfxrow, tfxrow,     &
+                   wdd4row, wdd6row, wds4row, wds6row, wdddrow, wddbrow, &
+                   wddorow, wddsrow, wdsdrow, wdsbrow, wdsorow, wdssrow, &
+                   cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
+                   smcrow, dmcurow, dmcdrow, cinhrow, caperow, bcsrow,   &
+                   tcsrow, cscbrol, cdcbrol, dmcrol,                     &
+                   ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
+                   ilev, ilevm, ilg, il1, il2,                           &
+                   delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
+                   ifizcon, ntrac, itrac, ipam, lstag,                   &
   ! Additional optional variable used by gas-phase chemistry:
                    wflxrow)
   !
@@ -145,8 +144,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   ! ic  * ztmst    length of model advection time-step in seconds.
   ! i/o * dmcrow   grid slice of deep mass flux in kg/m2-s (isvconv).
   ! i   * co2row   grid slice of co2 (ppv)
-  ! i/o * dmcurow  grid slice of upward deep mass flux in kg/m2-s (isvconv).
-  ! i/o * dmcdrow  grid slice of downwd deep mass flux in kg/m2-s (isvconv).
+  ! o   * dmcurow  grid slice of upward deep mass flux in kg/m2-s (isvconv).
+  ! o   * dmcdrow  grid slice of downwd deep mass flux in kg/m2-s (isvconv).
   !  wg * dp       layer thickness in mbs (between upper/lower interface).
   !  wg * dqdt     mixing ratio tendency at gathered points.
   !  wg * dsdt     dry static energy ("TEMP") tendency at gathered points.
@@ -167,8 +166,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   ! ic  * ilevm    ilev-1.
   ! ic  * ilg      lon+2 = size of grid slice.
   ! ic  * il1,il2  start and end longitude indices for latitude circle.
-  ! ic  * isvchem  switch to save extra chemistry  fields (=1) or not (=0).
-  ! ic  * isvconv  switch to save extra convection fields (=1) or not (=0).
+  ! ic  * lsvchem  logical switch to save extra chemistry  fields.
+  ! ic  * lsvconv  logical switch to save extra convection fields.
   !  wg * j0       detrainment initiation level index.
   !  wg * jd       downdraft   initiation level index.
   ! ic  * jlat     gaussian latitude index.
@@ -180,7 +179,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * lelg     gathered values of lel.
   !  w  * lon      index of onset level for deep convection.
   !  wg * long     gathered values of lon.
-  ! ic  * lev      ilev+1.
   !  w  * maxi     index of level with largest moist static energy.
   !  wg * maxg     gathered values of maxi.
   !  wg * mb       cloud base mass flux.
@@ -219,13 +217,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * sdb      row of sd at cloud base.
   !  wg * sg       grid slice of gathered values of s.
   !  wg * shat     grid slice of upper interface dry static energy.
-  !  i  * shbj     grid slice of local bottom interface sigma values.
+  !  i  * shtj     grid slice of local top interface sigma values.
   !  i  * shj      grid slice of local half-level sigma values.
   !  i  * sgj      grid slice of staggered half-level sigma values
   !  i  * sgbj     grid slice of staggered bottom interface sigma values
-  !  i  * shtj     row of local top interfaces of first level.
   !  o  * slwc     grid-cell mean cloud water content in kg/kg.
-  ! i/o * smcrow   grid slice of shallow mass flux in kg/m2-s (isvconv).
+  !  o  * smcrow   grid slice of shallow mass flux in kg/m2-s (isvconv).
   !  wg * su       grid slice of dry static energy in updraft.
   !  wg * sumdq    row of vertically-integrated scaled mixing ratio change.
   !  wg * sumdt    row of vertically-integrated dry static energy change.
@@ -235,7 +232,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * sumq     row of vertically-integrated mixing ratio change.
   ! i/o * t        grid slice of temperature at mid-layer.
   !  o  * tcv      row of top-of-deep-convection indices passed out.
-  !  w  * tf       grid slice of temperature at interface.
+  !  i  * tf       grid slice of temperature at interface.
   !  wg * tg       grid slice of gathered values of t.
   !  w  * tl       row of parcel temperature at lcl.
   !  wg * tlg      grid slice of gathered values of tl.
@@ -261,7 +258,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts, only : grav, rgas, rgasv, cpres, hv, depth
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth
   use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -275,21 +272,19 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
-  integer, intent(in) :: isvchem  !< Switch to save extra chemistry diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(in) :: isvconv  !< Switch to save extra convection diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   real, intent(in) :: ztmst
 
   logical, intent(in) :: lstag
   !
   !     * general i/o fields:
   !
-  real, intent(inout)  , dimension(ilg,lev,ntrac)   :: xh !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xh !< Variable description\f$[units]\f$
 
   real, intent(inout)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: qh !< Variable description\f$[units]\f$
@@ -298,97 +293,90 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(in)     , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev+1)      :: shtj !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev+1)      :: tf !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)     , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg)             :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(out)    , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
+  real, intent(in)     , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out), optional :: wflxrow
+  real, dimension(ilg,nwflx), intent(out)           :: wflxrow
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xtpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xtpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev,ntrac)  :: xtpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev,ntrac)  :: xtpc !< Variable description\f$[units]\f$
 
-  real, intent(inout)  , dimension(ilg,ilev)        :: ttpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: ttpc !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: qtpm !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: qtpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: ttpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: ttpc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: qtpm !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: qtpc !< Variable description\f$[units]\f$
   !
   !     * chemistry constituent input fields:
   !
 
-  real, intent(in)  , dimension(ilg,ilev)        :: hno3row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: nh3row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: nh4row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: co2row !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: o3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: hno3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: nh3row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: nh4row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: co2row !< Variable description\f$[units]\f$
+  real, intent(in)    , dimension(ilg,ilev)        :: o3row !< Variable description\f$[units]\f$
 
   !
   !     * other optionally-saved fields:
   !
 
-  real, intent(in)  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: dmcrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: smcrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: dmcurow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev)        :: dmcrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: smcrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: dmcurow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,ilev)        :: dmcrol !< Variable description\f$[units]\f$
 
-  real, intent(inout)  , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: sso3row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdsdrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wds4row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wds6row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: sdhprow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: caperow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: bcdrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tcdrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tcsrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cdcbrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cinhrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cqfxrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: chfxrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdddrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wddbrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wddorow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wddsrow !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: wdd4row !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: depbrol !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cscbrol !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cdcbrol !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: bcdrol !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: tcdrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: caperow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: tcsrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: cinhrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: cqfxrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: chfxrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: sso3row !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdsdrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wds4row !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wds6row !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: sdhprow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdddrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddbrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddorow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddsrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdd4row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg)             :: depbrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: cscbrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: cdcbrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: bcdrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: tcdrol !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -467,6 +455,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   real  , dimension(ilg)             :: cape
   real  , dimension(ilg)             :: tl
   real  , dimension(ilg)             :: sumq
+  real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
   real  , dimension(ilg)             :: pcpdh
   real  , dimension(ilg)             :: rl
   real  , dimension(ilg)             :: sumdt
@@ -631,8 +620,38 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     cqfxrow(il) = 0.
     chfxrow(il) = 0.
     cdcbrol(il) = 0.0
-    cscbrol(il) = 0.0
+    bcdrol (il) = 0.0
+    tcdrol (il) = 0.0
   end do ! loop 50
+
+  if (lsvchem) then
+     wds4row = 0.0
+     wdd4row = 0.0
+     if (ipam == 0) then
+        sshprow = 0.0
+        sso3row = 0.0
+        wdsdrow = 0.0
+        wdsbrow = 0.0
+        wdsorow = 0.0
+        wdssrow = 0.0
+        wds6row = 0.0
+        sdhprow = 0.0
+        sdo3row = 0.0
+        wdd6row = 0.0
+        wdddrow = 0.0
+        wddbrow = 0.0
+        wddorow = 0.0
+        wddsrow = 0.0
+     end if
+  end if
+
+  if (lsvconv) then
+     dmcurow = 0.0
+     dmcdrow = 0.0
+     dmcrol  = 0.0
+  end if
+
+  if (switch_gas_chem) wflxrow(:, 1:2) = 0.0
   !
   if (itrac /= 0) then
     !
@@ -643,7 +662,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
-          x(il,l,n) = xh(il,l + 1,n) * dsr(il,l)
+          x(il,l,n) = xh(il,l,n) * dsr(il,l)
         end do
       end do
     end do ! loop 54
@@ -654,30 +673,30 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   !
   do il = il1,il2
     p (il,1) = shj (il,1) * pressg(il) * 0.01
-    pf(il,1) = shtj(il)   * pressg(il) * 0.01
-    psta(il,1) = sgj(il,1) * pressg(il) *0.01
-    pfsta(il,1) = shtj(il) * pressg(il) *0.01
+    pf(il,1) = shtj(il,1) * pressg(il) * 0.01
+    psta(il,1) = sgj(il,1) * pressg(il) * 0.01
+    pfsta(il,1) = shtj(il,1) * pressg(il) * 0.01
   end do ! loop 55
   !
   do l = 2,ilev
     do il = il1,il2
       p (il,l)   = shj (il,l)   * pressg(il) * 0.01
-      pf(il,l)   = shbj(il,l - 1) * pressg(il) * 0.01
-      psta(il,l) = sgj(il,l) * pressg(il)*0.01
-      pfsta(il,l) = sgbj(il,l-1)*pressg(il)*0.01
+      pf(il,l)   = shtj(il,l) * pressg(il) * 0.01
+      psta(il,l) = sgj(il,l) * pressg(il) * 0.01
+      pfsta(il,l) = sgbj(il,l-1) * pressg(il) * 0.01
     end do
   end do ! loop 60
 
   rog = rgas/grav
   do il = il1,il2
-    z (il,ilev) = rog * tf(il,ilev) * log(0.01 * pressg(il)/p (il,ilev))
+    z (il,ilev) = rog * tf(il,ilev+1) * log(0.01 * pressg(il)/p (il,ilev))
     zf(il,ilev) = rog * t (il,ilev) * log(0.01 * pressg(il)/pf(il,ilev))
     dz(il,ilev) = zf(il,ilev)
   end do ! loop 70
 
   do l = ilevm,1, - 1
     do il = il1,il2
-      z (il,l) = z (il,l + 1) + rog * tf(il,l) * log(p (il,l + 1)/p (il,l))
+      z (il,l) = z (il,l + 1) + rog * tf(il,l+1) * log(p (il,l + 1)/p (il,l))
       zf(il,l) = zf(il,l + 1) + rog * t (il,l) * log(pf(il,l + 1)/pf(il,l))
       dz(il,l) = zf(il,l) - zf(il,l + 1)
     end do
@@ -729,9 +748,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       ideep(jno)  = il
     end if
     !
-    if (isvconv /= 0) then
-      caperow(il) = caperow(il) + cape(il) * saverad
-      cinhrow(il) = cinhrow(il) + (cape(il) - capep(il)) * saverad
+    if (lsvconv) then
+      caperow(il) = cape(il)
+      cinhrow(il) = (cape(il) - capep(il))
     end if
   end do ! loop 150
   lengath = jyes
@@ -948,18 +967,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       end do
     end do ! loop 330
     !
-    if (isvconv /= 0) then
-      do k = 1,lengath
-        if (mb(k) > 0. ) then
-          cdcbrow(ideep(k)) = cdcbrow(ideep(k)) + 1. * saverad
-          bcdrow(ideep(k)) = bcdrow(ideep(k)) + &
-                             100. * pfg(k,lclg(k)) * saverad
-          tcdrow(ideep(k)) = tcdrow(ideep(k)) + &
-                             100. * pfg(k,jt(k)) * saverad
-        end if
-      end do ! loop 340
-    end if
-
     do k = 1,lengath
       if (mb(k) > 0. ) then
         cdcbrol(ideep(k)) = 1.0
@@ -1003,7 +1010,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,1,lengath, &
-                    msg,ztmst,neqp,isvchem,ipam,lstag,pstag,pfstag, &
+                    msg,ztmst,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
                     chnrya, chnryb, irnpos)
     end if
     !
@@ -1046,18 +1053,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       end do
     end do ! loop 480
     !
-    if (isvconv /= 0) then
+    if (lsvconv) then
       !
       !       *** diagnostics.
       !
       do l = msg + 1,ilev
         do k = 1,lengath
-          dmcrow (ideep(k),l) = dmcrow (ideep(k),l) &
-                                + mc(k,l) * 100./grav * saverad
-          dmcurow(ideep(k),l) = dmcurow(ideep(k),l) &
-                                + mu(k,l) * 100./grav * saverad
-          dmcdrow(ideep(k),l) = dmcdrow(ideep(k),l) &
-                                + md(k,l) * 100./grav * saverad
+          dmcurow(ideep(k),l) = mu(k,l) * 100./grav
+          dmcdrow(ideep(k),l) = md(k,l) * 100./grav
         end do
       end do ! loop 481
     end if
@@ -1117,22 +1120,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     xsrc2(1:lengath,:) = max(xsrc2(1:lengath,:),0.)
     xsnk (1:lengath,:) = max(xsnk (1:lengath,:),0.)
     !
-    if (isvchem /= 0) then
+    if (lsvchem) then
       do k = 1,lengath
         il = ideep(k)
-        wdd4row(il) = wdd4row(il) + xsnk (k,iso2) * saverad
+        wdd4row(il) = xsnk (k,iso2)
         if (ipam == 0) then
-          sdo3row(il) = sdo3row(il) + xsrc1(k,iso4) * saverad
-          sdhprow(il) = sdhprow(il) + xsrc2(k,iso4) * saverad
-          wdd6row(il) = wdd6row(il) + xsnk (k,iso4) * saverad
-          wdddrow(il) = wdddrow(il) + xsnk (k,idua) * saverad
-          wdddrow(il) = wdddrow(il) + xsnk (k,iduc) * saverad
-          wddbrow(il) = wddbrow(il) + xsnk (k,ibco) * saverad
-          wddbrow(il) = wddbrow(il) + xsnk (k,ibcy) * saverad
-          wddorow(il) = wddorow(il) + xsnk (k,ioco) * saverad
-          wddorow(il) = wddorow(il) + xsnk (k,iocy) * saverad
-          wddsrow(il) = wddsrow(il) + xsnk (k,issa) * saverad
-          wddsrow(il) = wddsrow(il) + xsnk (k,issc) * saverad
+          sdo3row(il) = xsrc1(k,iso4)
+          sdhprow(il) = xsrc2(k,iso4)
+          wdd6row(il) = xsnk (k,iso4)
+          wdddrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+          wddbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
+          wddorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
+          wddsrow(il) = xsnk (k,issa) + xsnk (k,issc)
         end if
       end do
     end if
@@ -1149,12 +1148,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
   ! * Wet deposition of nitrogen compounds by deep convection.
     do k = 1, lengath
       il = ideep(k)
-      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
-      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))
     enddo
   endif
-  !
-500 continue
   !
   !     * set cloud-base mass flux to zero when not gathered.
   !
@@ -1175,10 +1172,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     pcps(il) = 0.
   end do ! loop 505
   !
-  if (isvconv /= 0) then
+  if (lsvconv) then
     do l = 1,ilev
       do il = il1,il2
         smct   (il,l) = 0.
+        smcrow (il,l) = 0.0
       end do
     end do ! loop 508
   end if
@@ -1213,9 +1211,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
                    ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrow, cscbrol,  &
+                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
                    bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
-                   xsrc, xsnk, scdn, slwc, isvconv, isvchem, saverad,       &
+                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
                    chnrya, chnryb, irnpos)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid
@@ -1281,14 +1279,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
       pcps(ishall(il)) = pcps(ishall(il)) * acor(il)
     end do ! loop 533
     !
-    if (isvconv /= 0) then
+    if (lsvconv) then
       !
       !         *** diagnostics.
       !
       do l = msg + 1,ilev
         do il = 1,ilgg
-          smcrow (ishall(il),l) = smcrow (ishall(il),l) &
-                                  + smct(ishall(il),l) * acor(il) * saverad
+          smcrow (ishall(il),l) = smct(ishall(il),l) * acor(il)
         end do
       end do ! loop 535
       !
@@ -1334,22 +1331,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     xsrc2(1:ilgg,:) = max(xsrc2(1:ilgg,:),0.)
     xsnk (1:ilgg,:) = max(xsnk (1:ilgg,:),0.)
     !
-    if (isvchem /= 0) then
+    if (lsvchem) then
       do k = 1,ilgg
         il = ishall(k)
-        wds4row(il) = wds4row(il) + xsnk (k,iso2) * saverad
+        wds4row(il) = xsnk (k,iso2)
         if (ipam == 0) then
-          sso3row(il) = sso3row(il) + xsrc1(k,iso4) * saverad
-          sshprow(il) = sshprow(il) + xsrc2(k,iso4) * saverad
-          wds6row(il) = wds6row(il) + xsnk (k,iso4) * saverad
-          wdsdrow(il) = wdsdrow(il) + xsnk (k,idua) * saverad
-          wdsdrow(il) = wdsdrow(il) + xsnk (k,iduc) * saverad
-          wdsbrow(il) = wdsbrow(il) + xsnk (k,ibco) * saverad
-          wdsbrow(il) = wdsbrow(il) + xsnk (k,ibcy) * saverad
-          wdsorow(il) = wdsorow(il) + xsnk (k,ioco) * saverad
-          wdsorow(il) = wdsorow(il) + xsnk (k,iocy) * saverad
-          wdssrow(il) = wdssrow(il) + xsnk (k,issa) * saverad
-          wdssrow(il) = wdssrow(il) + xsnk (k,issc) * saverad
+          sso3row(il) = xsrc1(k,iso4)
+          sshprow(il) = xsrc2(k,iso4)
+          wds6row(il) = xsnk (k,iso4)
+          wdsdrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+          wdsbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
+          wdsorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
+          wdssrow(il) = xsnk (k,issa) + xsnk (k,issc)
         end if
       end do
     end if
@@ -1365,8 +1358,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
     ! Wet deposition of nitrogen compounds by shallow convection.
       do k = 1, ilgg
         il = ishall(k)
-        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))*saverad
-        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))*saverad
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))
       enddo
     endif
     !
@@ -1414,7 +1407,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj, &
         do l = msg + 1,ilev
           do il = il1,il2
             x (il,l,n)   = x(il,l,n) + ztmst * dxfdt(il,l,n)
-            xh(il,l + 1,n) = x(il,l,n)/dsr(il,l)
+            xh(il,l,n) = x(il,l,n)/dsr(il,l)
           end do
         end do ! loop 560
       end if

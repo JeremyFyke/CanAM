@@ -15,16 +15,13 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i
-  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
-  real, parameter :: pi = 3.1415927
-  real, parameter :: c1 = 4.22e-13
+  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: reff0 !< Variable description\f$[units]\f$
 
   !     * input arrays.
   real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
-  real, intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
 
   !     * input/output arrays.
   real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
@@ -41,6 +38,9 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  real, parameter :: pi = 3.1415927
+  real, parameter :: c1 = 4.22e-13
 
   !     * internal work arrays.
   real, dimension(ilg) :: fliq

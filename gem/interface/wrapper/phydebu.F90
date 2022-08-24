@@ -13,27 +13,29 @@
 !if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------
-#include "cppdef_config.h"
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo
+   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds, &
+                          icsw, iscosp
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
-   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit
-   use agcm_types_mod, only : agcm_config_type, phys_dims
-   use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
+   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
+   use agcm_types_mod, only : phys_dims, phys_options
+   use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19, only : idist, ican, ilglc, ilgim, levrf
+   use psizes_19, only : idist, ican, ilglc, ilgim, levrf, nxloc
    use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
    use xcw_data, only: calc_xcw_data
    use radcons_mod, only : co2_ppm, set_mmr
+   use cosp_defs, only : use_vgrid
+   use phys_cosp_itf, only : llidar, lradar
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -117,10 +119,15 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real    :: pinv
    real*8  :: ptoit_8
 
-   integer :: mynode, ier, n
+   integer :: ier, ii
    integer :: nlevs
    real, dimension(p_nk+1) :: hybm
-   type(agcm_config_type) :: gcm_config
+   !
+   ! Unit number for PLA input files
+   integer :: nucoa
+   integer :: nuact
+   integer :: nurad
+   integer :: nupf
 
    integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
    integer :: machine
@@ -178,10 +185,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
 !--
-   call gcm_config%phys_config%initialize()
-   ! Set dimension over-rides
-   phys_dims%ilg = p_ni
-   phys_dims%ilev = p_nk -1
+  !
+  !* define whether running with CanAM-MACH or not.
+  ! (Set here until phys_options is fully configurable via input namelist
+   phys_options%canam_mach = canam_mach_l
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
@@ -190,7 +197,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
-   call toplw(hybm,ptoit,p_nk-1)
+   call toplw(hybm, ptoit, p_nk-1)
 !
 !     * define radiation constants and data here.
 !
@@ -199,40 +206,64 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    call datcldop3
    call aeromx3data
 !
+!     * initialize aerosol properties and set up pla calculations.
+!
+   if (phys_options%pla) then
+      ! Set unit numbers for PLA/PAM input files
+      if (mynode == 0) then
+         nucoa = 77 ; nuact = 78 ; nurad = 79 ; nupf = 81
+      else
+         nucoa = -1 ; nuact = -1 ; nurad = -1 ; nupf = -1
+      end if
+      call init_pla_pam(nucoa, nuact, nurad, nupf, &
+                        trim(F_path_S)//'/MODEL_INPUT', mynode)
+   end if
+!
 !     * call subroutines that fills look-up table for new gwd and
 !     * define land-surface parameters.
 !
    call gwlooku3
 !
-#if defined (use_mcica)
+   if (phys_options%use_cosp) then
+! If use_vgrid=.true. then grid defined in cosp_sim_driver
+! If not, need to put "flipped" levels in lh into llidar and lradar
+      if (.not. use_vgrid) then
+         do ii = 1, p_nk - 1
+            llidar(ii) = nint(hybm(ilev - ii + 1) * 1000.0)
+            lradar(ii) = llidar(ii)
+         end do
+      end if
+!
+! Initialize COSP
+      iscosp = icsw
+      call init_cosp(p_ni*p_nj, ilev, nxloc)
+   end if
+   if (mod(iscosp, icsw) /= 0) &
+      call msg(MSG_ERROR,'(phydebu) Model interval for COSP not set properly !')
+
+   if (phys_options%use_mcica .or. phys_options%use_cosp) then
 ! jnsc add call to read xcw
-   call calc_xcw_data
-#endif
+      call calc_xcw_data
+   end if
 !
 !
-! Open the input file containing the radiation forcing fields.
-   fstfile = trim(F_path_S)//'rad_table.fst'
+! Open the input file containing the surface albedo forcing fields.
+   fstfile = trim(F_path_S)//'/MODEL_INPUT/albtab.fst'
    call open_close_fstfile(rad_iu, fstfile, 'O')
 
 !     * initialize surface albedo parameters
 !     * ksalb = 0 ...surface albedo is calculated in class_
 !     * ksalb = 1 ...surface albedo is calculated from a lookup table
 !     * ksalb = 2 ...surface albedo is calculated from a formula
-   ksalb=0
-#if defined (salbtable)
-#if defined (salbform1)
-   write(6,*)'GCM: both salbtable and salbform1 are defined.'
-   call xit('GCM', -28)
-#endif
-   ksalb=1
-#endif
-#if defined (salbform1)
-#if defined (salbtable)
-   write(6,*)'GCM: both salbtable and salbform1 are defined.'
-   call xit('GCM',-29)
-#endif
-   ksalb=2
-#endif
+   if (phys_options%salbform1 .and. phys_options%salbtable) then
+      call msg(MSG_ERROR,'(phydebu) both salbtable and salbform1 are defined.')
+   else if (phys_options%salbtable) then
+      ksalb=1
+   else if (phys_options%salbform1) then
+      ksalb=2
+   else
+      ksalb=0
+   end if
 
    call init_surface_albedo_gem(ksalb, rad_iu, mynode)
    call init_snow_rt_lut_gem(rad_iu, mynode)
@@ -241,40 +272,48 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       !--- Initialize GHG time series arrays
       !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
       !--- GHG time series arrays are initializated to zero
-      call init_ghg_scenario2(rad_iu, mynode)
+      call read_ghg_timeseries_gem(rad_iu, mynode)
+      call init_ghg_scenario2(mynode)
    else
       !-- Use default trace gas species' concentrations
       call set_mmr()
    end if
 
-#if defined (mam)
-   call mamrad_init3(hybm, ptoit, co2_ppm)
-#endif
+   if (phys_options%mam) then
+      gnogwds = .true.    ! Scinocca non-oro scheme
+      gnogwdh = .false.   ! Hines non-oro scheme
+      gnogwdm = .false.   ! Medvedev-klassen non-orographic gwd scheme
 
-#if !defined (transient_aerosol_emissions)
-      ! Reset the model namelist input value
-   irefyra=0
-#endif
+      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+          (gnogwds .and. gnogwdm)) then
+         call msg(MSG_ERROR,'(phydebu) TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !')
+      end if
+      !
+      call mamrad_init3(hybm, ptoit, co2_ppm)
+   end if
 
-#if !defined (transient_ozone_concentrations)
+   if (phys_options%transient_aerosol_emissions) then
       ! Reset the model namelist input value
-   irefyro=0
-#endif
+      irefyra=0
+   end if
+
+   if (phys_options%transient_ozone_concentrations) then
+      ! Reset the model namelist input value
+      irefyro=0
+   end if
 
 ! Close the input file containing the radiation forcing fields.
    call open_close_fstfile(rad_iu, fstfile, 'C')
 
-#if defined (with_solvar)
+   if (phys_options%with_solvar) then
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
     ! Open the input file containing the radiation forcing fields.
-    ! NOTE: Re-purposing ${GEM_ozone} to read the varsolar file, to be updated in the future.
-    fstfile = trim(F_path_S)//'ozone_clim.fst'
-    call open_close_fstfile(sv_iu, fstfile, 'O')
-    call read_solar_variability_gem(sv_iu, mynode)
-    call open_close_fstfile(sv_iu, fstfile, 'C')
-
-#endif
+      fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
+      call open_close_fstfile(sv_iu, fstfile, 'O')
+      call read_solar_variability_gem(sv_iu, mynode)
+      call open_close_fstfile(sv_iu, fstfile, 'C')
+   end if
 
    ! Set PE (MPI tile) grid indices
    ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
@@ -290,7 +329,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    nullify(entbus, perbus, dynbus, volbus)
    ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
-   if (phy_error_L .or. .not.RMN_IS_OK(ier)) return
+   if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK
    !----------------------------------------------------------------------

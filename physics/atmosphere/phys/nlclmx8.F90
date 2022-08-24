@@ -4,14 +4,14 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                   thflx,cdm,cvsg,sigma,pressg,x, &
-                   dt,tice,msg,il1,il2,ilg,ilev, &
-                   lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                   thflx,cdm,cvsg,sigma,pressg, &
+                   dt,msg,il1,il2,ilg,ilev, &
+                   ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
                    qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
                    almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
-                   imxl,cndrol,deprol,xlwrol,xicrol,isavls)
+                   imxl,cndrol,deprol,xlwrol,xicrol)
 
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
@@ -98,13 +98,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: isavls  !< Switch to save extra cloud microphysic diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
-  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(inout) :: msg
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: tice
   !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
@@ -122,7 +119,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
@@ -213,6 +209,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   !     * internal work array.
   !
+  real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   !
@@ -234,7 +231,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   do l = msg + 1,ilev
     do il = il1,il2
-      qcwx = (xrow(il,l + 1,ilwc) + xrow(il,l + 1,iiwc)) * dsr(il,l)
+      qcwx = (xrow(il,l,ilwc) + xrow(il,l,iiwc)) * dsr(il,l)
       qv = qh(il,l) * dsr(il,l)
       qt(il,l) = qv + qcwx
       dst = cpm(il,l) * th(il,l) + grav * z(il,l)
@@ -333,7 +330,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         !         * buoyancy for air at top of virtual mixed layer in ambient
         !         * air at that level.
         !
-        qcwe = (xrow(il,l + 1,ilwc) + xrow(il,l + 1,iiwc)) * dsr(il,l)
+        qcwe = (xrow(il,l,ilwc) + xrow(il,l,iiwc)) * dsr(il,l)
         qve = qh(il,l) * dsr(il,l)
         tv = th(il,l) * (1. + tvfa * qve - (1. + tvfa) * qcwe)
         tpv = tn      * (1. + tvfa * qvn - (1. + tvfa) * qcw(il) )
@@ -370,7 +367,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
       do l = ilev,msg + 1, - 1
         do il = il1,il2
           if (l >= imxl(il) ) then
-            xint(il,n) = xint(il,n) + xrow(il,l + 1,n) * dshj(il,l)
+            xint(il,n) = xint(il,n) + xrow(il,l,n) * dshj(il,l)
           end if
         end do
       end do ! loop 440
@@ -383,7 +380,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
             !
             fac = grav/(pressg(il) * dsmix(il))
             weigh = min(max(tau(il)/(tau(il) + dt),0.),1.)
-            xrow(il,l + 1,n) = weigh * xrow(il,l + 1,n) + (1. - weigh) * xint(il,n) &
+            xrow(il,l,n) = weigh * xrow(il,l,n) + (1. - weigh) * xint(il,n) &
                                /dsmix(il) + dt * fac * sxflx(il,n)
           end if
         end do
@@ -393,14 +390,12 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   !     * save cloud water/ice profiles after mixing as passive tracers.
   !
-  if (isavls /= 0) then
-    do l = msg + 1,ilev
-      do il = il1,il2
-        xlwrol(il,l) = xrow(il,l + 1,ilwc)
-        xicrol(il,l) = xrow(il,l + 1,iiwc)
-      end do
-    end do ! loop 470
-  end if
+  do l = msg + 1,ilev
+    do il = il1,il2
+      xlwrol(il,l) = xrow(il,l,ilwc)
+      xicrol(il,l) = xrow(il,l,iiwc)
+    end do
+  end do ! loop 470
   !
   do il = il1,il2
     acor(il) = 1.
@@ -473,8 +468,8 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         !
         qlwc = (1. - chi(il,l)) * qcw(il)
         qiwc = chi(il,l) * qcw(il)
-        xrow(il,l + 1,ilwc) = qlwc/dsr(il,l)
-        xrow(il,l + 1,iiwc) = qiwc/dsr(il,l)
+        xrow(il,l,ilwc) = qlwc/dsr(il,l)
+        xrow(il,l,iiwc) = qiwc/dsr(il,l)
         !
         !         * adjusted water vapour mixing ratio and temperature.
         !
@@ -487,14 +482,12 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   !
   !     * save condensation/deposition tendencies.
   !
-  if (isavls /= 0) then
-    do l = msg + 1,ilev
-      do il = il1,il2
-        cndrol(il,l) = (xrow(il,l + 1,ilwc) - xlwrol(il,l))/dt
-        deprol(il,l) = (xrow(il,l + 1,iiwc) - xicrol(il,l))/dt
-      end do
-    end do ! loop 600
-  end if
+  do l = msg + 1,ilev
+    do il = il1,il2
+      cndrol(il,l) = (xrow(il,l,ilwc) - xlwrol(il,l))/dt
+      deprol(il,l) = (xrow(il,l,iiwc) - xicrol(il,l))/dt
+    end do
+  end do ! loop 600
   !
   return
   !-----------------------------------------------------------------------

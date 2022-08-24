@@ -1,0 +1,19 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - clean
+#.
+#.     DESCRIPTION - This task erases the working directory of the module
+#.
+#.*****************************************************************************
+
+cd ${TMPDIR}
+
+for filepath in ${TASK_INPUT}/*; do
+    thisfilepath=$(${TASK_BIN}/true_path ${filepath})
+    if [ "${CANAM_GEM_Clean_WorkDir}" = 'yes' ]; then
+        rm -rf ${thisfilepath}
+    else
+        echo rm -rf ${thisfilepath}
+    fi
+done

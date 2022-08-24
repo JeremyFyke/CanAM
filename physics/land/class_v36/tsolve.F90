@@ -138,15 +138,15 @@ subroutine tsolve(isnow,fi, &
   real, intent(inout) :: qzero (ilg) !<
   real, intent(inout) :: gzero (ilg) !<
   real, intent(inout) :: qmelt (ilg) !<
-  real, intent(in) :: cdh   (ilg) !<
-  real, intent(in) :: cdm   (ilg) !<
-  real, intent(in) :: rib   (ilg) !<
+  real, intent(inout) :: cdh   (ilg) !<
+  real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: rib   (ilg) !<
   real, intent(inout) :: cflux (ilg) !<
-  real, intent(in) :: ftemp (ilg) !<
-  real, intent(in) :: fvap  (ilg) !<
-  real, intent(in) :: ilmo  (ilg) !<
-  real, intent(in) :: ue    (ilg) !<
-  real, intent(in) :: h     (ilg) !<
+  real, intent(inout) :: ftemp (ilg) !<
+  real, intent(inout) :: fvap  (ilg) !<
+  real, intent(inout) :: ilmo  (ilg) !<
+  real, intent(inout) :: ue    (ilg) !<
+  real, intent(inout) :: h     (ilg) !<
   !
   !     * input arrays.
   !
@@ -184,7 +184,7 @@ subroutine tsolve(isnow,fi, &
   !
   integer, intent(in)          :: iwater(ilg) !<
   integer, intent(in)          :: ievap (ilg) !<
-  integer, intent(inout)          :: iterct(ilg,6,50) !<
+  integer, intent(inout)       :: iterct(ilg,6,50) !<
   integer, intent(in)          :: isand(ilg,ig) !<
   !
   !     * band-dependant arrays.
@@ -205,12 +205,11 @@ subroutine tsolve(isnow,fi, &
   real, intent(inout) :: cfluxm(ilg) !<
   real, intent(inout) :: a     (ilg) !<
   real, intent(inout) :: b     (ilg) !<
-  real, intent(in) :: lzz0  (ilg) !<
-  real, intent(in) :: lzz0t (ilg) !<
-  real, intent(in) :: fm    (ilg) !<
-  real, intent(in) :: fh    (ilg) !<
+  real, intent(inout) :: lzz0  (ilg) !<
+  real, intent(inout) :: lzz0t (ilg) !<
+  real, intent(inout) :: fm    (ilg) !<
+  real, intent(inout) :: fh    (ilg) !<
   real, intent(inout) :: wzero (ilg) !<
-  real :: evpmax(ilg) !<
   !
   integer, intent(inout)              :: iter  (ilg) !<
   integer, intent(inout)              :: niter (ilg) !<
@@ -226,13 +225,12 @@ subroutine tsolve(isnow,fi, &
   integer :: ibad !<
   integer :: itermx !<
   !
+  real :: evpmax(ilg) !<
   real :: qswnv !<
   real :: qswni !<
   real :: dcflux !<
   real :: drdt0 !<
   real :: tzerot !<
-  real :: qevapt !<
-  real :: bowen !<
   real :: ezero !<
   !-----------------------------------------------------------------------
   !     * initialization and pre-iteration sequence.

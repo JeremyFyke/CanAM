@@ -101,8 +101,8 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(in) :: evap  (ilg) !<
   real, intent(in) :: r     (ilg) !<
   real, intent(in) :: tr    (ilg) !<
-  real, intent(in) :: tpond (ilg) !<
-  real, intent(in) :: zpond (ilg) !<
+  real, intent(inout) :: tpond (ilg) !<
+  real, intent(inout) :: zpond (ilg) !<
   real, intent(in) :: dt    (ilg) !<
   !
   !     * work fields (for all called routines as well).
@@ -124,32 +124,32 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(inout) :: grkinf(ilg,igp1) !<
   real, intent(inout) :: thlmax(ilg,ig) !<
   real, intent(inout) :: thtest(ilg,ig) !<
-  real, intent(in) :: zrmdr (ilg,igp1) !<
+  real, intent(inout) :: zrmdr (ilg,igp1) !<
   real, intent(inout) :: fdummy(ilg,igp1) !<
   real, intent(inout) :: tdummy(ilg,igp1) !<
-  real, intent(in) :: thldum(ilg,ig) !<
-  real, intent(in) :: thidum(ilg,ig) !<
-  real, intent(in) :: tdumw (ilg,ig) !<
+  real, intent(inout) :: thldum(ilg,ig) !<
+  real, intent(inout) :: thidum(ilg,ig) !<
+  real, intent(inout) :: tdumw (ilg,ig) !<
   !
   real, intent(inout) :: trmdr (ilg) !<
   real, intent(inout) :: zf    (ilg) !<
-  real, intent(in) :: fmax  (ilg) !<
-  real, intent(in) :: tused (ilg) !<
+  real, intent(inout) :: fmax  (ilg) !<
+  real, intent(inout) :: tused (ilg) !<
   real, intent(inout) :: rdummy(ilg) !<
   real, intent(in) :: zero  (ilg) !<
   real, intent(inout) :: wexces(ilg) !<
   real, intent(inout) :: fdtbnd(ilg) !<
-  real, intent(in) :: wadd  (ilg) !<
-  real, intent(in) :: tadd  (ilg) !<
+  real, intent(inout) :: wadd  (ilg) !<
+  real, intent(inout) :: tadd  (ilg) !<
   real, intent(in) :: wadj  (ilg) !<
   real, intent(in) :: timpnd(ilg) !<
-  real, intent(in) :: dzf   (ilg) !<
-  real, intent(in) :: dtflow(ilg) !<
-  real, intent(in) :: thlnlz(ilg) !<
-  real, intent(in) :: thlqlz(ilg) !<
-  real, intent(in) :: dzdisp(ilg) !<
-  real, intent(in) :: wdisp (ilg) !<
-  real, intent(in) :: wabs  (ilg) !<
+  real, intent(inout) :: dzf   (ilg) !<
+  real, intent(inout) :: dtflow(ilg) !<
+  real, intent(inout) :: thlnlz(ilg) !<
+  real, intent(inout) :: thlqlz(ilg) !<
+  real, intent(inout) :: dzdisp(ilg) !<
+  real, intent(inout) :: wdisp (ilg) !<
+  real, intent(inout) :: wabs  (ilg) !<
   !
   !     * soil information arrays.
   !
@@ -169,16 +169,16 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   !     * various integer :: arrays.
   !
   integer, intent(in)              :: isand (ilg,ig) !<
-  integer, intent(inout)              :: igrn  (ilg) !<
-  integer, intent(inout)              :: igrd  (ilg) !<
-  integer, intent(inout)              :: ifill (ilg) !<
+  integer, intent(inout)           :: igrn  (ilg) !<
+  integer, intent(inout)           :: igrd  (ilg) !<
+  integer, intent(inout)           :: ifill (ilg) !<
   integer, intent(in)              :: izero (ilg) !<
-  integer, intent(inout)              :: lzf   (ilg) !<
-  integer, intent(inout)              :: ninf  (ilg) !<
+  integer, intent(inout)           :: lzf   (ilg) !<
+  integer, intent(inout)           :: ninf  (ilg) !<
   integer, intent(in)              :: ifind (ilg) !<
-  integer, intent(in)              :: iter  (ilg) !<
-  integer, intent(in)              :: nend  (ilg) !<
-  integer, intent(in)              :: isimp (ilg) !<
+  integer, intent(inout)           :: iter  (ilg) !<
+  integer, intent(inout)           :: nend  (ilg) !<
+  integer, intent(inout)           :: isimp (ilg) !<
   integer, intent(in)              :: igdr  (ilg) !<
   !
   !     * temporary variables.

@@ -47,13 +47,13 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
   !
   ! ----* output fields *------------------------------------------------
   !
-  real, intent(inout),dimension(ilg) :: kstar !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: lstar !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: evap !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: kstar !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: lstar !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: evap !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: alir !< Variable description\f$[units]\f$
   !
   ! ----* input fields *------------------------------------------------
   !

@@ -6,13 +6,15 @@
 ../physics/ocean/snosica.F90
 ../physics/ocean/oceang.F90
 ../physics/ocean/ocnalb.F90
+../physics/ocean/sfcproc_water.F90
 ../physics/input_interp.F90
 ../physics/insemip3.F90
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90
 ../physics/diagnostics/layer_rh_diag.F90
 ../physics/surface.F90
-../physics/sfcproc2.F90
+../physics/land/sfcproc_lake.F90
+../physics/land/sfcproc_land.F90
 ../physics/land/class_ctem.F90
 ../physics/land/ctem/hetresv.F90
 ../physics/land/ctem/timeck.F90

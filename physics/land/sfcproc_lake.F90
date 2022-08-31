@@ -8,9 +8,9 @@
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                           ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
-                          padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
-                          pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,      &
-                          radj, reff0, jlat, islfd, izref, ials, &
+                          padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow,        &
+                          tspcrow, prerow, lfsdbrot, lfsfbrot, lfssbrot,               &
+                          asvdrot, asidrot, radj, reff0, jlat, islfd, izref, ials,     &
                           zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !
   use phys_consts,      only : deni, gtfsw
@@ -60,7 +60,6 @@
   real, intent(in),    dimension(ilg,im) :: asvdrot !<
   real, intent(in),    dimension(ilg,im) :: asidrot !<
   real, intent(in),    dimension(ilg)    :: depbrox !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilgm)   :: pregat !< Variable description\f$[units]\f$
 
   real, intent(in),    dimension(ilg,im,nbs) :: lfsdbrot !<
   real, intent(in),    dimension(ilg,im,nbs) :: lfsfbrot !<
@@ -73,6 +72,7 @@
   real, intent(in),    dimension(ilg)  :: vlrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: qarow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)  :: prerow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: presrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfhrow !< Variable description\f$[units]\f$
@@ -112,6 +112,7 @@
   real, dimension(ilgm) :: refgat !<
   real, dimension(ilgm) :: bcsngat !<
   real, dimension(ilgm) :: emisgat !<
+  real, dimension(ilgm) :: pregat !< Variable description\f$[units]\f$
 
   real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
   real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$
@@ -293,7 +294,7 @@
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
-    salbgat=0. ; csalgat=0. ; emisgat=0.
+    salbgat=0. ; csalgat=0. ; emisgat=0. ; pregat=0.
     smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
     rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
     cszgat=0.  ; zrfmgat=0. ; zrfhgat=0. ; zdmgat=0.  ; zdhgat=0.
@@ -334,8 +335,8 @@
                zrfmgat,zrfhgat,zdmgat,zdhgat,rpcpgat, &
                trpcgat,spcpgat,tspcgat,rhsigat,radjgat, &
                asvdgat,asidgat,fsdbgat,fsfbgat,fssbgat, &
-               refgat,bcsngat,depbgat, &
-               ikmos,jkmos,nlklm,nmk,ilg,im,ilgm,nbs, &
+               refgat,bcsngat,depbgat, pregat, &
+               ikmos,iulak,nlklm,nmk,ilg,im,ilgm,nbs, &
                pa%hlakrow,pa%llakrow,pa%blakrow,pa%nlklrow, &
                pa%tlakrow,pa%t0lkrow,pa%lzicrow,pa%ldmxrow, &
                pa%expwrow,pa%dtmprow,pa%tkelrow,pa%delurow,pa%gredrow,pa%rhomrow, &
@@ -345,7 +346,7 @@
                zrfmrow,zrfhrow,zdmrow,zdhrow,rpcprow, &
                trpcrow,spcprow,tspcrow,rhsirow,radj, &
                asvdrot,asidrot,lfsdbrot,lfsfbrot,lfssbrot, &
-               pa%refrot,pa%bcsnrot,depbrox)
+               pa%refrot,pa%bcsnrot,depbrox, prerow)
 !
        call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
               t0lkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &

@@ -100,7 +100,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
-                       pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow, switch_gas_chem)
@@ -574,7 +573,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilgm) :: pregat !<
 
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
 
@@ -641,6 +639,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: refgat !<
   real, dimension(ilgm) :: bcsngat !<
   real, dimension(ilgm) :: emisgat !<
+  real, dimension(ilgm) :: pregat !<
 
   real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
   real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$

@@ -61,11 +61,11 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   real :: dtdscr
   integer :: i
   integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilevm
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: j
   integer :: jno
   integer :: jyes
@@ -73,18 +73,18 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   integer :: l
   integer :: len
   integer :: lengath
-  integer, intent(inout) :: lev
+  integer, intent(inout) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer :: nups
-  real, intent(inout) :: rgocp
+  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: tt
 
   !     * i/o fields:
 
   real  ,  intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real  ,  intent(in),    dimension(ilg,ilev) :: del !< Variable description\f$[units]\f$
-  real  ,  intent(in),    dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real  ,  intent(in),    dimension(ilg,lev)  :: shtj !< Variable description\f$[units]\f$
-  real  ,  intent(in),    dimension(ilg)      :: pressg !< Variable description\f$[units]\f$
+  real  ,  intent(in),    dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real  ,  intent(in),    dimension(ilg,lev)  :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real  ,  intent(in),    dimension(ilg)      :: pressg   !< Surface pressure \f$[Pa]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

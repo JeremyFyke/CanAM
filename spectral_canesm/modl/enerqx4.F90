@@ -38,42 +38,24 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   !     *          being activated in this routine usage (=1) or not.
   !     * itrvar = same as above except for tracers.
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: grav
-  integer :: il
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: imoist
-  integer, intent(inout) :: itrac
+  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(inout) :: itrvar
-  integer :: l
   integer, intent(inout) :: lonsl
-  integer :: n
-  integer, intent(inout) :: ntrac
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: ww
+  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
-  !     * native temporary variables for max intrinsic.
-  !
-  real   :: qwf0tmp !<
-  real   :: xwf0tmp !<
-  !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qwf0 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: tracg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xwf0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real*8, intent(in) , dimension(ilg) :: wj !< Variable description\f$[units]\f$
   !
   !     * the following are passed through the physics call from the
@@ -85,6 +67,16 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   real, intent(inout), dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,ntrac) :: ttracx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,ntrac) :: xscal !< Variable description\f$[units]\f$
+
+  !
+  integer :: il
+  integer :: l
+  integer :: n
+  !
+  !     * native temporary variables for max intrinsic.
+  !
+  real   :: qwf0tmp !<
+  real   :: xwf0tmp !<
   !
   !     * internal work array:
   !
@@ -102,10 +94,7 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
   !
-  common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
   !-----------------------------------------------------------------------
   !     * set up array of "EFFECTIVE" weights used in quadrature.
   !
@@ -148,7 +137,7 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine enerqx4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

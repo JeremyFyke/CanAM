@@ -39,7 +39,7 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !
   implicit none
   integer :: k
-  integer, intent(inout) :: lay
+  integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(inout) :: nk
   !
   real, intent(inout), dimension(nk) :: sgb !< Variable description\f$[units]\f$

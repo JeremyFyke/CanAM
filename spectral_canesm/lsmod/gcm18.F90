@@ -1,6 +1,6 @@
 #include "cppdef_config.h"
-#define with_coupled_
-#define with_mpi_
+#define with_COUPLED_
+#define with_MPI_
 !! --- NEW: #define with_COUPLED_
 !! --- NEW: #define with_MPI_
 
@@ -12,8 +12,12 @@
 
 program gcm18
   !
-  !     * Mar 04/2020 - M.Lazare.   Initialization changes:
-  !     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+  !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
+  !                               just before call to trinfo10.F.
+  !                             - Add chem tracer option to common block ITRIND.
+  !
+  !   * Mar 04/2020 - M.Lazare.   Initialization changes:
+  !   *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
   !     *                           - Add back in Section 1-A which was removed, except called as
   !     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
   !     *                             "init12.cdk".
@@ -107,7 +111,7 @@ program gcm18
   !     *                             is added to the call to the new getgg14.
   !     *                           - adds llidartmp to lvcosp common block.
   !     * feb 04/2014 - m.lazare.   interim version for gcm18:
-  !     *                           - calls new init12,compak12,rstarth,saveinp5,
+  !     *                          - calls new init12,compak12,rstarth,saveinp5,
   !     *                             getgg14,hydlabt2,core18p,trinfo10,hydcon5
   !     *                             and new routine radlab.
   !     *                           - ntld passed to getgg14 instead of im.
@@ -211,10 +215,10 @@ program gcm18
   !     *                             and tropospheric height to section 0, so
   !     *                             that not needed at koutn=0 (section 1-a)
   !     *                             or in restart (more flexible in terms of
-  !     *                             what restart files a run can be started from).
-  !     *                           - update directives turned into cpp directives.
-  !     *                           - calls new xit3 at end with mpi
-  !     *                             update directive changed into cpp directive.
+  !     *                         what restart files a run can be started from).
+  !     *                        - update directives turned into cpp directives.
+  !     *                           - calls new xit3 at end with mpi update
+  !     *                             directive changed into cpp directive.
   !
   !     * feb 26/2009 - l.solheim/  previous version gcm15h.
   !     *               m.lazare/   - calls new subroutines, modules and
@@ -446,6 +450,11 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
+  use times_mod, only : delt, ifdiff, kstart, ktotal, ndays,  &
+                        nsecs, iday, lday, mday, mdayt, incd
+  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
+                          hs, hv, gtfsw
+  use compak
 #if defined mam
       use mamrad_sizes
 #endif
@@ -455,20 +464,40 @@ program gcm18
 #endif
 #if defined use_cosp
       use cosp_defs
+      use phys_cosp_itf, only : llidar, lradar
 #endif
 #if defined with_solvar
-      use solvar2
+      use solvar
 #endif
 #if defined radforce
       use rad_force2
 #endif
+  use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
       use mpi
 #endif
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm
+  !
+  use phys_parm_defs, only : pp_rdm_num_pert, &
+                             print_phys_checksums, &
+                             switch_gas_chem, &
+                             switch_use_tke
+  use agcm_types_mod, only : agcm_config_type
 
-  use phys_parm_defs, only : pp_rdm_num_pert
+  ! The following modules contain gas-phase chemistry procedures and parameters
+  ! required when switch_gas_chem=TRUE.
+  use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
+                              jpntoz, levssad, nlvarc, nchdg, nlso4,   &
+                              nsfcem, nvdep, nwflx, zed, &
+                              jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
+                              qzenang, rjvtab1, rjvtab2
+  use read_def_arrays_mod, only : getssad, getsfsa, getemis, getacem
+
+  use em_scenarios_defs, only : irefyra, irefmne, irefyre, irefyro, &
+                                irefyrv, irefmnv, ivtau, ioffyrv,   &
+                                interp_ghgts
+  use ghgts_defs, only : ghgts_fn
 #if defined relax
       use relax_parm_defs
 #endif
@@ -477,9 +506,23 @@ program gcm18
 #endif
   use agcm_checksum, only : init_agcm_checksum
   use agcm_checksum, only : checksum_dynamic_state
-  use tracer_corr_defs
+  use physics_checksums, only : physici_signature_type
+  use core18p_mod, only : core18p
+
+  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr, &
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+  use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
+                              ! tracer correction parameters
+                              reset_tracer_at_kount, &
+                              reset_tracer_corr, reset_xsfx_corr
+  use tileinfo_mod, only : sfc_tileinfo, iosic, iowat, iulak, irlic, irlwt
+
+  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                          f113_ppm, f114_ppm, rmco2, set_mmr
+  use sdet_mod, only : sdet4
   implicit none
-  real :: a
+
+  type(agcm_config_type) :: gcm_config
   real :: acg
   real :: ach
   real :: ag
@@ -493,17 +536,11 @@ program gcm18
   real :: bh
   real :: bwgk
   real :: bwgkt
-  real :: ch4_ppm
-  real :: co2_ppm
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
-  real :: cpres
-  real :: cpresv
   real :: d2b
   real :: day
-  real :: daylnt
   real :: db
-  real :: delt
   real :: delta_lon
   real :: deltc
   real :: disc
@@ -515,52 +552,32 @@ program gcm18
   real :: dofiltr
   real :: dt
   real :: dzg
-  real :: f113_ppm
-  real :: f114_ppm
-  real :: f11_ppm
-  real :: f12_ppm
   real :: facg
   real :: fc
   real :: fp
   real :: fps
   real :: fs
   real :: ft
-  real :: fvort
   real :: fx
   real :: gmt
-  real :: grav
-  real :: hs
-  real :: hv
+
   integer :: i
-  integer :: ibco
-  integer :: ibcy
   integer :: ibuf
   integer :: ibuf2
   integer :: icemod
   integer :: iclw
-  integer :: ico2
   integer :: icoord
   integer :: icount
   integer :: icsw
   integer :: id
   integer :: idat
-  integer :: iday
   integer :: idd
-  integer :: idms
-  integer :: idua
-  integer :: iduc
   integer :: idummy
   integer :: ie
   integer :: iepr
-  integer :: iexplvol
   integer :: ifax
   integer :: ifaxd
-  integer :: ifdiff
-  integer :: igwd
-  integer :: ih2o
   integer :: ihh
-  integer :: ihpo
-  integer :: iiwc
   integer :: ij
   integer :: ijend
   integer :: ijpak
@@ -571,65 +588,39 @@ program gcm18
   integer :: il2
   integer :: il2z
   integer :: ilevx
-  integer :: ilwc
   integer :: imdh
   integer :: imdho
   integer :: imm
-  integer :: incd
   integer :: inm
   integer :: inode
   integer :: inp
   integer :: intsize
   integer :: inx
+  integer :: invar
   integer :: iocean
-  integer :: ioco
-  integer :: iocy
   integer :: ioff
-  integer :: ioffyrv
   integer :: ioffz
   integer :: ios
-  integer :: iosic
   integer :: iother
-  integer :: iowat
   integer :: ioztyp4
   integer :: ipio
   integer :: ir
-  integer :: irefmnv
-  integer :: irefyra
-  integer :: irefyre
-  integer :: irefmne
-  integer :: irefyro
-  integer :: irefyrv
-  integer :: irlic
-  integer :: irlwt
   integer :: isavdts
   integer :: isavna
   integer :: isbeg
-  integer :: iscosp
   integer :: isen
   integer :: isgg
   integer :: ishf
   integer :: ismon
-  integer :: iso2
-  integer :: iso4
   integer :: isptr
   integer :: israd
-  integer :: issa
-  integer :: issc
   integer :: issp
   integer :: isst
   integer :: istr
   integer :: isulf
   integer :: itrac
-  integer :: itraflx
-  integer :: itrinit
-  integer :: itrlvf
-  integer :: itrlvs
   integer :: itrspec
-  integer :: itrvar
   integer :: iu
-  integer :: iulak
-  integer :: ivtau
   integer :: ix
   integer :: ixd
   integer :: ixp
@@ -649,14 +640,11 @@ program gcm18
   integer :: kount
   integer :: kount_inst_extragwd
   integer :: ksalb
-  integer :: kstart
   integer :: kstartc
   integer :: ksteps
-  integer :: ktotal
   integer :: ktr
   integer :: l
   integer :: lay
-  integer :: lday
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
@@ -682,8 +670,6 @@ program gcm18
   integer :: maxc
   integer :: maxlot
   integer :: maxx
-  integer :: mday
-  integer :: mdayt
   integer :: mdayt1
   integer :: mdaytp
   integer :: mdaytx
@@ -692,7 +678,6 @@ program gcm18
   integer :: mm
   integer :: mn
   integer :: mnk
-  integer :: moist
   integer :: mon
   integer :: mon1
   integer :: mon2
@@ -709,8 +694,6 @@ program gcm18
   integer :: nazmth
   integer :: nc4to8
   integer :: ncdim
-  integer :: ndays
-  integer :: newrun
   integer :: newunit
   integer :: nhar
   integer :: nl
@@ -727,9 +710,9 @@ program gcm18
   integer :: nlevsbuf
   integer :: nlngth
   integer :: nnadv
+  integer :: nname
   integer :: npgg
   integer :: nr
-  integer :: nsecs
   integer :: ntot
   integer :: ntrspec
   integer :: nu3hr
@@ -738,6 +721,7 @@ program gcm18
   integer :: nuem
   integer :: nugc
   integer :: nugg
+  integer :: nughg
   integer :: nugt
   integer :: nuia
   integer :: nuinv
@@ -759,6 +743,15 @@ program gcm18
   integer :: nuts
   integer :: nuvt
   integer :: nuxsfx
+  integer :: ip
+  integer :: it
+  integer :: nbox
+  integer :: ibox
+  integer :: isr
+  integer :: ize
+#ifndef use_cosp
+  integer :: iscosp
+#endif
 #if defined relax
   integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
   integer :: iorelax_tspc       ! spectral bias-corrections
@@ -771,17 +764,12 @@ program gcm18
   integer :: iorelax_sss        ! sss reference
 #endif
   real :: ocn_master
-  real :: pi
-  real :: pii
   real :: pinv
   real :: psref
   real :: ptmin
   real :: ptoit
   real :: qfso
   real :: qfsot
-  real :: qmin
-  real :: qrefl
-  real :: qrefu
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -793,14 +781,9 @@ program gcm18
   real :: ratio
   real :: real_rest
   real :: real_zero
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: rhoice
   real :: rhow
   real :: rlim
-  real :: rvord
   real :: scrit
   real :: sec2
   real :: secm0
@@ -812,47 +795,25 @@ program gcm18
   real :: sgb
   real :: sh
   real :: shb
-  real :: smin
-  real :: solar_c
-  real :: spow
-  real :: sref
   real :: tficq
   real :: tficqm
-  real :: tficxm
-  real :: tfrez
-  real :: tmin
   real :: tracna
   real :: tref
   real :: trigs
   real :: trigsd
-  real :: tw
   real :: twodti
   real :: txlco2
   real :: wlxaccum
   real :: wp0
   real :: wpm
   real :: wpp
-  real :: ww
-  real :: xmin
-  real :: xp0
-  real :: xpm
-  real :: xpow
-  real :: xpp
-  real :: xref
-  real :: xscl0
-  real :: xsclm
   real :: xsfx
-  real :: xsrc0
-  real :: xsrcm
-  real :: xsrcrat
   real :: xsrcratl
-  real :: xsrcrm1
   real :: xtvi
   real :: xxref
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
-
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -864,10 +825,9 @@ logical :: last_loop !<
 #endif
 
   external ccopy
-#if defined (agcm_ctem)
 !
 integer :: iymd ! timestamp to use in output file (yyyymmdd)
-#endif
+
 #if defined agcm_river_routing
 !
 !     * dimensions for river routing.
@@ -981,11 +941,27 @@ real*8 :: w2_agcm !<
   !
 #include "com15i.h"
   !
+  !     * Arrays for tracer conservation (itrvar/="   Q").
+  !
+  real, dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
+  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
+  !
   !     * equivilent "LS","LH" arrays for new saved gwd fields.
   !
   real, dimension(ilev) :: lsb !<
   real, dimension(ilev) :: lhb !<
-#include "compak12.h"
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
@@ -993,22 +969,16 @@ real*8 :: w2_agcm !<
   !
   complex, allocatable, dimension(:,:) :: sptp !<
   !
-  !     * fourier arrays for legendre transform from spectral
-  !     * space (physics/dynamics).
+  ! Fourier arrays for Legendre transform FROM spectral space (physics/dynamics)
   !
   real, target  :: four1d(2, 5*ilev+levs+ntraca*ilev+3, nlatd, ilhd) !<
-
   real, target  :: four1p(2, 5*ilev+levs+ntraca*ilev+3, nlat,   ilh) !<
   !
-  !     * fourier arrays for legendre transform to spectral
-  !     * space (physics and dynamics).
+  ! Fourier arrays for Legendre transform TO spectral space (physics/dynamics).
   !
   real, target  :: fourd1(2, 3*ilev+levs+ntraca*ilev+2, nlatd, ilhd) !<
-
   real, target  :: fourd2(2, 3*ilev+levs+ntraca*ilev,  nlatd, ilhd) !<
-
   real, target  :: fourd3(2, 2*ilev+levs+ntraca*ilev,  nlatd, ilhd) !<
-  !
   real, target  :: fourp1(2, 3*ilev+levs+ntraca*ilev,  nlat,   ilh) !<
 
 #ifdef with_MPI_
@@ -1217,71 +1187,30 @@ real :: tnc_wg1(ip0j) !<
   integer, dimension(levair) :: lair !<
   integer :: ltket(im*ilev)
 
-  !
-  !     * level information for stratospheric aerosols
-  !
+  ! * Level information for stratospheric aerosols
   integer, dimension(levsa) :: lsa !<
+  !
+  ! Additional variables related to gas-phase chemistry.
+  integer :: nuacftem, nujtab1, nujtab2, nusfcem, nussad, nuso4  !< unit numbers
+  integer :: itjtab, jj, ll
+  integer, parameter :: dp = kind(1.0d0)
+  integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
+  integer, dimension(nlvarc)  :: lace !< Level information for aircraft emissions for gas-phase chemistry
+  integer, dimension(levssad) :: lsad !< Level information for stratospheric aerosol surface area
 
-  !     * 8 byte variables to hold time in years info used by interpolation
+  real, dimension(nlvarc) ::  zgacem
+  real, allocatable, dimension(:) :: ssadi, ssadm  !< Work arrays for reading the stratospheric aerosol SAD
+  ! End additional gas-phase chemistry variables
+  !
+  ! * 8 byte variables to hold time in years info used by interpolation
   real*8 :: steps_per_year !<
   real*8 :: steps_this_year !<
   real*8 :: curr_time !<
 
-  !     * logical :: switch used to flag interpolation of ghg time series
-  logical :: interp_ghgts=.false. !<
 #if (defined(radforce) || defined(rad_flux_profs))
-integer, dimension(levrf) :: lr !<
+integer, dimension(levrf) :: lrp !<
 #endif
-
-  !     * icom is i/o buffer space only. icomsc is used for scratch (work)
-  !     * arrays. this is different for previous versions where sc() was
-  !     * part of icom.
   !
-  !     * common block to hold index of tracers.
-  !
-#if (defined(pla) && defined(pam))
-      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
-      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ia01,ia02,ia03,ia04,ia05
-      common /itrind/ ia06,ia07,ia08,ia09,ia10
-      common /itrind/ ia11,ia12,ia13,ia14,ia15
-      common /itrind/ ia16,ia17,ia18,ia19,ia20
-      common /itrind/ ia21,ia22,ia23,ia24,ia25
-      common /itrind/ ia26,ia27,ia28,ia29,ia30
-      common /itrind/ ia31,ia32,ia33,ia34,ia35
-      common /itrind/ ia36,ia37,ia38,ia39,ia40
-      common /itrind/ ia41,ia42,ia43,ia44,ia45
-      common /itrind/ ia46,ia47,ia48,ia49,ia50
-      common /itrind/ igs6,igsp
-#else
-      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
-      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
-      common /itrind/ ih2o
-#endif
-  common /itrind/ ico2
-  !
-  common /istind  / iulak, irlwt, irlic, iowat, iosic
-  !
-  !     * common block to hold index of tiles.
-  !
-  integer :: iltnam !<
-  integer :: iktnam !<
-  integer :: iwtnam !<
-  common /iltile/ iltnam (ntld)
-  common /iktile/ iktnam (ntlkd)
-  common /iwtile/ iwtnam (ntwt)
-#if defined carbon
-#if defined (specified_anncycle_co2_lowlev)
-!
-!     * common block to hold interpolated lowlevel co2 mmr
-!     * value under this option, passed to physics.
-!
-      real :: offset_co2_mmr_lowlev
-      real :: offset_co2_mmr_lowlevp
-      common /lowlco2/ offset_co2_mmr_lowlev, &
-                  offset_co2_mmr_lowlevp
-#endif
-#endif
   !
   common /icom/ ibuf(8), idat(ip0f)
   !
@@ -1298,9 +1227,8 @@ integer, dimension(levrf) :: lr !<
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
   integer :: nfirst(lm+1) !<
-#if defined (agcm_ctem)
+
 #include "ctem_time.h"
-#endif
 
   !     * rsmxsz common block holds the maximum size of all restart input
   !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
@@ -1327,29 +1255,6 @@ integer, dimension(levrf) :: lr !<
   !
   real, allocatable , dimension(:) :: ozzx !<
   real, allocatable , dimension(:) :: ozzxl !<
-  !
-  !     * common block for absorber mixing ratios
-  !     * this is used in the driver to store the mmr value into the
-  !     * (0,0) coefficient of spectral co2 for the inverse calculation
-  !     * (only) of the carbon cycle.
-  !
-  real :: rmco2 !<
-  real :: rmch4 !<
-  real :: rmn2o !<
-  real :: rmo2 !<
-  real :: rmf11 !<
-  real :: rmf12 !<
-  real :: rmf113 !<
-  real :: rmf114 !<
-  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
-                 rmf114
-  !$omp threadprivate (/trace/)
-  !
-  !     * radiation constants
-  !
-  real   :: n2o_ppm !<
-  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
-                 f12_ppm, f113_ppm, f114_ppm
   !
   !     * common deck to hold size to "SLICE" through transforms.
   !
@@ -1492,16 +1397,16 @@ logical, parameter :: with_agcm_river_routing = .false. !<
   data fx     /   0.05/
 
   data scrit  / 0.100 /
-  data igwd   /1/
   data idiv   /.true./
   data lvect  /.true./
   data envelop/.true./
-#if defined (agcm_ctem)
+!
+! For CTEM:
 !
 integer, dimension(12) :: start_days_of_months !<
       data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
  305,335/
-#endif
+
 #if defined mam
 
 !     * in mam mode gspong=true/false means non-zonal spong on/off
@@ -1548,64 +1453,34 @@ integer, dimension(12) :: start_days_of_months !<
   data rhow   /  1.0e3/
   data rhoice /0.917e3/
   !
-  !     * parameters for additional pla tracers.
-  !
-  logical :: kcoagd !<
-  logical :: kactd !<
-  logical :: krad !<
-  logical :: pffrc !<
-  integer :: ntracp !<
-  integer, dimension(ntrac) :: iaindt !<
-  integer, allocatable, dimension(:) :: iaind !<
-#if defined use_cosp
-integer :: llidar !<
-integer :: lradar !<
-integer :: llidartemp !<
-      common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
-                 llidartemp(temp_cosp_max)
-#endif
 
 ! gcm18_init.h variables
 integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
+!
+integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
+integer :: isf  !< loop index for PAM options in zeroacc4.h
+integer :: isg  !< loop index for PAM options in saveacc6.h
 
+!     * for random number generation:
+!     * we first prime an array randumb that is nlon*nlat large
+!     * and then put it into the "ISEED" pak array. this is then
+!     * used by the row array to seed the rng in the physics where needed.
 !
-!     * common block to hold switches controlling bit-for-bit for development
-!     * testing against CMIP6. A value of unity means use code that should give
-!     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
-!     * Ultimately, this will be replaced by a namelist, and discarded once a new
-!     * development version is ready for prime-time.
+real, dimension(lonsl+1,nlat) :: randumb !<
+integer, dimension(ip0j) :: iseed !<
+real*8 :: rmax_int !<
+real*8 :: r_one !<
+real*8 :: random_loc !<
 !
-integer :: ibfb, ibfb_froot, itke, ibfb_tke
-common /ibfb0/ ibfb
-common /ibfb1/ ibfb_froot
+!     * arrays for communication with coupler_in/out
 !
-!     * common block to hold switch to control whether TKE is active (itke=1) or
-!     * not (itke=0).
-!
-common /ivrt / itke
-!
-data ibfb,ibfb_froot,itke /1,1,0/
-  !
-  !     * for random number generation:
-  !     * we first prime an array randumb that is nlon*nlat large
-  !     * and then put it into the "ISEED" pak array. this is then
-  !     * used by the row array to seed the rng in the physics where needed.
-  !
-  real, dimension(lonsl+1,nlat) :: randumb !<
-  integer, dimension(ip0j) :: iseed !<
-  real*8 :: rmax_int !<
-  real*8 :: r_one !<
-  real*8 :: random_loc !<
-  !
-  !     * arrays for communication with coupler_in/out
-  !
-  real*8, dimension(ip0j) :: gtpat8 !<
-  real*8, dimension(ip0j) :: sicpak8 !<
-  real*8, dimension(ip0j) :: sicnpak8 !<
-  real*8, dimension(ip0j) :: snopat8 !<
-  real*8, dimension(ip0j) :: fcoopak8 !<
-  real*8, dimension(ip0j) :: rflndpak8 !<
+real*8, dimension(ip0j) :: gtpat8 !<
+real*8, dimension(ip0j) :: sicpak8 !<
+real*8, dimension(ip0j) :: sicnpak8 !<
+real*8, dimension(ip0j) :: snopat8 !<
+real*8, dimension(ip0j) :: fcoopak8 !<
+real*8, dimension(ip0j) :: rflndpak8 !<
 
 #if defined cf_sites
 character(len=4) :: var_name !<
@@ -1616,24 +1491,56 @@ real, target  , dimension(205120) :: flonupak !<
 real, target  , dimension(205120) :: flatdpak !<
 real, target  , dimension(205120) :: flatupak !<
 #endif
+type(physici_signature_type) :: physici_entry_checkpoint
+type(physici_signature_type) :: physici_exit_checkpoint
+!
+! unit numbers for pla/pam
+!
+#if (defined(pla) && defined(pam))
+  integer :: nucoa
+  integer :: nuact
+  integer :: nurad1
+  integer :: nurad2
+#endif
 
+! Variables for radiative flux and heating rate profiles and radiative forcing
+  integer :: nuscen
+  integer :: nrf
+  integer :: koff
+
+#if defined relax
+  real :: cp_ocean
+  real :: depth_ocean_top_layer
+  real :: cp_ua
+  real :: hf_fct
+#endif
+
+! Array of tracer control to indicate whether each tracer is advected or not
+  integer :: itradv(ntrac)
+
+  integer :: modl_dat_iu     !< modl.dat unit number
+  integer :: phys_parm_iu    !< phys_parm unit number
+  integer :: tracers_info_ou   !< tracer info output file unit number
   !======================================================================
+
 #include "comopen10.h"
+
   call cpu_time(secm0)
-  open(5,file='modl.dat')
+  modl_dat_iu = 5
+  open(modl_dat_iu,file='modl.dat')
   !
-  !     * perform consistency checks on "PARMSUB" parameters and calculate
-  !     * ipid work space dimensions.
+  ! * Perform consistency checks on "PARMSUB" parameters and calculate
+  ! * ipid work space dimensions.
   !
   call inparms_16(ipid)
   !
-  !     * 4-byte value of basic integers for mpi_allgather calls.
+  ! * 4-byte value of basic integers for mpi_allgather calls.
   !
   zero_4  = 0
   one_4   = 1
   three_4 = 3
   !
-  !     * determine what node we are on.
+  ! * Determine what node we are on.
   !
   mynode = 0
   nnode  = 1
@@ -1644,7 +1551,7 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 #ifdef with_COUPLED_
     !
-    !     * who am i and how many processes?
+    ! * Who am I and how many processes?
     !
           call mpi_comm_rank (mpi_comm_world, me, ierr)
           call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
@@ -1786,14 +1693,21 @@ real, target  , dimension(205120) :: flatupak !<
   nuem=0
   nuvt=0
   nutp=0
-  iexplvol=0
+  !
+
+  ! * Initialize Physics configuration options
+  call gcm_config%phys_config%initialize()
+  !
+  !     * Allocate the Physics PAK/PAL arrays
+  !
+  call allocate_pak_arrays()
+
+  ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+
+  call init_em_scenarios(modl_dat_iu, mynode)
+
+!
 #if defined explvol
-      iexplvol=1
-
-!     * read the stratospheric aerosol namelist
-
-      call init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau,ioffyrv)
-
 !
 !     * open the file containing volcanic optical depth values
 !
@@ -1806,7 +1720,6 @@ real, target  , dimension(205120) :: flatupak !<
       open(nutp,file='TROPC',form='UNFORMATTED')
 #endif
   !
-#if defined (agcm_ctem)
 !
 !     * open the input ctem restart file.
 !
@@ -1818,7 +1731,7 @@ real, target  , dimension(205120) :: flatupak !<
       nucteman=newunit(70)
       open(nucteman,file='CTEM_AN_FILE',form='UNFORMATTED')
 !
-!     * open the land-use-change input file.
+!     * open the ctem land-use-change input file.
 !
       nuluc=newunit(70)
       open(nuluc,file='LNDCVR18502100',form='UNFORMATTED')
@@ -1827,7 +1740,7 @@ real, target  , dimension(205120) :: flatupak !<
 !     * for "OUTTS", ie "..._ts".
 !
       nuts=newunit(70)
-#endif
+
 #if defined agcm_river_routing
 !
 !     * open the file containing river-routing target info.
@@ -1837,10 +1750,6 @@ real, target  , dimension(205120) :: flatupak !<
 #endif
 #if defined carbon
 #ifndef specified_co2
-!
-!     * read the surface anthropogenic co2 emissions namelist
-!
-      call init_em_co2_scenario(irefyre,irefmne,mynode)
 !
 !     * open the file containing surface anthropogenic emissions values
 !
@@ -1858,26 +1767,12 @@ real, target  , dimension(205120) :: flatupak !<
       cf_sites_flag=.false.
 #endif
   call init_cf_sites(mynode,cf_sites_flag)
-
   !
-  !     * read/intiialize the tracer correction information
-  !
-  inquire(file='PHYS_PARM',exist=ok)
-  phys_parm_iu=newunit(0)
-  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
-  if (ok) then
-    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
-          action='READ')
-  end if
-
-  call init_tracer_corr(mynode)
-
   !---------------------------------------------------------------------
-  !     * section 0. read model controls and initialize constants.
-  !                  set buffer units and grid slice dimension sizes.
+  ! * Section 0. Read model controls and initialize constants.
+  !              Set buffer units and grid slice dimension sizes.
   !
-  !     * set parameter which controls the size in which the transforms
-  !     * are "SLICED".
+  ! * Set parameter that controls the size in which the transforms are "sliced".
   !
   if (nlatj<=2 .or. nlatjd<=2) then
     maxlot=32
@@ -1885,57 +1780,50 @@ real, target  , dimension(205120) :: flatupak !<
     maxlot=256
   end if
 
-  if (nnodex /= nnode)     call xit('GCM',-2)
-
+  if (nnodex /= nnode)  call xit('GCM',-2)
   !
-  !     * ensure transform row size is at least as big as that for general
-  !     * computations.
+  ! * Ensure transform row size is at least as big as that for general
+  ! * computations.
   !
-  if (ilg>ilg_tp)                   call xit('GCM',-3)
+  if (ilg>ilg_tp)  call xit('GCM',-3)
   !
   !
-  !     * ensure transform row size is at least as big as that for general
-  !     * computations.
+  ! * Ensure transform row size is at least as big as that for general
+  ! * computations.
   !
-  if (ilgd>ilg_td)                   call xit('GCM',-4)
+  if (ilgd>ilg_td) call xit('GCM',-4)
   !
-  !     * set value for use in "MPILAT" common block, equivilent to ilat.
-  !     * this is necessary because ilat is defined in a parameter statement.
-  !
+  ! * set value for use in "MPILAT" common block, equivilent to ilat.
+  ! * this is necessary because ilat is defined in a parameter statement.
   ilatx=ilat
   !
-  !     * set itrac to one, since always running with tracers.
-  !
+  ! * set itrac to one, since always running with tracers.
   itrac = 1
   !
   call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                    ntrac,itrvar,xsrcrat,xsrcrm1, &
-                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+                ntrac,xsrcrat,xsrcrm1, &
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
-
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
-!         * read-in additional data record for "specified_anncycle_co2_lowlev"
-!         * option.
-!         * this will only not be found if running from a restart
-!         * file which was generated before this option was
-!         * added. in that case, rewind the file so that the spectral
-!         * data can be successfully found in the restart subroutine.
+! * Read in additional data record for "specified_anncycle_co2_lowlev" option.
+! * This will not be found only if running from a restart file generated before
+! * the option was added. In that case, rewind the file so that the spectral
+! * data can be successfully found in the restart subroutine.
 !
-          call getfld2(nusp,gll,nc4to8("DATA"),-1,-1,4,ibuf,ngll,ok)
-          if (.not. ok) then
-             if (mynode==0)  print *, '0NO OFFSET IN RESTART FILE !'
-             offset_co2_mmr_lowlev  = 0.
-             offset_co2_mmr_lowlevp = 0.
-             rewind nusp
-          else
-             offset_co2_mmr_lowlev  = gll(1)
-             offset_co2_mmr_lowlevp = gll(2)
-             if (mynode==0)  print *, '0OFFSET IN RESTART FILE = ', &
-                         offset_co2_mmr_lowlev, &
-                         offset_co2_mmr_lowlevp
-          end if
+  call getfld2(nusp,gll,nc4to8("DATA"),-1,-1,4,ibuf,ngll,ok)
+    if (.not. ok) then
+      if (mynode==0)  print *, '0NO OFFSET IN RESTART FILE !'
+      offset_co2_mmr_lowlev  = 0.
+      offset_co2_mmr_lowlevp = 0.
+      rewind nusp
+    else
+      offset_co2_mmr_lowlev  = gll(1)
+      offset_co2_mmr_lowlevp = gll(2)
+      if (mynode==0)  print *, '0OFFSET IN RESTART FILE = ', &
+         offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+    end if
 #endif
 #endif
   !     * abort if read-in values of lonsl and nlat (in common block "SIZES")
@@ -1950,12 +1838,28 @@ real, target  , dimension(205120) :: flatupak !<
     print *, '0NLAT,NLATX = ',nlat,nlatx
     call xit('GCM',-7)
   end if
+  !
+  ! * Set all of the physical parameters that should be defined in the
+  ! * phys_parm namelist in the phys_parm file.
+  !
+  inquire(file='PHYS_PARM',exist=ok)
+  phys_parm_iu=newunit(0)
+  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
+  if (ok) then
+    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
+          action='READ')
+
+    call init_phys_parm(phys_parm_iu, mynode)
+  else
+    write(6,*)'Namelist file PHYS_PARM is missing.'
+    call xit("INIT_PHYS_PARM",-1)
+  end if
 
 #if defined relax
 !     * set all relaxation parameters that should be defined in the
 !     * relax_parm namelist in the phys_parm file.
 
-      call init_relax_parm(mynode)
+      call init_relax_parm(phys_parm_iu, mynode)
 !
 !     spectral nudging
 !
@@ -2193,76 +2097,57 @@ real, target  , dimension(205120) :: flatupak !<
       kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
   !
-  !     * determine if running spectral with advected tracers or not.
-  !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
-  !     * (specific to spectral option) and definition of tracers in routine
-  !     * trinfo8, using this switch.
+  !     * Definition of Tracers
+  !
+  ! Create the 'TRACERS_INFO' output file
+  if (mynode == 0) then
+    tracers_info_ou=newunit(0)
+    write(6,*) 'GCM18 TRACERS_INFO_OU:', tracers_info_ou
+    open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
+  else
+    tracers_info_ou = -1
+  end if
+  !
+  ! * Define tracers' dynamical reference and minimum values, and arrays
+  !   to indicate whether tracer is advected or not ("ITRADV").
+  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itradv, &
+              xref, xpow, xmin, tmin)
+  if (mynode == 0) close(tracers_info_ou)
+  !
+  ! * Determine if running spectral with advected tracers or not.
+  ! * If yes, then ensure consistency between gcmparm values ntraca, ntracn.
   !
   isptr=0
   if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
   !
-  !     * define index of tracers (passed in common block "ITRIND" to
-  !     * various routines) and arrays to indicate whether tracer is
-  !     * advected or not ("ITRADV") and whether physics is done
-  !     * ("ITRPHS").
+  ! * Define surface tile indices.
+  call sfc_tileinfo(modl_dat_iu, mynode)
   !
-  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
-                    ntracp,iaindt)
+  ! * Consistency checks for lakes.
   !
-  !     * consistency checks for lakes.
+  ! 1) There are no lake tiles but one of lake cpp definitions is turned on !
   !
-  !
-  !     * there are no lake tiles but one of lake cpp definitions is
-  !     * turned on !
-  !
+#if defined (cslm)
   if (ntlk==0) then
-#if defined (cslm)
         call xit('GCM',-35)
+  end if
 #endif
-#if defined (flake)
+  !
+  ! 2) There are lake tiles but the lake cpp definition
+  !    is not activated !
+  !
+#if (! defined cslm)
+  if (ntlk/=0) then
         call xit('GCM',-36)
-#endif
   end if
-  !
-  !     * there are lake tiles but neither of the two lake cpp
-  !     * definitions is activated !
-  !
-  if (ntlk/=0) then
-#if (! defined cslm && ! defined flake)
-        call xit('GCM',-37)
-#endif
-  end if
-  !
-  !     * there are lake tiles and **both* lake cp definitions are
-  !     * activated !
-  !
-  if (ntlk/=0) then
-#if defined (cslm)
-#if defined (flake)
-        call xit('GCM',-38)
-#endif
-#endif
-  end if
-  !
-  !     * allocate and initialize array for aerosol tracer indices.
-  !
-#if (defined(pla) && defined(pam))
-      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
-      do n=1,ntracp
-        iaind(n)=iaindt(n)
-      end do
-#else
-      ntracp=1
-      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
-      iaind(ntracp)=ntrac+1
 #endif
   !
-  !     * calculate index arrays for advected/nonadvected species in
-  !     * spectral space only, and the respective total numbers.
-  !     * abort if total number of advected/non-advected species do not
-  !     * match those from gcmparm (for spectral tracers only).
+  ! * Calculate index arrays for advected / nonadvected species in
+  ! * spectral space only, and the respective total numbers.
+  ! * Abort if total number of advected / non-advected species does not
+  ! * match that from gcmparm (for spectral tracers only).
   !
   nnadv=0
   do n=1,ntrac
@@ -2272,28 +2157,28 @@ real, target  , dimension(205120) :: flatupak !<
     end if
   end do
   if (nnadv/=ntracn) then
-    print *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-    print *, ' NNADV,NTRACN = ',nnadv,ntracn
+    print *, 'MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+    print *, ' NNADV, NTRACN = ',nnadv, ntracn
     call xit('GCM',-10)
   end if
   !
   nadv=0
-  do n=1,ntrac
-    if (itradv(n)/=0) then
-      nadv=nadv+1
-      indxa(nadv)=n
+  do n = 1, ntrac
+    if (itradv(n) /= 0) then
+      nadv = nadv + 1
+      indxa(nadv) = n
     end if
   end do
-  if (nadv/=ntraca) then
-    print *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-    print *, ' NADV,NTRACA = ',nadv,ntraca
+  if (nadv /= ntraca) then
+    print *, 'MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+    print *, ' NADV, NTRACA = ',nadv,ntraca
     call xit('GCM',-11)
   end if
 #if defined carbon
-      if (itrsrf(ico2)/=2) then
-        write(6,*)'GCM: ITRSRF(ICO2)/=2 with carbon turned on.'
-        call xit("GCM",-99)
-      end if
+  if (modl_tracers(ico2)%srf /= 2) then
+    write(6,*)'GCM: modl_tracers(ico2)%srf/=2 with carbon turned on.'
+    call xit("GCM",-99)
+  end if
 #endif
   !
   if (lonsl<=96) then
@@ -2310,10 +2195,10 @@ real, target  , dimension(205120) :: flatupak !<
     disx = 4.e-9
   end if
 
-  lrec8       = (lonsl+1)*ilat+8
-  ksteps      = ktotal-kstart
+  lrec8  = (lonsl+1)*ilat+8
+  ksteps = ktotal-kstart
   !
-  !     * interpolate ghg values to current day.
+  ! * interpolate GHG values to current day.
   !
   steps_per_year=31536000.0/delt
   if (nint(steps_per_year) /= steps_per_year) then
@@ -2321,23 +2206,22 @@ real, target  , dimension(205120) :: flatupak !<
              'number of time steps in 1 year'
     write(6,*)'                        DELT = ',delt
     write(6,*)'              STEPS_PER_YEAR = ',steps_per_year
-    call xit('GCM',-1)
+    call xit('GCM:STEPS',-1)
   end if
   !
-  !     * define whether running with rcm or not.
+  ! * Define whether running with RCM or not.
+  lrcm = .false.
   !
-  lrcm        = .false.
+  ! * Abort if shortwave calculations are not done at every full longwave
+  ! * calculation (need ozone which is controlled by "ICSW", in longwave).
+  ! * Also abort if shortwave calculations (and hence cloud calculations)
+  ! * are not done at every save step for diagnostic fields (for calculation
+  ! * of total cloud cover diagnostic, etc.).
   !
-  !     * abort if shortwave calculations not done at every full longwave
-  !     * calculation (need ozone which is controlled by "ICSW", in longwave).
-  !     * also abort if shortwave calculations (and hence cloud
-  !     * calculations) are not done at every save step for diagnostic
-  !     * fields (for calculation of total cloud cover diagnostic,etc.).
-  !
-  if (mod(iclw, icsw)/=0)                     call xit ('GCM', -12)
-  if (mod(israd,icsw)/=0)                     call xit ('GCM', -13)
+  if (mod(iclw, icsw)/=0)  call xit ('GCM', -12)
+  if (mod(israd,icsw)/=0)  call xit ('GCM', -13)
 
-  if (mod(isgg, icsw)/=0)                     call xit ('GCM', -14)
+  if (mod(isgg, icsw)/=0)  call xit ('GCM', -14)
   !--- remove this line in order to couple more frequently than 1 day
   !     IF (MOD(KSTEPS, ISRAD)/=0)              CALL XIT ('GCM', -44)
   !
@@ -2347,10 +2231,10 @@ real, target  , dimension(205120) :: flatupak !<
   !     * note: use "NNODEX" instead of "NNODE" because "NNODE" is
   !     *       integer*4 :: and code may not compile for "MOD" intrinsic !
   !
-  if (mod(lmtotal,2)     /=0)                 call xit ('GCM', -15)
-  if (mod(lmtotal,nnodex)/=0)                 call xit ('GCM', -16)
+  if (mod(lmtotal,2)     /=0) call xit ('GCM', -15)
+  if (mod(lmtotal,nnodex)/=0) call xit ('GCM', -16)
   !
-  !     * calculate general spectral index information.
+  ! * calculate general spectral index information.
   !
   call dimgt2(lsrtotal,lmtotal,lsr,la,lm,mindex)
   !
@@ -2377,9 +2261,9 @@ real, target  , dimension(205120) :: flatupak !<
   djpak    = lonsld*ilatd+1
   nlathd   = nlatd/2
   !
-  !     * define variables to be passed to subroutines working with spectral
-  !     * moisture variable and/or tracers, to handle both spectral and
-  !     * semi-lagrangian cases optimally by bypassing redundant calculatons.
+  ! * Define variables to be passed to subroutines working with spectral
+  ! * moisture variable and/or tracers, to handle both spectral and
+  ! * semi-lagrangian cases optimally by bypassing redundant calculatons.
   !
   if (moist==nc4to8("SL3D") .or. moist==nc4to8("SLQB")) then
     levspec=0
@@ -2387,8 +2271,7 @@ real, target  , dimension(205120) :: flatupak !<
     levspec=levs
   end if
   !
-  if (ntrac==0 .or. (itrvar==nc4to8("SL3D") .or. &
-      itrvar==nc4to8("SLQB"))) then
+  if (ntrac==0 .or. (itrvar==nc4to8("SL3D") .or. itrvar==nc4to8("SLQB"))) then
     ntrspec=0
     itrspec=0
   else
@@ -2403,11 +2286,11 @@ real, target  , dimension(205120) :: flatupak !<
       call xit ('GCM',-19)
   !
   if (ifdiff==1) then
-    dt    =delt/2.
-    ltf2  =.false.
+    dt   = delt/2.
+    ltf2 = .false.
   else
-    dt    =delt
-    ltf2  =.true.
+    dt   = delt
+    ltf2 = .true.
   end if
 
   if (mynode==0) then
@@ -2424,9 +2307,9 @@ real, target  , dimension(205120) :: flatupak !<
   nlevo3 = 2*ilev+levs+ntrspec*ilev
 #ifdef with_MPI_
 !
-!    * setup "FOUR" workspace.
-!    * for the "M" arrays, these are pointers to the true arrays.
-!    * for the "J" arrays, these are allocatable arrays.
+! * setup "FOUR" workspace.
+! * for the "M" arrays, these are pointers to the true arrays.
+! * for the "J" arrays, these are allocatable arrays.
 !
       four1pm => four1p
       four1dm => four1d
@@ -2460,10 +2343,9 @@ real, target  , dimension(205120) :: flatupak !<
   !     * for the transforms will work for both in a double transform
   !     * methodology.
 
-  call scadr15(ir,ie,ixd,ixp,id, &
-                   len_ir, len_ie, len_maxd, len_maxp, &
-                   nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
-                   nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
+  call scadr15 (ir,ie,ixd,ixp,id, len_ir, len_ie, len_maxd, len_maxp, &
+                nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
+                nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
   !
   !     * calculate "EPSILON" spectral information used to generate
   !     * legendre polynomials.
@@ -2476,20 +2358,16 @@ real, target  , dimension(205120) :: flatupak !<
   !
   call calcns3(rns2la,lsr,mindex,lm,la)
   !
-  !     * get thermodynamic constants.
-  !
-  call spwcon11(fvort,pii)
-  !
-  !     * calculate trignometric arrays.
-  !     * the "X" variables are working arrays.
-  !     * the "A" variables are the re-ordered arrays applicable on the
-  !     * complete set of latitudes (for the legendre transform).
-  !     * the others apply locally on each node only.
+  ! * Calculate trignometric arrays.
+  ! * The "X" variables are working arrays.
+  ! * The "A" variables are the re-ordered arrays applicable on the
+  ! * complete set of latitudes (for the legendre transform).
+  ! * The others apply locally on each node only.
 
   call gauss  (nlath,slx,wlx,clx,radlx,wocslx)
-  !     * need to be able to compute the upper and lower latitude boundaries
-  !     * for the gaussian grid.  compute the accumulated weights for the northern
-  !     * going from the pole to equator
+  ! * Need to be able to compute the upper and lower latitude boundaries
+  ! * for the gaussian grid.  compute the accumulated weights for the northern
+  ! * going from the pole to equator
 
   r2d           =  180.0/3.141592654
   wlxaccum      =  1.0
@@ -2518,16 +2396,16 @@ real, target  , dimension(205120) :: flatupak !<
   gauss_wgt(1:nlat) = wlx(1:nlat)
 
   call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl,radbu,radbd, &
-                   slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pii)
+               slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pi)
   call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak,latdpak, &
-                   wl,radl,radbu,radbd,ilat,lonsl,ijpak)
+               wl,radl,radbu,radbd,ilat,lonsl,ijpak)
   ! latitudes in degrees rather than radians
   dlatpak = radjpak*r2d
 
   call trigml4a(nlath,nlat,sla,wla,cla,radla,wocsla, &
-                    slx,wlx,clx,radlx,wocslx,pii)
+                slx,wlx,clx,radlx,wocslx,pi)
 
-  ! compute the longitude boundaries for each gridbox
+  ! Compute the longitude boundaries for each gridbox
   delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
   do ij = 1, ijpak
     londpak(ij) = dlonpak(ij)-delta_lon
@@ -2543,7 +2421,7 @@ real, target  , dimension(205120) :: flatupak !<
   !
   call gauss (nlathd,slda,wlda,clda,radlda,wocslda)
   call triglx2(nlathd,ilatd,sld,wld,cld,radld,wocsld, &
-                   slda,wlda,clda,radlda,wocslda,pii)
+               slda,wlda,clda,radlda,wocslda,pi)
 
   call bascalx (sgb,shb,sg,sh, ilev, lay)
   ptoit = max(ptoit,ptmin)
@@ -2558,14 +2436,14 @@ real, target  , dimension(205120) :: flatupak !<
   call siglab2 (ls,lh,sg,sh,ilev)
   call siglab2 (lsb,lhb,sgb,shb,ilev)
 #if defined use_cosp
-! if use_vgrid=.true. then grid defined in cosp_sim_driver
-! if not need to put "flipped" levels in lh into llidar and lradar
-      if (.not. use_vgrid) then
-         do ii = 1, ilev
-            llidar(ii) = lh(ilev-ii+1)
-            lradar(ii) = lh(ilev-ii+1)
-         end do
-      end if
+! If use_vgrid=.true. then grid defined in cosp_sim_driver
+! If not, need to put "flipped" levels in lh into llidar and lradar
+  if (.not. use_vgrid) then
+    do ii = 1, ilev
+      llidar(ii) = lh(ilev-ii+1)
+      lradar(ii) = lh(ilev-ii+1)
+    end do
+  end if
 #endif
 
   !     * define number of canopy (c) and soil (g) "LEVELS" and assign
@@ -2574,7 +2452,7 @@ real, target  , dimension(205120) :: flatupak !<
   !     * lc array is extended to include this.
 
   call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
-                    ican,icanp1,ignd,ictem,ictemp1,ntld)
+                ican,icanp1,ignd,ictem,ictemp1,ntld)
   call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
   call tkelabt (ltket,ilev,im)
 
@@ -2589,60 +2467,53 @@ real, target  , dimension(205120) :: flatupak !<
   !  * skip ensuing routine; otherwise call it to set lx to input data
   !  * set pressure levels.
   !    write(6,*)'ioxtyp = ',ioxtyp
-      if(ioxtyp.eq.0) then
-         do l=1,ilev
-            lx(l)=lh(l)
-         enddo
-      else
-         call oxilab(lx,levox,ioxtyp)
-      endif
+  if(ioxtyp == 0) then
+    do l=1,ilev
+      lx(l)=lh(l)
+    enddo
+  else
+    call oxilab(lx,levox,ioxtyp)
+  endif
   !
-  !     * define lochem for randel chemistry ozone regardless of
-  !     * whether it is being used in physics or not (ie regardless
-  !     * of choice for "IOZCHEM" in physics). this is ioztyp=4 and
-  !     * has "LEVOZC" levels irrespective of choice for "LEVOZ" which
-  !     * applies to radiative ozone.
+  ! * Define lochem for randel chemistry ozone regardless of whether it is
+  ! * being used in physics or not (ie regardless of choice for "IOZCHEM" in
+  ! * physics). This is ioztyp=4 and has "LEVOZC" levels irrespective of choice
+  ! * for "LEVOZ" which applies to radiative ozone.
   !
   ioztyp4=4
   call ozilab2(lochem,levozc,ioztyp4)
-
   !
   !     * define integer :: label values for stratospheric aerosol to
   !     * aid in reading/writing restart file.
   !
   call strat_aerosol_lab(lsa,levsa,ivtau)
-
   !
-  !     * define integer :: label values for input emisiion from wild fire to
-  !     * aid in reading/writing restart file.
-  !
+  ! * Define integer :: label values for input emission from wild fire to
+  ! * aid in reading/writing restart file.
   call wildflab(lf,levwf)
   !
-  !     * define integer :: label values for input emission from aircraft.
-  !
+  ! * Define integer :: label values for input emission from aircraft.
   call airlab(lair,levair)
   !
+  if (switch_gas_chem) then
+    ! * Define level information for specified stratospheric aerosol SAD.
+    do i = 1, levssad
+      lsad(i) = i
+    enddo
+
+    ! * Define level information for aircraft emissions.
+    do k = 1, nlvarc
+      lace(k) = int(zed(k))
+    enddo
+    !
+  endif
+  !
 #if defined rad_flux_profs
-!     * call routine to get level values for saving radiative
-!     * forcing diagnostic flux arrays.
+! * Call routine to get level values for saving radiative forcing
+! * diagnostic flux arrays.
 !
-      call radflab(lr,levrf,ptoit,lh,ilev)
+  call radflab(lrp,levrf,ptoit,lh,ilev)
 #endif
-  !
-  !     * set lower and upper bounds for possible moisture conservation.
-  !
-  qrefl = 1.0e-3
-  qrefu = sref
-  !
-  !     * calculate lower bound for hole-filling for hybrid moisture
-  !     * variable.
-  !
-  pinv   = 1./spow
-  if (sref==0.) then
-    smin = qmin
-  else
-    smin = sref/((1.+spow*log(sref/qmin))**pinv)
-  end if
   !
 #if defined radforce
       !--- read radiative forcing parameters from a file
@@ -2734,62 +2605,50 @@ real, target  , dimension(205120) :: flatupak !<
   !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
   !
 #if defined myrssti
-      myrssti=1
+  myrssti=1
 #else
-      myrssti=0
+  myrssti=0
 #endif
 #if defined isavdts
-      isavdts=1
+  isavdts=1
 #else
-      isavdts=0
+  isavdts=0
 #endif
-
-!     * abort if "ibfb" values not {0,1).
-!
-if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or. &
-    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
-  print *, '0ibfb_froot = ',ibfb_froot
-  print *, '0ibfb_tke   = ',ibfb_tke
-  call xit('GCM',-20)
-endif
   !
-  !     * set index values of trana for present and previous time levels.
+  ! * Set index values of trana for present and previous time levels.
   !
   inp=1
   inm=2
   !
-  !        * abort if not correct number of bands for this model version.
+  ! * Abort if this is not the correct number of bands for this model version.
   !
-  if (nbs/=4 .or. nbl/=9)        call xit('GCM',-21)
+  if (nbs/=4 .or. nbl/=9) call xit('GCM',-21)
   !
-  !        * abort if nbs>ican (lc is used for level index for i/o on
-  !        * salb in model).
+  ! * Abort if nbs>ican (lc is used for level index for i/o on salb in model).
   !
-  if (nbs>ican)                   call xit('GCM',-22)
+  if (nbs>ican)  call xit('GCM',-22)
   !
-  !     * obtain hoskins physics filter from file.
+  ! * Obtain Hoskins physics filter from file.
   !
   iu=newunit(0)
   open(iu,file='SPFILT',form='UNFORMATTED')
   call getspn (iu,hoskf,gll,latotal,lmtotal,la,lm,lsrtotal, &
-                   nc4to8("SPEC"), -1, nc4to8("FILT"),-1, &
-                   ok)
+               nc4to8("SPEC"), -1, nc4to8("FILT"),-1, ok)
   close(iu)
   do i=1,la
     unitf(i)=(1.,0.)
     ! ccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
   end do
+!
 #include "zeroacc4.h"
   !--------------------------------------------------------------------------
-  !     * this block defines all the time-invariant constants for the physics.
-  !     * (from here to end of section 0).
-  !     * **** also note that the call to "SDET3" operates in the same manner,
-  !     *      except that it varies with time !! !! ! ****
+  ! * this block defines all the time-invariant constants for the physics.
+  ! * (from here to end of section 0).
+  ! * **** also note that the call to "SDET3" operates in the same manner,
+  ! *      except that it varies with time !! !! ! ****
   !
-  !     * set all of the physical parameters that should be defined in the
-  !     * phys_parm namelist in the phys_parm file.
-
-  call init_phys_parm(mynode)
+  call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
+  call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
 
   !     * define level which serves as interface between full l/w radiation
   !     * and more simplified code above ("LEV1").
@@ -2800,84 +2659,140 @@ endif
   !     * varying constants, one can use these as values at kount=0, then
   !     * modify in time at start of section 2, based on values of kount,delt.
   !
-  call radcons4
   call ckdsw4
   call ckdlw4
   call datcldop3
   call aeromx3data
-#if defined (pla)
-#if defined (pfrc)
-      inquire(file="PLAFRC",exist=pffrc)
-      if ( .not.pffrc) then
-        call xit('GCM:PLA',-2)
-      end if
-      open(nupf,file='PLAFRC',form='UNFORMATTED')
-#endif
-!
-!     * set tracer indices for bulk aerosols.
-!
-      iso4=0
-      ibco=0
-      ibcy=0
-      ioco=0
-      iocy=0
-      issa=0
-      issc=0
-      idua=0
-      iduc=0
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
-      inquire(file="SSDAT",exist=krad)
-      if ( .not.krad) then
-        call xit('GCM:PLA',-3)
-      end if
-      open(nurad1,file='SSDAT')
-      call rdconf(nurad1)
-      close(nurad1)
-#if defined (pam)
-      inquire(file="COAGDAT",exist=kcoagd)
-      if ( .not.kcoagd) then
-        call xit('GCM:PLA',-4)
-      end if
-      open(nucoa,file='COAGDAT')
-      inquire(file="ACTDAT1",exist=kactd)
-      if ( .not.kactd) then
-        call xit('GCM:PLA',-5)
-      end if
-      open(nuact,file='ACTDAT1',recl=4000)
-      call sdconf(nucoa)
-      call sdpemi
-      call scconf
-      call cnconf(nuact)
-      close(nucoa)
-      close(nuact)
+#if defined (pla)
+      call sdread(modl_dat_iu)
+      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
 #endif
-#endif
+  !
+  if (switch_gas_chem) then
+
+    ! * Read in the first photolysis rate look-up table.
+    write(6,*) "gcm18: reading albedo-independent J-table from unit", nujtab1
+    read(nujtab1) jp1, jp2, jp3, jp4
+    itjtab = abs(jp1-jpnjt1) + abs(jp2-jpntpl) + abs(jp3-jpntsza) &
+           + abs(jp4-jpntoz)
+    write(6,*) "gcm18: incoming jtable dimensions:"
+    write(6,*) jp1, jp2, jp3, jp4
+    write(6,*) "gcm18: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
+    write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
+! To do: a XIT call would be better here
+    if (itjtab /= 0) then
+      stop "gcm18 gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
+    endif
+
+    ! Read in the ancillary information from the table
+    read(nujtab1) (jpidx1(ii),ii=1,jpnjt1)
+    read(nujtab1) (qzenang(ii),ii=1,jpntsza)
+    read(nujtab1) (qo3srat(ii),ii=1,jpntoz)
+    read(nujtab1) (qo3c(ii),ii=1,jpntpl)
+    read(nujtab1) (qpref(ii),ii=1,jpntpl)
+
+    if (mynode == 0) then
+      write(6,*) "gcm18 gas-chem: A) Read from look-up table 1:"
+      write(6,*) "                   jpidx1 indices"
+      write(6,'(19i8)') (jpidx1(ii),ii=1,jpnjt1)
+      write(6,*) "                   SZA (qzenang)"
+      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
+      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
+      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
+      write(6,*) "      qo3c, index 1, jpntl", qo3c(1), qo3c(jpntpl)
+      write(6,*) "     qpref, index 1, jpntl", qpref(1), qpref(jpntpl)
+    endif
+
+    ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
+    if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
+      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
+      write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
+      write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
+      stop "gcm18: stopping"
+    endif
+
+    do ll = 1, jpntoz
+      do kk = 1, jpntsza
+        read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
+      enddo
+    enddo
+    if (mynode==0) write(6,*) "gcm18 gas-chem: rjvtab1", rjvtab1(1,2,3,4)
+
+    ! Read in the rates dependent on surface albedo (second table)
+    write(6,*) "gcm18: reading albedo-dependent J-table from unit", nujtab2
+    read(nujtab2) jp1, jp2, jp3, jp4, jp5
+    itjtab = abs(jp1-jpnjt2) + abs(jp2-jpntpl)        &
+           + abs(jp3-jpntsza) + abs(jp4-jpntoz) + abs(jp5-jpnalb)
+    write(6,*) "gcm18 gas-chem: incoming jtable dimensions:"
+    write(6,*) jp1, jp2, jp3, jp4, jp5
+    write(6,*) "gcm18: compare to jpntjv, jpntpl, jpntsza, jpntoz, jpnalb:"
+    write(6,*) jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
+
+    if (itjtab /= 0) then
+      stop "gcm18 gas-chem: B) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
+    endif
+
+    ! Read in the ancillary information from the table
+    read(nujtab2) (jpidx2(ii),ii=1,jpnjt2)
+    read(nujtab2) (qzenang(ii),ii=1,jpntsza)
+    read(nujtab2) (qo3srat(ii),ii=1,jpntoz)
+    read(nujtab2) (qralb(ii),ii=1,jpnalb)
+    read(nujtab2) (qo3c(ii),ii=1,jpntpl)
+    read(nujtab2) (qpref(ii),ii=1,jpntpl)
+
+    if (mynode == 0) then
+      write(6,*) "gcm18 gas-chem: B) Read in from look-up table 2:"
+      write(6,*) "                   jpidx2 indices"
+      write(6,'(22i8)') (jpidx2(ii),ii=1,jpnjt2)
+      write(6,*) "                   SZA (qzenang)"
+      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
+      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
+      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
+      write(6,*) "                   Albedo (qralb)"
+      write(6,'(4f8.2)') (qralb(ii),ii=1,jpnalb)
+      write(6,*) "      qo3c at k=1, jpntl", qo3c(1), qo3c(jpntpl)
+      write(6,*) "     qpref at k=1, jpntl", qpref(1), qpref(jpntpl)
+    endif
+
+    ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
+    if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
+      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
+      write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
+      write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
+      stop "gcm18: stopping"
+    endif
+
+    do mm = 1, jpnalb
+      do ll = 1, jpntoz
+        do kk = 1, jpntsza
+          read(nujtab2) ( (rjvtab2(ii,jj,kk,ll,mm),ii=1,jpnjt2), jj=1,jpntpl )
+        enddo
+      enddo
+    enddo
+    if (mynode==0) write(6,*) "gcm18 gas-chem: rjvtab2", rjvtab2(1,2,3,4,5)
+    !
+  endif  ! end conditional on switch_gas_chem
+  !
 #if defined relax
 !
-!     * pre-calculation for relaxation.
+! * pre-calculation for relaxation.
 !
-      call truncfilt(truncf_p,tfwrk,lm,la,latotal,lmtotal, &
-                lsrtotal,ntrunc_p)
-      call truncfilt(truncf_c,tfwrk,lm,la,latotal,lmtotal, &
-                lsrtotal,ntrunc_c)
-      call truncfilt(truncf_t,tfwrk,lm,la,latotal,lmtotal, &
-                lsrtotal,ntrunc_t)
-      call truncfilt(truncf_es,tfwrk,lm,la,latotal,lmtotal, &
-                lsrtotal,ntrunc_es)
-      call truncfilt(truncf_ps,tfwrk,lm,la,latotal,lmtotal, &
-                lsrtotal,ntrunc_ps)
+  call truncfilt(truncf_p,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_p)
+  call truncfilt(truncf_c,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_c)
+  call truncfilt(truncf_t,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_t)
+  call truncfilt(truncf_es,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_es)
+  call truncfilt(truncf_ps,tfwrk,lm,la,latotal,lmtotal, lsrtotal,ntrunc_ps)
 #endif
   !
-  !     * call subroutines that fills look-up table for new gwd and
-  !     * define land-surface parameters.
+  !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  call hydcon5(delt)
 
 #if defined cf_sites
-! gather the boundaries for each gcm gridbox and save it for later use
+! Gather the boundaries for each gcm gridbox and save it for later use
 ! to locate points within the gcm.
 
       call gather_real_field(londpak,lon1,ilat,flondpak)
@@ -2900,16 +2815,28 @@ endif
   !
 #if (defined(use_mcica) || defined(use_cosp))
 ! jnsc add call to read xcw
-      call xcw2_data(idist)
+      call calc_xcw_data()
 #endif
+
   iscosp=0
 #if defined use_cosp
-      iscosp=icsw
-      call init_cosp(mynode,ip0j,ilev,nxloc)
+  iscosp=icsw
+  inquire(file='INLINE_DIAG_NL',exist=ok)
+  if (ok) then
+     iu=newunit(0)
+     open(iu,file='INLINE_DIAG_NL',form='formatted')
+     call read_cosp_namelist(mynode, iu)
+     close(iu)
+  else
+     write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
+     call xit("GCM",-85)
+  endif
+
+  call init_cosp(ip0j,ilev,nxloc)
 #endif
-  if (mod(iscosp, icsw)/=0)                   call xit ('GCM', -17)
+  if (mod(iscosp, icsw)/=0)  call xit ('GCM', -17)
   !
-  !     * consistency check for annual cycle co2 in lowest level cpp directive.
+  ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !
 #if defined (specified_anncycle_co2_lowlev)
 #if defined (specified_co2)
@@ -2918,12 +2845,12 @@ endif
 #endif
       write(6,*)'GCM: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
 #endif
-  !
-  !     * initialize surface albedo parameters
-  !     * ksalb = 0...surface albedo is calculated in class_
-  !     * ksalb = 1...surface albedo is calculated from a lookup table
-  !     * ksalb = 2...surface albedo is calculated from a formula
-  !
+!
+! * Initialize surface albedo parameters
+! * ksalb = 0...surface albedo is calculated in class_
+! * ksalb = 1...surface albedo is calculated from a lookup table
+! * ksalb = 2...surface albedo is calculated from a formula
+!
   ksalb=0
 #if defined salbtable
 #if defined salbform1
@@ -2942,20 +2869,20 @@ endif
   call init_surface_albedo2 (ksalb)
   call init_snow_rt_lut()
   !
-  !     * initialize co2 emission fields so that are defined in case
-  !     * we are running with specified_co2. that ensures we can
-  !     * save these emissions for all cases.
+  ! * Initialize CO2 emission fields so that they are defined in case
+  ! * we are running with specified_co2. That ensures we can
+  ! * save these emissions for all cases.
   !
   eco2pak=0.
   eco2pal=0.
 #if defined carbon
 #ifndef specified_co2
 !
-!     * get monthly co2 surface emission values.
+! * Get monthly co2 surface emission values.
 !
-         if (mynode==0) print *, '0irefyre,irefmne = ',irefyre,irefmne
-         call getco2e(eco2pak,eco2pal,lon1,nlat, &
-                 irefyre,irefmne,iday,kount,ijpak,nuem,gll)
+  if (mynode==0) print *, '0irefyre,irefmne = ',irefyre,irefmne
+  call getco2e(eco2pak,eco2pal,lon1,nlat, &
+               irefyre,irefmne,iday,kount,ijpak,nuem,gll)
 #endif
 #endif
 
@@ -2970,7 +2897,7 @@ vtaupal=0.
                  irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
       else if (ivtau == 2) then ! ethz
          call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
- sw_ext_sa_pal, &
+                                  sw_ext_sa_pal, &
                                   sw_ssa_sa_pak, &
                                   sw_ssa_sa_pal, &
                                   sw_g_sa_pak, &
@@ -2988,7 +2915,7 @@ vtaupal=0.
                                   pressure_sa_pak, &
                                   pressure_sa_pal, &
                                   incd, & ! input
- kount, &
+                                  kount, &
                                   irefyrv, &
                                   irefmnv, &
                                   ioffyrv, &
@@ -3013,9 +2940,25 @@ vtaupal=0.
       rewind nutp
 #endif
   !
-  call init_ghg_scenario2(interp_ghgts, mynode)
-  call init_aerosol_scenario(irefyra,mynode)
-  call init_ozone_scenario(irefyro,mynode)
+  if (interp_ghgts) then
+
+  ! Open the file
+    inquire(file=ghgts_fn,exist=ok)
+
+    if (ok) then
+      nughg=newunit(70)
+      open(nughg,file=ghgts_fn,form='UNFORMATTED')
+    else
+      write(6,*)'FILE GHGTS IS MISSING.'
+      call xit('GCM:GHGTS',-1)
+    end if
+
+    call read_ghg_timeseries(nughg, mynode)
+    call init_ghg_scenario2(mynode)
+  else
+    !-- Set GHG trace gas mass mixing ratios based on default ppmv values
+    call set_mmr()
+  end if
   !
   !     * error inconsistency checks.
   !
@@ -3026,117 +2969,17 @@ vtaupal=0.
       call xit('GCM',-35)
 #endif
 #if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                   cpvf, gvf, co2vf, &
-                   effh, effsrc, to2, effo2nir, &
-                   x1chem, x2chem, dxchem, wchem, k1chem, &
-                   wwvs2, wwvs3, wco2s, wco2st, &
-                   wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                   pdr, pcd, idr, icd, &
-                   sg,ptoit,co2_ppm,ilev)
+      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
+          (gnogwds .and. gnogwdm)) then
+         write(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !'
+         write(6,*)' MODEL WILL NOT FUNCTION'
+         call xit('GCM',-39)
+      end if
+      !
+      call mamrad_init3(sg,ptoit,co2_ppm)
 #endif
 #if defined with_solvar
-
-!.........read time series for variability of solar contstant
-!         there is one time series for each radiation band
-
-          inquire(file='SOLVAR',exist=found)
-          if (found) then
-            nusv=newunit(70)
-            open(nusv,file='SOLVAR',form='UNFORMATTED')
-          else
-            write(6,*)'FILE SOLVAR IS MISSING.'
-            call xit('GCM:SOLV',-1)
-          end if
-
-          do i=1,9
-            write(sv_ib3,'(A,I2.2)')'B1',i
-            sv_wrk(:) = 0.0
-            call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
-                    nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
-            if (.not.ok) call xit('GCM:SOLV',-2)
-            if (ibuf(5)>sv_nts_max) then
-              write(6,*) &
-         'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR', &
-         ' TO AT LEAST ',ibuf(5)
-              call xit('GCM:SOLV',-3)
-            end if
-            sv_ibuf2=ibuf(2)
-            sv_ibuf7=ibuf(7)
-            solvts(i,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-            solvts(i,1) = solvts(i,2)
-            solvts(i,ibuf(5)+2) = solvts(i,ibuf(5)+1)
-          end do
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND2"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-4)
-          solvts(10,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(10,1) = solvts(10,2)
-          solvts(10,ibuf(5)+2) = solvts(10,ibuf(5)+1)
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND3"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-5)
-          solvts(11,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(11,1) = solvts(11,2)
-          solvts(11,ibuf(5)+2) = solvts(11,ibuf(5)+1)
-
-          sv_wrk(:) = 0.0
-          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND4"), &
-                  -1,ibuf,2*sv_nts_max,ok)
-          if (.not.ok) call xit('GCM:SOLV',-6)
-          solvts(12,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
-          solvts(12,1) = solvts(12,2)
-          solvts(12,ibuf(5)+2) = solvts(12,ibuf(5)+1)
-          close(nusv)
-
-          !--- the starting yyyymm of the time series is encoded in ibuf(2)
-          sv_start_year=ibuf(2)/100
-          sv_start_month=ibuf(2)-100*sv_start_year
-          !--- the stopping yyyymm of the time series is encoded in ibuf(7)
-          sv_stop_year=ibuf(7)/100
-          sv_stop_month=ibuf(7)-100*sv_stop_year
-
-          !--- fill an array with times corresponding to values in solvts
-          !--- these times are in seconds since 00h, jan 1 of sv_start_year
-          !--- the first element of solvtimes will be 0. the second element
-          !--- will be the starting mid month of the time series. this is done
-          !--- so that interpolation between 00h, jan 1 of sv_start_year and
-          !--- the first mid month value of the time series is valid.
-          solvtimes(:)=0.0
-          sv_nts=1
-          solvtimes(1)=0.0
-          do i=sv_start_year,sv_stop_year
-            mon1=1
-            mon2=12
-            if (i==sv_start_year) mon1=sv_start_month
-            if (i==sv_stop_year)  mon2=sv_stop_month
-            do j=mon1,mon2
-              sv_days=sv_mm_days(j) + (i-sv_start_year)*365
-              sv_nts=sv_nts+1
-              if (sv_nts>sv_nts_max) then
-                write(6,*) &
-           'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-                call xit('GCM:SOLV',-7)
-              end if
-              solvtimes(sv_nts) = 86400.0*sv_days
-            end do
-          end do
-
-          !--- add an end point to the solvtimes array that correponds to
-          !--- 24h, dec 31 of sv_stop_year. this is done so that interpolation
-          !--- between that last mid month value of the time series and the end
-          !--- of sv_stop_year is valid.
-          sv_nts=sv_nts+1
-          if (sv_nts>sv_nts_max) then
-            write(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-            call xit('GCM:SOLV',-8)
-          end if
-          solvtimes(sv_nts) = solvtimes(sv_nts-1) + &
-                          86400.0*(365.0-sv_mm_days(sv_stop_month))
+      call read_solar_variability()
 #endif
 #if defined relax
       if (mynode==0)print *,'kount_rs=',kount_rs
@@ -3458,81 +3301,93 @@ vtaupal=0.
 
 #if defined agcm_river_routing
 !
-!     * get the targetting parameters used to move land moisture to oceans.
+! * Get the targetting parameters used to move land moisture to oceans.
 !
-      call getrparm(nurt,slope,width,length,direction,gw_delay, &
-               lat1x,lat2x,lat3x,lat4x,lat5x,lat6x,lat7x, &
-               lon1x,lon2x,lon3x,lon4x,lon5x,lon6x,lon7x, &
-               gc,lonsl,nlat)
+  call getrparm(nurt,slope,width,length,direction,gw_delay, &
+                lat1x,lat2x,lat3x,lat4x,lat5x,lat6x,lat7x, &
+                lon1x,lon2x,lon3x,lon4x,lon5x,lon6x,lon7x, &
+                gc,lonsl,nlat)
 #endif
 !----------------------------------------------------------------------
-if (kstart.le.0)                                              then
-    ! section 1-a. input for initial start of the model, i.e. kount=0.
-    !             get grid physics from nugg and
-    !              spectral fields from nusp.
-#   include "gcm18_init.h"
+
+if (kstart <= 0) then
+  ! Section 1-a. Input for initial start of the model, i.e. kount=0.
+  !              Get grid physics from nugg and spectral fields from nusp.
+# include "gcm18_init.h"
+
 else
-    ! section 1-b. input for a restart of the model.
-    ! read data from file nusp
+  ! Section 1-b. Input for a restart of the model.
+  !              Read data from file nusp
+
 #if defined timers
-        if (mynode == 0) then
-          call date_and_time (big_ben(1),big_ben(2),big_ben(3), &
-                         date_time)
-          w1_rrstart = timer(date_time)
-          w1_agcm    = w1_rrstart
-        end if
-        ! * initialize accumulation timers to zero.
-        ! * for i/o and energetics, only need wall-clock for node0.
-        wc_rcoup=0.
-        wc_wcoup=0.
-        wc_saveinp=0.
-        wc_saveacc=0.
-        wc_savener=0.
-        wc_bndforc=0.
-        wc_linspec=0.
-        wc_postlin=0.
-        wc_postdyn=0.
-        wc_postphs=0.
-        wc_legfd  =0.
-        wc_specfxd=0.
-        wc_cored  =0.
-        wc_specbxd=0.
-        wc_legbd  =0.
-        wc_legfp  =0.
-        wc_specfxp=0.
-        wc_corep  =0.
-        wc_specbxp=0.
-        wc_legbp  =0.
+  if (mynode == 0) then
+    call date_and_time (big_ben(1),big_ben(2),big_ben(3), date_time)
+    w1_rrstart = timer(date_time)
+    w1_agcm    = w1_rrstart
+  end if
+  ! * Initialize accumulation timers to zero.
+  ! * For i/o and energetics, only need wall-clock for node 0.
+  wc_rcoup=0.
+  wc_wcoup=0.
+  wc_saveinp=0.
+  wc_saveacc=0.
+  wc_savener=0.
+  wc_bndforc=0.
+  wc_linspec=0.
+  wc_postlin=0.
+  wc_postdyn=0.
+  wc_postphs=0.
+  wc_legfd  =0.
+  wc_specfxd=0.
+  wc_cored  =0.
+  wc_specbxd=0.
+  wc_legbd  =0.
+  wc_legfp  =0.
+  wc_specfxp=0.
+  wc_corep  =0.
+  wc_specbxp=0.
+  wc_legbp  =0.
 #endif
 
-        call rstarth(+1,   nusp,                                                  &
-                lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,               &
-               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,       &
-               lsa,    lev,   ibuf,   idat,  ijpak,                               &
-             kount,  lrlmt,   khem,     sg,     sh,                               &
-              delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,       &
-               lay, icoord,  ptoit,  moist, itrvar,                               &
-             indxa,                                                               &
-            indxna, tracna(1,inp), tracna(1,inm),                                 &
-            itrlvs, itrlvf, ivtau,                                                &
-                 p,      c,      t,     es,                                       &
-                pm,     cm,     tm,    esm,                                       &
-                ps,    psm,   phis,   trac,   tracm,                              &
-               gll,lsrtotal,                                                      &
-           xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                       &
-             xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+  ! Read in the restart fields
+  ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
+  !     the one in the restart (this is already done in ingcm)
 
-        ! WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
-        call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-                 pmb,cmb,tmb,esmb,psmb,tracmb, &
-                 itrspec,ntrspec,ilev,levspec,la)
+  call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
+               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,  &
+               lsa,    lev,   ibuf,   idat,  ijpak,                          &
+                -1,  lrlmt,   khem,     sg,     sh,                          &
+              delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
+               lay, icoord,  ptoit,  moist, itrvar,                          &
+             indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
+             ivtau, with_agcm_river_routing,                                 &
+                 p,      c,      t,     es,                                  &
+                pm,     cm,     tm,    esm,                                  &
+                ps,    psm,   phis,   trac,   tracm,                         &
+               gll,lsrtotal,                                                 &
+           xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
+             xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,      &
+        ! Used by gas-phase chemistry, optional on rstarth
+              lsad, lace )
 
-        ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
-        call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                   fp,fc,ft,fs,fps, ilev,levspec,la)
-        if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
-              call undotf1(trac,tracm,fx,la*ilev*ntrspec)
-    endif    ! kstart .le. 0
+  ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
+  call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+              pmb,cmb,tmb,esmb,psmb,tracmb, &
+              itrspec,ntrspec,ilev,levspec,la)
+
+  ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
+  call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                fp,fc,ft,fs,fps, ilev,levspec,la)
+
+  if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) then
+    call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+  endif
+
+#if defined carbon
+  co2_xsfxcorr = xsfxcorr(ico2)
+#endif
+
+endif  ! end conditional on kstart<=0
 
 #if defined timers
       if (mynode == 0) then
@@ -3543,12 +3398,10 @@ else
 #endif
   !
 #ifdef with_COUPLED_
-!     * if a coupled ocean is used, get the updated fields from the
-!     * coupler. also reset mday for interpolation within agcm.
+! * If a coupled ocean is used, get the updated fields from the coupler.
+! * Also reset mday for interpolation within AGCM.
 !
-#if defined (agcm_ctem)
-!
-! ctem - initialize intercellular co2 concentrations to zero
+! CTEM - initialize intercellular co2 concentrations to zero
 !
           taptl = 0.
        fsnowptl = 0.
@@ -3590,15 +3443,13 @@ else
                     month,iyear,iday,                             &
                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-#endif
 
-!--- define agcm coordinates and grid cell area for use
-!--- in the coupler
-call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8), &
-earth_radius)
-!--- coupler related initialization
-rflndpak=flndpak+flkupak+flkrpak
+  !--- define agcm coordinates and grid cell area for use in the coupler
+  call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
+  int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
+  !
+  !--- coupler related initialization
+  rflndpak=flndpak+flkupak+flkrpak
 
 #if defined use_canam_32bit
     rflndpak8=rflndpak
@@ -3612,179 +3463,181 @@ rflndpak=flndpak+flkupak+flkrpak
          logical(with_agcm_river_routing,kind=4))
 
 #else
-      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
-      kount,kfinal,delt,rflndpak,earth_radius, &
-      lon_coord,lat_coord,gauss_wgt,cell_area, &
-      with_biogeochem,with_agcm_river_routing)
+    call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
+                          kount,kfinal,delt,rflndpak,earth_radius, &
+                          lon_coord,lat_coord,gauss_wgt,cell_area, &
+                          with_biogeochem,with_agcm_river_routing)
 #endif
-!
-      do icount = 1, 9999999
+  !===================
+  ! Main loop structure
+  !===================
+  ! - The full loop is only executed at the end of a coupling cycle (kount=ktotal)
+  ! - If kount < ktotal, a sub-loop is used for the main time-stepping (see 200 continue loop)
+  ! - Note that this loop is exited well before it reaches the final icount value
+  !   by setting last_loop = .true., which triggersa sending the STOP condition
+  !   to the coupler, which then triggers the 'go to 999' line to break from it
+  do icount = 1, 9999999
 !
 #if defined timers
-      if (mynode == 0) then
-        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-        w1_rcoup   = timer(date_time)
-      end if
+    if (mynode == 0) then
+      call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+      w1_rcoup   = timer(date_time)
+    end if
 #endif
 !
-if (mynode==0) then
-    call recv_data_rec(msg, cpl_master, "MSG")
-end if
+    if (mynode==0) then
+      call recv_data_rec(msg, cpl_master, "MSG")
+    end if
 
-      msg_mpi = msg(1)
+    msg_mpi = msg(1)
 
-      if (nnode  > 1) then
-       call mpi_bcast(msg_mpi, one_4, my_int_type, zero_4, &
-                 agcm_commwrld, ierr)
-      end if
-!
-!     * exit loop if we are at the end of the run.
-!
-      if (msg_mpi /= 1) go to 999
-!
-!     * open outgcm,outend,outinv and out3hr logical :: units differently, based on
-!     * whether doing parallel i/o or not.
-!
-      write(6,*)'ICOUNT,IYEAR,IMDH=',icount,iyear,imdh
-      imm=imdh/10000
-      idd=(imdh-imm*10000)/100
-      ihh=imdh-imm*10000-idd*100
-!
-!     * update ctem timekeeping variables.
-!
-      if (lndcvrmod==12345) then
-        lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
-      end if
+    if (nnode  > 1) then
+      call mpi_bcast(msg_mpi, one_4, my_int_type, zero_4, agcm_commwrld, ierr)
+    end if
+    !
+    !     * exit loop if we are at the end of the run.
+    !
+    if (msg_mpi /= 1) go to 999
+    !
+    ! * Open OUTGCM, OUTEND, OUTINV and OUT3HR logical units differently,
+    ! * based on * whether doing parallel i/o or not.
+    !
+    write(6,*)'ICOUNT,IYEAR,IMDH=',icount,iyear,imdh
+    imm=imdh/10000
+    idd=(imdh-imm*10000)/100
+    ihh=imdh-imm*10000-idd*100
+    !
+    ! * Update ctem timekeeping variables.
+    !
+    if (lndcvrmod==12345) then
+      lndcvryr2 = iyear + lndcvr_offset ! year for which to get the land cover
+    end if
 
-      if (idd*100+ihh==100) then
-!
-!     * open new files at the beginning of each month
-!
-        oname(1:6)='OUTGCM'
-        tname(1:6)='OUTEND'
-        iname(1:6)='OUTINV'
-        hname(1:6)='OUT3HR'
-        cname(1:6)='OUTCTM'
-        sname(1:6)='OUTSIT'
-        nlngth=6
+    if (idd*100+ihh == 100) then
+      !
+      ! * Open new files at the beginning of each month
+      !
+      oname(1:6)='OUTGCM'
+      tname(1:6)='OUTEND'
+      iname(1:6)='OUTINV'
+      hname(1:6)='OUT3HR'
+      cname(1:6)='OUTCTM'
+      sname(1:6)='OUTSIT'
+      nlngth=6
 !
 !     * append yyyymm
 !
-        write(oname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        write(tname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        write(iname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        write(hname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        write(cname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-        nlngth=nlngth+6
+      write(oname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      write(tname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      write(iname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      write(hname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      write(cname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+      nlngth=nlngth+6
 #if defined cf_sites
-        write(6,*)'SNAME=',sname(1:nlngth)
-        open(nusite,file=sname(1:nlngth),form='UNFORMATTED')
+      write(6,*)'SNAME=',sname(1:nlngth)
+      open(nusite,file=sname(1:nlngth),form='UNFORMATTED')
 #endif
 #if defined parallel_io
 !
 !     * append mynode
 !
-        write(oname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-        write(tname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-        write(iname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-        write(hname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-        write(cname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-        nlngth=nlngth+3
+      write(oname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+      write(tname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+      write(iname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+      write(hname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+      write(cname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+      nlngth=nlngth+3
 #endif
-        write(6,*)'ONAME=',oname(1:nlngth)
-        write(6,*)'TNAME=',tname(1:nlngth)
-        write(6,*)'INAME=',iname(1:nlngth)
-        write(6,*)'HNAME=',hname(1:nlngth)
-        write(6,*)'CNAME=',cname(1:nlngth)
-        open(nupr, file=oname(1:nlngth),form='UNFORMATTED')
-        open(nutd, file=tname(1:nlngth),form='UNFORMATTED')
-        open(nuinv,file=iname(1:nlngth),form='UNFORMATTED')
-        open(nu3hr,file=hname(1:nlngth),form='UNFORMATTED')
-#if defined (agcm_ctem)
-        open(nutm, file=cname(1:nlngth),form='UNFORMATTED')
-#endif
-      end if
+      write(6,*)'ONAME=',oname(1:nlngth)
+      write(6,*)'TNAME=',tname(1:nlngth)
+      write(6,*)'INAME=',iname(1:nlngth)
+      write(6,*)'HNAME=',hname(1:nlngth)
+      write(6,*)'CNAME=',cname(1:nlngth)
+      open(nupr, file=oname(1:nlngth),form='UNFORMATTED')
+      open(nutd, file=tname(1:nlngth),form='UNFORMATTED')
+      open(nuinv,file=iname(1:nlngth),form='UNFORMATTED')
+      open(nu3hr,file=hname(1:nlngth),form='UNFORMATTED')
+      open(nutm, file=cname(1:nlngth),form='UNFORMATTED')
+    end if
 !
-!     * initialize coupling accumulation fields.
+!   * Initialize coupling accumulation fields.
 !
-      gtpax=0.
-      call pkzeros2(begipal, ijpak,   1)
-      call pkzeros2(begopal, ijpak,   1)
-      call pkzeros2(bwgipal, ijpak,   1)
-      call pkzeros2(bwgopal, ijpak,   1)
-      call pkzeros2(ufspal, ijpak,   1)
-      call pkzeros2(vfspal, ijpak,   1)
-      call pkzeros2(ufsipal,ijpak,   1)
-      call pkzeros2(vfsipal,ijpak,   1)
-      call pkzeros2(ufsopal,ijpak,   1)
-      call pkzeros2(vfsopal,ijpak,   1)
-      call pkzeros2(rofopal, ijpak,   1)
-      call pkzeros2(fsgipal, ijpak,   1)
-      call pkzeros2(fsgopal, ijpak,   1)
-      call pkzeros2(ofsgpal, ijpak,   1)
-      call pkzeros2(hseapal, ijpak,   1)
-      fcoopak=0.
-      call pkzeros2(rainspal,ijpak,   1)
-      call pkzeros2(snowspal,ijpak,   1)
-      call pkzeros2(slimpal, ijpak,   1)
-      call pkzeros2(slimplw, ijpak,   1)
-      call pkzeros2(slimpsh, ijpak,   1)
-      call pkzeros2(slimplh, ijpak,   1)
-      call pkzeros2(pmslpal, ijpak,   1)
-      call pkzeros2(swapal, ijpak,   1)
-      call pkzeros2(rofpal,  ijpak,   1)
+    gtpax=0.
+    call pkzeros2(begipal, ijpak,   1)
+    call pkzeros2(begopal, ijpak,   1)
+    call pkzeros2(bwgipal, ijpak,   1)
+    call pkzeros2(bwgopal, ijpak,   1)
+    call pkzeros2(ufspal, ijpak,   1)
+    call pkzeros2(vfspal, ijpak,   1)
+    call pkzeros2(ufsipal,ijpak,   1)
+    call pkzeros2(vfsipal,ijpak,   1)
+    call pkzeros2(ufsopal,ijpak,   1)
+    call pkzeros2(vfsopal,ijpak,   1)
+    call pkzeros2(rofopal, ijpak,   1)
+    call pkzeros2(fsgipal, ijpak,   1)
+    call pkzeros2(fsgopal, ijpak,   1)
+    call pkzeros2(ofsgpal, ijpak,   1)
+    call pkzeros2(hseapal, ijpak,   1)
+    fcoopak=0.
+    call pkzeros2(rainspal,ijpak,   1)
+    call pkzeros2(snowspal,ijpak,   1)
+    call pkzeros2(slimpal, ijpak,   1)
+    call pkzeros2(slimplw, ijpak,   1)
+    call pkzeros2(slimpsh, ijpak,   1)
+    call pkzeros2(slimplh, ijpak,   1)
+    call pkzeros2(pmslpal, ijpak,   1)
+    call pkzeros2(swapal, ijpak,   1)
+    call pkzeros2(rofpal,  ijpak,   1)
 
-      do n=1,ntrac
-        call pkzeros2(xsrfpal(1,n),ijpak,   1)
-      end do
+    do n=1,ntrac
+      call pkzeros2(xsrfpal(1,n),ijpak,   1)
+    end do
 !
-      mday=iday+nint(delt*float(ksteps)/86400.)
+    mday=iday+nint(delt*float(ksteps)/daylnt)
 
-      call cpu_time(secm1)
-      if (mynode==0) then
-        if (icount==1) then
-          write(6,6010) kount,(secm1-secm0)
-        else
-          write(6,6011) kount,(secm1-secm4)*1000.
-        end if
+    call cpu_time(secm1)
+    if (mynode==0) then
+      if (icount==1) then
+        write(6,6010) kount,(secm1-secm0)
+      else
+        write(6,6011) kount,(secm1-secm4)*1000.
       end if
+    end if
 !
 #if defined use_canam_32bit
 !
-!    * snopat8 needs to be defined from the field read in the restart in case it is
-!    * not read in the coupler. this is true for amip mode.
+! * snopat8 needs to be defined from the field read in the restart in case it is
+! * not read in the coupler. this is true for amip mode.
 !
-      gtpat8=0
-      sicpak8=0.
-      sicnpak8=0.
-      snopat8=snopat(:,iosic)
-      fcoopak8=0.
+    gtpat8=0
+    sicpak8=0.
+    sicnpak8=0.
+    snopat8=snopat(:,iosic)
+    fcoopak8=0.
 !
-      call coupler_in( &
-  gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
-  int(ijpak,kind=8),int(lon1,kind=8), &
-  int(ilat,kind=8),int(nlat,kind=8))
+    call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+                    int(ijpak,kind=8),int(lon1,kind=8), &
+                    int(ilat,kind=8),int(nlat,kind=8))
 !
-      gtpat(:,iowat)=gtpat8
-      sicpak=sicpak8
-      sicnpak=sicnpak8
-      snopat(:,iosic)=snopat8
-      fcoopak=fcoopak8
+    gtpat(:,iowat)=gtpat8
+    sicpak=sicpak8
+    sicnpak=sicnpak8
+    snopat(:,iosic)=snopat8
+    fcoopak=fcoopak8
 #else
-      call coupler_in( &
-  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
-  ijpak,lon1,ilat,nlat)
+    call coupler_in( gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
+                     ijpak,lon1,ilat,nlat)
 #endif
 !
-      call cpu_time(secm2)
-      if (mynode==0) then
-        write(6,6012) kount,(secm2-secm1)*1000.
-      end if
+    call cpu_time(secm2)
+    if (mynode==0) then
+      write(6,6012) kount,(secm2-secm1)*1000.
+    end if
 
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2)=0.
-      end do
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2)=0.
+    end do
 #if defined (carbon)
 !
 !     * obtain interpolated co2 surface emissions to current timestep and
@@ -3795,53 +3648,51 @@ end if
 !     * "DELT" and with dummy names for other variables before calling "INTFLD",
 !     * to preserve the integrity of the subsequent call.
 !
-      mdaytx=mdayt
-      if (incd/=0 .and. iday==mdayt) then
-       call getmdayt(mdaytx,mdaytx1,iday,monx,monx1)
-      end if
+    mdaytx=mdayt
+    if (incd/=0 .and. iday==mdayt) then
+     call getmdayt(mdaytx,mdaytx1,iday,monx,monx1)
+    end if
 !
-      gmt=float(nsecs)
-      ijst=1
-      ijend=lonsl*ilat
-      deltc=real(isbeg)*delt
-      call intfld(eco2pak,eco2pal,ijst,ijend,ip0j,deltc,gmt,iday,mdaytx)
+    gmt=float(nsecs)
+    ijst=1
+    ijend=lonsl*ilat
+    deltc=real(isbeg)*delt
+    call intfld(eco2pak,eco2pal,ijst,ijend,ip0j,deltc,gmt,iday,mdaytx)
 !
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
-      end do
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
+    end do
 #if defined (biogeochem)
 !
-!     * add co2 flux from coupler over non-land.
+!   * add co2 flux from coupler over non-land.
 !
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
-                     fcoopak(i)*(1.-flndpak(i)-flkupak(i))
-      end do
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+                   fcoopak(i)*(1.-flndpak(i)-flkupak(i))
+    end do
 #endif
-#if defined (agcm_ctem)
 !
-!     * add co2 flux from ctem to that (passed from the coupler) for the ocean.
+!   * add co2 flux from ctem to that (passed from the coupler) for the ocean.
 !
-      do m=1,ntld
-      do i=1,lonsl*ilat
-        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+    do m=1,ntld
+    do i=1,lonsl*ilat
+      xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
                      (fcolpat(i,m)*0.044011)*farepat(i,m)
-      end do
-      end do
-#endif
+    end do
+    end do
 #endif
 #endif
   !---------------------------------------------------------------------
 #if defined timers
-      if (mynode == 0) then
-        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-        w2_rcoup   = timer(date_time)
-        wc_rcoup   = w2_rcoup - w1_rcoup
-      end if
+    if (mynode == 0) then
+      call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+      w2_rcoup   = timer(date_time)
+      wc_rcoup   = w2_rcoup - w1_rcoup
+    end if
 #endif
-  !     * section 2. begin timestep.
-  !     *            gmt = greenwich time of day (sec).
-  !     *            get new physics fields as required.
+  ! * Section 2. begin timestep.
+  ! *            gmt = greenwich time of day (sec).
+  ! *            Get new physics fields as required.
 !ignoreLint(1)
 200 continue
 #if defined timers
@@ -3860,7 +3711,7 @@ end if
 #include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
-      call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
+    call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
               ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
               vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
               reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
@@ -3874,9 +3725,8 @@ end if
 #endif
     !
 #if defined transient_ozone_concentrations
-      call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
-               lon1,nlat,incd,irefyro,iday,kount,ijpak, &
-               nuoz_rad,gll)
+    call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
+                  lon1,nlat,incd,irefyro,iday,kount,ijpak, nuoz_rad,gll)
 !
 !     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc,
 !    1              lon1,nlat,incd,irefyro,iday,kount,ijpak,
@@ -3909,7 +3759,7 @@ end if
                  irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
       else if (ivtau == 2) then ! ethz
          call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
- sw_ext_sa_pal, &
+                                  sw_ext_sa_pal, &
                                   sw_ssa_sa_pak, &
                                   sw_ssa_sa_pal, &
                                   sw_g_sa_pak, &
@@ -3927,7 +3777,7 @@ end if
                                   pressure_sa_pak, &
                                   pressure_sa_pal, &
                                   incd, & ! input
- kount, &
+                                  kount, &
                                   irefyrv, &
                                   irefmnv, &
                                   ioffyrv, &
@@ -3954,64 +3804,87 @@ end if
     !
     if (itraflx/=0) then
       !
-      !           * read specified tracer surface flux from a file as run is
-      !           * progressing.
+      ! * Read specified tracer surface flux from a file as run is progressing.
       !
       do n=1,ntrac
-        if (itrsrf(n)==1) then
+        if (modl_tracers(n)%srf==1) then
+          nam=nc4to8(modl_tracers(n)%name)
           call getxfxx(nuxsfx,xsfxpak(1,n),xsfxpal(1,n), &
-                           lon1,nlat,incd,iday,mdaytp,kount,gll, &
-                           itrnam(n))
-        end if
-      end do
-    end if
-  end if
+                       lon1,nlat,incd,iday,mdaytp,kount,gll,nam)
+        endif
+      enddo
+    endif
+    !
+    if (switch_gas_chem) then
+      ! Read the zonal stratospheric aerosol surface area density fields
+      ! and expand them to 3-D.
+      allocate (ssadi(levssad*nlat), ssadm(levssad*nlat))
+      call getssad (ssadpak, ssadpal, ssadi, ssadm, lsad, kount, &
+                    nlat, lonsl, ilat, ijpak, levssad, nussad)
+      deallocate (ssadi, ssadm)
 
+      ! Read the 3-D tropospheric sulphate aerosol fields
+      call getsfsa (sfsapak, sfsapal, lon1, nlat, ijpak,  &
+                    iday, kount, nuso4, gll, ngll)
+
+      ! Read the surface emissions for the gas-phase chemistry
+      call getemis (sfempak(1,1), sfempal(1,1), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COBB"))
+      call getemis (sfempak(1,2), sfempal(1,2), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COSF"))
+      call getemis (sfempak(1,3), sfempal(1,3), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COSH"))
+      call getemis (sfempak(1,4), sfempal(1,4), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXBB"))
+      call getemis (sfempak(1,5), sfempal(1,5), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSF"))
+      call getemis (sfempak(1,6), sfempal(1,6), nusfcem, lon1, nlat, &
+                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSH"))
+
+      ! Read the 3-D aircraft emissions
+      call getacem (acempak, acempal, lace, nuacftem, lon1, nlat, ijpak, &
+                    iday, kount, gll, ngll, nc4to8("NXAC"))
+    endif  ! end conditional on switch_gas_chem
+    !
+  endif    ! end conditional on (incd/=0 .and. iday==mdayt)
+  !
   gmt = float(nsecs)
-  day = float(iday)+gmt/86400.
+  day = float(iday)+gmt/daylnt
   call sdet4(month,day)
-#if defined (agcm_ctem)
 !
-!     * get new ctem vegegation fraction set if have reached
-!     * new mid-month on final coupling step of day.
+! * get new ctem vegegation fraction set if have reached
+! * new mid-month on final coupling step of day.
 !
-      if (gmt==0. .and. &
-    iday==start_days_of_months(month)+14 .and. &
-    lndcvrmod==12345) then
-        call getctemf (nuluc,newfpat,prefpat,c_clim_time, &
-                  month,iday, &
-                  lndcvryr1,lndcvryr2, &
-                  lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-      end if
-#endif
+  if (gmt==0. .and. iday==start_days_of_months(month)+14 &
+              .and. lndcvrmod==12345) then
+    call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
+                  lndcvryr1,lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+  endif
 #if defined with_solvar
-!
-!     * interpolate solar constant variability to current time step.
-!
-      sv_curr_time=(iyear-sv_start_year)*3.1536e7 &
-              + (day-1.0)*86400
-      call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
+      !
+      ! * interpolate solar constant variability to current time step.
+      steps_this_year=mod(kount,nint(steps_per_year))
+      curr_time = iyear+steps_this_year/steps_per_year
+
+      call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
   call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                    isst, &
-                    lsday,ls3hr,lsst,delt,ndays,nsecs)
+                issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                isst, lsday,ls3hr,lsst,delt,ndays,nsecs)
   !
-  !     * abort if first timestep of a run is not a full radiation calculation.
-  !     * THIS IS NECESSARY SINCE WE DON'T SAVE THE INTERMEDIATE INSTANTANEOUS
-  !     * radiative fluxes or heating rates in the restart !
+  ! * Abort if first timestep of a run is not a full radiation calculation.
+  ! * This is necessary since we don't save the intermediate instantaneous
+  ! * radiative fluxes or heating rates in the restart !
   !
-  if (kount<=kstart .and. (.not.lcsw .or. .not.lclw)) then
+  if (kount <= kstart .and. (.not.lcsw .or. .not.lclw)) then
     call xit('GCM',-24)
-  end if
+  endif
   !
-  !     * calculate monthly saving frequency for current timestep.
-  !
+  ! * Calculate monthly saving frequency for current timestep.
   call monsav(ismon,iday,delt)
   !
-  !     * calculate end of month saving logical :: switch lsemon
-  !
+  ! * Calculate end of month saving logical :: switch lsemon
   call emonsav(lsemon,iday,nsecs,delt)
   !
   if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
@@ -4024,8 +3897,7 @@ end if
 
     !--- interpolate ghg scenario values to the current time
     call interp_ghg_scenario2(curr_time, kount, mynode)
-
-  end if
+  endif
 
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
@@ -4033,8 +3905,8 @@ end if
       !--- to current daily ppm value.
       !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
 
-      call interp_specified_anncycle_co2 (co2_lowlev_anncycle, &
-          delt,gmt,iday,mdayt)
+      call interp_specified_anncycle_co2(co2_lowlev_anncycle, &
+                                            delt,gmt,iday,mdayt)
       co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
 #endif
 #endif
@@ -4077,13 +3949,13 @@ end if
       end if
 #endif
   !
-  ! create the random number seed for the rng
+  ! Create the random number seed for the rng
   !
   if (kount >= 0) then
     iseed(:) = 2*kount + 2 + pp_rdm_num_pert
   else if (kount < 0) then
-    write(6,*) 'Negative KOUNT is bad for random number generator'
-    write(6,*) 'Using absolute value of KOUNT'
+    write(6,*) 'gcm18.F90: Negative KOUNT is bad for random number generator'
+    write(6,*) '           Using absolute value of KOUNT'
     iseed(:) = abs(kount)*2 + 2 + pp_rdm_num_pert
   end if
   !
@@ -4100,8 +3972,8 @@ end if
   !
   rmax_int = (2d0**30)
   r_one = 1d0
-  do l = 1, 4
 
+  do l = 1, 4
     call random_number(randumb)
     randompak(ip0j) = 0.0
     call rgtocg2(randompak,randumb,lonsl,nlat,ilat)
@@ -4112,17 +3984,14 @@ end if
       iseedpak(i,l)  = min(random_loc, rmax_int)
     end do ! i
   end do  ! l
-
   !
-  !     * ensure calculating shortwave radiation if this is a full
-  !     * longwave radiation step, since the full longwave radiation
-  !     * calculation requires ozone which is calculated at each
-  !     * shortwave radiation step.
+  ! * Ensure calculating shortwave radiation if this is a full longwave
+  ! * radiation step, since the full longwave radiation calculation requires
+  ! * ozone, which is calculated at each shortwave radiation step.
   !
   if (lclw) lcsw=.true.
   !
-  !     * initialize t-1 fields and write-out t fields
-  !     * at first (forward) timestep.
+  ! * Initialize t-1 fields and write-out t fields at first (forward) timestep.
   !
   if (ifdiff==1) then
     call ccopy (la*ilev,  p ,1,  pm  ,1)
@@ -4152,13 +4021,13 @@ end if
 #endif
 
   !
-  !        * permute time level indices of tracna.
+  ! * Permute time level indices of tracna.
   !
   inx=inm
   inm=inp
   inp=inx
   !
-  !     * save input spectral/grid fields.
+  ! * Save input spectral/grid fields.
   !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -4167,12 +4036,11 @@ end if
       wc_bndforc = wc_bndforc + (w2_bndforc - w1_bndforc)
 #endif
   !
-  !     * before saving, calculate land surface fields averaged over
-  !     * mosaic.
+  ! * Before saving, calculate land surface fields averaged over mosaic.
   !
   if (kount<=kstart) then
     !
-    !       * initialize pak output arrays before sum over mosaic.
+    ! * Initialize pak output arrays before sum over mosaic.
     !
     tgpak=0.   ; wglpak=0.  ; wgfpak=0.
     zpndpak=0. ; tbaspak=0.
@@ -4197,7 +4065,7 @@ end if
           do l=1,ignd
             tgpak (i,l)=tgpak (i,l)+tgpat(i,m,l)*facg
             !
-            !               * convert {thlq,thic}->{wgl,wgf} using temporary dzg.
+            ! * convert {thlq,thic}->{wgl,wgf} using temporary dzg.
             !
             if (sandpat(i,m,1)==-4.) then
               dzg=delz(l)
@@ -4220,60 +4088,56 @@ end if
 
 #include "saveinp5.h"
 #if defined timers
-      call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-      w2_saveinp = timer(date_time)
-      w1_linspec = w2_saveinp
-      wc_saveinp = wc_saveinp + (w2_saveinp - w1_saveinp)
+  call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+  w2_saveinp = timer(date_time)
+  w1_linspec = w2_saveinp
+  wc_saveinp = wc_saveinp + (w2_saveinp - w1_saveinp)
 #endif
 
   if (kount<=kstart .or. kount==1) then
 
-    !        * calculate alp/dalp/delalp for all latitudes for both physics
-    !        * and dynamics transform grids (forward transform).
-    !        * also calculate the versions used for the transform back to
-    !        * spectral space ("X" values).
-    !        *** these need to be calculated for all nodes in the usual  ***
-    !        *** triangular order for each node, due to the incrementing ***
-    !        *** of "A" and "B" in alpst3x. the proper starting address  ***
-    !        *** into these arrays is passed in the legendre transform   ***
-    !        *** loops.                                                  ***
+    ! * Calculate alp/dalp/delalp for all latitudes for both physics and
+    ! * dynamics transform grids (forward transform). Also calculate the
+    ! * versions used for the transform back to spectral space ("X" values).
+    ! * These need to be calculated for all nodes in the usual triangular
+    ! * order for each node, due to the incrementing of "A" and "B" in alpst3x.
+    ! * The proper starting address  into these arrays is passed in the
+    ! * legendre transform loops.
 
     call alpst3x (alpd,lsrtotal,lmtotal,slda,epsi,nlatd,iram)
     call alpdy3x (dalpd,alpd,lsrtotal,lmtotal,epsi,nlatd,iram)
     call alpdl3x (delalpd,alpd,lsrtotal,lmtotal,nlatd,iram)
     call alpwei3x(alpdx,dalpdx,delalpdx,alpd,dalpd,delalpd, &
-                      wlda,wocslda,lsrtotal,lmtotal,nlatd,iram)
+                  wlda,wocslda,lsrtotal,lmtotal,nlatd,iram)
 
     call alpst3x (alp,lsrtotal,lmtotal,sla,epsi,nlat,iram)
     call alpdy3x (dalp,alp,lsrtotal,lmtotal,epsi,nlat,iram)
     call alpdl3x (delalp,alp,lsrtotal,lmtotal,nlat,iram)
     call alpwei3x(alpx,dalpx,delalpx,alp,dalp,delalp, &
-                      wla,wocsla,lsrtotal,lmtotal,nlat,iram)
+                  wla,wocsla,lsrtotal,lmtotal,nlat,iram)
 
-    !        * calculate invariant matrices to be used in spectral linear
-    !        * terms and in timestepping.
+    ! * Calculate invariant matrices to be used in spectral linear
+    ! * terms and in timestepping.
 
     allocate(sc(len_maxd))
 
-    call matcal3( &
-                     osiila,del2la,osii,del2,am,bm,cmm,ilev, &
-                     lmtotal,lm,la, &
-                     ag,bg,ah,bh,lsr,mindex,ptoit, &
-                     sc(id(6)),sc(id(7)), &
-                     sc(id(8)),sc(id(9)),sc(id(10)), &
-                     sc(id(11)),sc(id(12)), &
-                     a,tref,psref,rgas,rgocp,dt,alfmod &
-                     )
+    call matcal3( osiila,del2la,osii,del2,am,bm,cmm,ilev, &
+                  lmtotal,lm,la, &
+                  ag,bg,ah,bh,lsr,mindex,ptoit, &
+                  sc(id(6)),sc(id(7)), &
+                  sc(id(8)),sc(id(9)),sc(id(10)), &
+                  sc(id(11)),sc(id(12)), &
+                  rayon,tref,psref,rgas,rgocp,dt,alfmod )
 
     deallocate(sc)
 
   end if
 
-  !     * add linear terms to t-1 values.
-  !     * "SEMI-IMPLICIT" trick used to add l(x0) terms to both this
-  !     * routine and to dyncalh.
-  !     * CALCULATE COMPLEX RHS'S FOR T,PS FROM RESULTING REAL WORK
-  !     * arrays calculated in lincal.
+  ! * Add linear terms to t-1 values.
+  ! * "SEMI-IMPLICIT" trick used to add l(x0) terms to both this routine and
+  ! * to dyncalh.
+  ! * Calculate complex rhs's for t,ps from resulting real work arrays
+  ! * calculated in lincal.
 
   allocate(sc(len_maxd))
 
@@ -4299,7 +4163,7 @@ end if
 
   deallocate(sc)
 
-  !     * calculate psi,chi from,vort,div.
+  ! * Calculate psi,chi from vort,div.
 
   call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
   call scof2  (press,la,1,0)
@@ -4310,22 +4174,21 @@ end if
       wc_linspec = wc_linspec + (w2_linspec - w1_linspec)
 #endif
   !---------------------------------------------------------------------
-  !     * section 3 - latitude loop(s) (from south to north).
+  ! * Section 3 - latitude loop(s) (from south to north).
   !
-  !     * loop 295 does non-linear dynamics part.
-  !     * loop 395 does physics part.
+  ! * Loop 295 does non-linear dynamics part.
+  ! * Loop 395 does physics part.
   !
-  !     * initialize convective counters, global amount of fixer and
-  !     * the so-called energetics. this is done in 2 steps.
+  ! * Initialize convective counters, global amount of fixer and
+  ! * the so-called energetics. This is done in 2 steps.
   !
-  !     * initialization of the private (for each latitude
-  !     * set (task)) accumulators.
+  ! * Initialization of the private (for each latitude set (task)) accumulators.
   !
-  do j=1,ntask_p
-    bwgk(j)  = 0.
-    qfso(j)  = 0.
+  do j = 1, ntask_p
+    bwgk(j) = 0.
+    qfso(j) = 0.
     !
-    do l=1,ilev
+    do l = 1, ilev
       tficqj  (l,j)  =0.
       totenerj(l,1,j)=0.
       totenerj(l,2,j)=0.
@@ -4352,9 +4215,8 @@ end if
     !
   end do ! loop 237
   !
-  !     * initialization of the total accumulators in which
-  !     * each latitude set (task) will participate through
-  !     * their private contribution.
+  ! * Initialization of the total accumulators in which each latitude set (task)
+  ! * will participate through its private contribution.
   !
   bwgkt=0.
   qfsot=0.
@@ -4386,8 +4248,8 @@ end if
     end do ! loop 239
   end do ! loop 240
   !
-  !     * swap prognostic spectral data to format more suitable for
-  !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+  ! * Swap prognostic spectral data to a format more suitable for transforms.
+  ! * The result is stored in work arrays "SPEC1"/"SPEC2".
   !
   call swapf(spec1,spec2, &
                  ps,p,c,t,es,trac,fvort, &
@@ -4399,13 +4261,13 @@ end if
       wc_postlin = wc_postlin + (w2_postlin - w1_postlin)
 #endif
   !======================================================================
-  !     * legendre transform from spectral space, distributed in parallel
-  !     * over m-space.
-  !     * note that "STATIC" scheduling is used to ensure work is divided
-  !     * equally among the openmp processors.
+  ! * Legendre transform from spectral space, distributed in parallel
+  ! * over m-space.
+  ! * Note that "STATIC" scheduling is used to ensure that work is divided
+  ! * equally among the openmp processors.
   !
   !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
-  do mm= 1, lm
+  do mm = 1, lm
     m   = mindex(mm)
     na  = lsrtotal(2,m)
     nl  = lsr(1,mm)
@@ -4413,10 +4275,10 @@ end if
     ntot= nr-nl+1
 #ifdef with_MPI_
 !
-!       * fourier output array should be local to each node and in
-!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+! * Fourier output array should be local to each node and in
+! * 1,lm,2,lm-1,... order, for spec_xfer routine.
 !
-        call legf2(four1dm(1,1,1,mm),spec1(1,nl),spec2(1,nl), &
+    call legf2(four1dm(1,1,1,mm),spec1(1,nl),spec2(1,nl), &
               ilev,levs, &
               alpd(1,na),dalpd(1,na),delalpd(1,na), &
               nlatd,itrspec,ntrspec, &
@@ -4424,18 +4286,17 @@ end if
 #endif
 #ifndef with_MPI_
 !
-!       * fourier output array should be over whole triangle in
-!       * usual 1,2,,,,lm order.
+! * Fourier output array should be over whole triangle in usual 1,2,,,,lm order.
 !
-        call legf2(four1d(1,1,1,m),spec1(1,nl),spec2(1,nl), &
+    call legf2(four1d(1,1,1,m),spec1(1,nl),spec2(1,nl), &
               ilev,levs, &
               alpd(1,na),dalpd(1,na),delalpd(1,na), &
               nlatd,itrspec,ntrspec, &
               m,ntot)
 #endif
-
   end do
   !$omp end parallel do
+
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legfd   = timer(date_time)
@@ -4458,13 +4319,12 @@ end if
       wc_specfxd = wc_specfxd + (w2_specfxd - w1_specfxd)
 #endif
   !
-  !     * at this point, the fourier arrays contain all the m-space
-  !     * information for the subset of latitudes (ilatd) on each node.
-  !     * we can then proceed with the grid calculations in the ensuing
-  !     * "CORE" dynamics loop.
+  ! * At this point, the Fourier arrays contain all the m-space information
+  ! * for the subset of latitudes (ilatd) on each node.
+  ! * We can now proceed with the grid calculations in the ensuing "CORE"
+  ! * dynamics loop.
   !
-  !     * abort if running with sublatitudes.
-  !
+  ! * Abort if running with sublatitudes.
   if (lond<lonsld)   call xit('GCM',-25)
 
   !$omp parallel do schedule(dynamic,1),private(j,ioff,joff)
@@ -4480,8 +4340,7 @@ end if
 #ifndef with_MPI_
                   four1d,    nlevi, &
 #endif
-                  itrspec,  ntrspec, &
-                  alfmod,     sref,    spow,    smin,    qmin, &
+                  itrspec,  ntrspec, alfmod, &
 #ifdef with_MPI_
                   fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
 #endif
@@ -4489,65 +4348,64 @@ end if
                   fourd1,   fourd2,  fourd3,   nlevo1,  nlevo2,  nlevo3)
 #endif
 
-                       end do
-    !$omp end parallel do
-    !
+  end do
+  !$omp end parallel do
+  !
 #if defined timers
-      call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-      w2_cored   = timer(date_time)
-      w1_specbxd = w2_cored
-      wc_cored   = wc_cored   + (w2_cored - w1_cored)
+  call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+  w2_cored   = timer(date_time)
+  w1_specbxd = w2_cored
+  wc_cored   = wc_cored   + (w2_cored - w1_cored)
 #endif
 #ifdef with_MPI_
 !
-!     * convert from some latitudes, all m => all latitudes, some m.
+! * convert from some latitudes, all m => all latitudes, some m.
 !
-      nl2 = 2*nlevo1
-      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd1j,fourd1m, &
+  nl2 = 2*nlevo1
+  call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd1j,fourd1m, &
                      sbuf,sz,soffset,roffset)
-      nl2 = 2*nlevo2
-      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd2j,fourd2m, &
+  nl2 = 2*nlevo2
+  call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd2j,fourd2m, &
                      sbuf,sz,soffset,roffset)
-      nl2 = 2*nlevo3
-      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd3j,fourd3m, &
+  nl2 = 2*nlevo3
+  call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd3j,fourd3m, &
                      sbuf,sz,soffset,roffset)
 #endif
 #if defined timers
-      call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-      w2_specbxd = timer(date_time)
-      w1_legbd   = w2_specbxd
-      wc_specbxd = wc_specbxd + (w2_specbxd - w1_specbxd)
+  call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+  w2_specbxd = timer(date_time)
+  w1_legbd   = w2_specbxd
+  wc_specbxd = wc_specbxd + (w2_specbxd - w1_specbxd)
 #endif
-    !
-    !     * at this point, the fourier arrays contain all the latitude
-    !     * information for the subset of m-space (lm) on each node.
-    !     * we can then proceed with the legendre transformation back to
-    !     * spectral space.
-    !
-    !     * get the memory dynamically for the local array sptp.
-    !     * the release of the memory will be done after the swapping.
-    !
-    nlev=3*ilev+levs+ntrspec*ilev+2
-    allocate(sptp(nlev,la))
-    !
-    !     * legendre transform to spectral space, distributed in parallel
-    !     * over m-space.
-    !     * note that "STATIC" scheduling is used to ensure work is divided
-    !     * equally among the openmp processors.
-    !
-    !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
-    do mm= 1, lm
-      m   = mindex(mm)
-      na  = lsrtotal(2,m)
-      nl  = lsr(1,mm)
-      nr  = lsr(1,mm+1)-1
-      ntot= nr-nl+1
+  !
+  ! * At this point, the Fourier arrays contain all the latitude information
+  ! * for the subset of m-space (lm) on each node.
+  ! * We can now proceed with the Legendre transformation back to spectral
+  ! * space.
+  !
+  ! * Get the memory dynamically for the local array sptp.
+  ! * The release of the memory will be done after the swapping.
+  !
+  nlev=3*ilev+levs+ntrspec*ilev+2
+  allocate(sptp(nlev,la))
+  !
+  ! * Legendre transform to spectral space, distributed in parallel over
+  ! * m-space. Note that "STATIC" scheduling is used to ensure that the work
+  ! * is divided equally among the openmp processors.
+  !
+  !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
+  do mm= 1, lm
+    m   = mindex(mm)
+    na  = lsrtotal(2,m)
+    nl  = lsr(1,mm)
+    nr  = lsr(1,mm+1)-1
+    ntot= nr-nl+1
 #ifdef with_MPI_
 !
-!       * fourier output array should be local to each node and in
-!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+!   * fourier output array should be local to each node and in
+!   * 1,lm,2,lm-1,... order, for spec_xfer routine.
 !
-        call legbd2(sptp(1,nl), &
+    call legbd2(sptp(1,nl), &
              fourd1m(1,1,1,mm),fourd2m(1,1,1,mm),fourd3m(1,1,1,mm), &
              alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
              wlda,wocslda,ilev,levs,nlatd, &
@@ -4556,10 +4414,10 @@ end if
 #endif
 #ifndef with_MPI_
 !
-!       * fourier output array should be over whole triangle in
-!       * usual 1,2,,,,lm order.
+!   * fourier output array should be over whole triangle in
+!   * usual 1,2,,,,lm order.
 !
-        call legbd2(sptp(1,nl), &
+    call legbd2(sptp(1,nl), &
               fourd1(1,1,1,m),fourd2(1,1,1,m),fourd3(1,1,1,m), &
               alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
               wlda,wocslda,ilev,levs,nlatd, &
@@ -4567,25 +4425,26 @@ end if
               m,ntot)
 #endif
 
-    end do
-    !$omp end parallel do
+  end do
+  !$omp end parallel do
+
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legbd   = timer(date_time)
       w1_postdyn = w2_legbd
       wc_legbd   = wc_legbd + (w2_legbd - w1_legbd)
 #endif
-    !
-    call swaptf(tt,sptp,wrkt,la,nlev,unitf)
-    deallocate(sptp)
-    !=====================================================================
-    !     * perform an implicit timestep minus the physics
-    !     * tendencies. these will be added explicitly later just
-    !     * before the horizontal diffusion.
+  !
+  call swaptf(tt,sptp,wrkt,la,nlev,unitf)
+  deallocate(sptp)
+  !=====================================================================
+  !     * perform an implicit timestep minus the physics
+  !     * tendencies. these will be added explicitly later just
+  !     * before the horizontal diffusion.
 
-    allocate(sc(len_maxd))
+  allocate(sc(len_maxd))
 
-    call nouval3( &
+  call nouval3( &
                      p, c, t, es, ps, trac, itrspec, ntrspec, &
                      lr, la, lm, lsr, ilev, levspec, lmtotal, &
                      pt, ct, tt, est, pst, tract, &
@@ -4595,28 +4454,28 @@ end if
                      phis,tref,rgas,dt &
                      )
 
-    deallocate(sc)
+  deallocate(sc)
 
-    !     * initialized tendencies based on above new values so that
-    !     * these added to physics tendencies and multiplied by
-    !     * 2.*delt will give new predicted values.
+  !     * initialized tendencies based on above new values so that
+  !     * these added to physics tendencies and multiplied by
+  !     * 2.*delt will give new predicted values.
 
-    twodti=1./(2.*dt)
+  twodti=1./(2.*dt)
+  do mnk=1,ilev*la
+    tt(mnk)=t(mnk)*twodti
+    pt(mnk)=p(mnk)*twodti
+    ct(mnk)=c(mnk)*twodti
+  end do ! loop 296
+
+  do mnk=1,levs*la
+    est(mnk)=es(mnk)*twodti
+  end do ! loop 297
+
+  do n=1,ntrspec
     do mnk=1,ilev*la
-      tt(mnk)=t(mnk)*twodti
-      pt(mnk)=p(mnk)*twodti
-      ct(mnk)=c(mnk)*twodti
-    end do ! loop 296
-
-    do mnk=1,levs*la
-      est(mnk)=es(mnk)*twodti
-    end do ! loop 297
-
-    do n=1,ntrspec
-      do mnk=1,ilev*la
-        tract(mnk,n)=trac(mnk,n)*twodti
-      end do
-    end do ! loop 298
+      tract(mnk,n)=trac(mnk,n)*twodti
+    end do
+  end do ! loop 298
 
 #if defined (dynrhs)
 !
@@ -4946,15 +4805,11 @@ end if
       fct_edge=taui_edge*rlx_sic
 
       rho_ref=1025.             !  reference density of salt water (kg/m^3)
-      cp=3990.                  !  heat capacity of water at constant pressure (j/kg/k)
-      depth=10.                 !  depth of the upper ocean layer (m)
-      hv=2.501e6                !  latent heat of vaporization (j kg-1)
-      hs=2.834e6                !  latent heat of sublimation (j kg-1)
+      cp_ocean=3990.            !  heat capacity of water at constant pressure (j/kg/k)
+      depth_ocean_top_layer=10. !  depth of the upper ocean layer (m)
       hf_fct= hs-hv             !  latent heat of fusion (=hs-hv) (j kg-1)
 
-      cp_ua=depth*cp*rho_ref    !  heat capacity per unit area of upper ocean layer
-
-      t_frz=271.2
+      cp_ua=depth_ocean_top_layer*cp_ocean*rho_ref    !  heat capacity per unit area of upper ocean layer
 
 !     determine the temperature change of upper ocean layer required to create sea ice
 !     dt_frz=45*hf_fct/cp_ua ! ~0.362 degree for 45 kg/m2
@@ -4969,8 +4824,8 @@ end if
           obs_sst(i)=rlx1_ocn*ref_sst(i,irx1_ocn)+ &
                 rlx2_ocn*ref_sst(i,irx2_ocn) ! obs sst
 !         do not allow sst values below the model freezing point
-!         (in case observations use a different t_frz value)
-          obs_sst(i)=max(t_frz,obs_sst(i))
+!         (in case observations use a different sea water freezing point value)
+          obs_sst(i)=max(gtfsw,obs_sst(i))
         else
           obs_sst(i)=gtpat(i,iowat) ! set obs=mod if undefined (tendencies will be zero)
         end if
@@ -4994,7 +4849,7 @@ end if
 
           if (obs_sicn(i)>=0.15) then
 !           obs_sicn>15% - grid cell is considered ice-covered
-!           obs_sst(i)=t_frz    ! set sst to freezing point
+!           obs_sst(i)=gtfsw    ! set sst to freezing point
 
 !           minimum sic
             sic_015=45.         ! minimum sea ice mass when sicn=0.15
@@ -5040,14 +4895,14 @@ end if
           if (fmw-fow>1.e-3) then
 !         model is open water, obs is ice covered
             tnd_tbei(i)=tnd_tbei(i) &
-            -fct_sst*cp_ua*(gtpat(i,iowat)-t_frz)*fwi/fmw
+            -fct_sst*cp_ua*(gtpat(i,iowat)-gtfsw)*fwi/fmw
           end if
           if (fow-fmw>1.e-3) then
 !         model is ice covered, obs is open water
 !          tnd_tbes(i)=tnd_tbes(i)
-!     1         -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmi
+!     1         -fct_sst*cp_ua*(gtfsw-obs_sst(i))*fwi/fmi
             tnd_tbes(i)=tnd_tbes(i) &
-            -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmw
+            -fct_sst*cp_ua*(gtfsw-obs_sst(i))*fwi/fmw
           end if
 
 !       sbe? = heat fluxes due to sea ice difference
@@ -5372,17 +5227,16 @@ end if
       end if ! relax_wg1 || relax_wg1_bc
 #endif
 
-    !     * calculate psi,chi from,vort,div for upcoming physics
-    !     * loop.
+  !     * calculate psi,chi from,vort,div for upcoming physics loop.
 
-    call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
-    !
-    !     * swap prognostic spectral data to format more suitable for
-    !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
-    !
-    call swapf(spec1,spec2, &
-                   ps,p,c,t,es,trac,fvort, &
-                   la,ilev,levs,ntrspec,wrkt,hoskf)
+  call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
+  !
+  !     * swap prognostic spectral data to format more suitable for
+  !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+  !
+  call swapf(spec1,spec2, &
+             ps,p,c,t,es,trac,fvort, &
+             la,ilev,levs,ntrspec,wrkt,hoskf)
     !==================================================================
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5459,7 +5313,10 @@ end if
     !
     if (lonp<lonsl)   call xit('GCM',-27)
     !
-    !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz)
+    call physici_entry_checkpoint%reset()
+    call physici_exit_checkpoint%reset()
+!$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz), &
+!$omp          shared(physici_entry_checkpoint,physici_exit_checkpoint)
     do j = 1, ntask_p
       ioff=(j-1)*lonp
       joff=(j-1)*nlatj
@@ -5486,22 +5343,22 @@ end if
 #ifndef with_MPI_
                     four1p,    nlevi, &
 #endif
-                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
+                    envelop, gspong,gnogwds,gnogwdh,gnogwdm,ncdim,nadim, &
                     lcsw,   lclw,  lscosp, alfmod, &
                     il1,    il2,     il1z, il2z, lev, &
-                    itrvar,itraflx, ntrspec,     inp, iexplvol, ivtau, &
-                    ntracp, iaind, &
-                    igwd, nazmth,    nhar, &
+                    ntrspec, inp,  ivtau, itradv, &
+                    nazmth,    nhar, &
                     kount,    gmt,     day,     dt, &
-                    qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
-                    totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
+                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
+                    totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, &
 #ifdef with_MPI_
-                    fourp1j,  nlevop)
+                    fourp1j, &
 #endif
 #ifndef with_MPI_
-                    fourp1,   nlevop)
+                    fourp1, &
 #endif
+                    nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
 
 #if defined use_cosp
       call deallocate_cosp_acc_arrays()
@@ -5509,6 +5366,8 @@ end if
 #endif
       end do
       !$omp end parallel do
+      call physici_entry_checkpoint%print_global(zero_4,agcm_commwrld)
+      call physici_exit_checkpoint%print_global(zero_4,agcm_commwrld)
       !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5715,6 +5574,7 @@ end if
           xsfxcorr(n)=xsfxtc(n)-(xtvit(n)-xtvit0(n))/delt
         end do
       end if
+      co2_xsfxcorr = xsfxcorr(ico2)
 #if defined carbon
 #ifndef specified_co2
 #ifndef specified_anncycle_co2_lowlev
@@ -6031,9 +5891,12 @@ end if
       offset_co2_mmr_lowlev  = co2_mmr_lowlev - txlco2
 #endif
 #endif
-      !
-      !     * check if this is the last job step.
-      !
+
+      !=================================================
+      ! Check if we reached the end of a coupling cycle
+      !=================================================
+      ! - If reached the end of a coupling cycle allow the full icount loop
+      !   to continue, else we jump back to 200 continue
       if (kount<ktotal) goto 200
       !----------------------------------------------------------------------
       !     * section 6 - save restart information.
@@ -6265,35 +6128,33 @@ end if
         write(6,6013) kount,(secm3-secm2)*1000.
       end if
 #if defined use_canam_32bit
-      call coupler_out( &
-  real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
-  real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
-  real(rofopal,kind=8), &
-  real(rivogrd,kind=8), &
-  real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
-  real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
-  real(ofsgpal,kind=8), &
-  real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
-  real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
-  real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
-  real(gtpax(:,iosic),kind=8), &
-  real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
-  real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
-  real(bwgipal,kind=8), &
-  int(ntrac,kind=8),int(ijpak,kind=8), &
-  int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
-  int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
-  int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
+      call coupler_out(   real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
+                          real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
+                          real(rofopal,kind=8), &
+                          real(rivogrd,kind=8), &
+                          real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
+                          real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
+                          real(ofsgpal,kind=8), &
+                          real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
+                          real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
+                          real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
+                          real(gtpax(:,iosic),kind=8), &
+                          real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
+                          real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
+                          real(bwgipal,kind=8), &
+                          int(ntrac,kind=8),int(ijpak,kind=8), &
+                          int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
+                          int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
+                          int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
 #else
-      call coupler_out( &
-  ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
-  rofopal,rivogrd, &
-  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
-  fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
-  slimplw,slimpsh,slimplh,gtpax(1,iosic), &
-  hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
-  ntrac,ijpak,lon1,ilat,nlat,mynode, &
-  luia,khem,npgg,k,ngll,ico2)
+      call coupler_out(   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
+                          rofopal,rivogrd, &
+                          gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
+                          fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
+                          slimplw,slimpsh,slimplh,gtpax(1,iosic), &
+                          hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
+                          ntrac,ijpak,lon1,ilat,nlat,mynode, &
+                          luia,khem,npgg,k,ngll,ico2)
 #endif
       call cpu_time(secm4)
       if (mynode==0) then
@@ -6355,34 +6216,31 @@ end if
                       pmb,cmb,tmb,esmb,psmb,tracmb, &
                       itrspec,ntrspec,ilev,levspec,la)
       !
-#if defined (agcm_ctem)
 !
 !     * write out ctem restart.
 !
       call restart_ctem(-1, nuts, &
                    lct, lgt, lctem, lctg, lctemg, &
                    lev, ibuf, idat, iymd, khem, gll)
-#endif
 
       !     * restart data is saved on file nurs before ending job.
 
-      call rstarth(                                                        &
-             -1,   nusp,                                                   &
-             lc,     lg,     lo,    lf, lair,    ls,    lh,  lx,           &
+      call rstarth(-1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
             lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,   &
             lsa,    lev,   ibuf,   idat,  ijpak,                           &
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
             lay, icoord,  ptoit,  moist, itrvar,                           &
-          indxa,                                                           &
-         indxna, tracna(1,inp), tracna(1,inm),                             &
-         itrlvs, itrlvf, ivtau,                                            &
+          indxa, indxna,  tracna(1,inp), tracna(1,inm),                    &
+          ivtau, with_agcm_river_routing,                                  &
               p,      c,      t,     es,                                   &
              pm,     cm,     tm,    esm,                                   &
              ps,    psm,   phis,   trac,   tracm,                          &
             gll,lsrtotal,                                                  &
         xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                   &
-          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,       &
+      ! For gas-phase chemistry, optional on rstarth)
+          lsad, lace )
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(p, c, t, es, ps, &
@@ -6467,7 +6325,7 @@ end if
       6021 format (' HOR.DIFU.(Z,D,T,ES,X)=',1p,5e12.3,' S CRIT=',e12.3)
       6026 format (' ',60x,a4,i10,2x,a4,5i6)
       !
-    end
+  end
     !> \file
     !> This is an example of adding text at the end of the routine.
     !! Your detailed description of the routine can be put here, including scientific

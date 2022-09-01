@@ -25,8 +25,8 @@ subroutine coolw(cw,cmh2o,t,amuvf,pvf,kmx,lmx,il1,il2)
   real :: f2
   real :: fl
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: k
   integer, intent(in) :: kmx
   integer, intent(in) :: lmx

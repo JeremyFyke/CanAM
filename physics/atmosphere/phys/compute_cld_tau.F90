@@ -35,16 +35,16 @@ subroutine compute_cld_tau(wrkb, clda, & ! output
 
   real, dimension(ilg,nbs),intent(in) :: wrka !< AEROSOL OPTICAL THICKNESS FOR EACH BAND\f$[units]\f$
 
-  real, dimension(ilg,ilev),intent(in) :: dz !< LAYER THICKNESS (M)\f$[units]\f$
+  real, dimension(ilg,ilev),intent(in) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
-  real, intent(in) :: cldwatmin !< THRESHOLD WATER CONTENT\f$[units]\f$
+  real, intent(in) :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
 
-  integer, intent(in) :: ilg !< NUMBER OF GCM COLUMNS\f$[units]\f$
-  integer, intent(in) :: il1 !< STARTING GCM COLUMN\f$[units]\f$
-  integer, intent(in) :: il2 !< ENDING GCM COLUMN\f$[units]\f$
-  integer, intent(in) :: ilev !< NUMBER OF VERTICAL LAYERS\f$[units]\f$
-  integer, intent(in) :: nxloc !< NUMBER OF SUBCOLUMNS\f$[units]\f$
-  integer, intent(in) :: nbs !< NUMBER OF SOLAR BANDS\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

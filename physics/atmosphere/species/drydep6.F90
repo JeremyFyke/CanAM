@@ -3,14 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drydep6(xrow, &
-                   flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
-                   shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
-                   zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
-                   saverad,isvchem, &
-                   ibco,ibcy,ioco,iocy,issa,issc, &
-                   idua,iduc,iso2,iso4,ipam,ztmst, &
-                   ilg,il1,il2,ilev,lev,ntrac)
+subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
+                   shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
+                   zfor, depb, dd4, dd6, ddd, ddb, ddo, dds, &
+                   lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
   !
   !    this routine calculates the  dry deposition flux.
   !
@@ -69,11 +65,42 @@ subroutine drydep6(xrow, &
   !    turbulent exchange in the boundary layer is
   !    determined by the emission and the dry deposition flux.
   !
+  use phys_consts, only : grav, rgas, rgasv, t1s
+  use tracers_info_mod, only: iso2, iso4, ibco, ibcy, &
+                              ioco, iocy, issa, issc, idua, iduc
+
   implicit none
-  real :: ai
-  real :: aw
-  real :: bi
-  real :: bw
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  real, intent(in) :: ztmst
+
+  real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature \f$[K]\f$
+  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qrow   !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dds !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  !
   real :: fac
   real :: fac1
   real :: fac1l
@@ -87,32 +114,9 @@ subroutine drydep6(xrow, &
   real :: fac4nl
   real :: fac5
   real :: fac6
-  integer, intent(in) :: ibco
-  integer, intent(in) :: ibcy
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
   integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ioco
-  integer, intent(in) :: iocy
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
-  integer, intent(in) :: iso4
-  integer, intent(in) :: issa
-  integer, intent(in) :: issc
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: lev
-  integer, intent(in) :: ntrac
-  real, intent(in) :: saverad
-  real :: slp
-  real :: t1s
-  real :: t2s
   real :: zmaxvdry
   real :: zrho0
-  real, intent(in) :: ztmst
   real :: zvd2ice
   real :: zvd2nof
   real :: zvd4ice
@@ -128,33 +132,12 @@ subroutine drydep6(xrow, &
   real :: zzdp
   real :: zzfcrow
 
-  real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
   real   :: zvwc2 !< Variable description\f$[units]\f$
   real   :: zvw02 !< Variable description\f$[units]\f$
   real   :: zvwc4 !< Variable description\f$[units]\f$
   real   :: zvw04 !< Variable description\f$[units]\f$
   real   :: zsncri !< Variable description\f$[units]\f$
   real   :: alfa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -168,22 +151,7 @@ subroutine drydep6(xrow, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  real   :: ww
-  real   :: tw
-  real   :: rayon
-  real   :: asq
-  real   :: grav
-  real   :: rgas
-  real   :: rgocp
-  real   :: rgoasq
-  real   :: cpres
-  real   :: rgasv
-  real   :: cpresv
-
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  !
   !=====================================================================
   !     m water equivalent  critical snow height (from *surf*)
   zsncri = 0.025
@@ -211,6 +179,11 @@ subroutine drydep6(xrow, &
     zvdrd2nl = 0.
     zvdrd1l = 0.
     zvdrd2l = 0.
+    !
+    ddd(il) = 0.0
+    ddb(il) = 0.0
+    ddo(il) = 0.0
+    dds(il) = 0.0
     !
     !      * dry deposition of so2, so4.
     !
@@ -288,41 +261,41 @@ subroutine drydep6(xrow, &
     fac5   = flndrow(il) * fac2l + (1. - flndrow(il)) * fac3nl
     fac6   = flndrow(il) * fac4  + (1. - flndrow(il)) * fac4nl
     !
-    !      * sulphate is done regardless of "ipam".
+    !      * sulphate is done regardless of "lpam".
     !
-    xrow(il,lev,iso2) = xrow(il,lev,iso2) * fac1
-    if (isvchem /= 0) then
-      dd4(il) = dd4(il) + xrow(il,lev,iso2) * zvdrd1 * zrho0 * saverad
+    xrow(il,ilev,iso2) = xrow(il,ilev,iso2) * fac1
+    if (lsvchem) then
+      dd4(il) = xrow(il,ilev,iso2) * zvdrd1 * zrho0
     end if
     !
-    if (ipam == 0) then
-      depb(il) = depb(il) + (xrow(il,lev,ibco) * zvdphob &
-                 + xrow(il,lev,ibcy) * zvdrd2) * zrho0
-      xrow(il,lev,iso4) = xrow(il,lev,iso4) * fac2
-      xrow(il,lev,ibcy) = xrow(il,lev,ibcy) * fac2
-      xrow(il,lev,iocy) = xrow(il,lev,iocy) * fac2
-      xrow(il,lev,ibco) = xrow(il,lev,ibco) * fac3
-      xrow(il,lev,ioco) = xrow(il,lev,ioco) * fac3
-      xrow(il,lev,idua) = xrow(il,lev,idua) * fac2
-      xrow(il,lev,iduc) = xrow(il,lev,iduc) * fac4
-      xrow(il,lev,issa) = xrow(il,lev,issa) * fac5
-      xrow(il,lev,issc) = xrow(il,lev,issc) * fac6
-      if (isvchem /= 0) then
-        dd6(il) = dd6(il) + xrow(il,lev,iso4) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,lev,idua) * zvdrd2 * zrho0 * saverad
-        ddd(il) = ddd(il) + xrow(il,lev,iduc) * zvddust * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,lev,ibco) * zvdphob * zrho0 * saverad
-        ddb(il) = ddb(il) + xrow(il,lev,ibcy) * zvdrd2 * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,lev,ioco) * zvdphob * zrho0 * saverad
-        ddo(il) = ddo(il) + xrow(il,lev,iocy) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,lev,issa) * zvdrd2 * zrho0 * saverad
-        dds(il) = dds(il) + xrow(il,lev,issc) * zvddust * zrho0 * saverad
+    if (.not. lpam) then
+      depb(il) = depb(il) + (xrow(il,ilev,ibco) * zvdphob &
+                 + xrow(il,ilev,ibcy) * zvdrd2) * zrho0
+      xrow(il,ilev,iso4) = xrow(il,ilev,iso4) * fac2
+      xrow(il,ilev,ibcy) = xrow(il,ilev,ibcy) * fac2
+      xrow(il,ilev,iocy) = xrow(il,ilev,iocy) * fac2
+      xrow(il,ilev,ibco) = xrow(il,ilev,ibco) * fac3
+      xrow(il,ilev,ioco) = xrow(il,ilev,ioco) * fac3
+      xrow(il,ilev,idua) = xrow(il,ilev,idua) * fac2
+      xrow(il,ilev,iduc) = xrow(il,ilev,iduc) * fac4
+      xrow(il,ilev,issa) = xrow(il,ilev,issa) * fac5
+      xrow(il,ilev,issc) = xrow(il,ilev,issc) * fac6
+      if (lsvchem) then
+        dd6(il) = xrow(il,ilev,iso4) * zvdrd2 * zrho0
+        ddd(il) = ddd(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0
+        ddd(il) = ddd(il) + xrow(il,ilev,iduc) * zvddust * zrho0
+        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0
+        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0
       end if
     end if
   end do ! loop 205
   !
   return
-end
+end subroutine drydep6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

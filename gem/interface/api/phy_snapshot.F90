@@ -15,9 +15,8 @@
 
 !/@*
 module phy_snapshot_mod
-   use phy_options, only: phy_init_ctrl, PHY_CTRL_INI_OK
-   use phy_typedef, only: PHY_NONE
-!QMW   use cpl_itf, only: cpl_snapshot
+   use, intrinsic :: iso_fortran_env, only: INT64, REAL64
+   use phy_status, only: phy_init_ctrl, PHY_CTRL_INI_OK, PHY_NONE
    implicit none
    private
    !@Public Functions
@@ -41,17 +40,12 @@ contains
       !*@/
 
 #include <rmnlib_basics.hf>
-#include <gmm.hf>
+#include <mu_gmm.hf>
 #include <msg.h>
-
-      character(len=8), parameter :: SERIES_PAUSE_S = 'PAUSE'
-      integer, parameter :: SERIES_PAUSE  = 1
-      integer, parameter :: SERIES_RESUME = 0
 
       type(gmm_metadata) :: meta_busper
       integer :: istat
       real, pointer :: BUSPER_3d_digf(:,:), BUSPER_3d(:,:)
-      character(len=GMM_MAXNAMELENGTH) :: WorR_S, DorM_S
       ! ------------------------------------------------------------------
       F_istat = RMN_ERR
       if (phy_init_ctrl == PHY_NONE) then
@@ -82,8 +76,6 @@ contains
             call msg(MSG_ERROR,'(phy_snapshot) Cannot save BUSPER')
          endif
 
-!QMW         call serset(SERIES_PAUSE_S, SERIES_PAUSE, 1, istat)
-
       case (PHY_SNAPSHOT_RESUME)
 
          istat= gmm_get('BUSPER_3d_digf', BUSPER_3d_digf)
@@ -95,16 +87,12 @@ contains
             call msg(MSG_ERROR,'(phy_snapshot) Cannot restore BUSPER')
          endif
 
-!QMW         call serset(SERIES_PAUSE_S, SERIES_RESUME, 1, istat)
-
       case default
          call msg(MSG_ERROR,'(phy_snapshot) Unknown mode.')
          return
       end select
 
       ! coupling may have something to do for snapshot
-
-!QMW      call cpl_snapshot(F_mode)
 
       F_istat = RMN_OK
       ! ------------------------------------------------------------------

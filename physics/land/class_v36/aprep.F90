@@ -128,28 +128,28 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !     * aug 12/91 - d.verseghy. calculation of land surface canopy
   !     *                         parameters.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, hcpsnd, rhow, rhoice, &
+                     sphair, sphice, sphveg, sphw, &
+                     pi, growyr, zolng, zolns, zolni, zorat, zoratg, canext, xleaf
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
   integer, intent(in) :: ig !<
-  integer, intent(in) :: iday !<
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: idisp !<
   integer, intent(in) :: izref !<
   integer, intent(in) :: iwf !<
   integer, intent(in) :: ipai !<
   integer, intent(in) :: ihgt !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  integer :: in !<
-  integer :: nl !<
   !
   !     * output arrays used else where in class.
   !
@@ -243,7 +243,7 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, intent(in) :: rhosni(ilg) !<
   real, intent(in) :: zplmg0(ilg) !<
   real, intent(in) :: zplms0(ilg) !<
-  real, intent(in) :: radj  (ilg) !<
+  real, intent(in) :: radj  (ilg)   !< Latitude \f$[radians]\f$
   !
   !     * soil property arrays.
   !
@@ -258,13 +258,19 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  !     * other data arrays with non-varying values.
-  !
-  real :: growyr(18,4,2) !<
   real, intent(in) :: delz  (ig) !<
-  real :: zorat (4) !<
-  real :: canext(4) !<
-  real :: xleaf (4) !<
+  !
+  !     * ctem-related fields.
+  !
+  real, intent(inout)  :: ailc (ilg,ic) !<
+  real, intent(inout)  :: paic   (ilg,ic) !<
+  real, intent(inout)  :: ailcg(ilg,ictem) !<
+  real, intent(inout)  :: ailcgs (ilg,ictem) !<
+  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
+  real, intent(inout)  :: fcancmx(ilg,ictem) !<
+  real, intent(inout)  :: fcanc(ilg,ictem) !<
+  real, intent(inout)  :: fcancs (ilg,ictem) !<
+  real, intent(in)  :: slaic(ilg,ic) !<
   !
   !     * work arrays not used else where in classa.
   !
@@ -280,8 +286,18 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, intent(inout) :: frtot (ilg) !<
   real, intent(inout) :: frtots(ilg) !<
   !
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: ictemmod !<
+  !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: in !<
+  integer :: nl !<
   real :: day !<
   real :: growg !<
   real :: fsum !<
@@ -298,18 +314,6 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real :: thr_lai !<
   real :: psirat !<
   !
-  !     * ctem-related fields.
-  !
-  real, intent(inout)  :: ailc (ilg,ic) !<
-  real, intent(inout)  :: paic   (ilg,ic) !<
-  real, intent(inout)  :: ailcg(ilg,ictem) !<
-  real, intent(inout)  :: ailcgs (ilg,ictem) !<
-  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
-  real, intent(inout)  :: fcancmx(ilg,ictem) !<
-  real, intent(inout)  :: fcanc(ilg,ictem) !<
-  real, intent(inout)  :: fcancs (ilg,ictem) !<
-  real, intent(in)  :: slaic(ilg,ic) !<
-  !
   !     * ailcg  - green lai for use with phtsyn subroutine
   !     * ailcgs - green lai for canopy over snow sub-area
   !     * nol2pfts - number of level 2 ctem pfts
@@ -321,59 +325,11 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !
   real, dimension(ilg,ic) :: sfcancmx !<
   !
-  integer, intent(in) :: ictem !<
-  integer ::    ibfb_froot
-
   integer :: m !<
   integer :: n !<
   integer :: k1 !<
   integer :: k2 !<
-  integer, intent(in) :: l2max !<
-  integer, intent(in) :: nol2pfts(ic) !<
-  integer, intent(in) :: ictemmod !<
   !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: tcw !<
-  real :: tcice !<
-  real :: tcsand !<
-  real :: tcclay !<
-  real :: tcom !<
-  real :: tcdrys !<
-  real :: rhosol !<
-  real :: rhoom !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  real :: pi !<
-  real :: zolng !<
-  real :: zolns !<
-  real :: zolni !<
-  real :: zoratg !<
-  !
-  common /class1/ delt,tfrez
-  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
-                 rhosol,rhoom
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
-  common /class6/ pi,growyr,zolng,zolns,zolni,zorat,zoratg
-  common /class7/ canext,xleaf
-  common /ibfb1/  ibfb_froot
   !-----------------------------------------------------------------------
   if (ic/=4)                               call xit('APREP',-2)
   !
@@ -1087,50 +1043,30 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   !     * calculate bulk soil moisture suction for stomatal resistance.
   !     * calculate fractional transpiration extracted from soil layers.
   !
-  if(ibfb_froot.eq.0) then
-    do j=1,ig
-      do i=il1,il2
-        if (fcs(i)>0.0 .or. fc(i)>0.0) then
-          if(isand(i,j).eq.-3)                   then
-              froot(i,j)=0.0
-              froots(i,j)=0.0
+  do j=1,ig
+    do i=il1,il2
+      if (fcs(i)>0.0 .or. fc(i)>0.0) then
+        if(isand(i,j).eq.-3)                   then
+            froot(i,j)=0.0
+            froots(i,j)=0.0
+        else
+          if (thliq(i,j)>(thlmin(i,j)+0.01)) then
+            psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
+            psii=min(psii,psiwlt(i,j))
+            if (froot(i,j)>0.0) psignd(i)=min(psignd(i),psii)
+            psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
+            froot(i,j)=froot(i,j)*psirat
+            froots(i,j)=froots(i,j)*psirat
+            frtot(i)=frtot(i)+froot(i,j)
+            frtots(i)=frtots(i)+froots(i,j)
           else
-            if (thliq(i,j)>(thlmin(i,j)+0.01)) then
-              psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
-              psii=min(psii,psiwlt(i,j))
-              if (froot(i,j)>0.0) psignd(i)=min(psignd(i),psii)
-              psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
-              froot(i,j)=froot(i,j)*psirat
-              froots(i,j)=froots(i,j)*psirat
-              frtot(i)=frtot(i)+froot(i,j)
-              frtots(i)=frtots(i)+froots(i,j)
-            else
-              froot(i,j)=0.0
-              froots(i,j)=0.0
-            end if
-          endif
-        end if
-      end do
-    end do ! loop 650
-  else if (ibfb_froot.eq.1) then
-    DO J=1,IG; DO I=IL1,IL2
-      if(fcs(i).gt.0.0 .or. fc(i).gt.0.0) then
-          if(thliq(i,j).gt.(thlmin(i,j)+0.01)) then
-              psii=psisat(i,j)*(thliq(i,j)/thpor(i,j))**(-bi(i,j))
-              psii=min(psii,psiwlt(i,j))
-              if(froot(i,j).gt.0.0) psignd(i)=min(psignd(i),psii)
-              psirat=(psiwlt(i,j)-psii)/(psiwlt(i,j)-psisat(i,j))
-              froot(i,j)=froot(i,j)*psirat
-              froots(i,j)=froots(i,j)*psirat
-              frtot(i)=frtot(i)+froot(i,j)
-              frtots(i)=frtots(i)+froots(i,j)
-          else
-              froot(i,j)=0.0
-              froots(i,j)=0.0
-          endif
-      endif
-    enddo; enddo
-  endif
+            froot(i,j)=0.0
+            froots(i,j)=0.0
+          end if
+        endif
+      end if
+    end do
+  end do ! loop 650
   !
   do j=1,ig
     do i=il1,il2
@@ -1210,4 +1146,4 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   end if
   !
   return
-end
+end subroutine aprep

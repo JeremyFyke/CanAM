@@ -20,9 +20,9 @@ subroutine ufiltre(p,c,t,q,ps,pm,cm,tm,qm,psm, &
   real, intent(inout) :: fps
   real, intent(inout) :: fq
   real, intent(inout) :: ft
-  integer, intent(inout) :: ilev
+  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(inout) :: la
-  integer, intent(inout) :: levs
+  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
 
   complex, intent(inout) :: p (la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: c (la,ilev) !< Variable description\f$[units]\f$

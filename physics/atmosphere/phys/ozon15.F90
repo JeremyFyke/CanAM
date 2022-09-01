@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
-                  levoz, lev, il1, il2, ilg, ioztyp)
+subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
+                  levoz, ilev, il1, il2, ilg, ioztyp)
   !
   !     * this routine interpolates the input ozone volume mixing ratio
   !     * for the current latitude (ozzxj corresponding to pref grid) to
@@ -48,20 +48,20 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   !
   !     * output array...
 
-  real, intent(out) , dimension(ilg,lev) :: oz !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: oz !< Variable description\f$[units]\f$
   real, intent(out) , dimension(ilg) :: o3top !< Variable description\f$[units]\f$
   !     * input
 
-  integer, intent(in) :: levoz !< Variable description\f$[units]\f$
-  integer, intent(in) :: lev !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: ioztyp !< Variable description\f$[units]\f$
+  integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioztyp   !< Switch to control the type of ozone input data \f$[unitless]\f$
   real, intent(in) , dimension(ilg,levoz) :: ozzxj !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
-  real, intent(in) :: shj(ilg,lev - 1) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in) , dimension(ilg) :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) :: shj(ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -97,45 +97,41 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   !
   !     * pressure levels of input ozzx field used for interpolation.
   !
-  real, dimension(37) :: pref1
-  data pref1 /.3, .4, .5, .7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, &
+  real, dimension(37), parameter :: pref1 = &
+     [ .3, .4, .5, .7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, &
       7.0, 10., 15., 20., 30., 40., 50., 70., 100., 150., &
       200., 300., 400., 500., 700., 1000., 1500., 2000., &
       3100., 4400., 8800., 17600., 26000., 37800., 53700., &
-      75000., 101325./
+      75000., 101325.]
   !
-  real, dimension(59) :: pref2
-  data pref2/ &
-  2.84191e+01, 3.25350e+01, 3.71936e+01, 4.24615e+01, 4.84153e+01, &
-  5.51432e+01, 6.27490e+01, 7.13542e+01, 8.11039e+01, 9.21699e+01, &
-  1.04757e+02, 1.19108e+02, 1.35511e+02, 1.54305e+02, 1.75891e+02, &
-  2.00739e+02, 2.29403e+02, 2.62529e+02, 3.00884e+02, 3.45369e+02, &
-  3.97050e+02, 4.57190e+02, 5.27278e+02, 6.09073e+02, 7.04636e+02, &
-  8.16371e+02, 9.47075e+02, 1.10000e+03, 1.27894e+03, 1.48832e+03, &
-  1.73342e+03, 2.02039e+03, 2.35659e+03, 2.75066e+03, 3.21283e+03, &
-  3.75509e+03, 4.39150e+03, 5.13840e+03, 6.01483e+03, 7.04289e+03, &
-  8.24830e+03, 9.66096e+03, 1.13155e+04, 1.32514e+04, 1.55122e+04, &
-  1.81445e+04, 2.11947e+04, 2.47079e+04, 2.87273e+04, 3.32956e+04, &
-  3.84573e+04, 4.42610e+04, 5.07601e+04, 5.80132e+04, 6.60837e+04, &
-  7.50393e+04, 8.49521e+04, 9.58981e+04, 1.00369e+05            /
+  real, dimension(59), parameter :: pref2 = &
+     [2.84191e+01, 3.25350e+01, 3.71936e+01, 4.24615e+01, 4.84153e+01, &
+      5.51432e+01, 6.27490e+01, 7.13542e+01, 8.11039e+01, 9.21699e+01, &
+      1.04757e+02, 1.19108e+02, 1.35511e+02, 1.54305e+02, 1.75891e+02, &
+      2.00739e+02, 2.29403e+02, 2.62529e+02, 3.00884e+02, 3.45369e+02, &
+      3.97050e+02, 4.57190e+02, 5.27278e+02, 6.09073e+02, 7.04636e+02, &
+      8.16371e+02, 9.47075e+02, 1.10000e+03, 1.27894e+03, 1.48832e+03, &
+      1.73342e+03, 2.02039e+03, 2.35659e+03, 2.75066e+03, 3.21283e+03, &
+      3.75509e+03, 4.39150e+03, 5.13840e+03, 6.01483e+03, 7.04289e+03, &
+      8.24830e+03, 9.66096e+03, 1.13155e+04, 1.32514e+04, 1.55122e+04, &
+      1.81445e+04, 2.11947e+04, 2.47079e+04, 2.87273e+04, 3.32956e+04, &
+      3.84573e+04, 4.42610e+04, 5.07601e+04, 5.80132e+04, 6.60837e+04, &
+      7.50393e+04, 8.49521e+04, 9.58981e+04, 1.00369e+05]
   !
-  real, dimension(28) :: pref3
-  data pref3/ &
-      1.,     1.5,     2.2,     3.2,     4.6,     6.8,      10., &
+  real, dimension(28), parameter :: pref3 = &
+  [   1.,     1.5,     2.2,     3.2,     4.6,     6.8,      10., &
      15.,     20.,     30.,     50.,    100.,    200.,     300., &
     500.,    700.,   1000.,   2000.,   3000.,   5000.,    7000., &
-  10000.,  15000.,  20000.,  30000.,  50000.,  70000.,  100000.  /
+  10000.,  15000.,  20000.,  30000.,  50000.,  70000.,  100000.]
   !
-  real, dimension(24) :: pref4
-  data pref4/ &
-    100.,    150.,    200.,    300.,    500.,    700.,    1000., &
+  real, dimension(24), parameter :: pref4 = &
+  [ 100.,    150.,    200.,    300.,    500.,    700.,    1000., &
    1500.,   2000.,   3000.,   5000.,   7000.,   8000.,   10000., &
   15000.,  20000.,  25000.,  30000.,  40000.,  50000.,   60000., &
-  70000.,  85000., 100000.                                     /
+  70000.,  85000., 100000.]
   !
-  real, dimension(45) :: pref5
-  data pref5/ &
-      0.10,    0.15,    0.20,    0.30,    0.40, &
+  real, dimension(45), parameter :: pref5 = &
+    [ 0.10,    0.15,    0.20,    0.30,    0.40, &
       0.50,    0.70,    1.00,    1.50,    2.00, &
       3.00,    4.00,    5.00,    7.00,    10.0, &
       15.0,    20.0,    30.0,    40.0,    50.0, &
@@ -143,11 +139,10 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
       500.,    700.,   1000.,   1500.,   2000., &
      3000.,   5000.,   7000.,   8000.,  10000., &
     15000.,  20000.,  25000.,  30000.,  40000., &
-    50000.,  60000.,  70000.,  85000., 100000.                /
+    50000.,  60000.,  70000.,  85000., 100000.]
   !
-  real, dimension(49) :: pref6
-  data pref6/ &
-      0.05,     0.10,    0.20,    0.40,    0.70, &
+  real, dimension(49), parameter :: pref6 = &
+   [  0.05,     0.10,    0.20,    0.40,    0.70, &
       1.00,     2.00,    4.00,    7.00,    10.0, &
       20.0,     40.0,    70.0,   100.0,   150.0, &
      200.0,    300.0,   400.0,   500.0,   700.0, &
@@ -156,10 +151,9 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
     8000.0,   9000.0, 10000.0, 11500.0, 13000.0, &
    15000.0,  17000.0, 20000.0, 25000.0, 30000.0, &
    35000.0,  40000.0, 50000.0, 60000.0, 70000.0, &
-   80000.0,  85000.0, 92500.0,100000.0                 /
+   80000.0,  85000.0, 92500.0,100000.0]
   !
-  integer :: ioztgrd
-  data ioztgrd /0/
+  integer, parameter :: ioztgrd = 0
   !----------------------------------------------------------------------
   !
   !     * define working pressure level reference vertical grid, based on
@@ -226,18 +220,14 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   !     * locate indices for interpolation at full pressure levels.
   !
   lstart = 1
-  do l = 1, lev
+  do l = 1, ilev
     do i = il1, il2
       ris(i) = 0.
     end do ! loop 120
 
     do k = lstart, levoz
       do i = il1, il2
-        if (l == 1) then
-          ploc(i) = 0.5 * shtj(i,1) * pressg(i)
-        else
-          ploc(i) = shj(i,l - 1) * pressg(i)
-        end if
+         ploc(i) = shj(i,l) * pressg(i)
 
         if (pref(1) >= ploc(i) .and. ris(i) == 0.) then
           ris(i) = 1.
@@ -281,7 +271,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
     !       * usual calculation.
     !
     do i = il1, il2
-      ptop = shtj(i,1) * pressg(i)
+      ptop = shtj1(i) * pressg(i)
       !
       if (pref(1) <= ptop) then
         do k = 1, levoz
@@ -312,13 +302,13 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
     !       * (new default).
     !
     do i = il1, il2
-      o3top(i) = oz(i,2)
+      o3top(i) = oz(i,1)
     end do ! loop 230
 
   end if
   !
   return
-end
+end subroutine ozon15
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

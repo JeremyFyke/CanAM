@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
+subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh, &
                     il1,il2,ilg,ilev,lev,levs, &
-                    rgas,rkq,shtj,shj,dshj, &
+                    rkq,shtj,shj,dshj, &
                     thl,tf,todt)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
@@ -18,29 +18,22 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   !     * ilev = number of model levels,
   !     * levs = number of moisture levels.
 
+  use phys_consts, only : grav, rgas
   implicit none
-  real :: d
-  real, intent(inout) :: grav
-  integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer :: l
-  integer, intent(inout) :: lev
-  integer, intent(inout) :: levs
-  integer :: m
-  integer :: msg
-  real :: ovds
-  real, intent(inout) :: rgas
-  real, intent(inout) :: todt
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  real, intent(in) :: todt
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: rkq !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: thl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cl !< Variable description\f$[units]\f$
@@ -61,6 +54,13 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   !==================================================================
 
   !-----------------------------------------------------------------------
+  real :: d
+  integer :: i
+  integer :: l
+  integer :: m
+  integer :: msg
+  real :: ovds
+
   msg = ilev - levs
   l = msg + 1
   m = l + 1
@@ -116,7 +116,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   end do ! loop 550
 
   return
-end
+end subroutine abcvdq6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

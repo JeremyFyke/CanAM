@@ -21,7 +21,7 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   !     * "g" is augmented by one over what is used.
   !
   implicit none
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilh
   integer :: j
   integer :: k

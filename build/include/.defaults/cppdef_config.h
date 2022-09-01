@@ -8,12 +8,9 @@
 #define explvol
 
 !   ---- Set the (possible) use of modeling inland lakes.
-!   ---- These two choices are mutually exclusive and
-!   ---- an abort condition in the model checks for this.
-!   ---- In addition, neither should be set if not running
+!   ---- It should not be set if not running
 !   ---- with a lake tile and an abort condition in the
 !   ---- model also checks for this.
-#undef flake
 #define cslm
 
 !   ---- Set the use of McICA
@@ -79,18 +76,9 @@
 !   ---- Flag for selecting use of the biogeochem option
 #define biogeochem
 
-!   ---- Flag for using the ctem code
-#define agcm_ctem
-
 !   ---- Flag for using river routing scheme in AGCM
 #define agcm_river_routing
 
-!   ---- Check to see if either of the above options are set to run in
-!   ---- carbon cycle mode. If so, set the "carbon" flag
-
-#undef carbon
-#if defined biogeochem || defined coupler_ctem || defined agcm_ctem
-!   ---- Include carbon model specific code in AGCM
 #define carbon
 
 !   ---- Flag for using cmoc cholorophyll for solar heating (defined)
@@ -213,9 +201,6 @@
 !   ----    ctem_read_spec_type = 3  means read daily data ...one year per file
 !#undef ctem_read_spec_type 1
 
-!   --- If use_cancpl is defined then use the CanCPL coupler
-#define use_cancpl
-
 !   --- If use_NEMO is defined then the ocean model is NEMO
 #define use_NEMO
 
@@ -312,9 +297,14 @@
 #define rad_flux_profs
 #define xtrals
 #endif
-! ---- include AGCM mpi, coupler activation keys
+
+!   ---- include AGCM mpi, coupler activation keys
 #define with_MPI_
 #define with_COUPLED_
 
-! ---- include mpi cpp key for the coupler
+!   ---- include mpi cpp key for the coupler
 #define use_mpi
+
+! ---- set dyncore
+#define use_spectral
+#undef use_gem

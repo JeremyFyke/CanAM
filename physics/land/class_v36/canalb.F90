@@ -53,23 +53,20 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   !     *                                  for model version gcm7.
   !     * aug 12/91 - d.verseghy. canopy albedos and transmissivities.
   !
+  use hydcon, only : canext
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
   integer, intent(in) :: ig !<
   integer, intent(in) :: ialc !<
-  integer :: i !<
-  integer :: j !<
-  integer :: iptbad !<
-  integer :: jptbad !<
-  integer :: jptbdi !<
   !
   !     * output arrays.
   !
@@ -120,11 +117,6 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   real, intent(in) :: alvssc(ilg) !<
   real, intent(in) :: alirsc(ilg) !<
   !
-  !     * other data arrays.
-  !
-  real :: canext(4) !<
-  real :: xleaf (4) !<
-  !
   !     * work arrays.
   !
   real, intent(inout) :: cxteff(ilg,ic) !<
@@ -138,6 +130,11 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: jptbdi !<
   real :: svf !<
   real :: alvscx !<
   real :: alircx !<
@@ -150,23 +147,14 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   real :: expmax2 !<
   real :: expmax3 !<
   !
-  !     * common block and other parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: alvswc !<
-  real :: alirwc !<
   real :: trclrv !<
   real :: trcldv !<
   real :: trclrt !<
   real :: trcldt !<
-  real :: cxtlrg !<
   !
-  common /class1/ delt,tfrez
-  common /class7/ canext,xleaf
-
-  data alvswc,alirwc,cxtlrg &
-     /  0.27, 0.38, 1.0e20  /
+  real, parameter :: alvswc = 0.27
+  real, parameter :: alirwc = 0.38
+  real, parameter :: cxtlrg = 1.0e20
   !----------------------------------------------------------------------
   !
   !     * assign constant exponentiation terms: expmax1=exp(-0.4/0.9659),
@@ -619,4 +607,4 @@ subroutine canalb(alvscn,alircn,alvscs,alircs,trvscn,trircn, &
   end do ! loop 950
   !
   return
-end
+end subroutine canalb

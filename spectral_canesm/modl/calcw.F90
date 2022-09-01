@@ -14,7 +14,13 @@ subroutine calcw (wj, omegj, &
   !     * calculates vertical velocity on physics grid (m/sec).
   !     * code parallels calculation on dynamics grid in dyncal4d.
   !
+  use phys_consts, only : grav, rgas
   implicit none
+  !
+  integer, intent(inout) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(inout) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(inout) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * output fields:
   !
@@ -33,9 +39,9 @@ subroutine calcw (wj, omegj, &
   !
   !     * vertical discretization input fields:
   !
-  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dlnsgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: a1sgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: b1sgj !< Variable description\f$[units]\f$
@@ -55,7 +61,6 @@ subroutine calcw (wj, omegj, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
   !
   !     * work fields:
   !
@@ -67,26 +72,9 @@ subroutine calcw (wj, omegj, &
   real :: omspj !<
   real :: drjki !<
   real :: drjkpi !<
-  real :: ww !<
-  real :: tw !<
-  real :: a !<
-  real :: asq !<
-  real :: grav !<
-  real :: rgas !<
-  real :: rgocp !<
-  real :: rgoasq !<
-  real :: cpres !<
-  real :: rgasv !<
-  real :: cpresv !<
   integer :: k !<
   integer :: i !<
-  integer, intent(inout) :: ilev !<
-  integer, intent(inout) :: ilg !<
-  integer, intent(inout) :: il1 !<
-  integer, intent(inout) :: il2 !<
   !
-  common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
-                 rgasv,cpresv
   !-----------------------------------------------------------------------
   ssdrjk=0.
   !
@@ -128,7 +116,7 @@ subroutine calcw (wj, omegj, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine calcw
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

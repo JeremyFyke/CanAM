@@ -32,7 +32,6 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   integer :: levs
   integer, intent(inout) :: lonsl
   integer :: lrlmt
-  integer :: moist
   integer :: ni
   integer :: nlat
   integer :: nlath
@@ -42,7 +41,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !     * output pak fields.
   !
   real*8, intent(inout) , dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(ijpak) :: radjpak !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
   real, intent(inout), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
@@ -72,7 +71,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !
   integer*4 :: mynode !<
   !
-  common /sizes/  ilg,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  ilg,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /mpinfo/ mynode
   !---------------------------------------------------------------------
   !     * mpi hook.

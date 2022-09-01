@@ -1,28 +1,33 @@
-!-------------------------------------- LICENCE BEGIN ------------------------------------
-!Environment Canada - Atmospheric Science and Technology License/Disclaimer, 
+!-------------------------------------- LICENCE BEGIN -------------------------
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
-!This is free but copyrighted software; you can use/redistribute/modify it under the terms 
-!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer 
-!version 3 or (at your option) any later version that should be found at: 
-!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html 
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
 !
-!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 !See the above mentioned License/Disclaimer for more details.
-!You should have received a copy of the License/Disclaimer along with this software; 
-!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec), 
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
-!-------------------------------------- LICENCE END --------------------------------------
+!-------------------------------------- LICENCE END ---------------------------
 
 module phygetmetaplus_mod
+   use, intrinsic :: iso_fortran_env, only: REAL64, INT64
+   use clib_itf_mod, only: clib_toupper
+   use phybus, only: entbus, perbus, dynbus, volbus
+   use phygridmap, only: phy_lcl_ni, phy_lcl_nj
    use phy_typedef
+   implicit none
    private
+!!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
 #include <msg.h>
-#include <gmm.hf>
-#include <clib_interface_mu.hf>
-   include "buses.cdk"
-   include "phygrd.cdk"
+#include <mu_gmm.hf>
+
+   include "buses.inc"
 
    public :: phygetmetaplus, phygetmetaplus_single, phygetmetaplus_list, phymetaplus
 
@@ -30,7 +35,7 @@ module phygetmetaplus_mod
 
    type phymetaplus
       type(phymeta) :: meta
-      real, pointer :: ptr(:,:)
+      real, pointer :: vptr(:,:)
       integer :: index
    end type phymetaplus
 
@@ -38,11 +43,6 @@ module phygetmetaplus_mod
       module procedure phygetmetaplus_single
       module procedure phygetmetaplus_list
    end interface phygetmetaplus
-
-   real, pointer, save :: busdyn(:,:) => null()
-   real, pointer, save :: busper(:,:) => null()
-   real, pointer, save :: busvol(:,:) => null()
-   real, pointer, save :: busent(:,:) => null()
 
 contains
 
@@ -52,7 +52,7 @@ contains
       implicit none
       !@objective Retreive physic var metadata for first/only matching var
       !@arguments
-      type(phymetaplus), intent(out) :: F_meta    !Physics field metadata 
+      type(phymetaplus), intent(out) :: F_meta    !Physics field metadata
       character(len=*),  intent(in)  :: F_name    !Name of field to retrieve (input, variable or output name)
       character(len=*),  intent(in)  :: F_npath   !Name path to search ['VOI']
       character(len=*),  intent(in)  :: F_bpath   !Bus path to search ['PVD']
@@ -94,7 +94,7 @@ contains
       !*@/
       integer, external :: phygetvarlist2, phygetindx
 
-      integer :: np, bp, v, istat, index, cnt, maxmeta, nmatch, ngetmax, nktot
+      integer :: np, bp, v, istat, index, cnt, maxmeta, nmatch, ngetmax, nktot, niktot
       integer :: param(BUSPAR_MAXPAR)
       real    :: vmin, vmax
       character(len=PHY_MAXNAMELENGTH) :: name, npath, bpath, bus
@@ -106,22 +106,13 @@ contains
       ! ---------------------------------------------------------------------
       F_istat = RMN_ERR
 
-      if (.not.associated(busdyn)) then !# Optimiz to avoid omp critical section
-!$omp critical
-         if (.not.associated(busdyn)) istat = gmm_get('BUSDYN_3d', busdyn)
-         if (.not.associated(busper)) istat = gmm_get('BUSPER_3d', busper)
-         if (.not.associated(busvol)) istat = gmm_get('BUSVOL_3d', busvol)
-         if (.not.associated(busent)) istat = gmm_get('BUSENT_3d', busent)
-!$omp end critical
-      endif
-
       name  = F_name  ; istat = clib_toupper(name)
       npath = F_npath ; istat = clib_toupper(npath)
       bpath = F_bpath ; istat = clib_toupper(bpath)
       maxmeta = min(size(meta_tmp),F_maxmeta)
       if (associated(F_meta)) &
            maxmeta = min(size(F_meta),maxmeta)
-      
+
       !# Loop to search for matching record
       full = .false.
       cnt  = 0
@@ -148,29 +139,31 @@ contains
                oname_v = ' '
                iname_v = ' '
                istat = phygetindx(vlist(v), oname_v, iname_v, bus, index, param, size(param))
-               if (istat < 0) cycle
+               if (istat < 0 .or. index < 1) cycle
 
                ! Record is found - fill metadata structure
                nullify(busptr)
                IF_NOTMAX: if (cnt < maxmeta) then
                   select case(bus)
                   case ('D')
-                     busptr => busdyn
+                     busptr => dynbus
                   case ('P')
-                     busptr => busper
+                     busptr => perbus
                   case ('V')
-                     busptr => busvol
+                     busptr => volbus
                   case ('E')
-                     busptr => busent
+                     busptr => entbus
                   case DEFAULT
                      call msg(MSG_WARNING,'(phygetmetaplus) Unknown bus: '//trim(bus))
+                     cycle
                   end select
                   cnt = cnt+1
                   vmin = transfer(param(BUSPAR_VMIN), vmin)
                   vmax = transfer(param(BUSPAR_VMAX), vmax)
                   nktot = param(BUSPAR_NK) * param(BUSPAR_FMUL) &
                        * (param(BUSPAR_MOSAIC)+1)
-                  meta_tmp(cnt)%ptr   => busptr
+                  niktot = phy_lcl_ni * nktot
+                  meta_tmp(cnt)%vptr  => busptr(index:index-1+niktot,:)
                   meta_tmp(cnt)%index =  index
                   meta_tmp(cnt)%meta%iname  = iname_v
                   meta_tmp(cnt)%meta%oname  = oname_v

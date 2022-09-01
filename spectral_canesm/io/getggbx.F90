@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getggbx(ggpak,name,nf,nlon,nlat,itim,lvl,gg)
+subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !
   !     * jun 20/03 - m.lazare. - convert grid to ordered s-n pairs
   !     *                         with cyclic longitude removed, as
@@ -62,24 +62,25 @@ subroutine getggbx(ggpak,name,nf,nlon,nlat,itim,lvl,gg)
   !     * icom is a shared scm i/o area. it must be large enough
   !     * for an 8 word label followed by a packed gaussian grid.
   !
-  common /icom/ ibuf(8),idat(1)
+  common /icom/ ibuf(8), idat(1)
   common /machtyp/ machine, intsize
   common /mpilat/ ilat
   !-----------------------------------------------------------------------
-  !     * read the field.
-  !     * stop if not found or wrong size is read.
+  ! * Read the field.
+  ! * Stop if it is not found, or if the wrong size is read.
   !
   maxx = ( nlon * nlat + 8) * machine
-  call getfld2(nf,gg,nc4to8("GRID"),itim,name,lvl,ibuf,maxx,ok)
+
+  call getfld2 (nf, gg, nc4to8("GRID"), itim, name, lvl, ibuf, maxx, ok)
   if (.not. ok) then
-    !     * error exit - stop if grid missing or wrong size.
-    write(6,*), "GETGGBX: Failed to access the input grid info!"
-    write(6,6020) itim,name,lvl,nlon,nlat
+    ! * error exit - stop if grid is missing or is the wrong size.
+    write(6,*), "GETGGBX error: Input grid missing or the wrong size!"
+    write(6,6020) itim, name, lvl, nlon, nlat
     call xit('GETGGBX', - 1)
   end if
   !     write(6,6025) ibuf
   if (ibuf(5) /= nlon) then
-    !     * error exit - lons don't match
+    ! * error exit - longitudes don't match
     write(6,*) "GETGGBX: the read in lon count: ", ibuf(5)
     write(6,*) "         doesn't match the desired count: ", nlon
     write(6,6020) itim,name,lvl,nlon,nlat
@@ -101,7 +102,7 @@ subroutine getggbx(ggpak,name,nf,nlon,nlat,itim,lvl,gg)
   !
 
   !-----------------------------------------------------------------------
-6020 format('0GRID',i10,1x,a4,i10,5x,'SIZE',2i6,5x,'NOT FOUND')
+6020 format('getggbx: GRID',i10,1x,a4,i10,5x,'SIZE ',2i6,5x,'NOT FOUND')
 6025 format(1h ,a4,i10,1x,a4,5i6)
 end
 !> \file

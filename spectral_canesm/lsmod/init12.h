@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -122,21 +120,21 @@
 !     *               k.vonsalzen.
 !======================================================================
 !
-!     * initialize selected fields.
+!   * Initialize selected fields.
 !
-tzeroc = 273.16
+  tzeroc = 273.16
 !----------------------------------------------------------------------
-!     * reset farepat if running with fractional glaciers
-!     * and re-define ground properties to those of glaciers
-!     * for this tile.
-!     * note that one just has to redefine the sand for
-!     * the first layer; there is code below to re-define
-!     * the other layers, and tg/thlq/thic, based on this.
+!   * reset farepat if running with fractional glaciers
+!   * and re-define ground properties to those of glaciers
+!   * for this tile.
+!   * note that one just has to redefine the sand for
+!   * the first layer; there is code below to re-define
+!   * the other layers, and tg/thlq/thic, based on this.
 ! ****************************************************************
-!     * note !! ! For now, the code below will only work when
-!     *         running with "general" and "land glacier" tiles,
-!     *         ie ntld=2. to generalize requires more thought
-!     *         and possibly changes to initialization.
+!   * note !! ! For now, the code below will only work when
+!   *         running with "general" and "land glacier" tiles,
+!   *         ie ntld=2. to generalize requires more thought
+!   *         and possibly changes to initialization.
 !*****************************************************************
 !
 !--------------------------------------------------------------
@@ -150,28 +148,26 @@ tzeroc = 273.16
 !     * important !! !! THE USER MUST HAND-CODE CHANGES HERE
 !     *               when tiling changes !! !
 !
-if (ntld > 0) then
   do n = 1,ntld
     farepat(:,n) = flndpak(:)
   end do
-end if
 !
-if (ntlk > 0) then
-  do nt = 1,ntlk
-    n = ntld + nt
-    if(iktnam(nt) == nc4to8(" ULK")) then
-      farepat(:,n)=flkupak(:)
-    else if(iktnam(nt).eq.nc4to8(" RWT")) then
-      farepat(:,n)=(1.-lrinpak(:))*flkrpak(:)
-    else if(iktnam(nt).eq.nc4to8(" RIC")) then
-      farepat(:,n)=lrinpak(:)*flkrpak(:)
-    else
-      call xit('INIT12', - 4)
-    end if
-  end do
+  if (ntlk > 0) then
+     if (iulak > 0) then
+        farepat(:, iulak) = flkupak(:)
+     end if
+     if (irlwt > 0) then
+        farepat(:, irlwt) = (1. - lrinpak(:)) * flkrpak(:)
+     end if
+     if (irlic > 0) then
+        farepat(:, irlic) = lrinpak(:) * flkrpak(:)
+     end if
+     if ((iulak + irlwt + irlic) <= 0) then
+        call xit('INIT12', - 4)
+     end if
   !
-  ldmxpak = 0.
-  lzicpak = 0.
+     ldmxpak = 0.
+     lzicpak = 0.
 #if defined (cslm)
         delupak = 0.
         dtmppak = 0.
@@ -185,17 +181,8 @@ if (ntlk > 0) then
           tlakpak(:,l) = 0.
         end do
 #endif
-#if defined (flake)
-        lshppak = 0.
-        ltavpak = 0.
-        lticpak = 0.
-        ltmxpak = 0.
-        ltsnpak = 0.
-        ltwbpak = 0.
-        lzsnpak = 0.
-#endif
-  where (flkupak /= 0.)
-    lzicpak = luimpak/913.
+     where (flkupak /= 0.)
+        lzicpak = luimpak/913.
 #if defined (cslm)
           nlklpak = real(nint(hlakpak/0.50))    ! delzlk=0.5
           delupak = 0.
@@ -214,17 +201,7 @@ if (ntlk > 0) then
                 ((t0lkpak(:) - tfrez) - 3.9816))/rhompak(:)
           gredpak(:) = grav * abs(rhow - rhompak(:))/rhow
 #endif
-#if defined (flake)
-          hlakpak = min(hlakpak,60.)
-          ldmxpak = min(0.25 * hlakpak,10.)
-          lshppak = 0.5              ! the value used for c_t_min in flake.
-          ltavpak = 283.15
-          lticpak = 273.15
-          ltmxpak = 283.15
-          ltsnpak = 273.15
-          ltwbpak = 283.15
-#endif
-  end where
+     end where
 #if defined (cslm)
 !
 !       * abort conditions for cslm.
@@ -247,45 +224,40 @@ if (ntlk > 0) then
           end if
         end do
 #endif
-end if ! ntlk>0
+  end if ! ntlk>0
 !
-do nt = 1,ntwt
-  n = ntld + ntlk + nt
-  if (ntwt > 1) then
-    if (iwtnam(nt) == nc4to8(" WAT")) then
-      farepat(:,n) = (1. - sicnpak(:)) * &
+  if (iowat > 0) then
+     farepat(:, iowat) = (1. - sicnpak(:)) * &
                            (1. - flndpak(:) - flkupak(:) - flkrpak(:))
-    else if (iwtnam(nt) == nc4to8(" SIC")) then
-      farepat(:,n) = sicnpak(:) * &
+  end if
+  if (iosic > 0) then
+     farepat(:, iosic) = sicnpak(:) * &
                            (1. - flndpak(:) - flkupak(:) - flkrpak(:))
-    else
+  end if
+  if ((iowat + iosic) <= 0) then
       call xit('INIT12', - 1)
-    end if
-  else
+  end if
+  if (ntwt <= 1) then
     call xit('INIT12', - 2)
   end if
-end do
 !--------------------------------------------------------------
 !     * the following code can be used as a template in case
 !     * running with glaciers as a tile. it might require
 !     * further modifications.
 !
 !     if (ntld>1) then
-!       do n=1,ntld
-!         if (iltnam(n)==nc4to8(" GIC"))    then
-!            farepat(:,n)=gicnpak*flndpak
-!            sandpat(:,n,:)=-4.
-!            fcanpat(:,n,:)=0.
-!            snopat (:,n)=min(snopat(:,n),60.)
-!         else
-!            if (ntld==2)                   then
-!              farepat(:,n)=(1.-gicnpak)*flndpak
-!            else
-!              CALL XIT('INIT12',-1)
-!            end if
+!        if (ilgic > 0) then
+!            farepat(:,ilgic)=gicnpak*flndpak
+!            sandpat(:,ilgic,:)=-4.
+!            fcanpat(:,ilgic,:)=0.
+!            snopat (:,ilgic)=min(snopat(:,ilgic), 60.)
 !         end if
-!       end do
-!     end if
+!         if (ntld==2)                   then
+!            farepat(:,ntld)=(1.-gicnpak)*flndpak
+!         end if
+!      else
+!         CALL XIT('INIT12',-1)
+!      end if
 !-------------------------------------------------------------
 !
 where (sandpat(:,1,1) == - 4. .and. snopak > 60.) snopak = 60.
@@ -678,39 +650,36 @@ call pkzeros2(zdetpak,ijpak,ilev)
 call pkzeros2(clcvpak,ijpak,ilev)
 call pkzeros2(qwf0pal,ijpak,ilev)
 call pkzeros2(qwfmpal,ijpak,ilev)
-
-#if defined (agcm_ctem)
 !
-!     * time varying.
+! * time varying CTEM.
 !
-      soilcpat  = 0.
-      litrcpat  = 0.
-      rootcpat  = 0.
-      stemcpat  = 0.
-      gleafcpat = 0.
-      bleafcpat = 0.
-      fallhpat  = 0.
-      posphpat  = 0.
-      leafspat  = 0.
-      growtpat  = 0.
-      lastrpat  = 0.
-      lastspat  = 0.
-      thisylpat = 0.
-      stemhpat  = 0.
-      roothpat  = 0.
-      tempcpat  = 0.
-      ailcbpat  = 0.
-      bmasvpat  = 0.
-      veghpat   = 0.
-      rootdpat  = 0.
+soilcpat  = 0.
+litrcpat  = 0.
+rootcpat  = 0.
+stemcpat  = 0.
+gleafcpat = 0.
+bleafcpat = 0.
+fallhpat  = 0.
+posphpat  = 0.
+leafspat  = 0.
+growtpat  = 0.
+lastrpat  = 0.
+lastspat  = 0.
+thisylpat = 0.
+stemhpat  = 0.
+roothpat  = 0.
+tempcpat  = 0.
+ailcbpat  = 0.
+bmasvpat  = 0.
+veghpat   = 0.
+rootdpat  = 0.
 !
-      prefpat   = 0.
-      newfpat   = 0.
+prefpat   = 0.
+newfpat   = 0.
 !
-      cvegpat   = 0.
-      cdebpat   = 0.
-      chumpat   = 0.
-#endif
+cvegpat   = 0.
+cdebpat   = 0.
+chumpat   = 0.
 
 sfrcpal = 1.
 qsrcrat = 1.
@@ -773,44 +742,9 @@ end do
       oircpak = yna
       call pkzeros2(svvbpak,ijpak,ilev)
       psvvpak = yna
-      call pkzeros2(qgvbpak,ijpak,ilev)
-      call pkzeros2(qdvbpak,ijpak,ilev)
-      call pkzeros2(ogvbpak,ijpak,ilev)
-      do isi = 1,isaintt
-        call pkzeros2(pnvbpak(1,1,isi),ijpak,ilev)
-        call pkzeros2(qnvbpak(1,1,isi),ijpak,ilev)
-        call pkzeros2(onvbpak(1,1,isi),ijpak,ilev)
-        do k = 1,kintt
-          call pkzeros2(psvbpak(1,1,isi,k),ijpak,ilev)
-          call pkzeros2(qsvbpak(1,1,isi,k),ijpak,ilev)
-          call pkzeros2(osvbpak(1,1,isi,k),ijpak,ilev)
-        end do
-      end do
       do isf = 1,nrmfld
         call pkzeros2(svmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(ogmbpak(1,1,isf),ijpak,ilev)
         call pkzeros2(svcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qgcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(qdcbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(ogcbpak(1,1,isf),ijpak,ilev)
-        do isi = 1,isaintt
-          call pkzeros2(pnmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(qnmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(onmbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(pncbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(qncbpak(1,1,isi,isf),ijpak,ilev)
-          call pkzeros2(oncbpak(1,1,isi,isf),ijpak,ilev)
-          do k = 1,kintt
-            call pkzeros2(psmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(qsmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(osmbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(pscbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(qscbpak(1,1,isi,k,isf),ijpak,ilev)
-            call pkzeros2(oscbpak(1,1,isi,k,isf),ijpak,ilev)
-          end do
-        end do
       end do
       do isf = 1,kextt
         call pkzeros2(devbpak(1,1,isf),ijpak,ilev)
@@ -858,6 +792,19 @@ end do
       call pkzeros2(f2ocpak,ijpak,ilev)
 #endif
 #endif
+    if (switch_gas_chem) then
+      call pkzeros2 (wflxpak, ijpak,  nwflx)
+      call pkzeros2 (vddppak, ijpak,  nvdep)
+      call pkzeros2 (elnipak, ijpak,      1)
+      call pkzeros2 (elcgpak, ijpak,      1)
+      call pkzeros2 (elccpak, ijpak,      1)
+      call pkzeros2 (chdgpak, ijpak, nchdg*ilev)
+      call pkzeros2 (csadpak, ijpak, 2*ilev)
+      call pkzeros2 (avsppak, ijpak,      1)
+      call pkzeros2 (chltpak, ijpak,  ntrac)
+      call pkzeros2 (chlspak, ijpak,  ntrac)
+      call pkzeros2 (cmhfpak, ijpak,   ilev)
+    endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

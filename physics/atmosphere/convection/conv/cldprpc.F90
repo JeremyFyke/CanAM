@@ -11,8 +11,8 @@
 subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                    hmn,hsat,alpha,shat,ql, &
                    euo,edo,dzo,duo,mdo,eps0o, &
-                   jb,lel,jt,mx,j0,jd,wrk,itrphs, &
-                   ilev,ilg,il1g,il2g,c0fac,rd,grav,cp,msg)
+                   jb,lel,jt,mx,j0,jd,wrk, &
+                   ilev,ilg,il1g,il2g,c0fac,msg)
   !
   !     * feb 02/2017 - m.lazare.    loop 378 modified to support bounds
   !     *                            array checking explicitly.
@@ -42,60 +42,20 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !     *                              for reduced cloud forcing in tropics.
   !     * dec 12/2005 - m.lazare/    previous version cldprp9 for gcm15d:
   !     *               k.vonsalzen.
+  use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, rw1, rw2, rw3
   use phys_parm_defs, only : ap_weight, &
                              ap_fmax
 
   implicit none
-  real :: a
-  real :: ai
-  real :: aw
-  real :: b
-  real :: beta
-  real :: bi
-  real :: bw
-  real :: c0
   real, intent(in) :: c0fac
-  real, intent(in) :: cp
-  real :: ddrat
-  real :: eps1
-  real :: eps2
-  real :: epslim
-  real :: estref
-  real :: estu
-  real :: etmp
-  real :: fac
-  real, intent(in) :: grav
-  integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: itrphs
-  integer :: j
-  integer :: k
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg
-  real :: one
-  real :: qstu
-  real :: ratio
-  real, intent(in) :: rd
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rrl
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: slp
-  real :: t2s
-  real :: tfreez
-  real :: ttt
-  real :: weight
-  real :: zeps
   !
   !     * i/o fields:
   !
-
-
   real, intent(in)  , dimension(ilg,ilev) :: q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
   real, intent(in)  , dimension(ilg,ilev) :: t !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: p !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
@@ -120,7 +80,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, intent(inout)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: edo !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: dzo !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: dzo   !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
 
@@ -137,6 +97,22 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   !     * internal work fields:
   !
+  real :: beta
+  real :: c0
+  real :: ddrat
+  real :: epslim
+  real :: estref
+  real :: estu
+  real :: etmp
+  real :: fac
+  integer :: il
+  integer :: j
+  integer :: k
+  real :: qstu
+  real :: ratio
+  real :: ttt
+  real :: weight
+  real :: zeps
   !
   !     *** the following must be promoted for accuracy !! ! *********
   real*8, dimension(ilg,ilev) :: iprm
@@ -155,7 +131,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real*8, dimension(ilg)      :: hmax
   real*8, dimension(ilg)      :: zuef
   real*8  :: fmax
-  real*8  :: zero
 
   !     ************************************************************
   !
@@ -200,13 +175,8 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  common /eps   / a,b,eps1,eps2
-  common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
-  !
-  !     * parameters used in new saturation vapour pressure formulation.
-  !
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  real*8, parameter :: zero = 0.
+  real  , parameter :: one = 1.
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water.
@@ -214,10 +184,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: esw
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   !
-  data rrl     / 2.501e6/
-  data zero    / 0.     /
-  data one     / 1.     /
-  data fmax    / 0.0002 /
   fmax = ap_fmax
   weight = ap_weight
   !----------------------------------------------------------------------
@@ -266,10 +232,10 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       else
         qst(il,k) = q(il,k)
       end if
-      gamma(il,k) = qst(il,k) * (1. + qst(il,k)/eps1) * eps1 * rrl &
-                    /(rd * t(il,k) ** 2) * rrl/cp
-      hmn (il,k) = cp * t(il,k) + grav * z(il,k) + rrl * q  (il,k)
-      hsat(il,k) = cp * t(il,k) + grav * z(il,k) + rrl * qst(il,k)
+      gamma(il,k) = qst(il,k) * (1. + qst(il,k)/eps1) * eps1 * hv &
+                    /(rgas * t(il,k) ** 2) * hv/cpres
+      hmn (il,k) = cpres * t(il,k) + grav * z(il,k) + hv * q  (il,k)
+      hsat(il,k) = cpres * t(il,k) + grav * z(il,k) + hv * qst(il,k)
       hu(il,k) = hmn(il,k)
     end do
   end do ! loop 50
@@ -281,7 +247,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
     totpcp(il)  = 0.
     totevp(il)  = 0.
     dz(il,ilev) = zf(il,ilev)
-    rl(il) = rrl
+    rl(il) = hv
     jt(il) = lel(il)
     eps0(il) = 0.
     alfa(il) = 0.
@@ -311,7 +277,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                          * gamma(il,k - 1) * gamma(il,k)/(gamma(il,k - 1) - gamma(il,k))
         end if
       end if
-      hsthat(il,k) = cp * shat(il,k) + rrl * qsthat(il,k)
+      hsthat(il,k) = cpres * shat(il,k) + hv * qsthat(il,k)
     end do
   end do ! loop 100
   !
@@ -549,10 +515,10 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
           .and. jd(il) < jb(il)) then
         !         sd(il,k) = shat(il,k)
         !    1             +              (hd(il,k)-hsthat(il,k))/
-        !    2               (cp    *(1.+gamhat(il,k)))
+        !    2               (cpres    *(1.+gamhat(il,k)))
         qds(il,k) = qsthat(il,k) &
                     + gamhat(il,k) * (hd(il,k) - hsthat(il,k))/ &
-                    (rrl * (1. + gamhat(il,k)))
+                    (hv * (1. + gamhat(il,k)))
       end if
     end do
   end do ! loop 670
@@ -565,7 +531,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                      + dz(il,j)/mu(il,j) * (eu(il,j) - du(il,j)) * s(il,j)
           qu(il,j) = mu(il,j + 1)/mu(il,j) * qu(il,j + 1) &
                      + dz(il,j)/mu(il,j) * (eu(il,j) * q(il,j) - du(il,j) * qst(il,j))
-          tu(il) = su(il,j) - grav/cp * zf(il,j)
+          tu(il) = su(il,j) - grav/cpres * zf(il,j)
           etmp = esw(tu(il))
           estref = p(il,j) * (1. - epslim)/(1. - epslim * eps2)
           if (etmp < estref) then
@@ -587,15 +553,15 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (eps0(il) > 0.) then
         if (j == jb(il)) then
           qu(il,j) = q(il,mx(il))
-          su(il,j) = (hu(il,j) - rrl * qu(il,j))/cp
+          su(il,j) = (hu(il,j) - hv * qu(il,j))/cpres
         end if
         if (j > jt(il) .and. j <= nint(jlcl(il))) then
           su(il,j) = shat(il,j) &
                      +              (hu(il,j) - hsthat(il,j))/ &
-                     (cp    * (1. + gamhat(il,j)))
+                     (cpres    * (1. + gamhat(il,j)))
           qu(il,j) = qsthat(il,j) &
                      + gamhat(il,j) * (hu(il,j) - hsthat(il,j))/ &
-                     (rrl * (1. + gamhat(il,j)))
+                     (hv * (1. + gamhat(il,j)))
         end if
       end if
     end do
@@ -606,7 +572,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (eps0(il) > 0.) then
         if (j > jt(il) .and. j < jb(il)) then
           cu(il,j) = ((mu(il,j) * su(il,j) - mu(il,j + 1) * su(il,j + 1))/dz(il,j) &
-                     - (eu(il,j) - du(il,j)) * s(il,j))/(rrl/cp)
+                     - (eu(il,j) - du(il,j)) * s(il,j))/(hv/cpres)
         end if
       end if
     end do
@@ -618,7 +584,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (j >= jt(il) .and. j < jb(il) .and. eps0(il) > 0. &
           .and. mu(il,j) >= 0.0) then
         fac = max(t(il,jb(il)) - t(il,j),0.)/ &
-              max(t(il,jb(il)) - tfreez, one)
+              max(t(il,jb(il)) - t1s, one)
         c0 = c0fac * min(fac ** 2,one)
         denom(il) = (mu(il,j) + dz(il,j) * beta * du(il,j) &
                     + dz(il,j) * c0 * (beta * mu(il,j) + (1. - beta) * mu(il,j + 1)) * beta)
@@ -641,7 +607,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
     do il = il1g,il2g
       if (eps0(il) > 0. .and. j == jd(il)) then
         qd(il,j) = qds(il,j) - ddrat * (qds(il,j) - q(il,j - 1))
-        sd(il,j) = (hd(il,j) - rrl * qd(il,j) )/cp
+        sd(il,j) = (hd(il,j) - hv * qd(il,j) )/cpres
       end if
     end do
   end do ! loop 850
@@ -651,7 +617,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if ((j >= jd(il) .and. j < jb(il)) .and. eps0(il) > 0. &
           .and. jd(il) < jb(il)) then
         qd(il,j + 1) = qds(il,j + 1) - ddrat * (qds(il,jd(il)) - qd(il,jd(il)))
-        sd(il,j + 1) = (hd(il,j + 1) - rrl * qd(il,j + 1))/cp
+        sd(il,j + 1) = (hd(il,j + 1) - hv * qd(il,j + 1))/cpres
         totevp(il) = totevp(il) - dz(il,j) * ed(il,j) * q(il,j)
       end if
     end do
@@ -717,7 +683,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   end do ! loop 975
   !
   return
-end
+end subroutine cldprpc
 
 !> \file
 !! \section sec_theory Theoretical basis

@@ -22,7 +22,7 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !< Variable description\f$[units]\f$
   integer, intent(in) :: l !< Variable description\f$[units]\f$
-  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer, intent(in) , dimension(nstations) :: stn_loc !< Variable description\f$[units]\f$
   integer, intent(in) :: nstations !< Variable description\f$[units]\f$
   integer, intent(in) :: nusite !< Variable description\f$[units]\f$
@@ -54,7 +54,6 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer :: istat !<
 
   real :: ptoit !<
-  real :: moist !<
   integer :: lonsl !<
   integer :: nlat !<
   integer :: ilev !<
@@ -64,7 +63,7 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer :: lay !<
   integer :: ipio_loc !<
 
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode

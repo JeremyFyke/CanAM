@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -109,7 +107,7 @@
 #if defined isavdts
 !     * if at a new day boundary (nsecs=0), redefine "IMDH" to be
 !     * in format "MMDD24"(where "DD" is the previous day), using
-!     * INFORMATION FROM PREVIOUS STEPS' "IMDH" (STORED IN "IMDHO"
+!     * information from previous steps "IMDH" (STORED IN "IMDHO"
 !     * defined just before call to gcmtym2). this will be applied
 !     * in the ensuing routines through the "KEEPTIM" common block
 !     * and "IMDH" will be reset back at the end of this common deck.
@@ -120,20 +118,18 @@
          imdh=imdo*100 + 24
       end if
 #endif
-#if defined (agcm_ctem)
 !
-!     * define time label for ctem restart and output files.
-!     * save ctem output.
+!* define time label for ctem restart and output files.
+!* save ctem output.
 !
-      iymd = iyearo*10000+imdho/100
-      if (lsday) then
+ iymd = iyearo*10000+imdho/100
+ if (lsday) then
 #include "save_ctem.h"
-      end if
-#endif
-
-!     * save screen level fields on file nupr every isday steps.
-
-if (lsday) then
+ end if
+!
+!     * save screen level fields on file nupr every israd steps.
+!
+if (lsrad) then
   k=kount
   call putgg(srhnpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SRHN") &
                      , 1,gll,wrks)
@@ -149,6 +145,13 @@ if (lsday) then
                      , 1,gll,wrks)
   call putgg(swxvpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWXV") &
                      , 1,gll,wrks)
+  do ij=1,ijpak
+     srhnpak(ij)=+1.0e+38
+     srhxpak(ij)=-1.0e+38
+     stmxpak(ij)=-1.0e+38
+     stmnpak(ij)=+1.0e+38
+     swxpak(ij)=-1.0e+38
+  end do
 end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
@@ -336,16 +339,14 @@ if (ls3hr) then
   call putgg(gtpal,lon1,ilat,khem,npgg,k,nu3hr, &
                     nc4to8(" GTI"),1,gll,wrks)
 
-#if defined (agcm_ctem)
-         call putgg(cfgppal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFGP"),1,gll,wrks)
-         call putgg(cfrvpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRV"),1,gll,wrks)
-         call putgg(cfrhpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRH"),1,gll,wrks)
-         call putgg(cfrdpal,lon1,ilat,khem,npgg,k,nu3hr, &
-                 nc4to8("CFRD"),1,gll,wrks)
-#endif
+  call putgg(cfgppal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFGP"),1,gll,wrks)
+  call putgg(cfrvpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRV"),1,gll,wrks)
+  call putgg(cfrhpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRH"),1,gll,wrks)
+  call putgg(cfrdpal,lon1,ilat,khem,npgg,k,nu3hr, &
+             nc4to8("CFRD"),1,gll,wrks)
 
 end if ! ls3hr
 !
@@ -378,7 +379,7 @@ if (lsbeg) then
   !        call pkzeros2(bwglpal,ijpak,   1)    ! zeroed out after normalizing bwgo
   !
   do n=1,ntrac
-    if (itrsrf(n)/=0) then
+    if (modl_tracers(n)%srf/=0) then
       call name2(nam,'XS',n)
       call putgg(xsfxpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam, &
                         1,gll,wrks)
@@ -524,12 +525,12 @@ if (lsgg) then
   end do
   !
 #if defined xtrals
-         do l=1,ilev
-            call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("RAIN"),lh(l),gll,wrks)
-            call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                 nc4to8("SNOW"),lh(l),gll,wrks)
-         end do
+    do l=1,ilev
+      call putgg(rainpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("RAIN"),lh(l),gll,wrks)
+      call putgg(snowpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                        nc4to8("SNOW"),lh(l),gll,wrks)
+  end do
 #endif
   !
 #if (defined(pla) && defined(pam))
@@ -604,6 +605,22 @@ if (lshf) then
   call pkzeros2(plhfpak,ijpak,   1)
   call pkzeros2(pshfpak,ijpak,   1)
 end if
+
+if (switch_gas_chem) then
+! * Save hourly chemistry mixing ratios from lowest model layer.
+
+  if (mod(nsecs,3600) == 0) then
+    k = kount
+    call putgg (schmpak,lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("O3LL"),1,gll,wrks)
+
+    do n=1,nvdep
+      call name2 (nam,'VD',n)
+      call putgg (vddppak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+    enddo
+  endif
+endif
+
 
 !     * save monthly-saved fields on file nupr every ismon steps.
 
@@ -1048,25 +1065,6 @@ if (lsrad) then
           pilpak =0.
           qflpak =0.
 #endif
-#if defined (flake)
-!
-!        * sampled fields.
-!
-          call putgg(lshppak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LSHP"),1,gll,wrks)
-          call putgg(ltavpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTAV"),1,gll,wrks)
-          call putgg(lticpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTIC"),1,gll,wrks)
-          call putgg(ltmxpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTMX"),1,gll,wrks)
-          call putgg(ltsnpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTSN"),1,gll,wrks)
-          call putgg(ltwbpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LTWB"),1,gll,wrks)
-          call putgg(lzsnpak,lon1,ilat,khem,npgg,k,nupr, &
-                  nc4to8("LZSN"),1,gll,wrks)
-#endif
 #if defined xtraconv
 !
           call putgg(capepak,lon1,ilat,khem,npgg,k,nupr,nc4to8("CAPE") &
@@ -1117,8 +1115,6 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(doxdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DOXD") &
                           ,1,gll,wrks)
-          call putgg(esdpak ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ESD") &
-                          ,1,gll,wrks)
           call putgg(esfspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ESFS") &
                           ,1,gll,wrks)
           call putgg(eaispak,lon1,ilat,khem,npgg,k,nupr,nc4to8("EAIS") &
@@ -1155,15 +1151,12 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wdd4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD4") &
                           ,1,gll,wrks)
-          call putgg(wdl4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL4") &
-                          ,1,gll,wrks)
           call putgg(wds4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS4") &
                           ,1,gll,wrks)
 !
           call pkzeros2(dd4pak,ijpak,   1)
           call pkzeros2(dox4pak,ijpak,   1)
           call pkzeros2(doxdpak,ijpak,   1)
-          call pkzeros2(esdpak, ijpak,   1)
           call pkzeros2(esfspak,ijpak,   1)
           call pkzeros2(eaispak,ijpak,   1)
           call pkzeros2(estspak,ijpak,   1)
@@ -1182,28 +1175,9 @@ if (lsrad) then
           call pkzeros2(esvepak,ijpak,   1)
           call pkzeros2(noxdpak,ijpak,   1)
           call pkzeros2(wdd4pak,ijpak,   1)
-          call pkzeros2(wdl4pak,ijpak,   1)
           call pkzeros2(wds4pak,ijpak,   1)
 #ifndef pla
-          call putgg(slo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLO3") &
-                          ,1,gll,wrks)
-          call putgg(slhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLHP") &
-                          ,1,gll,wrks)
-          call putgg(sso3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSO3") &
-                          ,1,gll,wrks)
-          call putgg(sshppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSHP") &
-                          ,1,gll,wrks)
-          call putgg(wds6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS6") &
-                          ,1,gll,wrks)
-          call putgg(sdo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDO3") &
-                          ,1,gll,wrks)
-          call putgg(sdhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDHP") &
-                          ,1,gll,wrks)
           call putgg(dd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DD6") &
-                          ,1,gll,wrks)
-          call putgg(wdl6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL6") &
-                          ,1,gll,wrks)
-          call putgg(wdd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD6") &
                           ,1,gll,wrks)
           call putgg(dddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDD") &
                           ,1,gll,wrks)
@@ -1213,13 +1187,19 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(ddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8(" DDS") &
                           ,1,gll,wrks)
-          call putgg(wdldpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLD") &
+          call putgg(sdhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDHP") &
                           ,1,gll,wrks)
-          call putgg(wdlbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLB") &
+          call putgg(sdo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SDO3") &
                           ,1,gll,wrks)
-          call putgg(wdlopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLO") &
+          call putgg(slo3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLO3") &
                           ,1,gll,wrks)
-          call putgg(wdlspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLS") &
+          call putgg(slhppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLHP") &
+                          ,1,gll,wrks)
+          call putgg(sshppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSHP") &
+                          ,1,gll,wrks)
+          call putgg(sso3pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SSO3") &
+                          ,1,gll,wrks)
+          call putgg(wdd6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDD6") &
                           ,1,gll,wrks)
           call putgg(wdddpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDD") &
                           ,1,gll,wrks)
@@ -1229,6 +1209,8 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wddspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDDS") &
                           ,1,gll,wrks)
+          call putgg(wds6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDS6") &
+                          ,1,gll,wrks)
           call putgg(wdsdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSD") &
                           ,1,gll,wrks)
           call putgg(wdsbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSB") &
@@ -1237,45 +1219,60 @@ if (lsrad) then
                           ,1,gll,wrks)
           call putgg(wdsspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDSS") &
                           ,1,gll,wrks)
+          call putgg(wdl4pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL4") &
+                          ,1,gll,wrks)
+          call putgg(wdl6pak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDL6") &
+                          ,1,gll,wrks)
+          call putgg(wdldpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLD") &
+                          ,1,gll,wrks)
+          call putgg(wdlbpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLB") &
+                          ,1,gll,wrks)
+          call putgg(wdlopak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLO") &
+                          ,1,gll,wrks)
+          call putgg(wdlspak,lon1,ilat,khem,npgg,k,nupr,nc4to8("WDLS") &
+                          ,1,gll,wrks)
 !
           do l=1,ilev
+              call putgg(phdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                   nc4to8(" PHD"),lh(l),gll,wrks)
               call putgg(phlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8(" PHL"),lh(l),gll,wrks)
               call putgg(phspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8(" PHS"),lh(l),gll,wrks)
-              call putgg(phdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8(" PHD"),lh(l),gll,wrks)
-  end do ! loop 540
+          end do ! loop 540
 !
-          call pkzeros2(slo3pak,ijpak,   1)
-          call pkzeros2(slhppak,ijpak,   1)
-          call pkzeros2(sso3pak,ijpak,   1)
-          call pkzeros2(sshppak,ijpak,   1)
-          call pkzeros2(wds6pak,ijpak,   1)
-          call pkzeros2(sdo3pak,ijpak,   1)
-          call pkzeros2(sdhppak,ijpak,   1)
           call pkzeros2(dd6pak,ijpak,   1)
-          call pkzeros2(wdl6pak,ijpak,   1)
-          call pkzeros2(wdd6pak,ijpak,   1)
           call pkzeros2(dddpak ,ijpak,   1)
           call pkzeros2(ddbpak ,ijpak,   1)
           call pkzeros2(ddopak ,ijpak,   1)
           call pkzeros2(ddspak ,ijpak,   1)
-          call pkzeros2(wdldpak,ijpak,   1)
-          call pkzeros2(wdlbpak,ijpak,   1)
-          call pkzeros2(wdlopak,ijpak,   1)
-          call pkzeros2(wdlspak,ijpak,   1)
+          call pkzeros2(sdhppak,ijpak,   1)
+          call pkzeros2(sdo3pak,ijpak,   1)
+          call pkzeros2(slo3pak,ijpak,   1)
+          call pkzeros2(slhppak,ijpak,   1)
+          call pkzeros2(sshppak,ijpak,   1)
+          call pkzeros2(sso3pak,ijpak,   1)
+          call pkzeros2(wdd6pak,ijpak,   1)
           call pkzeros2(wdddpak,ijpak,   1)
           call pkzeros2(wddbpak,ijpak,   1)
           call pkzeros2(wddopak,ijpak,   1)
           call pkzeros2(wddspak,ijpak,   1)
-          call pkzeros2(wdsdpak,ijpak,   1)
+          call pkzeros2(wds6pak,ijpak,   1)
           call pkzeros2(wdsbpak,ijpak,   1)
+          call pkzeros2(wdsdpak,ijpak,   1)
           call pkzeros2(wdsopak,ijpak,   1)
           call pkzeros2(wdsspak,ijpak,   1)
+          call pkzeros2(wdl4pak,ijpak,   1)
+          call pkzeros2(wdl6pak,ijpak,   1)
+          call pkzeros2(wdldpak,ijpak,   1)
+          call pkzeros2(wdlbpak,ijpak,   1)
+          call pkzeros2(wdlopak,ijpak,   1)
+          call pkzeros2(wdlspak,ijpak,   1)
 #endif
 #endif
 #if defined (xtradust)
+          call putgg(esdpak ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" ESD") &
+                          ,1,gll,wrks)
           call putgg(duwdpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUWD") &
                           ,1,gll,wrks)
           call putgg(dustpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("DUST") &
@@ -1301,6 +1298,7 @@ if (lsrad) then
           call putgg(smfrpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("SMFR") &
                           ,1,gll,wrks)
 !
+          call pkzeros2(esdpak, ijpak,   1)
           call pkzeros2(duwdpak,ijpak,   1)
           call pkzeros2(dustpak,ijpak,   1)
           call pkzeros2(duthpak,ijpak,   1)
@@ -1675,6 +1673,60 @@ if (lsrad) then
           end do
 #endif
 #endif
+
+if (switch_gas_chem) then
+  do n = 1, nwflx
+    call name2 (nam, 'WF', n)
+    call putgg (wflxpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+
+  call putgg (elnipak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELNI"),1,gll,wrks)
+  call putgg (elcgpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELCG"),1,gll,wrks)
+  call putgg (elccpak,lon1,ilat,khem,npgg,k,nupr,nc4to8("ELCC"),1,gll,wrks)
+
+  do n = 1, nchdg
+    call name2 (nam,'CH',n)
+    do l = 1, ilev
+      call putgg(chdgpak(1,l,n),lon1,ilat,khem,npgg,k,nupr,nam,lh(l),gll,wrks)
+    enddo
+  enddo
+
+  do l=1,ilev
+    call putgg (csadpak(1,l,1),lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("CSD1"),lh(l),gll,wrks)
+  enddo
+
+  do l=1,ilev
+    call putgg (csadpak(1,l,2),lon1,ilat,khem,npgg,k,nupr,  &
+                  nc4to8("CSD2"),lh(l),gll,wrks)
+  enddo
+
+  call putgg (avsppak,lon1,ilat,khem,npgg,k,nupr,  &
+                nc4to8("AVSP"),1,gll,wrks)
+
+! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
+! but only the first 20 are currently used. See the CHDIAG subroutine
+! for how they are filled.
+
+  do n = 1, 20
+    call name2 (nam, 'LT', n)
+    call putgg (chltpak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+  do n = 1, 20
+    call name2 (nam, 'LS', n)
+    call putgg (chlspak(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1,gll,wrks)
+  enddo
+
+  call pkzeros2 (wflxpak,ijpak,nwflx)
+  call pkzeros2 (elnipak,ijpak,    1)
+  call pkzeros2 (elcgpak,ijpak,    1)
+  call pkzeros2 (elccpak,ijpak,    1)
+  call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
+  call pkzeros2 (avsppak,ijpak,    1)
+  call pkzeros2 (chltpak,ijpak,ntrac)
+  call pkzeros2 (chlspak,ijpak,ntrac)
+endif
+!
 #if defined xtrals
 !
           do l=1,ilev
@@ -1700,10 +1752,14 @@ if (lsrad) then
                       nc4to8("MLTS"),lh(l),gll,wrks)
               call putgg(raclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("RACL"),lh(l),gll,wrks)
+	          call putgg(rainpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("RACC"),lh(l),gll,wrks)
               call putgg(sacipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACI"),lh(l),gll,wrks)
               call putgg(saclpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8("SACL"),lh(l),gll,wrks)
+	          call putgg(snowpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                      nc4to8("SACC"),lh(l),gll,wrks)
               call putgg(subpak (1,l),lon1,ilat,khem,npgg,k,nupr, &
                       nc4to8(" SUB"),lh(l),gll,wrks)
               call putgg(sedipak(1,l),lon1,ilat,khem,npgg,k,nupr, &
@@ -1774,8 +1830,10 @@ if (lsrad) then
           call pkzeros2(mltipak,ijpak,ilev)
           call pkzeros2(mltspak,ijpak,ilev)
           call pkzeros2(raclpak,ijpak,ilev)
+          call pkzeros2(rainpak,ijpak,ilev)
           call pkzeros2(sacipak,ijpak,ilev)
           call pkzeros2(saclpak,ijpak,ilev)
+          call pkzeros2(snowpak,ijpak,ilev)
           call pkzeros2(subpak, ijpak,ilev)
           call pkzeros2(sedipak,ijpak,ilev)
           call pkzeros2(rliqpak,ijpak,ilev)
@@ -2856,29 +2914,45 @@ if (lsrad) then
           call pkzeros2(w110_ext_gcm_sa_pak,ijpak,ilev)
       end if ! ivtau
 #endif
-end if
+endif
 !
 !     * save gwd diagnostic fields under control of switch.
 !
-if (lsinst_extragwd) then
-  kk = kount_inst_extragwd
-  do l=1,ilev
-    call putgg(ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOX"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("FTOY"),lhb(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOX"),lh(l),gll,wrks)
-  end do
-  do l=1,ilev
-    call putgg(tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr, &
-                     nc4to8("TDOY"),lh(l),gll,wrks)
-  end do
-end if
+      if (lsinst_extragwd) then
+        kk = kount_inst_extragwd
+        do l=1,ilev
+          call putgg( ftoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOX"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTOY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdoypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDOY"),lh(l),gll,wrks)
+        enddo
+# if defined mam
+        do l=1,ilev
+          call putgg( ftnepak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNE"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnwpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNW"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( ftnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("FTNY"),lhb(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnxpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNX"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( tdnypak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("TDNY"),lh(l),gll,wrks)
+        enddo
+        do l=1,ilev
+          call putgg( rhogpak(1,l),lon1,ilat,khem,npgg,kk,nupr,nc4to8("RHOG"),lh(l),gll,wrks)
+        enddo
+# endif
+      endif
 
 #if defined rad_flux_profs
 !     * save lw/sw all-sky/clear-sky up/down radiative fluxes at every model
@@ -2890,30 +2964,30 @@ end if
 
           !--- upward all-sky shortwave flux
           call putgg(fsaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSAU"),lr(l),gll,wrks)
+                           nc4to8("FSAU"),lrp(l),gll,wrks)
           !--- downward all-sky shortwave flux
           call putgg(fsadpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSAD"),lr(l),gll,wrks)
+                           nc4to8("FSAD"),lrp(l),gll,wrks)
           !--- upward all-sky longwave flux
           call putgg(flaupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLAU"),lr(l),gll,wrks)
+                           nc4to8("FLAU"),lrp(l),gll,wrks)
           !--- downward all-sky longwave flux
           call putgg(fladpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLAD"),lr(l),gll,wrks)
+                           nc4to8("FLAD"),lrp(l),gll,wrks)
 
 
           !--- upward clear-sky shortwave flux
           call putgg(fscupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSCU"),lr(l),gll,wrks)
+                           nc4to8("FSCU"),lrp(l),gll,wrks)
           !--- downward clear-sky shortwave flux
           call putgg(fscdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FSCD"),lr(l),gll,wrks)
+                           nc4to8("FSCD"),lrp(l),gll,wrks)
           !--- upward clear-sky longwave flux
           call putgg(flcupak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLCU"),lr(l),gll,wrks)
+                           nc4to8("FLCU"),lrp(l),gll,wrks)
           !--- downward clear-sky longwave flux
           call putgg(flcdpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                           nc4to8("FLCD"),lr(l),gll,wrks)
+                           nc4to8("FLCD"),lrp(l),gll,wrks)
 
        end do ! l
 
@@ -2959,43 +3033,43 @@ end if
             !--- upward all-sky shortwave flux
             rfname="SAU"//rfp_id(1:1)
             call putgg(fsaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward all-sky shortwave flux
             rfname="SAD"//rfp_id(1:1)
             call putgg(fsadpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- upward all-sky longwave flux
             rfname="LAU"//rfp_id(1:1)
             call putgg(flaupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward all-sky longwave flux
             rfname="LAD"//rfp_id(1:1)
             call putgg(fladpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
 
             !--- upward clear-sky shortwave flux
             rfname="SCU"//rfp_id(1:1)
             call putgg(fscupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward clear-sky shortwave flux
             rfname="SCD"//rfp_id(1:1)
             call putgg(fscdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- upward clear-sky longwave flux
             rfname="LCU"//rfp_id(1:1)
             call putgg(flcupak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
 
             !--- downward clear-sky longwave flux
             rfname="LCD"//rfp_id(1:1)
             call putgg(flcdpak_r(1,l,nrf),lon1,ilat,khem,npgg, &
-                  k,nupr,nc4to8(rfname(1:4)),lr(l),gll,wrks)
+                  k,nupr,nc4to8(rfname(1:4)),lrp(l),gll,wrks)
          end do ! l
 
          rdtpam_r(:,:,nrf) = rdtpak_r(:,:,nrf)
@@ -3110,8 +3184,6 @@ end if
                                  nc4to8("TTPP"),lh(l),gll,wrks)
               call putgg(ttpkpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
                                  nc4to8("TTPK"),lh(l),gll,wrks)
-              call putgg(ttpnpak(1,l),lon1,ilat,khem,npgg,k,nutd, &
-                                 nc4to8("TTPN"),lh(l),gll,wrks)
   end do ! loop 570
 
           call pkzeros2(ttpvpak,ijpak,ilev)
@@ -3119,7 +3191,6 @@ end if
           call pkzeros2(ttpcpak,ijpak,ilev)
           call pkzeros2(ttpppak,ijpak,ilev)
           call pkzeros2(ttpkpak,ijpak,ilev)
-          call pkzeros2(ttpnpak,ijpak,ilev)
        end if
 #endif
 #if (defined (tprhsc) || defined (radforce))
@@ -3594,8 +3665,8 @@ end if
 ! 2m specific humidity
          var_name ="  SQ"
          nname = nc4to8(var_name)
-         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
- lon1,ilat,l,num_sites,nusite)
+!         call write_station_info(sqpal,cf_site_ind,nname,kount, & ! input
+! lon1,ilat,l,num_sites,nusite)
 
 ! total precipitation
          var_name =" PCP"
@@ -3647,13 +3718,13 @@ end if
 ! latent heat flux
          var_name =" HFL"
          nname = nc4to8(var_name)
-         call write_station_info(hflpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hflipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! sensible heat flux
          var_name =" HFS"
          nname = nc4to8(var_name)
-         call write_station_info(hfspal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(hfsipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! lw downward at surface
@@ -3725,13 +3796,13 @@ end if
 ! clear-sky sw upward at toa
          var_name ="FSRC"
          nname = nc4to8(var_name)
-         call write_station_info(srcpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(fsrcpal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! precipitable water
          var_name ="PWAT"
          nname = nc4to8(var_name)
-         call write_station_info(pwatpal,cf_site_ind,nname,kount, & ! input
+         call write_station_info(pwatipal,cf_site_ind,nname,kount, & ! input
  lon1,ilat,l,num_sites,nusite)
 
 ! total cloud fraction
@@ -3972,37 +4043,37 @@ end if
          var_name ="FLAU"
          nname = nc4to8(var_name)
          call write_station_info(flaupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! sw upward
          var_name ="FSAU"
          nname = nc4to8(var_name)
          call write_station_info(fsaupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky lw upward
          var_name ="FLCU"
          nname = nc4to8(var_name)
          call write_station_info(flcupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky sw upward
          var_name ="FSCU"
          nname = nc4to8(var_name)
          call write_station_info(fscupal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky lw downward
          var_name ="FLCD"
          nname = nc4to8(var_name)
          call write_station_info(flcdpal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
 ! clear-sky sw downward
          var_name ="FSCD"
          nname = nc4to8(var_name)
          call write_station_info(fscdpal(1,l),cf_site_ind,nname,kount, & ! input
- lon1,ilat,lr(l),num_sites,nusite)
+ lon1,ilat,lrp(l),num_sites,nusite)
 
        end do ! l
 

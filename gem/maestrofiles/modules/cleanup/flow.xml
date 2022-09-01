@@ -1,0 +1,10 @@
+<MODULE name="cleanup">
+  <SUBMITS sub_name="workbase_cleanup"/>
+
+  <TASK name="workbase_cleanup">
+    <SUBMITS sub_name="seqcleanup"/>
+  </TASK>
+
+  <TASK name="seqcleanup"/>
+
+</MODULE>

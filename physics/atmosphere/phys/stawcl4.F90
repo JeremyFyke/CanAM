@@ -24,20 +24,20 @@ subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
   real :: delk
   real :: delkp1
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilg
+  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
   integer, intent(inout) :: nk
   integer, intent(inout) :: nkm1
   integer, intent(inout) :: nkp1
-  real, intent(inout) :: rgocp
+  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: sfk
   real :: sfkp1
   real :: x
   !
   real, intent(in), dimension(ilg,nk) :: shbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg) :: shbj1 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nkm1,6) :: stawsij !< Variable description\f$[units]\f$
   !==================================================================

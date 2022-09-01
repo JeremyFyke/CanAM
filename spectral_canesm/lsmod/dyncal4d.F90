@@ -164,49 +164,19 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   !     *
 
   implicit none
-  real :: aa
-  real :: bb
   real, intent(in) :: cpd
   real, intent(in) :: cpv
-  real :: drjki
-  real :: drjkpi
-  real :: eps1
-  real :: eps2
   real, intent(in) :: fj
-  real, intent(in) :: grav
-  integer :: i
-  integer :: iclw
-  integer :: icsw
-  integer :: iepr
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: israd
-  integer :: issp
-  integer :: istr
-  integer, intent(in) :: itrac
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
-  integer :: jlatpr
-  integer :: k
-  integer :: km
-  integer :: msg
-  integer :: n
   integer, intent(in) :: ni
   integer, intent(in) :: ni2
   integer, intent(in) :: nk
   integer, intent(in) :: nm
-  integer, intent(in) :: ntrac
-  real :: qijk
-  real :: qijkm1
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: r
-  real :: ra1kv
-  real :: ra2kv
-  real :: rb1ki
-  real :: rb2ki
-  real :: rdlnk
-  real :: rscpv
   real, intent(in) :: rv
-  real :: shdtjki
   !     * sorties:
 
   real, intent(inout), dimension(ni2,nk) :: ruj !< Variable description\f$[units]\f$
@@ -250,8 +220,8 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
 
   !     * parametres de la discretisation verticale:
 
-  real, intent(in), dimension(ni2,nk) :: dsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ni2,nk) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ni2,nk) :: dlnsgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2,nk) :: d1sgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2,nk) :: a1sgj !< Variable description\f$[units]\f$
@@ -275,7 +245,33 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  common /eps/ aa,bb,eps1,eps2
+  real :: drjki
+  real :: drjkpi
+  integer :: i
+  integer :: iclw
+  integer :: icsw
+  integer :: iepr
+  integer :: isbeg
+  integer :: isen
+  integer :: isgg
+  integer :: israd
+  integer :: issp
+  integer :: istr
+  integer :: jlatpr
+  integer :: k
+  integer :: km
+  integer :: msg
+  integer :: n
+  real :: qijk
+  real :: qijkm1
+  real :: ra1kv
+  real :: ra2kv
+  real :: rb1ki
+  real :: rb2ki
+  real :: rdlnk
+  real :: rscpv
+  real :: shdtjki
+
   common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
   !-----------------------------------------------------------------------
   msg = nk - nm

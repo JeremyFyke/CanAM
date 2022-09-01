@@ -26,7 +26,6 @@
 ../external/CanDIAG/comm/gen/gaussg.f
 ../external/CanDIAG/comm/gen/ccopy.f
 ../external/CanDIAG/comm/gen/find.f
-../external/CanDIAG/comm/gen/angles.f
 ../external/CanDIAG/comm/io/ieeepk.f
 ../external/CanDIAG/comm/io/lendian.f
 ../external/CanDIAG/comm/io/ieeeup.f

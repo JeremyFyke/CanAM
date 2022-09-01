@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
-                  grav,ilg,ilev,lev,il1,il2,ilevp1)
+subroutine pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
+                  ilg, ilev, il1, il2, ilevp1)
   !
   !     * may 24/2017 - m.lazare.        for conversion to new xc40:
   !     *                                - replace ibm intrinsics by generic
@@ -16,32 +16,23 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !     *                                for calculation of pressure and
   !     *                                height at model levels.
   !
+  use phys_consts, only : grav, rgas
   implicit none
-  real, intent(inout) :: grav
-  integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer :: ilevm
-  integer, intent(inout) :: ilevp1
-  integer, intent(inout) :: ilg
-  integer :: ilt
-  integer :: l
-  integer, intent(inout) :: lev
-  real, intent(inout) :: rgas
-  real :: rog
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevp1  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   !
   real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: zf !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev)   :: zh !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilevp1) :: throw !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
   real, intent(in),  dimension(ilg,ilevp1) :: tfrow !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,lev)    :: shtj !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilev)   :: shj !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg)        :: pressg !< Variable description\f$[units]\f$
-  real, allocatable, dimension(:,:)        :: term1         !< Variable description\f$[units]\f$
-  real, allocatable, dimension(:,:)        :: term2         !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilevp1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),  dimension(ilg)        :: pressg   !< Surface pressure \f$[Pa]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -56,59 +47,49 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  integer*4 :: len
-  integer :: machine
-  integer :: intsize
-  !
-  !     * common block to hold word size.
-  !
-  common /machtyp/ machine,intsize
+  integer :: i
+  integer :: ilevm
+  integer :: l
+  real :: rog
+  real, dimension(ilg,ilev-1) :: term1
+  real, dimension(ilg,ilev-1) :: term2
   !
   !---------------------------------------------------------------------
   !     * calculate height and pressure.
   !
   do l = 1,ilev
     pf(il1:il2,l) = shtj(il1:il2,l + 1) * pressg(il1:il2)
-    ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
   end do
   rog = rgas/grav
   ilevm = ilev - 1
   zf(il1:il2,ilev) = 0.
-  ilt = il2 - il1 + 1
-  allocate(term1(ilt,ilevm))
-  allocate(term2(ilt,ilevm))
   do l = 1,ilevm
-    term1(1:ilt,l) = pf(il1:il2,l + 1)/pf(il1:il2,l)
+    term1(il1:il2, l) = pf(il1:il2,l + 1)/pf(il1:il2,l)
   end do
   do l = 1,ilevm
-    do i = 1,ilt
+    do i = il1, il2
       term2(i,l) = log(term1(i,l))
     end do
   end do
   do l = ilevm,1, - 1
-    zf(il1:il2,l) = zf(il1:il2,l + 1) + rog * throw(il1:il2,l + 2) &
-                    * term2(1:ilt,l)
+    zf(il1:il2,l) = zf(il1:il2,l + 1) + rog * throw(il1:il2,l + 1) * term2(il1:il2,l)
   end do
   do l = 1,ilevm
-    term1(1:ilt,l) = ph(il1:il2,l + 1)/ph(il1:il2,l)
+    term1(il1:il2,l) = ph(il1:il2,l + 1)/ph(il1:il2,l)
   end do
   do l = 1,ilevm
-    do i = 1,ilt
+    do i = il1,il2
       term2(i,l) = log(term1(i,l))
     end do
   end do
-  l = ilev
-  zh(il1:il2,l) = rog * tfrow(il1:il2,l + 1) &
+  zh(il1:il2,ilev) = rog * tfrow(il1:il2,ilev + 1) &
                   * log(pressg(il1:il2)/ph(il1:il2,ilev))
   do l = ilevm,1, - 1
-    zh(il1:il2,l) = zh(il1:il2,l + 1) + rog * tfrow(il1:il2,l + 1) &
-                    * term2(1:ilt,l)
+    zh(il1:il2,l) = zh(il1:il2,l + 1) + rog * tfrow(il1:il2,l + 1) * term2(il1:il2,l)
   end do
-  deallocate (term1)
-  deallocate (term2)
   !
   return
-end
+end subroutine pahgt2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

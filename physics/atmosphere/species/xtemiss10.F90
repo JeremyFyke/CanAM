@@ -3,21 +3,16 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtemiss10 &
-    (xemis,xrow,ilg,il1,il2,ilev,lev,ntrac,ztmst,kount, &
-    jl,lnz0row,fcanrow,icanp1,th, &
-    gtrowbs,ustarbs,gtroww,pressg,dshj,dmsorow,edmsrow, &
-    shj,sicnrow,edsorow,edslrow,zspdso,zspdsbs, &
-    flndrow,fwatrow,fnrol, &
-    spotrow,st01row, &
-    st02row,st03row,st04row,st06row, &
-    st13row,st14row,st15row,st16row, &
-    st17row,suz0row,pdsfrow,isvdust, &
-    fallrow,fa10row,fa2row,fa1row, &
-    duwdrow,dustrow,duthrow,usmkrow, &
-    clayrow,sandrow,orgmrow,bsfrac,smfrac, &
-    esdrow,ignd,ipam,sicn_crt, &
-    issa,issc,idua,iduc,idms,iso2,saverad,isvchem)
+subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
+                     gtrowbs, ustarbs, gtroww, pressg, dshj, dmsorow, edmsrow, &
+                     shj, sicnrow, edsorow, edslrow, zspdso, zspdsbs, &
+                     flndrow, fwatrow, fnrol, spotrow, st01row, &
+                     st02row, st03row, st04row, st06row, &
+                     st13row, st14row, st15row, st16row, &
+                     st17row, suz0row, pdsfrow, lsvdust, &
+                     fallrow, fa10row, fa2row, fa1row, &
+                     duwdrow, dustrow, duthrow, usmkrow, esdrow, &
+                     bsfrac, smfrac, lpam, sicn_crt, lsvchem)
   !
   !     * this routine calculates the oceanic surface dms emission
   !     * (from specified concentrations), the surface dust emissions
@@ -158,64 +153,83 @@ subroutine xtemiss10 &
   !     * johann feichter          uni/hamburg         08/91
   !     * modified  u. schlese    dkrz-hamburg        jan-95
   !
+  use phys_consts, only : grav, rgas
   use duparm1
+  use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
+  use phys_parm_defs, only: switch_new_duinit
+
   implicit none
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ntrac
+  logical, intent(in) :: lpam     !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvdust  !< Switch to save extra aerosol (dust) diagnostics \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  real, intent(in) :: sicn_crt
+  real, intent(in) :: ztmst
+  !
+  !     * i/o fields.
+  !
+  real, intent(in), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtroww !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zspdso !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zspdsbs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fwatrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: edsorow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: edslrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: duwdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dustrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: duthrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: usmkrow !< Variable description\f$[units]\f$
+  !
+  real, intent(in), dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pdsfrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spotrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st01row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st02row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st03row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st04row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st06row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st13row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st14row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st15row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st16row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
+
   real :: afac
-  real :: ai
   real :: alpha
   real :: amwr
   real :: asq
   real :: assa
   real :: assc
   real :: atune
-  real :: aw
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
   real :: cuscale
   real :: dztr
   real :: edmslnd
   real :: fact
   real :: gamma
-  real :: grav
-  integer :: icanp1
-  integer :: idms
-  integer :: idua
-  integer :: iduc
-  integer :: ignd
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ipam
-  integer :: iso2
-  integer :: issa
-  integer :: issc
-  integer :: isvchem
-  integer :: isvdust
-  integer :: kount
-  integer :: lev
-  integer :: ntrac
-  real :: one
-  real :: opem4
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: saverad
-  real :: sicn_crt
-  real :: slp
-  real :: sstmax
-  real :: sstmin
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: wlt1max
-  real :: wlt1min
-  real :: ww
   real :: zdmscon
   real :: zdmsemiss
   real :: zka
@@ -224,37 +238,8 @@ subroutine xtemiss10 &
   real :: zschmidt
   real :: zspdgust
   real :: zsst
-  real :: ztmst
   real :: zvdms
   !
-  !     * i/o fields.
-  !
-  real, dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gtroww !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,icanp1) :: lnz0row !< Variable description\f$[units]\f$
-  real, dimension(ilg,icanp1) :: fcanrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zspdso !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zspdsbs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fwatrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: edsorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: edslrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ignd) :: clayrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ignd) :: sandrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ignd) :: orgmrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
   real :: ssfrac1 !< Variable description\f$[units]\f$
   real :: ssfrac2 !< Variable description\f$[units]\f$
   real :: wlt1 !< Variable description\f$[units]\f$
@@ -262,46 +247,22 @@ subroutine xtemiss10 &
   real :: pflx2 !< Variable description\f$[units]\f$
   real :: spedt !< Variable description\f$[units]\f$
   real :: upliftc !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa1row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: duwdrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dustrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: duthrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: usmkrow !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: sfcurow
-  real, dimension(ilg) :: sfcvrow
-  real, dimension(ilg) :: gustrol
-  real, dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pdsfrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spotrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st01row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st02row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st03row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st04row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st06row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st13row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st14row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st15row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st16row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: st17row !< Variable description\f$[units]\f$
-
-  integer, dimension(ilg) :: jl !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
+  real, parameter, dimension(7) :: apaa = [0.  , -5.49,  -30.18,   10.69,   17.55,   7.56,   7.56]
+  real, parameter, dimension(7) :: apac = [0.  , -2.63, -104.15, -239.02, -139.53, -44.08, -44.08]
+  real, parameter, dimension(7) :: apba = [.490, 1.405,   4.148,    .433,   -.095,   .571,   .571]
+  real, parameter, dimension(7) :: apbc = [.295,  .732,  12.012,  24.274,  16.621, 10.257, 10.257]
   !
-  ! here is an example,
+  !     * variable arguments for min/max intrinsics.
   !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: sstmax = 36.
+  real, parameter :: sstmin = -1.8
+  real, parameter :: opem4 = 0.0001
+  real, parameter :: wlt1min = 0.1
+  real, parameter :: wlt1max = 0.15
   !==================================================================
   !
   !     * internal work fields.
@@ -310,29 +271,9 @@ subroutine xtemiss10 &
   real, dimension(nats,nclass) :: srel
   real, dimension(nats,nclass) :: srelv
   real, dimension(nats,nclass) :: su_srelv
-  real  ,  dimension(7)  :: apaa
-  real  ,  dimension(7)  :: apac
-  real  ,  dimension(7)  :: apba
-  real  ,  dimension(7)  :: apbc
   !
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
+  real, parameter :: one = 1.
   !
-  data apaa / 0.   , - 5.49,  - 30.18,   10.69,   17.55,   7.56, &
-             7.56 /
-  data apac / 0.   , - 2.63, - 104.15, - 239.02, - 139.53, - 44.08, &
-            - 44.08 /
-  data apba / .490, 1.405,  4.148,   .433,  - .095,   .571,   .571 /
-  data apbc / .295,  .732, 12.012, 24.274, 16.621, 10.257, 10.257 /
-  !
-  !     * variable arguments for min/max intrinsics.
-  !
-  data one /1./
-  data sstmax /36./
-  data sstmin / - 1.8/
-  data opem4 /0.0001/
-  data wlt1min,wlt1max /0.1, 0.15/
   ! --------------------------------------------------------------
   !     * tuning parameter for bulk dust
   !     * (scale factor for wind stress threshold).
@@ -346,7 +287,7 @@ subroutine xtemiss10 &
   !     * dust source flux calculation.
   !
   atune = 1.3
-  if (ipam == 0) then
+  if (.not. lpam) then
     do il = il1,il2
       if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
         zrho0 = shj(il,ilev) * pressg(il)/(rgas * th(il,ilev))
@@ -376,23 +317,27 @@ subroutine xtemiss10 &
           assc = (apac(7) + apbc(7) * zspdgust)/zrho0 * 1.e-09
         end if
         xemis(il,ilev,issa) = xemis(il,ilev,issa) + &
-                              afac * (atune * assa - xrow(il,lev,issa))
+                              afac * (atune * assa - xrow(il,ilev,issa))
         xemis(il,ilev,issc) = xemis(il,ilev,issc) + &
-                              afac * (atune * assc - xrow(il,lev,issc))
+                              afac * (atune * assc - xrow(il,ilev,issc))
       end if
     end do ! loop 10
     !
-    call duinit1(uth,srel,srelv,su_srelv,cuscale)
+    if (switch_new_duinit) then
+      call duinit1(uth,srel,srelv,su_srelv,cuscale) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
+    else
+      call duinit0(uth,srel,srelv,su_srelv,cuscale) ! older version of PAM/dust/duinit.F90
+    endif
     !
     call dustemi3 &
      (flndrow,gtrowbs,pressg,dshj,smfrac,fnrol,bsfrac, &
      zspdsbs,ustarbs,suz0row,pdsfrow, &
      spotrow,st01row,st02row,st03row,st04row,st06row, &
      st13row,st14row,st15row,st16row,st17row, &
-     esdrow,xemis,idua,iduc,saverad,isvdust, &
+     esdrow,xemis,idua,iduc,lsvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
-     ilg,il1,il2,ilev,lev,ntrac,ztmst,cuscale)
+     ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
   end if
   !
   !     * calculate dms emissions following liss+merlivat
@@ -400,6 +345,8 @@ subroutine xtemiss10 &
   !     * limit zsst so formulation for schmidt number remains
   !     * positive and reasonably so.
   !
+  edslrow = 0.0
+  edsorow = 0.0
   do il = il1,il2
     if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
       zdmscon = dmsorow(il) * fwatrow(il) * (1. - sicnrow(il))
@@ -433,8 +380,8 @@ subroutine xtemiss10 &
       !
       xemis(il,ilev,idms) = xemis(il,ilev,idms) + zdmsemiss * &
                             ztmst * grav/(dshj(il,ilev) * pressg(il))
-      if (isvchem /= 0) then
-        edsorow(il) = edsorow(il) + zdmsemiss * saverad
+      if (lsvchem) then
+        edsorow(il) = zdmsemiss
       end if
     end if
   end do ! loop 20
@@ -446,8 +393,8 @@ subroutine xtemiss10 &
       fact = ztmst * grav/(dshj(il,ilev) * pressg(il))
       edmslnd = edmsrow(il) * flndrow(il)
       xemis(il,ilev,idms) = xemis(il,ilev,idms) + edmslnd * fact
-      if (isvchem /= 0) then
-        edslrow(il) = edslrow(il) + edmslnd * saverad
+      if (lsvchem) then
+        edslrow(il) = edmslnd
       end if
     end if
   end do ! loop 30
@@ -455,7 +402,7 @@ subroutine xtemiss10 &
   !     * end of surface emissions
   !
   return
-end
+end subroutine xtemiss10
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

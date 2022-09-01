@@ -1,0 +1,12 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - pivot
+#.
+#.     DESCRIPTION - This job does nothing.  It is used as a point to trigger the moment
+#.                   where everything is done for that date.
+#.
+#.*****************************************************************************
+
+
+echo "This job does nothing but is used as a point where everything is done for this date leaving the archiving and cleanup to be done."

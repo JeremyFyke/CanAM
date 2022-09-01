@@ -1,4 +1,4 @@
-!---------------------------------- LICENCE BEGIN -------------------------------
+!---------------------------------- LICENCE BEGIN -----------------------------
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
@@ -11,28 +11,27 @@
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
 ! 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
-!---------------------------------- LICENCE END ---------------------------------
+!---------------------------------- LICENCE END -------------------------------
 
 module physlb_mod
+   use phy_status, only: phy_error_L
    use phy_options
    private
    public :: physlb1
 
-#include <arch_specific.hf>
+!!!#include <arch_specific.hf>
 
 contains
 
-  subroutine physlb1 ( busent3D, busdyn3D ,busper3D, busvol3D  ,&
-       esiz,dsiz,fsiz,vsiz,kount,ni,nj,nk,pslic )
+  subroutine physlb1 ( busdyn3D ,busper3D, busvol3D  ,&
+       dsiz,fsiz,vsiz,kount,ni,nj,nk,pslic )
     implicit none
-    integer :: esiz,dsiz,fsiz,vsiz,kount,ni,nj,nk,pslic
-    real, dimension(:,:), pointer :: busent3D, busdyn3D, busper3D, busvol3D
+    integer :: dsiz,fsiz,vsiz,kount,ni,nj,nk,pslic
+    real, dimension(:,:), pointer :: busdyn3D, busper3D, busvol3D
 
     !@Author L. Spacek (May 2010)
     !@Object The main physics subroutine
     !@Arguments
-    !          - Input -
-    ! busent3D  - input field
     !          - Input/Output -
     ! busdyn3D  - dynamics input field
     ! busper3D  - historic variables for the physics
@@ -40,7 +39,6 @@ contains
     !          - Output -
     ! busvol3D  - physics tendencies and other output fields from the physics
     !          - Input -
-    ! esiz     dimension of e
     ! dsiz     dimension of d
     ! fsiz     dimension of f
     ! vsiz     dimension of v
@@ -62,8 +60,9 @@ contains
 
     if ( jdo > nj ) return
 
-       call phyexe ( busent3D(1,jdo) ,busdyn3D(1,jdo) , busper3D(1,jdo), busvol3D(1,jdo) , &
-            esiz, dsiz, fsiz, vsiz, jdo, kount, ni, nk )
+       call phyexe ( busdyn3D(1,jdo) , busper3D(1,jdo), busvol3D(1,jdo) , &
+            dsiz, fsiz, vsiz, jdo, kount, ni, nk )
+    if (phy_error_L) return
 
     goto 100
     !

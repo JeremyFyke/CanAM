@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
-                   pxtp1c,dshj,shj,pressg,th,qv,pmratep,zmlwc, &
+subroutine wetdep4(ilg,il1,il2,ilev,pxtp10, &
+                   pxtp1c,zmtof,zrho0,pmratep,zmlwc, &
                    pfsnow,pfrain,pdep3d,zclf,clrfr,phenry, &
                    clrfs,pfevap,pfsubl,pdclr,pdcld,jt,iso4)
   !
@@ -37,67 +37,46 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !---------------
   !
   implicit none
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: grav
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iso4
-  integer :: jk
   integer, intent(in) :: jt
-  real :: one
-  real, intent(in) :: pcons2
-  real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: tw
-  real :: vtmpc1
-  real :: ww
-  real :: zbcscav
-  real :: zcolleff
-  real :: zcons1
-  real :: zep
-  real :: zeps
-  real :: zero
-  real :: zftom
-  real :: zicscav
-  real :: zmin
-  real :: zmtof
-  real :: zrho0
-  real, intent(in) :: ztmst
-  real :: zzeff
   !
   real, intent(in), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pxtp10 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pxtp1c !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$
   real, intent(in), dimension(ilg,ilev) :: pmratep !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfsnow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zrho0 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfevap !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfrain !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfsubl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: pdep3d !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: phenry !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
+  !
+  integer :: il
+  integer :: jk
+  real :: zbcscav
+  real :: zcolleff
+  real :: zcons1
+  real :: zep
+  real :: zeps
+  real :: zftom
+  real :: zicscav
+  real :: zmin
+  real :: zzeff
   real, dimension(ilg) :: zdepr !< Variable description\f$[units]\f$
   real, dimension(ilg) :: zdeps !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: pdepr !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: pdeps !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -112,19 +91,15 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  !
-  data zero,one /0., 1./
+  real, parameter :: one = 1.
+  real, parameter :: zero = 0.
   !====================================================================
   !     * physical constants
   !
-  pqtmst = 1./ztmst
   zcons1 = 5.2
   zcolleff = 0.1
   zmin = 1.e-20
   zep = 1.
-  vtmpc1 = rgasv/rgas - 1.
   !
   pdeps = 0.
   pdepr = 0.
@@ -166,11 +141,9 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
     do il = il1,il2
       if (pfsnow(il,jk) > zmin .and. clrfs(il,jk) >= 0.05) then
         zzeff = zcolleff * 3.
-        zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
-        zrho0 = pressg(il) * shj(il,jk)/(rgas * th(il,jk) &
-                * (1. + vtmpc1 * qv(il,jk)))
+        zftom = 1./zmtof(il,jk)
         zbcscav = zcons1 * zzeff * (pfsnow(il,jk)/clrfs(il,jk)) &
-                  * zftom * zrho0
+                  * zftom * zrho0(il,jk)
         zbcscav = max(zero,min(one,zbcscav))
         pdeps(il,jk) = pdeps(il,jk) + zbcscav * pxtp10(il,jk) * &
                        clrfs(il,jk)
@@ -183,11 +156,9 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
     do il = il1,il2
       if (pfrain(il,jk) > zmin .and. clrfr(il,jk) >= 0.05) then
         zzeff = zcolleff * 3.
-        zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
-        zrho0 = pressg(il) * shj(il,jk)/(rgas * th(il,jk) &
-                * (1. + vtmpc1 * qv(il,jk)))
+        zftom = 1./zmtof(il,jk)
         zbcscav = zcons1 * zzeff * (pfrain(il,jk)/clrfr(il,jk)) &
-                  * zftom * zrho0
+                  * zftom * zrho0(il,jk)
         zbcscav = max(zero,min(one,zbcscav))
         pdepr(il,jk) = pdepr(il,jk) + zbcscav * pxtp10(il,jk) * &
                        clrfr(il,jk)
@@ -198,9 +169,8 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
       end if
     end do ! loop 145
     do il = il1,il2
-      zmtof = dshj(il,jk) * pressg(il) * pcons2
-      zdepr(il) = zdepr(il) + pdepr(il,jk) * zmtof
-      zdeps(il) = zdeps(il) + pdeps(il,jk) * zmtof
+      zdepr(il) = zdepr(il) + pdepr(il,jk) * zmtof(il,jk)
+      zdeps(il) = zdeps(il) + pdeps(il,jk) * zmtof(il,jk)
     end do
     !
     !   4. reevaporation. only complete evaporation of rrecip in the
@@ -208,7 +178,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
     !      will cause tracers to be released into the environment.
     !
     do il = il1,il2
-      zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+      zftom = 1./zmtof(il,jk)
       pdeps(il,jk) = pdeps(il,jk) - zdeps(il) * zftom * pfsubl(il,jk)
       if (zclf(il,jk) < 0.99) then
         pdclr(il,jk) = pdclr(il,jk) &
@@ -217,7 +187,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
       zdeps(il) = zdeps(il) * (1. - pfsubl(il,jk))
     end do
     do il = il1,il2
-      zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+      zftom = 1./zmtof(il,jk)
       pdepr(il,jk) = pdepr(il,jk) - zdepr(il) * zftom * pfevap(il,jk)
       if (zclf(il,jk) < 0.99) then
         pdclr(il,jk) = pdclr(il,jk) &
@@ -233,7 +203,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   end do ! loop 160
   !
   return
-end
+end subroutine wetdep4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

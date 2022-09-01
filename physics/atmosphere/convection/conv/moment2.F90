@@ -7,7 +7,7 @@
 subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
                    p,qd,qu,qhat,sd,su,shat,t,u,v,z,zf, &
                    dsr,dsubcld,jb,jd,jt, &
-                   msg,dt,grav,cpres,rgas,ilev,il1g,il2g,ilg,jlat)
+                   msg,dt,ilev,il1g,il2g,ilg,jlat)
   !
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -17,37 +17,15 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   !
   !     * performs momentum mixing due to cumulus parametrization.
   !
+  use phys_consts, only : grav, rgas, cpres
   implicit none
-  real :: alfa1
-  real :: alfa2
-  real :: bsj0
-  real :: bsj0chi
-  real :: bsj1
-  real :: chi
-  real, intent(in) :: cpres
-  real :: dpeff
   real, intent(in) :: dt
-  real :: factor
-  real, intent(in) :: grav
-  integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer :: j
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: msg
-  integer :: n
-  integer :: nbf
-  real :: rc
-  real, intent(in) :: rgas
-  real :: rmax
-  real :: rnu
-  real :: shape
-  real :: tau
-  real :: windmag
-
-  parameter(nbf = 10)
 
   real, intent(inout), dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
@@ -97,6 +75,26 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   !
   !     * internal work fields.
   !
+  real :: bsj0chi
+  real :: chi
+  real :: dpeff
+  real :: factor
+  integer :: il
+  integer :: j
+  integer :: n
+  real :: rc
+  real :: rmax
+  real :: rnu
+  real :: cshape
+  real :: windmag
+
+  integer, parameter :: nbf = 10
+  real, dimension(nbf) :: alfa1
+  real, dimension(nbf) :: alfa2
+  real, dimension(nbf) :: bsj0
+  real, dimension(nbf) :: bsj1
+  real, dimension(nbf) :: tau
+
   real, dimension(ilg,ilev) :: ac
   real, dimension(ilg,ilev) :: ad
   real, dimension(ilg,ilev) :: au
@@ -145,17 +143,13 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   real, dimension(ilg,ilev,nbf) :: hy
   real, dimension(ilg,ilev,nbf) :: dy
   !
-  common/const/alfa1(nbf),alfa2(nbf),bsj0(nbf),bsj1(nbf), &
-              bsj0chi,factor
-  common/tau/tau(nbf)
-  common/rlmt/n,rc,rmax
   !----------------------------------------------------------------------
   !***********************************************************************
   ! cccc initialize relevant interfacial and midlayer variables     ccccc
   !***********************************************************************
   rc = 3000.
   chi = 3.8317/rc
-  shape = 0.8
+  cshape = 0.8
   !
   do j = msg + 1,ilev
     do il = il1g,il2g
@@ -315,7 +309,7 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
                   * (1./(aufl(il,j) * dz(il,j)) &
                   * (mu(il,j) - mu(il,j + 1)) - 1./(adfl(il,j) * dz(il,j)) &
                   * (md(il,j) - md(il,j + 1)) ) &
-                  * shape/factor
+                  * cshape/factor
       else
         e(il,j) = 0.
       end if
@@ -340,9 +334,9 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
     do il = il1g,il2g
       if (j >= jd(il) .and. j <= jb(il) .and. au(il,j) > 0. &
           .and. ad(il,j) > 0. .and. ac(il,j) > 0. ) then
-        w1(il,j) = shape/factor * (mu(il,j)/au(il,j) - md(il,j)/ad(il,j)) &
+        w1(il,j) = cshape/factor * (mu(il,j)/au(il,j) - md(il,j)/ad(il,j)) &
                    * ad(il,j)/(ac(il,j) * rhohat(il,j))
-        b1(il,j) = shape/factor * (bu(il,j) - bd(il,j)) * ad(il,j)/ac(il,j)
+        b1(il,j) = cshape/factor * (bu(il,j) - bd(il,j)) * ad(il,j)/ac(il,j)
       else
         w1(il,j) = 0.
         b1(il,j) = 0.
@@ -547,7 +541,7 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   end do ! loop 950
   !
   return
-end
+end subroutine moment2
 
 !> \file
 !> This is an example of adding text at the end of the routine.

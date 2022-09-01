@@ -27,9 +27,9 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   !
   implicit none
   real :: cpsec
-  real, intent(inout) :: delt
+  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real :: hour
-  integer, intent(inout) :: iday
+  integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer :: idd
   integer :: ihh
   integer :: ihhold
@@ -41,9 +41,9 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   integer :: iyear
   integer :: jumpd
   integer, intent(inout) :: kfinal
-  integer, intent(inout) :: kount
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(inout) :: ktotal
-  integer, intent(inout) :: lday
+  integer, intent(inout) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer :: mday
   integer :: myrssti
   integer, intent(inout) :: ndays

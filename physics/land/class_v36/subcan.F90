@@ -24,14 +24,17 @@ subroutine subcan(iwater,r,tr,s,ts,rhosni,evapg,qfn,qfg, &
   !     *                         fluxes together with precipitation
   !     *                         reaching ground.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, rhow
+  !
   implicit none
   !
   !     * integer :: constants.
   !
   integer, intent(in) :: iwater !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer :: i !<
   !
@@ -56,31 +59,6 @@ subroutine subcan(iwater,r,tr,s,ts,rhosni,evapg,qfn,qfg, &
   !
   real :: sadd !<
   real :: radd !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   do i=il1,il2
     if (fi(i)>0. .and. iwater==2) then
@@ -159,4 +137,4 @@ subroutine subcan(iwater,r,tr,s,ts,rhosni,evapg,qfn,qfg, &
   end do ! loop 200
   !
   return
-end
+end subroutine subcan

@@ -34,7 +34,8 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   ! --------------------------------------------------------------------
   ! this version only generates the cloud overlap using the mro used in the cccma
   ! shortwave code
-
+  !
+  use xcw_data, only: n1, n2, xcw
   implicit none
 
   ! note: lay    => number of layers in gcm
@@ -46,9 +47,6 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   !
 
   real, parameter :: cut = 0.001
-
-  integer, parameter :: n1 = 1000
-  integer, parameter :: n2 = 140
 
   !
   ! input data
@@ -62,11 +60,11 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   real, intent(in) , dimension(ilg,lay) :: rlc_cf !< Cloud fraction decorrelation length\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: rlc_cw !< Cloud condensate decorrelation length\f$[units]\f$
 
-  integer, intent(in) :: ilg !< Counters and array sizes\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay !< Variable description\f$[units]\f$
-  integer, intent(in) :: nx_loc !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   integer, intent(in) :: ioverlap !< Overlap flag\f$[units]\f$
   integer, intent(in) :: ipph !< Plane-parallel homogeneous flag\f$[units]\f$
@@ -132,13 +130,6 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
   logical :: l_top
   logical :: l_bot
-
-  !
-  ! common data
-  !
-  real, dimension(n1,n2) :: xcw
-
-  common /xcwdata/ xcw
 
   ! initialize the arrays
 
@@ -216,21 +207,13 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
 
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
         do il = il1, il2
 
@@ -292,20 +275,12 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
         do il = il1, il2
           if (x(il) < 1.0 - avg_cf(il,k - 1)) then ! it is clear above
@@ -367,27 +342,15 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do k = k_top, k_base
 
         if (k == k_top) then
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       x,il1,il2,ilg)
-          call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                       iseedrow(1,3),iseedrow(1,4), &
-                       y,il1,il2,ilg)
+          call kissvec(iseedrow, x, il1, il2, ilg)
+          call kissvec(iseedrow, y, il1, il2, ilg)
         end if
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x1,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y1,il1,il2,ilg)
+        call kissvec(iseedrow, x1, il1, il2, ilg)
+        call kissvec(iseedrow, y1, il1, il2, ilg)
 
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     x2,il1,il2,ilg)
-        call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                     iseedrow(1,3),iseedrow(1,4), &
-                     y2,il1,il2,ilg)
+        call kissvec(iseedrow, x2, il1, il2, ilg)
+        call kissvec(iseedrow, y2, il1, il2, ilg)
 
         do il = il1, il2
 

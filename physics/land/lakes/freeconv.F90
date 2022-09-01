@@ -6,6 +6,10 @@
 subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   !=======================================================================
   !     * dec 10/16 - m.lazare. integer :: timekeeping variables removed.
+  !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, delmax, delmin, delskin, delzlk
+  !
   implicit none
   !
   ! ----* lake model variables *----------------------------------------
@@ -18,9 +22,9 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   !
   ! ----* input *-------------------------------------------
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in) :: rhoiw !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -36,29 +40,6 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  ! ----* class common blocks *------------------------------------------
-  !
-  real :: delt
-  real :: tfrez
-  real :: tkecn
-  real :: tkecf
-  real :: tkece
-  real :: tkecs
-  real :: tkecl
-  real :: hdpthmin
-  real :: tkemin
-  real :: delmax
-  real :: delmin
-  real :: emsw
-  real :: delzlk
-  real :: delskin
-  real :: dhmax
-  real :: dumax
-  common /class1/ delt,tfrez
-  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
-                  tkemin,delmax,delmin,emsw,delzlk,delskin, &
-                  dhmax,tkecl,dumax
   !
   ! ----* local variables *---------------------------------------------
   !
@@ -122,7 +103,7 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   end do ! loop 100
 6666 format(a37,4i5,f5.1)
   return
-end
+end subroutine freeconv
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -12,54 +12,26 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
                    bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
                    obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
                    fairrow,pressg,dshj,zf,zfs,ztmst,levwf, &
-                   levair,iso2,il1,il2,lev,ilg,ilev,ntrac)
+                   levair,iso2,il1,il2,ilg,ilev,ntrac)
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: bbbe
-  real :: bffe
-  real :: cpres
-  real :: cpresv
-  real :: dul
-  real :: dz
-  real :: fact
-  real :: grav
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
-  integer :: k
-  integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: levair
-  integer, intent(in) :: levwf
-  integer, intent(in) :: ntrac
-  real :: obbe
-  real :: offe
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
+  integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
+  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: psuef4
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real :: rlh
-  real :: ruh
-  real :: sbbe
-  real :: sffe
-  real :: tw
-  real :: wgt
-  real :: ww
-  real :: zmax
-  real :: zmin
   real, intent(in) :: ztmst
   !
   real, intent(in) :: psuef1 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef2 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev)  :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,levwf) :: fbbcrow !< Variable description\f$[units]\f$
@@ -98,19 +70,6 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  integer, dimension(ilg) :: llow
-  integer, dimension(ilg) :: lhgh
   real, parameter :: ws = 32.064
   real, parameter :: wso2 = 64.059
   real, parameter :: wh2so4 = 98.073
@@ -118,16 +77,33 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real, parameter :: wamsul = wh2so4 + 2. * wnh3
   real, parameter :: wrat = wamsul/wso2
   real, parameter :: oc2pom = 1.4
-  real, dimension(6) :: zwf
-  data zwf /100., 500., 1000., 2000., 3000., 6000./
-  real, dimension(25) :: zair
-  data zair / 610., 1220., 1830., 2440., 3050., 3660., 4270., &
+  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
+  real, dimension(25), parameter :: zair = &
+            [610., 1220., 1830., 2440., 3050., 3660., 4270., &
             4880., 5490., 6100., 6710., 7320., 7930., 8540., &
             9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. /
+           13420.,14030.,14640.,15250. ]
+  !==================================================================
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
+  real :: bbbe
+  real :: bffe
+  real :: dul
+  real :: dz
+  real :: fact
+  integer :: il
+  integer :: k
+  integer :: l
+  real :: obbe
+  real :: offe
+  real :: rlh
+  real :: ruh
+  real :: sbbe
+  real :: sffe
+  real :: wgt
+  real :: zmax
+  real :: zmin
+  integer, dimension(ilg) :: llow
+  integer, dimension(ilg) :: lhgh
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -200,7 +176,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
         wgt = 1.
       else if (l == lhgh(il) ) then
         wgt = (zmax - zf(il,l))/dz
-      else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+      else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zf(il,l))/dz
       else if (l == llow(il) .and. l > 1) then
         wgt = (zf(il,l - 1) - zmin)/dz
@@ -247,7 +223,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zf(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zf(il,l - 1) - zf(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zf(il,l - 1) - rlh)/dul
@@ -297,7 +273,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
           wgt = 1.
         else if (l == lhgh(il) ) then
           wgt = ( ruh - zfs(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(l) .and. l > 1) then
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
           wgt = (zfs(il,l - 1) - zfs(il,l))/dul
         else if (l == llow(il) .and. l > 1) then
           wgt = ( zfs(il,l - 1) - rlh)/dul
@@ -317,7 +293,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   end do
   !
   return
-end
+end subroutine xttemip
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -2,7 +2,6 @@
 ignore:
   directories:
     - ./physics/atmosphere/clouds/isccp_simulator
-    - ./physics/ocean
     - ./external
     - ./build
     - ./gem

@@ -27,11 +27,14 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
 
   implicit none
 
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer :: i !< Variable description\f$[units]\f$
-  integer :: j !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  real, intent(in)    :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in)    :: zsnmin
+  real, intent(in)    :: zsnmax
+  real, intent(in)    :: gcmin
+  real, intent(in)    :: gcmax
   real, intent(inout), dimension(ilg) :: bcsno !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: depb !< Variable description\f$[units]\f$
@@ -53,13 +56,10 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real, intent(inout)  :: delt
+  integer :: i !< Variable description\f$[units]\f$
+  integer :: j !< Variable description\f$[units]\f$
   real  :: coeff1
   real  :: coeff2
-  real, intent(inout)  :: zsnmin
-  real, intent(inout)  :: zsnmax
-  real, intent(inout)  :: gcmin
-  real, intent(inout)  :: gcmax
   real  :: zsn
   !
   real, parameter :: k = 1.e-1
@@ -90,7 +90,7 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   end do ! loop 100
 
   return
-end
+end subroutine bcconc
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

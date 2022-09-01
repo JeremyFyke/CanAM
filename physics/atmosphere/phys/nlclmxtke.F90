@@ -4,15 +4,14 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
-                           shflx,thflx,cdm,cvsg,sigma,pressg,x, &
-                           itrphs,dt,grav,rgas,tvfa,tfrez, &
-                           tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
-                           lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                           shflx,thflx,cdm,cvsg,sigma,pressg, &
+                           dt,msg,il1,il2,ilg,ilev, &
+                           ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                            qint,tvppbl,tau,xint,sxflx, &
                            bcr,zer,qtn,hmnn, &
                            qcw,zclf,zcraut,ssh,vmodl, &
                            almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
-                           imxl,cndrol,deprol,xlwrol,xicrol,isavls, &
+                           imxl,cndrol,deprol,xlwrol,xicrol, &
                            xlmtke,cld_he)
   !
   !     * sep 2020 - y.he,m.lazare,n. mcfarlane. updated with tke related mixing length
@@ -92,96 +91,22 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     * humidity are obtained from unravelling procedure. a
   !     * semi-implicit method is used.
   !
+  use phys_consts, only : grav, rgas, hs, hv, tvfa
+  use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+
   implicit none
-  real :: a
-  real :: acor1
-  real :: acort
-  real :: alph
-  real :: aratio
-  real :: b
-  real :: buoy
-  real :: csigma
-  real :: cstar
-  real :: denf1
-  real :: denf2
-  real :: dpbl
-  real :: dq1
-  real :: dq2
-  real :: dqsum
-  real :: drdqv
-  real :: dst
   real, intent(in) :: dt
-  real :: dz
-  real :: eps1
-  real :: eps2
-  real :: eta
-  real :: eta1
-  real :: expm1
-  real :: fac
-  real, intent(in) :: grav
-  real, intent(in) :: hs
-  real, intent(in) :: hv
-  integer :: icall
-  integer :: icvsg
-  integer :: idum
-  integer, intent(in) :: iiwc
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilwc
-  integer, intent(in) :: isavls
-  integer :: isubg
-  integer :: l
-  integer, intent(in) :: lev
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg
-  integer :: n
-  integer, intent(in) :: ntrac
-  real :: one
-  real :: pz3
-  real :: qcwcrit
-  real :: qcwe
-  real :: qcwx
-  real :: qiwc
-  real :: qlwc
-  real :: qtnadj
-  real :: qv
-  real :: qve
-  real :: qvn
-  real :: qvnef
-  real :: rfx
-  real, intent(in) :: rgas
-  real :: rho
-  real :: ri1
-  real :: ri2
-  real :: ri3
-  real :: rw1
-  real :: rw2
-  real :: rw3
-  real :: tauprp
-  real, intent(in) :: tfrez
-  real, intent(in) :: tice
-  real :: tn
-  real :: tpot
-  real :: tpv
-  real :: tv
-  real, intent(in) :: tvfa
-  real :: tvpot
-  real :: ustaref
-  real :: vptflx
-  real :: weigh
-  real :: xintef
-  real :: yfr
-  real :: ysec
-  real :: zepclc
-  real :: zero
-  real :: zsecfrl
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
-  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
@@ -193,8 +118,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(in), dimension(ilg) :: shflx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: thflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: x !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
@@ -220,11 +144,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg,ilev) :: xicrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xlmtke !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cld_he !< Variable description\f$[units]\f$
-  !
-  !     internal work arrays.
-  !
-  real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
+
   real, intent(inout), dimension(ilg) :: dsmix !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hint !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qint !< Variable description\f$[units]\f$
@@ -233,6 +153,62 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
+
+  integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
+
+  real :: acor1
+  real :: acort
+  real :: aratio
+  real :: buoy
+  real :: csigma
+  real :: denf1
+  real :: denf2
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dz
+  real :: eta
+  real :: eta1
+  real :: expm1
+  real :: fac
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: il
+  integer :: isubg
+  integer :: l
+  integer :: n
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: qvnef
+  real :: rfx
+  real :: rho
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tv
+  real :: tvpot
+  real :: ustaref
+  real :: vptflx
+  real :: weigh
+  real :: xintef
+  real :: yfr
+  real :: zepclc
+  real :: zsecfrl
+  !
+  !     internal work arrays.
+  !
+  real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wcinv !< Variable description\f$[units]\f$
@@ -240,38 +216,25 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, dimension(ilg) :: hmnnef !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ustar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wstar !< Variable description\f$[units]\f$
-
-  integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  parameter (qcwcrit=0. )
-  parameter (tauprp=1.0)
-  parameter (ysec=0.999)
+  real, parameter :: qcwcrit = 0.
+  real, parameter :: tauprp = 1.0
+  real, parameter :: ysec = 0.999
   !*oct19/28
-  parameter (cstar=0.6)
-  parameter (alph=0.6)
+  real, parameter :: cstar=0.6
+  real, parameter :: alph=0.6
   !*oct19/28
   !
-  common /eps  / a,b,eps1,eps2
-  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  real, parameter :: pz3 = 0.03
   !
-  data zero,one /0., 1./
-  data pz3  /0.03/
   !=======================================================================
   !     * constants.
+  !
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
   !
   expm1=exp(-1.)
   csigma=0.2
@@ -286,7 +249,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   do l=msg+1,ilev
     do il=il1,il2
-      qcwx=(xrow(il,l+1,ilwc)+xrow(il,l+1,iiwc))*dsr(il,l)
+      qcwx=(xrow(il,l,ilwc)+xrow(il,l,iiwc))*dsr(il,l)
       qv=qh(il,l)*dsr(il,l)
       qt(il,l)=qv+qcwx
       dst=cpm(il,l)*th(il,l)+grav*z(il,l)
@@ -399,7 +362,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                      cvsg(1,l),qtnef,hmnnef,chi(1,l),cpm(1,l), &
                      p(1,l),z(1,l),rrl(1,l),zer,x, &
                      almix,dhldz,drwdz,idum, &
-                     grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                     dt,ilev,ilg,il1,il2,icvsg,isubg, &
                      l,icall)
     !
     do il=il1,il2
@@ -419,7 +382,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
         !         * buoyancy for air at top of virtual mixed layer in ambient
         !         * air at that level.
         !
-        qcwe=(xrow(il,l+1,ilwc)+xrow(il,l+1,iiwc))*dsr(il,l)
+        qcwe=(xrow(il,l,ilwc)+xrow(il,l,iiwc))*dsr(il,l)
         qve=qh(il,l)*dsr(il,l)
         tv =th(il,l)*(1.+tvfa*qve-(1.+tvfa)*qcwe)
         tpv=tn      *(1.+tvfa*qvn-(1.+tvfa)*qcw(il) )
@@ -481,7 +444,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !     tracers.
   !
   do n=1,ntrac
-    if (itrphs(n)/=0 .or. n==ilwc .or. n==iiwc) then
+    if (modl_tracers(n)%phs /=0 .or. n==ilwc .or. n==iiwc) then
       do il=il1,il2
         xint (il,n)=0.
         sxflx(il,n)=0.
@@ -489,7 +452,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
       do l=ilev,msg+1,-1
         do il=il1,il2
           if (l>=imxl(il) ) then
-            xint(il,n)=xint(il,n)+xrow(il,l+1,n)*dshj(il,l)
+            xint(il,n)=xint(il,n)+xrow(il,l,n)*dshj(il,l)
           end if
         end do
       end do ! loop 440
@@ -502,11 +465,11 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
             !
             fac=grav/(pressg(il)*dsmix(il))
             !*fc          weigh=min(max(tau(il)/(tau(il)+dt),0.),1.)
-            !*fc          xrow(il,l+1,n)=weigh*xrow(il,l+1,n)+(1.-weigh)*xint(il,n)
+            !*fc          xrow(il,l,n)=weigh*xrow(il,l,n)+(1.-weigh)*xint(il,n)
             !*fc     1                                /dsmix(il)+dt*fac*sxflx(il,n)
             weigh=exp(-dt/tau(il))
             xintef=xint(il,n)+ sxflx(il,n)*fcwgt(il,l)*dsmix(il)
-            xrow(il,l+1,n)=weigh*xrow(il,l+1,n)+(1.-weigh)*xintef &
+            xrow(il,l,n)=weigh*xrow(il,l,n)+(1.-weigh)*xintef &
                                 /dsmix(il)+dt*fac*sxflx(il,n)
           end if
         end do
@@ -516,14 +479,12 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   !     * save cloud water/ice profiles after mixing as passive tracers.
   !
-  if (isavls/=0) then
-    do l=msg+1,ilev
-      do il=il1,il2
-        xlwrol(il,l)=xrow(il,l+1,ilwc)
-        xicrol(il,l)=xrow(il,l+1,iiwc)
-      end do
-    end do ! loop 470
-  end if
+  do l=msg+1,ilev
+    do il=il1,il2
+      xlwrol(il,l)=xrow(il,l,ilwc)
+      xicrol(il,l)=xrow(il,l,iiwc)
+    end do
+  end do ! loop 470
   !
   do il=il1,il2
     acor(il)=1.
@@ -591,7 +552,7 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
                     cvsg(1,l),qtnef,hmnnef,chi(1,l),cpm(1,l), &
                     p(1,l),z(1,l),rrl(1,l),zer,x, &
                     almix,dhldz,drwdz,idum, &
-                    grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                    dt,ilev,ilg,il1,il2,icvsg,isubg, &
                     l,icall)
     !
     do il=il1,il2
@@ -605,8 +566,8 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
         !
         qlwc=(1.-chi(il,l))*qcw(il)
         qiwc=chi(il,l)*qcw(il)
-        xrow(il,l+1,ilwc)=qlwc/dsr(il,l)
-        xrow(il,l+1,iiwc)=qiwc/dsr(il,l)
+        xrow(il,l,ilwc)=qlwc/dsr(il,l)
+        xrow(il,l,iiwc)=qiwc/dsr(il,l)
         !
         !         * adjusted water vapour mixing ratio and temperature.
         !
@@ -626,18 +587,16 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   !     * save condensation/deposition tendencies.
   !
-  if (isavls/=0) then
-    do l=msg+1,ilev
-      do il=il1,il2
-        cndrol(il,l)=(xrow(il,l+1,ilwc)-xlwrol(il,l))/dt
-        deprol(il,l)=(xrow(il,l+1,iiwc)-xicrol(il,l))/dt
-      end do
-    end do ! loop 600
-  end if
+  do l=msg+1,ilev
+    do il=il1,il2
+      cndrol(il,l)=(xrow(il,l,ilwc)-xlwrol(il,l))/dt
+      deprol(il,l)=(xrow(il,l,iiwc)-xicrol(il,l))/dt
+    end do
+  end do ! loop 600
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine nlclmxtke
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

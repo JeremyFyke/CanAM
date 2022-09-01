@@ -6,11 +6,9 @@
 subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
                    dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
                    wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
-                   itrphs,ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
+                   ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
                    itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
-                   auto,qlct,rhoa,pcp,dt,sclf,iso2,iso4,ihpo, &
-                   idua,iduc,xsrc,xsnk, &
-                   ishall,isvconv,isvchem)
+                   auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
   !     *                            - always do loop 950(not just for
@@ -37,54 +35,26 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * downdrafts are determined for the same environmental
   !     * profiles.
   !-----------------------------------------------------------------------
+  use tracers_info_mod, only: modl_tracers
+
   implicit none
-  real :: afrac
-  real :: afs
-  real :: aintp
-  real :: aintt
-  real :: arg1
-  real :: arg2
-  real :: arg3
-  real :: arg4
-  real :: arg5
-  real, intent(in) :: cpres
-  real :: dpldh
-  real :: dpldl
-  real :: dpst
-  real :: dqdtmin
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: dt
-  real :: dtdtmin
-  real :: dxdtmin
-  real, intent(in) :: grav
-  integer, intent(in) :: idua
-  integer, intent(in) :: iduc
-  integer, intent(in) :: ihpo
-  integer :: il
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilevm
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ilgg
-  integer, intent(in) :: iso2
-  integer, intent(in) :: iso4
-  integer, intent(in) :: isvchem
-  integer, intent(in) :: isvconv
-  integer, intent(in) :: itrac
-  integer :: l
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: msgg
-  integer :: n
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: rrl
-  real :: zero
-  real :: zfh
-  real :: zfl
-  real :: zfm
   !
   !     * multi-level work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-
-  real*8, intent(in) , dimension(ilg,ilev) :: dz !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
@@ -99,7 +69,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dzo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dzo   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dct !< Variable description\f$[units]\f$
@@ -138,6 +108,29 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   integer, intent(in), dimension(ilg) :: lnb !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+  !
+  real :: afrac
+  real :: afs
+  real :: aintp
+  real :: aintt
+  real :: arg1
+  real :: arg2
+  real :: arg3
+  real :: arg4
+  real :: arg5
+  real :: dpldh
+  real :: dpldl
+  real :: dpst
+  real :: dqdtmin
+  real :: dtdtmin
+  real :: dxdtmin
+  integer :: il
+  integer :: l
+  integer :: n
+  real :: zfh
+  real :: zfl
+  real :: zfm
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -152,15 +145,12 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  integer, intent(in), dimension(ntrac) :: itrphs
   !
-  data zero   / 0.    /
+  real, parameter :: zero = 0.
   !
   !     * internal functions.
   !
-  real :: zintp
   real :: zmean
-  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
                                     * (arg4 - arg3)/arg5
   !
@@ -202,7 +192,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 100
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do il = 1,ilgg
           if (l <= lmag(il) .and. l > lcl(il) &
               .and. iskip(il) == 0) then
@@ -225,7 +215,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 140
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
             if (l <= lmag(il) .and. l > lcl(il) &
@@ -255,7 +245,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 200
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
             if (l <= lcl(il) .and. l >= lnb(il) &
@@ -291,7 +281,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 320
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         l = ilev
         do il = 1,ilgg
           if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
@@ -385,11 +375,11 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 550
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = ilev,msgg + 2, - 1
           do il = 1,ilgg
             if (l <= lmag(il) .and. l >= lnb(il) &
-                .and. xg(il,l - 1,n) > 0. .and. xfo(il,l,n) > 0. &
+                .and. xg(il,l - 1,n) > 0.0 .and. xfo(il,l,n) > 0.0 &
                 .and. iskip(il) == 0) then
               zfh = pfo(il,l - 1)
               zfm = 100. * pg(il,l - 1)
@@ -439,7 +429,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 620
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         l = ilev
         do il = 1,ilgg
           if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
@@ -555,7 +545,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = msgg + 2,ilevm
           do il = 1,ilgg
             if (l <= lcl(il) &
@@ -576,7 +566,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * not be invoked under regular operational conditions and caution
   !     * is adviced if this is however the case.
   !
-  afs = 0.999999999
+  afs = 1. - 1.e-7
   do il = 1,ilgg
     acor (il) = 1.
   end do ! loop 800
@@ -601,7 +591,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
       end do
     end do ! loop 843
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = msgg + 2,ilev
           do il = 1,ilgg
             dxdtmin = - afs * xg(il,l,n)/dt
@@ -643,7 +633,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !
   if (itrac /= 0) then
     do n = 1,ntrac
-      if (itrphs(n) > 0) then
+      if (modl_tracers(n)%phs > 0) then
         do l = msgg + 2,ilev
           do il = 1,ilgg
             if (acorx(il,n) < 1. .and. iskip(il) == 0) then
@@ -674,7 +664,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end if
   !
   return
-end
+end subroutine tdcal6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

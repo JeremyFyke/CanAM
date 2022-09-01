@@ -93,13 +93,13 @@ subroutine legf2(four1,spec1,spec2, &
   integer :: i
   integer :: idf
   integer :: iesf
-  integer, intent(in) :: ilev
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer :: ipressf
   integer :: ipsdlf
   integer :: ipsdpf
   integer :: iqf
   integer :: itf
-  integer, intent(in) :: itrac
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer :: itracf
   integer :: iuf
   integer :: iuf2
@@ -107,7 +107,7 @@ subroutine legf2(four1,spec1,spec2, &
   integer :: ivf2
   integer :: lat
   integer :: lev
-  integer, intent(in) :: levs
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: m
   integer :: nilev
   integer, intent(in) :: nlat
@@ -116,7 +116,7 @@ subroutine legf2(four1,spec1,spec2, &
   integer :: nlev2
   integer :: nlev2p1
   integer, intent(in) :: ntot
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * input spectral arrays.
   !

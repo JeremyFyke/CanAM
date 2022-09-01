@@ -26,7 +26,7 @@ subroutine saving9(lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw, &
   !
   implicit none
   !
-  real, intent(in)      :: delt !< Variable description\f$[units]\f$
+  real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   integer*8 :: numsec !< Variable description\f$[units]\f$
   integer*8 :: ndays8 !< Variable description\f$[units]\f$
   integer*8 :: nsecs8 !< Variable description\f$[units]\f$
@@ -34,29 +34,29 @@ subroutine saving9(lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw, &
   integer, intent(in)   :: nsecs !< Variable description\f$[units]\f$
   integer   :: idt !< Variable description\f$[units]\f$
   integer, intent(in)   :: issp !< Variable description\f$[units]\f$
-  integer, intent(in)   :: isgg !< Variable description\f$[units]\f$
-  integer, intent(in)   :: israd !< Variable description\f$[units]\f$
-  integer, intent(in)   :: isbeg !< Variable description\f$[units]\f$
+  integer, intent(in)   :: isgg   !< Timestep interval to save general physics fields \f$[unitless]\f$
+  integer, intent(in)   :: israd   !< Timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in)   :: isbeg   !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer   :: isday !< Variable description\f$[units]\f$
   integer, intent(in)   :: istr !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ishf !< Variable description\f$[units]\f$
+  integer, intent(in)   :: ishf   !< Timestep interval to save high frequency output \f$[unitless]\f$
   integer, intent(in)   :: icsw !< Variable description\f$[units]\f$
   integer, intent(in)   :: iclw !< Variable description\f$[units]\f$
   integer   :: is3hr !< Variable description\f$[units]\f$
-  integer, intent(in)   :: iscosp !< Variable description\f$[units]\f$
+  integer, intent(in)   :: iscosp   !< Timestep interval to save COSP output \f$[unitless]\f$
   integer, intent(in)   :: isst !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lssp !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsgg !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsrad !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsbeg !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsday !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lstr !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lshf !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lcsw !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lclw !< Variable description\f$[units]\f$
-  logical, intent(in)   :: ls3hr !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lscosp !< Variable description\f$[units]\f$
-  logical, intent(in)   :: lsst !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lssp !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsgg !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsrad !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsbeg !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lsday !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lstr !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lshf !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: ls3hr !< Variable description\f$[units]\f$
+  logical, intent(out)  :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(out)  :: lsst !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

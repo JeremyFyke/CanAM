@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
+subroutine abcvdm6 (a,b,c, cl,cdvlm,il1,il2,ilg,ilev, &
                     rkm,sgj,sgbj,shj,tsgb,todt,nogwdrg)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
@@ -15,19 +15,14 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   !     * for the implicit vertical diffusion of momentum on full levels.
   !     * a,b,c are the lower,main,upper diagonal respectively.
 
+  use phys_consts, only : grav, rgas
   implicit none
-  real :: d
-  real, intent(inout) :: grav
-  integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
-  integer :: l
-  real :: ovds
-  real, intent(inout) :: rgas
-  real, intent(inout) :: todt
-  logical, intent(inout) :: nogwdrg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: todt
+  logical, intent(in) :: nogwdrg
 
   real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
@@ -36,9 +31,9 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdvlm !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cl !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -54,6 +49,10 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   !==================================================================
 
   !-----------------------------------------------------------------------
+  real :: d
+  integer :: i
+  integer :: l
+  real :: ovds
 
   do i = il1,il2
     ovds  = sgbj(i,1) * (grav/rgas) ** 2/(sgj(i,2) - sgj(i,1))
@@ -109,7 +108,7 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine abcvdm6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

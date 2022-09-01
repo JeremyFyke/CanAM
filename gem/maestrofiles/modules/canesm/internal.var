@@ -1,0 +1,5 @@
+# Internal definitions
+dates_concurrent=${MAIN_concurrent:-1}
+date_server=${MAIN_date_server:-${TRUE_HOST}}
+date_repo=${SEQ_EXP_HOME}/hub/${date_server}/work/date_repo
+date_file=remaining_dates.dat

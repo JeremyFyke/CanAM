@@ -54,31 +54,19 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !     *                         specified tolerance.  the tolerance
   !     *                         level adopted is designated by "ACCLMT".
   !
+  use times_mod, only : delt
+  use hydcon, only : rhow, rhoice
+  !
   implicit none
   !
   !     * integer :: constants.
   !
   integer, intent(in) :: isfc !<
   integer, intent(in) :: ig !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  !
-  integer :: iptbad !<
-  integer :: jptbad !<
-  integer :: kptbad !<
-  integer :: iptbdi !<
-  integer :: jptbdi !<
-  integer :: kptbdi !<
-  integer :: lptbdi !<
-  integer :: iptbdj !<
-  integer :: jptbdj !<
-  integer :: kptbdj !<
-  integer :: lptbdj !<
   integer, intent(in) :: n !<
   !
   !     * input fields.
@@ -112,13 +100,6 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !
   real, intent(inout), dimension(ilg) :: bal !<
   !
-  !     * temporary variables.
-  !
-  real :: acclmt !<
-  real :: ballmt !<
-  real :: canfac !<
-  real :: snofac !<
-  !
   !     * soil information arrays.
   !
   real, intent(in) :: thpor (ilg,ig) !<
@@ -127,30 +108,27 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  !     * common block parameters.
+  !     * temporary variables.
   !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
   !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
+  integer :: iptbad !<
+  integer :: jptbad !<
+  integer :: kptbad !<
+  integer :: iptbdi !<
+  integer :: jptbdi !<
+  integer :: kptbdi !<
+  integer :: lptbdi !<
+  integer :: iptbdj !<
+  integer :: jptbdj !<
+  integer :: kptbdj !<
+  integer :: lptbdj !<
+  real :: acclmt !<
+  real :: ballmt !<
+  real :: canfac !<
+  real :: snofac !<
   !
   !      acclmt=3.0*delt/3.1536e7
   acclmt=1.0e-3
@@ -321,4 +299,4 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   end if
 
   return
-end
+end subroutine chkwat

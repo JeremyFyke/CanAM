@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtevolc4(xemis,pressg,dshj,zf, &
-                    escvrow,ehcvrow,esevrow,ehevrow,esvcrow, &
-                    esverow,dsu,psuef,iso2,saverad,isvchem,ipam, &
-                    ilg,il1,il2,ilev,lev,ntrac,ztmst)
+subroutine xtevolc4(xemis, pressg, dshj, zf, &
+                    escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
+                    esverow, dsu, psuef, iso2, lsvchem, lpam, &
+                    ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
   !     *               m.lazare.    - add condition to set wgt=1. for
@@ -55,45 +55,24 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   !     *                              or is handled else where in the
   !     *                              code (iexplvol=1).
   !
+  use phys_consts, only : grav
   implicit none
-  real :: a
-  real :: asq
-  real :: cpres
-  real :: cpresv
-  real :: elcv
-  real :: elev
-  real :: eucv
-  real :: euev
-  real :: fact
-  real :: grav
-  integer :: il
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer, intent(in) :: ipam
-  integer, intent(in) :: iso2
-  integer, intent(in) :: isvchem
-  integer :: jt
-  integer :: l
-  integer, intent(in) :: lev
-  integer, intent(in) :: ntrac
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iso2  !< Tracer index for sulfur dioxide \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: psuef
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
-  real, intent(in) :: saverad
-  real :: tw
-  real :: wgt
-  real :: ww
   real, intent(in) :: ztmst
   !
   !     * i/o fields.
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dsu !< Variable description\f$[units]\f$
   !
@@ -102,26 +81,24 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   real, intent(in), dimension(ilg) :: esevrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ehevrow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: esvcrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: esverow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esvcrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esverow !< Variable description\f$[units]\f$
   !
   !     * internal work fields.
   !
+  real :: elcv
+  real :: elev
+  real :: eucv
+  real :: euev
+  real :: fact
+  integer :: il
+  integer :: jt
+  integer :: l
+  real :: wgt
   integer, dimension(ilg) :: lso2
   integer, dimension(ilg) :: hso2
   !==================================================================
   ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
   !
   real, parameter :: wso2 = 64.059
   real, parameter :: wh2so4 = 98.073
@@ -130,21 +107,20 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   real, parameter :: wrat = wamsul/wso2
   real, parameter :: psueft = 0.
   !
-  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
-                 rgoasq, cpres, rgasv, cpresv
-  !
   !     *         local flag to control explosive climatological
   !     *         (non-transient) volcanoes.
   !
-  logical :: volcexp
-  data volcexp /.false./
-  !-------------------------------------------------------------------
+  logical, parameter :: volcexp = .false. !< local flag to control explosive climatological
+                                          !! (non-transient) volcanoes\f$[unitless]\f$
+  !==================================================================
   !
   !     * escv: continous volcanic emissions
   !
   do il = il1,il2
     lso2(il) = ilev
     hso2(il) = ilev
+    esvcrow(il) = 0.0
+    esverow(il) = 0.0
   end do ! loop 200
   !
   do l = ilev,1, - 1
@@ -174,11 +150,10 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
         end if
         xemis(il,l,jt) = xemis(il,l,jt) + wgt * escvrow(il) * fact &
                          * 32.064/64.059 * (1. - psueft)
-        if (ipam == 1) dsu(il,l) = dsu(il,l) &
+        if (lpam) dsu(il,l) = dsu(il,l) &
             + wgt * escvrow(il) * fact * wrat * psueft/ztmst
-        if (isvchem > 0) then
-          esvcrow(il) = esvcrow(il) + wgt * escvrow(il) &
-                        * 32.064/64.059 * saverad
+        if (lsvchem) then
+          esvcrow(il) = wgt * escvrow(il) * 32.064/64.059
         end if
       end if
     end do
@@ -219,11 +194,10 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
           end if
           xemis(il,l,jt) = xemis(il,l,jt) + wgt * esevrow(il) * fact &
                            * 32.064/64.059 * (1. - psueft)
-          if (ipam == 1) dsu(il,l) = dsu(il,l) &
+          if (lpam) dsu(il,l) = dsu(il,l) &
               + wgt * esevrow(il) * fact * wrat * psueft/ztmst
-          if (isvchem > 0) then
-            esverow(il) = esverow(il) + wgt * esevrow(il) &
-                          * 32.064/64.059 * saverad
+          if (lsvchem) then
+            esverow(il) = wgt * esevrow(il) * 32.064/64.059
           end if
         end if
       end do
@@ -231,7 +205,7 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   end if
   !
   return
-end
+end subroutine xtevolc4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

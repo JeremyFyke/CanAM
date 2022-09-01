@@ -8,7 +8,7 @@
 subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                     qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
                     ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
-                    delt,ilev,ilg,il1g,il2g,rd,grav,cp,msg,capelmt)
+                    delt,ilev,ilg,il1g,il2g,msg,capelmt)
   !
   !     * apr 30/2012 - m.lazare.    new version for gcm16:
   !     *                            alf increased from 1.e8 to 5.e8.
@@ -22,48 +22,19 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !     * dec 07/2004 - m.lazare.    previous version closur7 for gcm15c/d/e:
   !     *                            prognostic closure now default (iclos=1).
   !
+  use phys_consts, only : grav, rgas, cpres, eps1, t1s
   use phys_parm_defs, only : ap_alf, ap_taus1
   implicit none
-  real :: a
-  real :: adz
-  real :: ai
-  real :: alf
-  real :: aw
-  real :: b
-  real :: beta
-  real :: bi
-  real :: bw
   real, intent(in) :: capelmt
-  real, intent(in) :: cp
-  real :: debdt
-  real, intent(in) :: delt
-  real :: dltaa
-  real :: eb
-  real :: eps1
-  real :: eps2
-  real :: fr
-  real, intent(in) :: grav
-  integer :: iclos
-  integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer :: k
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg
-  real, intent(in) :: rd
-  real :: refm
-  real :: slp
-  real :: t2s
-  real :: tau
-  real :: taus1
-  real :: tausmin
-  real :: tfreez
-  real :: zero
   !
   !     * i/o fields:
   !
-
   real, intent(in)  , dimension(ilg,ilev) :: q !< Ambient water vapor mixing ratio \f$[g/g]\f$
   real, intent(in)  , dimension(ilg,ilev) :: t !< Ambient temperature \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the surface of mid-layer levels \f$[m]\f$
@@ -110,6 +81,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !
   !   real :: tau !< CAPE depletion time scale \f$[s]\f%
   !            !! Its minimum/default/maximum is [1800/2400/7200]
+  real, parameter :: tau = 2400.
   !
   !   real :: alf !< Proportionality parameter \f$[m^{4}kg^{-1}]\f$
   !            !! Its minimum/default/maximum is [?/\f$5\vartimes10^{8}\f$/?]
@@ -119,12 +91,23 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !
   !   real :: capelmt !< Threshold value of convective available potential energy \f$[J/kg]\f$
   !                !! Its minimum/default/maximum is [0/0/?]
+  integer, parameter :: iclos = 1
   !==================================================================
-
-
   !
   !     * internal work fields:
   !
+  real :: adz
+  real :: alf
+  real :: beta
+  real :: debdt
+  real :: dltaa
+  real :: eb
+  real :: fr
+  integer :: il
+  integer :: k
+  real :: refm
+  real :: taus1
+  real :: tausmin
   real  , dimension(ilg,ilev) :: dtpdt
   real  , dimension(ilg,ilev) :: dqsdtp
   real  , dimension(ilg,ilev) :: dtmdt
@@ -154,12 +137,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real  , dimension(ilg)      :: vgb
   real  , dimension(ilg)      :: mbtest
   !
-  common/eps   / a,b,eps1,eps2
-  common/htcp  / tfreez,t2s,ai,bi,aw,bw,slp
-  !
-  data iclos/1/
-  data tau /2400./
-  data zero    / 0.     /
+  real, parameter :: zero = 0.
   !---------------------------------------------------------------------------
   ! cc   *************************************************************
   ! cc   change of subcloud layer properties due to convection is
@@ -231,11 +209,11 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   do k = msg + 1,ilev - 1
     do il = il1g,il2g
       if (k == jt(il)) then
-        !         rl(il)=(2.501-.00237*(t(il,k+1)-tfreez))*1.e6
+        !         rl(il)=(2.501-.00237*(t(il,k+1)-t1s))*1.e6
         rl(il) = 2.501e6
         dtmdt(il,k) = (dsr(il,k)/dp(il,k)) &
                       * (mu(il,k + 1) * (su(il,k + 1) - shat(il,k + 1) &
-                      - rl(il)/cp * ql(il,k + 1) ) + &
+                      - rl(il)/cpres * ql(il,k + 1) ) + &
                       md(il,k + 1) * (sd(il,k + 1) - shat(il,k + 1)) )
         dqmdt(il,k) = (dsr(il,k)/dp(il,k)) &
                       * (mu(il,k + 1) * (qu(il,k + 1) - qhat(il,k + 1) + ql(il,k + 1)) + &
@@ -248,11 +226,11 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   do k = msg + 1,ilev - 1
     do il = il1g,il2g
       if (k > jt(il) .and. k < mx(il)) then
-        !         rl(il)=(2.501-.00237*(t(il,k)-tfreez))*1.e6
+        !         rl(il)=(2.501-.00237*(t(il,k)-t1s))*1.e6
         rl(il) = 2.501e6
         dtmdt(il,k) = dsr(il,k) * (mc(il,k) * (shat(il,k) - s(il,k)) &
                       + mc(il,k + 1) * (s(il,k) - shat(il,k + 1)))/dp(il,k) &
-                      - rl(il)/cp * du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
+                      - rl(il)/cpres * du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
         dqmdt(il,k) = dsr(il,k) * (mc(il,k) * (qhat(il,k) - q(il,k)) &
                       + mc(il,k + 1) * (q(il,k) - qhat(il,k + 1)))/dp(il,k) &
                       + du(il,k) * (qs(il,k) - q(il,k)) &
@@ -264,21 +242,21 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   do k = msg + 1,ilev
     do il = il1g,il2g
       if (k >= lel(il) .and. k <= lcl(il)) then
-        !         rl(il)=(2.501-.00237*(tp(il,k)-tfreez))*1.e6
+        !         rl(il)=(2.501-.00237*(tp(il,k)-t1s))*1.e6
         rl(il) = 2.501e6
-        thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rd/cp) &
+        thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rgas/cpres) &
                         * (1. + 1.608 * qstp(il,k) - qmax(il))
         thetavm(il,k) = t(il,k) * (1000./p(il,k)) &
-                        ** (rd/cp) * (1. + 0.608 * q(il,k))
+                        ** (rgas/cpres) * (1. + 0.608 * q(il,k))
         dqsdtp(il,k) = qstp(il,k) * (1. + qstp(il,k)/eps1) &
-                       * eps1 * rl(il)/(rd * tp(il,k) ** 2)
+                       * eps1 * rl(il)/(rgas * tp(il,k) ** 2)
         ! cc     ******************************************************************
         ! cc       dtpdt is the parcel temperature change due to change of
         ! cc       subcloud layer properties during convection.
         ! cc     ******************************************************************
         dtpdt(il,k) = tp(il,k) &
-                      /(1. + rl(il)/cp * (dqsdtp(il,k) - qstp(il,k)/tp(il,k))) * &
-                      (dtbdt(il)/tmax(il) + rl(il)/cp * &
+                      /(1. + rl(il)/cpres * (dqsdtp(il,k) - qstp(il,k)/tp(il,k))) * &
+                      (dtbdt(il)/tmax(il) + rl(il)/cpres * &
                       (dqbdt(il)/tl(il) - qmax(il)/tl(il) ** 2 * dtldt(il) &
                       ))
         ! cc     ******************************************************************
@@ -297,12 +275,12 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   do k = msg + 1,ilev
     do il = il1g,il2g
       if (k > lcl(il) .and. k < mx(il)) then
-        !         rl(il)=(2.501-.00237*(tp(il,k)-tfreez))*1.e6
+        !         rl(il)=(2.501-.00237*(tp(il,k)-t1s))*1.e6
         rl(il) = 2.501e6
-        thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rd/cp) &
+        thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rgas/cpres) &
                         * (1. + 0.608 * qmax(il))
         thetavm(il,k) = t(il,k) * (1000./p(il,k)) &
-                        ** (rd/cp) * (1. + 0.608 * q(il,k))
+                        ** (rgas/cpres) * (1. + 0.608 * q(il,k))
         ! cc     ******************************************************************
         ! cc       dboydt is the integrand of cape change.
         ! cc     ******************************************************************
@@ -356,7 +334,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   end if
   !
   return
-end
+end subroutine closur10
 
 !> \file
 !! \section sec_theory Theoretical formulation

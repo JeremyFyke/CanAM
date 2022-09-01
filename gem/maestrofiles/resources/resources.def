@@ -1,7 +1,19 @@
-FRONTEND = eccc-ppp4
-BACKEND = daley
-SEQ_DEFAULT_MACHINE = eccc-ppp4
+FRONTEND=ppp6
+BACKEND=robert
+SEQ_DEFAULT_MACHINE=ppp6
 
 FRONTEND_XFER_Q=development
+BACKEND_XFER_Q=development
 BACKEND_DEFAULT_Q=development
 FRONTEND_DEFAULT_Q=development
+
+CANESM_NEXT_DEPEND=/canesm/runcycle/CanAM_GEM/restart
+
+INCREMENT=365d
+
+# Runmod resources (other properties can be changed in their respective resource files)
+RUNMOD_MPI=10x8
+RUNMOD_OMP=2
+RUNMOD_MEM=3G
+RUNMOD_TIME=150
+RUNMOD_CPU_MULT=2

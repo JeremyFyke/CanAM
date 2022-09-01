@@ -2,10 +2,12 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
                           ue, fcor, ta , qa , zu, zt, va, &
                           tg , qg , h , z0 , z0t, &
                           lzz0, lzz0t, fm, fh,n,il1,il2,fi,iter,jl)
+  use hydcon, only : delta, grav, vkc, as, asx, ci, bs, beta, factn, hmin
+  !
   implicit none
   integer, intent(in) :: n !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: iter(n) !<
   integer, intent(in) :: jl !<
   real, intent(inout) :: cdm(n) !<
@@ -112,29 +114,8 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
   !          see delage and girard blm 58 (19-31)
   !                "       BLM 82 (23-48)
   !
-  !     diverses constantes physiques
-  !
-  real :: as !<
-  real :: asx !<
-  real :: ci !<
-  real :: bs !<
-  real :: beta !<
-  real :: factn !<
-  real :: hmin !<
-  real :: angmax !<
-  real :: clm !<
-  real :: delta !<
-  real :: grav !<
-  real :: karman !<
-  real :: cpd !<
-  common / phycon / delta,grav,karman,cpd
-  common / classd2 / as,asx,ci,bs,beta,factn,hmin,angmax
   integer :: j !<
   integer :: it !<
-  integer :: itmax !<
-  real :: hmax !<
-  real :: cormin !<
-  real :: epsln !<
   real :: rac3 !<
   real :: cm !<
   real :: ct !<
@@ -165,17 +146,13 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
   real :: aa !<
   real :: bb !<
   real :: cc !<
-  save hmax,cormin,epsln
-  save itmax
   real,save :: vmodmin=-1.0 !<
   !
-  real            :: vamin !<
-  !     common /classd3/vamin
-  data vamin / 1.0 /
+  real, parameter :: vamin = 1.0
   !
-  data cormin, hmax /0.7e-4 ,  1500.0/
-  data itmax / 3 /
-  data epsln / 1.0e-05 /
+  real, parameter :: cormin = 0.7e-4 , hmax = 1500.0
+  integer, parameter :: itmax = 3
+  real, parameter :: epsln = 1.0e-05
   !
   df(zz)=(1-zz*hi)*sqrt(1+(4*as*beta*ilmo(j))*zz/(1-zz*hi))
   !
@@ -206,7 +183,7 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
             max(sqrt(z0(j)*z0t(j)),1.0)
         ilmo(j)=rib(j)*fm(j)*fm(j)/(zp*fh(j))
         f=max(abs(fcor(j)),cormin)
-        h(j)=bs*sqrt(karman*u/(ilmo(j)*f*fm(j)))
+        h(j)=bs*sqrt(vkc*u/(ilmo(j)*f*fm(j)))
       else
         fm(j)=lzz0(j)-min(0.7+log(1-rib(j)),lzz0(j)-1)
         fh(j)=beta*(lzz0t(j)-min(0.7+log(1-rib(j)),lzz0t(j)-1))
@@ -226,7 +203,7 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
           ilmo(j)=max(epsln,ilmo(j))
           hl=(zu(j)+10*z0(j))*factn
           f=max(abs(fcor(j)),cormin)
-          hs=bs*sqrt(karman*u/(ilmo(j)*f*fm(j)))
+          hs=bs*sqrt(vkc*u/(ilmo(j)*f*fm(j)))
           h(j)=max(hmin,hs,hl,factn/(4*as*beta*ilmo(j)))
           hi=1/h(j)
           unsl=ilmo(j)
@@ -289,8 +266,8 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
         end if
       end if
       !----------------------------------------------------------------------
-      cm=karman/fm(j)
-      ct=karman/fh(j)
+      cm=vkc/fm(j)
+      ct=vkc/fh(j)
       ue(j)=u*cm
       cdm(j)=cm**2
       ctu(j)=ct*ue(j)
@@ -384,4 +361,4 @@ contains
     !
     return
   end function psi
-end
+end subroutine flxsurfz

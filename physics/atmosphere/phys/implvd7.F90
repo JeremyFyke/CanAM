@@ -16,12 +16,12 @@ subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
 
   implicit none
   integer :: i
-  integer, intent(inout) :: il1
-  integer, intent(inout) :: il2
-  integer, intent(inout) :: ilev
-  integer, intent(inout) :: ilg
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: l
-  real, intent(inout) :: todt
+  real, intent(in) :: todt
 
   real, intent(in), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$

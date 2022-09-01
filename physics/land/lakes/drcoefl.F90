@@ -18,13 +18,15 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !     *
   !=======================================================================
   !
+  use hydcon, only : grav, tfrez, vkc
+  !
   implicit none
   !
   ! ----* input fields *------------------------------------------------
   !
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in),dimension(ilg) :: va !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: ta !< Variable description\f$[units]\f$
@@ -55,23 +57,6 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !==================================================================
 
   !
-  ! ----* common block parameters *--------------------------------------
-  !
-  real :: rgas
-  real :: rgasv
-  real :: grav
-  real :: sbc
-  real :: vkc
-  real :: ct
-  real :: vmin
-  real :: delt
-  real :: tfrez
-  !
-  ! ----* class common blocks *------------------------------------------
-  !
-  common /class1/ delt,tfrez
-  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
-  !
   ! ----* local variables *---------------------------------------------
   !
   integer :: i
@@ -96,8 +81,8 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   real :: z_l
   real :: cdhn
   real :: x
-  real :: psim
   real :: psih
+  real :: psim
   real :: pi
   real :: molold
   real :: tol2
@@ -255,7 +240,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   end do ! loop 100
 
   return
-end
+end subroutine drcoefl
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

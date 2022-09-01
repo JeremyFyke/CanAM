@@ -24,15 +24,17 @@ subroutine snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
   !     *                         class version 2.0 (with canopy).
   !     * apr 11/89 - d.verseghy. accumulation of snow on ground.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez, hcpw, hcpice, rhow, rhoice
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
   !
   !     * input/output arrays.
   !
@@ -53,33 +55,9 @@ subroutine snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
 
   !     * temporary variables.
   !
+  integer :: i !<
   real :: snofal !<
   real :: hcpsnp !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   do i=il1,il2
     if (fi(i)>0. .and. s(i)>0.) then
@@ -107,4 +85,4 @@ subroutine snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
   end do ! loop 100
   !
   return
-end
+end subroutine snoadd

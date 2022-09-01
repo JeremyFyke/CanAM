@@ -7,7 +7,7 @@
 subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
                    mu,md,sd,qd,ql,dqldt,dsr, &
                    dsubcld,mb,jt,mx, &
-                   dt,ilev,ilg,il1g,il2g,cp,msg)
+                   dt,ilev,ilg,il1g,il2g,msg)
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
@@ -18,25 +18,14 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
   !     *                              energy conservation (i.e. air density).
   !     * sep 21/2001 - k.vonsalzen. previous version q1q26.
   !
+  use phys_consts, only : cpres
   implicit none
-  real :: acor1
-  real :: acort
-  real :: beta
-  real, intent(in) :: cp
   real, intent(in) :: dt
-  integer :: il
-  integer, intent(in) :: il1g
-  integer, intent(in) :: il2g
-  integer, intent(in) :: ilev
-  integer, intent(in) :: ilg
-  integer :: j
-  integer :: k
-  integer :: l
+  integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg
-  real :: qdif
-  real :: qtemp
-  real :: rnu
-  real :: sdif
 
   real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dsdt !< Variable description\f$[units]\f$
@@ -79,6 +68,18 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
 
 
   !     * internal work fields:
+
+  real :: acor1
+  real :: acort
+  real :: beta
+  integer :: il
+  integer :: j
+  integer :: k
+  integer :: l
+  real :: qdif
+  real :: qtemp
+  real :: rnu
+  real :: sdif
 
   real  , dimension(ilg,ilev)  :: facq
   real  , dimension(ilg,ilev)  :: facs
@@ -128,7 +129,7 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
         rl (il) = 2.501e6
         dsdt(il,j) = facs(il,j) * dsr(il,j)/dp(il,j) &
                      * (mu(il,j + 1) * (su(il,j + 1) - shat(il,j + 1) &
-                     - rl(il)/cp * ql(il,j + 1)       ) + &
+                     - rl(il)/cpres * ql(il,j + 1)       ) + &
                      md(il,j + 1) * (sd(il,j + 1) - shat(il,j + 1)) )
         dqdt(il,j) = facq(il,j) * dsr(il,j)/dp(il,j) &
                      * (mu(il,j + 1) * (qu(il,j + 1) - qhat(il,j + 1) &
@@ -148,7 +149,7 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
         dsdt(il,j) = facs(il,j) &
                      * dsr(il,j) * ((mc(il,j) * (shat(il,j) - s(il,j)) &
                      + mc(il,j + 1) * (s(il,j) - shat(il,j + 1)))/dp(il,j) &
-                     - rl(il)/cp * du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1))  )
+                     - rl(il)/cpres * du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1))  )
         dqdt(il,j) = facq(il,j) &
                      * dsr(il,j) * ((mc(il,j) * (qhat(il,j) - q(il,j)) &
                      + mc(il,j + 1) * (q(il,j) - qhat(il,j + 1)))/dp(il,j) &
@@ -201,7 +202,7 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
   end do ! loop 330
   !
   return
-end
+end subroutine tqtend2
 
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -65,9 +65,9 @@ subroutine snow_tranval(trandif, & ! output
 
   integer, intent(in), dimension(ilg) :: c_ind !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: nbnd !< Variable description\f$[units]\f$
 
   !

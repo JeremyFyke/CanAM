@@ -53,6 +53,9 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   !     *                         and evaluate flow ("RUNOFF") from
   !     *                         bottom of soil column.
   !
+  use times_mod, only : delt
+  use hydcon, only : tfrez
+  !
   implicit none
   !
   !     * integer :: constants.
@@ -61,19 +64,16 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: igp1 !<
   integer, intent(in) :: igp2 !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
   integer, intent(in) :: n !<
   !
   !     * output fields.
   !
   real, intent(inout) :: thliqx(ilg,igp1) !<
-  real, intent(in) :: thicex(ilg,igp1) !<
+  real, intent(in)    :: thicex(ilg,igp1) !<
   real, intent(inout) :: tbarwx(ilg,igp1) !<
   real, intent(inout) :: zpond (ilg) !<
   real, intent(inout) :: tpond (ilg) !<
@@ -91,9 +91,9 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   real, intent(in) :: trmdr (ilg) !<
   real, intent(in) :: delzx (ilg,igp1) !<
   !
-  integer, intent(in)                :: lzf   (ilg) !<
-  integer, intent(inout)                :: ninf  (ilg) !<
-  integer, intent(in)                :: igrn  (ilg) !<
+  integer, intent(in)    :: lzf   (ilg) !<
+  integer, intent(inout) :: ninf  (ilg) !<
+  integer, intent(in)    :: igrn  (ilg) !<
   !
   !     * internal work arrays.
   !
@@ -107,25 +107,28 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   !     * internal arrays used in calling grdran.
   !
   real, intent(inout) :: fdt   (ilg,igp1) !<
-  real, intent(in) :: tfdt  (ilg,igp1) !<
+  real, intent(inout) :: tfdt  (ilg,igp1) !<
   !
-  real, intent(in) :: thlmax(ilg,ig) !<
-  real, intent(in) :: thtest(ilg,ig) !<
+  real, intent(inout) :: thlmax(ilg,ig) !<
+  real, intent(inout) :: thtest(ilg,ig) !<
   real, intent(inout) :: thldum(ilg,ig) !<
   real, intent(inout) :: thidum(ilg,ig) !<
   real, intent(inout) :: tdumw (ilg,ig) !<
   !
   real, intent(inout) :: tused (ilg) !<
-  real, intent(in) :: rdummy(ilg) !<
-  real, intent(in) :: zero  (ilg) !<
-  real, intent(in) :: wexces(ilg) !<
+  real, intent(inout) :: rdummy(ilg) !<
+  real, intent(in)    :: zero  (ilg) !<
+  real, intent(inout) :: wexces(ilg) !<
   !
-  integer, intent(in)              :: igrd  (ilg) !<
-  integer, intent(in)              :: izero (ilg) !<
-  integer, intent(in)              :: igdr  (ilg) !<
+  integer, intent(inout) :: igrd  (ilg) !<
+  integer, intent(in)    :: izero (ilg) !<
+  integer, intent(in)    :: igdr  (ilg) !<
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
   real :: wrem !<
   real :: trem !<
   real :: thdran !<
@@ -146,31 +149,6 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   real, intent(in) :: xdrain(ilg) !<
   !
   integer, intent(in), dimension(ilg,ig) :: isand !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   !     * determine amount of time out of current model step during which
@@ -358,4 +336,4 @@ subroutine wend(thliqx,thicex,tbarwx,zpond,tpond, &
   end do ! loop 700
   !
   return
-end
+end subroutine wend

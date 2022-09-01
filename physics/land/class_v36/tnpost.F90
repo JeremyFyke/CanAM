@@ -32,17 +32,17 @@ subroutine tnpost(tbarpr,g12,g23,tpond,gzero,qfrezg,gconst, &
   !     *                         melting/freezing; convert soil layer
   !     *                         temperatures to degrees c.
   !
+  use hydcon, only : tfrez, hcpw, hcpsnd
+  !
   implicit none
   !
   !     * integer :: constants.
   !
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: ig !<
-  integer :: i !<
-  integer :: j !<
   !
   !     * output arrays.
   !
@@ -85,33 +85,10 @@ subroutine tnpost(tbarpr,g12,g23,tpond,gzero,qfrezg,gconst, &
   !
   !     * temporary variables.
   !
+  integer :: i !<
+  integer :: j !<
   real :: gzrold !<
   real :: delz1 !<
-  !
-  !     * common block parameters.
-  !
-  real :: delt !<
-  real :: tfrez !<
-  real :: hcpw !<
-  real :: hcpice !<
-  real :: hcpsol !<
-  real :: hcpom !<
-  real :: hcpsnd !<
-  real :: hcpcly !<
-  real :: sphw !<
-  real :: sphice !<
-  real :: sphveg !<
-  real :: sphair !<
-  real :: rhow !<
-  real :: rhoice !<
-  real :: tcglac !<
-  real :: clhmlt !<
-  real :: clhvap !<
-  !
-  common /class1/ delt,tfrez
-  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
-                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
-                 tcglac,clhmlt,clhvap
   !-----------------------------------------------------------------------
   !
   do i=il1,il2
@@ -163,4 +140,4 @@ subroutine tnpost(tbarpr,g12,g23,tpond,gzero,qfrezg,gconst, &
   end do ! loop 200
   !
   return
-end
+end subroutine tnpost

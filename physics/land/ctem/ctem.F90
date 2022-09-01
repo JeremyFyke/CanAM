@@ -245,11 +245,11 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
 
   integer, intent(in)      :: ic !<
   integer, intent(in)      :: icc !<
-  integer, intent(in)      :: ilg !<
-  integer, intent(in)      :: il1 !<
-  integer, intent(in)      :: il2 !<
+  integer, intent(in)      :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)      :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)      :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)      :: ig !<
-  integer, intent(in)      :: iday !<
+  integer, intent(in)      :: iday   !< Julian calendar day of year \f$[day]\f$
   integer      :: i !<
   integer      :: j !<
   integer      :: k !<
@@ -286,9 +286,9 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(in) :: tbarg(ilg,ig) !<
   real, intent(in) :: tbargs(ilg,ig) !<
   real, intent(in) :: thliqg(ilg,ig) !<
-  real, intent(in) :: radj(ilg) !<
+  real, intent(in) :: radj(ilg)   !< Latitude \f$[radians]\f$
   real, intent(in) :: ta(ilg) !<
-  real, intent(in) :: deltat !<
+  real, intent(in) :: deltat   !< Timestep for CTEM \f$[days]\f$
   real, intent(in) :: delzw(ilg,ig) !<
   real, intent(in) :: tbar(ilg,ig) !<
   real, intent(in) :: thicec(ilg,ig) !<
@@ -306,26 +306,26 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout)  :: ancgveg(ilg,icc) !<
   real, intent(inout)  :: rmlcsveg(ilg,icc) !<
   real, intent(inout)  :: rmlcgveg(ilg,icc) !<
-  real, intent(in)  :: ailcg(ilg,icc) !<
-  real, intent(in)  :: ailc(ilg,ic) !<
+  real, intent(inout)  :: ailcg(ilg,icc) !<
+  real, intent(inout)  :: ailc(ilg,ic) !<
   real, intent(inout)  :: rmatctem(ilg,icc,ig) !<
-  real, intent(in)  :: zolnc(ilg,ic) !<
-  real, intent(in)  :: ailcb(ilg,icc) !<
+  real, intent(inout)  :: zolnc(ilg,ic) !<
+  real, intent(inout)  :: ailcb(ilg,icc) !<
   real, intent(inout)  :: vgbiomas(ilg) !<
   real, intent(inout)  :: gavgltms(ilg) !<
   real, intent(inout)  :: gavgscms(ilg) !<
-  real, intent(in)  :: slai(ilg,icc) !<
-  real, intent(in)  :: bmasveg(ilg,icc) !<
-  real, intent(in)  :: cmasvegc(ilg,ic) !<
-  real, intent(in)  :: veghght(ilg,icc) !<
-  real, intent(in)  :: rootdpth(ilg,icc) !<
+  real, intent(inout)  :: slai(ilg,icc) !<
+  real, intent(inout)  :: bmasveg(ilg,icc) !<
+  real, intent(inout)  :: cmasvegc(ilg,ic) !<
+  real, intent(inout)  :: veghght(ilg,icc) !<
+  real, intent(inout)  :: rootdpth(ilg,icc) !<
   real  :: gppcsveg(ilg,icc) !<
   real  :: gppcgveg(ilg,icc) !<
   real, intent(in)  :: pfcancmx(ilg,icc) !<
   real, intent(in)  :: fcanmx(ilg,ic) !<
   real, intent(in)  :: nfcancmx(ilg,icc) !<
-  real, intent(in)  :: alvisc(ilg,ic) !<
-  real, intent(in)  :: alnirc(ilg,ic) !<
+  real, intent(inout)  :: alvisc(ilg,ic) !<
+  real, intent(inout)  :: alnirc(ilg,ic) !<
   real, intent(inout)  :: gavglai(ilg) !<
   real, intent(inout)  :: gavglfms(ilg) !<
   real, intent(inout)  :: gavgstms(ilg) !<
@@ -483,10 +483,10 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: stcaemls(ilg,icc) !<
   real         :: ltrcemls(ilg,icc) !<
   real         :: pftareaa(ilg,icc) !<
-  real, intent(in)         :: burnfrac(ilg) !<
+  real, intent(inout)      :: burnfrac(ilg) !<
   real         :: dscemlv1(ilg,icc) !<
   real         :: dscemlv2(ilg,icc) !<
-  real, intent(in)         :: probfire(ilg) !<
+  real, intent(inout)      :: probfire(ilg) !<
   real         :: burnveg(ilg,icc) !<
   !
   real     :: emit_co2(ilg) !<
@@ -506,8 +506,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout) :: tltrstem(ilg,icc) !<
   real, intent(inout) :: tltrroot(ilg,icc) !<
   !
-  real, intent(in)  :: paicgat(ilg,ic) !<
-  real, intent(in)  :: slaicgat(ilg,ic) !<
+  real, intent(inout)  :: paicgat(ilg,ic) !<
+  real, intent(inout)  :: slaicgat(ilg,ic) !<
   real, intent(in)  :: popdin(ilg) !<
   !
   real, intent(in)      :: wetfrac(ilg) !<

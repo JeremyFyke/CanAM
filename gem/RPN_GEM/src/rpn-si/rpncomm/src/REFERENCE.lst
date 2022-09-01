@@ -1,3 +1,5 @@
+com_cpl.F90.o
+mpi_types.F90.o
 RPN_COMM_C_interface.F90.o
 RPN_COMM_WTIME.F90.o
 RPN_COMM_Xpose1.F90.o

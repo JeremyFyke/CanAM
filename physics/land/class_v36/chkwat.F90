@@ -132,7 +132,7 @@ subroutine chkwat(isfc,pcpr,evap,runoff,wlost,raican,snocan, &
   !
   !      acclmt=3.0*delt/3.1536e7
   acclmt=1.0e-3
-  ballmt=1.0e-1
+  ballmt=1.1e-1
   !-----------------------------------------------------------------------
   if (isfc==1 .or. isfc==3) then
     iptbad=0

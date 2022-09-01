@@ -8,6 +8,12 @@ endif()
 file(GLOB F_FILES main/*.F90 api/*.F90 base/*.F90 series/*.F90 surface/*.F90 utils/*.F90)
 list(FILTER F_FILES EXCLUDE REGEX "${CMAKE_SOURCE_DIR}/src/rpnphy/main/main*" )
 
+# add CanCPL source files
+if (WITH_CANCPL)
+	file(GLOB CANCPL_F_FILES ${CANCPL_SRC_LOCATION}/*.F90)
+	list(APPEND F_FILES ${CANCPL_F_FILES})
+endif()
+
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
 
 add_library(rpnphy STATIC ${F_FILES})
@@ -20,6 +26,12 @@ target_include_directories(rpnphy PRIVATE
   ${VGRID_INCLUDE_DIR}
   ${tdpack_INCLUDE_DIRS}
   )
+
+# add include consideration for CanCPL source files
+if (WITH_CANCPL)
+	target_include_directories(rpnphy PRIVATE
+		${CANCPL_SRC_LOCATION})
+endif()
 
 set_target_properties(rpnphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(rpnphy rpnphy_cpl_stubs ${PROJECT_NAME}_build_info)

@@ -5,6 +5,10 @@ SHELL = /bin/bash
 
 default: build
 
+# Compiling with CanCPL support
+cmake-with-cancpl:
+	( 	cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_SYSTEM_RPN=FALSE -DWITH_CANCPL=TRUE -DCANCPL_SRC_LOCATION=${GEM_GIT_DIR}/../../external/CanCPL ${GEM_GIT_DIR} )
+
 # Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack)
 cmake:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_SYSTEM_RPN=TRUE ${GEM_GIT_DIR} )

@@ -598,9 +598,11 @@
 ../spectral_canesm/utils/agcm_checksum.F90
 ../spectral_canesm/utils/convert_dayofyear2monthday.F90
 ../spectral_canesm/lsmod/physics_interface/physics_checksums.F90
-../spectral_canesm/lsmod/physics_interface/phys_spectral.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_constructor.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
-../spectral_canesm/lsmod/physics_interface/phys_arrays.inc
+../glue/phys_arrays.inc
 ../glue/config_phys_from_macros.inc
 ../glue/psizes_19.F90
 ../glue/solvar.F90

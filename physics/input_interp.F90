@@ -12,7 +12,7 @@
  contains
  subroutine input_interp(pa, gmt, ivtau, il1, il2, ilg)
 !
-  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use psizes_19,        only: ilev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair, ntrac
   use times_mod,        only: delt, iday, mdayt
@@ -31,7 +31,7 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout) :: pa
+  type(phys_arrays_type), intent(inout) :: pa
 
   integer :: il
   integer :: jk

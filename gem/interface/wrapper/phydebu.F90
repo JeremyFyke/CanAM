@@ -27,7 +27,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
    use agcm_types_mod, only : phys_dims, phys_options
-   use msizes,    only : im, ntld, ntlk, ntwt, ntrac, lonsz, &
+   use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19, only : idist, ican, ilglc, ilgim, levrf, nxloc
@@ -185,9 +185,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
 !--
-   ! Set dimension over-rides
-   phys_dims%ilg = p_ni
-   phys_dims%ilev = p_nk -1
   !
   !* define whether running with CanAM-MACH or not.
   ! (Set here until phys_options is fully configurable via input namelist

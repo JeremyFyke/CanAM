@@ -16,7 +16,7 @@
                   zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
                   iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
 !
-  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
@@ -34,7 +34,7 @@
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
-  class(phys_arrays_type), intent(inout) :: pa
+  type(phys_arrays_type), intent(inout)      :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev)   :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$

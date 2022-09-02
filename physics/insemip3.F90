@@ -37,7 +37,7 @@
 !     *                                xttemi2,xtewf4.
 !     * apr 27, 2010 - k.vonsalzen.  previous version insemi for gcm15i.
 !     * apply tracer emissions.
-  use phys_arrays_mod,  only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican
   use phys_consts,      only: grav
@@ -58,7 +58,7 @@
   real, intent(in) :: dtadv
   real, intent(in) :: sicn_crt
 
-  class(phys_arrays_type), intent(inout)         :: pa
+  type(phys_arrays_type), intent(inout)      :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: zf !<

@@ -1,12 +1,9 @@
-#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT)
+#if defined(_DYNAMIC_ALLOCATION) || defined(_POINTER_ASSIGNMENT) || defined(ECCCGEM)
 #  define FOUR_DIM_ 4
 #  define TWO_DIM_  2
-#  define PLUS_TWO
-#  define PLUS_ONE
 #  define ILEV_DIM_   ilev
 #  define ILG_DIM_    ilg
 #  define ILEV_DIM_PLUS_TWO   ilev+2
-#  define ILGZ_DIM_   ilgz
 #  define IM_DIM_     im
 #  define NRMFLD_DIM_ nrmfld
 #  define LEVSA_DIM_  levsa
@@ -31,22 +28,18 @@
 #  define NBL_DIM_    nbl
 #  define LEVOX_DIM_  levox
 !  Define the correct attribute for arrays
-#  ifdef _DYNAMIC_ALLOCATION
+#  if defined(_DYNAMIC_ALLOCATION)
 #    define ALLOCABLE_ allocatable
 #  endif
-#  ifdef _POINTER_ASSIGNMENT
+#  if defined(_POINTER_ASSIGNMENT) || defined(ECCCGEM)
 #    define ALLOCABLE_ pointer
-#    define POINT_
 #  endif
 
 #else
 #  define ALLOCABLE_
-#  define ASSIGN_
 #  include "cppdef_sizes.h"
 #  define FOUR_DIM_ 4
 #  define TWO_DIM_ 2
-#  define PLUS_TWO +2
-#  define PLUS_ONE +1
 !   Defined in cppdef_sizes
 #  define NRFP_DIM_  _PAR_NRFP
 #  define ILEV_DIM_  _PAR_ILEV
@@ -56,10 +49,7 @@
 #  define NTRAC_DIM_ _PAR_NTRAC
 #  define NTLD_DIM_ _PAR_NTLD
 #  define IM_DIM_    _PAR_NTLD+_PAR_NTLK+_PAR_NTWT
-#  define NRFP_DIM_ _PAR_NRFP
 #  define LEVOX_DIM_ _PAR_LEVOX
-!   This is defined in msizes.F90
-#  define ILGZ_DIM_  1+1
 !   Defined in compar_mod
 #  define NRMFLD_DIM_ 2
 !   Defined in psizes_19

@@ -450,6 +450,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   use phys_consts,      only : rgasv, deni, daylnt, gtfsw, pi
   use agcm_types_mod,   only : phys_options
+  use tileinfo_mod,     only : iosic, iowat, iulak, irlic, irlwt
   use hydcon,           only : sphair, rhow, clhmlt, clhvap, emsw, tcsand
   use chem_params_mod,  only : nvdep
   use vdep_mod,         only : vdep2
@@ -936,7 +937,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg)       :: tkelrow !<
   real, intent(in)   , dimension(ilg)       :: nlklrow !<
   real, intent(inout), dimension(ilg,nlklm) :: tlakrow !<
-  
+
   real, intent(inout), dimension(ilg)       :: flglrow !<
   real, intent(inout), dimension(ilg)       :: fnlrow !<
   real, intent(inout), dimension(ilg)       :: fsglrow !<
@@ -946,7 +947,7 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg)       :: hmflrow !<
   real, intent(inout), dimension(ilg)       :: pilrow !<
   real, intent(inout), dimension(ilg)       :: qflrow !<
-  
+
   !=========================================================================
   !     * arrays used solely for the ocean routines.
   !
@@ -979,15 +980,10 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: i
   integer :: ib
   integer :: il
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
   integer :: ISNOALB
   integer :: itc
   integer :: itcg
   integer :: itg
-  integer :: iulak
   integer :: k
   integer :: l
   integer :: m
@@ -1220,10 +1216,6 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: g0slgat(ilgm) !<
   real :: tsed(ilgm) !<
   !
-  !     * common blocks to hold index of water/ice tiles.
-  !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
-  !
   real, parameter :: zsnmin=5.e-2 !<
   real            :: zsnmax1 !<
   real, parameter :: zsnmax2=25.e-2 !<
@@ -1347,13 +1339,13 @@ subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     pcpn3hrow(i)= pcpn3hrow(i) + spcprow(i)*rhsirow(i) * save3hr
     pcpnrol(i)  = spcprow(i)*rhsirow(i)
   end do
-  
+
   if (phys_options%isnoalb) then
      isnoalb = 1 ! use new snow albedo parameterization
   else
      isnoalb = 0 ! use snow albedo parameterization from class 3.6
   end if
-  
+
   ! Flag: these 5 variables are not used anywhere ...
   do ib = 1,nbs
     do i = il1,il2

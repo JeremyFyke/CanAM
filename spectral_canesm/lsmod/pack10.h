@@ -237,12 +237,6 @@
        cvsgpak(ioff+i,l)  = phys_arrays%cvsgrow(i,l)
        ftoxpak(ioff+i,l)  = phys_arrays%ftoxrow(i,l)
        ftoypak(ioff+i,l)  = phys_arrays%ftoyrow(i,l)
-       ftnepak(ioff+i,l)  = phys_arrays%ftnerow(i,l)
-       ftnwpak(ioff+i,l)  = phys_arrays%ftnwrow(i,l)
-       ftnypak(ioff+i,l)  = phys_arrays%ftnyrow(i,l)
-       tdnxpak(ioff+i,l)  = phys_arrays%tdnxrow(i,l)
-       tdnypak(ioff+i,l)  = phys_arrays%tdnyrow(i,l)
-       rhogpak(ioff+i,l)  = phys_arrays%rhogrow(i,l)
        hrlpak (ioff+i,l)  = phys_arrays%hrlrow (i,l)
        hrspak (ioff+i,l)  = phys_arrays%hrsrow (i,l)
        hrlcpak (ioff+i,l) = phys_arrays%hrlcrow (i,l)
@@ -260,6 +254,19 @@
        zdetpak(ioff+i,l)  = phys_arrays%zdetrow(i,l)
      end do
    end do
+
+   if (phys_options%mam) then
+   do l=1,ilev
+     do i=il1,il2
+       ftnepak(ioff+i,l)  = phys_arrays%ftnerow(i,l)
+       ftnwpak(ioff+i,l)  = phys_arrays%ftnwrow(i,l)
+       ftnypak(ioff+i,l)  = phys_arrays%ftnyrow(i,l)
+       tdnxpak(ioff+i,l)  = phys_arrays%tdnxrow(i,l)
+       tdnypak(ioff+i,l)  = phys_arrays%tdnyrow(i,l)
+       rhogpak(ioff+i,l)  = phys_arrays%rhogrow(i,l)
+     end do
+   end do
+   end if
 
    do n=1,ntrac
      do l=1,ilev
@@ -548,12 +555,10 @@
      gapak  (ioff+i) = phys_arrays%garow  (i)
      hblpak (ioff+i) = phys_arrays%hblrow (i)
      ilmopak(ioff+i) = phys_arrays%ilmorow(i)
-     ilmopal(ioff+i) = phys_arrays%ilmorol(i)
      petpak (ioff+i) = phys_arrays%petrow (i)
      rofbpak(ioff+i) = phys_arrays%rofbrow(i)
      rofspak(ioff+i) = phys_arrays%rofsrow(i)
      uepak  (ioff+i) = phys_arrays%uerow  (i)
-     uepal  (ioff+i) = phys_arrays%uerol  (i)
      wsnopak(ioff+i) = phys_arrays%wsnorow(i)
      wtabpak(ioff+i) = phys_arrays%wtabrow(i)
      zpndpak(ioff+i) = phys_arrays%zpndrow(i)
@@ -1734,14 +1739,27 @@
       end if
    end if
 
-   do l=1,ilev
+   if (phys_options%canam_mach) then
       do i=il1,il2
-        cndpal (ioff+i,l) = phys_arrays%cndrol (i,l)
-        deppal (ioff+i,l) = phys_arrays%deprol (i,l)
-        rainpal(ioff+i,l) = phys_arrays%rainrol(i,l)
-        snowpal(ioff+i,l) = phys_arrays%snowrol(i,l)
+         ilmopal(ioff+i) = phys_arrays%ilmorol(i)
+         uepal  (ioff+i) = phys_arrays%uerol  (i)
       end do
-   end do
+      do l=1,ilev
+         do i=il1,il2
+            cndpal (ioff+i,l) = phys_arrays%cndrol (i,l)
+            deppal (ioff+i,l) = phys_arrays%deprol (i,l)
+         end do
+      end do
+   end if
+
+   if (phys_options%canam_mach .or. phys_options%xtrals) then
+      do l=1,ilev
+         do i=il1,il2
+           rainpal(ioff+i,l) = phys_arrays%rainrol(i,l)
+           snowpal(ioff+i,l) = phys_arrays%snowrol(i,l)
+         end do
+      end do
+   end if
 
    if (phys_options%xtrals) then
       do l=1,ilev

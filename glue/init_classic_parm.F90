@@ -4,13 +4,12 @@
 !! @author E. Chan
 !
 
-subroutine init_classic_parm(phys_parm_iu)
+subroutine init_classic_parm(classic_parm_iu)
   !***********************************************************************
-  ! Read in CLASSIC run parameters and job options from namelists. 
-  ! (PHYS_PARM for now).
+  ! Read CLASSIC parameters from namelists.
   !
   ! Input
-  !   integer   phys_parm_iu ...PHYS_PARM file unit number 
+  !   integer   classic_parm_iu ...CLASSIC_PARM file unit number 
   !
   !***********************************************************************
 
@@ -19,18 +18,18 @@ subroutine init_classic_parm(phys_parm_iu)
   ! an underscore appended to the name.
 
   use psizes_19, only : ican_ => ican, ictem, l2max_ => l2max, &
-                        icanp1, ictemp1, ictemp2, ignd_ => ignd, 
-                        ilg_ => ilg, ntld, ilgm, nbs_ => nbs
+                        icanp1, ictemp1, ictemp2, ignd_ => ignd, &
+                        ilg_ => ilg, ntld, ilgl, nbs_ => nbs
   use times_mod, only : delt_ => delt
 
-  use classicParams, only ; ican, icc, l2max, icp1, iccp1, iccp2, ignd, nlat, nmos, ilg, nbs, &
+  use classicParams, only : ican, icc, l2max, icp1, iccp1, iccp2, ignd, nlat, nmos, ilg, nbs, delt, &
                             readInParams
   use readJobOpts,   only : readOptions
 
   implicit none
 
   !--- Input
-  integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
+  integer,   intent(in) :: classic_parm_iu !<CLASSIC_PARM file unit number\f$[unit-less]\f$
   !integer*4, intent(in) :: mynode !<Variable description\f$[units]\f$
   !
   !==================================================================
@@ -48,25 +47,25 @@ subroutine init_classic_parm(phys_parm_iu)
   ! Maximum number of level 2 CTEM PFTs. This is the maximum number of CTEM PFTs associated with a single CLASS PFT.
   !l2max = 3 
 
-  if (ican  /= ican_)   call xit2('init_classic_parm',-1)
-  if (icc   /= ictem)   call xit2('init_classic_parm',-2)
-  if (l2max /= l2max_)  call xit2('init_classic_parm',-3)
-  if (icp1  /= icanp1)  call xit2('init_classic_parm',-4)
-  if (iccp1 /= ictemp1) call xit2('init_classic_parm',-5)
-  if (iccp2 /= ictemp2) call xit2('init_classic_parm',-6)
-  if (ignd  /= ignd_)   call xit2('init_classic_parm',-7)
-  if (nlat  /= ilg_)    call xit2('init_classic_parm',-8)
-  if (nmos  /= ntld)    call xit2('init_classic_parm',-9)
-  if (ilg   /= ilgm)    call xit2('init_classic_parm',-10)
-  if (nbs   /= nbs_)    call xit2('init_classic_parm',-11)
+  if (ican  /= ican_)   call xit('init_classic_parm',-1)
+  if (icc   /= ictem)   call xit('init_classic_parm',-2)
+  if (l2max /= l2max_)  call xit('init_classic_parm',-3)
+  if (icp1  /= icanp1)  call xit('init_classic_parm',-4)
+  if (iccp1 /= ictemp1) call xit('init_classic_parm',-5)
+  if (iccp2 /= ictemp2) call xit('init_classic_parm',-6)
+  if (ignd  /= ignd_)   call xit('init_classic_parm',-7)
+  if (nlat  /= ilg_)    call xit('init_classic_parm',-8)
+  if (nmos  /= ntld)    call xit('init_classic_parm',-9)
+  if (ilg   /= ilgl)    call xit('init_classic_parm',-10)
+  if (nbs   /= nbs_)    call xit('init_classic_parm',-11)
 
-  !--- Read CLASSIC parameters and job options from namelist(s).
+  !--- Read CLASSIC parameters from namelists.
   !    Note that nol2pfts is defined in psizes_19, but CLASSIC will use the definition in readInParams.
 
-  rewind(phys_parm_iu)
-  call readInParams(phys_parm_iu)
-  rewind(phys_parm_iu)
-  call readOptions(phys_parm_iu)
+  rewind(classic_parm_iu)
+  call readInParams(classic_parm_iu)
+  rewind(classic_parm_iu)
+  call readOptions(classic_parm_iu)
 
   ! Override delt read in by readInParams with the value read in by ingcm12 (called before this routine).
   ! NB: Set delt here rather than in classic_interface.

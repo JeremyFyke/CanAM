@@ -1531,7 +1531,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
   integer :: modl_dat_iu     !< modl.dat unit number
   integer :: phys_parm_iu    !< phys_parm unit number
-  integer :: tracers_info_ou   !< tracer info output file unit number
+  integer :: classic_parm_iu !< CLASSIC parmameters unit number
+  integer :: tracers_info_ou !< tracer info output file unit number
   !======================================================================
 
 #include "comopen10.h"
@@ -1859,9 +1860,17 @@ type(physici_signature_type) :: physici_exit_checkpoint
   end if
 #if defined agcm_classic
   ! * Call subroutine that defines land-surface parameters for CLASSIC.
-  ! * NB: This requires adding the CLASSIC namelist parameters to PHYS_PARM.
-  ! *     Instead, consider reading these from separate file(s).
-  call init_classic_parm(phys_parm_iu)
+  ! * NB: CLASSIC_PARM is a concatenation of CLASSIC namelists from the 
+  ! *     job options and run parameters files.
+  inquire(file='CLASSIC_PARM',exist=ok)
+  classic_parm_iu=newunit(0)
+  if (ok) then
+    open(classic_parm_iu,file='CLASSIC_PARM',form='formatted', action='READ')
+    call init_classic_parm(classic_parm_iu)
+  else
+    write(6,*)'Namelist file CLASSIC_PARM is missing.'
+    call xit("INIT_CLASSIC_PARM",-1)
+  end if
 #endif
 
 #if defined relax

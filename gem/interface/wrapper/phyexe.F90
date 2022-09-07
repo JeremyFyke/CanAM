@@ -141,10 +141,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  real, pointer, dimension(:, :, :) :: isndrot_fp
-  real, pointer, dimension(:, :)    :: igdrrot_fp
-  real, pointer, dimension(:, :)    :: iseedrow_fp
-  !
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -177,13 +173,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   integer :: indx !<
 
-!  Workarounds for integer-values isndrot and igdrrot
-  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
-  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
-  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
-
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz)
 
   if (.not. debug_mem_l) v = 0.0
 
@@ -431,12 +422,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if
-
-! Restore integer valued phys_mpi types back to FP bus locations
-  isndrot_fp = real(phys_arrays%isndrot)
-  igdrrot_fp = real(phys_arrays%igdrrot)
-  deallocate(phys_arrays%isndrot)
-  deallocate(phys_arrays%igdrrot)
 
   return
 

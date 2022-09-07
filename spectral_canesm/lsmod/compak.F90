@@ -269,11 +269,18 @@ save
 
   subroutine allocate_pak_arrays()
     use agcm_types_mod, only : options => phys_options
-    use phys_parm_defs, only : switch_gas_chem
+    use phys_parm_defs, only : switch_gas_chem, switch_use_tke
     implicit none
 
-#  undef PAKARRDCL
-#  define PAKALLOC_
+#undef PHYARRDCL
+#undef PAKARRDCL
+#undef PHYBUSINDDCL
+#undef ALLOC_
+#undef ASSIGN_
+#undef DEALLOC_
+#undef PACK_
+#undef POINT_
+#define PAKALLOC_
 
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"

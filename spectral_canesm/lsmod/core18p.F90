@@ -219,8 +219,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   use agcm_types_mod,    only : phys_options
   use physics_checksums, only : physici_signature_type
 
-  ! This switch is needed in pack10.h
-  use phys_parm_defs,    only : switch_gas_chem
+  ! These switches are needed in pack10.h
+  use phys_parm_defs,    only : switch_gas_chem, switch_use_tke
 
   use phys_cosp_itf,     only : canam_cosp_output
   use compar
@@ -1039,7 +1039,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * save physics grid results into pak arrays.
   !
 #include "pack10.h"
-  ! call phys_arrays_pack(phys_arrays, ioff, il1, il2, ioffz, il1z)
+!  call phys_arrays_pack(phys_arrays, ioff, il1, il2, ioffz, il1z, kount)
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays

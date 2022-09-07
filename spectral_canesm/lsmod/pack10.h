@@ -435,7 +435,6 @@
    gtpat (ioff+il1:ioff+il2,:) = phys_arrays%gtrot (il1:il2,:)
    gtpax (ioff+il1:ioff+il2,:) = phys_arrays%gtrox (il1:il2,:)
    emispat(ioff+il1:ioff+il2,:) = phys_arrays%emisrot(il1:il2,:)
-   xlmpat(ioff+il1:ioff+il2,:,:)=phys_arrays%xlmrot(il1:il2,:,:)
 
    do l = 1, nbs
       do i = il1, il2
@@ -727,13 +726,16 @@
 
    ! * tke fields.
 
-   do l=1,ilev
-     do i=il1,il2
-       tkempak (ioff+i,l) = phys_arrays%tkemrow (i,l)
-       xlmpak  (ioff+i,l) = phys_arrays%xlmrow  (i,l)
-       svarpak (ioff+i,l) = phys_arrays%svarrow (i,l)
-     end do
-   end do
+   if (switch_use_tke) then
+      do l=1,ilev
+        do i=il1,il2
+          tkempak (ioff+i,l) = phys_arrays%tkemrow (i,l)
+          xlmpak  (ioff+i,l) = phys_arrays%xlmrow  (i,l)
+          svarpak (ioff+i,l) = phys_arrays%svarrow (i,l)
+        end do
+      end do
+      xlmpat(ioff+il1:ioff+il2,:,:)=phys_arrays%xlmrot(il1:il2,:,:)
+   end if
 
    rmatcpat  (ioff+il1:ioff+il2,:,:,:) = phys_arrays%rmatcrot  (il1:il2,:,:,:)
    rtctmpat  (ioff+il1:ioff+il2,:,:,:) = phys_arrays%rtctmrot  (il1:il2,:,:,:)
@@ -919,10 +921,10 @@
 
       do l = 1, ilev
          do i = il1, il2
-            w055_ext_gcm_sa_pak(ioff+i,l) = phys_arrays%w055_ext_gcm_sa_row(i,l)
-            w055_ext_gcm_sa_pal(ioff+i,l) = phys_arrays%w055_ext_gcm_sa_rol(i,l)
-            w110_ext_gcm_sa_pak(ioff+i,l) = phys_arrays%w110_ext_gcm_sa_row(i,l)
-            w110_ext_gcm_sa_pal(ioff+i,l) = phys_arrays%w110_ext_gcm_sa_rol(i,l)
+            w055_ext_gcm_sa_pak(ioff+i,l) = phys_arrays%w055_gcm_sa_row(i,l)
+            w055_ext_gcm_sa_pal(ioff+i,l) = phys_arrays%w055_gcm_sa_rol(i,l)
+            w110_ext_gcm_sa_pak(ioff+i,l) = phys_arrays%w110_gcm_sa_row(i,l)
+            w110_ext_gcm_sa_pal(ioff+i,l) = phys_arrays%w110_gcm_sa_rol(i,l)
          end do ! i
       end do ! l
 

@@ -129,6 +129,9 @@
   real, dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: uerow !< Variable description\f$[units]\f$
 
+  integer, dimension(ilg, ntld, ignd) :: lc_isndrot
+  integer, dimension(ilg, ntld)       :: lc_igdrrot
+
   integer :: il
   integer :: isnoalb
   integer :: nn
@@ -214,6 +217,9 @@
     end if
   end do
 
+  lc_isndrot = nint(pa%isndrot)
+  lc_igdrrot = nint(pa%igdrrot)
+
   if (phys_options%agcm_classic) then
 
     ! call classic_interface()
@@ -248,7 +254,7 @@
                     pa%dlzwrot, pa%porgrot, pa%thrrot, pa%thmrot, pa%birot,       &
                     pa%psisrot, pa%grksrot, pa%thrarot, pa%hcpsrot, pa%tcsrot,    &
                     pa%thfcrot, pa%psiwrot, pa%thlwrot, pa%socirot, pa%zbtwrot,   &
-                    pa%isndrot, pa%igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
+                    lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
                     gtrowbs, ustarbs, cdml, fcanrow, lnz0row, tarow, qarow,       &
                     zrfmrow, zrfhrow, prerow, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
@@ -302,6 +308,10 @@
                     vddprox, vdsfrox)
                     !
   end if
+
+  ! Save isndrot and igdrrot indices
+  pa%isndrot = real(lc_isndrot)
+  pa%igdrrot = real(lc_igdrrot)
 
   return
   end subroutine sfcproc_land

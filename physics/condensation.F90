@@ -18,6 +18,7 @@
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use psizes_19,      only : ilg, ilev, ntrac
+  use phys_parm_defs, only : switch_use_tke
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -90,6 +91,8 @@
   !
   real,   dimension(ilg,ilev)         :: tprow !<
   real,   dimension(ilg,ilev)         :: qprow !<
+  !
+  real,   dimension(ilg,ilev)         :: xlmrox !<
 !
   integer :: il
   integer :: icosp
@@ -135,6 +138,9 @@
       icosp = 0
   end if
 
+! TKE scheme's mixing length
+  if (switch_use_tke) xlmrox = pa%xlmrow
+
   if (phys_options%pla) then
 !
 !     * overwrite emiprically-based cdnc by results from pla calculations.
@@ -157,7 +163,7 @@
               qiwc, tfrow, dqldt, zfevap, zmratep, zfsnow, zmlwc,  &
               clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
               pa%pbltrow, qc, rhc, clrfs, zfsubl, qcwvar,          &
-              pa%xlmrow, pa%almcrow, pa%almxrow,                   &
+              xlmrox, pa%almcrow, pa%almxrow,                      &
               dtadv, ntrac, ilg, il1, il2, ilev, lev, ipam, icosp, &
               rmixrol, smixrol, rrefrol, srefrol,                  &
               aggrox, autrox, cndrox, deprox,                      &

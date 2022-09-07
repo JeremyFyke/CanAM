@@ -1433,6 +1433,7 @@ integer :: isg  !< loop index for PAM options in saveacc6.h
 !
 real, dimension(lonsl+1,nlat) :: randumb !<
 integer, dimension(ip0j) :: iseed !<
+integer :: iseedpak
 real*8 :: rmax_int !<
 real*8 :: r_one !<
 real*8 :: random_loc !<
@@ -3836,7 +3837,8 @@ endif  ! end conditional on kstart<=0
     do i = 1, ip0j
       random_loc     = randompak(i)*rmax_int
       random_loc     = max(random_loc, r_one)
-      iseedpak(i,l)  = min(random_loc, rmax_int)
+      iseedpak       = min(random_loc, rmax_int)
+      rseedpak(i,l)  = real(iseedpak)
     end do ! i
   end do  ! l
   !

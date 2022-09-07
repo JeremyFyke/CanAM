@@ -164,18 +164,6 @@ module phy_options
    integer, save, public           :: istr = 86400
    namelist /physics_cfgs/ istr
    namelist /physics_cfgs_p/ istr
-   integer, save, public           :: nadim = 4
-   namelist /physics_cfgs/ nadim
-   namelist /physics_cfgs_p/ nadim
-   integer, save, public           :: nazmth = 8
-   namelist /physics_cfgs/ nazmth
-   namelist /physics_cfgs_p/ nazmth
-   integer, save, public           :: ncdim = 15
-   namelist /physics_cfgs/ ncdim
-   namelist /physics_cfgs_p/ ncdim
-   integer, save, public           :: nhar = 15
-   namelist /physics_cfgs/ nhar
-   namelist /physics_cfgs_p/ nhar
    integer, save, public           :: iocean = 0
    namelist /physics_cfgs/ iocean
    namelist /physics_cfgs_p/ iocean
@@ -189,13 +177,6 @@ module phy_options
    logical, save, public           :: envelop = .true.
    namelist /physics_cfgs/ envelop
    namelist /physics_cfgs_p/ envelop
-   logical, save, public           :: gspong = .false.
-   namelist /physics_cfgs/ gspong
-   namelist /physics_cfgs_p/ gspong
-!
-   character (len=*), save, public :: switch_scheme_nogwd = "SCINOCCA"
-   namelist /physics_cfgs/ switch_scheme_nogwd
-   namelist /physics_cfgs_p/ switch_scheme_nogwd
 !
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin

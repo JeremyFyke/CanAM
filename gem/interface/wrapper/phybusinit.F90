@@ -15,17 +15,17 @@
 !C
 !
  subroutine phybusinit(ni, nk)
-  use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
+  use phy_options,    only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use gem_wrapper_mod, only: indxa, indxna
+  use gem_wrapper_mod,  only: indxa, indxna
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
-  use phys_parm_defs, only : switch_gas_chem
-  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
+  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -114,8 +114,10 @@
      write(c_nwflx,   '(i4)') nwflx
   end if
 
-#undef PHYVARSDCL
-#include "phyvars.inc"
+#include "phyvars_macros.inc"
+
+#include "phys_arrays.inc"
+#include "phyvars_gem_extras.inc"
   !
   !  * Add the tracers onto the bus
   !

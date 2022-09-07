@@ -623,10 +623,12 @@ call pkzeros2(almcpak,ijpak,ilev)
 !
 ! * TKE.
 !
-tkempak=0.
-xlmpak=0.
-svarpak=0.
-xlmpat=0.
+ if (switch_use_tke) then
+   tkempak=0.
+   xlmpak=0.
+   svarpak=0.
+   xlmpat=0.
+ end if
 !
 ! * OTHERS.
 !

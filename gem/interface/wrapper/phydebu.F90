@@ -30,12 +30,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19, only : idist, ican, ilglc, ilgim, levrf, nxloc
+   use psizes_19, only : idist, ican, ilglc, ilgim, nxloc
    use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
    use xcw_data, only: calc_xcw_data
    use radcons_mod, only : co2_ppm, set_mmr
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
+   use rad_force2, only : init_radforce_scenario
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -121,7 +122,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    integer :: ier, ii
    integer :: nlevs
-   real, dimension(p_nk+1) :: hybm
+   integer, dimension(p_nk)   :: lh
+   real,    dimension(p_nk+1) :: hybm
    !
    ! Unit number for PLA input files
    integer :: nucoa
@@ -178,9 +180,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilevp1 = ilev + 1
    levs = ilev
 !
-!     * number of levels in diagnostic output fields for radiative forcing.
-   levrf = ilev + 2
-!
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
@@ -224,12 +223,18 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call gwlooku3
 !
+   lh = nint(hybm(1:p_nk) * 1000.0)
+
+   if (phys_options%radforce .or. phys_options%rad_flux_profs) then
+      call init_radforce_scenario(mynode, lh, ilev)
+   end if
+
    if (phys_options%use_cosp) then
 ! If use_vgrid=.true. then grid defined in cosp_sim_driver
 ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
          do ii = 1, p_nk - 1
-            llidar(ii) = nint(hybm(ilev - ii + 1) * 1000.0)
+            llidar(ii) = lh(ilev - ii + 1)
             lradar(ii) = llidar(ii)
          end do
       end if

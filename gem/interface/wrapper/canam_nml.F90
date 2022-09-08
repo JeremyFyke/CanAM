@@ -47,13 +47,13 @@
        write(6, *) 'Final read for canam_gem_cfgs namelist:'
        write(6, nml = canam_gem_cfgs)
     end if
-!
+
     !# Read PLA/PAM namelist settings
     if (phys_options%pam) then
        rewind(unf)
        call sdread(unf)
     end if
-!
+
     !  Read COSP namelist settings
     if (phys_options%use_cosp) then
        rewind(unf)

@@ -176,17 +176,17 @@ module psizes_19
       integer, parameter :: nxloc = 1
 #endif
 
-#if defined(use_mcica)
-! potential maximum number of samples that will be taken
-! in the mcica computations
-#if defined(radforce)
-      integer, parameter :: max_sam = 600
-#else
-      integer, parameter :: max_sam = 1
-#endif
-#else
-      integer, parameter :: max_sam = 1
-#endif
+!NOTE: The following 3 variables (nrfp, levrf, and max_sam) are not paramaters,
+!      but initial value; they can and will be reset in the rad_force2 module
+!      if radiative forcing is enabled
+  !--- number of radiative forcing perturbations employed
+  integer :: nrfp = 1
+
+  !--- number of levels in diagnostic output fields for radiative forcing.
+  integer :: levrf = 1
+
+  ! potential maximum number of samples that will be taken in the mcica computations
+  integer :: max_sam = 1
 
 #if (defined(use_mcica) || defined(use_cosp))
 ! define the pdf to use for the horizontal variability of cloud condensate
@@ -209,26 +209,6 @@ module psizes_19
 ! ivers = 1, 2 or 3 => sets the level of mcica noise (1 clds (most noise), 2 spec, 3 ref (least noise))
       integer, parameter :: ipph_re = 0
       integer, parameter :: ivers = 1
-#endif
-  !
-#if defined radforce
-!
-!     * number of radiative forcing perturbations employed
-      integer, parameter :: nrfp = _PAR_NRFP
-#else
-      integer, parameter :: nrfp = 1
-#endif
-#ifdef use_spectral
-#if (defined(radforce) || defined(rad_flux_profs))
-!
-!     * number of levels in diagnostic output fields for
-!     * radiative forcing.
-      integer, parameter :: levrf = ilev + 2
-#else
-      integer, parameter :: levrf = 1
-#endif
-#else if defined use_gem
-      integer :: levrf
 #endif
 
 contains

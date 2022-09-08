@@ -1,15 +1,12 @@
 !> Contains gcm18 types that hold configureable items
 module agcm_types_mod
 
- use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
-
  implicit none; private
 
 !> Holds prognostic and diagnostic arrays used in the CCCma physics
  type, public :: phys_arrays_type
 
 #  define PHYARRDCL
-#  include "memory_macros.h"
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 

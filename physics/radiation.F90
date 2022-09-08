@@ -18,7 +18,7 @@
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, mcica, levoz, levsa, ioztyp, &
-                               nxloc, ipph, ipph_re, ioverlap, ivers, max_sam, nrfp
+                               nrfp, nxloc, ipph, ipph_re, ioverlap, ivers, max_sam
   use phys_consts,      only : grav, cpres
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
@@ -1352,7 +1352,7 @@
 !
      if (rf_adj) then
         !--- adjusted radiative forcing
-        do nrf=1,nrfp
+        do nrf=1, nrfp
           do il=il1,il2
              ll = max(pa%kthrol(il),1.0)
             !--- update t_*-t_o above the tropopause

@@ -88,7 +88,7 @@
 /
 
  &dyn_fisl
-  Sol_type_S = 'DIRECT'        , Sol_yyg_eps = 1.e-04
+  Sol_type_S = 'ITERATIVE_3D'        , Sol_yyg_eps = 1.e-04
 
   Cstv_tstr_8     = 240.0
 
@@ -144,8 +144,6 @@
  israd  = 3600,
 
  gspong = .true.
-
- indiag_list_s = ' ',
 /
 
 &canam_gem_cfgs

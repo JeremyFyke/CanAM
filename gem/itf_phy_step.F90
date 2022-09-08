@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input,phy_step,phy_snapshot
+      use phy_itf, only: phy_input1,phy_step,phy_snapshot
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -30,10 +30,7 @@
       use gem_timing
       use gmm_phy, only: phy_cplm, phy_cplt
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
-      use phy_itf, only: phy_get,phy_put
-      use ens_options, only: ens_skeb_tndfix
       use step_options, only: Step_spinphy
-
       implicit none
 #include <arch_specific.hf>
 
@@ -52,8 +49,6 @@
 
       integer :: err_geom, err_input, err_step, err_smooth, err
       logical :: cloudobj
-
-      real, dimension(:,:,:), pointer :: zud, zvd
 
 !
 !     ---------------------------------------------------------------
@@ -89,7 +84,7 @@
       !if (F_step_kount == 0) call itf_phy_glbstat('befinp')
 
       call gemtime_start ( 45, 'PHY_input', 40 )
-      err_input = phy_input ( itf_phy_prefold_opr, F_step_kount, &
+      err_input = phy_input1 ( itf_phy_prefold_opr, F_step_kount, &
             Path_phyincfg_S, Path_phy_S, 'GEOPHY/Gem_geophy.fst' )
 
       !if (F_step_kount == 0) call itf_phy_glbstat('Aftinp')
@@ -98,12 +93,10 @@
 
       ! Smooth the thermodynamic state variables on request
       err_smooth = min(&
-           ipf_smooth_fld('PW_TT:M','TTMS'), &
-           ipf_smooth_fld('TR/HU:M','HUMS'), &
-           ipf_smooth_fld('PW_TT:P','TTPS'), &
-           ipf_smooth_fld('TR/HU:P','HUPS'), &
-           ipf_smooth_fld('rt'   ,'sm2d',3), &
-           ipf_smooth_fld('tcond','smta',3) &
+           ipf_smooth_fld('rt',   'rt_smt',   3, 1), &
+           ipf_smooth_fld('rdpr', 'rdpr_smt', 3, 1), &
+           ipf_smooth_fld('rdqi', 'rdqi_smt', 3, 1), &
+           ipf_smooth_fld('tcond','tcond_smt',3) &
            )
       call gem_error (err_smooth,'itf_phy_step','Problem with ipf_smooth_fld')
 
@@ -152,19 +145,7 @@
          if (F_step_kount ==   Init_halfspan) then
             err = phy_snapshot('W')
          else if (F_step_kount == 2*Init_halfspan) then
-            if (.not. ens_skeb_tndfix) then
-               nullify(zud, zvd)
-               err = phy_get(zud, 'phytd_udis', F_npath='V', F_bpath='P')
-               err = min(err, phy_get(zvd, 'phytd_vdis', F_npath='V', F_bpath='P'))
-               call gem_error (err, 'itf_phy_step', 'Cannot retrieve dissipations')
-            endif
             err = phy_snapshot('R')
-            if (.not. ens_skeb_tndfix) then
-               err = phy_put(zud, 'phytd_udis', F_npath='V', F_bpath='P')
-               err = min(err, phy_put(zvd, 'phytd_vdis', F_npath='V', F_bpath='P'))
-               call gem_error (err, 'itf_phy_step', 'Cannot reset dissipations')
-               deallocate(zud, zvd)
-            endif
          end if
       end if
 

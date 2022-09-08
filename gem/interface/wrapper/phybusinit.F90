@@ -173,7 +173,6 @@
   return
  end subroutine phybusinit
 
-!!$OMP THREADPRIVATE (/ROW/)
 !!> \file
 !!> This is an example of adding text at the end of the routine.
 !!! Your detailed description of the routine can be put here, including scientific

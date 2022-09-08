@@ -193,17 +193,17 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    call trinfo_gem(mynode)
 !
-!     * define level which serves as interface between full l/w radiation
-!     * and more simplified code above ("lev1").
-!
-   call toplw(hybm, ptoit, p_nk-1)
-!
 !     * define radiation constants and data here.
 !
    call ckdsw4
    call ckdlw4
    call datcldop3
    call aeromx3data
+!
+!     * define level which serves as interface between full l/w radiation
+!     * and more simplified code above ("lev1").
+!
+   call toplw(hybm, ptoit, p_nk-1)
 !
 !     * initialize aerosol properties and set up pla calculations.
 !

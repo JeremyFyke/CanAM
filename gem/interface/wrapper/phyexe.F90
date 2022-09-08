@@ -18,9 +18,15 @@
 ! if not, you can write to: ec-rpn comm group, 2121 transcanada, suite 500, dorval (quebec),
 ! canada, h9p 1j3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- licence end --------------------------------------
-!** s/p phyexe
 
-subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
+module phyexe
+   private
+   public :: phyexe1
+
+contains
+
+!/@*
+subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
   use phy_options
   use phybus
@@ -44,16 +50,13 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use msizes,    only : ilev, ntrac, ntraca, ntracn, ntld
   implicit none
   !
-  integer :: dsiz !<
-  integer :: fsiz !<
-  integer :: vsiz !<
   integer :: trnch !<
   integer :: kount !<
   integer :: ni !<
   integer :: nk !<
-  real :: d(dsiz) !<
-  real, target :: f(fsiz) !<
-  real :: v(vsiz) !<
+  real, dimension(:), pointer, contiguous :: dbus !<
+  real, dimension(:), pointer, contiguous :: fbus !<
+  real, dimension(:), pointer, contiguous :: vbus !<
   !
   !
   ! author
@@ -67,18 +70,15 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! arguments
   !
   !          - input -
-  ! d        dynamics input field
+  ! dbus     dynamics input field
   !
   !          - input/output -
-  ! f        historic variables for the physics
+  ! fbus     historic variables for the physics
   !
   !          - output -
-  ! v        physics tendencies and other output fields from the physics
+  ! vbus     physics tendencies and other output fields from the physics
   !
   !          - input -
-  ! dsiz     dimension of d
-  ! fsiz     dimension of f
-  ! vsiz     dimension of v
   ! trnch    slice number
   ! kount    timestep number
   ! n        horizontal running length
@@ -122,6 +122,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: sgbj     (ni,nk-1) !<
   real :: dsgj     (ni,nk-1) !<
   real :: dshj     (ni,nk-1) !<
+  !
+  real :: ttg      (ni,nk-1) !<
+  real :: utg      (ni,nk-1) !<
+  real :: vtg      (ni,nk-1) !<
   !
   real :: qg       (ni,nk-1) !<
   real :: qtg      (ni,nk-1) !<
@@ -180,14 +184,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   integer :: indx !<
 
 !  Workarounds for integer-values isndrot and igdrrot
-  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
-  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
-  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
+  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => fbus(n_isndrot:)
+  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => fbus(n_igdrrot:)
+  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => fbus(n_iseedrow:)
 
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  call phys_arrays_constructor(phys_arrays, fbus, vbus, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
-  if (.not. debug_mem_l) v = 0.0
+  if (.not. debug_mem_l) vbus = 0.0
 
   call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
 
@@ -198,7 +202,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
         indx = tr_bus_offset(nn)
         do k = 1, nk
            do i = 1, ni
-              f(indx + ik(i,k)) = modl_tracers(nn) % tmin
+              fbus(indx + ik(i,k)) = modl_tracers(nn) % tmin
            end do
         end do
      end do
@@ -209,16 +213,16 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     -------------------------------
   do k = 1,nk-1
     do i = 1,ni
-      tempg(i,k) = d(tplus  +ik(i,k))
-      esg  (i,k) = d(huplus +ik(i,k))
-      ug   (i,k) = d(uplus  +ik(i,k))
-      vg   (i,k) = d(vplus  +ik(i,k))
-      wg   (i,k) = d(wplus  +ik(i,k))
+      tempg(i,k) = dbus(tplus  +ik(i,k))
+      esg  (i,k) = dbus(huplus +ik(i,k))
+      ug   (i,k) = dbus(uplus  +ik(i,k))
+      vg   (i,k) = dbus(vplus  +ik(i,k))
+      wg   (i,k) = dbus(wplus  +ik(i,k))
     end do
   end do
 
   do i = 1,ni
-    pressg(i) = d(p0_plus+i-1)
+    pressg(i) = dbus(p0_plus+i-1)
   end do
 
   !
@@ -230,7 +234,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-           xg(i, k, nn) = d(indx + ik(i,k))
+           xg(i, k, nn) = dbus(indx + ik(i,k))
         end do
      end do
   end do
@@ -240,7 +244,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-           xg(i, k, nn) = f(indx + ik(i,k))
+           xg(i, k, nn) = fbus(indx + ik(i,k))
         end do
      end do
   end do
@@ -273,11 +277,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   rad2deg=180./pi
   do i=0,ni-1
-    radj  (i+1)  = f(dlat+i)
-    arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
+    radj  (i+1)  = fbus(dlat+i)
+    arearow(i+1) = fbus(dxdy+i)*fbus(n_flndrow+i)
     jl    (i+1)  = real(lcl_j0 + trnch - 1)
     ilsl  (i+1)  = real(lcl_i0 + i)
-    deglon(i+1)  = f(dlon+i)*rad2deg
+    deglon(i+1)  = fbus(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
 
@@ -291,8 +295,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! the hyb from gem_setting is associated to dyn-mid, or thermo-top
   do i = 1, ni
      do k = nk-1, 1, -1
-        sgj(i, k) = d(sigm +ik(i, k)) / pressg(i)
-        shj(i, k) = d(sigt +ik(i, k)) / pressg(i)
+        sgj(i, k) = dbus(sigm +ik(i, k)) / pressg(i)
+        shj(i, k) = dbus(sigt +ik(i, k)) / pressg(i)
         sgbj(i, k) = shj(i, k)
      !   shtj(i, k) = sgj(i, k)
      end do
@@ -359,9 +363,12 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     perform physics calculations.
   !
+  ttg = 0.0
+  utg = 0.0
+  vtg = 0.0
 
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,        &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
+               qtg, ttg, xtg,  utg, vtg,                                      &
                sgj, shj, sgbj, shtj, dsgj, dshj,                              &
                radj, arearow, ilsl, jl, deglon, envelop,                      &
                gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
@@ -388,23 +395,23 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   do k=1,nk-1
     do i=1,ni
-      d(tplus+ik(i,k)) = d(tplus+ik(i,k)) + v(tphytd+ik(i,k)) * delt
-      d(uplus+ik(i,k)) = d(uplus+ik(i,k)) + v(uphytd+ik(i,k)) * delt
-      d(vplus+ik(i,k)) = d(vplus+ik(i,k)) + v(vphytd+ik(i,k)) * delt
+      dbus(tplus+ik(i,k)) = dbus(tplus+ik(i,k)) + ttg(i,k) * delt
+      dbus(uplus+ik(i,k)) = dbus(uplus+ik(i,k)) + utg(i,k) * delt
+      dbus(vplus+ik(i,k)) = dbus(vplus+ik(i,k)) + vtg(i,k) * delt
     end do
   end do
 
   do i=1,ni
-     d(tplus+ik(i, nk))  = f(n_strol + i -1)
-     d(huplus+ik(i, nk)) = f(n_sq3hrow + i -1)
-     d(uplus+ik(i, nk))  = f(n_surol + i -1)
-     d(vplus+ik(i, nk))  = f(n_svrol + i -1)
+     dbus(tplus+ik(i, nk))  = fbus(n_strol + i -1)
+     dbus(huplus+ik(i, nk)) = fbus(n_sq3hrow + i -1)
+     dbus(uplus+ik(i, nk))  = fbus(n_surol + i -1)
+     dbus(vplus+ik(i, nk))  = fbus(n_svrol + i -1)
   end do
 
   do k = 1,nk-1
     do i = 1,ni
       ! d(huplus + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
-      d(huplus + ik(i,k))= qorow(i,k)
+      dbus(huplus + ik(i,k))= qorow(i,k)
     end do
   end do
 
@@ -414,7 +421,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      do k = 1, nk-1
         do i = 1, ni
         !       d(indx + ik(i,k))=d(indx + ik(i,k))+xtg(i,k,nn)*delt
-           d(indx + ik(i,k)) = xorow(i, k, nn)
+           dbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do
   end do
@@ -425,7 +432,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      do k = 1, nk-1
         do i = 1, ni
         !         f(indx + ik(i,k))=f(indx + ik(i,k))+xtg(i,k,nn)*delt
-           f(indx + ik(i,k)) = xorow(i, k, nn)
+           fbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do
   end do
@@ -446,7 +453,9 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !----------------------------------------------------------------
   !
-end subroutine phyexe
+end subroutine phyexe1
+
+end module phyexe
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

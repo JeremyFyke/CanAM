@@ -477,7 +477,11 @@ program gcm18
       use mpi
 #endif
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-  use cpl_agcm
+  use cpl_agcm, only :  init_common_coupler_parameters, &
+                        define_group, cpl_master, atm_master, &
+                        send_data_rec, recv_data_rec, &
+                        coupler_atm_coords, coupler_atm_init, &
+                        coupler_in, coupler_out
   !
   use phys_parm_defs, only : pp_rdm_num_pert, &
                              print_phys_checksums, &
@@ -3376,21 +3380,21 @@ endif  ! end conditional on kstart<=0
 
   !--- define agcm coordinates and grid cell area for use in the coupler
   call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-  int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
+                            int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
   !
   !--- coupler related initialization
   rflndpak=flndpak+flkupak+flkrpak
 
 #if defined use_canam_32bit
     rflndpak8=rflndpak
-    call coupler_atm_init(                                            &
-         int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),         &
-         int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),     &
-         int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),      &
-         rflndpak8,earth_radius,                                      &
-         lon_coord,lat_coord,gauss_wgt,cell_area,                     &
-         logical(with_biogeochem,kind=4),                             &
-         logical(with_agcm_river_routing,kind=4))
+    call coupler_atm_init(                                              &
+                int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),    &
+                int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),&
+                int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8), &
+                rflndpak8,earth_radius,                                 &
+                lon_coord,lat_coord,gauss_wgt,cell_area,                &
+                logical(with_biogeochem,kind=4),                        &
+                logical(with_agcm_river_routing,kind=4))
 
 #else
     call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &

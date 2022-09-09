@@ -28,7 +28,7 @@ subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
   !     * set ghg concentrations etc, depending on rf_scenario
   !     * and the value of the loop counter nrf.
   !
-  use rad_force2, only : rf_scenario, curr_ghg
+  use rad_force2,  only : rf_scenario
   use radcons_mod, only : solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
   implicit none
@@ -167,26 +167,6 @@ subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
     else
       write(6,6010) nrf
       call xit('ghg_scenario3', - 3)
-    end if
-  else if (trim(adjustl(rf_scenario)) == 'SRESA1B' .or. &
-          trim(adjustl(rf_scenario)) == 'SRESA2'  .or. &
-          trim(adjustl(rf_scenario)) == 'SRESB1') then
-    !--- these are scenarios used in the ipcc ar4 report.
-    !--- note: when these scenario runs were done using gcm13
-    !--- aerosol forcing was included via a kludge that used a
-    !--- time dependent aerosol loading pattern to modify surface
-    !--- reflectance in the short wave. the code to implement
-    !--- this kludge was not ported to gcm15.
-    if (nrf == 1) then
-      !--- set ghg concentrations to scenario values
-      co2_ppm_t = curr_ghg(1)
-      ch4_ppm_t = curr_ghg(2)
-      n2o_ppm_t = curr_ghg(3)
-      f11_ppm_t = curr_ghg(4)
-      f12_ppm_t = curr_ghg(5)
-    else
-      write(6,6010) nrf
-      call xit('ghg_scenario3', - 4)
     end if
   else if (trim(adjustl(rf_scenario)) == 'AERORF') then
     if  (nrf == 1) then

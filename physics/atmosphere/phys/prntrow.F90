@@ -31,19 +31,16 @@ subroutine prntrow (fld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !     *      jlat = current latitude row for printout.
   !
   implicit none
-  integer :: il
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: jlat
-  integer :: l
-  integer :: lind
-  integer, intent(inout) :: loff
-  integer, intent(inout) :: nlev
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: jlat
+  integer, intent(in) :: loff
+  integer, intent(in) :: nlev
 
   real, intent(in), dimension(ilg,nlev) :: fld !< Variable description\f$[units]\f$
-  character*14, intent(inout) :: loc          !< Variable description\f$[units]\f$
-  character*7, intent(inout) :: name          !< Variable description\f$[units]\f$
+  character(len=12), intent(in) :: loc          !< Variable description\f$[units]\f$
+  character(len=5), intent(in) :: name          !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -57,6 +54,9 @@ subroutine prntrow (fld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: il
+  integer :: l
+  integer :: lind
   !-----------------------------------------------------------------------
   !
   !     * distinguish between single-level and multi-level fields.

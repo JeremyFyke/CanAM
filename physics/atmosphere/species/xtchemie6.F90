@@ -295,6 +295,27 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   zfarr(zk,zh,ztpq) = zk * exp(zh * ztpq)
   !-----------------------------------------------------------------------
   !
+  !     * initializations.
+  !
+  if (lsvchem) then
+     wdl4 = 0.0
+     wdl6 = 0.0
+     wdlb = 0.0
+     wdld = 0.0
+     wdlo = 0.0
+     wdls = 0.0
+     dox4row = 0.0
+     doxdrow = 0.0
+     noxdrow = 0.0
+     slo3row = 0.0
+     slhprow = 0.0
+     phlrow  = 0.0
+  end if
+
+  if (switch_gas_chem) wflxrow = 0.0
+  !
+  if (kount < 2) return
+  !
   !    constants
   !
   pcons2 = 1./(ztmst * grav)
@@ -360,22 +381,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       zzno3 (il,jk) = no3row (il,jk) * factcon
     end do
   end do ! loop 115
-  !
-  if (kount < 2) return
-  !
-  !     * initializations.
-  !
-  if (lsvchem) then
-     wdl4 = 0.0
-     wdl6 = 0.0
-     wdlb = 0.0
-     wdld = 0.0
-     wdlo = 0.0
-     wdls = 0.0
-     dox4row = 0.0
-     doxdrow = 0.0
-     noxdrow  = 0.0
-  end if
   !
   !-----------------------------------------------------------------
   !  calculate hydrogen peroxide production and initialize fields.
@@ -502,10 +507,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                   lev,     lsvchem, zmtof,   zhenry)
-  else if (lsvchem) then
-     slo3row = 0.0
-     slhprow = 0.0
-     phlrow  = 0.0
   end if
   !
   !    calculate the wet deposition

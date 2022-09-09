@@ -5,7 +5,7 @@ message(STATUS "(EC) WITH_SYSTEM_RPN = ${WITH_SYSTEM_RPN}")
 if ((WITH_SYSTEM_RPN) OR (CACHE WITH_SYSTEM_RPN) OR (ENV{WITH_SYSTEM_RPN}))
   find_package(RMN ${RMN_REQ_VERSION} REQUIRED)
   # Needed for gnu
-  if (RMN_FOUND) 
+  if (RMN_FOUND)
     find_path(RMN_INCLUDE_DIR_EXTRA
       NAMES convert_ip123.inc
       PATHS ${EC_INCLUDE_PATH})
@@ -88,6 +88,16 @@ else()
   endif()
 endif()
 
+if (EXISTS ${CMAKE_SOURCE_DIR}/../CMakeLists.txt)
+  set(cccmaphy_SRC "cccmaphy" CACHE STRING "cccmaphy sources")
+  set(cccmaphy_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/../include" CACHE PATH "cccmaphy include directory" FORCE)
+  set(cccmaphy_MODULES_DIR "${CMAKE_BINARY_DIR}/src/cccmaphy/cccmaphy/modules" CACHE PATH "cccmaphy modules directory" FORCE)
+  set(cccmaphy TRUE CACHE BOOL "Control whether cccmaphy library was found")
+    add_subdirectory(../../ cccmaphy)
+else()
+  message(ERROR " -- (EC) No cccmaphy directory found!")
+endif()
+
 set(WITH_SYSTEM_GEMDYN FALSE CACHE BOOL "Control whether to use installed gemdyn libs")
 message(STATUS "(EC) WITH_SYSTEM_GEMDYN = ${WITH_SYSTEM_GEMDYN}")
 if ((WITH_SYSTEM_GEMDYN) OR (CACHE WITH_SYSTEM_GEMDYN) OR (ENV{WITH_SYSTEM_GEMDYN}))
@@ -110,7 +120,7 @@ add_subdirectory(rpn-si/filetype filetype)
 if ( (EXISTS ${CMAKE_SOURCE_DIR}/src/modelutils/CMakeLists.txt) AND (NOT "${modelutils_SRC}" STREQUAL "") AND ( NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL "" OR NOT "${tdpack_SRC}" STREQUAL ""))
   add_dependencies(modelutils ${vgrid_SRC} ${tdpack_SRC} ${rpncomm_SRC} ${rmn_SRC})
 endif()
-  
+
 if ( (EXISTS ${CMAKE_SOURCE_DIR}/src/rpnphy/CMakeLists.txt) AND (NOT "${rpnphy_SRC}" STREQUAL "") AND ( NOT "${modelutils_SRC}" STREQUAL "" OR NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL "" ))
   add_dependencies(rpnphy ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})
   add_dependencies(rpnphy_chm_stubs ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})

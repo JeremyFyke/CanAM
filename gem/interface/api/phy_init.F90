@@ -135,7 +135,7 @@ contains
       integer :: F_istat !Return status
       !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2014
       !*@/
-      integer, external :: msg_getUnit, phydebu2 !, itf_cpl_init
+      integer, external :: msg_getUnit, phydebu2, itf_cpl_init
 
       logical :: print_L
       integer :: unout, options, itype, isizeof, ntr, nsurf

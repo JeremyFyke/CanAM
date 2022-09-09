@@ -9,19 +9,18 @@
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilg, ntrac, im
-    use psizes_19,       only : nrfp, levoz, levox, levsa
-    use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm
+    use psizes_19,       only : levoz, levox, levsa
+    use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
     use rdmod,           only : nbs, nbl
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated
 
-#if defined(_DYNAMIC_ALLOCATION)
+#if !defined(_POINTER_ASSIGNMENT) && !defined(ECCCGEM)
 #  undef PHYARRDCL
 #  define ALLOC_
 #  undef ASSIGN_
 #  undef DEALLOC_
-#  include "memory_macros.h"
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION

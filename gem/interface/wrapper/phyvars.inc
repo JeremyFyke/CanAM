@@ -1724,9 +1724,9 @@ IF_BLOCK(options%radforce)
 !
   PHYVAR3D(n_csbrol_r,        'VN=            N_CSBROL_R ;ON=FCSx ;VD=                            CSBROL_R  CSB  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
-  PHYVAR3D(n_fssrol_r,        'VN=            N_FSSROL_R ;ON=FSSx ;VD=                            FSSROL_R  FSS  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
+  PHYVAR3D(n_fssrol_r,        'VN=            N_FSSROL_R ;ON=RFSx ;VD=                            FSSROL_R  FSS  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
-  PHYVAR3D(n_fsscrol_r,       'VN=           N_FSSCROL_R ;ON=FSCx ;VD=                           FSSCROL_R  FSSC from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
+  PHYVAR3D(n_fsscrol_r,       'VN=           N_FSSCROL_R ;ON=RFCx ;VD=                           FSSCROL_R  FSSC from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
   PHYVAR3D(n_clbrol_r,        'VN=            N_CLBROL_R ;ON=FCLx ;VD=                            CLBROL_R  CLB  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
@@ -1905,8 +1905,6 @@ IF_BLOCK(options%xtrachem)
   PHYVAR2D(n_dox4row,         'VN=             N_DOX4ROW ;ON=DOX4 ;VD=                                         DOX4ROW  Sulfate production in gas phase [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_doxdrow,         'VN=             N_DOXDROW ;ON=DOXD ;VD=                                 DOXDROW  Daytime oxidation of DMS via OH radical [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_esfsrow,         'VN=             N_ESFSROW ;ON=ESFS ;VD=                                                ESFSROW  Sulfur surface emissions [KgS/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
@@ -2319,22 +2317,6 @@ IF_BLOCK(options%xtrapla2)
 !
   PHYVAR2D(n_vrm3row,         'VN=             N_VRM3ROW ;ON=VRM3 ;VD=                                                                    VRM3ROW  Description [units] ;VS=A                                ;VB=p0' )
 !
-  PHYVAR2D(n_defarow,         'VN=             N_DEFAROW ;ON=DEFA ;VD=                                                                    DEFAROW  Description [units] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR2D(n_defcrow,         'VN=             N_DEFCROW ;ON=DEFC ;VD=                                                                    DEFCROW  Description [units] ;VS=A                                ;VB=p0' )
-!
-  PHYVAR3D(n_dmacrow,         'VN=             N_DMACROW ;ON=MAxx ;VD=                                                                    DMACROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
-!
-  PHYVAR3D(n_dmcorow,         'VN=             N_DMCOROW ;ON=MCxx ;VD=                                                                    DMCOROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
-!
-  PHYVAR3D(n_dnacrow,         'VN=             N_DNACROW ;ON=NAxx ;VD=                                                                    DNACROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
-!
-  PHYVAR3D(n_dncorow,         'VN=             N_DNCOROW ;ON=NCxx ;VD=                                                                    DNCOROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
-!
-  PHYVAR3D(n_defxrow,         'VN=             N_DEFXROW ;ON=EFxx ;VD=                                                                    DEFXROW  Description [units] ;VS=A*'//                C_ISDIAG//' ;VB=p0' )
-!
-  PHYVAR3D(n_defnrow,         'VN=             N_DEFNROW ;ON=ENxx ;VD=                                                                    DEFNROW  Description [units] ;VS=A*'//                C_ISDIAG//' ;VB=p0' )
-!
 ! * NOT CURRENTLY USED FOR OUTPUT OR RESTART
 !
 !
@@ -2374,6 +2356,25 @@ IF_BLOCK(options%xtrapla2)
 !
   PHYVAR3D(n_sewhrow,         'VN=             N_SEWHROW ;ON=SEWH ;VD=                                            SEWHROW  water for externally mixed aerosols [units] ;VS=A*'//                C_ISDNUM//' ;VB=p0' )
 IF_BLOCK_END
+IF_BLOCK(options%xtradust)
+!
+  PHYVAR2D(n_defarow,         'VN=             N_DEFAROW ;ON=DEFA ;VD=                                                                    DEFAROW  Description [units] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR2D(n_defcrow,         'VN=             N_DEFCROW ;ON=DEFC ;VD=                                                                    DEFCROW  Description [units] ;VS=A                                ;VB=p0' )
+!
+  PHYVAR3D(n_dmacrow,         'VN=             N_DMACROW ;ON=MAxx ;VD=                                                                    DMACROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
+!
+  PHYVAR3D(n_dmcorow,         'VN=             N_DMCOROW ;ON=MCxx ;VD=                                                                    DMCOROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
+!
+  PHYVAR3D(n_dnacrow,         'VN=             N_DNACROW ;ON=NAxx ;VD=                                                                    DNACROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
+!
+  PHYVAR3D(n_dncorow,         'VN=             N_DNCOROW ;ON=NCxx ;VD=                                                                    DNCOROW  Description [units] ;VS=A*'//                C_ISDUST//' ;VB=p0' )
+!
+  PHYVAR3D(n_defxrow,         'VN=             N_DEFXROW ;ON=EFxx ;VD=                                                                    DEFXROW  Description [units] ;VS=A*'//                C_ISDIAG//' ;VB=p0' )
+!
+  PHYVAR3D(n_defnrow,         'VN=             N_DEFNROW ;ON=ENxx ;VD=                                                                    DEFNROW  Description [units] ;VS=A*'//                C_ISDIAG//' ;VB=p0' )
+IF_BLOCK_END
+!
 IF_BLOCK_END
 !
 IF_BLOCK(options%canam_mach)
@@ -2725,6 +2726,8 @@ IF_BLOCK(options%use_cosp)
   PHYVAR3D(n_srefrow,         'VN=             N_SREFROW ;ON=SREF ;VD=                                                     SREFROW  SNOW EFFECTIVE PARTICLE RADIUS [m] ;VS=T                                ;VB=p0' )
 IF_BLOCK_END
 IF_BLOCK(options%xtradust)
+!
+  PHYVAR2D(n_esdrow,          'VN=              N_ESDROW ;ON= ESD ;VD=                                                    ESDROW  Mineral dust emissions [kg/(m2-sec)] ;VS=A                                ;VB=p0' )
 !
   PHYVAR2D(n_duwdrow,         'VN=             N_DUWDROW ;ON=DUWD ;VD=                                    DUWDROW  Wind speed used to calculate dust emissions [m/sec] ;VS=A                                ;VB=p0' )
 !

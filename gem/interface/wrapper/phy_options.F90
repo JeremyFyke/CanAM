@@ -31,11 +31,25 @@ module phy_options
    logical           :: slt_winds    = .false.
    integer           :: nphyoutlist  = 0
    character(len=32), pointer :: phyoutlist_S(:) => NULL()
+   character(len=32) :: vgrid_M_S = 'ref-m'
+   character(len=32) :: vgrid_T_S = 'ref-t'
+
 
    !# Clip tracers negative values
    logical           :: clip_tr_L      = .true.
    namelist /physics_cfgs/ clip_tr_L
    namelist /physics_cfgs_p/ clip_tr_L
+
+   !# Activate computing of all diags, requested for output or not.
+   logical           :: debug_alldiag_L     = .false.
+   namelist /physics_cfgs/ debug_alldiag_L
+   namelist /physics_cfgs_p/ debug_alldiag_L
+
+   !# Run only the physics nml+init (skip input and step)
+   logical           :: debug_initonly_L     = .false.
+   namelist /physics_cfgs/ debug_initonly_L
+   namelist /physics_cfgs_p/ debug_initonly_L
+
 
    !# Activate Debug memory mode
    logical           :: debug_mem_L      = .false.
@@ -47,11 +61,11 @@ module phy_options
    namelist /physics_cfgs/ debug_trace_L
    namelist /physics_cfgs_p/ debug_trace_L
 
-   !# Comma-separated list of diagnostic level inputs to read.
-   !# Default: indiag_list_s(1) = 'DEFAULT LIST',
-   !# expanded to: UU, VV, TT, HU + all dynamic Tracers
-   character(len=32) :: indiag_list_s(128) = ' '
-   namelist /physics_cfgs/ indiag_list_s
+!   !# Comma-separated list of diagnostic level inputs to read.
+!   !# Default: indiag_list_s(1) = 'DEFAULT LIST',
+!   !# expanded to: UU, VV, TT, HU + all dynamic Tracers
+!   character(len=32) :: indiag_list_s(128) = ' '
+!   namelist /physics_cfgs/ indiag_list_s
 
    !# Type of input system used
    !# * 'DIST   ' : GEM 5.0 input system, RPN_COMM_IO/RPN_COMM_ezshuf_dist based
@@ -108,7 +122,7 @@ module phy_options
    !# * Long varnames
    !# * Short varnames
    !# * 'ALLVARS=EDPV': all variables from E, D, P, V buses (any combination of the 4 letters);
-   character(len=32) :: phystat_list_s(1024) = ' '
+   character(len=32) :: phystat_list_s(2048) = ' '
    namelist /physics_cfgs/ phystat_list_s
 !!$   namelist /physics_cfgs_p/ phystat_list_s
 
@@ -267,7 +281,7 @@ module phy_options
       F_istat = RMN_OK
       if (init_L) return
       init_L = .true.
-      indiag_list_s(1) = 'DEFAULT LIST'
+!      indiag_list_s(1) = 'DEFAULT LIST'
       return
    end function phy_options_init
 

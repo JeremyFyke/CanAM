@@ -18,7 +18,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   implicit none
   !
   real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
   real*8 :: temp
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$

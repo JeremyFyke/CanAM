@@ -18,10 +18,10 @@
   use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
-  use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
-  use msizes,    only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
-  use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm
-  use psizes_19, only : nbs, nbl, levsa, levox, levoz, nrfp
+  use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
+  use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
+  use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+  use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use gem_wrapper_mod, only: indxa, indxna
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
   use phys_parm_defs, only : switch_gas_chem
@@ -173,7 +173,6 @@
   return
  end subroutine phybusinit
 
-!!$OMP THREADPRIVATE (/ROW/)
 !!> \file
 !!> This is an example of adding text at the end of the routine.
 !!! Your detailed description of the routine can be put here, including scientific

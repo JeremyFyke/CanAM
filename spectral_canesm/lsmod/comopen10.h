@@ -118,9 +118,7 @@ data nutm      /27/
   data iorelax_sss/43/      ! sss reference
 #endif
 #if defined (pla)
-#if defined (pfrc)
 integer :: nupf = 81 !<
-#endif
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
       call mpi_init(ierr)

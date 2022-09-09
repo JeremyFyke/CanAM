@@ -154,10 +154,10 @@ contains
       unout = msg_getUnit(MSG_INFO)
       if (unout > 0) then
          write(unout, nml=physics_cfgs_p)
-         do nrec = 1, size(indiag_list_s)
-            if (indiag_list_s(nrec) == ' ') exit
-         enddo
-         write(unout, *) 'indiag_list_s = ',indiag_list_s(1:max(1,nrec-1))
+!         do nrec = 1, size(indiag_list_s)
+!            if (indiag_list_s(nrec) == ' ') exit
+!         enddo
+!         write(unout, *) 'indiag_list_s = ',indiag_list_s(1:max(1,nrec-1))
       endif
       !----------------------------------------------------------------
       return

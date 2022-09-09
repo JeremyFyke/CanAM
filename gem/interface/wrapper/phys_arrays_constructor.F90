@@ -3,8 +3,7 @@
 
   contains
 
-  subroutine phys_arrays_constructor(pa, fbus, fsiz, vbus, vsiz, &
-                                     igdrrot_fp, isndrot_fp, iseedrow_fp)
+  subroutine phys_arrays_constructor(pa, fbus, vbus, igdrrot_fp, isndrot_fp, iseedrow_fp)
 ! Dimensions that are defined in other modules
     use phybus
     use agcm_types_mod,  only : phys_arrays_type
@@ -20,10 +19,8 @@
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
 
-    integer, intent(in) :: fsiz !<
-    integer, intent(in) :: vsiz !<
-    real, target, dimension(fsiz), intent(in) :: fbus !< Physics permanent bus
-    real, target, dimension(vsiz), intent(in) :: vbus !< Physics volatile bus
+    real, dimension(:), pointer, contiguous :: fbus !< Physics permanent bus
+    real, dimension(:), pointer, contiguous :: vbus !< Physics volatile bus
     real, dimension(ilg, ntld, ignd), intent(in) :: isndrot_fp
     real, dimension(ilg, ntld),       intent(in) :: igdrrot_fp
     real, dimension(ilg, 4),          intent(in) :: iseedrow_fp

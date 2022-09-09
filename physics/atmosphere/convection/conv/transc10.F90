@@ -75,7 +75,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                emergency feature in tdcal.
   !  w  * acorx    correction factor for cloud base mass flux, used in
   !                emergency feature in tdcal (for tracers).
-  !  W  * ACHPA    CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.
   !  w  * alpha    gathered parameter for cloud-top entrainment
   !                (dimensionless,for cloud vertical coordinates).
   !  w  * amhval   work array to store row of "AMH" required for  phs
@@ -396,7 +395,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilg,ilev,ntra_cnv) :: xga
   real, dimension(ilg,ilev,ntra_cnv) :: xcta
   real, dimension(ilg,ilev,ntra_cnv) :: rua
-  real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
   real, dimension(ilg,ilev)        :: hmng
   real, dimension(ilg,ilev)        :: pg
@@ -778,8 +776,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               lnb,fct,qstc,pfg,cond,auto,ru,rua, &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
-              xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
-              rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3, &
+              xct,neqp,xcta,xga,sc,rhoa,amhval, &
+              rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
               aqfrac, chnrya, chnryb )

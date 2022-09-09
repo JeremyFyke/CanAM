@@ -2,11 +2,11 @@
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
@@ -17,6 +17,7 @@
 module phy_snapshot_mod
    use, intrinsic :: iso_fortran_env, only: INT64, REAL64
    use phy_status, only: phy_init_ctrl, PHY_CTRL_INI_OK, PHY_NONE
+   use cpl_itf, only: cpl_snapshot
    implicit none
    private
    !@Public Functions
@@ -55,7 +56,7 @@ contains
          call msg(MSG_ERROR,'(phy_snapshot) Physics not properly initialized.')
          return
       endif
-      
+
       nullify(BUSPER_3d_digf, BUSPER_3d)
 
       select case (F_mode)
@@ -93,6 +94,8 @@ contains
       end select
 
       ! coupling may have something to do for snapshot
+
+      call cpl_snapshot(F_mode)
 
       F_istat = RMN_OK
       ! ------------------------------------------------------------------

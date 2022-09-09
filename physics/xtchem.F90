@@ -152,12 +152,12 @@
   !
   if (phys_options%pla) then
      if (phys_options%pam) then
-        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,                     &
-                       pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
-                       ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
-                       phys_options%xtrachem, dox4rox, doxdrox, noxdrox,       &
-                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                       clrfr, clrfs, zfsubl, atau, kount, dtadv,               &
+        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,               &
+                       pa%cszrol, zdayl, pressg, pa%sfrcrol,             &
+                       ohphs, h2o2phs, ozchm, no3phs,                    &
+                       phys_options%xtrachem, dox4rox, doxdrox, noxdrox, &
+                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
+                       clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
                        ntrac, ilg, il1, il2, ilev, lev)
      !
         if (phys_options%xtrachem) then

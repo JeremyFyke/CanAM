@@ -95,7 +95,7 @@ call pkzeros2(clwtpak,ijpak,   1)
 call pkzeros2(cictpak,ijpak,   1)
 call pkzeros2(hflpak,ijpak,   1)
 call pkzeros2(hfspak,ijpak,   1)
-call pkzeros2(ilmopak,ijpak,   1)								       
+call pkzeros2(ilmopak,ijpak,   1)
 call pkzeros2(qfspak,ijpak,   1)
 call pkzeros2(pcppak,ijpak,   1)
 call pkzeros2(pcpcpak,ijpak,   1)
@@ -105,7 +105,7 @@ call pkzeros2(pivfpak,ijpak,   1)
 call pkzeros2(pivlpak,ijpak,   1)
 call pkzeros2(pinpak,ijpak,   1)
 call pkzeros2(pigpak,ijpak,   1)
-call pkzeros2(uepak, ijpak,   1)  
+call pkzeros2(uepak, ijpak,   1)
 call pkzeros2(ufspak,ijpak,   1)
 call pkzeros2(vfspak,ijpak,   1)
 call pkzeros2(begpal,ijpak,   1)
@@ -376,7 +376,6 @@ end do
       call pkzeros2(dd4pak,ijpak,   1)
       call pkzeros2(dox4pak,ijpak,   1)
       call pkzeros2(doxdpak,ijpak,   1)
-      call pkzeros2(esdpak ,ijpak,   1)
       call pkzeros2(esfspak,ijpak,   1)
       call pkzeros2(eaispak,ijpak,   1)
       call pkzeros2(estspak,ijpak,   1)
@@ -395,7 +394,6 @@ end do
       call pkzeros2(esvepak,ijpak,   1)
       call pkzeros2(noxdpak,ijpak,   1)
       call pkzeros2(wdd4pak,ijpak,   1)
-      call pkzeros2(wdl4pak,ijpak,   1)
       call pkzeros2(wds4pak,ijpak,   1)
 #ifndef pla
       call pkzeros2(slo3pak,ijpak,   1)
@@ -406,6 +404,7 @@ end do
       call pkzeros2(sdo3pak,ijpak,   1)
       call pkzeros2(sdhppak,ijpak,   1)
       call pkzeros2(dd6pak,ijpak,   1)
+      call pkzeros2(wdl4pak,ijpak,   1)
       call pkzeros2(wdl6pak,ijpak,   1)
       call pkzeros2(wdd6pak,ijpak,   1)
       call pkzeros2(dddpak ,ijpak,   1)
@@ -486,6 +485,7 @@ end do
 #endif
 
 #if defined (xtradust)
+      call pkzeros2(esdpak ,ijpak,   1)
       call pkzeros2(duwdpak,ijpak,   1)
       call pkzeros2(dustpak,ijpak,   1)
       call pkzeros2(duthpak,ijpak,   1)
@@ -684,28 +684,12 @@ end do
       call pkzeros2(rsm2pak,ijpak,ilev)
       call pkzeros2(rsn3pak,ijpak,ilev)
       call pkzeros2(rsm3pak,ijpak,ilev)
-      do isf = 1,isdiag
-        call pkzeros2(defxpak(1,isf),ijpak,   1)
-        call pkzeros2(defnpak(1,isf),ijpak,   1)
-      end do
       call pkzeros2(vrn1pak,ijpak,   1)
       call pkzeros2(vrm1pak,ijpak,   1)
       call pkzeros2(vrn2pak,ijpak,   1)
       call pkzeros2(vrm2pak,ijpak,   1)
       call pkzeros2(vrn3pak,ijpak,   1)
       call pkzeros2(vrm3pak,ijpak,   1)
-      call pkzeros2(defapak,ijpak,   1)
-      call pkzeros2(defcpak,ijpak,   1)
-      do isf = 1,isdust
-        call pkzeros2(dmacpak(1,isf),ijpak,   1)
-        call pkzeros2(dmcopak(1,isf),ijpak,   1)
-        call pkzeros2(dnacpak(1,isf),ijpak,   1)
-        call pkzeros2(dncopak(1,isf),ijpak,   1)
-      end do
-      do isf = 1,isdiag
-        call pkzeros2(defxpak(1,isf),ijpak,   1)
-        call pkzeros2(defnpak(1,isf),ijpak,   1)
-      end do
       do isf = 1,isdnum
         call pkzeros2(sdnupak(1,1,isf),ijpak,ilev)
         call pkzeros2(sdmapak(1,1,isf),ijpak,ilev)
@@ -746,6 +730,20 @@ end do
       call pkzeros2(pm10pak,ijpak,ilev)
       call pkzeros2(dm25pak,ijpak,ilev)
       call pkzeros2(dm10pak,ijpak,ilev)
+#endif
+#if defined (xtradust)
+      call pkzeros2(defapak,ijpak,   1)
+      call pkzeros2(defcpak,ijpak,   1)
+      do isf = 1,isdust
+        call pkzeros2(dmacpak(1,isf),ijpak,   1)
+        call pkzeros2(dmcopak(1,isf),ijpak,   1)
+        call pkzeros2(dnacpak(1,isf),ijpak,   1)
+        call pkzeros2(dncopak(1,isf),ijpak,   1)
+      end do
+      do isf = 1,isdiag
+        call pkzeros2(defxpak(1,isf),ijpak,   1)
+        call pkzeros2(defnpak(1,isf),ijpak,   1)
+      end do
 #endif
 #endif
 

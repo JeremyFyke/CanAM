@@ -56,7 +56,6 @@
 # define ILG_NLSO4_DIM                         A*"//C_NLSO4//"
 # define ILG_4_DIM                             A*"//C_4//"
 # define ILG_2_DIM                             A*"//C_2//"
-# define ILG_IM_ILEV_DIM                       A*"//C_IM_ILEV//"
 # define ILG_ILEV_KEXTT_NRMFLD_DIM             T*"//C_KEXTT_NRMFLD//"
 # define ILG_ILEV_KEXTT_DIM                    T*"//C_KEXTT//"
 # define ILG_ILEV_NRMFLD_DIM                   T*"//C_NRMFLD//"
@@ -65,6 +64,7 @@
 # define ILG_ILEV_NTRAC_DIM                    T*"//C_NTRAC//"
 # define ILG_ILEV_NCHDG_DIM                    T*"//C_NCHDG//"
 # define ILG_ILEV_2_DIM                        T*"//C_2//"
+# define ILG_ILEV_IM_DIM                       T*"//C_IM//"
 # define ILG_DIM                               A
 # define ILG_ILEV_DIM                          T
 

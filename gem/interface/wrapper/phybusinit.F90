@@ -38,7 +38,7 @@
   character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
                       c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
-                      c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
+                      c_isdiag, c_isdust, c_ictem, c_levox
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
@@ -79,7 +79,6 @@
   c_4="   4"
   c_2="   2"
   write(c_levox,              '(i4)') levox
-  write(c_im_ilev,            '(i4)') im * ilev
 
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs

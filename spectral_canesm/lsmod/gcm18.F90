@@ -1187,7 +1187,6 @@ real :: tnc_wg1(ip0j) !<
   integer :: llwt(im*nbl) !<
   integer, dimension(levwf) :: lf !<
   integer, dimension(levair) :: lair !<
-  integer :: ltket(im*ilev)
 
   ! * Level information for stratospheric aerosols
   integer, dimension(levsa) :: lsa !<
@@ -2417,7 +2416,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
                 ican,icanp1,ignd,ictem,ictemp1,ntld)
   call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
-  call tkelabt (ltket,ilev,im)
 
   !
   !     * define integer :: label values for input ozone to aid in reading/
@@ -3248,7 +3246,7 @@ else
   !     the one in the restart (this is already done in ingcm)
 
   call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,  &
+               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,          &
                lsa,    lev,   ibuf,   idat,  ijpak,                          &
                 -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
@@ -6081,7 +6079,7 @@ endif  ! end conditional on kstart<=0
       !     * restart data is saved on file nurs before ending job.
 
       call rstarth(-1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-            lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,  ltket,   &
+            lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,           &
             lsa,    lev,   ibuf,   idat,  ijpak,                           &
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &

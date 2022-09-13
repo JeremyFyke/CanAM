@@ -236,7 +236,7 @@ IF_BLOCK(switch_use_tke)
   MKARR2DN(tkemrow,          tkempak,              ILG,ILEV              , TKEM, Turbulent kinetic energy per unit mass [m^2/s^2]                                       ,  p, 0, )
   MKARR2DN(xlmrow,           xlmpak,               ILG,ILEV              ,  XLM, Mixing length aggregated over all tiles [m]                                            ,  p, 0, )
   MKARR2DN(svarrow,          svarpak,              ILG,ILEV              , SVAR, Standard deviation  of the Mellors supersaturation {defined in statcld5} [Kg/Kg]       ,  p, 0, )
-  MKARR3DN(xlmrot,           xlmpat,               ILG,IM,ILEV           , XLMT, Mixing length for each tile [m]                                                        ,  p, 0, )
+  MKARR3DN(xlmrot,           xlmpat,               ILG,ILEV,IM           , XLMx, Mixing length for each tile [m]                                                        ,  p, 0, )
 IF_BLOCK_END
   !
   !     instantaneous variables for sampling

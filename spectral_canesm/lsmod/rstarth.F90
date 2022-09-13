@@ -5,7 +5,7 @@
 !
 
 subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
-                    lsw, llw, lct, lgt, lctem, lswt, llwt, ltket, lsa, &
+                    lsw, llw, lct, lgt, lctem, lswt, llwt, lsa, &
                     lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
                     delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
                     lay, icoord,  ptoit,  moist, itrvar, indxa, &
@@ -222,12 +222,11 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   use agcm_types_mod,   only: phys_options
   use tracers_info_mod, only: ico2, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: itrlvf, itrlvs
-  use phys_parm_defs, only: switch_gas_chem
+  use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
 
   use compar
   use sdparm
 
-  use phys_parm_defs, only : switch_use_tke
   use compak
   use radcons_mod, only : co2_ppm, rmco2
   !
@@ -319,7 +318,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in), dimension(ntld*ictemp1) :: lctem !< Variable description\f$[units]\f$
   integer, intent(in), dimension(im*nbs) :: lswt !< Variable description\f$[units]\f$
   integer, intent(in), dimension(im*nbl) :: llwt !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(im*ilev) :: ltket !<Variable description\f$[units]\f$
   !
   !     * input/output work arrays (must be contiguous).
   !
@@ -431,7 +429,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !
-  integer :: ntket
 
   data mx/imx/
   !
@@ -1015,13 +1012,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
           go to 500
         endif
 
-        ntket=im*ilev
-        ibuf(3) = nc4to8("XLMT")
-        call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket,gll,ok)
-        if (.not.ok )  then
-          ibufbad=ibuf(3)
-          go to 500
-        endif
+        do n=1,im
+          call name2(nam,'XLM',n)
+          ibuf(3) = nam
+          call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
+          if (.not. ok )  then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
+        end do
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -4734,9 +4733,11 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
         ibuf(3) = nc4to8("SVAR")
         call wpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-        ntket=im*ilev
-        ibuf(3) = nc4to8("XLMT")
-        call wpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,ilev,lev,ltket)
+        do n=1,im
+          call name2(nam, 'XLM',n)
+          ibuf(3) = nam
+          call wpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+        end do
     endif
 
     ibuf(3) = nc4to8("FLND")

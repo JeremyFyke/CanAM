@@ -455,6 +455,8 @@ program gcm18
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use compak
+  use intervals, only : saving9, lssp, lsst, lsgg, lsrad, lsbeg, lsday, lstr, &
+                        lshf, lcsw, lclw, ls3hr, lscosp
 #if defined mam
   use mamrad_sizes
 #endif
@@ -470,7 +472,7 @@ program gcm18
       use solvar
 #endif
 #if defined radforce
-      use rad_force2, only : init_radforce_scenario, rfp_id, rfname
+      use rad_force2, only : init_radforce_scenario
 #endif
   use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
@@ -631,7 +633,6 @@ program gcm18
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer :: iyearo
   integer :: iymdh
   integer :: j
   integer :: jbuf
@@ -712,7 +713,6 @@ program gcm18
   integer :: nlevsbuf
   integer :: nlngth
   integer :: nnadv
-  integer :: nname
   integer :: npgg
   integer :: nr
   integer :: ntot
@@ -962,8 +962,8 @@ real*8 :: w2_agcm !<
   !
   !     * equivilent "LS","LH" arrays for new saved gwd fields.
   !
-  real, dimension(ilev) :: lsb !<
-  real, dimension(ilev) :: lhb !<
+  integer, dimension(ilev) :: lsb !<
+  integer, dimension(ilev) :: lhb !<
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
@@ -1208,9 +1208,7 @@ real :: tnc_wg1(ip0j) !<
   real*8 :: steps_this_year !<
   real*8 :: curr_time !<
 
-#if (defined(radforce) || defined(rad_flux_profs))
-integer, allocatable, dimension(:) :: lrp !<
-#endif
+  integer, allocatable, dimension(:) :: lrp !<
   !
   !
   common /icom/ ibuf(8), idat(ip0f)
@@ -1345,19 +1343,7 @@ integer, allocatable, dimension(:) :: lrp !<
   logical :: envelop !<
   logical :: dophys !<
   logical :: dodyn !<
-  logical :: lssp !<
-  logical :: lsgg !<
-  logical :: lsrad !<
-  logical :: lsbeg !<
-  logical :: lsday !<
-  logical :: lstr !<
-  logical :: lshf !<
-  logical :: lcsw !<
-  logical :: lclw !<
-  logical :: ls3hr !<
-  logical :: lscosp !<
   logical :: lsemon !<
-  logical :: lsst !<
   logical :: lsinst_extragwd !<
   logical :: idiv !<
   logical :: ltf2 !<
@@ -1422,8 +1408,6 @@ integer :: ii, nt, ntbs
 real :: tzeroc, fveg, sandx, depthx, fwat
 !
 integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
-integer :: isf  !< loop index for PAM options in zeroacc4.h
-integer :: isg  !< loop index for PAM options in saveacc6.h
 
 !     * for random number generation:
 !     * we first prime an array randumb that is nlon*nlat large
@@ -2416,6 +2400,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
                 ican,icanp1,ignd,ictem,ictemp1,ntld)
   call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
+  call tkelabt (ltket,ilev,im)
 
   !
   !     * define integer :: label values for input ozone to aid in reading/
@@ -2532,7 +2517,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
     ! ccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
   end do
 !
-#include "zeroacc4.h"
+  call zeroacc4(ijpak, ivtau)
+!
   !--------------------------------------------------------------------------
   ! * this block defines all the time-invariant constants for the physics.
   ! * (from here to end of section 0).
@@ -3250,6 +3236,7 @@ else
                lsa,    lev,   ibuf,   idat,  ijpak,                          &
                 -1,  lrlmt,   khem,     sg,     sh,                          &
               delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
+              imdh,  iyear,                                                  &
                lay, icoord,  ptoit,  moist, itrvar,                          &
              indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
              ivtau, with_agcm_river_routing,                                 &
@@ -3761,9 +3748,7 @@ endif  ! end conditional on kstart<=0
       call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
-  call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                isst, lsday,ls3hr,lsst,delt,ndays,nsecs)
+  call saving9 (issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, isst)
   !
   ! * Abort if first timestep of a run is not a full radiation calculation.
   ! * This is necessary since we don't save the intermediate instantaneous
@@ -5657,7 +5642,6 @@ endif  ! end conditional on kstart<=0
       !     * format if running with "ISAVDTS".
       !     * this is also used generally for ctem output and restart data.
       !
-      iyearo=iyear
       imdho=imdh
       call gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
                         delt,incd,lday,sec2)
@@ -5666,10 +5650,7 @@ endif  ! end conditional on kstart<=0
       !     * first call saving settings routine again to ensure proper
       !     * logical :: switches set for these fields.
       !
-      call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                        issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                        isst, &
-                        lsday,ls3hr,lsst,delt,ndays,nsecs)
+      call saving9 (issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, isst)
       !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5724,7 +5705,12 @@ endif  ! end conditional on kstart<=0
               lsrtotal,latotal,lmtotal,gll)
       end if
 #endif
-#include "saveacc6.h"
+
+      call saveacc6(nupr, npgg, nu3hr, nutd, nutm, nusite, imdh, imdho, iyear, &
+                    ijpak, khem, lon1, ls, lh, lhb, lrp, lg, lctem, gll,       &
+                    isavdts, ivtau, kount, kount_inst_extragwd, lsinst_extragwd, &
+                    cf_sites_flag)
+
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_saveacc = timer(date_time)
@@ -6083,6 +6069,7 @@ endif  ! end conditional on kstart<=0
             lsa,    lev,   ibuf,   idat,  ijpak,                           &
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
+           imdh,  iyear,                                                   &
             lay, icoord,  ptoit,  moist, itrvar,                           &
           indxa, indxna,  tracna(1,inp), tracna(1,inm),                    &
           ivtau, with_agcm_river_routing,                                  &

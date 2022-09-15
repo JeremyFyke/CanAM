@@ -8,6 +8,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                     lsw, llw, lct, lgt, lctem, lswt, llwt, lsa, &
                     lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
                     delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
+                    imdh, iyear, &
                     lay, icoord,  ptoit,  moist, itrvar, indxa, &
                     indxna,   tnap,   tnam, ivtau, with_agcm_river_routing, &
                     p, c, t, es, pm, cm, tm, esm, &
@@ -241,6 +242,8 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in) :: in
   integer, intent(in) :: itrvar
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
+  integer, intent(in) :: imdh
+  integer, intent(in) :: iyear
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
@@ -331,11 +334,8 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer :: i
   integer :: ib
   integer :: ibufbad
-  integer :: imdh
   integer :: intsize
   integer :: ipios
-  integer :: isavdts
-  integer :: iyear
   integer :: kk
   integer :: klen
   integer :: l
@@ -343,7 +343,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer :: machine
   integer :: msg
   integer :: mx
-  integer :: myrssti
   integer :: n
   integer :: na
   integer :: nalev
@@ -424,10 +423,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
                 qscl0,qsclm
 
-  !     * common block for keeping track of "REAL" time, to be used
-  !     * in amip-like runs.
-
-  common /keeptim/ iyear,imdh,myrssti,isavdts
   !
 
   data mx/imx/

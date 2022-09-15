@@ -120,15 +120,6 @@ module phy_options
    !
    ! * CanAM options  and settings
    !
-   logical, save, public           :: lcsw
-   logical, save, public           :: lclw
-   logical, save, public           :: lsbeg
-   logical, save, public           :: lsgg
-   logical, save, public           :: lshf
-   logical, save, public           :: lsrad
-   logical, save, public           :: lssp
-   logical, save, public           :: lscosp
-   logical, save, public           :: lstr
 
    !# physics nml vars
    integer, save, public           :: icsw = 3600

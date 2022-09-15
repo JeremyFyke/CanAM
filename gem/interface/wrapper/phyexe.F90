@@ -30,6 +30,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers
   use phys_consts,       only : pi, grav, rgas
+  use intervals,         only : lcsw, lclw, lscosp
   use gem_wrapper_mod,   only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
                                 phys_step_kount
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &

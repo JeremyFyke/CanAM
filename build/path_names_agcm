@@ -511,7 +511,7 @@
 ../spectral_canesm/lsmod/wrap_gather.F90
 ../spectral_canesm/lsmod/saveinp5.h
 ../spectral_canesm/lsmod/gcm18.F90
-../spectral_canesm/lsmod/zeroacc4.h
+../spectral_canesm/lsmod/zeroacc4.F90
 ../spectral_canesm/lsmod/emissions_data_doc.h
 ../spectral_canesm/lsmod/tracers_defs_mod.F90
 ../spectral_canesm/lsmod/spec_bwd_xfer2.F90
@@ -525,7 +525,7 @@
 ../spectral_canesm/lsmod/core18p.F90
 ../spectral_canesm/lsmod/init12.h
 ../spectral_canesm/lsmod/com15i.h
-../spectral_canesm/lsmod/saveacc6.h
+../spectral_canesm/lsmod/saveacc6.F90
 ../spectral_canesm/lsmod/comopen10.h
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
@@ -631,7 +631,6 @@
 ../glue/msizes.F90
 ../glue/mamrad_sizes.F90
 ../glue/xit2.F90
-../glue/saving9.F90
-../glue/savingx.F90
+../glue/intervals.F90
 ../glue/agcm_types.F90
 ../external/CanCPL_open/strings.F90

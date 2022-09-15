@@ -24,101 +24,133 @@ module cpl_itf
 !  use cpl_restart_mod
 !  use cpl_terminate_mod
 
-  implicit none
 
-  !@authors Desgagne, Roy -- Spring 2015
-  !@revision
+    ! TODO: think on how best to handle protecting code like this - cpp keys?
+    use com_cpl, only: cpl_master, atm_master
+    use mpi
 
-  !@objective 
-  ! Fill the external interface (API) for the coupler package
+    ! Get step information
+    !     CSS: we may not need these, but it would be good for the coupler
+    !          to be able to validate the step information between components
+    !          However, we could just rely on the scripting to do that.
+    !          Additionally, there may be a better way to get this data
+    use step_options, only : Step_total, Fcst_start_S, Fcst_end_S, Step_dt
 
-  ! Allow access to the full API
-  public
+    implicit none
 
-  ! Externally-accessible constants and variables
-  integer, parameter :: CPL_COMPATIBILITY_LVL = 1
+    !@authors Seinen, Clint
+    !@revision
+
+    !@objective
+    ! Fill the external interface (API) for the coupler package
+
+    ! Allow access to the full API
+    public
+
+    ! Externally-accessible constants and variables
+    integer, parameter :: CPL_COMPATIBILITY_LVL = 1 ! CSS: not sure what this is for
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
-      character(len=*), intent(in) :: F_namelistf_S
-      integer, intent(in)          :: F_unout
-      cpl_nml= 0
-      if (F_namelistf_S == '' .and. F_unout >=0) print *,'cpl_nml (stub)',F_namelistf_S
-      return
+          character(len=*), intent(in) :: F_namelistf_S
+          integer, intent(in)          :: F_unout
+          cpl_nml= 0
+          if (F_namelistf_S == '' .and. F_unout >=0) print *,'cpl_nml (stub)',F_namelistf_S
+          return
       end function cpl_nml
 
       integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                  F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
                                  F_i0, F_j0, F_in, F_jn, F_nk               , &
                                  F_z0mtype, F_z0ttype, F_z0lat)
-      implicit none
+            implicit none
 !!!#include <arch_specific.hf>
-      character(len=*), intent(in) :: F_path_S,F_z0mtype,F_z0ttype
-      logical, intent(in)          :: F_print_L
-      integer, intent(in)          :: F_dateo, F_unout                , &
-                                   F_glb_ni,F_glb_nj,F_lcl_ni,F_lcl_nj, &
-                                   F_i0, F_j0, F_in, F_jn, F_nk
-      real   , intent(in)          :: F_dt,F_z0LAT(:)
-      cpl_init= 0
-      if (F_path_S == '' .and. F_print_L .and. F_unout > 0) print *,'cpl_init (stub)', &
-           F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-           F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
-           F_i0, F_j0, F_in, F_jn, F_nk               , &
-           F_z0mtype, F_z0ttype, F_z0lat
-      return
+
+            ! INPUTS
+            character(len=*), intent(in) :: F_path_S,F_z0mtype,F_z0ttype
+            logical, intent(in)          :: F_print_L
+            integer, intent(in)          :: F_dateo, F_unout                , &
+                                         F_glb_ni,F_glb_nj,F_lcl_ni,F_lcl_nj, &
+                                         F_i0, F_j0, F_in, F_jn, F_nk
+            real   , intent(in)          :: F_dt,F_z0LAT(:)
+
+
+            ! LOCAL
+            integer :: myrank, ierror
+
+            cpl_init= 0
+            if (F_path_S == '' .and. F_print_L .and. F_unout > 0) print *,'cpl_init (stub)', &
+                 F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                 F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
+                 F_i0, F_j0, F_in, F_jn, F_nk               , &
+                 F_z0mtype, F_z0ttype, F_z0lat
+
+            ! send step information to the coupler
+            !   TODO: add sending of the start/stop times so the coupler can make sure
+            !         things are consisten
+            call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
+            write(6,*) 'CLINT', Step_total, Step_dt
+            write(6,*) myrank, atm_master
+            if ( myrank == atm_master ) then
+                write(6,*) 'CLINT', Step_total, Step_dt
+                call MPI_SEND(Step_total, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
+                call MPI_SEND(Step_dt, 1, MPI_DOUBLE_PRECISION, cpl_master, 2, MPI_COMM_WORLD, ierror)
+            endif
+
+          return
       end function cpl_init
 
       subroutine cpl_step (F_stepcount, F_stepdriver)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
-      integer, intent(in) :: F_stepcount, F_stepdriver
-      if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
-      return
+          integer, intent(in) :: F_stepcount, F_stepdriver
+          if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
+          return
       end subroutine cpl_step
 
       subroutine cpl_update (F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu, cplu)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
 
-      character(len=*), intent(in) :: F_name_S
-      integer, intent(in)          :: F_ni
-      integer, dimension(2,F_ni),           intent(in)    :: F_pos
-      real   , dimension  (F_ni),           intent(inout) :: F_f2u
-      real   , dimension  (F_ni), optional, target,&
-                                            intent(in)    :: rho, u, v, vmod
-      real   , dimension  (F_ni), optional, target,&
-                                            intent(inout) :: cmu
-      logical, optional, intent(out) :: cplu
+          character(len=*), intent(in) :: F_name_S
+          integer, intent(in)          :: F_ni
+          integer, dimension(2,F_ni),           intent(in)    :: F_pos
+          real   , dimension  (F_ni),           intent(inout) :: F_f2u
+          real   , dimension  (F_ni), optional, target,&
+                                                intent(in)    :: rho, u, v, vmod
+          real   , dimension  (F_ni), optional, target,&
+                                                intent(inout) :: cmu
+          logical, optional, intent(out) :: cplu
 
-      cplu = .false.
-      if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_update (stub)', F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu
-      return
+          cplu = .false.
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_update (stub)', F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu
+          return
       end subroutine cpl_update
 
       subroutine cpl_restart (F_WorR_S)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
-      character(len=*),intent(in) :: F_WorR_S
-      if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_restart (stub)', F_WorR_S
-      return
+          character(len=*),intent(in) :: F_WorR_S
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_restart (stub)', F_WorR_S
+          return
       end subroutine cpl_restart
 
       subroutine cpl_terminate (F_pcomm_L)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
-      logical, intent(in) :: F_pcomm_L
-      if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_terminate (stub)', F_pcomm_L
-      return
+          logical, intent(in) :: F_pcomm_L
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_terminate (stub)', F_pcomm_L
+          return
       end subroutine cpl_terminate
 
       subroutine cpl_snapshot (F_mode)
-      implicit none
+          implicit none
 !!!#include <arch_specific.hf>
-      character(len=*), intent(in) :: F_mode
-      if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_snapshot (stub)', F_mode
-      return
+          character(len=*), intent(in) :: F_mode
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_snapshot (stub)', F_mode
+          return
       end subroutine cpl_snapshot
 
 end module cpl_itf

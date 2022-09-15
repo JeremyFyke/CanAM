@@ -37,7 +37,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    real, dimension(2) :: Z0TLAT
    character(len=16) :: z0mtype, z0ttype
    !---------------------------------------------------------------
-   cplocn = .false.
+   cplocn = .true.
    F_istat = 0
    if (.not.cplocn) return
 

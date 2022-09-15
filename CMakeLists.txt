@@ -33,8 +33,11 @@ target_include_directories(cccmaphy PRIVATE
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
-file(GLOB F_CanCPL_FILES gem/interface/cpl/*.F90)
-add_library(cccmaphy_cpl STATIC ${F_CanCPL_FILES})
+file(GLOB CANCPL_INTERFACE_F_FILES gem/interface/cpl/*.F90)
+add_library(cccmaphy_cpl STATIC ${CANCPL_INTERFACE_F_FILES})
+if (WITH_CANCPL)
+    target_sources(cccmaphy_cpl PRIVATE ${CANCPL_F_FILES})
+endif()
 add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
 install(TARGETS cccmaphy cccmaphy DESTINATION lib)

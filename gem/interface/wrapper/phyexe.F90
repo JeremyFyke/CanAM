@@ -37,6 +37,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                                 nceres, misr_n_cth, &
                                 a_nummodistaubins, a_nummodispressurebins, &
                                 a_nummodisreffliqbins, a_nummodisrefficebins
+  use phys_arrays_constructor_mod, only : phys_arrays_constructor
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc

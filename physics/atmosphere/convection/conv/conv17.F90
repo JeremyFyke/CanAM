@@ -1385,6 +1385,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         end do ! loop 549
       end if
     end if
+  else if (lsvconv) then
+    bcsrow(:) = 0.0
+    tcsrow(:) = 0.0
   end if
   !
   !    * convert back to specific humidity from mixing ratio.

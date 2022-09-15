@@ -1724,9 +1724,9 @@ IF_BLOCK(options%radforce)
 !
   PHYVAR3D(n_csbrol_r,        'VN=            N_CSBROL_R ;ON=FCSx ;VD=                            CSBROL_R  CSB  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
-  PHYVAR3D(n_fssrol_r,        'VN=            N_FSSROL_R ;ON=FSSx ;VD=                            FSSROL_R  FSS  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
+  PHYVAR3D(n_fssrol_r,        'VN=            N_FSSROL_R ;ON=RFSx ;VD=                            FSSROL_R  FSS  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
-  PHYVAR3D(n_fsscrol_r,       'VN=           N_FSSCROL_R ;ON=FSCx ;VD=                           FSSCROL_R  FSSC from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
+  PHYVAR3D(n_fsscrol_r,       'VN=           N_FSSCROL_R ;ON=RFCx ;VD=                           FSSCROL_R  FSSC from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !
   PHYVAR3D(n_clbrol_r,        'VN=            N_CLBROL_R ;ON=FCLx ;VD=                            CLBROL_R  CLB  from diagnostic radiative transfer calculation [W/m2] ;VS=A*'//                  C_NRFP//' ;VB=p0' )
 !

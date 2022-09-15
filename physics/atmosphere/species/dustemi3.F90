@@ -357,6 +357,16 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
     !
   end do ! il
   !
+  if (lsvdust) then
+     do il = il1, il2
+        esdrow (il) = 0.0
+        fallrow(il) = 0.0
+        fa10row(il) = 0.0
+        fa2row(il) = 0.0
+        fa1row(il) = 0.0
+    end do
+  end if
+  !
   !      ! calculation
   !
   cd = 1. * roa/gravi

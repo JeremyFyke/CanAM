@@ -21,6 +21,7 @@ implicit none
 real ::  pp_solar_const !< Solar "constant", aka the total solar irradiance at 1 AU \f$[Wm^{-2}]\f$
 integer :: pp_rdm_num_pert !< Perturbation to the random number generator "seed" \f$[unitless]\f$
 real :: pp_mam_damp_gw_time !< Period of time to damp gravity waves at beginning of simulation \f$[s]\f$
+character(len=10) :: pp_radforce_scenario !< character variable to identify the set of perturbations to use for radiative forcings \f$[unitless]\f$
 real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
 real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
 real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aerosols \f$[s]\f$
@@ -63,6 +64,10 @@ real :: ap_almc_min
 real :: ap_csigma
 real :: ap_scale_cvsg
 real :: ap_drngat
+  !--- trop_idx is the model level index at which the tropopause is
+  !--- assumed to exist. trop_idx=0 means use instantaneous radiative
+  !--- forcing while trop_idx>0 means use adjusted radiative forcing
+integer :: ap_radforce_trop_idx
 
 !--- namelist used to read in parmsub parameters
 !--- This namelist is read in init_phys_parm
@@ -70,6 +75,7 @@ real :: ap_drngat
 namelist /phys_parm/ pp_solar_const,       &
                      pp_rdm_num_pert,      &
                      pp_mam_damp_gw_time,  &
+                     pp_radforce_scenario, &
                      pp_vtau_background,   &
                      pp_ext_sa_background, &
                      pp_e_folding_strat_aerosol
@@ -104,7 +110,8 @@ namelist /adjustable_parm/ ap_uicefac,     &
                            ap_almc_min,    &
                            ap_csigma,      &
                            ap_scale_cvsg,  &
-                           ap_drngat
+                           ap_drngat,      &
+                           ap_radforce_trop_idx
 
 namelist /phys_debug/ print_phys_checksums
 

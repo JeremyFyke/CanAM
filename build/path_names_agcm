@@ -244,7 +244,6 @@
 ../physics/atmosphere/radiation/rad/ssaltaero5.F90
 ../physics/atmosphere/radiation/rad/dustaerop.F90
 ../physics/atmosphere/radiation/radforce/ghg_scenario3.F90
-../physics/atmosphere/radiation/radforce/radflab.F90
 ../physics/atmosphere/radiation/radforce/tsint.F90
 ../physics/radiation.F90
 ../physics/atmosphere/clouds/isccp_simulator/gser.f
@@ -536,6 +535,7 @@
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h
 ../spectral_canesm/lsmod/read_solar_variability.F90
+../spectral_canesm/modl/radflab.F90
 ../spectral_canesm/modl/bascalx.F90
 ../spectral_canesm/modl/sptemp.F90
 ../spectral_canesm/modl/gcmtym2x.F90

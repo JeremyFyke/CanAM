@@ -274,9 +274,7 @@ save
 
 #  undef PAKARRDCL
 #  define PAKALLOC_
-#  define _DYNAMIC_ALLOCATION
 
-#  include "memory_macros.h"
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 

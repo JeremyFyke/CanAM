@@ -5,7 +5,15 @@ if (MPI_FOUND)
    set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
 endif()
 
+# get sources files
 file(GLOB_RECURSE F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90 external/CanCPL_open/*.F90 physics/atmosphere/clouds/isccp_simulator/*.f)
+
+# A cancpl source files
+if (WITH_CANCPL)
+    file(GLOB CANCPL_F_FILES ${CANCPL_SRC_LOCATION}/*.F90)
+    list(APPEND F_FILES ${CANCPL_F_FILES})
+endif()
+
 list(FILTER F_FILES EXCLUDE REGEX "glue/physics_io/*" )
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )

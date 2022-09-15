@@ -245,7 +245,6 @@
 ../physics/atmosphere/radiation/rad/ssaltaero5.F90
 ../physics/atmosphere/radiation/rad/dustaerop.F90
 ../physics/atmosphere/radiation/radforce/ghg_scenario3.F90
-../physics/atmosphere/radiation/radforce/radflab.F90
 ../physics/atmosphere/radiation/radforce/tsint.F90
 ../physics/radiation.F90
 ../physics/atmosphere/clouds/isccp_simulator/gser.f
@@ -537,6 +536,7 @@
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h
 ../spectral_canesm/lsmod/read_solar_variability.F90
+../spectral_canesm/modl/radflab.F90
 ../spectral_canesm/modl/bascalx.F90
 ../spectral_canesm/modl/sptemp.F90
 ../spectral_canesm/modl/gcmtym2x.F90
@@ -598,9 +598,11 @@
 ../spectral_canesm/utils/agcm_checksum.F90
 ../spectral_canesm/utils/convert_dayofyear2monthday.F90
 ../spectral_canesm/lsmod/physics_interface/physics_checksums.F90
-../spectral_canesm/lsmod/physics_interface/phys_spectral.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_constructor.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
+../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
-../spectral_canesm/lsmod/physics_interface/phys_arrays.inc
+../glue/phys_arrays.inc
 ../glue/config_phys_from_macros.inc
 ../glue/psizes_19.F90
 ../glue/solvar.F90

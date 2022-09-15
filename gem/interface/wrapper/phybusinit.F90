@@ -18,11 +18,10 @@
   use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
-  use agcm_types_mod, only : dims => phys_dims
-  use compar,    only : nrmfld, kextt, isdust, isdiag, isdnum
-  use psizes_19, only : ictem, ican, ignd, levozc, levwf, levair, nlklm, levsa !, levox, levoz, nrfp
-  use msizes,    only : ntraca, ntracn
-  use psizes_19, only : nbs, nbl
+  use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
+  use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
+  use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+  use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use gem_wrapper_mod, only: indxa, indxna
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
   use phys_parm_defs, only : switch_gas_chem
@@ -55,32 +54,32 @@
 
   write(c_ignd,               '(i4)') ignd
   write(c_nbs,                '(i4)') nbs
-  write(c_ntld,               '(i4)') dims%ntld
-  write(c_ntld_4,             '(i4)') dims%ntld * 4
-  write(c_ntld_2,             '(i4)') dims%ntld * 2
-  write(c_im,                 '(i4)') dims%im
-  write(c_im_nbs,             '(i4)') dims%im * nbs
-  write(c_ntld_ican,          '(i4)') dims%ntld * ican
-  write(c_ntld_icanp1,        '(i4)') dims%ntld * (ican+1)
-  write(c_ntld_ignd,          '(i4)') dims%ntld * ignd
-  write(c_levoz,              '(i4)') dims%levoz
+  write(c_ntld,               '(i4)') ntld
+  write(c_ntld_4,             '(i4)') ntld * 4
+  write(c_ntld_2,             '(i4)') ntld * 2
+  write(c_im,                 '(i4)') im
+  write(c_im_nbs,             '(i4)') im * nbs
+  write(c_ntld_ican,          '(i4)') ntld * ican
+  write(c_ntld_icanp1,        '(i4)') ntld * (ican+1)
+  write(c_ntld_ignd,          '(i4)') ntld * ignd
+  write(c_levoz,              '(i4)') levoz
   write(c_levozc,             '(i4)') levozc
-  write(c_ntrac,              '(i4)') dims%ntrac
-  write(c_2_ntrac,            '(i4)') dims%ntrac * 2
+  write(c_ntrac,              '(i4)') ntrac
+  write(c_2_ntrac,            '(i4)') ntrac * 2
   write(c_levwf,              '(i4)') levwf
   write(c_levair,             '(i4)') levair
-  write(c_ntld_ican_ignd,     '(i4)') dims%ntld * ican * ignd
-  write(c_ntld_ictem_ignd,    '(i4)') dims%ntld * ictem * ignd
-  write(c_ntld_ictem,         '(i4)') dims%ntld * ictem
-  write(c_ntld_ictemp1,       '(i4)') dims%ntld * (ictem + 1)
+  write(c_ntld_ican_ignd,     '(i4)') ntld * ican * ignd
+  write(c_ntld_ictem_ignd,    '(i4)') ntld * ictem * ignd
+  write(c_ntld_ictem,         '(i4)') ntld * ictem
+  write(c_ntld_ictemp1,       '(i4)') ntld * (ictem + 1)
   write(c_ictem,              '(i4)') ictem
   write(n_nk,                 '(i4)') nk
   write(c_nlklm,              '(i4)') nlklm
-  write(c_ilevp2,             '(i4)') dims%ilev + 2
+  write(c_ilevp2,             '(i4)') ilev + 2
   c_4="   4"
   c_2="   2"
-  write(c_levox,              '(i4)') dims%levox
-  write(c_im_ilev,            '(i4)') dims%im * dims%ilev
+  write(c_levox,              '(i4)') levox
+  write(c_im_ilev,            '(i4)') im * ilev
 
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs
@@ -89,9 +88,9 @@
   end if
 
   if (options%radforce) then
-     write(c_ilevp2_nrfp,        '(i4)') (dims%ilev + 2) * dims%nrfp
-     write(c_im_nrfp,            '(i4)') dims%im * dims%nrfp
-     write(c_nrfp,               '(i4)') dims%nrfp
+     write(c_ilevp2_nrfp,        '(i4)') (ilev + 2) * nrfp
+     write(c_im_nrfp,            '(i4)') im * nrfp
+     write(c_nrfp,               '(i4)') nrfp
   end if
 
   if (options%pla .and. options%pam) then
@@ -120,7 +119,7 @@
   !
   !  * Add the tracers onto the bus
   !
-  allocate(tr_bus_offset(dims%ntrac))
+  allocate(tr_bus_offset(ntrac))
 
   if (trim(tr_monot) == 'ILMC') then
      ioption = 2

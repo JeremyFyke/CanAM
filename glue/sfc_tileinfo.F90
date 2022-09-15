@@ -3,8 +3,19 @@
 !!
 !! @author Routine author name(s)
 !
+module tileinfo_mod
 
-subroutine sfc_tileinfo(nml_funit, mynode)
+  implicit none
+
+  integer :: iosic = 0
+  integer :: iowat = 0
+  integer :: irlic = 0
+  integer :: irlwt = 0
+  integer :: iulak = 0
+
+  contains
+
+ subroutine sfc_tileinfo(nml_funit, mynode)
   !
   !     * aug 10/2017 - m.lazare.    add support for lakes.
   !     * aug 07/2017 - m.lazare.    initial git version.
@@ -20,12 +31,6 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   integer :: iktrwt
   integer :: iktulk
   integer :: iltgen
-  integer :: iosic
-  integer :: iowat
-  integer :: irlic
-  integer :: irlwt
-
-  integer :: iulak
   integer :: iwtsic
   integer :: iwtwat
 
@@ -33,8 +38,6 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !     * Namelist information for surface tiling:
   !
   namelist /surface_tiles_list/ iltgen, iktulk, iktrwt, iktric, iwtwat, iwtsic
-  !
-  common /istind/ iulak, irlwt, irlic, iowat, iosic
   !--------------------------------------------------------------------
   !
   !     * tiles.
@@ -99,7 +102,9 @@ subroutine sfc_tileinfo(nml_funit, mynode)
   !=======================================================================
   1001 call xit('SFC_TILEINFO', -1)
 
-end subroutine sfc_tileinfo
+ end subroutine sfc_tileinfo
+
+end module tileinfo_mod
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

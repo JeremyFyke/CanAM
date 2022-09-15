@@ -25,7 +25,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use phy_options
   use phybus
   use em_scenarios_defs, only : ivtau
-  use phys_arrays_mod,   only : phys_arrays_type
+  use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers
@@ -37,6 +37,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                                 nceres, misr_n_cth, &
                                 a_nummodistaubins, a_nummodispressurebins, &
                                 a_nummodisreffliqbins, a_nummodisrefficebins
+  use phys_arrays_constructor_mod, only : phys_arrays_constructor
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc
@@ -143,8 +144,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real, pointer, dimension(:, :, :) :: isndrot_fp
   real, pointer, dimension(:, :)    :: igdrrot_fp
   real, pointer, dimension(:, :)    :: iseedrow_fp
-  real, pointer, dimension(:)       :: kthrol_fp
-
   !
   !***********************************************************************
   !
@@ -186,7 +185,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
 
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays%constructor(f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
 
   if (.not. debug_mem_l) v = 0.0
 
@@ -336,10 +335,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   qg = esg
 
-  if(any(qg < 0.0)) then
-    write(*,*) "STOP due to negative HU"
-    stop
-  endif
+! if(any(qg < 0.0)) then
+!   write(*,*) "STOP due to negative HU"
+!   stop
+! endif
 
   do k = 1, nk-1
     do i = 1, ni

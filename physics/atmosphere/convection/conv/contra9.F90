@@ -318,6 +318,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     enddo
   enddo
   !
+  if (lsvchem .and. ipam == 0) phdrow = 0.0 ! initialize
+  !
   !     * set cloud base updraft properties.
   !
   do n = 1,ntrac

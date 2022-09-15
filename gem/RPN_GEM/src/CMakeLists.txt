@@ -126,6 +126,10 @@ if ( (EXISTS ${CMAKE_SOURCE_DIR}/src/rpnphy/CMakeLists.txt) AND (NOT "${rpnphy_S
   add_dependencies(rpnphy_chm_stubs ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})
 endif()
 
-if ( (EXISTS ${CMAKE_SOURCE_DIR}/src/gemdyn/CMakeLists.txt) AND (NOT "${gemdyn_SRC}" STREQUAL "") AND (NOT "${rpnphy_SRC}" STREQUAL "" OR NOT "${modelutils_SRC}" STREQUAL "" OR NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL ""))
-  add_dependencies(gemdyn ${rpnphy_SRC} ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})
+if ( (EXISTS ${CMAKE_SOURCE_DIR}/../CMakeLists.txt) AND (NOT "${cccmaphy_SRC}" STREQUAL "") AND ( NOT "${modelutils_SRC}" STREQUAL "" OR NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL "" ))
+  add_dependencies(cccmaphy ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})
+endif()
+
+if ( (EXISTS ${CMAKE_SOURCE_DIR}/src/gemdyn/CMakeLists.txt) AND (NOT "${gemdyn_SRC}" STREQUAL "") AND (NOT "${rpnphy_SRC}" STREQUAL "" OR NOT "${cccmaphy_SRC}" STREQUAL "" OR NOT "${modelutils_SRC}" STREQUAL "" OR NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL ""))
+  add_dependencies(gemdyn ${rpnphy_SRC} ${cccmaphy_SRC} ${modelutils_SRC} ${vgrid_SRC} ${rpncomm_SRC} ${rmn_SRC})
 endif()

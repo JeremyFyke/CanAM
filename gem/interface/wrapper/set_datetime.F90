@@ -5,18 +5,15 @@
 !
 
  subroutine set_datetime (F_stepcount, F_dt)
-   use phy_options, only: jdateo, &
-                          issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, &
-                          run_start_s
+   use phy_options, only: jdateo, run_start_s
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
+   use intervals
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
+   use gem_wrapper_mod, only: gmt, mynode, phys_step_kount
    use agcm_types_mod, only : options => phys_options
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
-   use intervals, only : saving9, lssp, lsgg, lsrad, lsbeg, lstr, lshf, lcsw, lclw, &
-                                  lsst, ls3hr, lsday, lscosp,
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use sdet_mod, only : sdet4
 
@@ -46,7 +43,7 @@
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
 
-   integer :: isst
+   integer :: iscosp
 
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
@@ -54,7 +51,7 @@
    !
    !---------------------------------------------------------------
    !
-   isst=2
+   isst = 2
    delt = F_dt
 
    seconds = dble(F_stepcount) * delt
@@ -147,7 +144,12 @@
       phys_step_kount = phys_step_kount + 1
    endif
 
-   call saving9(issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, isst)
+   if (options%use_cosp) then
+      iscosp = icsw
+   else
+      iscosp = 0
+   end if
+   call saving9(iscosp)
 !
 !     * calculate monthly saving frequency for current timestep.
 !

@@ -16,8 +16,7 @@ contains
 !
 
 subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
-                    envelop, lcsw, lclw,  lscosp, alfmod, &
-                    il1,    il2,  il1z, il2z, lev, &
+                    envelop, alfmod, il1,    il2,  il1z, il2z, lev, &
                     ntrspec,  inp, ivtau, itradv, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
@@ -172,8 +171,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     *                       (2,nlevi,ilat,ilh)
   !     *
   !     * envelop  : logical  : orography switch.
-  !     * lcsw     : logical  : shortwave radiation switch.
-  !     * lscosp   : logical  : cosp simulator switch.
   !     * alfmod   : real     : weight use in vertical discretization.
   !     * il1      : integer  : starting longitude index for this pass.
   !     * il2      : integer  : ending   longitude index for this pass.
@@ -215,6 +212,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   use psizes_19
   use times_mod,         only : kstart
   use phys_consts,       only : grav, rgas, pi, rayon
+  use intervals,         only : israd, ismon
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
   use physics_checksums, only : physici_signature_type
@@ -272,9 +270,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * logical :: switches.
   !
   logical, intent(in) :: envelop !<
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
 !
   real :: acg
   real :: ach
@@ -309,14 +304,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: i
   integer :: ib
   integer :: icemod
-  integer :: iclw
   integer :: icoord
-  integer :: icsw
   integer :: icutoff
   integer :: id
   integer :: idiv
   integer :: ie
-  integer :: iepr
   integer :: ifax
   integer :: ifaxd
   integer :: il
@@ -326,16 +318,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: iqen
   integer :: ir
   integer :: isavdts
-  integer :: isbeg
-  integer :: isen
   integer :: isf !< loop index for PAM options in unpack10.h and pack10.h
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: iten
   integer :: itrac
   integer :: itrick
@@ -848,8 +831,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                 qtg,   ttg,    xtg,    utg,    vtg,                         &
                 sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,                &
                 radjn, arearow,  ilsl, jl,     dlon, envelop,               &
-                lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau, &
-                dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
+                ivtau, dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(                             &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &

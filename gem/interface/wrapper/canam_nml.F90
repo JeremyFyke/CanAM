@@ -7,6 +7,9 @@
     use agcm_types_mod, only : agcm_config_type, phys_options
     use phy_options,    only : canam_gem_cfgs, tracer_config
     use tileinfo_mod,   only : sfc_tileinfo
+    use times_mod, only : incd
+    use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
+
     implicit none
 
     integer, intent(in) :: unf
@@ -35,6 +38,17 @@
        return
     end if
 
+    ! Initialize various interval parameters
+    incd = 1
+    icsw = 3600
+    iclw = 3600
+    isbeg = 86400
+    isgg = 43200
+    ishf = 0
+    israd = 86400
+    issp = 43200
+    istr = 86400
+    !
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
     read(unf, nml = canam_gem_cfgs, iostat = istat)

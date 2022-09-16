@@ -33,6 +33,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
   use times_mod, only : delt, ifdiff, kstart, ktotal, newrun, &
                         ndays, nsecs, iday, lday, mday, mdayt, incd
+  use intervals, only : issp, isgg, israd, isbeg, isen, istr, iepr, icsw, iclw, &
+                        ishf, isst
 
   implicit none
   real, intent(inout) :: avgps
@@ -69,12 +71,9 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: i
   integer :: ibuf
   integer :: icemod
-  integer :: iclw
   integer :: icoord
-  integer :: icsw
   integer :: idat
   integer :: idd
-  integer :: iepr
   integer :: ihh
   integer :: ilat
   integer :: ilaun
@@ -84,15 +83,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: iocean
   integer :: ios
   integer :: isavdts
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: itrac
   integer :: iyear
   integer :: jlatpr
@@ -152,8 +142,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   character(len=4) :: icoordc
 
   common /proces/ idiv
-  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
-  common /ihfsave/ishf,ismon,isst
   common /ioption/iocean,icemod,itrac
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /parahd/ disp,disc,dist,dises,disx, scrit

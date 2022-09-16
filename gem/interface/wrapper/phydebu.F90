@@ -19,7 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l, icsw, iscosp
+   use phy_options, only: delt, jdateo, canam_mach_l
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -241,11 +241,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       end if
 !
 ! Initialize COSP
-      iscosp = icsw
       call init_cosp(p_ni*p_nj, ilev, nxloc)
    end if
-   if (mod(iscosp, icsw) /= 0) &
-      call msg(MSG_ERROR,'(phydebu) Model interval for COSP not set properly !')
 
    if (phys_options%use_mcica .or. phys_options%use_cosp) then
 ! jnsc add call to read xcw

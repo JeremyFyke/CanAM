@@ -14,9 +14,6 @@
   integer :: lcl_i0
   integer :: lcl_j0
 !
-!  Model step monthly saving frequency
-  integer :: ismon
-!
   real :: gmt
 !
 !  Model top pressure

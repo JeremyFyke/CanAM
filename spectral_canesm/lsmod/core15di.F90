@@ -131,13 +131,10 @@ subroutine core15di(j, joff, &
   real :: estgd
   integer :: i
   integer :: icemod
-  integer :: iclw
   integer :: icoord
-  integer :: icsw
   integer :: id
   integer :: idiv
   integer :: ie
-  integer :: iepr
   integer :: ifax
   integer :: ifaxd
   integer :: ilevx
@@ -145,15 +142,6 @@ subroutine core15di(j, joff, &
   integer :: iocean
   integer :: ir
   integer :: isavdts
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: itrac
   integer :: ixd
   integer :: ixp

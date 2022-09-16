@@ -30,8 +30,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers
   use phys_consts,       only : pi, grav, rgas
-  use intervals,         only : lcsw, lclw, lscosp
-  use gem_wrapper_mod,   only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
+  use gem_wrapper_mod,   only : indxa, indxna, lcl_i0, lcl_j0, ptoit, gmt, &
                                 phys_step_kount
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
@@ -150,14 +149,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !         name       type    signification
   !       ---------  -------   -------------
   !       envelop  : logical  : orography switch.
-  !       gspong   : logical  : mam sponge switch.
-  !       lcsw     : logical  : shortwave radiation calculation switch.
-  !       lclw     : logical  : longwave  radiation calculation switch.
-  !       lscosp   : logical  : cosp saving switch.
   !
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
-  !       nhar     : integer  : number of harmonics for orographic gwd.
   !       kount    : integer  : current timestep number.
 
   !       gmt      : real     : greewich time of the day (sec)
@@ -354,8 +347,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
                sgj, shj, sgbj, shtj, dsgj, dshj,                              &
                radj, arearow, ilsl, jl, deglon, envelop,                      &
-               lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau,    &
-               dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
+               ivtau, dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
   !======================================================================
 
   do k=1,nk-1

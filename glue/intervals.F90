@@ -7,23 +7,38 @@
 
   implicit none
 
-  logical  :: lssp   !< Variable description\f$[units]\f$
-  logical  :: lsgg   !< Variable description\f$[units]\f$
-  logical  :: lsrad  !< Variable description\f$[units]\f$
-  logical  :: lsbeg  !< Variable description\f$[units]\f$
-  logical  :: lsday  !< Variable description\f$[units]\f$
-  logical  :: lstr   !< Variable description\f$[units]\f$
-  logical  :: lshf   !< Variable description\f$[units]\f$
-  logical  :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical  :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical  :: ls3hr  !< Variable description\f$[units]\f$
-  logical  :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical  :: lsst   !< Variable description\f$[units]\f$
+  integer :: iclw  = 0 !< interval at which longwave radiation is recalculated.
+  integer :: icsw  = 0 !< interval at which shortwave radiation is recalculated.
+  integer :: iepr  = 0 !< interval at which energies are printed.
+  integer :: isbeg = 0 !< interval for coupling to ocean/sea-ice at which beg,ufs,vfs are saved.
+  integer :: isen  = 0 !< interval at which energies are saved.
+  integer :: isgg  = 0 !< interval at which gaussian grids are saved.
+  integer :: ishf  = 0 !< interval at which high-frequency save fields are saved.
+  integer :: ismon = 0 !< interval to save monthly output
+  integer :: israd = 0 !< interval at which radiative heating rates and/or physics
+  !     *                 tendencies are saved.
+  integer :: issp  = 0 !< interval at which spectral forecast is saved.
+  integer :: isst  = 0 !< interval at which site level data should be saved.
+  integer :: istr  = 0 !< interval at which tracers are saved.
+
+  logical :: lssp   !< Variable description\f$[units]\f$
+  logical :: lsgg   !< Variable description\f$[units]\f$
+  logical :: lsrad  !< Variable description\f$[units]\f$
+  logical :: lsbeg  !< Variable description\f$[units]\f$
+  logical :: lsday  !< Variable description\f$[units]\f$
+  logical :: lstr   !< Variable description\f$[units]\f$
+  logical :: lshf   !< Variable description\f$[units]\f$
+  logical :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical :: ls3hr  !< Variable description\f$[units]\f$
+  logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical :: lsst   !< Variable description\f$[units]\f$
+
+  private :: savingx
 
   contains
 
-  subroutine saving9(issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, &
-                     iscosp, isst)
+  subroutine saving9(iscosp)
   !
   !     * mar 22/19 - j. cole    add "LSST/ISST" to save site data
   !     * nov 03/18 - m.lazare.  add "LS3HR" for cmip6 data output.
@@ -43,16 +58,7 @@
    use times_mod, only : delt, ndays, nsecs
    implicit none
    !
-   integer, intent(in)   :: issp !< Variable description\f$[units]\f$
-   integer, intent(in)   :: isgg   !< Timestep interval to save general physics fields \f$[unitless]\f$
-   integer, intent(in)   :: israd   !< Timestep interval to save radiative transfer output \f$[unitless]\f$
-   integer, intent(in)   :: isbeg   !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
-   integer, intent(in)   :: istr !< Variable description\f$[units]\f$
-   integer, intent(in)   :: ishf   !< Timestep interval to save high frequency output \f$[unitless]\f$
-   integer, intent(in)   :: icsw !< Variable description\f$[units]\f$
-   integer, intent(in)   :: iclw !< Variable description\f$[units]\f$
    integer, intent(in)   :: iscosp   !< Timestep interval to save COSP output \f$[unitless]\f$
-   integer, intent(in)   :: isst !< Variable description\f$[units]\f$
    !==================================================================
    ! physical (adjustable) parameters
    !

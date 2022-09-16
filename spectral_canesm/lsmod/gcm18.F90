@@ -455,8 +455,7 @@ program gcm18
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use compak
-  use intervals, only : saving9, lssp, lsst, lsgg, lsrad, lsbeg, lsday, lstr, &
-                        lshf, lcsw, lclw, ls3hr, lscosp
+  use intervals
 #if defined mam
   use mamrad_sizes
 #endif
@@ -573,16 +572,13 @@ program gcm18
   integer :: ibuf
   integer :: ibuf2
   integer :: icemod
-  integer :: iclw
   integer :: icoord
   integer :: icount
-  integer :: icsw
   integer :: id
   integer :: idat
   integer :: idd
   integer :: idummy
   integer :: ie
-  integer :: iepr
   integer :: ifax
   integer :: ifaxd
   integer :: ihh
@@ -615,16 +611,7 @@ program gcm18
   integer :: ir
   integer :: isavdts
   integer :: isavna
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
   integer :: isptr
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: isulf
   integer :: itrac
   integer :: itrspec
@@ -3748,7 +3735,7 @@ endif  ! end conditional on kstart<=0
       call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
   !
-  call saving9 (issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, isst)
+  call saving9(iscosp)
   !
   ! * Abort if first timestep of a run is not a full radiation calculation.
   ! * This is necessary since we don't save the intermediate instantaneous
@@ -5183,8 +5170,7 @@ endif  ! end conditional on kstart<=0
 #ifndef with_MPI_
                     four1p,    nlevi, &
 #endif
-                    envelop, lcsw,   lclw,  lscosp, alfmod, &
-                    il1,    il2,     il1z, il2z, lev, &
+                    envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
                     ntrspec, inp,  ivtau, itradv, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
@@ -5650,7 +5636,7 @@ endif  ! end conditional on kstart<=0
       !     * first call saving settings routine again to ensure proper
       !     * logical :: switches set for these fields.
       !
-      call saving9 (issp, isgg, israd, isbeg, istr, ishf, icsw, iclw, iscosp, isst)
+      call saving9(iscosp)
       !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)

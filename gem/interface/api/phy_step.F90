@@ -12,7 +12,6 @@
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
 ! 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 !---------------------------------- LICENCE END ---------------------------------
-#define use_cancpl
 
 module phy_step_mod
    private
@@ -29,19 +28,12 @@ contains
     use physlb, only: physlb1
     use cpl_itf   , only: cpl_step
     use phybus, only: perbus, dynbus, volbus
-#ifdef use_cancpl
-    use com_cpl, only: cpl_master, atm_master
-    use mpi
-#endif
     implicit none
 
     !@objective Apply the physical processes: CMC/RPN package
     integer, intent(in) :: F_stepcount     !Step kount incrementing from 0
     integer, intent(in) :: F_stepdriver    !Step number of the driving model
     integer :: F_istat                     !Return status (RMN_OK or RMN_ERR)
-#ifdef use_cancpl
-    integer myrank, ierror
-#endif
 
     !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2014
 
@@ -78,14 +70,6 @@ contains
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
 
     call cpl_step(F_stepcount, F_stepdriver)
-
-#ifdef use_cancpl
-    ! determine rank and potentially chat with CanCPL
-    call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
-    if ( myrank == atm_master ) then
-        call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
-    endif
-#endif use_cancpl
 
 !$omp parallel
     call physlb1(dynbus, perbus, volbus, &

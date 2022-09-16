@@ -81,6 +81,9 @@ contains
             integer :: myrank, ierror
 
             cpl_init= 0
+
+            ! TODO:
+            !   Figure out what these are...
             if (F_path_S == '' .and. F_print_L .and. F_unout > 0) print *,'cpl_init (stub)', &
                  F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                  F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
@@ -89,25 +92,34 @@ contains
 
             ! send step information to the coupler
             !   TODO: add sending of the start/stop times so the coupler can make sure
-            !         things are consisten
+            !         things are consistent
             call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
-            write(6,*) 'CLINT', Step_total, Step_dt
-            write(6,*) myrank, atm_master
             if ( myrank == atm_master ) then
-                write(6,*) 'CLINT', Step_total, Step_dt
                 call MPI_SEND(Step_total, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
                 call MPI_SEND(Step_dt, 1, MPI_DOUBLE_PRECISION, cpl_master, 2, MPI_COMM_WORLD, ierror)
             endif
 
-          return
+            return
       end function cpl_init
 
       subroutine cpl_step (F_stepcount, F_stepdriver)
-          implicit none
+            implicit none
 !!!#include <arch_specific.hf>
-          integer, intent(in) :: F_stepcount, F_stepdriver
-          if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
-          return
+
+            ! INPUTS
+            integer, intent(in) :: F_stepcount, F_stepdriver
+
+            ! LOCAL
+            integer :: myrank, ierror
+
+            if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
+
+            ! determine rank and potentially chat with CanCPL
+            call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
+            if ( myrank == atm_master ) then
+                call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
+            endif
+            return
       end subroutine cpl_step
 
       subroutine cpl_update (F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu, cplu)

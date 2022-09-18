@@ -117,9 +117,6 @@ data nutm      /27/
   data iorelax_sic/42/      ! sic reference
   data iorelax_sss/43/      ! sss reference
 #endif
-#if defined (pla)
-integer :: nupf = 81 !<
-#endif
 #if defined with_MPI_ || defined with_COUPLED_
       call mpi_init(ierr)
 #endif
@@ -204,6 +201,9 @@ nuxsfx = luxsfx
       data nuact /78/
       data nurad1/79/
       data nurad2/80/
+#endif
+#if defined (pla)
+      data nupf/81/
 #endif
 !> \file
 !> This is an example of adding text at the end of the routine.

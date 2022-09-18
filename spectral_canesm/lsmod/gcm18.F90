@@ -495,15 +495,11 @@ program gcm18
   ! The following modules contain gas-phase chemistry procedures and parameters
   ! required when switch_gas_chem=TRUE.
   use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
-                              jpntoz, levssad, nlvarc, nchdg, nlso4,   &
-                              nsfcem, nvdep, nwflx, zed, &
+                              jpntoz, levssad, nlvarc, nsfcem, zed, &
                               jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
                               qzenang, rjvtab1, rjvtab2
-  use read_def_arrays_mod, only : getssad, getsfsa, getemis, getacem
 
-  use em_scenarios_defs, only : irefyra, irefmne, irefyre, irefyro, &
-                                irefyrv, irefmnv, ivtau, ioffyrv,   &
-                                interp_ghgts
+  use em_scenarios_defs, only : ivtau, interp_ghgts
   use ghgts_defs, only : ghgts_fn
 #if defined relax
       use relax_parm_defs
@@ -522,7 +518,7 @@ program gcm18
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
-  use tileinfo_mod, only : sfc_tileinfo, iosic, iowat, iulak, irlic, irlwt
+  use tileinfo_mod, only : sfc_tileinfo, iosic, iowat, iulak
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm, rmco2, set_mmr
@@ -582,6 +578,7 @@ program gcm18
   integer :: ifax
   integer :: ifaxd
   integer :: ihh
+  integer :: ii
   integer :: ij
   integer :: ijend
   integer :: ijpak
@@ -664,8 +661,6 @@ program gcm18
   integer :: maxc
   integer :: maxlot
   integer :: maxx
-  integer :: mdayt1
-  integer :: mdaytp
   integer :: mdaytx
   integer :: mdaytx1
   integer :: mindex
@@ -673,9 +668,6 @@ program gcm18
   integer :: mn
   integer :: mnk
   integer :: mon
-  integer :: mon1
-  integer :: mon2
-  integer :: mon_next
   integer :: monx
   integer :: monx1
   integer :: myrssti
@@ -1187,7 +1179,6 @@ real :: tnc_wg1(ip0j) !<
   integer, dimension(levssad) :: lsad !< Level information for stratospheric aerosol surface area
 
   real, dimension(nlvarc) ::  zgacem
-  real, allocatable, dimension(:) :: ssadi, ssadm  !< Work arrays for reading the stratospheric aerosol SAD
   ! End additional gas-phase chemistry variables
   !
   ! * 8 byte variables to hold time in years info used by interpolation
@@ -1390,12 +1381,6 @@ integer, dimension(12) :: start_days_of_months !<
   data rhoice /0.917e3/
   !
 
-! gcm18_init.h variables
-integer :: ii, nt, ntbs
-real :: tzeroc, fveg, sandx, depthx, fwat
-!
-integer :: isi  !< loop index for PAM options in saveacc6.h and init12.h
-
 !     * for random number generation:
 !     * we first prime an array randumb that is nlon*nlat large
 !     * and then put it into the "ISEED" pak array. this is then
@@ -1431,12 +1416,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !
 ! unit numbers for pla/pam
 !
-#if (defined(pla) && defined(pam))
+  integer :: nupf
   integer :: nucoa
   integer :: nuact
   integer :: nurad1
   integer :: nurad2
-#endif
 
 ! Variables for radiative flux and heating rate profiles and radiative forcing
   integer :: nrf
@@ -2738,72 +2722,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
   ! * we are running with specified_co2. That ensures we can
   ! * save these emissions for all cases.
   !
-  eco2pak=0.
-  eco2pal=0.
-#if defined carbon
-#ifndef specified_co2
-!
-! * Get monthly co2 surface emission values.
-!
-  if (mynode==0) print *, '0irefyre,irefmne = ',irefyre,irefmne
-  call getco2e(eco2pak,eco2pal,lon1,nlat, &
-               irefyre,irefmne,iday,kount,ijpak,nuem,gll)
-#endif
-#endif
-
-#if defined explvol
-vtaupak=0.
-vtaupal=0.
-!
-!     * get monthly volcanic aerosol optical depth values
-!
-      if (ivtau == 1) then    ! sato-like
-         call getvtau(vtaupak,vtaupal,lon1,nlat, &
-                 irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
-      else if (ivtau == 2) then ! ethz
-         call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
-                                  sw_ext_sa_pal, &
-                                  sw_ssa_sa_pak, &
-                                  sw_ssa_sa_pal, &
-                                  sw_g_sa_pak, &
-                                  sw_g_sa_pal, &
-                                  lw_ext_sa_pak, &
-                                  lw_ext_sa_pal, &
-                                  lw_ssa_sa_pak, &
-                                  lw_ssa_sa_pal, &
-                                  lw_g_sa_pak, &
-                                  lw_g_sa_pal, &
-                                  w055_ext_sa_pak, &
-                                  w055_ext_sa_pal, &
-                                  w110_ext_sa_pak, &
-                                  w110_ext_sa_pal, &
-                                  pressure_sa_pak, &
-                                  pressure_sa_pal, &
-                                  incd, & ! input
-                                  kount, &
-                                  irefyrv, &
-                                  irefmnv, &
-                                  ioffyrv, &
-                                  iday, &
-                                  ilat, &
-                                  nuvt, &
-                                  ijpakz, &
-                                  nlat, &
-                                  lonsz, &
-                                  levsa, &
-                                  nbs, &
-                                  nbl)
-      end if
-
-!
-!         * initialize tropopause pressure climatology
-!         * troppal gets jan average values
-!         * troppak gets dec average values
-!
-      call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat,1,1,gll)
-      call getggbx(troppak,nc4to8("TROP"),nutp,lon1,nlat,12,1,gll)
-      rewind nutp
-#endif
+  call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,      &
+                          nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .true., &
+                          .false., ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,  &
+                          lair, lsad, gll, mynode)
   !
   if (interp_ghgts) then
 
@@ -3175,85 +3097,153 @@ vtaupal=0.
 #endif
 !----------------------------------------------------------------------
 
-if (kstart <= 0) then
-  ! Section 1-a. Input for initial start of the model, i.e. kount=0.
-  !              Get grid physics from nugg and spectral fields from nusp.
-# include "gcm18_init.h"
+  if (kstart <= 0) then
+    ! Section 1-a. Input for initial start of the model, i.e. kount=0.
+    !              Get grid physics from nugg and spectral fields from nusp.
+    !
+    ! * Get lday value.
+    !
+    call getlday(lday,iday)
 
-else
-  ! Section 1-b. Input for a restart of the model.
-  !              Read data from file nusp
+    call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
+                  ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
+    !
+    ! * Initialize t-1 spectral fields.
+    !
+    call ccopy (la*ilev,  p ,1,  pm  ,1)
+    call ccopy (la*ilev,  c ,1,  cm  ,1)
+    call ccopy (la*ilev,  t ,1,  tm  ,1)
+    call ccopy (la*levs, es ,1, esm  ,1)
+    call ccopy (la     , ps ,1, psm  ,1)
+    call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
+    !
+    ! * Initialize tracer fields about to be read.
+    ! * Then read from start file if not using surface input.
+    !
+    call putzero(trac,la*2*ilev*ntraca)
+    call putzero(tracna,ip0j*ilev*ntracn*2)
+    if (itrinit /= 0) then
+      if (ntraca > 0)  then
+        call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                      indxa,latotal,lmtotal,lsrtotal,gll)
+      end if
+      !
+      if (ntracn > 0) then
+        call getracna3 (nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+                        indxna,ip0j,lon1,nlat,gll)
+      end if
+    end if
+    !
+    if (ntracn > 0) then
+      !
+      ! * Copy inp time  level into inm time level
+      !
+      do ii = 1, ip0j*ilev*ntracn
+        tracna(ii,inm) = tracna(ii,inp)
+      end do
+    end if
+
+    qsrcrat = 1.
+    qsrcrm1 = 1.
+    qsrcm   = 1.
+    qsrc0   = 1.
+    qscl0   = 1.
+    qsclm   = 1.
+    do l = 1,ilev
+      qsrcratl(l) = 0.
+    end do
+    !
+    do n = 1,ntrac
+      xsrcrat(n) = 1.
+      xsrcrm1(n) = 1.
+      xsrc0  (n) = 1.
+      xsrcm  (n) = 1.
+      xscl0  (n) = 1.
+      xsclm  (n) = 1.
+      do l = 1,ilev
+        xsrcratl(l,n) = 0.
+      end do
+    end do
+
+    call gcm18_init(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
+                    nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
+                    kount, ijpak, ijpakz, lon1, rhow, rlim, ls, lh, lf, &
+                    lx, lc, lg, lo, lct, lgt, lace, lair, lsad, gll, mynode)
+
+  else
+    ! Section 1-b. Input for a restart of the model.
+    !              Read data from file nusp
 
 #if defined timers
-  if (mynode == 0) then
-    call date_and_time (big_ben(1),big_ben(2),big_ben(3), date_time)
-    w1_rrstart = timer(date_time)
-    w1_agcm    = w1_rrstart
-  end if
-  ! * Initialize accumulation timers to zero.
-  ! * For i/o and energetics, only need wall-clock for node 0.
-  wc_rcoup=0.
-  wc_wcoup=0.
-  wc_saveinp=0.
-  wc_saveacc=0.
-  wc_savener=0.
-  wc_bndforc=0.
-  wc_linspec=0.
-  wc_postlin=0.
-  wc_postdyn=0.
-  wc_postphs=0.
-  wc_legfd  =0.
-  wc_specfxd=0.
-  wc_cored  =0.
-  wc_specbxd=0.
-  wc_legbd  =0.
-  wc_legfp  =0.
-  wc_specfxp=0.
-  wc_corep  =0.
-  wc_specbxp=0.
-  wc_legbp  =0.
+    if (mynode == 0) then
+      call date_and_time (big_ben(1),big_ben(2),big_ben(3), date_time)
+      w1_rrstart = timer(date_time)
+      w1_agcm    = w1_rrstart
+    end if
+    ! * Initialize accumulation timers to zero.
+    ! * For i/o and energetics, only need wall-clock for node 0.
+    wc_rcoup=0.
+    wc_wcoup=0.
+    wc_saveinp=0.
+    wc_saveacc=0.
+    wc_savener=0.
+    wc_bndforc=0.
+    wc_linspec=0.
+    wc_postlin=0.
+    wc_postdyn=0.
+    wc_postphs=0.
+    wc_legfd  =0.
+    wc_specfxd=0.
+    wc_cored  =0.
+    wc_specbxd=0.
+    wc_legbd  =0.
+    wc_legfp  =0.
+    wc_specfxp=0.
+    wc_corep  =0.
+    wc_specbxp=0.
+    wc_legbp  =0.
 #endif
 
-  ! Read in the restart fields
-  ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
-  !     the one in the restart (this is already done in ingcm)
+    ! Read in the restart fields
+    ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
+    !     the one in the restart (this is already done in ingcm)
 
-  call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-               lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,          &
-               lsa,    lev,   ibuf,   idat,  ijpak,                          &
-                -1,  lrlmt,   khem,     sg,     sh,                          &
-              delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
-              imdh,  iyear,                                                  &
-               lay, icoord,  ptoit,  moist, itrvar,                          &
-             indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
-             ivtau, with_agcm_river_routing,                                 &
-                 p,      c,      t,     es,                                  &
-                pm,     cm,     tm,    esm,                                  &
-                ps,    psm,   phis,   trac,   tracm,                         &
-               gll,lsrtotal,                                                 &
-           xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
-             xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,      &
-        ! Used by gas-phase chemistry, optional on rstarth
-              lsad, lace )
+    call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
+                 lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,          &
+                 lsa,    lev,   ibuf,   idat,  ijpak,                          &
+                  -1,  lrlmt,   khem,     sg,     sh,                          &
+                delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
+                imdh,  iyear,                                                  &
+                 lay, icoord,  ptoit,  moist, itrvar,                          &
+               indxa, indxna,  tracna(1,inp), tracna(1,inm),                   &
+               ivtau, with_agcm_river_routing,                                 &
+                   p,      c,      t,     es,                                  &
+                  pm,     cm,     tm,    esm,                                  &
+                  ps,    psm,   phis,   trac,   tracm,                         &
+                 gll,lsrtotal,                                                 &
+             xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
+               xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,      &
+          ! Used by gas-phase chemistry, optional on rstarth
+                lsad, lace )
 
-  ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
-  call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-              pmb,cmb,tmb,esmb,psmb,tracmb, &
-              itrspec,ntrspec,ilev,levspec,la)
+    ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
+    call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+                pmb,cmb,tmb,esmb,psmb,tracmb, &
+                itrspec,ntrspec,ilev,levspec,la)
 
-  ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
-  call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                fp,fc,ft,fs,fps, ilev,levspec,la)
+    ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
+    call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                  fp,fc,ft,fs,fps, ilev,levspec,la)
 
-  if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) then
-    call undotf1(trac,tracm,fx,la*ilev*ntrspec)
-  endif
+    if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) then
+      call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+    endif
 
 #if defined carbon
-  co2_xsfxcorr = xsfxcorr(ico2)
+    co2_xsfxcorr = xsfxcorr(ico2)
 #endif
 
-endif  ! end conditional on kstart<=0
+  endif  ! end conditional on kstart<=0
 
 #if defined timers
       if (mynode == 0) then
@@ -3572,147 +3562,16 @@ endif  ! end conditional on kstart<=0
     call getlday(lday,iday)
   end if
 
-  if (incd/=0 .and. iday==mdayt) then
-    call getmdayt(mdayt,mdayt1,iday,mon,mon1)
-#include "getemip2.h"
-#if defined (pla)
-#if defined (pfrc)
-    call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
-              ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
-              vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
-              reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
-              amldfpal,reamfpal,veamfpal,fr1fpal,fr2fpal, &
-              ssldfpal,ressfpal,vessfpal,dsldfpal,redsfpal, &
-              vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
-              reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
-              lon1,nlat,ilev,incd,iday,mdayt,mdayt1, &
-              kount,ijpak,nupf,lh,gll)
-#endif
-#endif
+  if (incd /= 0 .and. iday == mdayt) then
     !
-#if defined transient_ozone_concentrations
-    call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
-                  lon1,nlat,incd,irefyro,iday,kount,ijpak, nuoz_rad,gll)
-!
-!     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc,
-!    1              lon1,nlat,incd,irefyro,iday,kount,ijpak,
-!    2              nuoz_chem,gll)
-!
-!     * these are zeroed out because using oxidant ozone for "OZCHM".
-!
-      o3cpak=0.
-      o3cpal=0.
-#endif
+    ! * Read specified chemistry forcings
     !
-#if defined carbon
-#ifndef specified_co2
-!
-!     * get monthly co2 surface emission values.
-!
-         print *, '0before getco2e: iday,mdayt,irefyre,irefmne = ', &
-                               iday,mdayt,irefyre,irefmne
-         call getco2e(eco2pak,eco2pal,lon1,nlat, &
-                 irefyre,irefmne,iday,kount,ijpak,nuem,gll)
-#endif
-#endif
+     call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp,  nupf, nuoz_rad,      &
+                             nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .false., &
+                             .true., ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,    &
+                             lair, lsad, gll, mynode)
     !
-#if defined explvol
-!
-!         * get monthly volcanic aerosol optical depth values
-!
-      if (ivtau == 1) then ! sato-like
-         call getvtau(vtaupak,vtaupal,lon1,nlat, &
-                 irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
-      else if (ivtau == 2) then ! ethz
-         call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
-                                  sw_ext_sa_pal, &
-                                  sw_ssa_sa_pak, &
-                                  sw_ssa_sa_pal, &
-                                  sw_g_sa_pak, &
-                                  sw_g_sa_pal, &
-                                  lw_ext_sa_pak, &
-                                  lw_ext_sa_pal, &
-                                  lw_ssa_sa_pak, &
-                                  lw_ssa_sa_pal, &
-                                  lw_g_sa_pak, &
-                                  lw_g_sa_pal, &
-                                  w055_ext_sa_pak, &
-                                  w055_ext_sa_pal, &
-                                  w110_ext_sa_pak, &
-                                  w110_ext_sa_pal, &
-                                  pressure_sa_pak, &
-                                  pressure_sa_pal, &
-                                  incd, & ! input
-                                  kount, &
-                                  irefyrv, &
-                                  irefmnv, &
-                                  ioffyrv, &
-                                  iday, &
-                                  ilat, &
-                                  nuvt, &
-                                  ijpakz, &
-                                  nlat, &
-                                  lonsz, &
-                                  levsa, &
-                                  nbs, &
-                                  nbl)
-      end if
-
-!
-!         * get tropopause pressure for next month
-!
-          mon_next = iday/30+2
-          if (mon_next>12) mon_next=1
-          if (mon_next==1) rewind nutp
-          call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat, &
-                  mon_next,1,gll)
-#endif
-    !
-    if (itraflx/=0) then
-      !
-      ! * Read specified tracer surface flux from a file as run is progressing.
-      !
-      do n=1,ntrac
-        if (modl_tracers(n)%srf==1) then
-          nam=nc4to8(modl_tracers(n)%name)
-          call getxfxx(nuxsfx,xsfxpak(1,n),xsfxpal(1,n), &
-                       lon1,nlat,incd,iday,mdaytp,kount,gll,nam)
-        endif
-      enddo
-    endif
-    !
-    if (switch_gas_chem) then
-      ! Read the zonal stratospheric aerosol surface area density fields
-      ! and expand them to 3-D.
-      allocate (ssadi(levssad*nlat), ssadm(levssad*nlat))
-      call getssad (ssadpak, ssadpal, ssadi, ssadm, lsad, kount, &
-                    nlat, lonsl, ilat, ijpak, levssad, nussad)
-      deallocate (ssadi, ssadm)
-
-      ! Read the 3-D tropospheric sulphate aerosol fields
-      call getsfsa (sfsapak, sfsapal, lon1, nlat, ijpak,  &
-                    iday, kount, nuso4, gll, ngll)
-
-      ! Read the surface emissions for the gas-phase chemistry
-      call getemis (sfempak(1,1), sfempal(1,1), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COBB"))
-      call getemis (sfempak(1,2), sfempal(1,2), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COSF"))
-      call getemis (sfempak(1,3), sfempal(1,3), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("COSH"))
-      call getemis (sfempak(1,4), sfempal(1,4), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXBB"))
-      call getemis (sfempak(1,5), sfempal(1,5), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSF"))
-      call getemis (sfempak(1,6), sfempal(1,6), nusfcem, lon1, nlat, &
-                    ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSH"))
-
-      ! Read the 3-D aircraft emissions
-      call getacem (acempak, acempal, lace, nuacftem, lon1, nlat, ijpak, &
-                    iday, kount, gll, ngll, nc4to8("NXAC"))
-    endif  ! end conditional on switch_gas_chem
-    !
-  endif    ! end conditional on (incd/=0 .and. iday==mdayt)
+  end if
   !
   gmt = float(nsecs)
   day = float(iday)+gmt/daylnt

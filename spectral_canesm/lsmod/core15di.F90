@@ -154,13 +154,8 @@ subroutine core15di(j, joff, &
   integer :: len_maxd
   integer :: len_maxp
   integer :: levsx
-  integer :: lh
   integer :: lonslx
   integer :: lrlmt
-  integer :: ls
-  integer :: lsr
-  integer :: lsrtotal
-  integer :: mindex
   integer :: myrssti
   integer :: n
   integer :: ni

@@ -105,11 +105,11 @@
 !     *                            - bugfixes for xaddpak and qtphpak savings.
 !
  subroutine saveacc6(nupr, npgg, nu3hr, nutd, nutm, nusite, imdh, imdho, iyear, &
-                     ijpak, khem, lon1, ls, lh, lhb, lrp, lg, lctem, gll,       &
-                     isavdts, ivtau, kount, kount_inst_extragwd, lsinst_extragwd, &
-                     cf_sites_flag)
+                     ijpak, khem, lon1, gll, isavdts, ivtau, kount,             &
+                     kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
   use times_mod, only : nsecs, iday, lday
   use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr
+  use io_labels, only : ls, lh, lhb, lrp, lg, lctem
   use tracers_info_mod, only : modl_tracers
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use rad_force2,       only : rfp_id, rfname
@@ -125,7 +125,7 @@
   integer, intent(in)    :: ijpak
   integer, intent(inout) :: imdh
   integer, intent(in)    :: imdho
-  integer, intent(in)    :: isavdts
+  logical, intent(in)    :: isavdts
   integer, intent(in)    :: ivtau
   integer, intent(in)    :: iyear
   integer, intent(in)    :: khem
@@ -144,12 +144,6 @@
   !     * work field for spectral i/o.
   !
   real,    dimension(ngll),  intent(in) :: gll !< Variable description\f$[units]\f$
-  real,    dimension(ilev),  intent(in) :: lhb !<
-  integer, dimension(levrf), intent(in) :: lrp !< Variable description\f$[units]\f$
-  integer, dimension(ilev),  intent(in) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev),  intent(in) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(ignd),  intent(in) :: lg !<
-  integer, dimension(ntld*ictemp1), intent(in) :: lctem !<
 
   integer :: ij
   integer :: imdhn

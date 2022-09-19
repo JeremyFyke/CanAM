@@ -3,11 +3,11 @@
 !!
 !! @author routine author name(s)
 !
- subroutine phys_init_data(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
-                           nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
-                           kount, ijpak, ijpakz, lon1, rhow, rlim, ls, lh, lf, &
-                           lx, lc, lg, lo, lct, lgt, lace, lair, lsad, gll, mynode)
+ subroutine gcm18_init(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
+                       nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
+                       kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
   use compak
+  use io_labels,        only : ls, lh, lf, lx, lc, lg, lo, lct, lgt, lace, lair, lsad
   use times_mod,        only : iday, mday, mdayt
   use phys_consts,      only : grav, tfrez
   use tracers_info_mod, only : itrinit
@@ -40,19 +40,7 @@
   integer, intent(in)    :: mynode
   real,    intent(in)    :: rhow
   real,    intent(in)    :: rlim
-  real,    dimension(ngll),    intent(in) :: gll !< Variable description\f$[units]\f$
-  integer, dimension(ilev),    intent(in) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev),    intent(in) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(levwf),   intent(in) :: lf !<
-  integer, dimension(levox),   intent(in) :: lx !<
-  integer, dimension(ican+1),  intent(in) :: lc !<
-  integer, dimension(ignd),    intent(in) :: lg !<
-  integer, dimension(levoz),   intent(in) :: lo !<
-  integer, dimension(ntld*icanp1), intent(in) :: lct !<
-  integer, dimension(ntld*ignd),   intent(in) :: lgt !<
-  integer, dimension(levair),  intent(in) :: lair !<
-  integer, dimension(nlvarc),  intent(in) :: lace !< Level information for aircraft emissions for gas-phase chemistry
-  integer, dimension(levssad), intent(in) :: lsad !< Level information for stratospheric aerosol surface area
+  real,    dimension(ngll), intent(in) :: gll !< Variable description\f$[units]\f$
 
   integer :: i
   integer :: l
@@ -769,7 +757,7 @@
     end if
 
   return
- end subroutine phys_init_data
+ end subroutine gcm18_init
 !> \file
 !> this is an example of adding text at the end of the routine.
 !! your detailed description of the routine can be put here, including scientific

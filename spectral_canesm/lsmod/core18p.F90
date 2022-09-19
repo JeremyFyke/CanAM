@@ -333,14 +333,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: len_maxd
   integer :: len_maxp
   integer :: levsx
-  integer :: lh
   integer :: lonslx
   integer :: lrlmt
-  integer :: ls
-  integer :: lsr
-  integer :: lsrtotal
   integer :: m
-  integer :: mindex
   integer :: msg
   integer :: myrssti
   integer :: n

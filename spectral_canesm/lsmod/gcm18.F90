@@ -465,13 +465,12 @@ program gcm18
 #endif
 #if defined use_cosp
       use cosp_defs
-      use phys_cosp_itf, only : llidar, lradar
 #endif
 #if defined with_solvar
       use solvar
 #endif
 #if defined radforce
-      use rad_force2, only : init_radforce_scenario
+      use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
 #endif
   use xcw_data, only : calc_xcw_data
 #if defined with_MPI_ || defined with_COUPLED_
@@ -495,7 +494,7 @@ program gcm18
   ! The following modules contain gas-phase chemistry procedures and parameters
   ! required when switch_gas_chem=TRUE.
   use chem_params_mod, only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
-                              jpntoz, levssad, nlvarc, nsfcem, zed, &
+                              jpntoz, nlvarc, nsfcem, &
                               jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
                               qzenang, rjvtab1, rjvtab2
 
@@ -512,6 +511,7 @@ program gcm18
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
 
+  use io_labels,        only : set_labels, ls, lh, lg, lswt, lctem
   use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
@@ -603,7 +603,6 @@ program gcm18
   integer :: ioffz
   integer :: ios
   integer :: iother
-  integer :: ioztyp4
   integer :: ipio
   integer :: ir
   integer :: isavdts
@@ -643,15 +642,11 @@ program gcm18
   integer :: lev
   integer :: levspec
   integer :: levsx
-  integer :: lh
   integer :: lon1
   integer :: lonslx
   integer :: lr
   integer :: lrec8
   integer :: lrlmt
-  integer :: ls
-  integer :: lsr
-  integer :: lsrtotal
   integer :: ltbs
   integer :: luia
   integer :: luts
@@ -663,7 +658,6 @@ program gcm18
   integer :: maxx
   integer :: mdaytx
   integer :: mdaytx1
-  integer :: mindex
   integer :: mm
   integer :: mn
   integer :: mnk
@@ -939,11 +933,6 @@ real*8 :: w2_agcm !<
   real, dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
   real, dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
   !
-  !     * equivilent "LS","LH" arrays for new saved gwd fields.
-  !
-  integer, dimension(ilev) :: lsb !<
-  integer, dimension(ilev) :: lhb !<
-  !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
   !     * (to hold transformed tendencies per task prior to summation).
@@ -1148,45 +1137,22 @@ real :: tnc_wg1(ip0j) !<
   real, dimension(ilev,ntrac) :: tscal !<
   real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
   !
-  !     * level information for class, oxidants and ozone.
-  !
-  integer :: lc(ican+1) !<
-  integer, dimension(ignd) :: lg !<
-  integer, dimension(levoz) :: lo !<
-  integer, dimension(levozc) :: lochem !<
-  integer, dimension(levox) :: lx !<
-  integer :: lct(ntld*icanp1) !<
-  integer :: lgt(ntld*ignd) !<
-  integer :: lctem(ntld*ictemp1) !<
-  integer :: lctg(ntld*ignd*ican) !<
-  integer :: lctemg(ntld*ignd*ictem) !<
-  integer, dimension(nbs) :: lsw !<
-  integer, dimension(nbl) :: llw !<
-  integer :: lswt(im*nbs) !<
-  integer :: llwt(im*nbl) !<
-  integer, dimension(levwf) :: lf !<
-  integer, dimension(levair) :: lair !<
-
-  ! * Level information for stratospheric aerosols
-  integer, dimension(levsa) :: lsa !<
+  integer, dimension(2,lm + 1)      :: lsr
+  integer, dimension(2,lmtotal + 1) :: lsrtotal
+  integer, dimension(lm)            :: mindex
   !
   ! Additional variables related to gas-phase chemistry.
   integer :: nuacftem, nujtab1, nujtab2, nusfcem, nussad, nuso4  !< unit numbers
   integer :: itjtab, jj, ll
   integer, parameter :: dp = kind(1.0d0)
   integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
-  integer, dimension(nlvarc)  :: lace !< Level information for aircraft emissions for gas-phase chemistry
-  integer, dimension(levssad) :: lsad !< Level information for stratospheric aerosol surface area
 
-  real, dimension(nlvarc) ::  zgacem
   ! End additional gas-phase chemistry variables
   !
   ! * 8 byte variables to hold time in years info used by interpolation
   real*8 :: steps_per_year !<
   real*8 :: steps_this_year !<
   real*8 :: curr_time !<
-
-  integer, allocatable, dimension(:) :: lrp !<
   !
   !
   common /icom/ ibuf(8), idat(ip0f)
@@ -1403,7 +1369,6 @@ real*8, dimension(ip0j) :: fcoopak8 !<
 real*8, dimension(ip0j) :: rflndpak8 !<
 
 #if defined cf_sites
-character(len=4) :: var_name !<
 ! defined as in putggb3 for up to t213 grid
 ! holds gathered station locations
 real, target  , dimension(205120) :: flondpak !<
@@ -2060,6 +2025,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
         call xit('GCM',-36)
   end if
 #endif
+
+#if (defined(rad_flux_profs) || defined(radforce))
+
+  call init_radforce_scenario(mynode)
+
+#endif
   !
   ! * Calculate index arrays for advected / nonadvected species in
   ! * spectral space only, and the respective total numbers.
@@ -2350,95 +2321,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call coordab (ah ,bh , ilev,shb,icoord,ptoit)
   call coorddb (db ,d2b, bg,bh, ilev)
 
-  call siglab2 (ls,lh,sg,sh,ilev)
-  call siglab2 (lsb,lhb,sgb,shb,ilev)
-#if defined use_cosp
-! If use_vgrid=.true. then grid defined in cosp_sim_driver
-! If not, need to put "flipped" levels in lh into llidar and lradar
-  if (.not. use_vgrid) then
-    do ii = 1, ilev
-      llidar(ii) = lh(ilev-ii+1)
-      lradar(ii) = lh(ilev-ii+1)
-    end do
-  end if
-#endif
-
-  !     * define number of canopy (c) and soil (g) "LEVELS" and assign
-  !     * integer :: label values to aid in reading/writing restart file.
-  !     * extra canopy level is for "URBAN" special class - the
-  !     * lc array is extended to include this.
-
-  call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
-                ican,icanp1,ignd,ictem,ictemp1,ntld)
-  call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
-  call tkelabt (ltket,ilev,im)
-
-  !
-  !     * define integer :: label values for input ozone to aid in reading/
-  !     * writing restart file.
-  !
-  call ozilab2(lo,levoz,ioztyp)
-
-  !  * now do same for oxidants.
-  !  * if oxidants are cmip6 ones on model thermodynamic levels, set lx=lh and
-  !  * skip ensuing routine; otherwise call it to set lx to input data
-  !  * set pressure levels.
-  !    write(6,*)'ioxtyp = ',ioxtyp
-  if(ioxtyp == 0) then
-    do l=1,ilev
-      lx(l)=lh(l)
-    enddo
-  else
-    call oxilab(lx,levox,ioxtyp)
-  endif
-  !
-  ! * Define lochem for randel chemistry ozone regardless of whether it is
-  ! * being used in physics or not (ie regardless of choice for "IOZCHEM" in
-  ! * physics). This is ioztyp=4 and has "LEVOZC" levels irrespective of choice
-  ! * for "LEVOZ" which applies to radiative ozone.
-  !
-  ioztyp4=4
-  call ozilab2(lochem,levozc,ioztyp4)
-  !
-  !     * define integer :: label values for stratospheric aerosol to
-  !     * aid in reading/writing restart file.
-  !
-  call strat_aerosol_lab(lsa,levsa,ivtau)
-  !
-  ! * Define integer :: label values for input emission from wild fire to
-  ! * aid in reading/writing restart file.
-  call wildflab(lf,levwf)
-  !
-  ! * Define integer :: label values for input emission from aircraft.
-  call airlab(lair,levair)
-  !
-  if (switch_gas_chem) then
-    ! * Define level information for specified stratospheric aerosol SAD.
-    do i = 1, levssad
-      lsad(i) = i
-    enddo
-
-    ! * Define level information for aircraft emissions.
-    do k = 1, nlvarc
-      lace(k) = int(zed(k))
-    enddo
-    !
-  endif
-  !
-
-#if (defined(rad_flux_profs) || defined(radforce))
-
-      call init_radforce_scenario(mynode, lh, ilev)
-
-      ! * Call routine to get level values for saving radiative forcing
-      ! * diagnostic flux arrays.
-      !
-      allocate(lrp(levrf))
-      call radflab(lrp,levrf,ptoit,lh,ilev)
-
-#endif
+  ! Set label values to use in reading/writing I/O files
+  call set_labels(sg, sh, sgb, shb, ptoit)
 
 #if defined radforce
+
+      set_radforce_trop_idx(mynode, lh)
       !--- initialize the tropopause height index array kthpal
       !--- this should be set to the index of the model level that is
       !--- closest to the tropopause. setting kthpal(:)==0 will result
@@ -2724,8 +2612,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,      &
                           nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .true., &
-                          .false., ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,  &
-                          lair, lsad, gll, mynode)
+                          .false., ijpak, ijpakz, lon1, gll, mynode)
   !
   if (interp_ghgts) then
 
@@ -3167,8 +3054,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
     call gcm18_init(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
                     nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
-                    kount, ijpak, ijpakz, lon1, rhow, rlim, ls, lh, lf, &
-                    lx, lc, lg, lo, lct, lgt, lace, lair, lsad, gll, mynode)
+                    kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
 
   else
     ! Section 1-b. Input for a restart of the model.
@@ -3208,9 +3094,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
     !     the one in the restart (this is already done in ingcm)
 
-    call rstarth (+1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-                 lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,          &
-                 lsa,    lev,   ibuf,   idat,  ijpak,                          &
+    call rstarth (+1, nusp, lev,   ibuf,   idat,  ijpak,                       &
                   -1,  lrlmt,   khem,     sg,     sh,                          &
                 delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                 imdh,  iyear,                                                  &
@@ -3222,9 +3106,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
                   ps,    psm,   phis,   trac,   tracm,                         &
                  gll,lsrtotal,                                                 &
              xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
-               xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,      &
-          ! Used by gas-phase chemistry, optional on rstarth
-                lsad, lace )
+               xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
@@ -3243,7 +3125,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     co2_xsfxcorr = xsfxcorr(ico2)
 #endif
 
-  endif  ! end conditional on kstart<=0
+  end if  ! end conditional on kstart<=0
 
 #if defined timers
       if (mynode == 0) then
@@ -3288,9 +3170,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
                     month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.
-    call restart_ctem(+1, luts,                        &
-                       lct, lgt, lctem, lctg, lctemg,  &
-                       lev, ibuf, idat, iymd, khem, gll)
+    call restart_ctem(+1, luts, lev, ibuf, idat, iymd, khem, gll)
 
 !   * initialize ctem timekeeping variables.
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -3298,7 +3178,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
                     month,iyear,iday,                             &
                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
-                    lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+                    lon1,nlat,ijpak,gll)
 
   !--- define agcm coordinates and grid cell area for use in the coupler
   call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -3568,8 +3448,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !
      call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp,  nupf, nuoz_rad,      &
                              nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .false., &
-                             .true., ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,    &
-                             lair, lsad, gll, mynode)
+                             .true., ijpak, ijpakz, lon1, gll, mynode)
     !
   end if
   !
@@ -5552,9 +5431,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #endif
 
       call saveacc6(nupr, npgg, nu3hr, nutd, nutm, nusite, imdh, imdho, iyear, &
-                    ijpak, khem, lon1, ls, lh, lhb, lrp, lg, lctem, gll,       &
-                    isavdts, ivtau, kount, kount_inst_extragwd, lsinst_extragwd, &
-                    cf_sites_flag)
+                    ijpak, khem, lon1, gll, isavdts, ivtau, kount,             &
+                    kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
 
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5903,15 +5781,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !
 !     * write out ctem restart.
 !
-      call restart_ctem(-1, nuts, &
-                   lct, lgt, lctem, lctg, lctemg, &
-                   lev, ibuf, idat, iymd, khem, gll)
+      call restart_ctem(-1, nuts, lev, ibuf, idat, iymd, khem, gll)
 
       !     * restart data is saved on file nurs before ending job.
 
-      call rstarth(-1, nusp, lc, lg, lo, lf, lair, ls, lh, lx, &
-            lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt,           &
-            lsa,    lev,   ibuf,   idat,  ijpak,                           &
+      call rstarth(-1, nusp, lev,   ibuf,   idat,  ijpak,                  &
           kount,  lrlmt,   khem,     sg,     sh,                           &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
            imdh,  iyear,                                                   &
@@ -5923,9 +5797,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
              ps,    psm,   phis,   trac,   tracm,                          &
             gll,lsrtotal,                                                  &
         xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                   &
-          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin,       &
-      ! For gas-phase chemistry, optional on rstarth)
-          lsad, lace )
+          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(p, c, t, es, ps, &

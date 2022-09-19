@@ -250,9 +250,6 @@ common /scpnt/ixd(60), ixp(60)
 !
 common /length_sc/ len_ir, len_ie, len_maxd, len_maxp
 !
-common /lscom/ lsrtotal(2,lmtotal + 1), mindex(lm)
-common /lscom/ lsr(2,lm + 1), ls(ilev), lh(ilev)
-!
 !     * various fields associated to the vertical dicretization.
 !
 common /vertcd/ sgb(ilev),shb(ilev),sg(ilev)  ,sh(ilev)

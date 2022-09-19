@@ -35,7 +35,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use radcons_mod, only : co2_ppm, set_mmr
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
-   use rad_force2, only : init_radforce_scenario
+   use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
    use phys_parm_defs, only : switch_scheme_nogwd
 
    implicit none
@@ -227,7 +227,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    lh = nint(hybm(1:p_nk) * 1000.0)
 
    if (phys_options%radforce .or. phys_options%rad_flux_profs) then
-      call init_radforce_scenario(mynode, lh, ilev)
+      call init_radforce_scenario(mynode)
+      if (phys_options%radforce) call set_radforce_trop_idx(mynode, lh)
    end if
 
    if (phys_options%use_cosp) then

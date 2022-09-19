@@ -8,9 +8,9 @@
 !
  subroutine read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,       &
                                nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, is_init, &
-                               is_mdayt, ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,  &
-                               lair, lsad, gll, mynode)
+                               is_mdayt, ijpak, ijpakz, lon1, gll, mynode)
   use compak
+  use io_labels,         only : ls, lh, lf, lx, lo, lace, lair, lsad
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
   use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
@@ -45,14 +45,6 @@
   logical, intent(in)    :: is_init
   logical, intent(in)    :: is_mdayt
   real,    dimension(ngll),    intent(in) :: gll !< Variable description\f$[units]\f$
-  integer, dimension(ilev),    intent(in) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev),    intent(in) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(levwf),   intent(in) :: lf !<
-  integer, dimension(levox),   intent(in) :: lx !<
-  integer, dimension(levoz),   intent(in) :: lo !<
-  integer, dimension(levair),  intent(in) :: lair !<
-  integer, dimension(nlvarc),  intent(in) :: lace !< Level information for aircraft emissions for gas-phase chemistry
-  integer, dimension(levssad), intent(in) :: lsad !< Level information for stratospheric aerosol surface area
 
 
   integer :: mdayt1

@@ -533,6 +533,7 @@
 ../spectral_canesm/lsmod/init_cf_sites.F90
 ../spectral_canesm/lsmod/relax_parm_defs.F90
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
+../spectral_canesm/lsmod/io_labels.F90
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h
 ../spectral_canesm/lsmod/read_solar_variability.F90

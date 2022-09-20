@@ -450,6 +450,7 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
+  use comopen
   use times_mod, only : delt, ifdiff, kstart, ktotal, ndays,  &
                         nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
@@ -499,7 +500,6 @@ program gcm18
                               qzenang, rjvtab1, rjvtab2
 
   use em_scenarios_defs, only : ivtau, interp_ghgts
-  use ghgts_defs, only : ghgts_fn
 #if defined relax
       use relax_parm_defs
 #endif
@@ -511,14 +511,14 @@ program gcm18
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
 
-  use io_labels,        only : set_labels, ls, lh, lg, lswt, lctem
+  use io_labels, only : set_labels, ls, lh, lg, lswt, lctem
   use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
                               reset_tracer_corr, reset_xsfx_corr
-  use tileinfo_mod, only : sfc_tileinfo, iosic, iowat, iulak
+  use tileinfo_mod, only : iosic, iowat, iulak
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm, rmco2, set_mmr
@@ -648,9 +648,6 @@ program gcm18
   integer :: lrec8
   integer :: lrlmt
   integer :: ltbs
-  integer :: luia
-  integer :: luts
-  integer :: luxsfx
   integer :: m
   integer :: machine
   integer :: maxc
@@ -686,38 +683,9 @@ program gcm18
   integer :: nlevsbuf
   integer :: nlngth
   integer :: nnadv
-  integer :: npgg
   integer :: nr
   integer :: ntot
   integer :: ntrspec
-  integer :: nu3hr
-  integer :: nuch
-  integer :: nucteman
-  integer :: nuem
-  integer :: nugc
-  integer :: nugg
-  integer :: nughg
-  integer :: nugt
-  integer :: nuia
-  integer :: nuinv
-  integer :: nuluc
-  integer :: nuox
-  integer :: nuoz_chem
-  integer :: nuoz_rad
-  integer :: nupr
-  integer :: nurs
-  integer :: nurt
-  integer :: nusic
-  integer :: nusite
-  integer :: nusp
-  integer :: nusv
-  integer :: nutd
-  integer :: nutm
-  integer :: nutp
-  integer :: nutr
-  integer :: nuts
-  integer :: nuvt
-  integer :: nuxsfx
   integer :: ip
   integer :: it
   integer :: nbox
@@ -726,17 +694,6 @@ program gcm18
   integer :: ize
 #ifndef use_cosp
   integer :: iscosp
-#endif
-#if defined relax
-  integer :: iorelax_spc        ! spectral p/c/t/es/ps reference
-  integer :: iorelax_tspc       ! spectral bias-corrections
-  integer :: iorelax_tg1        ! land tg1 reference
-  integer :: iorelax_wg1        ! land wg1 reference
-  integer :: iorelax_tgrd       ! gridded bias-corrections
-  integer :: iorelax_sst        ! sst reference
-  integer :: iorelax_sicn       ! sicn reference
-  integer :: iorelax_sic        ! sic reference
-  integer :: iorelax_sss        ! sss reference
 #endif
   real :: ocn_master
   real :: pinv
@@ -789,6 +746,16 @@ program gcm18
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
+
+  ! * string arrays for defining outgcm,outend,outinv,outtm unit names.
+  !
+  character(len=128) :: oname !<
+  character(len=128) :: tname !<
+  character(len=128) :: iname !<
+  character(len=128) :: cname !<
+  character(len=128) :: hname !<
+  character(len=128) :: sname !<
+  !
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -1142,7 +1109,6 @@ real :: tnc_wg1(ip0j) !<
   integer, dimension(lm)            :: mindex
   !
   ! Additional variables related to gas-phase chemistry.
-  integer :: nuacftem, nujtab1, nujtab2, nusfcem, nussad, nuso4  !< unit numbers
   integer :: itjtab, jj, ll
   integer, parameter :: dp = kind(1.0d0)
   integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
@@ -1379,14 +1345,6 @@ real, target  , dimension(205120) :: flatupak !<
 type(physici_signature_type) :: physici_entry_checkpoint
 type(physici_signature_type) :: physici_exit_checkpoint
 !
-! unit numbers for pla/pam
-!
-  integer :: nupf
-  integer :: nucoa
-  integer :: nuact
-  integer :: nurad1
-  integer :: nurad2
-
 ! Variables for radiative flux and heating rate profiles and radiative forcing
   integer :: nrf
 
@@ -1400,16 +1358,34 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! Array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
 
-  integer :: modl_dat_iu     !< modl.dat unit number
-  integer :: phys_parm_iu    !< phys_parm unit number
   integer :: tracers_info_ou   !< tracer info output file unit number
   !======================================================================
-
-#include "comopen10.h"
+  !
+  ! * machine constants for packing routines.
+  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
+  !     * and a value of 2 for 32-bit machines (integer :: size).
+  !     * "INTSIZE" is the ratio of the floating-point word size to
+  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+  !     * machine).
+  !
+  common /machtyp/ machine, intsize
+  !
+  ! * define "IPARIO" common block and initialize its variable "IPIO" based
+  ! * on update directive "PARALLEL_IO".
+  !
+  common /ipario/ ipio
+  !
+#if defined with_MPI_ || defined with_COUPLED_
+      call mpi_init(ierr)
+#endif
+  !
+  !     * define machine constants (passed to i/o routines via common
+  !     * block machtyp.
+  !
+  machine = me32o64(idummy)
+  intsize = inteflt(idummy)
 
   call cpu_time(secm0)
-  modl_dat_iu = 5
-  open(modl_dat_iu,file='modl.dat')
   !
   ! * Perform consistency checks on "PARMSUB" parameters and calculate
   ! * ipid work space dimensions.
@@ -1572,11 +1548,37 @@ type(physici_signature_type) :: physici_exit_checkpoint
   xfer => totxfer(1)
   if (nnode > 1) allocate(xfer)
   !
-  nuem=0
-  nuvt=0
-  nutp=0
+#if defined parallel_io
+      ipio = 1
+#else
+      ipio = 0
+#endif
   !
+  !     * define switches based on input directives.
+  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
+  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
+  !
+#if defined myrssti
+  myrssti=1
+#else
+  myrssti=0
+#endif
+#if defined isavdts
+  isavdts = 1
+#else
+  isavdts = 0
+#endif
+#ifdef cf_sites
+      cf_sites_flag=.true.
+#else
+      cf_sites_flag=.false.
+#endif
 
+  !
+  !---------------------------------------------------------------------
+  ! * Section 0. Read model controls and initialize constants.
+  !              Set buffer units and grid slice dimension sizes.
+  !
   ! * Initialize Physics configuration options
   call gcm_config%phys_config%initialize()
   !
@@ -1584,75 +1586,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   call allocate_pak_arrays()
 
-  ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+  !  Read input namelists (via the comopen module).
+  call read_input_namelists(mynode, machine, cf_sites_flag)
 
-  call init_em_scenarios(modl_dat_iu, mynode)
-
-!
-#if defined explvol
-!
-!     * open the file containing volcanic optical depth values
-!
-      nuvt=newunit(70)
-      open(nuvt,file='VTAU',form='UNFORMATTED')
-!
-!     * open a file containing tropopause pressure climatology
-!
-      nutp=newunit(70)
-      open(nutp,file='TROPC',form='UNFORMATTED')
-#endif
-  !
-!
-!     * open the input ctem restart file.
-!
-      luts=newunit(70)
-      open(luts,file='OLDTS',form='UNFORMATTED')
-!
-!     * open the ctem an file.
-!
-      nucteman=newunit(70)
-      open(nucteman,file='CTEM_AN_FILE',form='UNFORMATTED')
-!
-!     * open the ctem land-use-change input file.
-!
-      nuluc=newunit(70)
-      open(nuluc,file='LNDCVR18502100',form='UNFORMATTED')
-!
-!     * assign the output ctem restart file unit number,
-!     * for "OUTTS", ie "..._ts".
-!
-      nuts=newunit(70)
-
-#if defined agcm_river_routing
-!
-!     * open the file containing river-routing target info.
-!
-      nurt=newunit(80)
-      open(nurt,file='TARGET',form='UNFORMATTED')
-#endif
-#if defined carbon
-#ifndef specified_co2
-!
-!     * open the file containing surface anthropogenic emissions values
-!
-      nuem=newunit(80)
-      open(nuem,file='EMCO2S',form='UNFORMATTED')
-#endif
-#endif
-
-  !
-  !     * read/intiialize the site information if necessary
-  !
-#ifdef cf_sites
-      cf_sites_flag=.true.
-#else
-      cf_sites_flag=.false.
-#endif
-  call init_cf_sites(mynode,cf_sites_flag)
-  !
-  !---------------------------------------------------------------------
-  ! * Section 0. Read model controls and initialize constants.
-  !              Set buffer units and grid slice dimension sizes.
+  !  Set buffer units and open input files for reading (via the comopen module).
+  call open_input_files(myrssti)
   !
   ! * Set parameter that controls the size in which the transforms are "sliced".
   !
@@ -1682,7 +1620,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   ! * set itrac to one, since always running with tracers.
   itrac = 1
   !
-  call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
+  call ingcm12 (sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
                 ntrac,xsrcrat,xsrcrm1, &
                 xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
   !
@@ -1720,28 +1658,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
     print *, '0NLAT,NLATX = ',nlat,nlatx
     call xit('GCM',-7)
   end if
-  !
-  ! * Set all of the physical parameters that should be defined in the
-  ! * phys_parm namelist in the phys_parm file.
-  !
-  inquire(file='PHYS_PARM',exist=ok)
-  phys_parm_iu=newunit(0)
-  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
-  if (ok) then
-    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
-          action='READ')
-
-    call init_phys_parm(phys_parm_iu, mynode)
-  else
-    write(6,*)'Namelist file PHYS_PARM is missing.'
-    call xit("INIT_PHYS_PARM",-1)
-  end if
 
 #if defined relax
-!     * set all relaxation parameters that should be defined in the
-!     * relax_parm namelist in the phys_parm file.
-
-      call init_relax_parm(phys_parm_iu, mynode)
 !
 !     spectral nudging
 !
@@ -1992,7 +1910,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   ! * Define tracers' dynamical reference and minimum values, and arrays
   !   to indicate whether tracer is advected or not ("ITRADV").
-  call trinfo(modl_dat_iu, tracers_info_ou, mynode, machine, itradv, &
+  call trinfo(tracers_info_ou, mynode, machine, itradv, &
               xref, xpow, xmin, tmin)
   if (mynode == 0) close(tracers_info_ou)
   !
@@ -2003,9 +1921,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
-  !
-  ! * Define surface tile indices.
-  call sfc_tileinfo(modl_dat_iu, mynode)
   !
   ! * Consistency checks for lakes.
   !
@@ -2031,6 +1946,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   call init_radforce_scenario(mynode)
 
 #endif
+
   !
   ! * Calculate index arrays for advected / nonadvected species in
   ! * spectral space only, and the respective total numbers.
@@ -2336,21 +2252,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
 #endif
   !
-  !     * define switches based on input directives.
-  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
-  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
-  !
-#if defined myrssti
-  myrssti=1
-#else
-  myrssti=0
-#endif
-#if defined isavdts
-  isavdts=1
-#else
-  isavdts=0
-#endif
-  !
   ! * Set index values of trana for present and previous time levels.
   !
   inp=1
@@ -2377,7 +2278,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   end do
 !
   call zeroacc4(ijpak, ivtau)
-!
   !--------------------------------------------------------------------------
   ! * this block defines all the time-invariant constants for the physics.
   ! * (from here to end of section 0).
@@ -2404,7 +2304,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !     * initialize aerosol properties and set up pla calculations.
 !
 #if defined (pla)
-      call sdread(modl_dat_iu)
       call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
 #endif
   !
@@ -2543,10 +2442,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! change with time.  for orbit need to compute at each timestep
 
          invar = 0
-         call find_stations(flondpak,flonupak,flatdpak,flatupak, & ! input
- invar, lon1,ilat, &
-                       num_sites, cf_site_lon, cf_site_lat, &
-                       cf_site_ind)                      ! output
+         call find_stations(flondpak, flonupak, flatdpak, flatupak, & ! input
+                            invar, lon1, ilat, &
+                            num_sites, cf_site_lon, cf_site_lat, &
+                            cf_site_ind)                      ! output
       end if
 #endif
   !
@@ -2558,17 +2457,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   iscosp=0
 #if defined use_cosp
   iscosp=icsw
-  inquire(file='INLINE_DIAG_NL',exist=ok)
-  if (ok) then
-     iu=newunit(0)
-     open(iu,file='INLINE_DIAG_NL',form='formatted')
-     call read_cosp_namelist(mynode, iu)
-     close(iu)
-  else
-     write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
-     call xit("GCM",-85)
-  endif
-
   call init_cosp(ip0j,ilev,nxloc)
 #endif
   if (mod(iscosp, icsw)/=0)  call xit ('GCM', -17)
@@ -2610,23 +2498,9 @@ type(physici_signature_type) :: physici_exit_checkpoint
   ! * we are running with specified_co2. That ensures we can
   ! * save these emissions for all cases.
   !
-  call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,      &
-                          nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .true., &
-                          .false., ijpak, ijpakz, lon1, gll, mynode)
+  call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
   if (interp_ghgts) then
-
-  ! Open the file
-    inquire(file=ghgts_fn,exist=ok)
-
-    if (ok) then
-      nughg=newunit(70)
-      open(nughg,file=ghgts_fn,form='UNFORMATTED')
-    else
-      write(6,*)'FILE GHGTS IS MISSING.'
-      call xit('GCM:GHGTS',-1)
-    end if
-
     call read_ghg_timeseries(nughg, mynode)
     call init_ghg_scenario2(mynode)
   else
@@ -3052,9 +2926,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       end do
     end do
 
-    call gcm18_init(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
-                    nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
-                    kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+    call gcm18_init(kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
 
   else
     ! Section 1-b. Input for a restart of the model.
@@ -3446,9 +3318,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !
     ! * Read specified chemistry forcings
     !
-     call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp,  nupf, nuoz_rad,      &
-                             nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .false., &
-                             .true., ijpak, ijpakz, lon1, gll, mynode)
+     call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, gll, mynode)
     !
   end if
   !
@@ -5430,9 +5300,8 @@ type(physici_signature_type) :: physici_exit_checkpoint
       end if
 #endif
 
-      call saveacc6(nupr, npgg, nu3hr, nutd, nutm, nusite, imdh, imdho, iyear, &
-                    ijpak, khem, lon1, gll, isavdts, ivtau, kount,             &
-                    kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
+      call saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, gll, isavdts,      &
+                    kount, kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
 
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)

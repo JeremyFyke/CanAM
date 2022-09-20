@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(nml_funit, out_funit, mynode, machine, tr_adv, &
+  subroutine trinfo(out_funit, mynode, machine, tr_adv, &
                     tr_xref, tr_xpow, tr_xmin, tr_tmin)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
@@ -60,8 +60,7 @@
   use psizes_19, only : ntrac
   use phys_parm_defs,   only: switch_gas_chem
   use agcm_types_mod,   only: phys_dims
-  use tracers_defs_mod, only: tracers_nml_input, tracers_inp_list,  &
-                              max_ntrac_nml, &
+  use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
   use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
                               num_agcm_tracers, num_phys_tracers, &
@@ -71,7 +70,6 @@
 
   implicit none
 
-  integer, intent(in)  :: nml_funit
   integer, intent(in)  :: out_funit
   integer, intent(in)  :: mynode
   integer, intent(in)  :: machine
@@ -101,10 +99,6 @@
     write(6,*) "trinfo.F90: total number of tracers as on cppdef:", ntrac
     write(6,*) " "
   endif
-
-  !  Read the tracer-config input namelist
-  err = tracers_nml_input (nml_funit, mynode, machine)
-  if (err < 0) call xit('TRINFO', -1)
 
   ! TODO: Rather than depend on the total number of tracers NTRAC to be set
   ! through one of the CPP directives, this setup can be tweaked in the future

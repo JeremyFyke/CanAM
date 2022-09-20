@@ -504,6 +504,7 @@
 ../spectral_canesm/io/getchem4.F90
 ../spectral_canesm/io/getspex.F90
 ../spectral_canesm/io/read_def_arrays_mod.F90
+../spectral_canesm/io/io_labels.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/pack10.h
@@ -526,14 +527,13 @@
 ../spectral_canesm/lsmod/gcm18_init.F90
 ../spectral_canesm/lsmod/com15i.h
 ../spectral_canesm/lsmod/saveacc6.F90
-../spectral_canesm/lsmod/comopen10.h
+../spectral_canesm/lsmod/comopen10.F90
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
 ../spectral_canesm/lsmod/init_relax_parm.F90
 ../spectral_canesm/lsmod/init_cf_sites.F90
 ../spectral_canesm/lsmod/relax_parm_defs.F90
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
-../spectral_canesm/lsmod/io_labels.F90
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h
 ../spectral_canesm/lsmod/read_solar_variability.F90

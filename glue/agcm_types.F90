@@ -75,6 +75,8 @@ module agcm_types_mod
    logical :: specified_anncycle_co2_lowlev
    logical :: decoupled_bgc_co2
    logical :: decoupled_rad_co2
+   logical :: agcm_river_routing
+   logical :: relax
    logical :: use_gem
    logical :: canam_mach
 
@@ -274,6 +276,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: specified_anncycle_co2_lowlev = .false.
   logical :: decoupled_bgc_co2 = .false.
   logical :: decoupled_rad_co2 = .false.
+  logical :: agcm_river_routing = .false.
+  logical :: relax = .false.
   logical :: use_gem = .false.
   logical :: canam_mach = .false.
 
@@ -285,7 +289,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, cfc11_effective, isnoalb, &
     co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
-    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, use_gem, canam_mach
+    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
+    agcm_river_routing, relax, use_gem, canam_mach
 
   ! -- The following line can be removed once we start using namelists
 # include "config_phys_from_macros.inc"
@@ -361,6 +366,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
   self%decoupled_bgc_co2 = decoupled_bgc_co2
   self%decoupled_rad_co2 = decoupled_rad_co2
+  self%agcm_river_routing = agcm_river_routing
+  self%relax = relax
   self%use_gem = use_gem
   self%canam_mach = canam_mach
 

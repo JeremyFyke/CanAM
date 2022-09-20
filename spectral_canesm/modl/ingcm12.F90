@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
+subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
                    nilev,nlevs,ntrac,xsrcrat,xsrcrm1, &
                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
 
@@ -31,6 +31,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * for use with model versions gcm13 or later which support
   !     * runs with surface tracer flux input.
   use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
+  use comopen,   only : modl_dat_iu, nusp
   use times_mod, only : delt, ifdiff, kstart, ktotal, newrun, &
                         ndays, nsecs, iday, lday, mday, mdayt, incd
   use intervals, only : issp, isgg, israd, isbeg, isen, istr, iepr, icsw, iclw, &
@@ -43,7 +44,6 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer, intent(inout) :: nilev
   integer, intent(inout) :: nlevs
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(inout) :: nusp
 
   real, intent(inout) :: secpu
   real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
@@ -204,8 +204,8 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   ilaun = 0
 
   ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
-  rewind(5)
-  read(5,nml=INGCM)
+  rewind(modl_dat_iu)
+  read(modl_dat_iu, nml=INGCM)
   ! Convert the ICOORDC from the namelist to integers
   icoord = nc4to8(icoordc)
 

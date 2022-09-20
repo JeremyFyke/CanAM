@@ -192,6 +192,12 @@
 # ifdef decoupled_rad_co2
   ENABLE(DECOUPLED_RAD_CO2)
 # endif
+# ifdef agcm_river_routing
+  ENABLE(AGCM_RIVER_ROUTING)
+# endif
+# ifdef relax
+  ENABLE(RELAX)
+# endif
 # ifdef use_gem
   ENABLE(USE_GEM)
 # endif
@@ -260,4 +266,6 @@
 #undef specified_anncycle_co2_lowlev
 #undef decoupled_bgc_co2
 #undef decoupled_rad_co2
+#undef agcm_river_routing
+#undef relax
 #undef use_gem

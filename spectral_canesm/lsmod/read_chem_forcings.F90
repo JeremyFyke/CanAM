@@ -6,11 +6,11 @@
 !!
 !! @author routine author name(s)
 !
- subroutine read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,       &
-                               nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, is_init, &
-                               is_mdayt, ijpak, ijpakz, lon1, gll, mynode)
+ subroutine read_chem_forcings(kount, is_init, is_mdayt, ijpak, ijpakz, lon1, gll, mynode)
   use compak
   use io_labels,         only : ls, lh, lf, lx, lo, lace, lair, lsad
+  use comopen,           only : nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,       &
+                                nusfcem, nuso4, nussad, nuacftem, nuxsfx
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
   use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
@@ -24,19 +24,6 @@
 
   implicit none
 
-  integer, intent(in)    :: nuch
-  integer, intent(in)    :: nuox
-  integer, intent(in)    :: nuvt
-  integer, intent(in)    :: nuem
-  integer, intent(in)    :: nutp
-  integer, intent(in)    :: nutr
-  integer, intent(in)    :: nupf
-  integer, intent(in)    :: nuoz_rad
-  integer, intent(in)    :: nusfcem
-  integer, intent(in)    :: nuso4
-  integer, intent(in)    :: nussad
-  integer, intent(in)    :: nuacftem
-  integer, intent(in)    :: nuxsfx
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
   integer, intent(in)    :: kount

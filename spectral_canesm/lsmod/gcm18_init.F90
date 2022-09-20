@@ -3,11 +3,10 @@
 !!
 !! @author routine author name(s)
 !
- subroutine gcm18_init(nugg,  nuch, nuox, nuvt, nuem, nutr, nutp,  nupf,   &
-                       nuoz_rad, nusfcem, nuso4, nussad, nuacftem, nuxsfx, &
-                       kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+ subroutine gcm18_init(kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
   use compak
-  use io_labels,        only : ls, lh, lf, lx, lc, lg, lo, lct, lgt, lace, lair, lsad
+  use io_labels,        only : lc, lg, lct, lgt
+  use comopen,          only : nugg, nuch
   use times_mod,        only : iday, mday, mdayt
   use phys_consts,      only : grav, tfrez
   use tracers_info_mod, only : itrinit
@@ -19,20 +18,6 @@
 
   implicit none
 
-  integer, intent(in)    :: nugg
-  integer, intent(in)    :: nuch
-  integer, intent(in)    :: nuox
-  integer, intent(in)    :: nuvt
-  integer, intent(in)    :: nuem
-  integer, intent(in)    :: nutp
-  integer, intent(in)    :: nutr
-  integer, intent(in)    :: nupf
-  integer, intent(in)    :: nuoz_rad
-  integer, intent(in)    :: nusfcem
-  integer, intent(in)    :: nuso4
-  integer, intent(in)    :: nussad
-  integer, intent(in)    :: nuacftem
-  integer, intent(in)    :: nuxsfx
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
   integer, intent(in)    :: kount
@@ -80,10 +65,7 @@
   !
   ! * Read specified chemistry forcing from a file at start of run.
   !
-  call read_chem_forcings(nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,      &
-                          nusfcem, nuso4, nussad, nuacftem, nuxsfx, kount, .false., &
-                          .false., ijpak, ijpakz, lon1, ls, lh, lf, lx, lo, lace,   &
-                          lair, lsad, gll, mynode)
+  call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
   ! * Initialize grid fields.
   !

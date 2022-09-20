@@ -104,12 +104,12 @@
 !     *                              conservation diagnostics.
 !     *                            - bugfixes for xaddpak and qtphpak savings.
 !
- subroutine saveacc6(nupr, npgg, nu3hr, nutd, nutm, nusite, imdh, imdho, iyear, &
-                     ijpak, khem, lon1, gll, isavdts, ivtau, kount,             &
-                     kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
+ subroutine saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, gll, isavdts,      &
+                     kount, kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
   use times_mod, only : nsecs, iday, lday
   use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr
   use io_labels, only : ls, lh, lhb, lrp, lg, lctem
+  use comopen,   only : nupr, npgg, nu3hr, nutd, nutm, nusite
   use tracers_info_mod, only : modl_tracers
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use rad_force2,       only : rfp_id, rfname
@@ -120,24 +120,18 @@
   use cf_sites_defs
   use phys_parm_defs,   only : switch_gas_chem
   use agcm_types_mod,   only : phys_options
+  use em_scenarios_defs, only : ivtau
 
   implicit none
   integer, intent(in)    :: ijpak
   integer, intent(inout) :: imdh
   integer, intent(in)    :: imdho
   logical, intent(in)    :: isavdts
-  integer, intent(in)    :: ivtau
   integer, intent(in)    :: iyear
   integer, intent(in)    :: khem
   integer, intent(in)    :: kount
   integer, intent(in)    :: kount_inst_extragwd
   integer, intent(in)    :: lon1
-  integer, intent(in)    :: npgg
-  integer, intent(in)    :: nu3hr
-  integer, intent(in)    :: nupr
-  integer, intent(in)    :: nutd
-  integer, intent(in)    :: nutm
-  integer, intent(in)    :: nusite
   logical, intent(in)    :: cf_sites_flag !<
   logical, intent(in)    :: lsinst_extragwd
   !

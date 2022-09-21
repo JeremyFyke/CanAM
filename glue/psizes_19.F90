@@ -95,7 +95,6 @@ module psizes_19
   !     * number of soil layers in class
   !
 #if defined agcm_classic
-  integer, parameter, :: nslopes = 8
   integer, parameter  :: ignd = 20
   real, parameter , dimension(ignd) :: delz = (/0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.4,0.5,1.0,3.0,5.0,15.0,30.0,5.0/)
   real, parameter , dimension(ignd) :: zbot = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.2,1.5,1.9,2.4,3.4,6.4,11.4,26.4,56.4,61.4/)
@@ -113,6 +112,8 @@ module psizes_19
 
   integer, dimension(4), parameter :: nol2pfts = (/ 2, 3, 2, 2 /)
   integer, parameter :: l2max = 3
+  !
+  integer, parameter :: nslopes = 8
   !
   !     * maximum number of lake levels in cslm.
   !

@@ -38,6 +38,7 @@
 #elif defined(PAKARRDCL)
 
 #  define IF_BLOCK(OPTION)
+#  define IF_BLOCK_ELSE
 #  define IF_BLOCK_END(OPTION)
 
 #  define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), allocatable, target :: PTAR
@@ -53,6 +54,7 @@
 #else
 
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
+#  define IF_BLOCK_ELSE else
 #  define IF_BLOCK_END(OPTION) endif
 
 #  if defined(POINT_)

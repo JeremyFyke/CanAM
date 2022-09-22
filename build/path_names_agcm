@@ -461,6 +461,8 @@
 ../spectral_canesm/relax/putsptnd.F90
 ../spectral_canesm/relax/tstamp.F90
 ../spectral_canesm/relax/truncfilt.F90
+../spectral_canesm/relax/agcm_relax.F90
+../spectral_canesm/relax/relax_parm_defs.F90
 ../spectral_canesm/io/getco2e.F90
 ../spectral_canesm/io/putnatr3.F90
 ../spectral_canesm/io/getwfh2.F90
@@ -532,7 +534,6 @@
 ../spectral_canesm/lsmod/cf_sites_defs.F90
 ../spectral_canesm/lsmod/init_relax_parm.F90
 ../spectral_canesm/lsmod/init_cf_sites.F90
-../spectral_canesm/lsmod/relax_parm_defs.F90
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/com13dc.h

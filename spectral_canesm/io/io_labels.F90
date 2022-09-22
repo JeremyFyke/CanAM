@@ -8,6 +8,11 @@
 
   implicit none
 
+  ! * General spectral index information
+  integer, allocatable, dimension(:, :) :: lsr
+  integer, allocatable, dimension(:, :) :: lsrtotal
+  integer, allocatable, dimension(:)    :: mindex
+  !
   integer, allocatable, dimension(:) :: lh !<
   integer, allocatable, dimension(:) :: ls !<
    !
@@ -46,7 +51,7 @@
   subroutine set_labels(sg, sh, sgb, shb, ptoit)
    use psizes_19,         only : ilev, ican, ignd, ntld, ictem, im, nbl, nbs, &
                                  levair, levox, levoz, levozc, levrf, levsa,  &
-                                 levwf, ioztyp, ioxtyp
+                                 levwf, ioztyp, ioxtyp, la, lm, lmtotal
    use phys_parm_defs,    only : switch_gas_chem
    use agcm_types_mod,    only : phys_options
    use em_scenarios_defs, only : ivtau
@@ -65,6 +70,13 @@
    integer :: kk
    integer :: ioztyp4
 
+   !
+   ! * calculate general spectral index information.
+   !
+   allocate(lsr(2, lm + 1), lsrtotal(2, lmtotal + 1), mindex(lm))
+   call dimgt2(lsrtotal, lmtotal, lsr, la, lm, mindex)
+
+   !
    allocate(ls(ilev), lh(ilev), lsb(ilev), lhb(ilev))
    call siglab2 (ls, lh, sg, sh, ilev)
    call siglab2 (lsb, lhb, sgb, shb, ilev)

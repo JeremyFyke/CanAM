@@ -3,11 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
-                          lm,mindex,lmtotal,lsr, &
-                          dt,ktr,s,sh,itrac,ntrac, &
-                          disp,disc,dist,dises,disx,scrit, &
-                          kfirst,klast,nfirst,lmam)
+subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
+                    lsr, dt, ktr, s, sh, itrac, ntrac, disp, disc,       &
+                    dist, dises, disx, scrit, kfirst, klast, nfirst)
 
   !     * jan 12/07 - m.lazare/     new version for gcm15f:
   !     *             c.mclandress. correct laplacian diffusion
@@ -21,6 +19,8 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !     * and moisture variable (es).
   !     * also tracer (x), when itrac>0.
   !
+  use phys_parm_defs, only : switch_mam
+
   implicit none
   real :: a
   real :: amp
@@ -59,7 +59,6 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real :: sc
   real, intent(inout) :: scrit
-  real :: sss
 
   integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(lm) :: kfirst !< Variable description\f$[units]\f$
@@ -74,30 +73,18 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
-  logical, intent(inout) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  real :: fs
-  fs(sss,a,sc)=max(1., 1.+(a-1.)*(sc-sss)/sc) **2
-  !
-  !     * "IDEL4" controls whether laplacian (idel4=0) or "DEL4"
-  !     * diffusion is applied.
-  !
+  complex, intent(inout) :: x(la,ilev,ntrac) !< Variable \f$[units]\f$
+
+  ! IDEL4 controls whether Laplacian (idel4=0) or DEL4 diffusion is applied.
   data idel4 /0/
-  !---------------------------------------------------------------------
+
+  ! The FS statement function controls how the dissipation is modified with
+  ! increasing sigma. It is not used when running in MAM mode.
+  real :: fs, sss
+  fs(sss,a,sc) = max (1.0, 1.0+(a-1.0)*(sc-sss)/sc) **2
+
+  !-----------------------------------------------------------------------------
+
   amp=sqrt(3.)
   fr=real(lmtotal-1)
   if (ktr==2) fr=fr/sqrt(2.)
@@ -129,7 +116,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !
   do l=1,ilev
 
-    if (lmam) then
+    if (switch_mam) then
       dsp=disp*1.0
       dsc=disc*1.0
       dst=dist*1.0
@@ -158,7 +145,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
     do n=1,ntrac
       do l=1,ilev
 
-        if (lmam) then
+        if (switch_mam) then
            dsx=disx*1.0
         else
            dsx=disx*fs(sh(l),amp,scrit)
@@ -186,7 +173,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   if (levs>0) then
     do l=1,levs
 
-      if (lmam) then
+      if (switch_mam) then
          des=dises*1.0
       else
          des=dises*fs(sh(l+ilev-levs),amp,scrit)

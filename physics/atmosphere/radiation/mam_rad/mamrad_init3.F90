@@ -5,24 +5,21 @@
 !
 subroutine mamrad_init3(sg, ptoit, co2_ppm)
   !
-  !     * apr 30/2011 - m.lazare. new version for gcm15j, based
-  !     *                         on mamrad_init:
-  !     *                         - modified to interface with
-  !     *                           CK SCHEME AND VICTOR'S MODIFIED
-  !     *                           middle atmosphere code.
+  ! * Apr 30/2011 - M.Lazare. New version for gcm15j, based on mamrad_init:
+  ! *                         - modified to interface with CK SCHEME AND 
+  ! *                           VICTOR'S MODIFIED middle atmosphere code.
   !
-  !     * this routine is called in section 0 of the model and
-  !     * calculates the 1-d, invariant data for radiative cooling/
-  !     * heating in the middle atmosphere.
+  ! * This routine calculates the 1-D invariant data for radiative cooling /
+  ! * heating in the middle atmosphere.
   !
-  !     * input data for mamrad2 (determined in thermdat2,vmrco2 and precl2).
+  ! * Input data for mamrad2 (determined in thermdat2,vmrco2 and precl2).
   !
   use mamrad_sizes
   use msizes, only: ilev
   !
   implicit none
   !
-  !     * input fields.
+  ! * input fields.
   !
   real, intent(in), dimension(ilev) :: sg !< Variable description\f$[units]\f$
   real, intent(in) :: ptoit   !< Variable description\f$[units]\f$
@@ -62,6 +59,7 @@ subroutine mamrad_init3(sg, ptoit, co2_ppm)
 !   integer :: k1co2s !< Variable description\f$[units]\f$
 !   integer  :: k2co2s !< Variable description\f$[units]\f$
 !==================================================================
+
   if (.not. allocated(xvf)) then
      allocate(pcd  (3, ilev))
      allocate(xvf     (ilev))
@@ -90,18 +88,16 @@ subroutine mamrad_init3(sg, ptoit, co2_ppm)
   !==================================================================
 
   !========================================================================
-  !     * determine atmospheric composition used to calculate the radiative
-  !     * heating/cooling in the middle atmosphere. note that 1-d fields
-  !     * are used because at high enough altitudes, model surfaces are
-  !     * essentially constant-pressure independant of location.
+  ! * Determine atmospheric composition used to calculate the radiative
+  ! * heating/cooling in the middle atmosphere. Note that 1-D fields are
+  ! * used because at high enough altitudes, model surfaces are essentially 
+  ! * constant-pressure, independent of location.
   !
-  call thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
-                 cpvf, gvf, &
+  call thermdat2(xvf, pvf, o2vf, cn2vf, ovf, amuvf, cpvf, gvf, &
                  effh, effsrc, to2, effo2nir, &
                  x1chem, x2chem, dxchem, wchem, k1chem, &
                  wwvs2, wwvs3, wco2s, wco2st, &
-                 wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
-                 sg, ilev)
+                 wwvl3, wch4l, wo3l, k1co2s, k2co2s, sg, ilev)
   call dpmco2
   call pco2nir
   call precl2(pdr, pcd, idr, icd, xvf, ilev)

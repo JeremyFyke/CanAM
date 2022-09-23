@@ -17,9 +17,9 @@ contains
 
 subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     envelop, alfmod, il1,    il2,  il1z, il2z, lev, &
-                    ntrspec,  inp, ivtau, itradv, &
+                    ntrspec,  inp, ivtau, &
                     kount,    gmt,     day,     dt, &
-                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
+                    xsrcrm1, xsrcm, xsclm, totenerj, &
                     qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, fourp1,  nlevo, &
                     physici_entry_checkpoint, physici_exit_checkpoint)
@@ -222,7 +222,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 
   use phys_cosp_itf,     only : canam_cosp_output
   use compar
-  use tracers_info_mod,  only : ico2
+  use tracers_info_mod,  only : modl_tracers, spc_tracers, ico2
   use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar
   use tileinfo_mod,      only : iowat, iulak
   !
@@ -238,7 +238,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer, intent(in) :: inp
   integer, intent(in) :: ioff
   integer, intent(in) :: ioffz
-  integer, dimension(ntrac), intent(in) :: itradv
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: j
   integer, intent(in) :: joff
@@ -262,10 +261,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
-  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
   !
   !     * logical :: switches.
   !
@@ -449,6 +444,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real, dimension(ilg,ilev,ntrac)   :: xg !<
   real, dimension(ilg,ilev,ntrac)   :: xtg !<
   real, dimension(ilg,ilev,ntrac)   :: xorow !<
+  real, dimension(ntrac)            :: tr_xref !< Variable description\f$[units]\f$
   real, dimension(ilg)              :: radjn !<
   real, dimension(ilg)              :: arearow !<
   real, dimension(ilg)              :: dlon !<
@@ -457,6 +453,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real(kind=8), dimension(ilg)      :: radj !<
   integer, dimension(ilg)           :: jl !<
   integer, dimension(ilg)           :: ilsl !<
+  integer, dimension(ntrac)         :: itradv
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -559,6 +556,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * call this even if there are no non-advected tracers for spectral
   !     * option since tracg must be copied into wtracg
   !
+  itradv(:) = spc_tracers(:)%adv
+  tr_xref(:) = spc_tracers(:)%xref
   call fillnaf(tracg,wtracg,tracna(1,inp),ioff, &
                    ntrac,ntracn,ntrspec,itradv, &
                    ilev,ip0j,ilg,il1,il2)
@@ -589,12 +588,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   end do
   !
   do n = 1,ntrac
-    if (itradv(n) /= 0) then
+    if (spc_tracers(n)%adv /= 0) then
       do l = 1,ilev
         do i = il1,il2
           phys_arrays%xtpfrom(i,n) = phys_arrays%xtpfrom(i,n) + &
                               pressg(i) * dshj(i,l)/grav * &
-                              max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
+                              max(spc_tracers(n)%xmin - wtracg(i,l,n),0.) * savemon * rcdt
         end do
       end do
     end if
@@ -632,15 +631,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 !
       if (itrvar == nc4to8("QHYB") .or. itrvar == nc4to8("SLQB")) then
         do n = 1,ntrac
-          if (itradv(n) /= 0) then
-            if (xref(n) == 0.) then
+          if (spc_tracers(n)%adv /= 0) then
+            if (spc_tracers(n)%xref == 0.) then
               dxodq = 1.
             else
-              dxodq = (xmin(n)/tmin(n)) * ((xmin(n)/xref(n)) ** xpow(n))
+              dxodq = (spc_tracers(n)%xmin / modl_tracers(n)%tmin) * &
+                      ((spc_tracers(n)%xmin / spc_tracers(n)%xref) ** spc_tracers(n)%xpow)
             end if
             do l = 1,ilev
             do il = il1,il2
-              dx  = max( xmin(n) - wtracg(il,l,n) , 0. )
+              dx  = max(spc_tracers(n)%xmin - wtracg(il,l,n) , 0. )
               dq = dx/dxodq
               phys_arrays%xtpfrow(il,l,n) = phys_arrays%xtpfrow(il,l,n) + dq * rcdt * saverad
             end do
@@ -663,13 +663,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     !       * mixing ratio and therefore no conversion should be
     !       * done. we trick this by calling routine with "   Q".
     !
-    if (itradv(n) == 0 .or. xref(n) == 0.) then
+    if (spc_tracers(n)%adv == 0 .or. spc_tracers(n)%xref == 0.) then
       itrick = nc4to8("   Q")
     else
       itrick = itrvar
     end if
     call hscala5(xg(1,1,n),wtracg(1,1,n), il1, il2, ilg, ilev, ilev, &
-                     itrick, .false., xref(n), xpow(n), tmin(n), xmin(n))
+                 itrick, .false., spc_tracers(n)%xref, spc_tracers(n)%xpow, &
+                 modl_tracers(n)%tmin, spc_tracers(n)%xmin)
   end do
   !==================================================================
   !     * moisture correction section.
@@ -741,13 +742,13 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * tracer correction section.
   !
   do n = 1,ntrac
-    if (itradv(n) /= 0) then
+    if (spc_tracers(n)%adv /= 0) then
        if (phys_options%specified_co2) then
           if (n == ico2) then
             cycle
           end if
         end if
-      if (itrvar == nc4to8("   Q") .or. xref(n) == 0.) then
+      if (itrvar == nc4to8("   Q") .or. spc_tracers(n)%xref == 0.) then
         !
         !           * fill in "HOLES" in tracer field if tracer variable is
         !           * specific concentration. the array xaddrol represents the
@@ -755,12 +756,12 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         !
         do l = 1,ilev
           if (speccor) then
-            call holefil3(xg(1,l,n),xaddrol(1,l,n),tmin(n), &
-                              ilg,lonsl,il1,il2)
+            call holefil3(xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
+                          ilg, lonsl, il1, il2)
           else
             do i = il1,il2
-              xaddrol(i,l,n) = max(tmin(n) - xg(i,l,n),0.)
-              xg     (i,l,n) = max(xg(i,l,n),tmin(n))
+              xaddrol(i,l,n) = max(modl_tracers(n)%tmin - xg(i,l,n),0.)
+              xg     (i,l,n) = max(xg(i,l,n), modl_tracers(n)%tmin)
             end do
           end if
           if (phys_options%xconsav) then
@@ -803,7 +804,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
-            xg(il,l,n) = xg(il,l,n) + tmin(n)
+            xg(il,l,n) = xg(il,l,n) + modl_tracers(n)%tmin
         end do
       end do
     end do
@@ -818,7 +819,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   call physici_entry_checkpoint%capture( &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
-    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, il1, il2 )
   !
   !     * perform physics calculations.
   !
@@ -830,7 +831,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 
   call physici_exit_checkpoint%capture(                             &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
-    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, il1, il2 )
 
   !======================================================================
   !
@@ -859,7 +860,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     !
     do n = 1,ntrac
       if (itrvar == nc4to8("   Q") .or. &
-          (itrvar == nc4to8("QHYB") .and. xref(n) == 0.) ) then
+          (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.) ) then
         do l = 1,ilev
           do il = il1,il2
             xorow  (il,l,n) = xorow(il,l,n) - xaddrol(il,l,n)
@@ -893,14 +894,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     ! * ratio and therefore no conversion should be done.
     ! * We "trick" this by calling the routine with "   Q".
     !
-    if (itradv(n) == 0 .or. xref(n) == 0.) then
+    if (spc_tracers(n)%adv == 0 .or. spc_tracers(n)%xref == 0.) then
       itrick = nc4to8("   Q")
     else
       itrick = itrvar
     end if
-    call tendcl8(wtractg(1,1,n),wtracg(1,1,n),xorow(1,1,n), &
-                 ilg,il1,il2,ilev,ilev, &
-                 dtadv,itrick,xref(n),xpow(n))
+    call tendcl8(wtractg(1,1,n), wtracg(1,1,n), xorow(1,1,n), &
+                 ilg, il1, il2, ilev, ilev, &
+                 dtadv, itrick, spc_tracers(n)%xref, spc_tracers(n)%xpow)
     !
     ! * Calculate vertical integral of absolute value of hybrid tracer tendency.
     !
@@ -1041,7 +1042,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
                totenerj(1,5,j),totenerj(1,6,j), &
                tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
-               xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
+               tr_xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
                pg,cg,tg,ug,vg,pressg, &
                moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
   !

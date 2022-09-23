@@ -4,9 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
-                    lsw, llw, lct, lgt, lctem, lswt, llwt, lsa, &
-                    lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
+subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
                     delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
                     imdh, iyear, &
                     lay, icoord,  ptoit,  moist, itrvar, indxa, &
@@ -14,9 +12,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                     p, c, t, es, pm, cm, tm, esm, &
                     ps, psm, phis, trac, tracm, gll, lsrtotal, &
                     xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                    xsrc0,  xsrcm, xscl0, xsclm, tmin, xref, xpow, xmin, &
-  ! Required for gas-phase chemistry but optional, ie can be undefined
-                    lsad, lace )
+                    xsrc0,  xsrcm, xscl0, xsclm)
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * feb 04/2019 - s.kharin.    - use xc* records only in free-co2 runs.
@@ -219,9 +215,9 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !     * in = +1, read-in
   !     * in = -1, write-out
   !
-  use psizes_19
   use agcm_types_mod,   only: phys_options
-  use tracers_info_mod, only: ico2, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+  use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, &
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: itrlvf, itrlvs
   use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
 
@@ -230,6 +226,9 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 
   use compak
   use radcons_mod, only : co2_ppm, rmco2
+  use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
+                          lct, lgt, lctem, lswt, llwt, lsa, lace, lsad
+
   !
   implicit none
 
@@ -258,8 +257,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in) :: nsecs
   real, intent(in) :: ptoit
   logical, intent(in) :: with_agcm_river_routing
-  integer, dimension(levssad), intent(in), optional :: lsad !< When using gas-phase chemistry, level information for stratospheric aerosol surface area
-  integer, dimension(nlvarc), intent(in), optional  :: lace !< When using gas-phase chemistry, level information for aircraft emissions
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)
   !
@@ -284,10 +281,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
-  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
 
   complex, intent(in), dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(in), dimension(la) :: psm !< Variable description\f$[units]\f$
@@ -298,29 +291,13 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !
   !     * work field for spectral i/o.
   !
-  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ngll) :: gll !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ignd) :: lg !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(levox) :: lx !<Variable description\f$[units]\f$
-  integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levair) :: lair !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(nbl) :: llw !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*icanp1) :: lct !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*ignd) :: lgt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*ictemp1) :: lctem !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(im*nbs) :: lswt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(im*nbl) :: llwt !< Variable description\f$[units]\f$
   !
   !     * input/output work arrays (must be contiguous).
   !
@@ -424,7 +401,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                 qscl0,qsclm
 
   !
-
   data mx/imx/
   !
   !     * machine constants for packing routines.
@@ -534,7 +510,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
     !         * to zero. this will permit the use of a restart file from
     !         * a simulation with bulk aerosols.
     !
-       if (ntraca>0) then
+       if (ntraca > 0) then
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'X0',n)
@@ -544,13 +520,13 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                go to 500
              end if
              backspace (lu)
-             if (lwrk(3)/=nam) then
+             if (lwrk(3) /= nam) then
                write(6,*) 'RSTARTEH: X0',n,' not in restart file.'
                write(6,*) 'Setting all tracers to zero.'
                do nax=1,ntraca
                  nx=indxa(nax)
-                 trac(:,:,nax)=tmin(nx)
-                 tracm(:,:,nax)=tmin(nx)
+                 trac(:,:,nax) = modl_tracers(nx)%tmin
+                 tracm(:,:,nax) = modl_tracers(nx)%tmin
                end do
                tnap(:,:,:)=0.
                tnam(:,:,:)=0.
@@ -577,7 +553,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
           end do ! loop 83
        end if
 
-       if (ntracn>0) then
+       if (ntracn > 0) then
           call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
 !
           do nn=1,ntracn
@@ -655,7 +631,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
             call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
                     lh(itrlvs),gll,ok)
-            if (.not.ok) then
+            if (.not. ok) then
               ibufbad=ibuf(3)
               go to 500
             end if
@@ -4274,15 +4250,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 
        do na=1,ntraca
           n=indxa(na)
-          if (n==ico2) then
+          if (n == ico2) then
              xpp(n)     = xppcon
              xp0(n)     = xppcon
              xpm(n)     = xppcon
              xsrcrat(n) = 1.
              xsrcrm1(n) = 1.
              if (itrvar==nc4to8("   Q") .or. &
-            (itrvar==nc4to8("QHYB") .and. xref(n)==0.) ) then
-                if (mynode==0) then
+                 (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.)) then
+                if (mynode == 0) then
                   real_zero = sqrt(2.) * rmco2
                   real_rest = 0.
                 else
@@ -4290,14 +4266,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                   real_rest = 0.
                 end if
              else
-                pinv  = 1./xpow(n)
-                xxref = xref(n)/((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
+                pinv  = 1. / spc_tracers(n)%xpow
+                xxref = spc_tracers(n)%xref / &
+                        ((1. + spc_tracers(n)%xpow * log(spc_tracers(n)%xref/rmco2))**pinv)
                 if (mynode==0) then
                   real_zero = sqrt(2.) * xxref
-                  real_rest = xmin(n)
+                  real_rest = spc_tracers(n)%xmin
                 else
-                  real_zero = xmin(n)
-                  real_rest = xmin(n)
+                  real_zero = spc_tracers(n)%xmin
+                  real_rest = spc_tracers(n)%xmin
                 end if
              end if
 !
@@ -4315,16 +4292,16 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        end do
     end if
     !
-    if (mynode==0) then
+    if (mynode == 0) then
       !         *************************************************************
       !         * write-out constants (read by ingcm_) **********************
       !         *************************************************************
 
-      if (2*ilev+6>mx) then
+      if (2*ilev+6 > mx) then
         print *,'RSTARTH-ILEV,MX,NTRAC=',ilev,mx,ntrac
         call               xit('RSTARTH',-61)
       end if
-      if (10*ntrac+22>mx) then
+      if (10*ntrac+22 > mx) then
         print *,'RSTARTH-NTRAC,MX=',ntrac,mx
         call              xit('RSTARTH',-62)
       end if

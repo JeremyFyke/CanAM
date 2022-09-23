@@ -514,8 +514,8 @@ program gcm18
   use core18p_mod, only : core18p
 
   use io_labels, only : set_labels, lsr, lsrtotal, ls, lh, lg, lswt, lctem, mindex
-  use tracers_info_mod, only: modl_tracers, ico2, itraflx, itrinit, co2_xsfxcorr, &
-                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+  use tracers_info_mod, only: spc_tracers, ico2, itraflx, itrinit, &
+                              co2_xsfxcorr, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -523,7 +523,7 @@ program gcm18
   use tileinfo_mod, only : iosic, iowat, iulak
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                          f113_ppm, f114_ppm, rmco2, set_mmr
+                          f113_ppm, f114_ppm, set_mmr
   use sdet_mod, only : sdet4
   implicit none
 
@@ -608,7 +608,6 @@ program gcm18
   integer :: ipio
   integer :: ir
   integer :: isavdts
-  integer :: isavna
   integer :: isptr
   integer :: isulf
   integer :: itrac
@@ -654,7 +653,6 @@ program gcm18
   integer :: machine
   integer :: maxc
   integer :: maxlot
-  integer :: maxx
   integer :: mdaytx
   integer :: mdaytx1
   integer :: mm
@@ -698,7 +696,6 @@ program gcm18
   integer :: iscosp
 #endif
   real :: ocn_master
-  real :: pinv
   real :: psref
   real :: ptmin
   real :: ptoit
@@ -713,8 +710,6 @@ program gcm18
   real :: qsrcrm1
   real :: r2d
   real :: ratio
-  real :: real_rest
-  real :: real_zero
   real :: rhoice
   real :: rhow
   real :: rlim
@@ -744,20 +739,10 @@ program gcm18
   real :: xsfx
   real :: xsrcratl
   real :: xtvi
-  real :: xxref
   integer :: inteflt
   integer :: me32o64
   integer :: chksum_file_unit !<
 
-  ! * string arrays for defining outgcm,outend,outinv,outtm unit names.
-  !
-  character(len=128) :: oname !<
-  character(len=128) :: tname !<
-  character(len=128) :: iname !<
-  character(len=128) :: cname !<
-  character(len=128) :: hname !<
-  character(len=128) :: sname !<
-  !
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 !
@@ -897,10 +882,7 @@ real*8 :: w2_agcm !<
   real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
   real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
   real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
-  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
+  real, dimension(ntrac) :: tr_xref !< Variable description\f$[units]\f$
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
@@ -1191,7 +1173,6 @@ complex    :: estd  (rs) !<
   integer*4 :: xfertype !<
   integer*4 :: zero_4 !<
   integer*4 :: one_4 !<
-  integer*4 :: three_4 !<
   integer*4 , dimension(0:12) :: counts !<
   integer*4 , dimension(0:12) :: addr !<
   integer*4 , dimension(0:12) :: mpityp !<
@@ -1333,7 +1314,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 ! Array of tracer control to indicate whether each tracer is advected or not
   integer :: itradv(ntrac)
 
-  integer :: tracers_info_ou   !< tracer info output file unit number
   !======================================================================
   !
   ! * machine constants for packing routines.
@@ -1362,16 +1342,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
   call cpu_time(secm0)
   !
-  ! * Perform consistency checks on "PARMSUB" parameters and calculate
-  ! * ipid work space dimensions.
-  !
-  call inparms_16(ipid)
-  !
   ! * 4-byte value of basic integers for mpi_allgather calls.
   !
   zero_4  = 0
   one_4   = 1
-  three_4 = 3
   !
   ! * Determine what node we are on.
   !
@@ -1402,6 +1376,98 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #if defined with_MPI_ || defined with_COUPLED_
       call mpi_comm_rank(agcm_commwrld, mynode, ierr)
       call mpi_comm_size(agcm_commwrld, nnode,  ierr)
+#endif
+  !
+#if defined parallel_io
+      ipio = 1
+#else
+      ipio = 0
+#endif
+  !
+  !     * define switches based on input directives.
+  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
+  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
+  !
+#if defined myrssti
+  myrssti=1
+#else
+  myrssti=0
+#endif
+#if defined isavdts
+  isavdts = 1
+#else
+  isavdts = 0
+#endif
+#ifdef cf_sites
+      cf_sites_flag=.true.
+#else
+      cf_sites_flag=.false.
+#endif
+
+  !
+  !---------------------------------------------------------------------
+  ! * Section 0. Read model controls and initialize constants.
+  !              Set buffer units and grid slice dimension sizes.
+  !
+  ! * Initialize Physics configuration options
+  call gcm_config%phys_config%initialize()
+  !
+  !  Read input namelists (via the comopen module).
+  call read_input_namelists(mynode, machine, cf_sites_flag)
+  !
+  !  Set buffer units and open input files for reading (via the comopen module).
+  call open_io_files(mynode, myrssti)
+  !
+  ! * Define number and attributes of model tracers.
+  call trinfo(mynode, machine)
+  !
+  ! * Perform consistency checks on "PARMSUB" parameters and calculate
+  ! * ipid work space dimensions.
+  !
+  call inparms_16(ipid)
+  !
+  !     * Allocate the Physics PAK/PAL arrays
+  !
+  call allocate_pak_arrays()
+  !
+  ! * Set parameter that controls the size in which the transforms are "sliced".
+  !
+  if (nlatj<=2 .or. nlatjd<=2) then
+    maxlot=32
+  else
+    maxlot=256
+  end if
+
+  if (nnodex /= nnode)  call xit('GCM',-2)
+  !
+  ! * Ensure transform row size is at least as big as that for general
+  ! * computations.
+  !
+  if (ilg>ilg_tp)  call xit('GCM',-3)
+  !
+  !
+  ! * Ensure transform row size is at least as big as that for general
+  ! * computations.
+  !
+  if (ilgd>ilg_td) call xit('GCM',-4)
+  !
+  ! * set value for use in "MPILAT" common block, equivilent to ilat.
+  ! * this is necessary because ilat is defined in a parameter statement.
+  ilatx=ilat
+  !
+  ! * set itrac to one, since always running with tracers.
+  itrac = 1
+  !
+  call ingcm12 (sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
+                ntrac,xsrcrat,xsrcrm1, &
+                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+  !
+  call bascalx (sgb, shb, sg, sh, ilev, lay)
+
+  ! Set label values to use in reading/writing I/O files
+  call set_labels(sg, sh, sgb, shb, ptoit)
+!
+#if defined with_MPI_ || defined with_COUPLED_
 !
 !     * must set the real :: and complex :: types used.
 !
@@ -1523,87 +1589,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   xfer => totxfer(1)
   if (nnode > 1) allocate(xfer)
   !
-#if defined parallel_io
-      ipio = 1
-#else
-      ipio = 0
-#endif
-  !
-  !     * define switches based on input directives.
-  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
-  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
-  !
-#if defined myrssti
-  myrssti=1
-#else
-  myrssti=0
-#endif
-#if defined isavdts
-  isavdts = 1
-#else
-  isavdts = 0
-#endif
-#ifdef cf_sites
-      cf_sites_flag=.true.
-#else
-      cf_sites_flag=.false.
-#endif
-
-  !
-  !---------------------------------------------------------------------
-  ! * Section 0. Read model controls and initialize constants.
-  !              Set buffer units and grid slice dimension sizes.
-  !
-  ! * Initialize Physics configuration options
-  call gcm_config%phys_config%initialize()
-  !
-  !     * Allocate the Physics PAK/PAL arrays
-  !
-  call allocate_pak_arrays()
-
-  !  Read input namelists (via the comopen module).
-  call read_input_namelists(mynode, machine, cf_sites_flag)
-
-  !  Set buffer units and open input files for reading (via the comopen module).
-  call open_input_files(myrssti)
-  !
-  ! * Set parameter that controls the size in which the transforms are "sliced".
-  !
-  if (nlatj<=2 .or. nlatjd<=2) then
-    maxlot=32
-  else
-    maxlot=256
-  end if
-
-  if (nnodex /= nnode)  call xit('GCM',-2)
-  !
-  ! * Ensure transform row size is at least as big as that for general
-  ! * computations.
-  !
-  if (ilg>ilg_tp)  call xit('GCM',-3)
-  !
-  !
-  ! * Ensure transform row size is at least as big as that for general
-  ! * computations.
-  !
-  if (ilgd>ilg_td) call xit('GCM',-4)
-  !
-  ! * set value for use in "MPILAT" common block, equivilent to ilat.
-  ! * this is necessary because ilat is defined in a parameter statement.
-  ilatx=ilat
-  !
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
-  !
-  call ingcm12 (sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                ntrac,xsrcrat,xsrcrm1, &
-                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
-  !
-  call bascalx (sgb, shb, sg, sh, ilev, lay)
-
-  ! Set label values to use in reading/writing I/O files
-  call set_labels(sg, sh, sgb, shb, ptoit)
-!
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 !
@@ -1648,23 +1633,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
 !
 #endif
   !
-  !     * Definition of Tracers
-  !
-  ! Create the 'TRACERS_INFO' output file
-  if (mynode == 0) then
-    tracers_info_ou=newunit(0)
-    write(6,*) 'GCM18 TRACERS_INFO_OU:', tracers_info_ou
-    open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
-  else
-    tracers_info_ou = -1
-  end if
-  !
-  ! * Define tracers' dynamical reference and minimum values, and arrays
-  !   to indicate whether tracer is advected or not ("ITRADV").
-  call trinfo(tracers_info_ou, mynode, machine, itradv, &
-              xref, xpow, xmin, tmin)
-  if (mynode == 0) close(tracers_info_ou)
-  !
   ! * Determine if running spectral with advected tracers or not.
   ! * If yes, then ensure consistency between gcmparm values ntraca, ntracn.
   !
@@ -1706,7 +1674,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   nnadv=0
   do n=1,ntrac
-    if (itradv(n)==0) then
+    if (spc_tracers(n)%adv == 0) then
       nnadv=nnadv+1
       indxna(nnadv)=n
     end if
@@ -1719,7 +1687,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   !
   nadv=0
   do n = 1, ntrac
-    if (itradv(n) /= 0) then
+    if (spc_tracers(n)%adv /= 0) then
       nadv = nadv + 1
       indxa(nadv) = n
     end if
@@ -1729,12 +1697,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
     print *, ' NADV, NTRACA = ',nadv,ntraca
     call xit('GCM',-11)
   end if
-#if defined carbon
-  if (modl_tracers(ico2)%srf /= 2) then
-    write(6,*)'GCM: modl_tracers(ico2)%srf/=2 with carbon turned on.'
-    call xit("GCM",-99)
-  end if
-#endif
   !
   if (lonsl<=96) then
     disp = 30.e-6
@@ -2402,7 +2364,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
                   ps,    psm,   phis,   trac,   tracm,                         &
                  gll,lsrtotal,                                                 &
              xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
-               xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+               xsrc0,  xsrcm,  xscl0,  xsclm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
@@ -2549,48 +2511,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       !
       ! * Open new files at the beginning of each month
       !
-      oname(1:6)='OUTGCM'
-      tname(1:6)='OUTEND'
-      iname(1:6)='OUTINV'
-      hname(1:6)='OUT3HR'
-      cname(1:6)='OUTCTM'
-      sname(1:6)='OUTSIT'
-      nlngth=6
-!
-!     * append yyyymm
-!
-      write(oname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      write(tname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      write(iname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      write(hname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      write(cname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
-      nlngth=nlngth+6
-#if defined cf_sites
-      write(6,*)'SNAME=',sname(1:nlngth)
-      open(nusite,file=sname(1:nlngth),form='UNFORMATTED')
-#endif
-#if defined parallel_io
-!
-!     * append mynode
-!
-      write(oname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-      write(tname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-      write(iname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-      write(hname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-      write(cname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
-      nlngth=nlngth+3
-#endif
-      write(6,*)'ONAME=',oname(1:nlngth)
-      write(6,*)'TNAME=',tname(1:nlngth)
-      write(6,*)'INAME=',iname(1:nlngth)
-      write(6,*)'HNAME=',hname(1:nlngth)
-      write(6,*)'CNAME=',cname(1:nlngth)
-      open(nupr, file=oname(1:nlngth),form='UNFORMATTED')
-      open(nutd, file=tname(1:nlngth),form='UNFORMATTED')
-      open(nuinv,file=iname(1:nlngth),form='UNFORMATTED')
-      open(nu3hr,file=hname(1:nlngth),form='UNFORMATTED')
-      open(nutm, file=cname(1:nlngth),form='UNFORMATTED')
+       call open_monthly_io_files(iyear, imm, mynode, ipio, cf_sites_flag)
     end if
 !
 !   * Initialize coupling accumulation fields.
@@ -2945,7 +2866,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
     end do
   end if
 
-#include "saveinp5.h"
+  call saveinp5(ps, p, c, t, es, phis, trac, tracna, &
+                ibuf, idat, isavdts, ipio, iymdh, indxa, indxna, lrlmt, &
+                inp, itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
+
 #if defined timers
   call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
   w2_saveinp = timer(date_time)
@@ -3481,9 +3405,9 @@ type(physici_signature_type) :: physici_exit_checkpoint
                     four1p,    nlevi, &
 #endif
                     envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
-                    ntrspec, inp,  ivtau, itradv, &
+                    ntrspec, inp,  ivtau, &
                     kount,    gmt,     day,     dt, &
-                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, &
+                    xsrcrm1, xsrcm, xsclm, &
                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, &
 #ifdef with_MPI_
@@ -3737,11 +3661,13 @@ type(physici_signature_type) :: physici_exit_checkpoint
         kount=0
         write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
       end if
+      itradv(:) = spc_tracers(:)%adv
+      tr_xref(:) = spc_tracers(:)%xref
       call enersvb (totener,tracol,t,es,trac,phis,ps,press, &
                         sc(ie(1)),sc(ie(2)),sc(ie(3)),sc(ie(4)), &
                         qsrcratl,tficql,tficq, &
                         xsrcratl,tficxl,tficx,tficxm,tphsxl, &
-                        xsrcrat,xsrcrm1,itradv,xref,xpp,xp0,xpm, &
+                        xsrcrat,xsrcrm1,itradv,tr_xref,xpp,xp0,xpm, &
                         qmom,scal,tmom,tscal,ttot,tscm, &
                         xsrc0,xsrcm,xscl0,xsclm, &
                         delt,moist,itrvar,la,ilev,levs, &
@@ -3862,7 +3788,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
         do na=1,ntrspec
           n=indxa(na)
           if (itrvar==nc4to8("   Q") .or. &
-              (itrvar==nc4to8("QHYB") .and. xref(n)==0.) ) then
+              (itrvar==nc4to8("QHYB") .and. tr_xref(n)==0.) ) then
             do l=1,ilev
               do i=1,la
                 mnk = (l-1)*la+i
@@ -4310,7 +4236,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
              ps,    psm,   phis,   trac,   tracm,                          &
             gll,lsrtotal,                                                  &
         xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                   &
-          xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
+          xsrc0,  xsrcm,  xscl0,  xsclm)
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(p, c, t, es, ps, &

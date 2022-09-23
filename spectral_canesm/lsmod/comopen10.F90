@@ -130,6 +130,7 @@
   integer :: nurt     = 0
   integer :: nughg    = 0
   !
+  integer :: tracers_info_ou = 0
 
   contains
 
@@ -207,13 +208,14 @@
   end subroutine read_input_namelists
 
 
-  subroutine open_input_files(myrssti)
+  subroutine open_io_files(mynode, myrssti)
    use agcm_types_mod,    only : phys_options
    use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
    implicit none
 
+   integer, intent(in)  :: mynode
    integer, intent(in)  :: myrssti
 
    logical :: ok
@@ -340,9 +342,92 @@
          call xit('GCM:GHGTS',-1)
       end if
     end if
+  !
+  ! Create the 'TRACERS_INFO' output file
+   if (mynode == 0) then
+      tracers_info_ou=newunit(0)
+      write(6,*) 'GCM18 TRACERS_INFO_OU:', tracers_info_ou
+      open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
+   else
+      tracers_info_ou = -1
+   end if
 
    return
-  end subroutine open_input_files
+  end subroutine open_io_files
+
+  subroutine open_monthly_io_files(iyear, imm, mynode, ipio, cf_sites_flag)
+   use agcm_types_mod,    only : phys_options
+   use phys_parm_defs,    only : switch_gas_chem
+   use em_scenarios_defs, only : interp_ghgts
+   use ghgts_defs,        only : ghgts_fn
+   implicit none
+
+   integer, intent(in) :: iyear
+   integer, intent(in) :: imm
+   integer, intent(in) :: mynode
+   integer, intent(in) :: ipio
+   logical, intent(in) :: cf_sites_flag
+
+   ! * string arrays for defining outgcm,outend,outinv,outtm unit names.
+   !
+   character(len=128) :: oname !<
+   character(len=128) :: tname !<
+   character(len=128) :: iname !<
+   character(len=128) :: cname !<
+   character(len=128) :: hname !<
+   character(len=128) :: sname !<
+   integer :: nlngth
+   !
+   ! * Open OUTGCM, OUTEND, OUTINV and OUT3HR logical units differently,
+   ! * based on * whether doing parallel i/o or not.
+   !
+   oname(1:6) = 'OUTGCM'
+   tname(1:6) = 'OUTEND'
+   iname(1:6) = 'OUTINV'
+   hname(1:6) = 'OUT3HR'
+   cname(1:6) = 'OUTCTM'
+   sname(1:6) = 'OUTSIT'
+   nlngth=6
+!
+!     * append yyyymm
+!
+   write(oname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   write(tname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   write(iname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   write(hname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   write(cname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
+   nlngth=nlngth+6
+
+   if (cf_sites_flag) then
+      write(6,*) 'SNAME=', sname(1:nlngth)
+      open(nusite, file=sname(1:nlngth), form='UNFORMATTED')
+   end if
+
+   if (ipio == 1) then
+!
+!     * append mynode
+!
+      write(oname((nlngth+1):(nlngth+3)), '(A1,I0.2)') '_', mynode
+      write(tname((nlngth+1):(nlngth+3)), '(A1,I0.2)') '_', mynode
+      write(iname((nlngth+1):(nlngth+3)), '(A1,I0.2)') '_', mynode
+      write(hname((nlngth+1):(nlngth+3)), '(A1,I0.2)') '_', mynode
+      write(cname((nlngth+1):(nlngth+3)), '(A1,I0.2)') '_', mynode
+      nlngth=nlngth+3
+   end if
+   write(6,*) 'ONAME=', oname(1:nlngth)
+   write(6,*) 'TNAME=', tname(1:nlngth)
+   write(6,*) 'INAME=', iname(1:nlngth)
+   write(6,*) 'HNAME=', hname(1:nlngth)
+   write(6,*) 'CNAME=', cname(1:nlngth)
+   open(nupr, file=oname(1:nlngth), form='UNFORMATTED')
+   open(nutd, file=tname(1:nlngth), form='UNFORMATTED')
+   open(nuinv,file=iname(1:nlngth), form='UNFORMATTED')
+   open(nu3hr,file=hname(1:nlngth), form='UNFORMATTED')
+   open(nutm, file=cname(1:nlngth), form='UNFORMATTED')
+
+   return
+  end subroutine open_monthly_io_files
 
  end module comopen
 !> \file

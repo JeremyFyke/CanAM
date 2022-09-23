@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(out_funit, mynode, machine, tr_adv, &
-                    tr_xref, tr_xpow, tr_xmin, tr_tmin)
+  subroutine trinfo(mynode, machine)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
 !     *                           namelist structure and write out TRACERS_INFO.
@@ -59,25 +58,19 @@
 !
   use psizes_19, only : ntrac
   use phys_parm_defs,   only: switch_gas_chem
-  use agcm_types_mod,   only: phys_dims
+  use agcm_types_mod,   only: phys_dims, phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
-  use tracers_info_mod, only: init_agcm_tracers, modl_tracers,     &
+  use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, &
-                              tracers_indx_last, itrinit, itraflx, &
-                              tracer_properties
+                              itrinit, itraflx, tracer_properties, ico2
   use strings,          only: upperc
+  use comopen,          only: tracers_info_ou
 
   implicit none
 
-  integer, intent(in)  :: out_funit
   integer, intent(in)  :: mynode
   integer, intent(in)  :: machine
-  integer, intent(out) :: tr_adv (ntrac)
-  real,    intent(out) :: tr_xref(ntrac)
-  real,    intent(out) :: tr_xpow(ntrac)
-  real,    intent(out) :: tr_tmin(ntrac)
-  real,    intent(out) :: tr_xmin(ntrac)
 
   ! -- Local variables
   integer :: err
@@ -89,6 +82,7 @@
   character(len=2)   :: ia_indx
   character(len=4)   :: trname
   character(len=128) :: attributes
+  real, dimension(max_ntrac_nml) :: tr_tmin
 
   integer, external  :: phys_tracers_init, nc4to8
 
@@ -103,10 +97,9 @@
   ! TODO: Rather than depend on the total number of tracers NTRAC to be set
   ! through one of the CPP directives, this setup can be tweaked in the future
   ! to determine and make use of ntrac at model runtime
-  allocate(init_agcm_tracers(ntrac))
 
   ! Initialize model-defined tracers
-  tracers_indx_last = 0
+  allocate(init_agcm_tracers(max_ntrac_nml))
   num_phys_tracers = phys_tracers_init()
   !
   ! * SET DEFAULTS.
@@ -158,7 +151,7 @@
     if (ic > -1)     init_agcm_tracers(ntt) % ic   = ic
     if (xref >= 0.0) init_agcm_tracers(ntt) % xref = xref
     if (xpow > 0.0)  init_agcm_tracers(ntt) % xpow = xpow
-    if (mw_lcl > -1.0)   init_agcm_tracers(ntt) % mw   = mw_lcl
+    if (mw_lcl > -1.0)   init_agcm_tracers(ntt) % mw = mw_lcl
     if (bndc >= 0.0) init_agcm_tracers(ntt) % bndc = bndc
 
   end do
@@ -180,15 +173,15 @@
     write(6, 1006) sref, spow, moistc, itrvarc
     write(6, 1001) "  trinfo.F90: Final list of all model tracers:"
     do nn = 1, num_agcm_tracers
-      write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn)%adv, &
+      write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn) % adv, &
                     init_agcm_tracers(nn)% phs, init_agcm_tracers(nn) % srf,   &
                     init_agcm_tracers(nn)% ic, init_agcm_tracers(nn) % cch,    &
                     init_agcm_tracers(nn)% dry, init_agcm_tracers(nn) % wet,   &
-                    init_agcm_tracers(nn)% xref, init_agcm_tracers(nn) % xpow, &
+                    init_agcm_tracers(nn) % xref, init_agcm_tracers(nn) % xpow, &
                     init_agcm_tracers(nn)% mw
 
       write(ia_indx, '(i2.2)') nn
-      write(out_funit, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
+      write(tracers_info_ou, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
                      " adv"//ia_indx//"=",init_agcm_tracers(nn) % adv, "; ", &
                      " phs"//ia_indx//"=",init_agcm_tracers(nn) % phs, "; ", &
                      " srf"//ia_indx//"=",init_agcm_tracers(nn) % srf, "; ", &
@@ -199,59 +192,61 @@
                      "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; ", &
                      "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
     end do
-    write(out_funit, 1004) sref, spow
-    write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
+    write(tracers_info_ou, 1004) sref, spow
+    write(tracers_info_ou, 1005) num_agcm_tracers, moistc, itrvarc
+    close(tracers_info_ou)
   end if
+  !
+  ! * Sum up to determine whether there are any tracers with prescribed
+  ! * surface fluxes or initial conditions. If not, certain parts of the code
+  ! * can be skipped to improve performance.
+  itrinit = 0
+  itraflx = 0
+  do nn = 1, num_agcm_tracers
+     if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
+     if (init_agcm_tracers(nn) % srf == 1) itraflx = itraflx + 1
+    !
+    ! * Check that ITRSRF is consistent with CONTRAC,
+    ! * and set its value if CONTRAC is nonzero.
+     if ((init_agcm_tracers(nn) % bndc > 0.0) .and. &
+         (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -4)
+  end do
   !
   ! * Redefine xref,xpow in case species is not advected or is pure S/L, so
   ! * that the hybrid variable will always be mixing ratio. Calculate the lower
   ! * bound for hole-filling for the hybrid tracer variable.
   !
-  itrinit = 0
-  itraflx = 0
-  tr_xmin = 0.0
-
-  tr_adv = 0
-  tr_xref = 0.0
-  tr_xpow = 1.0
-  tr_tmin = 0.0
-
   tr_hyb_l = (itrvar /= nc4to8("QHYB") .and. itrvar /= nc4to8("SLQB"))
   do nn = 1, num_agcm_tracers
-    if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
-      init_agcm_tracers(nn) % xref = 0.0
-      init_agcm_tracers(nn) % xpow = 1.0
-    end if
-    tr_adv(nn)  = init_agcm_tracers(nn) % adv
-    tr_xpow(nn) = init_agcm_tracers(nn) % xpow
-    tr_xref(nn) = init_agcm_tracers(nn) % xref
+     if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
+       init_agcm_tracers(nn) % xref = 0.0
+       init_agcm_tracers(nn) % xpow = 1.0
+     end if
 
-    ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
-    if ( switch_gas_chem .and. tr_xref(nn)<=0.0 ) then
-      tr_tmin(nn) = 1e-20
-    else
-      tr_tmin(nn) = tr_xref(nn) * (10.0**(-16.0 / real(machine)))
-    endif
-
-    if (tr_xref(nn) <= 0.0) then
-      tr_xmin(nn) = tr_tmin(nn)
-    else
-      pinv = 1.0 / tr_xpow(nn)
-      tr_xmin(nn) = tr_xref(nn) / ((1.0 + tr_xpow(nn) * &
-                    log(tr_xref(nn) / tr_tmin(nn)))**pinv)
-    end if
-    !
-    ! * Sum up to determine whether there are any tracers with prescribed
-    ! * surface fluxes or initial conditions. If not, certain parts of the code
-    ! * can be skipped to improve performance.
-    if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
-    if (init_agcm_tracers(nn) % srf == 1) itraflx = itraflx + 1
-    !
-    ! * Check that ITRSRF is consistent with CONTRAC,
-    ! * and set its value if CONTRAC is nonzero.
-    if ((init_agcm_tracers(nn) % bndc > 0.0) .and. &
-        (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -4)
+     ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
+     if ( switch_gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
+       tr_tmin(nn) = 1e-20
+     else
+       tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
+     endif
   end do
+
+  if (.not. phys_options%use_gem) then
+    allocate(spc_tracers(num_phys_tracers))
+    spc_tracers(:) % adv = 0
+    do nn = 1, num_agcm_tracers
+       spc_tracers(nn) % adv  = init_agcm_tracers(nn) % adv
+       spc_tracers(nn) % xpow = init_agcm_tracers(nn) % xpow
+       spc_tracers(nn) % xref = init_agcm_tracers(nn) % xref
+       if (spc_tracers(nn) % xref <= 0.0) then
+         spc_tracers(nn) % xmin = tr_tmin(nn)
+       else
+         pinv = 1.0 / spc_tracers(nn) % xpow
+         spc_tracers(nn) % xmin = spc_tracers(nn) % xref / ((1.0 + spc_tracers(nn) % xpow * &
+                       log(spc_tracers(nn) % xref / tr_tmin(nn)))**pinv)
+       end if
+     end do
+  end if
 
   allocate(modl_tracers(num_phys_tracers))
   ! Save the tracer attributes needed by CanAM into phys_tracers_info
@@ -271,6 +266,13 @@
 
   ! Free init_agcm_tracers
   deallocate(init_agcm_tracers)
+
+  if (phys_options%carbon) then
+     if (modl_tracers(ico2)%srf /= 2) then
+        write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 with carbon turned on.'
+        call xit("TRINFO", -5)
+     end if
+  end if
 
  1001 format(/A46, /'Index Name ADV PHS SRF  IC CCH DRY WET      XREF      XPOW    MW')
  1002 format(i2, 3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))

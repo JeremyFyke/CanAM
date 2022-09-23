@@ -21,6 +21,14 @@ module tracers_info_mod
     real              :: bndc = 0.0    ! Tracer boundary condition concentration (for generic/passive tracers)
   end type
 
+  ! Defines the tracer attributes used in the spectral dynamical core
+  type :: spc_tracer_info
+    integer           :: adv = -1      ! Is the tracer advected (1/0)
+    real              :: xref = 0.0    !
+    real              :: xpow = 1.0    !
+    real              :: xmin = 0.0    !
+  end type
+
   ! Extension of the atmospheric tracer attributes, including the ones used in the spectral core
   type, extends(phys_tracer_info) :: tracer_info
     character(len=80) :: lng_name = '' ! Tracer descriptive name
@@ -31,6 +39,7 @@ module tracers_info_mod
 
   ! Allocated in model initialization routine ('trinfo')
   type(phys_tracer_info), allocatable, dimension(:) :: modl_tracers
+  type(spc_tracer_info),  allocatable, dimension(:) :: spc_tracers
   type(tracer_info),      allocatable, dimension(:) :: init_agcm_tracers
 
   ! Process-independent tracers

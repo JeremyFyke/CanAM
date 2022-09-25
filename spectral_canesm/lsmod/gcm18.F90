@@ -381,6 +381,132 @@ program gcm18
   !     *                           - added call to new subroutine "TOPLW"
   !     *                             in section 0 to define "LWTOP" globally.
   !
+  !======================================================================
+#if defined with_MPI_ || defined with_COUPLED_
+  use mpi
+#endif
+  !--- cpl_agcm contains agcm procedures used when coupled with cancpl
+  use cpl_agcm,       only : init_common_coupler_parameters, &
+                             define_group, cpl_master, atm_master
+  use comopen
+  use agcm_types_mod, only : agcm_config_type
+  implicit none
+
+  logical :: cf_sites_flag !<
+  integer :: idummy
+  integer :: intsize
+  integer :: machine
+  integer :: myrssti
+  real    :: ocn_master
+  type(agcm_config_type) :: gcm_config
+  integer, external :: inteflt
+  integer, external :: me32o64
+  !
+#ifdef with_COUPLED_
+  integer :: me !<
+  integer :: mpiproc !<
+  integer :: proc !<
+#include "coupling_h.h"
+!
+#endif
+  !
+  !     * common blocks to hold information pertinent to mpi.
+  !     * in particular, this is shared with the i/o routines (for input).
+  !     * these variables are defined in section 0.
+  !
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
+  !
+  ! * machine constants for packing routines.
+  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
+  !     * and a value of 2 for 32-bit machines (integer :: size).
+  !     * "INTSIZE" is the ratio of the floating-point word size to
+  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+  !     * machine).
+  !
+  common /machtyp/ machine, intsize
+  !
+#if defined with_MPI_ || defined with_COUPLED_
+  call mpi_init(ierr)
+#endif
+  !
+  !     * define machine constants (passed to i/o routines via common
+  !     * block machtyp.
+  !
+  machine = me32o64(idummy)
+  intsize = inteflt(idummy)
+  !
+  ! * Determine what node we are on.
+  !
+  mynode = 0
+  nnode  = 1
+#ifdef with_MPI_
+#ifndef with_COUPLED_
+      agcm_commwrld = mpi_comm_world
+#endif
+#endif
+#ifdef with_COUPLED_
+    !
+    ! * Who am I and how many processes?
+    !
+    call mpi_comm_rank (mpi_comm_world, me, ierr)
+    call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
+    !
+    ! initialize common coupler parameters
+    ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
+    !        the horizontal grid sizes are needed to use "define_group"
+    call init_common_coupler_parameters()
+
+    call define_group('atm', agcm_commwrld, group_member=member)
+    coupler=cpl_master
+    atmos=atm_master
+    ocean=ocn_master
+#endif
+
+#if defined with_MPI_ || defined with_COUPLED_
+      call mpi_comm_rank(agcm_commwrld, mynode, ierr)
+      call mpi_comm_size(agcm_commwrld, nnode,  ierr)
+#endif
+  !
+  !     * define switches based on input directives.
+  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
+  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
+  !
+#if defined myrssti
+  myrssti=1
+#else
+  myrssti=0
+#endif
+#ifdef cf_sites
+      cf_sites_flag=.true.
+#else
+      cf_sites_flag=.false.
+#endif
+
+  !
+  !---------------------------------------------------------------------
+  ! * Section 0. Read model controls and initialize constants.
+  !              Set buffer units and grid slice dimension sizes.
+  !
+  ! * Initialize Physics configuration options
+  call gcm_config%phys_config%initialize()
+  !
+  !  Read input namelists (via the comopen module).
+  call read_input_namelists(mynode, machine, cf_sites_flag)
+  !
+  !  Set buffer units and open input files for reading (via the comopen module).
+  call open_io_files(mynode, myrssti)
+  !
+  ! * Define number and attributes of model tracers.
+  call trinfo(mynode, machine)
+
+  call gcm18_main(mynode, nnode, machine, intsize)
+
+  stop
+
+  contains
+
+ subroutine gcm18_main(mynode, nnode, machine, intsize)
   !     ********************************************************************
   !     * canadian spectral global atmospheric g.c.m.                      *
   !     * using a piecewise constant finite element vertical discretization*
@@ -412,10 +538,6 @@ program gcm18
   !     * moist  = moisture variable may be q, qhyb, sl3d, slqb.
   !     * itrvar = tracer   variable may be q, qhyb, sl3d, slqb.
   !     *
-  !     * the main arrays have variable dimensions and the code must be
-  !     * preprocessed before compiling **(use parmsub to preprocess)**.
-  !     * a program is available to compute the appropriate sizes used in
-  !     * the preprocessor **(use gcmparm)**.
   !
   !     * the model can save heating rates and/or physics tendencies
   !     * through specification of appropriate update directives. the
@@ -450,7 +572,6 @@ program gcm18
   !=====================================================================
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
-  use comopen
   use times_mod, only : delt, ifdiff, kstart, ktotal, ndays,  &
                         nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
@@ -474,13 +595,8 @@ program gcm18
       use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
 #endif
   use xcw_data, only : calc_xcw_data
-#if defined with_MPI_ || defined with_COUPLED_
-      use mpi
-#endif
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-  use cpl_agcm, only :  init_common_coupler_parameters, &
-                        define_group, cpl_master, atm_master, &
-                        send_data_rec, recv_data_rec, &
+  use cpl_agcm, only :  send_data_rec, recv_data_rec, &
                         coupler_atm_coords, coupler_atm_init, &
                         coupler_in, coupler_out
   !
@@ -490,7 +606,6 @@ program gcm18
                              switch_gas_chem, &
                              switch_scheme_nogwd, &
                              switch_use_tke
-  use agcm_types_mod, only : agcm_config_type
 
   ! The following modules contain gas-phase chemistry procedures and parameters
   ! required when switch_gas_chem=TRUE.
@@ -528,7 +643,11 @@ program gcm18
   use sdet_mod, only : sdet4
   implicit none
 
-  type(agcm_config_type) :: gcm_config
+  integer, intent(in) :: intsize
+  integer, intent(in) :: machine
+  integer, intent(in) :: mynode
+  integer, intent(in) :: nnode
+
   real :: acg
   real :: ach
   real :: ag
@@ -576,7 +695,6 @@ program gcm18
   integer :: id
   integer :: idat
   integer :: idd
-  integer :: idummy
   integer :: ie
   integer :: ifax
   integer :: ifaxd
@@ -598,7 +716,6 @@ program gcm18
   integer :: inm
   integer :: inode
   integer :: inp
-  integer :: intsize
   integer :: inx
   integer :: invar
   integer :: iocean
@@ -651,7 +768,6 @@ program gcm18
   integer :: lrlmt
   integer :: ltbs
   integer :: m
-  integer :: machine
   integer :: maxc
   integer :: maxlot
   integer :: mdaytx
@@ -696,7 +812,6 @@ program gcm18
 #ifndef use_cosp
   integer :: iscosp
 #endif
-  real :: ocn_master
   real :: psref
   real :: ptmin
   real :: ptoit
@@ -728,12 +843,9 @@ program gcm18
   real :: wlxaccum
   real :: xsfx
   real :: xtvi
-  integer :: inteflt
-  integer :: me32o64
   integer :: chksum_file_unit !<
 
 #ifdef with_COUPLED_
-#include "coupling_h.h"
 !
 integer*8 , dimension(8) :: msg !<
 integer*4 :: msg_mpi !<
@@ -1107,25 +1219,9 @@ complex    :: estd  (rs) !<
   !     * common deck to hold size to "SLICE" through transforms.
   !
   common /itrans/ maxlot
-  !
-  !     * common blocks to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
+
   integer*8 :: ilatx !<
   common /mpilat/ ilatx
-  !
-  !     * common block to hold the number of nodes and communicator.
-  !
-  integer*4 :: nnode !<
-  integer*4 :: agcm_commwrld !<
-  integer*4 :: my_cmplx_type !<
-  integer*4 :: my_real_type !<
-  integer*4 :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
   !
   !     * integer :: work arrays for internal mpi transfer routines.
   !
@@ -1290,30 +1386,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
   !======================================================================
   !
-  ! * machine constants for packing routines.
-  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
-  !     * and a value of 2 for 32-bit machines (integer :: size).
-  !     * "INTSIZE" is the ratio of the floating-point word size to
-  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
-  !     * machine).
-  !
-  common /machtyp/ machine, intsize
-  !
   ! * define "IPARIO" common block and initialize its variable "IPIO" based
   ! * on update directive "PARALLEL_IO".
   !
   common /ipario/ ipio
   !
-#if defined with_MPI_ || defined with_COUPLED_
-      call mpi_init(ierr)
-#endif
-  !
-  !     * define machine constants (passed to i/o routines via common
-  !     * block machtyp.
-  !
-  machine = me32o64(idummy)
-  intsize = inteflt(idummy)
-
   call cpu_time(secm0)
   !
   ! * 4-byte value of basic integers for mpi_allgather calls.
@@ -1321,52 +1398,12 @@ type(physici_signature_type) :: physici_exit_checkpoint
   zero_4  = 0
   one_4   = 1
   !
-  ! * Determine what node we are on.
-  !
-  mynode = 0
-  nnode  = 1
-#ifdef with_MPI_
-#ifndef with_COUPLED_
-      agcm_commwrld = mpi_comm_world
-#endif
-#endif
-#ifdef with_COUPLED_
-    !
-    ! * Who am I and how many processes?
-    !
-          call mpi_comm_rank (mpi_comm_world, me, ierr)
-          call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
-    !
-    ! initialize common coupler parameters
-    ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
-    !        the horizontal grid sizes are needed to use "define_group"
-    call init_common_coupler_parameters()
-
-    call define_group('atm', agcm_commwrld, group_member=member)
-    coupler=cpl_master
-    atmos=atm_master
-    ocean=ocn_master
-#endif
-#if defined with_MPI_ || defined with_COUPLED_
-      call mpi_comm_rank(agcm_commwrld, mynode, ierr)
-      call mpi_comm_size(agcm_commwrld, nnode,  ierr)
-#endif
-  !
 #if defined parallel_io
       ipio = 1
 #else
       ipio = 0
 #endif
-  !
-  !     * define switches based on input directives.
-  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
-  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
-  !
-#if defined myrssti
-  myrssti=1
-#else
-  myrssti=0
-#endif
+
 #if defined isavdts
   isavdts = 1
 #else
@@ -1377,32 +1414,16 @@ type(physici_signature_type) :: physici_exit_checkpoint
 #else
       cf_sites_flag=.false.
 #endif
-
-  !
-  !---------------------------------------------------------------------
-  ! * Section 0. Read model controls and initialize constants.
-  !              Set buffer units and grid slice dimension sizes.
-  !
-  ! * Initialize Physics configuration options
-  call gcm_config%phys_config%initialize()
-  !
-  !  Read input namelists (via the comopen module).
-  call read_input_namelists(mynode, machine, cf_sites_flag)
-  !
-  !  Set buffer units and open input files for reading (via the comopen module).
-  call open_io_files(mynode, myrssti)
-  !
-  ! * Define number and attributes of model tracers.
-  call trinfo(mynode, machine)
+#if defined myrssti
+  myrssti=1
+#else
+  myrssti=0
+#endif
   !
   ! * Perform consistency checks on "PARMSUB" parameters and calculate
   ! * ipid work space dimensions.
   !
   call inparms_16(ipid)
-  !
-  !     * Allocate the Physics PAK/PAL arrays
-  !
-  call allocate_pak_arrays()
   !
   ! * Set parameter that controls the size in which the transforms are "sliced".
   !
@@ -1551,7 +1572,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       call mpi_type_struct(num, counts, addr, mpityp, xfertype, ierr)
       call mpi_type_commit(xfertype, ierr)
 
-      call init_agcm_checksum(agcm_commwrld, atmos, mynode)
+    call init_agcm_checksum(agcm_commwrld, atm_master, mynode)
 #endif
   !
   !     * the following will always allocate at least 1 entry in totxfer
@@ -1560,6 +1581,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
   allocate(totxfer(nnode))
   xfer => totxfer(1)
   if (nnode > 1) allocate(xfer)
+  !
+  !     * Allocate the Physics PAK/PAL arrays
+  !
+  call allocate_pak_arrays()
   !
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
@@ -4225,7 +4250,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
       6021 format (' HOR.DIFU.(Z,D,T,ES,X)=',1p,5e12.3,' S CRIT=',e12.3)
       6026 format (' ',60x,a4,i10,2x,a4,5i6)
       !
-  end
+   return
+  end subroutine gcm18_main
+
+ end program gcm18
     !> \file
     !> This is an example of adding text at the end of the routine.
     !! Your detailed description of the routine can be put here, including scientific

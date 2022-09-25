@@ -168,12 +168,6 @@ subroutine core15di(j, joff, &
   real :: pstgd
   real :: ptoit
   real :: qfso
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: scrit
   real :: sg
   real :: sgb
@@ -181,7 +175,6 @@ subroutine core15di(j, joff, &
   real :: shb
   real :: sutg
   real :: svtg
-  real :: tficqm
   real :: tgd
   real :: tracgd
   real :: tracna
@@ -197,9 +190,6 @@ subroutine core15di(j, joff, &
   real :: vgd
   real :: vtgd
   real :: vtmp
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xsfx
   real :: xtvi
   real :: xutg

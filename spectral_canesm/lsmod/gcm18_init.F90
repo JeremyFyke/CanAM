@@ -3,13 +3,17 @@
 !!
 !! @author routine author name(s)
 !
- subroutine gcm18_init(kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+ subroutine gcm18_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+                       psm, pm, cm, tm, esm, tracm, indxa, indxna, &
+                       qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
+                       kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
   use compak
-  use io_labels,        only : lc, lg, lct, lgt
-  use comopen,          only : nugg, nuch
+  use io_labels,        only : ls, lh, lsrtotal, lc, lg, lct, lgt
+  use comopen,          only : nugg, nuch, nusp
   use times_mod,        only : iday, mday, mdayt
   use phys_consts,      only : grav, tfrez
-  use tracers_info_mod, only : itrinit
+  use tracers_info_mod, only : itrinit, xsrcrat, xsrcrm1, xsrc0, xsrcm, xscl0, xsclm, &
+                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1
   use sdparm,           only : yna
   use tileinfo_mod,     only : iosic, iowat, iulak, irlic, irlwt
   use chem_params_mod,  only : nchdg, nvdep, nwflx
@@ -18,14 +22,41 @@
 
   implicit none
 
+  integer, intent(in)    :: inp
+  integer, intent(in)    :: inm
+  integer, intent(in)    :: idiv
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
+  integer, intent(in)    :: itrac
+  integer, intent(in)    :: levspec
+  integer, intent(in)    :: ntrspec
   integer, intent(in)    :: kount
   integer, intent(in)    :: lon1
   integer, intent(in)    :: mynode
   real,    intent(in)    :: rhow
   real,    intent(in)    :: rlim
   real,    dimension(ngll), intent(in) :: gll !< Variable description\f$[units]\f$
+
+  complex, intent(inout), dimension(rl) :: p !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl) :: c !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl) :: t !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rs) :: es !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: ps !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: phis !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl,ntraca) :: trac !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl,ntraca) :: tracna !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl) :: pm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl) :: cm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl) :: tm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rs) :: esm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: psm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(rl,ntraca) :: tracm !< Variable description\f$[units]\f$
+  !
+  real, intent(out), dimension(ilev)        :: qsrcratl
+  real, intent(out), dimension(ilev, ntrac) :: xsrcratl
+  !
+  integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
 
   integer :: i
   integer :: l
@@ -42,6 +73,66 @@
   is_init = .false.
   ! * Section 1. Input for initial start of the model, i.e. kount=0.
   ! *            Get grid physics from nugg and spectral fields from nusp.
+
+  call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
+                ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
+  !
+  ! * Initialize t-1 spectral fields.
+  !
+  call ccopy (la*ilev,  p ,1,  pm  ,1)
+  call ccopy (la*ilev,  c ,1,  cm  ,1)
+  call ccopy (la*ilev,  t ,1,  tm  ,1)
+  call ccopy (la*levs, es ,1, esm  ,1)
+  call ccopy (la     , ps ,1, psm  ,1)
+  call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
+  !
+  ! * Initialize tracer fields about to be read.
+  ! * Then read from start file if not using surface input.
+  !
+  call putzero(trac,la*2*ilev*ntraca)
+  call putzero(tracna,ip0j*ilev*ntracn*2)
+  if (itrinit /= 0) then
+    if (ntraca > 0)  then
+      call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                    indxa,latotal,lmtotal,lsrtotal,gll)
+    end if
+    !
+    if (ntracn > 0) then
+      call getracna3 (nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+                      indxna,ip0j,lon1,nlat,gll)
+    end if
+  end if
+  !
+  if (ntracn > 0) then
+    !
+    ! * Copy inp time  level into inm time level
+    !
+    do ii = 1, ip0j*ilev*ntracn
+      tracna(ii,inm) = tracna(ii,inp)
+    end do
+  end if
+
+  qsrcrat = 1.
+  qsrcrm1 = 1.
+  qsrcm   = 1.
+  qsrc0   = 1.
+  qscl0   = 1.
+  qsclm   = 1.
+  do l = 1,ilev
+    qsrcratl(l) = 0.
+  end do
+  !
+  do n = 1,ntrac
+    xsrcrat(n) = 1.
+    xsrcrm1(n) = 1.
+    xsrc0  (n) = 1.
+    xsrcm  (n) = 1.
+    xscl0  (n) = 1.
+    xsclm  (n) = 1.
+    do l = 1,ilev
+      xsrcratl(l,n) = 0.
+    end do
+  end do
 
   call getgg14(nugg,tgpat,thlqpat,thicpat, &
                sicnpak,sicpak,gtpak,snopak, &

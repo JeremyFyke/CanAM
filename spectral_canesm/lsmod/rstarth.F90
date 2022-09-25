@@ -4,15 +4,14 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
+subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
+                    lrlmt, khem, sg, sh, gll, &
                     delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
                     imdh, iyear, &
                     lay, icoord,  ptoit,  moist, itrvar, indxa, &
                     indxna,   tnap,   tnam, ivtau, with_agcm_river_routing, &
                     p, c, t, es, pm, cm, tm, esm, &
-                    ps, psm, phis, trac, tracm, gll, lsrtotal, &
-                    xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                    xsrc0,  xsrcm, xscl0, xsclm)
+                    ps, psm, phis, trac, tracm)
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * feb 04/2019 - s.kharin.    - use xc* records only in free-co2 runs.
@@ -217,7 +216,11 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   !
   use agcm_types_mod,   only: phys_options
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, &
-                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp, &
+                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
+                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
+                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
+
   use tracers_defs_mod, only: itrlvf, itrlvs
   use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
 
@@ -227,7 +230,7 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   use compak
   use radcons_mod, only : co2_ppm, rmco2
   use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
-                          lct, lgt, lctem, lswt, llwt, lsa, lace, lsad
+                          lct, lgt, lctem, lswt, llwt, lsa, lace, lsad, lsrtotal
 
   !
   implicit none
@@ -271,17 +274,6 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   complex, intent(inout), dimension(la,ilev,ntraca) :: trac !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev,ntraca) :: tracm !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-
   complex, intent(in), dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(in), dimension(la) :: psm !< Variable description\f$[units]\f$
   complex, intent(in), dimension(la) :: phis !< Variable description\f$[units]\f$
@@ -303,10 +295,6 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
-  !
-  !     * spectral triangle information.
-  !
-  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
 
   integer :: i
   integer :: ib
@@ -333,18 +321,8 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   integer :: ntlg
   integer :: nwds
   real :: pinv
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: real_rest
   real :: real_zero
-  real :: tficqm
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xppcon
   real :: xxref
   real :: ygswgrd
@@ -393,12 +371,6 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh,
   !==================================================================
   !
   logical :: ok !<
-
-  !     * common block for moisture conservation (shared with
-  !     * gcm,physic,ingcm and enersv).
-  !
-  common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                qscl0,qsclm
 
   !
   data mx/imx/

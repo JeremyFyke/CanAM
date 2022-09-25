@@ -515,7 +515,8 @@ program gcm18
 
   use io_labels, only : set_labels, lsr, lsrtotal, ls, lh, lg, lswt, lctem, mindex
   use tracers_info_mod, only: spc_tracers, ico2, itraflx, itrinit, &
-                              co2_xsfxcorr, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+                              co2_xsfxcorr, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp, &
+                              xsrcrm1, qsrcrm1
   use tracers_defs_mod, only: sref, spow, smin, qmin, moist, itrvar, &
                               ! tracer correction parameters
                               reset_tracer_at_kount, &
@@ -701,13 +702,6 @@ program gcm18
   real :: ptoit
   real :: qfso
   real :: qfsot
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcratl
-  real :: qsrcrm1
   real :: r2d
   real :: ratio
   real :: rhoice
@@ -725,7 +719,6 @@ program gcm18
   real :: sh
   real :: shb
   real :: tficq
-  real :: tficqm
   real :: tracna
   real :: tref
   real :: trigs
@@ -733,11 +726,7 @@ program gcm18
   real :: twodti
   real :: txlco2
   real :: wlxaccum
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xsfx
-  real :: xsrcratl
   real :: xtvi
   integer :: inteflt
   integer :: me32o64
@@ -872,17 +861,11 @@ real*8 :: w2_agcm !<
   !
   !     * Arrays for tracer conservation (itrvar/="   Q").
   !
-  real, dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tr_xref !< Variable description\f$[units]\f$
+  real, dimension(ilev, ntrac) :: xsrcratl
+  !
+  !     * Arrays for moisture conservation (itrvar/="   Q").
+  !
+  real, dimension(ilev ) :: qsrcratl
   !
   !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
   !     * arrays to be used as temporary space by the transforms
@@ -1116,14 +1099,6 @@ complex    :: estd  (rs) !<
   common /jcom  / jbuf(8),jdat(8)
   real, dimension(4) :: ocdata !<
   !
-  !     * common block for moisture conservation (moist=="   Q").
-  !
-  common /consql/qsrcratl(ilev)
-  !
-  !     * common block for tracer conservation (itrvar=="   Q").
-  !
-  common /constrl/xsrcratl(ilev,ntrac)
-  !
   !     * physics zonal average ozone cross-section arrays and workspace.
   !
   real, allocatable , dimension(:) :: ozzx !<
@@ -1312,7 +1287,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
   integer :: nrf
 
 ! Array of tracer control to indicate whether each tracer is advected or not
-  integer :: itradv(ntrac)
 
   !======================================================================
   !
@@ -1458,9 +1432,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
   ! * set itrac to one, since always running with tracers.
   itrac = 1
   !
-  call ingcm12 (sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
-                ntrac,xsrcrat,xsrcrm1, &
-                xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+  call ingcm12(sg, sh, sec2, kfinal, avgps, levoz, ilev, levs, ntrac)
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
 
@@ -2252,67 +2224,10 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !
     call getlday(lday,iday)
 
-    call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
-                  ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
-    !
-    ! * Initialize t-1 spectral fields.
-    !
-    call ccopy (la*ilev,  p ,1,  pm  ,1)
-    call ccopy (la*ilev,  c ,1,  cm  ,1)
-    call ccopy (la*ilev,  t ,1,  tm  ,1)
-    call ccopy (la*levs, es ,1, esm  ,1)
-    call ccopy (la     , ps ,1, psm  ,1)
-    call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
-    !
-    ! * Initialize tracer fields about to be read.
-    ! * Then read from start file if not using surface input.
-    !
-    call putzero(trac,la*2*ilev*ntraca)
-    call putzero(tracna,ip0j*ilev*ntracn*2)
-    if (itrinit /= 0) then
-      if (ntraca > 0)  then
-        call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                      indxa,latotal,lmtotal,lsrtotal,gll)
-      end if
-      !
-      if (ntracn > 0) then
-        call getracna3 (nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
-                        indxna,ip0j,lon1,nlat,gll)
-      end if
-    end if
-    !
-    if (ntracn > 0) then
-      !
-      ! * Copy inp time  level into inm time level
-      !
-      do ii = 1, ip0j*ilev*ntracn
-        tracna(ii,inm) = tracna(ii,inp)
-      end do
-    end if
-
-    qsrcrat = 1.
-    qsrcrm1 = 1.
-    qsrcm   = 1.
-    qsrc0   = 1.
-    qscl0   = 1.
-    qsclm   = 1.
-    do l = 1,ilev
-      qsrcratl(l) = 0.
-    end do
-    !
-    do n = 1,ntrac
-      xsrcrat(n) = 1.
-      xsrcrm1(n) = 1.
-      xsrc0  (n) = 1.
-      xsrcm  (n) = 1.
-      xscl0  (n) = 1.
-      xsclm  (n) = 1.
-      do l = 1,ilev
-        xsrcratl(l,n) = 0.
-      end do
-    end do
-
-    call gcm18_init(kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+    call gcm18_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+                    psm, pm, cm, tm, esm, tracm, indxa, indxna, &
+                    qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
+                    kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
 
   else
     ! Section 1-b. Input for a restart of the model.
@@ -2353,7 +2268,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
     !     the one in the restart (this is already done in ingcm)
 
     call rstarth (+1, nusp, lev,   ibuf,   idat,  ijpak,                       &
-                  -1,  lrlmt,   khem,     sg,     sh,                          &
+                  -1,  lrlmt,   khem,     sg,     sh,  gll,                    &
                 delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                 imdh,  iyear,                                                  &
                  lay, icoord,  ptoit,  moist, itrvar,                          &
@@ -2361,10 +2276,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
                ivtau, with_agcm_river_routing,                                 &
                    p,      c,      t,     es,                                  &
                   pm,     cm,     tm,    esm,                                  &
-                  ps,    psm,   phis,   trac,   tracm,                         &
-                 gll,lsrtotal,                                                 &
-             xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                  &
-               xsrc0,  xsrcm,  xscl0,  xsclm)
+                  ps,    psm,   phis,   trac,   tracm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
@@ -3407,7 +3319,6 @@ type(physici_signature_type) :: physici_exit_checkpoint
                     envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
                     ntrspec, inp,  ivtau, &
                     kount,    gmt,     day,     dt, &
-                    xsrcrm1, xsrcm, xsclm, &
                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, &
 #ifdef with_MPI_
@@ -3661,15 +3572,11 @@ type(physici_signature_type) :: physici_exit_checkpoint
         kount=0
         write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
       end if
-      itradv(:) = spc_tracers(:)%adv
-      tr_xref(:) = spc_tracers(:)%xref
       call enersvb (totener,tracol,t,es,trac,phis,ps,press, &
                         sc(ie(1)),sc(ie(2)),sc(ie(3)),sc(ie(4)), &
                         qsrcratl,tficql,tficq, &
-                        xsrcratl,tficxl,tficx,tficxm,tphsxl, &
-                        xsrcrat,xsrcrm1,itradv,tr_xref,xpp,xp0,xpm, &
+                        xsrcratl,tficxl,tficx,tphsxl, &
                         qmom,scal,tmom,tscal,ttot,tscm, &
-                        xsrc0,xsrcm,xscl0,xsclm, &
                         delt,moist,itrvar,la,ilev,levs, &
                         iepr,kount,fs,fx, &
                         ntrac,ntraca,dofiltr)
@@ -3788,7 +3695,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
         do na=1,ntrspec
           n=indxa(na)
           if (itrvar==nc4to8("   Q") .or. &
-              (itrvar==nc4to8("QHYB") .and. tr_xref(n)==0.) ) then
+              (itrvar==nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.) ) then
             do l=1,ilev
               do i=1,la
                 mnk = (l-1)*la+i
@@ -4225,7 +4132,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
       !     * restart data is saved on file nurs before ending job.
 
       call rstarth(-1, nusp, lev,   ibuf,   idat,  ijpak,                  &
-          kount,  lrlmt,   khem,     sg,     sh,                           &
+          kount,  lrlmt,   khem,     sg,     sh,   gll,                    &
            delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
            imdh,  iyear,                                                   &
             lay, icoord,  ptoit,  moist, itrvar,                           &
@@ -4233,10 +4140,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
           ivtau, with_agcm_river_routing,                                  &
               p,      c,      t,     es,                                   &
              pm,     cm,     tm,    esm,                                   &
-             ps,    psm,   phis,   trac,   tracm,                          &
-            gll,lsrtotal,                                                  &
-        xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm,                   &
-          xsrc0,  xsrcm,  xscl0,  xsclm)
+             ps,    psm,   phis,   trac,   tracm)
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(p, c, t, es, ps, &

@@ -269,12 +269,6 @@ common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
 common/ioption/ iocean,icemod,itrac
 common /model/  lrcm
 !
-!     * common block for moisture conservation (shared with
-!     * physic_,rstart_,ingcm_ and enersv_).
-!
-common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                qscl0,qsclm
-!
 !     * common block for keeping track of "REAL" time, to be used
 !     * in amip-like runs.
 !

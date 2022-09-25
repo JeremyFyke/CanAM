@@ -158,6 +158,28 @@ module tracers_info_mod
   real :: offset_co2_mmr_lowlev = 0.0
   real :: offset_co2_mmr_lowlevp = 0.0
 
+  ! Spectral model tracers and moisture conservation variables
+  real :: qscl0
+  real :: qsclm
+  real :: qsrc0
+  real :: qsrcm
+  real :: qsrcrat
+  real :: qsrcrm1
+  real :: tficqm
+  real :: wp0
+  real :: wpm
+  real :: wpp
+  real, dimension(:), allocatable :: xsrcrat
+  real, dimension(:), allocatable :: xsrcrm1
+  real, dimension(:), allocatable :: xpp
+  real, dimension(:), allocatable :: xp0
+  real, dimension(:), allocatable :: xpm
+  real, dimension(:), allocatable :: tficxm
+  real, dimension(:), allocatable :: xsrc0
+  real, dimension(:), allocatable :: xsrcm
+  real, dimension(:), allocatable :: xscl0
+  real, dimension(:), allocatable :: xsclm
+
   contains
 
   !@objective

@@ -19,8 +19,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     envelop, alfmod, il1,    il2,  il1z, il2z, lev, &
                     ntrspec,  inp, ivtau, &
                     kount,    gmt,     day,     dt, &
-                    xsrcrm1, xsrcm, xsclm, totenerj, &
-                    qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
+                    totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
                     tscalj, scalj, fourp1,  nlevo, &
                     physici_entry_checkpoint, physici_exit_checkpoint)
   !
@@ -222,7 +221,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 
   use phys_cosp_itf,     only : canam_cosp_output
   use compar
-  use tracers_info_mod,  only : modl_tracers, spc_tracers, ico2
+  use tracers_info_mod,  only : modl_tracers, spc_tracers, ico2, &
+                                qsclm, qsrcrm1, qsrcm, xsclm, xsrcm, xsrcrm1
   use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar
   use tileinfo_mod,      only : iowat, iulak
   !
@@ -255,12 +255,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * input fourier array (passed and used as real).
   !
   real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
-  !
-  !     * additional i/o arrays.
-  !
-  real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
   !
   !     * logical :: switches.
   !
@@ -345,12 +339,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: ptoit
   real :: qfso
   real :: qold
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: rcdt
   real :: savemon
   real :: saverad
@@ -361,7 +349,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: shb
   real :: tctoff
   real :: tendfac
-  real :: tficqm
   real :: tg
   real :: tracg
   real :: tracna
@@ -373,9 +360,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: utg
   real :: vg
   real :: vtg
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: wx
   real :: xold
   real :: xsfx

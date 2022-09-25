@@ -6,10 +6,8 @@
 subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
                           tcol,escol,tener,tracol, &
                           qsrcratl,tficql,tficq, &
-                          xsrcratl,tficxl,tficx,tficxm,tphsxl, &
-                          xsrcrat,xsrcrm1,itradv,xref,xpp,xp0,xpm, &
+                          xsrcratl,tficxl,tficx,tphsxl, &
                           qmom,scal,tmom,tscal,ttot,tscm, &
-                          xsrc0,xsrcm,xscl0,xsclm, &
                           delt,moist,itrvar,la,ilev,levs, &
                           iepr,kount,fs,fx, &
                           ntrac,ntraca,dofiltr)
@@ -42,52 +40,24 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !     *
   !     * energy/mass conservation calculation routine.
   !
+  use tracers_info_mod, only: spc_tracers,  &
+                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
+                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
+                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
   implicit none
-  real :: avlnps
-  real :: avps
   real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(inout) :: fs
   real, intent(inout) :: fx
-  integer :: i
-  integer :: ibuf
-  integer :: ibuf2
-  integer :: idat
   integer, intent(inout) :: iepr
   integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: imdh
-  integer :: isavdts
   integer, intent(inout) :: itrvar
-  integer :: iyear
   integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(inout) :: la
   integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: m
   integer, intent(inout) :: moist
-  integer :: myrssti
-  integer :: n
-  integer :: na
-  integer :: nc4to8
-  integer :: nrec
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(inout) :: ntraca !< Variable description\f$[units]\f$
-  real :: qctoff
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
-  real :: qtot
-  real :: scl
-  real :: smin
-  real :: temp
   real, intent(inout) :: tficq
-  real :: tficqm
-  real :: wp0
-  real :: wpm
-  real :: wpp
-  real :: xtrdef
   !
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
@@ -103,11 +73,6 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real, intent(inout), dimension(ilev) :: escol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tracol !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
-  !
   real, intent(in), dimension(ilev) :: qmom !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev) :: scal !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev,ntrac) :: tmom !< Variable description\f$[units]\f$
@@ -120,13 +85,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real, intent(inout), dimension(ilev,ntrac) :: tficxl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev,ntrac) :: tphsxl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: tficx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  logical, intent(inout) :: dofiltr !<
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -141,14 +100,32 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  integer, intent(inout), dimension(ntrac) :: itradv !<
+  real :: avlnps
+  real :: avps
+  integer :: i
+  integer :: ibuf
+  integer :: ibuf2
+  integer :: idat
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: l
+  integer :: m
+  integer :: myrssti
+  integer :: n
+  integer :: na
+  integer :: nc4to8
+  integer :: nrec
+  real :: qtot
+  real :: scl
+  real :: smin
+  real :: temp
+  real :: xtrdef
+  !
   integer*4 :: mynode !<
   !
   logical :: pnt !<
-  logical, intent(inout) :: dofiltr !<
   !
-  common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                qscl0,qsclm,qctoff
   common /keeptim/ iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
 
@@ -323,20 +300,19 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !     * now tracers.
   !
   do n=1,ntrac
-    if (itrvar==nc4to8("   Q") .or. &
-        itrvar==nc4to8("QHYB") .and. xref(n)==0.) then
+    if (itrvar == nc4to8("   Q") .or. &
+        itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.) then
       !
       !           * evaluate ratio of global artificial source of tracer due
       !           * to "HOLE-FILLING".
       !
-      if (itradv(n)>0) then
+      if (spc_tracers(n)%adv > 0) then
         xtrdef=0.0
         do l=1,ilev
           if (ttrac(l,n)>0.0) then
             xsrcratl(l,n) = tficxl(l,n) / ttrac(l,n)
-            if (xsrcratl(l,n)>0.2) then
-              xtrdef = xtrdef + &
-                                 (xsrcratl(l,n)-0.2)*ttrac(l,n)
+            if (xsrcratl(l,n) > 0.2) then
+              xtrdef = xtrdef + (xsrcratl(l,n)-0.2)*ttrac(l,n)
               xsrcratl(l,n) = 0.2
             end if
           else
@@ -362,7 +338,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
     !
     call rlncon5(tener(7+n),tficx(n),xsrcrat(n), &
                       xsrcrm1(n),xpp(n),xp0(n),xpm(n), &
-                      tficxm(n),itradv(n), &
+                      tficxm(n),spc_tracers(n)%adv, &
                       itrvar,delt,fx,kount,dofiltr, &
                       xsrc0(n),xsrcm(n),xscl0(n),xsclm(n), &
                       ttot(n),tscm(n),smin)
@@ -370,7 +346,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
     !
     if (pnt) then
       write(6,'(A15,I4,1PE14.6)')'TRACER ',n,tener(n+7)
-      if (itradv(n)>0) then
+      if (spc_tracers(n)%adv > 0) then
         do l=1,ilev
           write(6,'(I4,1P3E14.6)')l,ttrac(l,n), &
                    tficxl(l,n),xsrcratl(l,n)
@@ -402,7 +378,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
     na=0
     do n=1,ntrac
       write(6,6084) n,tener(7+n)
-      if (itradv(n)>0) then
+      if (spc_tracers(n)%adv > 0) then
         na=na+1
         do l=1,ilev
           tracol(l)=real(trac(1,l,na))/sqrt(2.)
@@ -427,7 +403,9 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   6082 format(' ',i5,1p,2x,7e15.7)
   6084 format('0MASSE TOT. TRACEUR',i3,':',5x,e15.7)
   6086 format(i6,2x,e15.7)
-end
+
+  return
+end subroutine enersvb
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

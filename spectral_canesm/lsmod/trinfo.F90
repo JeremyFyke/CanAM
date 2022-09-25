@@ -63,7 +63,9 @@
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, &
-                              itrinit, itraflx, tracer_properties, ico2
+                              itrinit, itraflx, tracer_properties, ico2, &
+                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
+                              xsrc0,  xsrcm, xscl0, xsclm
   use strings,          only: upperc
   use comopen,          only: tracers_info_ou
 
@@ -232,20 +234,23 @@
   end do
 
   if (.not. phys_options%use_gem) then
-    allocate(spc_tracers(num_phys_tracers))
-    spc_tracers(:) % adv = 0
-    do nn = 1, num_agcm_tracers
-       spc_tracers(nn) % adv  = init_agcm_tracers(nn) % adv
-       spc_tracers(nn) % xpow = init_agcm_tracers(nn) % xpow
-       spc_tracers(nn) % xref = init_agcm_tracers(nn) % xref
-       if (spc_tracers(nn) % xref <= 0.0) then
-         spc_tracers(nn) % xmin = tr_tmin(nn)
-       else
-         pinv = 1.0 / spc_tracers(nn) % xpow
-         spc_tracers(nn) % xmin = spc_tracers(nn) % xref / ((1.0 + spc_tracers(nn) % xpow * &
+     allocate(spc_tracers(num_phys_tracers))
+     spc_tracers(:) % adv = 0
+     do nn = 1, num_agcm_tracers
+        spc_tracers(nn) % adv  = init_agcm_tracers(nn) % adv
+        spc_tracers(nn) % xpow = init_agcm_tracers(nn) % xpow
+        spc_tracers(nn) % xref = init_agcm_tracers(nn) % xref
+        if (spc_tracers(nn) % xref <= 0.0) then
+          spc_tracers(nn) % xmin = tr_tmin(nn)
+        else
+          pinv = 1.0 / spc_tracers(nn) % xpow
+          spc_tracers(nn) % xmin = spc_tracers(nn) % xref / ((1.0 + spc_tracers(nn) % xpow * &
                        log(spc_tracers(nn) % xref / tr_tmin(nn)))**pinv)
-       end if
+        end if
      end do
+     allocate(xsrcrat(ntrac), xsrcrm1(ntrac), &
+              xpp(ntrac), xp0(ntrac), xpm(ntrac), tficxm(ntrac), &
+              xsrc0(ntrac), xsrcm(ntrac), xscl0(ntrac), xsclm(ntrac))
   end if
 
   allocate(modl_tracers(num_phys_tracers))

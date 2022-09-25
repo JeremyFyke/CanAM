@@ -3,9 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
-                   nilev,nlevs,ntrac,xsrcrat,xsrcrm1, &
-                   xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
 
   !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
   !     *                          replace int(*) with nint(*).
@@ -36,6 +34,9 @@ subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
                         ndays, nsecs, iday, lday, mday, mdayt, incd
   use intervals, only : issp, isgg, israd, isbeg, isen, istr, iepr, icsw, iclw, &
                         ishf, isst
+  use tracers_info_mod, only: xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
+                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
+                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
   implicit none
   real, intent(inout) :: avgps
@@ -48,17 +49,6 @@ subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
   real, intent(inout) :: secpu
   real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
-
-  real, intent(inout) :: xsrcrat(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xsrcrm1(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xpp(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xp0(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xpm(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: tficxm(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xsrc0(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xsrcm(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xscl0(*) !< Variable description\f$[units]\f$
-  real, intent(inout) :: xsclm(*) !< Variable description\f$[units]\f$
 
   real :: disc
   real :: dises
@@ -101,18 +91,7 @@ subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: n
   integer :: nc4to8
   real :: ptoit
-  real :: qctoff
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: scrit
-  real :: tficqm
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xxxx
 
   integer, parameter :: imx = 2000
@@ -145,8 +124,6 @@ subroutine ingcm12(sg,sh,secpu,kfinal,avgps,levoz, &
   common /ioption/iocean,icemod,itrac
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /parahd/ disp,disc,dist,dises,disx, scrit
-  common /consq/  qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                 qscl0,qsclm,qctoff
   common /keeptim/iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
   common /non_oro/ ilaun

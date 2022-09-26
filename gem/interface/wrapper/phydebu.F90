@@ -19,8 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l, gnogwdh, gnogwdm, gnogwds, &
-                          icsw, iscosp
+   use phy_options, only: delt, jdateo, canam_mach_l, icsw, iscosp
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -37,6 +36,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
    use rad_force2, only : init_radforce_scenario
+   use phys_parm_defs, only : switch_scheme_nogwd
+
    implicit none
 !!!#include <arch_specific.hf>
    !@Object Init physics at the beginning of each execution of the model
@@ -285,16 +286,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    end if
 
    if (phys_options%mam) then
-      gnogwds = .true.    ! Scinocca non-oro scheme
-      gnogwdh = .false.   ! Hines non-oro scheme
-      gnogwdm = .false.   ! Medvedev-klassen non-orographic gwd scheme
 
-      if ((gnogwdh .and. gnogwdm) .or. (gnogwdh .and. gnogwds) .or. &
-          (gnogwds .and. gnogwdm)) then
-         call msg(MSG_ERROR,'(phydebu) TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON !')
-      end if
-      !
-      call mamrad_init3(hybm, ptoit, co2_ppm)
+     ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
+     ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+     ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
+     write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(switch_scheme_nogwd)
+
+     call mamrad_init3(hybm, ptoit, co2_ppm)
    end if
 
    if (phys_options%transient_aerosol_emissions) then

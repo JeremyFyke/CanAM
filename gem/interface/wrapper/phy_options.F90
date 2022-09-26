@@ -206,15 +206,10 @@ module phy_options
    logical, save, public           :: gspong = .false.
    namelist /physics_cfgs/ gspong
    namelist /physics_cfgs_p/ gspong
-   logical, save, public           :: gnogwds = .false.
-   namelist /physics_cfgs/ gnogwds
-   namelist /physics_cfgs_p/ gnogwds
-   logical, save, public           :: gnogwdh = .false.
-   namelist /physics_cfgs/ gnogwdh
-   namelist /physics_cfgs_p/ gnogwdh
-   logical, save, public           :: gnogwdm = .false.
-   namelist /physics_cfgs/ gnogwdm
-   namelist /physics_cfgs_p/ gnogwdm
+!
+   character (len=*), save, public :: switch_scheme_nogwd = "SCINOCCA"
+   namelist /physics_cfgs/ switch_scheme_nogwd
+   namelist /physics_cfgs_p/ switch_scheme_nogwd
 !
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin

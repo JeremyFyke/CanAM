@@ -16,11 +16,9 @@ contains
 !
 
 subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
-                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, &
-                    lcsw, lclw,  lscosp, alfmod, &
+                    envelop, lcsw, lclw,  lscosp, alfmod, &
                     il1,    il2,  il1z, il2z, lev, &
                     ntrspec,  inp, ivtau, itradv, &
-                    nazmth, nhar, &
                     kount,    gmt,     day,     dt, &
                     xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
                     qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
@@ -174,10 +172,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     *                       (2,nlevi,ilat,ilh)
   !     *
   !     * envelop  : logical  : orography switch.
-  !     * gspong   : logical  : mam sponge switch.
-  !     * gnogwdh  : logical  : orography switch.
-  !     * gnogwdm  : logical  : orography switch.
-  !     * lmam     : logical  : mam switch.
   !     * lcsw     : logical  : shortwave radiation switch.
   !     * lscosp   : logical  : cosp simulator switch.
   !     * alfmod   : real     : weight use in vertical discretization.
@@ -191,9 +185,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * ntrspec  : integer  : number of spectrally-advected tracers.
   !     * inp      : integer  : t+1 time-index of non-advected tracers.
   !
-  !     * nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
-  !     * nhar     : integer  : number of harmonics for orographic gwd.
-
   !     * kount    : integer  : current timestep number.
   !     * gmt      : real     : greewich time of the day (sec)
   !     * day      : real     : day of the year.
@@ -256,10 +247,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer, intent(in) :: joffz
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
-  integer, intent(in) :: ncdim
-  integer, intent(in) :: nhar
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
   integer, intent(in) :: ntrspec
@@ -285,10 +272,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * logical :: switches.
   !
   logical, intent(in) :: envelop !<
-  logical, intent(in) :: gspong !<
-  logical, intent(in) :: gnogwds !<
-  logical, intent(in) :: gnogwdh !<
-  logical, intent(in) :: gnogwdm !<
   logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -865,7 +848,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                 qtg,   ttg,    xtg,    utg,    vtg,                         &
                 sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,                &
                 radjn, arearow,  ilsl, jl,     dlon, envelop,               &
-                gspong,gnogwds,gnogwdh,gnogwdm, ncdim, nadim, nazmth, nhar, &
                 lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau, &
                 dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
 

@@ -14,14 +14,14 @@
 !!
 !! @author John Scinocca, Norm McFarlane
 !
-subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
-                   alpha,delta,sigx,phie,kount,idamp, &
-                   sgj,sgbj,dsgj,pressg, &
-                   utendgw,vtendgw,utenddw,vtenddw,utendllb,vtendllb, &
-                   ftox,ftoy,tdox,tdoy, &
-                   rgas,rgocp,ztmst,ilev,il1,il2,ilg, &
-                   lmam,dampfac,envelop,ifizgwd,ugrow,vgrow, &
-                   usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
+subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
+                   alpha, delta, sigx, phie,                    &
+                   kount, idamp, sgj, sgbj, dsgj, pressg,       &
+                   utendgw, vtendgw, utenddw, vtenddw, utendllb, vtendllb, &
+                   ftox, ftoy, tdox, tdoy, &
+                   rgas, rgocp, ztmst, ilev, il1, il2, ilg,     &
+                   dampfac, envelop, ifizgwd, ugrow, vgrow, &
+                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
   !     *                         evd/sponge tendencies.
@@ -343,6 +343,9 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !   the reynolds stress is allowed to then begin changing value on the next
   !   highest model level (although the 3-point vertical smoother lowers the
   !   turn-on of the drag by one level).
+  ! ----------------------------------------------------------------------------
+
+  use phys_parm_defs, only : switch_mam
 
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
@@ -427,7 +430,6 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   logical, intent(in) :: dampfac
   logical, intent(in) :: envelop
-  logical, intent(in) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -769,7 +771,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !
   !     * override gcm13 setting of gphil for mam runs
   !
-  if (lmam) gphil = 1.0
+  if (switch_mam) gphil = 1.0
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam
@@ -1943,7 +1945,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     * apply roof drag.
   !
   if (dampfac) then
-    if (.not.lmam .or. (lmam .and. idamp == 1)) then
+    if (.not.switch_mam .or. (switch_mam .and. idamp == 1)) then
       do l = 1,ilev
         do i = il1,il2
           velmod       = sqrt (um(i,l) ** 2 + vm(i,l) ** 2)
@@ -2480,7 +2482,7 @@ end
 !! of roof drag referred to as, ``excess velocity drag'' and the
 !! ``non-zonal sponge''. For the typical CanAM/CanESM configuration (ie
 !! lid height ~1hPa), excess velocity drag (EVD) is used, requiring
-!! DAMPFAC=true and LMAM=false. This is not a typical overhead absorber
+!! DAMPFAC=true and switch_mam=false. This is not a typical overhead absorber
 !! designed to mimic an open upper boundary condition (ie to prevent
 !! reflection of vertical propagation of waves from the model lid). The
 !! EVD restricts the wind speed from exceeding a critical value, QVCRIT.
@@ -2500,14 +2502,14 @@ end
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
 !!\n
-!! When the model is run in the high-top configuration with LMAM=true (ie
-!! CAM mode), a small enough, CFL stable, timestep is always used and
+!! When the model is run in the high-top configuration with switch_mam=true
+!! (ie MAM mode), a small enough, CFL stable, timestep is always used and
 !! the overhead absorber switches to a non-zonal sponge (NS). The NP
 !! applies Rayleigh friction in the zonal wind perturbations away from
 !! its zonal mean. In this way it tries to mimic an open upper boundary
 !! condition and prevent downward control, which requires and zonal-mean
 !! force to occur. In the present version, the NZS is hard coded to act
-!! above 80km and requires LMAM and DAMPFAC to be true.
+!! above 80km and requires switch_mam and DAMPFAC to be true.
 !!\n
 !!\n
 !!\n

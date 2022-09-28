@@ -507,6 +507,7 @@
 ../spectral_canesm/io/getspex.F90
 ../spectral_canesm/io/read_def_arrays_mod.F90
 ../spectral_canesm/io/io_labels.F90
+../spectral_canesm/lsmod/agcm_phys_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/pack10.h

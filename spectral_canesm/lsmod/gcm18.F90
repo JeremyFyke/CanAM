@@ -569,29 +569,15 @@ program gcm18
                           hs, hv, gtfsw
   use compak
   use intervals
-  use mamrad_sizes
   use cosp_defs
   use solvar
-  use rad_force2,  only : init_radforce_scenario, set_radforce_trop_idx
-  use xcw_data,    only : calc_xcw_data
+  use rad_force2,  only : init_radforce_scenario
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm,   only :  send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
                           coupler_in, coupler_out
   !
-  use phys_parm_defs,    only : pp_rdm_num_pert, &
-                                print_phys_checksums, &
-                                ap_radforce_trop_idx, &
-                                switch_gas_chem, &
-                                switch_scheme_nogwd, &
-                                switch_use_tke
-
-  ! The following modules contain gas-phase chemistry procedures and parameters
-  ! required when switch_gas_chem=TRUE.
-  use chem_params_mod,   only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, &
-                                jpntoz, nlvarc, nsfcem, &
-                                jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
-                                qzenang, rjvtab1, rjvtab2
+  use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums
 
   use em_scenarios_defs, only : ivtau, interp_ghgts
   use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
@@ -614,7 +600,7 @@ program gcm18
   use tileinfo_mod,      only : iosic, iowat, iulak
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                          f113_ppm, f114_ppm, set_mmr
+                          f113_ppm, f114_ppm
   use sdet_mod,    only : sdet4
   implicit none
 
@@ -675,7 +661,6 @@ program gcm18
   integer :: ifax
   integer :: ifaxd
   integer :: ihh
-  integer :: ii
   integer :: ij
   integer :: ijend
   integer :: ijpak
@@ -721,10 +706,8 @@ program gcm18
   integer :: k
   integer :: kfinal
   integer :: khem
-  integer :: kk
   integer :: kount
   integer :: kount_inst_extragwd
-  integer :: ksalb
   integer :: kstartc
   integer :: ksteps
   integer :: ktr
@@ -1124,13 +1107,6 @@ program gcm18
   real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
   real, dimension(ilev,ntrac) :: tscal !<
   real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
-  !
-  ! Additional variables related to gas-phase chemistry.
-  integer :: itjtab, jj, ll
-  integer, parameter :: dp = kind(1.0d0)
-  integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
-
-  ! End additional gas-phase chemistry variables
   !
   ! * 8 byte variables to hold time in years info used by interpolation
   real*8 :: steps_per_year !<
@@ -1841,31 +1817,11 @@ program gcm18
   call coordab (ag ,bg , ilev,sgb,icoord,ptoit)
   call coordab (ah ,bh , ilev,shb,icoord,ptoit)
   call coorddb (db ,d2b, bg,bh, ilev)
-
-  if (phys_options%radforce) then
-
-     call set_radforce_trop_idx(mynode, lh)
-     !--- initialize the tropopause height index array kthpal
-     !--- this should be set to the index of the model level that is
-     !--- closest to the tropopause. setting kthpal(:)==0 will result
-     !--- in instantaneous radiative forcing while any kthpal(:)/=0
-     !--- implies adjusted radiative forcing.
-     kthpal(:) = ap_radforce_trop_idx
-
-  end if
   !
   ! * Set index values of trana for present and previous time levels.
   !
   inp=1
   inm=2
-  !
-  ! * Abort if this is not the correct number of bands for this model version.
-  !
-  if (nbs/=4 .or. nbl/=9) call xit('GCM',-21)
-  !
-  ! * Abort if nbs>ican (lc is used for level index for i/o on salb in model).
-  !
-  if (nbs>ican)  call xit('GCM',-22)
   !
   ! * Obtain Hoskins physics filter from file.
   !
@@ -1880,143 +1836,15 @@ program gcm18
   end do
 !
   call zeroacc4(ijpak, ivtau)
+  !
   !--------------------------------------------------------------------------
-  ! * this block defines all the time-invariant constants for the physics.
-  ! * (from here to end of section 0).
-  ! * **** also note that the call to "SDET3" operates in the same manner,
-  ! *      except that it varies with time !! !! ! ****
+  ! * Define all the time-invariant constants for the physics.
+  !
+  call agcm_phys_init(mynode, shb, sg, ptoit, icosp)
   !
   call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
 
-  !     * define level which serves as interface between full l/w radiation
-  !     * and more simplified code above ("LEV1").
-  !
-  call toplw(shb,ptoit,ilev)
-  !
-  !     * define radiation constants and data here. note that for time-
-  !     * varying constants, one can use these as values at kount=0, then
-  !     * modify in time at start of section 2, based on values of kount,delt.
-  !
-  call ckdsw4
-  call ckdlw4
-  call datcldop3
-  call aeromx3data
-!
-!     * initialize aerosol properties and set up pla calculations.
-!
-  if (phys_options%pla) then
-      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
-  end if
-  !
-  if (switch_gas_chem) then
-
-    ! * Read in the first photolysis rate look-up table.
-    write(6,*) "gcm18: reading albedo-independent J-table from unit", nujtab1
-    read(nujtab1) jp1, jp2, jp3, jp4
-    itjtab = abs(jp1-jpnjt1) + abs(jp2-jpntpl) + abs(jp3-jpntsza) &
-           + abs(jp4-jpntoz)
-    write(6,*) "gcm18: incoming jtable dimensions:"
-    write(6,*) jp1, jp2, jp3, jp4
-    write(6,*) "gcm18: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
-    write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
-! To do: a XIT call would be better here
-    if (itjtab /= 0) then
-      stop "gcm18 gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
-    endif
-
-    ! Read in the ancillary information from the table
-    read(nujtab1) (jpidx1(ii),ii=1,jpnjt1)
-    read(nujtab1) (qzenang(ii),ii=1,jpntsza)
-    read(nujtab1) (qo3srat(ii),ii=1,jpntoz)
-    read(nujtab1) (qo3c(ii),ii=1,jpntpl)
-    read(nujtab1) (qpref(ii),ii=1,jpntpl)
-
-    if (mynode == 0) then
-      write(6,*) "gcm18 gas-chem: A) Read from look-up table 1:"
-      write(6,*) "                   jpidx1 indices"
-      write(6,'(19i8)') (jpidx1(ii),ii=1,jpnjt1)
-      write(6,*) "                   SZA (qzenang)"
-      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
-      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
-      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
-      write(6,*) "      qo3c, index 1, jpntl", qo3c(1), qo3c(jpntpl)
-      write(6,*) "     qpref, index 1, jpntl", qpref(1), qpref(jpntpl)
-    endif
-
-    ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
-    if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
-      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
-      write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
-      write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
-      stop "gcm18: stopping"
-    endif
-
-    do ll = 1, jpntoz
-      do kk = 1, jpntsza
-        read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
-      enddo
-    enddo
-    if (mynode==0) write(6,*) "gcm18 gas-chem: rjvtab1", rjvtab1(1,2,3,4)
-
-    ! Read in the rates dependent on surface albedo (second table)
-    write(6,*) "gcm18: reading albedo-dependent J-table from unit", nujtab2
-    read(nujtab2) jp1, jp2, jp3, jp4, jp5
-    itjtab = abs(jp1-jpnjt2) + abs(jp2-jpntpl)        &
-           + abs(jp3-jpntsza) + abs(jp4-jpntoz) + abs(jp5-jpnalb)
-    write(6,*) "gcm18 gas-chem: incoming jtable dimensions:"
-    write(6,*) jp1, jp2, jp3, jp4, jp5
-    write(6,*) "gcm18: compare to jpntjv, jpntpl, jpntsza, jpntoz, jpnalb:"
-    write(6,*) jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
-
-    if (itjtab /= 0) then
-      stop "gcm18 gas-chem: B) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
-    endif
-
-    ! Read in the ancillary information from the table
-    read(nujtab2) (jpidx2(ii),ii=1,jpnjt2)
-    read(nujtab2) (qzenang(ii),ii=1,jpntsza)
-    read(nujtab2) (qo3srat(ii),ii=1,jpntoz)
-    read(nujtab2) (qralb(ii),ii=1,jpnalb)
-    read(nujtab2) (qo3c(ii),ii=1,jpntpl)
-    read(nujtab2) (qpref(ii),ii=1,jpntpl)
-
-    if (mynode == 0) then
-      write(6,*) "gcm18 gas-chem: B) Read in from look-up table 2:"
-      write(6,*) "                   jpidx2 indices"
-      write(6,'(22i8)') (jpidx2(ii),ii=1,jpnjt2)
-      write(6,*) "                   SZA (qzenang)"
-      write(6,'(33f8.2)') (qzenang(ii),ii=1,jpntsza)
-      write(6,*) "                   Fractions of standard O3 column (qo3srat)"
-      write(6,'(8f8.2)') (qo3srat(ii),ii=1,jpntoz)
-      write(6,*) "                   Albedo (qralb)"
-      write(6,'(4f8.2)') (qralb(ii),ii=1,jpnalb)
-      write(6,*) "      qo3c at k=1, jpntl", qo3c(1), qo3c(jpntpl)
-      write(6,*) "     qpref at k=1, jpntl", qpref(1), qpref(jpntpl)
-    endif
-
-    ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
-    if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
-      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
-      write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
-      write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
-      stop "gcm18: stopping"
-    endif
-
-    do mm = 1, jpnalb
-      do ll = 1, jpntoz
-        do kk = 1, jpntsza
-          read(nujtab2) ( (rjvtab2(ii,jj,kk,ll,mm),ii=1,jpnjt2), jj=1,jpntpl )
-        enddo
-      enddo
-    enddo
-    if (mynode==0) write(6,*) "gcm18 gas-chem: rjvtab2", rjvtab2(1,2,3,4,5)
-    !
-  endif  ! end conditional on switch_gas_chem
-  !
-  !     * call subroutines that fills look-up table for new gwd.
-  !
-  call gwlooku3
 
   if (agcm_options%cf_sites) then
 ! Gather the boundaries for each gcm gridbox and save it for later use
@@ -2040,67 +1868,12 @@ program gcm18
       end if
   end if
   !
-  if (phys_options%use_mcica .or. phys_options%use_cosp) then
-! jnsc add call to read xcw
-      call calc_xcw_data()
-  end if
-
-  icosp=0
-  if (phys_options%use_cosp) then
-     icosp=icsw
-     call init_cosp(ip0j,ilev,nxloc)
-  end if
-  if (mod(icosp, icsw)/=0)  call xit ('GCM', -17)
-!
-! * Initialize surface albedo parameters
-! * ksalb = 0...surface albedo is calculated in class_
-! * ksalb = 1...surface albedo is calculated from a lookup table
-! * ksalb = 2...surface albedo is calculated from a formula
-!
-  if (phys_options%salbtable) then
-     ksalb=1
-  else if (phys_options%salbform1) then
-     ksalb=2
-  else
-     ksalb=0
-  end if
-
-  call init_surface_albedo2 (ksalb)
-  call init_snow_rt_lut()
-  !
   ! * Initialize CO2 emission fields so that they are defined in case
   ! * we are running with specified_co2. That ensures we can
   ! * save these emissions for all cases.
   !
   call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
-  if (interp_ghgts) then
-    call read_ghg_timeseries(nughg, mynode)
-    call init_ghg_scenario2(mynode)
-  else
-    !-- Set GHG trace gas mass mixing ratios based on default ppmv values
-    call set_mmr()
-  end if
-  !
-  !     * error inconsistency checks.
-  !
-  if (phys_options%transient_ozone_concentrations) then
-     !   * only randel and cmip6 ozone have transient data !
-     if (ioztyp /= 4 .and. ioztyp /= 6) call xit("GCM", -33)
-  end if
-
-  if (phys_options%mam) then
-  ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
-  ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
-  ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-      write(6,*) "gcm18: choice of non-oro GWD scheme is ",trim(switch_scheme_nogwd)
-      !
-      call mamrad_init3(sg, ptoit, co2_ppm)
-  end if
-
-  if (phys_options%with_solvar) then
-      call read_solar_variability()
-  endif
 
   if (agcm_options%relax) then
      call relax_input(anl_c, anl_es, anl_p, anl_ps, anl_t, &

@@ -22,8 +22,7 @@
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use gem_wrapper_mod,  only: indxa, indxna
-  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
+  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers, indxa, indxna
   use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
   use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 

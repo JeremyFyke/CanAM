@@ -4,14 +4,13 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
-                    lrlmt, khem, sg, sh, gll, &
-                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
-                    imdh, iyear, &
-                    lay, icoord,  ptoit,  moist, itrvar, indxa, &
-                    indxna,   tnap,   tnam, ivtau, with_agcm_river_routing, &
-                    p, c, t, es, pm, cm, tm, esm, &
-                    ps, psm, phis, trac, tracm)
+subroutine rstarth(in,  lu, lev, ibuf, idat, ijpak, kount, &
+                   lrlmt, khem, sg, sh, gll, &
+                   delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
+                   imdh, iyear, &
+                   lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
+                   p, c, t, es, pm, cm, tm, esm, &
+                   ps, psm, phis, trac, tracm)
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * feb 04/2019 - s.kharin.    - use xc* records only in free-co2 runs.
@@ -214,11 +213,12 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
   !     * in = +1, read-in
   !     * in = -1, write-out
   !
+  use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, &
-                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp, &
-                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
+  use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
+                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
+                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
   use tracers_defs_mod, only: itrlvf, itrlvs
@@ -259,7 +259,6 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
   integer, intent(in) :: ndays
   integer, intent(in) :: nsecs
   real, intent(in) :: ptoit
-  logical, intent(in) :: with_agcm_river_routing
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)
   !
@@ -285,10 +284,8 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
   !
   real, intent(in), dimension(ngll) :: gll !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
 
   !
   !     * input/output work arrays (must be contiguous).
@@ -4164,7 +4161,7 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
 701     continue
     end if
 
-    if (with_agcm_river_routing) then
+    if (agcm_options%agcm_river_routing) then
 
        call getfld2(lu,ygwogrd,nc4to8("GRID"),kount,nc4to8("YGWO"), &
                1,ibuf,ngll,ok)
@@ -6017,7 +6014,7 @@ subroutine rstarth( in,  lu, lev, ibuf, idat, ijpak, kount, &
        end if
     end if
 
-    if (with_agcm_river_routing) then
+    if (agcm_options%agcm_river_routing) then
     !
        if (mynode==0) then
           call setlab(ibuf,nc4to8("GRID"),kount,-1,1,lonsl+1,nlat,10,0)

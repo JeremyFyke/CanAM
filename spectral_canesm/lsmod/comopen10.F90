@@ -134,7 +134,29 @@
 
   contains
 
-  subroutine read_input_namelists(mynode, machine, cf_sites_flag)
+  subroutine open_modl_namelists()
+   implicit none
+
+   logical :: ok
+   integer, external :: newunit
+
+   open(modl_dat_iu, file='modl.dat')
+
+   inquire(file='PHYS_PARM', exist=ok)
+   phys_parm_iu=newunit(0)
+   write(6, *) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
+   if (ok) then
+     open(phys_parm_iu, file='PHYS_PARM', form='formatted', action='READ')
+   else
+     write(6, *)'Namelist file PHYS_PARM is missing.'
+     call xit("COMOPEN", -1)
+   end if
+
+   return
+  end subroutine open_modl_namelists
+
+  subroutine read_phys_namelists(mynode, machine)
+   use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
@@ -142,35 +164,23 @@
 
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
-   logical, intent(in)  :: cf_sites_flag
 
    integer :: err
    integer :: iu
    logical :: ok
    integer, external :: newunit
 
-   open(modl_dat_iu, file='modl.dat')
   !
   ! * Set all of the physical parameters that should be defined in the
   ! * phys_parm namelist in the phys_parm file.
+   call init_phys_parm(phys_parm_iu, mynode)
   !
-   inquire(file='PHYS_PARM', exist=ok)
-   phys_parm_iu=newunit(0)
-   write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
-   if (ok) then
-     open(phys_parm_iu, file='PHYS_PARM', form='formatted', action='READ')
-     call init_phys_parm(phys_parm_iu, mynode)
-   else
-     write(6, *)'Namelist file PHYS_PARM is missing.'
-     call xit("INIT_PHYS_PARM",-1)
-   end if
-
-   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
+  ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
    call init_em_scenarios(modl_dat_iu, mynode)
 
   !  Read the tracer-config input namelist
    err = tracers_nml_input (modl_dat_iu, mynode, machine)
-   if (err < 0) call xit('TRINFO', -1)
+   if (err < 0) call xit('COMOPEN', -2)
   !
   ! * Define surface tile indices.
    call sfc_tileinfo(modl_dat_iu, mynode)
@@ -180,35 +190,36 @@
       call sdread(modl_dat_iu)
    end if
 
-   if (phys_options%relax) then
+   if (agcm_options%relax) then
   !     * set all relaxation parameters that should be defined in the
   !     * relax_parm namelist in the phys_parm file.
 
       call init_relax_parm(phys_parm_iu, mynode)
-    end if
+   end if
   !
-    if (phys_options%use_cosp) then
-       inquire(file='INLINE_DIAG_NL', exist=ok)
-       if (ok) then
-          iu=newunit(0)
-          open(iu, file='INLINE_DIAG_NL', form='formatted')
-          call read_cosp_namelist(mynode, iu)
-          close(iu)
-       else
-          write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
-          call xit("GCM",-85)
-       end if
-    end if
+   if (phys_options%use_cosp) then
+      inquire(file='INLINE_DIAG_NL', exist=ok)
+      if (ok) then
+         iu=newunit(0)
+         open(iu, file='INLINE_DIAG_NL', form='formatted')
+         call read_cosp_namelist(mynode, iu)
+         close(iu)
+      else
+         write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
+         call xit("COMOPEN", -3)
+      end if
+   end if
   !
   !     * read/intiialize the site information if necessary
   !
-    call init_cf_sites(mynode, cf_sites_flag)
+   call init_cf_sites(mynode, agcm_options%cf_sites)
 
    return
-  end subroutine read_input_namelists
+  end subroutine read_phys_namelists
 
 
-  subroutine open_io_files(mynode, myrssti)
+  subroutine open_io_files(mynode)
+   use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
    use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
@@ -216,7 +227,6 @@
    implicit none
 
    integer, intent(in)  :: mynode
-   integer, intent(in)  :: myrssti
 
    logical :: ok
    integer, external :: newunit
@@ -244,7 +254,7 @@
      open(nuso4,    file='SULPHATE', form='unformatted')
    end if
 
-   if (phys_options%relax) then
+   if (agcm_options%relax) then
      open(iorelax_spc,  file = 'SPCFILE',  form = 'UNFORMATTED')
      open(iorelax_tspc, file = 'TSPCCLIM', form = 'UNFORMATTED')
      open(iorelax_tgrd, file = 'TGRDCLIM', form = 'UNFORMATTED')
@@ -261,7 +271,7 @@
    !     * define units for multi-year sst/ice input files and set
    !     * myrssti switch and "AN" access units accordingly.
    !
-   if (myrssti == 1) then
+   if (agcm_options%myrssti) then
    !
       open(lugc,  file = 'NUGC',  form = 'UNFORMATTED')
       open(lugt,  file = 'NUGT',  form = 'UNFORMATTED')
@@ -312,7 +322,7 @@
 !
    nuts=newunit(70)
 
-   if (phys_options%agcm_river_routing) then
+   if (agcm_options%agcm_river_routing) then
 !
 !     * open the file containing river-routing target info.
 !
@@ -339,7 +349,7 @@
          open(nughg, file=ghgts_fn, form='UNFORMATTED')
       else
          write(6,*)'FILE GHGTS IS MISSING.'
-         call xit('GCM:GHGTS',-1)
+         call xit('COMOPEN:GHGTS', -4)
       end if
     end if
   !
@@ -355,7 +365,8 @@
    return
   end subroutine open_io_files
 
-  subroutine open_monthly_io_files(iyear, imm, mynode, ipio, cf_sites_flag)
+  subroutine open_monthly_io_files(iyear, imm, mynode, ipio)
+   use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
    use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
@@ -366,7 +377,6 @@
    integer, intent(in) :: imm
    integer, intent(in) :: mynode
    integer, intent(in) :: ipio
-   logical, intent(in) :: cf_sites_flag
 
    ! * string arrays for defining outgcm,outend,outinv,outtm unit names.
    !
@@ -399,7 +409,7 @@
    write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
    nlngth=nlngth+6
 
-   if (cf_sites_flag) then
+   if (agcm_options%cf_sites) then
       write(6,*) 'SNAME=', sname(1:nlngth)
       open(nusite, file=sname(1:nlngth), form='UNFORMATTED')
    end if

@@ -259,9 +259,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * ksalb = 0 ...surface albedo is calculated in class_
 !     * ksalb = 1 ...surface albedo is calculated from a lookup table
 !     * ksalb = 2 ...surface albedo is calculated from a formula
-   if (phys_options%salbform1 .and. phys_options%salbtable) then
-      call msg(MSG_ERROR,'(phydebu) both salbtable and salbform1 are defined.')
-   else if (phys_options%salbtable) then
+   if (phys_options%salbtable) then
       ksalb=1
    else if (phys_options%salbform1) then
       ksalb=2

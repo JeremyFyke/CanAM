@@ -150,6 +150,10 @@ module tracers_info_mod
   integer :: itraflx = 0
   integer :: tracers_indx_last = 0
 
+  !  indxna,indxa - index values of nonadvected/advected model tracers
+  integer, dimension(:), allocatable :: indxna !<
+  integer, dimension(:), allocatable :: indxa  !<
+
   ! CO2 correction computed as the difference between CO2 burdens and
   ! cumulative surface flux.
   real*8 :: co2_xsfxcorr = 0.0d0

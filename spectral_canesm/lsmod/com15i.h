@@ -274,13 +274,6 @@ common /model/  lrcm
 !
 common /keeptim/ iyear,imdh,myrssti,isavdts
 !
-! * indxna, indxa - index values of nonadvected/advected spectral tracers
-!
-integer :: indxna !<
-integer :: indxa !<
-common /index/ indxna(ntracn)
-common /index/ indxa (ntraca)
-!
 !     * tracna - two time-level storage of non-advected tracers on the grid.
 !
 common /naflds/tracna(ip0j * ilev * ntracn + 1,2)

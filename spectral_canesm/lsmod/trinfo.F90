@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(mynode, machine)
+  subroutine trinfo(mynode, machine, out_funit)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
 !     *                           namelist structure and write out TRACERS_INFO.
@@ -56,26 +56,27 @@
 !
 !     * TRACER SPECIFICATION ROUTINE.
 !
-  use psizes_19, only : ntrac
+  use msizes,           only: ntrac, ntraca, ntracn
   use phys_parm_defs,   only: switch_gas_chem
-  use agcm_types_mod,   only: phys_dims, phys_options
+  use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, itrvar
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
-                              num_agcm_tracers, num_phys_tracers, &
+                              num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm
   use strings,          only: upperc
-  use comopen,          only: tracers_info_ou
 
   implicit none
 
   integer, intent(in)  :: mynode
   integer, intent(in)  :: machine
+  integer, intent(in)  :: out_funit
 
   ! -- Local variables
   integer :: err
+  integer :: nn1, nn2
   integer :: ind, nn, nt, ntt, i, n
   integer :: phs, adv, srf, wet, dry, cch, ic
   logical :: tr_hyb_l
@@ -89,16 +90,6 @@
   integer, external  :: phys_tracers_init, nc4to8
 
   !-----------------------------------------------------------------------------
-
-  if (mynode == 0) then
-    write(6,*) " "
-    write(6,*) "trinfo.F90: total number of tracers as on cppdef:", ntrac
-    write(6,*) " "
-  endif
-
-  ! TODO: Rather than depend on the total number of tracers NTRAC to be set
-  ! through one of the CPP directives, this setup can be tweaked in the future
-  ! to determine and make use of ntrac at model runtime
 
   ! Initialize model-defined tracers
   allocate(init_agcm_tracers(max_ntrac_nml))
@@ -158,22 +149,17 @@
 
   end do
 
-  ! TODO: The following can be removed once NTRAC is no longer set in the CPP
-  ! directives
-  if (num_agcm_tracers > ntrac) then
-    write(6, *) "trinfo: Total number of unique model-defined and user-defined"
-    write(6, *) "        tracers is greater than ntrac:", num_agcm_tracers,ntrac
-    write(6, *) "        STOPPING"
-    call xit('TRINFO', -3)
-  end if
-  phys_dims%ntrac = num_agcm_tracers
+!  ntrac = num_agcm_tracers
 
+!  ntraca = 0
+!  ntracn = 0
+!
   ! * Print all the defined tracers and their set attributes out to log file,
   ! * and also write to the TRACERS_INFO output file for postprocessing
   ! * (master node only).
   if (mynode == 0) then
     write(6, 1006) sref, spow, moistc, itrvarc
-    write(6, 1001) "  trinfo.F90: Final list of all model tracers:"
+    write(6, 1001) "  TRINFO: Final list of all model tracers:"
     do nn = 1, num_agcm_tracers
       write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn) % adv, &
                     init_agcm_tracers(nn)% phs, init_agcm_tracers(nn) % srf,   &
@@ -183,20 +169,20 @@
                     init_agcm_tracers(nn)% mw
 
       write(ia_indx, '(i2.2)') nn
-      write(tracers_info_ou, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
-                     " adv"//ia_indx//"=",init_agcm_tracers(nn) % adv, "; ", &
-                     " phs"//ia_indx//"=",init_agcm_tracers(nn) % phs, "; ", &
-                     " srf"//ia_indx//"=",init_agcm_tracers(nn) % srf, "; ", &
-                     " cch"//ia_indx//"=",init_agcm_tracers(nn) % cch, "; ", &
-                     " dry"//ia_indx//"=",init_agcm_tracers(nn) % dry, "; ", &
-                     " wet"//ia_indx//"=",init_agcm_tracers(nn) % wet, "; ", &
-                     "xref"//ia_indx//"=",init_agcm_tracers(nn) % xref, "; ", &
-                     "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; ", &
-                     "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
+      write(out_funit, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
+                             " adv"//ia_indx//"=",init_agcm_tracers(nn) % adv, "; ", &
+                             " phs"//ia_indx//"=",init_agcm_tracers(nn) % phs, "; ", &
+                             " srf"//ia_indx//"=",init_agcm_tracers(nn) % srf, "; ", &
+                             " cch"//ia_indx//"=",init_agcm_tracers(nn) % cch, "; ", &
+                             " dry"//ia_indx//"=",init_agcm_tracers(nn) % dry, "; ", &
+                             " wet"//ia_indx//"=",init_agcm_tracers(nn) % wet, "; ", &
+                             "xref"//ia_indx//"=",init_agcm_tracers(nn) % xref, "; ", &
+                             "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; ", &
+                             "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
     end do
-    write(tracers_info_ou, 1004) sref, spow
-    write(tracers_info_ou, 1005) num_agcm_tracers, moistc, itrvarc
-    close(tracers_info_ou)
+    write(out_funit, 1004) sref, spow
+    write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
+    close(out_funit)
   end if
   !
   ! * Sum up to determine whether there are any tracers with prescribed
@@ -231,6 +217,27 @@
      else
        tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
      endif
+!
+!     * Evaluate the total number of advected and non-advected tracers
+     if (init_agcm_tracers(nn) % adv == 1) then
+!        ntraca = ntraca + 1
+     else
+!        ntracn = ntracn + 1
+     end if
+  end do
+
+!  * Evaluate the index arrays for advected/non-advected tracers
+  allocate(indxa(ntraca))
+  allocate(indxna(ntracn))
+  nn1 = 0 ; nn2 = 0
+  do nn = 1, num_agcm_tracers
+     if (init_agcm_tracers(nn) % adv == 1) then
+        nn1 = nn1 + 1
+        indxa(nn1) = nn
+     else
+        nn2 = nn2 + 1
+        indxna(nn2) = nn
+     end if
   end do
 
   if (.not. phys_options%use_gem) then

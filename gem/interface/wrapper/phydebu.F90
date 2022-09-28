@@ -19,7 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l, icsw, iscosp
+   use phy_options, only: delt, jdateo, canam_mach_l
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -35,7 +35,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use radcons_mod, only : co2_ppm, set_mmr
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
-   use rad_force2, only : init_radforce_scenario
+   use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
    use phys_parm_defs, only : switch_scheme_nogwd
 
    implicit none
@@ -227,7 +227,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    lh = nint(hybm(1:p_nk) * 1000.0)
 
    if (phys_options%radforce .or. phys_options%rad_flux_profs) then
-      call init_radforce_scenario(mynode, lh, ilev)
+      call init_radforce_scenario(mynode)
+      if (phys_options%radforce) call set_radforce_trop_idx(mynode, lh)
    end if
 
    if (phys_options%use_cosp) then
@@ -241,11 +242,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       end if
 !
 ! Initialize COSP
-      iscosp = icsw
       call init_cosp(p_ni*p_nj, ilev, nxloc)
    end if
-   if (mod(iscosp, icsw) /= 0) &
-      call msg(MSG_ERROR,'(phydebu) Model interval for COSP not set properly !')
 
    if (phys_options%use_mcica .or. phys_options%use_cosp) then
 ! jnsc add call to read xcw
@@ -261,9 +259,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * ksalb = 0 ...surface albedo is calculated in class_
 !     * ksalb = 1 ...surface albedo is calculated from a lookup table
 !     * ksalb = 2 ...surface albedo is calculated from a formula
-   if (phys_options%salbform1 .and. phys_options%salbtable) then
-      call msg(MSG_ERROR,'(phydebu) both salbtable and salbform1 are defined.')
-   else if (phys_options%salbtable) then
+   if (phys_options%salbtable) then
       ksalb=1
    else if (phys_options%salbform1) then
       ksalb=2

@@ -5,14 +5,12 @@
 !
 
  subroutine set_datetime (F_stepcount, F_dt)
-   use phy_options, only: jdateo, &
-                          lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                          run_start_s
+   use phy_options, only: jdateo, run_start_s
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
+   use intervals
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
+   use gem_wrapper_mod, only: gmt, mynode, phys_step_kount
    use agcm_types_mod, only : options => phys_options
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
@@ -29,7 +27,6 @@
 
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
-   logical :: lsday
    logical, save:: first_call_L = .true.
 !   logical, save:: ctem_done_L = .true.
    real    :: rday
@@ -46,8 +43,7 @@
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
 
-   integer :: isst
-   logical :: ls3hr,lsst
+   integer :: iscosp
 
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
@@ -55,7 +51,7 @@
    !
    !---------------------------------------------------------------
    !
-   isst=2
+   isst = 2
    delt = F_dt
 
    seconds = dble(F_stepcount) * delt
@@ -148,9 +144,12 @@
       phys_step_kount = phys_step_kount + 1
    endif
 
-   call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                 issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                 isst,lsday,ls3hr,lsst,delt,ndays,nsecs)
+   if (options%use_cosp) then
+      iscosp = icsw
+   else
+      iscosp = 0
+   end if
+   call saving9(iscosp)
 !
 !     * calculate monthly saving frequency for current timestep.
 !

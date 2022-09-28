@@ -35,9 +35,6 @@ module relax_parm_defs
   integer :: ntrunc_t !<
   integer :: ntrunc_es !<
   integer :: ntrunc_ps !<
-  integer :: itrunc_tnd !<
-  integer :: itrunc_anl !<
-  integer :: ivfp !<
 
   !===============================================================
   ! Vars added during syntax upgrade to satisfy implicit none
@@ -74,6 +71,10 @@ module relax_parm_defs
   integer :: irx1_lnd_clm
   integer :: irx2_lnd_clm
   integer :: irelax_kount_lnd_clm
+  integer :: itrunc_tnd !<
+  integer :: itrunc_anl !<
+  integer :: ivfp !<
+
   integer :: kchunk
   integer :: kchunk_ocn
   integer :: kchunk_clm
@@ -93,57 +94,17 @@ module relax_parm_defs
   integer :: kount_re_ocn_clm
   integer :: kount_re_lnd_clm
   integer :: kount_offset_lnd_clm
-  real :: fct_t_p
-  real :: fct_t_c
-  real :: fct_t_t
-  real :: fct_a_p
-  real :: fct_a_c
-  real :: fct_a_t
-  real :: fct_t_es
-  real :: fct_a_es
-  real :: fct_t_ps
-  real :: fct_a_ps
-  real :: fct_sst
-  real :: fct_sic
-  real :: fct_edge
-  real :: fct_tg1
-  real :: fct_wg1
-  real :: fmw
-  real :: fmi
-  real :: fmo
-  real :: fow
-  real :: foi
-  real :: fww
-  real :: fii
-  real :: fwi
-  real :: rwgl
-  real :: rwgf
-  real :: rlx1
-  real :: rlx1_ocn
-  real :: rlx1_lnd
-  real :: rlx1_lnd_clm
-  real :: rlx2
-  real :: rlx2_ocn
-  real :: rlx2_lnd
-  real :: rlx2_lnd_clm
   real :: rkchunk
   real :: rkchunk_ocn
   real :: rkchunk_clm
   real :: rkchunk_lnd
   real :: rkchunk_ocn_clm
   real :: rkchunk_lnd_clm
-  real :: rho_ref
-  real :: wglf
-  real :: wglf2vfsm
-  real :: vfsm
   real :: taui_p
   real :: taui_c
   real :: taui_t
   real :: taui_es
   real :: taui_ps
-  real :: sic_015
-  real :: sic_100
-  real :: sic_min
   real :: sghalft_p
   real :: sghalft_c
   real :: shhalft_t

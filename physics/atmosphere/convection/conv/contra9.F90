@@ -98,8 +98,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsrc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ntrac)       :: xsnk !< Variable description\f$[units]\f$
 
-  real, intent(in)     , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: dudt !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,ilev)        :: dvdt !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg)             :: wrk !< Variable description\f$[units]\f$
@@ -128,8 +128,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, intent(in)  , dimension(ilg,ilev)        :: md !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: mu !< Variable description\f$[units]\f$
-  real, intent(inout) , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
-  real, intent(inout) , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: pstag !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)        :: pfstag !< Variable description\f$[units]\f$
 
   real, intent(in)  , dimension(ilg)             :: mb !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)             :: eps0 !< Variable description\f$[units]\f$

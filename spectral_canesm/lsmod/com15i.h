@@ -250,9 +250,6 @@ common /scpnt/ixd(60), ixp(60)
 !
 common /length_sc/ len_ir, len_ie, len_maxd, len_maxp
 !
-common /lscom/ lsrtotal(2,lmtotal + 1), mindex(lm)
-common /lscom/ lsr(2,lm + 1), ls(ilev), lh(ilev)
-!
 !     * various fields associated to the vertical dicretization.
 !
 common /vertcd/ sgb(ilev),shb(ilev),sg(ilev)  ,sh(ilev)
@@ -269,28 +266,13 @@ common /proces/ idiv
 common /parahd/ disp,disc,dist,dises,disx, scrit
 common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
                  ptoit
-common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
-common /ihfsave/ishf,ismon,isst
 common/ioption/ iocean,icemod,itrac
 common /model/  lrcm
-!
-!     * common block for moisture conservation (shared with
-!     * physic_,rstart_,ingcm_ and enersv_).
-!
-common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                qscl0,qsclm
 !
 !     * common block for keeping track of "REAL" time, to be used
 !     * in amip-like runs.
 !
 common /keeptim/ iyear,imdh,myrssti,isavdts
-!
-! * indxna, indxa - index values of nonadvected/advected spectral tracers
-!
-integer :: indxna !<
-integer :: indxa !<
-common /index/ indxna(ntracn)
-common /index/ indxa (ntraca)
 !
 !     * tracna - two time-level storage of non-advected tracers on the grid.
 !

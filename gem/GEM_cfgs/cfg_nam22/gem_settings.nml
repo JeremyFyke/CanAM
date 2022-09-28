@@ -138,17 +138,17 @@
 /
 
 &physics_cfgs
-
- icsw   = 3600,
- iclw   = 3600,
- israd  = 21600,
-
  gspong = .true.
 
  indiag_list_s = ' ',
 /
 
 &canam_gem_cfgs
+
+ icsw   = 3600,
+ iclw   = 3600,
+ israd  = 21600,
+
  run_start_s      = 'YYYYMMDD.HHMMSS',
  canam_init_run_l = .true.
  canam_mach_l     = .false.

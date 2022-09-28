@@ -72,16 +72,6 @@ real :: ptoit !<
   integer*4 :: mynode !<
   common /mpinfo/ mynode
 
-  !     * common block to hold the number of nodes and communicator.
-
-  integer*4 :: nnode !<
-  integer*4 :: agcm_commwrld !<
-  integer*4 :: my_cmplx_type !<
-  integer*4 :: my_real_type !<
-  integer*4 :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
-
   real, intent(in) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf !<

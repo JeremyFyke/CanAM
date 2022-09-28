@@ -5,22 +5,28 @@
 ! Dimensions that are defined in other modules
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
-    use phys_parm_defs,  only : switch_gas_chem
+    use phys_parm_defs,  only : switch_gas_chem, switch_use_tke
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilg, ntrac, im
-    use psizes_19,       only : levoz, levox, levsa
+    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1
     use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
     use rdmod,           only : nbs, nbl
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated
 
+
 #if !defined(_POINTER_ASSIGNMENT) && !defined(ECCCGEM)
 #  undef PHYARRDCL
+#  undef PAKARRDCL
+#  undef PHYBUSINDDCL
 #  define ALLOC_
 #  undef ASSIGN_
 #  undef DEALLOC_
+#  undef PAKALLOC_
+#  undef PACK_
+#  undef POINT_
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 #endif ! DYNAMIC_ALLOCATION

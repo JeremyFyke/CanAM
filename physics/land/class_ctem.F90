@@ -322,10 +322,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfchrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fcrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fgrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fgsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fcsrol !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: fcrol !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: fgrol !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: fgsrol !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: fcsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fsgvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fsgnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fsggrow !< Variable description\f$[units]\f$
@@ -401,15 +401,15 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: fvnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: skygrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: skynrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vmodsbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !

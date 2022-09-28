@@ -248,15 +248,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real :: drjki
   real :: drjkpi
   integer :: i
-  integer :: iclw
-  integer :: icsw
-  integer :: iepr
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: israd
-  integer :: issp
-  integer :: istr
   integer :: jlatpr
   integer :: k
   integer :: km
@@ -272,7 +263,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real :: rscpv
   real :: shdtjki
 
-  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
   !-----------------------------------------------------------------------
   msg = nk - nm
   !

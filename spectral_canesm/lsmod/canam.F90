@@ -9,7 +9,7 @@
 !! @author Routine author name(s)
 !
 
-program gcm18
+program canam
   !
   !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
   !                               just before call to trinfo10.F.
@@ -489,13 +489,13 @@ program gcm18
   ! * Define number and attributes of model tracers.
   call trinfo(mynode, machine, tracers_info_ou)
 
-  call gcm18_main(mynode, nnode, machine, intsize)
+  call canam_main(mynode, nnode, machine, intsize)
 
   stop
 
   contains
 
- subroutine gcm18_main(mynode, nnode, machine, intsize)
+ subroutine canam_main(mynode, nnode, machine, intsize)
   !     ********************************************************************
   !     * canadian spectral global atmospheric g.c.m.                      *
   !     * using a piecewise constant finite element vertical discretization*
@@ -1903,7 +1903,7 @@ program gcm18
     !
     call getlday(lday,iday)
 
-    call gcm18_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+    call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                     kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -3931,9 +3931,9 @@ program gcm18
       6026 format (' ',60x,a4,i10,2x,a4,5i6)
       !
    return
-  end subroutine gcm18_main
+  end subroutine canam_main
 
- end program gcm18
+ end program canam
     !> \file
     !> This is an example of adding text at the end of the routine.
     !! Your detailed description of the routine can be put here, including scientific

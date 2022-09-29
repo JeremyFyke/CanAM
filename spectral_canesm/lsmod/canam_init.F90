@@ -3,7 +3,7 @@
 !!
 !! @author routine author name(s)
 !
- subroutine gcm18_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+ subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
                        psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                        qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                        kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -74,17 +74,28 @@
   ! * Section 1. Input for initial start of the model, i.e. kount=0.
   ! *            Get grid physics from nugg and spectral fields from nusp.
 
+  call getgg14(nugg,tgpat,thlqpat,thicpat, &
+               sicnpak,sicpak,gtpak,snopak, &
+               luinpak,luimpak,lrinpak,lrimpak, &
+               envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
+               phispak, &
+               sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
+               fcanpat,alvcpat,alicpat,lnz0pat, &
+               lamxpat,lamnpat,cmaspat,rootpat, &
+               hlakpak,llakpak,blakpak, &
+               flkupak,flkrpak,gicnpak,flndpak, &
+               lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
+               lon1,nlat,iday,gll)
+  !
+  call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
+               ijpak,lon1,nlat,gll)
+  call getdue (nuch,spotpak,st01pak,st02pak, &
+               st03pak,st04pak,st06pak,st13pak, &
+               st14pak,st15pak,st16pak,st17pak, &
+               ijpak,lon1,nlat,gll)
+
   call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
                 ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
-  !
-  ! * Initialize t-1 spectral fields.
-  !
-  call ccopy (la*ilev,  p ,1,  pm  ,1)
-  call ccopy (la*ilev,  c ,1,  cm  ,1)
-  call ccopy (la*ilev,  t ,1,  tm  ,1)
-  call ccopy (la*levs, es ,1, esm  ,1)
-  call ccopy (la     , ps ,1, psm  ,1)
-  call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
   !
   ! * Initialize tracer fields about to be read.
   ! * Then read from start file if not using surface input.
@@ -133,33 +144,27 @@
       xsrcratl(l,n) = 0.
     end do
   end do
-
-  call getgg14(nugg,tgpat,thlqpat,thicpat, &
-               sicnpak,sicpak,gtpak,snopak, &
-               luinpak,luimpak,lrinpak,lrimpak, &
-               envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
-               phispak, &
-               sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
-               fcanpat,alvcpat,alicpat,lnz0pat, &
-               lamxpat,lamnpat,cmaspat,rootpat, &
-               hlakpak,llakpak,blakpak, &
-               flkupak,flkrpak,gicnpak,flndpak, &
-               lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
-               lon1,nlat,iday,gll)
   !
-  call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
-               ijpak,lon1,nlat,gll)
-  call getdue (nuch,spotpak,st01pak,st02pak, &
-               st03pak,st04pak,st06pak,st13pak, &
-               st14pak,st15pak,st16pak,st17pak, &
-               ijpak,lon1,nlat,gll)
+  ! * Initialize grid fields.
+  !
+
   !
   ! * Read specified chemistry forcing from a file at start of run.
   !
   call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
-  ! * Initialize grid fields.
+  ! * Initialize t-1 spectral fields.
   !
+  call ccopy (la*ilev,  p ,1,  pm  ,1)
+  call ccopy (la*ilev,  c ,1,  cm  ,1)
+  call ccopy (la*ilev,  t ,1,  tm  ,1)
+  call ccopy (la*levs, es ,1, esm  ,1)
+  call ccopy (la     , ps ,1, psm  ,1)
+  call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
+  !
+!
+!   * Initialize selected fields.
+!
   tzeroc = 273.16
 !----------------------------------------------------------------------
 !   * reset farepat if running with fractional glaciers
@@ -572,6 +577,7 @@
   !
   !     * initialize remaining packed arrays to zero.
   !
+  ntbs = im*nbs
   call pkzeros2(clbpat,ijpak,  im)
   call pkzeros2(csbpat,ijpak,  im)
   call pkzeros2(csdpat,ijpak,  im)
@@ -830,7 +836,7 @@
     end if
 
   return
- end subroutine gcm18_init
+ end subroutine canam_init
 !> \file
 !> this is an example of adding text at the end of the routine.
 !! your detailed description of the routine can be put here, including scientific

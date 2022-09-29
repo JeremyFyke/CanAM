@@ -397,6 +397,76 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   return
 end subroutine initialize_phys_options
 
+
+subroutine initialize_phys_diag( self, nml_unit, mynode )
+  class(phys_diag_type), intent(inout) :: self      !< Contains all configurable parameters affecting phys_diag
+  integer,               intent(in   ) :: nml_unit  !< Handle to the namelist file
+  integer,               intent(in   ) :: mynode    !< MPI CPU tileg
+ 
+  logical :: switch_pbl_diag           = .false.
+  logical :: switch_pbl_diag_heights   = .false.
+  logical :: switch_pbl_diag_gust      = .false.
+
+  real, allocatable, dimension(:) :: z_pbl 
+  integer  :: i_pbl  
+ 
+  ! Namelist for diagnostic switches
+  namelist / phys_diag_switches / &
+           switch_pbl_diag
+
+  ! Namelist for parameters for planetary boundary layer diagnostics
+  namelist / pbl_diag_param / &
+           z_pbl
+
+  ! Namelist for diagnostic switches in planetary boundary layer 
+  namelist / pbl_diag_switches / &
+           switch_pbl_diag_heights, switch_pbl_diag_gust
+  
+  z_pbl = (/2,10,50,100,150,200,250,300/)
+  
+
+  rewind(nml_unit)
+  read(nml_unit, nml=phys_diag_switches)
+
+  if (mynode == 0) then
+     write(6, *) "Diagnostics to be executed in physics"
+     write(6, nml = phys_diag_switches)
+  end if
+  
+  rewind(nml_unit)
+  read(nml_unit, nml=pbl_diag_switches)
+
+  if (mynode == 0) then
+     write(6, *) "Planetary boundary layer diagnostics to be executed in physics"
+     write(6, nml = pbl_diag_switches)
+  end if
+
+  rewind(nml_unit)
+  read(nml_unit, nml=pbl_diag_param)
+
+  if (mynode == 0) then
+     write(6, *) "Parameters for PBL diagnostics to be executed in physics"
+     write(6, nml = pbl_diag_param)
+  end if
+
+  !Derived parameters
+  i_pbl = size(z_pbl)
+
+  ! Diagnostic switches
+  self%switch_pbl_diag             = switch_pbl_diag
+  
+  ! Planatary boundary layer switches
+  self%switch_pbl_diag_heights     = switch_pbl_diag_heights
+  self%switch_pbl_diag_gust        = switch_pbl_diag_gust
+
+  ! Planatary boundary layer parameters
+  self%z_pbl                    = z_pbl
+  self%i_pbl                    = i_pbl
+
+end subroutine initialize_phys_diag
+
+
+
 subroutine initialize_config( self, nml_unit, mynode )
   class(phys_config_type), intent(inout) :: self
   integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist

@@ -38,6 +38,10 @@
        return
     end if
 
+    !
+    ! * Read CSLM (Lake) nudging parameters
+    call init_relax_cslm_param(phys_parm_iu, mynode)
+
     ! Initialize various interval parameters
     incd = 1
     icsw = 3600

@@ -63,8 +63,8 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
     if (lkiceh(i) <= 0.0) then
       tc1 = t0(i) - tfrez
       tc2 = tlak(i,1) - tfrez
-      call eqnst(xxx,rho1,tc1,0.05)
-      call eqnst(xxx,rho2,tc2,0.5)
+      call eqnst(xxx,rho1,tc1,delskin)
+      call eqnst(xxx,rho2,tc2,delzlk)
       if (rho1 > rho2) then
         tbar = ((delskin * rho1 * t0(i)) + (delzlk * rho2 * tlak(i,1)))/ &
                ((delskin * rho1) + (delzlk * rho2))

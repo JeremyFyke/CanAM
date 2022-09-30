@@ -437,7 +437,7 @@
   call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,  &
                     qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
-                    uref, vref, tsrow, qsrow, zref, zref, pressg,               &
+                    uref, vref, tsrow, qsrow, zref, zref, pressg, dlonrow,      &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                     pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
                     radj, reff0_land, jlat, islfd, izref, ials, &

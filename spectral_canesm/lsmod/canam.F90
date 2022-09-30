@@ -602,6 +602,7 @@ program canam
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
   use sdet_mod,    only : sdet4
+  use relax_cslm_param_defs, only : relax_lake
   implicit none
 
   integer, intent(in) :: intsize
@@ -792,6 +793,10 @@ program canam
   real :: xsfx
   real :: xtvi
   integer :: chksum_file_unit !<
+
+  integer :: ind1_cslm, ind2_cslm, ind3_cslm ! !< indices of time endpoints of lake input reference data for time interpolation
+  integer :: cslm_kount_re !<  kount value of next read of cslm nudging reference data
+  integer :: cslm_kchunk !< number of timesteps between reads of cslm reference nudging data
 
 #ifdef with_COUPLED_
 !
@@ -1956,6 +1961,12 @@ program canam
                   pm,     cm,     tm,    esm,                                  &
                   ps,    psm,   phis,   trac,   tracm)
 
+    ind1_cslm=0
+    ind2_cslm=0
+    ind3_cslm=0
+    call getggbx(llakpak, nc4to8("LLAK"), &
+                 -iorelax_cslm_llak_scale, lonsl+1, nlat, -1, -1, gll)
+
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
                 pmb,cmb,tmb,esmb,psmb,tracmb, &
@@ -2363,6 +2374,11 @@ program canam
         rseedpak(i,l)  = real(iseedpak)
       end do ! i
     end do  ! l
+    !
+    if (relax_lake /= 0) then
+       call cslm_relax_setup(kount, ind1_cslm, ind2_cslm, ind3_cslm, &
+                             gll, cslm_kchunk, cslm_kount_re)
+    end if
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires

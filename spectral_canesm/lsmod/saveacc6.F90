@@ -121,6 +121,7 @@
   use phys_parm_defs,   only : switch_gas_chem
   use agcm_types_mod,   only : phys_options
   use em_scenarios_defs, only : ivtau
+  use relax_cslm_param_defs, only : relax_lake
 
   implicit none
   integer, intent(in)    :: ijpak
@@ -1108,6 +1109,14 @@
           hmflpak=0.
           pilpak =0.
           qflpak =0.
+    end if
+!
+!         * accumulated fields.
+!
+    if (relax_lake == 1) then
+       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), &
+	              1, gll, wrks)
+       laksbc_pak=0.
     end if
 
     if (phys_options%xtraconv) then

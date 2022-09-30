@@ -92,6 +92,13 @@
   integer, parameter :: iorelax_sic  =  42   ! sic reference
   integer, parameter :: iorelax_sss  =  43   ! sss reference
 
+  ! Lake nudging
+  integer :: iorelax_cslm_tref      ! unit number of lake temp reference
+  integer :: iorelax_cslm_iref      ! unit number of lake ice reference
+  integer :: iorelax_cslm_sbc        ! unit number of skin layer lake bias correction
+  integer :: iorelax_cslm_amsk      ! unit number of weight applied to lake nudging
+  integer :: iorelax_cslm_llak_scale     ! unit number of scaled LLAK
+
   ! if defined gaschem
   integer, parameter :: nujtab1  = 28
   integer, parameter :: nujtab2  = 29
@@ -210,6 +217,9 @@
       end if
    end if
   !
+  ! * Read CSLM (Lake) nudging parameters
+   call init_relax_cslm_param(phys_parm_iu, mynode)
+  !
   !     * read/intiialize the site information if necessary
   !
    call init_cf_sites(mynode, agcm_options%cf_sites)
@@ -224,6 +234,8 @@
    use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
+   use relax_cslm_param_defs, only : relax_lake
+
    implicit none
 
    integer, intent(in)  :: mynode
@@ -353,6 +365,20 @@
       end if
     end if
   !
+  if (relax_lake == 1) then
+     iorelax_cslm_tref=newunit(0) ! lake temp reference
+     open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED')
+     iorelax_cslm_iref=newunit(0) ! lake ice reference
+     open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED')
+     iorelax_cslm_amsk=newunit(0) ! weight applied to lake nudging
+     open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED')
+  else if(relax_lake == 2) then
+     iorelax_cslm_sbc=newunit(0) ! lake skin-layer bias correction
+     open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED')
+  end if
+  iorelax_cslm_llak_scale=newunit(0)
+  open(iorelax_cslm_llak_scale,file = 'LAKEPARAM',form = 'UNFORMATTED')
+
   ! Create the 'TRACERS_INFO' output file
    if (mynode == 0) then
       tracers_info_ou=newunit(0)

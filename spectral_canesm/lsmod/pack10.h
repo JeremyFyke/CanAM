@@ -939,6 +939,8 @@
       luimpak(ioff+i) = phys_arrays%luimrow(i)
       luinpak(ioff+i) = phys_arrays%luinrow(i)
       lzicpak(ioff+i) = phys_arrays%lzicrow(i)
+
+      laksbc_pak(ioff+i) = phys_arrays%laksbc_row(i)
     end do
     if (phys_options%cslm) then
        do i=il1,il2

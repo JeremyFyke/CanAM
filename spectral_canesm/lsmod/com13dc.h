@@ -64,14 +64,6 @@ common /grd/ psdpgd (ilg_td)
 common /grd/ ugd    (ilg_td,ilev),vgd    (ilg_td,ilev)
 common /grd/ psdlgd (ilg_td)
 !$omp threadprivate (/grd/)
-!
-!     * the fields "DSGJ" and "DSHJ" are used in both the physics
-!     * and non-linear dynamics.
-!
-common /gr1/ dsgj (idlm), dshj (idlm), dlnsgj(idlm)
-common /gr1/ d1sgj(idlm), a1sgj(idlm), b1sgj (idlm)
-common /gr1/ d2sgj(idlm), a2sgj(idlm), b2sgj (idlm)
-!$omp threadprivate (/gr1/)
 !=====================================================================
 !> \file
 !> This is an example of adding text at the end of the routine.

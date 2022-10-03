@@ -609,24 +609,13 @@ program canam
   integer, intent(in) :: mynode
   integer, intent(in) :: nnode
 
-  real :: acg
-  real :: ach
-  real :: ag
-  real :: ah
   real :: alfmod
   real :: asq
   real :: avgps
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
   real :: bwgkt
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
-  real :: d2b
   real :: day
-  real :: db
   real :: delta_lon
   real :: deltc
   real :: disc
@@ -763,7 +752,6 @@ program canam
   real :: psref
   real :: ptmin
   real :: ptoit
-  real :: qfso
   real :: qfsot
   real :: r2d
   real :: ratio
@@ -777,20 +765,13 @@ program canam
   real :: secm2
   real :: secm3
   real :: secm4
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
   real :: tficq
-  real :: tracna
   real :: tref
   real :: trigs
   real :: trigsd
   real :: twodti
   real :: txlco2
   real :: wlxaccum
-  real :: xsfx
-  real :: xtvi
   integer :: chksum_file_unit !<
 
 #ifdef with_COUPLED_
@@ -913,6 +894,43 @@ program canam
   !     * get fields.
   !
 #include "com15i.h"
+!
+!     * various fields associated to the vertical dicretization.
+!
+  real, dimension(ilev) :: acg
+  real, dimension(ilev) :: ach
+  real, dimension(ilev) :: ag
+  real, dimension(ilev) :: ah
+  real, dimension(ilev) :: bcg
+  real, dimension(ilev) :: bch
+  real, dimension(ilev) :: bg
+  real, dimension(ilev) :: bh
+  real, dimension(ilev) :: d2b
+  real, dimension(ilev) :: db
+  real, dimension(ilev) :: sg
+  real, dimension(ilev) :: sgb
+  real, dimension(ilev) :: sh
+  real, dimension(ilev) :: shb
+  common /vertcd/ sgb, shb, sg , sh
+  common /vertcd/ acg, bcg, ach, bch
+  common /vertcd/ ag , ah , bg , bh
+  common /vertcd/ db , d2b
+  !====================================================================
+  !     * transforms and implicit arrays.  alp=(la+lm), ai=(nsmax*ilev)
+  !
+  real*8, dimension(nlat,  iram) :: alp !<
+  real*8, dimension(nlat,  iram) :: dalp !<
+  real*8, dimension(nlat,  iram) :: delalp !<
+  real*8, dimension(iram)        :: epsi !<
+  real*8, dimension(nlatd, iram) :: alpd !<
+  real*8, dimension(nlatd, iram) :: dalpd !<
+  real*8, dimension(nlatd, iram) :: delalpd !<
+  real*8, dimension(nlat,  iram) :: alpx !<
+  real*8, dimension(nlat,  iram) :: dalpx !<
+  real*8, dimension(nlat,  iram) :: delalpx !<
+  real*8, dimension(nlatd, iram) :: alpdx !<
+  real*8, dimension(nlatd, iram) :: dalpdx !<
+  real*8, dimension(nlatd, iram) :: delalpdx !<
   !
   !     * Arrays for tracer conservation (itrvar/="   Q").
   !
@@ -1182,22 +1200,6 @@ program canam
   integer*4 , dimension(0:12) :: addr !<
   integer*4 , dimension(0:12) :: mpityp !<
 
-  type xfer_t
-    sequence
-    real, dimension(ilev,ntask_p) :: tficqj !<
-    real, dimension(ilev,7,ntask_p) :: totenerj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
-    real, dimension(ilev,ntask_p) :: qmomj !<
-    real, dimension(ilev,ntask_p) :: scalj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
-    real, dimension(ntask_p) :: bwgk !<
-    real, dimension(ntask_p) :: qfso !<
-    real, dimension(ntrac,ntask_p) :: xsfx !<
-    real, dimension(ntrac,ntask_p) :: xtvi !<
-  end type xfer_t
   real*8 , dimension(ntrac) :: xsfxt !<
   real*8 , dimension(ntrac) :: xsfxtc !<
   real*8 , dimension(ntrac) :: xtvit !<
@@ -1205,8 +1207,136 @@ program canam
   real*8 , dimension(ntrac) :: xsfxcorr !<
   common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
 
-  type (xfer_t), pointer :: xfer, xf_ptr
+  type (xfer_t) :: xfer
+  type (xfer_t), pointer :: xf_ptr
   type (xfer_t), pointer :: totxfer(:)
+  !
+  !     * gaussian fields (physics grid).
+  !
+  !     * these are complete sets.
+  !
+  real*8 :: sla   (nlat) !<
+  real*8 :: cla   (nlat) !<
+  real*8 :: wla   (nlat) !<
+  real*8 :: wocsla(nlat) !<
+  real*8 :: radla (nlat) !<
+  common /gaus/ sla
+  common /gaus/ cla
+  common /gaus/ wla
+  common /gaus/ wocsla
+  common /gaus/ radla
+  !
+  real*8 :: slda   (nlatd) !<
+  real*8 :: clda   (nlatd) !<
+  real*8 :: wlda   (nlatd) !<
+  real*8 :: wocslda(nlatd) !<
+  real*8 :: radlda (nlatd) !<
+  common /gaus/ slda
+  common /gaus/ clda
+  common /gaus/ wlda
+  common /gaus/ wocslda
+  common /gaus/ radlda
+  !
+  real*8 :: slx   (nlat) !<
+  real*8 :: clx   (nlat) !<
+  real*8 :: wlx   (nlat) !<
+  real*8 :: wocslx(nlat) !<
+  real*8 :: radlx (nlat) !<
+  common /gaus/ slx
+  common /gaus/ clx
+  common /gaus/ wlx
+  common /gaus/ wocslx
+  common /gaus/ radlx
+  !
+  real*8 :: sldx   (nlatd) !<
+  real*8 :: cldx   (nlatd) !<
+  real*8 :: wldx   (nlatd) !<
+  real*8 :: wocsldx(nlatd) !<
+  real*8 :: radldx (nlatd) !<
+  common /gaus/ sldx
+  common /gaus/ cldx
+  common /gaus/ wldx
+  common /gaus/ wocsldx
+  common /gaus/ radldx
+  !
+  !     * these are defined locally on each node.
+  !
+  real*8 :: sl   (nlatj,ntask_tp) !<
+  real*8 :: cl   (nlatj,ntask_tp) !<
+  real*8 :: wl   (nlatj,ntask_tp) !<
+  real*8 :: wocsl(nlatj,ntask_tp) !<
+  real*8 :: radl (nlatj,ntask_tp) !<
+  common /gaus/ sl
+  common /gaus/ cl
+  common /gaus/ wl
+  common /gaus/ wocsl
+  common /gaus/ radl
+  !
+  real*8 :: sld   (nlatjd,ntask_td) !<
+  real*8 :: cld   (nlatjd,ntask_td) !<
+  real*8 :: wld   (nlatjd,ntask_td) !<
+  real*8 :: wocsld(nlatjd,ntask_td) !<
+  real*8 :: radld (nlatjd,ntask_td) !<
+  common /gaus/ sld
+  common /gaus/ cld
+  common /gaus/ wld
+  common /gaus/ wocsld
+  common /gaus/ radld
+
+  real*8 :: radbu (nlatj,ntask_tp) !<
+  real*8 :: radbd (nlatj,ntask_tp) !<
+  real*8 :: radbxu(nlat)           !<
+  real*8 :: radbxd(nlat)           !<
+  real*8 :: radbx (nlat + 1)       !<
+  common /gaus/ radbu
+  common /gaus/ radbd
+  common /gaus/ radbxu
+  common /gaus/ radbxd
+  common /gaus/ radbx
+  !
+  !     * complex :: spectral arrays.
+  !
+  complex, dimension(la) :: phis
+  complex, dimension(rl) :: tt
+  complex, dimension(rs) :: est
+  complex, dimension(rl,ntraca) :: tract
+  complex, dimension(rl) :: pt
+  complex, dimension(rl) :: ct
+  complex, dimension(la) :: pst
+  complex, dimension(la) :: press
+  complex, dimension(la) :: ps
+  complex, dimension(rl) :: p
+  complex, dimension(rl) :: c
+  complex, dimension(rl) :: t
+  complex, dimension(rs) :: es
+  complex, dimension(rl,ntraca) :: trac
+  common /sp/ phis
+  common /sp/ tt   ,est
+  common /sp/ tract
+  common /sp/ pt   ,ct
+  common /sp/ pst
+  common /sp/ press
+  common /sp/ ps
+  common /sp/ p    ,c
+  common /sp/ t    ,es
+  common /sp/ trac
+  !
+  !====================================================================
+  !     * arrays used to hold intermediate values of transforms.
+  !     * "SPEC1" is filled prior to forward legendre transform loops.
+  !
+  !     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
+  !     * part of the transform process.
+  !
+  !     * "WRKT" is work space used in swapping routines.
+  !
+  complex, dimension(3 * ilev + levs + 1 + ntraca * ilev,la) :: spec1 !<
+  complex, dimension(2 * ilev,la)                            :: spec2 !<
+  complex, dimension((la + 1) * (3 * ilev + levs + 2 + ntraca * ilev)) :: wrkt !<
+  !
+  !     * tracna - two time-level storage of non-advected tracers on the grid.
+  !
+  real, dimension(ip0j * ilev * ntracn + 1,2) :: tracna
   !
   !     * lvect controls vectorization of transforms across variables.
   !     * envelop indicates whether envelope orography field is to be used
@@ -1235,7 +1365,6 @@ program canam
   real(kind=8) , dimension(nlat) :: gauss_wgt !<
   real(kind=8) , dimension(lonsl,nlat) :: cell_area !<
   real(kind=8), parameter :: earth_radius = 6.37122e6 !<
-
   !
   !     * time filter coefficients.
   !
@@ -1490,8 +1619,6 @@ program canam
   !     * so the right thing will happen when mpi/no-mpi.
   !
   allocate(totxfer(nnode))
-  xfer => totxfer(1)
-  if (nnode > 1) allocate(xfer)
 
   if (phys_options%mam) then
      tref = 1500.00
@@ -2565,36 +2692,35 @@ program canam
     !
     ! * Initialize convective counters, global amount of fixer and
     ! * the so-called energetics. This is done in 2 steps.
-    !
-    ! * Initialization of the private (for each latitude set (task)) accumulators.
+    ! * Initialization of the accumulators for each latitude set (task).
     !
     do j = 1, ntask_p
-      bwgk(j) = 0.
-      qfso(j) = 0.
+      xfer % bwgk(j) = 0.
+      xfer % qfso(j) = 0.
       !
       do l = 1, ilev
-        tficqj  (l,j)  =0.
-        totenerj(l,1,j)=0.
-        totenerj(l,2,j)=0.
-        totenerj(l,3,j)=0.
-        totenerj(l,4,j)=0.
-        totenerj(l,5,j)=0.
-        totenerj(l,6,j)=0.
-        totenerj(l,7,j)=0.
-        qmomj(l,j)     =0.
-        scalj(l,j)     =0.
+        xfer % tficqj  (l,j)  =0.
+        xfer % totenerj(l,1,j)=0.
+        xfer % totenerj(l,2,j)=0.
+        xfer % totenerj(l,3,j)=0.
+        xfer % totenerj(l,4,j)=0.
+        xfer % totenerj(l,5,j)=0.
+        xfer % totenerj(l,6,j)=0.
+        xfer % totenerj(l,7,j)=0.
+        xfer % qmomj(l,j)     =0.
+        xfer % scalj(l,j)     =0.
       end do ! loop 234
       !
       do n=1,ntrac
         do l=1,ilev
-          tficxj (l,n,j)=0.
-          tphsxj (l,n,j)=0.
-          tracolj(l,n,j)=0.
-          tmomj  (l,n,j)=0.
-          tscalj (l,n,j)=0.
+          xfer % tficxj (l,n,j)=0.
+          xfer % tphsxj (l,n,j)=0.
+          xfer % tracolj(l,n,j)=0.
+          xfer % tmomj  (l,n,j)=0.
+          xfer % tscalj (l,n,j)=0.
         end do ! loop 235
-        xsfx(n,j)=0.
-        xtvi(n,j)=0.
+        xfer % xsfx(n,j)=0.
+        xfer % xtvi(n,j)=0.
       end do ! loop 236
       !
     end do ! loop 237
@@ -2727,12 +2853,13 @@ program canam
 #ifndef with_MPI_
                     four1d,    nlevi, &
 #endif
-                    itrspec,  ntrspec, alfmod, &
+                    itrspec,  ntrspec, alfmod, len_maxd, &
+                    ag, ah, bg, bh, db, d2b, &
 #ifdef with_MPI_
-                    fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
+                    fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3, cld)
 #endif
 #ifndef with_MPI_
-                    fourd1,   fourd2,  fourd3,   nlevo1,  nlevo2,  nlevo3)
+                    fourd1,   fourd2,  fourd3,   nlevo1,  nlevo2,  nlevo3, cld)
 #endif
 
     end do
@@ -3014,17 +3141,16 @@ program canam
                      four1p,    nlevi, &
 #endif
                      envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
-                     ntrspec, inp,  ivtau, &
+                     tracna, ntrspec, inp,  ivtau, &
                      kount,    gmt,     day,     dt, &
-                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                     tscalj, scalj, &
+                     xfer, ag, ah, bg, bh, acg, ach, bcg, bch, db, &
 #ifdef with_MPI_
                      fourp1j, &
 #endif
 #ifndef with_MPI_
                      fourp1, &
 #endif
-                     nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
+                     nlevop, len_maxp, physici_entry_checkpoint, physici_exit_checkpoint)
 
        if (phys_options%use_cosp) then
           call deallocate_cosp_acc_arrays()
@@ -3126,36 +3252,6 @@ program canam
     !     * using mpi_allgather to perform the same calculation on all nodes
     !     * in the same order.
     !
-    do j = 1, ntask_p
-      xfer % bwgk(j)  = bwgk(j)
-      xfer % qfso(j)  = qfso(j)
-      !
-      do l=1,ilev
-        xfer % totenerj(l,1,j) = totenerj(l,1,j)
-        xfer % totenerj(l,2,j) = totenerj(l,2,j)
-        xfer % totenerj(l,3,j) = totenerj(l,3,j)
-        xfer % totenerj(l,4,j) = totenerj(l,4,j)
-        xfer % totenerj(l,5,j) = totenerj(l,5,j)
-        xfer % totenerj(l,6,j) = totenerj(l,6,j)
-        xfer % totenerj(l,7,j) = totenerj(l,7,j)
-        xfer % tficqj  (l,j)   = tficqj  (l,j)
-        xfer % qmomj   (l,j)   = qmomj   (l,j)
-        xfer % scalj   (l,j)   = scalj   (l,j)
-      end do
-      !
-      do n=1,ntrac
-        do l=1,ilev
-          xfer % tracolj(l,n,j) = tracolj(l,n,j)
-          xfer % tmomj  (l,n,j) = tmomj  (l,n,j)
-          xfer % tscalj (l,n,j) = tscalj (l,n,j)
-          xfer % tficxj (l,n,j) = tficxj (l,n,j)
-          xfer % tphsxj (l,n,j) = tphsxj (l,n,j)
-        end do
-        xfer % xsfx(n,j)  = xsfx(n,j)
-        xfer % xtvi(n,j)  = xtvi(n,j)
-      end do
-    end do
-
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
        w1_savener = timer(date_time)

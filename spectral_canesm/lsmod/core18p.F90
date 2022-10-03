@@ -17,10 +17,10 @@ contains
 
 subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
                     envelop, alfmod, il1,    il2,  il1z, il2z, lev, &
-                    ntrspec,  inp, ivtau, &
+                    tracna, ntrspec,  inp, ivtau, &
                     kount,    gmt,     day,     dt, &
-                    totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                    tscalj, scalj, fourp1,  nlevo, &
+                    xfer, ag, ah, bg, bh, acg, ach, bcg, bch, db, &
+                    fourp1,  nlevo, len_maxp, &
                     physici_entry_checkpoint, physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -192,16 +192,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !            ***  output  arguments ***
   !                 -----------------
-  !     * totenerj : real     : array used to hold partial contribution of
+  !     * xfer     : real     : array used to hold partial contribution of
   !     *                       the current latitude set (j) to global mean
-  !     *                       energetics store in totener.
-  !     * tficqj   : real     : use in a similar fashion than totenerj but for
-  !     *                       moisture conservation.
-  !     * tracolj  : real     : like totenerj but for tracers.
-  !     * tficxj   : real     : like tficqj but for tracers.
-  !     * tphsxj  : real     : like tficxj but (for tracers) represents
-  !     *                       physics sources/sinks and used in
-  !     *                       correction (qhyb).
+  !     *                       energetics, moisture/tracer conservation.
   !     *
   !     * fourp1   : real     : fourier components of variable set #1
   !     *                       for this node latitude set (size
@@ -244,6 +237,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer, intent(in) :: joffz
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: len_maxp
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
   integer, intent(in) :: ntrspec
@@ -256,24 +250,29 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
   !
+  !     * tracna - two time-level storage of non-advected tracers on the grid.
+  !
+  real, intent(inout), dimension(ip0j * ilev * ntracn + 1,2) :: tracna
+  !
+  !     * various fields associated to the vertical dicretization.
+  !
+  real, intent(in), dimension(ilev) :: ag
+  real, intent(in), dimension(ilev) :: ah
+  real, intent(in), dimension(ilev) :: bg
+  real, intent(in), dimension(ilev) :: bh
+  real, intent(in), dimension(ilev) :: acg
+  real, intent(in), dimension(ilev) :: ach
+  real, intent(in), dimension(ilev) :: bcg
+  real, intent(in), dimension(ilev) :: bch
+  real, intent(in), dimension(ilev) :: db
+  !
   !     * logical :: switches.
   !
   logical, intent(in) :: envelop !<
 !
-  real :: acg
-  real :: ach
   real :: afact
-  real :: ag
-  real :: ah
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
   real :: cg
   real :: const
-  real :: d2b
-  real :: db
   real :: disc
   real :: dises
   real :: disp
@@ -317,10 +316,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer :: jlatpr
   integer :: l
   integer :: lay
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
   integer :: levsx
   integer :: lonslx
   integer :: lrlmt
@@ -337,21 +332,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: psdpg
   real :: pstg
   real :: ptoit
-  real :: qfso
   real :: qold
   real :: rcdt
   real :: savemon
   real :: saverad
   real :: scrit
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
   real :: tctoff
   real :: tendfac
   real :: tg
   real :: tracg
-  real :: tracna
   real :: tractg
   real :: trigs
   real :: trigsd
@@ -362,28 +351,13 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: vtg
   real :: wx
   real :: xold
-  real :: xsfx
-  real :: xtvi
-  !
-  !     * dynamic memory pointer for scratch array "SC".
-  !
-  real, allocatable, dimension(:) :: sc !<
 
 #include "com15i.h"
 #include "com15pg.h"
   !
   !     * i/o accumulation arrays.
   !
-  real, intent(in), dimension(ilev,ntask_p) :: qmomj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tmomj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntask_p) :: scalj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tscalj !< Variable description\f$[units]\f$
-
-  real, intent(in), dimension(ilev,7,ntask_p) :: totenerj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tracolj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntask_p) :: tficqj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tficxj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tphsxj !< Variable description\f$[units]\f$
+  type(xfer_t), intent(inout) :: xfer
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -400,6 +374,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !==================================================================
   !
   !     * local internal work arrays:
+  !
+  !     * dynamic memory pointer for scratch array "SC".
+  !
+  real, dimension(len_maxp) :: sc !<
   !
   !     * wtracg and wtracg are added some grid point work arrays
   !     * to combine advected and non-advected tracers.
@@ -496,10 +474,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   vtg(1:ilg, 1:ilev)          = 0.0
   estg(1:ilg, 1:levs)          = 0.0
   wtractg(1:ilg, 1:ilev, 1:ntrac) = 0.0
-  !
-  !     * get memory dynamically for the scratch array "SC".
-  !
-  allocate(sc(len_maxp))
   !
   !     * compute grid point values from spectral coeff.
   !     * convert wind images to real :: winds for physics and dynamics.
@@ -1018,25 +992,26 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   ! * finally, compute contributions to global integrals for this pass.
   !
-  call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_arrays%qwf0rol,scalj(1,j), &
-               tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
+  call enerqx4(xfer%totenerj(1,4,j), xfer%qmomj(1,j), phys_arrays%qwf0rol, &
+               xfer%scalj(1,j), xfer%tracolj (1,1,j), xfer%tmomj(1,1,j),   &
+               phys_arrays%xwf0rol, xfer%tscalj(1,1,j),        &
                xorow, itrac, ntrac, iten, qorow, pressg, iqen, &
                dshj, il1, il2, ilg, ilev, lonsl, wj)
 
-  call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
-               totenerj(1,5,j),totenerj(1,6,j), &
-               tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
-               tr_xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
-               pg,cg,tg,ug,vg,pressg, &
-               moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
+  call ener9  (xfer%totenerj(1,1,j), xfer%totenerj(1,2,j), xfer%totenerj(1,3,j), &
+               xfer%totenerj(1,5,j), xfer%totenerj(1,6,j),               &
+               xfer%tficxj(1,1,j), xfer%tphsxj(1,1,j), xaddrol, xtg,     &
+               tr_xref, itrac, ntrac, itrvar, xfer%tficqj(1,j), qaddrol, &
+               pg, cg, tg, ug, vg, pressg, &
+               moist, dsgj, dshj, ilg, lonp, ilev, lonsl, wj, sc(ie(1))  )
   !
   ! * Do quadrature for bwgk and qfso. fractions in
   ! * quadrature for lakes fresh water conservation.
   !
   do il = 1,lonp
     wx      = 0.5 * wj(il)/real(lonsl)
-    bwgk(j) = bwgk(j) + wx * phys_arrays%bwgkrol(il) * phys_arrays%farerot(il,iulak)
-    qfso(j) = qfso(j) + wx * phys_arrays%qfsorol(il) * phys_arrays%farerot(il,iowat)
+    xfer%bwgk(j) = xfer%bwgk(j) + wx * phys_arrays%bwgkrol(il) * phys_arrays%farerot(il,iulak)
+    xfer%qfso(j) = xfer%qfso(j) + wx * phys_arrays%qfsorol(il) * phys_arrays%farerot(il,iowat)
   end do
   !
   ! * Do quadrature for xsfx and sampled xtvi
@@ -1044,8 +1019,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   do n = 1,ntrac
     do il = 1,lonp
       wx      = 0.5 * wj(il)/real(lonsl)
-      xsfx(n,j) = xsfx(n,j) + wx * phys_arrays%xsfxrow(il,n)
-      xtvi(n,j) = xtvi(n,j) + wx * phys_arrays%xtviros(il,n)
+      xfer%xsfx(n,j) = xfer%xsfx(n,j) + wx * phys_arrays%xsfxrow(il,n)
+      xfer%xtvi(n,j) = xfer%xtvi(n,j) + wx * phys_arrays%xtviros(il,n)
     end do
   end do
   !
@@ -1058,7 +1033,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   call fourb (fourp1,ttg,nlevo, ilh,nlatj,ilat,joff,lmtotal, &
               lonsl,ifax,trigs, sc(ixp(1)),sc(ixp(2)) )
 
-  deallocate(sc)
 !  call phys_arrays_destructor(phys_arrays)
 
   return

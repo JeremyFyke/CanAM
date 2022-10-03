@@ -6,8 +6,9 @@
 
 subroutine core15di(j, joff, &
                     four1d,   nlevi, &
-                    itrspec, ntrspec, alfmod,  &
-                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
+                    itrspec, ntrspec, alfmod, len_maxd, &
+                    ag, ah, bg, bh, db, d2b, &
+                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3, cld)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -84,6 +85,7 @@ subroutine core15di(j, joff, &
   integer, intent(in) :: itrspec
   integer, intent(in) :: j
   integer, intent(in) :: joff
+  integer, intent(in) :: len_maxd
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo1
   integer, intent(in) :: nlevo2
@@ -100,32 +102,21 @@ subroutine core15di(j, joff, &
   !
   real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !
-  real :: a1sgj
-  real :: a2sgj
-  real :: acg
-  real :: ach
-  real :: ag
-  real :: ah
-  real :: b1sgj
-  real :: b2sgj
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
+  real*8, intent(in), dimension(nlatjd,ntask_td) :: cld
+  !
+  real, intent(in), dimension(ilev) :: ag
+  real, intent(in), dimension(ilev) :: ah
+  real, intent(in), dimension(ilev) :: bg
+  real, intent(in), dimension(ilev) :: bh
+  real, intent(in), dimension(ilev) :: d2b
+  real, intent(in), dimension(ilev) :: db
+
   real :: cgd
-  real :: d1sgj
-  real :: d2b
-  real :: d2sgj
-  real :: db
   real :: disc
   real :: dises
   real :: disp
   real :: dist
   real :: disx
-  real :: dlnsgj
-  real :: dsgj
-  real :: dshj
   real :: eg
   real :: esgd
   real :: estgd
@@ -149,10 +140,6 @@ subroutine core15di(j, joff, &
   integer :: jlatpr
   integer :: l
   integer :: lay
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
   integer :: levsx
   integer :: lonslx
   integer :: lrlmt
@@ -167,17 +154,11 @@ subroutine core15di(j, joff, &
   real :: psdpgd
   real :: pstgd
   real :: ptoit
-  real :: qfso
   real :: scrit
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
   real :: sutg
   real :: svtg
   real :: tgd
   real :: tracgd
-  real :: tracna
   real :: tractgd
   real :: trigs
   real :: trigsd
@@ -190,8 +171,6 @@ subroutine core15di(j, joff, &
   real :: vgd
   real :: vtgd
   real :: vtmp
-  real :: xsfx
-  real :: xtvi
   real :: xutg
   real :: xvtg
   !==================================================================
@@ -208,9 +187,19 @@ subroutine core15di(j, joff, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !     * dynamic memory pointer for scratch array "SC".
+  real, dimension(idlm) :: a1sgj
+  real, dimension(idlm) :: a2sgj
+  real, dimension(idlm) :: b1sgj
+  real, dimension(idlm) :: b2sgj
+  real, dimension(idlm) :: d1sgj
+  real, dimension(idlm) :: d2sgj
+  real, dimension(idlm) :: dlnsgj
+  real, dimension(idlm) :: dsgj
+  real, dimension(idlm) :: dshj
 
-  real, allocatable, dimension(:) :: sc !<
+  !     * scratch array "SC".
+
+  real, dimension(len_maxd) :: sc !<
   !
   !     * associated "ROW" vectors for multi-latitude formulation.
   !
@@ -219,9 +208,6 @@ subroutine core15di(j, joff, &
 #include "com15i.h"
 #include "com13dc.h"
   !---------------------------------------------------------------------
-  !     * get memory dynamically for the scratch array "SC".
-
-  allocate(sc(len_maxd))
   !
   !     * calculate cosjd for each point in a multi-latitude formulation.
   !     * this is used for conversion from model <-> real :: winds.
@@ -319,8 +305,6 @@ subroutine core15di(j, joff, &
                  ilhd,nlatjd,ilatd,joff,lmtotal, &
                  lonsld,ifaxd,trigsd, &
                  sc(ixd(1)),sc(ixd(2))               )
-
-  deallocate(sc)
 
   return
 end subroutine core15di

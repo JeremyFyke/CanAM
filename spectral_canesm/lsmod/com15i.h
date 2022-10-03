@@ -69,27 +69,6 @@
 !     * oct 02/01 - m.lazare. previous common deck com13a for multi-tasked s/l
 !     *                       for gcm13a.
 !====================================================================
-  !
-  !     * complex :: spectral arrays.
-  !
-  type spc_t
-    sequence
-    complex, dimension(la) :: phis
-    complex, dimension(rl) :: tt
-    complex, dimension(rs) :: est
-    complex, dimension(rl,ntraca) :: tract
-    complex, dimension(rl) :: pt
-    complex, dimension(rl) :: ct
-    complex, dimension(la) :: pst
-    complex, dimension(la) :: press
-    complex, dimension(la) :: ps
-    complex, dimension(rl) :: p
-    complex, dimension(rl) :: c
-    complex, dimension(rl) :: t
-    complex, dimension(rs) :: es
-    complex, dimension(rl,ntraca) :: trac
-  end type spc_t
-  !
   !====================================================================
   type xfer_t
     sequence

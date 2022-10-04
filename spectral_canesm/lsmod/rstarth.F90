@@ -216,7 +216,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   !
   use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,  only : phys_diag  
+  use agcm_types_mod,  only : phys_diag
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
@@ -227,7 +227,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
 
   use compar
   use sdparm
-  use relax_cslm_param_defs, only : relax_lake, llak_max
+  use relax_cslm_param_defs, only : llak_max
 
   use compak
   use radcons_mod, only : co2_ppm, rmco2
@@ -1033,7 +1033,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       go to 500
     end if
 
-    if (relax_lake /= 0) then
+    if (phys_options%relax_lake /= 0) then
        if(llak_max > 0.) then
           do i=1,ip0j
              llakpak(i)=min(llakpak(i),llak_max)

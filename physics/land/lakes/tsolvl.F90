@@ -9,7 +9,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
                   gzerol,qtransl,htcl,fls,fice,albw,albi, &
                   cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
                   cq1bi,cq2bi,cq3bi,g0, &
-                  nlakmax,ilg,il1,il2,skin_inc,icelim,relax_lake)
+                  nlakmax,ilg,il1,il2,skin_inc,icelim,relax_lake,cslm_mod)
   !======================================================================
   !     * may 30/18 - m.lazare/   - limit kstar to be positive definite
   !     *             m.mackay.     to avoid infrequent crashes.
@@ -87,7 +87,8 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2)
+  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2) \f$[unitless]\f$
+  logical, intent(in) :: cslm_mod !< modified/standard cslm (.true. or .false.) \f$[unitless]\f$
 
   !
   ! ----* internal arrays *----------------------------------------------
@@ -137,13 +138,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
   real :: t_ice, t_water,e0sat_w,e0sat_i,q0sat_w,q0sat_i
   real :: fice_skin,fice_skin_max,qsensb,qevapb,lstarb
   real :: fice_base,fice_base_max
-  integer :: nflg
 
-  if(relax_lake == 0) then
-     nflg=0
-  else 
-     nflg=1
-  endif
   !
   ! ----* local parameter definitions *-------------------------------
   !
@@ -223,8 +218,8 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
       cphch = clhvap
     end if
 
-    if(nflg == 0) then
-       qsens(i) = (1. - fls(i)) * rhoair(i) * sphair * cdh(i) * va(i) * (t0(i) - ta(i)) 
+    if (.not. cslm_mod) then
+       qsens(i) = (1. - fls(i)) * rhoair(i) * sphair * cdh(i) * va(i) * (t0(i) - ta(i))
        e0sat = 611.0 * exp(ca * (t0(i) - tfrez)/(t0(i) - cb))
        q0sat(i) = 0.622 * e0sat/(pres(i) - 0.378 * e0sat)
        evap(i) = (1. - fls(i)) * rhoair(i) * cdh(i) * va(i) * (q0sat(i) - qa(i))
@@ -232,8 +227,8 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
        qevap(i) = (1. - fls(i)) * rhoair(i) * cphch * cdh(i) * va(i) * &
             (q0sat(i) - qa(i))
     else
-       
-       ! the above has been replaced with the following below.  This was done to enable 
+
+       ! the above has been replaced with the following below.  This was done to enable
        qsensb=0.
        qevapb=0.
        if(fice(i) <= 0.001) then ! only water present
@@ -243,15 +238,15 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
           q0sat_w = 0.622 * e0sat_w/(pres(i) - 0.378 * e0sat_w)
           q0sat(i) = q0sat_w
           evap(i) = rhoair(i) * cdh(i) * va(i) * (q0sat_w - qa(i))
-          qevap(i) = rhoair(i) * clhvap * cdh(i) * va(i) * (q0sat_w - qa(i)) 
-          lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i)) 
-       else        
+          qevap(i) = rhoair(i) * clhvap * cdh(i) * va(i) * (q0sat_w - qa(i))
+          lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
+       else
           fice_skin_max=min(icelim,ds)/icelim ! ice fraction at which skin is full of ice
           ! 1.-fice_skin_max - remaining fraction that is open water when skin is full of ice
           fice_skin=min(fice_skin_max,lkiceh(i))/fice_skin_max ! effective ice fraction in skin layer
           t_water=tfrez ! skin water temperature when ice is in skin
           t_ice=(t0(i)-(1.-fice_skin)*t_water)/fice_skin ! ice temperature in skin
-          
+
           if(icebot <= ds) then ! all ice and water resides in skin layer at this time
              qsens(i) = (1.-fice(i))*rhoair(i) * sphair * cdh(i) * va(i) * (t_water - ta(i)) &
                   + fice(i)*(1. - fls(i)) * rhoair(i) * sphair * cdh(i) * va(i) * (t_ice - ta(i))
@@ -265,9 +260,9 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
                   + fice(i)*(1. - fls(i)) * rhoair(i) * cdh(i) * va(i) * (q0sat_i - qa(i))
              qevap(i) = (1.-fice(i))*rhoair(i) * clhvap * cdh(i) * va(i) * (q0sat_w - qa(i)) &
                   + fice(i)*(1. - fls(i)) * rhoair(i) * cphch * cdh(i) * va(i) * (q0sat_i - qa(i))
-!!$           lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i)) 
+!!$           lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
           else ! skin layer is full of ice and any open water is in base layer below skin
-             ! at this time only put sensible and latent from skin weighted by fice into 
+             ! at this time only put sensible and latent from skin weighted by fice into
              ! qsens(i) and qevap(i) so only this portion is seen at surface of skin
              qsens(i) = fice(i)*(1. - fls(i)) * rhoair(i) * sphair * cdh(i) * va(i) * (t_ice - ta(i))
              e0sat_i = 611.0 * exp(ca * (t_ice - tfrez)/(t0(i) - cb))
@@ -283,7 +278,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
              ! use conditions of water below skin for open water evap
              e0sat_w = 611.0 * exp(ca * (t_water - tfrez)/(tlak(i,1) - cb))
              q0sat_w = 0.622 * e0sat_w/(pres(i) - 0.378 * e0sat_w)
-             
+
              ! put full evap into evap(i)
              evap(i) = (1.-fice(i))*rhoair(i) * cdh(i) * va(i) * (q0sat_w - qa(i)) &
                   + fice(i)*(1. - fls(i)) * rhoair(i) * cdh(i) * va(i) * (q0sat_i - qa(i))
@@ -300,7 +295,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
     ! glak is thermal flux at base of skin.  thermal conductivity based
     ! on weighted average for water and ice if ice present in layer
     !
-    if(nflg == 0) then
+    if(relax_lake == 0) then
        lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
     else
        lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i)) &
@@ -318,9 +313,9 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
       glak(i) = ( - 2.0 * tcw/(dz + ds)) * (tlak(i,1) - t0(i))
     end if
     !-----net energy flux into skin (w/m2)
-    if(nflg == 1) glak(i)=glak(i)- qsensb - qevapb ! add in sens/latent heat flux over open water portion from base layer if it exists 
+    if (cslm_mod) glak(i)=glak(i)- qsensb - qevapb ! add in sens/latent heat flux over open water portion from base layer if it exists
     eskin = g0(i) - glak(i) ! heat into/out of skin
-    if(nflg == 1) then
+    if (cslm_mod) then
        qsens(i)=qsens(i)+qsensb ! get total qsens for mixed layer calc
        qevap(i)=qevap(i)+qevapb ! get total qevap for mixed layer calc
     endif

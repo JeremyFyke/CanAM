@@ -4,9 +4,9 @@
 !! John Scinocca
 !
 
-subroutine init_relax_cslm_param(phys_parm_iu, mynode)
+subroutine init_relax_cslm_param(nml_iu, mynode)
   !***********************************************************************
-  ! read cslm relaxation parameter values from a file named phys_parm
+  ! read cslm relaxation parameter values from the model input namelist file
   !
   ! input
   !   integer*4 :: mynode  ...mpi node (used to restrict i/o to node 0)
@@ -19,7 +19,7 @@ subroutine init_relax_cslm_param(phys_parm_iu, mynode)
 
   !--- input
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
-  integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
+  integer,   intent(in) :: nml_iu !< Input namelist file unit number\f$[unit-less]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -37,19 +37,19 @@ subroutine init_relax_cslm_param(phys_parm_iu, mynode)
   !-----------------------------------------------------------------------
   !--- set the relaxation parameter defaults
 
-  relax_lake=0 ! lake nudging active
+  lake_param=0 ! 0 - use lake parameters in restart, 1 - read in new set, 2 - read in just LLAK (scaled)
   iperiod_lake_cor=24 ! lake nudging/bc cycle [hr] - ie how often to read in the bias correction data
   lake_ref_year=2004 ! time stamp of repeated reference year of lake data
-  
+
   tau_lake_sref=24.  ! lake skin-layer relaxation time scale [hr]
-  tau_lake_bref=24.  ! lake base-layer relaxation time scale [hr] 
+  tau_lake_bref=24.  ! lake base-layer relaxation time scale [hr]
   ithresh=0.05 ! ice threshold below which which reference temperature is set to tfrez
   llak_max=0. ! if llak_max > 0., llak=min(llak,llak_max).  unaltered otherwise
 
   !--- read relaxation parameters from a namelist
 
-  rewind(phys_parm_iu)
-  read(phys_parm_iu,nml=relax_cslm_param)
+  rewind(nml_iu)
+  read(nml_iu, nml=relax_cslm_param)
   !        close(iu)
   if (mynode==0) then
     write(6,*)' '

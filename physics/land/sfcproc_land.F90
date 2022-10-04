@@ -113,11 +113,11 @@
   real, intent(out), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
-  real, intent(out),   dimension(ilg,icanp1) :: fcanrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,icanp1) :: fcanrow !< Variable description\f$[units]\f$
 
-  real, intent(out),   dimension(ilg,im,nbs) :: lfsdbrot !<
-  real, intent(out),   dimension(ilg,im,nbs) :: lfsfbrot !<
-  real, intent(out),   dimension(ilg,im,nbs) :: lfssbrot !<
+  real, intent(in),  dimension(ilg,im,nbs) :: lfsdbrot !<
+  real, intent(in),  dimension(ilg,im,nbs) :: lfsfbrot !<
+  real, intent(in),  dimension(ilg,im,nbs) :: lfssbrot !<
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, intent(inout), dimension(ilg,nvdep) :: vddprox

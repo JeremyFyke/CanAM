@@ -38,7 +38,7 @@
 
     !
     ! * Read CSLM (Lake) nudging parameters
-    call init_relax_cslm_param(phys_parm_iu, mynode)
+    call init_relax_cslm_param(unf, mynode)
 
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)

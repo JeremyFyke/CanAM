@@ -572,7 +572,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   use psizes_19
   use times_mod,   only : delt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
-  use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
+  use intervals,   only : lcsw, lclw, lscosp, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag

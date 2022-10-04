@@ -3,30 +3,29 @@
 !!
 !! @author John Scinocca
 !
-subroutine cslm_relax_setup(kount, ind1, ind2, ind3, work_io, kchunk, kount_re)
+subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake)
 
   use times_mod, only : delt
   use psizes_19, only : ip0j, ngll, lonsl, nlat, ilat
-  use compak,    only : tref_pak, ifracref_pak, laksbc_pak, amsk_pak
+  use compak,    only : tref_pak, ifracref_pak, laksbc_pak, amsk_pak, &
+                        llakpak, hlakpak, blakpak
   use comopen,   only : iorelax_cslm_amsk, iorelax_cslm_iref, &
-                        iorelax_cslm_sbc, iorelax_cslm_tref
-  use relax_cslm_param_defs, only : relax_lake, iperiod_lake_cor, &
-                                    lake_ref_year
-! relax_lake - 1 relaxation, 2 bias correction, 0 return
+                        iorelax_cslm_sbc, iorelax_cslm_tref,iorelax_cslm_param
+  use relax_cslm_param_defs, only : iperiod_lake_cor, lake_ref_year, lake_param, &
+                                    kchunk, kount_re => cslm_kount_re, &
+                                    ind1 => ind1_cslm, ind2 => ind2_cslm, ind3 => ind3_cslm
 ! iperiod_lake_cor - time in hours between lake reference data saves
 ! lake_ref_year - year timestamp of repeated annual cycle in lake reference data file
   implicit none
 
   integer, intent(in)    :: kount !< timestep number [-]
-  integer, intent(inout) :: ind1,ind2,ind3 !< indices of time endpoints of input data for time interpolation [-]
-  integer, intent (inout) :: kchunk !< number of timesteps between reads
-  integer, intent (inout) :: kount_re !< kount value of next read
+  integer, intent(in)    :: relax_lake !< Model option: 1 relaxation, 2 bias correction, 0 return
   real, intent (inout), dimension(ngll) :: work_io ! i/o work array
 
 
-  real, dimension(ip0j,2) :: tref_in !< time end points of reference lake teperature  [K]
-  real, dimension(ip0j,2) :: iref_in !< time end points of reference lake ice fraction [%]
-  real, dimension(ip0j,2) :: sbc_in !< time end points of skin layer bias correction [W/m^2]
+  real, intent(inout), dimension(ip0j,2) :: tref_in !< time end points of reference lake teperature  [K]
+  real, intent(inout), dimension(ip0j,2) :: iref_in !< time end points of reference lake ice fraction [%]
+  real, intent(inout), dimension(ip0j,2) :: sbc_in !< time end points of skin layer bias correction [W/m^2]
 
   integer :: i,j !< latitude, longitude indices
   integer :: k
@@ -37,11 +36,25 @@ subroutine cslm_relax_setup(kount, ind1, ind2, ind3, work_io, kchunk, kount_re)
   integer :: ihr,ihrk !< hour
   integer :: iymdh,iymdhk !< time stamp
   integer :: iymd !< time stamp without hour
-  integer :: imn_re !< mon value of extra read upon restarting the model
-  integer :: idy_re !< day value of extra read upon restarting the model
   integer :: tstamp_nohr !< time stamp with no hour
   integer :: nc4to8
   integer :: iflg
+
+! optional read of lake parameters
+  if(lake_param == 1) then
+     call getggbx(hlakpak,nc4to8("LDPT"), &
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+     call getggbx(llakpak,nc4to8("LLAK"), &
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+     call getggbx(blakpak,nc4to8("BLAK"), &
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+  elseif(lake_param == 2) then
+     call getggbx(llakpak,nc4to8("LLAK"), &
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+  endif
+
+! check if lake nudging/bc active
+  if(relax_lake == 0) return
 
 ! nudging should only be applied when model started from a restart not initialization
 ! check for initialization run

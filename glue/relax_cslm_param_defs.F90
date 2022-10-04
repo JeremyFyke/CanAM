@@ -15,20 +15,27 @@ module relax_cslm_param_defs
 
   !--- define defaults.
   implicit none
-  integer :: relax_lake !< 1 - lake nudging active, 2 - bias correction is active, 0 - no correction
+  integer :: lake_param !<  0 - use lake parameters in restart, 1 - read in new set, 2 - read in just LLAK (scaled)
   integer :: iperiod_lake_cor !< how often reference lake data gets read in from files [hr]
-  integer :: iperiod_lake_bc !< how often bias corrected lake data gets read in from files [hr]
-  integer :: lake_ref_year !< the timestamp year of repeated annual cycle reference and bias corrected data [yr]
+  integer :: iperiod_lake_bc  !< how often bias corrected lake data gets read in from files [hr]
+  integer :: lake_ref_year    !< the timestamp year of repeated annual cycle reference and bias corrected data [yr]
   real :: tau_lake_sref ! lake skin-layer relaxation time scale [hr]
-  real :: tau_lake_bref ! lake base-layer relaxation time scale [hr] 
+  real :: tau_lake_bref ! lake base-layer relaxation time scale [hr]
   real :: ithresh !< ice fraction threshold at which to enforce reference temperature = tfrez in nudging
   real :: llak_max !< if llak_max > 0., llak=min(llak,llak_max).  unaltered otherwise
+
+  !< indices of time endpoints of lake input reference data for time interpolation
+  integer :: ind1_cslm = 0
+  integer :: ind2_cslm = 0
+  integer :: ind3_cslm = 0
+  integer :: cslm_kount_re !<  kount value of next read of cslm nudging reference data
+  integer :: kchunk        !< iperiod_lake_cor in model timesteps
 
   !--- namelist used to read in parmsub parameters
   !--- this namelist is read in init_relax_parm_cslm
 
   namelist /relax_cslm_param/ &
-       relax_lake, &
+       lake_param, &
        iperiod_lake_cor, &
        lake_ref_year, &
        tau_lake_sref, &

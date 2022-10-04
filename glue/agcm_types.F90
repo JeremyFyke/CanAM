@@ -16,6 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: ilaun
+   integer :: relax_lake
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -46,6 +47,7 @@ module agcm_types_mod
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
    logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
+   logical :: cslm_mod
    logical :: use_gem
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -328,6 +330,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   integer :: ilaun = 0
+  integer :: relax_lake = 0
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -357,6 +360,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+  logical :: cslm_mod = .false.
 
   logical :: use_gem = .false.
 
@@ -371,7 +375,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem
+    gas_chem, scheme_nogwd, new_duinit, envelop, relax_lake, cslm_mod, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -387,6 +391,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%envelop = envelop
   self%ilaun = ilaun
   self%cslm = cslm
+  self%relax_lake = relax_lake
+  self%cslm_mod = cslm_mod
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
   self%explvol = explvol

@@ -601,7 +601,6 @@ program canam
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
   use sdet_mod,    only : sdet4
-  use relax_cslm_param_defs, only : relax_lake
   implicit none
 
   integer, intent(in) :: intsize
@@ -730,10 +729,6 @@ program canam
   real :: twodti
   real :: txlco2
   integer :: chksum_file_unit !<
-
-  integer :: ind1_cslm, ind2_cslm, ind3_cslm ! !< indices of time endpoints of lake input reference data for time interpolation
-  integer :: cslm_kount_re !<  kount value of next read of cslm nudging reference data
-  integer :: cslm_kchunk !< number of timesteps between reads of cslm reference nudging data
 
 #ifdef with_COUPLED_
 !
@@ -1309,6 +1304,11 @@ program canam
   real, allocatable, dimension(:) :: flatupak !<
   !
 
+  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake teperature  [K]
+  real, dimension(ip0j,2) :: cslm_iref !  time end points of reference lake ice fraction [%]
+  real, dimension(ip0j,2) :: cslm_sbc !< time end points of skin layer bias correction [W/m^2]
+
+
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
   !
@@ -1796,12 +1796,6 @@ program canam
                 xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                        &
                 p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
-    ind1_cslm=0
-    ind2_cslm=0
-    ind3_cslm=0
-    call getggbx(llakpak, nc4to8("LLAK"), &
-                 -iorelax_cslm_llak_scale, lonsl+1, nlat, -1, -1, gll)
-
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1, p, c, t, es, ps, trac, &
                 pmb, cmb, tmb, esmb, psmb, tracmb, &
@@ -2210,10 +2204,8 @@ program canam
       end do ! i
     end do  ! l
     !
-    if (relax_lake /= 0) then
-       call cslm_relax_setup(kount, ind1_cslm, ind2_cslm, ind3_cslm, &
-                             gll, cslm_kchunk, cslm_kount_re)
-    end if
+    call cslm_relax_setup(cslm_tref, cslm_iref, cslm_sbc, kount, gll, &
+                          phys_options%relax_lake)
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires

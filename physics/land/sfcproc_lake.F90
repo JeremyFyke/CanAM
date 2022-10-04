@@ -19,7 +19,7 @@
   use tileinfo_mod,     only : iulak, irlic, irlwt
   use psizes_19,        only : ilg, im, ilgm, ignd, ntld, nbs, nlklm, igl
   use hydcon,           only : clhmlt, emsw, hcpw, delskin
-  use relax_cslm_param_defs, only : relax_lake, tau_lake_sref, ithresh
+  use relax_cslm_param_defs, only : tau_lake_sref, ithresh
 
 
   !
@@ -360,7 +360,7 @@
                pa%refrot,pa%bcsnrot,depbrox)
 !
         flx_skin_gat=0.
-        if(relax_lake == 1) then ! perform nudging
+        if (phys_options%relax_lake == 1) then ! perform nudging
            ! gather up information over lakes for lake nudging
            tref_gat=0. ; ifracref_gat=0. ; amsk_gat=0.
            call cslm_relax_gat(tref_gat,ifracref_gat,amsk_gat,dlon_gat, &
@@ -380,7 +380,7 @@
            end do
 
 
-        elseif(relax_lake == 2) then ! perform bias correction
+        else if (phys_options%relax_lake == 2) then ! perform bias correction
 
            ! gather up bias correction (laksbc_gat and lakbbc_gat)  over lakes
            flx_skin_gat=0.
@@ -423,7 +423,8 @@
               asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
               refgat,  bcsngat, &
               ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
-              ials, nbs, isnoalb, igl, flx_skin_gat, relax_lake)
+              ials, nbs, isnoalb, igl, flx_skin_gat, &
+              phys_options%relax_lake, phys_options%cslm_mod)
 !
 !       * calculation of other fields about to be scattered back.
 !

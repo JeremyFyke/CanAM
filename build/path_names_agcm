@@ -527,7 +527,7 @@
 ../spectral_canesm/lsmod/coupling_h.h
 ../spectral_canesm/lsmod/core18p.F90
 ../spectral_canesm/lsmod/canam_init.F90
-../spectral_canesm/lsmod/com15i.h
+../spectral_canesm/lsmod/core_arrays_mod.F90
 ../spectral_canesm/lsmod/saveacc6.F90
 ../spectral_canesm/lsmod/comopen10.F90
 ../spectral_canesm/lsmod/save_ctem.h

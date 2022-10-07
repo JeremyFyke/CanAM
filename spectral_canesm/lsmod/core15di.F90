@@ -7,7 +7,7 @@
 subroutine core15di(j, joff, &
                     four1d,   nlevi, &
                     itrspec, ntrspec, alfmod, len_maxd, &
-                    ag, ah, bg, bh, db, d2b, &
+                    ag, ah, bg, bh, db, d2b, ifaxd, trigsd, ptoit, &
                     fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3, cld)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
@@ -77,11 +77,13 @@ subroutine core15di(j, joff, &
   !     -------------------------------------------------------------------
   !
   use msizes
-  use phys_consts, only : rgas, rgasv, cpres, cpresv, grav, rayon
-  use tracers_defs_mod, only: sref, spow, smin, qmin, moist
+  use core_arrays_mod !, only : ixd, id
+  use phys_consts,      only : rgas, rgasv, cpres, cpresv, grav, rayon
+  use tracers_defs_mod, only : sref, spow, smin, qmin, moist
   !
   implicit none
   real, intent(in) :: alfmod
+  real, intent(in) :: ptoit
   integer, intent(in) :: itrspec
   integer, intent(in) :: j
   integer, intent(in) :: joff
@@ -110,44 +112,16 @@ subroutine core15di(j, joff, &
   real, intent(in), dimension(ilev) :: bh
   real, intent(in), dimension(ilev) :: d2b
   real, intent(in), dimension(ilev) :: db
+  !
+  integer, intent(in), dimension(10)     :: ifaxd
+  real,    intent(in), dimension(ilgsld) :: trigsd
 
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
   integer :: i
-  integer :: icemod
-  integer :: icoord
-  integer :: id
-  integer :: idiv
-  integer :: ie
-  integer :: ifax
-  integer :: ifaxd
-  integer :: ilevx
-  integer :: imdh
-  integer :: iocean
-  integer :: ir
-  integer :: isavdts
-  integer :: itrac
-  integer :: ixd
-  integer :: ixp
-  integer :: iyear
   integer :: jlatpr
   integer :: l
-  integer :: lay
-  integer :: levsx
-  integer :: lonslx
-  integer :: lrlmt
-  integer :: myrssti
   integer :: n
   integer :: ni
   integer :: nj
-  integer :: nlatx
-  real :: ptoit
-  real :: scrit
-  real :: trigs
-  real :: trigsd
 
   real, dimension(idlm) :: a1sgj
   real, dimension(idlm) :: a2sgj
@@ -168,46 +142,36 @@ subroutine core15di(j, joff, &
 
   !======================================================================
   !     * grid slice fields.
-
-  !     * the following fields are mapped into the "FOUR2" work array.
-  type grd_t
-     sequence
-     real, dimension(ilg_td,ilev) :: tvtg
-     real, dimension(ilg_td,levs) :: svtg
-     real, dimension(ilg_td,ilev,ntraca) :: xvtg
-     real, dimension(ilg_td,ilev) :: utmp
-     real, dimension(ilg_td,ilev) :: vtmp
-
+  !     * the following fields are mapped into the "FOUR2" work array
+  real, pointer, dimension(:,:)   :: tvtg
+  real, pointer, dimension(:,:)   :: svtg
+  real, pointer, dimension(:,:,:) :: xvtg
   !     * the following fields are mapped into the "FOUR3" work array.
-
-     real, dimension(ilg_td,ilev) :: tutg
-     real, dimension(ilg_td,levs) :: sutg
-     real, dimension(ilg_td,ilev,ntraca) :: xutg
-     real, dimension(ilg_td,ilev) :: eg
-
+  real, pointer, dimension(:,:)   :: tutg
+  real, pointer, dimension(:,:)   :: sutg
+  real, pointer, dimension(:,:,:) :: xutg
+  real, pointer, dimension(:,:)   :: eg
   !     * the following fields are mapped into the "FOUR1" work array.
-
-     real, dimension(ilg_td,ilev)        :: ttgd
-     real, dimension(ilg_td,levs)        :: estgd
-     real, dimension(ilg_td,ilev,ntraca) :: tractgd
-     real, dimension(ilg_td,ilev)        :: vtgd
-     real, dimension(ilg_td,ilev)        :: utgd
-     real, dimension(ilg_td)             :: pstgd
-     !
-     real, dimension(ilg_td)             :: pressgd
-     real, dimension(ilg_td,ilev)        :: pgd
-     real, dimension(ilg_td,ilev)        :: cgd
-     real, dimension(ilg_td,ilev)        :: tgd
-     real, dimension(ilg_td,levs)        :: esgd
-     real, dimension(ilg_td,ilev,ntraca) :: tracgd
-     real, dimension(ilg_td)             :: psdpgd
-     real, dimension(ilg_td,ilev)        :: ugd
-     real, dimension(ilg_td,ilev)        :: vgd
-     real, dimension(ilg_td)             :: psdlgd
-  end type grd_t
-  type(grd_t) :: dyna
+  real, pointer, dimension(:,:)   :: ttgd
+  real, pointer, dimension(:,:)   :: estgd
+  real, pointer, dimension(:,:,:) :: tractgd
+  real, pointer, dimension(:,:)   :: vtgd
+  real, pointer, dimension(:,:)   :: utgd
+  real, pointer, dimension(:)     :: pstgd
   !
-#include "com15i.h"
+  real, pointer, dimension(:)     :: pressgd
+  real, pointer, dimension(:,:)   :: pgd
+  real, pointer, dimension(:,:)   :: cgd
+  real, pointer, dimension(:,:)   :: tgd
+  real, pointer, dimension(:,:)   :: esgd
+  real, pointer, dimension(:,:,:) :: tracgd
+  real, pointer, dimension(:)     :: psdpgd
+  real, pointer, dimension(:,:)   :: ugd
+  real, pointer, dimension(:,:)   :: vgd
+  real, pointer, dimension(:)     :: psdlgd
+
+  real, pointer, dimension(:) :: cored_arr
+  !
   !---------------------------------------------------------------------
   !
   !     * calculate cosjd for each point in a multi-latitude formulation.
@@ -224,56 +188,61 @@ subroutine core15di(j, joff, &
   !
   !     * zero out tendencies before starting to accumulate.
   !
-  do l = 1,ilev
-    do i = 1,ilgd
-      dyna%ttgd(i,l) = 0.
-      dyna%utgd(i,l) = 0.
-      dyna%vtgd(i,l) = 0.
-    end do
-  end do ! loop 260
+  allocate(cored_arr(psdlgd_ind + ilg_td))
+  cored_arr = 0
 
-  do l = 1,levs
-    do i = 1,ilgd
-      dyna%estgd(i,l) = 0.
-    end do
-  end do ! loop 265
-
-  do n = 1,ntrspec
-    do l = 1,ilev
-      do i = 1,ilgd
-        dyna%tractgd(i,l,n) = 0.
-      end do
-    end do
-  end do ! loop 270
+  tvtg   (1:ilg_td,1:ilev)          => cored_arr(tvtg_ind   :)
+  svtg   (1:ilg_td,1:levs)          => cored_arr(svtg_ind   :)
+  xvtg   (1:ilg_td,1:ilev,1:ntraca) => cored_arr(xvtg_ind   :)
+  tutg   (1:ilg_td,1:ilev)          => cored_arr(tutg_ind   :)
+  sutg   (1:ilg_td,1:levs)          => cored_arr(sutg_ind   :)
+  xutg   (1:ilg_td,1:ilev,1:ntraca) => cored_arr(xutg_ind   :)
+  eg     (1:ilg_td,1:ilev)          => cored_arr(eg_ind     :)
+  ttgd   (1:ilg_td,1:ilev)          => cored_arr(ttgd_ind   :)
+  estgd  (1:ilg_td,1:levs)          => cored_arr(estgd_ind  :)
+  tractgd(1:ilg_td,1:ilev,1:ntraca) => cored_arr(tractgd_ind:)
+  vtgd   (1:ilg_td,1:ilev)          => cored_arr(vtgd_ind   :)
+  utgd   (1:ilg_td,1:ilev)          => cored_arr(utgd_ind   :)
+  pstgd  (1:ilg_td)                 => cored_arr(pstgd_ind  :)
+  pressgd(1:ilg_td)                 => cored_arr(pressgd_ind:)
+  pgd    (1:ilg_td,1:ilev)          => cored_arr(pgd_ind    :)
+  cgd    (1:ilg_td,1:ilev)          => cored_arr(cgd_ind    :)
+  tgd    (1:ilg_td,1:ilev)          => cored_arr(tgd_ind    :)
+  esgd   (1:ilg_td,1:levs)          => cored_arr(esgd_ind   :)
+  tracgd (1:ilg_td,1:ilev,1:ntraca) => cored_arr(tracgd_ind :)
+  psdpgd (1:ilg_td)                 => cored_arr(psdpgd_ind :)
+  ugd    (1:ilg_td,1:ilev)          => cored_arr(ugd_ind    :)
+  vgd    (1:ilg_td,1:ilev)          => cored_arr(vgd_ind    :)
+  psdlgd (1:ilg_td)                 => cored_arr(psdlgd_ind :)
   !
   !     * compute grid point values from spectral coeff.
   !     * convert wind images to real :: winds for non-linear dynamics.
   !
-  call fourf(dyna%pressgd,four1d,nlevi, &
+  call fourf(pressgd,four1d,nlevi, &
                  ilhd,lonsld,lmtotal, &
                  ifaxd,trigsd,nlatjd,ilatd,joff, &
                  sc(ixd(1)),sc(ixd(2))          )
-  call imvrai2 (dyna%ugd, dyna%vgd, dyna%psdlgd, dyna%psdpgd, &
+  call imvrai2 (ugd, vgd, psdlgd, psdpgd, &
                 cosjd, ilgd, lond, ilev, rayon)
   !
   do i = 1,lond
-    dyna%pressgd(i) = exp(dyna%pressgd(i))
+    pressgd(i) = exp(pressgd(i))
   end do ! loop 320
   !
   !     * main calculations.
   !
   call sigcalh (dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, &
                 d2sgj, a2sgj, b2sgj, ilgd, lond, ilev,   &
-                ptoit, dyna%pressgd, ag, bg, ah, bh, alfmod)
+                ptoit, pressgd, ag, bg, ah, bh, alfmod)
   !
-  call hscala5 (sc(id(16)), dyna%esgd, 1, lond, ilgd, ilev, levs, &
+  call hscala5 (sc(id(16)), esgd, 1, lond, ilgd, ilev, levs, &
                 moist, .true., sref, spow, qmin, smin)
 
-  call dyncal4d(dyna%utgd, dyna%vtgd, dyna%ttgd, dyna%estgd,  dyna%pstgd, dyna%tractgd, &
-                dyna%xutg, dyna%xvtg, dyna%eg, dyna%tutg, dyna%tvtg, dyna%sutg, dyna%svtg, &
+  call dyncal4d(utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &
+                xutg, xvtg, eg, tutg, tvtg, sutg, svtg, &
                 ilgd, lond, ilev, levs, itrspec, ntrspec, &
-                dyna%pgd, dyna%cgd, dyna%ugd, dyna%vgd, dyna%tgd, dyna%esgd, &
-                dyna%pressgd, dyna%psdlgd, dyna%psdpgd, dyna%tracgd, &
+                pgd, cgd, ugd, vgd, tgd, esgd, &
+                pressgd, psdlgd, psdpgd, tracgd, &
                 sc(id(1)), sc(id(2)), sc(id(3)), sc(id(4)), sc(id(5)), &
                 sc(id(16)), sc(id(17)), sc(id(18)), sc(id(19)), &
                 dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
@@ -281,21 +250,23 @@ subroutine core15di(j, joff, &
   !
   !     * rescale tendency terms in old tradition.
   !
-  call vraima3(dyna%vtgd, dyna%utgd, dyna%tutg, dyna%tvtg, dyna%eg,   &
-               dyna%ttgd, dyna%sutg, dyna%svtg, dyna%xutg, dyna%xvtg, &
+  call vraima3(vtgd, utgd, tutg, tvtg, eg,   &
+               ttgd, sutg, svtg, xutg, xvtg, &
                itrspec, ntrspec, ilgd, lond, ilev, levs, cosjd, rayon)
   !
   !     * fourier transform of dynamics grid tendencies.
   !
-  call fourb(fourd1, dyna%ttgd, nlevo1, &
+  call fourb(fourd1, ttgd, nlevo1, &
              ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
              sc(ixd(1)), sc(ixd(2)))
-  call fourb(fourd2, dyna%tvtg, nlevo2, &
+  call fourb(fourd2, tvtg, nlevo2, &
              ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
              sc(ixd(1)), sc(ixd(2)))
-  call fourb(fourd3, dyna%tutg, nlevo3, &
+  call fourb(fourd3, tutg, nlevo3, &
              ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
              sc(ixd(1)), sc(ixd(2)))
+
+  deallocate(cored_arr)
 
   return
 end subroutine core15di

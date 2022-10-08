@@ -18,6 +18,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
@@ -96,6 +97,7 @@
 !   Instataneous fields needed for canam_mach phy_options
   real, dimension(ilg) :: uerox !<
   real, dimension(ilg) :: ilmorox !<
+
 
   rcdt = 1.0 / dtadv
   !

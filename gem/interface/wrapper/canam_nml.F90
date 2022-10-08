@@ -20,7 +20,7 @@
     type(phys_config_type) :: phys_config
 
     ! Initialize (read from the namelist) the Physics' sizes and configuration options
-    call phys_config%initialize(unf, mynode)
+    call phys_config%initialize(unf, unf, mynode)
 
      !# Read CanAM's PHYS_PARM namelists
     call init_phys_parm(unf, mynode)

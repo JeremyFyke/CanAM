@@ -475,7 +475,7 @@ program canam
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
-  call phys_config%initialize()
+  call phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
   !
   ! * Initialize the driving AGCM model configuration options
   call agcm_config%initialize()

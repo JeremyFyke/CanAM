@@ -426,3 +426,6 @@ AEXT%TP(4)%DENS=1400.
 AEXT%TP(4)%KAPPA=0.
 AEXT%TP(4)%STICK=0.1
 /
+
+&diag_switches
+/

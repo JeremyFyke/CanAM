@@ -55,8 +55,9 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5   !< modl.dat unit number
-  integer            :: phys_parm_iu = 0  !< phys_parm unit number
+  integer, parameter :: modl_dat_iu = 5     !< modl.dat unit number
+  integer            :: phys_parm_iu = 0    !< phys_parm unit number
+  integer            :: inline_diag_iu = 0  !< Physics diagnostics input namelist unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -142,14 +143,27 @@
 
    open(modl_dat_iu, file='modl.dat')
 
+   ! Namelists for physical parameters for the AGCM including branching
+   ! switches for physics, adjustable parameters
    inquire(file='PHYS_PARM', exist=ok)
    phys_parm_iu=newunit(0)
-   write(6, *) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
+   write(6, *) 'CanAM PHYS_PARM_IU: ', phys_parm_iu
    if (ok) then
      open(phys_parm_iu, file='PHYS_PARM', form='formatted', action='READ')
    else
      write(6, *)'Namelist file PHYS_PARM is missing.'
      call xit("COMOPEN", -1)
+   end if
+
+   ! Namelists for online diagnostics in the AGCM
+   inquire(file='INLINE_DIAG_NL', exist=ok)
+   inline_diag_iu=newunit(0)
+   write(6, *) 'CanAM INLINE_DIAG_IU: ', inline_diag_iu
+   if (ok) then
+     open(inline_diag_iu, file='INLINE_DIAG_NL', form='formatted', action='READ')
+   else
+     write(6, *)'Namelist file INLINE_DIAG_NL is missing.'
+     call xit("COMOPEN", -2)
    end if
 
    return
@@ -166,10 +180,6 @@
    integer, intent(in)  :: machine
 
    integer :: err
-   integer :: iu
-   logical :: ok
-   integer, external :: newunit
-
   !
   ! * Set all of the physical parameters that should be defined in the
   ! * phys_parm namelist in the phys_parm file.
@@ -195,19 +205,6 @@
   !     * relax_parm namelist in the phys_parm file.
 
       call init_relax_parm(phys_parm_iu, mynode)
-   end if
-  !
-   if (phys_options%use_cosp) then
-      inquire(file='INLINE_DIAG_NL', exist=ok)
-      if (ok) then
-         iu=newunit(0)
-         open(iu, file='INLINE_DIAG_NL', form='formatted')
-         call read_cosp_namelist(mynode, iu)
-         close(iu)
-      else
-         write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
-         call xit("COMOPEN", -3)
-      end if
    end if
   !
   !     * read/intiialize the site information if necessary

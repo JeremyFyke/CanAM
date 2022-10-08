@@ -339,3 +339,6 @@
     use_gem = .true.
     canam_mach = .false.
 /
+
+&diag_switches
+/

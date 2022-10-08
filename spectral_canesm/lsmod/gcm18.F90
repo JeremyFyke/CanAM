@@ -1482,6 +1482,7 @@ type(physici_signature_type) :: physici_exit_checkpoint
 
   integer :: modl_dat_iu     !< modl.dat unit number
   integer :: phys_parm_iu    !< phys_parm unit number
+  integer :: inline_diag_iu    !< phys_parm unit number
   integer :: tracers_info_ou   !< tracer info output file unit number
   !======================================================================
 
@@ -1656,9 +1657,32 @@ type(physici_signature_type) :: physici_exit_checkpoint
   nuvt=0
   nutp=0
   !
+  !
+  ! * Initialize the namelist rad in and the configuration of
+  ! * CanAM
+  !
+  inquire(file='PHYS_PARM',exist=ok)
+  phys_parm_iu=newunit(0)
+  if (ok) then
+    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
+          action='READ')
+  else
+    write(6,*)'Namelist file PHYS_PARM is missing.'
+    call xit("INIT_PHYS_PARM",-1)
+  end if
 
+  inquire(file='INLINE_DIAG_NL')
+  inline_diag_iu=newunit(0)
+  if (ok) then
+    open(inline_diag_iu,file='INLINE_DIAG_NL',form='formatted', &
+          action='READ')
+  else
+    write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
+    call xit("INLINE_DIAG_NL",-1)
+  end if
+ 
   ! * Initialize Physics configuration options
-  call gcm_config%phys_config%initialize()
+  call gcm_config%phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
   !
   !     * Allocate the Physics PAK/PAL arrays
   !

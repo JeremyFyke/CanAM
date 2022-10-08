@@ -15,15 +15,17 @@
 !-------------------------------------- LICENCE END ---------------------------
 module phy_options
    use, intrinsic :: iso_fortran_env, only: INT64
+   use times_mod, only : incd
+   use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
    implicit none
    public
    save
 
-   integer, parameter :: LEVMAX            = 200 !# NOMBRE MAXIMUM DE NIVEAUX POUR LA PHYSIQUE
+   integer, parameter :: LEVMAX      = 200 !# NOMBRE MAXIMUM DE NIVEAUX POUR LA PHYSIQUE
 
    integer(INT64), parameter :: MU_JDATE_HALFDAY = 0 !#TODO: move to mu_jdate
    logical           :: climat       = .false.
-   integer(INT64)  :: jdateo       = 0
+   integer(INT64)    :: jdateo       = 0
    real              :: delt         = 0.
    character(len=4),  pointer :: dyninread_list_s(:) => NULL()
    logical           :: dynout       = .false.
@@ -120,62 +122,8 @@ module phy_options
    !
    ! * CanAM options  and settings
    !
-   logical, save, public           :: lcsw
-   logical, save, public           :: lclw
-   logical, save, public           :: lsbeg
-   logical, save, public           :: lsgg
-   logical, save, public           :: lshf
-   logical, save, public           :: lsrad
-   logical, save, public           :: lssp
-   logical, save, public           :: lscosp
-   logical, save, public           :: lstr
 
    !# physics nml vars
-   integer, save, public           :: icsw = 3600
-   namelist /physics_cfgs/ icsw
-   namelist /physics_cfgs_p/ icsw
-   integer, save, public           :: iclw = 3600
-   namelist /physics_cfgs/ iclw
-   namelist /physics_cfgs_p/ iclw
-   integer, save, public           :: incd = 1
-   namelist /physics_cfgs/ incd
-   namelist /physics_cfgs_p/ incd
-   integer, save, public           :: isbeg = 86400
-   namelist /physics_cfgs/ isbeg
-   namelist /physics_cfgs_p/ isbeg
-   integer, save, public           :: isgg = 43200
-   namelist /physics_cfgs/ isgg
-   namelist /physics_cfgs_p/ isgg
-   integer, save, public           :: ishf = 0
-   namelist /physics_cfgs/ ishf
-   namelist /physics_cfgs_p/ ishf
-   integer, save, public           :: israd = 86400
-   namelist /physics_cfgs/ israd
-   namelist /physics_cfgs_p/ israd
-   integer, save, public           :: issp = 43200
-   namelist /physics_cfgs/ issp
-   namelist /physics_cfgs_p/ issp
-   integer, save, public           :: iscosp = 0
-   namelist /physics_cfgs/ iscosp
-   namelist /physics_cfgs_p/ iscosp
-   integer, save, public           :: isulf = 1
-   namelist /physics_cfgs/ isulf
-   namelist /physics_cfgs_p/ isulf
-   integer, save, public           :: istr = 86400
-   namelist /physics_cfgs/ istr
-   namelist /physics_cfgs_p/ istr
-   integer, save, public           :: nadim = 4
-   namelist /physics_cfgs/ nadim
-   namelist /physics_cfgs_p/ nadim
-   integer, save, public           :: nazmth = 8
-   namelist /physics_cfgs/ nazmth
-   namelist /physics_cfgs_p/ nazmth
-   integer, save, public           :: ncdim = 15
-   namelist /physics_cfgs/ ncdim
-   namelist /physics_cfgs_p/ ncdim
-   integer, save, public           :: nhar = 15
-   namelist /physics_cfgs/ nhar
-   namelist /physics_cfgs_p/ nhar
    integer, save, public           :: iocean = 0
    namelist /physics_cfgs/ iocean
    namelist /physics_cfgs_p/ iocean
@@ -189,13 +137,6 @@ module phy_options
    logical, save, public           :: envelop = .true.
    namelist /physics_cfgs/ envelop
    namelist /physics_cfgs_p/ envelop
-   logical, save, public           :: gspong = .false.
-   namelist /physics_cfgs/ gspong
-   namelist /physics_cfgs_p/ gspong
-!
-   character (len=*), save, public :: switch_scheme_nogwd = "SCINOCCA"
-   namelist /physics_cfgs/ switch_scheme_nogwd
-   namelist /physics_cfgs_p/ switch_scheme_nogwd
 !
    real,    save, public           :: qmin = 1.0e-10
    namelist /physics_cfgs/ qmin
@@ -250,6 +191,7 @@ module phy_options
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
+   namelist /canam_gem_cfgs/ incd, icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
    namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l, zt, zu
 
  contains

@@ -60,304 +60,317 @@
 !     * general diagnostic fields not under control of cpp directives
 !     * and not used in coupler.
 !
-call pkzeros2(pchfpak,ijpak,   1)
-call pkzeros2(plhfpak,ijpak,   1)
-call pkzeros2(pshfpak,ijpak,   1)
-call pkzeros2(drpak,ijpak,   1)
-call pkzeros2(fsopak,ijpak,   1)
-call pkzeros2(fsgpak,ijpak,   1)
-call pkzeros2(fsdpak,ijpak,   1)
-call pkzeros2(fsvpak,ijpak,   1)
-call pkzeros2(fsspak,ijpak,   1)
-call pkzeros2(fsdcpak,ijpak,   1)
-call pkzeros2(fsscpak,ijpak,   1)
-call pkzeros2(fdlcpak,ijpak,   1)
-call pkzeros2(olrpak,ijpak,   1)
-call pkzeros2(olrcpak,ijpak,   1)
-call pkzeros2(flampak,ijpak,   1)
-call pkzeros2(flanpak,ijpak,   1)
-call pkzeros2(fdlpak,ijpak,   1)
-call pkzeros2(flgpak,ijpak,   1)
-call pkzeros2(fslopak,ijpak,   1)
-call pkzeros2(cldtpak,ijpak,   1)
-call pkzeros2(cldopak,ijpak,   1)
-call pkzeros2(cldapak,ijpak,   1)
-call pkzeros2(fsrpak,ijpak,   1)
-call pkzeros2(fsrcpak,ijpak,   1)
-call pkzeros2(fsampak,ijpak,   1)
-call pkzeros2(fsanpak,ijpak,   1)
-call pkzeros2(fsgcpak,ijpak,   1)
-call pkzeros2(flgcpak,ijpak,   1)
-call pkzeros2(pwatpak,ijpak,   1)
-call pkzeros2(smltpak,ijpak,   1)
-call pkzeros2(fnpak,ijpak,   1)
-call pkzeros2(clwtpak,ijpak,   1)
-call pkzeros2(cictpak,ijpak,   1)
-call pkzeros2(hflpak,ijpak,   1)
-call pkzeros2(hfspak,ijpak,   1)
-call pkzeros2(ilmopak,ijpak,   1)								       
-call pkzeros2(qfspak,ijpak,   1)
-call pkzeros2(pcppak,ijpak,   1)
-call pkzeros2(pcpcpak,ijpak,   1)
-call pkzeros2(pcpnpak,ijpak,   1)
-call pkzeros2(pcpspak,ijpak,   1)
-call pkzeros2(pivfpak,ijpak,   1)
-call pkzeros2(pivlpak,ijpak,   1)
-call pkzeros2(pinpak,ijpak,   1)
-call pkzeros2(pigpak,ijpak,   1)
-call pkzeros2(uepak, ijpak,   1)  
-call pkzeros2(ufspak,ijpak,   1)
-call pkzeros2(vfspak,ijpak,   1)
-call pkzeros2(begpal,ijpak,   1)
-call pkzeros2(bwgpal,ijpak,   1)
-call pkzeros2(rainspal,ijpak,  1)
-gtpax = 0.
-call pkzeros2(snowspal,ijpak,  1)
-call pkzeros2(slimpal,ijpak,  1)
-call pkzeros2(slimplw,ijpak,  1)
-call pkzeros2(slimpsh,ijpak,  1)
-call pkzeros2(slimplh,ijpak,  1)
-call pkzeros2(srhnpak,ijpak,   1)
-call pkzeros2(srhxpak,ijpak,   1)
-call pkzeros2(swapal,ijpak,   1)
-call pkzeros2(swxpak,ijpak,   1)
-call pkzeros2(swxupak,ijpak,   1)
-call pkzeros2(swxvpak,ijpak,   1)
-call pkzeros2(tfxpak,ijpak,   1)
-call pkzeros2(qfxpak,ijpak,   1)
-call pkzeros2(qfslpal,ijpak,   1)
-call pkzeros2(qfsopal,ijpak,   1)
-call pkzeros2(rofpal, ijpak,   1)
-call pkzeros2(rofopal,ijpak,   1)
-call pkzeros2(ufspal,ijpak,   1)
-call pkzeros2(vfspal,ijpak,   1)
-call pkzeros2(ufsipal,ijpak,   1)
-call pkzeros2(vfsipal,ijpak,   1)
-call pkzeros2(ufsopal,ijpak,   1)
-call pkzeros2(vfsopal,ijpak,   1)
-call pkzeros2(begipal,ijpak,   1)
-call pkzeros2(begkpal,ijpak,   1)
-call pkzeros2(beglpal,ijpak,   1)
-call pkzeros2(begopal,ijpak,   1)
-call pkzeros2(bwgipal,ijpak,   1)
-call pkzeros2(bwgkpal,ijpak,   1)
-call pkzeros2(bwglpal,ijpak,   1)
-call pkzeros2(bwgopal,ijpak,   1)
-call pkzeros2(ofsgpal,ijpak,   1)
-call pkzeros2(fsgipal,ijpak,   1)
-call pkzeros2(fsgopal,ijpak,   1)
-call pkzeros2(pmslpal,ijpak,   1)
-call pkzeros2(hseapal,ijpak,   1)
-call pkzeros2(stpak,ijpak,   1)
-call pkzeros2(sqpak,ijpak,   1)
-call pkzeros2(supak,ijpak,   1)
-call pkzeros2(svpak,ijpak,   1)
-call pkzeros2(srhpak,ijpak,   1)
-call pkzeros2(swapak,ijpak,   1)
-call pkzeros2(fsgvpak,ijpak,   1)
-call pkzeros2(fsggpak,ijpak,   1)
-call pkzeros2(flgvpak,ijpak,   1)
-call pkzeros2(flggpak,ijpak,   1)
-call pkzeros2(hfsvpak,ijpak,   1)
-call pkzeros2(hfsgpak,ijpak,   1)
-call pkzeros2(hfsnpak,ijpak,   1)
-call pkzeros2(hmfvpak,ijpak,   1)
-call pkzeros2(hmfnpak,ijpak,   1)
-call pkzeros2(hfcgpak,ijpak,ignd)
-call pkzeros2(hfcvpak,ijpak,   1)
-call pkzeros2(hfcnpak,ijpak,   1)
-call pkzeros2(qfgpak,ijpak,   1)
-call pkzeros2(qfnpak,ijpak,   1)
-call pkzeros2(qfvgpak,ijpak,ignd)
-call pkzeros2(qfvlpak,ijpak,   1)
-call pkzeros2(qfvfpak,ijpak,   1)
-call pkzeros2(fsgnpak,ijpak,   1)
-call pkzeros2(flgnpak,ijpak,   1)
-call pkzeros2(rofpak,ijpak,   1)
-call pkzeros2(rofvpak,ijpak,   1)
-call pkzeros2(rofnpak,ijpak,   1)
-call pkzeros2(rofopak,ijpak,   1)
-call pkzeros2(rovgpak,ijpak,   1)
-call pkzeros2(wtrvpak,ijpak,   1)
-call pkzeros2(wtrnpak,ijpak,   1)
-call pkzeros2(wtrgpak,ijpak,   1)
-call pkzeros2(hflvpak,ijpak,   1)
-call pkzeros2(hflnpak,ijpak,   1)
-call pkzeros2(hflgpak,ijpak,   1)
-call pkzeros2(znpak,ijpak,   1)
-call pkzeros2(psapak,ijpak,   1)
-call pkzeros2(fvnpak,ijpak,   1)
-call pkzeros2(fvgpak,ijpak,   1)
-call pkzeros2(skygpak,ijpak,   1)
-call pkzeros2(skynpak,ijpak,   1)
-call pkzeros2(rofbpak,ijpak,   1)
-call pkzeros2(rofspak,ijpak,   1)
-call pkzeros2(hmfgpak,ijpak,ignd)
-call pkzeros2(altipak,ijpak,ilev)
-call pkzeros2(tbndpak,ijpak,ilev)
-call pkzeros2(tbndpal,ijpak,ilev)
-call pkzeros2(ea55pak,ijpak,ilev)
-call pkzeros2(ea55pal,ijpak,ilev)
-call pkzeros2(gsnopak,ijpak,ilev)
-call pkzeros2(fnlapak,ijpak,ilev)
-call pkzeros2(rkmpak,ijpak,ilev)
-call pkzeros2(rkhpak,ijpak,ilev)
-call pkzeros2(rkqpak,ijpak,ilev)
-!
-call pkzeros2(cldt3hpak,ijpak,   1)
-call pkzeros2(hfl3hpak,ijpak,   1)
-call pkzeros2(hfs3hpak,ijpak,   1)
-call pkzeros2(rof3hpal,ijpak,   1)
-call pkzeros2(pcp3hpak,ijpak,   1)
-call pkzeros2(pcpc3hpak,ijpak,   1)
-call pkzeros2(pcpl3hpak,ijpak,   1)
-call pkzeros2(pcps3hpak,ijpak,   1)
-call pkzeros2(pcpn3hpak,ijpak,   1)
-call pkzeros2(fdl3hpak,ijpak,   1)
-call pkzeros2(fdlc3hpak,ijpak,   1)
-call pkzeros2(flg3hpak,ijpak,   1)
-call pkzeros2(fss3hpak,ijpak,   1)
-call pkzeros2(fssc3hpak,ijpak,   1)
-call pkzeros2(fsd3hpak,ijpak,   1)
-call pkzeros2(fsg3hpak,ijpak,   1)
-call pkzeros2(fsgc3hpak,ijpak,   1)
+ subroutine zeroacc4(ijpak, ivtau)
+  use compak
+  use agcm_types_mod,    only : phys_options
 
-call pkzeros2(olr3hpak,ijpak,    1)
-call pkzeros2(fsr3hpak,ijpak,    1)
-call pkzeros2(olrc3hpak,ijpak,   1)
-call pkzeros2(fsrc3hpak,ijpak,   1)
-call pkzeros2(fso3hpak,ijpak,    1)
-call pkzeros2(pwat3hpak,ijpak,   1)
-call pkzeros2(clwt3hpak,ijpak,   1)
-call pkzeros2(cict3hpak,ijpak,   1)
-call pkzeros2(pmsl3hpak,ijpak,   1)
-call pkzeros2(st3hpak,ijpak,     1)
-call pkzeros2(su3hpak,ijpak,     1)
-call pkzeros2(sv3hpak,ijpak,     1)
+  implicit none
+
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ivtau
+
+  integer :: isf
+  integer :: n
+  integer :: nrf
+
+  call pkzeros2(pchfpak,ijpak,   1)
+  call pkzeros2(plhfpak,ijpak,   1)
+  call pkzeros2(pshfpak,ijpak,   1)
+  call pkzeros2(drpak,ijpak,   1)
+  call pkzeros2(fsopak,ijpak,   1)
+  call pkzeros2(fsgpak,ijpak,   1)
+  call pkzeros2(fsdpak,ijpak,   1)
+  call pkzeros2(fsvpak,ijpak,   1)
+  call pkzeros2(fsspak,ijpak,   1)
+  call pkzeros2(fsdcpak,ijpak,   1)
+  call pkzeros2(fsscpak,ijpak,   1)
+  call pkzeros2(fdlcpak,ijpak,   1)
+  call pkzeros2(olrpak,ijpak,   1)
+  call pkzeros2(olrcpak,ijpak,   1)
+  call pkzeros2(flampak,ijpak,   1)
+  call pkzeros2(flanpak,ijpak,   1)
+  call pkzeros2(fdlpak,ijpak,   1)
+  call pkzeros2(flgpak,ijpak,   1)
+  call pkzeros2(fslopak,ijpak,   1)
+  call pkzeros2(cldtpak,ijpak,   1)
+  call pkzeros2(cldopak,ijpak,   1)
+  call pkzeros2(cldapak,ijpak,   1)
+  call pkzeros2(fsrpak,ijpak,   1)
+  call pkzeros2(fsrcpak,ijpak,   1)
+  call pkzeros2(fsampak,ijpak,   1)
+  call pkzeros2(fsanpak,ijpak,   1)
+  call pkzeros2(fsgcpak,ijpak,   1)
+  call pkzeros2(flgcpak,ijpak,   1)
+  call pkzeros2(pwatpak,ijpak,   1)
+  call pkzeros2(smltpak,ijpak,   1)
+  call pkzeros2(fnpak,ijpak,   1)
+  call pkzeros2(clwtpak,ijpak,   1)
+  call pkzeros2(cictpak,ijpak,   1)
+  call pkzeros2(hflpak,ijpak,   1)
+  call pkzeros2(hfspak,ijpak,   1)
+  call pkzeros2(ilmopak,ijpak,   1)
+  call pkzeros2(qfspak,ijpak,   1)
+  call pkzeros2(pcppak,ijpak,   1)
+  call pkzeros2(pcpcpak,ijpak,   1)
+  call pkzeros2(pcpnpak,ijpak,   1)
+  call pkzeros2(pcpspak,ijpak,   1)
+  call pkzeros2(pivfpak,ijpak,   1)
+  call pkzeros2(pivlpak,ijpak,   1)
+  call pkzeros2(pinpak,ijpak,   1)
+  call pkzeros2(pigpak,ijpak,   1)
+  call pkzeros2(uepak, ijpak,   1)
+  call pkzeros2(ufspak,ijpak,   1)
+  call pkzeros2(vfspak,ijpak,   1)
+  call pkzeros2(begpal,ijpak,   1)
+  call pkzeros2(bwgpal,ijpak,   1)
+  call pkzeros2(rainspal,ijpak,  1)
+  gtpax = 0.
+  call pkzeros2(snowspal,ijpak,  1)
+  call pkzeros2(slimpal,ijpak,  1)
+  call pkzeros2(slimplw,ijpak,  1)
+  call pkzeros2(slimpsh,ijpak,  1)
+  call pkzeros2(slimplh,ijpak,  1)
+  call pkzeros2(srhnpak,ijpak,   1)
+  call pkzeros2(srhxpak,ijpak,   1)
+  call pkzeros2(swapal,ijpak,   1)
+  call pkzeros2(swxpak,ijpak,   1)
+  call pkzeros2(swxupak,ijpak,   1)
+  call pkzeros2(swxvpak,ijpak,   1)
+  call pkzeros2(tfxpak,ijpak,   1)
+  call pkzeros2(qfxpak,ijpak,   1)
+  call pkzeros2(qfslpal,ijpak,   1)
+  call pkzeros2(qfsopal,ijpak,   1)
+  call pkzeros2(rofpal, ijpak,   1)
+  call pkzeros2(rofopal,ijpak,   1)
+  call pkzeros2(ufspal,ijpak,   1)
+  call pkzeros2(vfspal,ijpak,   1)
+  call pkzeros2(ufsipal,ijpak,   1)
+  call pkzeros2(vfsipal,ijpak,   1)
+  call pkzeros2(ufsopal,ijpak,   1)
+  call pkzeros2(vfsopal,ijpak,   1)
+  call pkzeros2(begipal,ijpak,   1)
+  call pkzeros2(begkpal,ijpak,   1)
+  call pkzeros2(beglpal,ijpak,   1)
+  call pkzeros2(begopal,ijpak,   1)
+  call pkzeros2(bwgipal,ijpak,   1)
+  call pkzeros2(bwgkpal,ijpak,   1)
+  call pkzeros2(bwglpal,ijpak,   1)
+  call pkzeros2(bwgopal,ijpak,   1)
+  call pkzeros2(ofsgpal,ijpak,   1)
+  call pkzeros2(fsgipal,ijpak,   1)
+  call pkzeros2(fsgopal,ijpak,   1)
+  call pkzeros2(pmslpal,ijpak,   1)
+  call pkzeros2(hseapal,ijpak,   1)
+  call pkzeros2(stpak,ijpak,   1)
+  call pkzeros2(sqpak,ijpak,   1)
+  call pkzeros2(supak,ijpak,   1)
+  call pkzeros2(svpak,ijpak,   1)
+  call pkzeros2(srhpak,ijpak,   1)
+  call pkzeros2(swapak,ijpak,   1)
+  call pkzeros2(fsgvpak,ijpak,   1)
+  call pkzeros2(fsggpak,ijpak,   1)
+  call pkzeros2(flgvpak,ijpak,   1)
+  call pkzeros2(flggpak,ijpak,   1)
+  call pkzeros2(hfsvpak,ijpak,   1)
+  call pkzeros2(hfsgpak,ijpak,   1)
+  call pkzeros2(hfsnpak,ijpak,   1)
+  call pkzeros2(hmfvpak,ijpak,   1)
+  call pkzeros2(hmfnpak,ijpak,   1)
+  call pkzeros2(hfcgpak,ijpak,ignd)
+  call pkzeros2(hfcvpak,ijpak,   1)
+  call pkzeros2(hfcnpak,ijpak,   1)
+  call pkzeros2(qfgpak,ijpak,   1)
+  call pkzeros2(qfnpak,ijpak,   1)
+  call pkzeros2(qfvgpak,ijpak,ignd)
+  call pkzeros2(qfvlpak,ijpak,   1)
+  call pkzeros2(qfvfpak,ijpak,   1)
+  call pkzeros2(fsgnpak,ijpak,   1)
+  call pkzeros2(flgnpak,ijpak,   1)
+  call pkzeros2(rofpak,ijpak,   1)
+  call pkzeros2(rofvpak,ijpak,   1)
+  call pkzeros2(rofnpak,ijpak,   1)
+  call pkzeros2(rofopak,ijpak,   1)
+  call pkzeros2(rovgpak,ijpak,   1)
+  call pkzeros2(wtrvpak,ijpak,   1)
+  call pkzeros2(wtrnpak,ijpak,   1)
+  call pkzeros2(wtrgpak,ijpak,   1)
+  call pkzeros2(hflvpak,ijpak,   1)
+  call pkzeros2(hflnpak,ijpak,   1)
+  call pkzeros2(hflgpak,ijpak,   1)
+  call pkzeros2(znpak,ijpak,   1)
+  call pkzeros2(psapak,ijpak,   1)
+  call pkzeros2(fvnpak,ijpak,   1)
+  call pkzeros2(fvgpak,ijpak,   1)
+  call pkzeros2(skygpak,ijpak,   1)
+  call pkzeros2(skynpak,ijpak,   1)
+  call pkzeros2(rofbpak,ijpak,   1)
+  call pkzeros2(rofspak,ijpak,   1)
+  call pkzeros2(hmfgpak,ijpak,ignd)
+  call pkzeros2(altipak,ijpak,ilev)
+  call pkzeros2(tbndpak,ijpak,ilev)
+  call pkzeros2(tbndpal,ijpak,ilev)
+  call pkzeros2(ea55pak,ijpak,ilev)
+  call pkzeros2(ea55pal,ijpak,ilev)
+  call pkzeros2(gsnopak,ijpak,ilev)
+  call pkzeros2(fnlapak,ijpak,ilev)
+  call pkzeros2(rkmpak,ijpak,ilev)
+  call pkzeros2(rkhpak,ijpak,ilev)
+  call pkzeros2(rkqpak,ijpak,ilev)
+  !
+  call pkzeros2(cldt3hpak,ijpak,   1)
+  call pkzeros2(hfl3hpak,ijpak,   1)
+  call pkzeros2(hfs3hpak,ijpak,   1)
+  call pkzeros2(rof3hpal,ijpak,   1)
+  call pkzeros2(pcp3hpak,ijpak,   1)
+  call pkzeros2(pcpc3hpak,ijpak,   1)
+  call pkzeros2(pcpl3hpak,ijpak,   1)
+  call pkzeros2(pcps3hpak,ijpak,   1)
+  call pkzeros2(pcpn3hpak,ijpak,   1)
+  call pkzeros2(fdl3hpak,ijpak,   1)
+  call pkzeros2(fdlc3hpak,ijpak,   1)
+  call pkzeros2(flg3hpak,ijpak,   1)
+  call pkzeros2(fss3hpak,ijpak,   1)
+  call pkzeros2(fssc3hpak,ijpak,   1)
+  call pkzeros2(fsd3hpak,ijpak,   1)
+  call pkzeros2(fsg3hpak,ijpak,   1)
+  call pkzeros2(fsgc3hpak,ijpak,   1)
+
+  call pkzeros2(olr3hpak,ijpak,    1)
+  call pkzeros2(fsr3hpak,ijpak,    1)
+  call pkzeros2(olrc3hpak,ijpak,   1)
+  call pkzeros2(fsrc3hpak,ijpak,   1)
+  call pkzeros2(fso3hpak,ijpak,    1)
+  call pkzeros2(pwat3hpak,ijpak,   1)
+  call pkzeros2(clwt3hpak,ijpak,   1)
+  call pkzeros2(cict3hpak,ijpak,   1)
+  call pkzeros2(pmsl3hpak,ijpak,   1)
+  call pkzeros2(st3hpak,ijpak,     1)
+  call pkzeros2(su3hpak,ijpak,     1)
+  call pkzeros2(sv3hpak,ijpak,     1)
 
 !
-#if defined (cslm)
-      flglpak = 0.
-      fnlpak = 0.
-      fsglpak = 0.
-      hfclpak = 0.
-      hfllpak = 0.
-      hfslpak = 0.
-      hmflpak = 0.
-      pilpak = 0.
-      qflpak = 0.
-#endif
+  if (phys_options%cslm) then
+     flglpak = 0.
+     fnlpak = 0.
+     fsglpak = 0.
+     hfclpak = 0.
+     hfllpak = 0.
+     hfslpak = 0.
+     hmflpak = 0.
+     pilpak = 0.
+     qflpak = 0.
+  end if
 !
-do n = 1,ntrac
-  call pkzeros2(xfspak(1,n)  ,ijpak,   1)
-  call pkzeros2(xsrfpak(1,n)  ,ijpak,   1)
-  call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
-end do
-!
-#if defined (explvol)
+  do n = 1,ntrac
+    call pkzeros2(xfspak(1,n)  ,ijpak,   1)
+    call pkzeros2(xsrfpak(1,n)  ,ijpak,   1)
+    call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
+  end do
+  !
+  if (phys_options%explvol) then
       if (ivtau == 2) then
          call pkzeros2(w055_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w110_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w055_ext_gcm_sa_pak, ijpak, ilev)
          call pkzeros2(w110_ext_gcm_sa_pak, ijpak, ilev)
       end if
-#endif
-#if defined (tprhs)
+  end if
+  if (phys_options%tprhs) then
       call pkzeros2(ttppak,ijpak,ilev)
-#endif
-#if defined (qprhs)
+  end if
+  if (phys_options%qprhs) then
       call pkzeros2(qtppak,ijpak,ilev)
-#endif
-#if defined (qconsav)
+  end if
+  if (phys_options%qconsav) then
       call pkzeros2(qaddpak,ijpak,   2)
       call pkzeros2(qtphpak,ijpak,   2)
       call pkzeros2(qtpfpak,ijpak,ilev)
-#endif
-#if defined (uprhs)
+  end if
+  if (phys_options%uprhs) then
       call pkzeros2(utppak,ijpak,ilev)
-#endif
-#if defined (vprhs)
+  end if
+  if (phys_options%vprhs) then
       call pkzeros2(vtppak,ijpak,ilev)
-#endif
-#if defined (tprhsc)
+  end if
+  if (phys_options%tprhsc) then
       call pkzeros2(ttpvpak,ijpak,ilev)
       call pkzeros2(ttpmpak,ijpak,ilev)
       call pkzeros2(ttpcpak,ijpak,ilev)
       call pkzeros2(ttpppak,ijpak,ilev)
       call pkzeros2(ttpkpak,ijpak,ilev)
-#endif
-#if (defined (tprhsc) || defined (radforce))
+  end if
+  if (phys_options%tprhsc .or. phys_options%radforce) then
       call pkzeros2(ttpspak,ijpak,ilev)
       call pkzeros2(ttplpak,ijpak,ilev)
       call pkzeros2(ttscpak,ijpak,ilev)
       call pkzeros2(ttlcpak,ijpak,ilev)
-#endif
-#if defined (qprhsc)
+  end if
+  if (phys_options%qprhsc) then
       call pkzeros2(qtpvpak,ijpak,ilev)
       call pkzeros2(qtpmpak,ijpak,ilev)
       call pkzeros2(qtpcpak,ijpak,ilev)
       call pkzeros2(qtpppak,ijpak,ilev)
-#endif
-#if defined (uprhsc)
+  end if
+  if (phys_options%uprhsc) then
       call pkzeros2(utpvpak,ijpak,ilev)
       call pkzeros2(utpgpak,ijpak,ilev)
       call pkzeros2(utpcpak,ijpak,ilev)
       call pkzeros2(utpspak,ijpak,ilev)
       call pkzeros2(utpnpak,ijpak,ilev)
-#endif
-#if defined (vprhsc)
+  end if
+  if (phys_options%vprhsc) then
       call pkzeros2(vtpvpak,ijpak,ilev)
       call pkzeros2(vtpgpak,ijpak,ilev)
       call pkzeros2(vtpcpak,ijpak,ilev)
       call pkzeros2(vtpspak,ijpak,ilev)
       call pkzeros2(vtpnpak,ijpak,ilev)
-#endif
+  end if
 
-do n = 1,ntrac
-#if defined (xprhs)
-         call pkzeros2(xtppak(1,1,n),ijpak,ilev)
-#endif
-#if defined (xconsav)
-         call pkzeros2(xaddpak(1,1,n),ijpak,2)
-         call pkzeros2(xtphpak(1,1,n),ijpak,2)
-         call pkzeros2(xtpfpak(1,1,n),ijpak,ilev)
-#endif
-#if defined (xprhsc)
-         call pkzeros2(xtpvpak(1,1,n),ijpak,ilev)
-         call pkzeros2(xtpmpak(1,1,n),ijpak,ilev)
-         call pkzeros2(xtpcpak(1,1,n),ijpak,ilev)
-         call pkzeros2(xtpppak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x01)
-         call pkzeros2(x01pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x02)
-         call pkzeros2(x02pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x03)
-         call pkzeros2(x03pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x04)
-         call pkzeros2(x04pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x05)
-         call pkzeros2(x05pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x06)
-         call pkzeros2(x06pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x07)
-         call pkzeros2(x07pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x08)
-         call pkzeros2(x08pak(1,1,n),ijpak,ilev)
-#endif
-#if defined (x09)
-         call pkzeros2(x09pak(1,1,n),ijpak,ilev)
-#endif
-end do
+  do n = 1,ntrac
+    if (phys_options%xprhs) then
+           call pkzeros2(xtppak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%xconsav) then
+           call pkzeros2(xaddpak(1,1,n),ijpak,2)
+           call pkzeros2(xtphpak(1,1,n),ijpak,2)
+           call pkzeros2(xtpfpak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%xprhsc) then
+           call pkzeros2(xtpvpak(1,1,n),ijpak,ilev)
+           call pkzeros2(xtpmpak(1,1,n),ijpak,ilev)
+           call pkzeros2(xtpcpak(1,1,n),ijpak,ilev)
+           call pkzeros2(xtpppak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x01) then
+           call pkzeros2(x01pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x02) then
+           call pkzeros2(x02pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x03) then
+           call pkzeros2(x03pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x04) then
+           call pkzeros2(x04pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x05) then
+           call pkzeros2(x05pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x06) then
+           call pkzeros2(x06pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x07) then
+           call pkzeros2(x07pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x08) then
+           call pkzeros2(x08pak(1,1,n),ijpak,ilev)
+    end if
+    if (phys_options%x09) then
+           call pkzeros2(x09pak(1,1,n),ijpak,ilev)
+    end if
+  end do
 
-#if defined (xtraconv)
+  if (phys_options%xtraconv) then
       call pkzeros2(capepak,ijpak,   1)
       call pkzeros2(cinhpak,ijpak,   1)
       call pkzeros2(bcdpak,ijpak,   1)
@@ -370,34 +383,32 @@ end do
       call pkzeros2(smcpak,ijpak,ilev)
       call pkzeros2(dmcdpak,ijpak,ilev)
       call pkzeros2(dmcupak,ijpak,ilev)
-#endif
+  end if
 
-#if defined (xtrachem)
-      call pkzeros2(dd4pak,ijpak,   1)
-      call pkzeros2(dox4pak,ijpak,   1)
-      call pkzeros2(doxdpak,ijpak,   1)
-      call pkzeros2(esdpak ,ijpak,   1)
-      call pkzeros2(esfspak,ijpak,   1)
-      call pkzeros2(eaispak,ijpak,   1)
-      call pkzeros2(estspak,ijpak,   1)
-      call pkzeros2(efispak,ijpak,   1)
-      call pkzeros2(esfbpak,ijpak,   1)
-      call pkzeros2(eaibpak,ijpak,   1)
-      call pkzeros2(estbpak,ijpak,   1)
-      call pkzeros2(efibpak,ijpak,   1)
-      call pkzeros2(esfopak,ijpak,   1)
-      call pkzeros2(eaiopak,ijpak,   1)
-      call pkzeros2(estopak,ijpak,   1)
-      call pkzeros2(efiopak,ijpak,   1)
-      call pkzeros2(edslpak,ijpak,   1)
-      call pkzeros2(edsopak,ijpak,   1)
-      call pkzeros2(esvcpak,ijpak,   1)
-      call pkzeros2(esvepak,ijpak,   1)
-      call pkzeros2(noxdpak,ijpak,   1)
-      call pkzeros2(wdd4pak,ijpak,   1)
-      call pkzeros2(wdl4pak,ijpak,   1)
-      call pkzeros2(wds4pak,ijpak,   1)
-#ifndef pla
+  if (phys_options%xtrachem) then
+    call pkzeros2(dd4pak,ijpak,   1)
+    call pkzeros2(dox4pak,ijpak,   1)
+    call pkzeros2(doxdpak,ijpak,   1)
+    call pkzeros2(esfspak,ijpak,   1)
+    call pkzeros2(eaispak,ijpak,   1)
+    call pkzeros2(estspak,ijpak,   1)
+    call pkzeros2(efispak,ijpak,   1)
+    call pkzeros2(esfbpak,ijpak,   1)
+    call pkzeros2(eaibpak,ijpak,   1)
+    call pkzeros2(estbpak,ijpak,   1)
+    call pkzeros2(efibpak,ijpak,   1)
+    call pkzeros2(esfopak,ijpak,   1)
+    call pkzeros2(eaiopak,ijpak,   1)
+    call pkzeros2(estopak,ijpak,   1)
+    call pkzeros2(efiopak,ijpak,   1)
+    call pkzeros2(edslpak,ijpak,   1)
+    call pkzeros2(edsopak,ijpak,   1)
+    call pkzeros2(esvcpak,ijpak,   1)
+    call pkzeros2(esvepak,ijpak,   1)
+    call pkzeros2(noxdpak,ijpak,   1)
+    call pkzeros2(wdd4pak,ijpak,   1)
+    call pkzeros2(wds4pak,ijpak,   1)
+    if (.not. phys_options%pla) then
       call pkzeros2(slo3pak,ijpak,   1)
       call pkzeros2(slhppak,ijpak,   1)
       call pkzeros2(sso3pak,ijpak,   1)
@@ -406,6 +417,7 @@ end do
       call pkzeros2(sdo3pak,ijpak,   1)
       call pkzeros2(sdhppak,ijpak,   1)
       call pkzeros2(dd6pak,ijpak,   1)
+      call pkzeros2(wdl4pak,ijpak,   1)
       call pkzeros2(wdl6pak,ijpak,   1)
       call pkzeros2(wdd6pak,ijpak,   1)
       call pkzeros2(dddpak ,ijpak,   1)
@@ -424,10 +436,10 @@ end do
       call pkzeros2(wdsbpak,ijpak,   1)
       call pkzeros2(wdsopak,ijpak,   1)
       call pkzeros2(wdsspak,ijpak,   1)
-#endif
-#endif
+    end if
+  end if
 
-#if defined (xtrals)
+  if (phys_options%xtrals) then
       call pkzeros2(aggpak, ijpak,ilev)
       call pkzeros2(autpak, ijpak,ilev)
       call pkzeros2(cndpak, ijpak,ilev)
@@ -483,9 +495,10 @@ end do
       call pkzeros2(cldicepal,ijpak, 1)
       call pkzeros2(ctlncpal,ijpak,  1)
       call pkzeros2(cllncpal,ijpak,  1)
-#endif
+  end if
 
-#if defined (xtradust)
+  if (phys_options%xtradust) then
+      call pkzeros2(esdpak ,ijpak,   1)
       call pkzeros2(duwdpak,ijpak,   1)
       call pkzeros2(dustpak,ijpak,   1)
       call pkzeros2(duthpak,ijpak,   1)
@@ -498,9 +511,9 @@ end do
       call pkzeros2(zspdpak,ijpak,   1)
       call pkzeros2(vgfrpak,ijpak,   1)
       call pkzeros2(smfrpak,ijpak,   1)
-#endif
+  end if
 
-#if defined (aodpth)
+  if (phys_options%aodpth) then
       call pkzeros2(exb1pak,ijpak,   1)
       call pkzeros2(exb2pak,ijpak,   1)
       call pkzeros2(exb3pak,ijpak,   1)
@@ -604,10 +617,10 @@ end do
       call pkzeros2(abs4pal,ijpak,   1)
       call pkzeros2(abs5pal,ijpak,   1)
       call pkzeros2(abstpal,ijpak,   1)
-#endif
+  end if
 
-#if (defined(pla) && defined(pam))
-#if defined (xtrapla1)
+  if (phys_options%pla .and. phys_options%pam) then
+    if (phys_options%xtrapla1) then
       call pkzeros2(sncnpak,ijpak,ilev)
       call pkzeros2(ssunpak,ijpak,ilev)
       call pkzeros2(scndpak,ijpak,ilev)
@@ -674,8 +687,8 @@ end do
       call pkzeros2(vas3pak,ijpak,   1)
       call pkzeros2(vccnpak,ijpak,   1)
       call pkzeros2(vcnepak,ijpak,   1)
-#endif
-#if defined (xtrapla2)
+    end if
+    if (phys_options%xtrapla2) then
       call pkzeros2(cornpak,ijpak,ilev)
       call pkzeros2(cormpak,ijpak,ilev)
       call pkzeros2(rsn1pak,ijpak,ilev)
@@ -684,28 +697,12 @@ end do
       call pkzeros2(rsm2pak,ijpak,ilev)
       call pkzeros2(rsn3pak,ijpak,ilev)
       call pkzeros2(rsm3pak,ijpak,ilev)
-      do isf = 1,isdiag
-        call pkzeros2(defxpak(1,isf),ijpak,   1)
-        call pkzeros2(defnpak(1,isf),ijpak,   1)
-      end do
       call pkzeros2(vrn1pak,ijpak,   1)
       call pkzeros2(vrm1pak,ijpak,   1)
       call pkzeros2(vrn2pak,ijpak,   1)
       call pkzeros2(vrm2pak,ijpak,   1)
       call pkzeros2(vrn3pak,ijpak,   1)
       call pkzeros2(vrm3pak,ijpak,   1)
-      call pkzeros2(defapak,ijpak,   1)
-      call pkzeros2(defcpak,ijpak,   1)
-      do isf = 1,isdust
-        call pkzeros2(dmacpak(1,isf),ijpak,   1)
-        call pkzeros2(dmcopak(1,isf),ijpak,   1)
-        call pkzeros2(dnacpak(1,isf),ijpak,   1)
-        call pkzeros2(dncopak(1,isf),ijpak,   1)
-      end do
-      do isf = 1,isdiag
-        call pkzeros2(defxpak(1,isf),ijpak,   1)
-        call pkzeros2(defnpak(1,isf),ijpak,   1)
-      end do
       do isf = 1,isdnum
         call pkzeros2(sdnupak(1,1,isf),ijpak,ilev)
         call pkzeros2(sdmapak(1,1,isf),ijpak,ilev)
@@ -746,10 +743,24 @@ end do
       call pkzeros2(pm10pak,ijpak,ilev)
       call pkzeros2(dm25pak,ijpak,ilev)
       call pkzeros2(dm10pak,ijpak,ilev)
-#endif
-#endif
+    end if
+    if (phys_options%xtradust) then
+      call pkzeros2(defapak,ijpak,   1)
+      call pkzeros2(defcpak,ijpak,   1)
+      do isf = 1,isdust
+        call pkzeros2(dmacpak(1,isf),ijpak,   1)
+        call pkzeros2(dmcopak(1,isf),ijpak,   1)
+        call pkzeros2(dnacpak(1,isf),ijpak,   1)
+        call pkzeros2(dncopak(1,isf),ijpak,   1)
+      end do
+      do isf = 1,isdiag
+        call pkzeros2(defxpak(1,isf),ijpak,   1)
+        call pkzeros2(defnpak(1,isf),ijpak,   1)
+      end do
+    end if
+  end if
 
-#if defined (rad_flux_profs)
+  if (phys_options%rad_flux_profs) then
       call pkzeros2(fsaupak,ijpak,ilev + 2)
       call pkzeros2(fsadpak,ijpak,ilev + 2)
       call pkzeros2(flaupak,ijpak,ilev + 2)
@@ -758,17 +769,17 @@ end do
       call pkzeros2(fscdpak,ijpak,ilev + 2)
       call pkzeros2(flcupak,ijpak,ilev + 2)
       call pkzeros2(flcdpak,ijpak,ilev + 2)
-#endif
-call pkzeros2(fsaupal,ijpak,ilev + 2)
-call pkzeros2(fsadpal,ijpak,ilev + 2)
-call pkzeros2(flaupal,ijpak,ilev + 2)
-call pkzeros2(fladpal,ijpak,ilev + 2)
-call pkzeros2(fscupal,ijpak,ilev + 2)
-call pkzeros2(fscdpal,ijpak,ilev + 2)
-call pkzeros2(flcupal,ijpak,ilev + 2)
-call pkzeros2(flcdpal,ijpak,ilev + 2)
+  end if
+  call pkzeros2(fsaupal,ijpak,ilev + 2)
+  call pkzeros2(fsadpal,ijpak,ilev + 2)
+  call pkzeros2(flaupal,ijpak,ilev + 2)
+  call pkzeros2(fladpal,ijpak,ilev + 2)
+  call pkzeros2(fscupal,ijpak,ilev + 2)
+  call pkzeros2(fscdpal,ijpak,ilev + 2)
+  call pkzeros2(flcupal,ijpak,ilev + 2)
+  call pkzeros2(flcdpal,ijpak,ilev + 2)
 
-#if defined (radforce)
+  if (phys_options%radforce) then
       do nrf = 1,nrfp
          call pkzeros2(fsaupak_r(1,1,nrf),ijpak,ilev + 2)
          call pkzeros2(fsadpak_r(1,1,nrf),ijpak,ilev + 2)
@@ -819,19 +830,22 @@ call pkzeros2(flcdpal,ijpak,ilev + 2)
        call pkzeros2(olrcpal_r,ijpak,nrfp)
        call pkzeros2(fslopal_r,ijpak,nrfp)
 
-#endif
+  end if
 
-#if defined (use_cosp)
+  if (phys_options%use_cosp) then
 ! cosp input for cloudsat simulator
       call pkzeros2(rmixpak,ijpak,ilev)
       call pkzeros2(smixpak,ijpak,ilev)
       call pkzeros2(rrefpak,ijpak,ilev)
       call pkzeros2(srefpak,ijpak,ilev)
-#endif
+  end if
 !
-gapak = 0.
-gflxpak = 0.
-petpak = 0.
+  gapak = 0.
+  gflxpak = 0.
+  petpak = 0.
+
+  return
+ end subroutine zeroacc4
 !
 !> \file
 !> This is an example of adding text at the end of the routine.

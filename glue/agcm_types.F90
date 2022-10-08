@@ -244,8 +244,6 @@ module agcm_types_mod
  end type phys_diag_type 
 
 
-
-
 ! Module variables
  type(phys_dims_type),    public, target, save :: phys_dims
  type(phys_options_type), public, target, save :: phys_options
@@ -332,6 +330,9 @@ end subroutine initialize_phys_dims
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
 subroutine initialize_phys_options( self, nml_unit, mynode )
+!  use psizes_19, only : levsa, mcica, nxloc
+  implicit none
+
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
   integer,                  intent(in   ) :: nml_unit !< Handle to the namelist file
   integer,                  intent(in   ) :: mynode   !< MPI CPU tile
@@ -485,6 +486,39 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%use_gem = use_gem
   self%canam_mach = canam_mach
 
+  !
+  ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
+  !
+  if (self%specified_anncycle_co2_lowlev) then
+     if (self%specified_co2) then
+        if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: INCOMPATIBLE DUELING SPECIFIED CO2 !! '
+        call xit('AGCM_TYPES_MOD', -1)
+     end if
+     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
+  end if
+  !
+  ! * Consistency check for surface albedo options.
+  !
+  if (self%salbform1 .and. self%salbtable) then
+     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
+     call xit('AGCM_TYPES_MOD', -2)
+  end if
+
+  if (.not. self%transient_aerosol_emissions) call xit('AGCM_TYPES_MOD', -3)
+  if (.not. self%transient_ozone_concentrations) call xit('AGCM_TYPES_MOD', -4)
+
+  ! Configuration dependent model sizes and checks
+!   if (self%explvol) then
+!     levsa = 70
+!   else
+!     levsa = 1
+!   endif
+!
+!   if (self%use_mcica) mcica = 1
+!
+!   if (self%use_mcica .or. self%use_cosp) nxloc = 150
+
+  return
 end subroutine initialize_phys_options
 
 

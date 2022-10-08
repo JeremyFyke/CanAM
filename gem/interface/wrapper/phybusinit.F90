@@ -15,17 +15,16 @@
 !C
 !
  subroutine phybusinit(ni, nk)
-  use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
+  use phy_options,    only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use gem_wrapper_mod, only: indxa, indxna
-  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
-  use phys_parm_defs, only : switch_gas_chem
-  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers, indxa, indxna
+  use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
+  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -38,7 +37,7 @@
   character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
                       c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
-                      c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
+                      c_isdiag, c_isdust, c_ictem, c_levox
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
@@ -79,7 +78,6 @@
   c_4="   4"
   c_2="   2"
   write(c_levox,              '(i4)') levox
-  write(c_im_ilev,            '(i4)') im * ilev
 
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs
@@ -114,8 +112,10 @@
      write(c_nwflx,   '(i4)') nwflx
   end if
 
-#undef PHYVARSDCL
-#include "phyvars.inc"
+#include "phyvars_macros.inc"
+
+#include "phys_arrays.inc"
+#include "phyvars_gem_extras.inc"
   !
   !  * Add the tracers onto the bus
   !

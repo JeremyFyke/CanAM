@@ -73,7 +73,7 @@
   real,    intent(in), dimension(ilg,ilev+1)       :: shtj !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: shj  !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: dshj !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev)         :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev)         :: dz    !<
 
   real,    intent(in), dimension(ilg)              :: dlonrow !< Longitide \f$[degrees]\f$
@@ -139,6 +139,10 @@
   real,    dimension(ilg,ilev)       :: f12rox !<
   real,    dimension(ilg,ilev)       :: f113rox !<
   real,    dimension(ilg,ilev)       :: f114rox !<
+  !
+  !  * Local (integer) array for random number
+  !
+  integer, dimension(ilg, 4)         :: iseedrow
   !
   !     * output aerosol values based on scenario requested:
   !
@@ -393,13 +397,14 @@
   !       at 550 nm as needed by the ocean albedo scheme.
   !       other cloud field diagnostics computed at radiation timestep.
 
+  iseedrow = nint(pa%rseedrow)
   if (phys_options%use_mcica .or. phys_options%use_cosp) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
 !   * few numbers.
 
      do ii = 1, 30
-        call kissvec(pa%iseedrow, randumb, il1, il2, ilg)
+        call kissvec(iseedrow, randumb, il1, il2, ilg)
      end do
 
 !      * define the information needed to describe the subgrid-scale
@@ -418,7 +423,7 @@
                           ipph, ioverlap, & ! input
                           pa%cldrow, shj, shtj, &
                           pa%clwrow, pa%cicrow, &
-                          unotnd, pressg, pa%iseedrow, &
+                          unotnd, pressg, iseedrow, &
                           il1, il2, ilg, ilev, lev, nxloc, mtop)
 
 !        * although it will increase the memory usage a bit,
@@ -458,8 +463,8 @@
                                     lw_abs_sa, &
                                     pa%w055_vtau_sa_rol, &
                                     pa%w110_vtau_sa_rol, &
-                                    pa%w055_ext_gcm_sa_rol, &
-                                    pa%w110_ext_gcm_sa_rol, &
+                                    pa%w055_gcm_sa_rol, &
+                                    pa%w110_gcm_sa_rol, &
                                     pa%sw_ext_sa_row, & ! input
                                     pa%sw_ssa_sa_row, &
                                     pa%sw_g_sa_row, &
@@ -686,7 +691,7 @@
                    pa%emisrow, pa%cldtrol, radj, wcdw, rel_sub, rei_sub, &
                    clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,  &
                    pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
-                   max_sam, pa%iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
+                   max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
                    lev, nxloc, im, solar_c, cldwatmin, ivers, jlat,  kount, &
                    mcica, iradforce, irad_flux_profs, iactive_rt, itilerad, &
                    switch_solar_refraction, switch_zero_thermal_source)
@@ -1077,7 +1082,7 @@
                pa%emisrow, pa%cldtrol, radj, wcdw, rel_sub, rei_sub, &
                clw_sub, cic_sub, ncldy, pa%salbrot, pa%csalrot,      &
                pa%emisrot, pa%gtrot, pa%farerot, colnum_sw, colnum_lw, &
-               max_sam, pa%iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
+               max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
                lev, nxloc, im, solar_c_t, cldwatmin, ivers, jlat, kount, &
                mcica, iradforce, irad_flux_profs, iactive_rt, &
                itilerad, switch_solar_refraction, switch_zero_thermal_source)
@@ -1236,10 +1241,10 @@
 
          do jk = 1, ilev
           do il = il1, il2
-            pa%w055_ext_gcm_sa_row(il,jk) = pa%w055_ext_gcm_sa_row(il,jk) &
-                                + pa%w055_ext_gcm_sa_rol(il,jk)*saverad
-            pa%w110_ext_gcm_sa_row(il,jk) = pa%w110_ext_gcm_sa_row(il,jk) &
-                                + pa%w110_ext_gcm_sa_rol(il,jk)*saverad
+            pa%w055_gcm_sa_row(il,jk) = pa%w055_gcm_sa_row(il,jk) &
+                                + pa%w055_gcm_sa_rol(il,jk)*saverad
+            pa%w110_gcm_sa_row(il,jk) = pa%w110_gcm_sa_row(il,jk) &
+                                + pa%w110_gcm_sa_rol(il,jk)*saverad
           end do ! il
          end do ! jk
        end if

@@ -131,13 +131,10 @@ subroutine core15di(j, joff, &
   real :: estgd
   integer :: i
   integer :: icemod
-  integer :: iclw
   integer :: icoord
-  integer :: icsw
   integer :: id
   integer :: idiv
   integer :: ie
-  integer :: iepr
   integer :: ifax
   integer :: ifaxd
   integer :: ilevx
@@ -145,15 +142,6 @@ subroutine core15di(j, joff, &
   integer :: iocean
   integer :: ir
   integer :: isavdts
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: itrac
   integer :: ixd
   integer :: ixp
@@ -166,13 +154,8 @@ subroutine core15di(j, joff, &
   integer :: len_maxd
   integer :: len_maxp
   integer :: levsx
-  integer :: lh
   integer :: lonslx
   integer :: lrlmt
-  integer :: ls
-  integer :: lsr
-  integer :: lsrtotal
-  integer :: mindex
   integer :: myrssti
   integer :: n
   integer :: ni
@@ -185,12 +168,6 @@ subroutine core15di(j, joff, &
   real :: pstgd
   real :: ptoit
   real :: qfso
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: scrit
   real :: sg
   real :: sgb
@@ -198,7 +175,6 @@ subroutine core15di(j, joff, &
   real :: shb
   real :: sutg
   real :: svtg
-  real :: tficqm
   real :: tgd
   real :: tracgd
   real :: tracna
@@ -214,9 +190,6 @@ subroutine core15di(j, joff, &
   real :: vgd
   real :: vtgd
   real :: vtmp
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xsfx
   real :: xtvi
   real :: xutg

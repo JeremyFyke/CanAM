@@ -23,16 +23,16 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !
   implicit none
   !
+  integer, intent(in)  :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(out) :: mdayt   !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
+  integer, intent(out) :: mdayt1  !< Variable description\f$[units]\f$
+  integer, intent(out) :: mon !< Variable description\f$[units]\f$
+  integer, intent(out) :: mon1 !< Variable description\f$[units]\f$
   integer*4 :: mynode !<
   integer, dimension(12) :: mmd !<
   integer :: l !<
   integer :: m !<
   integer :: n !<
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer, intent(inout) :: mdayt   !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
-  integer, intent(inout) :: mdayt1  !< Variable description\f$[units]\f$
-  integer, intent(inout) :: mon !< Variable description\f$[units]\f$
-  integer, intent(inout) :: mon1 !< Variable description\f$[units]\f$
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters
@@ -73,7 +73,7 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !---------------------------------------------------------------------
   6020 format('0',3x,' MDAYT RESET TO',i6)
   return
-end
+end subroutine getmdayt
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

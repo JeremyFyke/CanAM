@@ -15,8 +15,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
                    qtg,    ttg,  xtg,    utg,    vtg,                             &
                    sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,                    &
                    radj,   arearow,  ilsl, jl,  dlonrow, envelop,                 &
-                   lcsw,  lclw,  lscosp, icsw, isbeg,  israd, ismon, ishf, ivtau, &
-                   dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
+                   ivtau, dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -572,6 +571,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use psizes_19
   use times_mod,   only : delt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
+  use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use phys_parm_defs,   only: switch_gas_chem, switch_scheme_nogwd
@@ -595,19 +595,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer, intent(in) :: icsw
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
-  integer, intent(in) :: ishf   !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
-  integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * i/o arrays transformed from spectral domain.
   !
@@ -643,10 +637,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)              :: jl !<
   !
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   !
   type(phys_arrays_type), intent(inout) :: phys_arrays

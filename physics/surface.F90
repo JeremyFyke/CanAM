@@ -20,13 +20,12 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use psizes_19,        only: ilev, ntrac, im, ican, ignd, ntld
+  use psizes_19,        only: ilev, ntrac, im, ican, ilgm, nbs
   use times_mod,        only: delt, iday, kstart
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: ico2
   use chem_params_mod,  only: nvdep
   use phys_parm_defs,   only: switch_gas_chem
-  use sfcproc2_mod,     only: sfcproc2
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -91,8 +90,8 @@
   real, intent(out),   dimension(ilg)        :: zsnm !<
   real, intent(out),   dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
 
-  integer :: ictemmod
   integer :: ksalb
+  integer :: ib
   integer :: il
   integer :: jj
   integer :: nt
@@ -129,16 +128,6 @@
   real, dimension(ilg,ilev) :: tref2d !<
   real, dimension(ilg,ilev) :: qref2d !<
   !
-  !     * the following used to be "ROW" arrays, but now are physics work
-  !     * arrays representing area accumulation over all the tiles of
-  !     * the corresponding "ROT" array replacements for the new
-  !     * version of class. they are used else where in the physics.
-  !
-  real,   dimension(ilg,ican+1) :: lnz0row !<
-  real,   dimension(ilg,ignd)   :: sandrow !<
-  real,   dimension(ilg,ignd)   :: clayrow !<
-  real,   dimension(ilg,ignd)   :: orgmrow !<
-  !
   !     * Lowest-level CO2 concentration values for ctem, in ppmv.
   !
   real, dimension(ilg) :: co2row !<
@@ -147,6 +136,74 @@
   real, dimension(ilg)        :: vdsfrox
   real, dimension(ilg, nvdep) :: vddprox
   !
+  real, dimension(ilg,im) :: asvdrot !<
+  real, dimension(ilg,im) :: asidrot !<
+  real, dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
+
+  !     * internal arrays to support 4-band solar.
+  real, dimension(ilg,im,nbs) :: lfsdbrot !<
+  real, dimension(ilg,im,nbs) :: lfsfbrot !<
+  real, dimension(ilg,im,nbs) :: lfssbrot !<
+  real, dimension(ilg,im,nbs) :: lcsdbrot !<
+  real, dimension(ilg,im,nbs) :: lcsfbrot !<
+  !
+  real, dimension(ilgm) :: pregat !<  !!! Bug Alert: Really should not be here !!!
+  !
+  real, parameter :: zsnmin=5.e-2 !<
+  real            :: zsnmax1 !<
+  real, parameter :: zsnmax2=25.e-2 !<
+  !
+  !
+  !     * if ipcp=1, the rainfall-snowfall cutoff is taken to lie at 0 c.
+  !     * if ipcp=2, a linear partitioning of precipitation betweeen
+  !     * rainfall and snowfall is done between 0 c and 2 c.
+  !     * if ipcp=3, rainfall and snowfall are partitioned according to
+  !     * a polynomial curve between o c and 6 c.
+  !     * if ipcp=4, rainfall and snowfall are taken from the respective
+  !     * input fields {rprerow,sprerow} passed from the physics.
+  !
+  integer, parameter :: ipcp  = 4
+  !
+  !     * if izref=1, the bottom of the atmospheric model is taken
+  !     * to lie at the ground surface.
+  !     * if izref=2, the bottom of the atmospheric model is taken
+  !     * to lie at the local roughness height.
+  integer, parameter :: izref = 2
+  !
+  !     * if islfd=0, drcoef is called for surface stability corrections
+  !     * and the original gcm set of screen-level diagnostic calculations
+  !     * is done.
+  !     * if islfd=1, drcoef is called for surface stability corrections
+  !     * and sldiag is called for screen-level diagnostic calculations.
+  !     * if islfd=2, flxsurfz is called for surface stability corrections
+  !     * and diasurf is called for screen-level diagnostic calculations.
+  !
+  integer, parameter :: islfd = 0
+  !
+  !     * if ials is zero, the values of snow albedo calculated by class is used.
+  !     * if this switch is set to 1, the value of the corresponding parameter
+  !     * calculated by class is overridden by a user-supplied input value.
+  !     * This is useful mainly for specialized stand-alone class runs.
+  !     * normally, it should be set to 0.
+  integer, parameter :: ials = 0
+  !
+  ! define parameters for "climatological" snow grain size.  use 2 values,
+  ! one for sea-ice (based on discussion with josh king, eccc) and one
+  ! for all other land types.  pass them into the snow grain growth routines.
+  !
+  real, parameter :: reff0_land = 5.452563e-5 ! ssa = 60 m^2/kg
+  real, parameter :: reff0_sea  = 1.090513e-4 ! ssa = 30 m^2/kg
+
   !     * shared with init_surface_albedo, ksalb flags the type of
   !     * surface albedo calculation to be employed
   !
@@ -179,36 +236,17 @@
     !
     !       * account for round-off
     !
-    if (fwatrow(il)<    1.0e-6) fwatrow(il) = 0.0
-    if (fwatrow(il)>1.0-1.0e-6) fwatrow(il) = 1.0
+    if (fwatrow(il) <     1.0e-6) fwatrow(il) = 0.0
+    if (fwatrow(il) > 1.0-1.0e-6) fwatrow(il) = 1.0
   end do
-  !
-  !=======================================================================
-  !     * average over mosaic to get work arrays needed for physics.
-  !
-  sandrow = 0.
-  clayrow = 0.
-  orgmrow = 0.
-  !
-  do jj = 1,ignd
-    do il = il1, il2
-      do nt = 1, ntld
-        sandrow(il,jj)=sandrow(il,jj)+pa%sandrot(il,nt,jj)*pa%farerot(il,nt)
-        clayrow(il,jj)=clayrow(il,jj)+pa%clayrot(il,nt,jj)*pa%farerot(il,nt)
-        orgmrow(il,jj)=orgmrow(il,jj)+pa%orgmrot(il,nt,jj)*pa%farerot(il,nt)
-      end do
-    end do
-  end do
-  !
-  ictemmod = 1
   !
   !     * define critical threshold of sea-ice concentration above which
   !     * grid point is considered to be sea-ice.
   !
   sicn_crt=tiny(sicn_crt)
+  !
   !===================================================================
   !     * calculation of reference values.
-  !
   !
   do il = il1,il2
     zrfmrow(il) = rgas * throw(il,ilev) * (1.0 + 0.61 * qrow(il,ilev)) * &
@@ -289,125 +327,136 @@
      depbrox(il1:il2) = pa%depbrow(il1:il2)
   end if
   !
-  !====================================================================
-  call sfcproc2 (hfsrol,hflrol,qfsrol, pa%tfxrow, pa%qfxrow, &
-                 hfsrot, cdmrot, qgrot, qfsrot,              &
-                 qgrow,    cdh,    cdm, efrow, pa%gsnorow,   &
-                 pa%rof3hrol, pa%pcpn3hrow,                  &
-                 fc,     fg,    fcs,    fgs,                 &
-                 sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow,    &
-                 pa%csalrol,pa%salbrol,pa%emisrow,pa%csalrot,pa%salbrot,pa%emisrot, &
-                 pa%gtrot, pa%snorot,  pa%anrot,pa%rhonrot, pa%fnrot,               &
-                 pa%tnrot,  pa%ttrot,  pa%tvrot, pa%wvlrot, pa%wvfrot,  pa%mvrot,   &
-                 pa%sicrow,  znrol,pa%sicnrow,  pa%gtrow,          &
-                 pa%flndrow, pa%flkrrow, pa%flkurow, fwatrow,      &
-                 pa%lrinrow, pa%lrimrow, pa%luinrow, pa%luimrow,   &
-                 pa%hlakrow, pa%llakrow, pa%blakrow,               &
-                 pa%ldmxrow, pa%lzicrow,                           &
-                 pa%delurow, pa%dtmprow, pa%expwrow, pa%gredrow,   &
-                 pa%nlklrow, pa%rhomrow, pa%t0lkrow, pa%tkelrow,   &
-                 pa%tlakrow,                                       &
-                 pa%flglrow, pa%fnlrow,  pa%fsglrow,               &
-                 pa%hfclrow, pa%hfllrow, pa%hfslrow, pa%hmflrow,   &
-                 pa%pilrow,  pa%qflrow,                            &
-                 pa%algdvrot,pa%algdnrot,pa%algwvrot,pa%algwnrot,  &
-                 zsnm, pa%dzgrow,pa%porgrow,pa%fcaprow,            &
-                 pa%begirol,pa%begkrol,pa%beglrol,pa%begorol,pa%begrol, &
-                 pa%bwgirol,pa%bwgkrol,pa%bwglrol,pa%bwgorol,pa%bwgrol, &
-                 pa%qfslrol,pa%qfsorol,                            &
-                 pa%rofrol, pa%rofrow, pa%roforol,pa%roforow,      &
-                 pa%slimrol,pa%slimrsh,pa%slimrlh,                 &
-                 pa%qfnrol, pa%qfvfrol,                            &
-                 pa%fsgvrow,pa%fsggrow,pa%flgvrow,                 &
-                 pa%flggrow,pa%hfsvrow,pa%hfsgrow,&
-                 pa%hmfvrow,pa%hmfnrow,pa%hfcnrow,&
-                 pa%hfcvrow,pa%pivfrow,pa%pivlrow,&
-                 pa%pinrow, pa%pigrow, pa%qfgrow, &
-                 pa%qfnrow,pa%qfvlrow, pa%qfvfrow,&
-                 pa%fsgnrow,pa%flgnrow,pa%hfsnrow,&
-                 pa%rofvrow,pa%rofnrow,pa%rovgrow,&
-                 pa%wtrvrow,pa%wtrnrow,pa%wtrgrow,&
-                 pa%hflvrow,pa%hflnrow,           &
-                 pa%hflgrow,  pa%tgrot,pa%thlqrot,&
-                 pa%thicrot, pa%wgfrow, pa%wglrow,&
-                 pa%hfcgrow,pa%qfvgrow,pa%hmfgrow,&
-                 pa%gflxrow, pa%petrow,  pa%garow,&
-                 pa%rofsrow,pa%rofbrow,pa%wtabrow,pa%hblrow,&
-                 pa%fcanrot,pa%alvcrot,pa%alicrot,&
-                 pa%lnz0rot,pa%lamxrot,pa%lamnrot,&
-                 pa%cmasrot,pa%rootrot,pa%sandrot,&
-                 pa%clayrot,pa%orgmrot,           &
-                 pa%dlzwrot,pa%porgrot, pa%thrrot,&
-                 pa%thmrot,  pa%birot,pa%psisrot, &
-                 pa%grksrot,pa%thrarot,pa%hcpsrot,&
-                 pa%tcsrot,pa%thfcrot,pa%psiwrot, &
-                 pa%thlwrot,pa%socirot,pa%zbtwrot,&
-                 pa%isndrot,pa%igdrrot,           &
-                 tref, uref, vref, zspd,gustrol,co2row,dlonrow, &
-                 bsfrac,smfrac,gtrowl,snorowl,fnrol,            &
-                 zspdso,zspdsbs,gtrowbs,ustarbs,cdml,cdmnl,     &
-                 fcanrow,lnz0row,         &
-                 tsrow,qsrow,  zref,zref, &
-                 prerow,   rain,   snow,pa%dpthrot, pa%drnrot,  &
-                 pa%tbasrot,  pa%fnrow,pa%pcpnrow, pa%pcpnrol, smlt,    &
-                 pa%fsfrot, pa%fdlrot, pa%fsdrot, pa%fsvrot, pa%fsirot, &
-                 pa%csdrot, pa%csfrot, pa%fsgrot, pa%flgrot,            &
-                 pa%fvgrow, pa%fvnrow,pa%skygrow,pa%skynrow,pa%hsearol, &
-                 pa%cszrol, pressg, pa%gtarow,  pa%drrow,pa%cldarol,    &
-                 pa%tpndrot,pa%zpndrot, pa%tavrot,  &
-                 pa%qavrot,pa%wsnorot,pa%tsfsrot,   &
-                 pa%tgrow,pa%zpndrow,pa%tbasrow,    &
-                 pa%anrow,  pa%tnrow,pa%rhonrow,    &
-                 pa%snorow,  pa%tvrow, pa%wvlrow,   &
-                 pa%wvfrow,  pa%ttrow,              &
-                 pa%mvrow,pa%wsnorow,pa%farerot,    &
-                 pa%fsdbrot,pa%fsfbrot,pa%fssbrot,  &
-                 pa%csdbrot,pa%csfbrot,pa%wrkarol, pa%wrkbrol, &
-                 radj,   arearow, jlat,    il1,    il2,        &
-                 delt,   iday,   kstart, kount,  gmt,          &
-                 savebeg, saverad, save3hr, ictemmod, sicn_crt, ksalb, &
-                 pa%rmatcrot,  pa%rtctmrot,  pa%ailcrot,   pa%paicrot, &
-                 pa%slaicrot,  pa%fcancrot,  pa%todfcrot, &
-                 pa%ailcgrot,  pa%slairot,                &
-                 pa%cfcanrot,  pa%calvcrot,  pa%calicrot, &
-                 pa%zolncrot,  pa%cmascrot,               &
-                 pa%co2cg1rot, pa%co2cg2rot, pa%co2cs1rot, pa%co2cs2rot, &
-                 pa%cfluxcsrot,pa%cfluxcgrot,             &
-                 pa%tartl,    pa%fsnowrtl, pa%tcanortl,  pa%tcansrtl,  &
-                 pa%tbarrtl,  pa%tbarcrtl, pa%tbarcsrtl, pa%tbargrtl,  &
-                 pa%tbargsrtl,pa%thliqcrtl,pa%thliqgrtl, pa%thicecrtl, &
-                 pa%ancsrtl,  pa%ancgrtl,  pa%rmlcsrtl,  pa%rmlcgrtl,  &
-                 pa%soilcrot, pa%litrcrot, pa%rootcrot,  pa%stemcrot,  &
-                 pa%gleafcrot,pa%bleafcrot,pa%fallhrot,  pa%posphrot,  &
-                 pa%leafsrot, pa%growtrot, pa%lastrrot,  pa%lastsrot,  &
-                 pa%thisylrot,pa%stemhrot, pa%roothrot,  pa%tempcrot,  &
-                 pa%ailcbrot, pa%bmasvrot, pa%veghrot,   pa%rootdrot,  &
-                 pa%cvegrot,  pa%cdebrot,  pa%chumrot, &
-                 pa%prefrot,  pa%newfrot,  pa%fcolrot, &
-                 pa%cvegrow,  pa%cdebrow,  pa%chumrow, &
-                 pa%clairow,  pa%cfnprow,  pa%cfnerow, &
-                 pa%cfrvrow,  pa%cfgprow,  pa%cfnbrow, &
-                 pa%cffvrow,  pa%cffdrow,  pa%cflvrow, &
-                 pa%cfldrow,  pa%cflhrow,  pa%cbrnrow, &
-                 pa%cfrhrow,  pa%cfhtrow,  pa%cflfrow, &
-                 pa%cfrdrow,  pa%cfrgrow,  pa%cfrmrow, &
-                 pa%cvglrow,  pa%cvgsrow,  pa%cvgrrow, &
-                 pa%cfnlrow,  pa%cfnsrow,  pa%cfnrrow, &
-                 pa%ch4hrow,  pa%ch4nrow,  pa%wfrarow, &
-                 pa%cw1drow,  pa%cw2drow,  pa%fcolrow, pa%curfrow,  &
-                 pa%wetfrow,  pa%wetsrow,  pa%lghtrow, &
-                 pa%cfgprol,  pa%cfrvrol,  pa%cfrhrol,  pa%cfrdrol, &
-                 pa%refrow, pa%refrot, pa%bcsnrow, pa%bcsnrot, depbrox, &
-!
-!    following are cmip6 ctem related land cover output variables
-!
-                 pa%brfrrow, pa%c3crrow, pa%c4crrow, pa%crpfrow, &
-                 pa%c3grrow, pa%c4grrow, pa%grsfrow, pa%bdtfrow, &
-                 pa%betfrow, pa%ndtfrow, pa%netfrow, pa%treerow, &
-                 pa%vegfrow, pa%c3pfrow, pa%c4pfrow, pa%clndrow, &
+  ! Initialize dry deposition velocities if chemistry is on
+  if (switch_gas_chem) vddprox(:,:) = 0.0
   !
-  ! For gas-phase chemistry:
-                 vddprox, vdsfrox)
+  !     * zero out fields corresponding to rot variables which are used
+  !     * over both land and water.
+  !
+  pa%snorow = 0.  ; pa%gtrow = 0.    ; pa%anrow = 0.   ; pa%tnrow = 0.
+  pa%refrow = 0.  ; pa%bcsnrow = 0.  ; pa%emisrow = 0. ; pa%rhonrow = 0.
+  pa%tfxrow = 0.  ; pa%qfxrow = 0.   ; pa%salbrol = 0. ; pa%csalrol = 0.
+  !
+  !-----------------------------------------------------------------------
+  !     * abort if ipcp/=4 (new standard).
+  !
+  if (ipcp /= 4) call xit('SURFACE', -1)
+  !
+  !     * general calculations useful over both land and water.
+  !
+  call classi(vpdrow, tadprow, padrrow, rhoarow, rhsirow, &
+              rpcprow, trpcrow, spcprow, tspcrow, &
+              tsrow, qsrow, prerow, rain, snow, pressg, &
+              ipcp, ilg, il1, il2)
+  !
+  if (.not. phys_options%isnoalb) then
+    ! put the total flux into the band mean arrays
+    do mm = 1, im
+      do ib = 1, nbs
+        do il = il1, il2
+          !
+          !              * ensure positive definite.
+          !
+          pa%fsdrot(il,mm) = max(pa%fsdrot(il,mm),0.)
+          pa%fsfrot(il,mm) = max(pa%fsfrot(il,mm),0.)
+          pa%csdrot(il,mm) = max(pa%csdrot(il,mm),0.)
+          pa%csfrot(il,mm) = max(pa%csfrot(il,mm),0.)
+          pa%fsvrot(il,mm) = max(pa%fsvrot(il,mm),0.)
+          pa%fsirot(il,mm) = max(pa%fsirot(il,mm),0.)
+          !
+          lfsdbrot(il,mm,ib)   = pa%fsdrot(il,mm)
+          lfsfbrot(il,mm,ib)   = pa%fsfrot(il,mm)
+          lcsdbrot(il,mm,ib)   = pa%csdrot(il,mm)
+          lcsfbrot(il,mm,ib)   = pa%csfrot(il,mm)
+          if (ib == 1) then
+            lfssbrot(il,mm,ib) = pa%fsvrot(il,mm)
+          else
+            lfssbrot(il,mm,ib) = pa%fsirot(il,mm)
+          end if
+        end do
+      end do
+    end do
+  else
+    ! use the band-by-band results
+    do ib = 1, nbs
+      do mm = 1, im
+        do il = il1, il2
+          lfsdbrot(il,mm,ib) = pa%fsdbrot(il,mm,ib)
+          lfsfbrot(il,mm,ib) = pa%fsfbrot(il,mm,ib)
+          lcsdbrot(il,mm,ib) = pa%csdbrot(il,mm,ib)
+          lcsfbrot(il,mm,ib) = pa%csfbrot(il,mm,ib)
+          lfssbrot(il,mm,ib) = pa%fssbrot(il,mm,ib)
+          if (pa%fsfbrot(il,mm,ib) < 0.0 &
+              .or. pa%csfbrot(il,mm,ib) < 0.0) then
+            write(6,*) il,ib,pa%fsdbrot(il,mm,ib),pa%fsfbrot(il,mm,ib), &
+                             pa%csdbrot(il,mm,ib),pa%csfbrot(il,mm,ib)
+            call xit('SURFACE', -1)
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !     * accumulate the snowfall rate. use partitioned snowfall
+  !     * rate from classi.
+  !
+  do il=il1, il2
+    pa%pcpnrow(il)  = pa%pcpnrow(il)   + spcprow(il)*rhsirow(il) * saverad
+    pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + spcprow(il)*rhsirow(il) * save3hr
+    pa%pcpnrol(il)  = spcprow(il)*rhsirow(il)
+  end do
+  !
+  if (phys_options%pla) then
+     zsnmax1 = 20.e-2 !<
+  else
+     zsnmax1 = 10.e-2 !<
+  end if
+  !
+  !***********************************************************************
+  !     * land component.
+  !***********************************************************************
+  !
+  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
+                    qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                 &
+                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, zsnm,  &
+                    uref, vref, zspd, zspdsbs, ustarbs, gustrol, smlt,         &
+                    gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,  &
+                    fcanrow, tsrow, qsrow, zref, zref, pressg,                 &
+                    radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,         &
+                    zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
+                    rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,  &
+                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
+                    kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
+                    islfd, izref, ials, savebeg, saverad, save3hr,             &
+                    zsnmin, zsnmax1, zsnmax2, reff0_land)
+  !
+  !***********************************************************************
+  !     * lakes component.
+  !***********************************************************************
+  !
+  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,  &
+                    qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
+                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
+                    uref, vref, tsrow, qsrow, zref, zref, pressg,               &
+                    padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
+                    pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
+                    radj, reff0_land, jlat, islfd, izref, ials, &
+                    zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
+  !***********************************************************************
+  !     * water/ice component.
+  !***********************************************************************
+  !
+  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
+                     qgrow, cdh, cdm, efrow, prerow, snow, fwatrow,               &
+                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,    &
+                     tref, uref, vref, zspd, gustrol, tsrow, qsrow, zref, zref,   &
+                     pressg, depbrox, zdmrow, zdhrow, rhsirow, spcprow,  &
+                     zspdso, cdmnl, vddprox,                                      &
+                     lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0_sea, &
+                     ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
+                     delt, savebeg, saverad)
+  !
+  !===========================================================================
   !
   if (switch_gas_chem) then
      pa%vddprow = vddprox
@@ -415,7 +464,7 @@
   end if
   !
   shjlev(il1:il2) = shj(il1:il2,ilev)
-  !=======================================================================
+  !===========================================================================
   !     * get mslp at this step (in mbs).
   !
   call mslp(pmsl, tref, pressg, pa%phisrow, shjlev, ilg, il1, il2)

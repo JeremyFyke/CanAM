@@ -9,7 +9,7 @@
 !! @author Routine author name(s)
 !
 
-program gcm18
+program canam
   !
   !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
   !                               just before call to trinfo10.F.
@@ -385,8 +385,8 @@ program gcm18
   use mpi
 #endif
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-  use cpl_agcm,       only : init_common_coupler_parameters, &
-                             define_group, cpl_master, atm_master
+  use cpl_agcm,        only : init_common_coupler_parameters, &
+                              define_group, cpl_master, atm_master
   use comopen
   use agcm_config_mod, only : agcm_config_type
   use agcm_types_mod,  only : phys_config_type
@@ -400,6 +400,9 @@ program gcm18
   type(phys_config_type) :: phys_config
   integer, external :: inteflt
   integer, external :: me32o64
+
+  integer :: phys_parm_iu
+  integer :: inline_diag_iu
   !
 #ifdef with_COUPLED_
   integer :: me !<
@@ -472,16 +475,16 @@ program gcm18
   !              Set buffer units and grid slice dimension sizes.
   !
   !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
-  call open_modl_namelists()
+  call open_modl_namelists(phys_parm_iu, inline_diag_iu)
   !
   ! * Initialize Physics configuration options
-  call phys_config%initialize()
+  call phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
   !
   ! * Initialize the driving AGCM model configuration options
   call agcm_config%initialize()
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(mynode, machine)
+  call read_phys_namelists(mynode, machine, phys_parm_iu)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode)
@@ -489,13 +492,13 @@ program gcm18
   ! * Define number and attributes of model tracers.
   call trinfo(mynode, machine, tracers_info_ou)
 
-  call gcm18_main(mynode, nnode, machine, intsize)
+  call canam_main(mynode, nnode, machine, intsize)
 
   stop
 
   contains
 
- subroutine gcm18_main(mynode, nnode, machine, intsize)
+ subroutine canam_main(mynode, nnode, machine, intsize)
   !     ********************************************************************
   !     * canadian spectral global atmospheric g.c.m.                      *
   !     * using a piecewise constant finite element vertical discretization*
@@ -562,18 +565,19 @@ program gcm18
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
   use agcm_config_mod, only : agcm_options
-  use agcm_types_mod,  only : phys_options
+  use agcm_types_mod,  only : phys_options, phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
+  use core_arrays_mod !, only : id, ie, ir, ixd, ixp, core_arrays_indices_init
   use compak
   use intervals
   use cosp_defs
   use solvar
   use rad_force2,  only : init_radforce_scenario
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
-  use cpl_agcm,   only :  send_data_rec, recv_data_rec, &
+  use cpl_agcm,    only : send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
                           coupler_in, coupler_out
   !
@@ -609,31 +613,15 @@ program gcm18
   integer, intent(in) :: mynode
   integer, intent(in) :: nnode
 
-  real :: acg
-  real :: ach
-  real :: ag
-  real :: ah
   real :: alfmod
   real :: asq
   real :: avgps
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
   real :: bwgkt
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
-  real :: d2b
   real :: day
-  real :: db
   real :: delta_lon
   real :: deltc
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
   real :: djpak
   real :: dofiltr
   real :: dt
@@ -648,18 +636,10 @@ program gcm18
   real :: gmt
 
   integer :: i
-  integer :: ibuf
   integer :: ibuf2
-  integer :: icemod
-  integer :: icoord
   integer :: icount
   integer :: icosp
-  integer :: id
-  integer :: idat
   integer :: idd
-  integer :: ie
-  integer :: ifax
-  integer :: ifaxd
   integer :: ihh
   integer :: ij
   integer :: ijend
@@ -670,8 +650,6 @@ program gcm18
   integer :: il1z
   integer :: il2
   integer :: il2z
-  integer :: ilevx
-  integer :: imdh
   integer :: imdho
   integer :: imm
   integer :: inm
@@ -679,23 +657,16 @@ program gcm18
   integer :: inp
   integer :: inx
   integer :: invar
-  integer :: iocean
   integer :: ioff
   integer :: ioffz
   integer :: ios
   integer :: iother
   integer :: ipio
-  integer :: ir
-  integer :: isavdts
   integer :: isptr
   integer :: isulf
-  integer :: itrac
   integer :: itrspec
   integer :: iu
   integer :: ix
-  integer :: ixd
-  integer :: ixp
-  integer :: iyear
   integer :: iymdh
   integer :: j
   integer :: jbuf
@@ -712,19 +683,15 @@ program gcm18
   integer :: ksteps
   integer :: ktr
   integer :: l
-  integer :: lay
   integer :: len_ie
   integer :: len_ir
   integer :: len_maxd
   integer :: len_maxp
   integer :: lev
   integer :: levspec
-  integer :: levsx
   integer :: lon1
-  integer :: lonslx
   integer :: lr
   integer :: lrec8
-  integer :: lrlmt
   integer :: ltbs
   integer :: m
   integer :: maxc
@@ -737,7 +704,6 @@ program gcm18
   integer :: mon
   integer :: monx
   integer :: monx1
-  integer :: myrssti
   integer :: n
   integer :: n_iseed
   integer :: na
@@ -748,7 +714,6 @@ program gcm18
   integer :: nl2
   integer :: nlath
   integer :: nlathd
-  integer :: nlatx
   integer :: nlev
   integer :: nlevi
   integer :: nlevo1
@@ -762,35 +727,23 @@ program gcm18
   integer :: ntrspec
   real :: psref
   real :: ptmin
-  real :: ptoit
-  real :: qfso
   real :: qfsot
   real :: r2d
   real :: ratio
   real :: rhoice
   real :: rhow
   real :: rlim
-  real :: scrit
   real :: sec2
   real :: secm0
   real :: secm1
   real :: secm2
   real :: secm3
   real :: secm4
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
   real :: tficq
-  real :: tracna
   real :: tref
-  real :: trigs
-  real :: trigsd
   real :: twodti
   real :: txlco2
   real :: wlxaccum
-  real :: xsfx
-  real :: xtvi
   integer :: chksum_file_unit !<
 
 #ifdef with_COUPLED_
@@ -910,9 +863,43 @@ program gcm18
   real*8 :: w2_wcoup !<
   real*8 :: w2_agcm !<
   !
-  !     * get fields.
+  !  * various fields associated to the vertical dicretization.
   !
-#include "com15i.h"
+  real, dimension(ilev) :: sgb
+  real, dimension(ilev) :: shb
+  real, dimension(ilev) :: sg
+  real, dimension(ilev) :: sh
+  real, dimension(ilev) :: acg
+  real, dimension(ilev) :: bcg
+  real, dimension(ilev) :: ach
+  real, dimension(ilev) :: bch
+  real, dimension(ilev) :: ag
+  real, dimension(ilev) :: ah
+  real, dimension(ilev) :: bg
+  real, dimension(ilev) :: bh
+  real, dimension(ilev) :: db
+  real, dimension(ilev) :: d2b
+  common /vertcd/ sgb, shb, sg , sh
+  common /vertcd/ acg, bcg, ach, bch
+  common /vertcd/ ag , ah , bg , bh
+  common /vertcd/ db , d2b
+  !
+  !====================================================================
+  !     * transforms and implicit arrays.  alp=(la+lm), ai=(nsmax*ilev)
+  !
+  real*8, dimension(nlat,  iram) :: alp !<
+  real*8, dimension(nlat,  iram) :: dalp !<
+  real*8, dimension(nlat,  iram) :: delalp !<
+  real*8, dimension(iram)        :: epsi !<
+  real*8, dimension(nlatd, iram) :: alpd !<
+  real*8, dimension(nlatd, iram) :: dalpd !<
+  real*8, dimension(nlatd, iram) :: delalpd !<
+  real*8, dimension(nlat,  iram) :: alpx !<
+  real*8, dimension(nlat,  iram) :: dalpx !<
+  real*8, dimension(nlat,  iram) :: delalpx !<
+  real*8, dimension(nlatd, iram) :: alpdx !<
+  real*8, dimension(nlatd, iram) :: dalpdx !<
+  real*8, dimension(nlatd, iram) :: delalpdx !<
   !
   !     * Arrays for tracer conservation (itrvar/="   Q").
   !
@@ -969,12 +956,6 @@ program gcm18
   complex    :: esm   (rs) !<
   complex    :: tracm (rl,ntraca) !<
   complex    :: psm   (la) !<
-  complex    :: phi   (rl) !<
-  equivalence (pm    ,pt),(cm    ,ct)
-  equivalence (tm    ,tt),(esm   ,est)
-  equivalence (psm   ,pst)
-  equivalence (t     ,phi)
-  equivalence (tracm ,tract)
 
   complex    :: pmb   (rl) !<
   complex    :: cmb   (rl) !<
@@ -1084,29 +1065,17 @@ program gcm18
   real, dimension(la) :: del2la !<
 
   real, dimension(ilev,7) :: totener !<
-  real, dimension(ilev,7,ntask_p) :: totenerj !<
-
-  real, dimension(ilev,ntrac) :: tracol !<
-  real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
-
   real, dimension(ilev) :: tficql !<
-  real, dimension(ilev,ntask_p) :: tficqj !<
   real, dimension(ilev) :: qmom !<
-  real, dimension(ilev,ntask_p) :: qmomj !<
   real, dimension(ilev) :: scal !<
-  real, dimension(ilev,ntask_p) :: scalj !<
-
   real, dimension(ntrac) :: ttot !<
   real, dimension(ntrac) :: tscm !<
   real, dimension(ntrac) :: tficx !<
+  real, dimension(ilev,ntrac) :: tracol !<
   real, dimension(ilev,ntrac) :: tficxl !<
   real, dimension(ilev,ntrac) :: tphsxl !<
-  real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
-  real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
   real, dimension(ilev,ntrac) :: tmom !<
-  real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
   real, dimension(ilev,ntrac) :: tscal !<
-  real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
   !
   ! * 8 byte variables to hold time in years info used by interpolation
   real*8 :: steps_per_year !<
@@ -1114,7 +1083,9 @@ program gcm18
   real*8 :: curr_time !<
   !
   !
-  common /icom/ ibuf(8), idat(ip0f)
+  integer, dimension(8)     :: ibuf
+  integer, dimension(20008) :: idat
+  common /icom/ ibuf, idat
   !
   !     * "WRKS" used to be in the "VHOLD2" common block with size
   !     * determined by gcmparm. it is not used anymore in the i/o
@@ -1170,60 +1141,131 @@ program gcm18
   integer*4 :: mpi_int_sz !<
   common /mpisize/ mpi_int_sz
   !
-  !     * size in bytes for real :: and integer (must be int*4 for ibm mpi).
-  !
-  integer*4 :: nbyte_real !<
-  integer*4 :: nbyte_int !<
-  integer*4 :: num !<
-  integer*4 :: xfertype !<
   integer*4 :: zero_4 !<
   integer*4 :: one_4 !<
-  integer*4 , dimension(0:12) :: counts !<
-  integer*4 , dimension(0:12) :: addr !<
-  integer*4 , dimension(0:12) :: mpityp !<
 
-  type xfer_t
-    sequence
-    real, dimension(ilev,ntask_p) :: tficqj !<
-    real, dimension(ilev,7,ntask_p) :: totenerj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
-    real, dimension(ilev,ntask_p) :: qmomj !<
-    real, dimension(ilev,ntask_p) :: scalj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
-    real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
-    real, dimension(ntask_p) :: bwgk !<
-    real, dimension(ntask_p) :: qfso !<
-    real, dimension(ntrac,ntask_p) :: xsfx !<
-    real, dimension(ntrac,ntask_p) :: xtvi !<
-  end type xfer_t
   real*8 , dimension(ntrac) :: xsfxt !<
   real*8 , dimension(ntrac) :: xsfxtc !<
   real*8 , dimension(ntrac) :: xtvit !<
   real*8 , dimension(ntrac) :: xtvit0 !<
   real*8 , dimension(ntrac) :: xsfxcorr !<
-  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
 
-  type (xfer_t), pointer :: xfer, xf_ptr
-  type (xfer_t), pointer :: totxfer(:)
+  real, pointer, dimension(:,  :) :: tficqj !<
+  real, pointer, dimension(:,:,:) :: totenerj !<
+  real, pointer, dimension(:,:,:) :: tracolj !<
+  real, pointer, dimension(:,:,:) :: tficxj !<
+  real, pointer, dimension(:,:,:) :: tphsxj !<
+  real, pointer, dimension(:,:)   :: qmomj !<
+  real, pointer, dimension(:,:)   :: scalj !<
+  real, pointer, dimension(:,:,:) :: tmomj !<
+  real, pointer, dimension(:,:,:) :: tscalj !<
+  real, pointer, dimension(:)     :: bwgk !<
+  real, pointer, dimension(:)     :: qfso !<
+  real, pointer, dimension(:,:)   :: xsfx !<
+  real, pointer, dimension(:,:)   :: xtvi !<
+
+  real, pointer, dimension(:)   :: xfer
+  real, pointer, dimension(:,:) :: totxfer
   !
-  !     * lvect controls vectorization of transforms across variables.
+  !     * gaussian fields (physics grid).
+  !
+  !     * these are complete sets.
+  !
+  type gaus_t
+    sequence
+    real*8 :: sla   (nlat) !<
+    real*8 :: cla   (nlat) !<
+    real*8 :: wla   (nlat) !<
+    real*8 :: wocsla(nlat) !<
+    real*8 :: radla (nlat) !<
+    !
+    real*8 :: slda   (nlatd) !<
+    real*8 :: clda   (nlatd) !<
+    real*8 :: wlda   (nlatd) !<
+    real*8 :: wocslda(nlatd) !<
+    real*8 :: radlda (nlatd) !<
+    !
+    real*8 :: slx   (nlat) !<
+    real*8 :: clx   (nlat) !<
+    real*8 :: wlx   (nlat) !<
+    real*8 :: wocslx(nlat) !<
+    real*8 :: radlx (nlat) !<
+    !
+    !     * these are defined locally on each node.
+    !
+    real*8 :: sl   (nlatj,ntask_tp) !<
+    real*8 :: cl   (nlatj,ntask_tp) !<
+    real*8 :: wl   (nlatj,ntask_tp) !<
+    real*8 :: wocsl(nlatj,ntask_tp) !<
+    real*8 :: radl (nlatj,ntask_tp) !<
+    !
+    real*8 :: sld   (nlatjd,ntask_td) !<
+    real*8 :: cld   (nlatjd,ntask_td) !<
+    real*8 :: wld   (nlatjd,ntask_td) !<
+    real*8 :: wocsld(nlatjd,ntask_td) !<
+    real*8 :: radld (nlatjd,ntask_td) !<
+
+    real*8 :: radbu (nlatj,ntask_tp) !<
+    real*8 :: radbd (nlatj,ntask_tp) !<
+    real*8 :: radbxu(nlat)           !<
+    real*8 :: radbxd(nlat)           !<
+    real*8 :: radbx (nlat + 1)       !<
+  end type gaus_t
+  type(gaus_t) :: gaus
+  !
+  !     * complex :: spectral arrays.
+  !
+  complex, pointer, dimension(:)   :: phis
+  complex, pointer, dimension(:)   :: tt
+  complex, pointer, dimension(:)   :: est
+  complex, pointer, dimension(:,:) :: tract
+  complex, pointer, dimension(:)   :: pt
+  complex, pointer, dimension(:)   :: ct
+  complex, pointer, dimension(:)   :: pst
+  complex, pointer, dimension(:)   :: press
+  complex, pointer, dimension(:)   :: ps
+  complex, pointer, dimension(:)   :: p
+  complex, pointer, dimension(:)   :: c
+  complex, pointer, dimension(:)   :: t
+  complex, pointer, dimension(:)   :: es
+  complex, pointer, dimension(:,:) :: trac
+
+  complex, pointer, dimension(:)   :: spc_array
+  !
+  !====================================================================
+  !     * arrays used to hold intermediate values of transforms.
+  !     * "SPEC1" is filled prior to forward legendre transform loops.
+  !
+  !     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
+  !     * part of the transform process.
+  !
+  !     * "WRKT" is work space used in swapping routines.
+  !
+  complex, dimension(3 * ilev + levs + 1 + ntraca * ilev,la) :: spec1 !<
+  complex, dimension(2 * ilev,la)                            :: spec2 !<
+  complex, dimension((la + 1) * (3 * ilev + levs + 2 + ntraca * ilev)) :: wrkt !<
+  !
+  !     * tracna - two time-level storage of non-advected tracers on the grid.
+  !
+  real, dimension(ip0j * ilev * ntracn + 1,2) :: tracna
+  !
+  !     * Trigo. func. for vfft.
+  !
+  integer, dimension(10)     :: ifax
+  integer, dimension(10)     :: ifaxd
+  real,    dimension(ilgsl)  :: trigs
+  real,    dimension(ilgsld) :: trigsd
+  !
   !     * envelop indicates whether envelope orography field is to be used
   !     *         (should always be true, since old gravity wave drag
   !     *          scheme has been removed !).
-  !     * dophys determines whether physics routine is called or not.
   !     * idiv controls use of t=0 divergence.
   !     * fp,...,fs are time filter coefficients.
   !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
   !
-  logical :: lvect !<
   logical :: envelop !<
-  logical :: dophys !<
-  logical :: dodyn !<
   logical :: lsemon !<
   logical :: lsinst_extragwd !<
-  logical :: idiv !<
   logical :: ltf2 !<
   logical :: ok !<
   !
@@ -1235,7 +1277,44 @@ program gcm18
   real(kind=8) , dimension(nlat) :: gauss_wgt !<
   real(kind=8) , dimension(lonsl,nlat) :: cell_area !<
   real(kind=8), parameter :: earth_radius = 6.37122e6 !<
-
+  !
+  !  * Formerly of the 'parahd' common block
+  real :: disc
+  real :: dises
+  real :: disp
+  real :: dist
+  real :: disx
+  real :: scrit
+  !
+  !     * common blocks for model parameters.
+  !
+  integer :: icoord
+  integer :: ilevx
+  integer :: lay
+  integer :: levsx
+  integer :: lonslx
+  integer :: lrlmt
+  integer :: nlatx
+  real :: ptoit
+  common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
+                  ptoit
+  !
+  logical :: idiv
+  common /proces/ idiv
+  !
+  logical :: lrcm !<
+  common /model/  lrcm
+  !
+  integer :: iocean
+  integer :: icemod
+  integer :: itrac
+  common/ioption/ iocean,icemod,itrac
+  !
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: myrssti
+  common /keeptim/ iyear,imdh,myrssti,isavdts
   !
   !     * time filter coefficients.
   !
@@ -1248,7 +1327,6 @@ program gcm18
 
   data scrit  / 0.100 /
   data idiv   /.true./
-  data lvect  /.true./
   data envelop/.true./
 !
 ! For CTEM:
@@ -1256,7 +1334,6 @@ program gcm18
   integer, dimension(12), parameter :: start_days_of_months  = &!<
                            [1,32,60,91,121,152,182,213,244,274,305,335]
 
-  data dophys /.true./
   data alfmod/1.0/
   data ptmin  /  1.e-10/
   data psref  /  80000./
@@ -1304,8 +1381,7 @@ program gcm18
 
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
-!
-
+  !
   !======================================================================
   !
   ! * define "IPARIO" common block and initialize its variable "IPIO" based
@@ -1390,156 +1466,20 @@ program gcm18
         my_real_type  = mpi_real
       end if
       my_int_type     = mpi_integer
-      call mpi_type_extent(my_real_type, nbyte_real, ierr)
-      call mpi_type_extent(mpi_integer,  nbyte_int,  ierr)
       mpi_int_sz = (3 - machine)
       if (intsize/=1) call xit('GCM', -1)
 
-!     * mpi type info for tficqj
-
-      num = 0
-      counts(num) = ilev * ntask_p
-      addr(num)   = 0
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for totenerj
-
-      counts(num) = ilev * 7 * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for tracolj
-
-      counts(num) = ilev * ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for tficxj
-
-      counts(num) = ilev * ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for tphsxj
-
-      counts(num) = ilev * ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for qmomj
-
-      counts(num) = ilev * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for scalj
-
-      counts(num) = ilev * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for tmomj
-
-      counts(num) = ilev * ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for tscalj
-
-      counts(num) = ilev * ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for bwgk
-
-      counts(num) = ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for qfso
-
-      counts(num) = ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for xsfx
-
-      counts(num) = ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-
-!     * mpi type info for xtvi
-
-      counts(num) = ntrac * ntask_p
-      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
-      mpityp(num) = my_real_type
-      num = num+1
-!
-      call mpi_type_struct(num, counts, addr, mpityp, xfertype, ierr)
-      call mpi_type_commit(xfertype, ierr)
-
-    call init_agcm_checksum(agcm_commwrld, atm_master, mynode)
+      !  * Initialize the AGCM state variables checksums
+      call init_agcm_checksum(agcm_commwrld, atm_master, mynode)
 #endif
   !
-  !     * the following will always allocate at least 1 entry in totxfer
-  !     * so the right thing will happen when mpi/no-mpi.
   !
-  allocate(totxfer(nnode))
-  xfer => totxfer(1)
-  if (nnode > 1) allocate(xfer)
-
-  !
-  nuem=0
-  nuvt=0
-  nutp=0
-  !
-  !
-  ! * Initialize the namelist rad in and the configuration of
-  ! * CanAM
-  !
-  inquire(file='PHYS_PARM',exist=ok)
-  phys_parm_iu=newunit(0)
-  if (ok) then
-    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
-          action='READ')
-  else
-    write(6,*)'Namelist file PHYS_PARM is missing.'
-    call xit("INIT_PHYS_PARM",-1)
-  end if
-
-  inquire(file='INLINE_DIAG_NL')
-  inline_diag_iu=newunit(0)
-  if (ok) then
-    open(inline_diag_iu,file='INLINE_DIAG_NL',form='formatted', &
-          action='READ')
-  else
-    write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
-    call xit("INLINE_DIAG_NL",-1)
-  end if
- 
-  ! * Initialize Physics configuration options
-  call gcm_config%phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
-
-
   if (phys_options%mam) then
-     tref = 1500.00
+      tref = 1500.00
   else
      tref = 300.0
   end if
-
-  ! Setup the number of radiative forcing instances (if enabled) before 'PAK' array allocations
+  !
   if (phys_options%rad_flux_profs .or. phys_options%radforce) then
      call init_radforce_scenario(mynode)
   end if
@@ -1584,6 +1524,9 @@ program gcm18
     call xit('GCM',-7)
   end if
 
+  ! * Initialize the indices for the grid slice work fields.
+  call core_arrays_indices_init()
+
   if (agcm_options%relax) then
 !
 !     Initialize relaxation settings
@@ -1600,26 +1543,6 @@ program gcm18
   if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
   if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
   if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
-  !
-  ! * Consistency checks for lakes.
-  !
-  ! 1) There are no lake tiles but one of lake cpp definitions is turned on !
-  !
-  if (phys_options%cslm) then
-     if (ntlk == 0) then
-        call xit('GCM',-35)
-     end if
-  end if
-  !
-  ! 2) There are lake tiles but the lake cpp definition
-  !    is not activated !
-  !
-  if (.not. phys_options%cslm) then
-     if (ntlk /= 0) then
-        call xit('GCM',-36)
-     end if
-  end if
-
   !
   if (lonsl <= 96) then
     disp = 30.e-6
@@ -1692,13 +1615,13 @@ program gcm18
   ! * moisture variable and/or tracers, to handle both spectral and
   ! * semi-lagrangian cases optimally by bypassing redundant calculatons.
   !
-  if (moist==nc4to8("SL3D") .or. moist==nc4to8("SLQB")) then
+  if (moist == nc4to8("SL3D") .or. moist == nc4to8("SLQB")) then
     levspec=0
   else
     levspec=levs
   end if
   !
-  if (ntrac==0 .or. (itrvar==nc4to8("SL3D") .or. itrvar==nc4to8("SLQB"))) then
+  if (ntrac == 0 .or. (itrvar == nc4to8("SL3D") .or. itrvar == nc4to8("SLQB"))) then
     ntrspec=0
     itrspec=0
   else
@@ -1708,11 +1631,11 @@ program gcm18
   !
   !     *** ensure moisture and tracer variables are consistent ***
   !
-  if (moist==nc4to8("SL3D") .or.  moist==nc4to8("SLQB") .or. &
-      itrvar==nc4to8("SL3D") .or. itrvar==nc4to8("SLQB")) &
+  if (moist == nc4to8("SL3D") .or.  moist == nc4to8("SLQB") .or. &
+      itrvar == nc4to8("SL3D") .or. itrvar == nc4to8("SLQB")) &
       call xit ('GCM',-19)
   !
-  if (ifdiff==1) then
+  if (ifdiff == 1) then
     dt   = delt/2.
     ltf2 = .false.
   else
@@ -1720,7 +1643,7 @@ program gcm18
     ltf2 = .true.
   end if
 
-  if (mynode==0) then
+  if (mynode == 0) then
     write(6,6020) fp,fc,ft,fps,fs,fx
     write(6,6021) disp,disc,dist,dises,disx,scrit
   end if
@@ -1762,7 +1685,11 @@ program gcm18
       nlevsbuf=max(nlevi,nlevop,nlevo1,nlevo2,nlevo3)
       allocate(sbuf(2*nlevsbuf*ilatd*(lm/2)*nnodex))
 #endif
-
+  !
+  ! * Allocate memory for the conservation arrays
+  allocate(xfer(xfer_ind))
+  allocate(totxfer(xfer_ind, nnode))
+  !
   !     * calculate work space pointers for "SC" work array required
   !     * within gcm itself. the length of the dynamics row is
   !     * passed since the physics work space is not defined here
@@ -1783,7 +1710,7 @@ program gcm18
   !     * factor representing laplacian (used later to convert from
   !     * vorticity/divergence to streamfunction/velocity potential).
   !
-  call calcns3(rns2la,lsr,mindex,lm,la)
+  call calcns3(rns2la, lsr, mindex, lm, la)
   !
   ! * Calculate trignometric arrays.
   ! * The "X" variables are working arrays.
@@ -1791,25 +1718,25 @@ program gcm18
   ! * complete set of latitudes (for the legendre transform).
   ! * The others apply locally on each node only.
 
-  call gauss  (nlath,slx,wlx,clx,radlx,wocslx)
+  call gauss  (nlath, gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx)
   ! * Need to be able to compute the upper and lower latitude boundaries
   ! * for the gaussian grid.  compute the accumulated weights for the northern
   ! * going from the pole to equator
 
   r2d           =  180.0/3.141592654
   wlxaccum      =  1.0
-  radbx(1)      =  1.0
-  radbx(nlat+1) = -1.0
-  radbx(nlath)  =  0.0
+  gaus%radbx(1)      =  1.0
+  gaus%radbx(nlat+1) = -1.0
+  gaus%radbx(nlath)  =  0.0
   do i = 2, nlath
     iother        = nlat-i+2
-    wlxaccum      = wlxaccum - wlx(i-1)
-    radbx(i)      = wlxaccum
-    radbx(iother) = -radbx(i)
+    wlxaccum      = wlxaccum - gaus%wlx(i-1)
+    gaus%radbx(i)      = wlxaccum
+    gaus%radbx(iother) = -gaus%radbx(i)
   end do
   do i = 1, nlat
-    radbxu(i) = asin(radbx(i))*r2d
-    radbxd(i) = asin(radbx(i+1))*r2d
+    gaus%radbxu(i) = asin(gaus%radbx(i))*r2d
+    gaus%radbxd(i) = asin(gaus%radbx(i+1))*r2d
   end do ! i
 
   ! related to CanCPL
@@ -1819,18 +1746,20 @@ program gcm18
   cell_area = 0.0_8
   !--- initialize lat_coord and gauss_wgt with values from the call to gauss
   !--- these values are only defined for the lower half of these arrays
-  lat_coord(1:nlat) = radlx(1:nlat)
-  gauss_wgt(1:nlat) = wlx(1:nlat)
+  lat_coord(1:nlat) = gaus%radlx(1:nlat)
+  gauss_wgt(1:nlat) = gaus%wlx(1:nlat)
 
-  call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl,radbu,radbd, &
-               slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pi)
-  call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak,latdpak, &
-               wl,radl,radbu,radbd,ilat,lonsl,ijpak)
+  call trigml4(nlath, ilat, gaus%sl, gaus%wl, gaus%cl, gaus%radl, gaus%wocsl, &
+               gaus%radbu, gaus%radbd, &
+               gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx, &
+               gaus%radbxu, gaus%radbxd,pi)
+  call trigpak(ilslpak, jlpak, wjpak, radjpak, dlonpak, latupak, latdpak, &
+               gaus%wl, gaus%radl, gaus%radbu, gaus%radbd, ilat, lonsl, ijpak)
   ! latitudes in degrees rather than radians
   dlatpak = radjpak*r2d
 
-  call trigml4a(nlath,nlat,sla,wla,cla,radla,wocsla, &
-                slx,wlx,clx,radlx,wocslx,pi)
+  call trigml4a(nlath, nlat, gaus%sla, gaus%wla, gaus%cla, gaus%radla, gaus%wocsla, &
+                gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx, pi)
 
   ! Compute the longitude boundaries for each gridbox
   delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
@@ -1846,18 +1775,18 @@ program gcm18
     end if
   end do ! ij
   !
-  call gauss (nlathd,slda,wlda,clda,radlda,wocslda)
-  call triglx2(nlathd,ilatd,sld,wld,cld,radld,wocsld, &
-               slda,wlda,clda,radlda,wocslda,pi)
+  call gauss (nlathd, gaus%slda, gaus%wlda, gaus%clda, gaus%radlda, gaus%wocslda)
+  call triglx2(nlathd, ilatd, gaus%sld, gaus%wld, gaus%cld, gaus%radld, gaus%wocsld, &
+               gaus%slda, gaus%wlda, gaus%clda, gaus%radlda, gaus%wocslda, pi)
 
   ptoit = max(ptoit,ptmin)
   if (ptoit > ptmin) alfmod=1.
 
-  call coordab (acg,bcg, ilev,sg ,icoord,ptoit)
-  call coordab (ach,bch, ilev,sh ,icoord,ptoit)
-  call coordab (ag ,bg , ilev,sgb,icoord,ptoit)
-  call coordab (ah ,bh , ilev,shb,icoord,ptoit)
-  call coorddb (db ,d2b, bg,bh, ilev)
+  call coordab (acg, bcg, ilev, sg , icoord, ptoit)
+  call coordab (ach, bch, ilev, sh , icoord, ptoit)
+  call coordab (ag , bg , ilev, sgb, icoord, ptoit)
+  call coordab (ah , bh , ilev, shb, icoord, ptoit)
+  call coorddb (db , d2b, bg, bh, ilev)
   !
   ! * Set index values of trana for present and previous time levels.
   !
@@ -1935,6 +1864,22 @@ program gcm18
                    gc,lonsl,nlat)
   end if
 !----------------------------------------------------------------------
+  !
+  allocate(spc_array(spca_ind))
+  phis (1:la)          => spc_array(phis_ind :)
+  tt   (1:rl)          => spc_array(tt_ind   :)
+  est  (1:rs)          => spc_array(est_ind  :)
+  tract(1:rl,1:ntraca) => spc_array(tract_ind:)
+  pt   (1:rl)          => spc_array(pt_ind   :)
+  ct   (1:rl)          => spc_array(ct_ind   :)
+  pst  (1:la)          => spc_array(pst_ind  :)
+  press(1:la)          => spc_array(press_ind:)
+  ps   (1:la)          => spc_array(ps_ind   :)
+  p    (1:rl)          => spc_array(p_ind    :)
+  c    (1:rl)          => spc_array(c_ind    :)
+  t    (1:rl)          => spc_array(t_ind    :)
+  es   (1:rs)          => spc_array(es_ind   :)
+  trac (1:rl,1:ntraca) => spc_array(trac_ind :)
 
   if (kstart <= 0) then
     ! Section 1-a. Input for initial start of the model, i.e. kount=0.
@@ -1944,7 +1889,7 @@ program gcm18
     !
     call getlday(lday,iday)
 
-    call gcm18_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+    call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                     kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -1987,27 +1932,26 @@ program gcm18
     ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
     !     the one in the restart (this is already done in ingcm)
 
-    call rstarth (+1, nusp, lev,   ibuf,   idat,  ijpak,                       &
+    call rstarth (+1, nusp, lev,   ibuf,   ijpak,                              &
                   -1,  lrlmt,   khem,     sg,     sh,  gll,                    &
                 delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                 imdh,  iyear,                                                  &
                 lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
-              tracna(1,inp), tracna(1,inm),                                    &
-                   p,      c,      t,     es,                                  &
-                  pm,     cm,     tm,    esm,                                  &
-                  ps,    psm,   phis,   trac,   tracm)
+                tracna(1,inp), tracna(1,inm),                                  &
+                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                        &
+                p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
-    call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-                pmb,cmb,tmb,esmb,psmb,tracmb, &
-                itrspec,ntrspec,ilev,levspec,la)
+    call sptemp(+1, p, c, t, es, ps, trac, &
+                pmb, cmb, tmb, esmb, psmb, tracmb, &
+                itrspec, ntrspec, ilev, levspec, la)
 
     ! RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
-    call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                  fp,fc,ft,fs,fps, ilev,levspec,la)
+    call ufiltre (p, c, t, es, ps, pm, cm ,tm, esm, psm, &
+                  fp, fc, ft, fs, fps, ilev, levspec, la)
 
     if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) then
-      call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+      call undotf1(trac, tracm, fx, la*ilev*ntrspec)
     end if
 
     if (phys_options%carbon) then
@@ -2059,7 +2003,7 @@ program gcm18
                     month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, idat, iymd, khem, gll)
+    call restart_ctem(+1, luts, lev, ibuf, iymd, khem, gll)
 
 !   * initialize ctem timekeeping variables.
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -2414,16 +2358,16 @@ program gcm18
     ! * Initialize t-1 fields and write-out t fields at first (forward) timestep.
     !
     if (ifdiff==1) then
-      call ccopy (la*ilev,  p ,1,  pm  ,1)
-      call ccopy (la*ilev,  c ,1,  cm  ,1)
-      call ccopy (la*ilev,  t ,1,  tm  ,1)
-      call ccopy (la*levs, es ,1, esm  ,1)
-      call ccopy (la     , ps ,1, psm  ,1)
-      call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
+      call ccopy (la*ilev,  p, 1,  pm, 1)
+      call ccopy (la*ilev,  c, 1,  cm, 1)
+      call ccopy (la*ilev,  t, 1,  tm, 1)
+      call ccopy (la*levs, es, 1, esm, 1)
+      call ccopy (la     , ps, 1, psm, 1)
+      call ccopy (la*ilev*ntrspec, trac, 1, tracm, 1)
       !
-      call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-                      pmb,cmb,tmb,esmb,psmb,tracmb, &
-                      itrspec,ntrspec,ilev,levspec,la)
+      call sptemp(+1, p, c, t, es, ps, trac, &
+                      pmb, cmb, tmb, esmb, psmb, tracmb, &
+                      itrspec, ntrspec, ilev, levspec, la)
     end if
 
     if (agcm_options%dynrhs) then
@@ -2508,8 +2452,8 @@ program gcm18
     end if
 
     call saveinp5(ps, p, c, t, es, phis, trac, tracna, &
-                  ibuf, idat, isavdts, ipio, iymdh, indxa, indxna, lrlmt, &
-                  inp, itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
+                  ibuf, isavdts, ipio, iymdh, indxa, indxna, lrlmt, inp, &
+                  itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
 
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2528,30 +2472,30 @@ program gcm18
       ! * The proper starting address  into these arrays is passed in the
       ! * legendre transform loops.
 
-      call alpst3x (alpd,lsrtotal,lmtotal,slda,epsi,nlatd,iram)
-      call alpdy3x (dalpd,alpd,lsrtotal,lmtotal,epsi,nlatd,iram)
-      call alpdl3x (delalpd,alpd,lsrtotal,lmtotal,nlatd,iram)
-      call alpwei3x(alpdx,dalpdx,delalpdx,alpd,dalpd,delalpd, &
-                    wlda,wocslda,lsrtotal,lmtotal,nlatd,iram)
+      call alpst3x (alpd, lsrtotal, lmtotal, gaus%slda, epsi, nlatd, iram)
+      call alpdy3x (dalpd, alpd, lsrtotal, lmtotal, epsi, nlatd, iram)
+      call alpdl3x (delalpd, alpd, lsrtotal, lmtotal, nlatd, iram)
+      call alpwei3x(alpdx, dalpdx, delalpdx, alpd, dalpd, delalpd, &
+                    gaus%wlda, gaus%wocslda, lsrtotal, lmtotal, nlatd, iram)
 
-      call alpst3x (alp,lsrtotal,lmtotal,sla,epsi,nlat,iram)
-      call alpdy3x (dalp,alp,lsrtotal,lmtotal,epsi,nlat,iram)
-      call alpdl3x (delalp,alp,lsrtotal,lmtotal,nlat,iram)
-      call alpwei3x(alpx,dalpx,delalpx,alp,dalp,delalp, &
-                    wla,wocsla,lsrtotal,lmtotal,nlat,iram)
+      call alpst3x (alp, lsrtotal, lmtotal, gaus%sla, epsi, nlat, iram)
+      call alpdy3x (dalp, alp, lsrtotal, lmtotal, epsi, nlat, iram)
+      call alpdl3x (delalp, alp, lsrtotal, lmtotal, nlat, iram)
+      call alpwei3x(alpx, dalpx, delalpx, alp, dalp, delalp, &
+                    gaus%wla, gaus%wocsla, lsrtotal, lmtotal, nlat, iram)
 
       ! * Calculate invariant matrices to be used in spectral linear
       ! * terms and in timestepping.
 
       allocate(sc(len_maxd))
 
-      call matcal3( osiila,del2la,osii,del2,am,bm,cmm,ilev, &
-                    lmtotal,lm,la, &
-                    ag,bg,ah,bh,lsr,mindex,ptoit, &
-                    sc(id(6)),sc(id(7)), &
-                    sc(id(8)),sc(id(9)),sc(id(10)), &
-                    sc(id(11)),sc(id(12)), &
-                    rayon,tref,psref,rgas,rgocp,dt,alfmod )
+      call matcal3(osiila, del2la, osii, del2, am, bm, cmm, ilev, &
+                   lmtotal, lm, la, &
+                   ag, bg, ah, bh, lsr, mindex, ptoit, &
+                   sc(id(6)), sc(id(7)), &
+                   sc(id(8)), sc(id(9)), sc(id(10)), &
+                   sc(id(11)), sc(id(12)), &
+                   rayon, tref, psref, rgas, rgocp, dt, alfmod )
 
       deallocate(sc)
 
@@ -2565,23 +2509,21 @@ program gcm18
 
     allocate(sc(len_maxd))
 
-    call lincal3    ( &
-                         pm , cm , sc(id(13)), esm , sc(id(14)), tracm, &
-                         la, lm, lsr, ilev, levs, lmtotal, &
-                         pm , cm , tm , esm , psm , tracm , &
-                         p, c, t, es, ps, trac, itrspec, ntrspec, &
-                         sc(id(15)), sc(id(15)), &
-                         del2la, am, bm, cmm, &
-                         rgas, tref, 1./(2.*dt) &
-                         )
+    call lincal3 (pt, ct , sc(id(13)), est , sc(id(14)), tract, &
+                  la, lm, lsr, ilev, levs, lmtotal, &
+                  pm , cm , tm , esm , psm , tracm , &
+                  p, c, t, es, ps, trac, itrspec, ntrspec, &
+                  sc(id(15)), sc(id(15)), &
+                  del2la, am, bm, cmm, &
+                  rgas, tref, 1./(2.*dt))
 
     do mnk=1,ilev*la
-      tm (mnk) =cmplx(sc( id(13)+(2*mnk-2) ) , &
+      tt (mnk) =cmplx(sc( id(13)+(2*mnk-2) ) , &
                      sc(id(13)+(2*mnk-1) ) )
     end do ! loop 227
 
     do mn=1,la
-      psm (mn) =cmplx(sc( id(14)+(2*mn-2) ) , &
+      pst (mn) =cmplx(sc( id(14)+(2*mn-2) ) , &
                      sc(id(14)+(2*mn-1) ) )
     end do ! loop 228
 
@@ -2589,8 +2531,8 @@ program gcm18
 
     ! * Calculate psi,chi from vort,div.
 
-    call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
-    call scof2  (press,la,1,0)
+    call qdtfpc3 (p, c, p, c, rns2la, la, ilev, -1)
+    call scof2  (press, la, 1, 0)
 
     if (agcm_options%timers) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2607,38 +2549,25 @@ program gcm18
     ! * Initialize convective counters, global amount of fixer and
     ! * the so-called energetics. This is done in 2 steps.
     !
-    ! * Initialization of the private (for each latitude set (task)) accumulators.
+    ! * Initialization and pointer setup of the accumulator arrays for each latitude set (task).
     !
-    do j = 1, ntask_p
-      bwgk(j) = 0.
-      qfso(j) = 0.
-      !
-      do l = 1, ilev
-        tficqj  (l,j)  =0.
-        totenerj(l,1,j)=0.
-        totenerj(l,2,j)=0.
-        totenerj(l,3,j)=0.
-        totenerj(l,4,j)=0.
-        totenerj(l,5,j)=0.
-        totenerj(l,6,j)=0.
-        totenerj(l,7,j)=0.
-        qmomj(l,j)     =0.
-        scalj(l,j)     =0.
-      end do ! loop 234
-      !
-      do n=1,ntrac
-        do l=1,ilev
-          tficxj (l,n,j)=0.
-          tphsxj (l,n,j)=0.
-          tracolj(l,n,j)=0.
-          tmomj  (l,n,j)=0.
-          tscalj (l,n,j)=0.
-        end do ! loop 235
-        xsfx(n,j)=0.
-        xtvi(n,j)=0.
-      end do ! loop 236
-      !
-    end do ! loop 237
+    xfer = 0.0
+
+    bwgk(1:ntask_p)                   => xfer(bwgk_ind:)
+    qfso(1:ntask_p)                   => xfer(qfso_ind:)
+    !
+    tficqj  (1:ilev,1:ntask_p)        => xfer(tficqj_ind:)
+    totenerj(1:ilev,1:7,1:ntask_p)    => xfer(totenerj_ind:)
+    qmomj(1:ilev,1:ntask_p)           => xfer(qmomj_ind:)
+    scalj(1:ilev,1:ntask_p)           => xfer(scalj_ind:)
+    !
+    tficxj (1:ilev,1:ntrac,1:ntask_p) => xfer(tficxj_ind:)
+    tphsxj (1:ilev,1:ntrac,1:ntask_p) => xfer(tphsxj_ind:)
+    tracolj(1:ilev,1:ntrac,1:ntask_p) => xfer(tracolj_ind:)
+    tmomj  (1:ilev,1:ntrac,1:ntask_p) => xfer(tmomj_ind:)
+    tscalj (1:ilev,1:ntrac,1:ntask_p) => xfer(tscalj_ind:)
+    xsfx(1:ntrac,1:ntask_p)           => xfer(xsfx_ind:)
+    xtvi(1:ntrac,1:ntask_p)           => xfer(xtvi_ind:)
     !
     ! * Initialization of the total accumulators in which each latitude set (task)
     ! * will participate through its private contribution.
@@ -2676,9 +2605,9 @@ program gcm18
     ! * Swap prognostic spectral data to a format more suitable for transforms.
     ! * The result is stored in work arrays "SPEC1"/"SPEC2".
     !
-    call swapf(spec1,spec2, &
-                   ps,p,c,t,es,trac,fvort, &
-                   la,ilev,levs,ntrspec,wrkt,unitf)
+    call swapf(spec1, spec2, &
+               ps, p, c, t, es, trac, fvort, &
+               la, ilev, levs, ntrspec, wrkt, unitf)
 
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2762,19 +2691,21 @@ program gcm18
       !ignoreLint(20)
       call core15di (j,   joff, &
 #ifdef with_MPI_
-                    four1dj,   nlevi, &
+                    four1dj, &
 
 #endif
 #ifndef with_MPI_
-                    four1d,    nlevi, &
+                    four1d, &
 #endif
-                    itrspec,  ntrspec, alfmod, &
+                    nlevi, itrspec,  ntrspec, alfmod, len_maxd,    &
+                    ag, ah, bg, bh, db, d2b, ifaxd, trigsd, ptoit, &
 #ifdef with_MPI_
-                    fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
+                    fourd1j,  fourd2j, fourd3j, &
 #endif
 #ifndef with_MPI_
-                    fourd1,   fourd2,  fourd3,   nlevo1,  nlevo2,  nlevo3)
+                    fourd1,   fourd2,  fourd3, &
 #endif
+                    nlevo1,  nlevo2,  nlevo3, gaus%cld)
 
     end do
     !$omp end parallel do
@@ -2834,11 +2765,11 @@ program gcm18
 !   * 1,lm,2,lm-1,... order, for spec_xfer routine.
 !
       call legbd2(sptp(1,nl), &
-               fourd1m(1,1,1,mm),fourd2m(1,1,1,mm),fourd3m(1,1,1,mm), &
-               alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
-               wlda,wocslda,ilev,levs,nlatd, &
-               itrspec,ntrspec, &
-               m,ntot)
+               fourd1m(1,1,1,mm), fourd2m(1,1,1,mm), fourd3m(1,1,1,mm), &
+               alpdx(1,na), dalpdx(1,na), delalpdx(1,na), &
+               gaus%wlda, gaus%wocslda, ilev, levs, nlatd, &
+               itrspec, ntrspec, &
+               m, ntot)
 #endif
 #ifndef with_MPI_
 !
@@ -2846,11 +2777,11 @@ program gcm18
 !   * usual 1,2,,,,lm order.
 !
       call legbd2(sptp(1,nl), &
-                fourd1(1,1,1,m),fourd2(1,1,1,m),fourd3(1,1,1,m), &
-                alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
-                wlda,wocslda,ilev,levs,nlatd, &
-                itrspec,ntrspec, &
-                m,ntot)
+                fourd1(1,1,1,m), fourd2(1,1,1,m), fourd3(1,1,1,m), &
+                alpdx(1,na), dalpdx(1,na), delalpdx(1,na), &
+                gaus%wlda, gaus%wocslda, ilev, levs, nlatd, &
+                itrspec, ntrspec, &
+                m, ntot)
 #endif
 
     end do
@@ -2872,15 +2803,13 @@ program gcm18
 
     allocate(sc(len_maxd))
 
-    call nouval3( &
-                       p, c, t, es, ps, trac, itrspec, ntrspec, &
-                       lr, la, lm, lsr, ilev, levspec, lmtotal, &
-                       pt, ct, tt, est, pst, tract, &
-                       sc(id(15)), sc(id(15)), &
-                       osiila, del2la, &
-                       am, bm, cmm, &
-                       phis,tref,rgas,dt &
-                       )
+    call nouval3(p, c, t, es, ps, trac, itrspec, ntrspec, &
+                 lr, la, lm, lsr, ilev, levspec, lmtotal, &
+                 pt, ct, tt, est, pst, tract, &
+                 sc(id(15)), sc(id(15)), &
+                 osiila, del2la, &
+                 am, bm, cmm, &
+                 phis, tref, rgas, dt)
 
     deallocate(sc)
 
@@ -2936,14 +2865,14 @@ program gcm18
 
     !     * calculate psi,chi from,vort,div for upcoming physics loop.
 
-    call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
+    call qdtfpc3 (p, c, p, c, rns2la, la, ilev, -1)
     !
     !     * swap prognostic spectral data to format more suitable for
     !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
     !
     call swapf(spec1,spec2, &
-               ps,p,c,t,es,trac,fvort, &
-               la,ilev,levs,ntrspec,wrkt,hoskf)
+               ps, p, c, t, es, trac, fvort, &
+               la, ilev, levs, ntrspec, wrkt, hoskf)
       !==================================================================
 
     if (agcm_options%timers) then
@@ -3055,17 +2984,20 @@ program gcm18
                      four1p,    nlevi, &
 #endif
                      envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
-                     ntrspec, inp,  ivtau, &
+                     tracna, ntrspec, inp,  ivtau, itrac, ptoit, &
                      kount,    gmt,     day,     dt, &
-                     totenerj, qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                     tscalj, scalj, &
+                     ag, ah, bg, bh, &
+                     acg, ach, bcg, bch, db, &
+                     tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
+                     qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
+                     ifax, trigs, &
 #ifdef with_MPI_
                      fourp1j, &
 #endif
 #ifndef with_MPI_
                      fourp1, &
 #endif
-                     nlevop, physici_entry_checkpoint, physici_exit_checkpoint)
+                     nlevop, len_maxp, physici_entry_checkpoint, physici_exit_checkpoint)
 
        if (phys_options%use_cosp) then
           call deallocate_cosp_acc_arrays()
@@ -3128,10 +3060,10 @@ program gcm18
 !
           call legbp2(sptp(1,nl), &
                  fourp1m(1,1,1,mm), &
-                 alpx(1,na),dalpx(1,na), &
-                 wla,wocsla,ilev,levs,nlat, &
-                 itrspec,ntrspec, &
-                 m,ntot)
+                 alpx(1,na), dalpx(1,na), &
+                 gaus%wla, gaus%wocsla, ilev, levs, nlat, &
+                 itrspec, ntrspec, &
+                 m, ntot)
 #endif
 #ifndef with_MPI_
 !
@@ -3140,16 +3072,16 @@ program gcm18
 !
           call legbp2(sptp(1,nl), &
                  fourp1(1,1,1,m), &
-                 alpx(1,na),dalpx(1,na), &
-                 wla,wocsla,ilev,levs,nlat, &
-                 itrspec,ntrspec, &
-                 m,ntot)
+                 alpx(1,na), dalpx(1,na), &
+                 gaus%wla, gaus%wocsla, ilev, levs, nlat, &
+                 itrspec, ntrspec, &
+                 m, ntot)
 #endif
 
     end do
     !$omp end parallel do
     !
-    call swaptf(tt,sptp,wrkt,la,nlev,hoskf)
+    call swaptf(tt, sptp, wrkt, la, nlev, hoskf)
     deallocate(sptp)
 
     if (agcm_options%timers) then
@@ -3167,44 +3099,14 @@ program gcm18
     !     * using mpi_allgather to perform the same calculation on all nodes
     !     * in the same order.
     !
-    do j = 1, ntask_p
-      xfer % bwgk(j)  = bwgk(j)
-      xfer % qfso(j)  = qfso(j)
-      !
-      do l=1,ilev
-        xfer % totenerj(l,1,j) = totenerj(l,1,j)
-        xfer % totenerj(l,2,j) = totenerj(l,2,j)
-        xfer % totenerj(l,3,j) = totenerj(l,3,j)
-        xfer % totenerj(l,4,j) = totenerj(l,4,j)
-        xfer % totenerj(l,5,j) = totenerj(l,5,j)
-        xfer % totenerj(l,6,j) = totenerj(l,6,j)
-        xfer % totenerj(l,7,j) = totenerj(l,7,j)
-        xfer % tficqj  (l,j)   = tficqj  (l,j)
-        xfer % qmomj   (l,j)   = qmomj   (l,j)
-        xfer % scalj   (l,j)   = scalj   (l,j)
-      end do
-      !
-      do n=1,ntrac
-        do l=1,ilev
-          xfer % tracolj(l,n,j) = tracolj(l,n,j)
-          xfer % tmomj  (l,n,j) = tmomj  (l,n,j)
-          xfer % tscalj (l,n,j) = tscalj (l,n,j)
-          xfer % tficxj (l,n,j) = tficxj (l,n,j)
-          xfer % tphsxj (l,n,j) = tphsxj (l,n,j)
-        end do
-        xfer % xsfx(n,j)  = xsfx(n,j)
-        xfer % xtvi(n,j)  = xtvi(n,j)
-      end do
-    end do
-
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
        w1_savener = timer(date_time)
     end if
 #ifdef with_MPI_
-        call mpi_allgather(xfer,    one_4, xfertype, &
-                      totxfer, one_4, xfertype, &
-                      agcm_commwrld, ierr)
+        call mpi_allgather(xfer,    xfer_ind, my_real_type, &
+                           totxfer, xfer_ind, my_real_type, &
+                           agcm_commwrld, ierr)
 #endif
 
     if (agcm_options%timers) then
@@ -3212,45 +3114,61 @@ program gcm18
        w2_savener = timer(date_time)
        wc_savener = wc_savener + (w2_savener - w1_savener)
     end if
-        !
+    !
     do inode = 1, nnode
-      xf_ptr       => totxfer(inode)
       !
+      ! * Re-use the latitudinal array pointers for the global accumulators
+      bwgk(1:ntask_p)                   => totxfer(bwgk_ind:, inode)
+      qfso(1:ntask_p)                   => totxfer(qfso_ind:, inode)
+      !
+      tficqj  (1:ilev,1:ntask_p)        => totxfer(tficqj_ind:, inode)
+      totenerj(1:ilev,1:7,1:ntask_p)    => totxfer(totenerj_ind:, inode)
+      qmomj(1:ilev,1:ntask_p)           => totxfer(qmomj_ind:, inode)
+      scalj(1:ilev,1:ntask_p)           => totxfer(scalj_ind:, inode)
+      !
+      tficxj (1:ilev,1:ntrac,1:ntask_p) => totxfer(tficxj_ind:, inode)
+      tphsxj (1:ilev,1:ntrac,1:ntask_p) => totxfer(tphsxj_ind:, inode)
+      tracolj(1:ilev,1:ntrac,1:ntask_p) => totxfer(tracolj_ind:, inode)
+      tmomj  (1:ilev,1:ntrac,1:ntask_p) => totxfer(tmomj_ind:, inode)
+      tscalj (1:ilev,1:ntrac,1:ntask_p) => totxfer(tscalj_ind:, inode)
+      xsfx(1:ntrac,1:ntask_p)           => totxfer(xsfx_ind:, inode)
+      xtvi(1:ntrac,1:ntask_p)           => totxfer(xtvi_ind:, inode)
+
       do j=1,ntask_p
-        bwgkt = bwgkt + xf_ptr % bwgk(j)
-        qfsot = qfsot + xf_ptr % qfso(j)
+        bwgkt = bwgkt + bwgk(j)
+        qfsot = qfsot + qfso(j)
         !
         do  l=1,ilev
-          totener(l,1) = xf_ptr % totenerj(l,1,j) + totener(l,1)
-          totener(l,2) = xf_ptr % totenerj(l,2,j) + totener(l,2)
-          totener(l,3) = xf_ptr % totenerj(l,3,j) + totener(l,3)
+          totener(l,1) = totenerj(l,1,j) + totener(l,1)
+          totener(l,2) = totenerj(l,2,j) + totener(l,2)
+          totener(l,3) = totenerj(l,3,j) + totener(l,3)
           if (moist/=nc4to8("SL3D") .and. &
               moist/=nc4to8("SLQB") ) then
-            totener(l,4) = xf_ptr % totenerj(l,4,j) + totener(l,4)
-            qmom   (l)   = xf_ptr % qmomj   (l,j)   + qmom   (l)
-            scal   (l)   = xf_ptr % scalj   (l,j)   + scal   (l)
+            totener(l,4) = totenerj(l,4,j) + totener(l,4)
+            qmom   (l)   = qmomj   (l,j)   + qmom   (l)
+            scal   (l)   = scalj   (l,j)   + scal   (l)
           end if
-          totener(l,5) = xf_ptr % totenerj(l,5,j) + totener(l,5)
-          totener(l,6) = xf_ptr % totenerj(l,6,j) + totener(l,6)
-          totener(l,7) = xf_ptr % totenerj(l,7,j) + totener(l,7)
-          tficql(l) = xf_ptr % tficqj(l,j) + tficql(l)
+          totener(l,5) = totenerj(l,5,j) + totener(l,5)
+          totener(l,6) = totenerj(l,6,j) + totener(l,6)
+          totener(l,7) = totenerj(l,7,j) + totener(l,7)
+          tficql(l) = tficqj(l,j) + tficql(l)
         end do
         !
         do  n=1,ntrac
           if (itrvar/=nc4to8("SL3D") .and. &
               itrvar/=nc4to8("SLQB") ) then
             do l=1,ilev
-              tracol(l,n) = xf_ptr % tracolj(l,n,j) + tracol(l,n)
-              tmom  (l,n) = xf_ptr % tmomj  (l,n,j) + tmom  (l,n)
-              tscal (l,n) = xf_ptr % tscalj (l,n,j) + tscal (l,n)
+              tracol(l,n) = tracolj(l,n,j) + tracol(l,n)
+              tmom  (l,n) = tmomj  (l,n,j) + tmom  (l,n)
+              tscal (l,n) = tscalj (l,n,j) + tscal (l,n)
             end do
           end if
           do l=1,ilev
-            tficxl(l,n) = tficxl(l,n)  + xf_ptr % tficxj(l,n,j)
-            tphsxl(l,n) = tphsxl(l,n)  + xf_ptr % tphsxj(l,n,j)
+            tficxl(l,n) = tficxl(l,n)  + tficxj(l,n,j)
+            tphsxl(l,n) = tphsxl(l,n)  + tphsxj(l,n,j)
           end do
-          xsfxt(n) = xsfxt(n) + xf_ptr % xsfx(n,j)
-          xtvit(n) = xtvit(n) + xf_ptr % xtvi(n,j)
+          xsfxt(n) = xsfxt(n) + xsfx(n,j)
+          xtvit(n) = xtvit(n) + xtvi(n,j)
         end do
         !
       end do
@@ -3312,14 +3230,15 @@ program gcm18
       kount=0
       write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
     end if
-    call enersvb (totener,tracol,t,es,trac,phis,ps,press, &
-                      sc(ie(1)),sc(ie(2)),sc(ie(3)),sc(ie(4)), &
-                      qsrcratl,tficql,tficq, &
-                      xsrcratl,tficxl,tficx,tphsxl, &
-                      qmom,scal,tmom,tscal,ttot,tscm, &
-                      delt,moist,itrvar,la,ilev,levs, &
-                      iepr,kount,fs,fx, &
-                      ntrac,ntraca,dofiltr)
+    call enersvb (totener, tracol, &
+                  t, es, trac, phis, ps, press, &
+                  sc(ie(1)), sc(ie(2)), sc(ie(3)), sc(ie(4)), &
+                  qsrcratl, tficql, tficq, &
+                  xsrcratl, tficxl, tficx, tphsxl, &
+                  qmom, scal, tmom, tscal, ttot, tscm, &
+                  delt, moist, itrvar, la, ilev, levs, &
+                  iepr, kount, fs, fx, &
+                  ntrac, ntraca, dofiltr)
     if (mynode == 0) then
        call setlab(ibuf,nc4to8("GRID"),kount,-1,0,1,1,1,1)
        ibuf(3)=nc4to8("QRM1")
@@ -3377,31 +3296,31 @@ program gcm18
        end if
     end if
 
-    call hdifus6 (p,c,t,es,trac,la,ilev,levspec, &
-                      lm,mindex,lmtotal,lsr, &
-                      dt,ktr,sg,sh,itrspec,ntrspec, &
-                      disp,disc,dist,dises,disx,scrit, &
-                      kfirst,klast,nfirst)
+    call hdifus6 (p, c, t, es, trac, la, ilev, levspec, &
+                  lm, mindex, lmtotal, lsr, &
+                  dt, ktr, sg, sh, itrspec, ntrspec,    &
+                  disp, disc, dist, dises, disx, scrit, &
+                  kfirst, klast, nfirst)
 
     ! save the temperature and specific humidity for the last timestep
 
     if (lsemon) then
-      call putstg9last(nupr,ps,p,c,t,es,phis, &
-                           kount,la,lrlmt,ilev,levspec,ls,lh, &
-                           lsrtotal,latotal,lmtotal,gll)
+      call putstg9last(nupr, ps, p, c, t, es, phis, &
+                       kount, la, lrlmt, ilev, levspec, ls, lh, &
+                       lsrtotal, latotal, lmtotal, gll)
     end if
     !
     !     * READ-BACK X'(T), I.E. VALUES BEFORE NOUVAL.
     !
-    call sptemp(-1,pm, cm, tm, esm, psm, tracm, &
-                    pmb,cmb,tmb,esmb,psmb,tracmb, &
-                    itrspec,ntrspec,ilev,levspec,la)
+    call sptemp(-1, pm, cm, tm, esm, psm, tracm, &
+                pmb, cmb, tmb, esmb, psmb, tracmb, &
+                itrspec, ntrspec, ilev, levspec, la)
     !
     !     * for the following section, the conservation on the (0.0)
     !     * coefficient only applies in a multi-mode world when mynode=0,
     !     * ie the first row of the spectral triangle.
     !
-    if (mynode==0) then
+    if (mynode == 0) then
       !
       !      * adjust lnps as to conserve mass exactly.
       !      * correction must be done here, since must apply on "TIME T" ps
@@ -3414,7 +3333,7 @@ program gcm18
       psm(1) = psm(1) - cmplx(sqrt(2.)*ratio,0.)
     end if
 
-    if (moist==nc4to8("   Q")) then
+    if (moist == nc4to8("   Q")) then
       !
       !        * adjust moisture as to eliminate artificial source created in
       !        * "HOLE-FILLING".
@@ -3427,7 +3346,7 @@ program gcm18
       end do ! loop 515
     end if
 
-    if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) then
+    if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) then
       !
       !        * adjust tracer as to eliminate artificial source created in
       !        * "HOLE-FILLING".
@@ -3452,25 +3371,25 @@ program gcm18
   !     * X'(T) BECOMES X''(T) IN ARRAYS XMA.
 
     if (ifdiff/=1) then
-      call tfiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                        fp,fc,ft,fs,fps, ilev,levspec,la, ltf2)
-      if (ltf2)   call tf2(trac,tracm,fx,la*ilev*ntrspec)
-      call tf1(trac,tracm,fx,la*ilev*ntrspec)
+      call tfiltre (p, c, t, es, ps, pm, cm, tm, esm, psm, &
+                    fp, fc, ft, fs, fps, ilev, levspec, la, ltf2)
+      if (ltf2)   call tf2(trac, tracm, fx, la*ilev*ntrspec)
+      call tf1(trac, tracm, fx, la*ilev*ntrspec)
       ltf2=.true.
     end if
     !
     !     * WRITE-OUT PARTLY FILTERED NEW FIELDS, X'.
     !
-    call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
-                    pmb,cmb,tmb,esmb,psmb,tracmb, &
-                    itrspec,ntrspec,ilev,levspec,la)
+    call sptemp(+1, p, c, t, es, ps, trac, &
+                pmb, cmb, tmb, esmb, psmb, tracmb, &
+                itrspec, ntrspec, ilev, levspec, la)
 
     !     * RESTORE X FROM PARTLY FILTERED FIELD X' IN ARRAYS X.
 
     if (ifdiff/=1) then
-      call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
-                        fp,fc,ft,fs,fps, ilev,levspec,la)
-      call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+      call ufiltre (p, c, t, es, ps, pm, cm, tm, esm, psm, &
+                    fp, fc, ft, fs, fps, ilev, levspec, la)
+      call undotf1(trac, tracm, fx, la*ilev*ntrspec)
     end if
 
     !     * save invariant fields at first timestep.
@@ -3857,6 +3776,9 @@ program gcm18
 999 continue
 #endif
 
+  deallocate(xfer)
+  deallocate(totxfer)
+
       !     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
 
   if (agcm_options%timers) then
@@ -3866,30 +3788,29 @@ program gcm18
       end if
   end if
 
-  call sptemp(-1,p, c, t, es, ps, trac, &
-                  pmb,cmb,tmb,esmb,psmb,tracmb, &
-                  itrspec,ntrspec,ilev,levspec,la)
+  call sptemp(-1, p, c, t, es, ps, trac, &
+              pmb, cmb, tmb, esmb, psmb, tracmb, &
+              itrspec, ntrspec, ilev, levspec, la)
   !
 !
 ! * write out ctem restart.
 !
-  call restart_ctem(-1, nuts, lev, ibuf, idat, iymd, khem, gll)
+  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
 
   !     * restart data is saved on file nurs before ending job.
 
-  call rstarth(-1, nusp, lev,   ibuf,   idat,  ijpak,                  &
-      kount,  lrlmt,   khem,     sg,     sh,   gll,                    &
+  call rstarth(-1, nusp, lev,   ibuf,     ijpak,                       &
+       kount,  lrlmt,   khem,     sg,     sh,   gll,                   &
        delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
        imdh,  iyear,                                                   &
-        lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
-      tracna(1,inp), tracna(1,inm),                                    &
-          p,      c,      t,     es,                                   &
-         pm,     cm,     tm,    esm,                                   &
-         ps,    psm,   phis,   trac,   tracm)
+       lay, icoord,  ptoit,  moist, itrvar, ivtau,                     &
+       tracna(1,inp), tracna(1,inm),                                   &
+       xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                         &
+       p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
   open(newunit=chksum_file_unit, file='agcm.final.state')
   call checksum_dynamic_state(p, c, t, es, ps, &
-                                  out_unit = chksum_file_unit)
+                              out_unit = chksum_file_unit)
   close(chksum_file_unit)
 
   if (agcm_options%timers) then
@@ -3972,9 +3893,9 @@ program gcm18
       6026 format (' ',60x,a4,i10,2x,a4,5i6)
       !
    return
-  end subroutine gcm18_main
+  end subroutine canam_main
 
- end program gcm18
+ end program canam
     !> \file
     !> This is an example of adding text at the end of the routine.
     !! Your detailed description of the routine can be put here, including scientific

@@ -50,11 +50,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
 
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
   real :: dt
   real :: gmt
   integer :: agcm_rstctl
@@ -91,7 +86,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   integer :: n
   integer :: nc4to8
   real :: ptoit
-  real :: scrit
   real :: xxxx
 
   integer, parameter :: imx = 2000
@@ -123,7 +117,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   common /proces/ idiv
   common /ioption/iocean,icemod,itrac
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
-  common /parahd/ disp,disc,dist,dises,disx, scrit
   common /keeptim/iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
   common /non_oro/ ilaun

@@ -4,11 +4,12 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth(in,  lu, lev, ibuf, idat, ijpak, kount, &
+subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
                    lrlmt, khem, sg, sh, gll, &
                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
                    imdh, iyear, &
                    lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
+                   xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
                    p, c, t, es, pm, cm, tm, esm, &
                    ps, psm, phis, trac, tracm)
   !
@@ -286,12 +287,19 @@ subroutine rstarth(in,  lu, lev, ibuf, idat, ijpak, kount, &
 
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
-
+  !
+  !     * tracer correction computed as difference between tracer burdens
+  !     * and cumulative surface flux.
+  !
+  real*8, intent(inout), dimension(ntrac) :: xsfxt !<
+  real*8, intent(inout), dimension(ntrac) :: xsfxtc !<
+  real*8, intent(inout), dimension(ntrac) :: xtvit !<
+  real*8, intent(inout), dimension(ntrac) :: xtvit0 !<
+  real*8, intent(inout), dimension(ntrac) :: xsfxcorr !<
   !
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
 
   integer :: i
   integer :: ib
@@ -381,15 +389,6 @@ subroutine rstarth(in,  lu, lev, ibuf, idat, ijpak, kount, &
   !
   common /machtyp/ machine,intsize
   !
-  !     * tracer correction computed as difference between tracer burdens
-  !     * and cumulative surface flux.
-  !
-  real*8 :: xsfxt(ntrac) !<
-  real*8 :: xsfxtc(ntrac) !<
-  real*8 :: xtvit(ntrac) !<
-  real*8 :: xtvit0(ntrac) !<
-  real*8 :: xsfxcorr(ntrac) !<
-  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   real*8 , dimension(5) :: xsfxw8 !<
   real, dimension(10) :: xsfxw !<
   equivalence (xsfxw8,xsfxw)

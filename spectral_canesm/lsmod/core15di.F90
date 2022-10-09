@@ -6,8 +6,9 @@
 
 subroutine core15di(j, joff, &
                     four1d,   nlevi, &
-                    itrspec, ntrspec, alfmod,  &
-                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
+                    itrspec, ntrspec, alfmod, len_maxd, &
+                    ag, ah, bg, bh, db, d2b, ifaxd, trigsd, ptoit, &
+                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3, cld)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -76,14 +77,17 @@ subroutine core15di(j, joff, &
   !     -------------------------------------------------------------------
   !
   use msizes
-  use phys_consts, only : rgas, rgasv, cpres, cpresv, grav, rayon
-  use tracers_defs_mod, only: sref, spow, smin, qmin, moist
+  use core_arrays_mod !, only : ixd, id
+  use phys_consts,      only : rgas, rgasv, cpres, cpresv, grav, rayon
+  use tracers_defs_mod, only : sref, spow, smin, qmin, moist
   !
   implicit none
   real, intent(in) :: alfmod
+  real, intent(in) :: ptoit
   integer, intent(in) :: itrspec
   integer, intent(in) :: j
   integer, intent(in) :: joff
+  integer, intent(in) :: len_maxd
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo1
   integer, intent(in) :: nlevo2
@@ -100,128 +104,75 @@ subroutine core15di(j, joff, &
   !
   real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !
-  real :: a1sgj
-  real :: a2sgj
-  real :: acg
-  real :: ach
-  real :: ag
-  real :: ah
-  real :: b1sgj
-  real :: b2sgj
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
-  real :: cgd
-  real :: d1sgj
-  real :: d2b
-  real :: d2sgj
-  real :: db
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
-  real :: dlnsgj
-  real :: dsgj
-  real :: dshj
-  real :: eg
-  real :: esgd
-  real :: estgd
+  real*8, intent(in), dimension(nlatjd,ntask_td) :: cld
+  !
+  real, intent(in), dimension(ilev) :: ag
+  real, intent(in), dimension(ilev) :: ah
+  real, intent(in), dimension(ilev) :: bg
+  real, intent(in), dimension(ilev) :: bh
+  real, intent(in), dimension(ilev) :: d2b
+  real, intent(in), dimension(ilev) :: db
+  !
+  integer, intent(in), dimension(10)     :: ifaxd
+  real,    intent(in), dimension(ilgsld) :: trigsd
+
   integer :: i
-  integer :: icemod
-  integer :: icoord
-  integer :: id
-  integer :: idiv
-  integer :: ie
-  integer :: ifax
-  integer :: ifaxd
-  integer :: ilevx
-  integer :: imdh
-  integer :: iocean
-  integer :: ir
-  integer :: isavdts
-  integer :: itrac
-  integer :: ixd
-  integer :: ixp
-  integer :: iyear
   integer :: jlatpr
   integer :: l
-  integer :: lay
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
-  integer :: levsx
-  integer :: lonslx
-  integer :: lrlmt
-  integer :: myrssti
   integer :: n
   integer :: ni
   integer :: nj
-  integer :: nlatx
-  real :: pgd
-  real :: pressgd
-  real :: psdlgd
-  real :: psdpgd
-  real :: pstgd
-  real :: ptoit
-  real :: qfso
-  real :: scrit
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
-  real :: sutg
-  real :: svtg
-  real :: tgd
-  real :: tracgd
-  real :: tracna
-  real :: tractgd
-  real :: trigs
-  real :: trigsd
-  real :: ttgd
-  real :: tutg
-  real :: tvtg
-  real :: ugd
-  real :: utgd
-  real :: utmp
-  real :: vgd
-  real :: vtgd
-  real :: vtmp
-  real :: xsfx
-  real :: xtvi
-  real :: xutg
-  real :: xvtg
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
 
-  !     * dynamic memory pointer for scratch array "SC".
+  real, dimension(idlm) :: a1sgj
+  real, dimension(idlm) :: a2sgj
+  real, dimension(idlm) :: b1sgj
+  real, dimension(idlm) :: b2sgj
+  real, dimension(idlm) :: d1sgj
+  real, dimension(idlm) :: d2sgj
+  real, dimension(idlm) :: dlnsgj
+  real, dimension(idlm) :: dsgj
+  real, dimension(idlm) :: dshj
 
-  real, allocatable, dimension(:) :: sc !<
+  !     * scratch array "SC".
+  real, dimension(len_maxd) :: sc !<
   !
   !     * associated "ROW" vectors for multi-latitude formulation.
   !
   real*8 , dimension(ilg_td) :: cosjd !<
 
-#include "com15i.h"
-#include "com13dc.h"
-  !---------------------------------------------------------------------
-  !     * get memory dynamically for the scratch array "SC".
+  !======================================================================
+  !     * grid slice fields.
+  !     * the following fields are mapped into the "FOUR2" work array
+  real, pointer, dimension(:,:)   :: tvtg
+  real, pointer, dimension(:,:)   :: svtg
+  real, pointer, dimension(:,:,:) :: xvtg
+  !     * the following fields are mapped into the "FOUR3" work array.
+  real, pointer, dimension(:,:)   :: tutg
+  real, pointer, dimension(:,:)   :: sutg
+  real, pointer, dimension(:,:,:) :: xutg
+  real, pointer, dimension(:,:)   :: eg
+  !     * the following fields are mapped into the "FOUR1" work array.
+  real, pointer, dimension(:,:)   :: ttgd
+  real, pointer, dimension(:,:)   :: estgd
+  real, pointer, dimension(:,:,:) :: tractgd
+  real, pointer, dimension(:,:)   :: vtgd
+  real, pointer, dimension(:,:)   :: utgd
+  real, pointer, dimension(:)     :: pstgd
+  !
+  real, pointer, dimension(:)     :: pressgd
+  real, pointer, dimension(:,:)   :: pgd
+  real, pointer, dimension(:,:)   :: cgd
+  real, pointer, dimension(:,:)   :: tgd
+  real, pointer, dimension(:,:)   :: esgd
+  real, pointer, dimension(:,:,:) :: tracgd
+  real, pointer, dimension(:)     :: psdpgd
+  real, pointer, dimension(:,:)   :: ugd
+  real, pointer, dimension(:,:)   :: vgd
+  real, pointer, dimension(:)     :: psdlgd
 
-  allocate(sc(len_maxd))
+  real, pointer, dimension(:) :: cored_arr
+  !
+  !---------------------------------------------------------------------
   !
   !     * calculate cosjd for each point in a multi-latitude formulation.
   !     * this is used for conversion from model <-> real :: winds.
@@ -237,27 +188,32 @@ subroutine core15di(j, joff, &
   !
   !     * zero out tendencies before starting to accumulate.
   !
-  do l = 1,ilev
-    do i = 1,ilgd
-      ttgd(i,l) = 0.
-      utgd(i,l) = 0.
-      vtgd(i,l) = 0.
-    end do
-  end do ! loop 260
+  allocate(cored_arr(psdlgd_ind + ilg_td))
+  cored_arr = 0
 
-  do l = 1,levs
-    do i = 1,ilgd
-      estgd(i,l) = 0.
-    end do
-  end do ! loop 265
-
-  do n = 1,ntrspec
-    do l = 1,ilev
-      do i = 1,ilgd
-        tractgd(i,l,n) = 0.
-      end do
-    end do
-  end do ! loop 270
+  tvtg   (1:ilg_td,1:ilev)          => cored_arr(tvtg_ind   :)
+  svtg   (1:ilg_td,1:levs)          => cored_arr(svtg_ind   :)
+  xvtg   (1:ilg_td,1:ilev,1:ntraca) => cored_arr(xvtg_ind   :)
+  tutg   (1:ilg_td,1:ilev)          => cored_arr(tutg_ind   :)
+  sutg   (1:ilg_td,1:levs)          => cored_arr(sutg_ind   :)
+  xutg   (1:ilg_td,1:ilev,1:ntraca) => cored_arr(xutg_ind   :)
+  eg     (1:ilg_td,1:ilev)          => cored_arr(eg_ind     :)
+  ttgd   (1:ilg_td,1:ilev)          => cored_arr(ttgd_ind   :)
+  estgd  (1:ilg_td,1:levs)          => cored_arr(estgd_ind  :)
+  tractgd(1:ilg_td,1:ilev,1:ntraca) => cored_arr(tractgd_ind:)
+  vtgd   (1:ilg_td,1:ilev)          => cored_arr(vtgd_ind   :)
+  utgd   (1:ilg_td,1:ilev)          => cored_arr(utgd_ind   :)
+  pstgd  (1:ilg_td)                 => cored_arr(pstgd_ind  :)
+  pressgd(1:ilg_td)                 => cored_arr(pressgd_ind:)
+  pgd    (1:ilg_td,1:ilev)          => cored_arr(pgd_ind    :)
+  cgd    (1:ilg_td,1:ilev)          => cored_arr(cgd_ind    :)
+  tgd    (1:ilg_td,1:ilev)          => cored_arr(tgd_ind    :)
+  esgd   (1:ilg_td,1:levs)          => cored_arr(esgd_ind   :)
+  tracgd (1:ilg_td,1:ilev,1:ntraca) => cored_arr(tracgd_ind :)
+  psdpgd (1:ilg_td)                 => cored_arr(psdpgd_ind :)
+  ugd    (1:ilg_td,1:ilev)          => cored_arr(ugd_ind    :)
+  vgd    (1:ilg_td,1:ilev)          => cored_arr(vgd_ind    :)
+  psdlgd (1:ilg_td)                 => cored_arr(psdlgd_ind :)
   !
   !     * compute grid point values from spectral coeff.
   !     * convert wind images to real :: winds for non-linear dynamics.
@@ -266,7 +222,8 @@ subroutine core15di(j, joff, &
                  ilhd,lonsld,lmtotal, &
                  ifaxd,trigsd,nlatjd,ilatd,joff, &
                  sc(ixd(1)),sc(ixd(2))          )
-  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,rayon)
+  call imvrai2 (ugd, vgd, psdlgd, psdpgd, &
+                cosjd, ilgd, lond, ilev, rayon)
   !
   do i = 1,lond
     pressgd(i) = exp(pressgd(i))
@@ -274,65 +231,43 @@ subroutine core15di(j, joff, &
   !
   !     * main calculations.
   !
-  call sigcalh ( &
-                    dsgj,dshj,dlnsgj, &
-                    d1sgj,a1sgj,b1sgj, &
-                    d2sgj,a2sgj,b2sgj, &
-                    ilgd, lond, ilev, &
-                    ptoit, &
-                    pressgd,ag,bg,ah,bh,alfmod &
-                    )
+  call sigcalh (dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, &
+                d2sgj, a2sgj, b2sgj, ilgd, lond, ilev,   &
+                ptoit, pressgd, ag, bg, ah, bh, alfmod)
   !
-  call hscala5 ( &
-                    sc(id(16)),esgd,1,lond,ilgd,ilev,levs, &
-                    moist,.true.,sref,spow,qmin,smin)
+  call hscala5 (sc(id(16)), esgd, 1, lond, ilgd, ilev, levs, &
+                moist, .true., sref, spow, qmin, smin)
 
-  call dyncal4d( &
-                    utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &
-                    xutg, xvtg, eg,   tutg,   tvtg, &
-                    sutg, svtg, &
-                    ilgd, lond, ilev, levs,itrspec,  ntrspec, &
-                    pgd,  cgd,  ugd,  vgd,     tgd,  esgd, &
-                    pressgd, psdlgd, psdpgd, tracgd, &
-                    sc(id(1)),sc(id(2)),sc(id(3)),sc(id(4)), &
-                    sc(id(5)),sc(id(16)),sc(id(17)),sc(id(18)), &
-                    sc(id(19)), dsgj, dshj, dlnsgj, &
-                    d1sgj, a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
-                    db, d2b, 0., rgas,rgasv,cpres,cpresv,grav,j)
+  call dyncal4d(utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &
+                xutg, xvtg, eg, tutg, tvtg, sutg, svtg, &
+                ilgd, lond, ilev, levs, itrspec, ntrspec, &
+                pgd, cgd, ugd, vgd, tgd, esgd, &
+                pressgd, psdlgd, psdpgd, tracgd, &
+                sc(id(1)), sc(id(2)), sc(id(3)), sc(id(4)), sc(id(5)), &
+                sc(id(16)), sc(id(17)), sc(id(18)), sc(id(19)), &
+                dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
+                db, d2b, 0., rgas, rgasv, cpres, cpresv, grav, j)
   !
   !     * rescale tendency terms in old tradition.
   !
-  call vraima3(vtgd,utgd,tutg,tvtg,eg,ttgd,sutg,svtg,xutg,xvtg, &
-                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,rayon)
+  call vraima3(vtgd, utgd, tutg, tvtg, eg,   &
+               ttgd, sutg, svtg, xutg, xvtg, &
+               itrspec, ntrspec, ilgd, lond, ilev, levs, cosjd, rayon)
   !
   !     * fourier transform of dynamics grid tendencies.
   !
-  call fourb(fourd1,ttgd,nlevo1, &
-                 ilhd,nlatjd,ilatd,joff,lmtotal, &
-                 lonsld,ifaxd,trigsd, &
-                 sc(ixd(1)),sc(ixd(2))               )
-  call fourb(fourd2,tvtg,nlevo2, &
-                 ilhd,nlatjd,ilatd,joff,lmtotal, &
-                 lonsld,ifaxd,trigsd, &
-                 sc(ixd(1)),sc(ixd(2))               )
-  call fourb(fourd3,tutg,nlevo3, &
-                 ilhd,nlatjd,ilatd,joff,lmtotal, &
-                 lonsld,ifaxd,trigsd, &
-                 sc(ixd(1)),sc(ixd(2))               )
+  call fourb(fourd1, ttgd, nlevo1, &
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
+             sc(ixd(1)), sc(ixd(2)))
+  call fourb(fourd2, tvtg, nlevo2, &
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
+             sc(ixd(1)), sc(ixd(2)))
+  call fourb(fourd3, tutg, nlevo3, &
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
+             sc(ixd(1)), sc(ixd(2)))
 
-  deallocate(sc)
+  deallocate(cored_arr)
 
   return
 end subroutine core15di
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}

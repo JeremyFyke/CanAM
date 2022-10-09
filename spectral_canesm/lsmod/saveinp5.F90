@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
  subroutine saveinp5(ps, p, c, t, es, phis, trac, tracna, &
-                     ibuf, idat, isavdts, ipio, iymdh, indxa, indxna, lrlmt, &
+                     ibuf, isavdts, ipio, iymdh, indxa, indxna, lrlmt, &
                      inp, itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
   use compak
   use times_mod,        only : kstart
@@ -128,7 +128,6 @@
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$

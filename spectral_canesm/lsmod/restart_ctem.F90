@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine restart_ctem(in, lu, lev, ibuf, idat, kount, khem, gll)
+subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
   !
   !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
   !     * feb 14/2016 - m.lazare.    new version for gcm19, based on
@@ -37,7 +37,6 @@ subroutine restart_ctem(in, lu, lev, ibuf, idat, kount, khem, gll)
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
 
   integer :: ibufbad
   integer :: itime

@@ -173,7 +173,7 @@
 
   subroutine read_phys_namelists(mynode, machine, phys_parm_iu)
    use agcm_config_mod,   only : agcm_options
-   use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_options, phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    implicit none

@@ -4,11 +4,10 @@
 !! @author Routine author name(s)
 !
 
-subroutine core15di(j, joff, &
-                    four1d,   nlevi, &
-                    itrspec, ntrspec, alfmod, len_maxd, &
-                    ag, ah, bg, bh, db, d2b, ifaxd, trigsd, ptoit, &
-                    fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3, cld)
+subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
+                    four1d, fourd1,  fourd2,  fourd3,       &
+                    itrspec, ntrspec, alfmod, len_maxd,     &
+                    ag, ah, bg, bh, db, d2b, cld, ifaxd, trigsd, ptoit)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -235,7 +234,7 @@ subroutine core15di(j, joff, &
                 d2sgj, a2sgj, b2sgj, ilgd, lond, ilev,   &
                 ptoit, pressgd, ag, bg, ah, bh, alfmod)
   !
-  call hscala5 (sc(id(16)), esgd, 1, lond, ilgd, ilev, levs, &
+  call hscala5 (sc(id(16)), esgd, 1, lond, ilgd, ilgd, ilev, levs, &
                 moist, .true., sref, spow, qmin, smin)
 
   call dyncal4d(utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &

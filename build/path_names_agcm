@@ -510,7 +510,6 @@
 ../spectral_canesm/lsmod/agcm_phys_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
-../spectral_canesm/lsmod/pack10.h
 ../spectral_canesm/lsmod/wrap_gather.F90
 ../spectral_canesm/lsmod/saveinp5.F90
 ../spectral_canesm/lsmod/canam.F90
@@ -537,6 +536,7 @@
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/read_solar_variability.F90
+../spectral_canesm/modl/compute_geom.F90
 ../spectral_canesm/modl/radflab.F90
 ../spectral_canesm/modl/bascalx.F90
 ../spectral_canesm/modl/sptemp.F90

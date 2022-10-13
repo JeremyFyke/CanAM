@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
-                    moist, lowbnd, sref, spow, &
-                    rmoon,smin)
+subroutine hscala5 (q, es, il1, il2, ilg, ilgp, ilev, levs, &
+                    moist, lowbnd, sref, spow, rmoon, smin)
   !
   !     * may 24/2017 - m.lazare. for conversion to new xc40:
   !     *                         - replace ibm intrinsics by generic
@@ -21,29 +20,22 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   !     * variable (es), as defined by switch moist.
   !
   implicit none
-  real :: esvalx
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: m
-  integer, intent(inout) :: moist
-  integer :: msg
-  integer :: nc4to8
-  real :: pinv
-  real :: qval
-  real, intent(inout) :: rmoon
-  real, intent(inout) :: smin
-  real, intent(inout) :: spow
-  real, intent(inout) :: sref
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgp !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: moist
+  real, intent(in) :: rmoon
+  real, intent(in) :: smin
+  real, intent(in) :: spow
+  real, intent(in) :: sref
 
   logical, intent(in) :: lowbnd !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,levs) :: es !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,levs) :: es !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -63,6 +55,14 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   real, dimension(ilg,ilev) :: fact
   real, dimension(ilg,ilev) :: efact
   !
+  real :: esvalx
+  integer :: i
+  integer :: l
+  integer :: m
+  integer :: msg
+  integer :: nc4to8
+  real :: pinv
+  real :: qval
   integer*4 :: len
   integer :: machine
   integer :: intsize
@@ -142,7 +142,7 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   end if
 
   return
-end
+end subroutine hscala5
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -49,6 +49,16 @@ module tracers_defs_mod
              reset_tracer_corr,     &
              reset_xsfx_corr
 
+  ! ** The following are used only in the GEM
+  !  Monotonicity option for tracers dynamical advection
+  character(len=4) :: tr_monot
+  !  Mass conservation option for tracers dynamical advection
+  character(len=4) :: tr_massc
+  !  Horizontal advection option for tracers dynamical advection
+  logical :: tr_hzd
+  !  Minimum concentration for all tracers
+  real :: tr_min
+
   save
 
   !--------------------------------------------------------------------
@@ -58,8 +68,8 @@ module tracers_defs_mod
                            itrlvs, itrlvf, itrvarc, &
                            sref, spow, moistc,      &
                            reset_tracer_at_kount, &
-                           reset_tracer_corr, &
-                           reset_xsfx_corr
+                           reset_tracer_corr, reset_xsfx_corr, &
+                           tr_monot, tr_massc, tr_hzd, tr_min
 
   contains
     integer function tracers_nml_input(iu, mynode, machine)
@@ -94,6 +104,12 @@ module tracers_defs_mod
     sref  = 0.0
     spow  = 1.0
     moistc = 'QHYB'
+
+    ! Default tracer dynamical advection settings in GEM
+    tr_monot = "CLIP"
+    tr_massc = "NIL "
+    tr_hzd = .true.
+    tr_min = 1.0e-30
 
     !  Read the tracer_config input namelist
     rewind(iu)

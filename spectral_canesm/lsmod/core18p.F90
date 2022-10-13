@@ -253,7 +253,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   !
   !     * tracna - two time-level storage of non-advected tracers on the grid.
   !
-  real, intent(inout), dimension(ip0j * ilev * ntracn + 1,2) :: tracna
+  real, intent(inout), dimension(ip0j * ilev * ntracn,2) :: tracna
   !
   !     * various fields associated to the vertical dicretization.
   !

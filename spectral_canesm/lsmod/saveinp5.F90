@@ -121,10 +121,10 @@
   complex, intent(in),    dimension(rl) :: t !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(rl) :: es !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: trac !< Variable description\f$[units]\f$
-  complex, intent(inout), dimension(rl,ntraca) :: tracna !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(la) :: phis !< Variable description\f$[units]\f$
   !
+  real, intent(in), dimension(ip0j * ilev * ntracn,2) :: tracna !< Variable description\f$[units]\f$
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$

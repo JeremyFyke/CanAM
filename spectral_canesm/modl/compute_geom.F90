@@ -34,7 +34,7 @@
   integer :: nlath
   integer :: nlathd
   real :: r2d
-  real :: wlxaccum
+  real*8 :: wlxaccum
   !
   !     * gaussian fields (physics grid).
   !
@@ -79,17 +79,21 @@
   ! * The "A" variables are the re-ordered arrays applicable on the
   ! * complete set of latitudes (for the legendre transform).
   ! * The others apply locally on each node only.
-
+  slx = 0.0_8
+  wlx = 0.0_8
+  clx = 0.0_8
+  radlx = 0.0_8
+  wocslx = 0.0_8
   call gauss  (nlath, slx, wlx, clx, radlx, wocslx)
   ! * Need to be able to compute the upper and lower latitude boundaries
   ! * for the gaussian grid.  compute the accumulated weights for the northern
   ! * going from the pole to equator
 
   r2d           =  180.0/3.141592654
-  wlxaccum      =  1.0
-  radbx(1)      =  1.0
-  radbx(nlat+1) = -1.0
-  radbx(nlath)  =  0.0
+  wlxaccum      =  1.0_8
+  radbx(1)      =  1.0_8
+  radbx(nlat+1) = -1.0_8
+  radbx(nlath)  =  0.0_8
   do ij = 2, nlath
     iother        = nlat-ij+2
     wlxaccum      = wlxaccum - wlx(ij-1)
@@ -111,10 +115,8 @@
   lat_coord(1:nlat) = radlx(1:nlat)
   gauss_wgt(1:nlat) = wlx(1:nlat)
 
-  call trigml4(nlath, ilat, sl, wl, cl, radl, wocsl, &
-               radbu, radbd, &
-               slx, wlx, clx, radlx, wocslx, &
-               radbxu, radbxd,pi)
+  call trigml4(nlath, ilat, sl, wl, cl, radl, wocsl, radbu, radbd, &
+               slx, wlx, clx, radlx, wocslx, radbxu, radbxd, pi)
   call trigpak(ilslpak, jlpak, wjpak, radjpak, dlonpak, latupak, latdpak, &
                wl, radl, radbu, radbd, ilat, lonsl, ijpak)
   ! latitudes in degrees rather than radians

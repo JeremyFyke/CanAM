@@ -115,7 +115,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
-   integer :: rad_iu, sv_iu
+   integer :: rad_iu, sv_iu, tracers_ou
    integer :: lcl_lni, lcl_lnj
    integer :: ksalb
    real    :: pinv
@@ -192,7 +192,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
-   call trinfo_gem(mynode)
+   if (mynode == 0) then
+      tracers_ou = 65
+      open(out_funit, file='TRACERS_INFO', form='formatted', action='WRITE')
+   else
+      tracers_ou = -1
+   end if
+   call trinfo(mynode, machine, tracers_ou)
 !
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").

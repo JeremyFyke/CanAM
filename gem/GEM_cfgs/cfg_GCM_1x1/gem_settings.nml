@@ -206,6 +206,7 @@
       tr_monot = 'CLIP' ,
       tr_massc = 'NIL ' ,
       tr_hzd   = .true. ,
+      sref     = 1.0e6
 /
 
 &surface_tiles_list

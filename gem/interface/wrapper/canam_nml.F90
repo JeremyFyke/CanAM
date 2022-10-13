@@ -4,9 +4,10 @@
 !! @author Deji Akingunola
 !
   function canam_nml(unf, mynode) result(istat)
-    use agcm_types_mod, only : phys_config_type, phys_options
-    use phy_options,    only : canam_gem_cfgs, tracer_config
-    use tileinfo_mod,   only : sfc_tileinfo
+    use agcm_types_mod,   only : phys_config_type, phys_options
+    use phy_options,      only : canam_gem_cfgs
+    use tileinfo_mod,     only : sfc_tileinfo
+    use tracers_defs_mod, only : tracers_nml_input
     use times_mod, only : incd
     use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
 
@@ -31,12 +32,7 @@
     call sfc_tileinfo(unf, mynode)
 
     !  Read the tracer_config input namelist
-    rewind(unf)
-    read(unf, nml = tracer_config, iostat = istat)
-    if (canam_nml_check('&tracer_config', istat, unf, mynode) < 0) then
-       istat = -1
-       return
-    end if
+    istat = tracers_nml_input(unf, mynode, 1)
 
     ! Initialize various interval parameters
     incd = 1

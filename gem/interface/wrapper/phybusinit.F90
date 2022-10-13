@@ -15,7 +15,6 @@
 !C
 !
  subroutine phybusinit(ni, nk)
-  use phy_options,    only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
@@ -25,6 +24,7 @@
   use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers, indxa, indxna
   use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
   use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
 
   implicit none
   integer, intent(in) :: ni, nk

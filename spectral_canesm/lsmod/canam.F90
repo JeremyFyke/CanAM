@@ -1195,7 +1195,7 @@ program canam
   !
   !     * tracna - two time-level storage of non-advected tracers on the grid.
   !
-  real, dimension(ip0j * ilev * ntracn + 1,2) :: tracna
+  real, dimension(ip0j * ilev * ntracn,2) :: tracna
   !
   !     * Trigo. func. for vfft.
   !

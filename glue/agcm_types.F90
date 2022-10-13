@@ -204,7 +204,7 @@ end subroutine initialize_phys_dims
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
 subroutine initialize_phys_options( self, nml_unit, mynode )
-!  use psizes_19, only : levsa, mcica, nxloc
+  use psizes_19, only : levsa, mcica, nxloc
   implicit none
 
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
@@ -384,15 +384,11 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   if (.not. self%transient_ozone_concentrations) call xit('AGCM_TYPES_MOD', -4)
 
   ! Configuration dependent model sizes and checks
-!   if (self%explvol) then
-!     levsa = 70
-!   else
-!     levsa = 1
-!   endif
-!
-!   if (self%use_mcica) mcica = 1
-!
-!   if (self%use_mcica .or. self%use_cosp) nxloc = 150
+  if (self%explvol) levsa = 70
+
+  if (self%use_mcica) mcica = 1
+
+  if (self%use_mcica .or. self%use_cosp) nxloc = 150
 
   return
 end subroutine initialize_phys_options

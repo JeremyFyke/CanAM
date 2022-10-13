@@ -138,44 +138,6 @@ module phy_options
    namelist /physics_cfgs/ envelop
    namelist /physics_cfgs_p/ envelop
 !
-   real,    save, public           :: qmin = 1.0e-10
-   namelist /physics_cfgs/ qmin
-   namelist /physics_cfgs_p/ qmin
-
-     !--- Maximum number of user-defined tracers' attributes
-   integer, parameter :: max_ntrac_nml = 512
-
-   !--- Strings of user-defined tracers' attributes
-! Each tracer attribute line is specified as a string of a comma-separated list of key-value pair,
-! with the following key names;
-   ! --- Name     ! 4-Character Tracer short name
-   ! --- ADV      ! Integer flag to indicate if tracer is advected (1/0)
-   ! --- PHS      ! Integer flag to indicate if physics is applied to the tracer (1/0)
-   ! --- SRF      ! Integer flag to indicate availability of surface fluxes; chem tracers have special flags -1 and -2
-   ! --- WET      ! Integer flag to indicate if tracer undergoes wet deposition
-   ! --- DRY      ! Integer flag to indicate if tracer undergoes dry deposition
-   ! --- CCH      ! Integer flag for convective chemistry
-   ! --- ICFLAG   ! Integer flag to indicate if initial conditions are available for the tracer
-   ! --- XREF     ! Real-valued ...
-   ! --- XPOW     ! Real-valued ...
-   ! --- MW       ! Real-valued tracer's molecular weight
-   character(len=128), dimension(max_ntrac_nml) :: tracers_inp_list = ""
-   ! Functional forms of moisture and tracers hybrid variables as q, qhyb, sl3d or slqb.
-   character(len=4) :: moistc  = "   Q"
-   character(len=4) :: itrvarc = "   Q"
-   !  Monotonicity option for tracers dynamical advection
-   character(len=4) :: tr_monot = "CLIP"
-   !  Mass conservation option for tracers dynamical advection
-   character(len=4) :: tr_massc = "NIL "
-   !  Horizontal advection option for tracers dynamical advection
-   logical :: tr_hzd = .true.
-   !  Minimum concentration for all tracers
-   real :: tr_min = 1.0e-30
-   !-------------------------------------------------------------
-   !--- Set up namelists to hold tracers list and correction parameters
-   !-------------------------------------------------------------
-   namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd, tr_min
-
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------

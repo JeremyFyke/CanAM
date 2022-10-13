@@ -79,158 +79,177 @@ module agcm_config_mod
    class(agcm_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
    integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
 
-!   ! Defined in a namelist, set default values here
-!   initpool      = -1000
-!   lndcvrmod     = 1850
-!   lndcvr_offset = 0
-!   ntld          = 1
-!   ntlk          = 3
-!   ntwt          = 2
-!   ilev          = 49
-!   ilg           = 131
-!   ilgd          = 195
-!   levs          = 49
-!   levoz         = 49
-!   levox         = 19
-!   lmtotal       = 64
-!   lonp          = 128
-!   lond          = 192
-!   lonsl         = 128
-!   lonsld        = 192
-!   nlat          = 64
-!   nlatd         = 96
-!   ioxtyp        = 1
-!   ioztyp        = 6
-!   nnodex        = 32
+   ! Defined in a namelist, set default values here
+   initpool      = -1000
+   lndcvrmod     = 1850
+   lndcvr_offset = 0
+   ntld          = 1
+   ntlk          = 3
+   ntwt          = 2
+   ilev          = 49
+   ilg           = 131
+   ilgd          = 195
+   levs          = 49
+   levoz         = 49
+   levox         = 19
+   lmtotal       = 64
+   lonp          = 128
+   lond          = 192
+   lonsl         = 128
+   lonsld        = 192
+   nlat          = 64
+   nlatd         = 96
+   ioxtyp        = 1
+   ioztyp        = 6
+   nnodex        = 32
 
-!   namelist /agcm_sizes/ ntld, ntlk, ntwt, ilev, ilg, ilgd, levs, levoz, levox, lmtotal, &
-!                         lonp, lond, lonsl, lonsld, nlat, nlatd, ioxtyp, ioztyp, nnodex
+   namelist /agcm_sizes/ ntld, ntlk, ntwt, ilev, ilg, ilgd, levs, levoz, levox, lmtotal, &
+                         lonp, lond, lonsl, lonsld, nlat, nlatd, ioxtyp, ioztyp, nnodex
 
-!   namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
+   namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
 
-!!   if (present(nml_unit)) then
-!!     rewind(nml_unit)
-!!     read(nml_unit, agcm_sizes)
-!!     read(nml_unit, ctem_params)
-!!   endif
-!
-!  ! All code within this block can be deleted once we move away from cppdef_sizes
-!# include "cppdef_sizes.h"
-!# ifdef _PAR_NTLD
-!   ntld = _PAR_NTLD
-!# endif
-!# ifdef _PAR_NTLK
-!   ntlk = _PAR_NTLK
-!# endif
-!# ifdef _PAR_NTWT
-!   ntwt = _PAR_NTWT
-!# endif
-!# ifdef _PAR_ILEV
-!   ilev = _PAR_ILEV
-!# endif
-!# ifdef _PAR_ILG
-!   ilg = _PAR_ILG
-!# endif
-!# ifdef _PAR_ILGD
-!   ilgd = _PAR_ILGD
-!# endif
-!# ifdef _PAR_LEVS
-!   levs = _PAR_LEVS
-!# endif
-!# ifdef _PAR_LEVOZ
-!   levoz = _PAR_LEVOZ
-!# endif
-!# ifdef _PAR_LEVOX
-!   levox = _PAR_LEVOX
-!# endif
-!# ifdef _PAR_LMTOTAL
-!   lmtotal = _PAR_LMTOTAL
-!# endif
-!# ifdef _PAR_LON
-!   lonp    = _PAR_LON
-!# endif
-!# ifdef _PAR_LOND
-!   lond    = _PAR_LOND
-!# endif
-!# ifdef _PAR_LONSL
-!   lonsl   = _PAR_LONSL
-!# endif
-!# ifdef _PAR_LONSLD
-!   lonsld  = _PAR_LONSLD
-!# endif
-!# ifdef _PAR_NLAT
-!   nlat    = _PAR_NLAT
-!# endif
-!# ifdef _PAR_NLATD
-!   nlatd   = _PAR_NLATD
-!# endif
-!# ifdef _PAR_IOXTYP
-!   ioxtyp  = _PAR_IOXTYP
-!# endif
-!# ifdef _PAR_IOZTYP
-!   ioztyp  = _PAR_IOZTYP
-!# endif
-!# ifdef _PAR_NNODE_A
-!   nnodex  = _PAR_NNODE_A
-!# endif
-!
-!  ! All above code can be deleted once we move away from cppdef_sizes
-!
-!   ! Derived fom other variables
-!   !     * total number of tiles.
-!   im = ntld + ntlk + ntwt
-!   ntlkd = max(ntlk,1)
-!
-!   ilglc = ilgl*ican !<
-!   ilgim = ilg*im !<
-!
-!   !     * number of model levels
-!   ilevp1 = ilev + 1
-!
-!   !     * spectral model grid sizes.
-!   ilgsl = lonsl + 2
-! !  lonsz = 1
-!   ilgsld = lonsld + 2
-!   ilat = nlat/nnodex
-!   nlatj = max(lonp/lonsl,1)
-!   nlatjd = max(lond/lonsld,1)
-!   nlatjm = max(nlatj,nlatjd)
-!   ilgz = lonsz + 1
-!   ilg_tp = ilgsl * nlatj + 1
-!   ilg_td = ilgsld * nlatjd + 1
-!   idlm = max(ilg * ilev,ilgd * ilev,ilg_tp * ilev)
-!   ip0j = lonsl * ilat + 1
-!   ip0jz = lonsz * ilat + 1
-!   dp0j = lonsld * ilatd + 1
-!   lon_tp = lonsl * nlatj
-!   lon_td = lonsld * nlatjd
-!   ntask_p = lonsl * ilat/lonp
-!   ntask_d = lonsld * ilatd/lond
-!   ntask_m = max(ntask_p,ntask_d)
-!   ntask_tp = ilat/nlatj
-!   ntask_td = ilatd/nlatjd
-!   ilh = ilgsl/2
-!   ilhd = ilgsld/2
-!   latotal = (lmtotal + 1) * lmtotal/2
-!   iram = latotal + lmtotal
-!   lm = lmtotal/nnodex
-!   lmp1 = lm + 1
-!   la = latotal/nnodex
-!   rl = la * ilev
-!   rs = la * levs
-!   ip0f = max(max(ilgsld * nlatd,2 * latotal),20000) + 8
-!
-!   !     * size of gll work array
-!   ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
-!   !
-!   !     * physics tile gathered array dimension
-!   !
-!   ilgl = ilg * ntld
-!   ilgk = ilg * ntlk
-!   ilgw = ilg * ntwt
-!   ilgm = max(ilgl,ilgk,ilgw)
-!
-   return
+!   if (present(nml_unit)) then
+!     rewind(nml_unit)
+!     read(nml_unit, agcm_sizes)
+!     read(nml_unit, ctem_params)
+!   endif
+
+  ! All code within this block can be deleted once we move away from cppdef_sizes
+# include "cppdef_sizes.h"
+# ifdef _PAR_NTLD
+   ntld = _PAR_NTLD
+# endif
+# ifdef _PAR_NTLK
+   ntlk = _PAR_NTLK
+# endif
+# ifdef _PAR_NTWT
+   ntwt = _PAR_NTWT
+# endif
+# ifdef _PAR_ILEV
+   ilev = _PAR_ILEV
+# endif
+# ifdef _PAR_ILG
+   ilg = _PAR_ILG
+# endif
+# ifdef _PAR_ILGD
+   ilgd = _PAR_ILGD
+# endif
+# ifdef _PAR_LEVS
+   levs = _PAR_LEVS
+# endif
+# ifdef _PAR_LEVOZ
+   levoz = _PAR_LEVOZ
+# endif
+# ifdef _PAR_LEVOX
+   levox = _PAR_LEVOX
+# endif
+# ifdef _PAR_LMTOTAL
+   lmtotal = _PAR_LMTOTAL
+# endif
+# ifdef _PAR_LON
+   lonp    = _PAR_LON
+# endif
+# ifdef _PAR_LOND
+   lond    = _PAR_LOND
+# endif
+# ifdef _PAR_LONSL
+   lonsl   = _PAR_LONSL
+# endif
+# ifdef _PAR_LONSLD
+   lonsld  = _PAR_LONSLD
+# endif
+# ifdef _PAR_NLAT
+   nlat    = _PAR_NLAT
+# endif
+# ifdef _PAR_NLATD
+   nlatd   = _PAR_NLATD
+# endif
+# ifdef _PAR_IOXTYP
+   ioxtyp  = _PAR_IOXTYP
+# endif
+# ifdef _PAR_IOZTYP
+   ioztyp  = _PAR_IOZTYP
+# endif
+# ifdef _PAR_NNODE_A
+   nnodex  = _PAR_NNODE_A
+# endif
+# ifdef _PAR_INITPOOL
+   initpool  = _PAR_INITPOOL
+# endif
+# ifdef _PAR_LNDCVRMOD
+   lndcvrmod  = _PAR_LNDCVRMOD
+# endif
+# ifdef _PAR_LNDCVR_OFFSET
+   lndcvr_offset  = _PAR_LNDCVR_OFFSET
+# endif
+
+  ! All above code can be deleted once we move away from cppdef_sizes
+
+   ! Derived fom other variables
+   !     * total number of tiles.
+   im = ntld + ntlk + ntwt
+   ntlkd = max(ntlk,1)
+   !
+   !     * physics tile gathered array dimension
+   !
+   ilgl = ilg * ntld
+   ilgk = ilg * ntlk
+   ilgw = ilg * ntwt
+   ilgm = max(ilgl,ilgk,ilgw)
+
+   ilglc = ilgl*ican !<
+   ilgim = ilg*im !<
+
+   !     * number of model levels
+   ilevp1 = ilev + 1
+
+   !     * spectral model grid sizes.
+   ilgsl = lonsl + 2
+ !  lonsz = 1
+   ilgsld = lonsld + 2
+   ilat = nlat/nnodex
+   ilatd = nlatd/nnodex
+   nlatj = max(lonp/lonsl,1)
+   nlatjd = max(lond/lonsld,1)
+   nlatjm = max(nlatj,nlatjd)
+   ilgz = lonsz + 1
+   ilg_tp = ilgsl * nlatj + 1
+   ilg_td = ilgsld * nlatjd + 1
+   idlm = max(ilg * ilev,ilgd * ilev,ilg_tp * ilev)
+   ip0j = lonsl * ilat + 1
+   ip0jz = lonsz * ilat + 1
+   dp0j = lonsld * ilatd + 1
+   lon_tp = lonsl * nlatj
+   lon_td = lonsld * nlatjd
+   ntask_p = lonsl * ilat/lonp
+   ntask_d = lonsld * ilatd/lond
+   ntask_m = max(ntask_p,ntask_d)
+   ntask_tp = ilat/nlatj
+   ntask_td = ilatd/nlatjd
+   ilh = ilgsl/2
+   ilhd = ilgsld/2
+   latotal = (lmtotal + 1) * lmtotal/2
+   iram = latotal + lmtotal
+   lm = lmtotal/nnodex
+   lmp1 = lm + 1
+   la = latotal/nnodex
+   rl = la * ilev
+   rs = la * levs
+   ip0f = max(max(ilgsld * nlatd,2 * latotal),20000) + 8
+
+   !     * size of gll work array
+   ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
+
+  ! Set fields from namelist
+!   self%nrfp = nrfp
+!   self%ntld = ntld
+!   self%ilev = ilev
+!   self%ilg  = ilg
+!   self%levoz = levoz
+!   self%levox = levox
+!   self%ntlk = ntlk
+!   self%ntwt = ntwt
+
  end subroutine initialize_agcm_dims
 
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
@@ -333,8 +352,8 @@ module agcm_config_mod
 
    self%options => agcm_options
    call self%options%initialize(nml_unit, mynode)
-!   self%dims => agcm_dims
-!   call self%dims%initialize(nml_unit)
+   self%dims => agcm_dims
+   call self%dims%initialize(nml_unit)
 
  end subroutine initialize_config
 

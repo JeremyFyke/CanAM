@@ -44,7 +44,6 @@
   complex, intent(inout), dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la) :: phis !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: trac !< Variable description\f$[units]\f$
-  complex, intent(inout), dimension(rl,ntraca) :: tracna !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: pm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: cm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: tm !< Variable description\f$[units]\f$
@@ -52,6 +51,7 @@
   complex, intent(inout), dimension(la) :: psm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: tracm !< Variable description\f$[units]\f$
   !
+  real, intent(out), dimension(ip0j * ilev * ntracn,2) :: tracna !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilev)        :: qsrcratl
   real, intent(out), dimension(ilev, ntrac) :: xsrcratl
   !
@@ -100,8 +100,8 @@
   ! * Initialize tracer fields about to be read.
   ! * Then read from start file if not using surface input.
   !
-  call putzero(trac,la*2*ilev*ntraca)
-  call putzero(tracna,ip0j*ilev*ntracn*2)
+  trac = 0.0
+  tracna = 0.0
   if (itrinit /= 0) then
     if (ntraca > 0)  then
       call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
@@ -118,9 +118,7 @@
     !
     ! * Copy inp time  level into inm time level
     !
-    do ii = 1, ip0j*ilev*ntracn
-      tracna(ii,inm) = tracna(ii,inp)
-    end do
+    tracna(:, inm) = tracna(:, inp)
   end if
 
   qsrcrat = 1.

@@ -60,7 +60,7 @@
   use phys_parm_defs,   only: switch_gas_chem
   use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
-                              sref, spow, smin, qmin, moistc, itrvarc, itrvar
+                              sref, spow, smin, qmin, moistc, itrvarc, itrvar, tr_min
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
@@ -118,7 +118,7 @@
     err = tracer_properties(attributes, adv, phs, srf, wet, dry, cch, ic, &
                               xref, xpow, mw_lcl, bndc)
 
-    if (err < 0) call xit('TRINFO', -2)
+    if (err < 0) call xit('TRINFO', -1)
 
     ntt = 0
     do nn = 1, num_phys_tracers
@@ -129,9 +129,17 @@
     end do
 
     if (ntt == 0) then
-      num_agcm_tracers = num_agcm_tracers + 1
-      ntt = num_agcm_tracers
-      init_agcm_tracers(ntt) % name = trim(trname)
+       if (phys_options%use_gem) then
+          write(6, *) 'ERROR: New tracer ', trim(trname), ' is detected'
+          write(6, *) 'ERROR: New (passive) tracers cannot be defined in the "tracer_config" '
+          write(6, *) ' namelist section of gem_settings for the GEM wrapper'
+          write(*, *) 'Use the "Tr3d_list_S" in the "gem_cfgs" namelist section to add passive tracers for GEM '
+          call xit('TRINFO', -2)
+       else
+          num_agcm_tracers = num_agcm_tracers + 1
+          ntt = num_agcm_tracers
+          init_agcm_tracers(ntt) % name = trim(trname)
+       end if
     end if
 
     ! Override model-defined tracer attribute(s) with user-defined ones if set
@@ -149,10 +157,10 @@
 
   end do
 
-!  ntrac = num_agcm_tracers
+  ntrac = num_agcm_tracers
 
-!  ntraca = 0
-!  ntracn = 0
+  ntraca = 0
+  ntracn = 0
 !
   ! * Print all the defined tracers and their set attributes out to log file,
   ! * and also write to the TRACERS_INFO output file for postprocessing
@@ -211,8 +219,13 @@
        init_agcm_tracers(nn) % xpow = 1.0
      end if
 
+     if (phys_options%use_gem .and. init_agcm_tracers(nn) % xref == 0.0) then
+   ! Allow setting minimum concentrations for individual tracers through the XREF attributes in the
+   ! tracer_config inout namelist; otherwise set the minimum concentration for all tracers to 'tr_min',
+   ! which is also configurable through the tracer_config namelist.
+        tr_tmin(nn) = tr_min
+     else if ( switch_gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
      ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
-     if ( switch_gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
        tr_tmin(nn) = 1e-20
      else
        tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
@@ -220,9 +233,9 @@
 !
 !     * Evaluate the total number of advected and non-advected tracers
      if (init_agcm_tracers(nn) % adv == 1) then
-!        ntraca = ntraca + 1
+        ntraca = ntraca + 1
      else
-!        ntracn = ntracn + 1
+        ntracn = ntracn + 1
      end if
   end do
 

@@ -153,7 +153,6 @@ subroutine restart_classic(in, lu, &
       print *, '0BAD RESTART ORDER FOR FIELD: ',ibuf(3)
       call xit('RESTART_CLASSIC',-50)
     end if
-    !print *,cfluxcgpat
 
     ibuf(3) = nc4to8("ARCS")
     call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct,gll,ok)

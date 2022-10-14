@@ -140,7 +140,6 @@
 ../physics/atmosphere/phys/abcvdq6.F90
 ../physics/atmosphere/phys/initspecsampl2.F90
 ../physics/atmosphere/phys/cloud_props_3d.F90
-../physics/atmosphere/phys/gwdfl10d.F90
 ../physics/atmosphere/phys/oxp2e.F90
 ../physics/atmosphere/phys/ozon15.F90
 ../physics/atmosphere/phys/rdsdry.F90

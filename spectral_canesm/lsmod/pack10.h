@@ -795,7 +795,7 @@
      rootmass_spat        (ioff+il1:ioff+il2,:,:)   = phys_arrays%rootmass_srot        (il1:il2,:,:)
      soilcmaspat          (ioff+il1:ioff+il2,:,:,:) = phys_arrays%soilcmasrot          (il1:il2,:,:,:)
      stemmass_nspat       (ioff+il1:ioff+il2,:,:)   = phys_arrays%stemmass_nsrot       (il1:il2,:,:)
-     stemmass_npat        (ioff+il1:ioff+il2,:,:)   = phys_arrays%stemmass_srot        (il1:il2,:,:)
+     stemmass_spat        (ioff+il1:ioff+il2,:,:)   = phys_arrays%stemmass_srot        (il1:il2,:,:)
      defctmonpat          (ioff+il1:ioff+il2,:)     = phys_arrays%defctmonrot          (il1:il2,:)
      dmosspat             (ioff+il1:ioff+il2,:)     = phys_arrays%dmossrot             (il1:il2,:)
      dry_season_lengthpat (ioff+il1:ioff+il2,:)     = phys_arrays%dry_season_lengthrot (il1:il2,:)

@@ -22,7 +22,7 @@
 
 subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
-  use phy_options
+  use phy_options,       only : debug_mem_l, delt, envelop, itrac
   use phybus
   use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
@@ -30,6 +30,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
+  use tracers_defs_mod,  only : qmin
   use gem_wrapper_mod,   only : lcl_i0, lcl_j0, ptoit, gmt, &
                                 phys_step_kount
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &

@@ -5,7 +5,6 @@ module agcm_config_mod
 
  type, public :: agcm_options_type
 
-
    logical :: agcm_river_routing
    logical :: biogeochem
    logical :: cf_sites
@@ -16,6 +15,7 @@ module agcm_config_mod
    logical :: relax
    logical :: timers
    logical :: use_canam_32bit
+   logical :: rcm
 
    contains
 
@@ -26,18 +26,10 @@ module agcm_config_mod
  type, public :: agcm_dims_type
 
   ! Defined in psizes_19 and msizes modules
-   integer :: initpool
-   integer :: lndcvrmod
-   integer :: lndcvr_offset
-   integer :: ntld
-   integer :: ntlk
-   integer :: ntwt
    integer :: ilev
    integer :: ilg
    integer :: ilgd
    integer :: levs
-   integer :: levoz
-   integer :: levox
    integer :: lmtotal
    integer :: lonp
    integer :: lond
@@ -45,8 +37,6 @@ module agcm_config_mod
    integer :: lonsld
    integer :: nlat
    integer :: nlatd
-   integer :: ioxtyp
-   integer :: ioztyp
    integer :: nnodex
 
    contains
@@ -80,18 +70,10 @@ module agcm_config_mod
    integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
 
    ! Defined in a namelist, set default values here
-   initpool      = -1000
-   lndcvrmod     = 1850
-   lndcvr_offset = 0
-   ntld          = 1
-   ntlk          = 3
-   ntwt          = 2
    ilev          = 49
    ilg           = 131
    ilgd          = 195
    levs          = 49
-   levoz         = 49
-   levox         = 19
    lmtotal       = 64
    lonp          = 128
    lond          = 192
@@ -99,32 +81,18 @@ module agcm_config_mod
    lonsld        = 192
    nlat          = 64
    nlatd         = 96
-   ioxtyp        = 1
-   ioztyp        = 6
    nnodex        = 32
 
-   namelist /agcm_sizes/ ntld, ntlk, ntwt, ilev, ilg, ilgd, levs, levoz, levox, lmtotal, &
-                         lonp, lond, lonsl, lonsld, nlat, nlatd, ioxtyp, ioztyp, nnodex
-
-   namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
+   namelist /agcm_sizes/ ilev, ilg, ilgd, levs, lmtotal, lonp, lond, &
+                         lonsl, lonsld, nlat, nlatd, nnodex
 
 !   if (present(nml_unit)) then
 !     rewind(nml_unit)
 !     read(nml_unit, agcm_sizes)
-!     read(nml_unit, ctem_params)
 !   endif
 
   ! All code within this block can be deleted once we move away from cppdef_sizes
 # include "cppdef_sizes.h"
-# ifdef _PAR_NTLD
-   ntld = _PAR_NTLD
-# endif
-# ifdef _PAR_NTLK
-   ntlk = _PAR_NTLK
-# endif
-# ifdef _PAR_NTWT
-   ntwt = _PAR_NTWT
-# endif
 # ifdef _PAR_ILEV
    ilev = _PAR_ILEV
 # endif
@@ -136,12 +104,6 @@ module agcm_config_mod
 # endif
 # ifdef _PAR_LEVS
    levs = _PAR_LEVS
-# endif
-# ifdef _PAR_LEVOZ
-   levoz = _PAR_LEVOZ
-# endif
-# ifdef _PAR_LEVOX
-   levox = _PAR_LEVOX
 # endif
 # ifdef _PAR_LMTOTAL
    lmtotal = _PAR_LMTOTAL
@@ -164,31 +126,12 @@ module agcm_config_mod
 # ifdef _PAR_NLATD
    nlatd   = _PAR_NLATD
 # endif
-# ifdef _PAR_IOXTYP
-   ioxtyp  = _PAR_IOXTYP
-# endif
-# ifdef _PAR_IOZTYP
-   ioztyp  = _PAR_IOZTYP
-# endif
 # ifdef _PAR_NNODE_A
    nnodex  = _PAR_NNODE_A
-# endif
-# ifdef _PAR_INITPOOL
-   initpool  = _PAR_INITPOOL
-# endif
-# ifdef _PAR_LNDCVRMOD
-   lndcvrmod  = _PAR_LNDCVRMOD
-# endif
-# ifdef _PAR_LNDCVR_OFFSET
-   lndcvr_offset  = _PAR_LNDCVR_OFFSET
 # endif
 
   ! All above code can be deleted once we move away from cppdef_sizes
 
-   ! Derived fom other variables
-   !     * total number of tiles.
-   im = ntld + ntlk + ntwt
-   ntlkd = max(ntlk,1)
    !
    !     * physics tile gathered array dimension
    !
@@ -240,16 +183,6 @@ module agcm_config_mod
    !     * size of gll work array
    ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
 
-  ! Set fields from namelist
-!   self%nrfp = nrfp
-!   self%ntld = ntld
-!   self%ilev = ilev
-!   self%ilg  = ilg
-!   self%levoz = levoz
-!   self%levox = levox
-!   self%ntlk = ntlk
-!   self%ntwt = ntwt
-
  end subroutine initialize_agcm_dims
 
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
@@ -271,11 +204,12 @@ module agcm_config_mod
    logical :: relax = .false.
    logical :: timers = .false.
    logical :: use_canam_32bit = .false.
+   logical :: rcm = .false.
 
 
    namelist / agcm_options / &
      agcm_river_routing, biogeochem, cf_sites, dynrhs, isavdts, myrssti, &
-     parallel_io, relax, timers, use_canam_32bit
+     parallel_io, relax, timers, use_canam_32bit, rcm
 
    ! All code within this block can be deleted once we move away from cppdef_config
 
@@ -320,6 +254,9 @@ module agcm_config_mod
 # ifdef use_canam_32bit
    USE_CANAM_32BIT    = .true.
 # endif
+# ifdef rcm
+   RCM                = .true.
+# endif
 
 #undef agcm_river_routing
 #undef biogeochem
@@ -331,6 +268,7 @@ module agcm_config_mod
 #undef relax
 #undef timers
 #undef use_canam_32bit
+#undef rcm
 
    self%agcm_river_routing = agcm_river_routing
    self%biogeochem = biogeochem
@@ -342,6 +280,7 @@ module agcm_config_mod
    self%relax = relax
    self%timers = timers
    self%use_canam_32bit = use_canam_32bit
+   self%rcm = rcm
 
  end subroutine initialize_agcm_options
 

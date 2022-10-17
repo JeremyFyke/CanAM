@@ -593,7 +593,7 @@ program canam
   use tracers_info_mod,  only : spc_tracers, ico2, itraflx, itrinit, indxa, indxna, &
                                 co2_xsfxcorr, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp, &
                                 xsrcrm1, qsrcrm1
-  use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar, &
+  use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar, moistc, itrvarc, &
                               ! tracer correction parameters
                                reset_tracer_at_kount, &
                                reset_tracer_corr, reset_xsfx_corr
@@ -1476,6 +1476,10 @@ program canam
                      truncf_c, truncf_es, truncf_p, truncf_ps, truncf_t, tnd_tg1, tnd_wg1)
 !
   end if
+  !
+  ! * Set itrvar and moist
+  itrvar = nc4to8(itrvarc)
+  moist  = nc4to8(moistc)
   !
   ! * Determine if running spectral with advected tracers or not.
   ! * If yes, then ensure consistency between gcmparm values ntraca, ntracn.

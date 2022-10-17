@@ -72,6 +72,7 @@ module tracers_defs_mod
                            tr_monot, tr_massc, tr_hzd, tr_min
 
   contains
+
     integer function tracers_nml_input(iu, mynode, machine)
 
     implicit none
@@ -83,7 +84,6 @@ module tracers_defs_mod
     integer :: nml_read_status
     real    :: pinv
     character(len=256) :: line
-    integer, external :: nc4to8
 
     !-- User-defined list of default tracer attributes
     tracers_inp_list = ''
@@ -130,10 +130,6 @@ module tracers_defs_mod
       tracers_nml_input = -1
       return
     end if
-
-    ! * Set itrvar and moist
-    itrvar = nc4to8(itrvarc)
-    moist  = nc4to8(moistc)
 
     ! * Set QMIN value.
     qmin = sref * (10.0**(-16.0 / real(machine)))

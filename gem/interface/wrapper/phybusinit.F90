@@ -21,7 +21,7 @@
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers, indxa, indxna
+  use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
   use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
   use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
@@ -151,8 +151,8 @@
   dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
   do nm = 1, ntraca
      nn = indxa(nm)
-     trname = adjustl(init_agcm_tracers(nn) % name)
-     vdname = init_agcm_tracers(nn) % lng_name
+     trname = adjustl(modl_tracers(nn) % name)
+     vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
                    & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
@@ -160,15 +160,12 @@
    ! Then setup the non-advected tracers on the permanent bus
   do nm = 1, ntracn
      nn = indxna(nm)
-     trname = adjustl(init_agcm_tracers(nn) % name)
-     vdname = init_agcm_tracers(nn) % lng_name
+     trname = adjustl(modl_tracers(nn) % name)
+     vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=' // trim(trname) // '; ON=' // trim(trname) // &
                    & ';VD=' // trim(vdname) // ';VS=T;VB=P1'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
   end do
-
-   ! Free init_agcm_tracers
-  deallocate(init_agcm_tracers)
 
   return
  end subroutine phybusinit

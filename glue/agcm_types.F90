@@ -87,11 +87,7 @@ module agcm_types_mod
  type, public :: phys_dims_type
 
   ! Defined in cppdef_sizes.h
-   integer :: nrfp
    integer :: ntld
-   integer :: ilev
-   integer :: ilg
-   integer :: ntrac
    integer :: levoz
    integer :: levox
    integer :: ntlk
@@ -245,42 +241,41 @@ module agcm_types_mod
 !> Read in dimensions associated with all arrays in phys_arrays. Currently these are still being set
 !! from CPP macros, but will someday be replaced with namelists
 subroutine initialize_phys_dims( self, nml_unit )
+  use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
+                        initpool, lndcvrmod, lndcvr_offset, &
+                        im, levsa, mcica, nxloc, ntlkd
+  implicit none
+
   class(phys_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
   integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
 
   ! Defined in a namelist, set default values here
-  integer :: nrfp  = 1
-  integer :: ntld  = 1
-  integer :: ilev  = 49
-  integer :: ilg   = 131
-  integer :: ntrac = 16
-  integer :: levoz = 49
-  integer :: levox = 19
-  integer :: ntlk  = 3
-  integer :: ntwt  = 2
+  ntld   = 1
+  levoz  = 49
+  levox  = 19
+  ntlk   = 3
+  ntwt   = 2
+  ioxtyp = 1
+  ioztyp = 6
 
-  namelist /phys_dims/ nrfp, ntld, ilev, ilg, ntrac, levoz, levox, ntlk, ntwt
+  initpool      = -1000
+  lndcvrmod     = 1850
+  lndcvr_offset = 0
+
+  namelist /phys_dims/ ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
+
+  namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
 
 !  if (present(nml_unit)) then
 !    rewind(nml_unit)
 !    read(nml_unit, phys_dims)
+!    read(nml_unit, ctem_params)
 !  endif
 
   ! All code within this block can be deleted once we move away from cppdef_sizes
-# ifdef _PAR_NRFP
-  nrfp = _PAR_NRFP
-# endif
+# include "cppdef_sizes.h"
 # ifdef _PAR_NTLD
   ntld = _PAR_NTLD
-# endif
-# ifdef _PAR_ILG
-  ilg = _PAR_ILG
-# endif
-# ifdef _PAR_ILEV
-  ilev = _PAR_ILEV
-# endif
-# ifdef _PAR_NTRAC
-  ntrac = _PAR_NTRAC
 # endif
 # ifdef _PAR_LEVOZ
   levoz = _PAR_LEVOZ
@@ -294,28 +289,44 @@ subroutine initialize_phys_dims( self, nml_unit )
 # ifdef _PAR_NTWT
   ntwt = _PAR_NTWT
 # endif
+# ifdef _PAR_IOXTYP
+   ioxtyp  = _PAR_IOXTYP
+# endif
+# ifdef _PAR_IOZTYP
+   ioztyp  = _PAR_IOZTYP
+# endif
+# ifdef _PAR_INITPOOL
+   initpool  = _PAR_INITPOOL
+# endif
+# ifdef _PAR_LNDCVRMOD
+   lndcvrmod  = _PAR_LNDCVRMOD
+# endif
+# ifdef _PAR_LNDCVR_OFFSET
+   lndcvr_offset  = _PAR_LNDCVR_OFFSET
+# endif
   ! All above code can be deleted once we move away from cppdef_sizes
 
+  ! Derived fom other variables
+  !     * total number of tiles.
+  im = ntld + ntlk + ntwt
+  ntlkd = max(ntlk,1)
+
   ! Set fields from namelist
-  self%nrfp = nrfp
   self%ntld = ntld
-  self%ilev = ilev
-  self%ilg  = ilg
-  self%ntrac = ntrac   ! Reset in the trinfo* routine to total model resolved tracers
   self%levoz = levoz
   self%levox = levox
   self%ntlk = ntlk
   self%ntwt = ntwt
 
-  ! Derived fom other variables
-  self%im = ntld + ntlk + ntwt
+  self%im = im
 
-  ! Configuration dependent
-  if (phys_options%explvol) then
-    self%levsa = 70
-  else
-    self%levsa = 1
-  endif
+  ! Configuration dependent model sizes and checks
+  if (phys_options%explvol) levsa = 70
+  self%levsa = levsa
+
+  if (phys_options%use_mcica) mcica = 1
+
+  if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
 
 end subroutine initialize_phys_dims
 
@@ -477,7 +488,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%decoupled_rad_co2 = decoupled_rad_co2
   self%use_gem = use_gem
   self%canam_mach = canam_mach
-
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !
@@ -498,13 +508,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   if (.not. self%transient_aerosol_emissions) call xit('AGCM_TYPES_MOD', -3)
   if (.not. self%transient_ozone_concentrations) call xit('AGCM_TYPES_MOD', -4)
-
-  ! Configuration dependent model sizes and checks
-  if (self%explvol) levsa = 70
-
-  if (self%use_mcica) mcica = 1
-
-  if (self%use_mcica .or. self%use_cosp) nxloc = 150
 
   return
 end subroutine initialize_phys_options

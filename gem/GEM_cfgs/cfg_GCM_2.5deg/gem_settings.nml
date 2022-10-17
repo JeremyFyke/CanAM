@@ -133,8 +133,6 @@
 /
 
 &physics_cfgs
- gspong = .true.
-
  indiag_list_s = ' ',
 /
 
@@ -206,6 +204,8 @@
       tr_monot = 'CLIP' ,
       tr_massc = 'NIL ' ,
       tr_hzd   = .true. ,
+      moistc   = '   Q',
+      itrvarc  = '   Q',
       sref     = 1.0e6
 /
 

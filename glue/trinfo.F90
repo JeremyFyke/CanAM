@@ -60,7 +60,7 @@
   use phys_parm_defs,   only: switch_gas_chem
   use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
-                              sref, spow, smin, qmin, moistc, itrvarc, itrvar, tr_min
+                              sref, spow, smin, qmin, moistc, itrvarc, tr_min
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
@@ -87,7 +87,7 @@
   character(len=128) :: attributes
   real, dimension(max_ntrac_nml) :: tr_tmin
 
-  integer, external  :: phys_tracers_init, nc4to8
+  integer, external  :: phys_tracers_init
 
   !-----------------------------------------------------------------------------
 
@@ -212,7 +212,7 @@
   ! * that the hybrid variable will always be mixing ratio. Calculate the lower
   ! * bound for hole-filling for the hybrid tracer variable.
   !
-  tr_hyb_l = (itrvar /= nc4to8("QHYB") .and. itrvar /= nc4to8("SLQB"))
+  tr_hyb_l = (itrvarc(1:4) == "QHYB" .and. itrvarc(1:4) == "SLQB")
   do nn = 1, num_agcm_tracers
      if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
        init_agcm_tracers(nn) % xref = 0.0
@@ -277,6 +277,7 @@
   ! Save the tracer attributes needed by CanAM into phys_tracers_info
   ! structure in modl_tracers
   do nn = 1, num_phys_tracers
+    modl_tracers(nn) % lng_name = init_agcm_tracers(nn) % lng_name
     modl_tracers(nn) % name = init_agcm_tracers(nn) % name
     modl_tracers(nn) % phs  = init_agcm_tracers(nn) % phs
     modl_tracers(nn) % srf  = init_agcm_tracers(nn) % srf

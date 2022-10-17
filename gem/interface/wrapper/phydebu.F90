@@ -194,7 +194,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    if (mynode == 0) then
       tracers_ou = 65
-      open(out_funit, file='TRACERS_INFO', form='formatted', action='WRITE')
+      open(tracers_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
    else
       tracers_ou = -1
    end if

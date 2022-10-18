@@ -26,7 +26,8 @@ module cpl_itf
 
 
     ! TODO: think on how best to handle protecting code like this - cpp keys?
-    use com_cpl, only: cpl_master, atm_master
+    use com_cpl, only: cpl_master, atm_master, model_communicator
+    use com_cpl, only: init_common_coupler_parameters
     use mpi
 
     ! Get step information
@@ -65,6 +66,18 @@ contains
                                  F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
                                  F_i0, F_j0, F_in, F_jn, F_nk               , &
                                  F_z0mtype, F_z0ttype, F_z0lat)
+
+            !===================================
+            !> @author
+            !> Clint Seinen
+            !
+            !> Initialize coupling
+            !
+            !! Note: the agcm communicator is initialiazed in RPN_COMM libraries,
+            !!          and a call to the coupler's 'define_group' exists there
+            !!
+            !===================================
+
             implicit none
 !!!#include <arch_specific.hf>
 
@@ -90,13 +103,17 @@ contains
                  F_i0, F_j0, F_in, F_jn, F_nk               , &
                  F_z0mtype, F_z0ttype, F_z0lat
 
+            ! init grid params
+            !   TODO: I _really_ don't think we need all of these variables
+            call init_common_coupler_parameters()
+
             ! send step information to the coupler
             !   TODO: add sending of the start/stop times so the coupler can make sure
             !         things are consistent
-            call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
+            call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
-                call MPI_SEND(Step_total, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
-                call MPI_SEND(Step_dt, 1, MPI_DOUBLE_PRECISION, cpl_master, 2, MPI_COMM_WORLD, ierror)
+                call MPI_SEND(Step_total, 1, MPI_INT, cpl_master, 1, model_communicator, ierror)
+                call MPI_SEND(Step_dt, 1, MPI_DOUBLE_PRECISION, cpl_master, 2, model_communicator, ierror)
             endif
 
             return
@@ -115,9 +132,9 @@ contains
             if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
 
             ! determine rank and potentially chat with CanCPL
-            call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
+            call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
-                call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
+                call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, model_communicator, ierror)
             endif
             return
       end subroutine cpl_step

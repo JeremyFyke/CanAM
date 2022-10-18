@@ -207,7 +207,7 @@ module phy_options
    namelist /physics_cfgs/ gspong
    namelist /physics_cfgs_p/ gspong
 !
-   character (len=*), save, public :: switch_scheme_nogwd = "SCINOCCA"
+   character (len=128), save, public :: switch_scheme_nogwd = "SCINOCCA"
    namelist /physics_cfgs/ switch_scheme_nogwd
    namelist /physics_cfgs_p/ switch_scheme_nogwd
 !

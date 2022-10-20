@@ -1,6 +1,5 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
 CPP_CONFIG_FILE ?=
-CPP_SIZES_FILE ?=
 MKMF_TEMPLATE ?=
 AGCM_32BIT ?= 1
 AGCM_EXE ?= canam.exe
@@ -16,9 +15,6 @@ AGCM_INCLUDE_DIR = $(abspath ./include)
 # warn if no cpp/template files were given
 ifndef CPP_CONFIG_FILE
 $(warning For all targets but 'clean' CPP_CONFIG_FILE must be given to the make call)
-endif
-ifndef CPP_SIZES_FILE
-$(warning For all targets but 'clean' CPP_CONFIG_FILE must be given at the make call)
 endif
 ifndef MKMF_TEMPLATE
 $(warning For all targets but 'clean' MKMF_TEMPLATE must be given at the make call)
@@ -36,7 +32,7 @@ CANDIAG_SOURCE  	 = $(foreach f,$(shell sed '/^\#/d' path_names_diag), $(abspath
 ALWAYS64_SOURCE 	 = $(foreach f,$(shell sed '/^\#/d' path_names_64bit),$(abspath $(f)))
 AGCM_SOURCE     	 = $(shell sed '/^\#/d' path_names_agcm)
 
-TARGET_DEPS = folders include/cppdef_config.h include/cppdef_sizes.h mkmf.template
+TARGET_DEPS = folders include/cppdef_config.h mkmf.template
 
 folders:
 	mkdir -p deps/CanDIAG
@@ -45,8 +41,6 @@ folders:
 
 # link in cpp header files to the include directory
 include/cppdef_config.h: $(CPP_CONFIG_FILE) folders
-	ln -sf $(<) $(@)
-include/cppdef_sizes.h:  $(CPP_SIZES_FILE) folders
 	ln -sf $(<) $(@)
 
 # link in the general mkmf template

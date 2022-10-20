@@ -60,14 +60,14 @@ module agcm_config_mod
 
  contains
 
- !> Read in dimensions associated with all arrays in phys_arrays. Currently these are still being set
- !! from CPP macros, but will someday be replaced with namelists
- subroutine initialize_agcm_dims(self, nml_unit)
+ !> Read in dimensions associated with all arrays in phys_arrays.
+ subroutine initialize_agcm_dims(self, nml_unit, mynode)
    use psizes_19
    implicit none
 
-   class(agcm_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
-   integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
+   class(agcm_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
+   integer,               intent(in)    :: nml_unit !< File unit of an already opened namelist
+   integer,               intent(in)    :: mynode   !< MPI CPU tile
 
    ! Defined in a namelist, set default values here
    ilev          = 49
@@ -86,52 +86,13 @@ module agcm_config_mod
    namelist /agcm_sizes/ ilev, ilg, ilgd, levs, lmtotal, lonp, lond, &
                          lonsl, lonsld, nlat, nlatd, nnodex
 
-!   if (present(nml_unit)) then
-!     rewind(nml_unit)
-!     read(nml_unit, agcm_sizes)
-!   endif
+   rewind(nml_unit)
+   read(nml_unit, agcm_sizes)
 
-  ! All code within this block can be deleted once we move away from cppdef_sizes
-# include "cppdef_sizes.h"
-# ifdef _PAR_ILEV
-   ilev = _PAR_ILEV
-# endif
-# ifdef _PAR_ILG
-   ilg = _PAR_ILG
-# endif
-# ifdef _PAR_ILGD
-   ilgd = _PAR_ILGD
-# endif
-# ifdef _PAR_LEVS
-   levs = _PAR_LEVS
-# endif
-# ifdef _PAR_LMTOTAL
-   lmtotal = _PAR_LMTOTAL
-# endif
-# ifdef _PAR_LON
-   lonp    = _PAR_LON
-# endif
-# ifdef _PAR_LOND
-   lond    = _PAR_LOND
-# endif
-# ifdef _PAR_LONSL
-   lonsl   = _PAR_LONSL
-# endif
-# ifdef _PAR_LONSLD
-   lonsld  = _PAR_LONSLD
-# endif
-# ifdef _PAR_NLAT
-   nlat    = _PAR_NLAT
-# endif
-# ifdef _PAR_NLATD
-   nlatd   = _PAR_NLATD
-# endif
-# ifdef _PAR_NNODE_A
-   nnodex  = _PAR_NNODE_A
-# endif
-
-  ! All above code can be deleted once we move away from cppdef_sizes
-
+   if (mynode == 0) then
+      write(6, *) "Final AGCM size settings:"
+      write(6, nml = agcm_sizes)
+   end if
    !
    !     * physics tile gathered array dimension
    !
@@ -211,17 +172,17 @@ module agcm_config_mod
      agcm_river_routing, biogeochem, cf_sites, dynrhs, isavdts, myrssti, &
      parallel_io, relax, timers, use_canam_32bit, rcm
 
+!   if (present(nml_unit)) then
+!     rewind(nml_unit)
+!     read(nml_unit, nml=agcm_options)
+!
+!     if (mynode == 0) then
+!        write(6, *) "Final model's AGCM options:"
+!        write(6, nml = agcm_options)
+!     end if
+!   end if
+
    ! All code within this block can be deleted once we move away from cppdef_config
-
-   if (present(nml_unit)) then
-     rewind(nml_unit)
-     read(nml_unit, nml=agcm_options)
-
-     if (mynode == 0) then
-        write(6, *) "Final model's AGCM options:"
-        write(6, nml = agcm_options)
-     end if
-   end if
 
 # include "cppdef_config.h"
 # ifdef agcm_river_routing
@@ -286,13 +247,13 @@ module agcm_config_mod
 
  subroutine initialize_config(self, nml_unit, mynode)
    class(agcm_config_type), intent(inout) :: self
-   integer, optional,       intent(in)    :: nml_unit !< Handle to the opened namelist
-   integer, optional,       intent(in   ) :: mynode   !< MPI CPU tile
+   integer,                 intent(in)    :: nml_unit !< Handle to the opened namelist
+   integer,                 intent(in   ) :: mynode   !< MPI CPU tile
 
    self%options => agcm_options
    call self%options%initialize(nml_unit, mynode)
    self%dims => agcm_dims
-   call self%dims%initialize(nml_unit)
+   call self%dims%initialize(nml_unit, mynode)
 
  end subroutine initialize_config
 

@@ -478,7 +478,7 @@ program canam
   call phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
   !
   ! * Initialize the driving AGCM model configuration options
-  call agcm_config%initialize()
+  call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
   call read_phys_namelists(mynode, machine)

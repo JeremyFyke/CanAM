@@ -248,16 +248,16 @@ module agcm_types_mod
  type(phys_diag_type),    public, target, save :: phys_diag
  contains
 
-!> Read in dimensions associated with all arrays in phys_arrays. Currently these are still being set
-!! from CPP macros, but will someday be replaced with namelists
-subroutine initialize_phys_dims( self, nml_unit )
+!> Read in dimensions associated with all arrays in phys_arrays.
+subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
                         im, levsa, mcica, nxloc, ntlkd
   implicit none
 
-  class(phys_dims_type),   intent(inout) :: self     !< phys_arrays_dims type to be initialized
-  integer, optional,       intent(in)    :: nml_unit !< File unit of an already opened namelist
+  class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
+  integer,               intent(in)    :: nml_unit !< File unit of an already opened namelist
+  integer,               intent(in)    :: mynode   !< MPI CPU tile
 
   ! Defined in a namelist, set default values here
   ntld   = 1
@@ -276,45 +276,16 @@ subroutine initialize_phys_dims( self, nml_unit )
 
   namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
 
-!  if (present(nml_unit)) then
-!    rewind(nml_unit)
-!    read(nml_unit, phys_dims)
-!    read(nml_unit, ctem_params)
-!  endif
+  rewind(nml_unit)
+  read(nml_unit, phys_dims)
+  read(nml_unit, ctem_params)
 
-  ! All code within this block can be deleted once we move away from cppdef_sizes
-# include "cppdef_sizes.h"
-# ifdef _PAR_NTLD
-  ntld = _PAR_NTLD
-# endif
-# ifdef _PAR_LEVOZ
-  levoz = _PAR_LEVOZ
-# endif
-# ifdef _PAR_LEVOX
-  levox = _PAR_LEVOX
-# endif
-# ifdef _PAR_NTLK
-  ntlk = _PAR_NTLK
-# endif
-# ifdef _PAR_NTWT
-  ntwt = _PAR_NTWT
-# endif
-# ifdef _PAR_IOXTYP
-   ioxtyp  = _PAR_IOXTYP
-# endif
-# ifdef _PAR_IOZTYP
-   ioztyp  = _PAR_IOZTYP
-# endif
-# ifdef _PAR_INITPOOL
-   initpool  = _PAR_INITPOOL
-# endif
-# ifdef _PAR_LNDCVRMOD
-   lndcvrmod  = _PAR_LNDCVRMOD
-# endif
-# ifdef _PAR_LNDCVR_OFFSET
-   lndcvr_offset  = _PAR_LNDCVR_OFFSET
-# endif
-  ! All above code can be deleted once we move away from cppdef_sizes
+  if (mynode == 0) then
+     write(6, *) "Final model's Physics dimensions settings:"
+     write(6, nml = phys_dims)
+     write(6, *) "Final CTEM parameters:"
+     write(6, nml = ctem_params)
+  end if
 
   ! Derived fom other variables
   !     * total number of tiles.
@@ -861,7 +832,7 @@ subroutine initialize_config( self, nml_unit_phys, nml_unit_phys_diag, mynode )
   self%diag => phys_diag
   call self%diag%initialize(nml_unit_phys_diag, mynode)
   self%dims => phys_dims
-  call self%dims%initialize(nml_unit_phys)
+  call self%dims%initialize(nml_unit_phys, mynode)
 
 end subroutine initialize_config
 

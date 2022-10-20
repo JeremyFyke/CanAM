@@ -223,7 +223,6 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
   use tracers_defs_mod, only: itrlvf, itrlvs
-  use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
 
   use compar
   use sdparm
@@ -929,7 +928,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       go to 500
     end if
 
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
         if (.not.ok )  then
@@ -2106,7 +2105,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     end if
 ! end conditional on PLA and PFRC Physics options
 !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
     ! Read gas-phase tracers
 
       do n=1,nsfcem
@@ -2264,7 +2263,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
           go to 500
         endif
       enddo
-    endif     ! end conditional on switch_gas_chem
+    endif     ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
@@ -4663,7 +4662,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     ntl4=ntld*4
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -5145,7 +5144,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        call wpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
     end if
     !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
@@ -5225,7 +5224,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
         ibuf(3) = nam
         call wpkphs4 (lu,chlspak, 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
-    endif   ! end conditional on switch_gas_chem
+    endif   ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call wpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

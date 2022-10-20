@@ -75,8 +75,18 @@ module agcm_types_mod
    logical :: specified_anncycle_co2_lowlev
    logical :: decoupled_bgc_co2
    logical :: decoupled_rad_co2
+   logical :: decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
+   logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
+   logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
+   logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
+   logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: use_gem
    logical :: canam_mach
+! Character string indicating the choice of non-orographic gravity-wave drag
+! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
+! Klaassen). The default is SCINOCCA.
+   character (len=10) :: scheme_nogwd
 
    contains
 
@@ -342,7 +352,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   logical :: carbon = .false.
-  logical :: mam = .false.
+  logical :: mam = .false.      ! Use high-top 80-level configuration
   logical :: cslm = .false.
   logical :: transient_aerosol_emissions = .false.
   logical :: emists = .false.
@@ -401,8 +411,20 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: specified_anncycle_co2_lowlev = .false.
   logical :: decoupled_bgc_co2 = .false.
   logical :: decoupled_rad_co2 = .false.
+  logical :: decay_strat_aerosol = .false. ! Default is .false., no decay.
+  logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
+  logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
+  logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  logical :: use_tke = .false.             ! Default is .false., do not use tke
+  logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+
   logical :: use_gem = .false.
   logical :: canam_mach = .false.
+
+  !--- Set the default value for the non-orographic GWD scheme
+  character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
+                         ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+
 
   namelist / phys_options / &
     carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
@@ -412,7 +434,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, cfc11_effective, isnoalb, &
     co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
-    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, use_gem, canam_mach
+    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
+    decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
+    gas_chem, scheme_nogwd, new_duinit, use_gem, canam_mach
 
   ! -- The following line can be removed once we start using namelists
 # include "config_phys_from_macros.inc"
@@ -486,8 +510,15 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
   self%decoupled_bgc_co2 = decoupled_bgc_co2
   self%decoupled_rad_co2 = decoupled_rad_co2
+  self%decay_strat_aerosol = decay_strat_aerosol
+  self%solar_refraction = solar_refraction
+  self%zero_thermal_source = zero_thermal_source
+  self%gas_chem = gas_chem
+  self%use_tke = use_tke
+  self%new_duinit = new_duinit
   self%use_gem = use_gem
   self%canam_mach = canam_mach
+  self%scheme_nogwd = scheme_nogwd
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

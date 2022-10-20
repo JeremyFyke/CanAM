@@ -218,7 +218,6 @@
   subroutine open_io_files(mynode)
    use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
-   use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
    implicit none
@@ -242,7 +241,7 @@
      open(nuoz_rad,  file = 'HISTOZ_RAD',  form = 'UNFORMATTED')
    end if
 
-   if (switch_gas_chem) then
+   if (phys_options%gas_chem) then
      open(nujtab1,  file='JTAB1',    form='unformatted')
      open(nujtab2,  file='JTAB2',    form='unformatted')
      open(nusfcem,  file='SFCEMIS',  form='unformatted')
@@ -365,7 +364,6 @@
   subroutine open_monthly_io_files(iyear, imm, mynode, ipio)
    use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
-   use phys_parm_defs,    only : switch_gas_chem
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
    implicit none

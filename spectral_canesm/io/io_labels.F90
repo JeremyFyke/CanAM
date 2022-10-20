@@ -52,7 +52,6 @@
    use psizes_19,         only : ilev, ican, ignd, ntld, ictem, im, nbl, nbs, &
                                  levair, levox, levoz, levozc, levrf, levsa,  &
                                  levwf, ioztyp, ioxtyp, la, lm, lmtotal
-   use phys_parm_defs,    only : switch_gas_chem
    use agcm_types_mod,    only : phys_options
    use em_scenarios_defs, only : ivtau
    use chem_params_mod,   only : levssad, nlvarc, zed
@@ -150,7 +149,7 @@
     allocate(lair(levair))
     call airlab(lair, levair)
   !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
     ! * Define level information for specified stratospheric aerosol SAD.
        allocate(lsad(levssad))
        do kk = 1, levssad

@@ -17,7 +17,6 @@
   use sdparm,           only : yna
   use tileinfo_mod,     only : iosic, iowat, iulak, irlic, irlwt
   use chem_params_mod,  only : nchdg, nvdep, nwflx
-  use phys_parm_defs,   only : switch_gas_chem, switch_use_tke
   use agcm_types_mod,   only : phys_options
 
   implicit none
@@ -666,7 +665,7 @@
   !
   ! * TKE.
   !
-  if (switch_use_tke) then
+  if (phys_options%use_tke) then
      tkempak=0.
      xlmpak=0.
      svarpak=0.
@@ -819,7 +818,7 @@
       end if
     end if
 
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       call pkzeros2 (wflxpak, ijpak,  nwflx)
       call pkzeros2 (vddppak, ijpak,  nvdep)
       call pkzeros2 (elnipak, ijpak,      1)

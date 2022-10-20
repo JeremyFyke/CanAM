@@ -17,7 +17,6 @@
   use phys_consts,      only : rgasv, daylnt, gtfsw, pi
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
-  use phys_parm_defs,   only : switch_gas_chem
   use tileinfo_mod,     only : iosic, iowat
   use psizes_19,        only : ilg, im, ilgm, ignd, nbs, ntld, ntlk
   use hydcon,           only : clhmlt, clhvap, sphair
@@ -425,9 +424,9 @@
                       tagat,   qagat,    presgat, &
                       gtgat,   qggat, &
                       zdmgat,  zdhgat,   zrfmgat, &
-                      ilgm,1,nmw,jlat,islfd, vdragat )
+                      ilgm,1,nmw,jlat,islfd, vdragat, phys_options%gas_chem)
 
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
 !     * Calculate dry deposition velocities for the gas-phase chemistry species
 !     * over ocean/sea-ice points.
        call vdep2(vdepgat, vdragat, tagat, vmodgat, gcgat, ilgm, 1, nmw, nvdep)

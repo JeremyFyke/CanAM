@@ -53,19 +53,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
 
   print_phys_checksums = .false.           ! If true, print checksums of physici
 
-  !--- Set the default switches
-  switch_decay_strat_aerosol = .false. ! Default is .false., no decay.
-  switch_solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
-  switch_zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
-  switch_gas_chem = .false.            ! Default is .false., do not run gas chemistry
-  switch_use_tke = .false.             ! Default is .false., do not use tke
-  switch_new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
-  switch_mam = .false.                 ! Default is .false. : no high-top
-
-  !--- Set the default value for the non-orographic GWD scheme
-  switch_scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
-                         ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
-
   !--- Set the adjustable parameter defaults
   ap_uicefac = 4200.0
   ap_facaut = 0.1203704
@@ -105,32 +92,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   if (mynode == 0 .and. phys_parm_err /= 0) then
     write(STDOUT,*) "WARNING: Unable to read phys_debug namelist from PHYS_PARM"
   endif
-
-  rewind (phys_parm_iu)
-  read (phys_parm_iu, nml=switches, iostat=phys_parm_err)
-
-  ! Workaround for having both a PHYS_PARM switch for MAM - all over the code
-  ! but incompatible with automatic tests - and a vestigial cpp key (now the
-  ! phys_options derived type). A similar fate may befall the switch_gas_chem
-  ! setting. Note that ultimately gas-phase chemistry will only be run in MAM
-  ! mode, so there will be further changes to these switches in any event.
-  if (phys_options%mam) then
-    switch_mam = .true.                ! Use high-top 80-level configuration
-  endif
-
-  if (mynode == 0) then
-    write(STDOUT,*)' '
-    ! make sure the switches namelist was actually found
-    if ( phys_parm_err == 0 ) then
-      write(STDOUT,*) "init_phys_parm.F90: switches are"
-      write(STDOUT,switches)
-    else
-      write(STDOUT,*) "WARNING: Unable to read switches namelist from", &
-                  " PHYS_PARM - using the default values."
-    endif
-    write(STDOUT,*)' '
-    call flush(STDOUT)
-  end if
 
   rewind(phys_parm_iu)
   read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)

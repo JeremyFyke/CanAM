@@ -13,7 +13,6 @@
   use comopen,          only : npgg, nuinv, nupr, nuacftem, nuxsfx, nu3hr
   use tracers_info_mod, only : ico2, itrinit, spc_tracers
   use tracers_defs_mod, only : itrvar
-  use phys_parm_defs,   only : switch_gas_chem, switch_use_tke
   use agcm_types_mod,   only : phys_options
   use radcons_mod,      only : rmco2
   implicit none
@@ -303,7 +302,7 @@
        end do
     end if
   !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
        do l=1,ilev
         ! * Write the instantaneous chemical heating rates.
 
@@ -315,7 +314,7 @@
     !
     ! * tke fields.
     !
-    if (switch_use_tke) then
+    if (phys_options%use_tke) then
        do l=1,ilev
           call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
                                 nc4to8(" XLM"),lh(l),gll,wrks)
@@ -359,7 +358,7 @@
   end if
   if (lshf) then
     ! * save high-frequency fields on file nupr every isgg steps, if requested.
-    if (switch_use_tke) then
+    if (phys_options%use_tke) then
        k=kount
        do l=1,ilev
           call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &

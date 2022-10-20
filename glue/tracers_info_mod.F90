@@ -69,7 +69,7 @@ module tracers_info_mod
   ! Gas-phase chemistry
   integer :: ntracgas = 0   !< Number of gas-phase chemistry tracers
   ! Tracer index values for gas-phase chemistry tracers
-  ! The values are set in gaschem_tracers_init.F90 when switch_gas_chem=.true.
+  ! The values are set in gaschem_tracers_init.F90 when phys_options%gas_chem=.true.
   integer :: itox = 0
   integer :: itnx = 0
   integer :: itc9 = 0

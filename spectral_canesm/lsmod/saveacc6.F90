@@ -118,7 +118,6 @@
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use compak
   use cf_sites_defs
-  use phys_parm_defs,   only : switch_gas_chem
   use agcm_types_mod,   only : phys_options
   use em_scenarios_defs, only : ivtau
 
@@ -649,7 +648,7 @@
     call pkzeros2(pshfpak,ijpak,   1)
   end if
 
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
   ! * Save hourly chemistry mixing ratios from lowest model layer.
 
     if (mod(nsecs,3600) == 0) then
@@ -1725,7 +1724,7 @@
       end if
     end if
 
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       do n = 1, nwflx
         call name2 (nam, 'WF', n)
         call putgg (wflxpak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1, gll, wrks)

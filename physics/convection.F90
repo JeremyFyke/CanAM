@@ -17,7 +17,6 @@
                        saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
-  use phys_parm_defs,   only : switch_gas_chem
   use psizes_19,        only : ilg, ilev, ntrac
   use tracers_info_mod, only : iaindt, ico2
   use chem_params_mod,  only : nwflx
@@ -205,7 +204,7 @@
               phys_options%xtrachem, phys_options%xtraconv, ifizcon,      &
               ntrac, itrac, ipam, lstag,                                  &
               ! Optional variable for gas-phase chemistry
-              wflxrox)
+              wflxrox, phys_options%gas_chem)
 
   if (phys_options%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad
@@ -246,7 +245,7 @@
      pa%cinhrow = pa%cinhrow + cinhrox * saverad
   end if
 
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
      pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
   end if
 

@@ -22,7 +22,6 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
-  use phys_parm_defs,   only: switch_use_tke
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -119,7 +118,7 @@
   end if
   !
 
-  if (switch_use_tke) then
+  if (phys_options%use_tke) then
   !
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
                    pa%ufsirol, pa%vfsirol, pa%ufsorol, pa%vfsorol, &

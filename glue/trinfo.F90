@@ -57,7 +57,6 @@
 !     * TRACER SPECIFICATION ROUTINE.
 !
   use msizes,           only: ntrac, ntraca, ntracn
-  use phys_parm_defs,   only: switch_gas_chem
   use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
                               sref, spow, smin, qmin, moistc, itrvarc, tr_min
@@ -161,37 +160,6 @@
 
   ntraca = 0
   ntracn = 0
-!
-  ! * Print all the defined tracers and their set attributes out to log file,
-  ! * and also write to the TRACERS_INFO output file for postprocessing
-  ! * (master node only).
-  if (mynode == 0) then
-    write(6, 1006) sref, spow, moistc, itrvarc
-    write(6, 1001) "  TRINFO: Final list of all model tracers:"
-    do nn = 1, num_agcm_tracers
-      write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn) % adv, &
-                    init_agcm_tracers(nn)% phs, init_agcm_tracers(nn) % srf,   &
-                    init_agcm_tracers(nn)% ic, init_agcm_tracers(nn) % cch,    &
-                    init_agcm_tracers(nn)% dry, init_agcm_tracers(nn) % wet,   &
-                    init_agcm_tracers(nn) % xref, init_agcm_tracers(nn) % xpow, &
-                    init_agcm_tracers(nn)% mw
-
-      write(ia_indx, '(i2.2)') nn
-      write(out_funit, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
-                             " adv"//ia_indx//"=",init_agcm_tracers(nn) % adv, "; ", &
-                             " phs"//ia_indx//"=",init_agcm_tracers(nn) % phs, "; ", &
-                             " srf"//ia_indx//"=",init_agcm_tracers(nn) % srf, "; ", &
-                             " cch"//ia_indx//"=",init_agcm_tracers(nn) % cch, "; ", &
-                             " dry"//ia_indx//"=",init_agcm_tracers(nn) % dry, "; ", &
-                             " wet"//ia_indx//"=",init_agcm_tracers(nn) % wet, "; ", &
-                             "xref"//ia_indx//"=",init_agcm_tracers(nn) % xref, "; ", &
-                             "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; ", &
-                             "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
-    end do
-    write(out_funit, 1004) sref, spow
-    write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
-    close(out_funit)
-  end if
   !
   ! * Sum up to determine whether there are any tracers with prescribed
   ! * surface fluxes or initial conditions. If not, certain parts of the code
@@ -224,7 +192,7 @@
    ! tracer_config inout namelist; otherwise set the minimum concentration for all tracers to 'tr_min',
    ! which is also configurable through the tracer_config namelist.
         tr_tmin(nn) = tr_min
-     else if ( switch_gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
+     else if ( phys_options%gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
      ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
        tr_tmin(nn) = 1e-20
      else
@@ -238,6 +206,37 @@
         ntracn = ntracn + 1
      end if
   end do
+  !
+  ! * Print all the defined tracers and their set attributes out to log file,
+  ! * and also write to the TRACERS_INFO output file for postprocessing
+  ! * (master node only).
+  if (mynode == 0) then
+    write(6, 1006) sref, spow, moistc, itrvarc
+    write(6, 1001) "  TRINFO: Final list of all model tracers:"
+    do nn = 1, num_agcm_tracers
+      write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn) % adv, &
+                    init_agcm_tracers(nn)% phs, init_agcm_tracers(nn) % srf,   &
+                    init_agcm_tracers(nn)% ic, init_agcm_tracers(nn) % cch,    &
+                    init_agcm_tracers(nn)% dry, init_agcm_tracers(nn) % wet,   &
+                    init_agcm_tracers(nn) % xref, init_agcm_tracers(nn) % xpow, &
+                    init_agcm_tracers(nn)% mw
+
+      write(ia_indx, '(i2.2)') nn
+      write(out_funit, 1003) "  it"//ia_indx//"="//adjustl(init_agcm_tracers(nn) % name), "; ", &
+                             " adv"//ia_indx//"=",init_agcm_tracers(nn) % adv, "; ", &
+                             " phs"//ia_indx//"=",init_agcm_tracers(nn) % phs, "; ", &
+                             " srf"//ia_indx//"=",init_agcm_tracers(nn) % srf, "; ", &
+                             " cch"//ia_indx//"=",init_agcm_tracers(nn) % cch, "; ", &
+                             " dry"//ia_indx//"=",init_agcm_tracers(nn) % dry, "; ", &
+                             " wet"//ia_indx//"=",init_agcm_tracers(nn) % wet, "; ", &
+                             "xref"//ia_indx//"=",init_agcm_tracers(nn) % xref, "; ", &
+                             "xpow"//ia_indx//"=",init_agcm_tracers(nn) % xpow, "; ", &
+                             "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
+    end do
+    write(out_funit, 1004) sref, spow
+    write(out_funit, 1005) num_agcm_tracers, ntraca, moistc, itrvarc
+    close(out_funit)
+  end if
 
 !  * Evaluate the index arrays for advected/non-advected tracers
   allocate(indxa(ntraca))
@@ -304,7 +303,7 @@
  1002 format(i2, 3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
  1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
- 1005 format('ntrac="', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
+ 1005 format('ntrac="', i5, '" ; ntraca=" ', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
  1006 format(' trinfo.F90: Moisture variables: ', /2x, 'SREF=', e10.3, ', SPOW=',F0.3, &
               ', MOIST=',a4,', ITRVAR=',a4)
 

@@ -19,7 +19,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
   ! Additional optional variable used by gas-phase chemistry:
-                   wflxrow)
+                   wflxrow, switch_gas_chem)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -259,7 +259,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     ******************************************************************
   !
   use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth
-  use phys_parm_defs,   only: ap_c0fac, switch_gas_chem
+  use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
@@ -281,6 +281,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in) :: ztmst
 
   logical, intent(in) :: lstag
+  logical, intent(in) :: switch_gas_chem
   !
   !     * general i/o fields:
   !
@@ -1011,7 +1012,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,1,lengath, &
                     msg,ztmst,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
-                    chnrya, chnryb, irnpos)
+                    chnrya, chnryb, irnpos, switch_gas_chem)
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
@@ -1214,7 +1215,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
                    bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
-                   chnrya, chnryb, irnpos)
+                   chnrya, chnryb, irnpos, switch_gas_chem)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid
     ! * negative values, in the event that the total tendencies (deep+shallow)

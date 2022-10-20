@@ -3158,7 +3158,7 @@ program canam
                   lm, mindex, lmtotal, lsr, &
                   dt, ktr, sg, sh, itrspec, ntrspec,    &
                   disp, disc, dist, dises, disx, scrit, &
-                  kfirst, klast, nfirst)
+                  kfirst, klast, nfirst, phys_options%mam)
 
     ! save the temperature and specific humidity for the last timestep
 

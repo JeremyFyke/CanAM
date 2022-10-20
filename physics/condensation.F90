@@ -18,7 +18,6 @@
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use psizes_19,      only : ilg, ilev, ntrac
-  use phys_parm_defs, only : switch_use_tke
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -139,7 +138,7 @@
   end if
 
 ! TKE scheme's mixing length
-  if (switch_use_tke) xlmrox = pa%xlmrow
+  if (phys_options%use_tke) xlmrox = pa%xlmrow
 
   if (phys_options%pla) then
 !
@@ -169,7 +168,8 @@
               aggrox, autrox, cndrox, deprox,                      &
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
-              sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn)
+              sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
+              phys_options%use_tke)
 
   if (phys_options%canam_mach .or. phys_options%xtrals) then
      do jk=1,ilev

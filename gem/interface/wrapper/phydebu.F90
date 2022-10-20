@@ -36,7 +36,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use cosp_defs, only : use_vgrid
    use phys_cosp_itf, only : llidar, lradar
    use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
-   use phys_parm_defs, only : switch_scheme_nogwd
 
    implicit none
 !!!#include <arch_specific.hf>
@@ -289,10 +288,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    if (phys_options%mam) then
 
-     ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
-     ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+     ! Character string "scheme_nogwd" gives the choice of non-orographic
+     ! gravity-wave drag scheme. It is set in PHYS_OPTIONS and the default scheme
      ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-     write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(switch_scheme_nogwd)
+     write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(phys_options%scheme_nogwd)
 
      call mamrad_init3(hybm, ptoit, co2_ppm)
    end if

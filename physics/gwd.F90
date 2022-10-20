@@ -186,7 +186,7 @@
                pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
                rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
                gspong, envelop, ifizgwd, ugrow, vgrow, &
-               usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
+               usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, phys_options%mam)
   !
   if (phys_options%uprhsc) then
      do jk = 1, ilev

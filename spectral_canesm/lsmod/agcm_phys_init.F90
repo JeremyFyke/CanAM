@@ -10,7 +10,7 @@
   use io_labels,         only : lh
   use intervals,         only : icsw
   use compak,            only : kthpal
-  use phys_parm_defs,    only : ap_radforce_trop_idx, switch_gas_chem !, switch_scheme_nogwd
+  use phys_parm_defs,    only : ap_radforce_trop_idx
   use em_scenarios_defs, only : interp_ghgts
   use rad_force2,        only : set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
@@ -98,7 +98,7 @@
       call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
   end if
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
 
     ! * Read in the first photolysis rate look-up table.
     write(6,*) "agcm_phys_init: reading albedo-independent J-table from unit", nujtab1
@@ -201,7 +201,7 @@
     enddo
     if (mynode==0) write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
     !
-  endif  ! end conditional on switch_gas_chem
+  endif  ! end conditional on phys_options%gas_chem
   !
   !     * call subroutines that fills look-up table for new gwd.
   !
@@ -250,10 +250,10 @@
   end if
 
   if (phys_options%mam) then
-  ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
+  ! Character string "scheme_nogwd" gives the choice of non-orographic
   ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(switch_scheme_nogwd)
+     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
       !
       call mamrad_init3(sg, ptoit, co2_ppm)
   end if

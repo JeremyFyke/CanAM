@@ -5,7 +5,6 @@
     use compak
     use agcm_types_mod, only : phys_arrays_type
     use agcm_types_mod, only : options => phys_options
-    use phys_parm_defs, only : switch_gas_chem, switch_use_tke
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa

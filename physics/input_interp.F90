@@ -18,8 +18,6 @@
   use times_mod,        only: delt, iday, mdayt
   use tracers_info_mod, only: modl_tracers, itraflx
   use chem_params_mod,  only: levssad, nlvarc, nlso4, nsfcem
-  use phys_parm_defs,   only: switch_decay_strat_aerosol, &
-                              switch_gas_chem
   implicit none
 
   real,    intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -49,7 +47,7 @@
      call intfld(pa%troprow, pa%troprol, il1, il2, ilg, delt, gmt, iday, mdayt)
 
      if (ivtau == 1) then
-        if (.not. switch_decay_strat_aerosol) then
+        if (.not. phys_options%decay_strat_aerosol) then
 !
 !     * interpolate sato volcanic optical depth to current time step
 !
@@ -57,7 +55,7 @@
         end if
 
      else if (ivtau == 2) then
-        if (.not. switch_decay_strat_aerosol) then
+        if (.not. phys_options%decay_strat_aerosol) then
 !
 !     * interpolate eth volcanic optical depth to current time step
 !
@@ -104,7 +102,7 @@
   end if
   !
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
   ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
   ! * to interpolate to the current timestep.
 

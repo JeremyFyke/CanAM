@@ -19,9 +19,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    kount, idamp, sgj, sgbj, dsgj, pressg,       &
                    utendgw, vtendgw, utenddw, vtenddw, utendllb, vtendllb, &
                    ftox, ftoy, tdox, tdoy, &
-                   rgas, rgocp, ztmst, ilev, il1, il2, ilg,     &
+                   rgas, rgocp, ztmst, ilev, il1, il2, ilg, &
                    dampfac, envelop, ifizgwd, ugrow, vgrow, &
-                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
+                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
+                   switch_mam)
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
   !     *                         evd/sponge tendencies.
@@ -345,8 +346,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
 
-  use phys_parm_defs, only : switch_mam
-
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -356,6 +355,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  logical, intent(in) :: switch_mam
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real, intent(in) :: ztmst !< Advection timestep \f$[s]\f$

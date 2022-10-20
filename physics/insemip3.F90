@@ -311,8 +311,10 @@
                  pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
                  pa%st17row, pa%suz0row, pa%pdsfrow, phys_options%xtradust,      &
-                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox, usmkrox, esdrox, &
-                 bsfrac, smfrac, phys_options%pla, sicn_crt, phys_options%xtrachem)
+                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
+                 usmkrox, esdrox, bsfrac, smfrac,                                &
+                 phys_options%pla, sicn_crt, phys_options%xtrachem,              &
+                 phys_options%new_duinit)
 
   if (phys_options%xtradust) then
      do il = il1, il2

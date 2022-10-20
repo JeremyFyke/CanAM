@@ -29,8 +29,6 @@
   use rad_force2,       only : rf_scenario, rf_adj
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
-  use phys_parm_defs,   only : switch_solar_refraction, switch_gas_chem, &
-                               switch_mam, switch_zero_thermal_source
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
   use tileinfo_mod,     only : iowat, iosic
@@ -378,7 +376,7 @@
   call calcanu2 (anu, & ! output
                  ccld, qcwvar, il1, il2, ilg, ilev, mcica)  ! input
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
   ! * Save cloud fractions for chemistry in case radiation is not called
   ! * at every timestep.
     pa%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
@@ -448,7 +446,8 @@
                                pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
                                pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
                                pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
-                               ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw)
+                               ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
+                               phys_options%decay_strat_aerosol)
      if (ipam == 0 .and. isvaod /= 0 .and. (lcsw .or. lclw)) then
         do il = il1, il2
            pa%odbvrol(il) = 0.0
@@ -653,7 +652,7 @@
                    pa%tbndrol, pa%ea55rol, shtj, tfrow, shj, dshj,  &
                    dz, unotnd, ozphs, qc, co2rox, ch4rox, n2orox, &
                    f11rox, f12rox, f113rox, f114rox, &
-                   ccld, rhc, anu, eta, aerin, idimr, ipam, switch_mam, &
+                   ccld, rhc, anu, eta, aerin, idimr, ipam, phys_options%mam, &
                    pa%exb1rol, pa%exb2rol, pa%exb3rol, &
                    pa%exb4rol, pa%exb5rol, pa%exbtrol, &
                    pa%odb1rol, pa%odb2rol, pa%odb3rol, &
@@ -678,7 +677,7 @@
                    max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
                    lev, nxloc, im, solar_c, cldwatmin, ivers, jlat,  kount, &
                    mcica, iradforce, irad_flux_profs, iactive_rt, itilerad, &
-                   switch_solar_refraction, switch_zero_thermal_source)
+                   phys_options%solar_refraction, phys_options%zero_thermal_source)
     !
     if (phys_options%use_cosp) then
       savecosp = 1./real(israd/iscosp)
@@ -1026,7 +1025,7 @@
                tbndrol_r,    ea55rol_r, shtj, tfrow_r, shj, dshj,      &
                dz, throw_r, ozphs, qc, co2rox, ch4rox, n2orox, f11rox, &
                f12rox, f113rox, f114rox, ccld, rhc, anu, eta, aerin,   &
-               idimr, ipam, switch_mam, &
+               idimr, ipam, phys_options%mam, &
                exb1rol_r,exb2rol_r, exb3rol_r,exb4rol_r, exb5rol_r,exbtrol_r, &
                odb1rol_r,odb2rol_r, odb3rol_r,odb4rol_r, odb5rol_r,odbtrol_r, &
                ofb1rol_r,ofb2rol_r, ofb3rol_r,ofb4rol_r, ofb5rol_r,ofbtrol_r, &
@@ -1043,7 +1042,7 @@
                max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, ilev,  &
                lev, nxloc, im, solar_c_t, cldwatmin, ivers, jlat, kount, &
                mcica, iradforce, irad_flux_profs, iactive_rt, &
-               itilerad, switch_solar_refraction, switch_zero_thermal_source)
+               itilerad, phys_options%solar_refraction, phys_options%zero_thermal_source)
 
           do il = il1, il2
             !--- assign "ROL_R" variables as needed.

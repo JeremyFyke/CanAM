@@ -35,7 +35,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
               tcsnow, gsnow, &
               itc,    itcg,   itg,    ilg,    il1,il2,jl,n,   ic, &
               ig,     izref,  islfd,  nlandcs,nlandgs,nlandc, nlandg, nlandi, &
-              nbs, isnoalb, vdragat, vdrbgat, vdrcgat)
+              nbs, isnoalb, vdragat, vdrbgat, vdrcgat, switch_gas_chem)
   !
   !     * aug 04/15 - m.lazare.   split froot into two arrays, for canopy
   !     *                         areas with and without snow.
@@ -173,7 +173,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   use hydcon, only : tfrez, grav, cpres, sbc, vkc, vmin, &
                      hcpw, hcpice, rhow, rhoice, sphair
   use tsolve_mod, only : tsolve
-  use phys_parm_defs, only : switch_gas_chem
 
   implicit none
   !
@@ -199,6 +198,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: izref !<
   integer, intent(in) :: islfd !<
+  logical, intent(in) :: switch_gas_chem !<
   !
   !     * output fields.
   !

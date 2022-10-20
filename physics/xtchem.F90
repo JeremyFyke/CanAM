@@ -19,7 +19,6 @@
 
   use agcm_types_mod,  only : phys_arrays_type
   use agcm_types_mod,  only : phys_options
-  use phys_parm_defs,  only : switch_gas_chem
   use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
@@ -178,7 +177,7 @@
                     clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
   ! The following is used by gas-phase chemistry when it is active.
-                    wflxrox)
+                    wflxrox, phys_options%gas_chem)
      !
      if (phys_options%xtrachem) then
         pa%phlrow = phlrox
@@ -195,7 +194,7 @@
         pa%noxdrow = pa%noxdrow + noxdrox * saverad
      end if
 
-     if (switch_gas_chem) then
+     if (phys_options%gas_chem) then
         pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
      end if
   end if

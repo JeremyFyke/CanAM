@@ -25,7 +25,6 @@
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: ico2
   use chem_params_mod,  only: nvdep
-  use phys_parm_defs,   only: switch_gas_chem
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -328,7 +327,7 @@
   end if
   !
   ! Initialize dry deposition velocities if chemistry is on
-  if (switch_gas_chem) vddprox(:,:) = 0.0
+  if (phys_options%gas_chem) vddprox(:,:) = 0.0
   !
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
@@ -458,7 +457,7 @@
   !
   !===========================================================================
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
      pa%vddprow = vddprox
      pa%vdsfrow = vdsfrox
   end if

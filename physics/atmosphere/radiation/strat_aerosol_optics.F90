@@ -32,12 +32,12 @@
                            lw_ext_sa_rol, lw_ssa_sa_rol, w055_ext_sa_rol, w110_ext_sa_rol, &
                            w055_vtau_sa_rol, w110_vtau_sa_rol, &
                            w055_ext_gcm_sa_rol, w110_ext_gcm_sa_rol, &
-                           ivtau, il1, il2, ilg, lay, lev, delt, lcsw, lclw)
+                           ivtau, il1, il2, ilg, lay, lev, delt, lcsw, lclw, &
+                           switch_decay_strat_aerosol)
 
     use phys_parm_defs, only : pp_vtau_background,         &
                                pp_ext_sa_background,       &
-                               pp_e_folding_strat_aerosol, &
-                               switch_decay_strat_aerosol
+                               pp_e_folding_strat_aerosol
     use psizes_19, only : levsa
     implicit none
 
@@ -52,6 +52,7 @@
                                   !! (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                   !! (.true.= use, .false. = don't use) \f$[unitless]\f$
+    logical, intent(in) :: switch_decay_strat_aerosol
 
     real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$

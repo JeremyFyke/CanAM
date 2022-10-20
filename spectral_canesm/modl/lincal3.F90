@@ -6,8 +6,7 @@
 subroutine lincal3(rz, rd, rt, rq, rps, rx, &
                          la, lm, lsr, nk, nm, nmax, &
                          zm, dm, tm, qm, lpsm, xm, &
-                         z, d, t, q, lps, x, itrac, &
-                         ntrac, ssdk,  phik, &
+                         z, d, t, q, lps, x, itrac, ntrac, &
                          del2la, am, bm, cm, &
                          r, tref, r2dt)
 
@@ -74,20 +73,16 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   !
 
   implicit none
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: k
-  integer, intent(inout) :: la
-  integer, intent(inout) :: lm
-  integer :: mn
-  integer :: n
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nm
-  integer, intent(inout) :: nmax
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: r
-  real, intent(inout) :: r2dt
-  real :: rt0
-  real, intent(inout) :: tref
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
+  integer, intent(in) :: nk
+  integer, intent(in) :: nm
+  integer, intent(in) :: nmax
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: r
+  real, intent(in) :: r2dt
+  real, intent(in) :: tref
 
   !     * sorties
 
@@ -113,11 +108,6 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   complex, intent(in) :: xm(la,nk,ntrac) !< Variable description\f$[units]\f$
   complex, intent(in) :: x(la,nk,ntrac) !< Variable description\f$[units]\f$
   !
-  !     * champs de travail
-  !
-  complex, intent(inout) :: ssdk(la) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: phik(la) !< Variable description\f$[units]\f$
-  !
   !     * parametres de la discretisation verticale
   !
   real, intent(in), dimension(la) :: del2la !< Variable description\f$[units]\f$
@@ -139,6 +129,15 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: k
+  integer :: mn
+  integer :: n
+  real :: rt0
+  !
+  !     * champs de travail
+  !
+  complex :: ssdk(la) !< Variable description\f$[units]\f$
+  complex :: phik(la) !< Variable description\f$[units]\f$
 
   !
   !     -----------------------------------------------------------------
@@ -267,7 +266,7 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine lincal3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

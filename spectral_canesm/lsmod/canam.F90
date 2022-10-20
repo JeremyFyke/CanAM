@@ -567,7 +567,7 @@ program canam
                           nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
-  use core_arrays_mod !, only : id, ie, ir, ixd, ixp, core_arrays_indices_init
+  use core_arrays_mod
   use compak
   use intervals
   use solvar
@@ -676,10 +676,6 @@ program canam
   integer :: ksteps
   integer :: ktr
   integer :: l
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
   integer :: lev
   integer :: levspec
   integer :: lon1
@@ -930,10 +926,6 @@ program canam
   real, pointer :: fourp1m(:,:,:,:) !<
   real, pointer , dimension(:) :: sbuf !<
 #endif
-  !
-  !     * dynamic memory pointers for scratch array "SC".
-  !
-  real, allocatable, dimension(:) :: sc !<
 
   complex    :: pm    (rl) !<
   complex    :: cm    (rl) !<
@@ -1626,17 +1618,6 @@ program canam
   ! * Allocate memory for the conservation arrays
   allocate(xfer(xfer_ind))
   allocate(totxfer(xfer_ind, nnode))
-  !
-  !     * calculate work space pointers for "SC" work array required
-  !     * within gcm itself. the length of the dynamics row is
-  !     * passed since the physics work space is not defined here
-  !     * and ilg_td is ge. ilg_tp in gcmparm, so that space reserved
-  !     * for the transforms will work for both in a double transform
-  !     * methodology.
-
-  call scadr15 (ir,ie,ixd,ixp,id, len_ir, len_ie, len_maxd, len_maxp, &
-                nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
-                nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
   !
   !     * calculate "EPSILON" spectral information used to generate
   !     * legendre polynomials.
@@ -2365,17 +2346,10 @@ program canam
       ! * Calculate invariant matrices to be used in spectral linear
       ! * terms and in timestepping.
 
-      allocate(sc(len_maxd))
-
       call matcal3(osiila, del2la, osii, del2, am, bm, cmm, ilev, &
                    lmtotal, lm, la, &
                    ag, bg, ah, bh, lsr, mindex, ptoit, &
-                   sc(id(6)), sc(id(7)), &
-                   sc(id(8)), sc(id(9)), sc(id(10)), &
-                   sc(id(11)), sc(id(12)), &
                    rayon, tref, psref, rgas, rgocp, dt, alfmod )
-
-      deallocate(sc)
 
     end if
 
@@ -2385,27 +2359,12 @@ program canam
     ! * Calculate complex rhs's for t,ps from resulting real work arrays
     ! * calculated in lincal.
 
-    allocate(sc(len_maxd))
-
-    call lincal3 (pt, ct , sc(id(13)), est , sc(id(14)), tract, &
+    call lincal3 (pt, ct , tt, est , pst, tract, &
                   la, lm, lsr, ilev, levs, lmtotal, &
                   pm , cm , tm , esm , psm , tracm , &
                   p, c, t, es, ps, trac, itrspec, ntrspec, &
-                  sc(id(15)), sc(id(15)), &
                   del2la, am, bm, cmm, &
                   rgas, tref, 1./(2.*dt))
-
-    do mnk=1,ilev*la
-      tt (mnk) =cmplx(sc( id(13)+(2*mnk-2) ) , &
-                     sc(id(13)+(2*mnk-1) ) )
-    end do ! loop 227
-
-    do mn=1,la
-      pst (mn) =cmplx(sc( id(14)+(2*mn-2) ) , &
-                     sc(id(14)+(2*mn-1) ) )
-    end do ! loop 228
-
-    deallocate(sc)
 
     ! * Calculate psi,chi from vort,div.
 
@@ -2581,8 +2540,8 @@ program canam
 #ifndef with_MPI_
                     four1d,  fourd1,  fourd2,  fourd3,  &
 #endif
-                    itrspec,  ntrspec, alfmod, len_maxd,    &
-                    ag, ah, bg, bh, db, d2b, cld, ifaxd, trigsd, ptoit)
+                    itrspec,  ntrspec, alfmod, ifaxd, trigsd, &
+                    ag, ah, bg, bh, db, d2b, cld, ptoit)
 
     end do
     !$omp end parallel do
@@ -2680,17 +2639,12 @@ program canam
     !     * tendencies. these will be added explicitly later just
     !     * before the horizontal diffusion.
 
-    allocate(sc(len_maxd))
-
     call nouval3(p, c, t, es, ps, trac, itrspec, ntrspec, &
                  lr, la, lm, lsr, ilev, levspec, lmtotal, &
                  pt, ct, tt, est, pst, tract, &
-                 sc(id(15)), sc(id(15)), &
                  osiila, del2la, &
                  am, bm, cmm, &
                  phis, tref, rgas, dt)
-
-    deallocate(sc)
 
     !     * initialized tendencies based on above new values so that
     !     * these added to physics tendencies and multiplied by
@@ -2846,7 +2800,7 @@ program canam
        il1z=1
        il2z=lonsz
 
-       call core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevop, len_maxp, &
+       call core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevop, &
 #ifdef with_MPI_
                      four1pj,   fourp1j, &
 #endif
@@ -3082,15 +3036,12 @@ program canam
 
   !     * calculation of total energy diagnostics.
 
-    allocate(sc(len_ie))
-
     if (reset_tracer_corr == 1 .and. reset_tracer_at_kount == kount) then
       kount=0
       write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
     end if
     call enersvb (totener, tracol, &
                   t, es, trac, phis, ps, press, &
-                  sc(ie(1)), sc(ie(2)), sc(ie(3)), sc(ie(4)), &
                   qsrcratl, tficql, tficq, &
                   xsrcratl, tficxl, tficx, tphsxl, &
                   qmom, scal, tmom, tscal, ttot, tscm, &
@@ -3114,8 +3065,6 @@ program canam
       kount=reset_tracer_at_kount
       write(6,*)'IN GCM18: RESET BACK KOUNT=', kount
     end if
-
-    deallocate(sc)
 
     !--------------------------------------------------------------------
     !     * section 5 - remaining spectral calculations, including

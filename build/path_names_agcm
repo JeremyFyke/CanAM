@@ -576,7 +576,6 @@
 ../spectral_canesm/modl/nouvalp.F90
 ../spectral_canesm/modl/nouval3.F90
 ../spectral_canesm/modl/write_station_info.F90
-../spectral_canesm/modl/scadr15.F90
 ../spectral_canesm/modl/interp_specified_anncycle_co2.F90
 ../spectral_canesm/modl/vraima3.F90
 ../spectral_canesm/modl/tf2.F90

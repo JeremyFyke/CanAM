@@ -11,11 +11,12 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,            &
-                   qtg,    ttg,  xtg,    utg,    vtg,                             &
-                   sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,                    &
-                   radj,   arearow,  ilsl, jl,  dlonrow, envelop,                 &
-                   ivtau, dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
+subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
+                   qtg,    ttg,  xtg,    utg,    vtg,                  &
+                   sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,         &
+                   radj,   arearow,  ilsl, jl,  dlonrow, envelop,      &
+                   ivtau, dtadv,  kount, gmt, lev, il1, il2, ilgp,     &
+                   itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -596,6 +597,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
@@ -604,37 +606,37 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   !     * i/o arrays transformed from spectral domain.
   !
-  real, intent(in),    dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: ug !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: utg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: vg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: vtg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: tg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: ttg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: wg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: qg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: qtg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: qorow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)            :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in),    dimension(ilg, ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: ug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: utg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: vg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: vtg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: tg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: ttg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg, ilev)       :: wg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg, ilev)       :: qg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev)       :: qtg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev)       :: qorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * vertical levelling information.
   !
-  real, intent(in),   dimension(ilg,lev)         :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,lev)  :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   !
   !     * other i/o arrays/variables passed through call.
   !
-  real, intent(in),   dimension(ilg)              :: radj   !< Latitude \f$[radians]\f$
-  real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: jl !<
+  real, intent(in),   dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
+  real, intent(in),   dimension(ilg) :: arearow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: ilsl !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: jl !<
   !
   logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   !

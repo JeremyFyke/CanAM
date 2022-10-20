@@ -12,7 +12,7 @@ contains
 !! @author Routine author name(s)
 !
 
-subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
+subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                     four1p, fourp1, &
                     envelop, alfmod, il1,   il2,  il1z, il2z, lev, &
                     tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
@@ -201,7 +201,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
-  use core_arrays_mod !, only : ixp, ie
+  use core_arrays_mod
   use compak,            only : ilslpak, jlpak, dlonpak, radjpak, wjpak
   use times_mod,         only : kstart
   use phys_consts,       only : grav, rgas, pi, rayon
@@ -238,7 +238,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   integer, intent(in) :: joffz
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: len_maxp
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
   integer, intent(in) :: ntrspec
@@ -324,10 +323,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   real :: wx
   real :: xold
   !
-  !     * scratch array "SC".
-  !
-  real, allocatable, dimension(:) :: sc !<
-  !
   !     * grid slice work fields.
   !
   !     * FOR I/O PURPOSES, (U,V,T,ES,(TRAC))'TG MUST BE CONSECUTIVE.
@@ -371,13 +366,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   !     * wtracg and wtracg are added some grid point work arrays
   !     * to combine advected and non-advected tracers.
   !
-  real, pointer, dimension(:,:)   :: ttg_p
-  real, pointer, dimension(:,:)   :: vtg_p
-  real, pointer, dimension(:,:)   :: utg_p
-  real, pointer, dimension(:,:)   :: tg_p
-  real, pointer, dimension(:,:)   :: ug_p
-  real, pointer, dimension(:,:)   :: vg_p
-
   real, dimension(ilg,ilev)         :: a1sgj
   real, dimension(ilg,ilev)         :: a2sgj
   real, dimension(ilg,ilev)         :: b1sgj
@@ -511,10 +499,8 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   !     * transforms, so only those actually being advected spectrally
   !     * are transformed.
   !
-  allocate(sc(len_maxp))
   call fourf(lnsp, four1p, nlevi, &
-             ilh, lonsl, lmtotal, ifax, trigs, nlatj, ilat, joff, &
-             sc(ixp(1)), sc(ixp(2))          )
+             ilh, lonsl, lmtotal, ifax, trigs, nlatj, ilat, joff)
 
   call imvrai2(ug, vg, psdlg, psdpg, &
                cosj, ilg_tp, lonp, ilev, rayon)
@@ -522,6 +508,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   do i = 1,lonp
     pressg(i) = exp(lnsp(i))
   end do ! loop 120
+
   call sigcalh (dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, &
                 d2sgj, a2sgj, b2sgj, ilg, lonp, ilev,    &
                 ptoit, pressg, ag, bg, ah, bh, alfmod)
@@ -788,32 +775,26 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   !
   phys_arrays%phierow = 0.
   !
-  ttg_p(il1:il2,1:ilev) => ttg(il1:il2,1:ilev)
-  vtg_p(il1:il2,1:ilev) => vtg(il1:il2,1:ilev)
-  utg_p(il1:il2,1:ilev) => utg(il1:il2,1:ilev)
-  tg_p (il1:il2,1:ilev) => tg (il1:il2,1:ilev)
-  ug_p (il1:il2,1:ilev) => ug (il1:il2,1:ilev)
-  vg_p (il1:il2,1:ilev) => vg (il1:il2,1:ilev)
-  !
   !     * set debug "HOOKS".
   !
-  call physici_entry_checkpoint%capture(                   &
-    xg, xtg, xorow, ug_p, utg_p, vg_p, vtg_p, tg_p, ttg_p, &
-    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, radjn, arearow, &
-    dlon, il1, il2 )
+  call physici_entry_checkpoint%capture(              &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
+    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, &
+    radjn, arearow, dlon, il1, il2 )
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg_p, xg, ug_p, vg_p, pressg, wg,                   &
-                qorow, xorow, qtg, ttg_p, xtg, utg_p, vtg_p,               &
-                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,               &
-                radjn, arearow,  ilsl, jl,     dlon, envelop,              &
-                ivtau, dtadv, kount, gmt, lev, il1, il2, itrac, phys_arrays)
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,               &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg,           &
+                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,     &
+                radjn, arearow,  ilsl, jl,     dlon, envelop,    &
+                ivtau, dtadv, kount, gmt, lev, il1, il2, ilg_tp, &
+                itrac, phys_arrays)
 
-  call physici_exit_checkpoint%capture(                    &
-    xg, xtg, xorow, ug_p, utg_p, vg_p, vtg_p, tg_p, ttg_p, &
-    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, radjn, arearow, &
-    dlon, il1, il2 )
+  call physici_exit_checkpoint%capture(               &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
+    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, &
+    radjn, arearow, dlon, il1, il2 )
 
   !======================================================================
   !
@@ -1027,7 +1008,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
                tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,     &
                tr_xref, itrac, ntrac, itrvar, tficqj(1,j), qaddrol, &
                pg, cg, tg, ug, vg, pressg, &
-               moist, dsgj, dshj, ilg, ilg_tp, il1, il2, ilev, lonsl, wj, sc(ie(1)) )
+               moist, dsgj, dshj, ilg, ilg_tp, il1, il2, ilev, lonsl, wj)
   !
   ! * Do quadrature for bwgk and qfso. fractions in
   ! * quadrature for lakes fresh water conservation.
@@ -1055,8 +1036,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, len_maxp, &
   ! * Fourier transform of physics grid tendencies.
   !
   call fourb (fourp1, ttg, nlevo, ilh, nlatj, ilat, joff, lmtotal, &
-              lonsl, ifax, trigs, sc(ixp(1)), sc(ixp(2)) )
-  deallocate(sc)
+              lonsl, ifax, trigs)
 
   deallocate(corep_arr)
   call phys_arrays_destructor(phys_arrays)

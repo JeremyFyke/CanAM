@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 
-subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
-                    four1d, fourd1,  fourd2,  fourd3,       &
-                    itrspec, ntrspec, alfmod, len_maxd,     &
-                    ag, ah, bg, bh, db, d2b, cld, ifaxd, trigsd, ptoit)
+subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3,  &
+                    four1d, fourd1,  fourd2,  fourd3,        &
+                    itrspec, ntrspec, alfmod, ifaxd, trigsd, &
+                    ag, ah, bg, bh, db, d2b, cld, ptoit)
   !
   !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
   !     * may 04/2010 - m.lazare. new version for gcm15i:
@@ -76,7 +76,7 @@ subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
   !     -------------------------------------------------------------------
   !
   use msizes
-  use core_arrays_mod !, only : ixd, id
+  use core_arrays_mod
   use phys_consts,      only : rgas, rgasv, cpres, cpresv, grav, rayon
   use tracers_defs_mod, only : sref, spow, smin, qmin, moist
   !
@@ -86,7 +86,6 @@ subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
   integer, intent(in) :: itrspec
   integer, intent(in) :: j
   integer, intent(in) :: joff
-  integer, intent(in) :: len_maxd
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo1
   integer, intent(in) :: nlevo2
@@ -122,22 +121,21 @@ subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
   integer :: ni
   integer :: nj
 
-  real, dimension(idlm) :: a1sgj
-  real, dimension(idlm) :: a2sgj
-  real, dimension(idlm) :: b1sgj
-  real, dimension(idlm) :: b2sgj
-  real, dimension(idlm) :: d1sgj
-  real, dimension(idlm) :: d2sgj
-  real, dimension(idlm) :: dlnsgj
-  real, dimension(idlm) :: dsgj
-  real, dimension(idlm) :: dshj
-
-  !     * scratch array "SC".
-  real, dimension(len_maxd) :: sc !<
+  real, dimension(ilgd, ilev) :: a1sgj
+  real, dimension(ilgd, ilev) :: a2sgj
+  real, dimension(ilgd, ilev) :: b1sgj
+  real, dimension(ilgd, ilev) :: b2sgj
+  real, dimension(ilgd, ilev) :: d1sgj
+  real, dimension(ilgd, ilev) :: d2sgj
+  real, dimension(ilgd, ilev) :: dlnsgj
+  real, dimension(ilgd, ilev) :: dsgj
+  real, dimension(ilgd, ilev) :: dshj
+  real, dimension(ilgd, ilev) :: qgd
+  real, dimension(ilgd) :: pressd
   !
   !     * associated "ROW" vectors for multi-latitude formulation.
   !
-  real*8 , dimension(ilg_td) :: cosjd !<
+  real*8 , dimension(lond) :: cosjd !<
 
   !======================================================================
   !     * grid slice fields.
@@ -219,51 +217,46 @@ subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
   !
   call fourf(pressgd,four1d,nlevi, &
                  ilhd,lonsld,lmtotal, &
-                 ifaxd,trigsd,nlatjd,ilatd,joff, &
-                 sc(ixd(1)),sc(ixd(2))          )
+                 ifaxd,trigsd,nlatjd,ilatd,joff)
   call imvrai2 (ugd, vgd, psdlgd, psdpgd, &
-                cosjd, ilgd, lond, ilev, rayon)
+                cosjd, ilg_td, lond, ilev, rayon)
   !
   do i = 1,lond
     pressgd(i) = exp(pressgd(i))
+    pressd(i) = pressgd(i)
   end do ! loop 320
   !
   !     * main calculations.
   !
   call sigcalh (dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, &
                 d2sgj, a2sgj, b2sgj, ilgd, lond, ilev,   &
-                ptoit, pressgd, ag, bg, ah, bh, alfmod)
+                ptoit, pressd, ag, bg, ah, bh, alfmod)
   !
-  call hscala5 (sc(id(16)), esgd, 1, lond, ilgd, ilgd, ilev, levs, &
+  call hscala5 (qgd, esgd, 1, lond, ilgd, ilg_td, ilev, levs, &
                 moist, .true., sref, spow, qmin, smin)
 
   call dyncal4d(utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &
                 xutg, xvtg, eg, tutg, tvtg, sutg, svtg, &
-                ilgd, lond, ilev, levs, itrspec, ntrspec, &
+                ilg_td, ilgd, lond, ilev, levs, itrspec, ntrspec, &
                 pgd, cgd, ugd, vgd, tgd, esgd, &
-                pressgd, psdlgd, psdpgd, tracgd, &
-                sc(id(1)), sc(id(2)), sc(id(3)), sc(id(4)), sc(id(5)), &
-                sc(id(16)), sc(id(17)), sc(id(18)), sc(id(19)), &
+                pressd, psdlgd, psdpgd, tracgd, &
                 dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
-                db, d2b, 0., rgas, rgasv, cpres, cpresv, grav, j)
+                qgd, db, d2b, 0., rgas, rgasv, cpres, cpresv, grav, j)
   !
   !     * rescale tendency terms in old tradition.
   !
   call vraima3(vtgd, utgd, tutg, tvtg, eg,   &
                ttgd, sutg, svtg, xutg, xvtg, &
-               itrspec, ntrspec, ilgd, lond, ilev, levs, cosjd, rayon)
+               itrspec, ntrspec, ilg_td, lond, ilev, levs, cosjd, rayon)
   !
   !     * fourier transform of dynamics grid tendencies.
   !
   call fourb(fourd1, ttgd, nlevo1, &
-             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
-             sc(ixd(1)), sc(ixd(2)))
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd)
   call fourb(fourd2, tvtg, nlevo2, &
-             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
-             sc(ixd(1)), sc(ixd(2)))
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd)
   call fourb(fourd3, tutg, nlevo3, &
-             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd, &
-             sc(ixd(1)), sc(ixd(2)))
+             ilhd, nlatjd, ilatd, joff, lmtotal, lonsld, ifaxd, trigsd)
 
   deallocate(cored_arr)
 

@@ -4,7 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
-                          tcol,escol,tener,tracol, &
                           qsrcratl,tficql,tficq, &
                           xsrcratl,tficxl,tficx,tphsxl, &
                           qmom,scal,tmom,tscal,ttot,tscm, &
@@ -68,10 +67,6 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !
   real, intent(in), dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,7) :: ener !< Variable description\f$[units]\f$
-  real, intent(inout) :: tener(7+ntrac) !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilev) :: tcol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilev) :: escol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilev) :: tracol !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilev) :: qmom !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev) :: scal !< Variable description\f$[units]\f$
@@ -121,6 +116,11 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real :: smin
   real :: temp
   real :: xtrdef
+  !
+  real, dimension(7+ntrac) :: tener !< Variable description\f$[units]\f$
+  real, dimension(ilev) :: tcol !< Variable description\f$[units]\f$
+  real, dimension(ilev) :: escol !< Variable description\f$[units]\f$
+  real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
   !
   integer*4 :: mynode !<
   !

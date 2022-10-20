@@ -7,7 +7,7 @@ subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
                         tphsx, xadd, xtg, xref, itrac, ntrac, itrvar, &
                         tficq, qadd, &
                         pg, cg, tg, ug, vg, pressg, moist, &
-                        dsgj, dshj, ilg, ilgp, il1, il2, ilev, lonsl, wj, wx)
+                        dsgj, dshj, ilg, ilgp, il1, il2, ilev, lonsl, wj)
   !
   !     * apr 25/2010 - m.lazare. new version for gcm15i:
   !     *                         - passes in xtg and uses it to
@@ -76,10 +76,6 @@ subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
   real, intent(in), dimension(ilev) :: ttote !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tvor2 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tdiv2 !< Variable description\f$[units]\f$
-  !
-  !     * work array:
-  !
-  real, intent(inout), dimension(ilg) :: wx !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -97,6 +93,10 @@ subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
   integer :: il
   integer :: l
   integer :: n
+  !
+  !     * work array:
+  !
+  real, dimension(ilg) :: wx !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * set up array of "EFFECTIVE" weights used in quadrature.
   !

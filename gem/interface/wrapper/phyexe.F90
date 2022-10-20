@@ -344,11 +344,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     perform physics calculations.
   !
 
-  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,        &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
-               sgj, shj, sgbj, shtj, dsgj, dshj,                              &
-               radj, arearow, ilsl, jl, deglon, envelop,                      &
-               ivtau, dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,   &
+               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
+               sgj, shj, sgbj, shtj, dsgj, dshj,                         &
+               radj, arearow, ilsl, jl, deglon, envelop,                 &
+               ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
   !======================================================================
 
   do k=1,nk-1

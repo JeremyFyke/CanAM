@@ -17,6 +17,7 @@
  subroutine phybusinit(ni, nk)
   use phybus
   use agcm_types_mod, only : options => phys_options
+  use agcm_types_mod, only : diag_options => phys_diag
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
@@ -84,7 +85,7 @@
      write(c_levsa,              '(i4)') levsa
   end if
 
-  if (options%radforce) then
+  if (diag_options%radforce) then
      write(c_ilevp2_nrfp,        '(i4)') (ilev + 2) * nrfp
      write(c_im_nrfp,            '(i4)') im * nrfp
      write(c_nrfp,               '(i4)') nrfp
@@ -94,7 +95,7 @@
      write(c_kextt,                '(i4)') kextt
      write(c_kextt_nrmfld,         '(i4)') kextt * nrmfld
      write(c_nrmfld,               '(i4)') nrmfld
-     if (options%xtrapla2) then
+     if (diag_options%xtrapla2) then
         write(c_isdiag,             '(i4)') isdiag
         write(c_isdnum,             '(i4)') isdnum
         write(c_isdust,             '(i4)') isdust

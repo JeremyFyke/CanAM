@@ -25,7 +25,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
-   use agcm_types_mod, only : phys_dims, phys_options
+   use agcm_types_mod, only : phys_dims, phys_options, phys_diag
    use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
@@ -186,8 +186,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !--
   !
   !* define whether running with CanAM-MACH or not.
-  ! (Set here until phys_options is fully configurable via input namelist
-   phys_options%canam_mach = canam_mach_l
+  ! (Set here until phys_diag is fully configurable via input namelist
+   phys_diag%canam_mach = canam_mach_l
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
@@ -231,12 +231,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
    lh = nint(hybm(1:p_nk) * 1000.0)
 
-   if (phys_options%radforce .or. phys_options%rad_flux_profs) then
+   if (phys_diag%radforce .or. phys_diag%rad_flux_profs) then
       call init_radforce_scenario(mynode)
-      if (phys_options%radforce) call set_radforce_trop_idx(mynode, lh)
+      if (phys_diag%radforce) call set_radforce_trop_idx(mynode, lh)
    end if
 
-   if (phys_options%use_cosp) then
+   if (phys_diag%use_cosp) then
 ! If use_vgrid=.true. then grid defined in cosp_sim_driver
 ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
@@ -250,7 +250,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call init_cosp(p_ni*p_nj, ilev, nxloc)
    end if
 
-   if (phys_options%use_mcica .or. phys_options%use_cosp) then
+   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 ! jnsc add call to read xcw
       call calc_xcw_data
    end if

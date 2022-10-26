@@ -23,6 +23,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, ican, im
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ntracp, iaindt
@@ -292,9 +293,9 @@
                henrrox, o3frox, h2o2frox, wparrox, vccnrox, vcnerox, dmacrox, dmcorox, &
                dnacrox, dncorox, duwdrox, dustrox, duthrox, fallrox, fa10rox, fa2rox,  &
                fa1rox ,usmkrox, defarox, defcrox, &
-               sicn_crt, phys_options%xtradust, leva, ilga, mynode)
+               sicn_crt, phys_diag%xtradust, leva, ilga, mynode)
 
-  if (phys_options%xtrapla1) then
+  if (phys_diag%xtrapla1) then
      pa%vncnrow    = pa%vncnrow   +   vncnrox * saverad
      pa%vasnrow    = pa%vasnrow   +   vasnrox * saverad
      pa%vscdrow    = pa%vscdrow   +   vscdrox * saverad
@@ -357,7 +358,7 @@
      pa%vccnrow    = vccnrox
      pa%vcnerow    = vcnerox
   end if
-  if (phys_options%xtrapla2) then
+  if (phys_diag%xtrapla2) then
      pa%cornrow = pa%cornrow + cornrox * saverad
      pa%cormrow = pa%cormrow + cormrox * saverad
      pa%rsn1row = pa%rsn1row + rsn1rox * saverad
@@ -374,7 +375,7 @@
      pa%vrm3row = pa%vrm3row + vrm3rox * saverad
   end if
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
      pa%dmacrow = pa%dmacrow + dmacrox * saverad
      pa%dmcorow = pa%dmcorow + dmcorox * saverad
      pa%dnacrow = pa%dnacrow + dnacrox * saverad
@@ -398,7 +399,7 @@
 !     * properties.
 !
   rtstep = .true. !(.not. (lcsw .or. lclw))
-  radfrc = (phys_options%radforce .and. rtstep)
+  radfrc = (phys_diag%radforce .and. rtstep)
 
   ! * pamdiag calculations for full vertical domain.
   leva = ilev
@@ -419,14 +420,14 @@
                sewhrox, pm25rox, pm10rox, dm25rox, dm10rox, &
                rtstep, radfrc)
 
-  if (phys_options%xtrapla1) then
+  if (phys_diag%xtrapla1) then
      pa%pm25row = pa%pm25row + pm25rox * saverad
      pa%pm10row = pa%pm10row + pm10rox * saverad
      pa%dm25row = pa%dm25row + dm25rox * saverad
      pa%dm10row = pa%dm10row + dm10rox * saverad
   end if
 
-  if (phys_options%xtrapla2) then
+  if (phys_diag%xtrapla2) then
      pa%sdnurow = pa%sdnurow + sdnurox * saverad
      pa%sdmarow = pa%sdmarow + sdmarox * saverad
      pa%sdacrow = pa%sdacrow + sdacrox * saverad

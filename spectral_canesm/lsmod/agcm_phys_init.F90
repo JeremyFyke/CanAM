@@ -6,6 +6,7 @@
  subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
   use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, mcica
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
   use io_labels,         only : lh
   use intervals,         only : icsw
@@ -59,7 +60,7 @@
      end if
   end if
   !
-  if (phys_options%radforce) then
+  if (phys_diag%radforce) then
 
      call set_radforce_trop_idx(mynode, lh)
      !--- initialize the tropopause height index array kthpal
@@ -206,13 +207,13 @@
   !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  if (phys_options%use_mcica .or. phys_options%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 ! jnsc add call to read xcw
       call calc_xcw_data()
   end if
 
   icosp=0
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if

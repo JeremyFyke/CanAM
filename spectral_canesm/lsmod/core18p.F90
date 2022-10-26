@@ -208,6 +208,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use intervals,         only : israd, ismon
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use physics_checksums, only : physici_signature_type
 
   use phys_cosp_itf,     only : canam_cosp_output
@@ -437,7 +438,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   call phys_arrays_constructor(phys_arrays)
 
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
                                    nceres,misr_n_cth, &
                                    a_nummodistaubins, &
@@ -559,7 +560,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
     end if
   end do
   !==================================================================
-  if (phys_options%qconsav) then
+  if (phys_diag%qconsav) then
 
 !     * for hybrid moisture variable, keep track of amount of
 !     * specific humidity used in filling holes of hybrid
@@ -580,7 +581,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
           end do
       end if
   end if
-  if (phys_options%xconsav) then
+  if (phys_diag%xconsav) then
 !     * for hybrid tracer variable, keep track of amount of
 !     * mixing ratio used in filling holes of hybrid
 !     * tracer variable (incoming wtracg < xmin, where xmin is
@@ -650,7 +651,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
           qg(i,l)      = max(qg(i,l),qmin)
         end do
       end if
-     if (phys_options%qconsav) then
+     if (phys_diag%qconsav) then
         do i = il1,il2
            phys_arrays%qtpfrow(i,l) = phys_arrays%qtpfrow(i,l) + qaddrol(i,l) * rcdt * saverad
         end do
@@ -677,7 +678,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         dq    = qg(il,l) - qold
         const = dshj(il,l) * pressg(il) * fac
         phys_arrays%qtphrom(il) = phys_arrays%qtphrom(il) + const * dq * savemon
-        if (phys_options%qconsav) then
+        if (phys_diag%qconsav) then
            dq2           = dq * dq
            phys_arrays%qtphrow(il,1) = phys_arrays%qtphrow(il,1) + const * dq * saverad
            phys_arrays%qtphrow(il,2) = phys_arrays%qtphrow(il,2) + const * dq2 * saverad
@@ -724,7 +725,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
               xg     (i,l,n) = max(xg(i,l,n), modl_tracers(n)%tmin)
             end do
           end if
-          if (phys_options%xconsav) then
+          if (phys_diag%xconsav) then
              do i = il1,il2
                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
@@ -748,7 +749,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
           dx    = xg(il,l,n) - xold
           const = dshj(il,l) * pressg(il) * fac
           phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
-          if (phys_options%xconsav) then
+          if (phys_diag%xconsav) then
             dx2             = dx * dx
             phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
             phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
@@ -892,7 +893,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
 !
 ! * calculate accumulated mean and variance of physics moisture source/sinks.
 !
-  if (phys_options%qconsav) then
+  if (phys_diag%qconsav) then
     do l = 1,ilev
       do il = il1,il2
         const         = dshj(il,l) * pressg(il) * fac
@@ -906,7 +907,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
 !
 !     * calculate accumulated variance of physics tracer source/sinks.
 !
-  if (phys_options%xconsav) then
+  if (phys_diag%xconsav) then
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
@@ -981,7 +982,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call canam_cosp_output(ioff, il1, il2, ilev)
 
      call deallocate_cosp_acc_arrays()

@@ -12,6 +12,7 @@
    use em_scenarios_defs, only : interp_ghgts
    use gem_wrapper_mod, only: gmt, mynode, phys_step_kount
    use agcm_types_mod, only : options => phys_options
+   use agcm_types_mod, only : diag_options => phys_diag
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
@@ -144,7 +145,7 @@
       phys_step_kount = phys_step_kount + 1
    endif
 
-   if (options%use_cosp) then
+   if (diag_options%use_cosp) then
       iscosp = icsw
    else
       iscosp = 0

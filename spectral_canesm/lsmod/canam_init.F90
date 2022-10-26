@@ -18,6 +18,7 @@
   use tileinfo_mod,     only : iosic, iowat, iulak, irlic, irlwt
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,   only : phys_diag
 
   implicit none
 
@@ -799,7 +800,7 @@
         call pkzeros2(rimbpak(1,1,isf),ijpak,ilev)
         call pkzeros2(ricbpak(1,1,isf),ijpak,ilev)
       end do
-      if (phys_options%radforce) then
+      if (phys_diag%radforce) then
          call pkzeros2(sulipak,ijpak,ilev)
          call pkzeros2(rsuipak,ijpak,ilev)
          call pkzeros2(vsuipak,ijpak,ilev)

@@ -25,6 +25,7 @@
                                rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,   only : phys_diag
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
@@ -357,7 +358,7 @@
   integer, dimension(ilg)            :: iceres !<
   real    :: savecosp
   !
-  if (phys_options%aodpth) then
+  if (phys_diag%aodpth) then
      isvaod = 1
   else
      isvaod = 0
@@ -389,7 +390,7 @@
   !       other cloud field diagnostics computed at radiation timestep.
 
   iseedrow = nint(pa%rseedrow)
-  if (phys_options%use_mcica .or. phys_options%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
 !   * few numbers.
@@ -474,9 +475,9 @@
     call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
                 levoz,ilev,il1,il2,ilg,ioztyp)
     !
-    if (phys_options%use_mcica .or. phys_options%use_cosp) then
+    if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 
-       if (phys_options%xtrals) then
+       if (phys_diag%xtrals) then
 ! compute the 3d cloud microphysical properties
           call cloud_props_3d(pa%rliqrol, pa%ricerol, &
                               pa%cliqrol, & ! output
@@ -535,12 +536,12 @@
        end if
     end if
     !
-    if (phys_options%radforce) then
+    if (phys_diag%radforce) then
       iradforce = 1
     else
       iradforce = 0
     end if
-    if (phys_options%rad_flux_profs) then
+    if (phys_diag%rad_flux_profs) then
       irad_flux_profs = 1 ! save radiative flux profiles
     else
       irad_flux_profs = 0 ! Don't save radiative flux profiles
@@ -549,8 +550,8 @@
     iactive_rt = 1
     !
     if (phys_options%pla) then
-       if (phys_options%pfrc) then
-          if (phys_options%amradfrc) then
+       if (phys_diag%pfrc) then
+          if (phys_diag%amradfrc) then
              aerin(:,:,1) = pa%amldfrow
              aerin(:,:,2) = pa%reamfrow
              aerin(:,:,3) = pa%veamfrow
@@ -563,7 +564,7 @@
              aerin(:,:,4) = pa%fr1row
              aerin(:,:,5) = pa%fr2row
           end if
-          if (phys_options%ssradfrc) then
+          if (phys_diag%ssradfrc) then
              aerin(:,:,6) = pa%ssldfrow
              aerin(:,:,7) = pa%ressfrow
              aerin(:,:,8) = pa%vessfrow
@@ -572,7 +573,7 @@
              aerin(:,:,7) = pa%ressrow
              aerin(:,:,8) = pa%vessrow
           end if
-          if (phys_options%dsradfrc) then
+          if (phys_diag%dsradfrc) then
               aerin(:,:,9)  = pa%dsldfrow
               aerin(:,:,10) = pa%redsfrow
               aerin(:,:,11) = pa%vedsfrow
@@ -581,7 +582,7 @@
               aerin(:,:,10) = pa%redsrow
               aerin(:,:,11) = pa%vedsrow
           end if
-          if (phys_options%bcradfrc) then
+          if (phys_diag%bcradfrc) then
               aerin(:,:,12) = pa%bcldfrow
               aerin(:,:,13) = pa%rebcfrow
               aerin(:,:,14) = pa%vebcfrow
@@ -590,7 +591,7 @@
               aerin(:,:,13) = pa%rebcrow
               aerin(:,:,14) = pa%vebcrow
           end if
-          if (phys_options%ocradfrc) then
+          if (phys_diag%ocradfrc) then
               aerin(:,:,15) = pa%ocldfrow
               aerin(:,:,16) = pa%reocfrow
               aerin(:,:,17) = pa%veocfrow
@@ -679,7 +680,7 @@
                    mcica, iradforce, irad_flux_profs, iactive_rt, itilerad, &
                    phys_options%solar_refraction, phys_options%zero_thermal_source)
     !
-    if (phys_options%use_cosp) then
+    if (phys_diag%use_cosp) then
       savecosp = 1./real(israd/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
@@ -807,7 +808,7 @@
       end do
     end if  ! end conditional on phys_options%mam
     !
-    if (phys_options%radforce) then
+    if (phys_diag%radforce) then
 !
 !       * do extra radiation calculations to determine the lw/sw
 !       * clear/all sky radiative fluxes associated with a specified
@@ -1170,7 +1171,7 @@
 
   end do
 
-  if (phys_options%rad_flux_profs) then
+  if (phys_diag%rad_flux_profs) then
 ! accumulate radiative flux profiles
       do jk = 1, ilev+2
          do il = il1, il2
@@ -1206,7 +1207,7 @@
      end if
   end if
 
-  if (phys_options%aodpth) then
+  if (phys_diag%aodpth) then
      do il=il1,il2
         pa%exb1row(il) = pa%exb1row(il) + pa%exb1rol(il)*saverad
         pa%exb2row(il) = pa%exb2row(il) + pa%exb2rol(il)*saverad
@@ -1279,7 +1280,7 @@
     end do
   end do ! loop 350
 
-  if (phys_options%tprhsc .or. phys_options%radforce) then
+  if (phys_diag%tprhsc .or. phys_diag%radforce) then
      do jk = 1,ilev
         do il = il1,il2
            pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + &
@@ -1294,7 +1295,7 @@
      end do ! loop 350
   end if
 
-  if (phys_options%radforce) then
+  if (phys_diag%radforce) then
 !
      if (rf_adj) then
         !--- adjusted radiative forcing
@@ -1352,7 +1353,7 @@
      end do
   end if
   !
-  if (phys_options%xtrals .and. (phys_options%use_mcica .or. phys_options%use_cosp)) then
+  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%use_cosp)) then
      do il = il1, il2
         pa%reliqrow(il)  = pa%reliqrow(il) &
                   + (pa%reliqrol(il)*pa%cldliqrol(il))*saverad

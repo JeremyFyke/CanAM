@@ -563,6 +563,7 @@ program canam
   use psizes_19
   use agcm_config_mod, only : agcm_options
   use agcm_types_mod,  only : phys_options
+  use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
@@ -1414,7 +1415,7 @@ program canam
      tref = 300.0
   end if
   !
-  if (phys_options%rad_flux_profs .or. phys_options%radforce) then
+  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
      call init_radforce_scenario(mynode)
   end if
   !

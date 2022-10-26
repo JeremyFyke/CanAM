@@ -53,6 +53,7 @@
                                  levair, levox, levoz, levozc, levrf, levsa,  &
                                  levwf, ioztyp, ioxtyp, la, lm, lmtotal
    use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_diag
    use em_scenarios_defs, only : ivtau
    use chem_params_mod,   only : levssad, nlvarc, zed
    use cosp_defs,         only : use_vgrid
@@ -80,7 +81,7 @@
    call siglab2 (ls, lh, sg, sh, ilev)
    call siglab2 (lsb, lhb, sgb, shb, ilev)
 
-   if (phys_options%use_cosp) then
+   if (phys_diag%use_cosp) then
       ! If use_vgrid=.true. then grid defined in cosp_sim_driver
       ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
@@ -164,7 +165,7 @@
     !
     endif
 
-    if (phys_options%rad_flux_profs .or. phys_options%radforce) then
+    if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
 
       ! * Call routine to get level values for saving radiative forcing
       ! * diagnostic flux arrays.

@@ -39,6 +39,7 @@
 !     * apply tracer emissions.
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
@@ -298,7 +299,7 @@
   call xtevolc4(xemis, pressg, dshj, zf,                       &
                 pa%escvrow, pa%ehcvrow, pa%esevrow,            &
                 pa%ehevrow, esvcrox, esverox, dsuem2, psuef2,  &
-                iso2, phys_options%xtrachem, phys_options%pla, &
+                iso2, phys_diag%xtrachem, phys_options%pla, &
                 ilg, il1, il2, ilev, ntrac, dtadv)
   call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
@@ -310,13 +311,13 @@
                  pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
                  pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
-                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_options%xtradust,      &
+                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,      &
                  fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
                  usmkrox, esdrox, bsfrac, smfrac,                                &
-                 phys_options%pla, sicn_crt, phys_options%xtrachem,              &
+                 phys_options%pla, sicn_crt, phys_diag%xtrachem,              &
                  phys_options%new_duinit)
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
      do il = il1, il2
         pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
         pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad
@@ -357,7 +358,7 @@
 !
 !     * diagnose emissions.
 !
-  if (phys_options%xtrachem .and. phys_options%emists) then
+  if (phys_diag%xtrachem .and. phys_options%emists) then
      pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
      pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
      pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
@@ -407,9 +408,9 @@
   call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,         &
                shj, ticn, snorowl, zsoi, qrow, zsnm,                          &
                zfor, depbrol, dd4rox, dd6rox, dddrox, ddbrox, ddorox, ddsrox, &
-               phys_options%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
+               phys_diag%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
 !
-  if (phys_options%xtrachem) then
+  if (phys_diag%xtrachem) then
      do il = il1, il2
         ! Emissions
         pa%esvcrow(il) = pa%esvcrow(il) + esvcrox(il) * saverad

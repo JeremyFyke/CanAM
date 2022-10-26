@@ -4,7 +4,7 @@
 !! @author Deji Akingunola
 !
   function canam_nml(unf, mynode) result(istat)
-    use agcm_types_mod,   only : phys_config_type, phys_options
+    use agcm_types_mod,   only : phys_config_type, phys_options, phys_diag
     use phy_options,      only : canam_gem_cfgs
     use tileinfo_mod,     only : sfc_tileinfo
     use tracers_defs_mod, only : tracers_nml_input
@@ -65,7 +65,7 @@
     end if
 
     !  Read COSP namelist settings
-    if (phys_options%use_cosp) then
+    if (phys_diag%use_cosp) then
        rewind(unf)
        call read_cosp_namelist(mynode, unf)
     end if

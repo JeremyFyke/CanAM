@@ -29,6 +29,7 @@ module rad_force2
   use psizes_19,      only : ilev, levrf, nrfp, max_sam
   use phys_parm_defs, only : pp_radforce_scenario
   use agcm_types_mod, only : phys_options
+  use agcm_types_mod, only : phys_diag
   implicit none
 
   integer, intent(in) :: mynode
@@ -64,7 +65,7 @@ module rad_force2
   end if
 
   ! Enable the option to save radiative flux profiles
-  phys_options%rad_flux_profs = .true.
+  phys_diag%rad_flux_profs = .true.
 
   return
   end subroutine init_radforce_scenario

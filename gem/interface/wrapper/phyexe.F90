@@ -27,6 +27,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
@@ -231,7 +232,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     * setup for cosp.
   !
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
                                    nceres, misr_n_cth, &
                                    a_nummodistaubins, &
@@ -412,7 +413,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      end do
   end do
 
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if

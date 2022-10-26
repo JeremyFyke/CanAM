@@ -120,6 +120,45 @@ module agcm_types_mod
    logical :: switch_cosp_diag              ! Switch for COSP diagnostics
    logical :: switch_pbl_diag               ! Switch for boundary layer diagnostics
 
+   logical :: radforce
+   logical :: tprhs
+   logical :: qprhs
+   logical :: uprhs
+   logical :: vprhs
+   logical :: qconsav
+   logical :: tprhsc
+   logical :: qprhsc
+   logical :: uprhsc
+   logical :: vprhsc
+   logical :: xconsav
+   logical :: xprhs
+   logical :: xprhsc
+   logical :: xtraconv
+   logical :: xtrachem
+   logical :: xtrapla1
+   logical :: xtrapla2
+   logical :: xtrals
+   logical :: aodpth
+   logical :: use_cosp
+   logical :: xtradust
+   logical :: x01
+   logical :: x02
+   logical :: x03
+   logical :: x04
+   logical :: x05
+   logical :: x06
+   logical :: x07
+   logical :: x08
+   logical :: x09
+   logical :: pfrc
+   logical :: cdncfrc
+   logical :: amradfrc
+   logical :: ssradfrc
+   logical :: dsradfrc
+   logical :: bcradfrc
+   logical :: ocradfrc
+   logical :: rad_flux_profs
+   logical :: canam_mach
 
    !> COSP variables
    ! By default these ISCCP simulator options are true when COSP turned on
@@ -328,6 +367,121 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: transient_aerosol_emissions = .false.
   logical :: emists = .false.
   logical :: explvol = .false.
+  logical :: pla = .false.
+  logical :: pam = .false.
+  logical :: agcm_classic = .false.
+  logical :: cfc11_effective = .false.
+  logical :: co2_1ppy = .false.
+  logical :: co2_rev1ppy = .false.
+  logical :: isnoalb = .false.
+  logical :: specified_co2 = .false.
+  logical :: with_solvar = .false.
+  logical :: use_mcica = .false.
+  logical :: transient_ozone_concentrations = .false.
+  logical :: salbtable = .false.
+  logical :: salbform1 = .false.
+  logical :: specified_anncycle_co2_lowlev = .false.
+  logical :: decoupled_bgc_co2 = .false.
+  logical :: decoupled_rad_co2 = .false.
+  logical :: decay_strat_aerosol = .false. ! Default is .false., no decay.
+  logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
+  logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
+  logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  logical :: use_tke = .false.             ! Default is .false., do not use tke
+  logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+
+  logical :: use_gem = .false.
+
+  !--- Set the default value for the non-orographic GWD scheme
+  character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
+                         ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+
+
+  namelist / phys_options / &
+    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
+    pla, pam, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
+    with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
+    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
+    decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
+    gas_chem, scheme_nogwd, new_duinit, use_gem
+
+  ! -- The following line can be removed once we start using namelists
+!# include "config_phys_from_macros.inc"
+
+  rewind(nml_unit)
+  read(nml_unit, nml=phys_options)
+
+  if (mynode == 0) then
+    write(6, *) "Final model's Physics options:"
+    write(6, nml = phys_options)
+  end if
+
+  self%co2_mult = co2_mult
+  self%carbon = carbon
+  self%mam = mam
+  self%cslm = cslm
+  self%transient_aerosol_emissions = transient_aerosol_emissions
+  self%emists = emists
+  self%explvol = explvol
+  self%pla = pla
+  self%pam = pam
+  self%agcm_classic = agcm_classic
+  self%cfc11_effective = cfc11_effective
+  self%co2_1ppy = co2_1ppy
+  self%co2_rev1ppy = co2_rev1ppy
+  self%isnoalb = isnoalb
+  self%specified_co2 = specified_co2
+  self%with_solvar = with_solvar
+  self%use_mcica = use_mcica
+  self%transient_ozone_concentrations = transient_ozone_concentrations
+  self%salbtable = salbtable
+  self%salbform1 = salbform1
+  self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
+  self%decoupled_bgc_co2 = decoupled_bgc_co2
+  self%decoupled_rad_co2 = decoupled_rad_co2
+  self%decay_strat_aerosol = decay_strat_aerosol
+  self%solar_refraction = solar_refraction
+  self%zero_thermal_source = zero_thermal_source
+  self%gas_chem = gas_chem
+  self%use_tke = use_tke
+  self%new_duinit = new_duinit
+  self%use_gem = use_gem
+  self%scheme_nogwd = scheme_nogwd
+  !
+  ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
+  !
+  if (self%specified_anncycle_co2_lowlev) then
+     if (self%specified_co2) then
+        if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: INCOMPATIBLE DUELING SPECIFIED CO2 !! '
+        call xit('AGCM_TYPES_MOD', -1)
+     end if
+     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
+  end if
+  !
+  ! * Consistency check for surface albedo options.
+  !
+  if (self%salbform1 .and. self%salbtable) then
+     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
+     call xit('AGCM_TYPES_MOD', -2)
+  end if
+
+  if (.not. self%transient_aerosol_emissions) call xit('AGCM_TYPES_MOD', -3)
+  if (.not. self%transient_ozone_concentrations) call xit('AGCM_TYPES_MOD', -4)
+
+  return
+end subroutine initialize_phys_options
+
+subroutine initialize_phys_diag( self, nml_unit, mynode )
+  class(phys_diag_type), intent(inout) :: self      !< Contains all configurable parameters affecting phys_diag
+  integer,               intent(in   ) :: nml_unit  !< Handle to the namelist file
+  integer,               intent(in   ) :: mynode    !< MPI CPU tileg
+
+  integer :: istat
+  !> Switches for diagnostics which are all set to false by default
+
+  logical :: switch_cosp_diag  = .false.
+  logical :: switch_pbl_diag   = .false.
+
   logical :: radforce = .false.
   logical :: tprhs = .false.
   logical :: qprhs = .false.
@@ -367,167 +521,17 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: dsradfrc = .false.
   logical :: bcradfrc = .false.
   logical :: ocradfrc = .false.
-  logical :: agcm_classic = .false.
-  logical :: cfc11_effective = .false.
-  logical :: co2_1ppy = .false.
-  logical :: co2_rev1ppy = .false.
-  logical :: isnoalb = .false.
   logical :: rad_flux_profs = .false.
-  logical :: specified_co2 = .false.
-  logical :: with_solvar = .false.
-  logical :: use_mcica = .false.
-  logical :: transient_ozone_concentrations = .false.
-  logical :: salbtable = .false.
-  logical :: salbform1 = .false.
-  logical :: specified_anncycle_co2_lowlev = .false.
-  logical :: decoupled_bgc_co2 = .false.
-  logical :: decoupled_rad_co2 = .false.
-  logical :: decay_strat_aerosol = .false. ! Default is .false., no decay.
-  logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
-  logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
-  logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
-  logical :: use_tke = .false.             ! Default is .false., do not use tke
-  logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
-
-  logical :: use_gem = .false.
   logical :: canam_mach = .false.
-
-  !--- Set the default value for the non-orographic GWD scheme
-  character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
-                         ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
-
-
-  namelist / phys_options / &
-    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
-    radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
-    xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
-    xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pla, pam, pfrc, rad_flux_profs, &
-    cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, cfc11_effective, isnoalb, &
-    co2_mult, co2_1ppy, co2_rev1ppy, &
-    with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
-    specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
-    decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, use_gem, canam_mach
-
-  ! -- The following line can be removed once we start using namelists
-# include "config_phys_from_macros.inc"
-
-  rewind(nml_unit)
-  read(nml_unit, nml=phys_options)
-
-  if (mynode == 0) then
-    write(6, *) "Final model's Physics options:"
-    write(6, nml = phys_options)
-  end if
-
-  self%co2_mult = co2_mult
-  self%carbon = carbon
-  self%mam = mam
-  self%cslm = cslm
-  self%transient_aerosol_emissions = transient_aerosol_emissions
-  self%emists = emists
-  self%explvol = explvol
-  self%radforce = radforce
-  self%tprhs = tprhs
-  self%qprhs = qprhs
-  self%uprhs = uprhs
-  self%vprhs = vprhs
-  self%qconsav = qconsav
-  self%tprhsc = tprhsc
-  self%qprhsc = qprhsc
-  self%uprhsc = uprhsc
-  self%vprhsc = vprhsc
-  self%xconsav = xconsav
-  self%xprhs = xprhs
-  self%xprhsc = xprhsc
-  self%xtraconv = xtraconv
-  self%xtrachem = xtrachem
-  self%xtrapla1 = xtrapla1
-  self%xtrapla2 = xtrapla2
-  self%xtrals = xtrals
-  self%aodpth = aodpth
-  self%use_cosp = use_cosp
-  self%xtradust = xtradust
-  self%x01 = x01
-  self%x02 = x02
-  self%x03 = x03
-  self%x04 = x04
-  self%x05 = x05
-  self%x06 = x06
-  self%x07 = x07
-  self%x08 = x08
-  self%x09 = x09
-  self%pla = pla
-  self%pam = pam
-  self%pfrc = pfrc
-  self%cdncfrc = cdncfrc
-  self%amradfrc = amradfrc
-  self%ssradfrc = ssradfrc
-  self%dsradfrc = dsradfrc
-  self%bcradfrc = bcradfrc
-  self%bcradfrc = ocradfrc
-  self%agcm_classic = agcm_classic
-  self%cfc11_effective = cfc11_effective
-  self%co2_1ppy = co2_1ppy
-  self%co2_rev1ppy = co2_rev1ppy
-  self%isnoalb = isnoalb
-  self%rad_flux_profs = rad_flux_profs
-  self%specified_co2 = specified_co2
-  self%with_solvar = with_solvar
-  self%use_mcica = use_mcica
-  self%transient_ozone_concentrations = transient_ozone_concentrations
-  self%salbtable = salbtable
-  self%salbform1 = salbform1
-  self%specified_anncycle_co2_lowlev = specified_anncycle_co2_lowlev
-  self%decoupled_bgc_co2 = decoupled_bgc_co2
-  self%decoupled_rad_co2 = decoupled_rad_co2
-  self%decay_strat_aerosol = decay_strat_aerosol
-  self%solar_refraction = solar_refraction
-  self%zero_thermal_source = zero_thermal_source
-  self%gas_chem = gas_chem
-  self%use_tke = use_tke
-  self%new_duinit = new_duinit
-  self%use_gem = use_gem
-  self%canam_mach = canam_mach
-  self%scheme_nogwd = scheme_nogwd
-  !
-  ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
-  !
-  if (self%specified_anncycle_co2_lowlev) then
-     if (self%specified_co2) then
-        if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: INCOMPATIBLE DUELING SPECIFIED CO2 !! '
-        call xit('AGCM_TYPES_MOD', -1)
-     end if
-     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
-  end if
-  !
-  ! * Consistency check for surface albedo options.
-  !
-  if (self%salbform1 .and. self%salbtable) then
-     if (mynode == 0) write(6, *)'AGCM_TYPES_MOD: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
-     call xit('AGCM_TYPES_MOD', -2)
-  end if
-
-  if (.not. self%transient_aerosol_emissions) call xit('AGCM_TYPES_MOD', -3)
-  if (.not. self%transient_ozone_concentrations) call xit('AGCM_TYPES_MOD', -4)
-
-  return
-end subroutine initialize_phys_options
-
-subroutine initialize_phys_diag( self, nml_unit, mynode )
-  class(phys_diag_type), intent(inout) :: self      !< Contains all configurable parameters affecting phys_diag
-  integer,               intent(in   ) :: nml_unit  !< Handle to the namelist file
-  integer,               intent(in   ) :: mynode    !< MPI CPU tileg
-
-  integer :: istat
-  !> Switches for diagnostics which are all set to false by default
-
-  logical :: switch_cosp_diag  = .false.
-  logical :: switch_pbl_diag   = .false.
 
   ! Namelist for diagnostic switches
   namelist / diag_switches / &
-           switch_cosp_diag, switch_pbl_diag
+           switch_cosp_diag, switch_pbl_diag, &
+           radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
+           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
+           xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
+           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, canam_mach
+       
 
   !> Parameters for COSP
   ! ISCCP simulator
@@ -731,6 +735,46 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Add switches
   self%switch_cosp_diag = switch_cosp_diag
   self%switch_pbl_diag  = switch_pbl_diag
+
+  self%radforce = radforce
+  self%tprhs = tprhs
+  self%qprhs = qprhs
+  self%uprhs = uprhs
+  self%vprhs = vprhs
+  self%qconsav = qconsav
+  self%tprhsc = tprhsc
+  self%qprhsc = qprhsc
+  self%uprhsc = uprhsc
+  self%vprhsc = vprhsc
+  self%xconsav = xconsav
+  self%xprhs = xprhs
+  self%xprhsc = xprhsc
+  self%xtraconv = xtraconv
+  self%xtrachem = xtrachem
+  self%xtrapla1 = xtrapla1
+  self%xtrapla2 = xtrapla2
+  self%xtrals = xtrals
+  self%aodpth = aodpth
+  self%use_cosp = use_cosp
+  self%xtradust = xtradust
+  self%x01 = x01
+  self%x02 = x02
+  self%x03 = x03
+  self%x04 = x04
+  self%x05 = x05
+  self%x06 = x06
+  self%x07 = x07
+  self%x08 = x08
+  self%x09 = x09
+  self%pfrc = pfrc
+  self%cdncfrc = cdncfrc
+  self%amradfrc = amradfrc
+  self%ssradfrc = ssradfrc
+  self%dsradfrc = dsradfrc
+  self%bcradfrc = bcradfrc
+  self%bcradfrc = ocradfrc
+  self%rad_flux_profs = rad_flux_profs
+  self%canam_mach = canam_mach
 
   ! COSP parameters
   if (switch_cosp_diag) then

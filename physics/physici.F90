@@ -575,6 +575,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use radcons_mod,      only: rmco2
@@ -1031,7 +1032,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   !====================================================================
   !     * cloud microphysics.
   !
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
       xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 1:ilev, 1:ntrac)
   end if
   !
@@ -1052,7 +1053,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
               clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
               kount, il1, il2, lev)
 
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
       do n=1,ntrac
         do jk=1,ilev
           do il=il1,il2
@@ -1081,7 +1082,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   end do
   !
   if (phys_options%pla) then
-     if (phys_options%pfrc) then
+     if (phys_diag%pfrc) then
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
      else
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
@@ -1322,7 +1323,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
       if (l >= nint(phys_arrays%pbltrow(il))) then
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
-      if (phys_options%tprhsc) then
+      if (phys_diag%tprhsc) then
          phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
       end if
     end do
@@ -1337,7 +1338,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
 !
 !     * accumulate temperature tendency.
 !
-  if (phys_options%tprhs) then
+  if (phys_diag%tprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
@@ -1347,7 +1348,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
 !
 !     * accumulate specific humidity tendency.
 !
-  if (phys_options%qprhs) then
+  if (phys_diag%qprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
@@ -1357,7 +1358,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
 !
 !     * accumulate u-wind tendency.
 !
-  if (phys_options%uprhs) then
+  if (phys_diag%uprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
@@ -1367,7 +1368,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
 !
 !     * accumulate v-wind tendency.
 !
-  if (phys_options%vprhs) then
+  if (phys_diag%vprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
@@ -1377,7 +1378,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
 !
 !     * accumulate tracer tendency.
 !
-  if (phys_options%xprhs) then
+  if (phys_diag%xprhs) then
      do n = 1, ntrac
         do l = 1, ilev
            do il = il1, il2

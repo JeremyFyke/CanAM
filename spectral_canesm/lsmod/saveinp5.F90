@@ -14,6 +14,7 @@
   use tracers_info_mod, only : ico2, itrinit, spc_tracers
   use tracers_defs_mod, only : itrvar
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,   only : phys_diag
   use radcons_mod,      only : rmco2
   implicit none
 !
@@ -293,7 +294,7 @@
                          nc4to8(" HRS"),lh(l),gll,wrks)
     end do
 
-    if (phys_options%qconsav) then
+    if (phys_diag%qconsav) then
        do l=1,ilev
               call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8("QWF0"),lh(l),gll,wrks)
@@ -323,7 +324,7 @@
        end do
     end if
 
-    if (phys_options%xconsav) then
+    if (phys_diag%xconsav) then
        do n=1,ntrac
           call name2(nam,'W0',n)
           do l=1,ilev
@@ -339,7 +340,7 @@
        end do
     end if
 
-    if (phys_options%xtraconv) then
+    if (phys_diag%xtraconv) then
 
   !        do l=1,ilev
   !           call putgg(zdetpak(1,l),lon1,ilat,khem,npgg,k,nupr,

@@ -20,6 +20,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, im, ican, ilgm, nbs
   use times_mod,        only: delt, iday, kstart
   use phys_consts,      only: grav, rgas, sbc
@@ -320,7 +321,7 @@
     end if
   end do
 
-  if (phys_options%pla .and. phys_options%pfrc) then
+  if (phys_options%pla .and. phys_diag%pfrc) then
      depbrox(il1:il2) = pa%bcdpfrow(il1:il2)
   else
      depbrox(il1:il2) = pa%depbrow(il1:il2)
@@ -546,7 +547,7 @@
     end do
   end do
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
       do il=il1,il2
         pa%zspdrow(il) = pa%zspdrow(il) + zspd(il)    * saverad
         pa%gustrow(il) = pa%gustrow(il) + gustrol(il) * saverad

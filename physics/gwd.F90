@@ -18,6 +18,7 @@
 !
   use agcm_types_mod, only: phys_arrays_type
   use agcm_types_mod, only: phys_options
+  use agcm_types_mod, only : phys_diag
   use psizes_19,      only: ilev
   use times_mod,      only: delt
   use phys_consts,    only: grav, cpres, rgas, rgocp
@@ -122,7 +123,7 @@
   !
   ifizgwd = 0
   !
-  if (phys_options%uprhsc .or. phys_options%vprhsc) then
+  if (phys_diag%uprhsc .or. phys_diag%vprhsc) then
      ifizgwd = 1
      uxrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
      vxrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
@@ -188,7 +189,7 @@
                gspong, envelop, ifizgwd, ugrow, vgrow, &
                usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, phys_options%mam)
   !
-  if (phys_options%uprhsc) then
+  if (phys_diag%uprhsc) then
      do jk = 1, ilev
         do il = il1, il2
           duodtg        = (ugrow(il,jk)-uxrow(il,jk))*rcdt
@@ -200,7 +201,7 @@
         end do
      end do
   end if
-  if (phys_options%vprhsc) then
+  if (phys_diag%vprhsc) then
      do jk = 1, ilev
         do il = il1, il2
           dvodtg        = (vgrow(il,jk)-vxrow(il,jk))*rcdt

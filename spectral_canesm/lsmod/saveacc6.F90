@@ -119,6 +119,7 @@
   use compak
   use cf_sites_defs
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use em_scenarios_defs, only : ivtau
 
   implicit none
@@ -538,7 +539,7 @@
     call putgg(pblhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLH") &
                       , 1, gll, wrks)
     if (phys_options%pla .and. phys_options%pam) then
-       if (phys_options%xtrapla2) then
+       if (phys_diag%xtrapla2) then
           if (isdiag > 1) then
            do isf=1,isdiag
             call name2(nam,'SI',isf)
@@ -548,7 +549,7 @@
           end if
        end if
     end if
-    if (phys_options%aodpth) then
+    if (phys_diag%aodpth) then
 !         call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST")
 !     1                       , 1, gll, wrks)
 !         call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST")
@@ -572,7 +573,7 @@
                          nc4to8(" WGF"),lg(l),gll,wrks)
     end do
   !
-    if (phys_options%xtrals) then
+    if (phys_diag%xtrals) then
       do l=1,ilev
         call putgg(rainpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
                           nc4to8("RAIN"), lh(l), gll, wrks)
@@ -1109,7 +1110,7 @@
           qflpak =0.
     end if
 
-    if (phys_options%xtraconv) then
+    if (phys_diag%xtraconv) then
 !
           call putgg(capepak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPE") &
                           , 1, gll, wrks)
@@ -1153,7 +1154,7 @@
           call pkzeros2(dmcupak,ijpak,ilev)
     end if
 
-    if (phys_options%xtrachem) then
+    if (phys_diag%xtrachem) then
        call putgg(dd4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DD4") &
                        , 1, gll, wrks)
        call putgg(dox4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DOX4") &
@@ -1316,7 +1317,7 @@
       end if
     end if
 
-    if (phys_options%xtradust) then
+    if (phys_diag%xtradust) then
        call putgg(esdpak , lon1, ilat, khem, npgg, k, nupr, nc4to8(" ESD") &
                        , 1, gll, wrks)
        call putgg(duwdpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DUWD") &
@@ -1360,7 +1361,7 @@
     end if
 
     if (phys_options%pla .and. phys_options%pam) then
-       if (phys_options%xtrapla1) then
+       if (phys_diag%xtrapla1) then
           do l=1,ilev
               call putgg(sncnpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("SNCN"), lh(l), gll, wrks)
@@ -1567,7 +1568,7 @@
 !          call pkzeros2(vccnpak,ijpak,   1)
 !          call pkzeros2(vcnepak,ijpak,   1)
       end if
-      if (phys_options%xtrapla2) then
+      if (phys_diag%xtrapla2) then
           do l=1,ilev
               call putgg(cornpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("CORN"), lh(l), gll, wrks)
@@ -1679,7 +1680,7 @@
           call pkzeros2(vrn3pak,ijpak,   1)
           call pkzeros2(vrm3pak,ijpak,   1)
       end if
-      if (phys_options%xtradust) then
+      if (phys_diag%xtradust) then
           call putgg(defapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DEFA") &
                           , 1, gll, wrks)
           call putgg(defcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DEFC") &
@@ -1777,7 +1778,7 @@
       call pkzeros2 (chlspak,ijpak,ntrac)
     end if
 !
-    if (phys_options%xtrals) then
+    if (phys_diag%xtrals) then
 !
           do l=1,ilev
               call putgg(aggpak (1,l), lon1, ilat, khem, npgg, k, nupr, &
@@ -1915,7 +1916,7 @@
           call pkzeros2(cllncpak,ijpak,  1)
     end if
   !
-    if (phys_options%use_cosp) then
+    if (phys_diag%use_cosp) then
 ! cosp input for cloudsat simulator
           if (lradar_sim) then
            do l=1,ilev
@@ -2789,7 +2790,7 @@
 
     end if
 
-    if (phys_options%aodpth) then
+    if (phys_diag%aodpth) then
 !
           call putgg(exb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB1") &
                           , 1, gll, wrks)
@@ -3018,7 +3019,7 @@
 
   if (lsrad) then
 
-     if (phys_options%rad_flux_profs) then
+     if (phys_diag%rad_flux_profs) then
 !     * save lw/sw all-sky/clear-sky up/down radiative fluxes at every model
 !     * level, every israd steps then reset accumulated field to zero
         k = kount
@@ -3065,7 +3066,7 @@
 
      end if
 
-     if (phys_options%radforce) then
+     if (phys_diag%radforce) then
 !
 !     * save lw/sw all-sky/clear-sky radiative fluxes at every model
 !     * level, every israd steps then reset accumulated field to zero
@@ -3147,7 +3148,7 @@
 
      end if
 
-     if (phys_options%tprhs) then
+     if (phys_diag%tprhs) then
 
 !     * save physics temperature tendency every israd steps and
 !     * reset accumulated field to zero after saving.
@@ -3159,7 +3160,7 @@
           call pkzeros2(ttppak,ijpak,ilev)
      end if
 
-     if (phys_options%qprhs) then
+     if (phys_diag%qprhs) then
 
 !     * save physics moisture tendency every israd steps and
 !     * reset accumulated field to zero after saving.
@@ -3172,7 +3173,7 @@
           call pkzeros2(qtppak,ijpak,ilev)
      end if
 
-     if (phys_options%uprhs) then
+     if (phys_diag%uprhs) then
 
 !     * save physics u-wind tendency every israd steps and
 !     * reset accumulated field to zero after saving.
@@ -3185,7 +3186,7 @@
           call pkzeros2(utppak,ijpak,ilev)
      end if
 
-     if (phys_options%vprhs) then
+     if (phys_diag%vprhs) then
 
 !     * save physics v-wind tendency every israd steps and
 !     * reset accumulated field to zero after saving.
@@ -3198,7 +3199,7 @@
           call pkzeros2(vtppak,ijpak,ilev)
      end if
 
-     if (phys_options%qconsav) then
+     if (phys_diag%qconsav) then
 
 !     * save physics moisture correction tendency every israd steps and
 !     * reset accumulated field to zero after saving.
@@ -3221,7 +3222,7 @@
           call pkzeros2(qtpfpak,ijpak,ilev)
      end if
 
-     if (phys_options%tprhsc) then
+     if (phys_diag%tprhsc) then
 
 !     * save physics component temperature tendencies every israd steps
 !     * and reset accumulated field to zero after saving.
@@ -3247,7 +3248,7 @@
           call pkzeros2(ttpkpak,ijpak,ilev)
      end if
 
-     if (phys_options%tprhsc .or. phys_options%radforce) then
+     if (phys_diag%tprhsc .or. phys_diag%radforce) then
           k = kount
 
           do l=1,ilev
@@ -3267,7 +3268,7 @@
           call pkzeros2(ttscpak,ijpak,ilev)
      end if
 
-     if (phys_options%qprhsc) then
+     if (phys_diag%qprhsc) then
 
 !     * save physics component spec. hum. tendencies every israd steps
 !     * and reset accumulated field to zero after saving.
@@ -3289,7 +3290,7 @@
           call pkzeros2(qtpppak,ijpak,ilev)
      end if
 
-     if (phys_options%uprhsc) then
+     if (phys_diag%uprhsc) then
 
 !     * save physics component u-wind tendencies every israd steps
 !     * and reset accumulated field to zero after saving.
@@ -3314,7 +3315,7 @@
           call pkzeros2(utpnpak,ijpak,ilev)
      end if
 
-     if (phys_options%vprhsc) then
+     if (phys_diag%vprhsc) then
 
 !     * save physics component v-wind tendencies every israd steps
 !     * and reset accumulated field to zero after saving.
@@ -3344,7 +3345,7 @@
 
      k = kount
 
-     if (phys_options%xconsav) then
+     if (phys_diag%xconsav) then
         do n=1,ntrac
               call name2(nam,'PA',n)
               call putgg(xaddpak(1,1,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3370,7 +3371,7 @@
         end do
      end if
 
-     if (phys_options%xprhs) then
+     if (phys_diag%xprhs) then
         do n=1,ntrac
            do l=1,ilev
               call name2(nam,'PT',n)
@@ -3382,7 +3383,7 @@
         end do
      end if
 
-     if (phys_options%xprhsc) then
+     if (phys_diag%xprhsc) then
         do n=1,ntrac
            do l=1,ilev
               call name2(nam,'PM',n)
@@ -3411,7 +3412,7 @@
 
      do n=1,ntrac
 
-        if (phys_options%x01) then
+        if (phys_diag%x01) then
            do l=1,ilev
               call name2(nam,'X1',n)
               call putgg(x01pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3420,7 +3421,7 @@
            call pkzeros2(x01pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x02) then
+        if (phys_diag%x02) then
            do l=1,ilev
               call name2(nam,'X2',n)
               call putgg(x02pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3429,7 +3430,7 @@
            call pkzeros2(x02pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x03) then
+        if (phys_diag%x03) then
            do l=1,ilev
               call name2(nam,'X3',n)
               call putgg(x03pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3438,7 +3439,7 @@
            call pkzeros2(x03pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x04) then
+        if (phys_diag%x04) then
            do l=1,ilev
               call name2(nam,'X4',n)
               call putgg(x04pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3447,7 +3448,7 @@
            call pkzeros2(x04pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x05) then
+        if (phys_diag%x05) then
            do l=1,ilev
               call name2(nam,'X5',n)
               call putgg(x05pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3456,7 +3457,7 @@
            call pkzeros2(x05pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x06) then
+        if (phys_diag%x06) then
            do l=1,ilev
               call name2(nam,'X6',n)
               call putgg(x06pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3465,7 +3466,7 @@
            call pkzeros2(x06pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x07) then
+        if (phys_diag%x07) then
            do l=1,ilev
               call name2(nam,'X7',n)
               call putgg(x07pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3474,7 +3475,7 @@
            call pkzeros2(x07pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x08) then
+        if (phys_diag%x08) then
            do l=1,ilev
               call name2(nam,'X8',n)
               call putgg(x08pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3483,7 +3484,7 @@
            call pkzeros2(x08pak(1,1,n),ijpak,ilev)
         end if
 
-        if (phys_options%x09) then
+        if (phys_diag%x09) then
            do l=1,ilev
               call name2(nam,'X9',n)
               call putgg(x09pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
@@ -3500,7 +3501,7 @@
 !     * of heating rates to different components.
 !     * since it is requested for volmip also save the fluxes at the surface and
 !     * toa.
-       if (phys_options%radforce) then
+       if (phys_diag%radforce) then
           k = kount
 
 !     * the unperturbed heating rates and flux calculations are saved here.

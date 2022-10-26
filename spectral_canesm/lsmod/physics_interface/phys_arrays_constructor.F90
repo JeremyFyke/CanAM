@@ -5,6 +5,7 @@
 ! Dimensions that are defined in other modules
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
+    use agcm_types_mod,  only : diag_options => phys_diag
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilg, ntrac, im
@@ -36,6 +37,7 @@
 ! Dimensions that are defined in other modules
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
+    use agcm_types_mod,  only : diag_options => phys_diag
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated

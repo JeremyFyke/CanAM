@@ -18,6 +18,7 @@
 
   use chem_params_mod,   only : nlvarc, levssad
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
 
   use read_def_arrays_mod, only : getssad, getsfsa, getemis, getacem
 
@@ -197,7 +198,7 @@
   end if
 
   if (phys_options%pla) then
-     if (phys_options%pfrc) then
+     if (phys_diag%pfrc) then
         call getfrc (amldfpak, reamfpak, veamfpak, fr1fpak,  fr2fpak,  &
                      ssldfpak, ressfpak, vessfpak, dsldfpak, redsfpak, &
                      vedsfpak, bcldfpak, rebcfpak, vebcfpak, ocldfpak, &

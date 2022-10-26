@@ -14,6 +14,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only : phys_diag
   use psizes_19,        only: ilev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair, ntrac
   use times_mod,        only: delt, iday, mdayt
   use tracers_info_mod, only: modl_tracers, itraflx
@@ -141,7 +142,7 @@
                 il1, il2, ilg, levox, delt, gmt, iday, mdayt)
   !
   if (phys_options%pla) then
-     if (phys_options%pfrc) then
+     if (phys_diag%pfrc) then
 !
 !     * interpolate forcing data sets.
 !

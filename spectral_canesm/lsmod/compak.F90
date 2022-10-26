@@ -269,6 +269,8 @@ save
 
   subroutine allocate_pak_arrays()
     use agcm_types_mod, only : options => phys_options
+    use agcm_types_mod,  only : diag_options => phys_diag
+    
     implicit none
 
 #undef PHYARRDCL

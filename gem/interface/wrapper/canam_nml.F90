@@ -8,8 +8,7 @@
     use phy_options,      only : canam_gem_cfgs
     use tileinfo_mod,     only : sfc_tileinfo
     use tracers_defs_mod, only : tracers_nml_input
-    use times_mod, only : incd
-    use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
+    use intervals,        only : intervals_nml_input
 
     implicit none
 
@@ -20,7 +19,7 @@
     type(phys_config_type) :: phys_config
 
     ! Initialize (read from the namelist) the Physics' sizes and configuration options
-    call phys_config%initialize(unf, unf, mynode)
+    call phys_config%initialize(unf, mynode)
 
      !# Read CanAM's PHYS_PARM namelists
     call init_phys_parm(unf, mynode)
@@ -34,17 +33,9 @@
     !  Read the tracer_config input namelist
     istat = tracers_nml_input(unf, mynode, 1)
 
-    ! Initialize various interval parameters
-    incd = 1
-    icsw = 3600
-    iclw = 3600
-    isbeg = 86400
-    isgg = 43200
-    ishf = 0
-    israd = 86400
-    issp = 43200
-    istr = 86400
-    !
+    ! Set the various computational and output frequencies.
+    call intervals_nml_input(unf, mynode)
+
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
     read(unf, nml = canam_gem_cfgs, iostat = istat)

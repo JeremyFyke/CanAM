@@ -34,9 +34,49 @@
   logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lsst   !< Variable description\f$[units]\f$
 
+  namelist /freq_cfgs/ icsw, iclw, isbeg, ishf, israd, istr, &
+                       isgg, isst, issp, iepr
+
   private :: savingx
 
   contains
+
+  subroutine intervals_nml_input(iu, mynode)
+
+    implicit none
+
+    integer, intent(in) :: iu
+    integer, intent(in) :: mynode
+    !
+    integer :: nml_read_status
+    character(len=256) :: line
+
+    !  Read the tracer_config input namelist
+    rewind(iu)
+    read(iu, nml = freq_cfgs, iostat = nml_read_status)
+    if (nml_read_status > 0) then
+      if (mynode == 0) then
+        write(6, *) 'Error in reading freq_cfgs namelist in intervals.F90'
+        write(6,*) ' Read status = ', nml_read_status
+        backspace(iu)
+        read(iu, '(A)') line
+        write(6,*) 'Invalid line in freq_cfgs namelist is: ', trim(line)
+      end if
+      call xit('INTERVALS', -1)
+      return
+
+    else if (nml_read_status < 0) then
+      if (mynode == 0) write(6, *) ' No freq_cfgs namelist found in file --> ABORT !!!!'
+      call xit('INTERVALS', -2)
+    end if
+    ! Print the final frequency parameters
+    if (mynode == 0) then
+       write(6, *) "Intervals namelist input"
+       write(6, nml = freq_cfgs)
+    end if
+
+    return
+  end subroutine intervals_nml_input
 
   subroutine saving9(iscosp)
   !
@@ -82,7 +122,7 @@
    ndays8=ndays
    nsecs8=nsecs
    numsec=ndays8*86400_8+nsecs8
-   if (numsec < 0)            call xit('SAVING9',-1)  ! trap overflow
+   if (numsec < 0)            call xit('SAVING9', -1)  ! trap overflow
    idt   =int(delt)
    isday =24*int(3600./delt)
    is3hr = 3*int(3600./delt)
@@ -105,7 +145,7 @@
    !     * interpolation to pressure (through the use of lnsp) will
    !     * function.
    !
-   if (mod(istr,issp)/=0)            call xit('SAVING9',-2)
+   if (mod(istr,issp)/=0)            call xit('SAVING9', -2)
 
    return
   end subroutine saving9

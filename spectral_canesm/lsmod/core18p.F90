@@ -14,7 +14,7 @@ contains
 
 subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                     four1p, fourp1, &
-                    envelop, alfmod, il1,   il2,  il1z, il2z, lev, &
+                    alfmod, il1,   il2,  il1z, il2z, lev, &
                     tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
                     kount,    gmt,     day,     dt, &
                     ag, ah, bg, bh, acg, ach, bcg, bch, db, &
@@ -168,7 +168,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     *                       for this node latitude set (size
   !     *                       (2,nlevi,ilat,ilh)
   !     *
-  !     * envelop  : logical  : orography switch.
   !     * alfmod   : real     : weight use in vertical discretization.
   !     * il1      : integer  : starting longitude index for this pass.
   !     * il2      : integer  : ending   longitude index for this pass.
@@ -269,10 +268,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   integer, intent(in), dimension(10)    :: ifax
   real,    intent(in), dimension(ilgsl) :: trigs
-  !
-  !     * logical :: switches.
-  !
-  logical, intent(in) :: envelop !<
   !
   !     * i/o accumulation arrays.
   !
@@ -788,7 +783,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   call physici (j, qg, tg, xg, ug, vg, pressg, wg,               &
                 qorow, xorow, qtg, ttg, xtg, utg, vtg,           &
                 sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,     &
-                radjn, arearow,  ilsl, jl,     dlon, envelop,    &
+                radjn, arearow,  ilsl, jl,     dlon,             &
                 ivtau, dtadv, kount, gmt, lev, il1, il2, ilg_tp, &
                 itrac, phys_arrays)
 

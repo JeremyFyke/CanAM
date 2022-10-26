@@ -167,69 +167,17 @@ module agcm_config_mod
    logical :: use_canam_32bit = .false.
    logical :: rcm = .false.
 
-
    namelist / agcm_options / &
      agcm_river_routing, biogeochem, cf_sites, dynrhs, isavdts, myrssti, &
      parallel_io, relax, timers, use_canam_32bit, rcm
 
-!   if (present(nml_unit)) then
-!     rewind(nml_unit)
-!     read(nml_unit, nml=agcm_options)
-!
-!     if (mynode == 0) then
-!        write(6, *) "Final model's AGCM options:"
-!        write(6, nml = agcm_options)
-!     end if
-!   end if
+   rewind(nml_unit)
+   read(nml_unit, nml=agcm_options)
 
-   ! All code within this block can be deleted once we move away from cppdef_config
-
-# include "cppdef_config.h"
-# ifdef agcm_river_routing
-   AGCM_RIVER_ROUTING = .true.
-# endif
-# ifdef biogeochem
-   BIOGEOCHEM         = .true.
-# endif
-# ifdef cf_sites
-   CF_SITES           = .true.
-# endif
-# ifdef dynrhs
-   DYNRHS             = .true.
-# endif
-# ifdef isavdts
-   ISAVDTS            = .true.
-# endif
-# ifdef myrssti
-   MYRSSTI            = .true.
-# endif
-# ifdef parallel_io
-   PARALLEL_IO        = .true.
-# endif
-# ifdef relax
-   RELAX              = .true.
-# endif
-# ifdef timers
-   TIMERS             = .true.
-# endif
-# ifdef use_canam_32bit
-   USE_CANAM_32BIT    = .true.
-# endif
-# ifdef rcm
-   RCM                = .true.
-# endif
-
-#undef agcm_river_routing
-#undef biogeochem
-#undef cf_sites
-#undef dynrhs
-#undef isavdts
-#undef myrssti
-#undef parallel_io
-#undef relax
-#undef timers
-#undef use_canam_32bit
-#undef rcm
+   if (mynode == 0) then
+      write(6, *) "Final model's AGCM options:"
+      write(6, nml = agcm_options)
+   end if
 
    self%agcm_river_routing = agcm_river_routing
    self%biogeochem = biogeochem

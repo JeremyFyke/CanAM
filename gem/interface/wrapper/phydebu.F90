@@ -19,7 +19,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo, canam_mach_l
+   use phy_options, only: delt, jdateo
    use phybus, only: entbus, perbus, dynbus, volbus
    use phybusalloc, only: phybusalloc1
    use ezgrid_mod, only: ezgrid_find_ij0
@@ -183,11 +183,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
-!--
-  !
-  !* define whether running with CanAM-MACH or not.
-  ! (Set here until phys_diag is fully configurable via input namelist
-   phys_diag%canam_mach = canam_mach_l
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !

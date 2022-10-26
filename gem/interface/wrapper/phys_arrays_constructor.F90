@@ -8,6 +8,7 @@
     use phybus
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
+    use agcm_types_mod,  only : diag_options => phys_diag
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : ntld, ilev, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, ictemp1, icanp1

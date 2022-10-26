@@ -54,7 +54,6 @@ compile:spbc-agcm:32bit:
   stage: compile
   variables:
     CONFIG_NAME: "spbc-agcm"
-    CPPDEF:      "AMIP/cppdefs/cppdefs_32bit_amip"
     AGCM_32BIT:  "1"
     AGCM_EXE:    "AGCM.spbc-agcm.32bit"
     CPL_EXE:     "CPL.spbc-agcm.32bit"
@@ -65,12 +64,10 @@ compile:spbc-agcm:32bit:
     - cd $CANESM5_SRC; rm -rf CanAM; cp -rf $CANAM_SRC CanAM
     # Build CanAM
     - cd CanAM/build
-    - cp $CANESM5_SRC/CONFIG/$CPPDEF ./cppdef_config.h
     - source comp_env; make AGCM_EXE=$AGCM_EXE AGCM32_BIT=$AGCM_32BIT DEBUG=1
     - cp $AGCM_EXE $CONFIG_PATH/run_directory/executables
     # Build CanCPL
     - cd $CANESM5_SRC/CanCPL/build
-    - cp $CANESM5_SRC/CONFIG/$CPPDEF ./cppdef_config.h
     - source comp_env; make CPL_EXE=$CPL_EXE DEBUG=1
     - cp $CPL_EXE $CONFIG_PATH/run_directory/executables
 
@@ -78,7 +75,6 @@ compile:spbc-agcm:64bit:
   stage: compile
   variables:
     CONFIG_NAME: "spbc-agcm"
-    CPPDEF:      "AMIP/cppdefs/cppdefs_64bit_amip"
     AGCM_32BIT:  "0"
     AGCM_EXE:    "AGCM.spbc-agcm.64bit"
     CPL_EXE:     "CPL.spbc-agcm.64bit"
@@ -89,7 +85,6 @@ compile:pictrl:32bit:
   stage: compile
   variables:
     CONFIG_NAME: "pictrl"
-    CPPDEF:      "ESM/cppdefs/cppdefs_32bit_picontrol"
     AGCM_32BIT:  "1"
     AGCM_EXE:    "AGCM.pictrl.32bit"
     CPL_EXE:     "CPL.pictrl.32bit"
@@ -100,7 +95,6 @@ compile:pictrl:64bit:
   variables:
     CONFIG_NAME: "pictrl"
     AGCM_32BIT:  "0"
-    CPPDEF:      "ESM/cppdefs/cppdefs_64bit_picontrol"
     AGCM_EXE:    "AGCM.pictrl.64bit"
     CPL_EXE:     "CPL.pictrl.64bit"
   script: *compile_script

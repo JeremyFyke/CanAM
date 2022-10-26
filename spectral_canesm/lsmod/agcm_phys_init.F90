@@ -11,7 +11,6 @@
   use io_labels,         only : lh
   use intervals,         only : icsw
   use compak,            only : kthpal
-  use phys_parm_defs,    only : ap_radforce_trop_idx
   use em_scenarios_defs, only : interp_ghgts
   use rad_force2,        only : set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
@@ -68,7 +67,7 @@
      !--- closest to the tropopause. setting kthpal(:)==0 will result
      !--- in instantaneous radiative forcing while any kthpal(:)/=0
      !--- implies adjusted radiative forcing.
-     kthpal(:) = ap_radforce_trop_idx
+     kthpal(:) = phys_diag%radforce_trop_idx
 
   end if
   !

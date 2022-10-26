@@ -15,8 +15,6 @@
 !-------------------------------------- LICENCE END ---------------------------
 module phy_options
    use, intrinsic :: iso_fortran_env, only: INT64
-   use times_mod, only : incd
-   use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
    implicit none
    public
    save
@@ -122,27 +120,9 @@ module phy_options
    !
    ! * CanAM options  and settings
    !
-
-   !# physics nml vars
-   integer, save, public           :: iocean = 0
-   namelist /physics_cfgs/ iocean
-   namelist /physics_cfgs_p/ iocean
-   integer, save, public           :: icemod = 0
-   namelist /physics_cfgs/ icemod
-   namelist /physics_cfgs_p/ icemod
-   integer, save, public           :: itrac = 1
-   namelist /physics_cfgs/ itrac
-   namelist /physics_cfgs_p/ itrac
-!
-   logical, save, public           :: envelop = .true.
-   namelist /physics_cfgs/ envelop
-   namelist /physics_cfgs_p/ envelop
-!
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------
-   ! Logical to control CanAM-GEM-MACH
-   logical           :: canam_mach_l = .false.
    ! Logical to indicate if model execution is an initialization run
    logical           :: canam_init_run_l = .true.
    ! CanAM run starting date (YYYYMMDD.HHMMSS)
@@ -153,8 +133,7 @@ module phy_options
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
-   namelist /canam_gem_cfgs/ incd, icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l, zt, zu
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu
 
  contains
 

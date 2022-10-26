@@ -46,7 +46,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   pp_solar_const = 1361.0                   ! Units => W/m^2
   pp_rdm_num_pert = 0                       ! Unitless
   pp_mam_damp_gw_time = 1209600.0           ! Units => Seconds
-  pp_radforce_scenario = ' '                ! Unitless
   pp_vtau_background = 1.0E-4               ! Unitless (pre-CMIP6 value)
   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
@@ -76,7 +75,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_csigma = 0.2
   ap_scale_cvsg = 3.0E-3
   ap_drngat = 0.1
-  ap_radforce_trop_idx = 0
 
   !--- Read physical parameter set in parmsub from a namelist
   rewind(phys_parm_iu)

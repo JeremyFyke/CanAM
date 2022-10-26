@@ -55,9 +55,8 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5     !< modl.dat unit number
-  integer            :: phys_parm_iu = 0    !< phys_parm unit number
-  integer            :: inline_diag_iu = 0  !< Physics diagnostics input namelist unit number
+  integer, parameter :: modl_dat_iu = 5        !< modl.dat unit number
+  integer            :: canam_settings_iu = 0  !< canam_settings unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -145,25 +144,14 @@
 
    ! Namelists for physical parameters for the AGCM including branching
    ! switches for physics, adjustable parameters
-   inquire(file='PHYS_PARM', exist=ok)
-   phys_parm_iu=newunit(0)
-   write(6, *) 'CanAM PHYS_PARM_IU: ', phys_parm_iu
+   inquire(file='canam_settings', exist=ok)
+   canam_settings_iu=newunit(0)
+   write(6, *) 'CanAM namelist settings file unit: ', canam_settings_iu
    if (ok) then
-     open(phys_parm_iu, file='PHYS_PARM', form='formatted', action='READ')
+     open(canam_settings_iu, file='canam_settings', form='formatted', action='READ')
    else
-     write(6, *)'Namelist file PHYS_PARM is missing.'
+     write(6, *)'Namelist file canam_settings is missing.'
      call xit("COMOPEN", -1)
-   end if
-
-   ! Namelists for online diagnostics in the AGCM
-   inquire(file='INLINE_DIAG_NL', exist=ok)
-   inline_diag_iu=newunit(0)
-   write(6, *) 'CanAM INLINE_DIAG_IU: ', inline_diag_iu
-   if (ok) then
-     open(inline_diag_iu, file='INLINE_DIAG_NL', form='formatted', action='READ')
-   else
-     write(6, *)'Namelist file INLINE_DIAG_NL is missing.'
-     call xit("COMOPEN", -2)
    end if
 
    return
@@ -174,6 +162,7 @@
    use agcm_types_mod,    only : phys_options
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
+   use intervals,         only : intervals_nml_input
    implicit none
 
    integer, intent(in)  :: mynode
@@ -182,29 +171,32 @@
    integer :: err
   !
   ! * Set all of the physical parameters that should be defined in the
-  ! * phys_parm namelist in the phys_parm file.
-   call init_phys_parm(phys_parm_iu, mynode)
+  ! * canam_settings namelist in the canam_settings file.
+   call init_phys_parm(canam_settings_iu, mynode)
   !
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
-   call init_em_scenarios(modl_dat_iu, mynode)
+   call init_em_scenarios(canam_settings_iu, mynode)
 
   !  Read the tracer-config input namelist
-   err = tracers_nml_input (modl_dat_iu, mynode, machine)
+   err = tracers_nml_input (canam_settings_iu, mynode, machine)
    if (err < 0) call xit('COMOPEN', -2)
   !
   ! * Define surface tile indices.
-   call sfc_tileinfo(modl_dat_iu, mynode)
+   call sfc_tileinfo(canam_settings_iu, mynode)
+  !
+  ! * Set the various computational and output frequencies.
+   call intervals_nml_input(canam_settings_iu, mynode)
   !
   ! * Read PLA/PAM namelist settings.
    if (phys_options%pla) then
-      call sdread(modl_dat_iu)
+      call sdread(canam_settings_iu)
    end if
 
    if (agcm_options%relax) then
   !     * set all relaxation parameters that should be defined in the
-  !     * relax_parm namelist in the phys_parm file.
+  !     * relax_parm namelist in the modl.dat file.
 
-      call init_relax_parm(phys_parm_iu, mynode)
+      call init_relax_parm(modl_dat_iu, mynode)
    end if
   !
   !     * read/intiialize the site information if necessary

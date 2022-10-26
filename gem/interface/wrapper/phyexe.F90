@@ -22,18 +22,16 @@
 
 subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
-  use phy_options,       only : debug_mem_l, delt, envelop, itrac
+  use phy_options,       only : debug_mem_l, delt
   use phybus
   use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
-  use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
-  use gem_wrapper_mod,   only : lcl_i0, lcl_j0, ptoit, gmt, &
-                                phys_step_kount
+  use gem_wrapper_mod,   only : lcl_i0, lcl_j0, gmt, phys_step_kount
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -43,7 +41,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc
-  use msizes,    only : ilev, ntrac, ntraca, ntracn, ntld
+  use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
   integer :: dsiz !<
@@ -143,6 +141,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
+  integer :: itrac
+
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -150,8 +150,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !         name       type    signification
   !       ---------  -------   -------------
-  !       envelop  : logical  : orography switch.
-  !
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
   !       kount    : integer  : current timestep number.
 
@@ -175,6 +173,9 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   if (.not. debug_mem_l) v = 0.0
 
   call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
+
+  ! * set itrac to one, since always running with tracers.
+  itrac = 1
 
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
@@ -348,7 +349,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,   &
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
                sgj, shj, sgbj, shtj, dsgj, dshj,                         &
-               radj, arearow, ilsl, jl, deglon, envelop,                 &
+               radj, arearow, ilsl, jl, deglon,                          &
                ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
   !======================================================================
 
@@ -378,10 +379,15 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end do
 
   do i=1,ni
-     d(tplus+ik(i, nk))  = f(n_strol + i -1)
-     d(huplus+ik(i, nk)) = f(n_sq3hrow + i -1)
-     d(uplus+ik(i, nk))  = f(n_surol + i -1)
-     d(vplus+ik(i, nk))  = f(n_svrol + i -1)
+     d(tplus+ik(i, nk))  = v(n_strol + i -1)
+     d(huplus+ik(i, nk)) = v(n_sq3hrow + i -1)
+     d(uplus+ik(i, nk))  = v(n_surol + i -1)
+     d(vplus+ik(i, nk))  = v(n_svrol + i -1)
+
+     f(tdiag + i - 1) = v(n_strol + i -1)
+     f(qdiag + i - 1) = v(n_sq3hrow + i -1)
+     f(udiag + i - 1) = v(n_surol + i -1)
+     f(vdiag + i - 1) = v(n_svrol + i -1)
   end do
 
   do k = 1,nk-1

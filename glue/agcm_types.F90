@@ -15,57 +15,22 @@ module agcm_types_mod
  type, public :: phys_options_type
 
    real    :: co2_mult
+   integer :: ilaun
    logical :: carbon
+   logical :: envelop
    logical :: mam
    logical :: cslm
    logical :: transient_aerosol_emissions
    logical :: emists
    logical :: explvol
-   logical :: radforce
-   logical :: tprhs
-   logical :: qprhs
-   logical :: uprhs
-   logical :: vprhs
-   logical :: qconsav
-   logical :: tprhsc
-   logical :: qprhsc
-   logical :: uprhsc
-   logical :: vprhsc
-   logical :: xconsav
-   logical :: xprhs
-   logical :: xprhsc
-   logical :: xtraconv
-   logical :: xtrachem
-   logical :: xtrapla1
-   logical :: xtrapla2
-   logical :: xtrals
-   logical :: aodpth
    logical :: use_cosp
-   logical :: xtradust
-   logical :: x01
-   logical :: x02
-   logical :: x03
-   logical :: x04
-   logical :: x05
-   logical :: x06
-   logical :: x07
-   logical :: x08
-   logical :: x09
    logical :: pla
    logical :: pam
-   logical :: pfrc
-   logical :: cdncfrc
-   logical :: amradfrc
-   logical :: ssradfrc
-   logical :: dsradfrc
-   logical :: bcradfrc
-   logical :: ocradfrc
    logical :: agcm_classic
    logical :: cfc11_effective
    logical :: co2_1ppy
    logical :: co2_rev1ppy
    logical :: isnoalb
-   logical :: rad_flux_profs
    logical :: specified_co2
    logical :: with_solvar
    logical :: use_mcica
@@ -82,7 +47,6 @@ module agcm_types_mod
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
    logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: use_gem
-   logical :: canam_mach
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
@@ -159,6 +123,8 @@ module agcm_types_mod
    logical :: ocradfrc
    logical :: rad_flux_profs
    logical :: canam_mach
+   integer :: radforce_trop_idx
+   character(len=10) :: radforce_scenario !< character variable to identify the set of perturbations to use for radiative forcings \f$[unitless]\f$
 
    !> COSP variables
    ! By default these ISCCP simulator options are true when COSP turned on
@@ -361,7 +327,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer,                  intent(in   ) :: mynode   !< MPI CPU tile
 
   real    :: co2_mult = 1.0
+  integer :: ilaun = 0
   logical :: carbon = .false.
+  logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
   logical :: cslm = .false.
   logical :: transient_aerosol_emissions = .false.
@@ -398,15 +366,12 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
 
   namelist / phys_options / &
-    carbon, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
+    carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
     pla, pam, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, use_gem
-
-  ! -- The following line can be removed once we start using namelists
-!# include "config_phys_from_macros.inc"
+    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -419,6 +384,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%co2_mult = co2_mult
   self%carbon = carbon
   self%mam = mam
+  self%envelop = envelop
+  self%ilaun = ilaun
   self%cslm = cslm
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
@@ -523,15 +490,18 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: ocradfrc = .false.
   logical :: rad_flux_profs = .false.
   logical :: canam_mach = .false.
+  integer :: radforce_trop_idx = 0
+  character(len=10) :: radforce_scenario = ' '
 
   ! Namelist for diagnostic switches
   namelist / diag_switches / &
            switch_cosp_diag, switch_pbl_diag, &
-           radforce, tprhs, qprhs, uprhs, vprhs, qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
+           radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
+           qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
            cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, canam_mach
-       
+
 
   !> Parameters for COSP
   ! ISCCP simulator
@@ -737,6 +707,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%switch_pbl_diag  = switch_pbl_diag
 
   self%radforce = radforce
+  self%radforce_scenario = radforce_scenario
+  self%radforce_trop_idx = radforce_trop_idx
   self%tprhs = tprhs
   self%qprhs = qprhs
   self%uprhs = uprhs
@@ -865,16 +837,15 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
 end subroutine initialize_phys_diag
 
-subroutine initialize_config( self, nml_unit_phys, nml_unit_phys_diag, mynode )
+subroutine initialize_config( self, nml_unit_phys, mynode )
   class(phys_config_type), intent(inout) :: self
   integer,                 intent(in)    :: nml_unit_phys         !< Handle to the opened namelist for physics
-  integer,                 intent(in)    :: nml_unit_phys_diag    !< Handle to the opened namelist for physics diagnostics
   integer,                 intent(in)    :: mynode                !< MPI CPU tile
 
   self%options => phys_options
   call self%options%initialize(nml_unit_phys, mynode)
   self%diag => phys_diag
-  call self%diag%initialize(nml_unit_phys_diag, mynode)
+  call self%diag%initialize(nml_unit_phys, mynode)
   self%dims => phys_dims
   call self%dims%initialize(nml_unit_phys, mynode)
 

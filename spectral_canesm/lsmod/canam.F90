@@ -475,7 +475,7 @@ program canam
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
-  call phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
+  call phys_config%initialize(canam_settings_iu, mynode)
   !
   ! * Initialize the driving AGCM model configuration options
   call agcm_config%initialize(modl_dat_iu, mynode)
@@ -1197,14 +1197,10 @@ program canam
   real,    dimension(ilgsl)  :: trigs
   real,    dimension(ilgsld) :: trigsd
   !
-  !     * envelop indicates whether envelope orography field is to be used
-  !     *         (should always be true, since old gravity wave drag
-  !     *          scheme has been removed !).
   !     * idiv controls use of t=0 divergence.
   !     * fp,...,fs are time filter coefficients.
   !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
   !
-  logical :: envelop !<
   logical :: lsemon !<
   logical :: lsinst_extragwd !<
   logical :: ltf2 !<
@@ -1246,10 +1242,7 @@ program canam
   logical :: lrcm !<
   common /model/  lrcm
   !
-  integer :: iocean
-  integer :: icemod
   integer :: itrac
-  common/ioption/ iocean,icemod,itrac
   !
   integer :: imdh
   integer :: isavdts
@@ -1268,7 +1261,6 @@ program canam
 
   data scrit  / 0.100 /
   data idiv   /.true./
-  data envelop/.true./
 !
 ! For CTEM:
 !
@@ -2808,7 +2800,7 @@ program canam
 #ifndef with_MPI_
                      four1p,    fourp1,  &
 #endif
-                     envelop, alfmod, il1,  il2,   il1z, il2z, lev, &
+                     alfmod, il1,  il2,   il1z, il2z, lev, &
                      tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
                      kount,    gmt,     day,     dt, &
                      ag, ah, bg, bh, acg, ach, bcg, bch, db, &

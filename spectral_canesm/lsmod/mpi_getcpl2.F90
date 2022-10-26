@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -76,13 +74,8 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   end if
 
   if (nnode  > 1) then
-#if defined use_canam_32bit
-          call mpi_bcast(gg, sz, mpi_double_precision, &
-                  master, agcm_commwrld, ierr)
-#else
-          call mpi_bcast(gg, sz, my_real_type, &
-                  master, agcm_commwrld, ierr)
-#endif
+     call mpi_bcast(gg, sz, mpi_double_precision, &
+                    master, agcm_commwrld, ierr)
   end if
 
   !
@@ -218,7 +211,7 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   end if
   !
   return
-end
+end subroutine rgtocg2_cpl
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -276,9 +276,9 @@ IF_BLOCK_END
   MKARR1DN(gtrol,            gtpal,                ILG                   ,  GTL, Ground temperature {next mid-month value} [K]                                          ,  v, 0, )
   MKARR1DN(tcdrol,           tcdpal,               ILG                   , TCDI, Instantaneous pressure at top of convection [Pa]                                       ,  v, 0, )
   MKARR1DN(bcdrol,           bcdpal,               ILG                   , BCDI, Instantaneous pressure at bottom of convection [Pa]                                    ,  v, 0, )
-  MKARR1DN(strol,            stpal,                ILG                   ,  STL, Instantaneous screen level {2m} temperature [K]                                        ,  p, 0, )
-  MKARR1DN(surol,            supal,                ILG                   ,  SUL, Instantaneous anemometer-level {10m} zonal wind [m/sec]                                ,  p, 0, )
-  MKARR1DN(svrol,            svpal,                ILG                   ,  SVL, Instantaneous anemometer-level {10m} meridional wind [m/sec]                           ,  p, 0, )
+  MKARR1DN(strol,            stpal,                ILG                   ,  STL, Instantaneous screen level {2m} temperature [K]                                        ,  v, 0, )
+  MKARR1DN(surol,            supal,                ILG                   ,  SUL, Instantaneous anemometer-level {10m} zonal wind [m/sec]                                ,  v, 0, )
+  MKARR1DN(svrol,            svpal,                ILG                   ,  SVL, Instantaneous anemometer-level {10m} meridional wind [m/sec]                           ,  v, 0, )
   !
   !     instantaneous 3-D variables for sampling
   !
@@ -328,7 +328,7 @@ IF_BLOCK_END
   MKARR1DN(fsd3hrow,         fsd3hpak,             ILG                   , 3H17, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, )
   MKARR1DN(fsg3hrow,         fsg3hpak,             ILG                   , 3H18, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, )
   MKARR1DN(fsgc3hrow,        fsgc3hpak,            ILG                   , 3H19, Net clear-sky solar flux at the surface [W/m2]                                         ,  p, 0, )
-  MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  p, 0, )
+  MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
   MKARR1DN(st3hrow,          st3hpak,              ILG                   , 3H21, Average screen level {2m} temperature [K]                                              ,  p, 0, )
   MKARR1DN(su3hrow,          su3hpak,              ILG                   , 3H22, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
   MKARR1DN(sv3hrow,          sv3hpak,              ILG                   , 3H23, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
@@ -425,7 +425,7 @@ IF_BLOCK(options%emists)
   MKARR1DN(bfirrol,          bfirpal,              ILG                   , BFIP, Wildfire plume black carbon emissions [kg-C/{m2-sec}]                                  ,  p, 1, )
 IF_BLOCK_END
 IF_BLOCK_END
-IF_BLOCK(options%pla .and. options%pfrc)
+IF_BLOCK(options%pla .and. diag_options%pfrc)
   MKARR2DN(amldfrow,         amldfpak,             ILG,ILEV              , AMLK, Description [units]                                                                    ,  p, 0, )
   MKARR2DN(amldfrol,         amldfpal,             ILG,ILEV              , AMLL, Description [units]                                                                    ,  p, 0, )
   MKARR2DN(reamfrow,         reamfpak,             ILG,ILEV              , RAMK, Description [units]                                                                    ,  p, 0, )

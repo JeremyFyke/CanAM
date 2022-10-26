@@ -14,7 +14,7 @@ contains
 subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
                    qtg,    ttg,  xtg,    utg,    vtg,                  &
                    sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,         &
-                   radj,   arearow,  ilsl, jl,  dlonrow, envelop,      &
+                   radj,   arearow,  ilsl, jl,  dlonrow,               &
                    ivtau, dtadv,  kount, gmt, lev, il1, il2, ilgp,     &
                    itrac, phys_arrays)
   !
@@ -639,8 +639,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   integer, intent(in),dimension(ilg) :: ilsl !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg) :: jl !<
   !
-  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
-  !
   type(phys_arrays_type), intent(inout) :: phys_arrays
   !
   real :: dtodt
@@ -1016,7 +1014,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
             pressg, shj, sgj, sgbj, shxkj, dsgj, &
             radj, utendcv, utendgw, vtendcv, vtendgw, &
             gspong, phys_options%scheme_nogwd, ncdim, nadim, nazmth, nhar, &
-            envelop, kount, saverad, dtadv, il1, il2, ilg)
+            kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * set switch to select type of aerosol scheme.

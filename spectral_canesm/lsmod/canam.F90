@@ -450,16 +450,14 @@ program canam
     !
     call mpi_comm_rank (mpi_comm_world, me, ierr)
     call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
-    !
-    ! initialize common coupler parameters
-    ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
-    !        the horizontal grid sizes are needed to use "define_group"
-    call init_common_coupler_parameters()
 
     call define_group('atm', agcm_commwrld, group_member=member)
     coupler=cpl_master
     atmos=atm_master
 !    ocean=ocn_master
+    !
+    ! initialize common coupler parameters
+    call init_common_coupler_parameters()
 #endif
 
 #if defined with_MPI_ || defined with_COUPLED_

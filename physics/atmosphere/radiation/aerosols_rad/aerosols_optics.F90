@@ -88,8 +88,6 @@
   real, intent(out), dimension(ilg), optional :: abst !<
 
   real :: am3loads
-  real :: aodrmn
-  real :: aodrmx
   real :: dsloads
   real :: fr3
   real :: ssloads
@@ -152,16 +150,24 @@
   real  ,  dimension(ilg,lay,4) :: taua086
   real  ,  dimension(ilg,lay,4) :: absa055
   !
+  real  ,  dimension(ilg,lay)     :: sexta055
+  real  ,  dimension(ilg,lay)     :: sexta086
+  real  ,  dimension(ilg,lay)     :: sssa055
+  real  ,  dimension(ilg,lay)     :: dexta055
+  real  ,  dimension(ilg,lay)     :: dexta086
+  real  ,  dimension(ilg,lay)     :: dssa055
+  !
   !     * work arrays used for diagnosis of aerosol optical properties.
   !
-  real :: angstr_ratio
-  real, parameter :: small_aod = tiny(aodrmn)
   real, dimension (ilg,6) :: aods
   real, dimension (ilg,6) :: exts
   real, dimension (ilg,6) :: abss
   real, dimension (ilg,6) :: mass
   real, dimension (ilg,6) :: angstr
   real, dimension (ilg,6) :: aod86
+  !
+  ! * Set minimum AOD vvalue used in calculating the angstrom parameter
+  real, parameter :: aodmin = 1.e-05
   !
   !     * aerosol input information.
   !
@@ -210,18 +216,6 @@
            ssab  (i,k,ib)  =  0.0
            absb  (i,k,ib)  =  0.0
         end do
-     end do
-  end do
-  !
-  do k  = 1, lay
-     do i  = il1, il2
-        exta055(i,k) = 1.0e-20
-        oma055(i,k)  = 1.0e-20
-        ga055(i,k)   = 0.0
-        extb055(i,k) =  0.0
-        odf055(i,k)  =  0.0
-        ssa055(i,k)  =  0.0
-        abs055(i,k)  =  0.0
      end do
   end do
 
@@ -286,26 +280,6 @@
         abs5(i) = 0.0
         abst(i) = 0.0
      end do
-    !
-    !----------------------------------------------------------------------
-    !     diagonostic result of 0.55 and angstrom parameter: 1, 2, 3, 4, 5
-    !     are for sulfate, ssalt, dust, bc and oc, 6 is for the total
-    !     aods is vertical integrated aod at 0.55 um
-    !     exts is vertical mass weighted mean extinction coefficient
-    !     abss is absorptance = aod (1 - ssa)
-    !----------------------------------------------------------------------
-    !
-     if (ipam == 1) then
-        do i = il1, il2
-           do j = 1, 6
-              mass(i,j)  =  0.0
-              aods(i,j)  =  0.0
-              exts(i,j)  =  0.0
-              abss(i,j)  =  0.0
-              aod86(i,j) =  0.0
-           end do
-        end do
-     end if
   end if
   !
   if (ipam == 0) then
@@ -338,7 +312,19 @@
            mocyload(i,k) =  1.40 * ocyload(i,k)
         end do
      end do
-    !
+     !
+     do k  = 1, lay
+        do i  = il1, il2
+           exta055(i,k) = 1.0e-20
+           oma055(i,k)  = 1.0e-20
+           ga055(i,k)   = 0.0
+           extb055(i,k) =  0.0
+           odf055(i,k)  =  0.0
+           ssa055(i,k)  =  0.0
+           abs055(i,k)  =  0.0
+        end do
+     end do
+     !
      call aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                      absa055, taua086, rh, mso4load, bcoload, &
                      bcyload, mocoload, mocyload, ream3, veam3, &
@@ -436,6 +422,26 @@
   else
     !
     !----------------------------------------------------------------------
+    !     diagonostic result of 0.55 and angstrom parameter: 1, 2, 3, 4, 5
+    !     are for sulfate, ssalt, dust, bc and oc, 6 is for the total
+    !     aods is vertical integrated aod at 0.55 um
+    !     exts is vertical mass weighted mean extinction coefficient
+    !     abss is absorptance = aod (1 - ssa)
+    !----------------------------------------------------------------------
+    !
+     if (isvaod /= 0) then
+        do i = il1, il2
+           do j = 1, 6
+              mass(i,j)  =  0.0
+              aods(i,j)  =  0.0
+              exts(i,j)  =  0.0
+              abss(i,j)  =  0.0
+              aod86(i,j) =  0.0
+           end do
+        end do
+     end if
+    !
+    !----------------------------------------------------------------------
     !     calculate the aerosol optical properties for internal mixing of
     !     sulfate, bc and oc. aerosol is hygroscopic growth dependent.
     !     continous size distribution
@@ -468,10 +474,10 @@
         end do
      end do
     !
-     call aeromx3op (exta, exoma, exomga, fa, absa, taua055, absa055, &
-                     taua086, rh, so4load, bcoload, bcyload, ocoload, &
-                     ocyload, ream3, veam3, reso4, veso4, rebcy, &
-                     vebcy, reocy, veocy, rebc, vebc, il1, il2, ilg, lay)
+     call aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, &
+                    taua086, rh, so4load, bcoload, bcyload, ocoload, &
+                    ocyload, ream3, veam3, reso4, veso4, rebcy, &
+                    vebcy, reocy, veocy, rebc, vebc, il1, il2, ilg, lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay
@@ -507,20 +513,20 @@
     !     distribution
     !----------------------------------------------------------------------
     !
-     call ssaltaerop(exta, exoma, exomga, fa, absa, exta055, exta086, &
-                     ssa055, rh, ssload, ress, vess, il1, il2, ilg, lay)
+     call ssaltaerop1(exta, exoma, exomga, fa, absa, sexta055, sexta086, &
+                      sssa055, rh, ssload, ress, vess, il1, il2, ilg, lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay
            do i = il1, il2
               ssloads       =  10000.0 * ssload(i,k) * dp(i,k)
-              x55           =  exta055(i,k) * ssloads
-              x86           =  exta086(i,k) * ssloads
+              x55           =  sexta055(i,k) * ssloads
+              x86           =  sexta086(i,k) * ssloads
           !
               aod86(i,2)    =  aod86(i,2) + x86
               aods(i,2)     =  aods(i,2) + x55
               mass(i,2)     =  mass(i,2) + ssloads
-              abss(i,2)     =  abss(i,2) + x55 * (1.0 - ssa055(i,k))
+              abss(i,2)     =  abss(i,2) + x55 * (1.0 - sssa055(i,k))
            end do
         end do
      end if
@@ -530,22 +536,22 @@
     !     hygroscopic effect, continous size distribution
     !----------------------------------------------------------------------
     !
-     call dustaerop(exta, exoma, exomga, fa, absa, exta055, exta086, &
-                    ssa055, dsload, reds, veds, il1, il2, ilg, lay)
+     call dustaerop1(exta, exoma, exomga, fa, absa, dexta055, dexta086, &
+                     dssa055, dsload, reds, veds, il1, il2, ilg, lay)
+    !
+     exta055(:, :) = sexta055(:, :) + dexta055(:, :)
     !
      if (isvaod /= 0) then
-        aodrmn = exp( - 10.)
-        aodrmx = exp(10.)
         do k = 1, lay
            do i = il1, il2
               dsloads       =  10000.0 * dsload(i,k) * dp(i,k)
-              x55           =  exta055(i,k) * dsloads
-              x86           =  exta086(i,k) * dsloads
+              x55           =  dexta055(i,k) * dsloads
+              x86           =  dexta086(i,k) * dsloads
           !
               aod86(i,3)    =  aod86(i,3) + x86
               aods(i,3)     =  aods(i,3) + x55
               mass(i,3)     =  mass(i,3) + dsloads
-              abss(i,3)     =  abss(i,3) + x55 * (1.0 - ssa055(i,k))
+              abss(i,3)     =  abss(i,3) + x55 * (1.0 - dssa055(i,k))
            end do
         end do
       !
@@ -567,11 +573,10 @@
         !----------------------------------------------------------------------
         !
            do j = 1, 6
-              angstr_ratio = aods(i,j) / (aod86(i,j) + small_aod)
-              if ( (angstr_ratio > aodrmn) .and. (angstr_ratio < aodrmx) ) then
-                angstr(i,j)   =  2.20843 * log (angstr_ratio)
+              if (aod86(i,j) < aodmin) then
+                 angstr(i,j) =  0.0
               else
-                angstr(i,j)   =  0.0
+                 angstr(i,j) =  2.20843 * log (aods(i,j) / aod86(i,j))
               end if
            end do
         end do

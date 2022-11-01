@@ -146,7 +146,9 @@
         read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
       enddo
     enddo
-    if (mynode==0) write(6,*) "agcm_phys_init gas-chem: rjvtab1", rjvtab1(1,2,3,4)
+    if (mynode==0) then
+      write(6,*) "agcm_phys_init gas-chem: rjvtab1", rjvtab1(1,2,3,4)
+    endif
 
     ! Read in the rates dependent on surface albedo (second table)
     write(6,*) "agcm_phys_init: reading albedo-dependent J-table from unit", nujtab2
@@ -199,7 +201,9 @@
         enddo
       enddo
     enddo
-    if (mynode==0) write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
+    if (mynode==0) then
+      write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
+    endif
     !
   endif  ! end conditional on phys_options%gas_chem
   !

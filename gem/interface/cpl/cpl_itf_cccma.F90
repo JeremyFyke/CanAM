@@ -26,8 +26,13 @@ module cpl_itf
 
 
     ! TODO: think on how best to handle protecting code like this - cpp keys?
+    ! TODO: think on if we want to get constants from GEM or using the physics
     use com_cpl, only: cpl_master, atm_master, model_communicator
     use com_cpl, only: init_common_coupler_parameters
+    use com_cpl, only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
+    use phys_consts, only: earths_radius => rayon
+    use phys_consts, only: pi
+    use cpl_agcm, only: cpl_init_uniform_grid_coords
     use mpi
 
     ! Get step information
@@ -103,9 +108,23 @@ contains
                  F_i0, F_j0, F_in, F_jn, F_nk               , &
                  F_z0mtype, F_z0ttype, F_z0lat
 
-            ! init grid params
-            !   TODO: I _really_ don't think we need all of these variables
+            ! load common coupelr namelist params
             call init_common_coupler_parameters()
+
+            ! initialize grid describing parameters - ASSUMING A UNIFORM GRID
+            ! TODO: 
+            !   - assess where these variables come from and if they are all needed
+            !   - think on a better way to set these
+            atm_earth_radius = earths_radius
+            atm_nlon = 360
+            atm_nlat = 180
+            call cpl_init_uniform_grid_coords(  number_of_longitudes = atm_nlon,    &
+                                                number_of_latitudes = atm_nlat,     &
+                                                latitudes = atm_lat,                &
+                                                longitudes = atm_lon,               &
+                                                cell_areas = atm_grid_cell_area,    &
+                                                pi = pi,                            &
+                                                earths_radius = atm_earth_radius) 
 
             ! send step information to the coupler
             !   TODO: add sending of the start/stop times so the coupler can make sure

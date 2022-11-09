@@ -114,25 +114,25 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   integer, intent(in) :: lvl
   real, intent(in) :: ztmst
   !
-  real  , dimension(ilg), intent(out) :: qcw !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: zclf !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: sigma !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: zcraut !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: qcwvar !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: ssh !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: cvsg !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: hmn !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: qt !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: p !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: z !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: cpm !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: zfrac !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: cons !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: crh !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: rrl !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: almix !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: dhldz !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: drwdz !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: qcw !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: zclf !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: sigma !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: zcraut !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: qcwvar !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: ssh !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(inout) :: cvsg !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: hmn !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: qt !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: p !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: z !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: cpm !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: zfrac !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: cons !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: crh !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: rrl !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: almix !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: dhldz !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: drwdz !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -3,27 +3,23 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
-                    ufsirol, vfsirol, ufsorol,vfsorol, &
-                    ufsrol,  vfsrol,  ufs,    vfs,    ufsinst,vfsinst, &
-                    pbltrow, uerol,   ilmorol,  &
+subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
+                    pbltrow, uerol,   ilmorol,                        &
                     cndrol,  deprol,  wsub,   rkmrol, rkhrol, rkqrol, &
-                    xlmtke,  tkeitm,  svar,   xlmrot, &
+                    xlmtke,  tkeitm,  svar,   xlmrot, uvdts,  vvdts,  &
   !
   !    -------------- outputs or updated inputs are above this line,
   !    -------------- inputs are below.
   !
                     gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
                     gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                    farerot, pressg,    zspd,    flnd, &
-                    cqfxrow, chfxrow,   tsgb,    tf, &
-                    utendcv, vtendcv,   utendgw, vtendgw, &
-                    sgj,   sgbj, shtxkj,  shxkj,   shtj, &
-                    shj,   dsgj,   dshj,   cvsg, &
-                    iowat,  iosic, &
-                    ztmst,   delt,    ilg,    il1,    il2, &
-                    ntile,   ilev,    lev,   ntrac, &
-                    xtrals_l, canam_mach_l, saverad, savebeg)
+                    farerot, pressg,    zspd,    flnd,     &
+                    cqfxrow, chfxrow,   tsgb,    tf,       &
+                    sgj,   sgbj, shtxkj,  shxkj,   shtj,   &
+                    shj,   dsgj,   dshj,   cvsg,           &
+                    ztmst,   delt,  ilg,    il1,    il2,   &
+                    ntile,   ilev,  lev,  ntrac, itilvrt,  &
+                    xtrals_l, canam_mach_l)
   !
   !     * jun 2020    - y.he and n. mcfarlane, new tke scheme version 1.
   !
@@ -81,17 +77,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg) :: ufsirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vfsirol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ufsorol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vfsorol !< Variable description\f$[units]\f$
-
-  real, intent(inout), dimension(ilg) :: ufsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vfsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ufsinst !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vfsinst !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ufs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vfs !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ntile) :: uvdts !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ntile) :: vvdts !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: pbltrow !< Aggregate PBL top index \f$[unitless]\f$
   real, intent(out)  , dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
   real, intent(out)  , dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
@@ -129,10 +116,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   real, intent(in), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flnd !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: utendcv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: vtendcv !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
@@ -143,14 +126,12 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   !
   !     * scalars passed in call:
   !
   real, intent(in)      :: ztmst !<
   real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(in)      :: savebeg   !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
-  real, intent(in)      :: saverad   !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -158,8 +139,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
-  integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
+  integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -335,10 +315,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   real, parameter :: xlinf = 30. !<
 
   real, parameter :: zbmax = 2500. !<
-  !
-  !     * switch to control tiling (general).
-  !
-  integer, parameter :: itilvrt = 1
   !==================================================================
   !
   !     * local scalars.
@@ -650,10 +626,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   !     * initialize fields.
   !
   do i=il1,il2
-    ugwts(i)=0.
-    vgwts(i)=0.
-    ucvts(i)=0.
-    vcvts(i)=0.
     raus (i)=pressg(i)/grav
     cdvlh(i)=0.
     cdvlt(i)=0.
@@ -661,28 +633,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     uerol(i)=0.
     ilmorol(i)=0.
   end do
-  !
-  do l = 1,ilev
-    do i = il1,il2
-      ugwts(i) = ugwts(i) + dsgj(i,l) * utendgw(i,l) * raus(i)
-      vgwts(i) = vgwts(i) + dsgj(i,l) * vtendgw(i,l) * raus(i)
-      ucvts(i) = ucvts(i) + dsgj(i,l) * utendcv(i,l) * raus(i)
-      vcvts(i) = vcvts(i) + dsgj(i,l) * vtendcv(i,l) * raus(i)
-      utg(i,l) = utendgw(i,l) + utendcv(i,l)
-      vtg(i,l) = vtendgw(i,l) + vtendcv(i,l)
-    end do
-  end do
-  !
-  !     * initialize diagnosed stresses to that from gwd and convection above.
-  !
-  do i = il1,il2
-    ufs   (i)  = ufs   (i) + (ugwts(i) + ucvts(i)) * saverad
-    vfs   (i)  = vfs   (i) + (vgwts(i) + vcvts(i)) * saverad
-    ufsrol(i)  = ufsrol(i) + ucvts(i) * savebeg
-    vfsrol(i)  = vfsrol(i) + vcvts(i) * savebeg
-    ufsinst(i) = ucvts(i)
-    vfsinst(i) = vcvts(i)
-  end do
+  uvdts = 0.0
+  vvdts = 0.0
   !
   !     * initialize "CHG" arrays.
   !
@@ -724,7 +676,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
   !
-  do nt=1,ntilend
+  tiling_loop: do nt=1,ntilend
     !
     !     * set input fields.
     !
@@ -764,7 +716,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     !
     !     * skip calculations if no tiled points in this pass.
     !
-    if (faretot==0.) go to 800
+    if (faretot==0.) cycle tiling_loop
     !
     !     * reset work fields to input fields.
     !
@@ -1727,15 +1679,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     !
     do i=il1,il2
       if (fare(i)>0.) then
-        fact       = vint(i)*raus(i)
-        ufs    (i) = ufs    (i)  + fare(i)*fact*saverad
-        ufsrol (i) = ufsrol (i)  + fare(i)*fact*savebeg
-        ufsinst(i) = ufsinst (i) + fare(i)*fact
-        if (nt==iowat) then
-          ufsorol(i) = ufsorol(i) + (ucvts(i)+fact)*savebeg
-        else if (nt==iosic) then
-          ufsirol(i) = ufsirol(i) + (ucvts(i)+fact)*savebeg
-        end if
+        uvdts(i, nt) = vint(i)*raus(i)
       end if
     end do ! loop 498
 
@@ -1751,15 +1695,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
 
     do i=il1,il2
       if (fare(i)>0.) then
-        fact       = vint(i)*raus(i)
-        vfs    (i) = vfs    (i)  + fare(i)*fact*saverad
-        vfsrol (i) = vfsrol (i)  + fare(i)*fact*savebeg
-        vfsinst(i) = vfsinst (i) + fare(i)*fact
-        if (nt==iowat) then
-          vfsorol(i) = vfsorol(i) + (vcvts(i)+fact)*savebeg
-        else if (nt==iosic) then
-          vfsirol(i) = vfsirol(i) + (vcvts(i)+fact)*savebeg
-        end if
+        vvdts(i, nt) = vint(i) * raus(i)
       end if
     end do ! loop 505
 
@@ -1977,8 +1913,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
        ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
-800 continue   ! end of tiling loop !
-  end do ! loop 800
+  end do tiling_loop! loop 800
   !
   !     * calculate the new prognostic thermodynamic values.
   !

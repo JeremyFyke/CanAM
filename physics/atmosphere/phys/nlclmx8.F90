@@ -93,13 +93,13 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
-  real, intent(inout) :: dt
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: msg
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: dt
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: msg
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
@@ -109,14 +109,14 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sqflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tqflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: shflx !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: thflx !<Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$

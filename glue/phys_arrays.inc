@@ -373,6 +373,16 @@ IF_BLOCK_END
   MKARR1DN(qflrow,           qflpak,               ILG                   ,  QFL, Average evaporation rate from surface of unresolved lakes in grid cell [Kg/{m2-sec}]   ,  p, 0, )
 IF_BLOCK_END
   !
+  ! * Lake nudging
+  !
+IF_BLOCK(PACKING_OPTION)
+  MKARR1DN(tref_row,         tref_pak,             ILG                   , ARCT, Reference lake teperature at current timestep [K]                                 ,  p, 1, )
+  MKARR1DN(ifracref_row,     ifracref_pak,         ILG                   , ICON, Reference lake ice fraction at current timestep [-]                                   ,  p, 1, )
+  MKARR1DN(amsk_row,         amsk_pak,             ILG                   , AMSK, Weight of lake nudging at current timestep [0 and 1]                                      ,  p, 1, )
+IF_BLOCK_END
+  MKARR1DN(laksbc_row,       laksbc_pak,           ILG                   , LSBC, Skin layer bias correction at current timestep [W/m2]                              ,  p, 1, )
+
+  !
   !     * emissions.
   !
   MKARR1DN(eostrow,          eostpak,              ILG                   , EOST, Climatological secondary organic aerosol emissions [kg/{m2-sec}]                       ,  p, 0, )

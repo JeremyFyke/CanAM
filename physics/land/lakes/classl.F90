@@ -18,7 +18,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
                    asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
                    ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
-                   ials, nbs, isnoalb, igl)
+                   ials, nbs, isnoalb, igl, flx_skin, relax_lake)
   !
   !=======================================================================
   !     * apr 06/18 - m.mackay.   - reset sniceh if ice has completely melted
@@ -128,6 +128,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   integer, intent(in) :: igl !< Variable description\f$[units]\f$
+  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2)
   !
   ! ----* input fields *------------------------------------------------
   !
@@ -203,6 +204,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -825,7 +827,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
               gzerosl,qtransl,htcl,fls,fice,albw,albi, &
               cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
               cq1bi,cq2bi,cq3bi,g0, &
-              nlakmax,ilg,il1,il2)
+              nlakmax,ilg,il1,il2,flx_skin,icelim,relax_lake)
   !
   !-----------------------------------------------------------------------
   ! --- * compute solar flux (qflx) for current timestep
@@ -1077,7 +1079,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       do j = 1,jmix
         ztop = delskin + (j - 1) * delzlk
         if (icebot <= ztop) then
-          tlak(i,j) = tmix
+             if(relax_lake == 0) tlak(i,j) = tmix
         end if
       end do ! loop 530
     end if

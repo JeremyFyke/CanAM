@@ -261,6 +261,7 @@
      pilpak = 0.
      qflpak = 0.
   end if
+  laksbc_pak=0.
 !
   do n = 1,ntrac
     call pkzeros2(xfspak(1,n)  ,ijpak,   1)

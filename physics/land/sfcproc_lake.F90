@@ -7,18 +7,21 @@
   subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
-                          ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
+                          ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow, dlonrow,&
                           padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                           pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,      &
                           radj, reff0, jlat, islfd, izref, ials, &
                           zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !
-  use phys_consts,      only : deni, gtfsw
+  use phys_consts,      only : deni, gtfsw, tfrez
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use tileinfo_mod,     only : iulak, irlic, irlwt
   use psizes_19,        only : ilg, im, ilgm, ignd, ntld, nbs, nlklm, igl
-  use hydcon,           only : clhmlt, emsw
+  use hydcon,           only : clhmlt, emsw, hcpw, delskin
+  use relax_cslm_param_defs, only : relax_lake, tau_lake_sref, ithresh
+
+
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -74,6 +77,7 @@
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: qarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: presrow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)  :: dlonrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfhrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: padrrow !< Variable description\f$[units]\f$
@@ -232,6 +236,14 @@
   real, dimension(ilgm,nlklm) :: tlakgat !<
   integer, dimension(ilgm) :: nlklgat !<
   !
+  ! Lake nudging arrays
+  real, dimension(ilgm)    :: tref_gat !<
+  real, dimension(ilgm)    :: ifracref_gat !<
+  real, dimension(ilgm)    :: amsk_gat !<
+  real, dimension(ilgm)    :: dlon_gat !<
+  real, dimension(ilgm)    :: flx_skin_gat !<  heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
+
+  !
   !     * internal work arrays for cslm routine "CLASSL":
   !
   real :: sniceh(ilgm) !<
@@ -347,6 +359,50 @@
                asvdrot,asidrot,lfsdbrot,lfsfbrot,lfssbrot, &
                pa%refrot,pa%bcsnrot,depbrox)
 !
+        flx_skin_gat=0.
+        if(relax_lake == 1) then ! perform nudging
+           ! gather up information over lakes for lake nudging
+           tref_gat=0. ; ifracref_gat=0. ; amsk_gat=0.
+           call cslm_relax_gat(tref_gat,ifracref_gat,amsk_gat,dlon_gat, &
+                ikmos,nmk,ilg,ilgm, &
+                pa%tref_row,pa%ifracref_row,pa%amsk_row,dlonrow)
+
+           ! evaluate increments (laksbc_gat and lakbbc_gat) required for nudging
+           call cslm_relax(tau_lake_sref,tref_gat,ifracref_gat, &
+                amsk_gat,ithresh,flx_skin_gat, &
+                llakgat,t0lkgat,tlakgat(:,1),lzicgat,ldmxgat, &
+                radjgat,dlon_gat, &
+                ilgm,1,nmk)
+
+           ! accumulate modification and scatter into laksbc_row when doing nudging
+           do k=1,nmk
+              pa%laksbc_row(ikmos(k))=pa%laksbc_row(ikmos(k)) + flx_skin_gat(k) * saverad
+           end do
+
+
+        elseif(relax_lake == 2) then ! perform bias correction
+
+           ! gather up bias correction (laksbc_gat and lakbbc_gat)  over lakes
+           flx_skin_gat=0.
+           call cslm_bc_gat(flx_skin_gat, &
+                ikmos,nmk,ilg,ilgm, &
+                pa%laksbc_row)
+
+           ! do clipping of bc
+           do k=1,nmk
+              if(flx_skin_gat(k) < 0.) then ! if bc is cooling
+                 if(lzicgat(k) > 0.) then ! if ice present
+                    flx_skin_gat(k)=0. ! do not create ice
+                 else ! bc is cooling and no ice exists (ie t0 >=tfrez)
+                    ! limit magnitude of bc cooling to that which brings water to tfrez only - ignore excess so no ice is created
+                    flx_skin_gat(k)=max(flx_skin_gat(k),delskin*hcpw*(tfrez-t0lkgat(k)))
+                 endif
+              endif
+           enddo
+        endif
+
+       ! apply nudging increment or bias correction (contained in flx_skin_gat)
+
        call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
               t0lkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
               expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
@@ -367,7 +423,7 @@
               asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
               refgat,  bcsngat, &
               ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
-              ials, nbs, isnoalb, igl)
+              ials, nbs, isnoalb, igl, flx_skin_gat, relax_lake)
 !
 !       * calculation of other fields about to be scattered back.
 !

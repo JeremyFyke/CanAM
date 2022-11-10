@@ -269,7 +269,8 @@ save
 
   subroutine allocate_pak_arrays()
     use agcm_types_mod, only : options => phys_options
-    use phys_parm_defs, only : switch_gas_chem, switch_use_tke
+    use agcm_types_mod,  only : diag_options => phys_diag
+    
     implicit none
 
 #undef PHYARRDCL

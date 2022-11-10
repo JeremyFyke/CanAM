@@ -15,7 +15,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   iskip,phsrow,ishall,lsvchem, &
                   dct,dzo,dto,qlwc,scdn,ipam,  &
   ! Optional; used when gas-phase chemistry is active:
-                  aqfrac, chnrya, chnryb)
+                  aqfrac, chnrya, chnryb, switch_gas_chem)
 
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
@@ -52,7 +52,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only : jpwetr
-  use phys_parm_defs, only : switch_gas_chem
 
   implicit none
   real, intent(in) :: a
@@ -79,6 +78,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
   real, intent(in) :: tvfa

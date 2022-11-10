@@ -27,21 +27,21 @@ module rad_force2
 
   subroutine init_radforce_scenario(mynode)
   use psizes_19,      only : ilev, levrf, nrfp, max_sam
-  use phys_parm_defs, only : pp_radforce_scenario
   use agcm_types_mod, only : phys_options
+  use agcm_types_mod, only : phys_diag
   implicit none
 
   integer, intent(in) :: mynode
 
-  if (trim(pp_radforce_scenario) == '') then
+  if (trim(phys_diag%radforce_scenario) == '') then
      if (mynode == 0) then
         write(6, *) 'Radiative forcing switch is enabled without appropriate scenario set'
-        write(6, *) 'Please set pp_radforce_scenario to a proper string in PHYS_PARM namelist'
+        write(6, *) 'Please set radforce_scenario to a proper string in canam_settings namelist'
      end if
      call xit('AGCM:RF', -2)
   end if
 
-  rf_scenario = trim(pp_radforce_scenario)
+  rf_scenario = trim(phys_diag%radforce_scenario)
 
   ! Set number of radiative forcing perturbations employed
   select case (rf_scenario)
@@ -64,14 +64,14 @@ module rad_force2
   end if
 
   ! Enable the option to save radiative flux profiles
-  phys_options%rad_flux_profs = .true.
+  phys_diag%rad_flux_profs = .true.
 
   return
   end subroutine init_radforce_scenario
 
   subroutine set_radforce_trop_idx(mynode, lh)
   use psizes_19,      only : ilev
-  use phys_parm_defs, only : ap_radforce_trop_idx
+  use agcm_types_mod, only : phys_diag
   implicit none
 
   integer, intent(in) :: mynode
@@ -85,27 +85,27 @@ module rad_force2
   !---todo--- and/or a more realistic tropopause height may be used.
 
   !--- if trop_idx < 0 then the following conditional block will pick a level near 200mb.
-  if (ap_radforce_trop_idx < 0) then
+  if (phys_diag%radforce_trop_idx < 0) then
     !--- determine the level index closest to 200 mb
     !--- and use this as the tropopause height
-    ap_radforce_trop_idx = 0
+    phys_diag%radforce_trop_idx = 0
     do ii = 1,ilev
       if (lh(ii) <= 200 .and. lh(ii+1) >= 200) then
         if (abs(lh(ii)-200) < abs(200-lh(ii+1))) then
-          ap_radforce_trop_idx=ii
+          phys_diag%radforce_trop_idx=ii
         else
-          ap_radforce_trop_idx=ii+1
+          phys_diag%radforce_trop_idx=ii+1
         end if
         exit
       end if
     end do
-    if (ap_radforce_trop_idx == 0) then
+    if (phys_diag%radforce_trop_idx == 0) then
       write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
       call xit('GCM:RF',-1)
     end if
   end if
 
-  if (ap_radforce_trop_idx > 0) then
+  if (phys_diag%radforce_trop_idx > 0) then
     rf_adj=.true.
     rf_inst=.false.
   else
@@ -116,7 +116,7 @@ module rad_force2
   if (mynode == 0) then
     write(6,*)'======================================'
     write(6,*)'RF_SCENARIO :: ', rf_scenario
-    write(6,*)'TROP_IDX    :: ', ap_radforce_trop_idx
+    write(6,*)'TROP_IDX    :: ', phys_diag%radforce_trop_idx
     write(6,*)'RF_ADJ=',rf_adj,'   RF_INST=',rf_inst
     write(6,*)'======================================'
   end if

@@ -305,7 +305,7 @@
                     pregat, & ! used in lakes/oceans components ...
                     !
                     ! For gas-phase chemistry, if needed:
-                    vddprox, vdsfrox)
+                    vddprox, vdsfrox, phys_options%gas_chem)
                     !
   end if
 

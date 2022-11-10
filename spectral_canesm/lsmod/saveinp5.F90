@@ -13,8 +13,8 @@
   use comopen,          only : npgg, nuinv, nupr, nuacftem, nuxsfx, nu3hr
   use tracers_info_mod, only : ico2, itrinit, spc_tracers
   use tracers_defs_mod, only : itrvar
-  use phys_parm_defs,   only : switch_gas_chem, switch_use_tke
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,   only : phys_diag
   use radcons_mod,      only : rmco2
   implicit none
 !
@@ -121,10 +121,10 @@
   complex, intent(in),    dimension(rl) :: t !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(rl) :: es !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: trac !< Variable description\f$[units]\f$
-  complex, intent(inout), dimension(rl,ntraca) :: tracna !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(la) :: phis !< Variable description\f$[units]\f$
   !
+  real, intent(in), dimension(ip0j * ilev * ntracn,2) :: tracna !< Variable description\f$[units]\f$
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
@@ -294,7 +294,7 @@
                          nc4to8(" HRS"),lh(l),gll,wrks)
     end do
 
-    if (phys_options%qconsav) then
+    if (phys_diag%qconsav) then
        do l=1,ilev
               call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
                                    nc4to8("QWF0"),lh(l),gll,wrks)
@@ -303,7 +303,7 @@
        end do
     end if
   !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
        do l=1,ilev
         ! * Write the instantaneous chemical heating rates.
 
@@ -315,7 +315,7 @@
     !
     ! * tke fields.
     !
-    if (switch_use_tke) then
+    if (phys_options%use_tke) then
        do l=1,ilev
           call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
                                 nc4to8(" XLM"),lh(l),gll,wrks)
@@ -324,7 +324,7 @@
        end do
     end if
 
-    if (phys_options%xconsav) then
+    if (phys_diag%xconsav) then
        do n=1,ntrac
           call name2(nam,'W0',n)
           do l=1,ilev
@@ -340,7 +340,7 @@
        end do
     end if
 
-    if (phys_options%xtraconv) then
+    if (phys_diag%xtraconv) then
 
   !        do l=1,ilev
   !           call putgg(zdetpak(1,l),lon1,ilat,khem,npgg,k,nupr,
@@ -359,7 +359,7 @@
   end if
   if (lshf) then
     ! * save high-frequency fields on file nupr every isgg steps, if requested.
-    if (switch_use_tke) then
+    if (phys_options%use_tke) then
        k=kount
        do l=1,ilev
           call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &

@@ -5,7 +5,8 @@
 !
 subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
                     lsr, dt, ktr, s, sh, itrac, ntrac, disp, disc,       &
-                    dist, dises, disx, scrit, kfirst, klast, nfirst)
+                    dist, dises, disx, scrit, kfirst, klast, nfirst,     &
+                    switch_mam)
 
   !     * jan 12/07 - m.lazare/     new version for gcm15f:
   !     *             c.mclandress. correct laplacian diffusion
@@ -19,46 +20,24 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   !     * and moisture variable (es).
   !     * also tracer (x), when itrac>0.
   !
-  use phys_parm_defs, only : switch_mam
 
   implicit none
-  real :: a
-  real :: amp
-  real :: des
   real, intent(inout) :: disc
   real, intent(inout) :: dises
   real, intent(inout) :: disp
   real, intent(inout) :: dist
   real, intent(inout) :: disx
-  real :: dsc
-  real :: dsp
-  real :: dst
-  real :: dsx
-  real, intent(inout) :: dt
-  real :: fact
-  real :: fns
-  real :: fnstar
-  real :: fr
-  integer :: icount
-  integer :: idel4
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: k
-  integer :: kl
-  integer :: kr
-  integer, intent(inout) :: ktr
-  integer :: l
-  integer, intent(inout) :: la
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(inout) :: lm
-  integer, intent(inout) :: lmtotal
-  integer :: m
-  integer :: ms
-  integer :: n
-  integer :: nsmin
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: sc
-  real, intent(inout) :: scrit
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: ktr
+  integer, intent(in) :: la
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: switch_mam
+  real, intent(in) :: dt
+  real, intent(in) :: scrit
 
   integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(lm) :: kfirst !< Variable description\f$[units]\f$
@@ -75,6 +54,29 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
   complex, intent(inout) :: x(la,ilev,ntrac) !< Variable \f$[units]\f$
 
+  real :: a
+  real :: amp
+  real :: des
+  real :: dsc
+  real :: dsp
+  real :: dst
+  real :: dsx
+  real :: fact
+  real :: fns
+  real :: fnstar
+  real :: fr
+  integer :: icount
+  integer :: idel4
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: l
+  integer :: m
+  integer :: ms
+  integer :: n
+  integer :: nsmin
+  real :: sc
+  !
   ! IDEL4 controls whether Laplacian (idel4=0) or DEL4 diffusion is applied.
   data idel4 /0/
 
@@ -196,7 +198,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   end if
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hdifus6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

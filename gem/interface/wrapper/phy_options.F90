@@ -15,8 +15,6 @@
 !-------------------------------------- LICENCE END ---------------------------
 module phy_options
    use, intrinsic :: iso_fortran_env, only: INT64
-   use times_mod, only : incd
-   use intervals, only : icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
    implicit none
    public
    save
@@ -122,65 +120,9 @@ module phy_options
    !
    ! * CanAM options  and settings
    !
-
-   !# physics nml vars
-   integer, save, public           :: iocean = 0
-   namelist /physics_cfgs/ iocean
-   namelist /physics_cfgs_p/ iocean
-   integer, save, public           :: icemod = 0
-   namelist /physics_cfgs/ icemod
-   namelist /physics_cfgs_p/ icemod
-   integer, save, public           :: itrac = 1
-   namelist /physics_cfgs/ itrac
-   namelist /physics_cfgs_p/ itrac
-!
-   logical, save, public           :: envelop = .true.
-   namelist /physics_cfgs/ envelop
-   namelist /physics_cfgs_p/ envelop
-!
-   real,    save, public           :: qmin = 1.0e-10
-   namelist /physics_cfgs/ qmin
-   namelist /physics_cfgs_p/ qmin
-
-     !--- Maximum number of user-defined tracers' attributes
-   integer, parameter :: max_ntrac_nml = 512
-
-   !--- Strings of user-defined tracers' attributes
-! Each tracer attribute line is specified as a string of a comma-separated list of key-value pair,
-! with the following key names;
-   ! --- Name     ! 4-Character Tracer short name
-   ! --- ADV      ! Integer flag to indicate if tracer is advected (1/0)
-   ! --- PHS      ! Integer flag to indicate if physics is applied to the tracer (1/0)
-   ! --- SRF      ! Integer flag to indicate availability of surface fluxes; chem tracers have special flags -1 and -2
-   ! --- WET      ! Integer flag to indicate if tracer undergoes wet deposition
-   ! --- DRY      ! Integer flag to indicate if tracer undergoes dry deposition
-   ! --- CCH      ! Integer flag for convective chemistry
-   ! --- ICFLAG   ! Integer flag to indicate if initial conditions are available for the tracer
-   ! --- XREF     ! Real-valued ...
-   ! --- XPOW     ! Real-valued ...
-   ! --- MW       ! Real-valued tracer's molecular weight
-   character(len=128), dimension(max_ntrac_nml) :: tracers_inp_list = ""
-   ! Functional forms of moisture and tracers hybrid variables as q, qhyb, sl3d or slqb.
-   character(len=4) :: moistc  = "   Q"
-   character(len=4) :: itrvarc = "   Q"
-   !  Monotonicity option for tracers dynamical advection
-   character(len=4) :: tr_monot = "CLIP"
-   !  Mass conservation option for tracers dynamical advection
-   character(len=4) :: tr_massc = "NIL "
-   !  Horizontal advection option for tracers dynamical advection
-   logical :: tr_hzd = .true.
-   !  Minimum concentration for all tracers
-   real :: tr_min = 1.0e-30
-   !-------------------------------------------------------------
-   !--- Set up namelists to hold tracers list and correction parameters
-   !-------------------------------------------------------------
-   namelist /tracer_config/ tracers_inp_list, moistc, itrvarc, tr_monot, tr_massc, tr_hzd, tr_min
-
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------
-   ! Logical to control CanAM-GEM-MACH
-   logical           :: canam_mach_l = .false.
    ! Logical to indicate if model execution is an initialization run
    logical           :: canam_init_run_l = .true.
    ! CanAM run starting date (YYYYMMDD.HHMMSS)
@@ -191,8 +133,7 @@ module phy_options
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
-   namelist /canam_gem_cfgs/ incd, icsw, iclw, isbeg, isgg, ishf, israd, issp, istr
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, canam_mach_l, zt, zu
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu
 
  contains
 

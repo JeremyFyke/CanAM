@@ -17,8 +17,8 @@
   use sdparm,           only : yna
   use tileinfo_mod,     only : iosic, iowat, iulak, irlic, irlwt
   use chem_params_mod,  only : nchdg, nvdep, nwflx
-  use phys_parm_defs,   only : switch_gas_chem, switch_use_tke
   use agcm_types_mod,   only : phys_options
+  use agcm_types_mod,   only : phys_diag
 
   implicit none
 
@@ -44,7 +44,6 @@
   complex, intent(inout), dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la) :: phis !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: trac !< Variable description\f$[units]\f$
-  complex, intent(inout), dimension(rl,ntraca) :: tracna !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: pm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: cm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: tm !< Variable description\f$[units]\f$
@@ -52,6 +51,7 @@
   complex, intent(inout), dimension(la) :: psm !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl,ntraca) :: tracm !< Variable description\f$[units]\f$
   !
+  real, intent(out), dimension(ip0j * ilev * ntracn,2) :: tracna !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilev)        :: qsrcratl
   real, intent(out), dimension(ilev, ntrac) :: xsrcratl
   !
@@ -100,8 +100,8 @@
   ! * Initialize tracer fields about to be read.
   ! * Then read from start file if not using surface input.
   !
-  call putzero(trac,la*2*ilev*ntraca)
-  call putzero(tracna,ip0j*ilev*ntracn*2)
+  trac = 0.0
+  tracna = 0.0
   if (itrinit /= 0) then
     if (ntraca > 0)  then
       call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
@@ -118,9 +118,7 @@
     !
     ! * Copy inp time  level into inm time level
     !
-    do ii = 1, ip0j*ilev*ntracn
-      tracna(ii,inm) = tracna(ii,inp)
-    end do
+    tracna(:, inm) = tracna(:, inp)
   end if
 
   qsrcrat = 1.
@@ -668,7 +666,7 @@
   !
   ! * TKE.
   !
-  if (switch_use_tke) then
+  if (phys_options%use_tke) then
      tkempak=0.
      xlmpak=0.
      svarpak=0.
@@ -802,7 +800,7 @@
         call pkzeros2(rimbpak(1,1,isf),ijpak,ilev)
         call pkzeros2(ricbpak(1,1,isf),ijpak,ilev)
       end do
-      if (phys_options%radforce) then
+      if (phys_diag%radforce) then
          call pkzeros2(sulipak,ijpak,ilev)
          call pkzeros2(rsuipak,ijpak,ilev)
          call pkzeros2(vsuipak,ijpak,ilev)
@@ -821,7 +819,7 @@
       end if
     end if
 
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       call pkzeros2 (wflxpak, ijpak,  nwflx)
       call pkzeros2 (vddppak, ijpak,  nvdep)
       call pkzeros2 (elnipak, ijpak,      1)

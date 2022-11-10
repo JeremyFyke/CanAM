@@ -7,7 +7,7 @@ subroutine calcw (wj, omegj, &
                         dj, uj, vj, tj, pslmj, psthj, psj, &
                         sgj, dsgj, dshj, dlnsgj, &
                         a1sgj, b1sgj, a2sgj, b2sgj, db, &
-                        ilev, ilg, il1, il2)
+                        ilev, ilg, ilgp, il1, il2)
   !
   !     * sep 07/2009 - m.lazare. new routine for gcm15i.
   !
@@ -17,24 +17,25 @@ subroutine calcw (wj, omegj, &
   use phys_consts, only : grav, rgas
   implicit none
   !
-  integer, intent(inout) :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgp  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * output fields:
   !
-  real, intent(inout), dimension(ilg,ilev) :: wj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: omegj !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: wj !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: omegj !< Variable description\f$[units]\f$
   !
   !     * primary input fields:
   !
-  real, intent(in), dimension(ilg,ilev) :: dj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: tj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: uj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: vj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pslmj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: psthj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: dj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: tj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: uj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: vj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp) :: pslmj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp) :: psthj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$
   !
   !     * vertical discretization input fields:

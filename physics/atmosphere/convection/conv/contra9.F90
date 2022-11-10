@@ -12,7 +12,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     c0fac,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
   ! Additional optional signature variables for gas-phase chemistry:
-                    chnrya, chnryb, irnpos)
+                    chnrya, chnryb, irnpos, switch_gas_chem)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
   !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
@@ -62,7 +62,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !-----------------------------------------------------------------------
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
-  use phys_parm_defs, only : switch_gas_chem
   use chem_params_mod, only: jpwetr
 
   implicit none
@@ -84,6 +83,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: rog
   !
   logical, intent(in) :: lstag  !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$

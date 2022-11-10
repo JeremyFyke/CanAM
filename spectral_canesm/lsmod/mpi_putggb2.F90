@@ -1,5 +1,3 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -24,59 +22,48 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   use com_cpl, only: send_fld
 
   implicit none
-  integer :: i
-  integer :: igrid
-  integer :: ij
-  integer :: ilg
   integer, intent(in) :: ilg1  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: ioff
-  integer :: j
-  integer :: kfld
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: name
   integer, intent(in) :: nf
+  integer, intent(in) :: npgg
+  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilat !<
+
+  real, intent(in) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
+  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
+  integer :: i
+  integer :: igrid
+  integer :: ij
+  integer :: ilg
+  integer :: ioff
+  integer :: j
+  integer :: kfld
   integer :: nlatx
   integer :: npack
-  integer, intent(in) :: npgg
   integer :: nc4to8
 
   include 'mpif.h'
-  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
 
 #include "coupling_h.h"
-#if defined use_canam_32bit
-integer*4, intent(in) :: ilat !<
-integer*4 :: lonsl !<
-integer*4 :: nlat !<
-integer*4 :: ilev !<
-integer*4 :: levs !<
-integer*4 :: lrlmt !<
-integer*4 :: icoord !<
-integer*4 :: lay !<
-real*4 :: ptoit !<
-#else
-integer, intent(in) :: ilat !<
-integer :: lonsl !<
-integer :: nlat !<
-integer :: ilev !<
-integer :: levs !<
-integer :: lrlmt !<
-integer :: icoord !<
-integer :: lay !<
-real :: ptoit !<
-#endif
+  integer*4 :: lonsl !<
+  integer*4 :: nlat !<
+  integer*4 :: ilev !<
+  integer*4 :: levs !<
+  integer*4 :: lrlmt !<
+  integer*4 :: icoord !<
+  integer*4 :: lay !<
+  real*4 :: ptoit !<
   common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode
 
-  real, intent(in) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
-  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf !<
 
-  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -124,15 +111,9 @@ real :: ptoit !<
   !
   if (nnode  > 1) then
     gbuf => xpak(1:ilg1*nlat)
-#if defined use_canam_32bit
-          call wrap_gather(gll   , sz,            mpi_double_precision, &
-                      gbuf  , sz,            mpi_double_precision, &
-                      master, agcm_commwrld, ierr)
-#else
-          call wrap_gather(gll   , sz,            my_real_type, &
-                      gbuf  , sz,            my_real_type, &
-                      master, agcm_commwrld, ierr)
-#endif
+    call wrap_gather(gll   , sz,            mpi_double_precision, &
+                     gbuf  , sz,            mpi_double_precision, &
+                     master, agcm_commwrld, ierr)
   else
     gbuf => gll
   end if
@@ -149,7 +130,7 @@ real :: ptoit !<
   end if
   return
   !---------------------------------------------------------------------
-end
+end subroutine mpi_putggb2
 
 subroutine cgtorg_cpl(pako,paki,lon1,ilat)
 
@@ -161,8 +142,11 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   !     * this routine is the opposite operation of "RGTOCG".
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
+  integer, intent(in) :: lon1
+  real, intent(inout) :: pako(lon1,ilat) !<
+  real, intent(in) :: paki(lon1*ilat) !<
+  integer :: i
   integer :: ilath
   integer :: ilatq
   integer :: j
@@ -170,11 +154,8 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   integer :: jnp
   integer :: jse
   integer :: jsp
-  integer, intent(in) :: lon1
   integer :: ni
   !
-  real, intent(inout) :: pako(lon1,ilat) !<
-  real, intent(in) :: paki(lon1*ilat) !<
   !==================================================================
   ni=0
   if (mod(ilat,4)/=0) call                    xit('CGTORG_CPL',-1)
@@ -208,7 +189,7 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   end do
   !
   return
-end
+end subroutine cgtorg_cpl
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

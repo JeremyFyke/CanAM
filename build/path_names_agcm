@@ -249,6 +249,7 @@
 ../physics/atmosphere/radiation/rad/dustaerop.F90
 ../physics/atmosphere/radiation/radforce/ghg_scenario3.F90
 ../physics/atmosphere/radiation/radforce/tsint.F90
+../physics/atmosphere/radiation/strat_aerosol_optics.F90
 ../physics/radiation.F90
 ../physics/atmosphere/clouds/isccp_simulator/gser.f
 ../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
@@ -513,16 +514,13 @@
 ../spectral_canesm/lsmod/agcm_phys_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
-../spectral_canesm/lsmod/pack10.h
 ../spectral_canesm/lsmod/wrap_gather.F90
 ../spectral_canesm/lsmod/saveinp5.F90
 ../spectral_canesm/lsmod/canam.F90
 ../spectral_canesm/lsmod/zeroacc4.F90
 ../spectral_canesm/lsmod/emissions_data_doc.h
-../spectral_canesm/lsmod/tracers_defs_mod.F90
 ../spectral_canesm/lsmod/spec_bwd_xfer2.F90
 ../spectral_canesm/lsmod/read_chem_forcings.F90
-../spectral_canesm/lsmod/trinfo.F90
 ../spectral_canesm/lsmod/restart_ctem.F90
 ../spectral_canesm/lsmod/read_ghg_timeseries.F90
 ../spectral_canesm/lsmod/dyncal4d.F90
@@ -540,6 +538,7 @@
 ../spectral_canesm/lsmod/ctem_mpi_putfld.F90
 ../spectral_canesm/lsmod/compak.F90
 ../spectral_canesm/lsmod/read_solar_variability.F90
+../spectral_canesm/modl/compute_geom.F90
 ../spectral_canesm/modl/radflab.F90
 ../spectral_canesm/modl/bascalx.F90
 ../spectral_canesm/modl/sptemp.F90
@@ -580,7 +579,6 @@
 ../spectral_canesm/modl/nouvalp.F90
 ../spectral_canesm/modl/nouval3.F90
 ../spectral_canesm/modl/write_station_info.F90
-../spectral_canesm/modl/scadr15.F90
 ../spectral_canesm/modl/interp_specified_anncycle_co2.F90
 ../spectral_canesm/modl/vraima3.F90
 ../spectral_canesm/modl/tf2.F90
@@ -607,7 +605,6 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
 ../glue/phys_arrays.inc
-../glue/config_phys_from_macros.inc
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90
@@ -623,6 +620,8 @@
 ../glue/init_phys_parm.F90
 ../glue/phys_cosp_itf.F90
 ../glue/ghgts_defs.F90
+../glue/tracers_defs_mod.F90
+../glue/trinfo.F90
 ../glue/phys_tracers_init.F90
 ../glue/tracers_info_mod.F90
 ../glue/sfc_tileinfo.F90

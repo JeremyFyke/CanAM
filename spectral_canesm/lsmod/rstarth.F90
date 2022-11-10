@@ -216,6 +216,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   !
   use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,  only : phys_diag  
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
@@ -223,7 +224,6 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
   use tracers_defs_mod, only: itrlvf, itrlvs
-  use phys_parm_defs,   only: switch_gas_chem, switch_use_tke
 
   use compar
   use sdparm
@@ -929,7 +929,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       go to 500
     end if
 
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
         if (.not.ok )  then
@@ -1769,7 +1769,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        end if
     end if
 !
-    if (phys_options%pla .and. phys_options%pfrc) then
+    if (phys_options%pla .and. phys_diag%pfrc) then
        call fbuffin (-lu,lwrk,-8,kk,klen)
        if (kk>=0) then
          ibufbad=lwrk(3)
@@ -2106,7 +2106,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     end if
 ! end conditional on PLA and PFRC Physics options
 !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
     ! Read gas-phase tracers
 
       do n=1,nsfcem
@@ -2264,7 +2264,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
           go to 500
         endif
       enddo
-    endif     ! end conditional on switch_gas_chem
+    endif     ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
@@ -3652,7 +3652,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
            privpak=yna
            rimbpak=0.
            ricbpak=0.
-           if (phys_options%radforce) then
+           if (phys_diag%radforce) then
              sulipak=0.
              rsuipak=0.
              vsuipak=0.
@@ -4050,7 +4050,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
            go to 500
          end if
        end do
-       if (phys_options%radforce) then
+       if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call rpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
           if (.not.ok) then
@@ -4663,7 +4663,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     ntl4=ntld*4
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -5023,7 +5023,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        end if
     end if
 
-    if (phys_options%pla .and. phys_options%pfrc) then
+    if (phys_options%pla .and. phys_diag%pfrc) then
        ibuf(3) = nc4to8("BCDK")
        call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -5145,7 +5145,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        call wpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
     end if
     !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
@@ -5225,7 +5225,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
         ibuf(3) = nam
         call wpkphs4 (lu,chlspak, 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
-    endif   ! end conditional on switch_gas_chem
+    endif   ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call wpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -5965,7 +5965,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          call wpkphs4(lu,ricbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
                                                    ilev,lev,lh)
        end do
-       if (phys_options%radforce) then
+       if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call wpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 

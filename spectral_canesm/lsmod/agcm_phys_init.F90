@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
  subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp
+  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, mcica
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
   use io_labels,         only : lh
   use intervals,         only : icsw
   use compak,            only : kthpal
-  use phys_parm_defs,    only : ap_radforce_trop_idx, switch_gas_chem, switch_scheme_nogwd
   use em_scenarios_defs, only : interp_ghgts
   use rad_force2,        only : set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
@@ -58,8 +58,8 @@
         call xit('GCM_PHYS_INIT', -2)
      end if
   end if
-
-  if (phys_options%radforce) then
+  !
+  if (phys_diag%radforce) then
 
      call set_radforce_trop_idx(mynode, lh)
      !--- initialize the tropopause height index array kthpal
@@ -67,7 +67,7 @@
      !--- closest to the tropopause. setting kthpal(:)==0 will result
      !--- in instantaneous radiative forcing while any kthpal(:)/=0
      !--- implies adjusted radiative forcing.
-     kthpal(:) = ap_radforce_trop_idx
+     kthpal(:) = phys_diag%radforce_trop_idx
 
   end if
   !
@@ -98,20 +98,20 @@
       call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
   end if
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
 
     ! * Read in the first photolysis rate look-up table.
-    write(6,*) "gcm18: reading albedo-independent J-table from unit", nujtab1
+    write(6,*) "agcm_phys_init: reading albedo-independent J-table from unit", nujtab1
     read(nujtab1) jp1, jp2, jp3, jp4
     itjtab = abs(jp1-jpnjt1) + abs(jp2-jpntpl) + abs(jp3-jpntsza) &
            + abs(jp4-jpntoz)
-    write(6,*) "gcm18: incoming jtable dimensions:"
+    write(6,*) "agcm_phys_init: incoming jtable dimensions:"
     write(6,*) jp1, jp2, jp3, jp4
-    write(6,*) "gcm18: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
+    write(6,*) "agcm_phys_init: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
     write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
 ! To do: a XIT call would be better here
     if (itjtab /= 0) then
-      stop "gcm18 gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
+      stop "agcm_phys_init gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
     endif
 
     ! Read in the ancillary information from the table
@@ -122,7 +122,7 @@
     read(nujtab1) (qpref(ii),ii=1,jpntpl)
 
     if (mynode == 0) then
-      write(6,*) "gcm18 gas-chem: A) Read from look-up table 1:"
+      write(6,*) "agcm_phys_init gas-chem: A) Read from look-up table 1:"
       write(6,*) "                   jpidx1 indices"
       write(6,'(19i8)') (jpidx1(ii),ii=1,jpnjt1)
       write(6,*) "                   SZA (qzenang)"
@@ -135,10 +135,10 @@
 
     ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
     if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
-      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
+      write(6,*) "agcm_phys_init gas-chem: bad ordering of vertical levels in J-tables"
       write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
       write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
-      stop "gcm18: stopping"
+      stop "agcm_phys_init: stopping"
     endif
 
     do ll = 1, jpntoz
@@ -146,20 +146,22 @@
         read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
       enddo
     enddo
-    if (mynode==0) write(6,*) "gcm18 gas-chem: rjvtab1", rjvtab1(1,2,3,4)
+    if (mynode==0) then
+      write(6,*) "agcm_phys_init gas-chem: rjvtab1", rjvtab1(1,2,3,4)
+    endif
 
     ! Read in the rates dependent on surface albedo (second table)
-    write(6,*) "gcm18: reading albedo-dependent J-table from unit", nujtab2
+    write(6,*) "agcm_phys_init: reading albedo-dependent J-table from unit", nujtab2
     read(nujtab2) jp1, jp2, jp3, jp4, jp5
     itjtab = abs(jp1-jpnjt2) + abs(jp2-jpntpl)        &
            + abs(jp3-jpntsza) + abs(jp4-jpntoz) + abs(jp5-jpnalb)
-    write(6,*) "gcm18 gas-chem: incoming jtable dimensions:"
+    write(6,*) "agcm_phys_init gas-chem: incoming jtable dimensions:"
     write(6,*) jp1, jp2, jp3, jp4, jp5
-    write(6,*) "gcm18: compare to jpntjv, jpntpl, jpntsza, jpntoz, jpnalb:"
+    write(6,*) "agcm_phys_init: compare to jpntjv, jpntpl, jpntsza, jpntoz, jpnalb:"
     write(6,*) jpnjt2, jpntpl, jpntsza, jpntoz, jpnalb
 
     if (itjtab /= 0) then
-      stop "gcm18 gas-chem: B) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
+      stop "agcm_phys_init gas-chem: B) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
     endif
 
     ! Read in the ancillary information from the table
@@ -171,7 +173,7 @@
     read(nujtab2) (qpref(ii),ii=1,jpntpl)
 
     if (mynode == 0) then
-      write(6,*) "gcm18 gas-chem: B) Read in from look-up table 2:"
+      write(6,*) "agcm_phys_init gas-chem: B) Read in from look-up table 2:"
       write(6,*) "                   jpidx2 indices"
       write(6,'(22i8)') (jpidx2(ii),ii=1,jpnjt2)
       write(6,*) "                   SZA (qzenang)"
@@ -186,10 +188,10 @@
 
     ! Check that vertical levels run from the ground (k=1) to the top (k=jpntpl)
     if (qo3c(1) < qo3c(jpntpl) .or. qpref(1) < qpref(jpntpl)) then
-      write(6,*) "gcm18 gas-chem: bad ordering of vertical levels in J-tables"
+      write(6,*) "agcm_phys_init gas-chem: bad ordering of vertical levels in J-tables"
       write(6,*) "pressure:",  qpref(1),qpref(jpntpl)
       write(6,*) "ozone column", qo3c(1),qo3c(jpntpl)
-      stop "gcm18: stopping"
+      stop "agcm_phys_init: stopping"
     endif
 
     do mm = 1, jpnalb
@@ -199,20 +201,22 @@
         enddo
       enddo
     enddo
-    if (mynode==0) write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,5)
+    if (mynode==0) then
+      write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
+    endif
     !
-  endif  ! end conditional on switch_gas_chem
+  endif  ! end conditional on phys_options%gas_chem
   !
   !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  if (phys_options%use_mcica .or. phys_options%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 ! jnsc add call to read xcw
       call calc_xcw_data()
   end if
 
   icosp=0
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if
@@ -250,10 +254,10 @@
   end if
 
   if (phys_options%mam) then
-  ! Character string "switch_scheme_nogwd" gives the choice of non-orographic
+  ! Character string "scheme_nogwd" gives the choice of non-orographic
   ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-      write(6,*) "gcm18: choice of non-oro GWD scheme is ",trim(switch_scheme_nogwd)
+     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
       !
       call mamrad_init3(sg, ptoit, co2_ppm)
   end if
@@ -264,4 +268,4 @@
 
   return
  end subroutine agcm_phys_init
-!> \file
+ !> \file

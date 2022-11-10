@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
+subroutine vraimap (vtg, utg, ilg, lon, ilev, cosj, a)
   !
   !     * aug 20/2003 - m.lazare. convert wind tendencies from real :: to
   !     *                         "IMAGINARY" prior to conversion to
@@ -18,16 +18,14 @@ subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
   !     * circulation model" FOR REFERENCE).
   !
   implicit none
-  real, intent(inout) :: a
-  integer :: i
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: lon
+  real, intent(in) :: a
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lon
 
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(lon) :: cosj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -41,6 +39,8 @@ subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
 
   !-------------------------------------------------------------------
   do l=1,ilev
@@ -52,7 +52,7 @@ subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine vraimap
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

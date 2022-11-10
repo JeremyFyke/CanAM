@@ -17,8 +17,8 @@
                          il1, il2, lev, dtadv, ipam, saverad)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
+  use agcm_types_mod, only : phys_diag
   use psizes_19,      only : ilg, ilev, ntrac
-  use phys_parm_defs, only : switch_use_tke
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -111,19 +111,19 @@
 ! Initilize to zero "right-hand side" terms that are sampled instantaneously.
 ! It is possible that they will not be computed unless the correct tendencies options
 ! are set which will cause problems for accumulation of these variables.
-  if (phys_options%tprhsc) then
+  if (phys_diag%tprhsc) then
       tprow(il1:il2, 1:ilev) = throw(il1:il2, 1:ilev)
   else
       tprow(il1:il2, 1:ilev) = 0.0
   end if
 !
-  if (phys_options%qprhsc) then
+  if (phys_diag%qprhsc) then
       qprow(il1:il2, 1:ilev) =  qrow(il1:il2, 1:ilev)
   else
       qprow(il1:il2, 1:ilev) = 0.0
   end if
 !
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
       icosp = 1
 ! zero work arrays
       do jk=1,ilev
@@ -139,13 +139,13 @@
   end if
 
 ! TKE scheme's mixing length
-  if (switch_use_tke) xlmrox = pa%xlmrow
+  if (phys_options%use_tke) xlmrox = pa%xlmrow
 
   if (phys_options%pla) then
 !
 !     * overwrite emiprically-based cdnc by results from pla calculations.
 !
-     if (phys_options%pfrc .and. phys_options%cdncfrc) then
+     if (phys_diag%pfrc .and. phys_diag%cdncfrc) then
         zcdn=max(pa%zcdnfrow,1.e+06)
      else
         zcdn=max(pa%zcdnrow,1.e+06)
@@ -169,9 +169,10 @@
               aggrox, autrox, cndrox, deprox,                      &
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
-              sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn)
+              sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
+              phys_options%use_tke)
 
-  if (phys_options%canam_mach .or. phys_options%xtrals) then
+  if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev
         do il=il1,il2
            pa%rainrol(il,jk) = rainrox(il,jk)
@@ -180,7 +181,7 @@
      enddo
   end if
 
-  if (phys_options%canam_mach) then
+  if (phys_diag%canam_mach) then
      do jk = 1, ilev
         do il = il1, il2
            pa%cndrol(il,jk) = cndrox(il,jk)
@@ -189,7 +190,7 @@
      end do
   end if
 !
-  if (phys_options%xtrals) then
+  if (phys_diag%xtrals) then
 !
 !     * accumulate into diagnostic output arrays.
 !
@@ -237,10 +238,10 @@
     do il = il1, il2
       dtodt = (throw(il,jk)-tprow(il,jk))*rcdt
       dqodt = ( qrow(il,jk)-qprow(il,jk))*rcdt
-      if (phys_options%tprhsc) then
+      if (phys_diag%tprhsc) then
          pa%ttpprow(il,jk) = pa%ttpprow(il,jk) + dtodt*saverad
       end if
-      if (phys_options%qprhsc) then
+      if (phys_diag%qprhsc) then
           pa%qtpprow(il,jk) = pa%qtpprow(il,jk) + dqodt*saverad
       end if
       pa%ttpprol(il,jk) = dtodt

@@ -453,16 +453,14 @@ program canam
     !
     call mpi_comm_rank (mpi_comm_world, me, ierr)
     call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
-    !
-    ! initialize common coupler parameters
-    ! - CSS: it would make more sense to call this in 'coupler_atm_init' but
-    !        the horizontal grid sizes are needed to use "define_group"
-    call init_common_coupler_parameters()
 
     call define_group('atm', agcm_commwrld, group_member=member)
     coupler=cpl_master
     atmos=atm_master
-    ocean=ocn_master
+!    ocean=ocn_master
+    !
+    ! initialize common coupler parameters
+    call init_common_coupler_parameters()
 #endif
 
 #if defined with_MPI_ || defined with_COUPLED_
@@ -478,10 +476,10 @@ program canam
   call open_modl_namelists(phys_parm_iu, inline_diag_iu)
   !
   ! * Initialize Physics configuration options
-  call phys_config%initialize(phys_parm_iu, inline_diag_iu, mynode)
+  call phys_config%initialize(canam_settings_iu, mynode)
   !
   ! * Initialize the driving AGCM model configuration options
-  call agcm_config%initialize()
+  call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
   call read_phys_namelists(mynode, machine, phys_parm_iu)
@@ -565,15 +563,15 @@ program canam
   ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   use psizes_19
   use agcm_config_mod, only : agcm_options
-  use agcm_types_mod,  only : phys_options, phys_diag
+  use agcm_types_mod,  only : phys_options
+  use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
-  use core_arrays_mod !, only : id, ie, ir, ixd, ixp, core_arrays_indices_init
+  use core_arrays_mod
   use compak
   use intervals
-  use cosp_defs
   use solvar
   use rad_force2,  only : init_radforce_scenario
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
@@ -597,7 +595,7 @@ program canam
   use tracers_info_mod,  only : spc_tracers, ico2, itraflx, itrinit, indxa, indxna, &
                                 co2_xsfxcorr, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp, &
                                 xsrcrm1, qsrcrm1
-  use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar, &
+  use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar, moistc, itrvarc, &
                               ! tracer correction parameters
                                reset_tracer_at_kount, &
                                reset_tracer_corr, reset_xsfx_corr
@@ -620,9 +618,7 @@ program canam
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
   real :: day
-  real :: delta_lon
   real :: deltc
-  real :: djpak
   real :: dofiltr
   real :: dt
   real :: dzg
@@ -660,7 +656,6 @@ program canam
   integer :: ioff
   integer :: ioffz
   integer :: ios
-  integer :: iother
   integer :: ipio
   integer :: isptr
   integer :: isulf
@@ -683,10 +678,6 @@ program canam
   integer :: ksteps
   integer :: ktr
   integer :: l
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
   integer :: lev
   integer :: levspec
   integer :: lon1
@@ -712,8 +703,6 @@ program canam
   integer :: newunit
   integer :: nl
   integer :: nl2
-  integer :: nlath
-  integer :: nlathd
   integer :: nlev
   integer :: nlevi
   integer :: nlevo1
@@ -728,7 +717,6 @@ program canam
   real :: psref
   real :: ptmin
   real :: qfsot
-  real :: r2d
   real :: ratio
   real :: rhoice
   real :: rhow
@@ -743,7 +731,6 @@ program canam
   real :: tref
   real :: twodti
   real :: txlco2
-  real :: wlxaccum
   integer :: chksum_file_unit !<
 
 #ifdef with_COUPLED_
@@ -879,10 +866,6 @@ program canam
   real, dimension(ilev) :: bh
   real, dimension(ilev) :: db
   real, dimension(ilev) :: d2b
-  common /vertcd/ sgb, shb, sg , sh
-  common /vertcd/ acg, bcg, ach, bch
-  common /vertcd/ ag , ah , bg , bh
-  common /vertcd/ db , d2b
   !
   !====================================================================
   !     * transforms and implicit arrays.  alp=(la+lm), ai=(nsmax*ilev)
@@ -945,10 +928,6 @@ program canam
   real, pointer :: fourp1m(:,:,:,:) !<
   real, pointer , dimension(:) :: sbuf !<
 #endif
-  !
-  !     * dynamic memory pointers for scratch array "SC".
-  !
-  real, allocatable, dimension(:) :: sc !<
 
   complex    :: pm    (rl) !<
   complex    :: cm    (rl) !<
@@ -1169,49 +1148,15 @@ program canam
   !
   !     * gaussian fields (physics grid).
   !
-  !     * these are complete sets.
+  real*8 :: sla   (nlat) !<
+  real*8 :: wla   (nlat) !<
+  real*8 :: wocsla(nlat) !<
   !
-  type gaus_t
-    sequence
-    real*8 :: sla   (nlat) !<
-    real*8 :: cla   (nlat) !<
-    real*8 :: wla   (nlat) !<
-    real*8 :: wocsla(nlat) !<
-    real*8 :: radla (nlat) !<
-    !
-    real*8 :: slda   (nlatd) !<
-    real*8 :: clda   (nlatd) !<
-    real*8 :: wlda   (nlatd) !<
-    real*8 :: wocslda(nlatd) !<
-    real*8 :: radlda (nlatd) !<
-    !
-    real*8 :: slx   (nlat) !<
-    real*8 :: clx   (nlat) !<
-    real*8 :: wlx   (nlat) !<
-    real*8 :: wocslx(nlat) !<
-    real*8 :: radlx (nlat) !<
-    !
-    !     * these are defined locally on each node.
-    !
-    real*8 :: sl   (nlatj,ntask_tp) !<
-    real*8 :: cl   (nlatj,ntask_tp) !<
-    real*8 :: wl   (nlatj,ntask_tp) !<
-    real*8 :: wocsl(nlatj,ntask_tp) !<
-    real*8 :: radl (nlatj,ntask_tp) !<
-    !
-    real*8 :: sld   (nlatjd,ntask_td) !<
-    real*8 :: cld   (nlatjd,ntask_td) !<
-    real*8 :: wld   (nlatjd,ntask_td) !<
-    real*8 :: wocsld(nlatjd,ntask_td) !<
-    real*8 :: radld (nlatjd,ntask_td) !<
-
-    real*8 :: radbu (nlatj,ntask_tp) !<
-    real*8 :: radbd (nlatj,ntask_tp) !<
-    real*8 :: radbxu(nlat)           !<
-    real*8 :: radbxd(nlat)           !<
-    real*8 :: radbx (nlat + 1)       !<
-  end type gaus_t
-  type(gaus_t) :: gaus
+  real*8 :: slda   (nlatd) !<
+  real*8 :: wlda   (nlatd) !<
+  real*8 :: wocslda(nlatd) !<
+  !
+  real*8 :: cld   (nlatjd,ntask_td) !<
   !
   !     * complex :: spectral arrays.
   !
@@ -1239,15 +1184,12 @@ program canam
   !     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
   !     * part of the transform process.
   !
-  !     * "WRKT" is work space used in swapping routines.
-  !
   complex, dimension(3 * ilev + levs + 1 + ntraca * ilev,la) :: spec1 !<
   complex, dimension(2 * ilev,la)                            :: spec2 !<
-  complex, dimension((la + 1) * (3 * ilev + levs + 2 + ntraca * ilev)) :: wrkt !<
   !
   !     * tracna - two time-level storage of non-advected tracers on the grid.
   !
-  real, dimension(ip0j * ilev * ntracn + 1,2) :: tracna
+  real, dimension(ip0j * ilev * ntracn,2) :: tracna
   !
   !     * Trigo. func. for vfft.
   !
@@ -1256,14 +1198,10 @@ program canam
   real,    dimension(ilgsl)  :: trigs
   real,    dimension(ilgsld) :: trigsd
   !
-  !     * envelop indicates whether envelope orography field is to be used
-  !     *         (should always be true, since old gravity wave drag
-  !     *          scheme has been removed !).
   !     * idiv controls use of t=0 divergence.
   !     * fp,...,fs are time filter coefficients.
   !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
   !
-  logical :: envelop !<
   logical :: lsemon !<
   logical :: lsinst_extragwd !<
   logical :: ltf2 !<
@@ -1305,10 +1243,7 @@ program canam
   logical :: lrcm !<
   common /model/  lrcm
   !
-  integer :: iocean
-  integer :: icemod
   integer :: itrac
-  common/ioption/ iocean,icemod,itrac
   !
   integer :: imdh
   integer :: isavdts
@@ -1327,7 +1262,6 @@ program canam
 
   data scrit  / 0.100 /
   data idiv   /.true./
-  data envelop/.true./
 !
 ! For CTEM:
 !
@@ -1367,10 +1301,10 @@ program canam
   ! cf_sites:
   ! defined as in putggb3 for up to t213 grid
   ! holds gathered station locations
-  real, target  , dimension(205120) :: flondpak !<
-  real, target  , dimension(205120) :: flonupak !<
-  real, target  , dimension(205120) :: flatdpak !<
-  real, target  , dimension(205120) :: flatupak !<
+  real, allocatable, dimension(:) :: flondpak !<
+  real, allocatable, dimension(:) :: flonupak !<
+  real, allocatable, dimension(:) :: flatdpak !<
+  real, allocatable, dimension(:) :: flatupak !<
   !
 
 
@@ -1475,12 +1409,12 @@ program canam
   !
   !
   if (phys_options%mam) then
-      tref = 1500.00
+     tref = 1500.00
   else
      tref = 300.0
   end if
   !
-  if (phys_options%rad_flux_profs .or. phys_options%radforce) then
+  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
      call init_radforce_scenario(mynode)
   end if
 
@@ -1535,6 +1469,10 @@ program canam
                      truncf_c, truncf_es, truncf_p, truncf_ps, truncf_t, tnd_tg1, tnd_wg1)
 !
   end if
+  !
+  ! * Set itrvar and moist
+  itrvar = nc4to8(itrvarc)
+  moist  = nc4to8(moistc)
   !
   ! * Determine if running spectral with advected tracers or not.
   ! * If yes, then ensure consistency between gcmparm values ntraca, ntracn.
@@ -1602,14 +1540,11 @@ program canam
   khem     = 0
   kount    = kstart
   kstartc  = kstart
-  nlath    = nlat/2
   lon1     = lonsl+1
   lev      = ilev+1
   ltbs     = ilev-levs
   ijpak    = lonsl*ilat+1
   ijpakz   = lonsz*ilat+1
-  djpak    = lonsld*ilatd+1
-  nlathd   = nlatd/2
   !
   ! * Define variables to be passed to subroutines working with spectral
   ! * moisture variable and/or tracers, to handle both spectral and
@@ -1670,12 +1605,7 @@ program canam
       fourd3m => fourd3
 
       allocate(four1pj(2, nlevi,  ilat,  ilh))
-      allocate(four1dj(2, nlevi,  ilatd, ilhd))
-
       allocate(fourp1j(2, nlevop, ilat,  ilh))
-      allocate(fourd1j(2, nlevo1, ilatd, ilhd))
-      allocate(fourd2j(2, nlevo2, ilatd, ilhd))
-      allocate(fourd3j(2, nlevo3, ilatd, ilhd))
 !
 !     * workspace for transfer routines.
 !     * note that nlevos does not factor into nlevsbuf calculation
@@ -1690,17 +1620,6 @@ program canam
   allocate(xfer(xfer_ind))
   allocate(totxfer(xfer_ind, nnode))
   !
-  !     * calculate work space pointers for "SC" work array required
-  !     * within gcm itself. the length of the dynamics row is
-  !     * passed since the physics work space is not defined here
-  !     * and ilg_td is ge. ilg_tp in gcmparm, so that space reserved
-  !     * for the transforms will work for both in a double transform
-  !     * methodology.
-
-  call scadr15 (ir,ie,ixd,ixp,id, len_ir, len_ie, len_maxd, len_maxp, &
-                nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
-                nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
-  !
   !     * calculate "EPSILON" spectral information used to generate
   !     * legendre polynomials.
   !
@@ -1712,72 +1631,9 @@ program canam
   !
   call calcns3(rns2la, lsr, mindex, lm, la)
   !
-  ! * Calculate trignometric arrays.
-  ! * The "X" variables are working arrays.
-  ! * The "A" variables are the re-ordered arrays applicable on the
-  ! * complete set of latitudes (for the legendre transform).
-  ! * The others apply locally on each node only.
-
-  call gauss  (nlath, gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx)
-  ! * Need to be able to compute the upper and lower latitude boundaries
-  ! * for the gaussian grid.  compute the accumulated weights for the northern
-  ! * going from the pole to equator
-
-  r2d           =  180.0/3.141592654
-  wlxaccum      =  1.0
-  gaus%radbx(1)      =  1.0
-  gaus%radbx(nlat+1) = -1.0
-  gaus%radbx(nlath)  =  0.0
-  do i = 2, nlath
-    iother        = nlat-i+2
-    wlxaccum      = wlxaccum - gaus%wlx(i-1)
-    gaus%radbx(i)      = wlxaccum
-    gaus%radbx(iother) = -gaus%radbx(i)
-  end do
-  do i = 1, nlat
-    gaus%radbxu(i) = asin(gaus%radbx(i))*r2d
-    gaus%radbxd(i) = asin(gaus%radbx(i+1))*r2d
-  end do ! i
-
-  ! related to CanCPL
-  lon_coord = 0.0_8
-  lat_coord = 0.0_8
-  gauss_wgt = 0.0_8
-  cell_area = 0.0_8
-  !--- initialize lat_coord and gauss_wgt with values from the call to gauss
-  !--- these values are only defined for the lower half of these arrays
-  lat_coord(1:nlat) = gaus%radlx(1:nlat)
-  gauss_wgt(1:nlat) = gaus%wlx(1:nlat)
-
-  call trigml4(nlath, ilat, gaus%sl, gaus%wl, gaus%cl, gaus%radl, gaus%wocsl, &
-               gaus%radbu, gaus%radbd, &
-               gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx, &
-               gaus%radbxu, gaus%radbxd,pi)
-  call trigpak(ilslpak, jlpak, wjpak, radjpak, dlonpak, latupak, latdpak, &
-               gaus%wl, gaus%radl, gaus%radbu, gaus%radbd, ilat, lonsl, ijpak)
-  ! latitudes in degrees rather than radians
-  dlatpak = radjpak*r2d
-
-  call trigml4a(nlath, nlat, gaus%sla, gaus%wla, gaus%cla, gaus%radla, gaus%wocsla, &
-                gaus%slx, gaus%wlx, gaus%clx, gaus%radlx, gaus%wocslx, pi)
-
-  ! Compute the longitude boundaries for each gridbox
-  delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
-  do ij = 1, ijpak
-    londpak(ij) = dlonpak(ij)-delta_lon
-    lonupak(ij) = dlonpak(ij)+delta_lon
-    ! checks if wrapped around 0 degree point
-    if (londpak(ij) < 0.0) then
-      londpak(ij) = londpak(ij)+360.0
-    end if
-    if (lonupak(ij) > 360.0) then
-      lonupak(ij) = lonupak(ij)-360.0
-    end if
-  end do ! ij
-  !
-  call gauss (nlathd, gaus%slda, gaus%wlda, gaus%clda, gaus%radlda, gaus%wocslda)
-  call triglx2(nlathd, ilatd, gaus%sld, gaus%wld, gaus%cld, gaus%radld, gaus%wocsld, &
-               gaus%slda, gaus%wlda, gaus%clda, gaus%radlda, gaus%wocslda, pi)
+  ! * Calculate needed trignometric arrays and compute model geometries.
+  call compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, cell_area, &
+                    cld, slda, wlda, wocslda, sla, wla, wocsla)
 
   ptoit = max(ptoit,ptmin)
   if (ptoit > ptmin) alfmod=1.
@@ -1819,24 +1675,28 @@ program canam
   if (agcm_options%cf_sites) then
 ! Gather the boundaries for each gcm gridbox and save it for later use
 ! to locate points within the gcm.
+     allocate(flondpak(205120), flonupak(205120))
+     allocate(flatdpak(205120), flatupak(205120))
 
-      call gather_real_field(londpak,lon1,ilat,flondpak)
-      call gather_real_field(lonupak,lon1,ilat,flonupak)
-      call gather_real_field(latdpak,lon1,ilat,flatdpak)
-      call gather_real_field(latupak,lon1,ilat,flatupak)
+     call gather_real_field(londpak,lon1,ilat,flondpak)
+     call gather_real_field(lonupak,lon1,ilat,flonupak)
+     call gather_real_field(latdpak,lon1,ilat,flatdpak)
+     call gather_real_field(latupak,lon1,ilat,flatupak)
 
-      if (mynode == 0) then
+     if (mynode == 0) then
 
 ! locate the stations on the gaussian grid here since will not
 ! change with time.  for orbit need to compute at each timestep
 
-         invar = 0
-         call find_stations(flondpak, flonupak, flatdpak, flatupak, & ! input
-                            invar, lon1, ilat, &
-                            num_sites, cf_site_lon, cf_site_lat, &
-                            cf_site_ind)                      ! output
-      end if
+        invar = 0
+        call find_stations(flondpak, flonupak, flatdpak, flatupak, & ! input
+                           invar, lon1, ilat, &
+                           num_sites, cf_site_lon, cf_site_lat, &
+                           cf_site_ind)                      ! output
+     end if
+     deallocate(flondpak, flonupak, flatdpak, flatupak)
   end if
+  !
   !
   ! * Initialize CO2 emission fields so that they are defined in case
   ! * we are running with specified_co2. That ensures we can
@@ -2024,13 +1884,13 @@ program canam
 !!      therefore, the matching interface here needs the arguments to be in 64bit precision.
 !    if (agcm_options%use_canam_32bit) then
       rflndpak8=rflndpak
-      call coupler_atm_init(                                              &
-                  int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),    &
-                  int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),&
-                  int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8), &
-                  rflndpak8,earth_radius,                                 &
-                  lon_coord,lat_coord,gauss_wgt,cell_area,                &
-                  logical(agcm_options%biogeochem,kind=4),                &
+      call coupler_atm_init(                                               &
+                  int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),     &
+                  int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8), &
+                  int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),  &
+                  rflndpak8,earth_radius,                                  &
+                  lon_coord,lat_coord,gauss_wgt,cell_area,                 &
+                  logical(agcm_options%biogeochem,kind=4),                 &
                   logical(agcm_options%agcm_river_routing,kind=4))
 
 !    else
@@ -2472,32 +2332,25 @@ program canam
       ! * The proper starting address  into these arrays is passed in the
       ! * legendre transform loops.
 
-      call alpst3x (alpd, lsrtotal, lmtotal, gaus%slda, epsi, nlatd, iram)
+      call alpst3x (alpd, lsrtotal, lmtotal, slda, epsi, nlatd, iram)
       call alpdy3x (dalpd, alpd, lsrtotal, lmtotal, epsi, nlatd, iram)
       call alpdl3x (delalpd, alpd, lsrtotal, lmtotal, nlatd, iram)
       call alpwei3x(alpdx, dalpdx, delalpdx, alpd, dalpd, delalpd, &
-                    gaus%wlda, gaus%wocslda, lsrtotal, lmtotal, nlatd, iram)
+                    wlda, wocslda, lsrtotal, lmtotal, nlatd, iram)
 
-      call alpst3x (alp, lsrtotal, lmtotal, gaus%sla, epsi, nlat, iram)
+      call alpst3x (alp, lsrtotal, lmtotal, sla, epsi, nlat, iram)
       call alpdy3x (dalp, alp, lsrtotal, lmtotal, epsi, nlat, iram)
       call alpdl3x (delalp, alp, lsrtotal, lmtotal, nlat, iram)
       call alpwei3x(alpx, dalpx, delalpx, alp, dalp, delalp, &
-                    gaus%wla, gaus%wocsla, lsrtotal, lmtotal, nlat, iram)
+                    wla, wocsla, lsrtotal, lmtotal, nlat, iram)
 
       ! * Calculate invariant matrices to be used in spectral linear
       ! * terms and in timestepping.
 
-      allocate(sc(len_maxd))
-
       call matcal3(osiila, del2la, osii, del2, am, bm, cmm, ilev, &
                    lmtotal, lm, la, &
                    ag, bg, ah, bh, lsr, mindex, ptoit, &
-                   sc(id(6)), sc(id(7)), &
-                   sc(id(8)), sc(id(9)), sc(id(10)), &
-                   sc(id(11)), sc(id(12)), &
                    rayon, tref, psref, rgas, rgocp, dt, alfmod )
-
-      deallocate(sc)
 
     end if
 
@@ -2507,27 +2360,12 @@ program canam
     ! * Calculate complex rhs's for t,ps from resulting real work arrays
     ! * calculated in lincal.
 
-    allocate(sc(len_maxd))
-
-    call lincal3 (pt, ct , sc(id(13)), est , sc(id(14)), tract, &
+    call lincal3 (pt, ct , tt, est , pst, tract, &
                   la, lm, lsr, ilev, levs, lmtotal, &
                   pm , cm , tm , esm , psm , tracm , &
                   p, c, t, es, ps, trac, itrspec, ntrspec, &
-                  sc(id(15)), sc(id(15)), &
                   del2la, am, bm, cmm, &
                   rgas, tref, 1./(2.*dt))
-
-    do mnk=1,ilev*la
-      tt (mnk) =cmplx(sc( id(13)+(2*mnk-2) ) , &
-                     sc(id(13)+(2*mnk-1) ) )
-    end do ! loop 227
-
-    do mn=1,la
-      pst (mn) =cmplx(sc( id(14)+(2*mn-2) ) , &
-                     sc(id(14)+(2*mn-1) ) )
-    end do ! loop 228
-
-    deallocate(sc)
 
     ! * Calculate psi,chi from vort,div.
 
@@ -2604,10 +2442,11 @@ program canam
     !
     ! * Swap prognostic spectral data to a format more suitable for transforms.
     ! * The result is stored in work arrays "SPEC1"/"SPEC2".
+    !     * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac' arrays
+    !             which are contiguously next to it in memory
     !
-    call swapf(spec1, spec2, &
-               ps, p, c, t, es, trac, fvort, &
-               la, ilev, levs, ntrspec, wrkt, unitf)
+    call swapf(spec1, spec2, ps, p, fvort, &
+               la, ilev, levs, ntrspec, unitf)
 
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2660,12 +2499,17 @@ program canam
        wc_legfd   = wc_legfd   + (w2_legfd - w1_legfd)
     end if
     !
+
 #ifdef with_MPI_
+       allocate(four1dj(2, nlevi,  ilatd, ilhd))
+       allocate(fourd1j(2, nlevo1, ilatd, ilhd))
+       allocate(fourd2j(2, nlevo2, ilatd, ilhd))
+       allocate(fourd3j(2, nlevo3, ilatd, ilhd))
 !
 !       * convert from all latitudes, some m => some latitudes, all m.
 !
-        nl2 = 2*nlevi
-        call spec_fwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,four1dm,four1dj, &
+       nl2 = 2*nlevi
+       call spec_fwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,four1dm,four1dj, &
                        sbuf,sz,soffset,roffset)
 #endif
 
@@ -2689,23 +2533,16 @@ program canam
       ioff=(j-1)*lond
       joff=(j-1)*nlatjd
       !ignoreLint(20)
-      call core15di (j,   joff, &
+      call core15di (j, joff, nlevi, nlevo1, nlevo2, nlevo3, &
 #ifdef with_MPI_
-                    four1dj, &
+                    four1dj, fourd1j, fourd2j, fourd3j, &
 
 #endif
 #ifndef with_MPI_
-                    four1d, &
+                    four1d,  fourd1,  fourd2,  fourd3,  &
 #endif
-                    nlevi, itrspec,  ntrspec, alfmod, len_maxd,    &
-                    ag, ah, bg, bh, db, d2b, ifaxd, trigsd, ptoit, &
-#ifdef with_MPI_
-                    fourd1j,  fourd2j, fourd3j, &
-#endif
-#ifndef with_MPI_
-                    fourd1,   fourd2,  fourd3, &
-#endif
-                    nlevo1,  nlevo2,  nlevo3, gaus%cld)
+                    itrspec,  ntrspec, alfmod, ifaxd, trigsd, &
+                    ag, ah, bg, bh, db, d2b, cld, ptoit)
 
     end do
     !$omp end parallel do
@@ -2729,6 +2566,8 @@ program canam
     nl2 = 2*nlevo3
     call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd3j,fourd3m, &
                        sbuf,sz,soffset,roffset)
+
+    deallocate(four1dj, fourd1j, fourd2j, fourd3j)
 #endif
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2767,7 +2606,7 @@ program canam
       call legbd2(sptp(1,nl), &
                fourd1m(1,1,1,mm), fourd2m(1,1,1,mm), fourd3m(1,1,1,mm), &
                alpdx(1,na), dalpdx(1,na), delalpdx(1,na), &
-               gaus%wlda, gaus%wocslda, ilev, levs, nlatd, &
+               wlda, wocslda, ilev, levs, nlatd, &
                itrspec, ntrspec, &
                m, ntot)
 #endif
@@ -2779,7 +2618,7 @@ program canam
       call legbd2(sptp(1,nl), &
                 fourd1(1,1,1,m), fourd2(1,1,1,m), fourd3(1,1,1,m), &
                 alpdx(1,na), dalpdx(1,na), delalpdx(1,na), &
-                gaus%wlda, gaus%wocslda, ilev, levs, nlatd, &
+                wlda, wocslda, ilev, levs, nlatd, &
                 itrspec, ntrspec, &
                 m, ntot)
 #endif
@@ -2794,24 +2633,19 @@ program canam
        wc_legbd   = wc_legbd + (w2_legbd - w1_legbd)
     end if
     !
-    call swaptf(tt,sptp,wrkt,la,nlev,unitf)
+    call swaptf(tt,sptp,la,nlev,unitf)
     deallocate(sptp)
     !=====================================================================
     !     * perform an implicit timestep minus the physics
     !     * tendencies. these will be added explicitly later just
     !     * before the horizontal diffusion.
 
-    allocate(sc(len_maxd))
-
     call nouval3(p, c, t, es, ps, trac, itrspec, ntrspec, &
                  lr, la, lm, lsr, ilev, levspec, lmtotal, &
                  pt, ct, tt, est, pst, tract, &
-                 sc(id(15)), sc(id(15)), &
                  osiila, del2la, &
                  am, bm, cmm, &
                  phis, tref, rgas, dt)
-
-    deallocate(sc)
 
     !     * initialized tendencies based on above new values so that
     !     * these added to physics tendencies and multiplied by
@@ -2869,10 +2703,11 @@ program canam
     !
     !     * swap prognostic spectral data to format more suitable for
     !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+    !     * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac' arrays
+    !             which are contiguously next to it in memory
     !
-    call swapf(spec1,spec2, &
-               ps, p, c, t, es, trac, fvort, &
-               la, ilev, levs, ntrspec, wrkt, hoskf)
+    call swapf(spec1, spec2, ps, p, fvort, &
+               la, ilev, levs, ntrspec, hoskf)
       !==================================================================
 
     if (agcm_options%timers) then
@@ -2966,43 +2801,21 @@ program canam
        il1z=1
        il2z=lonsz
 
-       if (phys_options%use_cosp) then
-          call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
-                                   nceres,misr_n_cth, &
-                                   a_nummodistaubins, &
-                              a_nummodispressurebins, &
-                                a_nummodisreffliqbins, &
-                                 a_nummodisrefficebins)
-          call allocate_cosp_swath_acc_arrays(ilg,ilev,nxloc,nceres)
-       end if
-
-       call core18p (j, ioff,     joff, ioffz, joffz, &
+       call core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevop, &
 #ifdef with_MPI_
-                     four1pj,   nlevi, &
+                     four1pj,   fourp1j, &
 #endif
 #ifndef with_MPI_
-                     four1p,    nlevi, &
+                     four1p,    fourp1,  &
 #endif
-                     envelop, alfmod, il1,    il2,     il1z, il2z, lev, &
-                     tracna, ntrspec, inp,  ivtau, itrac, ptoit, &
+                     alfmod, il1,  il2,   il1z, il2z, lev, &
+                     tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
                      kount,    gmt,     day,     dt, &
-                     ag, ah, bg, bh, &
-                     acg, ach, bcg, bch, db, &
+                     ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                      tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                      qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
-                     ifax, trigs, &
-#ifdef with_MPI_
-                     fourp1j, &
-#endif
-#ifndef with_MPI_
-                     fourp1, &
-#endif
-                     nlevop, len_maxp, physici_entry_checkpoint, physici_exit_checkpoint)
+                     physici_entry_checkpoint, physici_exit_checkpoint)
 
-       if (phys_options%use_cosp) then
-          call deallocate_cosp_acc_arrays()
-          call deallocate_cosp_swath_acc_arrays()
-       end if
     end do
     !$omp end parallel do
     call physici_entry_checkpoint%print_global(zero_4,agcm_commwrld)
@@ -3061,7 +2874,7 @@ program canam
           call legbp2(sptp(1,nl), &
                  fourp1m(1,1,1,mm), &
                  alpx(1,na), dalpx(1,na), &
-                 gaus%wla, gaus%wocsla, ilev, levs, nlat, &
+                 wla, wocsla, ilev, levs, nlat, &
                  itrspec, ntrspec, &
                  m, ntot)
 #endif
@@ -3073,7 +2886,7 @@ program canam
           call legbp2(sptp(1,nl), &
                  fourp1(1,1,1,m), &
                  alpx(1,na), dalpx(1,na), &
-                 gaus%wla, gaus%wocsla, ilev, levs, nlat, &
+                 wla, wocsla, ilev, levs, nlat, &
                  itrspec, ntrspec, &
                  m, ntot)
 #endif
@@ -3081,7 +2894,7 @@ program canam
     end do
     !$omp end parallel do
     !
-    call swaptf(tt, sptp, wrkt, la, nlev, hoskf)
+    call swaptf(tt, sptp, la, nlev, hoskf)
     deallocate(sptp)
 
     if (agcm_options%timers) then
@@ -3224,15 +3037,12 @@ program canam
 
   !     * calculation of total energy diagnostics.
 
-    allocate(sc(len_ie))
-
     if (reset_tracer_corr == 1 .and. reset_tracer_at_kount == kount) then
       kount=0
       write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
     end if
     call enersvb (totener, tracol, &
                   t, es, trac, phis, ps, press, &
-                  sc(ie(1)), sc(ie(2)), sc(ie(3)), sc(ie(4)), &
                   qsrcratl, tficql, tficq, &
                   xsrcratl, tficxl, tficx, tphsxl, &
                   qmom, scal, tmom, tscal, ttot, tscm, &
@@ -3256,8 +3066,6 @@ program canam
       kount=reset_tracer_at_kount
       write(6,*)'IN GCM18: RESET BACK KOUNT=', kount
     end if
-
-    deallocate(sc)
 
     !--------------------------------------------------------------------
     !     * section 5 - remaining spectral calculations, including
@@ -3300,7 +3108,7 @@ program canam
                   lm, mindex, lmtotal, lsr, &
                   dt, ktr, sg, sh, itrspec, ntrspec,    &
                   disp, disc, dist, dises, disx, scrit, &
-                  kfirst, klast, nfirst)
+                  kfirst, klast, nfirst, phys_options%mam)
 
     ! save the temperature and specific humidity for the last timestep
 
@@ -3799,7 +3607,7 @@ program canam
 
   !     * restart data is saved on file nurs before ending job.
 
-  call rstarth(-1, nusp, lev,   ibuf,     ijpak,                       &
+  call rstarth(-1, nusp, lev,   ibuf,   ijpak,                         &
        kount,  lrlmt,   khem,     sg,     sh,   gll,                   &
        delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
        imdh,  iyear,                                                   &

@@ -57,10 +57,9 @@
 !     * TRACER SPECIFICATION ROUTINE.
 !
   use msizes,           only: ntrac, ntraca, ntracn
-  use phys_parm_defs,   only: switch_gas_chem
   use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
-                              sref, spow, smin, qmin, moistc, itrvarc, itrvar
+                              sref, spow, smin, qmin, moistc, itrvarc, tr_min
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
@@ -87,7 +86,7 @@
   character(len=128) :: attributes
   real, dimension(max_ntrac_nml) :: tr_tmin
 
-  integer, external  :: phys_tracers_init, nc4to8
+  integer, external  :: phys_tracers_init
 
   !-----------------------------------------------------------------------------
 
@@ -118,7 +117,7 @@
     err = tracer_properties(attributes, adv, phs, srf, wet, dry, cch, ic, &
                               xref, xpow, mw_lcl, bndc)
 
-    if (err < 0) call xit('TRINFO', -2)
+    if (err < 0) call xit('TRINFO', -1)
 
     ntt = 0
     do nn = 1, num_phys_tracers
@@ -129,9 +128,17 @@
     end do
 
     if (ntt == 0) then
-      num_agcm_tracers = num_agcm_tracers + 1
-      ntt = num_agcm_tracers
-      init_agcm_tracers(ntt) % name = trim(trname)
+       if (phys_options%use_gem) then
+          write(6, *) 'ERROR: New tracer ', trim(trname), ' is detected'
+          write(6, *) 'ERROR: New (passive) tracers cannot be defined in the "tracer_config" '
+          write(6, *) ' namelist section of gem_settings for the GEM wrapper'
+          write(*, *) 'Use the "Tr3d_list_S" in the "gem_cfgs" namelist section to add passive tracers for GEM '
+          call xit('TRINFO', -2)
+       else
+          num_agcm_tracers = num_agcm_tracers + 1
+          ntt = num_agcm_tracers
+          init_agcm_tracers(ntt) % name = trim(trname)
+       end if
     end if
 
     ! Override model-defined tracer attribute(s) with user-defined ones if set
@@ -149,11 +156,57 @@
 
   end do
 
-!  ntrac = num_agcm_tracers
+  ntrac = num_agcm_tracers
 
-!  ntraca = 0
-!  ntracn = 0
+  ntraca = 0
+  ntracn = 0
+  !
+  ! * Sum up to determine whether there are any tracers with prescribed
+  ! * surface fluxes or initial conditions. If not, certain parts of the code
+  ! * can be skipped to improve performance.
+  itrinit = 0
+  itraflx = 0
+  do nn = 1, num_agcm_tracers
+     if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
+     if (init_agcm_tracers(nn) % srf == 1) itraflx = itraflx + 1
+    !
+    ! * Check that ITRSRF is consistent with CONTRAC,
+    ! * and set its value if CONTRAC is nonzero.
+     if ((init_agcm_tracers(nn) % bndc > 0.0) .and. &
+         (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -4)
+  end do
+  !
+  ! * Redefine xref,xpow in case species is not advected or is pure S/L, so
+  ! * that the hybrid variable will always be mixing ratio. Calculate the lower
+  ! * bound for hole-filling for the hybrid tracer variable.
+  !
+  tr_hyb_l = (itrvarc(1:4) == "QHYB" .and. itrvarc(1:4) == "SLQB")
+  do nn = 1, num_agcm_tracers
+     if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
+       init_agcm_tracers(nn) % xref = 0.0
+       init_agcm_tracers(nn) % xpow = 1.0
+     end if
+
+     if (phys_options%use_gem .and. init_agcm_tracers(nn) % xref == 0.0) then
+   ! Allow setting minimum concentrations for individual tracers through the XREF attributes in the
+   ! tracer_config inout namelist; otherwise set the minimum concentration for all tracers to 'tr_min',
+   ! which is also configurable through the tracer_config namelist.
+        tr_tmin(nn) = tr_min
+     else if ( phys_options%gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
+     ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
+       tr_tmin(nn) = 1e-20
+     else
+       tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
+     endif
 !
+!     * Evaluate the total number of advected and non-advected tracers
+     if (init_agcm_tracers(nn) % adv == 1) then
+        ntraca = ntraca + 1
+     else
+        ntracn = ntracn + 1
+     end if
+  end do
+  !
   ! * Print all the defined tracers and their set attributes out to log file,
   ! * and also write to the TRACERS_INFO output file for postprocessing
   ! * (master node only).
@@ -181,50 +234,9 @@
                              "  mw"//ia_indx//"=",init_agcm_tracers(nn) % mw, "; "
     end do
     write(out_funit, 1004) sref, spow
-    write(out_funit, 1005) num_agcm_tracers, moistc, itrvarc
+    write(out_funit, 1005) num_agcm_tracers, ntraca, moistc, itrvarc
     close(out_funit)
   end if
-  !
-  ! * Sum up to determine whether there are any tracers with prescribed
-  ! * surface fluxes or initial conditions. If not, certain parts of the code
-  ! * can be skipped to improve performance.
-  itrinit = 0
-  itraflx = 0
-  do nn = 1, num_agcm_tracers
-     if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
-     if (init_agcm_tracers(nn) % srf == 1) itraflx = itraflx + 1
-    !
-    ! * Check that ITRSRF is consistent with CONTRAC,
-    ! * and set its value if CONTRAC is nonzero.
-     if ((init_agcm_tracers(nn) % bndc > 0.0) .and. &
-         (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -4)
-  end do
-  !
-  ! * Redefine xref,xpow in case species is not advected or is pure S/L, so
-  ! * that the hybrid variable will always be mixing ratio. Calculate the lower
-  ! * bound for hole-filling for the hybrid tracer variable.
-  !
-  tr_hyb_l = (itrvar /= nc4to8("QHYB") .and. itrvar /= nc4to8("SLQB"))
-  do nn = 1, num_agcm_tracers
-     if (init_agcm_tracers(nn) % adv <= 0 .or. tr_hyb_l) then
-       init_agcm_tracers(nn) % xref = 0.0
-       init_agcm_tracers(nn) % xpow = 1.0
-     end if
-
-     ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
-     if ( switch_gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
-       tr_tmin(nn) = 1e-20
-     else
-       tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
-     endif
-!
-!     * Evaluate the total number of advected and non-advected tracers
-     if (init_agcm_tracers(nn) % adv == 1) then
-!        ntraca = ntraca + 1
-     else
-!        ntracn = ntracn + 1
-     end if
-  end do
 
 !  * Evaluate the index arrays for advected/non-advected tracers
   allocate(indxa(ntraca))
@@ -264,6 +276,7 @@
   ! Save the tracer attributes needed by CanAM into phys_tracers_info
   ! structure in modl_tracers
   do nn = 1, num_phys_tracers
+    modl_tracers(nn) % lng_name = init_agcm_tracers(nn) % lng_name
     modl_tracers(nn) % name = init_agcm_tracers(nn) % name
     modl_tracers(nn) % phs  = init_agcm_tracers(nn) % phs
     modl_tracers(nn) % srf  = init_agcm_tracers(nn) % srf
@@ -290,7 +303,7 @@
  1002 format(i2, 3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))
  1003 format(a11, a2, 6(a7, i0, a2), a7, e9.3, a2, 2(a7, F0.3, a2))
  1004 format('sref="', e10.3, '" ; spow="', F10.2, '";')
- 1005 format('ntrac="', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
+ 1005 format('ntrac="', i5, '" ; ntraca=" ', i5, '" ; moist=" ', a4, '" ; itrvar="', a4, '";')
  1006 format(' trinfo.F90: Moisture variables: ', /2x, 'SREF=', e10.3, ', SPOW=',F0.3, &
               ', MOIST=',a4,', ITRVAR=',a4)
 

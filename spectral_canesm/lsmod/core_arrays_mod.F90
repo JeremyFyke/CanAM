@@ -6,14 +6,6 @@
  module core_arrays_mod
 
   implicit none
-
-  !     * pointers to scratch arrays used in vectorization.
-  !
-  integer, dimension(60) :: id
-  integer, dimension(60) :: ie
-  integer, dimension(60) :: ir
-  integer, dimension(60) :: ixd
-  integer, dimension(60) :: ixp
   !
   !=====================================================================
   !

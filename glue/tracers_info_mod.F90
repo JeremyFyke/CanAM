@@ -8,6 +8,7 @@ module tracers_info_mod
 
   ! Defines the tracer attributes used in the atmospheric (Physics and chemistry) model
   type :: phys_tracer_info
+    character(len=80) :: lng_name = '' ! Tracer descriptive name
     character(len=4)  :: name = ''     ! Tracer short name
     integer           :: phs = -1      ! Flag to indicate if physics is applied to the tracer (I/0)
     integer           :: srf = -1      ! Flag to indicate availability of surface fluxes;
@@ -31,7 +32,6 @@ module tracers_info_mod
 
   ! Extension of the atmospheric tracer attributes, including the ones used in the spectral core
   type, extends(phys_tracer_info) :: tracer_info
-    character(len=80) :: lng_name = '' ! Tracer descriptive name
     integer           :: adv = -1      ! Is the tracer advected (1/0)
     real              :: xref = 0.0    !
     real              :: xpow = 1.0    !
@@ -69,7 +69,7 @@ module tracers_info_mod
   ! Gas-phase chemistry
   integer :: ntracgas = 0   !< Number of gas-phase chemistry tracers
   ! Tracer index values for gas-phase chemistry tracers
-  ! The values are set in gaschem_tracers_init.F90 when switch_gas_chem=.true.
+  ! The values are set in gaschem_tracers_init.F90 when phys_options%gas_chem=.true.
   integer :: itox = 0
   integer :: itnx = 0
   integer :: itc9 = 0

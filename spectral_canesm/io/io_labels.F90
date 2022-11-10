@@ -52,8 +52,8 @@
    use psizes_19,         only : ilev, ican, ignd, ntld, ictem, im, nbl, nbs, &
                                  levair, levox, levoz, levozc, levrf, levsa,  &
                                  levwf, ioztyp, ioxtyp, la, lm, lmtotal
-   use phys_parm_defs,    only : switch_gas_chem
    use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_diag
    use em_scenarios_defs, only : ivtau
    use chem_params_mod,   only : levssad, nlvarc, zed
    use cosp_defs,         only : use_vgrid
@@ -81,7 +81,7 @@
    call siglab2 (ls, lh, sg, sh, ilev)
    call siglab2 (lsb, lhb, sgb, shb, ilev)
 
-   if (phys_options%use_cosp) then
+   if (phys_diag%use_cosp) then
       ! If use_vgrid=.true. then grid defined in cosp_sim_driver
       ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
@@ -150,7 +150,7 @@
     allocate(lair(levair))
     call airlab(lair, levair)
   !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
     ! * Define level information for specified stratospheric aerosol SAD.
        allocate(lsad(levssad))
        do kk = 1, levssad
@@ -165,7 +165,7 @@
     !
     endif
 
-    if (phys_options%rad_flux_profs .or. phys_options%radforce) then
+    if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
 
       ! * Call routine to get level values for saving radiative forcing
       ! * diagnostic flux arrays.

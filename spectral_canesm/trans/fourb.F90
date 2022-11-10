@@ -5,8 +5,7 @@
 !
 subroutine fourb(fourj1,grid,nlev, &
                        ilh,nlat,ilat,joff,lm, &
-                       lon,ifax,trigs, &
-                       four1,wrks)
+                       lon,ifax,trigs)
   !
   !     * nov 16/03 - m. lazare.   revised to support revised swapf4x.
   !     * oct 29/03 - m. lazare.   new generic routine based on mhanlp_
@@ -72,15 +71,12 @@ subroutine fourb(fourj1,grid,nlev, &
   !     *
   implicit none
   integer, intent(in) :: ilat
-  integer :: ilg
   integer, intent(in) :: ilh
-  integer :: ir
   integer, intent(in) :: joff
   integer, intent(in) :: lm
   integer, intent(in) :: lon
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
-  integer :: nlevn
   !
   !     * fourier output arrays.
   !
@@ -89,11 +85,6 @@ subroutine fourb(fourj1,grid,nlev, &
   !     * input array.
   !
   real, intent(in) :: grid(*) !< Variable description\f$[units]\f$
-  !
-  !     * work arrays.
-  !
-  real, intent(in), dimension(2, ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(2, ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
@@ -112,6 +103,14 @@ subroutine fourb(fourj1,grid,nlev, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: ilg
+  integer :: ir
+  integer :: nlevn
+  !
+  !     * work arrays.
+  !
+  real, dimension(2, ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
+  real, dimension(2, ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   ir    = lm - 1
   ilg   = 2*ilh

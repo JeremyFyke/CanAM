@@ -63,6 +63,7 @@
  subroutine zeroacc4(ijpak, ivtau)
   use compak
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
 
   implicit none
 
@@ -275,50 +276,50 @@
          call pkzeros2(w110_ext_gcm_sa_pak, ijpak, ilev)
       end if
   end if
-  if (phys_options%tprhs) then
+  if (phys_diag%tprhs) then
       call pkzeros2(ttppak,ijpak,ilev)
   end if
-  if (phys_options%qprhs) then
+  if (phys_diag%qprhs) then
       call pkzeros2(qtppak,ijpak,ilev)
   end if
-  if (phys_options%qconsav) then
+  if (phys_diag%qconsav) then
       call pkzeros2(qaddpak,ijpak,   2)
       call pkzeros2(qtphpak,ijpak,   2)
       call pkzeros2(qtpfpak,ijpak,ilev)
   end if
-  if (phys_options%uprhs) then
+  if (phys_diag%uprhs) then
       call pkzeros2(utppak,ijpak,ilev)
   end if
-  if (phys_options%vprhs) then
+  if (phys_diag%vprhs) then
       call pkzeros2(vtppak,ijpak,ilev)
   end if
-  if (phys_options%tprhsc) then
+  if (phys_diag%tprhsc) then
       call pkzeros2(ttpvpak,ijpak,ilev)
       call pkzeros2(ttpmpak,ijpak,ilev)
       call pkzeros2(ttpcpak,ijpak,ilev)
       call pkzeros2(ttpppak,ijpak,ilev)
       call pkzeros2(ttpkpak,ijpak,ilev)
   end if
-  if (phys_options%tprhsc .or. phys_options%radforce) then
+  if (phys_diag%tprhsc .or. phys_diag%radforce) then
       call pkzeros2(ttpspak,ijpak,ilev)
       call pkzeros2(ttplpak,ijpak,ilev)
       call pkzeros2(ttscpak,ijpak,ilev)
       call pkzeros2(ttlcpak,ijpak,ilev)
   end if
-  if (phys_options%qprhsc) then
+  if (phys_diag%qprhsc) then
       call pkzeros2(qtpvpak,ijpak,ilev)
       call pkzeros2(qtpmpak,ijpak,ilev)
       call pkzeros2(qtpcpak,ijpak,ilev)
       call pkzeros2(qtpppak,ijpak,ilev)
   end if
-  if (phys_options%uprhsc) then
+  if (phys_diag%uprhsc) then
       call pkzeros2(utpvpak,ijpak,ilev)
       call pkzeros2(utpgpak,ijpak,ilev)
       call pkzeros2(utpcpak,ijpak,ilev)
       call pkzeros2(utpspak,ijpak,ilev)
       call pkzeros2(utpnpak,ijpak,ilev)
   end if
-  if (phys_options%vprhsc) then
+  if (phys_diag%vprhsc) then
       call pkzeros2(vtpvpak,ijpak,ilev)
       call pkzeros2(vtpgpak,ijpak,ilev)
       call pkzeros2(vtpcpak,ijpak,ilev)
@@ -327,50 +328,50 @@
   end if
 
   do n = 1,ntrac
-    if (phys_options%xprhs) then
+    if (phys_diag%xprhs) then
            call pkzeros2(xtppak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%xconsav) then
+    if (phys_diag%xconsav) then
            call pkzeros2(xaddpak(1,1,n),ijpak,2)
            call pkzeros2(xtphpak(1,1,n),ijpak,2)
            call pkzeros2(xtpfpak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%xprhsc) then
+    if (phys_diag%xprhsc) then
            call pkzeros2(xtpvpak(1,1,n),ijpak,ilev)
            call pkzeros2(xtpmpak(1,1,n),ijpak,ilev)
            call pkzeros2(xtpcpak(1,1,n),ijpak,ilev)
            call pkzeros2(xtpppak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x01) then
+    if (phys_diag%x01) then
            call pkzeros2(x01pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x02) then
+    if (phys_diag%x02) then
            call pkzeros2(x02pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x03) then
+    if (phys_diag%x03) then
            call pkzeros2(x03pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x04) then
+    if (phys_diag%x04) then
            call pkzeros2(x04pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x05) then
+    if (phys_diag%x05) then
            call pkzeros2(x05pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x06) then
+    if (phys_diag%x06) then
            call pkzeros2(x06pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x07) then
+    if (phys_diag%x07) then
            call pkzeros2(x07pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x08) then
+    if (phys_diag%x08) then
            call pkzeros2(x08pak(1,1,n),ijpak,ilev)
     end if
-    if (phys_options%x09) then
+    if (phys_diag%x09) then
            call pkzeros2(x09pak(1,1,n),ijpak,ilev)
     end if
   end do
 
-  if (phys_options%xtraconv) then
+  if (phys_diag%xtraconv) then
       call pkzeros2(capepak,ijpak,   1)
       call pkzeros2(cinhpak,ijpak,   1)
       call pkzeros2(bcdpak,ijpak,   1)
@@ -385,7 +386,7 @@
       call pkzeros2(dmcupak,ijpak,ilev)
   end if
 
-  if (phys_options%xtrachem) then
+  if (phys_diag%xtrachem) then
     call pkzeros2(dd4pak,ijpak,   1)
     call pkzeros2(dox4pak,ijpak,   1)
     call pkzeros2(doxdpak,ijpak,   1)
@@ -439,7 +440,7 @@
     end if
   end if
 
-  if (phys_options%xtrals) then
+  if (phys_diag%xtrals) then
       call pkzeros2(aggpak, ijpak,ilev)
       call pkzeros2(autpak, ijpak,ilev)
       call pkzeros2(cndpak, ijpak,ilev)
@@ -497,7 +498,7 @@
       call pkzeros2(cllncpal,ijpak,  1)
   end if
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
       call pkzeros2(esdpak ,ijpak,   1)
       call pkzeros2(duwdpak,ijpak,   1)
       call pkzeros2(dustpak,ijpak,   1)
@@ -513,7 +514,7 @@
       call pkzeros2(smfrpak,ijpak,   1)
   end if
 
-  if (phys_options%aodpth) then
+  if (phys_diag%aodpth) then
       call pkzeros2(exb1pak,ijpak,   1)
       call pkzeros2(exb2pak,ijpak,   1)
       call pkzeros2(exb3pak,ijpak,   1)
@@ -620,7 +621,7 @@
   end if
 
   if (phys_options%pla .and. phys_options%pam) then
-    if (phys_options%xtrapla1) then
+    if (phys_diag%xtrapla1) then
       call pkzeros2(sncnpak,ijpak,ilev)
       call pkzeros2(ssunpak,ijpak,ilev)
       call pkzeros2(scndpak,ijpak,ilev)
@@ -688,7 +689,7 @@
       call pkzeros2(vccnpak,ijpak,   1)
       call pkzeros2(vcnepak,ijpak,   1)
     end if
-    if (phys_options%xtrapla2) then
+    if (phys_diag%xtrapla2) then
       call pkzeros2(cornpak,ijpak,ilev)
       call pkzeros2(cormpak,ijpak,ilev)
       call pkzeros2(rsn1pak,ijpak,ilev)
@@ -744,7 +745,7 @@
       call pkzeros2(dm25pak,ijpak,ilev)
       call pkzeros2(dm10pak,ijpak,ilev)
     end if
-    if (phys_options%xtradust) then
+    if (phys_diag%xtradust) then
       call pkzeros2(defapak,ijpak,   1)
       call pkzeros2(defcpak,ijpak,   1)
       do isf = 1,isdust
@@ -760,7 +761,7 @@
     end if
   end if
 
-  if (phys_options%rad_flux_profs) then
+  if (phys_diag%rad_flux_profs) then
       call pkzeros2(fsaupak,ijpak,ilev + 2)
       call pkzeros2(fsadpak,ijpak,ilev + 2)
       call pkzeros2(flaupak,ijpak,ilev + 2)
@@ -779,7 +780,7 @@
   call pkzeros2(flcupal,ijpak,ilev + 2)
   call pkzeros2(flcdpal,ijpak,ilev + 2)
 
-  if (phys_options%radforce) then
+  if (phys_diag%radforce) then
       do nrf = 1,nrfp
          call pkzeros2(fsaupak_r(1,1,nrf),ijpak,ilev + 2)
          call pkzeros2(fsadpak_r(1,1,nrf),ijpak,ilev + 2)
@@ -832,7 +833,7 @@
 
   end if
 
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
 ! cosp input for cloudsat simulator
       call pkzeros2(rmixpak,ijpak,ilev)
       call pkzeros2(smixpak,ijpak,ilev)

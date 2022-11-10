@@ -6,13 +6,11 @@
 
 subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
                     ej, tuj, tvj, quj, qvj, &
-                    ni2, ni, nk, nm, itrac, ntrac, &
+                    ni2, ni3, ni, nk, nm, itrac, ntrac, &
                     zj, dj, uj, vj, tj, qj, psj, pslmj, psthj, xj, &
-                    vgrpsj, sgdtjk, ssdrjk, phijk, &
-                    omspj, hsj, dbar, ubar, vbar, &
                     dsgj, dshj, dlnsgj, d1sgj, &
                     a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
-                    db, d2b, fj, r, rv, cpd, cpv, grav, jlat)
+                    hsj, db, d2b, fj, r, rv, cpd, cpv, grav, jlat)
   !
   !     * feb 04/2004 - m.lazare.   new version for gcm13d onward, which
   !     *                           uses additional work arrays "DBAR",
@@ -172,6 +170,7 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   integer, intent(in) :: jlat
   integer, intent(in) :: ni
   integer, intent(in) :: ni2
+  integer, intent(in) :: ni3
   integer, intent(in) :: nk
   integer, intent(in) :: nm
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -192,7 +191,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real, intent(inout), dimension(ni2,nm) :: qvj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ni2,nk,ntrac) :: xuj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ni2,nk,ntrac) :: xvj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2,nk) :: omspj !< Variable description\f$[units]\f$
 
   !     * entrees:
 
@@ -202,33 +200,24 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real, intent(in), dimension(ni2,nk) :: vj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2,nk) :: tj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2,nm) :: qj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: hsj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2,nk,ntrac) :: xj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2) :: psj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2) :: pslmj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ni2) :: psthj !< Variable description\f$[units]\f$
 
-  !     * champs de travail:
-
-  real, intent(inout), dimension(ni2,nk) :: vgrpsj !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2,nk) :: dbar !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2,nk) :: ubar !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2,nk) :: vbar !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2) :: sgdtjk !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2) :: ssdrjk !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ni2) :: phijk !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: hsj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3)  :: psj !< Variable description\f$[units]\f$
 
   !     * parametres de la discretisation verticale:
 
-  real, intent(in), dimension(ni2,nk) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ni2,nk) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ni2,nk) :: dlnsgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: d1sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: a1sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: b1sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: d2sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: a2sgj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ni2,nk) :: b2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ni3,nk) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ni3,nk) :: dlnsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: d1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: a1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: b1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: d2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: a2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni3,nk) :: b2sgj !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: db !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: d2b !< Variable description\f$[units]\f$
   !==================================================================
@@ -248,15 +237,6 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real :: drjki
   real :: drjkpi
   integer :: i
-  integer :: iclw
-  integer :: icsw
-  integer :: iepr
-  integer :: isbeg
-  integer :: isen
-  integer :: isgg
-  integer :: israd
-  integer :: issp
-  integer :: istr
   integer :: jlatpr
   integer :: k
   integer :: km
@@ -272,7 +252,16 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   real :: rscpv
   real :: shdtjki
 
-  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw
+  !     * champs de travail:
+
+  real, dimension(ni,nk) :: omspj !< Variable description\f$[units]\f$
+  real, dimension(ni,nk) :: vgrpsj !< Variable description\f$[units]\f$
+  real, dimension(ni,nk) :: dbar !< Variable description\f$[units]\f$
+  real, dimension(ni,nk) :: ubar !< Variable description\f$[units]\f$
+  real, dimension(ni,nk) :: vbar !< Variable description\f$[units]\f$
+  real, dimension(ni) :: sgdtjk !< Variable description\f$[units]\f$
+  real, dimension(ni) :: ssdrjk !< Variable description\f$[units]\f$
+  real, dimension(ni) :: phijk !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   msg = nk - nm
   !

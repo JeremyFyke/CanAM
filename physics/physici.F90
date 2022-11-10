@@ -11,12 +11,12 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,            &
-                   qtg,    ttg,  xtg,    utg,    vtg,                             &
-                   sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,                    &
-                   radj,   arearow,  ilsl, jl,  dlonrow, envelop,                 &
-                   lcsw,  lclw,  lscosp, icsw, isbeg,  israd, ismon, ishf, ivtau, &
-                   dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
+subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
+                   qtg,    ttg,  xtg,    utg,    vtg,                  &
+                   sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,         &
+                   radj,   arearow,  ilsl, jl,  dlonrow,               &
+                   ivtau, dtadv,  kount, gmt, lev, il1, il2, ilgp,     &
+                   itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -572,9 +572,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use psizes_19
   use times_mod,   only : delt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
+  use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use phys_parm_defs,   only: switch_gas_chem, switch_scheme_nogwd
+  use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use radcons_mod,      only: rmco2
@@ -595,59 +596,48 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer, intent(in) :: icsw
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
-  integer, intent(in) :: ishf   !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
-  integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
+  integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   !
   !     * i/o arrays transformed from spectral domain.
   !
-  real, intent(in),    dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: ug !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: utg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: vg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: vtg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: tg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: ttg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: wg !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: qg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: qtg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev)       :: qorow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)            :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in),    dimension(ilg, ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev,ntrac) :: xorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: ug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: utg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: vg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: vtg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,ilev)       :: tg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,ilev)       :: ttg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg, ilev)       :: wg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg, ilev)       :: qg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev)       :: qtg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg, ilev)       :: qorow !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)             :: pressg   !< Surface pressure \f$[Pa]\f$
   !
   !     * vertical levelling information.
   !
-  real, intent(in),   dimension(ilg,lev)         :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),   dimension(ilg,ilev)        :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,lev)  :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: sgj   !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),   dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   !
   !     * other i/o arrays/variables passed through call.
   !
-  real, intent(in),   dimension(ilg)              :: radj   !< Latitude \f$[radians]\f$
-  real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)              :: jl !<
-  !
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
+  real, intent(in),   dimension(ilg) :: arearow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: ilsl !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: jl !<
   !
   type(phys_arrays_type), intent(inout) :: phys_arrays
   !
@@ -1023,8 +1013,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   call gwd (phys_arrays, throw, urow, vrow, tfrow, tsgb, &
             pressg, shj, sgj, sgbj, shxkj, dsgj, &
             radj, utendcv, utendgw, vtendcv, vtendgw, &
-            gspong, switch_scheme_nogwd, ncdim, nadim, nazmth, nhar, &
-            envelop, kount, saverad, dtadv, il1, il2, ilg)
+            gspong, phys_options%scheme_nogwd, ncdim, nadim, nazmth, nhar, &
+            kount, saverad, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * set switch to select type of aerosol scheme.
@@ -1040,7 +1030,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !====================================================================
   !     * cloud microphysics.
   !
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
       xprow(il1:il2, 1:ilev, 1:ntrac) = xrow(il1:il2, 1:ilev, 1:ntrac)
   end if
   !
@@ -1061,7 +1051,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
               clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
               kount, il1, il2, lev)
 
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
       do n=1,ntrac
         do jk=1,ilev
           do il=il1,il2
@@ -1090,7 +1080,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   end do
   !
   if (phys_options%pla) then
-     if (phys_options%pfrc) then
+     if (phys_diag%pfrc) then
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
      else
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
@@ -1137,7 +1127,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
 
      call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
                    cszchem, savetr, dtadv, kount, msg, il1, il2, ilg)
@@ -1246,7 +1236,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
     phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
     phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
     phys_arrays%pwatirol(il)  = pwatrol(il)
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       phys_arrays%avsprow(il) = phys_arrays%avsprow(il) + pressg(il)*saverad
     endif
   end do ! loop 955
@@ -1331,7 +1321,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
       if (l >= nint(phys_arrays%pbltrow(il))) then
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
-      if (phys_options%tprhsc) then
+      if (phys_diag%tprhsc) then
          phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
       end if
     end do
@@ -1346,7 +1336,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 !     * accumulate temperature tendency.
 !
-  if (phys_options%tprhs) then
+  if (phys_diag%tprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
@@ -1356,7 +1346,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 !     * accumulate specific humidity tendency.
 !
-  if (phys_options%qprhs) then
+  if (phys_diag%qprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
@@ -1366,7 +1356,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 !     * accumulate u-wind tendency.
 !
-  if (phys_options%uprhs) then
+  if (phys_diag%uprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
@@ -1376,7 +1366,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 !     * accumulate v-wind tendency.
 !
-  if (phys_options%vprhs) then
+  if (phys_diag%vprhs) then
      do l = 1, ilev
         do il = il1, il2
            phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
@@ -1386,7 +1376,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
 !
 !     * accumulate tracer tendency.
 !
-  if (phys_options%xprhs) then
+  if (phys_diag%xprhs) then
      do n = 1, ntrac
         do l = 1, ilev
            do il = il1, il2

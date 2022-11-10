@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine swapf(spec1,spec2, &
-                       ps,p,c,t,es,trac,fvort, &
-                       la,ilev,levs,ntrac,wrkt,hoskf)
+subroutine swapf(spec1, spec2, ps, p, fvort, &
+                la, ilev, levs, ntrac, hoskf)
   !
   !     * dec 10/2004 - j.scinocca. calls revised routine swaps2f.
   !     *                           uses hoskins filter.
@@ -69,35 +68,23 @@ subroutine swapf(spec1,spec2, &
   !     * absolute vorticity.
   !
   implicit none
-  real :: fpsi
   real, intent(in) :: fvort
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: la
-  integer :: lev
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: nlev1
-  integer :: nlev2
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * output arrays:
   !
-  real, intent(in) :: spec1(2, 1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
+  real, intent(in)    :: spec1(2, 1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
   real, intent(inout) :: spec2(2, 2*ilev,                   la) !< Variable description\f$[units]\f$
   !
   !     * input spectral arrays:
   !
   complex, intent(inout) :: p(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
   complex, intent(inout) :: ps(la) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: trac(la,ilev,ntrac) !< Variable description\f$[units]\f$
   complex, intent(inout) :: hoskf(la) !< Variable description\f$[units]\f$
   !
-  !     * wrkt is work space for calls to swaps2, which is used only
-  !     * if la is a multiple of 32 to avoid bank conflicts.
-  !
-  real, intent(in), dimension(1) :: wrkt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -111,6 +98,10 @@ subroutine swapf(spec1,spec2, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: fpsi
+  integer :: lev
+  integer :: nlev1
+  integer :: nlev2
   !
   !     * node information.
   !
@@ -119,8 +110,8 @@ subroutine swapf(spec1,spec2, &
   !-----------------------------------------------------------------------
   nlev1                   = 1 + 3*ilev + levs + ntrac*ilev
   nlev2                   = 2*ilev
-  call swaps2f(ps, spec1, wrkt, la, nlev1, hoskf)
-  call swaps2f(p,  spec2, wrkt, la, nlev2, hoskf)
+  call swaps2f(ps, spec1, la, nlev1, hoskf)
+  call swaps2f(p,  spec2, la, nlev2, hoskf)
   !
   !     * include effect of earth's rotation in streamfunction.
   !     * since this is for the "true" (0,1) location in the triangle,
@@ -135,7 +126,7 @@ subroutine swapf(spec1,spec2, &
   end if
   !
   return
-end
+end subroutine swapf
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

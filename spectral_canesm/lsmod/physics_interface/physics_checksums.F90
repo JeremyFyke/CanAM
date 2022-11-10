@@ -389,14 +389,13 @@ subroutine initialize_physici_signature( self, name, do_checksum )
     call self%add_field('radj',do_checksum)
     call self%add_field('arearow',do_checksum)
     call self%add_field('dlonrow',do_checksum)
-    call self%add_field('tmin',do_checksum)
   endif
 
 end subroutine initialize_physici_signature
 
 !> Calculate the checksum and print the stats of the physici subroutine signature
 subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, pressg, &
-  shtj, sgj, shj, sgbj, radj, arearow, dlonrow, tmin, il1, il2 )
+  shtj, sgj, shj, sgbj, radj, arearow, dlonrow, il1, il2 )
   class(physici_signature_type), intent(inout) :: self
   real,    dimension(:,:,:), intent(in) :: xg
   real,    dimension(:,:,:), intent(in) :: xtg
@@ -419,7 +418,6 @@ subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg
   real,    dimension(:),     intent(in) :: radj
   real,    dimension(:),     intent(in) :: arearow
   real,    dimension(:),     intent(in) :: dlonrow
-  real,    dimension(:),     intent(in) :: tmin
   integer,                   intent(in) :: il1
   integer,                   intent(in) :: il2
 
@@ -445,7 +443,6 @@ subroutine capture_physici_signature( self, xg, xtg, xorow, ug, utg, vg, vtg, tg
     call self%capture_field('radj',    radj(il1:il2))
     call self%capture_field('arearow', arearow(il1:il2))
     call self%capture_field('dlonrow', dlonrow(il1:il2))
-    call self%capture_field('tmin',    tmin)
   endif
 
 end subroutine capture_physici_signature

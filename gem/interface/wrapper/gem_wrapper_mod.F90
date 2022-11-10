@@ -14,17 +14,10 @@
   integer :: lcl_i0
   integer :: lcl_j0
 !
-!  Model step monthly saving frequency
-  integer :: ismon
-!
   real :: gmt
 !
 !  Model top pressure
   real :: ptoit
-
-!     * indxna,indxa - index values of nonadvected/advected model tracers
-  integer, dimension(:), allocatable :: indxna !<
-  integer, dimension(:), allocatable :: indxa  !<
 
   ! MPI rank
   integer :: mynode

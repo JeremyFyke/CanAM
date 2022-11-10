@@ -67,10 +67,10 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   real, intent(in), dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pstag !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pfstag !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pstag !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pfstag !< Variable description\f$[units]\f$
   logical, intent(in) :: lstag   !< Switch to indicate staggered grid in physics (.true. = staggered, .false. = unstaggered) \f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
@@ -471,7 +471,7 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
             wgt1=pressg(il)*0.01-pstag(il,l)
           else
             wgt1=pfstag(il,l+1)-pstag(il,l)
-          endif            
+          endif
           wgt2=pstag(il,l)-pfstag(il,l)
           dpstag=wgt1+wgt2
           dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag

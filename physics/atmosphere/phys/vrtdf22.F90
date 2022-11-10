@@ -581,6 +581,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
       zf(il,l) = zf(il,l + 1) + rog * tio(il,l) * log(pf(il,l + 1)/pf(il,l))
     end do
   end do ! loop 40
+
   !
   !     * parameters for moist physics.
   !

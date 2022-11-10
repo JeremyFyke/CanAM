@@ -23,6 +23,7 @@
   use times_mod,        only: delt
   use phys_consts,      only: grav
   use phys_parm_defs,   only: switch_use_tke
+  use phys_functions,   only: physical_height
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -97,6 +98,11 @@
 !   Instataneous fields needed for canam_mach phy_options
   real, dimension(ilg) :: uerox !<
   real, dimension(ilg) :: ilmorox !<
+
+  real, dimension(ilg,ilev) :: p_therm_mid            !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
+  real, dimension(ilg,ilev) :: z_therm_mid            !< Physical height of thermodynamic mid-levels \f$[m]\f$
+  real, dimension(ilg,ilev) :: p_therm_interface      !< Pressure on thermodynamic interface-levels \f$[Pa]\f$
+  real, dimension(ilg,ilev) :: z_therm_interface      !< Physical height of thermod
 
 
   rcdt = 1.0 / dtadv

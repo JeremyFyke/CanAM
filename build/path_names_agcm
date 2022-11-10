@@ -12,6 +12,9 @@
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90
 ../physics/diagnostics/layer_rh_diag.F90
+../physics/diagnostics/phys_functions.F90
+../physics/diagnostics/pbl_diagnostics.F90
+../physics/diagnostics/interpolation.F90
 ../physics/surface.F90
 ../physics/land/sfcproc_lake.F90
 ../physics/land/sfcproc_land.F90

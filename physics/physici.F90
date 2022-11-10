@@ -573,7 +573,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
   use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
-  use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_options, phys_diag
   use phys_parm_defs,   only: switch_gas_chem, switch_scheme_nogwd
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
@@ -590,6 +590,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   use gwd_mod,          only : gwd
   use pam_driver_mod,   only : pam_driver
   use xtchem_mod,       only : xtchem
+  use pbl_diag_mod,     only : pbl_diag
   !
   implicit none
 
@@ -855,6 +856,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   ! * abort after initial timestep if any of incoming {sicn,sic,sno}
   ! * are negative.
   !
+
 
   if (kount>0) then
     do i=il1,il2
@@ -1168,6 +1170,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,          
   !
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
+  !     * planetary boundary layer diagnostics
+  if (phys_diag%switch_pbl_diag) then
+    call pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, & 
+                  pressg,                                            &  
+                  shj, shtj, sgj, sgbj,                              & 
+                  ilev, ntrac, il1, il2, ilg,                        &
+                  cdm, zspd) 
+  end if 
   call vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &

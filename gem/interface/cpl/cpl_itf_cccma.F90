@@ -24,19 +24,22 @@ module cpl_itf
 !  use cpl_restart_mod
 !  use cpl_terminate_mod
 
-
-    ! TODO: think on how best to handle protecting code like this - cpp keys?
-    ! TODO: think on if we want to get constants from GEM or using the physics
     use mpi
     use, intrinsic :: iso_fortran_env, only: REAL64, INT64
     use com_cpl,     only: cpl_master, atm_master, model_communicator
     use com_cpl,     only: init_common_coupler_parameters
     use com_cpl,     only: atm_nlat, atm_nlon
     use com_cpl,     only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
+    use com_cpl,     only: atm_send_var, atm_n_send_var
+    use com_cpl,     only: atm_recv_var, atm_n_recv_var
+    use com_cpl,     only: atm_delt
+    use com_cpl,     only: atm_forcing_from_file
     use phys_consts, only: earths_radius => rayon
     use phys_consts, only: pi
     use phy_options, only: delt
     use cpl_gem,     only: cpl_init_uniform_grid_coords
+    use cpl_gem,     only: define_atm_send_list, define_atm_recv_list
+    use cpl_gem,     only: agcm_options ! GET THIS FROM agcm_config_mod once brought into this version
 
     implicit none
 
@@ -91,31 +94,36 @@ contains
                                          F_i0, F_j0, F_in, F_jn, F_nk
             real   , intent(in)          :: F_dt,F_z0LAT(:)
 
-
             ! LOCAL
             integer :: myrank, ierror
 
             cpl_init= 0
             cpl_continue = .true.
 
-            ! TODO:
-            !   Figure out what these are...
-            if (F_path_S == '' .and. F_print_L .and. F_unout > 0) print *,'cpl_init (stub)', &
-                 F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                 F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
-                 F_i0, F_j0, F_in, F_jn, F_nk               , &
-                 F_z0mtype, F_z0ttype, F_z0lat
-
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! load common coupelr namelist params
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             call init_common_coupler_parameters()
 
-            ! initialize grid describing parameters - ASSUMING A UNIFORM GRID
-            ! TODO: 
-            !   - assess where these variables come from and if they are all needed
-            !   - think on a better way to set these
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Set ATM specific coupling variables
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Many of these were set in coupler_atm_init, for the spectral model.
+            !   Currently, we leave the following empty
+            !       atm_kstart
+            !       atm_ksteps
+            !       atm_kount
+            !       atm_kfinal
+            !   As there is no equivalent in GEM (at the moment)
             atm_earth_radius = earths_radius
-            atm_nlon = 360
-            atm_nlat = 180
+            atm_nlon = 360  ! hard coded for now
+            atm_nlat = 180  ! hard coded for now
+            atm_delt = nint(delt,8)
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! initialize grid information
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !   As of now ASSUME A UNIFORM lat/lon GRID
             call cpl_init_uniform_grid_coords(  number_of_longitudes = atm_nlon,    &
                                                 number_of_latitudes = atm_nlat,     &
                                                 latitudes = atm_lat,                &
@@ -124,8 +132,26 @@ contains
                                                 pi = real(pi, REAL64),              &
                                                 earths_radius = atm_earth_radius) 
 
-            ! send step information to the coupler
-            write(6,*) "CSS: cpl_init delt", delt
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! TEMPORARY: set AGCM config options
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !   Once we update the canam code such that it contains the update
+            !   that erradicates cppkeys and uses agcm_config_mod, this will no longer
+            !   be necessary. For now we also assume piControl params
+            agcm_options%agcm_river_routing = .true.
+            agcm_options%biogeochem = .true.
+
+            !~~~~~~~~~~~~~~~~~~~~~~~
+            ! Define transfer lists
+            !~~~~~~~~~~~~~~~~~~~~~~~
+            ! TODO: how should the send list be handled for AMIP runs (where we send nothing)
+            call define_atm_send_list(n_vars = atm_n_send_var, send_list = atm_send_var, &
+                                        agcm_config_options = agcm_options)
+            call define_atm_recv_list(n_vars = atm_n_recv_var, recv_list = atm_recv_var, &
+                                        agcm_config_options = agcm_options,              &
+                                        from_file = atm_forcing_from_file)
+
+            ! send step information to the coupler - REMOVE THIS ONCE atm_delt IS SENT
             call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
                 call MPI_SEND(delt, 1, MPI_REAL, cpl_master, 2, model_communicator, ierror)

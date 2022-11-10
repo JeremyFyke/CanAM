@@ -27,20 +27,16 @@ module cpl_itf
 
     ! TODO: think on how best to handle protecting code like this - cpp keys?
     ! TODO: think on if we want to get constants from GEM or using the physics
-    use com_cpl, only: cpl_master, atm_master, model_communicator
-    use com_cpl, only: init_common_coupler_parameters
-    use com_cpl, only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
+    use mpi
+    use, intrinsic :: iso_fortran_env, only: REAL64, INT64
+    use com_cpl,     only: cpl_master, atm_master, model_communicator
+    use com_cpl,     only: init_common_coupler_parameters
+    use com_cpl,     only: atm_nlat, atm_nlon
+    use com_cpl,     only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
     use phys_consts, only: earths_radius => rayon
     use phys_consts, only: pi
-    use cpl_agcm, only: cpl_init_uniform_grid_coords
-    use mpi
-
-    ! Get step information
-    !     CSS: we may not need these, but it would be good for the coupler
-    !          to be able to validate the step information between components
-    !          However, we could just rely on the scripting to do that.
-    !          Additionally, there may be a better way to get this data
-    use step_options, only : Step_total, Fcst_start_S, Fcst_end_S, Step_dt
+    use phy_options, only: delt
+    use cpl_gem,     only: cpl_init_uniform_grid_coords
 
     implicit none
 
@@ -55,6 +51,7 @@ module cpl_itf
 
     ! Externally-accessible constants and variables
     integer, parameter :: CPL_COMPATIBILITY_LVL = 1 ! CSS: not sure what this is for
+    logical :: cpl_continue
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
@@ -99,6 +96,7 @@ contains
             integer :: myrank, ierror
 
             cpl_init= 0
+            cpl_continue = .true.
 
             ! TODO:
             !   Figure out what these are...
@@ -123,16 +121,14 @@ contains
                                                 latitudes = atm_lat,                &
                                                 longitudes = atm_lon,               &
                                                 cell_areas = atm_grid_cell_area,    &
-                                                pi = pi,                            &
+                                                pi = real(pi, REAL64),              &
                                                 earths_radius = atm_earth_radius) 
 
             ! send step information to the coupler
-            !   TODO: add sending of the start/stop times so the coupler can make sure
-            !         things are consistent
+            write(6,*) "CSS: cpl_init delt", delt
             call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
-                call MPI_SEND(Step_total, 1, MPI_INT, cpl_master, 1, model_communicator, ierror)
-                call MPI_SEND(Step_dt, 1, MPI_DOUBLE_PRECISION, cpl_master, 2, model_communicator, ierror)
+                call MPI_SEND(delt, 1, MPI_REAL, cpl_master, 2, model_communicator, ierror)
             endif
 
             return
@@ -153,6 +149,7 @@ contains
             ! determine rank and potentially chat with CanCPL
             call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
+                call MPI_SEND(cpl_continue, 1, MPI_LOGICAL, cpl_master, 999, model_communicator, ierror)
                 call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, model_communicator, ierror)
             endif
             return
@@ -189,7 +186,12 @@ contains
           implicit none
 !!!#include <arch_specific.hf>
           logical, intent(in) :: F_pcomm_L
+          integer :: myrank, ierror
           if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_terminate (stub)', F_pcomm_L
+
+          ! activate shutdown signal and send to coupler
+          cpl_continue = .false.
+          call MPI_SEND(cpl_continue, 1, MPI_LOGICAL, cpl_master, 999, model_communicator, ierror)
           return
       end subroutine cpl_terminate
 

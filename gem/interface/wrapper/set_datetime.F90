@@ -19,8 +19,9 @@
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use sdet_mod, only : sdet4
 
-   !GEMDYN module
-   use out_mod, only : Out_dirname_S
+   !GEMDYN module - THIS NEEDS TO BE REMOVED AS IT RESULTS IN A CIRCULAR DEPENDENCY TO
+   ! GEM
+   !use out_mod, only : Out_dirname_S
 
    implicit none
 
@@ -139,9 +140,11 @@
       istr   =max(1,nint( istr/delt))  ! 1 day
 
       ! Save the TRACERS_INFO file is a suitable output directory
-      if (mynode == 0) then
-         call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
-      end if
+      ! TODO: using Out_dirname_S from out_mod is not functional in CMake due
+      !       to a circular dependency
+      !if (mynode == 0) then
+      !   call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
+      !end if
 
    else
       ! Increment physics step count

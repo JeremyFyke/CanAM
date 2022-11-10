@@ -10,8 +10,17 @@ file(GLOB_RECURSE F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/
 
 # A cancpl source files
 if (WITH_CANCPL)
-    file(GLOB CANCPL_F_FILES ${CANCPL_SRC_LOCATION}/*.F90)
-    list(APPEND F_FILES ${CANCPL_F_FILES})
+    # get coupler source files
+    set(CANCPL_F_FILES
+            external/CanCPL/com_cpl.F90
+            external/CanCPL/mpi_types.F90
+            external/CanCPL/cpl_gem.F90)
+    file(GLOB CANCPL_INTERFACE_F_FILES gem/interface/cpl/*.F90)
+    list(APPEND F_FILES ${CANCPL_F_FILES} ${CANCPL_INTERFACE_F_FILES})
+else()
+    # use interface stubs
+    file(GLOB CANCPL_INTERFACE_F_FILES gem/interface/cpl/stubs/*.F90)
+    list(APPEND F_FILES ${CANCPL_INTERFACE_F_FILES})
 endif()
 
 list(FILTER F_FILES EXCLUDE REGEX "glue/physics_io/*" )
@@ -31,15 +40,6 @@ target_include_directories(cccmaphy PRIVATE
   )
 
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
-add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
-
-file(GLOB CANCPL_INTERFACE_F_FILES gem/interface/cpl/*.F90)
-add_library(cccmaphy_cpl STATIC ${CANCPL_INTERFACE_F_FILES})
-if (WITH_CANCPL)
-    target_sources(cccmaphy_cpl PRIVATE ${CANCPL_F_FILES})
-endif()
-add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
 install(TARGETS cccmaphy cccmaphy DESTINATION lib)
-install(TARGETS cccmaphy_cpl cccmaphy_cpl DESTINATION lib)
 install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/ DESTINATION include)

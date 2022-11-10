@@ -10,7 +10,9 @@ list(FILTER F_FILES EXCLUDE REGEX "${CMAKE_SOURCE_DIR}/src/rpnphy/main/main*" )
 
 # add CanCPL source files
 if (WITH_CANCPL)
-	file(GLOB CANCPL_F_FILES ${CANCPL_SRC_LOCATION}/*.F90)
+    set(CANCPL_F_FILES
+        ${CANCPL_SRC_LOCATION}/com_cpl.F90
+        ${CANCPL_SRC_LOCATION}/mpi_types.F90)
 	list(APPEND F_FILES ${CANCPL_F_FILES})
 endif()
 

@@ -11,11 +11,11 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
-                   qtg,    ttg,  xtg,    utg,    vtg,                  &
-                   sgj,    shj,  sgbj,   shtj,   dsgj,   dshj,         &
-                   radj,   arearow,  ilsl, jl,  dlonrow,               &
-                   ivtau, dtadv,  kount, gmt, lev, il1, il2, ilgp,     &
+subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
+                   qorow, xorow, qtg, ttg, xtg, utg, vtg, &
+                   sgj, shj, sgbj, shtj, dsgj, dshj,      &
+                   radj,   arearow,  ilsl, jl,  dlonrow,  &
+                   ivtau, dtadv,  lev, il1, il2, ilgp,    &
                    itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
@@ -570,7 +570,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   ! .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . .. . . .
   !
   use psizes_19
-  use times_mod,   only : delt
+  use times_mod,   only : delt, kount, gmt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
   use intervals,   only : lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
@@ -595,14 +595,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   implicit none
 
   real, intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
   !     * i/o arrays transformed from spectral domain.
@@ -658,7 +656,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   integer :: iunstagg
   integer :: jk
   integer :: jlatt
-  integer :: kountt
   integer :: l
   logical :: lstag !< Variable description\f$[units]\f$
   integer :: msg
@@ -843,13 +840,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow, &
   !
   !     * debug "HOOKS" (set to kount and jlat, respectively).
   !
-  common /ideb/ kountt,jlatt
+  common /ideb/ jlatt
   !$omp threadprivate (/ideb/)
   !
   !=====================================================================
   !     * set debug "HOOKS".
   !
-  kountt = kount
   jlatt = jlat
   !
   ! * abort after initial timestep if any of incoming {sicn,sic,sno}

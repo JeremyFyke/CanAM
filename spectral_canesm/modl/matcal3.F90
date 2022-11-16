@@ -6,8 +6,6 @@
 subroutine matcal3 ( &
                           osiila,del2la,osii,del2,am,bm,cm,nk,nmax,lm,la, &
                           ag,bg,ah,bh,lsr,mindex,ptoit, &
-                          ci,trav, &
-                          dsg,dsh,dlnsg,a1sg,a2sg, &
                           a,tref,psref,r,rscp,dt,alfmod)
 
   !     * nov 06/03 - m.lazare. pass in mindex and use to determine
@@ -21,52 +19,23 @@ subroutine matcal3 ( &
   !     * utilisation faite par lincal et nouval
 
   implicit none
-  real, intent(inout) :: a
-  real, intent(inout) :: alfmod
-  real :: am2
-  real :: d1sg1
-  real :: d1sgk
-  real :: d2sg1
-  real :: d2sgk
-  real :: det
-  real :: det1
-  real :: det2
-  real, intent(inout) :: dt
-  integer :: ier
-  integer :: k
-  integer :: km
-  integer :: kp
-  integer :: l
-  integer, intent(inout) :: la
-  integer, intent(inout) :: lm
-  integer :: m
-  integer :: mn
-  integer :: mnl
-  integer :: mnr
-  integer :: ms
-  integer :: n
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nmax
-  integer :: ns
-  real, intent(inout) :: psref
-  real, intent(inout) :: ptoit
-  real, intent(inout) :: r
-  real, intent(inout) :: rscp
-  real :: sgb1
-  real :: sgbk
-  real :: sgbkm
-  real :: shb1
-  real :: shbk
-  real :: shbkm
-  real :: stoit
-  real, intent(inout) :: tref
+  real, intent(in) :: a
+  real, intent(in) :: alfmod
+  real, intent(in) :: dt
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
+  integer, intent(in) :: nk
+  integer, intent(in) :: nmax
+  real, intent(in) :: psref
+  real, intent(in) :: ptoit
+  real, intent(in) :: r
+  real, intent(in) :: rscp
+  real, intent(in) :: tref
 
   real, intent(inout), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
   real, intent(inout), dimension(la) :: del2la !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nmax,nk,nk) :: osii !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nmax) :: del2 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk,nk) :: ci !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nk,nk) :: trav !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nk,nk) :: am !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
@@ -74,11 +43,6 @@ subroutine matcal3 ( &
   real, intent(in), dimension(nk) :: bg !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: ah !< Variable description\f$[units]\f$
   real, intent(in), dimension(nk) :: bh !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk) :: dsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk) :: dsh !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk) :: dlnsg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk) :: a1sg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nk) :: a2sg !< Variable description\f$[units]\f$
 
   integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, intent(in), dimension(lm) :: mindex !< Variable description\f$[units]\f$
@@ -95,6 +59,42 @@ subroutine matcal3 ( &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: am2
+  real :: d1sg1
+  real :: d1sgk
+  real :: d2sg1
+  real :: d2sgk
+  real :: det
+  real :: det1
+  real :: det2
+  integer :: ier
+  integer :: k
+  integer :: km
+  integer :: kp
+  integer :: l
+  integer :: m
+  integer :: mn
+  integer :: mnl
+  integer :: mnr
+  integer :: ms
+  integer :: n
+  integer :: ns
+  real :: sgb1
+  real :: sgbk
+  real :: sgbkm
+  real :: shb1
+  real :: shbk
+  real :: shbkm
+  real :: stoit
+  !
+  ! * Work arrays
+  real, dimension(nk,nk) :: ci !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: trav !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dsg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dsh !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dlnsg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: a1sg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: a2sg !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   stoit    =ptoit/psref
   sgb1     =ag(1)/psref+bg(1)
@@ -232,7 +232,7 @@ subroutine matcal3 ( &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine matcal3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -27,13 +27,8 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 !> If true, calculate, store, and print checksums at various points in the physics
 logical :: print_phys_checksums
 
+
 ! For now "switches" are being added to this module.  To be updated later.
-logical :: switch_decay_strat_aerosol !< Switch to control if the stratospheric aerosols decay from initial value \f$[unitless]\f$
-logical :: switch_use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
-logical :: switch_solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
-logical :: switch_zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-logical :: switch_gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
-logical :: switch_new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
 
 real :: ap_uicefac
 real :: ap_facaut
@@ -68,13 +63,6 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_ext_sa_background, &
                      pp_e_folding_strat_aerosol
 
-namelist /switches/ switch_decay_strat_aerosol, &
-                    switch_use_tke,             &
-                    switch_solar_refraction,    &
-                    switch_zero_thermal_source, &
-                    switch_gas_chem,            &
-                    switch_new_duinit
-
 namelist /adjustable_parm/ ap_uicefac,     &
                            ap_facaut,      &
                            ap_facacc,      &
@@ -99,6 +87,7 @@ namelist /adjustable_parm/ ap_uicefac,     &
                            ap_drngat
 
 namelist /phys_debug/ print_phys_checksums
+
 
 end module phys_parm_defs
 !> \file

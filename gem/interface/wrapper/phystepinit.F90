@@ -9,6 +9,7 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
   use times_mod, only: kstart
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
+  use agcm_types_mod, only : diag_options => phys_diag
   use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
   use phybus
@@ -647,6 +648,12 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
      do i = 1, ni
         phys_arrays%phierow(i) = 0.0
      end do
+  !
+     if (diag_options%radforce) then
+  !     * initialize radiative forcing tropopause index
+  !
+        phys_arrays%kthrol(:) = diag_options%radforce_trop_idx
+     end if
 
   end if !kount
 

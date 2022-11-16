@@ -4,19 +4,22 @@
 !! @author Deji Akingunola
 !
   function canam_nml(unf, mynode) result(istat)
-    use agcm_types_mod, only : agcm_config_type, phys_options
-    use phy_options,    only : canam_gem_cfgs, tracer_config
-    use tileinfo_mod,   only : sfc_tileinfo
+    use agcm_types_mod,   only : phys_config_type, phys_options, phys_diag
+    use phy_options,      only : canam_gem_cfgs
+    use tileinfo_mod,     only : sfc_tileinfo
+    use tracers_defs_mod, only : tracers_nml_input
+    use intervals,        only : intervals_nml_input
+
     implicit none
 
     integer, intent(in) :: unf
     integer, intent(in) :: mynode
 
     integer :: istat
-    type(agcm_config_type) :: gcm_config
+    type(phys_config_type) :: phys_config
 
     ! Initialize (read from the namelist) the Physics' sizes and configuration options
-    call gcm_config%phys_config%initialize(unf, mynode)
+    call phys_config%initialize(unf, mynode)
 
      !# Read CanAM's PHYS_PARM namelists
     call init_phys_parm(unf, mynode)
@@ -28,12 +31,10 @@
     call sfc_tileinfo(unf, mynode)
 
     !  Read the tracer_config input namelist
-    rewind(unf)
-    read(unf, nml = tracer_config, iostat = istat)
-    if (canam_nml_check('&tracer_config', istat, unf, mynode) < 0) then
-       istat = -1
-       return
-    end if
+    istat = tracers_nml_input(unf, mynode, 1)
+
+    ! Set the various computational and output frequencies.
+    call intervals_nml_input(unf, mynode)
 
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
@@ -47,15 +48,15 @@
        write(6, *) 'Final read for canam_gem_cfgs namelist:'
        write(6, nml = canam_gem_cfgs)
     end if
-!
+
     !# Read PLA/PAM namelist settings
     if (phys_options%pam) then
        rewind(unf)
        call sdread(unf)
     end if
-!
+
     !  Read COSP namelist settings
-    if (phys_options%use_cosp) then
+    if (phys_diag%use_cosp) then
        rewind(unf)
        call read_cosp_namelist(mynode, unf)
     end if

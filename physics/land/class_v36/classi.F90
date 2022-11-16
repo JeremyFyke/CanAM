@@ -40,15 +40,15 @@ subroutine classi(vpd,tadp,padry,rhoair,rhosni, &
   !
   !     * output arrays.
   !
-  real, intent(inout) :: vpd   (nl) !<
-  real, intent(inout) :: tadp  (nl) !<
-  real, intent(inout) :: padry (nl) !<
-  real, intent(inout) :: rhoair(nl) !<
-  real, intent(inout) :: rhosni(nl) !<
-  real, intent(inout) :: rpcp  (nl) !<
-  real, intent(inout) :: trpcp (nl) !<
-  real, intent(inout) :: spcp  (nl) !<
-  real, intent(inout) :: tspcp (nl) !<
+  real, intent(out) :: vpd   (nl) !<
+  real, intent(out) :: tadp  (nl) !<
+  real, intent(out) :: padry (nl) !<
+  real, intent(out) :: rhoair(nl) !<
+  real, intent(out) :: rhosni(nl) !<
+  real, intent(out) :: rpcp  (nl) !<
+  real, intent(out) :: trpcp (nl) !<
+  real, intent(out) :: spcp  (nl) !<
+  real, intent(out) :: tspcp (nl) !<
   !
   !     * input arrays.
   !

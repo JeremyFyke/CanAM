@@ -6,6 +6,7 @@
  subroutine init_pla_pam(nucoa, nuact, nurad, nupf, input_dir, mynode)
    use compar,         only : kxtra1, kxtra2
    use agcm_types_mod, only : phys_options
+   use agcm_types_mod, only : phys_diag
    implicit none
 
    integer, intent(in) :: nucoa
@@ -23,7 +24,7 @@
    logical :: krad
    logical :: pffrc
 
-   if (phys_options%pfrc) then
+   if (phys_diag%pfrc) then
       inquire(file=trim(input_dir)//"/PLAFRC", exist=pffrc)
       if (.not. pffrc) then
          call xit('GCM:PLA_INIT',-2)
@@ -62,12 +63,12 @@
       close(nucoa)
       close(nuact)
 
-      kxtra1 = phys_options%xtrapla1
-      kxtra2 = phys_options%xtrapla2
+      kxtra1 = phys_diag%xtrapla1
+      kxtra2 = phys_diag%xtrapla2
 
    end if
 
-   if ((.not. phys_options%pam) .and. (.not. phys_options%pfrc)) then
+   if ((.not. phys_options%pam) .and. (.not. phys_diag%pfrc)) then
       call xit('GCM:PLA_INIT', -6)
    end if
 

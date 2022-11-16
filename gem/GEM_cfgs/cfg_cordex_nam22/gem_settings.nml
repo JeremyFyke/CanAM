@@ -138,89 +138,12 @@
 /
 
 &physics_cfgs
-
- icsw   = 3600,
- iclw   = 3600,
- israd  = 3600,
-
- gspong = .true.
-
  indiag_list_s = ' ',
 /
 
 &canam_gem_cfgs
  run_start_s      = 'YYYYMMDD.HHMMSS',
  canam_init_run_l = .true.
- canam_mach_l     = .false.
  zt = 2.0,
  zu = 10.0,
-/
-
-&em_scenario_cfgs
-      em_aerosol_scn_mode = -1 ,
-      em_co2_scn_mode     = 0 ,
-      conc_ozone_scn_mode = -1 ,
-
-      ghg_co2_scn_mode     = -1 ,
-      ghg_ch4_scn_mode     = -1 ,
-      ghg_n2o_scn_mode     = -1 ,
-      ghg_f11_scn_mode     = -1 ,
-      ghg_f12_scn_mode     = -1 ,
-      ghg_f113_scn_mode    = 0 ,
-      ghg_f114_scn_mode    = 0 ,
-      ghg_co2_scn_offset   =  0.d0 ,
-      ghg_ch4_scn_offset   =  0.d0 ,
-      ghg_n2o_scn_offset   =  0.d0 ,
-      ghg_f11_scn_offset   =  0.d0 ,
-      ghg_f12_scn_offset   =  0.d0 ,
-      ghg_f113_scn_offset  =  0.d0 ,
-      ghg_f114_scn_offset  =  0.d0 ,
-
-      vtau_scn_mode = -1,
-      vtaufile_type = 2 ,
-/
-
-&phys_parm
-/
-
-&switches
-/
-
-&adjustable_parm
-/
-
-! The following namelist is related to tracers specifications in CanAM
-! Configurations related to tracers' attributes and corrections
-! Eg. tracers_inp_list = ' CO2,ADV=1,PHS=1,SRF=2,WET=0,DRY=0,CCH=0,IC=0,XREF=0.0,XPOW=1.0,MW=44.011,BNDC=0.0'
-          ! NAME: Tracer short name (4-letter characters)
-          ! ADV:  Integer flag to indicate if tracer is to be advected or not
-          ! PHS:  Integer flag to indicate if physics is applied to the tracer (I/0)
-          ! SRF:  Integer flag to indicate availability of surface fluxes;
-          !       chem (generic?) tracers have special flags -1 and -2
-          ! WET:  Integer flag to indicate if tracer undergoes wet deposition
-          ! DRY:  Integer flag to indicate if tracer undergoes dry deposition
-          ! CCH:  Integer flag to indicate if tracer undergoes convective transport
-          ! XREF: Reference value for hybrid tracer
-          ! XPOW: Reference power value for hybrid tracer
-          ! MW:   Molecular weight (-1 means no chemistry and not used)
-          ! BNDC: Real-valued tracer boundary condition concentration (for generic/passive tracers)
-          !       (formerly contrac)
-!
-&tracer_config
-      tracers_inp_list = ' ',
-      tr_monot = 'CLIP' ,
-      tr_massc = 'NIL ' ,
-      tr_hzd   = .true. ,
-/
-
-&surface_tiles_list
-! Tile indices (for land)
-  iltgen=1,
-! Tile indices for in-land water bodies (lakes, rivers, ice)
-  iktulk=1,
-  iktrwt=2,
-  iktric=3,
-! Tile indices for ocean(open ocean and sea-ice)
-  iwtwat=1,
-  iwtsic=2,
 /

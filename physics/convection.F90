@@ -17,7 +17,7 @@
                        saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
-  use phys_parm_defs,   only : switch_gas_chem
+  use agcm_types_mod,   only : phys_diag
   use psizes_19,        only : ilg, ilev, ntrac
   use tracers_info_mod, only : iaindt, ico2
   use chem_params_mod,  only : nwflx
@@ -162,10 +162,10 @@
      co2chm(:,:) = co2_ppm
   end if
   !
-  if (phys_options%uprhsc) then
+  if (phys_diag%uprhsc) then
       ucrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
   end if
-  if (phys_options%vprhsc) then
+  if (phys_diag%vprhsc) then
       vcrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
   endif
   !
@@ -173,7 +173,7 @@
   !     * in conv routine.
   !
   ifizcon = 0
-  if (phys_options%tprhsc .or. phys_options%qprhsc .or. phys_options%xprhsc) then
+  if (phys_diag%tprhsc .or. phys_diag%qprhsc .or. phys_diag%xprhsc) then
       ifizcon = 1
   end if
   !
@@ -202,12 +202,12 @@
               pa%cscbrol, pa%cdcbrol, pa%dmcrol,                          &
               tprow, tcrow, qprow, qcrow, xprow, xcrow,                   &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,      &
-              phys_options%xtrachem, phys_options%xtraconv, ifizcon,      &
+              phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,      &
               ntrac, itrac, ipam, lstag,                                  &
               ! Optional variable for gas-phase chemistry
-              wflxrox)
+              wflxrox, phys_options%gas_chem)
 
-  if (phys_options%xtrachem) then
+  if (phys_diag%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad
      pa%wds4row =  pa%wds4row + wds4rox * saverad
      if (ipam == 0) then
@@ -230,7 +230,7 @@
      end if
   end if
 
-  if (phys_options%xtraconv) then
+  if (phys_diag%xtraconv) then
      pa%dmcrow  = pa%dmcrow  + pa%dmcrol  * saverad
      pa%bcdrow  = pa%bcdrow  + pa%bcdrol  * saverad
      pa%cdcbrow = pa%cdcbrow + pa%cdcbrol * saverad
@@ -246,7 +246,7 @@
      pa%cinhrow = pa%cinhrow + cinhrox * saverad
   end if
 
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
      pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
   end if
 
@@ -268,7 +268,7 @@
 !     * deposition of black carbon.
 !
      depbrol(il1:il2)=max(-vbcbrd2(il1:il2),0.)
-     if (phys_options%xtrapla1) then
+     if (phys_diag%xtrapla1) then
         do il=il1,il2
            pa%voacrow(il)=pa%voacrow(il)+min(voabrd2(il),0.)*saverad
            pa%vbccrow(il)=pa%vbccrow(il)+min(vbcbrd2(il),0.)*saverad
@@ -286,19 +286,19 @@
   rcdt    = 1./dtadv
   do jk=1,ilev
     do il=il1,il2
-       if (phys_options%tprhsc) then
+       if (phys_diag%tprhsc) then
           pa%ttpmrow(il,jk) = pa%ttpmrow(il,jk) + tprow(il,jk)*saverad
           pa%ttpcrow(il,jk) = pa%ttpcrow(il,jk) + tcrow(il,jk)*saverad
        end if
-       if (phys_options%qprhsc) then
+       if (phys_diag%qprhsc) then
           pa%qtpmrow(il,jk) = pa%qtpmrow(il,jk) + qprow(il,jk)*saverad
           pa%qtpcrow(il,jk) = pa%qtpcrow(il,jk) + qcrow(il,jk)*saverad
        end if
-       if (phys_options%uprhsc) then
+       if (phys_diag%uprhsc) then
           duodt         = ( urow(il,jk)-ucrow(il,jk))*rcdt
           pa%utpcrow(il,jk) = pa%utpcrow(il,jk) + duodt*saverad
        end if
-       if (phys_options%vprhsc) then
+       if (phys_diag%vprhsc) then
           dvodt         = ( vrow(il,jk)-vcrow(il,jk))*rcdt
           pa%vtpcrow(il,jk) = pa%vtpcrow(il,jk) + dvodt*saverad
        end if
@@ -309,7 +309,7 @@
     end do
   end do
   !
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
       do nn=1,ntrac
         do jk=1,ilev
           do il=il1,il2

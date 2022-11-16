@@ -11,7 +11,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
-                     wflxrow)
+                     wflxrow, switch_gas_chem)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -81,7 +81,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !          *wetdep4*       calculates wet deposition
   !          *wetdep4gasphs* calculates wet deposition for gas-phase species
   !
-  use phys_parm_defs,    only: switch_gas_chem
   use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
@@ -97,6 +96,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
@@ -295,6 +295,27 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   zfarr(zk,zh,ztpq) = zk * exp(zh * ztpq)
   !-----------------------------------------------------------------------
   !
+  !     * initializations.
+  !
+  if (lsvchem) then
+     wdl4 = 0.0
+     wdl6 = 0.0
+     wdlb = 0.0
+     wdld = 0.0
+     wdlo = 0.0
+     wdls = 0.0
+     dox4row = 0.0
+     doxdrow = 0.0
+     noxdrow = 0.0
+     slo3row = 0.0
+     slhprow = 0.0
+     phlrow  = 0.0
+  end if
+
+  if (switch_gas_chem) wflxrow = 0.0
+  !
+  if (kount < 2) return
+  !
   !    constants
   !
   pcons2 = 1./(ztmst * grav)
@@ -360,22 +381,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       zzno3 (il,jk) = no3row (il,jk) * factcon
     end do
   end do ! loop 115
-  !
-  if (kount < 2) return
-  !
-  !     * initializations.
-  !
-  if (lsvchem) then
-     wdl4 = 0.0
-     wdl6 = 0.0
-     wdlb = 0.0
-     wdld = 0.0
-     wdlo = 0.0
-     wdls = 0.0
-     dox4row = 0.0
-     doxdrow = 0.0
-     noxdrow  = 0.0
-  end if
   !
   !-----------------------------------------------------------------
   !  calculate hydrogen peroxide production and initialize fields.
@@ -502,10 +507,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                   lev,     lsvchem, zmtof,   zhenry)
-  else if (lsvchem) then
-     slo3row = 0.0
-     slhprow = 0.0
-     phlrow  = 0.0
   end if
   !
   !    calculate the wet deposition

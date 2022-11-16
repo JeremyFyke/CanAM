@@ -17,7 +17,7 @@ rules:
   goto:            # go to statements and arithmetic if's
     level: error
     exceptions: 
-        - ./spectral_canesm/lsmod/gcm18.F90
+        - ./spectral_canesm/lsmod/canam.F90
         - ./spectral_canesm/lsmod/restart_ctem.F90
         - ./spectral_canesm/lsmod/rstarth.F90
         - ./spectral_canesm/trans/rpassf3.F90

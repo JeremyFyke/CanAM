@@ -3,11 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
-                          lm,mindex,lmtotal,lsr, &
-                          dt,ktr,s,sh,itrac,ntrac, &
-                          disp,disc,dist,dises,disx,scrit, &
-                          kfirst,klast,nfirst,lmam)
+subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
+                    lsr, dt, ktr, s, sh, itrac, ntrac, disp, disc,       &
+                    dist, dises, disx, scrit, kfirst, klast, nfirst,     &
+                    switch_mam)
 
   !     * jan 12/07 - m.lazare/     new version for gcm15f:
   !     *             c.mclandress. correct laplacian diffusion
@@ -21,45 +20,24 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !     * and moisture variable (es).
   !     * also tracer (x), when itrac>0.
   !
+
   implicit none
-  real :: a
-  real :: amp
-  real :: des
   real, intent(inout) :: disc
   real, intent(inout) :: dises
   real, intent(inout) :: disp
   real, intent(inout) :: dist
   real, intent(inout) :: disx
-  real :: dsc
-  real :: dsp
-  real :: dst
-  real :: dsx
-  real, intent(inout) :: dt
-  real :: fact
-  real :: fns
-  real :: fnstar
-  real :: fr
-  integer :: icount
-  integer :: idel4
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: k
-  integer :: kl
-  integer :: kr
-  integer, intent(inout) :: ktr
-  integer :: l
-  integer, intent(inout) :: la
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(inout) :: lm
-  integer, intent(inout) :: lmtotal
-  integer :: m
-  integer :: ms
-  integer :: n
-  integer :: nsmin
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real :: sc
-  real, intent(inout) :: scrit
-  real :: sss
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: ktr
+  integer, intent(in) :: la
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: switch_mam
+  real, intent(in) :: dt
+  real, intent(in) :: scrit
 
   integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(lm) :: kfirst !< Variable description\f$[units]\f$
@@ -74,30 +52,41 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   complex, intent(inout) :: c(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,levs) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
-  logical, intent(inout) :: lmam  !< Switch to use MAM (.true. = use, .false. = don't use) \f$[unitless]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
+  complex, intent(inout) :: x(la,ilev,ntrac) !< Variable \f$[units]\f$
+
+  real :: a
+  real :: amp
+  real :: des
+  real :: dsc
+  real :: dsp
+  real :: dst
+  real :: dsx
+  real :: fact
+  real :: fns
+  real :: fnstar
+  real :: fr
+  integer :: icount
+  integer :: idel4
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: l
+  integer :: m
+  integer :: ms
+  integer :: n
+  integer :: nsmin
+  real :: sc
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !
-  real :: fs
-  fs(sss,a,sc)=max(1., 1.+(a-1.)*(sc-sss)/sc) **2
-  !
-  !     * "IDEL4" controls whether laplacian (idel4=0) or "DEL4"
-  !     * diffusion is applied.
-  !
+  ! IDEL4 controls whether Laplacian (idel4=0) or DEL4 diffusion is applied.
   data idel4 /0/
-  !---------------------------------------------------------------------
+
+  ! The FS statement function controls how the dissipation is modified with
+  ! increasing sigma. It is not used when running in MAM mode.
+  real :: fs, sss
+  fs(sss,a,sc) = max (1.0, 1.0+(a-1.0)*(sc-sss)/sc) **2
+
+  !-----------------------------------------------------------------------------
+
   amp=sqrt(3.)
   fr=real(lmtotal-1)
   if (ktr==2) fr=fr/sqrt(2.)
@@ -129,7 +118,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !
   do l=1,ilev
 
-    if (lmam) then
+    if (switch_mam) then
       dsp=disp*1.0
       dsc=disc*1.0
       dst=dist*1.0
@@ -158,7 +147,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
     do n=1,ntrac
       do l=1,ilev
 
-        if (lmam) then
+        if (switch_mam) then
            dsx=disx*1.0
         else
            dsx=disx*fs(sh(l),amp,scrit)
@@ -186,7 +175,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   if (levs>0) then
     do l=1,levs
 
-      if (lmam) then
+      if (switch_mam) then
          des=dises*1.0
       else
          des=dises*fs(sh(l+ilev-levs),amp,scrit)
@@ -209,7 +198,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   end if
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hdifus6
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

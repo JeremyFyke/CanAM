@@ -36,7 +36,7 @@
                     iday,   ilg,    il1,    il2, nbs, &
                     jl,n,   ic,     icp1,   ig,     idisp,  izref, &
                     iwf,    ipai,   ihgt,   ialc,   ials,   ialg, &
-                    isnoalb, vdlagat, vdlsgat)
+                    isnoalb, vdlagat, vdlsgat, switch_gas_chem)
 
   !     * feb 09/15 - d.verseghy. new version for gcm18 and class 3.6:
   !     *                         - {algwv,algwn,algdv,algdn} are passed
@@ -119,7 +119,6 @@
   !     *                         land surface.
   ! ---------------------------------------------------------------------------
 
-  use phys_parm_defs, only : switch_gas_chem
   implicit none
   !
   !     * integer :: constants.
@@ -143,6 +142,7 @@
   integer, intent(in) :: n !<
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
+  logical, intent(in) :: switch_gas_chem !<
   !
   !     * output arrays.
   !

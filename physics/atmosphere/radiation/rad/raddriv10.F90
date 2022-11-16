@@ -6,40 +6,32 @@
 subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      hrsh2o, hrso3, hrsco2, hrso2, hrsch4, &
                      hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o, &
-                     fsau,fsad,flau,flad, &
-                     fscu,fscd,flcu,flcd, &
-                     fsg, fsd, fsf, fsv, fsi, fdl, &
-                     flg, fdlc, csb, clb, fsr, fsrc, olr, olrc, &
-                     par, csd, csf, fslo, fsamoon, flamoon, fso, &
-                     fsdb, fsfb, csdb, csfb, fssb, fsscb, &
-                     wrka, wrkb, &
-                     fsgt, fsdt, fsft, fsvt, fsit, &
-                     fdlt, flgt, fdlct, csbt, clbt, &
-                     part, csdt, csft, &
-                     fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt, &
-                     tbnd, exta055, &
-                     shtj, tfull, shj, dshj, dz, t, o3, q, &
-                     co2, ch4, an2o, f11, f12, f113, f114, &
-                     cld, rh, anu, eta, aerin, idimr, ipam, &
-                     exb1,exb2,exb3,exb4,exb5,exbt, &
-                     odb1,odb2,odb3,odb4,odb5,odbt,odbv, &
-                     ofb1,ofb2,ofb3,ofb4,ofb5,ofbt, &
-                     abb1,abb2,abb3,abb4,abb5,abbt, &
-                     exs1,exs2,exs3,exs4,exs5,exst, &
-                     ods1,ods2,ods3,ods4,ods5,odst,odsv, &
-                     ofs1,ofs2,ofs3,ofs4,ofs5,ofst, &
-                     abs1,abs2,abs3,abs4,abs5,abst, &
-                     isvaod,imam, &
-                     salb, csal, pressg, gt, o3top, rmu, solv, &
-                     iexplvol, ivtau, vtau, trop, &
-                     sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa, &
-                     em0, cldt, radj, wcdw, &
-                     rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
-                     salbt, csalt, em0t, gtt, faret, &
-                     colnum_sw, colnum_lw, max_sam, iseedrow, &
-                     lcsw, lclw, il1, il2, ilg, lay, lev, nxloc, &
-                     ntile, solar_c, cldwatmin, ivers, jlat, kount, &
-                     mcica, iradforce, irad_flux_profs, iactive_rt, &
+                     fsau, fsad, flau, flad, fscu, fscd, flcu, flcd, &
+                     fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc, &
+                     csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,  &
+                     csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb, &
+                     csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft, &
+                     fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, part, &
+                     csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt, &
+                     tbnd, exta055, shtj, tfull, shj, dshj,  &
+                     dz, t, o3, q, co2, ch4, an2o, f11, f12, f113, f114, &
+                     cld, rh, anu, eta, aerin, idimr, ipam, switch_mam, &
+                     exb1, exb2, exb3, exb4, exb5, exbt, &
+                     odb1, odb2, odb3, odb4, odb5, odbt, &
+                     ofb1, ofb2, ofb3, ofb4, ofb5, ofbt, &
+                     abb1, abb2, abb3, abb4, abb5, abbt, &
+                     exs1, exs2, exs3, exs4, exs5, exst, &
+                     ods1, ods2, ods3, ods4, ods5, odst, &
+                     ofs1, ofs2, ofs3, ofs4, ofs5, ofst, &
+                     abs1, abs2, abs3, abs4, abs5, abst, &
+                     isvaod, salb, csal, pressg, gt,     &
+                     o3top, rmu, solv, vstau, vsssa, vsg, vsabs, &
+                     em0, cldt, radj, wcdw, rel_sub, rei_sub,  &
+                     clw_sub, cic_sub, ncldy, salbt, csalt,    &
+                     em0t, gtt, faret, colnum_sw, colnum_lw,   &
+                     max_sam, iseedrow, lcsw, lclw, il1, il2, ilg, lay, &
+                     lev, nxloc, ntile, solar_c, cldwatmin, ivers, jlat, &
+                     kount, mcica, iradforce, irad_flux_profs, iactive_rt, &
                      itilerad, lrefract, l_zero_lwsrc )
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
@@ -155,6 +147,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     *               p.vaillancourt.
   !
   use sdet_mod, only : rrsq
+
   implicit none
   real :: absc
   real :: am3loads
@@ -177,7 +170,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, intent(in) :: iactive_rt
   integer :: ib
   integer, intent(in) :: idimr
-  integer, intent(in) :: iexplvol  !< Switch for stratospheric aerosols (0 = don't use, 1 = use) \f$[unitless]\f$
   integer :: ig
   integer :: igh
   integer :: igtmp
@@ -187,7 +179,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: il2g
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: imam
   integer :: ind1
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iradforce
@@ -196,7 +187,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: itilerad
   integer, intent(in) :: ivers
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer :: j
   integer, intent(in) :: jlat
   integer :: jyes
@@ -218,7 +208,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   integer :: nbs
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
-  real :: pfullp
   real :: pgw
   real :: pi
   real :: qmin
@@ -228,11 +217,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: scale_x
   real :: solarc
   real, intent(in) :: solar_c
+  logical, intent(in) :: switch_mam
   real :: specirr
   real :: ssloads
   real :: tau
   real :: tran0
-  real :: tropcrit
   real :: ubeta0
   real :: uu3
   real :: www
@@ -384,13 +373,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(in), dimension(ilg)           :: em0 !< Surface emisivity \f$[1]\f$
   real, intent(in), dimension(ilg)           :: cldt !< Total vertically projected cloud fraction \f$[1]\f$
   real, intent(in), dimension(ilg)           :: radj   !< Not used
-  real, intent(in), dimension(ilg)           :: vtau !< Stratospheric aerosol optical depth at 0.55\f$\mu\f$m \f$[1]\f$
-  real, intent(in), dimension(ilg)           :: trop !< Height of tropopause \f$[m]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ext_sa !< Input solar stratospheric aerosol extinction coefficient \f$[m^2/gram]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_ssa_sa !< Input solar stratospheric aerosol single scattering albedo \f$[1]\f$
-  real, intent(in), dimension(ilg,lay,nbs)   :: sw_g_sa !< Input solar stratospheric aerosol asymmetry factor \f$[1]\f$
-  real, intent(in), dimension(ilg,lay,nbl)   :: lw_abs_sa !< Input thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
   real, intent(in), dimension(12)            :: solv !< Variability of incident solar radiation at top of atmosphere for each band \f$[1]\f$
+  real, intent(in), dimension(ilg,lay,nbs)   :: vstau !< stratospheric aerosol optical depth
+  real, intent(in), dimension(ilg,lay,nbs)   :: vsssa !< stratospheric aerosol single scattering albedo
+  real, intent(in), dimension(ilg,lay,nbs)   :: vsg   !< stratospheric aerosol assymetric factor
+  real, intent(in), dimension(ilg,lay,nbl)   :: vsabs !< stratospheric aerosol absorption coefficient
   real, intent(inout), dimension(ilg)     :: exb1 !<
   real, intent(inout), dimension(ilg)     :: exb2 !<
   real, intent(inout), dimension(ilg)     :: exb3 !<
@@ -403,7 +390,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(inout), dimension(ilg)     :: odb4 !<
   real, intent(inout), dimension(ilg)     :: odb5 !<
   real, intent(inout), dimension(ilg)     :: odbt !<
-  real, intent(inout), dimension(ilg)     :: odbv !<
   real, intent(inout), dimension(ilg)     :: ofb1 !<
   real, intent(inout), dimension(ilg)     :: ofb2 !<
   real, intent(inout), dimension(ilg)     :: ofb3 !<
@@ -429,7 +415,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real, intent(inout), dimension(ilg)     :: ods4 !<
   real, intent(inout), dimension(ilg)     :: ods5 !<
   real, intent(inout), dimension(ilg)     :: odst !<
-  real, intent(inout), dimension(ilg)     :: odsv !<
   real, intent(inout), dimension(ilg)     :: ofs1 !<
   real, intent(inout), dimension(ilg)     :: ofs2 !<
   real, intent(inout), dimension(ilg)     :: ofs3 !<
@@ -541,15 +526,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real  ,  dimension(ilg)         :: c1
   real  ,  dimension(ilg)         :: c2
   real  ,  dimension(ilg)         :: bs
-  real  ,  dimension(ilg,lay,nbs) :: vstau
-  real  ,  dimension(ilg,lay,nbs) :: vsssa
-  real  ,  dimension(ilg,lay,nbs) :: vsg
-  real  ,  dimension(ilg,lay,nbl) :: vsabs
-  real  ,  dimension(ilg)         :: sumsig
-  real  ,  dimension(4)           :: sweight
-  real  ,  dimension(4)           :: vsssca
-  real  ,  dimension(4)           :: vscga
-  real  ,  dimension(9)           :: volabs
   integer, dimension(ilg)         :: mtop
   real  ,  dimension(12)          :: svar
   real  , dimension(ilg,lay) :: am3load
@@ -764,23 +740,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
 
   common /swband/ band_gw
   !
-  !...  weight = specific extinction for each band / that at 0.55 um
-  data (sweight(i), i = 1, 4) /  1.0704744, 0.6936452, &
-                        0.2615633, 0.0870727  /
-  !
-  !...  single scattering albedo / asymmetry factor for vocano
-  !     styratospheric aerosol, assuming the main component is h2so4 and
-  !     the dry size 0.35 um (data from li et al 2002 jas)
-  !
-  data (vsssca(i), i = 1, 4) / &
-                       0.9999998,0.9999966,0.9976643,0.4911379  /
-  data (vscga(i), i = 1, 4) / &
-                      0.7328027,0.7189081,0.6573516,0.5193004  /
-  !...  l/w data for explosive volcanoes
-  data (volabs(i), i = 1, 9) /0.0573556, 0.0552949, 0.0532003, &
-                       0.1229232, 0.0880285, 0.0417163, &
-                       0.0282683, 0.0169088, 0.0/
-  !
   data radust /.true./
   !
   !----------------------------------------------------------------------c
@@ -900,24 +859,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
     end do
   end do ! loop 30
 
-  do ib = 1, nbs
-    do k = 1, lay
-      do i = il1, il2
-        vstau(i,k,ib) = 0.0
-        vsssa(i,k,ib) = 0.0
-        vsg(i,k,ib)   = 0.0
-      end do ! i
-    end do ! k
-  end do ! ib
-
-  do ib = 1, nbl
-    do k = 1, lay
-      do i = il1, il2
-        vsabs(i,k,ib) = 0.0
-      end do ! i
-    end do ! k
-  end do ! ib
-
   !
   !----------------------------------------------------------------------c
   !     determination of the highest pressure level for continuum        c
@@ -1020,89 +961,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
     veoc   = aerin(:,:,17)
   end if
   !
-  !     * calculations relativing to explosive volcanoes.
-  !     * note that if this switch is not set (ie iexplvol=0), then
-  !     * the initialized zero value of vstau is used in the optical
-  !     * depth calculations. we do this so that the code does not
-  !     * get too confusing with too many references to the
-  !     * "iexplvol" switch.
-  !
-  if (iexplvol /= 0) then
-    if (ivtau == 1) then
-      ! sato-like dataset providing vertically integrated optical thickness
-      ! at visible wavelength.  total optical thickness is spread across
-      ! each layer and optical properties at other wavelengths are
-      ! determined.
-
-      sumsig(il1:il2) = 0.
-      do k = 1, lay
-        do i = il1, il2
-          tropcrit = 0.01 * trop(i)
-          pfullp = 0.01 * pressg(i) * shtj(i,k + 1)
-          if (pfull(i,k) >= 10. .and. &
-              pfullp <= tropcrit) then
-            sumsig(i) =  sumsig(i) + pfullp - pfull(i,k)
-          end if
-        end do ! i
-      end do ! k
-
-      do ib = 1, nbs
-        do  k = 1, lay
-          do  i = il1, il2
-            tropcrit = 0.01 * trop(i)
-            if (pfull(i,k) >= 10. .and. &
-                pfull(i,k + 1) <= tropcrit) then
-              vstau(i,k,ib) = vtau(i) &
-                              * (pfull(i,k + 1) - pfull(i,k)) &
-                              /max(sumsig(i), 0.01) &
-                              * sweight(ib)
-              vsssa(i,k,ib) = vsssca(ib)
-              vsg(i,k,ib)   = vscga(ib)
-            end if ! pfull
-          end do ! i
-        end do ! k
-      end do ! ib
-
-      do ib = 1, nbl
-        do  k = 1, lay
-          do  i = il1, il2
-            tropcrit = 0.01 * trop(i)
-            if (pfull(i,k) >= 10. .and. &
-                pfull(i,k + 1) <= tropcrit) then
-              vsabs(i,k,ib) = vtau(i) &
-                              * (pfull(i,k + 1) - pfull(i,k)) &
-                              /max(sumsig(i), 0.01) &
-                              * volabs(ib)
-            end if ! pfull
-          end do ! i
-        end do ! k
-      end do ! ib
-
-    else if (ivtau == 2) then
-
-      ! ethz dataset that provides vertically and wavelength resolved data.
-      do ib = 1, nbs
-        do  k = 1, lay
-          do  i = il1, il2
-            vstau(i,k,ib) = sw_ext_sa(i,k,ib) * dz(i,k) * m2km
-            vsssa(i,k,ib) = sw_ssa_sa(i,k,ib)
-            vsg(i,k,ib)   = sw_g_sa(i,k,ib)
-          end do ! i
-        end do ! k
-      end do ! ib
-
-      do ib = 1, nbl
-        do  k = 1, lay
-          do  i = il1, il2
-            vsabs(i,k,ib) = lw_abs_sa(i,k,ib) * dz(i,k) * m2km
-          end do ! i
-        end do ! k
-      end do ! ib
-
-    end if ! ivtau
-  end if ! iexplvol
-
-  !
   !----------------------------------------------------------------------c
   ! define the spectral sampling for the shortwave and longwave.         c
   !----------------------------------------------------------------------c
@@ -1129,7 +987,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       odb4(i) = 0.0
       odb5(i) = 0.0
       odbt(i) = 0.0
-      odbv(i) = 0.0
       ofb1(i) = 0.0
       ofb2(i) = 0.0
       ofb3(i) = 0.0
@@ -1155,7 +1012,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       ods4(i) = 0.0
       ods5(i) = 0.0
       odst(i) = 0.0
-      odsv(i) = 0.0
       ofs1(i) = 0.0
       ofs2(i) = 0.0
       ofs3(i) = 0.0
@@ -1454,7 +1310,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
           odb4(i) = odb4(i) + bod4rol(i,k) * dp(i,k)
           odb5(i) = odb5(i) + bod5rol(i,k) * dp(i,k)
           odbt(i) = odbt(i) + bodtrol(i,k) * dp(i,k)
-          odbv(i) = odbv(i) + vstau(i,k,1)
           !
           ofb1(i) = ofb1(i) + bof1rol(i,k) * dp(i,k)
           ofb2(i) = ofb2(i) + bof2rol(i,k) * dp(i,k)
@@ -1514,12 +1369,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         exs4(i) = exs4(i)/lay
         exs5(i) = exs5(i)/lay
         exst(i) = exst(i)/lay
-        !
-        if (iexplvol /= 0) then
-          odsv(i) = vtau(i)
-        else
-          odsv(i) = 0.
-        end if
       end do ! loop 110
     end if
   else
@@ -1677,12 +1526,12 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         ods5(i) = aods(i,5)
         odst(i) = aods(i,6)
         !
-        !           * save total aerosol optical depth for daytime/clear conditions.
+        ! * save total aerosol optical depth for daytime/clear conditions.
         !
-        !            odst(i)=0.
-        !            if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
-        !              odst(i)=aods(i,6)
-        !            end if
+        ! odst(i)=0.
+        ! if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
+        !   odst(i)=aods(i,6)
+        ! end if
         !
         exs1(i) = exts(i,1)
         exs2(i) = exts(i,2)
@@ -1938,10 +1787,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
           flxd(i,k)             =  0.0
           pfullg(i,k)           =  pfull(j,k)
           !
-          !----------------------------------------------------------------------c
-          !     convert from specific humidity to mixing ratio (bounded).        c
-          !     reusing omci for dipg                                            c
-          !----------------------------------------------------------------------c
+          !------------------------------------------------------------------c
+          ! convert from specific humidity to mixing ratio (bounded).        c
+          ! reusing omci for dipg                                            c
+          !------------------------------------------------------------------c
           !
           qmr                   =  q(j,k) / (1.0 - q(j,k))
           qg(i,k)               =  max (qmr, qmin)
@@ -1962,17 +1811,17 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
           inptg(i,k)            =  inpt(j,k)
           inptmg(i,k)           =  inptm(j,k)
           !
-          !----------------------------------------------------------------------c
-          !     here dp = difp / g = rho * dz, where difp is the layer pressure  c
-          !     difference (in mb), g is the gravity constant, rho is air        c
-          !     density, and dz is layer thickness (in cm). therefore gas mixing c
-          !     ratio * dp = gas mass * dz. or we can call dp as the air mass    c
-          !     path for a model layer.                                          c
-          !     0.0102 = 1.02 * 0.01                                             c
-          !     1mb = 100 pascal = 1000 dynes / cm2,                            c
-          !     1.02 = (1000 dynes / cm2) / (980 cm / (second2)).              c
-          !     pressg, surface pressure in unit pascal, so with 0.01 factor     c
-          !----------------------------------------------------------------------c
+          !------------------------------------------------------------------c
+          ! here dp = difp / g = rho * dz, where difp is the layer pressure  c
+          ! difference (in mb), g is the gravity constant, rho is air        c
+          ! density, and dz is layer thickness (in cm). therefore gas mixing c
+          ! ratio * dp = gas mass * dz. or we can call dp as the air mass    c
+          ! path for a model layer.                                          c
+          ! 0.0102 = 1.02 * 0.01                                             c
+          ! 1mb = 100 pascal = 1000 dynes / cm2,                             c
+          ! 1.02 = (1000 dynes / cm2) / (980 cm / (second2)).                c
+          ! pressg, surface pressure in unit pascal, so with 0.01 factor     c
+          !------------------------------------------------------------------c
           !
           dp(i,k)               =  0.0102 * pressg(j) * &
                                   (shtj(j,kp1) - shtj(j,k))
@@ -2050,7 +1899,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       do ib = 1, nbs
         !
         !----------------------------------------------------------------------c
-        !     scaling aerosol optical properties. taua is aerosol optical depthc
+        ! scaling aerosol optical properties. taua is aerosol optical depth    c
         !----------------------------------------------------------------------c
         !
         do k = 1, lay
@@ -2099,8 +1948,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
           do isample = 1, nsample_sw(ib,ig,igh)
 
             !
-            !          * randomly select a subcolumn upon which to perform
-            !          * radiative transfer for this timestep and integration point.
+            ! * randomly select a subcolumn upon which to perform
+            ! * radiative transfer for this timestep and integration point.
             !
             call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
@@ -2136,9 +1985,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end if
               end do          ! k
             end do             ! i
-            !----------------------------------------------------------------------c
-            ! compute nct and maxc for the selected subcolumns.                    c
-            !----------------------------------------------------------------------c
+            !-----------------------------------------------------------------c
+            ! compute nct and maxc for the selected subcolumns.               c
+            !-----------------------------------------------------------------c
             do i = il1,il2
               nct(i)       = lev
               tmp_count(i) = 0
@@ -2162,10 +2011,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               maxc =  min (nct(i), maxc)
             end do
             !
-            !----------------------------------------------------------------------c
+            !------------------------------------------------------------------c
             ! compute the shortwave cloud properties for this wavelength band
             ! and cloudy sub-column
-            !----------------------------------------------------------------------c
+            !------------------------------------------------------------------c
             !
             call sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
                                wrkag,wrkbg, & ! output
@@ -2190,17 +2039,17 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
 
               if (ib == 1) then
                 !
-                !----------------------------------------------------------------------c
-                !     raylev, visible rayleigh scattering, it is dependant on ig.      c
-                !----------------------------------------------------------------------c
+                !-------------------------------------------------------------c
+                ! raylev, visible rayleigh scattering, it is dependant on ig. c
+                !-------------------------------------------------------------c
                 !
                 call raylev2(taur, ig, dp, a1(1,3), il1g, il2g, ilg, lay)
                 !
-                !----------------------------------------------------------------------c
-                !     solar attenuation above the model top lay. only apply to band    c
-                !     one for o3 and o2. this is true only for model top level above   c
-                !     about 1 mb, water vapor contribution is small.                   c
-                !----------------------------------------------------------------------c
+                !-------------------------------------------------------------c
+                ! solar attenuation above the model top lay. only apply to band
+                ! one for o3 and o2. this is true only for model top level above
+                ! about 1 mb, water vapor contribution is small.
+                !-------------------------------------------------------------c
                 !
                 call sattenu6(a1, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
                               pfullg, a1g(1,12), dt, a1(1,5), inptg, gh, &
@@ -2211,10 +2060,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end do ! loop 320
               end if
               !
-              !----------------------------------------------------------------------c
-              !     downward flux above 1 mb, further flux attenuation factor for    c
-              !     the lower region                                                 c
-              !----------------------------------------------------------------------c
+              !---------------------------------------------------------------c
+              ! downward flux above 1 mb, further flux attenuation factor for
+              ! the lower region
+              !---------------------------------------------------------------c
               !
               if (lev1 > 1) then
                 call strandn3(trant, bs, a1, rmug, dp, dt, o3g, o2g, &
@@ -2244,10 +2093,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                               lev1, il1g, il2g, ilg, lay, lev, ntile)
               end if
               !
-              !----------------------------------------------------------------------c
-              ! compute the gridbox mean refl and tran using reflt, trant and the    c
-              ! fraction covered by each tile.                                       c
-              !----------------------------------------------------------------------c
+              !----------------------------------------------------------------c
+              ! compute the gridbox mean refl and tran using reflt, trant and
+              ! the fraction covered by each tile.
+              !----------------------------------------------------------------c
               !
               refl(il1:il2,1:2,1:lev) = 0.0
               tran(il1:il2,1:2,1:lev) = 0.0
@@ -2270,8 +2119,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end do ! m
               end do ! k
 
-              !         * for the total sky fluxes weight the clear and cloudy sky
-              !         * fluxes by the total vertically projected cloud fraction.
+              ! * for the total sky fluxes weight the clear and cloudy sky
+              ! * fluxes by the total vertically projected cloud fraction.
               !
               do k = 1, lev
                 do i = il1g, il2g
@@ -2301,9 +2150,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end do ! m
               end do ! k
               !
-              !----------------------------------------------------------------------c
-              !     gather back the required fields                                  c
-              !----------------------------------------------------------------------c
+              !-------------------------------------c
+              ! gather back the required fields     c
+              !-------------------------------------c
               !
               if (ib == 1) then
                 x       = svar(10 - ig)
@@ -2358,10 +2207,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               end if ! irad_flux_profs
 
               !
-              !----------------------------------------------------------------------c
-              !     heating rate calculation, for stability in calculation, each ig  c
-              !     is done separately. heating rate in (k / sec),                   c
-              !----------------------------------------------------------------------c
+              !----------------------------------------------------------------c
+              ! Heating rate calculation. For stability in calculation, each
+              ! ig  is done separately. heating rate in (k / sec)
+              !----------------------------------------------------------------c
               !
               do k = 1, lay
                 kp1 = k + 1
@@ -2370,10 +2219,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   flxu(i,kp1)       =  flxu(i,kp1) + refl(i,2,kp1) * a1(i,2)
                   flxd(i,kp1)       =  flxd(i,kp1) + tran(i,2,kp1) * a1(i,2)
                   !
-                  !             * for non-mam applications, calculate heating rate in
-                  !             * usual manner.
+                  ! * for non-mam applications, calculate heating rate in
+                  ! * the usual manner.
                   !
-                  if (imam == 0) then
+                  if (.not. switch_mam) then
                     dfnet          = (tran(i,2,k) - tran(i,2,kp1) - &
                                      refl(i,2,k) + refl(i,2,kp1)) * &
                                      a1(i,2)
@@ -2422,11 +2271,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end do
               end do
               !
-              !----------------------------------------------------------------------c
-              !     fsamoon is the energy absorbed between toa and model top level.  c
-              !     a1(i,4) is the adjustment for upward flux from model top level   c
-              !     to toa used for planetary albedo                                 c
-              !----------------------------------------------------------------------c
+              !----------------------------------------------------------------c
+              ! FSAMOON is the energy absorbed between TOA and model top level.
+              ! a1(i,4) is the adjustment for upward flux from model top level
+              ! to TOA used for planetary albedo
+              !----------------------------------------------------------------c
               !
               if (ib == 1) then
                 do i = il1g, il2g
@@ -2436,29 +2285,31 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   a1(i,4)           =  a1(i,4) - x * refl(i,2,1)
                 end do ! loop 380
               end if
-              if (imam /= 0) then
+
+              if (switch_mam) then
                 !
-                !----------------------------------------------------------------------c
-                !     separate the heating rate for each gas for mam project           c
-                !     since the interaction between each gases, the heating rate could c
-                !     not be exactly separated. for main k intervals, hrso3 are        c
-                !     obtained for each k of visible band                              c
-                !                                                                      c
-                !     o3(1), o2(1),  50000 - 42000 (cm-1)                              c
-                !     o3(2),         42000 - 37400                                     c
-                !     o3(3),         37400 - 35700                                     c
-                !     o3(4),         35700 - 34000                                     c
-                !     o3(5),         34000 - 32185                                     c
-                !     o3(6),         32185 - 30300                                     c
-                !     o3(7),         30300 - 25000                                     c
-                !     o3(8),         25000 - 20000                                     c
-                !     o3(9),  o2(2), 20000 - 14500 -> h2o is set to 0 above 100 mb     c
-                !     h2o(1), o2(2), 8400 - 14500  -> below it h2o and o3 are combined c
-                !     h2o(2), co2,   4200 - 8400                                       c
-                !     h2o(3), co2,   8400 - 2500                                       c
-                !     hrsco2 + hrlco2(1) (in longwave) are 4.3 um co2 band             c
-                !     hrsch4         8400 - 2500  only consider that in gh             c
-                !----------------------------------------------------------------------c
+                !--------------------------------------------------------------c
+                ! Separate the heating rate for each gas for mam project
+                ! Because of the interaction between gases, the heating rate
+                ! cannot be exactly separated. For the main k intervals, hrso3
+                ! are obtained for each k of the visible band
+                !
+                ! o3(1), o2(1),  50000 - 42000 (cm-1)
+                ! o3(2),         42000 - 37400
+                ! o3(3),         37400 - 35700
+                ! o3(4),         35700 - 34000
+                ! o3(5),         34000 - 32185
+                ! o3(6),         32185 - 30300
+                ! o3(7),         30300 - 25000
+                ! o3(8),         25000 - 20000
+                ! o3(9),  o2(2), 20000 - 14500 -> H2O is set to 0 above 100 mb;
+                ! h2o(1), o2(2),  8400 - 14500 -> below it, H2O and O3 are
+                !                                                      combined
+                ! h2o(2), co2,    4200 - 8400
+                ! h2o(3), co2,    8400 - 2500
+                ! hrsco2 + hrlco2(1) (in longwave) are 4.3 um co2 band
+                ! hrsch4         8400 - 2500  only consider that in gh
+                !--------------------------------------------------------------
                 !
                 if (ib == 1) then
                   l = 10 - ig
@@ -2679,10 +2530,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   j = isun(i)
                   flxd(i,kp1)       =  flxd(i,kp1) + a1(i,2) * tran(i,2,kp1)
                   !
-                  !         * for non-mam applications, calculate heating rate in
-                  !         * usual manner.
+                  ! * for non-mam applications, calculate heating rate in
+                  ! * the usual manner.
                   !
-                  if (imam == 0) then
+                  if (.not. switch_mam) then
                     dfnet             =  tran(i,2,k) - tran(i,2,kp1)
                     hrs(j,k)          =  hrs(j,k) + hrcoef * a1(i,2) * &
                                         max(dfnet,0.) / dp(i,k)
@@ -2708,11 +2559,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   end if
                 end do ! i
               end do ! m
-              if (imam /= 0) then
+              if (switch_mam) then
                 !
-                !----------------------------------------------------------------------c
-                !     calculations of heating rates for each separate gases            c
-                !----------------------------------------------------------------------c
+                !--------------------------------------------------------------
+                ! calculations of heating rates for each separate gas
+                !--------------------------------------------------------------
                 !
                 if (ib == 1) then
                   l = 4 - ig
@@ -2727,12 +2578,13 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   !
                   if (ig == 3) then
                     !
-                    !----------------------------------------------------------------------c
-                    !     at ib = 1, ig = 3, o2 and o3 heating rate are combined, followingc
-                    !     calculation for o3 heating rate only, then using (o3 + o2) - o3  c
-                    !     to get o2 heating, the results for each gas could not be aacuate c
-                    !     below 1 mb since the strong overlpap of two gases                c
-                    !----------------------------------------------------------------------c
+                    !----------------------------------------------------------
+                    ! At ib = 1, ig = 3, O2 and O3 heating rate are combined,
+                    ! following the calculation for O3 heating rate only.
+                    ! Using (o3 + o2) - o3  to get the O2 heating can lead to
+                    ! inaccuracies below 1 mb, because of the strong overlap of
+                    ! the two gases
+                    !----------------------------------------------------------
                     !
                     do i = il1g, il2g
                       tau             =  1.02 * (47069.96875 * o3topg(i) + &
@@ -2949,10 +2801,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
         end do ! k
       end if
 
-      if (imam /= 0) then
+      if (switch_mam) then
         !
         !----------------------------------------------------------------------c
-        !     add the heating rate for each gas together                       c
+        !  add the heating rate for all gases together                         c
         !----------------------------------------------------------------------c
         !
         do k = 1, lay
@@ -2971,7 +2823,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
             hrsc(j,k) = hrs(j,k)
           end do
         end do
-      end if ! imam
+      end if ! end conditional on switch_mam
     end if
   end if
   !     (lcsw)
@@ -3293,10 +3145,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 flxu(i,k)         =  flxu(i,k) + refl(i,2,k) * pgw
                 flxd(i,k)         =  flxd(i,k) + tran(i,2,k) * pgw
                 !
-                !         * for non-mam applications, calculate heating rate in
-                !         * usual manner.
+                ! * for non-mam applications, calculate heating rate in
+                ! * the usual manner.
                 !
-                if (imam == 0) then
+                if (.not. switch_mam) then
                   dfnet             =  tran(i,2,k) - tran(i,2,kp1) - &
                                       refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)          =  hrl(i,k) + &
@@ -3381,24 +3233,24 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
               end do ! i
             end if
 
-            if (imam /= 0) then
+            if (switch_mam) then
               !
-              !----------------------------------------------------------------------c
-              !     separate the cooling rate for each gas for mam project           c
-              !     since the interaction between each gases, the heating rate could c
-              !     not be exactly separated. for main k intervals, hrso3 are        c
-              !     obtained for each k of visible band                              c
-              !                                                                      c
-              !     h2o(1), co2(1),    2500 - 2200 (cm-1) n2o is combined with co2   c
-              !     h2o(2),            2200 - 1900        n2o is combined with h2o(2)c
-              !     h2o(3),            1900 - 1400                                   c
-              !     h2o(4), ch4, n2o,  1100 - 1400                                   c
-              !     h2o(5), o3         980  - 1100                                   c
-              !     h2o(6), co2(2),    800  - 980                                    c
-              !     h2o(7), co2(2),    540  - 800                                    c
-              !     h2o(8),            340  - 540                                    c
-              !     h2o(9),            0    - 340                                    c
-              !----------------------------------------------------------------------c
+              !----------------------------------------------------------------c
+              ! Separate the cooling rate for each gas when runnign in MAM mode.
+              ! Because of the interaction between gases, the heating rate
+              ! cannot be exactly separated. For the main k intervals, hrso3
+              ! are obtained for each k of the visible band
+              !
+              ! h2o(1), co2(1),    2500 - 2200 (cm-1) n2o is combined with co2
+              ! h2o(2),            2200 - 1900      n2o is combined with h2o(2)c
+              ! h2o(3),            1900 - 1400
+              ! h2o(4), ch4, n2o,  1100 - 1400
+              ! h2o(5), o3         980  - 1100
+              ! h2o(6), co2(2),    800  - 980
+              ! h2o(7), co2(2),    540  - 800
+              ! h2o(8),            340  - 540
+              ! h2o(9),            0    - 340
+              !----------------------------------------------------------------
               !
               if (ib /= 5 .and. ib /= 6) then
                 do k = lev1, lay
@@ -3554,10 +3406,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                   flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
                 end if
                 !
-                !         * for non-mam applications, calculate heating rate in
-                !         * usual manner.
+                ! * for non-mam applications, calculate heating rate in
+                ! * the usual manner.
                 !
-                if (imam == 0) then
+                if (.not. switch_mam) then
                   dfnet           =  tran(i,2,k) - tran(i,2,kp1) - &
                                     refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)        =  hrl(i,k) + &
@@ -3648,11 +3500,11 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                 end if
               end do
             end do ! loop 760
-            if (imam /= 0) then
+            if (switch_mam) then
               !
-              !----------------------------------------------------------------------c
-              !     calculation of cooling rates for separate gases,                 c
-              !----------------------------------------------------------------------c
+              !----------------------------------------------------------------
+              ! Calculation of cooling rates for separate gases
+              !----------------------------------------------------------------
               !
               if (ib == 2 .or. ib == 3 .or. &
                   (ib == 4 .and. ig == 1) .or. &
@@ -3753,10 +3605,10 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
       end do
     end do ! loop 975
 
-    if (imam /= 0) then
+    if (switch_mam) then
       !
       !----------------------------------------------------------------------c
-      !     add the cooling rate for each gas together                       c
+      ! add the cooling rate for each gas together                       c
       !----------------------------------------------------------------------c
       !
       do k = 1, lay
@@ -3771,7 +3623,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
                      + hrlch4(i,k) + hrln2o(i,k)
         end do
       end do
-    end if ! imam
+    end if ! end conditional on switch_mam
     !
     if (irad_flux_profs /= 0) then
       do k = 1, lev
